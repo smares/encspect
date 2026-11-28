@@ -41,6 +41,7 @@ non-zero when anything disagrees.
 import json
 import os
 import pathlib
+import re
 import subprocess
 import sys
 import tempfile
@@ -53,13 +54,12 @@ ROOT = pathlib.Path(__file__).resolve().parent
 FIXTURES = ROOT.parents[1] / "tests" / "fixtures" / "dts"
 CHECKS = ("ffprobe", "ffprobe_profile", "ffprobe_bitrate", "ffprobe_packets", "decode", "libdca")
 
-# ffmpeg's profile names (libavcodec/profiles.c, ff_dca_profiles) for the analyzer's codec names, which are written out in full.
-# The DTS:X profiles are dca_xll.c's AV_PROFILE_DTS_HD_MA_X and AV_PROFILE_DTS_HD_MA_X_IMAX.
+# ffprobe's profile strings for the analyzer's codec names, which are written out in full.
 PROFILES = {"DTS": "DTS", "DTS-ES": "DTS-ES", "DTS 96/24": "DTS 96/24", "DTS-HD Master Audio": "DTS-HD MA",
             "DTS-HD High Resolution Audio": "DTS-HD HRA", "DTS Express": "DTS Express",
             "DTS-HD Master Audio + DTS:X": "DTS-HD MA + DTS:X", "DTS-HD Master Audio + DTS:X IMAX": "DTS-HD MA + DTS:X IMAX"}
 
-# libdca's channel counts by arrangement code (dca.h), without the LFE flag.
+# libdca's channel counts by arrangement code, without the LFE flag.
 LIBDCA_CHANNELS = {0: 1, 1: 2, 2: 2, 3: 2, 4: 2, 5: 3, 6: 3, 7: 4, 8: 4, 9: 5, 10: 6}
 
 
@@ -89,6 +89,53 @@ def core_rate(report, fallback):
 def extension_rate(manifest):
     value = manifest["fields"].get("DTS/Statistics/Extension Sample Rate")
     return int(value.split()[0]) if value else None
+
+
+# TS 102 114 V1.6.1 Table 6-22: the speaker of each bit of a loudspeaker mask (the bits of XLL's channel mask included, clause 8.3.2), with the name the analyzer reports for a
+# lone bit (a surround pair without a rear pair is the back pair) and the name ffprobe, run as a program on the `xll-mask-bit-*` fixtures (one channel set of one channel with one
+# bit set), gives its channel. ffprobe gives a channel of the same kind everywhere, but under its own names; where its name is not the table's own, the row says how it differs.
+# Bits 28 to 31 are reserved in the table, and ffprobe finds no channel for them.
+TABLE_6_22 = [
+    # (bit, notation, analyzer, ffprobe, how ffprobe's name differs from the table's)
+    (0, "C", "front center", "FC", None),
+    (1, "L", "front left", "FL", None),
+    (2, "R", "front right", "FR", None),
+    (3, "Ls", "back left", "SL", "side left for the surround pair, where the analyzer reports back left unless a rear pair exists"),
+    (4, "Rs", "back right", "SR", "side right for the surround pair, where the analyzer reports back right unless a rear pair exists"),
+    (5, "LFE1", "LFE", "LFE", None),
+    (6, "Cs", "back center", "BC", None),
+    (7, "LSr", "back left", "BL", None),
+    (8, "Rsr", "back right", "BR", None),
+    (9, "Lss", "side left", "SL", None),
+    (10, "Rss", "side right", "SR", None),
+    (11, "Lc", "front left of center", "FLC", None),
+    (12, "Rc", "front right of center", "FRC", None),
+    (13, "Lh", "top front left", "TFL", None),
+    (14, "Ch", "top front center", "TFC", None),
+    (15, "Rh", "top front right", "TFR", None),
+    (16, "LFE2", "LFE 2", "LFE", "the first LFE for the second"),
+    (17, "Lw", "front left wide", "FLC", "front left of center for left on side in front (-60)"),
+    (18, "Rw", "front right wide", "FRC", "front right of center for right on side in front (60)"),
+    (19, "Oh", "top center", "TC", None),
+    (20, "Lhs", "top side left", "TFL", "top front left for left height on side"),
+    (21, "Rhs", "top side right", "TFR", "top front right for right height on side"),
+    (22, "Chr", "top back center", "TBC", None),
+    (23, "Lhr", "top back left", "TBL", None),
+    (24, "Rhr", "top back right", "TBR", None),
+    (25, "Cl", "lower center", "BC", "back center for center in the plane lower than the listener's ears"),
+    (26, "Ll", "lower left", "BL", "back left for left in the plane lower than the listener's ears"),
+    (27, "Rl", "lower right", "BR", "back right for right in the plane lower than the listener's ears"),
+]
+FFMPEG_NAMES = [row[3] for row in TABLE_6_22]
+FFMPEG_STANDARD = {"mono": ["FC"], "stereo": ["FL", "FR"]}
+
+
+def ffprobe_channel_names(layout):
+    """ffmpeg's names of the channels of a layout ffprobe printed: a standard name or `N channels (A+B)`, in any order."""
+    if layout in FFMPEG_STANDARD:
+        return sorted(FFMPEG_STANDARD[layout])
+    match = re.fullmatch(r"\d+ channels \((.*)\)", layout or "")
+    return sorted(match.group(1).split("+")) if match else None
 
 
 def normalized(speakers):
@@ -122,7 +169,19 @@ def check_ffprobe(path, manifest, report, problems):
     if check.get("ffprobe_profile", True) and actual.get("profile") != PROFILES[expected["codec"]]:
         problems.append(f"ffprobe's profile {actual.get('profile')}, expected {PROFILES[expected['codec']]}")
     known = channel_layouts.FFMPEG.get(actual.get("channel_layout"))
-    if "ffprobe_layout" in check:
+    if "xll_mask_bit" in check:
+        bits = check["xll_mask_bit"] if isinstance(check["xll_mask_bit"], list) else [check["xll_mask_bit"]]
+        wanted = sorted(TABLE_6_22[bit][3] for bit in bits)
+        if ffprobe_channel_names(actual.get("channel_layout")) != wanted:
+            problems.append(f"ffprobe's channel layout {actual.get('channel_layout')}, the channel mask bits {bits} are {wanted} to it")
+        # The analyzer's layout for the same bits, from Table 6-22.
+        speakers = sorted(TABLE_6_22[bit][2] for bit in bits)
+        if sorted(expected["channel_layout"]) != speakers:
+            problems.append(f"the manifest's layout {expected['channel_layout']}, Table 6-22 names the bits {bits} {speakers}")
+        for bit in bits:
+            if TABLE_6_22[bit][4] and len(bits) == 1:
+                print(f"{path.name}: ffprobe names bit {bit} ({TABLE_6_22[bit][1]}) {TABLE_6_22[bit][3]}, {TABLE_6_22[bit][4]}")
+    elif "ffprobe_layout" in check:
         # An explained difference (the reason is in the manifest's skip): the layout ffprobe gives must still be the one explained.
         if actual.get("channel_layout") != check["ffprobe_layout"]:
             problems.append(f"ffprobe's channel layout {actual.get('channel_layout')}, the explained difference says {check['ffprobe_layout']}")
@@ -130,7 +189,7 @@ def check_ffprobe(path, manifest, report, problems):
         problems.append(f"ffprobe's channel layout {actual.get('channel_layout')}, expected {expected['channel_layout']}")
     storage = statistic(report, "Lossless Storage Bit Width")
     if check.get("decode") and check.get("ffprobe_profile", True) and expected["codec"].startswith("DTS-HD Master Audio") and storage is not None:
-        # dca_xll.c: avctx->bits_per_raw_sample = the channel sets' storage bit width.
+        # ffprobe's bits per raw sample is the channel sets' storage bit width.
         if int(actual.get("bits_per_raw_sample") or 0) != mi.leading_number(storage):
             problems.append(f"ffprobe's bits per raw sample {actual.get('bits_per_raw_sample')}, the golden report's storage bit width {storage}")
     packets = [[int(p["pos"]), int(p["size"])] for p in probe.get("packets", [])]
@@ -163,7 +222,11 @@ def check_decode(path, manifest, problems, work):
         # "decode_whole": the packets depend on one another (static fields carried over), so the file is decoded as one.
         source = ["-f", "dts"] if path.suffix == ".dts" else []
         result = subprocess.run(["ffmpeg", "-v", "error", "-err_detect", "crccheck", *source, "-i", str(path), "-f", "null", "-"], capture_output=True, text=True)
-        if result.stderr.strip():
+        if check.get("whole_message"):
+            # The messages the manifest names: it must print the first and not the second (the static fields stay in force past a header whose CRC-16 fails).
+            if check["whole_message"] not in result.stderr or check["whole_not"] in result.stderr:
+                problems.append(f"ffmpeg prints {result.stderr.strip()[:200]!r}, the manifest wants {check['whole_message']!r} and not {check['whole_not']!r}")
+        elif result.stderr.strip():
             problems.append(f"ffmpeg reports errors: {result.stderr.strip().splitlines()[0]}")
         return
     data = path.read_bytes()
@@ -297,7 +360,7 @@ for fixture_name in ("exss-lossless", "exss-bad-crc", "exss-bad-component-sync",
 MEDIAINFO_READS_OTHERWISE["exss-component-header-overrun"] = dict.fromkeys(MIXED, CORE_ONLY.format(why="the lossless component is a sync word and four bytes, which MediaInfo does not take for the component (" + MEASURED + "), where the analyzer reports dts.header-overrun and names the stream from the descriptor"))
 MEDIAINFO_READS_OTHERWISE["exss-assets-overrun"] = dict.fromkeys(MIXED, CORE_ONLY.format(why="it ends the asset where its size says, 60 bytes, and finds no component's sync word in the first 60 bytes, which the analyzer reports as dts.substream-overrun and names the stream from the descriptor (" + MEASURED + ")"))
 MEDIAINFO_READS_OTHERWISE["xbr-bad-crc"] = dict.fromkeys(MIXED, CORE_ONLY.format(why="it checks the XBR frame header's CRC-16 and leaves a component that fails it (" + MEASURED + "), which the analyzer reports as dts.crc-mismatch and reads on"))
-MEDIAINFO_READS_OTHERWISE["exss-misaligned"] = dict.fromkeys(MIXED, "MediaInfo looks for the extension substream right after the core frame, not where 32-bit alignment puts it, and reads this one (" + MEASURED + "), where the analyzer and FFmpeg's decoder (dcadec.c) do not")
+MEDIAINFO_READS_OTHERWISE["exss-misaligned"] = dict.fromkeys(MIXED, "MediaInfo looks for the extension substream right after the core frame, not where 32-bit alignment puts it, and reads this one (" + MEASURED + "), where the analyzer and FFmpeg's decoder do not")
 for fixture_name in ("le16-exss-high-resolution", "xbr-bad-crc"):
     MEDIAINFO_READS_OTHERWISE[fixture_name].pop("bitrate mode")
 MEDIAINFO_READS_OTHERWISE["xll-future-version"] = dict.fromkeys(
@@ -306,26 +369,29 @@ MEDIAINFO_READS_OTHERWISE["xll-future-version"] = dict.fromkeys(
 MEDIAINFO_READS_OTHERWISE["xll-lt-rt"] = {"channel layout": "MediaInfo reads the channel mask of a lossless channel set only where each channel feeds a loudspeaker (File_Dts.cpp, XLL(): "
                                                           "One2OneMapChannels2Speakers), so it gives an Lt/Rt asset no channel layout (measured with MediaInfo 26.01)"}
 MEDIAINFO_READS_OTHERWISE["xll-x-imax-d1"] = dict.fromkeys(
-    ["commercial name", "IMAX feature"], "FFmpeg's dca_xll.c takes 0xF14000D0 and 0xF14000D1 for DTS:X IMAX (it ignores the lowest bit), MediaInfo's Extensions2 only 0xF14000D0, and reads "
+    ["commercial name", "IMAX feature"], "ffprobe takes 0xF14000D0 and 0xF14000D1 for DTS:X IMAX (it ignores the lowest bit), MediaInfo's Extensions2 only 0xF14000D0, and reads "
                                          "0xF14000D1 as DTS:X (File_Dts.cpp: case 0x02000850 and 0xF14000D1 set presence_Extended_X alone)")
 MEDIAINFO_READS_OTHERWISE["xll-x-rejected-set"] = dict.fromkeys(
-    ["commercial name", "objects in the channel layout", "DTS:X feature"], "FFmpeg's dca_xll.c refuses the channel set (a source resolution beyond its storage width) in parse_sub_headers before it looks for the "
+    ["commercial name", "objects in the channel layout", "DTS:X feature"], "ffprobe refuses the channel set (a source resolution beyond its storage width) in its sub-header checks before it looks for the "
     "DTS:X word, and so does the analyzer; MediaInfo's XLL() reads the word after the band data whatever the sets hold (File_Dts.cpp 26.01, XLL() then Extensions2(); the sets are not checked) and reports DTS:X")
 for fixture_name, refusal in (
     ("xll-x-downmix-type-7", "downmix type 7"),
     ("xll-x-storage-width-18", "a storage width of 18 bits, which it does not implement"),
     ("xll-x-no-mask", "a disabled channel mask, which it does not implement"),
-    ("xll-x-segment-samples", "segments of more than 512 samples (parse_common_header; 8.3.1 allows 256 at 48 kHz, and the analyzer reports dts.reserved-value)"),
-    ("xll-x-no-segment-samples", "a segment of no samples (parse_common_header)"),
+    ("xll-x-segment-samples", "segments of more than 512 samples (8.3.1 allows 256 at 48 kHz, and the analyzer reports dts.reserved-value)"),
+    ("xll-x-no-segment-samples", "a segment of no samples"),
 ):
     MEDIAINFO_READS_OTHERWISE[fixture_name] = dict.fromkeys(
-        ["commercial name", "objects in the channel layout", "DTS:X feature"], f"FFmpeg's dca_xll.c refuses {refusal} in the common header or the sub-headers before it looks for the DTS:X word, "
+        ["commercial name", "objects in the channel layout", "DTS:X feature"], f"ffprobe refuses {refusal} in the common header or the sub-headers before it looks for the DTS:X word, "
         "and so does the analyzer; MediaInfo's XLL() reads the word after the band data whatever the header holds (File_Dts.cpp 26.01, XLL() then Extensions2(); SmplInSeg is read with Info_S1 and not checked) and reports DTS:X")
-MEDIAINFO_READS_OTHERWISE["exss-remapping-without-mask"] = {"channel layout": "FFmpeg refuses an asset with speaker remapping sets and no speaker activity mask (dca_exss.c), and the analyzer reports it and gives the "
+MEDIAINFO_READS_OTHERWISE["exss-remapping-without-mask"] = {"channel layout": "FFmpeg refuses an asset with speaker remapping sets and no speaker activity mask, and the analyzer reports it and gives the "
     "core's 2/0; MediaInfo takes the channel layout of a stream with an extension substream only from the asset's speaker activity mask (File_Dts.cpp 26.01, Streams_Fill: HD_SpeakerActivityMask != -1, "
     "set where SpkrMaskEnabled is), which this asset has not, and does not fall back to the core's arrangement (measured with MediaInfo 24.01: no layout)"}
 MEDIAINFO_READS_OTHERWISE["exss-only-static-first-only"] = {"bitrate": "MediaInfo's BitRate_Get(true) adds the substream size HD_size of the last extension substream header it parsed, here a unit without static fields "
     "of 52 bytes, to the frame duration code it kept from the first (39000 bit/s), where the manifest's first unit has 60 bytes (45000 bit/s) (measured with MediaInfo 24.01)"}
+MEDIAINFO_READS_OTHERWISE["exss-static-never-5-1"] = dict.fromkeys(["channels", "channel layout", "samples per frame"],
+    "MediaInfo gives a stream whose extension substream headers never state the static fields, with a lossless asset, no channels and no layout and a frame of 130,560 samples, "
+    "where the analyzer reports the core's two channels and 512 samples (measured with MediaInfo 24.01)")
 MEDIAINFO_READS_OTHERWISE["rate-lossless"] = {"bitrate": MEDIAINFO_READS_OTHERWISE["rate-code"]["bitrate"]}
 for amode in range(10, 16):
     MEDIAINFO_READS_OTHERWISE[f"amode-{amode}"] = {"channel layout": "MediaInfo's speaker positions for the arrangements above 9 differ from Table 5-4's (" + MEASURED + "); the analyzer's rest on the table"}
@@ -383,7 +449,13 @@ def check_mediainfo(path, tally):
     # File_Dts.cpp, Streams_Fill: the DTS:X and IMAX cases add " Objects" to the layout.
     has_x = statistic(report, "HasDtsX") is True or statistic(report, "HasDtsXImax") is True
     tally.compare("objects in the channel layout", str(layout.endswith(" Objects")), str(has_x))
-    tally.compare("channel layout", mi.speakers(layout.removesuffix(" Objects")), mi.normalized(stream["channelLayout"]))
+    if path.stem.startswith(("xll-mask-bit-", "xll-mask-eight-")):
+        # The fixtures that pin the bit order of an XLL channel mask by ffprobe (check_ffprobe): their assets state no speaker activity mask, since Table 7-10's
+        # bits name pairs of speakers and the fixtures set one speaker, and the layout of a stream with an extension substream is not compared with MediaInfo's.
+        tally.skip("channel layout", "the order of an XLL channel mask's bits is pinned by ffprobe on these fixtures; MediaInfo 24.01 gives them no layout, which it takes from the "
+                   "asset's speaker activity mask (Table 7-10, pairs of speakers) that they have none of")
+    else:
+        tally.compare("channel layout", mi.speakers(layout.removesuffix(" Objects")), mi.normalized(stream["channelLayout"]))
     tally.compare("bit depth", audio.get("BitDepth"), str(stream.get("bitsPerSample")))
     if stream["codec"].startswith("DTS-HD Master Audio"):
         # File_Dts.cpp, Streams_Fill: the features "XLL", then "X" and "IMAX" (Extensions2 sets X for both words, IMAX for 0xF14000D0 alone).
@@ -422,7 +494,7 @@ def chunk(report, chunk_id):
 
 
 def check_dtshd(path, manifest, report, problems, tally):
-    """The container: ffprobe's demuxer (dtshddec.c) and MediaInfo (File_Dts.cpp, FileHeader_Parse and Header_Begin) must read the chunks as the golden
+    """The container: ffprobe's demuxer and MediaInfo (File_Dts.cpp, FileHeader_Parse and Header_Begin) must read the chunks as the golden
     report does: the format, FILEINFO's text, the length AUPR-HDR gives, and MediaInfo's frame and sample counts, nominal and maximum bit rates, stream size
     and time code."""
     probe = ffprobe(path, manifest) if manifest["crosscheck"].get("ffprobe") else {}
@@ -440,7 +512,7 @@ def check_dtshd(path, manifest, report, problems, tally):
     number = lambda *names: mi.leading_number(mi.value(presentation, *names))
     frames, per_frame, rate, original, delay = number("Frames"), number("Samples per Frame"), number("Maximum Sampling Frequency"), number("Original Samples"), number("Codec Delay")
     if probe.get("streams"):
-        # dtshddec.c: st->duration = Num_Frames_Total * Samples_Per_Frame_At_Max_Fs, in the time base 1/sample rate.
+        # ffprobe's duration is Num_Frames_Total * Samples_Per_Frame_At_Max_Fs, in the time base 1/sample rate.
         if rate and int(probe["streams"][0].get("sample_rate", 0)) == rate:
             seconds = float(probe["format"].get("duration", 0))
             if abs(seconds - frames * per_frame / rate) > 0.0005:

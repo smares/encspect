@@ -45,6 +45,8 @@ internal sealed partial class BlockReader
     private int _elementIds;
     private bool _hasSbr;
     private bool _hasSbrEvidence;
+    private bool _hasSbrCrcFailure;
+    private bool _lastCceIsIndependent;
     private readonly List<byte> _lastLayout = [];
     private bool _hasLayout;
     private bool _hasPs;
@@ -119,6 +121,7 @@ internal sealed partial class BlockReader
         _elementIds = 0;
         _hasSbr = false;
         _hasSbrEvidence = false;
+        _hasSbrCrcFailure = false;
         _hasPs = false;
         _hasCoupling = false;
         int sce = 0;
@@ -280,7 +283,7 @@ internal sealed partial class BlockReader
             _store.Flags = (_hasSbr ? BlockRecord.BlockHasSbr : 0) | (_hasPs ? BlockRecord.BlockHasPs : 0) | (_hasCoupling ? BlockRecord.BlockHasCoupling : 0) | (_hasSbrEvidence ? BlockRecord.BlockHasSbrEvidence : 0);
         }
 
-        return new BlockResult(true, bits.Original, Packed(), _hasSbr, _hasPs, null, _hasSbrEvidence);
+        return new BlockResult(true, bits.Original, Packed(), _hasSbr, _hasPs, null, _hasSbrEvidence, _hasSbrCrcFailure);
     }
 
     private void CountDamaged()
@@ -395,9 +398,8 @@ internal sealed partial class BlockReader
             ChannelStream(ref bits, n, second, common, 1, "Channel 1", secondStart);
             if (!common && HasBand(second, b => b is 14 or 15))
             {
-                // fdk-aac applies intensity stereo only with a common window (channel.cpp) and its stereo.cpp quotes 4.6.8.2.3 as allowing the
-                // codebooks only there; FFmpeg and faad2 apply it anyway, and so is it counted.
-                Soft("aac.intensity-without-common-window", "intensity stereo bands in a channel pair without a common window, outside what ISO/IEC 14496-3 4.6.8.2.3 allows as fdk-aac's source quotes it, though FFmpeg and faad2 decode them",
+                // 4.6.8.2.3 allows the codebooks only with a common window, as fdk-aac applies them (channel.cpp); FFmpeg and faad2 apply it anyway, and so is it counted.
+                Soft("aac.intensity-without-common-window", "intensity stereo bands in a channel pair without a common window, outside what ISO/IEC 14496-3 4.6.8.2.3 allows (codebooks 14 and 15 only in the second channel of a pair with a common window), though FFmpeg and faad2 decode them",
                     second.SectionStart, second.SectionEnd, "Intensity Stereo Bands");
             }
 
@@ -427,10 +429,8 @@ internal sealed partial class BlockReader
     // The pair's stereo coding (ISO/IEC 14496-3 4.6.8), whether or not it has a common window: intensity stereo is in any band of the
     // second channel with codebook 14 or 15, and mid/side stereo in any band whose ms_used flag is set (ms_mask_present 2 sets every
     // band, and the flags need a common window) where neither channel codes noise substitution (codebook 13) or intensity stereo:
-    // on such a band ms_used says something else, and decoders apply no mid/side there (FFmpeg 6.1.1 apply_mid_side_stereo requires
-    // both band types below NOISE_BT; faad2's ms_decode checks the first channel's noise and the second's intensity stereo, and
-    // fdk-aac's MapMidSideMaskToPnsCorrelation skips only bands where both channels code noise, so they differ on a band where only
-    // one channel does, and FFmpeg's rule is followed). ms_mask_present 3 is reserved
+    // on such a band ms_used says something else, and 4.6.8.1.3 applies no mid/side there (its is_noise takes no channel, and a band
+    // where either channel codes noise counts here). ms_mask_present 3 is reserved
     // and takes precedence.
     private void TallyPair(Ics first, Ics second, bool common, int mask)
     {
@@ -461,8 +461,8 @@ internal sealed partial class BlockReader
                     intensity = true;
                     tally.IntensityBands++;
                     _recorder?.Intensity(second.WindowSequence == 2, second.Offsets[sfb]);
-                    // 4.6.8.2.3: INTENSITY_HCB2 (14) codes out of phase; ms_used inverts the sign, with ms_mask_present 1 only: faad2 and
-                    // fdk-aac (stereo.cpp clears the mid/side flags before intensity stereo) leave mask 2 alone, FFmpeg inverts for it too.
+                    // 4.6.8.2.3: INTENSITY_HCB2 (14) codes out of phase; ms_used inverts the sign, with ms_mask_present 1 only (mask 2
+                    // transmits no ms_used bits); FFmpeg inverts for mask 2 too.
                     if ((book == 14) != (flagged && mask == 1))
                     {
                         tally.IntensityOutOfPhase++;
@@ -580,6 +580,41 @@ internal sealed partial class BlockReader
                 _windowFlagged = true;
                 Soft("aac.window-slopes-differ", "a window sequence whose left slope differs from the right slope of the window before it in the same channel stream, as a long window followed by eight short ones does: ISO/IEC 14496-3 4.6.11.3.1 lists such transitions as possible and not as meaningful",
                     ics.SequenceAt, ics.SequenceAt + 2, "Window Sequence");
+            }
+        }
+
+        if (_lastChannelElement == 3)
+        {
+            // The LFE element's restrictions (4.5.2.1.3.1): sine window, only long windows, the lowest 12 lines, no TNS and no prediction.
+            var broken = new List<string>(5);
+            if (ics.WindowShape != 0)
+            {
+                broken.Add("a Kaiser-Bessel derived window");
+            }
+
+            if (ics.WindowSequence != 0)
+            {
+                broken.Add("a window sequence but only long");
+            }
+
+            if (ics.LastLine > 12)
+            {
+                broken.Add($"coefficients above the lowest 12 (to line {ics.LastLine - 1})");
+            }
+
+            if (tns)
+            {
+                broken.Add("TNS data");
+            }
+
+            if (ics.Predictor || ics.Ltp)
+            {
+                broken.Add("prediction");
+            }
+
+            if (broken.Count > 0)
+            {
+                Soft("aac.lfe-restrictions", $"an LFE channel stream with {string.Join(", ", broken)}, which 4.5.2.1.3.1 does not allow in an LFE element", ics.SequenceAt, ics.SequenceAt + 2, "Window Sequence");
             }
         }
 
@@ -942,7 +977,7 @@ internal sealed partial class BlockReader
             _cuts.Add(new BlockCut(CutKind.ScaleFactors, start, length, -1));
             if (outOfRange)
             {
-                Soft("aac.scalefactor-out-of-range", "a scalefactor outside 0 to 255, for which ffmpeg's decoder rejects the access unit", start, start + length,
+                Soft("aac.scalefactor-out-of-range", "a scalefactor outside 0 to 255 (4.6.2.3.2), for which ffmpeg's decoder rejects the access unit", start, start + length,
                     "Scale Factor Data");
             }
         }
@@ -997,7 +1032,7 @@ internal sealed partial class BlockReader
         }
     }
 
-    // tns_data (ISO/IEC 14496-3 4.4.2): per window, up to three filters (one for each short window),
+    // tns_data (ISO/IEC 14496-3 4.4.2.7, Table 4.54): per window, up to three filters (one for each short window),
     // each with its length in bands, order, direction and coefficients (4.6.9). Returns the filters.
     private int TnsData(ref AacBits bits, Node? parent, Ics ics)
     {
@@ -1005,9 +1040,8 @@ internal sealed partial class BlockReader
         int start = bits.Original;
         bool eight = ics.WindowSequence == 2;
         int windows = eight ? 8 : 1;
-        // TNS_MAX_ORDER: 12 for long windows of LC and SSR and 20 for Main, as ffmpeg checks; for LTP
-        // the references differ (ffmpeg 12, faad2 and fdk-aac 20), so only orders above 20 count.
-        int maxOrder = eight ? 7 : _setup.ObjectType is 1 or 4 ? 20 : 12;
+        // TNS_MAX_ORDER (4.6.9.3, Table 4.156): 20 for AAC Main only, 12 for every other object type that uses TNS (LTP included), 7 for eight short windows.
+        int maxOrder = eight ? 7 : _setup.ObjectType == 1 ? 20 : 12;
         int total = 0;
         bool tooHigh = false;
         for (int w = 0; w < windows; w++)
@@ -1440,7 +1474,7 @@ internal sealed partial class BlockReader
         }
     }
 
-    // One TNS filter (4.4.2.11): its coefficients are read as coded, up to the 20 a slot holds; the decoder takes the filter's range from the length and the ones before it.
+    // One TNS filter (4.4.2.7, Table 4.54): its coefficients are read as coded, up to the 20 a slot holds; the decoder takes the filter's range from the length and the ones before it.
     private void StoreFilter(ref AacBits bits, Ics ics, int window, int length, int order, bool downward, int resolution, int compress, int coefficientBits)
     {
         Span<int> record = _store!.At(ics.Slot);
@@ -1553,9 +1587,9 @@ internal readonly record struct ElementSpan(int Id, int Start, int End, int Seco
 // What reading a block came to: whether it was read to its end without error, the bit after its
 // END and alignment (or where reading stopped), its elements packed (count in bits 24 to 27, up to
 // eight 3-bit IDs below), whether it holds SBR data and the PS extension, and the error.
-// HasSbr: the block holds an SBR payload; HasSbrEvidence: one that follows a channel element, which decoders take for SBR whether or not
-// they can read it (BlockReader.TallySbr).
-internal readonly record struct BlockResult(bool Ok, int End, int Elements, bool HasSbr, bool HasPs, BlockError? Error, bool HasSbrEvidence = false);
+// HasSbr: the block holds an SBR payload; HasSbrEvidence: any payload (1.6.5.2 item 1), whether or not
+// it can be read (BlockReader.TallySbr).
+internal readonly record struct BlockResult(bool Ok, int End, int Elements, bool HasSbr, bool HasPs, BlockError? Error, bool HasSbrEvidence = false, bool HasSbrCrcFailure = false);
 
 // Something a block breaks that stops its reading, with the node it happened in where nodes were
 // built; ToEnd says the node runs to the end of the data.
