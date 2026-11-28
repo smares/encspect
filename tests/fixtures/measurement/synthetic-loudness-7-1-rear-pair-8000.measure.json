@@ -532,7 +532,30 @@
         },
         "stated": null
       },
-      "nyquistEdges": []
+      "nyquistEdges": [],
+      "replicatedBands": {
+        "framesUsed": 6,
+        "isFound": false,
+        "reason": "tooFewFrames",
+        "stretches": [],
+        "bands": {
+          "bandRows": 128,
+          "stepRows": 32,
+          "startRows": [128, 160, 192, 224, 256, 288, 320, 352],
+          "offsets": {
+            "unit": "Hz",
+            "values": [0, 1000, 1000, 1000, 1000, 1000, 1000, 1000]
+          },
+          "shares": {
+            "unit": "%",
+            "valuesPerUnit": 10,
+            "values": [null, null, null, null, null, null, null, null]
+          },
+          "framesWithSignal": [0, 0, 0, 0, 0, 0, 0, 0],
+          "isPeriodic": [false, false, false, false, false, false, false, false],
+          "passes": [false, false, false, false, false, false, false, false]
+        }
+      }
     },
     "levels": {
       "format": "integer",

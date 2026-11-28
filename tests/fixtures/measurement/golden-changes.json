@@ -14,21 +14,14 @@
     "tests/fixtures/truehd/",
     "tests/fixtures/wavpack/"
   ],
-  "reason": "Nyquist edge (0.5 item 14): every measurement golden gains spectrum.nyquistEdges (an array, empty where none is found), and spectrum.isNyquistEdgeSearched where the sample rate is under 8,000 Hz; no existing figure changes. The same keys are in the goldens of the other formats' folders, which this one file covers.",
+  "reason": "Replicated bands (0.5 item 2, Step 9 of spectral-analysis.md): every measurement golden gains spectrum.replicatedBands (the figure with its grid bands and stretches, or why none is found); no existing figure changes. The same key is in the goldens of the other formats' folders, which this one file covers. The goldens were regenerated on main after the Nyquist edge change.",
   "added": [
     {
       "scope": "measurement",
       "path": [
         "spectrum"
       ],
-      "key": "nyquistEdges"
-    },
-    {
-      "scope": "measurement",
-      "path": [
-        "spectrum"
-      ],
-      "key": "isNyquistEdgeSearched"
+      "key": "replicatedBands"
     }
   ]
 }

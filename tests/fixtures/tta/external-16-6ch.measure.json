@@ -337,7 +337,39 @@
       },
       "midSide": null,
       "coherence": null,
-      "nyquistEdges": []
+      "nyquistEdges": [],
+      "replicatedBands": {
+        "framesUsed": 24,
+        "isFound": false,
+        "reason": "notMatching",
+        "rangeFrequency": {
+          "value": 10896,
+          "unit": "Hz"
+        },
+        "topBand": {
+          "value": 12.5,
+          "unit": "%",
+          "isPeriodic": false
+        },
+        "stretches": [],
+        "bands": {
+          "bandRows": 46,
+          "stepRows": 11,
+          "startRows": [46, 57, 68, 79, 90, 101, 112, 123, 134, 145, 156, 167, 178, 189, 200, 211, 222, 233, 244, 255, 266, 277, 288, 299, 310, 321, 332, 343, 354, 365, 376, 387, 398, 409, 420, 431, 442, 453],
+          "offsets": {
+            "unit": "Hz",
+            "values": [0, 991, 1400, 1184, 1184, 1184, 1184, 1206, 1873, 1873, 991, 991, 991, 991, 991, 991, 991, 3445, 991, 991, 991, 1055, 991, 2885, 991, 2885, 4414, 991, 1809, 1809, 7709, 3381, 1572, 991, 991, 5663, 991, 991]
+          },
+          "shares": {
+            "unit": "%",
+            "valuesPerUnit": 10,
+            "values": [null, 0, 111, 111, 111, 111, 111, 385, 125, 125, 0, 0, 0, 0, 0, 0, 0, 125, 0, 0, 0, 125, 0, 125, 0, 125, 125, 0, 125, 125, 125, 125, 125, 0, 0, 125, 125, 125]
+          },
+          "framesWithSignal": [0, 9, 9, 9, 9, 9, 9, 13, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8],
+          "isPeriodic": [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false],
+          "passes": [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
+        }
+      }
     },
     "levels": {
       "format": "integer",

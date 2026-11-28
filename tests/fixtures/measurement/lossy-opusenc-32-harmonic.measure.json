@@ -1,0 +1,536 @@
+{
+  "measurements": {
+    "status": "complete",
+    "samples": 192000,
+    "firstPosition": 0,
+    "lostSamples": 0,
+    "gaps": 0,
+    "sampleRate": 48000,
+    "channels": 2,
+    "channelsMeasured": 2,
+    "channelLayout": ["front left", "front right"],
+    "spectrum": {
+      "fftSize": 4096,
+      "frames": 92,
+      "rowCount": 512,
+      "binsPerRow": 4,
+      "rows": {
+        "unit": "dB",
+        "valuesPerUnit": 10,
+        "combined": "sha256:ef43cc689ad85d92a1eed340c6aee32c71454d3e7b997fbfa178bad2f61aa7f7",
+        "perChannel": ["sha256:8799ea74cea5c71621fa8d1c141578c7ab379e307b35bc7ec97dfb7b67c8e503", "sha256:225c3cc2fe33ff10cdc7e42e62888c33a1252268cbf59ff4da2a53d2e6528dbe"]
+      },
+      "cutoff": {
+        "isFound": false,
+        "stepFrequency": {
+          "value": 20156,
+          "unit": "Hz"
+        },
+        "step": {
+          "value": 22,
+          "unit": "dB"
+        },
+        "framesShowing": 92,
+        "framesWithSignal": 92
+      },
+      "channelCutoffs": [
+        {
+          "isFound": false,
+          "stepFrequency": {
+            "value": 20156,
+            "unit": "Hz"
+          },
+          "step": {
+            "value": 22,
+            "unit": "dB"
+          },
+          "framesShowing": 92,
+          "framesWithSignal": 92
+        },
+        {
+          "isFound": false,
+          "stepFrequency": {
+            "value": 20156,
+            "unit": "Hz"
+          },
+          "step": {
+            "value": 22.1,
+            "unit": "dB"
+          },
+          "framesShowing": 92,
+          "framesWithSignal": 92
+        }
+      ],
+      "bandwidth": {
+        "isFound": true,
+        "frequency": {
+          "value": 20063,
+          "unit": "Hz"
+        },
+        "floor": {
+          "value": -105.7,
+          "unit": "dB"
+        }
+      },
+      "channelBandwidths": [
+        {
+          "isFound": true,
+          "frequency": {
+            "value": 20063,
+            "unit": "Hz"
+          },
+          "floor": {
+            "value": -105.7,
+            "unit": "dB"
+          }
+        },
+        {
+          "isFound": true,
+          "frequency": {
+            "value": 20063,
+            "unit": "Hz"
+          },
+          "floor": {
+            "value": -105.8,
+            "unit": "dB"
+          }
+        }
+      ],
+      "slope": {
+        "isFound": false,
+        "fromFrequency": {
+          "value": 0,
+          "unit": "Hz"
+        },
+        "toFrequency": {
+          "value": 0,
+          "unit": "Hz"
+        },
+        "fall": {
+          "value": 0,
+          "unit": "dB"
+        },
+        "topStep": {
+          "value": -0.1,
+          "unit": "dB"
+        },
+        "slope": {
+          "value": 0,
+          "unit": "dB/kHz"
+        }
+      },
+      "channelSlopes": [
+        {
+          "isFound": false,
+          "fromFrequency": {
+            "value": 0,
+            "unit": "Hz"
+          },
+          "toFrequency": {
+            "value": 0,
+            "unit": "Hz"
+          },
+          "fall": {
+            "value": 0,
+            "unit": "dB"
+          },
+          "topStep": {
+            "value": -0.1,
+            "unit": "dB"
+          },
+          "slope": {
+            "value": 0,
+            "unit": "dB/kHz"
+          }
+        },
+        {
+          "isFound": false,
+          "fromFrequency": {
+            "value": 0,
+            "unit": "Hz"
+          },
+          "toFrequency": {
+            "value": 0,
+            "unit": "Hz"
+          },
+          "fall": {
+            "value": 0,
+            "unit": "dB"
+          },
+          "topStep": {
+            "value": -0.1,
+            "unit": "dB"
+          },
+          "slope": {
+            "value": 0,
+            "unit": "dB/kHz"
+          }
+        }
+      ],
+      "partialCutoff": {
+        "isFound": false,
+        "frequency": {
+          "value": 0,
+          "unit": "Hz"
+        },
+        "framesShowing": 0,
+        "framesWithSignal": 92
+      },
+      "holes": {
+        "holeCells": 34,
+        "cellsWithSignal": 35512,
+        "share": {
+          "value": 0.1,
+          "unit": "%"
+        },
+        "fromFrequency": {
+          "value": 1969,
+          "unit": "Hz"
+        },
+        "toFrequency": {
+          "value": 20063,
+          "unit": "Hz"
+        },
+        "rowShares": {
+          "unit": "%",
+          "valuesPerUnit": 10,
+          "values": "sha256:c546de5cdfbb84862803ba99be66391d145688a5ff267c1c3fe1a2736274d4c3"
+        }
+      },
+      "midSide": {
+        "leftChannel": 0,
+        "rightChannel": 1,
+        "rows": {
+          "unit": "dB",
+          "valuesPerUnit": 10,
+          "mid": "sha256:b345a9b101094b8230185247346810a083da07068627a348c2ea29d701b72bde",
+          "side": "sha256:780b1d0559e546567f46ec15dd5f3f56e19d810c5a5904753aa0e3ab64a03687"
+        },
+        "midCutoff": {
+          "isFound": false,
+          "stepFrequency": {
+            "value": 20156,
+            "unit": "Hz"
+          },
+          "step": {
+            "value": 24.4,
+            "unit": "dB"
+          },
+          "framesShowing": 92,
+          "framesWithSignal": 92
+        },
+        "sideCutoff": {
+          "isFound": true,
+          "frequency": {
+            "value": 15797,
+            "unit": "Hz"
+          },
+          "transitionStart": {
+            "value": 15656,
+            "unit": "Hz"
+          },
+          "stepFrequency": {
+            "value": 15797,
+            "unit": "Hz"
+          },
+          "step": {
+            "value": 26.1,
+            "unit": "dB"
+          },
+          "framesShowing": 59,
+          "framesWithSignal": 62
+        },
+        "midHoles": {
+          "holeCells": 273,
+          "cellsWithSignal": 31987,
+          "share": {
+            "value": 0.9,
+            "unit": "%"
+          },
+          "fromFrequency": {
+            "value": 1969,
+            "unit": "Hz"
+          },
+          "toFrequency": {
+            "value": 20109,
+            "unit": "Hz"
+          },
+          "rowShares": {
+            "unit": "%",
+            "valuesPerUnit": 10,
+            "values": "sha256:a75c7be9f6ae448cb355835875c3ab2181c94821ceda2d4a6bad9c7166ffb115"
+          }
+        },
+        "sideHoles": {
+          "holeCells": 219,
+          "cellsWithSignal": 23203,
+          "share": {
+            "value": 0.9,
+            "unit": "%"
+          },
+          "fromFrequency": {
+            "value": 1969,
+            "unit": "Hz"
+          },
+          "toFrequency": {
+            "value": 15797,
+            "unit": "Hz"
+          },
+          "rowShares": {
+            "unit": "%",
+            "valuesPerUnit": 10,
+            "values": "sha256:9b93e2e8e42cb32356e845106f1d4a678a968e0b7f08fa99fc89ecc4b0167d48"
+          }
+        }
+      },
+      "coherence": {
+        "leftChannel": 0,
+        "rightChannel": 1,
+        "frames": 92,
+        "isFound": true,
+        "fromFrequency": {
+          "value": 15703,
+          "unit": "Hz"
+        },
+        "toFrequency": {
+          "value": 20063,
+          "unit": "Hz"
+        },
+        "framesShowing": 75,
+        "framesWithSignal": 92,
+        "topBand": {
+          "value": 97.4,
+          "unit": "%"
+        },
+        "rows": {
+          "unit": "%",
+          "valuesPerUnit": 10,
+          "values": "sha256:3c0b2a96771aa7fbe6b4b91b68106b6c856d7347f545db496f8677b4db373a31"
+        },
+        "shares": {
+          "unit": "%",
+          "valuesPerUnit": 10,
+          "values": "sha256:f7109fb9dc2058e124233aabcacb34bd471b14e89f1bad44b7476410d3ab6325"
+        },
+        "stated": null
+      },
+      "nyquistEdges": [],
+      "replicatedBands": {
+        "framesUsed": 46,
+        "isFound": false,
+        "reason": "notMatching",
+        "rangeFrequency": {
+          "value": 20063,
+          "unit": "Hz"
+        },
+        "topBand": {
+          "value": 76.5,
+          "unit": "%",
+          "isPeriodic": false
+        },
+        "stretches": [],
+        "bands": {
+          "bandRows": 21,
+          "stepRows": 5,
+          "startRows": [21, 26, 31, 36, 41, 46, 51, 56, 61, 66, 71, 76, 81, 86, 91, 96, 101, 106, 111, 116, 121, 126, 131, 136, 141, 146, 151, 156, 161, 166, 171, 176, 181, 186, 191, 196, 201, 206, 211, 216, 221, 226, 231, 236, 241, 246, 251, 256, 261, 266, 271, 276, 281, 286, 291, 296, 301, 306, 311, 316, 321, 326, 331, 336, 341, 346, 351, 356, 361, 366, 371, 376, 381, 386, 391, 396, 401, 406, 411, 416, 421, 426, 431, 436, 441, 446, 451, 456, 461, 466, 471, 476, 481],
+          "offsets": {
+            "unit": "Hz",
+            "values": [0, 1031, 1172, 1547, 1453, 1219, 1219, 1172, 1219, 1219, 1734, 3516, 3516, 3516, 3516, 3328, 3516, 3516, 3516, 3516, 3516, 3516, 3516, 3516, 3938, 1734, 3516, 3938, 3516, 1734, 1734, 3516, 3938, 3938, 4172, 4172, 4172, 4172, 4172, 3938, 3938, 3516, 3516, 3516, 3516, 3516, 5063, 4688, 8391, 11203, 8625, 3516, 7922, 7922, 7688, 3516, 3516, 12328, 3938, 6000, 1172, 8203, 8016, 8016, 8016, 12188, 12188, 12188, 12188, 8016, 12188, 8016, 1969, 1969, 8016, 8016, 8016, 8016, 8016, 6469, 1734, 14156, 984, 984, 984, 984, 984, 984, 984, 984, 984, 984, 984]
+          },
+          "shares": {
+            "unit": "%",
+            "valuesPerUnit": 10,
+            "values": [null, 429, 400, 500, 500, 429, 429, 429, 429, 500, 833, 1000, 833, 800, 833, 714, 714, 714, 714, 1000, 1000, 833, 800, 625, 667, 714, 714, 750, 1000, 800, 714, 714, 750, 750, 750, 750, 750, 750, 750, 750, 750, 714, 750, 636, 538, 357, 417, 375, 412, 500, 538, 500, 700, 636, 500, 429, 429, 438, 421, 381, 313, 385, 500, 636, 750, 818, 750, 727, 727, 545, 500, 583, 636, 636, 750, 692, 733, 765, 412, 300, 211, 250, null, null, null, null, null, null, null, null, null, null, null]
+          },
+          "framesWithSignal": [0, 7, 5, 6, 6, 7, 7, 7, 7, 6, 6, 5, 6, 5, 6, 7, 7, 7, 7, 5, 5, 6, 5, 8, 9, 7, 7, 8, 4, 5, 7, 7, 8, 8, 8, 8, 8, 8, 8, 8, 8, 7, 8, 11, 13, 14, 12, 16, 17, 16, 13, 10, 10, 11, 14, 14, 14, 16, 19, 21, 16, 13, 10, 11, 12, 11, 12, 11, 11, 11, 14, 12, 11, 11, 12, 13, 15, 17, 17, 20, 19, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          "isPeriodic": [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false],
+          "passes": [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
+        }
+      }
+    },
+    "levels": {
+      "format": "integer",
+      "bitsPerSample": 16,
+      "samplePeak": {
+        "value": -12.5,
+        "unit": "dBFS",
+        "perChannel": [-12.6, -12.5]
+      },
+      "rms": {
+        "value": -21,
+        "unit": "dBFS",
+        "perChannel": [-21, -21]
+      },
+      "dcOffset": {
+        "value": 0.019442,
+        "unit": "%",
+        "perChannel": [-0.000828, 0.019442]
+      },
+      "dcOffsetLevel": {
+        "value": -74.2,
+        "unit": "dBFS",
+        "perChannel": [-101.6, -74.2]
+      },
+      "clipping": {
+        "minimumRunLength": 3,
+        "bitsInUse": 16,
+        "runs": 0,
+        "samples": 0,
+        "longestRun": 0,
+        "perChannel": [
+          {
+            "runs": 0,
+            "samples": 0,
+            "longestRun": 0
+          },
+          {
+            "runs": 0,
+            "samples": 0,
+            "longestRun": 0
+          }
+        ]
+      },
+      "digitalSilence": {
+        "minimumLength": 480,
+        "stretches": 0,
+        "samples": 0,
+        "longestStretch": 0,
+        "atStart": 0,
+        "atEnd": 0,
+        "perChannel": [
+          {
+            "stretches": 0,
+            "samples": 0,
+            "longestStretch": 0,
+            "atStart": 0,
+            "atEnd": 0
+          },
+          {
+            "stretches": 0,
+            "samples": 0,
+            "longestStretch": 0,
+            "atStart": 0,
+            "atEnd": 0
+          }
+        ]
+      },
+      "zeroSamples": {
+        "value": 0,
+        "unit": "samples",
+        "perChannel": [10, 19]
+      },
+      "bitDepth": {
+        "lowBitsUnused": 0,
+        "highestMagnitude": 7732,
+        "perChannel": [
+          {
+            "lowBitsUnused": 0,
+            "highestMagnitude": 7700
+          },
+          {
+            "lowBitsUnused": 0,
+            "highestMagnitude": 7732
+          }
+        ]
+      },
+      "lowBitsPerSpan": {
+        "spanLength": 32,
+        "spans": 12000,
+        "silentSpans": 0,
+        "thinSpans": 0,
+        "shortSpans": 0,
+        "distribution": [
+          {
+            "lowBitsUnused": 0,
+            "spans": 12000
+          }
+        ],
+        "spansAboveLowBitsUnused": {
+          "count": 0,
+          "of": 12000,
+          "unit": "spans",
+          "percent": 0
+        },
+        "changes": {
+          "count": 0,
+          "moments": 0
+        },
+        "grid": {
+          "samples": null,
+          "momentsOnGrid": 0,
+          "moments": 0
+        },
+        "channelsWithEqualLowBitsUnused": {
+          "count": 6000,
+          "of": 6000,
+          "unit": "times",
+          "percent": 100
+        }
+      }
+    },
+    "loudness": {
+      "channelWeights": [1, 1],
+      "integratedLoudness": {
+        "value": -18.3,
+        "unit": "LUFS"
+      },
+      "loudnessRange": {
+        "value": 0,
+        "unit": "LU",
+        "low": {
+          "value": -18.3,
+          "unit": "LUFS"
+        },
+        "high": {
+          "value": -18.2,
+          "unit": "LUFS"
+        }
+      },
+      "maximumMomentaryLoudness": {
+        "value": -18.1,
+        "unit": "LUFS"
+      },
+      "maximumShortTermLoudness": {
+        "value": -18.2,
+        "unit": "LUFS"
+      },
+      "gatingBlocks": {
+        "total": 37,
+        "aboveAbsoluteGate": 37,
+        "aboveRelativeGate": 37
+      },
+      "shortTerm": {
+        "unit": "LUFS",
+        "stepsPerPoint": 1,
+        "x": [3, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 4],
+        "values": [-18.3, -18.3, -18.3, -18.3, -18.3, -18.2, -18.2, -18.3, -18.3, -18.3, -18.3]
+      }
+    },
+    "truePeak": {
+      "oversampling": 4,
+      "maximumTruePeakLevel": {
+        "value": -12.5,
+        "unit": "dBTP",
+        "perChannel": [-12.6, -12.5]
+      }
+    },
+    "spectrogram": {
+      "columns": 94,
+      "rows": 512,
+      "hopsPerColumn": 1,
+      "hopSamples": 2048,
+      "unit": "dB",
+      "valueOffset": 200,
+      "noData": 0,
+      "power": "sha256:d3b4e19cdfdf656d1b0ce24d4e68f9f6d1d66db47775d1727c8cf9cbf0b152fc"
+    },
+    "waveform": {
+      "columns": 94,
+      "channels": 2,
+      "unit": "16-bit sample codes",
+      "minimum": "sha256:bbf47b027e463fa1bf06734ae8711a461fef62b7f8931f6402cd7279bd67b04c",
+      "maximum": "sha256:ace4626e05d7e7783bc1f08506caedc1f0f3b1b83f70cfee5fec2d42b42f7888"
+    }
+  },
+  "findings": []
+}

@@ -272,7 +272,39 @@
         },
         "stated": null
       },
-      "nyquistEdges": []
+      "nyquistEdges": [],
+      "replicatedBands": {
+        "framesUsed": 10,
+        "isFound": false,
+        "reason": "notMatching",
+        "rangeFrequency": {
+          "value": 21792,
+          "unit": "Hz"
+        },
+        "topBand": {
+          "value": 20,
+          "unit": "%",
+          "isPeriodic": false
+        },
+        "stretches": [],
+        "bands": {
+          "bandRows": 23,
+          "stepRows": 5,
+          "startRows": [23, 28, 33, 38, 43, 48, 53, 58, 63, 68, 73, 78, 83, 88, 93, 98, 103, 108, 113, 118, 123, 128, 133, 138, 143, 148, 153, 158, 163, 168, 173, 178, 183, 188, 193, 198, 203, 208, 213, 218, 223, 228, 233, 238, 243, 248, 253, 258, 263, 268, 273, 278, 283, 288, 293, 298, 303, 308, 313, 318, 323, 328, 333, 338, 343, 348, 353, 358, 363, 368, 373, 378, 383, 388, 393, 398, 403, 408, 413, 418, 423, 428, 433, 438, 443, 448, 453, 458, 463, 468, 473, 478, 483],
+          "offsets": {
+            "unit": "Hz",
+            "values": [0, 1163, 1163, 991, 991, 991, 1077, 1077, 2412, 1421, 1120, 1120, 1120, 3704, 2067, 1034, 1077, 3058, 3058, 3058, 2713, 991, 991, 3962, 3962, 991, 6072, 6072, 2369, 3531, 3833, 3531, 2584, 1163, 3359, 3058, 2283, 3015, 3015, 1249, 3015, 4048, 2929, 2024, 1292, 3876, 1292, 1723, 1335, 1680, 4350, 5168, 5168, 1249, 4737, 2067, 6245, 8484, 2541, 8958, 1077, 4177, 6977, 5039, 1464, 11456, 12877, 11154, 11154, 1809, 1421, 9690, 2369, 4996, 2326, 2326, 2326, 3015, 3015, 7623, 1249, 11025, 3316, 17054, 2067, 13652, 7235, 3575, 5771, 4436, 1852, 4953, 4436]
+          },
+          "shares": {
+            "unit": "%",
+            "valuesPerUnit": 10,
+            "values": [null, 200, 100, 0, 0, 100, 100, 100, 200, 100, 200, 200, 100, 200, 100, 100, 111, 200, 200, 200, 200, 100, 100, 200, 200, 100, 300, 300, 200, 200, 200, 200, 200, 200, 222, 200, 100, 200, 100, 100, 200, 200, 200, 200, 100, 200, 100, 200, 100, 100, 200, 200, 222, 111, 200, 100, 300, 200, 300, 200, 100, 200, 200, 300, 100, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 333, 300, 200, 222, 222, 222, 222, 200, 300, 200, 200, 200, 200, 200, 200, 200, 200, 200]
+          },
+          "framesWithSignal": [0, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 9, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 9, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 9, 9, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 9, 10, 10, 9, 9, 9, 9, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10],
+          "isPeriodic": [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false],
+          "passes": [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
+        }
+      }
     },
     "levels": {
       "format": "integer",

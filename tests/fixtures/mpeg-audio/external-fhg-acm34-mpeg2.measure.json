@@ -344,7 +344,39 @@
           "difference": null
         }
       },
-      "nyquistEdges": []
+      "nyquistEdges": [],
+      "replicatedBands": {
+        "framesUsed": 22,
+        "isFound": false,
+        "reason": "notMatching",
+        "rangeFrequency": {
+          "value": 10508,
+          "unit": "Hz"
+        },
+        "topBand": {
+          "value": 22.2,
+          "unit": "%",
+          "isPeriodic": false
+        },
+        "stretches": [],
+        "bands": {
+          "bandRows": 46,
+          "stepRows": 11,
+          "startRows": [46, 57, 68, 79, 90, 101, 112, 123, 134, 145, 156, 167, 178, 189, 200, 211, 222, 233, 244, 255, 266, 277, 288, 299, 310, 321, 332, 343, 354, 365, 376, 387, 398, 409, 420, 431, 442, 453],
+          "offsets": {
+            "unit": "Hz",
+            "values": [0, 991, 991, 1680, 1077, 991, 1249, 1249, 1270, 1206, 1206, 1034, 1034, 1034, 1034, 1593, 1141, 1163, 1314, 1464, 1120, 4953, 1120, 1206, 1055, 1206, 1206, 1593, 1593, 1184, 1184, 991, 6891, 1680, 8204, 2455, 7192, 1055]
+          },
+          "shares": {
+            "unit": "%",
+            "valuesPerUnit": 10,
+            "values": [null, 0, 0, 83, 91, 0, 100, 100, 100, 100, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 83, 167, 83, 83, 83, 83, 83, 167, 167, 83, 91, 167, 250, 167, 250, 111, 222, 111]
+          },
+          "framesWithSignal": [0, 12, 12, 12, 11, 11, 10, 10, 10, 10, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 11, 12, 12, 12, 12, 9, 9, 9],
+          "isPeriodic": [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false],
+          "passes": [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
+        }
+      }
     },
     "levels": {
       "format": "float32",
