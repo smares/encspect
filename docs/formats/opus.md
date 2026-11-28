@@ -41,6 +41,7 @@ Opus in [Ogg](ogg.md) (RFC 6716, RFC 7845), in [Matroska](matroska.md) and in [M
 - **Block Sizes** (the CELT frames that use one long transform and those that split it into short blocks, as Vorbis words it: entries "Long" and "Short"; series "Block Sizes", per packet) and **Stereo Coding** (each stereo CELT frame once, as MPEG and AAC name the codings: "Left/right stereo" for dual stereo, "Mid/side stereo", "Intensity stereo" for intensity stereo over left and right, "Mid/side and intensity stereo"; series "Stereo Coding"), from the entropy pass;
 - **Intensity Stereo Bound** (the lowest and highest hertz from which a CELT frame codes intensity stereo, and the series "Intensity Stereo Bound", per packet: the lowest bound of the packet's frames, 21 bands of 5 ms frames mapped to hertz as 200 Hz per bin);
   - The host reads the series by the quantity `SeriesQuantities.IntensityStereoBound` and, with `--measure`, sets its median beside the start of the inter-channel coherence of the decoded audio as figures ([cli.md](../cli.md)).
+- **Replicated bands:** with `--measure`, the figure of the decoded audio's repeated fine structure ([the design](../design/spectral-analysis.md#as-built-step-9), [cli.md](../cli.md)) is reported, but it does not detect CELT's folding (see Not covered): no Opus file of Encspect's tests reads found, the 4 s harmonic files of 16 and 32 kbit/s included. The 1.5 s files also hold too few frames (10 are needed, 20 to pass).
 - **Frames With Redundancy** (frames that end with a redundant CELT frame that bridges a mode change, RFC 6716 section 4.5.1) and the SILK frames read.
 
 ## Channel layout
@@ -73,6 +74,7 @@ From mapping family 0 or 1, in the Vorbis channel order, with the speakers named
 
 - Families this analyzer does not know: the table is read and reported, and the decoder runs only where its channel mapping is one it can apply.
 - Packet loss concealment of lost frames and in-band forward error correction (the LBRR frames of SILK are read and dropped): a lost or empty frame resets the decoder instead (see Gaps and empty frames).
+- CELT folding as a replicated band: not detected. CELT normalizes and spreads the folded band, so its fine structure correlates too weakly with the source for the replicated-bands figure: 0 of 42 Opus files with CELT frames read found, `external-opusenc-16-harmonic` and `-32-harmonic` included ([the design](../design/spectral-analysis.md#amendments-after-the-review-2026-11-27)). Detecting it by the band energies folding preserves is queued ([plan](../plan.md#after-05)).
 - The deep PLC, OSCE and DRED extensions of libopus 1.5, which are off in its default build, and the fixed-point decoder.
 - After an empty frame or a gap, the decoded state differs from libopus's concealed state for about 1,920 samples after the withheld 80 ms (up to 1.9 x 10^-3 of full scale), which are measured.
 
