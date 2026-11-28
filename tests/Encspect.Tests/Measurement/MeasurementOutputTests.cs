@@ -138,7 +138,7 @@ public class MeasurementOutputTests
         Assert.Equal(CommandLine.Success, inline);
         Assert.Contains("Spectral Cutoff:", inlineKinds);
         Assert.Equal(CommandLine.UsageError, unknown);
-        Assert.Contains("Unknown measurement: timbre. Measurements: spectrum, levels, loudness, true-peak.", errors);
+        Assert.Contains("Unknown measurement: timbre. Measurements: spectrum, levels, loudness, true-peak, replicated-bands.", errors);
     }
 
     [Fact]
@@ -364,7 +364,7 @@ public class MeasurementOutputTests
         string[] header = lines[0].Split(',');
         string[] row = lines[1].Split(',');
         int cutoff = Array.IndexOf(header, "Spectral Cutoff (Hz)");
-        Assert.Equal(["Spectral Bandwidth (Hz)", "Nyquist Edge Rate (Hz)", "Spectral Slope (dB/kHz)", "Partial Cutoff (Hz)", "Side Cutoff (Hz)", "Inter-Channel Coherence From (Hz)", "Spectral Holes (%)"], header[(cutoff + 1)..(cutoff + 8)]);
+        Assert.Equal(["Spectral Bandwidth (Hz)", "Nyquist Edge Rate (Hz)", "Spectral Slope (dB/kHz)", "Partial Cutoff (Hz)", "Side Cutoff (Hz)", "Inter-Channel Coherence From (Hz)", "Replicated Bands From (Hz)", "Spectral Holes (%)"], header[(cutoff + 1)..(cutoff + 8)]);
 
         // Quoted fields before the figures hold commas, so the columns are counted from the end.
         string FromEnd(string column) => row[row.Length - (header.Length - Array.IndexOf(header, column))];
