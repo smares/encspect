@@ -168,7 +168,39 @@
       },
       "midSide": null,
       "coherence": null,
-      "nyquistEdges": []
+      "nyquistEdges": [],
+      "replicatedBands": {
+        "framesUsed": 21,
+        "isFound": false,
+        "reason": "steady",
+        "rangeFrequency": {
+          "value": 4414,
+          "unit": "Hz"
+        },
+        "topBand": {
+          "value": 0,
+          "unit": "%",
+          "isPeriodic": false
+        },
+        "stretches": [],
+        "bands": {
+          "bandRows": 93,
+          "stepRows": 23,
+          "startRows": [93, 116, 139, 162, 185, 208, 231, 254, 277, 300, 323, 346, 369, 392],
+          "offsets": {
+            "unit": "Hz",
+            "values": [0, 1001, 1001, 1001, 1001, 1001, 1001, 1001, 1001, 1001, 1001, 1001, 1001, 1001]
+          },
+          "shares": {
+            "unit": "%",
+            "valuesPerUnit": 10,
+            "values": [null, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+          },
+          "framesWithSignal": [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+          "isPeriodic": [false, false, false, false, false, false, false, false, false, false, false, false, false, false],
+          "passes": [false, false, false, false, false, false, false, false, false, false, false, false, false, false]
+        }
+      }
     },
     "levels": {
       "format": "integer",

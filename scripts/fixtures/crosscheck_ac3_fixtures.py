@@ -507,6 +507,7 @@ MEDIAINFO_READS_OTHERWISE = {
     "joc-auxiliary-data": {"joint object coding": AUXILIARY_FIELD},
     "joc-short": {"frames": "MediaInfo reads the one-byte JOC payload's joc_header and joc_info past the payload and then skips to the end of the data (File_Ac3.cpp, emdf_container: \"Problem during emdf_payload parsing, going to end directly\"), so it does not count that frame",
                   "joint object coding": "MediaInfo reads joc_header and joc_info without regard to the payload's size (File_Ac3.cpp, joc_header, joc_info), so the one-byte JOC payload gives it a second joc_num_objects, and it reports JOC only when all frames agree on one (HasJOC: joc_num_objects_map.size()==1)"},
+    "eac3-signal-spx-long": {"frames": "MediaInfo gives no frame count for this file of 63 frames (2 s), and MediaInfo 24.01 gives none either; its samples (96768), duration (2.016 s) and stream size (258048 bytes) agree with the analyzer's"},
     "external-ffmpeg-stereo-44k-64k": dict.fromkeys(["samples", "stream size"], "MediaInfo derives the samples and stream size from its duration rounded to the millisecond: 0.522 s at 44100 Hz is 23020 samples, at 64 kbps 4176 bytes, where 15 frames hold 23040 samples in 4180 bytes"),
 }
 
