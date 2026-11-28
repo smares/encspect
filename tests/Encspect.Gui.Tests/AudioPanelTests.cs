@@ -312,12 +312,22 @@ public class AudioPanelTests
         window.MouseMove(Window(window, window.Graph.PointOfCell(row)));
         Assert.Contains("Nyquist edge: a step of ", window.Graph.HoverText, StringComparison.Ordinal);
         Assert.Contains("(the Nyquist frequency of 44,100 Hz)", window.Graph.HoverText, StringComparison.Ordinal);
+        window.Close();
+    }
 
-        // The views that do not draw the cutoff draw no Nyquist edge either.
-        foreach (GraphForm form in new[] { GraphForm.MidSide, GraphForm.Coherence, GraphForm.ReplicatedBands })
+    // The Nyquist edges are drawn in the views that draw the cutoff, and in no other.
+    [AvaloniaFact]
+    public void Only_the_combined_and_per_channel_views_draw_the_Nyquist_edges()
+    {
+        DetailWindow window = Open(Fixtures.Measurement("lossy-stereo-lame-j-b64.flac"));
+        Choose(window, "Spectrum");
+        Assert.Equal(["Combined", "Per Channel", "Mid/Side", "Coherence", "Replicated Bands"], window.Model.Graphs.Forms.Select(f => f.Title));
+        foreach (GraphForm form in new[] { GraphForm.Combined, GraphForm.PerChannel, GraphForm.MidSide, GraphForm.Coherence, GraphForm.ReplicatedBands })
         {
             Choose(window, "Spectrum", form);
-            Assert.Empty(((SpectrumGraph)window.Graph.Graph!).NyquistEdges);
+            var spectrum = (SpectrumGraph)window.Graph.Graph!;
+            Assert.Equal(form, spectrum.View);
+            Assert.Equal(form is GraphForm.Combined or GraphForm.PerChannel ? 1 : 0, spectrum.NyquistEdges.Count);
         }
 
         window.Close();
