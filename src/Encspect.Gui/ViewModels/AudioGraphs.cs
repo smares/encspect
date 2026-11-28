@@ -384,7 +384,7 @@ public sealed class SpectrumGraph : AudioGraph
     public override int? IndexOfFrame(long offset) => null;
 
     // The Nyquist edges the view draws as lines: those of the combined spectrum, in the views that draw its cutoff.
-    public IReadOnlyList<NyquistEdge> NyquistEdges => View is GraphForm.MidSide or GraphForm.Coherence ? [] : Spectrum.NyquistEdges;
+    public IReadOnlyList<NyquistEdge> NyquistEdges => View is GraphForm.MidSide or GraphForm.Coherence or GraphForm.ReplicatedBands ? [] : Spectrum.NyquistEdges;
 
     // The label of an edge's line: "Nyquist of 44,100 Hz".
     public static string NyquistEdgeLabel(NyquistEdge edge) => "Nyquist of " + Hertz(edge.LowerRate);

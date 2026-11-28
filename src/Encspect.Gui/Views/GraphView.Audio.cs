@@ -698,7 +698,7 @@ public sealed partial class GraphView
         }
 
         // A dashed line at the Nyquist frequency of each Nyquist edge's rate, labeled with it, under the cutoff's label.
-        int edgeSlot = graph.Cutoff is not null && graph.View is not (GraphForm.MidSide or GraphForm.Coherence) ? 1 : 0;
+        int edgeSlot = graph.Cutoff is not null && graph.View is not (GraphForm.MidSide or GraphForm.Coherence or GraphForm.ReplicatedBands) ? 1 : 0;
         foreach (NyquistEdge edge in graph.NyquistEdges)
         {
             double x = Math.Round(plot.Left + (edge.LowerRate / 2.0 / Math.Max(1, graph.NyquistHertz) * plot.Width)) + 0.5;

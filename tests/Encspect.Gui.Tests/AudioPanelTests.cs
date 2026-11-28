@@ -312,6 +312,14 @@ public class AudioPanelTests
         window.MouseMove(Window(window, window.Graph.PointOfCell(row)));
         Assert.Contains("Nyquist edge: a step of ", window.Graph.HoverText, StringComparison.Ordinal);
         Assert.Contains("(the Nyquist frequency of 44,100 Hz)", window.Graph.HoverText, StringComparison.Ordinal);
+
+        // The views that do not draw the cutoff draw no Nyquist edge either.
+        foreach (GraphForm form in new[] { GraphForm.MidSide, GraphForm.Coherence, GraphForm.ReplicatedBands })
+        {
+            Choose(window, "Spectrum", form);
+            Assert.Empty(((SpectrumGraph)window.Graph.Graph!).NyquistEdges);
+        }
+
         window.Close();
     }
 
