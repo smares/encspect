@@ -353,6 +353,13 @@ public sealed record SpectrumFigures
     // The inter-channel coherence of the same pair; null where the stream has no pair (see the inter-channel-coherence topic).
     public CoherenceFigures? Coherence { get; init; }
 
+    // False for a rate under 8,000 Hz, where no Nyquist edge is searched.
+    public bool IsNyquistEdgeSearched { get; init; } = true;
+
+    // The steps of the combined spectrum at the Nyquist frequency of a lower common sample rate, highest first; empty where none is found or the
+    // stream is not searched (see the nyquist-edge topic).
+    public IReadOnlyList<NyquistEdge> NyquistEdges { get; init; } = [];
+
     // The replicated bands of the combined spectrum (see the replicated-bands topic); null where the kind is not measured.
     public ReplicatedBandsFigures? ReplicatedBands { get; init; }
 
@@ -464,13 +471,6 @@ public sealed record ReplicatedBandsFigures
 
     // The grid bands from 1 kHz up, from low to high (at most 512).
     public IReadOnlyList<ReplicatedBand> Bands { get; init; } = [];
-
-    // False for a rate under 8,000 Hz, where no Nyquist edge is searched.
-    public bool IsNyquistEdgeSearched { get; init; } = true;
-
-    // The steps of the combined spectrum at the Nyquist frequency of a lower common sample rate, highest first; empty where none is found or the
-    // stream is not searched (see the nyquist-edge topic).
-    public IReadOnlyList<NyquistEdge> NyquistEdges { get; init; } = [];
 }
 
 // A step of the combined spectrum at the Nyquist frequency of a lower common sample rate: where it lies, how large it is, and how far the band
