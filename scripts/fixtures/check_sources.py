@@ -3,7 +3,9 @@
 and checks its SHA-256 (and that FFmpeg's release holds every file ffmpeg_sources.py extracts), so the scheduled sources workflow notices when an original address or one
 of its copies stops serving it, before the fallback is all that is left. A Wayback Machine address that fails while another address of
 the same file serves its pinned bytes is a warning, not a problem: the Wayback Machine answers 404 now and then for captures
-it lists (BladeEnc 0.92.0, 2026-11-08), and the file is still at hand. A file that no address serves is always a problem. FAAC's releases are pinned by
+it lists (BladeEnc 0.92.0, 2026-11-08), and the file is still at hand. So is any address whose server answers with an error (HTTP 5xx) while
+another address serves the pinned bytes: an outage of the original site (id3.org answered 500 for every page, 2026-11-28) is not a moved or
+changed file, as a 404 or another SHA-256 would be, and those stay problems. A file that no address serves is always a problem. FAAC's releases are pinned by
 the commits of their tags (faac_tool.py), which it asks both repositories for, Apple's ALAC source by its commit (alac_tool.py), lossyWAV for POSIX by its commit (lossywav_tool.py), r8brain-free-src by its commit (r8brain_tool.py), the Helix A1 fork by its commit (helix_tool.py), and Xiph's libvorbis releases by the commits of their tags (xiph_tool.py).
 
 Usage: python3 scripts/fixtures/check_sources.py [--list | --only FILE]
@@ -16,6 +18,7 @@ Usage: python3 scripts/fixtures/check_sources.py [--list | --only FILE]
 import id3_specs
 import json
 import pathlib
+import re
 import sys
 import tempfile
 import time
@@ -211,14 +214,20 @@ def is_wayback(address):
     return address.startswith("https://web.archive.org/")
 
 
+def is_server_error(problem):
+    """Whether a failed download is the server answering with an error (curl's "returned error: 5xx")."""
+    return re.search(r"returned error: 5\d\d\b", problem) is not None
+
+
 def settle(failures, served, serves_elsewhere):
     """Splits the failed downloads into problems and warnings. failures holds (name, digest, address, problem);
     served holds the (name, digest) some address served with its pinned bytes in this run; serves_elsewhere(name,
     digest, address) tells whether another address of that file serves them, for a file no address served yet.
-    A Wayback Machine address is only a warning when the file is served elsewhere; every other failure is a problem."""
+    A Wayback Machine address, or any address whose server answers with an error, is only a warning when the file
+    is served elsewhere; every other failure is a problem."""
     problems, warnings = [], []
     for name, digest, address, problem in failures:
-        if is_wayback(address) and ((name, digest) in served or serves_elsewhere(name, digest, address)):
+        if (is_wayback(address) or is_server_error(problem)) and ((name, digest) in served or serves_elsewhere(name, digest, address)):
             warnings.append((name, digest, address, problem))
             served.add((name, digest))
         else:
@@ -227,9 +236,10 @@ def settle(failures, served, serves_elsewhere):
 
 
 def warning_line(name, address, problem):
-    """A GitHub annotation, so that a Wayback capture that is gone shows on the run summary of a weekly run that passes."""
+    """A GitHub annotation, so that a Wayback capture that is gone, or a site that is down, shows on the run summary of a weekly run that passes."""
     title = f"Address of {name}".replace("%", "%25").replace(",", "%2C").replace(":", "%3A").replace("\r", "%0D").replace("\n", "%0A")
-    return f"::warning title={title}::{address} {problem}; another address serves the pinned file, and the Wayback Machine copy is lost"
+    lost = "the Wayback Machine copy is lost" if is_wayback(address) else "the site answers with a server error, which may be an outage"
+    return f"::warning title={title}::{address} {problem}; another address serves the pinned file, and {lost}"
 
 
 def main():
