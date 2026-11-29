@@ -8,11 +8,13 @@ internal readonly record struct HcrWord(int Position, int Line, int Window, byte
 // bits of the nonzero values of an unsigned codebook, then the escape sequences of codebook 11's values of 16 (4.6.3.3), exactly as BlockReader.SpectralValues does with whole bits.
 internal struct SerialCodeword
 {
-    private static readonly Dictionary<int, int>[] Lookup = BuildLookup();
+    // Per codebook the binary tree of its codewords: node n has the children 2 * n and 2 * n + 1 (bit 0 and 1); a positive entry is the child node, a negative one the leaf of symbol -entry - 1, 0 no codeword.
+    private static readonly int[][] Trie = BuildTrie();
 
     private int _book;
     private int _phase;
-    private int _code;
+    private int[]? _trie;
+    private int _node;
     private int _length;
     private int _signAt;
     private int _escapeAt;
@@ -38,7 +40,8 @@ internal struct SerialCodeword
         _book = physicalBook;
         Dimension = Codebooks.Dimension(physicalBook);
         _phase = 0;
-        _code = 0;
+        _node = 1;
+        _trie = Trie[physicalBook];
         _length = 0;
         _signAt = 0;
         _escapeAt = 0;
@@ -58,19 +61,20 @@ internal struct SerialCodeword
         {
             case 0:
                 {
-                    _code = (_code << 1) | bit;
+                    int next = _trie![(_node << 1) | bit];
                     _length++;
-                    if (Lookup[_book].TryGetValue((_length << 16) | _code, out int symbol))
+                    if (next < 0)
                     {
-                        Split(symbol);
+                        Split(-next - 1);
                         return StartSigns();
                     }
 
-                    if (_length >= 20)
+                    if (next == 0 || _length >= 20)
                     {
                         throw new BlockError("aac.hcr-invalid-codeword", "holds a spectral codeword that is none of its codebook's", null);
                     }
 
+                    _node = next;
                     return false;
                 }
 
@@ -122,6 +126,67 @@ internal struct SerialCodeword
                     return StartEscapes();
                 }
         }
+    }
+
+    // Takes bits from the segment [low, high) until the codeword is complete or the segment is empty, forward from low or backward from high; true when complete. The Huffman part of the
+    // codeword, which is most of the bits, is walked here with its state in locals.
+    public bool Run(byte[] bits, ref int low, ref int high, bool backward, ref int bitsLeft)
+    {
+        while (low < high)
+        {
+            if (_phase == 0)
+            {
+                int[] trie = _trie!;
+                int node = _node;
+                int length = _length;
+                int next = 0;
+                while (low < high)
+                {
+                    int bit = backward ? bits[--high] : bits[low++];
+                    bitsLeft--;
+                    next = trie[(node << 1) | bit];
+                    length++;
+                    if (next <= 0)
+                    {
+                        break;
+                    }
+
+                    node = next;
+                    if (length >= 20)
+                    {
+                        throw new BlockError("aac.hcr-invalid-codeword", "holds a spectral codeword that is none of its codebook's", null);
+                    }
+                }
+
+                _node = node;
+                _length = length;
+                if (next < 0)
+                {
+                    Split(-next - 1);
+                    if (StartSigns())
+                    {
+                        return true;
+                    }
+
+                    continue;
+                }
+
+                if (next == 0)
+                {
+                    throw new BlockError("aac.hcr-invalid-codeword", "holds a spectral codeword that is none of its codebook's", null);
+                }
+
+                continue;
+            }
+
+            bitsLeft--;
+            if (Push(backward ? bits[--high] : bits[low++]))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private bool StartSigns()
@@ -224,23 +289,43 @@ internal struct SerialCodeword
         }
     }
 
-    private static Dictionary<int, int>[] BuildLookup()
+    private static int[][] BuildTrie()
     {
         ushort[][] codes = [[], HuffmanData.Codes1, HuffmanData.Codes2, HuffmanData.Codes3, HuffmanData.Codes4, HuffmanData.Codes5, HuffmanData.Codes6,
             HuffmanData.Codes7, HuffmanData.Codes8, HuffmanData.Codes9, HuffmanData.Codes10, HuffmanData.Codes11];
         byte[][] bits = [[], HuffmanData.Bits1, HuffmanData.Bits2, HuffmanData.Bits3, HuffmanData.Bits4, HuffmanData.Bits5, HuffmanData.Bits6,
             HuffmanData.Bits7, HuffmanData.Bits8, HuffmanData.Bits9, HuffmanData.Bits10, HuffmanData.Bits11];
-        var tables = new Dictionary<int, int>[12];
+        var tries = new int[12][];
         for (int book = 1; book <= 11; book++)
         {
-            tables[book] = new Dictionary<int, int>(codes[book].Length);
+            var nodes = new List<int>([0, 0, 0, 0]);
             for (int symbol = 0; symbol < codes[book].Length; symbol++)
             {
-                tables[book][(bits[book][symbol] << 16) | codes[book][symbol]] = symbol;
+                int node = 1;
+                for (int i = bits[book][symbol] - 1; i >= 0; i--)
+                {
+                    int at = (node << 1) | ((codes[book][symbol] >> i) & 1);
+                    if (i == 0)
+                    {
+                        nodes[at] = -(symbol + 1);
+                        break;
+                    }
+
+                    if (nodes[at] <= 0)
+                    {
+                        nodes[at] = nodes.Count >> 1;
+                        nodes.Add(0);
+                        nodes.Add(0);
+                    }
+
+                    node = nodes[at];
+                }
             }
+
+            tries[book] = [.. nodes];
         }
 
-        return tables;
+        return tries;
     }
 }
 
@@ -257,6 +342,7 @@ internal sealed class Hcr
     private readonly HcrWord[] _sorted = new HcrWord[MaxWords];
     private readonly int[] _low = new int[MaxWords];
     private readonly int[] _high = new int[MaxWords];
+    private readonly int[] _pending = new int[MaxWords];
     private readonly bool[] _done = new bool[MaxWords];
     private readonly SerialCodeword[] _codeword = new SerialCodeword[MaxWords];
 
@@ -287,8 +373,10 @@ internal sealed class Hcr
 
     // Decodes the count sorted codewords from the length bits (one 0 or 1 each) into values, which are put at the codeword's position. Returns the number of escape-coded values;
     // throws a BlockError where the segments do not hold the codewords exactly.
-    public long Decode(ReadOnlySpan<byte> bits, int length, int longest, ReadOnlySpan<HcrWord> words, Span<int> spectrum, Action<HcrWord, SerialCodeword> placed)
+    public long Decode(byte[] bitArray, int length, int longest, ReadOnlySpan<HcrWord> words, Span<int> spectrum, out long nonZero, out int last)
     {
+        nonZero = 0;
+        last = 0;
         int count = words.Length;
         if (count == 0)
         {
@@ -325,6 +413,7 @@ internal sealed class Hcr
         }
 
         high[segments - 1] = length;
+        int bitsLeft = length;
         bool[] done = _done;
         SerialCodeword[] codeword = _codeword;
         long escapes = 0;
@@ -333,10 +422,7 @@ internal sealed class Hcr
         for (int s = 0; s < segments; s++)
         {
             codeword[s].Begin(ErTables.Physical(words[s].Book));
-            while (low[s] < high[s] && !done[s])
-            {
-                done[s] = codeword[s].Push(bits[low[s]++]);
-            }
+            done[s] = codeword[s].Run(bitArray, ref low[s], ref high[s], false, ref bitsLeft);
 
             if (!done[s])
             {
@@ -345,31 +431,47 @@ internal sealed class Hcr
         }
 
         // The other codewords, set by set: the codeword b of a set starts in the segment b and goes on in the next segments, one for each trial.
-        for (int set = 1; set * segments < count; set++)
+        for (int set = 1; set * segments < count && bitsLeft > 0; set++)
         {
             bool backward = (set & 1) != 0;
             int first = set * segments;
-            for (int trial = 0; trial < segments; trial++)
+
+            // The codewords of the set that are not complete, in the order of their segments; a trial visits only these.
+            int pending = Math.Min(segments, count - first);
+            for (int b = 0; b < pending; b++)
             {
-                for (int b = 0; b < segments; b++)
+                _pending[b] = b;
+                codeword[first + b].Begin(ErTables.Physical(words[first + b].Book));
+            }
+
+            for (int trial = 0; trial < segments && pending > 0 && bitsLeft > 0; trial++)
+            {
+                int kept = 0;
+                for (int p = 0; p < pending; p++)
                 {
+                    int b = _pending[p];
                     int w = first + b;
-                    if (w >= count || done[w])
+                    int s = trial + b;
+                    if (s >= segments)
                     {
+                        s -= segments;
+                    }
+
+                    if (low[s] == high[s])
+                    {
+                        _pending[kept++] = b;
                         continue;
                     }
 
-                    if (trial == 0)
-                    {
-                        codeword[w].Begin(ErTables.Physical(words[w].Book));
-                    }
+                    done[w] = codeword[w].Run(bitArray, ref low[s], ref high[s], backward, ref bitsLeft);
 
-                    int s = (trial + b) % segments;
-                    while (low[s] < high[s] && !done[w])
+                    if (!done[w])
                     {
-                        done[w] = codeword[w].Push(backward ? bits[--high[s]] : bits[low[s]++]);
+                        _pending[kept++] = b;
                     }
                 }
+
+                pending = kept;
             }
         }
 
@@ -399,7 +501,14 @@ internal sealed class Hcr
             }
 
             escapes += c.Escapes;
-            placed(w, c);
+            for (int k = 0; k < w.Dimension; k++)
+            {
+                if (c[k] != 0)
+                {
+                    nonZero++;
+                    last = Math.Max(last, w.Line + k + 1);
+                }
+            }
         }
 
         return escapes;

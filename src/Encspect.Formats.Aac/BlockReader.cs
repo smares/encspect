@@ -1461,7 +1461,7 @@ internal sealed partial class BlockReader
         }
         else
         {
-            spectrum = _scratchSpectrum;
+            spectrum = _scratchSpectrum ??= new int[1024];
             spectrum.Clear();
         }
 

@@ -12,9 +12,9 @@ internal sealed partial class BlockReader
     private const int MaxHcrWords = 1024;
 
     private byte[] _hcrBits = [];
-    private readonly HcrWord[] _hcrWords = new HcrWord[MaxHcrWords];
-    private readonly Hcr _hcr = new();
-    private readonly int[] _scratchSpectrum = new int[1024];
+    private HcrWord[]? _hcrWords;
+    private Hcr? _hcr;
+    private int[]? _scratchSpectrum;
 
     // The lag of the last long-term prediction of each channel stream, which ltp_lag_update 0 repeats (ER AAC LD, Table 4.55).
     private readonly int[] _ltpPreviousLag = new int[BlockRecord.MaxSlots];
@@ -554,29 +554,24 @@ internal sealed partial class BlockReader
             }
 
             AacBits region = bits.Window(start, start + length);
-            for (int i = 0; i < length; i++)
+            for (int i = 0; i < length;)
             {
-                _hcrBits[i] = (byte)region.Read(1);
+                int take = Math.Min(16, length - i);
+                uint chunk = region.Read(take);
+                for (int k = take - 1; k >= 0; k--)
+                {
+                    _hcrBits[i++] = (byte)((chunk >> k) & 1);
+                }
             }
 
+            _hcrWords ??= new HcrWord[MaxHcrWords];
+            _hcr ??= new Hcr();
             int count = HcrCodewords(ics);
             bool isShort = ics.WindowSequence == 2;
             _hcr.Sort(_hcrWords, count, isShort);
-            Span<int> spectrum = _store is not null && ics.Slot >= 0 ? _store.At(ics.Slot).Slice(BlockRecord.Spectrum, 1024) : _scratchSpectrum;
+            Span<int> spectrum = _store is not null && ics.Slot >= 0 ? _store.At(ics.Slot).Slice(BlockRecord.Spectrum, 1024) : (_scratchSpectrum ??= new int[1024]);
             spectrum.Clear();
-            int last = 0;
-            long nonZero = 0;
-            long escapes = _hcr.Decode(_hcrBits.AsSpan(0, length), length, ics.HcrLongest, _hcrWords.AsSpan(0, count), spectrum, (word, codeword) =>
-            {
-                for (int k = 0; k < word.Dimension; k++)
-                {
-                    if (codeword[k] != 0)
-                    {
-                        nonZero++;
-                        last = Math.Max(last, word.Line + k + 1);
-                    }
-                }
-            });
+            long escapes = _hcr.Decode(_hcrBits, length, ics.HcrLongest, _hcrWords.AsSpan(0, count), spectrum, out long nonZero, out int last);
             CheckVirtualLimits(ics, spectrum);
             ics.LastLine = last;
             ics.NonZero = nonZero;
@@ -617,7 +612,7 @@ internal sealed partial class BlockReader
                             throw new BlockError("aac.hcr-too-many-codewords", "holds more spectral codewords than a block can", null);
                         }
 
-                        _hcrWords[count++] = new HcrWord(position + (w * width) + line, ics.Offsets[sfb] + line, window + w, (byte)book, (byte)dimension);
+                        _hcrWords![count++] = new HcrWord(position + (w * width) + line, ics.Offsets[sfb] + line, window + w, (byte)book, (byte)dimension);
                     }
                 }
 
