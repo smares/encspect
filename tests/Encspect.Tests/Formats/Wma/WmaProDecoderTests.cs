@@ -1,4 +1,6 @@
 using Encspect.Core;
+using Encspect.Formats.Wma;
+using Encspect.Formats.Wma.Decoding;
 using Encspect.Host;
 
 namespace Encspect.Tests.Formats.Wma;
@@ -127,5 +129,57 @@ public class WmaProDecoderTests
         Assert.True(gaps >= 1);
         Assert.Equal(measurements.WithheldSamples, measurements.WithheldByReason.AfterGap);
         Assert.InRange(measurements.WithheldSamples, 1_088L * gaps, 2_048L * gaps);
+    }
+
+    // The stored CRC-32 of the file's only Cluster changed: its frames are written as they are, and the measurements leave every position out as "checksum failed".
+    [Fact]
+    public void AFrameInAClusterWhoseCrcFailsIsWrittenAndWithheldFromTheMeasurements()
+    {
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "matroska/external-ffmpeg-acm-wma-pro.mka"));
+        (Report whole, RunSink wholeSink) = Decode(data, new MeasureOptions());
+        int cluster = Array.IndexOf(data, (byte)0x1F);
+        while (!(data[cluster + 1] == 0x43 && data[cluster + 2] == 0xB6 && data[cluster + 3] == 0x75))
+        {
+            cluster = Array.IndexOf(data, (byte)0x1F, cluster + 1);
+        }
+
+        int crc = Array.IndexOf(data, (byte)0xBF, cluster + 4);
+        Assert.Equal(0x84, data[crc + 1]);
+        data[crc + 2] ^= 0xFF;
+
+        (Report report, RunSink sink) = Decode(data, new MeasureOptions());
+        StreamInfo stream = Assert.Single(report.Streams);
+
+        Assert.Contains(report.Findings, f => f.Code == "matroska.crc-mismatch");
+        Assert.Equal(wholeSink.Runs, sink.Runs);
+        Assert.Equal(Assert.Single(whole.Streams).Samples, stream.Verification!.DecodedSamples);
+        Assert.True(stream.Measurements!.WithheldSamples > 0);
+        Assert.Equal(stream.Measurements.WithheldSamples, stream.Measurements.WithheldByReason[WithholdReason.ChecksumFailed]);
+        Assert.DoesNotContain(report.Findings, f => f.Code is "decode.failed" or "measure.failed" or "decode.frame-invalid");
+    }
+
+    // The format allows a channel group with no member; the decoder skips it and the frame decodes.
+    [Fact]
+    public void AChannelGroupWithNoMemberIsSkipped()
+    {
+        var format = new AudioFormat(0x0162, 2, 44100, 16000, 8192, 16) { ChannelMask = 3 };
+        byte[] codec = new byte[18];
+        codec[0] = 16;
+        codec[2] = 3;
+        codec[14] = 0x20;
+        ProParameters parameters = ProParameters.Create(format, codec);
+        Assert.Null(parameters.Unsupported);
+        int[] record = [0, 2048, 1, 3, 0, 0, 2, 0, 0, 0, 3, 0, 0, 0];
+        long work = 0;
+        var sink = new RunSink();
+        var setup = new DecodeSetup { Stream = new Node("Stream", 0, 1), Channels = 2, BitsPerSample = 32, Shared = parameters };
+        var context = new DecodeContext(setup, CancellationToken.None, (_, _, _, _, _) => { }, _ => sink, units => work += units, () => new SampleBuffers(record, [], 1, record.Length));
+        IFrameDecoder decoder = new WmaProDecoder().Open(context);
+
+        int written = decoder.Decode(new CodedFrame(new MappedBytes(ReadOnlyMemory<byte>.Empty, 0), "Frame", 0, 2048) { IsWalked = true });
+
+        Assert.Equal(2048, written);
+        Assert.Equal(2048, sink.Samples);
+        Assert.True(work > 0);
     }
 }
