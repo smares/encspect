@@ -731,6 +731,7 @@ internal sealed class ProFrameDecoder : IFrameDecoder
     }
 
     // The group's matrix, n x n in _matrix: the pair's, the default one of three to six members or the one built from the angles sent ("Matrices sent as angles").
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void BuildMatrix(Subframe s, ReadOnlySpan<int> r, int group, int n)
     {
         float[] t = _matrix;
@@ -774,6 +775,13 @@ internal sealed class ProFrameDecoder : IFrameDecoder
                         t[(i * n) + y] = third + fourth;
                     }
                 }
+            }
+
+            // Microsoft's decoder holds the matrices in steps of 1/256 (found against its output, docs/design/wma-pro-decoding.md, "As built against Microsoft's PCM"): the finished matrix is
+            // rounded to the nearest multiple, halves away from zero.
+            for (int i = 0; i < n * n; i++)
+            {
+                t[i] = MathF.Round(t[i] * 256f, MidpointRounding.AwayFromZero) / 256f;
             }
 
             return;
