@@ -1540,6 +1540,12 @@
                               "length": 251
                             },
                             {
+                              "name": "Long-Term Prediction",
+                              "value": "0 channel streams (0.0%)",
+                              "offset": 621,
+                              "length": 251
+                            },
+                            {
                               "name": "Codebooks",
                               "value": 60,
                               "unit": "bands",
@@ -1686,13 +1692,13 @@
                                   "children": [
                                     {
                                       "name": "Minimum",
-                                      "value": 100,
+                                      "value": 80,
                                       "offset": 621,
                                       "length": 251
                                     },
                                     {
                                       "name": "Maximum",
-                                      "value": 100,
+                                      "value": 80,
                                       "offset": 621,
                                       "length": 251
                                     }
@@ -1728,7 +1734,7 @@
                                 {
                                   "name": "Channel",
                                   "kind": "SideInfo",
-                                  "value": "global gain 100",
+                                  "value": "global gain 80",
                                   "offset": 621,
                                   "length": 49,
                                   "bitOffset": 4,
@@ -1736,7 +1742,7 @@
                                   "children": [
                                     {
                                       "name": "Global Gain",
-                                      "value": 100,
+                                      "value": 80,
                                       "offset": 621,
                                       "length": 2,
                                       "bitOffset": 4,
@@ -1945,7 +1951,7 @@
                                 {
                                   "name": "Channel",
                                   "kind": "SideInfo",
-                                  "value": "global gain 100",
+                                  "value": "global gain 80",
                                   "offset": 670,
                                   "length": 51,
                                   "bitOffset": 4,
@@ -1953,7 +1959,7 @@
                                   "children": [
                                     {
                                       "name": "Global Gain",
-                                      "value": 100,
+                                      "value": 80,
                                       "offset": 670,
                                       "length": 2,
                                       "bitOffset": 4,
@@ -2162,7 +2168,7 @@
                                 {
                                   "name": "Channel",
                                   "kind": "SideInfo",
-                                  "value": "global gain 100",
+                                  "value": "global gain 80",
                                   "offset": 721,
                                   "length": 29,
                                   "bitOffset": 4,
@@ -2170,7 +2176,7 @@
                                   "children": [
                                     {
                                       "name": "Global Gain",
-                                      "value": 100,
+                                      "value": 80,
                                       "offset": 721,
                                       "length": 2,
                                       "bitOffset": 4,
@@ -2361,7 +2367,7 @@
                                 {
                                   "name": "Channel",
                                   "kind": "SideInfo",
-                                  "value": "global gain 100",
+                                  "value": "global gain 80",
                                   "offset": 772,
                                   "length": 50,
                                   "bitOffset": 4,
@@ -2369,7 +2375,7 @@
                                   "children": [
                                     {
                                       "name": "Global Gain",
-                                      "value": 100,
+                                      "value": 80,
                                       "offset": 772,
                                       "length": 2,
                                       "bitOffset": 4,
@@ -2576,7 +2582,7 @@
                                 {
                                   "name": "Channel",
                                   "kind": "SideInfo",
-                                  "value": "global gain 100",
+                                  "value": "global gain 80",
                                   "offset": 822,
                                   "length": 50,
                                   "bitOffset": 4,
@@ -2584,7 +2590,7 @@
                                   "children": [
                                     {
                                       "name": "Global Gain",
-                                      "value": 100,
+                                      "value": 80,
                                       "offset": 822,
                                       "length": 2,
                                       "bitOffset": 4,
@@ -3048,6 +3054,45 @@
               },
               {
                 "name": "Without TNS",
+                "count": 4
+              }
+            ],
+            "total": 4,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                2
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ]
+            ],
+            "runs": [
+              [
+                1,
+                4
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          },
+          {
+            "name": "Long-Term Prediction",
+            "valueLabel": "channel stream",
+            "categories": [
+              {
+                "name": "With long-term prediction",
+                "count": 0
+              },
+              {
+                "name": "Without long-term prediction",
                 "count": 4
               }
             ],

@@ -1346,13 +1346,20 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
         public static byte[] RepeatedMp4(string fixture, long target = Target)
         {
             byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mp4", fixture));
-            (byte[] entry, List<byte[]> units) = Mp4Units(file);
             long perCopy = Math.Max(1, Units(file));
             int copies = (int)Math.Clamp(target / perCopy, 2, 1 << 16);
+            return RepeatedMp4(file, copies).File;
+        }
+
+        // The file's access units repeated copies times in one track; Frames is the number of access units in all.
+        public static (byte[] File, int Frames) RepeatedMp4(byte[] file, int copies)
+        {
+            (byte[] entry, List<byte[]> units) = Mp4Units(file);
             byte[][] samples = [.. Enumerable.Range(0, copies).SelectMany(_ => units)];
-            return Mp4Builder.FileWithMoov(
+            byte[] built = Mp4Builder.FileWithMoov(
                 offset => Mp4Builder.Trak(1, entry, Mp4Builder.Stts(samples.Length, 1024), Mp4Builder.Stsc(samples.Length), Mp4Builder.Sizes(samples.Select(u => u.Length)), Mp4Builder.ChunkOffsets([offset])),
                 Unpooled.Join(samples));
+            return (built, samples.Length);
         }
 
         // The sample entry and the access units of an MP4 file of one track (box walk over moov, trak, mdia, minf and stbl; the sample tables of stsz, stsc and stco).

@@ -1655,21 +1655,6 @@
                               "length": 1872
                             },
                             {
-                              "name": "Prediction",
-                              "value": "20 channel streams (100.0%)",
-                              "offset": 641,
-                              "length": 1872,
-                              "children": [
-                                {
-                                  "name": "Predictor Resets",
-                                  "value": 0,
-                                  "unit": "channel streams",
-                                  "offset": 641,
-                                  "length": 1872
-                                }
-                              ]
-                            },
-                            {
                               "name": "Long-Term Prediction",
                               "value": "17 channel streams (85.0%)",
                               "offset": 641,
@@ -1894,13 +1879,13 @@
                                   "children": [
                                     {
                                       "name": "Minimum",
-                                      "value": 100,
+                                      "value": 80,
                                       "offset": 641,
                                       "length": 1872
                                     },
                                     {
                                       "name": "Maximum",
-                                      "value": 100,
+                                      "value": 80,
                                       "offset": 641,
                                       "length": 1872
                                     }
@@ -1913,13 +1898,13 @@
                                   "children": [
                                     {
                                       "name": "Minimum",
-                                      "value": 100,
+                                      "value": 80,
                                       "offset": 641,
                                       "length": 1872
                                     },
                                     {
                                       "name": "Maximum",
-                                      "value": 100,
+                                      "value": 80,
                                       "offset": 641,
                                       "length": 1872
                                     }
@@ -2082,7 +2067,7 @@
                                 {
                                   "name": "Channel 0",
                                   "kind": "SideInfo",
-                                  "value": "global gain 100",
+                                  "value": "global gain 80",
                                   "offset": 651,
                                   "length": 115,
                                   "bitOffset": 3,
@@ -2090,7 +2075,7 @@
                                   "children": [
                                     {
                                       "name": "Global Gain",
-                                      "value": 100,
+                                      "value": 80,
                                       "offset": 651,
                                       "length": 2,
                                       "bitOffset": 3,
@@ -2191,7 +2176,7 @@
                                     {
                                       "name": "RVLC Header",
                                       "kind": "SideInfo",
-                                      "value": "reverse global gain 102, 85 bits of codes",
+                                      "value": "reverse global gain 82, 85 bits of codes",
                                       "offset": 663,
                                       "length": 6,
                                       "bitOffset": 5,
@@ -2207,7 +2192,7 @@
                                         },
                                         {
                                           "name": "Reverse Global Gain",
-                                          "value": 102,
+                                          "value": 82,
                                           "offset": 663,
                                           "length": 2,
                                           "bitOffset": 6,
@@ -2385,7 +2370,7 @@
                                 {
                                   "name": "Channel 1",
                                   "kind": "SideInfo",
-                                  "value": "global gain 100",
+                                  "value": "global gain 80",
                                   "offset": 770,
                                   "length": 62,
                                   "bitOffset": 2,
@@ -2393,7 +2378,7 @@
                                   "children": [
                                     {
                                       "name": "Global Gain",
-                                      "value": 100,
+                                      "value": 80,
                                       "offset": 770,
                                       "length": 2,
                                       "bitOffset": 2,
@@ -2470,7 +2455,7 @@
                                     {
                                       "name": "RVLC Header",
                                       "kind": "SideInfo",
-                                      "value": "reverse global gain 102, 91 bits of codes",
+                                      "value": "reverse global gain 82, 91 bits of codes",
                                       "offset": 780,
                                       "length": 5,
                                       "bitOffset": 0,
@@ -2486,7 +2471,7 @@
                                         },
                                         {
                                           "name": "Reverse Global Gain",
-                                          "value": 102,
+                                          "value": 82,
                                           "offset": 780,
                                           "length": 2,
                                           "bitOffset": 1,
@@ -2775,7 +2760,7 @@
                                 {
                                   "name": "Channel 0",
                                   "kind": "SideInfo",
-                                  "value": "global gain 100",
+                                  "value": "global gain 80",
                                   "offset": 839,
                                   "length": 115,
                                   "bitOffset": 2,
@@ -2783,7 +2768,7 @@
                                   "children": [
                                     {
                                       "name": "Global Gain",
-                                      "value": 100,
+                                      "value": 80,
                                       "offset": 839,
                                       "length": 2,
                                       "bitOffset": 2,
@@ -2884,7 +2869,7 @@
                                     {
                                       "name": "RVLC Header",
                                       "kind": "SideInfo",
-                                      "value": "reverse global gain 102, 85 bits of codes",
+                                      "value": "reverse global gain 82, 85 bits of codes",
                                       "offset": 851,
                                       "length": 6,
                                       "bitOffset": 4,
@@ -2900,7 +2885,7 @@
                                         },
                                         {
                                           "name": "Reverse Global Gain",
-                                          "value": 102,
+                                          "value": 82,
                                           "offset": 851,
                                           "length": 2,
                                           "bitOffset": 5,
@@ -3069,7 +3054,7 @@
                                 {
                                   "name": "Channel 1",
                                   "kind": "SideInfo",
-                                  "value": "global gain 100",
+                                  "value": "global gain 80",
                                   "offset": 957,
                                   "length": 62,
                                   "bitOffset": 2,
@@ -3077,7 +3062,7 @@
                                   "children": [
                                     {
                                       "name": "Global Gain",
-                                      "value": 100,
+                                      "value": 80,
                                       "offset": 957,
                                       "length": 2,
                                       "bitOffset": 2,
@@ -3154,7 +3139,7 @@
                                     {
                                       "name": "RVLC Header",
                                       "kind": "SideInfo",
-                                      "value": "reverse global gain 102, 91 bits of codes",
+                                      "value": "reverse global gain 82, 91 bits of codes",
                                       "offset": 967,
                                       "length": 5,
                                       "bitOffset": 0,
@@ -3170,7 +3155,7 @@
                                         },
                                         {
                                           "name": "Reverse Global Gain",
-                                          "value": 102,
+                                          "value": 82,
                                           "offset": 967,
                                           "length": 2,
                                           "bitOffset": 1,
@@ -3459,7 +3444,7 @@
                                 {
                                   "name": "Channel 0",
                                   "kind": "SideInfo",
-                                  "value": "global gain 100",
+                                  "value": "global gain 80",
                                   "offset": 1026,
                                   "length": 115,
                                   "bitOffset": 2,
@@ -3467,7 +3452,7 @@
                                   "children": [
                                     {
                                       "name": "Global Gain",
-                                      "value": 100,
+                                      "value": 80,
                                       "offset": 1026,
                                       "length": 2,
                                       "bitOffset": 2,
@@ -3568,7 +3553,7 @@
                                     {
                                       "name": "RVLC Header",
                                       "kind": "SideInfo",
-                                      "value": "reverse global gain 102, 85 bits of codes",
+                                      "value": "reverse global gain 82, 85 bits of codes",
                                       "offset": 1038,
                                       "length": 6,
                                       "bitOffset": 4,
@@ -3584,7 +3569,7 @@
                                         },
                                         {
                                           "name": "Reverse Global Gain",
-                                          "value": 102,
+                                          "value": 82,
                                           "offset": 1038,
                                           "length": 2,
                                           "bitOffset": 5,
@@ -3718,7 +3703,7 @@
                                 {
                                   "name": "Channel 1",
                                   "kind": "SideInfo",
-                                  "value": "global gain 100",
+                                  "value": "global gain 80",
                                   "offset": 1140,
                                   "length": 63,
                                   "bitOffset": 4,
@@ -3726,7 +3711,7 @@
                                   "children": [
                                     {
                                       "name": "Global Gain",
-                                      "value": 100,
+                                      "value": 80,
                                       "offset": 1140,
                                       "length": 2,
                                       "bitOffset": 4,
@@ -3803,7 +3788,7 @@
                                     {
                                       "name": "RVLC Header",
                                       "kind": "SideInfo",
-                                      "value": "reverse global gain 102, 91 bits of codes",
+                                      "value": "reverse global gain 82, 91 bits of codes",
                                       "offset": 1150,
                                       "length": 5,
                                       "bitOffset": 2,
@@ -3819,7 +3804,7 @@
                                         },
                                         {
                                           "name": "Reverse Global Gain",
-                                          "value": 102,
+                                          "value": 82,
                                           "offset": 1150,
                                           "length": 2,
                                           "bitOffset": 3,
@@ -4116,7 +4101,7 @@
                                 {
                                   "name": "Channel 0",
                                   "kind": "SideInfo",
-                                  "value": "global gain 100",
+                                  "value": "global gain 80",
                                   "offset": 1213,
                                   "length": 114,
                                   "bitOffset": 3,
@@ -4124,7 +4109,7 @@
                                   "children": [
                                     {
                                       "name": "Global Gain",
-                                      "value": 100,
+                                      "value": 80,
                                       "offset": 1213,
                                       "length": 2,
                                       "bitOffset": 3,
@@ -4225,7 +4210,7 @@
                                     {
                                       "name": "RVLC Header",
                                       "kind": "SideInfo",
-                                      "value": "reverse global gain 102, 85 bits of codes",
+                                      "value": "reverse global gain 82, 85 bits of codes",
                                       "offset": 1225,
                                       "length": 6,
                                       "bitOffset": 5,
@@ -4241,7 +4226,7 @@
                                         },
                                         {
                                           "name": "Reverse Global Gain",
-                                          "value": 102,
+                                          "value": 82,
                                           "offset": 1225,
                                           "length": 2,
                                           "bitOffset": 6,
@@ -4410,7 +4395,7 @@
                                 {
                                   "name": "Channel 1",
                                   "kind": "SideInfo",
-                                  "value": "global gain 100",
+                                  "value": "global gain 80",
                                   "offset": 1330,
                                   "length": 63,
                                   "bitOffset": 5,
@@ -4418,7 +4403,7 @@
                                   "children": [
                                     {
                                       "name": "Global Gain",
-                                      "value": 100,
+                                      "value": 80,
                                       "offset": 1330,
                                       "length": 2,
                                       "bitOffset": 5,
@@ -4495,7 +4480,7 @@
                                     {
                                       "name": "RVLC Header",
                                       "kind": "SideInfo",
-                                      "value": "reverse global gain 102, 91 bits of codes",
+                                      "value": "reverse global gain 82, 91 bits of codes",
                                       "offset": 1340,
                                       "length": 5,
                                       "bitOffset": 3,
@@ -4511,7 +4496,7 @@
                                         },
                                         {
                                           "name": "Reverse Global Gain",
-                                          "value": 102,
+                                          "value": 82,
                                           "offset": 1340,
                                           "length": 2,
                                           "bitOffset": 4,
@@ -4800,7 +4785,7 @@
                                 {
                                   "name": "Channel 0",
                                   "kind": "SideInfo",
-                                  "value": "global gain 100",
+                                  "value": "global gain 80",
                                   "offset": 1400,
                                   "length": 114,
                                   "bitOffset": 2,
@@ -4808,7 +4793,7 @@
                                   "children": [
                                     {
                                       "name": "Global Gain",
-                                      "value": 100,
+                                      "value": 80,
                                       "offset": 1400,
                                       "length": 2,
                                       "bitOffset": 2,
@@ -4909,7 +4894,7 @@
                                     {
                                       "name": "RVLC Header",
                                       "kind": "SideInfo",
-                                      "value": "reverse global gain 102, 85 bits of codes",
+                                      "value": "reverse global gain 82, 85 bits of codes",
                                       "offset": 1412,
                                       "length": 6,
                                       "bitOffset": 4,
@@ -4925,7 +4910,7 @@
                                         },
                                         {
                                           "name": "Reverse Global Gain",
-                                          "value": 102,
+                                          "value": 82,
                                           "offset": 1412,
                                           "length": 2,
                                           "bitOffset": 5,
@@ -5103,7 +5088,7 @@
                                 {
                                   "name": "Channel 1",
                                   "kind": "SideInfo",
-                                  "value": "global gain 100",
+                                  "value": "global gain 80",
                                   "offset": 1518,
                                   "length": 63,
                                   "bitOffset": 2,
@@ -5111,7 +5096,7 @@
                                   "children": [
                                     {
                                       "name": "Global Gain",
-                                      "value": 100,
+                                      "value": 80,
                                       "offset": 1518,
                                       "length": 2,
                                       "bitOffset": 2,
@@ -5188,7 +5173,7 @@
                                     {
                                       "name": "RVLC Header",
                                       "kind": "SideInfo",
-                                      "value": "reverse global gain 102, 91 bits of codes",
+                                      "value": "reverse global gain 82, 91 bits of codes",
                                       "offset": 1528,
                                       "length": 5,
                                       "bitOffset": 0,
@@ -5204,7 +5189,7 @@
                                         },
                                         {
                                           "name": "Reverse Global Gain",
-                                          "value": 102,
+                                          "value": 82,
                                           "offset": 1528,
                                           "length": 2,
                                           "bitOffset": 1,
@@ -5493,7 +5478,7 @@
                                 {
                                   "name": "Channel 0",
                                   "kind": "SideInfo",
-                                  "value": "global gain 100",
+                                  "value": "global gain 80",
                                   "offset": 1588,
                                   "length": 114,
                                   "bitOffset": 2,
@@ -5501,7 +5486,7 @@
                                   "children": [
                                     {
                                       "name": "Global Gain",
-                                      "value": 100,
+                                      "value": 80,
                                       "offset": 1588,
                                       "length": 2,
                                       "bitOffset": 2,
@@ -5602,7 +5587,7 @@
                                     {
                                       "name": "RVLC Header",
                                       "kind": "SideInfo",
-                                      "value": "reverse global gain 102, 85 bits of codes",
+                                      "value": "reverse global gain 82, 85 bits of codes",
                                       "offset": 1600,
                                       "length": 6,
                                       "bitOffset": 4,
@@ -5618,7 +5603,7 @@
                                         },
                                         {
                                           "name": "Reverse Global Gain",
-                                          "value": 102,
+                                          "value": 82,
                                           "offset": 1600,
                                           "length": 2,
                                           "bitOffset": 5,
@@ -5752,7 +5737,7 @@
                                 {
                                   "name": "Channel 1",
                                   "kind": "SideInfo",
-                                  "value": "global gain 100",
+                                  "value": "global gain 80",
                                   "offset": 1701,
                                   "length": 63,
                                   "bitOffset": 6,
@@ -5760,7 +5745,7 @@
                                   "children": [
                                     {
                                       "name": "Global Gain",
-                                      "value": 100,
+                                      "value": 80,
                                       "offset": 1701,
                                       "length": 2,
                                       "bitOffset": 6,
@@ -5837,7 +5822,7 @@
                                     {
                                       "name": "RVLC Header",
                                       "kind": "SideInfo",
-                                      "value": "reverse global gain 102, 91 bits of codes",
+                                      "value": "reverse global gain 82, 91 bits of codes",
                                       "offset": 1711,
                                       "length": 6,
                                       "bitOffset": 4,
@@ -5853,7 +5838,7 @@
                                         },
                                         {
                                           "name": "Reverse Global Gain",
-                                          "value": 102,
+                                          "value": 82,
                                           "offset": 1711,
                                           "length": 2,
                                           "bitOffset": 5,
@@ -6150,7 +6135,7 @@
                                 {
                                   "name": "Channel 0",
                                   "kind": "SideInfo",
-                                  "value": "global gain 100",
+                                  "value": "global gain 80",
                                   "offset": 1774,
                                   "length": 114,
                                   "bitOffset": 3,
@@ -6158,7 +6143,7 @@
                                   "children": [
                                     {
                                       "name": "Global Gain",
-                                      "value": 100,
+                                      "value": 80,
                                       "offset": 1774,
                                       "length": 2,
                                       "bitOffset": 3,
@@ -6259,7 +6244,7 @@
                                     {
                                       "name": "RVLC Header",
                                       "kind": "SideInfo",
-                                      "value": "reverse global gain 102, 85 bits of codes",
+                                      "value": "reverse global gain 82, 85 bits of codes",
                                       "offset": 1786,
                                       "length": 6,
                                       "bitOffset": 5,
@@ -6275,7 +6260,7 @@
                                         },
                                         {
                                           "name": "Reverse Global Gain",
-                                          "value": 102,
+                                          "value": 82,
                                           "offset": 1786,
                                           "length": 2,
                                           "bitOffset": 6,
@@ -6453,7 +6438,7 @@
                                 {
                                   "name": "Channel 1",
                                   "kind": "SideInfo",
-                                  "value": "global gain 100",
+                                  "value": "global gain 80",
                                   "offset": 1892,
                                   "length": 63,
                                   "bitOffset": 2,
@@ -6461,7 +6446,7 @@
                                   "children": [
                                     {
                                       "name": "Global Gain",
-                                      "value": 100,
+                                      "value": 80,
                                       "offset": 1892,
                                       "length": 2,
                                       "bitOffset": 2,
@@ -6538,7 +6523,7 @@
                                     {
                                       "name": "RVLC Header",
                                       "kind": "SideInfo",
-                                      "value": "reverse global gain 102, 91 bits of codes",
+                                      "value": "reverse global gain 82, 91 bits of codes",
                                       "offset": 1902,
                                       "length": 5,
                                       "bitOffset": 0,
@@ -6554,7 +6539,7 @@
                                         },
                                         {
                                           "name": "Reverse Global Gain",
-                                          "value": 102,
+                                          "value": 82,
                                           "offset": 1902,
                                           "length": 2,
                                           "bitOffset": 1,
@@ -6843,7 +6828,7 @@
                                 {
                                   "name": "Channel 0",
                                   "kind": "SideInfo",
-                                  "value": "global gain 100",
+                                  "value": "global gain 80",
                                   "offset": 1962,
                                   "length": 113,
                                   "bitOffset": 2,
@@ -6851,7 +6836,7 @@
                                   "children": [
                                     {
                                       "name": "Global Gain",
-                                      "value": 100,
+                                      "value": 80,
                                       "offset": 1962,
                                       "length": 2,
                                       "bitOffset": 2,
@@ -6952,7 +6937,7 @@
                                     {
                                       "name": "RVLC Header",
                                       "kind": "SideInfo",
-                                      "value": "reverse global gain 102, 85 bits of codes",
+                                      "value": "reverse global gain 82, 85 bits of codes",
                                       "offset": 1974,
                                       "length": 6,
                                       "bitOffset": 4,
@@ -6968,7 +6953,7 @@
                                         },
                                         {
                                           "name": "Reverse Global Gain",
-                                          "value": 102,
+                                          "value": 82,
                                           "offset": 1974,
                                           "length": 2,
                                           "bitOffset": 5,
@@ -7137,7 +7122,7 @@
                                 {
                                   "name": "Channel 1",
                                   "kind": "SideInfo",
-                                  "value": "global gain 100",
+                                  "value": "global gain 80",
                                   "offset": 2078,
                                   "length": 63,
                                   "bitOffset": 5,
@@ -7145,7 +7130,7 @@
                                   "children": [
                                     {
                                       "name": "Global Gain",
-                                      "value": 100,
+                                      "value": 80,
                                       "offset": 2078,
                                       "length": 2,
                                       "bitOffset": 5,
@@ -7222,7 +7207,7 @@
                                     {
                                       "name": "RVLC Header",
                                       "kind": "SideInfo",
-                                      "value": "reverse global gain 102, 91 bits of codes",
+                                      "value": "reverse global gain 82, 91 bits of codes",
                                       "offset": 2088,
                                       "length": 5,
                                       "bitOffset": 3,
@@ -7238,7 +7223,7 @@
                                         },
                                         {
                                           "name": "Reverse Global Gain",
-                                          "value": 102,
+                                          "value": 82,
                                           "offset": 2088,
                                           "length": 2,
                                           "bitOffset": 4,
@@ -7527,7 +7512,7 @@
                                 {
                                   "name": "Channel 0",
                                   "kind": "SideInfo",
-                                  "value": "global gain 100",
+                                  "value": "global gain 80",
                                   "offset": 2148,
                                   "length": 114,
                                   "bitOffset": 2,
@@ -7535,7 +7520,7 @@
                                   "children": [
                                     {
                                       "name": "Global Gain",
-                                      "value": 100,
+                                      "value": 80,
                                       "offset": 2148,
                                       "length": 2,
                                       "bitOffset": 2,
@@ -7636,7 +7621,7 @@
                                     {
                                       "name": "RVLC Header",
                                       "kind": "SideInfo",
-                                      "value": "reverse global gain 102, 85 bits of codes",
+                                      "value": "reverse global gain 82, 85 bits of codes",
                                       "offset": 2160,
                                       "length": 6,
                                       "bitOffset": 4,
@@ -7652,7 +7637,7 @@
                                         },
                                         {
                                           "name": "Reverse Global Gain",
-                                          "value": 102,
+                                          "value": 82,
                                           "offset": 2160,
                                           "length": 2,
                                           "bitOffset": 5,
@@ -7786,7 +7771,7 @@
                                 {
                                   "name": "Channel 1",
                                   "kind": "SideInfo",
-                                  "value": "global gain 100",
+                                  "value": "global gain 80",
                                   "offset": 2261,
                                   "length": 62,
                                   "bitOffset": 2,
@@ -7794,7 +7779,7 @@
                                   "children": [
                                     {
                                       "name": "Global Gain",
-                                      "value": 100,
+                                      "value": 80,
                                       "offset": 2261,
                                       "length": 2,
                                       "bitOffset": 2,
@@ -7871,7 +7856,7 @@
                                     {
                                       "name": "RVLC Header",
                                       "kind": "SideInfo",
-                                      "value": "reverse global gain 102, 91 bits of codes",
+                                      "value": "reverse global gain 82, 91 bits of codes",
                                       "offset": 2271,
                                       "length": 5,
                                       "bitOffset": 0,
@@ -7887,7 +7872,7 @@
                                         },
                                         {
                                           "name": "Reverse Global Gain",
-                                          "value": 102,
+                                          "value": 82,
                                           "offset": 2271,
                                           "length": 2,
                                           "bitOffset": 1,
@@ -8184,7 +8169,7 @@
                                 {
                                   "name": "Channel 0",
                                   "kind": "SideInfo",
-                                  "value": "global gain 100",
+                                  "value": "global gain 80",
                                   "offset": 2333,
                                   "length": 114,
                                   "bitOffset": 3,
@@ -8192,7 +8177,7 @@
                                   "children": [
                                     {
                                       "name": "Global Gain",
-                                      "value": 100,
+                                      "value": 80,
                                       "offset": 2333,
                                       "length": 2,
                                       "bitOffset": 3,
@@ -8293,7 +8278,7 @@
                                     {
                                       "name": "RVLC Header",
                                       "kind": "SideInfo",
-                                      "value": "reverse global gain 102, 85 bits of codes",
+                                      "value": "reverse global gain 82, 85 bits of codes",
                                       "offset": 2345,
                                       "length": 6,
                                       "bitOffset": 5,
@@ -8309,7 +8294,7 @@
                                         },
                                         {
                                           "name": "Reverse Global Gain",
-                                          "value": 102,
+                                          "value": 82,
                                           "offset": 2345,
                                           "length": 2,
                                           "bitOffset": 6,
@@ -8478,7 +8463,7 @@
                                 {
                                   "name": "Channel 1",
                                   "kind": "SideInfo",
-                                  "value": "global gain 100",
+                                  "value": "global gain 80",
                                   "offset": 2450,
                                   "length": 63,
                                   "bitOffset": 6,
@@ -8486,7 +8471,7 @@
                                   "children": [
                                     {
                                       "name": "Global Gain",
-                                      "value": 100,
+                                      "value": 80,
                                       "offset": 2450,
                                       "length": 2,
                                       "bitOffset": 6,
@@ -8563,7 +8548,7 @@
                                     {
                                       "name": "RVLC Header",
                                       "kind": "SideInfo",
-                                      "value": "reverse global gain 102, 91 bits of codes",
+                                      "value": "reverse global gain 82, 91 bits of codes",
                                       "offset": 2460,
                                       "length": 6,
                                       "bitOffset": 4,
@@ -8579,7 +8564,7 @@
                                         },
                                         {
                                           "name": "Reverse Global Gain",
-                                          "value": 102,
+                                          "value": 82,
                                           "offset": 2460,
                                           "length": 2,
                                           "bitOffset": 5,
@@ -8832,6 +8817,36 @@
               44,
               0,
               16
+            ]
+          },
+          {
+            "name": "Long-Term Prediction Bands",
+            "unit": "%",
+            "axis": "frameOffset",
+            "quantity": "Long-Term Prediction Bands",
+            "x": [
+              641,
+              832,
+              1019,
+              1203,
+              1393,
+              1581,
+              1764,
+              1955,
+              2141,
+              2323
+            ],
+            "values": [
+              62,
+              62,
+              76,
+              62,
+              62,
+              76,
+              62,
+              62,
+              76,
+              62
             ]
           },
           {
@@ -9217,6 +9232,61 @@
               [
                 1,
                 20
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          },
+          {
+            "name": "Long-Term Prediction",
+            "valueLabel": "channel stream",
+            "categories": [
+              {
+                "name": "With long-term prediction",
+                "count": 17
+              },
+              {
+                "name": "Without long-term prediction",
+                "count": 3
+              }
+            ],
+            "total": 20,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                2,
+                10
+              ]
+            ],
+            "runs": [
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                2
               ]
             ],
             "seconds": [

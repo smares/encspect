@@ -1528,21 +1528,6 @@
                               "length": 2481
                             },
                             {
-                              "name": "Prediction",
-                              "value": "5 channel streams (50.0%)",
-                              "offset": 641,
-                              "length": 2481,
-                              "children": [
-                                {
-                                  "name": "Predictor Resets",
-                                  "value": 0,
-                                  "unit": "channel streams",
-                                  "offset": 641,
-                                  "length": 2481
-                                }
-                              ]
-                            },
-                            {
                               "name": "Long-Term Prediction",
                               "value": "5 channel streams (50.0%)",
                               "offset": 641,
@@ -1740,13 +1725,13 @@
                                   "children": [
                                     {
                                       "name": "Minimum",
-                                      "value": 100,
+                                      "value": 80,
                                       "offset": 641,
                                       "length": 2481
                                     },
                                     {
                                       "name": "Maximum",
-                                      "value": 100,
+                                      "value": 80,
                                       "offset": 641,
                                       "length": 2481
                                     }
@@ -1782,7 +1767,7 @@
                                 {
                                   "name": "Channel",
                                   "kind": "SideInfo",
-                                  "value": "global gain 100",
+                                  "value": "global gain 80",
                                   "offset": 641,
                                   "length": 246,
                                   "bitOffset": 4,
@@ -1790,7 +1775,7 @@
                                   "children": [
                                     {
                                       "name": "Global Gain",
-                                      "value": 100,
+                                      "value": 80,
                                       "offset": 641,
                                       "length": 2,
                                       "bitOffset": 4,
@@ -2071,7 +2056,7 @@
                                 {
                                   "name": "Channel",
                                   "kind": "SideInfo",
-                                  "value": "global gain 100",
+                                  "value": "global gain 80",
                                   "offset": 887,
                                   "length": 252,
                                   "bitOffset": 4,
@@ -2079,7 +2064,7 @@
                                   "children": [
                                     {
                                       "name": "Global Gain",
-                                      "value": 100,
+                                      "value": 80,
                                       "offset": 887,
                                       "length": 2,
                                       "bitOffset": 4,
@@ -2412,7 +2397,7 @@
                                 {
                                   "name": "Channel",
                                   "kind": "SideInfo",
-                                  "value": "global gain 100",
+                                  "value": "global gain 80",
                                   "offset": 1139,
                                   "length": 246,
                                   "bitOffset": 4,
@@ -2420,7 +2405,7 @@
                                   "children": [
                                     {
                                       "name": "Global Gain",
-                                      "value": 100,
+                                      "value": 80,
                                       "offset": 1139,
                                       "length": 2,
                                       "bitOffset": 4,
@@ -2701,7 +2686,7 @@
                                 {
                                   "name": "Channel",
                                   "kind": "SideInfo",
-                                  "value": "global gain 100",
+                                  "value": "global gain 80",
                                   "offset": 1385,
                                   "length": 251,
                                   "bitOffset": 4,
@@ -2709,7 +2694,7 @@
                                   "children": [
                                     {
                                       "name": "Global Gain",
-                                      "value": 100,
+                                      "value": 80,
                                       "offset": 1385,
                                       "length": 2,
                                       "bitOffset": 4,
@@ -3031,7 +3016,7 @@
                                 {
                                   "name": "Channel",
                                   "kind": "SideInfo",
-                                  "value": "global gain 100",
+                                  "value": "global gain 80",
                                   "offset": 1636,
                                   "length": 244,
                                   "bitOffset": 4,
@@ -3039,7 +3024,7 @@
                                   "children": [
                                     {
                                       "name": "Global Gain",
-                                      "value": 100,
+                                      "value": 80,
                                       "offset": 1636,
                                       "length": 2,
                                       "bitOffset": 4,
@@ -3320,7 +3305,7 @@
                                 {
                                   "name": "Channel",
                                   "kind": "SideInfo",
-                                  "value": "global gain 100",
+                                  "value": "global gain 80",
                                   "offset": 1880,
                                   "length": 251,
                                   "bitOffset": 4,
@@ -3328,7 +3313,7 @@
                                   "children": [
                                     {
                                       "name": "Global Gain",
-                                      "value": 100,
+                                      "value": 80,
                                       "offset": 1880,
                                       "length": 2,
                                       "bitOffset": 4,
@@ -3659,7 +3644,7 @@
                                 {
                                   "name": "Channel",
                                   "kind": "SideInfo",
-                                  "value": "global gain 100",
+                                  "value": "global gain 80",
                                   "offset": 2131,
                                   "length": 244,
                                   "bitOffset": 4,
@@ -3667,7 +3652,7 @@
                                   "children": [
                                     {
                                       "name": "Global Gain",
-                                      "value": 100,
+                                      "value": 80,
                                       "offset": 2131,
                                       "length": 2,
                                       "bitOffset": 4,
@@ -3939,7 +3924,7 @@
                                 {
                                   "name": "Channel",
                                   "kind": "SideInfo",
-                                  "value": "global gain 100",
+                                  "value": "global gain 80",
                                   "offset": 2375,
                                   "length": 250,
                                   "bitOffset": 4,
@@ -3947,7 +3932,7 @@
                                   "children": [
                                     {
                                       "name": "Global Gain",
-                                      "value": 100,
+                                      "value": 80,
                                       "offset": 2375,
                                       "length": 2,
                                       "bitOffset": 4,
@@ -4269,7 +4254,7 @@
                                 {
                                   "name": "Channel",
                                   "kind": "SideInfo",
-                                  "value": "global gain 100",
+                                  "value": "global gain 80",
                                   "offset": 2625,
                                   "length": 246,
                                   "bitOffset": 4,
@@ -4277,7 +4262,7 @@
                                   "children": [
                                     {
                                       "name": "Global Gain",
-                                      "value": 100,
+                                      "value": 80,
                                       "offset": 2625,
                                       "length": 2,
                                       "bitOffset": 4,
@@ -4558,7 +4543,7 @@
                                 {
                                   "name": "Channel",
                                   "kind": "SideInfo",
-                                  "value": "global gain 100",
+                                  "value": "global gain 80",
                                   "offset": 2871,
                                   "length": 251,
                                   "bitOffset": 4,
@@ -4566,7 +4551,7 @@
                                   "children": [
                                     {
                                       "name": "Global Gain",
-                                      "value": 100,
+                                      "value": 80,
                                       "offset": 2871,
                                       "length": 2,
                                       "bitOffset": 4,
@@ -4953,6 +4938,26 @@
             ]
           },
           {
+            "name": "Long-Term Prediction Bands",
+            "unit": "%",
+            "axis": "frameOffset",
+            "quantity": "Long-Term Prediction Bands",
+            "x": [
+              887,
+              1385,
+              1880,
+              2375,
+              2871
+            ],
+            "values": [
+              75,
+              75,
+              75,
+              75,
+              75
+            ]
+          },
+          {
             "name": "Coded Bandwidth",
             "unit": "Hz",
             "axis": "frameOffset",
@@ -5235,6 +5240,73 @@
               [
                 1,
                 10
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          },
+          {
+            "name": "Long-Term Prediction",
+            "valueLabel": "channel stream",
+            "categories": [
+              {
+                "name": "With long-term prediction",
+                "count": 5
+              },
+              {
+                "name": "Without long-term prediction",
+                "count": 5
+              }
+            ],
+            "total": 10,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                10
+              ]
+            ],
+            "runs": [
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
               ]
             ],
             "seconds": [

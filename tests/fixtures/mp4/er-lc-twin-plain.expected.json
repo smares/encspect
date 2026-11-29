@@ -1,0 +1,188 @@
+{
+ "description": "ER AAC LC with no resilience tool whose blocks code the same values, scalefactors and noise as the file er-lc-twin-tools, which a test holds to the same decoded samples.",
+ "length": 3094,
+ "format": "MP4",
+ "boxes": [
+  [
+   "ftyp",
+   0,
+   28
+  ],
+  [
+   "moov",
+   28,
+   605
+  ],
+  [
+   "moov/mvhd",
+   36,
+   108
+  ],
+  [
+   "moov/trak",
+   144,
+   489
+  ],
+  [
+   "moov/trak/tkhd",
+   152,
+   92
+  ],
+  [
+   "moov/trak/mdia",
+   244,
+   389
+  ],
+  [
+   "moov/trak/mdia/mdhd",
+   252,
+   32
+  ],
+  [
+   "moov/trak/mdia/hdlr",
+   284,
+   45
+  ],
+  [
+   "moov/trak/mdia/minf",
+   329,
+   304
+  ],
+  [
+   "moov/trak/mdia/minf/smhd",
+   337,
+   16
+  ],
+  [
+   "moov/trak/mdia/minf/dinf",
+   353,
+   36
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref",
+   361,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref/url ",
+   377,
+   12
+  ],
+  [
+   "moov/trak/mdia/minf/stbl",
+   389,
+   244
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd",
+   397,
+   104
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a",
+   413,
+   88
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a/esds",
+   449,
+   52
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stts",
+   501,
+   24
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsc",
+   525,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsz",
+   553,
+   60
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stco",
+   613,
+   20
+  ],
+  [
+   "mdat",
+   633,
+   2461
+  ]
+ ],
+ "streams": [
+  {
+   "codec": "ER AAC LC",
+   "sample_rate": 22050,
+   "channels": 1,
+   "channel_mode": "Mono",
+   "channel_layout": [
+    "front center"
+   ],
+   "samples": 10240,
+   "is_vbr": true
+  }
+ ],
+ "units": [
+  [
+   641,
+   253
+  ],
+  [
+   894,
+   252
+  ],
+  [
+   1146,
+   251
+  ],
+  [
+   1397,
+   252
+  ],
+  [
+   1649,
+   176
+  ],
+  [
+   1825,
+   253
+  ],
+  [
+   2078,
+   254
+  ],
+  [
+   2332,
+   254
+  ],
+  [
+   2586,
+   254
+  ],
+  [
+   2840,
+   254
+  ]
+ ],
+ "fields": {
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/Audio Object Type": "17 (ER AAC LC)",
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/Error Protection Config": "0"
+ },
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "mp4box": true,
+  "decode": false,
+  "faad": null,
+  "skip": {
+   "decode": "the pair holds the tools against each other (AacErTwinTests), and FFmpeg decodes neither the file with the tools nor the long-term prediction of these types.",
+   "faad": "faad2 reads ER AAC in no MP4 file here (its -i prints the label NULL and 44100 Hz); ffmpeg decodes the types without the tools.",
+   "faad_trace": "faad2 does not decode the file."
+  }
+ }
+}

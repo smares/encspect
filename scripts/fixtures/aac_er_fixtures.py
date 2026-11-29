@@ -99,7 +99,7 @@ def window_fields(streams, config):
     return fields
 
 
-def mp4(name, description, config, blocks, streams, findings=(), ffprobe=None, skip=None, extra_fields=None, samples=None, decode=None, ffmpeg=False):
+def mp4(name, description, config, blocks, streams, findings=(), ffprobe=None, skip=None, extra_fields=None, samples=None, decode=None, ffmpeg=False, lost=0):
     mode, layout = MODES[config.channel_configuration]
     fields = {ASC_PATH + "/Audio Object Type": f"{config.object_type} ({TYPE_NAMES[config.object_type]})", ASC_PATH + "/Error Protection Config": str(config.ep)}
     if config.extension:
@@ -110,7 +110,8 @@ def mp4(name, description, config, blocks, streams, findings=(), ffprobe=None, s
         fields.update(window_fields(streams, config))
     fields.update(extra_fields or {})
     count = len(blocks)
-    entry = stream(TYPE_NAMES[config.object_type], config.rate, len(layout), mode, samples if samples is not None else count * config.frame, vbr=True, layout=layout)
+    entry = stream(TYPE_NAMES[config.object_type], config.rate, len(layout), mode, samples if samples is not None else count * config.frame, vbr=True, layout=layout,
+                   **({"lost_samples": lost * config.frame} if lost else {}))
     skip = dict(skip or {})
     if decode is None and not ffmpeg:
         decode = NO_TOOLS
@@ -324,6 +325,44 @@ def lc_extension_payload():
                "left (Table 4.19).", config, blocks, streams, ffmpeg=True)
 
 
+TWIN_TOOLS = [(1, 3), (2, 2), (11, 1), (31, 1), (20, 1), (17, 1), (16, 1), (9, 3), (5, 4), (7, 4), (13, 3), (10, 4), (3, 4), (6, 3)]
+TWIN_SHORT = [[(11, 1), (16, 1), (21, 1), (5, 3), (1, 3)], [(11, 1), (18, 1), (3, 4), (13, 3)], [(26, 1), (7, 4), (0, 4)]]
+
+
+def twins(kind, object_type, rate, frame):
+    """Two files that code the same values, scalefactors and noise: one with no tool and one with all three. A decoder reads the tools' data back to the same values, so the two
+    decode to the same samples (a test holds them to it), which no reference decoder can show for ER AAC LTP, and FFmpeg's neither for the other types."""
+    plain = E.Config(object_type, rate, 1, frame, extension=False)
+    tools = E.Config(object_type, rate, 1, frame, True, True, True)
+    out = []
+    streams = []
+    blocks_plain = []
+    blocks_tools = []
+    for i in range(10):
+        sequence, shape = ({3: (M.LONG_START, 1), 4: (M.EIGHT_SHORT, 0), 5: (M.LONG_STOP, 0)}.get(i) if object_type != 23 else None) or (M.ONLY_LONG, i % 2)
+        sections = TWIN_SHORT if sequence == M.EIGHT_SHORT else [TWIN_TOOLS]
+        groups = (3, 1, 4) if sequence == M.EIGHT_SHORT else (1,)
+        predictor = None
+        if object_type in (19, 23) and sequence != M.EIGHT_SHORT and i % 2 == 1:
+            predictor = (3 + 97 * i, i % 8, [1, 0, 1, 1] * 10, i % 4 != 3)
+        ics = er_channel(tools, sequence, shape, sections, groups=groups, seed=i, steps=spread, predictor=predictor)
+        streams.append(ics)
+        blocks_tools.append(E.raw_data_block(tools, [M.Element(tools.elements()[0], ics=ics)]))
+        as_plain = E.ErIcs(ics.sequence, ics.shape, ics.max_sfb, ics.groups if sequence == M.EIGHT_SHORT else (1,),
+                           [[(11 if book >= 16 else book, length) for book, length in group] for group in ics.sections], ics.global_gain, gains=ics.gains, values=ics.values,
+                           predictor=predictor)
+        blocks_plain.append(E.raw_data_block(plain, [M.Element(plain.elements()[0], ics=as_plain)]))
+    name = f"er-{kind}-twin"
+    out.append(mp4(name + "-plain", f"{TYPE_NAMES[object_type]} with no resilience tool whose blocks code the same values, scalefactors and noise as the file {name}-tools, which a test holds to the same decoded samples.",
+                   plain, blocks_plain, [], decode=NO_TWIN))
+    out.append(mp4(name + "-tools", f"{TYPE_NAMES[object_type]} with all three tools (virtual codebooks, RVLC with escapes, reordered spectral data) whose blocks code the same values, scalefactors and noise as the "
+                   f"file {name}-plain: the tools' data reads back to the same values, so both decode to the same samples.", tools, blocks_tools, streams, decode=NO_TWIN))
+    return out
+
+
+NO_TWIN = "the pair holds the tools against each other (AacErTwinTests), and FFmpeg decodes neither the file with the tools nor the long-term prediction of these types."
+
+
 def ep_config(number):
     config = E.Config(23, 48000, 1, 512, False, False, False, extension=False)
     config.ep = number
@@ -348,7 +387,7 @@ def damaged(name, description, config, damage, findings, pairs=False, sections=N
         blocks.append(E.raw_data_block(config, [M.Element(kinds[0], ics=ics)], damage=damage if i == 2 else None))
         if i != 2:
             streams.append(ics)
-    return mp4(name, description, config, blocks, streams, findings=findings, decode="The file holds a block that breaks the syntax on purpose, which FFmpeg's decoder does not read either, and the tools are its own.")
+    return mp4(name, description, config, blocks, streams, findings=findings, lost=1, decode="The file holds a block that breaks the syntax on purpose, which FFmpeg's decoder does not read either, and the tools are its own.")
 
 
 def damaged_fixtures():
@@ -372,5 +411,6 @@ def damaged_fixtures():
 def fixtures():
     """(kind, name, data, manifest) of the error resilient fixtures."""
     out = [lc_plain(), lc_tns_pulse(), lc_virtual(), lc_rvlc(), lc_hcr(), lc_all(), ltp_all(), ltp_mono()]
+    out += twins("lc", 17, 22050, 1024) + twins("ltp", 19, 22050, 1024) + twins("ld", 23, 44100, 512)
     out += ld_fixtures() + [ld_51(), lc_extension_payload(), ep_config(1), ep_config(2), ep_config(3)] + damaged_fixtures()
     return out
