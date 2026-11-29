@@ -101,7 +101,6 @@ public sealed class WmaProParser : ICodecParser
             },
             FrameRead = isRecorded =>
             {
-                tally.ResetFrame();
                 if (isRecorded)
                 {
                     ProReport.AddSizes(p.FrameLength, p.MinSubframe, sizes, tally.FrameSizes!);
@@ -109,6 +108,7 @@ public sealed class WmaProParser : ICodecParser
                 }
 
                 tally.FrameSizes!.Clear();
+                tally.ResetFrame();
             },
         };
         reader.Run(packets);
