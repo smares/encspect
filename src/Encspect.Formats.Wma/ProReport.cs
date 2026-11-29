@@ -37,7 +37,13 @@ internal static class ProReport
         builder.Add(codes);
     }
 
-    public static IReadOnlyList<CategorySeries> Categories(WmaPacketReader reader, IReadOnlyList<Series> series, Node stream, CategorySeriesBuilder sizes)
+    public static readonly Category[] ReuseCategories =
+    [
+        new("With reused scale factors", ProExplain.CategoryWithReusedScaleFactors) { Topic = Topics.WmaScaleFactors },
+        new("Without reused scale factors", ProExplain.CategoryWithoutReusedScaleFactors) { Topic = Topics.WmaScaleFactors },
+    ];
+
+    public static IReadOnlyList<CategorySeries> Categories(WmaPacketReader reader, IReadOnlyList<Series> series, Node stream, CategorySeriesBuilder sizes, CategorySeriesBuilder reuse)
     {
         var categories = new List<CategorySeries>();
         if (series.Count == 0 || series[0].Name != "Bitrate")
@@ -57,10 +63,15 @@ internal static class ProReport
             categories.Add(sizes.Build(series[0].X, series[0], sizeNode, ProExplain.SubframeSizesSeries, Topics.WmaSubframes));
         }
 
+        if (statistics?.Children.FirstOrDefault(c => c.Name == "Channel Subframes Reusing Scale Factors") is { } reuseNode && reuse.Count == series[0].X.Length)
+        {
+            categories.Add(reuse.Build(series[0].X, series[0], reuseNode, ProExplain.ScaleFactorReuseSeries, Topics.WmaScaleFactors));
+        }
+
         return categories;
     }
 
-    public static Node Statistics(ProParameters p, WmaPacketReader reader, ProTally tally, Node parent, double duration, CodecConfiguration? configuration)
+    public static Node Statistics(ProParameters p, WmaPacketReader reader, ProTally tally, Node parent, double duration, CodecConfiguration? configuration, ProFigures? figures = null)
     {
         long frames = reader.Data.Frames.Count;
         string value = string.Create(CultureInfo.InvariantCulture, $"{Counts.Of(frames, "frame", "frames")}, {duration:0.000} s");
@@ -159,6 +170,7 @@ internal static class ProReport
         Add("Coded Channel Subframes", NodeValue.Text(WmaText.Share(tally.CodedChannels, tally.ChannelSubframes, "channel subframe", "channel subframes")), ProExplain.StatCodedChannels, Topics.WmaCoefficients);
         Add("Scale Factors Sent", NodeValue.Text(WmaText.Share(tally.ScaleFactorsSent, tally.CodedChannels, "channel subframe", "channel subframes")), ProExplain.StatScaleFactorsSent, Topics.WmaScaleFactors);
         Add("Scale Factors as Differences", NodeValue.Text(WmaText.Share(tally.ScaleFactorDifferences, tally.ScaleFactorsSent, "channel subframe", "channel subframes")), ProExplain.StatScaleFactorDifferences, Topics.WmaScaleFactors);
+        Add("Channel Subframes Reusing Scale Factors", NodeValue.Text(WmaText.Share(tally.CodedChannels - tally.ScaleFactorsSent, tally.CodedChannels, "channel subframe", "channel subframes")), ProExplain.StatReusedScaleFactors, Topics.WmaScaleFactors);
         Add("Second Coefficient Codebook", NodeValue.Text(WmaText.Share(tally.SecondCodebook, tally.CodedChannels, "channel subframe", "channel subframes")), ProExplain.StatSecondCodebook, Topics.WmaCoefficients);
         if (tally.MinStep <= tally.MaxStep)
         {
@@ -168,6 +180,7 @@ internal static class ProReport
 
         Add("Non-Zero Coefficients", NodeValue.Integer(tally.NonZero), ProExplain.StatNonZero, Topics.WmaCoefficients);
         Add("Escape-Coded Coefficients", NodeValue.Integer(tally.Escapes), ProExplain.StatEscapes, Topics.WmaCoefficients);
+        figures?.AddBandwidthTo(statistics, parent);
         if (tally.Damaged > 0)
         {
             Add("Damaged Coefficient Codes", NodeValue.Integer(tally.Damaged), ProExplain.StatDamaged, Topics.WmaCoefficients);

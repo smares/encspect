@@ -72,6 +72,7 @@ public sealed class WmaProParser : ICodecParser
 
         WmaEncoder.Detected detected = WmaEncoder.Apply(context, stream, findings);
         var sizes = new CategorySeriesBuilder("Subframe Sizes", ProReport.SizeCategories(p.FrameLength, p.MinSubframe), "subframe", isOrdered: true, concept: GraphConcept.BlockSwitching);
+        var reuse = new CategorySeriesBuilder("Channel Subframes Reusing Scale Factors", ProReport.ReuseCategories, "channel subframe");
         var tally = new ProTally { FrameSizes = [] };
         long pairsSeen = 0;
         long midSideSeen = 0;
@@ -95,7 +96,7 @@ public sealed class WmaProParser : ICodecParser
             {
                 if (isValid)
                 {
-                    figures.Add(index, tally.FrameStep, tally.FrameNonZero, tally.FrameEscapes);
+                    figures.Add(index, tally.FrameStep, tally.FrameNonZero, tally.FrameEscapes, tally.FrameHertz);
                 }
             },
             FrameRead = isRecorded =>
@@ -104,6 +105,7 @@ public sealed class WmaProParser : ICodecParser
                 if (isRecorded)
                 {
                     ProReport.AddSizes(p.FrameLength, p.MinSubframe, sizes, tally.FrameSizes!);
+                    reuse.Add(System.Runtime.InteropServices.CollectionsMarshal.AsSpan(tally.FrameReuse));
                 }
 
                 tally.FrameSizes!.Clear();
@@ -121,7 +123,7 @@ public sealed class WmaProParser : ICodecParser
         var packetNodes = new PacketNodes(reader.Data, p, false);
         long frameCount = reader.Data.Frames.Count;
         double duration = reader.Samples / (double)p.SampleRate;
-        Node? statistics = frameCount > 0 || reader.LostSamples > 0 ? ProReport.Statistics(p, reader, tally, parent, duration, configuration) : null;
+        Node? statistics = frameCount > 0 || reader.LostSamples > 0 ? ProReport.Statistics(p, reader, tally, parent, duration, configuration, figures) : null;
         if (statistics is not null)
         {
             stream.Add(statistics);
@@ -170,7 +172,7 @@ public sealed class WmaProParser : ICodecParser
             Writer = detected.Writer,
             WriterConfidence = detected.WriterConfidence,
             Series = series,
-            CategorySeries = ProReport.Categories(reader, series, stream, sizes),
+            CategorySeries = ProReport.Categories(reader, series, stream, sizes, reuse),
             Verification = verification,
         });
 

@@ -63,8 +63,14 @@ internal sealed class ProTally
     public long FrameNonZero;
     public long FrameEscapes;
 
+    // Per subframe of the frame that codes a channel: the upper edge of its last non-zero coefficient in hertz (0 where none), and per coded channel whether its scale factors were not sent.
+    public readonly List<int> FrameHertz = [];
+    public readonly List<byte> FrameReuse = [];
+
     public void ResetFrame()
     {
+        FrameHertz.Clear();
+        FrameReuse.Clear();
         FrameStep = long.MinValue;
         FrameNonZero = 0;
         FrameEscapes = 0;
@@ -91,6 +97,7 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
     private int _limit;
     private TraceWriter _trace = null!;
     private bool _hasCounts;
+    private int _reach;
 
     // The subframes read so far, for the statistics of the frame level (the number is also in the trace).
     public int SubframesRead { get; private set; }
@@ -858,6 +865,7 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
 
             if (_sends[i])
             {
+                tally.FrameReuse.Add(mode == 2 ? (byte)0 : (byte)1);
                 tally.CodedChannels++;
                 if (mode != 2)
                 {
@@ -871,6 +879,7 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
             }
         }
 
+        _reach = 0;
         for (int i = 0; i < members; i++)
         {
             if (!_sends[i])
@@ -887,6 +896,7 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
             ReadChannelCoefficients(i, length);
         }
 
+        tally.FrameHertz.Add(_reach == 0 ? 0 : (int)((((long)parameters.SampleRate * _reach) + length) / (2L * length)));
         return ProFault.None;
     }
 
@@ -913,6 +923,7 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
         Span<int> values = stackalloc int[4];
         ProRecordWriter? writer = Writer;
         int lines = writer?.Reserve(length) ?? 0;
+        int lastNonZero = 0;
         while (position + 3 < vectorLimit && !isSwitched)
         {
             int code = ProCodes.Vector4.Read(bits);
@@ -955,6 +966,7 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
                 {
                     int isPositive = bits.ReadBit();
                     writer?.Set(lines + position + i, isPositive != 0 ? values[i] : -values[i]);
+                    lastNonZero = Math.Max(lastNonZero, position + i + 1);
                     nonZero++;
                     zeros = 0;
                 }
@@ -1014,10 +1026,12 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
             }
 
             writer?.Set(lines + position, sign != 0 ? level : -level);
+            lastNonZero = Math.Max(lastNonZero, position + 1);
             nonZero++;
             position++;
         }
 
+        _reach = Math.Max(_reach, lastNonZero);
         tally.NonZero += nonZero;
         tally.Escapes += escapes;
         tally.FrameNonZero += nonZero;
