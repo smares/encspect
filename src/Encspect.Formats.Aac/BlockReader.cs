@@ -146,71 +146,71 @@ internal sealed partial class BlockReader
                 ErElements(ref bits, root, ref sce, ref cpe, ref lfe);
             }
             else
-            while (true)
-            {
-                int start = bits.Original;
-                int id = (int)bits.Read(3);
-                if (id == 7)
+                while (true)
                 {
-                    int alignStart = bits.Original;
-                    bits.Align(_anchor);
-                    if (root is not null)
+                    int start = bits.Original;
+                    int id = (int)bits.Read(3);
+                    if (id == 7)
                     {
-                        Node end = Close(root, Scratch()!, "END", start, alignStart, "end of the raw data block", Explain.EndElement, Topics.RawDataBlocks);
-                        end.Add(_where.Bits("Element ID", start, start + 3, "7 (END)", Explain.ElementId));
-                        if (bits.Original > alignStart)
+                        int alignStart = bits.Original;
+                        bits.Align(_anchor);
+                        if (root is not null)
                         {
-                            root.Add(_where.Bits("Byte Alignment", alignStart, bits.Original, NodeValue.Integer(bits.Original - alignStart, "bits"), Explain.ByteAlignment));
+                            Node end = Close(root, Scratch()!, "END", start, alignStart, "end of the raw data block", Explain.EndElement, Topics.RawDataBlocks);
+                            end.Add(_where.Bits("Element ID", start, start + 3, "7 (END)", Explain.ElementId));
+                            if (bits.Original > alignStart)
+                            {
+                                root.Add(_where.Bits("Byte Alignment", alignStart, bits.Original, NodeValue.Integer(bits.Original - alignStart, "bits"), Explain.ByteAlignment));
+                            }
                         }
+
+                        _elements.Add(new ElementSpan(7, start, bits.Original, -1));
+                        break;
                     }
 
-                    _elements.Add(new ElementSpan(7, start, bits.Original, -1));
-                    break;
-                }
+                    _elementCount++;
+                    if (_elementCount <= 8)
+                    {
+                        _elementIds |= id << (3 * (_elementCount - 1));
+                    }
 
-                _elementCount++;
-                if (_elementCount <= 8)
-                {
-                    _elementIds |= id << (3 * (_elementCount - 1));
-                }
+                    switch (id)
+                    {
+                        case 0 or 3:
+                            SingleChannel(ref bits, root, id, start);
+                            if (id == 0)
+                            {
+                                sce++;
+                            }
+                            else
+                            {
+                                lfe++;
+                            }
 
-                switch (id)
-                {
-                    case 0 or 3:
-                        SingleChannel(ref bits, root, id, start);
-                        if (id == 0)
-                        {
-                            sce++;
-                        }
-                        else
-                        {
-                            lfe++;
-                        }
+                            break;
+                        case 1:
+                            ChannelPair(ref bits, root, start);
+                            cpe++;
+                            break;
+                        case 2:
+                            Coupling(ref bits, root, start);
+                            break;
+                        case 4:
+                            DataStream(ref bits, root, start);
+                            break;
+                        case 5:
+                            ProgramConfig(ref bits, root, start);
+                            break;
+                        default:
+                            Fill(ref bits, root, start);
+                            break;
+                    }
 
-                        break;
-                    case 1:
-                        ChannelPair(ref bits, root, start);
-                        cpe++;
-                        break;
-                    case 2:
-                        Coupling(ref bits, root, start);
-                        break;
-                    case 4:
-                        DataStream(ref bits, root, start);
-                        break;
-                    case 5:
-                        ProgramConfig(ref bits, root, start);
-                        break;
-                    default:
-                        Fill(ref bits, root, start);
-                        break;
+                    if (_tally is not null)
+                    {
+                        _tally.Elements[id]++;
+                    }
                 }
-
-                if (_tally is not null)
-                {
-                    _tally.Elements[id]++;
-                }
-            }
         }
         catch (BlockError error)
         {

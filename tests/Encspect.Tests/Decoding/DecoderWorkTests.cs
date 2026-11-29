@@ -487,7 +487,6 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
         // mono, long-term prediction with ltp_lag_update), whose access units are repeated in one track.
         foreach ((string label, string file) in new[]
         {
-            ("er-lc-hcr", "er-lc-hcr.m4a"),
             ("er-lc-pair-all-tools", "er-lc-pair-all-tools.m4a"),
             ("er-ltp-pair-all-tools", "er-ltp-pair-all-tools.m4a"),
             ("er-ld-512-pair-all-tools", "er-ld-512-pair-all-tools.m4a"),

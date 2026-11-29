@@ -57,39 +57,39 @@ internal struct SerialCodeword
         switch (_phase)
         {
             case 0:
-            {
-                _code = (_code << 1) | bit;
-                _length++;
-                if (Lookup[_book].TryGetValue((_length << 16) | _code, out int symbol))
                 {
-                    Split(symbol);
-                    return StartSigns();
-                }
+                    _code = (_code << 1) | bit;
+                    _length++;
+                    if (Lookup[_book].TryGetValue((_length << 16) | _code, out int symbol))
+                    {
+                        Split(symbol);
+                        return StartSigns();
+                    }
 
-                if (_length >= 20)
-                {
-                    throw new BlockError("aac.hcr-invalid-codeword", "holds a spectral codeword that is none of its codebook's", null);
-                }
+                    if (_length >= 20)
+                    {
+                        throw new BlockError("aac.hcr-invalid-codeword", "holds a spectral codeword that is none of its codebook's", null);
+                    }
 
-                return false;
-            }
+                    return false;
+                }
 
             case 1:
-            {
-                int k = NextNonZero();
-                if (bit != 0)
                 {
-                    Set(k, -this[k]);
-                }
+                    int k = NextNonZero();
+                    if (bit != 0)
+                    {
+                        Set(k, -this[k]);
+                    }
 
-                _signAt = k + 1;
-                if (NextNonZero() < 0)
-                {
-                    return StartEscapes();
-                }
+                    _signAt = k + 1;
+                    if (NextNonZero() < 0)
+                    {
+                        return StartEscapes();
+                    }
 
-                return false;
-            }
+                    return false;
+                }
 
             case 2:
                 if (bit != 0)
@@ -107,20 +107,20 @@ internal struct SerialCodeword
                 _word = 0;
                 return false;
             default:
-            {
-                _word = (_word << 1) | bit;
-                if (--_wordBits > 0)
                 {
-                    return false;
-                }
+                    _word = (_word << 1) | bit;
+                    if (--_wordBits > 0)
+                    {
+                        return false;
+                    }
 
-                int k = _escapeAt;
-                int magnitude = (1 << (_ones + 4)) + _word;
-                Set(k, this[k] < 0 ? -magnitude : magnitude);
-                Escapes++;
-                _escapeAt = k + 1;
-                return StartEscapes();
-            }
+                    int k = _escapeAt;
+                    int magnitude = (1 << (_ones + 4)) + _word;
+                    Set(k, this[k] < 0 ? -magnitude : magnitude);
+                    Escapes++;
+                    _escapeAt = k + 1;
+                    return StartEscapes();
+                }
         }
     }
 
@@ -247,16 +247,27 @@ internal struct SerialCodeword
 // The decoding of reordered spectral data (4.6.16.3): the codewords in the order of the pre-sorting, the segments the reordered data is divided into, the priority codewords at the start
 // of each segment, and the other codewords in sets whose segments are visited by trials, the direction of writing alternating from set to set. This is the inverse of the encoder
 // description of 4.6.16.3.3.4; the codewords are found by decoding, since their lengths are not stated.
-internal static class Hcr
+internal sealed class Hcr
 {
+    private const int MaxWords = 1024;
+
+    // The work arrays of a decode, kept for the next block of the stream (a reader serves one stream on one thread).
+    private readonly long[] _keys = new long[MaxWords];
+    private readonly int[] _order = new int[MaxWords];
+    private readonly HcrWord[] _sorted = new HcrWord[MaxWords];
+    private readonly int[] _low = new int[MaxWords];
+    private readonly int[] _high = new int[MaxWords];
+    private readonly bool[] _done = new bool[MaxWords];
+    private readonly SerialCodeword[] _codeword = new SerialCodeword[MaxWords];
+
     // The pre-sorting of the codewords of a block's sections (4.6.16.3.3.1): by the codebook's priority, then by the unit's first line, then by the window, then in the order the unit's
     // two codewords of a two-dimensional codebook come in. words holds them in the order the bitstream codes them and is sorted in place.
-    public static void Sort(HcrWord[] words, int count, bool isShort)
+    public void Sort(HcrWord[] words, int count, bool isShort)
     {
         int lines = isShort ? 128 : 1024;
         int windows = isShort ? 8 : 1;
-        var keys = new long[count];
-        var order = new int[count];
+        long[] keys = _keys;
+        int[] order = _order;
         for (int i = 0; i < count; i++)
         {
             HcrWord w = words[i];
@@ -266,18 +277,17 @@ internal static class Hcr
         }
 
         Array.Sort(keys, order, 0, count);
-        var sorted = new HcrWord[count];
         for (int i = 0; i < count; i++)
         {
-            sorted[i] = words[order[i]];
+            _sorted[i] = words[order[i]];
         }
 
-        Array.Copy(sorted, words, count);
+        Array.Copy(_sorted, words, count);
     }
 
     // Decodes the count sorted codewords from the length bits (one 0 or 1 each) into values, which are put at the codeword's position. Returns the number of escape-coded values;
     // throws a BlockError where the segments do not hold the codewords exactly.
-    public static long Decode(ReadOnlySpan<byte> bits, int length, int longest, ReadOnlySpan<HcrWord> words, Span<int> spectrum, Action<HcrWord, SerialCodeword> placed)
+    public long Decode(ReadOnlySpan<byte> bits, int length, int longest, ReadOnlySpan<HcrWord> words, Span<int> spectrum, Action<HcrWord, SerialCodeword> placed)
     {
         int count = words.Length;
         if (count == 0)
@@ -290,8 +300,9 @@ internal static class Hcr
             return 0;
         }
 
-        var low = new int[count];
-        var high = new int[count];
+        int[] low = _low;
+        int[] high = _high;
+        Array.Clear(_done, 0, count);
         int segments = 0;
         int start = 0;
         for (int i = 0; i < count; i++)
@@ -314,8 +325,8 @@ internal static class Hcr
         }
 
         high[segments - 1] = length;
-        var done = new bool[count];
-        var codeword = new SerialCodeword[count];
+        bool[] done = _done;
+        SerialCodeword[] codeword = _codeword;
         long escapes = 0;
 
         // The priority codewords: the first codeword of each segment, read forward from the segment's start.

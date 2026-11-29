@@ -13,6 +13,7 @@ internal sealed partial class BlockReader
 
     private byte[] _hcrBits = [];
     private readonly HcrWord[] _hcrWords = new HcrWord[MaxHcrWords];
+    private readonly Hcr _hcr = new();
     private readonly int[] _scratchSpectrum = new int[1024];
 
     // The lag of the last long-term prediction of each channel stream, which ltp_lag_update 0 repeats (ER AAC LD, Table 4.55).
@@ -560,12 +561,12 @@ internal sealed partial class BlockReader
 
             int count = HcrCodewords(ics);
             bool isShort = ics.WindowSequence == 2;
-            Hcr.Sort(_hcrWords, count, isShort);
+            _hcr.Sort(_hcrWords, count, isShort);
             Span<int> spectrum = _store is not null && ics.Slot >= 0 ? _store.At(ics.Slot).Slice(BlockRecord.Spectrum, 1024) : _scratchSpectrum;
             spectrum.Clear();
             int last = 0;
             long nonZero = 0;
-            long escapes = Hcr.Decode(_hcrBits.AsSpan(0, length), length, ics.HcrLongest, _hcrWords.AsSpan(0, count), spectrum, (word, codeword) =>
+            long escapes = _hcr.Decode(_hcrBits.AsSpan(0, length), length, ics.HcrLongest, _hcrWords.AsSpan(0, count), spectrum, (word, codeword) =>
             {
                 for (int k = 0; k < word.Dimension; k++)
                 {
