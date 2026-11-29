@@ -5,7 +5,8 @@
 # which needs the platform's native toolchain (clang and a linker, see https://learn.microsoft.com/dotnet/core/deploying/native-aot/).
 # With -p it takes about three minutes, build of the JIT side included; without it about six. Measuring adds about a second to the run over
 # the corpus (15.5 to 16.1 s with --verify, 16.9 s with --measure with the spectrum and the levels, JIT, this machine) and about 20 MB to the report. Each report is about 900 MB; they are
-# deleted when the two agree, and the output directory too unless one was named.
+# deleted when the two agree, and the output directory too unless one was named; a named directory keeps the JIT report, which the
+# second check of a job (the x86-64-v3 build) reuses instead of analyzing the corpus again.
 #   scripts/check_aot.sh [-p published/encspect] [output directory]
 set -euo pipefail
 
@@ -27,9 +28,11 @@ else
 fi
 trap 'if [ "$keep" = 0 ]; then rm -rf "$out"; fi' EXIT
 
-# The JIT build is reused when the output directory already holds one made from this very tree (the second check of a job, for the
-# x86-64-v3 build); any change of the sources or of git's state builds it again.
-stamp="$(cd "$root" && { git rev-parse HEAD; git status --porcelain; } 2>/dev/null | md5sum | cut -d' ' -f1)"
+# The JIT build and its report are reused when the output directory already holds them, made from this very tree (the second check of
+# a job, for the x86-64-v3 build); any change of the sources or of git's state builds and runs it again.
+# The stamp covers the commit, the changes to tracked files, the contents of untracked ones and the SDK, so a second edit of a file
+# that is already changed, or another SDK, builds and runs again.
+stamp="$(cd "$root" && { git rev-parse HEAD; git diff HEAD; git ls-files -o --exclude-standard -z | xargs -0 -r md5sum; dotnet --version; } 2>/dev/null | md5sum | cut -d' ' -f1)"
 if [ "$stamp" = "$(cat "$out/jit.stamp" 2>/dev/null || true)" ] && [ -f "$out/jit/encspect.dll" ]; then
     echo "reusing the JIT build in $out/jit"
 else
@@ -68,7 +71,13 @@ run() {
 }
 
 cd "$root"
-run jit dotnet "$out/jit/encspect.dll" --json --measure tests/fixtures
+if [ "$stamp" = "$(cat "$out/jit-report.stamp" 2>/dev/null || true)" ] && [ -f "$out/jit.json" ] && [ -f "$out/jit.err" ] && [ -f "$out/jit.status" ]; then
+    echo "reusing the JIT report in $out"
+else
+    rm -f "$out/jit-report.stamp"
+    run jit dotnet "$out/jit/encspect.dll" --json --measure tests/fixtures
+    echo "$stamp" > "$out/jit-report.stamp"
+fi
 run aot "$published" --json --measure tests/fixtures
 
 for part in status err json; do
@@ -83,5 +92,8 @@ for part in status err json; do
     fi
 done
 count="$(grep -c '^    "source":' "$out/jit.json" || true)"
-rm -f "$out/jit.json" "$out/aot.json"
+rm -f "$out/aot.json"
+if [ "$keep" = 0 ]; then
+    rm -f "$out/jit.json"
+fi
 echo "NativeAOT CLI ($published) reports like the JIT build on $count inputs"
