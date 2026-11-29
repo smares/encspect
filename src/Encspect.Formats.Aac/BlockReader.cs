@@ -1125,7 +1125,7 @@ internal sealed partial class BlockReader
                     else
                     {
                         int difference = Codebooks.Scalefactor.Decode(ref bits) - 60;
-                        if (book < 12)
+                        if (book < 12 || book >= 16)
                         {
                             scalefactor += difference;
                             outOfRange |= scalefactor is < 0 or > 255;

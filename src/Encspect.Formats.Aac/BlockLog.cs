@@ -30,16 +30,46 @@ internal sealed class BlockLog
     // The decoding of the stream, or null where its coding is not decoded: the walk then stores values for the blocks it is given the feed for.
     public DecodeFeed? Feed { get; set; }
 
-    // Whether a stream of this configuration is decoded: AAC Main, LC and LTP with frames of 1,024 samples, with SBR and PS where the stream has them (not downsampled SBR).
-    public static bool CanDecode(AacConfig config) => config is { ObjectType: 1 or 2 or 4, CoreFrameLength: 1024 } && !IsDownsampled(config);
+    // Whether a stream of this configuration is decoded: AAC Main, LC and LTP with frames of 1,024 samples, with SBR and PS where the stream has them (not downsampled SBR), and the error
+    // resilient ER AAC LC and LTP (1,024 samples) and LD (512 or 480) at epConfig 0 without SBR (docs/design/aac-main-ltp-er.md, "What waits").
+    public static bool CanDecode(AacConfig config) => Refusal(config) is null;
+
+    // Why a stream is not decoded, or null where it is.
+    public static string? Refusal(AacConfig config)
+    {
+        if (IsDownsampled(config))
+        {
+            return "Downsampled SBR (the extension rate equals the core's) is not decoded";
+        }
+
+        switch (config.ObjectType)
+        {
+            case 1 or 2 or 4:
+                return config.CoreFrameLength == 1024 ? null : "Only AAC Main, LC and LTP with frames of 1,024 samples are decoded";
+            case 17 or 19:
+                return config.EpConfig != 0 ? $"ER AAC with epConfig {config.EpConfig} (the error protection tool) is not decoded"
+                    : config.Sbr == true ? "SBR over ER AAC is not decoded"
+                    : config.CoreFrameLength != 1024 ? "ER AAC with frames of 960 samples is not decoded"
+                    : StreamSetup.CanRead(config) ? null : "The channel configuration of the ER AAC stream names no elements of er_raw_data_block (ISO/IEC 14496-3 Table 4.19)";
+            case 23:
+                return config.EpConfig != 0 ? $"ER AAC with epConfig {config.EpConfig} (the error protection tool) is not decoded"
+                    : config.Sbr == true ? "SBR over ER AAC is not decoded"
+                    : StreamSetup.CanRead(config) ? null : "The channel configuration of the ER AAC stream names no elements of er_raw_data_block (ISO/IEC 14496-3 Table 4.19)";
+            default:
+                return "Only AAC Main, LC and LTP with frames of 1,024 samples, and ER AAC LC, LTP and LD at epConfig 0, are decoded";
+        }
+    }
 
     // SBR that works at the core's rate (the extension rate equals the core's, so SBR fills the band up to half of it): not decoded.
     private static bool IsDownsampled(AacConfig config) => config.Sbr == true && config.ExtensionSampleRate is { } extension && extension <= config.CoreSampleRate;
 
     // The decoding of a stream: every AAC stream has a session, where a decoder is registered, and the decoder takes the configurations CanDecode names and refuses the others.
-    public static DecodeFeed CreateFeed(AnalysisContext context, Node stream, AacConfig config, IReadOnlyList<Speaker>? layout = null, string? refusal = null) =>
-        new(context, stream, new DecodeConfig(config.ObjectType, config.CoreSampleRate, StreamSetup.SampleRateIndex(config.CoreSampleRate), config.CoreFrameLength,
-            config.Sbr == true, config.Ps == true, layout ?? config.OutputLayout, refusal, config.Ps == false, IsDownsampled(config), config.Sbr == false), refusal is null && CanDecode(config), config.Channels ?? 1);
+    public static DecodeFeed CreateFeed(AnalysisContext context, Node stream, AacConfig config, IReadOnlyList<Speaker>? layout = null, string? refusal = null)
+    {
+        string? reason = refusal ?? Refusal(config);
+        return new(context, stream, new DecodeConfig(config.ObjectType, config.CoreSampleRate, StreamSetup.SampleRateIndex(config.CoreSampleRate), config.CoreFrameLength,
+            config.Sbr == true, config.Ps == true, layout ?? config.OutputLayout, reason, config.Ps == false, IsDownsampled(config), config.Sbr == false), reason is null, config.Channels ?? 1);
+    }
 
     public CodingTally Tally { get; } = new();
 

@@ -8,7 +8,7 @@ namespace Encspect.Formats.Aac.Decoding;
 // (C) The Android Open Source Project; the notice is in THIRD-PARTY-NOTICES.md) where the specification leaves details to the decoder: the order of the tools, noise
 // substitution's generator and its correlation with mid/side stereo, and the TNS filter ranges. It computes in single precision, where libxaac computes in fixed point.
 // The stream stores no checksum over its audio, so the decoder runs only where a front end asks for the samples. HE-AAC (SBR) is decoded on top of the
-// core (SbrElement) and HE-AAC v2 (parametric stereo) on top of that (PsDecoder); downsampled SBR, AAC SSR, ER AAC, USAC and frames of 960 samples are not (docs/formats/aac.md).
+// core (SbrElement) and HE-AAC v2 (parametric stereo) on top of that (PsDecoder); downsampled SBR, AAC SSR, ER AAC ELD and the other ER types, USAC and frames of 960 samples are not (docs/formats/aac.md).
 public sealed class AacDecoder : IDecoder
 {
     public string Id => DecodeFeed.CodecId;
@@ -34,9 +34,15 @@ public sealed class AacDecoder : IDecoder
             throw new InvalidDataException(refusal);
         }
 
-        if (config.ObjectType is not (1 or 2 or 4) || config.FrameLength != 1024)
+        bool isLowDelay = config.ObjectType == 23 && config.FrameLength is 512 or 480;
+        if (config.ObjectType is not (1 or 2 or 4 or 17 or 19 or 23) || (config.FrameLength != 1024 && !isLowDelay) || (config.ObjectType != 23 && config.FrameLength != 1024))
         {
-            throw new InvalidDataException("Only AAC Main, LC and LTP with frames of 1,024 samples are decoded");
+            throw new InvalidDataException("Only AAC Main, LC and LTP with frames of 1,024 samples, and ER AAC LC, LTP and LD, are decoded");
+        }
+
+        if (config.ObjectType is 17 or 19 or 23 && config.IsSbrSignaled)
+        {
+            throw new InvalidDataException("SBR over ER AAC is not decoded");
         }
 
         if (config.IsDownsampled)
