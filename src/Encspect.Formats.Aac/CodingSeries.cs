@@ -203,7 +203,7 @@ internal sealed class CodingRecorder(StreamSetup setup)
 
     // Only the object types that have the tools keep their series, so that the others keep nothing for them.
     private readonly CategorySeriesBuilder? _predictionSeries = setup.ObjectType == 1 ? new("Prediction", CodingCategories.WithPrediction, "channel stream") : null;
-    private readonly CategorySeriesBuilder? _ltpSeries = setup.ObjectType == 4 ? new("Long-Term Prediction", CodingCategories.WithLtp, "channel stream") : null;
+    private readonly CategorySeriesBuilder? _ltpSeries = setup.ObjectType is 4 or 19 or 23 ? new("Long-Term Prediction", CodingCategories.WithLtp, "channel stream") : null;
     private readonly ChunkedList<short> _predictionShare = new();
     private int _predictionShareUnits;
     private readonly ChunkedList<short> _ltpShare = new();
@@ -295,7 +295,7 @@ internal sealed class CodingRecorder(StreamSetup setup)
             _unitPredictionUsed += used;
             _unitPredictionAvailable += available;
         }
-        else if (setup.ObjectType == 4)
+        else if (setup.ObjectType is 4 or 19 or 23)
         {
             _ltp.Add(hasLtp ? (byte)0 : (byte)1);
             _unitLtpUsed += ltpUsed;

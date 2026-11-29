@@ -37,7 +37,7 @@ public sealed class AacDecoder : IDecoder
         bool isLowDelay = config.ObjectType == 23 && config.FrameLength is 512 or 480;
         if (config.ObjectType is not (1 or 2 or 4 or 17 or 19 or 23) || (config.FrameLength != 1024 && !isLowDelay) || (config.ObjectType != 23 && config.FrameLength != 1024))
         {
-            throw new InvalidDataException("Only AAC Main, LC and LTP with frames of 1,024 samples, and ER AAC LC, LTP and LD, are decoded");
+            throw new InvalidDataException("Only AAC Main, LC and LTP with frames of 1,024 samples are decoded");
         }
 
         if (config.ObjectType is 17 or 19 or 23 && config.IsSbrSignaled)

@@ -99,7 +99,7 @@ def window_fields(streams, config):
     return fields
 
 
-def mp4(name, description, config, blocks, streams, findings=(), ffprobe=True, skip=None, extra_fields=None, samples=None, decode=None, ffmpeg=False):
+def mp4(name, description, config, blocks, streams, findings=(), ffprobe=None, skip=None, extra_fields=None, samples=None, decode=None, ffmpeg=False):
     mode, layout = MODES[config.channel_configuration]
     fields = {ASC_PATH + "/Audio Object Type": f"{config.object_type} ({TYPE_NAMES[config.object_type]})", ASC_PATH + "/Error Protection Config": str(config.ep)}
     if config.extension:
@@ -117,6 +117,11 @@ def mp4(name, description, config, blocks, streams, findings=(), ffprobe=True, s
     if decode is not None:
         skip["decode"] = decode
     skip.setdefault("faad", FAAD_SKIP)
+    skip.setdefault("faad_trace", "faad2 does not decode the file.")
+    if ffprobe is None:
+        ffprobe = not (config.section or config.scalefactor or config.spectral) and config.object_type != 19 and config.ep == 0
+    if not ffprobe:
+        skip["ffprobe"] = FFPROBE_SKIP
     crosscheck = {"ffprobe": ffprobe, "mp4box": True, "decode": decode is None, "faad": None, "skip": skip}
     return ("mp4",) + mp4_only(name, description, config.asc(), config.rate, len(layout), blocks, [config.frame] * count, [entry], fields, findings, crosscheck)
 
@@ -177,7 +182,8 @@ def pair(config, count, first_sections, second_sections, short_sections=None, st
     return blocks, streams
 
 
-FAAD_SKIP = "faad2 reads ER AAC LC, LTP and LD in no MP4 file here (its -i output names them, but its decoder is not fed the file); ffmpeg decodes the types without the tools."
+FAAD_SKIP = "faad2 reads ER AAC in no MP4 file here (its -i prints the label NULL and 44100 Hz); ffmpeg decodes the types without the tools."
+FFPROBE_SKIP = "ffmpeg cannot open its decoder for a file with a resilience tool, for ER AAC LTP or for epConfig 1 to 3, so it lists no stream."
 NO_TOOLS = "ffmpeg 6.1.1's decoder refuses the resilience tools of the file and ER AAC LTP (object type 19 is \"not implemented\"), and where it decodes long-term prediction in ER AAC LD its output differs from the analyzer's (crosscheck_aac_pcm.py, DIFFERENCES); the analyzer's output equals the ISO/IEC 14496-26 reference waveforms of the same tools."
 DECODES_480 = "ffmpeg 6.1.1's decoder decodes frames of 480 samples of ER AAC LD far from the ISO/IEC 14496-26 reference waveform of er_ad1100np_22 (an RMS of 6,891 LSB of 16 bits), where the analyzer's output is within 0.0014, so it is no reference for them."
 
@@ -335,7 +341,7 @@ def damaged(name, description, config, damage, findings, pairs=False, sections=N
     streams = []
     for i in range(5):
         sections_i = sections or [BOOKS]
-        ics = er_channel(config, M.ONLY_LONG, i % 2, sections_i, seed=i, steps=spread if config.scalefactor else None)
+        ics = er_channel(config, M.LONG_START if (i == 2 and damage == "ld-sequence") else M.ONLY_LONG, i % 2, sections_i, seed=i, steps=spread if config.scalefactor else None)
         if i == 2 and damage == "vcb-value":
             # A value of 40 in a band of virtual codebook 17, which allows 31.
             ics.values[(0, 5)] = [40] + ics.values[(0, 5)][1:]
@@ -354,6 +360,10 @@ def damaged_fixtures():
         damaged("er-virtual-codebook-value", "ER AAC LD with virtual codebooks whose third block holds a value of 40 in a band of virtual codebook 17, which allows 31.",
                 E.Config(23, 44100, 1, 512, True, False, False), "vcb-value", [["aac.value-beyond-virtual-codebook", "virtual codebook 17"]],
                 sections=[[(1, 3), (11, 1), (16, 1), (17, 1), (9, 3), (5, 4), (0, 2)]]),
+        damaged("er-rvlc-forbidden-codeword", "ER AAC LD with RVLC whose third block starts its scalefactor codes with an asymmetric codeword (Table 4.167), which the code leaves unused.",
+                E.Config(23, 44100, 1, 512, False, True, False), "rvlc-forbidden", [["aac.rvlc-forbidden-codeword", "asymmetric RVLC codeword"]]),
+        damaged("er-ld-window-sequence", "ER AAC LD whose third block codes a long start window, which the low delay codec has no block switching for (4.6.17.2.2).",
+                E.Config(23, 44100, 1, 512, False, False, False, extension=False), "ld-sequence", [["aac.window-sequence-not-allowed", "ER AAC LD codes no block switching"]]),
         damaged("er-hcr-length-mismatch", "ER AAC LD with reordered spectral data whose third block states a length five bits longer than its codewords fill.",
                 E.Config(23, 44100, 1, 512, False, False, True), "hcr-length", [["aac.hcr-segment-mismatch", "segment"]]),
     ]

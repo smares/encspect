@@ -165,7 +165,7 @@ internal static class CodingStatistics
                 }
             }
 
-            if (tally.LongTermPrediction > 0 || setup.ObjectType == 4)
+            if (tally.LongTermPrediction > 0 || setup.ObjectType is 4 or 19 or 23)
             {
                 ltpNode = statistics.Add(cover("Long-Term Prediction", Share(tally.LongTermPrediction, streams, "channel stream"), Explain.StatLtp, Topics.LongTermPrediction));
                 if (tally.LongTermPredictionBandsAvailable > 0)

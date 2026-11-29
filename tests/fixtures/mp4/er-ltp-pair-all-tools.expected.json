@@ -197,13 +197,15 @@
  },
  "findings": [],
  "crosscheck": {
-  "ffprobe": true,
+  "ffprobe": false,
   "mp4box": true,
   "decode": false,
   "faad": null,
   "skip": {
    "decode": "ffmpeg 6.1.1's decoder refuses the resilience tools of the file and ER AAC LTP (object type 19 is \"not implemented\"), and where it decodes long-term prediction in ER AAC LD its output differs from the analyzer's (crosscheck_aac_pcm.py, DIFFERENCES); the analyzer's output equals the ISO/IEC 14496-26 reference waveforms of the same tools.",
-   "faad": "faad2 reads ER AAC LC, LTP and LD in no MP4 file here (its -i output names them, but its decoder is not fed the file); ffmpeg decodes the types without the tools."
+   "faad": "faad2 reads ER AAC in no MP4 file here (its -i prints the label NULL and 44100 Hz); ffmpeg decodes the types without the tools.",
+   "faad_trace": "faad2 does not decode the file.",
+   "ffprobe": "ffmpeg cannot open its decoder for a file with a resilience tool, for ER AAC LTP or for epConfig 1 to 3, so it lists no stream."
   }
  }
 }

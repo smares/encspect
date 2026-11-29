@@ -59,7 +59,8 @@ internal sealed partial class BlockReader
         while (left >= 1)
         {
             int payloadStart = bits.Original;
-            int used = ExtensionPayload(ref bits, root, left, out int type);
+            // A payload takes at least its type nibble's byte, so the loop always advances.
+            int used = Math.Max(1, ExtensionPayload(ref bits, root, left, out int type));
             _elements.Add(new ElementSpan(6, payloadStart, bits.Original, -1));
             if (used > left)
             {

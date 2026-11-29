@@ -196,6 +196,9 @@ def scalefactors_rvlc(ics, damage=None):
         code, escape = rvlc_value(value, escapes_present)
         codes.put(code.value, code.count)
         escapes.put(escape.value, escape.count)
+    if damage == "rvlc-forbidden":
+        # An asymmetric codeword (Table 4.167, length 6, 50) in front of the codes, counted in the length so that only the codeword is wrong.
+        codes = Bits().put(50, 6).put(codes.value, codes.count)
     reverse_gain = last_factor if last_factor is not None else ics.global_gain
     noise_bits = 9 if first_noise is not None else 0
     length = codes.count + noise_bits

@@ -56,7 +56,7 @@ internal sealed class BlockLog
                     : config.Sbr == true ? "SBR over ER AAC is not decoded"
                     : StreamSetup.CanRead(config) ? null : "The channel configuration of the ER AAC stream names no elements of er_raw_data_block (ISO/IEC 14496-3 Table 4.19)";
             default:
-                return "Only AAC Main, LC and LTP with frames of 1,024 samples, and ER AAC LC, LTP and LD at epConfig 0, are decoded";
+                return "Only AAC Main, LC and LTP with frames of 1,024 samples are decoded";
         }
     }
 
