@@ -98,7 +98,7 @@ internal sealed class ProDecodeFeed
         _isHeld = true;
     }
 
-    // Frames the parser counts as lost. isUnfinished: the frame the last packet starts and no packet finishes, which follows the last frame without taking away what that
+    // Frames the parser counts as lost. isUnfinished: the frame the last packet starts and no packet finishes, and the frames of a cut media object, which follow the last frame without taking away what that
     // frame's overlap completes.
     public void Lost(long count, bool isUnfinished = false)
     {

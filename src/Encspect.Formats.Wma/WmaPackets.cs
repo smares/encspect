@@ -518,7 +518,8 @@ internal sealed class WmaPacketReader
         }
 
         CutFrames += frames;
-        Feed?.Lost(frames);
+        // A cut object is the end of the file: the frames it declares follow the last frame that was read without taking away what its overlap completes, as the unfinished one.
+        Feed?.Lost(frames, isUnfinished: true);
     }
 
     // The loss the packet a cut media object ends in counts, and the packet's index: where it is the last packet, the stream stays under Microsoft's

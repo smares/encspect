@@ -93,4 +93,39 @@ public class WmaProDecoderTests
             Assert.True(sink.Runs.Count > 1 || stream.Measurements!.WithheldSamples > 0);
         }
     }
+
+    // A stream cut inside its last media object keeps Microsoft's rule: the frames the object declares are lost, and the part of the last overlap that no subframe changes is still written.
+    [Theory]
+    [InlineData(1_000, 117_504)]
+    [InlineData(20_000, 70_528)]
+    public void ACutStreamKeepsTheTailOfItsLastFrame(int cut, long samples)
+    {
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "asf/external-windows-wma10pro-cbr-stereo-44k-128.wma"));
+        (Report report, RunSink sink) = Decode(data[..^cut]);
+        StreamInfo stream = Assert.Single(report.Streams);
+
+        Assert.Equal(samples, stream.Samples);
+        Assert.Equal(samples, sink.Samples);
+        Assert.Equal(samples, stream.Verification!.DecodedSamples);
+    }
+
+    // The first frame after a gap withholds the positions its overlap with the lost frame shapes, F/2 + L/2 of them with L the longest first subframe: between 1,088 and 2,048 here.
+    [Fact]
+    public void TheFrameAfterAGapWithholdsItsOverlap()
+    {
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "asf/external-windows-wma10pro-cbr-stereo-44k-128.wma"));
+        var random = new Random(20_000);
+        for (int i = 0; i < 700; i++)
+        {
+            data[20_000 + i] = (byte)random.Next(256);
+        }
+
+        (Report report, RunSink sink) = Decode(data, new MeasureOptions());
+        StreamMeasurements measurements = Assert.Single(report.Streams).Measurements!;
+        int gaps = sink.Runs.Count - 1;
+
+        Assert.True(gaps >= 1);
+        Assert.Equal(measurements.WithheldSamples, measurements.WithheldByReason.AfterGap);
+        Assert.InRange(measurements.WithheldSamples, 1_088L * gaps, 2_048L * gaps);
+    }
 }
