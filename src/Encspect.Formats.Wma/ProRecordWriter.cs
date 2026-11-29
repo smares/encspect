@@ -3,13 +3,14 @@ namespace Encspect.Formats.Wma;
 // The values a Professional frame's walk stores for the decoder (docs/design/wma-pro-decoding.md names what the decoder needs): one int sequence for the frame, read back by
 // Decoding.ProFrameDecoder in the same order. The layout:
 //
-//   count of subframes, then for each subframe
-//     members (bit mask over the stream's channels), size index, start (the sample of the frame it starts at), sent (bit mask over its members: those that send coefficients)
+//   the first frame position to write and the first not to write (the feed's start and end cuts), then the count of subframes, then for each subframe
+//     members (bit mask over the stream's channels), size index, start (the sample of the frame it starts at)
+//     where the stream has more than one channel: the number of channel groups, then for each
+//       its members (bit mask over the subframe's members, 0 for a group with none), its transform (0 off, 1 on with the default matrix, 2 on with a matrix sent), the bands it is on in (bit mask)
+//       and, where a matrix is sent, its n(n - 1)/2 angles and n sign bits
+//     sent (bit mask over its members: those that send coefficients)
 //     where one or more send coefficients:
 //       the quantization step, the modifier of each member
-//       where the stream has more than one channel: the number of channel groups, then for each
-//         its members (bit mask over the subframe's members), its transform (0 off, 1 on with the default matrix, 2 on with a matrix sent), the bands it is on in (bit mask)
-//         and, where a matrix is sent, its n(n - 1)/2 angles and n sign bits
 //       for each member: the scale factor mode (0 a new set, 1 differences, 2 not sent) and, for a new set, the step and the difference of each band, for differences
 //         the number of changes and each one's band and signed level
 //       for each member that sends coefficients: its L values, signed, 0 where nothing is coded (a value past what 32 bits hold is kept at the 32 bits' limit, which rounds to the same single)

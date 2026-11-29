@@ -284,6 +284,7 @@ internal sealed class ProFrameDecoder : IFrameDecoder
             return 0;
         }
 
+        _context.AddWork(DecodeWork.ForSample(4) * count * _channels);
         for (int c = 0; c < _channels; c++)
         {
             Array.Copy(_accumulation[c], 0, _planar, c * _frame, _frame);
