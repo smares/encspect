@@ -12,11 +12,23 @@ internal sealed class StreamSetup
         SampleRate = config.CoreSampleRate;
         int index = SampleRateIndex(config.CoreSampleRate);
         bool is960 = config.CoreFrameLength == 960;
-        LongOffsets = is960 ? BandTables.Long960[index] : BandTables.Long[index];
+        FrameLength = config.CoreFrameLength;
+        LongOffsets = config.CoreFrameLength switch
+        {
+            512 => BandTables.Long512[index],
+            480 => BandTables.Long480[index],
+            960 => BandTables.Long960[index],
+            _ => BandTables.Long[index],
+        };
         ShortOffsets = is960 ? BandTables.Short120[index] : BandTables.Short[index];
-        LongBands = is960 ? BandTables.NumLong960[index] : BandTables.NumLong[index];
+        LongBands = LongOffsets.Length - 1;
         ShortBands = is960 ? BandTables.NumShort120[index] : BandTables.NumShort[index];
-        LongLines = is960 ? 960 : 1024;
+        LongLines = config.CoreFrameLength;
+        IsEr = AacTables.IsErrorResilient(config.ObjectType);
+        HasSectionResilience = config.HasSectionResilience;
+        HasScalefactorResilience = config.HasScalefactorResilience;
+        HasSpectralResilience = config.HasSpectralResilience;
+        ErElements = IsEr ? ErElementOrder(config.ChannelConfiguration) : [];
         PredictionBands = BandTables.PredictionMax[index];
         ChannelConfiguration = config.ChannelConfiguration;
         // SBR's frequency tables are derived at twice the core rate whatever extension rate the
@@ -39,7 +51,37 @@ internal sealed class StreamSetup
 
     // Raw data blocks of these object types are read element by element: AAC Main, LC, SSR and LTP
     // (ISO/IEC 14496-3 4.4.2.1). The scalable and TwinVQ types code their frames otherwise.
-    public static bool CanRead(AacConfig config) => config.ObjectType is 1 or 2 or 3 or 4 && config.CoreSampleRate > 0;
+    // The error resilient types ER AAC LC, LTP and LD are read where epConfig is 0 (the instances of the error sensitivity categories follow one another in one access unit, 4.5.2.4) and the
+    // channel configuration names the elements of er_raw_data_block (Table 4.19); the other epConfigs and the other ER types wait (docs/design/aac-main-ltp-er.md, "What waits").
+    public static bool CanRead(AacConfig config) => config.CoreSampleRate > 0 && (config.ObjectType is 1 or 2 or 3 or 4
+        || (config.ObjectType is 17 or 19 or 23 && config.EpConfig == 0 && ErElementOrder(config.ChannelConfiguration).Length > 0));
+
+    // The elements of er_raw_data_block (ISO/IEC 14496-3 Table 4.19) for a channel configuration, by element ID (0 single channel, 1 channel pair, 3 LFE); empty where the table has none.
+    public static int[] ErElementOrder(int channelConfiguration) => channelConfiguration switch
+    {
+        1 => [0],
+        2 => [1],
+        3 => [0, 1],
+        4 => [0, 1, 0],
+        5 => [0, 1, 1],
+        6 => [0, 1, 1, 3],
+        7 => [0, 1, 1, 1, 3],
+        _ => [],
+    };
+
+    // The error resilient syntax (ER AAC LC, LTP and LD): the elements without IDs, in the order of the channel configuration, and the three resilience tools GASpecificConfig switches.
+    public bool IsEr { get; }
+
+    public bool HasSectionResilience { get; }
+
+    public bool HasScalefactorResilience { get; }
+
+    public bool HasSpectralResilience { get; }
+
+    public int[] ErElements { get; }
+
+    // Samples per block and channel: 1024, 960, or for the low delay type 512 or 480.
+    public int FrameLength { get; }
 
     public int ObjectType { get; }
 

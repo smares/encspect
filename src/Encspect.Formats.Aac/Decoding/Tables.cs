@@ -82,7 +82,7 @@ internal static class Tables
         return table;
     }
 
-    private static float[] SineRise(int length)
+    internal static float[] SineRise(int length)
     {
         var slope = new float[length];
         for (int n = 0; n < length; n++)
@@ -130,6 +130,37 @@ internal static class Tables
         }
 
         return sum;
+    }
+
+    // TNS_MAX_BANDS of the low delay codec's long window per sampling frequency index (4.6.17.2.5, Tables 4.172 and 4.173, with the rates below 22.05 kHz as libxaac's tns_max_bands_tbl_ld and
+    // tns_max_bands_tbl_480 take them).
+    public static int[] TnsMaxBandsLowDelay(int lines) => lines == 480
+        ? [31, 31, 31, 31, 32, 37, 30, 30, 30, 30, 30, 30]
+        : [31, 31, 31, 31, 32, 37, 31, 31, 31, 31, 31, 31];
+
+    // The rising half of the low-overlap window of the low delay codec (4.6.17.2.3, Table 4.171) for blocks of length lines: zero up to 3/16 of the window of twice that length, a quarter
+    // sine wave over its next eighth, then one.
+    internal static float[] LowOverlapRise(int length)
+    {
+        int n = 2 * length;
+        var slope = new float[length];
+        for (int i = 0; i < length; i++)
+        {
+            if (i < 3 * n / 16)
+            {
+                slope[i] = 0;
+            }
+            else if (i < 5 * n / 16)
+            {
+                slope[i] = (float)DetMath.Sin(Math.PI * (i - (3 * n / 16) + 0.5) / (n / 4.0));
+            }
+            else
+            {
+                slope[i] = 1;
+            }
+        }
+
+        return slope;
     }
 
     private static float[] BuildTns(int bits)

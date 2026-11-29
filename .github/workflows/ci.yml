@@ -142,6 +142,7 @@ jobs:
           python3 scripts/ci/test_check_sources.py
           python3 scripts/ci/test_model.py
           python3 scripts/ci/test_aac_model.py
+          python3 scripts/ci/test_aac_er_model.py
           python3 scripts/ci/test_mediainfo_tool.py
           python3 scripts/ci/test_tool_versions.py
           python3 scripts/ci/test_golden_additions.py

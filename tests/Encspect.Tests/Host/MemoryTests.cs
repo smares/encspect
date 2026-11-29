@@ -2151,6 +2151,29 @@ public sealed class MemoryTests(ITestOutputHelper output) : MemoryTestBase(outpu
         Assert.True(heldPerFrame < DecodingFrameBound, $"Decoding held {heldPerFrame:F2} more bytes per further frame at the last frame than the analysis ends with. {RuntimeSettings()}");
     }
 
+    // The state of the error resilient decoders is fixed too: a long stream of ER AAC LC with all three tools in a channel pair (RVLC, the reordered spectral data and the virtual codebooks
+    // read per block and kept nowhere) and of ER AAC LD with its long-term prediction (a history of four frames a channel), 2,000 and 8,000 repeats of the access units of a hand-built MP4 file.
+    [Theory]
+    [InlineData("er-lc-pair-all-tools.m4a", 1024)]
+    [InlineData("er-ld-512-pair-all-tools.m4a", 512)]
+    public void DecodingManyErAacFramesHoldsNothingPerFrame(string name, int frameSamples)
+    {
+        byte[] source = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mp4", name));
+        (byte[] fewerFile, int fewer) = DecoderWorkTests.AacCases.RepeatedMp4(source, 2_000);
+        (byte[] file, int frames) = DecoderWorkTests.AacCases.RepeatedMp4(source, 8_000);
+
+        Analyzer.CreateDefault().Analyze("warm-up", new MemoryStream(DecoderWorkTests.AacCases.RepeatedMp4(source, 50).File), new AnalysisOptions { Decoding = new DecodeOptions { Output = _ => new DecoderWorkTests.NullSink() } });
+
+        (long fewerHeld, long fewerKept) = LastFrameReading("frames.m4a", fewerFile, fewer, frameSamples);
+        (long held, long kept) = LastFrameReading("frames.m4a", file, frames, frameSamples);
+        (_, long plainKept) = LastFrameReading("frames.m4a", file, frames, frameSamples, isDecoding: false);
+
+        double heldPerFrame = (held - fewerHeld) / (double)(frames - fewer);
+        Output.WriteLine($"{name}: {kept} bytes kept with decoding and {plainKept} without; held above the end state at the last frame: {fewerHeld} at {fewer} frames and {held} at {frames} ({Hundredths(heldPerFrame)} per further frame)");
+        Assert.True(kept < plainKept + 1_000_000, $"Decoding made the report keep {(kept - plainKept) / (double)frames:F2} bytes more per frame.");
+        Assert.True(heldPerFrame < DecodingFrameBound, $"Decoding held {heldPerFrame:F2} more bytes per further frame at the last frame than the analysis ends with. {RuntimeSettings()}");
+    }
+
     // The decoder of an AAC stream whose implicit SBR and PS are open waits for the first block that counts as evidence, and holds the blocks before it. A stream whose frames all fail their
     // checksum has none, so the wait is bounded (DecodeFeed.MaxUndecided): 30,000 protected frames with a wrong checksum peak at what 3,000 do, within a few hundred bytes per further frame
     // (12 KB each, 470 MB in all, before the bound).

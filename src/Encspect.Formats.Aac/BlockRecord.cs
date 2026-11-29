@@ -74,6 +74,7 @@ internal static class BlockRecord
     public const int FlagPulse = 1;
     public const int FlagTns = 2;
     public const int FlagCommonWindow = 4;
+    public const int FlagLagLost = 8;
 
     public const int BlockHasSbr = 1;
     public const int BlockHasCoupling = 2;

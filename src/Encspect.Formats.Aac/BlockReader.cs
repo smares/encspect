@@ -30,6 +30,9 @@ internal sealed partial class BlockReader
     private readonly bool[] _midSide = new bool[MaxGroups * MaxBands];
 
     private RecordStore? _store;
+
+    // The channel stream of the block whose long-term prediction data is read (ER AAC LD keeps the last lag of each, ltp_lag_update).
+    private int _ltpChannel;
     private bool _nodes;
     private UnitBytes _where;
     private int _anchor;
@@ -138,71 +141,76 @@ internal sealed partial class BlockReader
         int lfe = 0;
         try
         {
-            while (true)
+            if (_setup.IsEr)
             {
-                int start = bits.Original;
-                int id = (int)bits.Read(3);
-                if (id == 7)
+                ErElements(ref bits, root, ref sce, ref cpe, ref lfe);
+            }
+            else
+                while (true)
                 {
-                    int alignStart = bits.Original;
-                    bits.Align(_anchor);
-                    if (root is not null)
+                    int start = bits.Original;
+                    int id = (int)bits.Read(3);
+                    if (id == 7)
                     {
-                        Node end = Close(root, Scratch()!, "END", start, alignStart, "end of the raw data block", Explain.EndElement, Topics.RawDataBlocks);
-                        end.Add(_where.Bits("Element ID", start, start + 3, "7 (END)", Explain.ElementId));
-                        if (bits.Original > alignStart)
+                        int alignStart = bits.Original;
+                        bits.Align(_anchor);
+                        if (root is not null)
                         {
-                            root.Add(_where.Bits("Byte Alignment", alignStart, bits.Original, NodeValue.Integer(bits.Original - alignStart, "bits"), Explain.ByteAlignment));
+                            Node end = Close(root, Scratch()!, "END", start, alignStart, "end of the raw data block", Explain.EndElement, Topics.RawDataBlocks);
+                            end.Add(_where.Bits("Element ID", start, start + 3, "7 (END)", Explain.ElementId));
+                            if (bits.Original > alignStart)
+                            {
+                                root.Add(_where.Bits("Byte Alignment", alignStart, bits.Original, NodeValue.Integer(bits.Original - alignStart, "bits"), Explain.ByteAlignment));
+                            }
                         }
+
+                        _elements.Add(new ElementSpan(7, start, bits.Original, -1));
+                        break;
                     }
 
-                    _elements.Add(new ElementSpan(7, start, bits.Original, -1));
-                    break;
-                }
+                    _elementCount++;
+                    if (_elementCount <= 8)
+                    {
+                        _elementIds |= id << (3 * (_elementCount - 1));
+                    }
 
-                _elementCount++;
-                if (_elementCount <= 8)
-                {
-                    _elementIds |= id << (3 * (_elementCount - 1));
-                }
+                    switch (id)
+                    {
+                        case 0 or 3:
+                            SingleChannel(ref bits, root, id, start);
+                            if (id == 0)
+                            {
+                                sce++;
+                            }
+                            else
+                            {
+                                lfe++;
+                            }
 
-                switch (id)
-                {
-                    case 0 or 3:
-                        SingleChannel(ref bits, root, id, start);
-                        if (id == 0)
-                        {
-                            sce++;
-                        }
-                        else
-                        {
-                            lfe++;
-                        }
+                            break;
+                        case 1:
+                            ChannelPair(ref bits, root, start);
+                            cpe++;
+                            break;
+                        case 2:
+                            Coupling(ref bits, root, start);
+                            break;
+                        case 4:
+                            DataStream(ref bits, root, start);
+                            break;
+                        case 5:
+                            ProgramConfig(ref bits, root, start);
+                            break;
+                        default:
+                            Fill(ref bits, root, start);
+                            break;
+                    }
 
-                        break;
-                    case 1:
-                        ChannelPair(ref bits, root, start);
-                        cpe++;
-                        break;
-                    case 2:
-                        Coupling(ref bits, root, start);
-                        break;
-                    case 4:
-                        DataStream(ref bits, root, start);
-                        break;
-                    case 5:
-                        ProgramConfig(ref bits, root, start);
-                        break;
-                    default:
-                        Fill(ref bits, root, start);
-                        break;
+                    if (_tally is not null)
+                    {
+                        _tally.Elements[id]++;
+                    }
                 }
-
-                if (_tally is not null)
-                {
-                    _tally.Elements[id]++;
-                }
-            }
         }
         catch (BlockError error)
         {
@@ -316,13 +324,18 @@ internal sealed partial class BlockReader
         Node? n = Scratch();
         try
         {
-            Head(n, id, start);
+            int idBits = _setup.IsEr ? 0 : 3;
+            if (!_setup.IsEr)
+            {
+                Head(n, id, start);
+            }
+
             int tag = (int)bits.Read(4);
-            Int(n, "Element Instance Tag", start + 3, start + 7, tag, Explain.ElementInstanceTag);
+            Int(n, "Element Instance Tag", start + idBits, start + idBits + 4, tag, Explain.ElementInstanceTag);
             _lastChannelElement = id;
             _lastChannelTag = tag;
             _ics[0].Slot = _store?.Begin(id == 0 ? BlockRecord.KindSingle : BlockRecord.KindLfe, tag) ?? -1;
-            ChannelStream(ref bits, n, _ics[0], false, 0, "Channel", start + 7);
+            ChannelStream(ref bits, n, _ics[0], false, 0, "Channel", start + idBits + 4);
             _elements.Add(new ElementSpan(id, start, bits.Original, -1));
             if (parent is not null)
             {
@@ -347,13 +360,18 @@ internal sealed partial class BlockReader
         Node? n = Scratch();
         try
         {
-            Head(n, 1, start);
+            int idBits = _setup.IsEr ? 0 : 3;
+            if (!_setup.IsEr)
+            {
+                Head(n, 1, start);
+            }
+
             int tag = (int)bits.Read(4);
-            Int(n, "Element Instance Tag", start + 3, start + 7, tag, Explain.ElementInstanceTag);
+            Int(n, "Element Instance Tag", start + idBits, start + idBits + 4, tag, Explain.ElementInstanceTag);
             _lastChannelElement = 1;
             _lastChannelTag = tag;
             bool common = bits.ReadBit();
-            Field(n, "HasCommonWindow", start + 7, start + 8, NodeValue.Boolean(common), Explain.HasCommonWindow, Topics.Windows);
+            Field(n, "HasCommonWindow", start + idBits + 4, start + idBits + 5, NodeValue.Boolean(common), Explain.HasCommonWindow, Topics.Windows);
             int mask = 0;
             int msStart = -1;
             int msEnd = -1;
@@ -402,7 +420,22 @@ internal sealed partial class BlockReader
                 }
             }
 
+            if (_setup.IsEr && common && first.Predictor && _setup.ObjectType is 19 or 23)
+            {
+                _ltpChannel = Math.Min(_channel, BlockRecord.MaxSlots - 1);
+                LtpData(ref bits, n, first, first.MaxSfb, "HasLtpData", "LTP Data");
+                StoreWindow(first);
+            }
+
             ChannelStream(ref bits, n, first, common, 0, "Channel 0", bits.Original);
+            if (_setup.IsEr && common && first.Predictor && _setup.ObjectType is 19 or 23)
+            {
+                second.Ltp = false;
+                _ltpChannel = Math.Min(_channel + 1, BlockRecord.MaxSlots - 1);
+                LtpData(ref bits, n, second, first.MaxSfb, "HasSecondLtpData", "Second LTP Data");
+                StoreWindow(second);
+            }
+
             int secondStart = bits.Original;
             ChannelStream(ref bits, n, second, common, 1, "Channel 1", secondStart);
             if (!common && HasBand(second, b => b is 14 or 15))
@@ -477,7 +510,7 @@ internal sealed partial class BlockReader
                         tally.IntensityOutOfPhase++;
                     }
                 }
-                else if (flagged && book != 13 && first.Codebooks[band] < 13)
+                else if (flagged && book != 13 && first.Codebooks[band] is < 13 or >= 16)
                 {
                     midSide = true;
                     tally.MidSideBands++;
@@ -499,6 +532,12 @@ internal sealed partial class BlockReader
     // one, section_data, scale_factor_data, pulse, TNS and gain control data, spectral_data.
     private void ChannelStream(ref AacBits bits, Node? parent, Ics ics, bool common, int channel, string name, int start)
     {
+        if (_setup.IsEr)
+        {
+            ErChannelStream(ref bits, parent, ics, common, channel, name, start);
+            return;
+        }
+
         Node? n = Scratch();
         int gain = 0;
         try
@@ -612,7 +651,11 @@ internal sealed partial class BlockReader
     }
 
     // The window sequences of the blocks read after this call follow no block read before it.
-    internal void ForgetWindows() => Array.Fill(_previousSequence, -1);
+    internal void ForgetWindows()
+    {
+        Array.Fill(_previousSequence, -1);
+        Array.Fill(_ltpPreviousLag, -1);
+    }
 
     // Whether a window of sequence next follows one of sequence previous as 4.6.11.3.1 lists the meaningful transitions: the right slope of the one (long for only long and long stop,
     // short for long start and eight short) is the left slope of the other (long for only long and long start, short for eight short and long stop). The other pairs are possible there too.
@@ -671,7 +714,9 @@ internal sealed partial class BlockReader
 
         tally.ChannelStreams++;
         tally.WindowSequences[ics.WindowSequence]++;
-        tally.WindowShapes[ics.WindowShape]++;
+        // The low delay codec's window_shape 1 is its low-overlap window, a category of its own.
+        int shapeCode = ics.WindowShape == 1 && _setup.ObjectType == 23 ? 2 : ics.WindowShape;
+        tally.WindowShapes[shapeCode]++;
         if (tns)
         {
             tally.Tns[ics.WindowSequence]++;
@@ -682,7 +727,7 @@ internal sealed partial class BlockReader
         tally.GainControl += gainControl ? 1 : 0;
         int predictionUsed = 0;
         int predictionAvailable = 0;
-        if (ics.Predictor && _setup.ObjectType != 4)
+        if (ics.Predictor && _setup.ObjectType is 1 or 2 or 3)
         {
             tally.Prediction++;
             tally.PredictorResets += ics.PredictorReset ? 1 : 0;
@@ -739,7 +784,7 @@ internal sealed partial class BlockReader
         tally.NonZero += ics.NonZero;
         tally.Escapes += ics.Escapes;
         _recorder?.Stream(ics.WindowSequence, ics.Offsets[ics.MaxSfb], ics.LastLine, ics.NonZero, ics.Escapes);
-        _recorder?.Tools(ics.WindowShape, tns, pulse, noise);
+        _recorder?.Tools(shapeCode, tns, pulse, noise);
         tally.Gain(_channel + channel, gain);
     }
 
@@ -762,7 +807,12 @@ internal sealed partial class BlockReader
             ics.SequenceAt = start + 1;
             Field(n, "Window Sequence", start + 1, start + 3, n is null ? null : WindowSequenceText(ics.WindowSequence), Explain.WindowSequence, Topics.Windows);
             ics.WindowShape = (int)bits.Read(1);
-            Field(n, "Window Shape", start + 3, start + 4, ics.WindowShape == 0 ? "0 (sine)" : "1 (KBD)", Explain.WindowShape, Topics.Windows);
+            Field(n, "Window Shape", start + 3, start + 4, ics.WindowShape == 0 ? "0 (sine)" : _setup.ObjectType == 23 ? "1 (low overlap)" : "1 (KBD)", _setup.ObjectType == 23 ? Explain.WindowShapeLowDelay : Explain.WindowShape, Topics.Windows);
+            if (_setup.ObjectType == 23 && ics.WindowSequence != 0)
+            {
+                throw new BlockError("aac.window-sequence-not-allowed", $"has window sequence {ics.WindowSequence}, but ER AAC LD codes no block switching (ISO/IEC 14496-3 4.6.17.2.2)",
+                    n is null ? null : _where.Bits("Window Sequence", start + 1, start + 3, WindowSequenceText(ics.WindowSequence), Explain.WindowSequence));
+            }
             ics.Predictor = false;
             ics.PredictorReset = false;
             ics.PredictorGroup = 0;
@@ -818,7 +868,7 @@ internal sealed partial class BlockReader
             StoreWindow(ics);
             if (parent is not null)
             {
-                string summary = $"{WindowSequenceName(ics.WindowSequence)}, {(ics.WindowShape == 0 ? "sine" : "KBD")}, max_sfb {ics.MaxSfb}"
+                string summary = $"{WindowSequenceName(ics.WindowSequence)}, {(ics.WindowShape == 0 ? "sine" : _setup.ObjectType == 23 ? "low overlap" : "KBD")}, max_sfb {ics.MaxSfb}"
                     + (eight ? $", {ics.Groups} {(ics.Groups == 1 ? "group" : "groups")}" : string.Empty);
                 Close(parent, n!, "ICS Info", start, bits.Original, summary, Explain.IcsInfo, Topics.Windows, NodeKind.SideInfo);
             }
@@ -835,7 +885,7 @@ internal sealed partial class BlockReader
     private void Predictor(ref AacBits bits, Node? n, Ics ics, bool common)
     {
         int type = _setup.ObjectType;
-        if (type is 2 or 3)
+        if (type is 2 or 3 or 17)
         {
             int at = bits.Original - 1;
             throw new BlockError("aac.prediction-not-allowed", $"sets predictor_data_present, which {AacTables.ObjectTypeName(type)} does not define",
@@ -880,6 +930,17 @@ internal sealed partial class BlockReader
             return;
         }
 
+        if (_setup.IsEr)
+        {
+            // The long-term prediction data of the error resilient types belongs to the channel streams (4.5.2.4.2): inline for a stream with an ics_info of its own, else read before the channel's.
+            if (!common)
+            {
+                LtpData(ref bits, n, ics, ics.MaxSfb, "HasLtpData", "LTP Data");
+            }
+
+            return;
+        }
+
         LtpData(ref bits, n, ics, ics.MaxSfb, "HasLtpData", "LTP Data");
         if (common)
         {
@@ -901,8 +962,28 @@ internal sealed partial class BlockReader
             return;
         }
 
+        bool lowDelay = _setup.ObjectType == 23;
         int dataStart = bits.Original;
-        int lag = (int)bits.Read(11);
+        bool update = true;
+        int lag;
+        int lagBits;
+        if (lowDelay)
+        {
+            // ER AAC LD (Table 4.55): ltp_lag_update says whether a new 10-bit lag follows or the last one of the channel stream is repeated.
+            update = bits.ReadBit();
+            lagBits = update ? 10 : 0;
+            lag = update ? (int)bits.Read(10) : _ltpPreviousLag[_ltpChannel];
+            ics.LagLost = lag < 0;
+            lag = Math.Max(lag, 0);
+            _ltpPreviousLag[_ltpChannel] = ics.LagLost ? -1 : lag;
+        }
+        else
+        {
+            lagBits = 11;
+            lag = (int)bits.Read(11);
+        }
+
+        int lagStart = dataStart + (lowDelay ? 1 : 0);
         int coefficient = (int)bits.Read(3);
         int used = Math.Min(maxSfb, 40);
         int usedStart = bits.Original;
@@ -920,9 +1001,18 @@ internal sealed partial class BlockReader
         ics.LtpUsed = flags;
         if (n is not null)
         {
-            Node data = _where.Bits(name, dataStart, bits.Original, $"lag {lag}", Explain.LtpData);
-            data.Add(_where.Bits("LTP Lag", dataStart, dataStart + 11, NodeValue.Integer(lag, "samples"), Explain.LtpLag));
-            data.Add(_where.Bits("LTP Coefficient", dataStart + 11, dataStart + 14, NodeValue.Integer(coefficient), Explain.LtpCoefficient));
+            Node data = _where.Bits(name, dataStart, bits.Original, update ? $"lag {lag}" : "lag repeated", Explain.LtpData);
+            if (lowDelay)
+            {
+                data.Add(_where.Bits("LTP Lag Update", dataStart, dataStart + 1, NodeValue.Boolean(update), Explain.LtpLagUpdate));
+            }
+
+            if (update)
+            {
+                data.Add(_where.Bits("LTP Lag", lagStart, lagStart + lagBits, NodeValue.Integer(lag, "samples"), Explain.LtpLag));
+            }
+
+            data.Add(_where.Bits("LTP Coefficient", lagStart + lagBits, lagStart + lagBits + 3, NodeValue.Integer(coefficient), Explain.LtpCoefficient));
             data.Add(_where.Bits("LTP Long Used", usedStart, bits.Original, NodeValue.Integer(used, "bands"), Explain.LtpLongUsed));
             n.Add(data);
         }
@@ -1039,7 +1129,7 @@ internal sealed partial class BlockReader
                     else
                     {
                         int difference = Codebooks.Scalefactor.Decode(ref bits) - 60;
-                        if (book < 12)
+                        if (book < 12 || book >= 16)
                         {
                             scalefactor += difference;
                             outOfRange |= scalefactor is < 0 or > 255;
@@ -1259,7 +1349,7 @@ internal sealed partial class BlockReader
         {
             length = Cut(ref bits, CutKind.Spectral);
         }
-        else if (_store is not null && ics.Slot >= 0)
+        else if ((_store is not null && ics.Slot >= 0) || _setup.IsEr)
         {
             SpectralValues(ref bits, ics);
             length = bits.Original - start;
@@ -1366,8 +1456,17 @@ internal sealed partial class BlockReader
     // the lines of the other bands stay zero.
     private void SpectralValues(ref AacBits bits, Ics ics)
     {
-        Span<int> record = _store!.At(ics.Slot);
-        Span<int> spectrum = record.Slice(BlockRecord.Spectrum, 1024);
+        Span<int> spectrum;
+        if (_store is not null && ics.Slot >= 0)
+        {
+            spectrum = _store.At(ics.Slot).Slice(BlockRecord.Spectrum, 1024);
+        }
+        else
+        {
+            spectrum = _scratchSpectrum ??= new int[1024];
+            spectrum.Clear();
+        }
+
         Span<int> values = stackalloc int[4];
         bool eight = ics.WindowSequence == 2;
         int position = 0;
@@ -1379,15 +1478,18 @@ internal sealed partial class BlockReader
             int windows = eight ? ics.GroupLengths[g] : 1;
             for (int sfb = 0; sfb < ics.MaxSfb; sfb++)
             {
-                int book = ics.Codebooks[(g * MaxBands) + sfb];
+                int coded = ics.Codebooks[(g * MaxBands) + sfb];
                 int width = ics.Offsets[sfb + 1] - ics.Offsets[sfb];
                 int lines = width * windows;
-                if (book is 0 or > 11)
+                if (!ErTables.IsSpectral(coded))
                 {
                     position += lines;
                     continue;
                 }
 
+                // The virtual codebooks 16 to 31 of the error resilient types decode with codebook 11 and limit its values (4.6.16.1).
+                int book = ErTables.Physical(coded);
+                int largest = ErTables.LargestValue[coded];
                 int dimension = Codebooks.Dimension(book);
                 Huffman huffman = Codebooks.Spectral[book];
                 int bandStart = position;
@@ -1444,9 +1546,19 @@ internal sealed partial class BlockReader
                         {
                             if (Math.Abs(values[k]) == 16)
                             {
+                                if (largest < 16)
+                                {
+                                    throw new BlockError("aac.value-beyond-virtual-codebook", $"holds an escape value in a section of virtual codebook {coded}, which allows values up to {largest}", null);
+                                }
+
                                 escapes++;
                                 int escape = EscapeValue(ref bits);
                                 values[k] = values[k] < 0 ? -escape : escape;
+                            }
+
+                            if (Math.Abs(values[k]) > largest)
+                            {
+                                throw new BlockError("aac.value-beyond-virtual-codebook", $"holds a value above the {largest} that its virtual codebook {coded} allows", null);
                             }
                         }
                     }
@@ -1534,6 +1646,7 @@ internal sealed partial class BlockReader
         {
             record[BlockRecord.LtpPresent] = 1;
             record[BlockRecord.LtpLag] = ics.LtpLag;
+            record[BlockRecord.Flags] |= ics.LagLost ? BlockRecord.FlagLagLost : 0;
             record[BlockRecord.LtpCoefficient] = ics.LtpCoefficient;
             record[BlockRecord.LtpUsedLow] = (int)(uint)ics.LtpUsed;
             record[BlockRecord.LtpUsedHigh] = (int)(uint)(ics.LtpUsed >> 32);
@@ -1552,7 +1665,7 @@ internal sealed partial class BlockReader
         {
             for (int sfb = 0; sfb < ics.MaxSfb; sfb++)
             {
-                codebooks[(g * MaxBands) + sfb] = ics.Codebooks[(g * MaxBands) + sfb];
+                codebooks[(g * MaxBands) + sfb] = ErTables.Physical(ics.Codebooks[(g * MaxBands) + sfb]);
             }
         }
     }
@@ -1668,6 +1781,9 @@ internal sealed partial class BlockReader
 
         public int LtpLag { get; set; }
 
+        // ltp_lag_update 0 repeats a lag that a loss took (ForgetWindows): the lag is not known and the block's output depends on a state that is gone.
+        public bool LagLost { get; set; }
+
         public int LtpCoefficient { get; set; }
 
         public ulong LtpUsed { get; set; }
@@ -1681,6 +1797,28 @@ internal sealed partial class BlockReader
         public long Escapes { get; set; }
 
         public byte[] Codebooks { get; } = new byte[MaxGroups * MaxBands];
+
+        // The error resilience tools' side information: RVLC's sf_concealment, rev_global_gain, length_of_rvlc_sf, the first and last noise energies and the escapes' presence and length,
+        // and the lengths of the reordered spectral data and of its longest codeword.
+        public bool RvlcConcealment { get; set; }
+
+        public int RevGlobalGain { get; set; }
+
+        public int RvlcLength { get; set; }
+
+        public bool HasNoise { get; set; }
+
+        public int DpcmNoise { get; set; }
+
+        public bool RvlcEscapesPresent { get; set; }
+
+        public int RvlcEscapeLength { get; set; }
+
+        public int NoiseLast { get; set; }
+
+        public int HcrLength { get; set; }
+
+        public int HcrLongest { get; set; }
 
         public int SectionStart { get; set; }
 

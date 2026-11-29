@@ -41,6 +41,7 @@ internal static partial class Explain
     public const string CodedBandwidthOverTimeSeries = "The highest coded bandwidth of the access units, frames or blocks that start in each second of audio. A stream of more than about 36 hours, or one stated at a very low sample rate, is graphed in spans of 2, 4 or more seconds.";
 
     public const string ShapeSine = "Channel streams whose window_shape selects the sine window (ISO/IEC 14496-3, 4.5.2).";
+    public const string ShapeLowOverlap = "Channel streams of the low delay codec whose window_shape selects the low-overlap window, whose slopes are short (ISO/IEC 14496-3, 4.6.17.2.3).";
     public const string ShapeKbd = "Channel streams whose window_shape selects the Kaiser-Bessel derived window (ISO/IEC 14496-3, 4.5.2).";
     public const string FlagWithPrediction = "Channel streams that carry predictor data (predictor_data_present, ISO/IEC 13818-7 13.3.1).";
     public const string FlagWithoutPrediction = "Channel streams without predictor data.";

@@ -41,6 +41,14 @@ internal static class CodingCategories
         new("KBD", Explain.ShapeKbd) { Topic = Topics.Windows },
     ];
 
+    // The low delay codec's window_shape 1 is its low-overlap window, not the Kaiser-Bessel derived one (ISO/IEC 14496-3 4.6.17.2.3): its own category, in the series of its streams only.
+    public static readonly Category[] WindowShapesLowDelay =
+    [
+        new("Sine", Explain.ShapeSine) { Topic = Topics.Windows },
+        new("KBD", Explain.ShapeKbd) { Topic = Topics.Windows },
+        new("Low overlap", Explain.ShapeLowOverlap) { Topic = Topics.Windows },
+    ];
+
     public static readonly Category[] WithTns =
     [
         new("With TNS", Explain.FlagWithTns) { Topic = Topics.Tns },
@@ -188,14 +196,14 @@ internal sealed class CodingRecorder(StreamSetup setup)
     private readonly List<byte> _noise = [];
     private readonly List<byte> _sbr = [];
     private readonly List<byte> _ps = [];
-    private readonly CategorySeriesBuilder _shapeSeries = new("Window Shapes", CodingCategories.WindowShapes, "channel stream");
+    private readonly CategorySeriesBuilder _shapeSeries = new("Window Shapes", setup.ObjectType == 23 ? CodingCategories.WindowShapesLowDelay : CodingCategories.WindowShapes, "channel stream");
     private readonly CategorySeriesBuilder _tnsSeries = new("TNS", CodingCategories.WithTns, "channel stream");
     private readonly List<byte> _prediction = [];
     private readonly List<byte> _ltp = [];
 
     // Only the object types that have the tools keep their series, so that the others keep nothing for them.
     private readonly CategorySeriesBuilder? _predictionSeries = setup.ObjectType == 1 ? new("Prediction", CodingCategories.WithPrediction, "channel stream") : null;
-    private readonly CategorySeriesBuilder? _ltpSeries = setup.ObjectType == 4 ? new("Long-Term Prediction", CodingCategories.WithLtp, "channel stream") : null;
+    private readonly CategorySeriesBuilder? _ltpSeries = setup.ObjectType is 4 or 19 or 23 ? new("Long-Term Prediction", CodingCategories.WithLtp, "channel stream") : null;
     private readonly ChunkedList<short> _predictionShare = new();
     private int _predictionShareUnits;
     private readonly ChunkedList<short> _ltpShare = new();
@@ -287,7 +295,7 @@ internal sealed class CodingRecorder(StreamSetup setup)
             _unitPredictionUsed += used;
             _unitPredictionAvailable += available;
         }
-        else if (setup.ObjectType == 4)
+        else if (setup.ObjectType is 4 or 19 or 23)
         {
             _ltp.Add(hasLtp ? (byte)0 : (byte)1);
             _unitLtpUsed += ltpUsed;

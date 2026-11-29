@@ -22,6 +22,8 @@ public class AacTransformTests
     [Theory]
     [InlineData(256)]
     [InlineData(2048)]
+    [InlineData(1024)]
+    [InlineData(960)]
     public void TheForwardTransformIsTheTransposeOfTheInverse(int n)
     {
         int m = n / 2;
@@ -42,10 +44,13 @@ public class AacTransformTests
         }
     }
 
-    [Fact]
-    public void TheInverseTransformIsTheSumTheStandardDefines()
+    // The windows of 1,024 and 960 samples of ER AAC LD (512 and 480 lines): the FFT of 240 points is 15 radix-2 FFTs of 16 combined by direct sums.
+    [Theory]
+    [InlineData(256)]
+    [InlineData(1024)]
+    [InlineData(960)]
+    public void TheInverseTransformIsTheSumTheStandardDefines(int n)
     {
-        const int n = 256;
         int m = n / 2;
         float[] x = Pattern(m, 11);
         var transform = new InverseMdct(n, 1f);

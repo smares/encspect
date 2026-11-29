@@ -182,7 +182,12 @@ internal sealed class DecodeFeed
     private void FindImplicitSbr()
     {
         bool hasSbr = _config.IsSbrSignaled || (!_config.IsSbrDenied && (_store.Flags & BlockRecord.BlockHasSbrEvidence) != 0);
-        if (hasSbr && !_config.IsSbrSignaled)
+        if (hasSbr && !_config.IsSbrSignaled && _config.ObjectType is 17 or 19 or 23)
+        {
+            // SBR in the payload of an ER AAC LC, LTP or LD block is read and not decoded (docs/design/aac-main-ltp-er.md, "What waits").
+            _config = _config with { Refusal = "SBR in the payloads of ER AAC is not decoded" };
+        }
+        else if (hasSbr && !_config.IsSbrSignaled)
         {
             _config = _config with { IsSbrSignaled = true };
             _next *= 2;

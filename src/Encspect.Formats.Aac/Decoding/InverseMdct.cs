@@ -5,7 +5,9 @@ namespace Encspect.Formats.Aac.Decoding;
 
 // The inverse MDCT of the filter bank (ISO/IEC 14496-3 4.6.11.3.1) for a window of n samples and n/2 coefficients:
 //   y[i] = scale * sum over k of X[k] cos(2 pi / n * (i + 1/2 + n/4) * (k + 1/2)),
-// computed as a DCT-IV of the coefficients by a complex FFT of n/4 points with pre and post twiddles, then unfolded to the n samples. The tables come from DetMath and the
+// computed as a DCT-IV of the coefficients by a complex FFT of n/4 points with pre and post twiddles, then unfolded to the n samples. The FFT is radix 2 where n/4 is a power of two; where
+// it is a power of two times an odd number (the 240 points of the low delay codec's windows of 960 samples), it is that many radix-2 FFTs of the interleaved subsequences, combined by
+// direct sums in a fixed order. The tables come from DetMath and the
 // butterflies are element-wise float operations in an order that depends on n alone, so the output is the same on every platform. libxaac's filter bank (Apache 2.0) computes the
 // same sum in fixed point; this one is the sum in single precision.
 internal sealed class InverseMdct
@@ -20,6 +22,10 @@ internal sealed class InverseMdct
     private readonly float[] _twiddleCos;
     private readonly float[] _twiddleSin;
     private readonly int[] _reverse;
+    private readonly int _odd;
+    private readonly int _power;
+    private readonly float[]? _combinedRe;
+    private readonly float[]? _combinedIm;
     private readonly float[] _re;
     private readonly float[] _im;
     private readonly float[] _u;
@@ -45,7 +51,10 @@ internal sealed class InverseMdct
             _postSin[j] = (float)sin;
         }
 
-        int half = Math.Max(1, _h / 2);
+        // h = odd * power, the power a power of two.
+        _power = _h & -_h;
+        _odd = _h / _power;
+        int half = _odd == 1 ? Math.Max(1, _h / 2) : _h;
         _twiddleCos = new float[half];
         _twiddleSin = new float[half];
         for (int j = 0; j < half; j++)
@@ -56,19 +65,27 @@ internal sealed class InverseMdct
         }
 
         _reverse = new int[_h];
-        int bits = System.Numerics.BitOperations.Log2((uint)_h);
+        int bits = System.Numerics.BitOperations.Log2((uint)_power);
         for (int i = 0; i < _h; i++)
         {
+            // Input j goes to the subsequence j mod odd, at the bit-reversed place of j / odd.
+            int n1 = i / _odd;
             int r = 0;
             for (int b = 0; b < bits; b++)
             {
-                if ((i & (1 << b)) != 0)
+                if ((n1 & (1 << b)) != 0)
                 {
                     r |= 1 << (bits - 1 - b);
                 }
             }
 
-            _reverse[i] = r;
+            _reverse[i] = ((i % _odd) * _power) + r;
+        }
+
+        if (_odd > 1)
+        {
+            _combinedRe = new float[_h];
+            _combinedIm = new float[_h];
         }
 
         _re = new float[_h];
@@ -149,7 +166,7 @@ internal sealed class InverseMdct
             im[r] = (b * pc) - (a * ps);
         }
 
-        for (int length = 2; length <= h; length <<= 1)
+        for (int length = 2; length <= _power; length <<= 1)
         {
             int half = length >> 1;
             int stride = h / length;
@@ -169,6 +186,35 @@ internal sealed class InverseMdct
                     im[p] += xi;
                 }
             }
+        }
+
+        if (_odd > 1)
+        {
+            // X[k] = sum over r of W_h^(r k) Y_r[k mod power], r the subsequences in order, with the sign of the butterflies above.
+            float[] cr = _combinedRe!;
+            float[] ci = _combinedIm!;
+            for (int k = 0; k < h; k++)
+            {
+                int k1 = k % _power;
+                float sr = re[k1];
+                float si = im[k1];
+                for (int r = 1; r < _odd; r++)
+                {
+                    int t = (r * k) % h;
+                    float wc = _twiddleCos[t];
+                    float ws = _twiddleSin[t];
+                    float yr = re[(r * _power) + k1];
+                    float yi = im[(r * _power) + k1];
+                    sr += (yr * wc) + (yi * ws);
+                    si += (yi * wc) - (yr * ws);
+                }
+
+                cr[k] = sr;
+                ci[k] = si;
+            }
+
+            re = cr;
+            im = ci;
         }
 
         float[] u = _u;
