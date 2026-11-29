@@ -1354,7 +1354,12 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
         public static (byte[] File, int Frames) RepeatedMp4(byte[] file, int copies)
         {
             (byte[] entry, List<byte[]> units) = Mp4Units(file);
-            byte[][] samples = [.. Enumerable.Range(0, copies).SelectMany(_ => units)];
+            byte[][] samples = new byte[copies * units.Count][];
+            for (int i = 0; i < samples.Length; i++)
+            {
+                samples[i] = units[i % units.Count];
+            }
+
             byte[] built = Mp4Builder.FileWithMoov(
                 offset => Mp4Builder.Trak(1, entry, Mp4Builder.Stts(samples.Length, 1024), Mp4Builder.Stsc(samples.Length), Mp4Builder.Sizes(samples.Select(u => u.Length)), Mp4Builder.ChunkOffsets([offset])),
                 Unpooled.Join(samples));
