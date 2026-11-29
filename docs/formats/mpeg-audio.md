@@ -390,7 +390,7 @@ Mono, stereo, or the two discrete programs of dual channel. Where the file carri
 
 ### Fastencc 1.02
 
-FastEnc v1.02 is built on code leaked from Fraunhofer, so it was run by hand once, with a kit that measured and deleted every file it wrote: no fixture backs what follows, and the analyzer uses none of it.
+FastEnc v1.02 is built on code leaked from Fraunhofer, so it was run by hand once, with a kit that measured and deleted every file it wrote: none of its files is a fixture, so its stereo behavior and detection traits below rest on that run alone, and the analyzer uses none of them. The intensity position case is held by a crafted fixture of its own.
 
 - **Stereo:** the default speed mode loses the side signal at every bitrate and in every VBR setting: about 8 dB where the side is all there is, 2.3 to 3.2 dB of the level of two independent channels, and a tone in one channel comes out about 8 dB weaker in the other. With `-mq` or `-hq` the side keeps its level, and from 192 kbit/s it codes left/right. FFmpeg 9.1 decodes the same levels as Encspect's decoder at 32 kHz and above.
 - **Encoder detection:** VBR files with a VBRI header are named "Fraunhofer" at high confidence; CBR files are mostly unnamed or "Fraunhofer" at low confidence, and mono files are misnamed "BladeEnc", which is to be examined and fixed where crafted files can test it.

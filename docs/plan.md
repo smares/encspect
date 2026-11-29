@@ -68,7 +68,7 @@ The code is checked by tests and review agents rather than line by line by a per
 
 - **Order:** a milestone's items come in the order listed; items run in parallel where that is efficient.
 - **New ideas** go into a later milestone, not the current one, unless the lead says otherwise.
-- **Parked items:** every item has a milestone, or sits under [Not planned](#not-planned) with the trigger that would bring it back; a pause keeps an item's place and priority.
+- **Parked items:** every item has a milestone, or sits under [Not planned](#not-planned) with the trigger that would bring it back; a pause keeps an item's place and priority, and the item resumes first.
 - **The gate:** a milestone ends with the independent reviews of its code against the specifications, a claims audit and a catch-all audit ([architecture.md, "Verification"](architecture.md#verification)), their findings fixed, and the push and nightly runs green on every platform.
 - **Official decoders:** a format's `pending` differences from the official decoders go to the lead with the pull request that commits its `official-decoders.json`, and each analyzer change that follows is its own pull request ([official-decoder-crosschecks.md](design/official-decoder-crosschecks.md#rollout), step 8).
 - **OxideAV:** when a format's decoder starts, the OxideAV project's crate for it, if any, is checked as design input and a black-box cross-check ([lossy-decoders.md](design/lossy-decoders.md#oxideav)).
