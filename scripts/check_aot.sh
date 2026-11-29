@@ -30,7 +30,9 @@ trap 'if [ "$keep" = 0 ]; then rm -rf "$out"; fi' EXIT
 
 # The JIT build and its report are reused when the output directory already holds them, made from this very tree (the second check of
 # a job, for the x86-64-v3 build); any change of the sources or of git's state builds and runs it again.
-stamp="$(cd "$root" && { git rev-parse HEAD; git status --porcelain; } 2>/dev/null | md5sum | cut -d' ' -f1)"
+# The stamp covers the commit, the changes to tracked files, the contents of untracked ones and the SDK, so a second edit of a file
+# that is already changed, or another SDK, builds and runs again.
+stamp="$(cd "$root" && { git rev-parse HEAD; git diff HEAD; git ls-files -o --exclude-standard -z | xargs -0 -r md5sum; dotnet --version; } 2>/dev/null | md5sum | cut -d' ' -f1)"
 if [ "$stamp" = "$(cat "$out/jit.stamp" 2>/dev/null || true)" ] && [ -f "$out/jit/encspect.dll" ]; then
     echo "reusing the JIT build in $out/jit"
 else
