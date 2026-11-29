@@ -145,14 +145,14 @@ Versions 1 and 2 are decoded for `--measure` and the front ends' output (the `wm
 
 ## WMA Professional
 
-Format tag 0x0162, routed as the codec "wma-pro". The format is described in [wma-pro-format.md](../design/wma-pro-format.md); nothing is decoded.
+Format tag 0x0162, routed as the codec "wma-pro". The format is described in [wma-pro-format.md](../design/wma-pro-format.md); the decoding in [wma-pro-decoding.md](../design/wma-pro-decoding.md) ([Decoding](#decoding-professional)).
 
 What is read:
 - **The codec-specific data:** 18 bytes, shown as the sample size, the channel mask, two unknown fields and the decode flags with their bit fields (frame length adjustment, the log2 of the most subframes, the length prefix, dynamic range compression). Ten checks on them, in order, decide whether the stream is read at all: a failed one gives `wma.format-unsupported` with its reason and the stream is shown as "not analyzed".
 - **The packets:** the first block alignment's bytes of each media object. Each starts with a sequence number, two bits Encspect does not read and the count of bits that finish the frame before. Frames follow one another from the bit the count gives; the frame that crosses into a packet is finished from the bits kept at the end of the packet before.
 - **Loss:** a short object, a gap in the sequence numbers, an invalid frame inside a packet or a frame too large for the decoder's buffer count as a loss: the frame that crosses into the next packet is dropped. An invalid frame also drops the rest of its media object.
 - **The frames:** with the length prefix, a frame is read where it lies in its packet. Without it a frame's end is found by reading it to the end, and the frames of a packet are read when the next packet supplies their last bits; the frames that start in the last packet are read after it, from the run it leaves, since Microsoft's decoder outputs them; the packets of such a stream are shown with their header fields only.
-- **Inside a frame:** the length prefix, the tile header (each channel's subframe lengths), the postprocessing transform bit, the dynamic range gain, the trims, and for each subframe the extended header, the channel transform groups and their bands, which channels send coefficients, the vector counts, the quantization step, the scale factors of each channel and the coefficient codes (how many coefficients are not 0, how many use an escape, which codebook). The coefficients' values are not kept.
+- **Inside a frame:** the length prefix, the tile header (each channel's subframe lengths), the postprocessing transform bit, the dynamic range gain, the trims, and for each subframe the extended header, the channel transform groups and their bands, which channels send coefficients, the vector counts, the quantization step, the scale factors of each channel and the coefficient codes (how many coefficients are not 0, how many use an escape, which codebook). The values are kept only where a session decodes ([Decoding](#decoding-professional)).
 
 What is reported:
 - **Nodes:** "Statistics", "Packets" and "Frames" under the stream; each packet lists its header fields and the frames that start in it, each frame its fields and subframes. They are built when read, from a compact record of each frame.
@@ -163,7 +163,24 @@ What is reported:
 - **Stream figures:** the sampling rate from the WAVEFORMATEX, the channels from the channel mask where it is not 0 (up to 8), the speakers in the order of the mask's bits, and no channel mode.
 - **Encrypted streams** are shown as "frames not read: encrypted", with no finding of their own.
 
-Not covered: decoding; what the extended header, the postprocessing transform and the dynamic range gain carry (they are read and not used); the default channel transform matrices (not needed to find a frame's end); a frame that spans three packets (it is read in the middle one and fails); frames larger than the 32,768 bytes a decoder buffers.
+Not covered: what the extended header, the postprocessing transform and the dynamic range gain carry (they are read and not used; the extended header's bits change Microsoft's output in the low-bitrate files, see [Decoding](#decoding-professional)); a frame that spans three packets (it is read in the middle one and fails); frames larger than the 32,768 bytes a decoder buffers.
+
+### Decoding (Professional)
+
+Professional is decoded for `--measure` and the front ends' output (the `wma-pro` decoder, `src/Encspect.Formats.Wma/Decoding`), from the frames the walk of `ProFrameReader` reads: where a session decodes, the walk stores each valid frame's values (`ProRecordWriter`: the subframes with their channels, the channel transform groups with their bands and matrices, the quantization step and modifiers, the scale factors and the signed coefficient on every line) and `ProDecodeFeed` hands them over with the frame's position. The decoder follows [wma-pro-decoding.md](../design/wma-pro-decoding.md), a description written without code from a reading of FFmpeg's decoder by an agent that wrote no decoder; the decoder's author read none of FFmpeg and ran it only as a black box.
+
+- **What is rebuilt:** the channel transforms (a pair's sum and difference, the 181/128 factor of a stereo pair's bands with the transform off, matrices sent as angles, the default matrices of three to six channels), the scale factors carried over between subframe sizes, the dequantization with 10^(E / 20) from a table over E = -128 to 384, the inverse transform and the sine windows with the overlap of subframes of different sizes, channel by channel (a channel's subframes need not align with the others'). No noise is added.
+- **Arithmetic:** single precision, `DetMath` for every table, the transform of the standard decoder at the scale of the description, no fused multiply-add. The output is the same on every platform; `.decode.json` goldens pin the hash of each fixture's samples.
+- **Positions and trims:** frame i's output lies at i times the frame length at the coded stage. The decoder writes Microsoft's output rule ([wma-pro-format.md](../design/wma-pro-format.md#what-microsofts-decoder-outputs)): from the start cut (the first frame's start trim where it states one, a frame in every committed file, else F/2 + half the first subframe) to the end of the last overlap's complete part, (F - the last subframe) / 2 after the last frame, less the last frame's end trim. These are the stream's "Samples" on a stream with no damage. FFmpeg's decoder starts at the same place with the trim of a frame and ends (F - the last subframe) / 2 earlier.
+- **Gaps and withheld output:** a frame the walk cannot read (and those declared with it: the frames a loss drops, a cut object's, the unfinished one) is lost. The next frame decodes with an empty overlap and withholds its first F/2 + L/2 samples ("after a gap", L the longest first subframe of its channels), after which it equals an undamaged decode; a channel that keeps scale factors from before the gap in its first subframes withholds that subframe's window. A frame in a media object whose container check fails is written and left out of the measurements with the span after it. A group of more than six channels with no matrix sent has no default matrix: its frame is a gap (`decode.frame-invalid`).
+- **Cost:** 22 units a sample, 2 per dequantized line, the group size per line of each member for a channel transform, 1 per line of a stereo pair's bands with the transform off, 2 per bit of the window's length for each output sample of the transform and 2 for the window and overlap; a channel whose lines are 0 charges only the overlap. The declared allowance is 4,096 units a byte. `DecoderWorkTests` holds five `wma-pro-*` cases.
+- **Verification:** the stream stores no checksum, so `--verify` decodes nothing; `--measure` and the front ends' output do.
+- **Accuracy:** the output agrees with FFmpeg 6.1.1's to 2.4 x 10^-7 of full scale on every committed fixture ([development.md](../development.md#wma-professional-decoding)). Against Microsoft's decoder (the run `windows-wma-decode.yml` of the 12 Windows files) the sample counts are equal in all and seven of the nine stereo files agree to 10^-6 over the whole file, ends included, which settles the 181/128 factor and the end of the stream; the 64 kbit/s and quality 10 files differ by up to 0.4 in the frames whose subframes have extended header fill bits, and the first samples of the two 5.1 files by up to 2 x 10^-3 (open: what the fill bits code, and what the 5.1 files' first frame does).
+- **Not decoded:** a stream the parser does not read (encrypted samples, an unsupported configuration, `wma.format-unsupported`); such a stream has no session and says so in its report.
+
+### What is not covered (Professional decoding)
+
+- The extended header's bits (read as fill and dropped), the postprocessing transform and the dynamic range gain, which no file sets other than 0; the default matrices of three to five channels and the 8-bit rounding of the six-channel one against Microsoft's (no file at hand uses them, the six-channel file `Classical_96_24_6_Q75_2_13.wma` is not in the Windows run); the low-frequency channel's cutoff; a start without the start trim; scale factors kept from an earlier frame (no file has the case).
 
 ## WMA Lossless
 
@@ -285,7 +302,7 @@ The Encoder node and the Writer node of a stream each list their evidence and na
 
 ## Not yet covered
 
-- Decoding WMA Professional, Lossless and Voice (planned in 0.5, with their clean-room descriptions); versions 1 and 2 are decoded ([Decoding](#decoding-versions-1-and-2)).
+- Decoding WMA Lossless and Voice (planned in 0.5, with their clean-room descriptions); versions 1 and 2 and Professional are decoded ([Decoding](#decoding-versions-1-and-2), [Decoding](#decoding-professional)).
 - Decrypting protected content (out of scope; see "ASF: protection" for what is reported).
 
 ## Articles

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compares the PCM that Encspect's decoder of Windows Media Audio versions 1 and 2 delivers with FFmpeg's, and where a Windows run exists with Microsoft's
+"""Compares the PCM that Encspect's decoders of Windows Media Audio versions 1 and 2 and Professional deliver with FFmpeg's, and where a Windows run exists with Microsoft's
 (docs/formats/asf-wma.md, "Decoding"; docs/design/lossy-decoders.md, "The PCM cross-checks"; docs/development.md, "WMA versions 1 and 2 decoding").
 
     crosscheck_wma_pcm.py [--pcmdump CMD] [--microsoft DIR] [--samples DIR [--samples-only]] [--keep DIR] [FILE ...]
@@ -21,6 +21,14 @@ For each file:
 - DIFFERENCES lists the files whose output FFmpeg's decoder differs from the analyzer's on purpose, each with the reason; an entry that no longer differs fails the run (the
   stale-entry rule of docs/development.md), as does a difference that has no entry. Seven committed fixtures have an entry where the analyzer follows Microsoft's decoder (the version 1 stereo coefficient limit, the exponents of a channel not coded), and six of the
   sample kit files under asf/sample-kit have one for their line spectral pairs in short blocks; so do the files of the private sample kit that have them (the block's own angles, item 1 of "Points to settle against Microsoft's decoder" in docs/design/wma-standard-decoding.md); name them on the command line to see it.
+
+Professional files (the Windows files of tests/fixtures/asf, `external-windows-wma10pro-*` and `derived-windows-wma10pro-*`; docs/design/wma-pro-decoding.md):
+
+- The analyzer writes Microsoft's output rule: the timeline from the start cut (a frame in these files) to the end of the last overlap's complete part, less the end trim, so its run is one that starts at
+  the frame length and has the stream's samples. FFmpeg starts at the same position and ends where its last frame does, (F - last subframe)/2 samples earlier (512 in the stereo files), and the
+  comparison covers what both write. The bounds are those above; the files agree to 2.4 x 10^-7.
+- With --microsoft the sample counts must be equal and the figures are compared with the same bounds. MICROSOFT_DIFFERENCES lists the files that differ from Microsoft's output and why; an entry that no longer
+  differs fails the run, as does a difference that has no entry (--strict).
 
 With --microsoft DIR (the artifact of the Windows run: `wma-decode-probe wma-pcm`, `.github/workflows/windows-wma-decode.yml`, a folder of <name>.f32 and <name>.json) the same
 files are compared with Microsoft's Source Reader output, which is the reference: the sample counts must be equal, and the RMS and the largest difference are printed for each file.
@@ -54,6 +62,20 @@ DEFAULT_PCMDUMP = "dotnet " + str(ROOT / "tests" / "Encspect.PcmDump" / "bin" / 
 
 RMS_BOUND = 2.0 ** -15 / math.sqrt(12)
 MAX_BOUND = 2.0 ** -14
+
+PRO_PATTERNS = ["external-windows-wma10pro-*.wma", "derived-windows-wma10pro-*.asf"]
+
+# Professional files whose output differs from Microsoft's (docs/design/wma-pro-decoding.md, "What Microsoft's output showed"; both are open points).
+EXTENDED_HEADER = "frames with subframes whose extended header holds fill bits (what the bits code is not known): the decoder ignores them, as FFmpeg does"
+FIRST_FRAME = "the first output samples of a 5.1 stream (the first 318 samples after the start trim, at most 2 x 10^-3)"
+MICROSOFT_DIFFERENCES = {
+    "external-windows-wma10pro-cbr-stereo-44k-64.wma": EXTENDED_HEADER,
+    "external-windows-wma10pro-vbr-stereo-44k-q10.wma": EXTENDED_HEADER,
+    "external-windows-wma10pro-cbr-5.1-48k-384.wma": FIRST_FRAME,
+    "external-windows-wma10pro-vbr-5.1-48k-q50.wma": FIRST_FRAME,
+}
+# A Professional file differs from Microsoft's within these bounds where it is listed above: the figures of the first listed difference, rounded up.
+PRO_FIRST_FRAME_BOUND = 4e-3
 
 PATTERNS = ["external-ffmpeg-wmav*.wma", "external-windows-wma92-[cv]*.wma", "external-remux-ffmpeg-wma92-*.wma", "derived-ffmpeg-wmav2-*.asf", "sample-kit/external-wme9-*.wma"]
 
@@ -134,7 +156,59 @@ def frame_length(stream, path, version1=None):
     return 512 if rate <= 16000 else 1024 if rate <= 22050 or (version1 and rate <= 32000) else 2048
 
 
+def check_professional(path, args, work):
+    """A Professional file: the analyzer's run against ffmpeg's output over the samples both write, and with --microsoft against Microsoft's."""
+    folder = pathlib.Path(tempfile.mkdtemp(dir=work))
+    stream, mine = dump(args.pcmdump, folder, path)
+    channels = stream["channels"]
+    runs = stream["runs"]
+    messages = []
+    failed = False
+    if len(runs) != 1:
+        return [f"the runs are {runs}, not one"], True
+    reference = ffmpeg_pcm(path, folder / "ffmpeg.f32")
+    # FFmpeg's first output is the position the analyzer's run starts at (the start trim is a frame in these files); it ends earlier.
+    count = min(len(mine), len(reference)) // channels
+    figures = channel_figures(mine, reference, channels, count)
+    rms = max(f[0] for f in figures)
+    largest = max(f[1] for f in figures)
+    holds = rms <= RMS_BOUND and largest <= MAX_BOUND
+    print(f"{path.name}: {stream['samples']} samples, {count} against ffmpeg, RMS {rms:.2e}, largest {largest:.2e}: {'ok' if holds else 'differs'}")
+    if not holds:
+        messages.append(f"differs from ffmpeg: RMS {rms:.2e}, largest {largest:.2e} (bounds {RMS_BOUND:.2e} and {MAX_BOUND:.2e})")
+        failed = True
+    if args.microsoft:
+        pcm = pathlib.Path(args.microsoft) / (path.name + ".f32")
+        if not pcm.exists():
+            return messages + [f"has no record of Microsoft's decoder in {args.microsoft}"], failed
+        theirs = read_floats(pcm)
+        note = []
+        if len(theirs) != len(mine):
+            note.append(f"Microsoft's decoder gives {len(theirs) // channels} samples, the analyzer {len(mine) // channels}")
+        n = min(len(theirs), len(mine)) // channels
+        figures = channel_figures(mine, theirs, channels, n)
+        ms_rms = max(f[0] for f in figures)
+        ms_largest = max(f[1] for f in figures)
+        known = MICROSOFT_DIFFERENCES.get(path.name)
+        within = ms_rms <= RMS_BOUND and ms_largest <= MAX_BOUND
+        print(f"  against Microsoft's decoder: {n} samples, RMS {ms_rms:.2e}, largest {ms_largest:.2e}{'' if known is None else ' (listed: ' + known + ')'}")
+        if args.strict:
+            if note:
+                note.append("failed: the sample counts differ")
+            elif known is None and not within:
+                note.append("failed: Microsoft's decoder differs beyond the bounds")
+            elif known is not None and within:
+                note.append(f"failed: is listed as different ({known}) and no longer differs")
+            elif known is not None and ms_largest > (PRO_FIRST_FRAME_BOUND if known == FIRST_FRAME else 1.0):
+                note.append("failed: differs more than listed")
+        messages += note
+        failed |= any("failed" in m for m in note)
+    return messages, failed
+
+
 def check(path, args, work):
+    if "wma10pro" in path.name:
+        return check_professional(path, args, work)
     folder = pathlib.Path(tempfile.mkdtemp(dir=work))
     stream, mine = dump(args.pcmdump, folder, path)
     channels = stream["channels"]
@@ -241,7 +315,7 @@ def main(argv=None):
     if args.samples_only and args.samples:
         paths = []
     else:
-        paths = [pathlib.Path(f) for f in args.files] or sorted({p for pattern in PATTERNS for p in FIXTURES.glob(pattern)})
+        paths = [pathlib.Path(f) for f in args.files] or sorted({p for pattern in PATTERNS + PRO_PATTERNS for p in FIXTURES.glob(pattern)})
     if not paths and not args.samples:
         print("no fixtures found", file=sys.stderr)
         return 2

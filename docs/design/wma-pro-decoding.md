@@ -309,9 +309,19 @@ Two differences need no comparison: FFmpeg's output rule at the start and end, a
 ## What Microsoft's output showed
 
 - **Sample counts** (runs 41252306359, 41362454853 and 41363084542, before this text): the rule of [wma-pro-format.md](wma-pro-format.md#what-microsofts-decoder-outputs), which [The output of a stream](#the-output-of-a-stream) derives from the timeline here: every position the transform has completed, from the start cut on.
-- **PCM:** none yet. Runs 45947146147 and 45979958270 of `windows-wma-decode.yml` wrote the Source Reader's samples of the version 1 and 2 files only; the step that writes them selects those files by their names.
+- **PCM:** run 46257934870 (`ci/wma-pro-pcm-2`) wrote the Source Reader's floats of the 12 Windows files (see [As built](#as-built-against-microsofts-pcm)); the files of the sample kit and `Classical_96_24_6_Q75_2_13.wma` are not in it. Runs 45947146147 and 45979958270 wrote the version 1 and 2 files only.
 - **Indirect evidence:** the description's output, cut by Microsoft's rule, matches the signals Microsoft's encoders were given in length, alignment (lag 0), polarity and level (gain within 2% of 1 at 192 kbit/s and above), in 75 files from two encoder generations (Media Foundation and the Format SDK of Windows Server 2025, and Windows Media Encoder 9). This is evidence of what the encoders intend, not of the decoder's last bits.
 - **Next step:** add the Professional fixtures to the step that writes PCM and run the workflow once; the comparison then settles items 1 to 3 on the fixtures (stereo bands with the transform off, the end, and, with a variant without the start trim, the start). `Classical_96_24_6_Q75_2_13.wma`, given to the same step, would settle items 4 (for six channels) and 7.
+
+## As built against Microsoft's PCM
+
+The decoder of `src/Encspect.Formats.Wma/Decoding` follows this text; Microsoft's PCM of run 46257934870 against it ([development.md](../development.md#wma-professional-decoding)):
+
+- Sample counts equal in all 12 files; seven stereo files within 10^-6 over the whole file.
+- **Item 1 settled:** the factor 181/128 is Microsoft's (without it the quality 50 file differs by 3 x 10^-3).
+- **Item 2 settled for the files:** the end of the stream and the end trim agree.
+- **Items 3 to 8 open:** no committed file or run exercises them (no start trim variant, no default matrix of three to five channels, no kept scale factors, the six-channel file not in the run).
+- **Found, not in this text:** in the 64 kbit/s and quality 10 files the frames with subframes whose extended header holds fill bits differ from Microsoft's by up to 0.4, so the bits carry audio there (FFmpeg and this decoder skip them); and in both 5.1 files the first 318 samples after the start trim differ by up to 2 x 10^-3 in the channels other than the first and the low-frequency one.
 
 ## Not determined
 
