@@ -2065,6 +2065,7 @@ The models that compute the expected values are:
 
 The checks rely on old tools and on files the repository may not hold. Vendored sources, pinned downloads with fallback addresses, a last copy in the private repository and a weekly download check guard them.
 
+- **Standards' text:** the copies of ISO/IEC 11172-3 (first edition, 1993) and 13818-3 (second edition, 1997) are private references: they stay out of the repository and the downloads, and the docs cite their clauses only.
 - **MPEG-2 conformance:** `conformance_mpeg_audio.py` checks `tests/conformance/mpeg2-audio.json` against the ISO/IEC 13818-4 audio conformance streams. It downloads them, since they may not be redistributed.
 - **E-AC-3 object audio:** `check_eac3_samples.py` checks `tests/conformance/eac3-samples.json` against three of Dolby's JOC test files (DD+ Online Delivery Kit v1.4.1, copyrighted and for testing playback products, so downloaded and never committed) and three files from the FFmpeg sample archive (two with the adaptive hybrid transform, one E-AC-3 file with 352 bytes of junk in front whose frames' header bytes read as ADTS headers), with ffprobe, MediaInfo and the analyzer.
 - **mp3PRO:** `check_mp3pro_samples.py` checks `tests/conformance/mp3pro-samples.json` against three mp3PRO files from the FFmpeg sample archive, downloaded for the same reason.

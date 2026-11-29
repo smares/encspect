@@ -2,7 +2,7 @@
 
 Where the project stands, what was built and what comes next. Each line links to the document that holds the details.
 
-- **Where we are:** what each format reads today, by depth, is in [formats/README.md, "Depth by format"](formats/README.md#depth-by-format); what was built before the milestones is in [history.md](history.md), and each release's notes are in [releases](releases/0.4.0.md).
+- **Where we are:** what each format reads today, by depth, is in [formats/README.md, "Depth by format"](formats/README.md#depth-by-format); what was built before the milestones is in [history.md](history.md), and the notes of each release are in [releases](releases).
 - **How it is built:** the parts, the contracts, format and tag detection and the verification are in [architecture.md](architecture.md); the library decision is in [library.md](library.md#a-library-others-could-use).
 - **How it is checked:** fixtures, cross-checks, CI and releases are in [development.md](development.md); the front ends are in [cli.md](cli.md) and [gui.md](gui.md).
 
@@ -53,7 +53,7 @@ The code is checked by tests and review agents rather than line by line by a per
 | Hosting and CI | GitHub, hosted runners | Windows, macOS (Apple Silicon) and Linux on x64 and ARM64 |
 | Name | Encspect | Detenc and Framescope were taken |
 | License | MIT | The default in the .NET ecosystem; each dependency's license is still checked |
-| Licensed sources | Specifications and permissive code only, with notices | Code that follows BSD, MIT or Apache code carries its notice ([THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md)); nothing is ported from copyleft code, and where that is the only detailed source a clean-room split applies ([CLAUDE.md](../CLAUDE.md)) |
+| Licensed sources | Specifications and permissive code only, with notices | Code that follows BSD, MIT or Apache code carries its notice ([THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md)); nothing is ported from copyleft or restrictively licensed code, and where that is the only detailed source a clean-room split applies ([CLAUDE.md](../CLAUDE.md)) |
 | Nothing is bought | No paid specification | Formats with a free specification or permissive code come first; AAC and WMA follow on free or clean-room sources ([lossy-decoders.md](design/lossy-decoders.md)) |
 | Encoder output as fixtures | Committed unless the encoder's own license forbids it | Encoders licensed for evaluation only, leaked code and licenses that forbid it are run by hand and nothing they write is kept, or the files stay private |
 | Decoding | Optional, per format, inside the format's project ([decoders.md](design/decoders.md)) | For checksum verification and the measurements ([spectral-analysis.md](design/spectral-analysis.md)); a format without a decoder still gets the full structure report |
@@ -83,7 +83,7 @@ Each milestone is something a user can do that they could not do before.
 
 ### 0.2: Lossless complete
 
-- Every lossless format with a decoder design is decoded and measured (ALAC and TTA newly), files that lossyWAV processed are recognized, and TAK and OptimFROG are read at header level, with two level figures: silence stretches and clipping at the bits in use.
+- Every lossless format with a decoder design but WMA Lossless and DTS-HD's lossless extension is decoded and measured (ALAC and TTA newly), files that lossyWAV processed are recognized, and TAK and OptimFROG are read at header level, with two level figures: silence stretches and clipping at the bits in use.
 - Released as 0.2.0 ([notes](releases/0.2.0.md)).
 
 ### 0.3: Lossy formats measured
@@ -123,7 +123,7 @@ The most common formats without a free specification are decoded, from permissiv
    - **WMA Professional:** In progress. The decoder, after its clean-room supplement ([wma-pro-format.md](design/wma-pro-format.md)).
    - **WMA Lossless:** Planned. The decoder, after its clean-room supplement ([wma-lossless-format.md](design/wma-lossless-format.md)).
    - **Damaged input as Microsoft's decoder treats it:** Planned. Which units are refused or lost, and where decoding resumes, follow Microsoft's decoder instead of FFmpeg ([asf-wma.md](formats/asf-wma.md#reference-for-sample-counts)).
-7. **WMA Voice:** Planned. The decoder, after its clean-room supplement, as Speex is covered ([wma-voice-format.md](design/wma-voice-format.md)).
+7. **WMA Voice:** Planned. The decoder, after its clean-room supplement, so that the speech codec is covered as Speex is ([wma-voice-format.md](design/wma-voice-format.md)).
 8. **PCM and MPEG Layer I and II in ASF:** Done (#420). ASF, WAV and Matroska's `A_MS/ACM` route by one table of format tags ([asf-wma.md](formats/asf-wma.md#asf-what-is-reported)).
 
 **Other items**
@@ -190,14 +190,14 @@ Each parked item carries the trigger that would bring it back; the last entries 
 - **A script that repeats the black-box confirmation of FFmpeg's highest FLAC orders** ([flac.md](formats/flac.md)). **Trigger:** a new FFmpeg release whose highest orders need confirming.
 - **A macOS app bundle and a Linux `.desktop` file,** so the icon shows in the Dock and under Wayland ([development.md](development.md#the-app-icon)). **Trigger:** a release that ships an app bundle or a desktop entry.
 - **`lame_enc.dll` builds** of CDex, Audiograbber, dBpoweramp and Exact Audio Copy ([development.md](development.md#encoders)). **Trigger:** a front end's older DLL can be pinned at a stable address and differs from the LAME releases covered.
-- **PsyTEL AACenc 2.x fixtures.** **Trigger:** written consent from its authors.
+- **PsyTEL AACenc 2.x fixtures,** for the encoder detection of AAC files of its time. **Trigger:** written consent from its authors.
 - **PASC told apart from MPEG-1 Layer I** ([pasc.md](design/pasc.md)): nothing checkable separates them. **Trigger:** real DCC-Studio `.mpp` files or recorder transfers with a clear origin and terms that show what the Layer I fixtures do not.
 - **TTA's password-protected streams:** the decoder refuses them and says so. **Trigger:** users ask for it with real files.
 - **Decoding limits that wait for files:** sources exist, but no test file does. **Trigger:** real files of the kind, or an encoder that writes them.
-  - DTS core channel arrangements 10 to 15 and user-defined ones;
-  - the MPEG-2 multichannel extension bitstream and multilingual channels;
-  - Monkey's Audio versions outside 3.80 to 3.99 and 4.11;
-  - TAK codecs 0, 1 and 3, the TAK 1.0 files among them.
+  - DTS core channel arrangements 10 to 15 and user-defined ones (TS 102 114 defines them);
+  - the MPEG-2 multichannel extension bitstream and multilingual channels (ISO/IEC 13818-3);
+  - Monkey's Audio versions outside 3.80 to 3.99 and 4.11 (the SDK is BSD);
+  - TAK codecs 0, 1 and 3, the TAK 1.0 files among them (the clean-room description, extended from FFmpeg's decoder).
 - **Decoding without a source that may be followed:** the enhancement data of mp3PRO and MP3 Surround, decoded as their core or downmix only ([mpeg-audio.md](formats/mpeg-audio.md#not-yet-covered)). **Trigger:** a published description or permissively licensed source; for mp3PRO, a public description of its syntax.
 - **An OptimFROG decoder:** the coding is closed, so streams are read at header level and checked by their block CRC-32s ([optimfrog.md](formats/optimfrog.md)). **Trigger:** its author publishes the coding or an open implementation appears.
 - **mp3PRO's enhancement fields without decoding:** their sizes, bitrate and replicated range ([mpeg-audio.md](formats/mpeg-audio.md#not-yet-covered)). **Trigger:** a public description of the syntax of its enhancement data.
