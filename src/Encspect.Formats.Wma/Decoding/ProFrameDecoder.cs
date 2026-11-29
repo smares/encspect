@@ -434,7 +434,7 @@ internal sealed class ProFrameDecoder : IFrameDecoder
                     s.GroupKind[g] = At(r, at++);
                     s.GroupBands[g] = At(r, at++);
                     int n = BitOperations.PopCount((uint)s.GroupMembers[g]);
-                    if (s.GroupMembers[g] <= 0 || (s.GroupMembers[g] >> s.Count) != 0 || s.GroupKind[g] is < 0 or > 2)
+                    if (s.GroupMembers[g] < 0 || (s.GroupMembers[g] >> s.Count) != 0 || s.GroupKind[g] is < 0 or > 2)
                     {
                         throw new InvalidDataException("a channel group's members are not the subframe's");
                     }
