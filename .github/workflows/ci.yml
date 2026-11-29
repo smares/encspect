@@ -159,7 +159,8 @@ jobs:
     needs: changes
     if: needs.changes.outputs.build-test == 'true'
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
+    # macOS Intel needs about 50 minutes on main and in the nightly run (two NativeAOT builds, each compared over the corpus).
+    timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
