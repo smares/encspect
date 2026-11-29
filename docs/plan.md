@@ -124,7 +124,7 @@ The most common formats without a free specification are decoded, from permissiv
 
 6. **WMA standard, Professional and Lossless:** each decoder after its clean-room supplement, with Microsoft's decoder as the reference.
    - **WMA standard (versions 1 and 2):** Done (#425, #431). The decoder and its figures from the stored values ([as built](design/lossy-decoders.md#as-built-wma-versions-1-and-2)).
-   - **WMA Professional:** In progress. The decoder (built, in review) and its figures from the stored values ([as built](design/lossy-decoders.md#as-built-wma-professional)); Microsoft's PCM equals it on seven of the nine stereo files and settles two points; two differences stay open.
+   - **WMA Professional:** In progress. The decoder (built, in review) and its figures from the stored values ([as built](design/lossy-decoders.md#as-built-wma-professional)); Microsoft's PCM equals it to 10^-6 over ten of the twelve files and settles three points. One difference stays open: the extended header's fill bits code content above the coded bandwidth that the decoder does not rebuild.
    - **WMA Lossless:** Planned. The decoder, after its clean-room supplement ([wma-lossless-format.md](design/wma-lossless-format.md)).
    - **Damaged input as Microsoft's decoder treats it:** Planned. Which units are refused or lost, and where decoding resumes, follow Microsoft's decoder instead of FFmpeg ([asf-wma.md](formats/asf-wma.md#reference-for-sample-counts)).
 7. **WMA Voice:** Planned. The decoder, after its clean-room supplement, so that the speech codec is covered as Speex is ([wma-voice-format.md](design/wma-voice-format.md)).
