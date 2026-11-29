@@ -56,7 +56,6 @@ public partial class FindingCoverageTests
         ["aac.crc-not-verified"] = NotCheckedNoInput,
         ["aac.empty-access-units"] = NoInputYet,
         ["aac.encoder-claim-differs"] = ClaimNoInput,
-        ["aac.error-protection-not-analyzed"] = RouteNoInput,
         ["aac.extension3"] = NoInputYet,
         ["aac.fill-payload-overrun"] = NoInputYet,
         ["aac.implicit-signaling-not-checked"] = NotCheckedNoInput,

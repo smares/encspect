@@ -9,13 +9,12 @@ namespace Encspect.Formats.Aac.Decoding;
 // The decoding state of one AAC LC stream: per channel the second half of the previous window's output (the overlap) and its window shape, and the noise generator's state.
 internal sealed class FrameDecoder : IFrameDecoder
 {
-    private const int Lines = 1024;
+    private const int MaxLines = 1024;
     private const int ShortLines = 128;
     // TNS_MAX_ORDER on long windows (4.6.9.3, Table 4.156): 20 for AAC Main, 12 for the other object types; a filter of a higher order takes its first coefficients.
     private const int MainTnsOrder = 20;
     private const int OtherTnsOrder = 12;
     private const int PredictionBandsLimit = 40;
-    private const int LtpHistory = 2 * Lines;
 
     // The forward transform of the predicted window is twice the transpose of the inverse's sum, in the units of the spectrum (the output's full scale is 32768): the pair that
     // reconstructs a window as the encoder's filter bank does (found with the ISO/IEC 14496-26 stream ap01_48, whose reference waveform the output then matches to its 24-bit rounding).
@@ -55,6 +54,16 @@ internal sealed class FrameDecoder : IFrameDecoder
 
     private readonly DecodeContext _context;
     private readonly DecodeConfig _config;
+
+    // Samples per block and channel: 1,024, or for ER AAC LD 512 or 480 (the low delay codec has no block switching and its own windows, 4.6.17.2).
+    private readonly int _lines;
+    private readonly bool _isLowDelay;
+    private readonly float[][] _longRise;
+    private readonly int _ltpHistoryLength;
+
+    // x_est(i) = ltp_coef * x_rec(i - M - ltp_lag) with M = N / 2 for ER AAC LD (4.6.7.3), which is a block's samples, and 0 otherwise.
+    private readonly int _ltpOffset;
+    private readonly int[] _tnsMaxBandsLong;
     private readonly int _channels;
     private readonly int _outputChannels;
     private readonly bool _isSbr;
@@ -68,17 +77,17 @@ internal sealed class FrameDecoder : IFrameDecoder
     private readonly int _longBands;
     private readonly int _shortBands;
     private readonly int _rateIndex;
-    private readonly InverseMdct _longTransform = new(2048, 1f / (1024f * 32768f));
+    private readonly InverseMdct _longTransform;
     private readonly InverseMdct _shortTransform = new(256, 1f / (128f * 32768f));
     private readonly float[][] _spectrum;
     private readonly float[][] _overlap;
     private readonly int[] _previousShape;
     private readonly bool[] _isSilent;
     private readonly float[] _planar;
-    private readonly float[] _raw = new float[2 * Lines];
-    private readonly float[] _window = new float[2 * Lines];
+    private readonly float[] _raw = new float[2 * MaxLines];
+    private readonly float[] _window = new float[2 * MaxLines];
     private readonly float[] _partial = new float[2 * ShortLines];
-    private readonly int[] _quantized = new int[Lines];
+    private readonly int[] _quantized = new int[MaxLines];
     private readonly int[] _noiseSeeds = new int[8 * 64];
     private readonly bool[] _hasNoiseSeed = new bool[8 * 64];
     private readonly float[] _lpc = new float[BlockRecord.TnsMaxCoefficients + 1];
@@ -91,7 +100,7 @@ internal sealed class FrameDecoder : IFrameDecoder
     private readonly MainPredictor[]? _predictors;
     private readonly uint[] _bandGroups;
     private readonly int _predictionLines;
-    private readonly byte[] _modes = new byte[Lines];
+    private readonly byte[] _modes = new byte[MaxLines];
     private readonly float[][]? _ltpHistory;
     private readonly InverseMdct? _forward;
     private readonly float[]? _ltpInput;
@@ -112,24 +121,31 @@ internal sealed class FrameDecoder : IFrameDecoder
     {
         _context = context;
         _config = config;
+        _isLowDelay = config.ObjectType == 23;
+        _lines = config.FrameLength;
+        _longRise = _isLowDelay ? [Tables.SineRise(_lines), Tables.LowOverlapRise(_lines)] : Tables.LongRise;
+        _longTransform = new InverseMdct(2 * _lines, 1f / (_lines * 32768f));
+        _ltpHistoryLength = _isLowDelay ? 4 * _lines : 2 * _lines;
+        _ltpOffset = _isLowDelay ? _lines : 0;
+        _tnsMaxBandsLong = _isLowDelay ? Tables.TnsMaxBandsLowDelay(_lines) : [.. Tables.TnsMaxBands.Select(row => row[0])];
         _outputChannels = context.Setup.Channels;
         _isSbr = config.IsSbrSignaled;
         _isPs = config.IsSbrSignaled && config.IsPsSignaled;
         _channels = _isPs ? 1 : _outputChannels;
         _elements = new SbrElement?[_channels];
-        _sbrPlanar = _isSbr ? new float[_outputChannels * 2 * Lines] : [];
+        _sbrPlanar = _isSbr ? new float[_outputChannels * 2 * _lines] : [];
         int index = Math.Min(config.SampleRateIndex, BandTables.Long.Length - 1);
         _rateIndex = index;
-        _longOffsets = BandTables.Long[index];
+        _longOffsets = _lines switch { 512 => BandTables.Long512[index], 480 => BandTables.Long480[index], _ => BandTables.Long[index] };
         _shortOffsets = BandTables.Short[index];
-        _longBands = BandTables.NumLong[index];
+        _longBands = _longOffsets.Length - 1;
         _shortBands = BandTables.NumShort[index];
         _spectrum = new float[_channels][];
         _overlap = new float[_channels][];
         for (int ch = 0; ch < _channels; ch++)
         {
-            _spectrum[ch] = new float[Lines];
-            _overlap[ch] = new float[Lines];
+            _spectrum[ch] = new float[_lines];
+            _overlap[ch] = new float[_lines];
         }
 
         _layout = new int[_channels];
@@ -137,7 +153,7 @@ internal sealed class FrameDecoder : IFrameDecoder
         _previousShape = new int[_channels];
         Array.Fill(_previousShape, FirstShape);
         _isSilent = new bool[_channels];
-        _planar = new float[_channels * Lines];
+        _planar = new float[_channels * _lines];
         _maxTnsOrder = config.ObjectType == 1 ? MainTnsOrder : OtherTnsOrder;
         _usedGroups = new uint[_channels];
         _ltpLag = new int[_channels];
@@ -164,18 +180,18 @@ internal sealed class FrameDecoder : IFrameDecoder
                 _predictors[ch] = new MainPredictor(_predictionLines);
             }
         }
-        else if (config.ObjectType == 4)
+        else if (config.ObjectType is 4 or 19 or 23)
         {
             _ltpHistory = new float[_channels][];
             for (int ch = 0; ch < _channels; ch++)
             {
-                _ltpHistory[ch] = new float[LtpHistory];
+                _ltpHistory[ch] = new float[_ltpHistoryLength];
             }
 
-            _forward = new InverseMdct(2 * Lines, 1f);
-            _ltpInput = new float[2 * Lines];
-            _ltpSpectrum = new float[Lines];
-            _ltpWindow = new float[2 * Lines];
+            _forward = new InverseMdct(2 * _lines, 1f);
+            _ltpInput = new float[2 * _lines];
+            _ltpSpectrum = new float[_lines];
+            _ltpWindow = new float[2 * _lines];
         }
     }
 
@@ -188,7 +204,7 @@ internal sealed class FrameDecoder : IFrameDecoder
         {
             _context.AddFinding(Severity.Info, "decode.frame-too-large", $"The block at 0x{frame.Bytes.FileStart:X} could hold more channel streams than the host lends buffers for, so it is not decoded.");
             _lostBefore = true;
-            _clock += Lines;
+            _clock += _lines;
             _fail.Clear(_clock);
             return 0;
         }
@@ -213,7 +229,7 @@ internal sealed class FrameDecoder : IFrameDecoder
         bool follows = frame.FollowsGap || _lostBefore || layoutChanged;
         _lostBefore = false;
         long position = _clock;
-        _clock += Lines;
+        _clock += _lines;
         if (follows)
         {
             Reset();
@@ -231,7 +247,8 @@ internal sealed class FrameDecoder : IFrameDecoder
             ReadOnlySpan<int> slot = record.Slice(ch * BlockRecord.Stride, BlockRecord.Stride);
             _usedGroups[ch] = UsedGroups(slot);
             _ltpLag[ch] = UsedLtpLag(slot);
-            gapDepends |= _gap.Depends(ch, _usedGroups[ch], _ltpLag[ch], position);
+            bool lagLost = _ltpLag[ch] >= 0 && (slot[BlockRecord.Flags] & BlockRecord.FlagLagLost) != 0;
+            gapDepends |= lagLost || _gap.Depends(ch, _usedGroups[ch], _ltpLag[ch], position);
             failDepends |= _fail.Depends(ch, _usedGroups[ch], _ltpLag[ch], position);
         }
 
@@ -304,30 +321,30 @@ internal sealed class FrameDecoder : IFrameDecoder
             if (_ltpHistory is not null)
             {
                 float[] history = _ltpHistory[ch];
-                Array.Copy(history, Lines, history, 0, Lines);
-                _planar.AsSpan(ch * Lines, Lines).CopyTo(history.AsSpan(Lines));
+                Array.Copy(history, _lines, history, 0, _ltpHistoryLength - _lines);
+                _planar.AsSpan(ch * _lines, _lines).CopyTo(history.AsSpan(_ltpHistoryLength - _lines));
             }
         }
 
-        int count = Lines;
+        int count = _lines;
         float[] pcm = _planar;
-        int stride = Lines;
+        int stride = _lines;
         if (_isSbr)
         {
             RunSbr(record);
-            count = 2 * Lines;
+            count = 2 * _lines;
             pcm = _sbrPlanar;
-            stride = 2 * Lines;
+            stride = 2 * _lines;
         }
 
         // A block is wrong where it uses what was lost, and the one after it adds to its second half (DependencyTrust).
         bool isGapWithheld = _gap.IsOverlapUntrusted || gapDepends;
         bool isFailWithheld = _fail.IsOverlapUntrusted || failDepends;
-        _gap.Settle(isGapWithheld, gapDepends, position + Lines);
-        _fail.Settle(isFailWithheld, failDepends, position + Lines);
+        _gap.Settle(isGapWithheld, gapDepends, position + _lines);
+        _fail.Settle(isFailWithheld, failDepends, position + _lines);
         if (frame.FailsChecksum)
         {
-            _fail.Lose(position + Lines, true);
+            _fail.Lose(position + _lines, true);
         }
 
         if (_predictors is not null)
@@ -381,15 +398,15 @@ internal sealed class FrameDecoder : IFrameDecoder
                 }
             }
 
-            element.Process(_planar, ch, Lines, slot);
+            element.Process(_planar, ch, _lines, slot);
             if (_isPs)
             {
                 // Parametric stereo: the single channel's QMF domain becomes two, which the two syntheses turn into the output's left and right.
                 PsDecoder ps = _ps ??= new PsDecoder();
                 ReadOnlySpan<int> data = !slot.IsEmpty && slot[SbrRecord.HasPs] == 1 ? slot.Slice(SbrRecord.Ps) : default;
                 ps.Process(element.Real(0), element.Imaginary(0), element.LookAheadReal(0), element.LookAheadImaginary(0), data, element.K2);
-                element.Synthesize(0, ps.LeftRe, ps.LeftIm, _sbrPlanar.AsSpan(0, 2 * Lines));
-                element.SynthesizeSecond(ps.RightRe, ps.RightIm, _sbrPlanar.AsSpan(2 * Lines, 2 * Lines));
+                element.Synthesize(0, ps.LeftRe, ps.LeftIm, _sbrPlanar.AsSpan(0, 2 * _lines));
+                element.SynthesizeSecond(ps.RightRe, ps.RightIm, _sbrPlanar.AsSpan(2 * _lines, 2 * _lines));
                 output += 2;
                 ch += width;
                 continue;
@@ -397,7 +414,7 @@ internal sealed class FrameDecoder : IFrameDecoder
 
             for (int c = 0; c < width; c++)
             {
-                element.Synthesize(c, element.Real(c), element.Imaginary(c), _sbrPlanar.AsSpan((output + c) * 2 * Lines, 2 * Lines));
+                element.Synthesize(c, element.Real(c), element.Imaginary(c), _sbrPlanar.AsSpan((output + c) * 2 * _lines, 2 * _lines));
             }
 
             output += width;
@@ -510,10 +527,10 @@ internal sealed class FrameDecoder : IFrameDecoder
     // The work of the block before it is done: the floor of every output sample, and the stages of each channel that has anything to transform.
     private void Charge(ReadOnlySpan<int> record)
     {
-        long units = DecodeWork.ForSample(4) * Lines * _outputChannels * (_isSbr ? 2 : 1);
+        long units = DecodeWork.ForSample(4) * _lines * _outputChannels * (_isSbr ? 2 : 1);
         if (_isSbr)
         {
-            units += (long)SbrUnits * 2 * Lines * _outputChannels;
+            units += (long)SbrUnits * 2 * _lines * _outputChannels;
         }
 
         if (_isPs)
@@ -546,7 +563,7 @@ internal sealed class FrameDecoder : IFrameDecoder
             bool isShort = slot[BlockRecord.WindowSequence] == 2;
             ushort[] offsets = isShort ? _shortOffsets : _longOffsets;
             int coded = offsets[Math.Min(slot[BlockRecord.MaxSfb], isShort ? _shortBands : _longBands)] * (isShort ? 8 : 1);
-            units += (long)OverlapUnits * Lines;
+            units += (long)OverlapUnits * _lines;
             if (_predictors is not null)
             {
                 units += (long)(isShort ? 1 : PredictionUnits) * _predictionLines;
@@ -554,10 +571,10 @@ internal sealed class FrameDecoder : IFrameDecoder
 
             if (_ltpHistory is not null)
             {
-                units += (long)LtpHistoryUnits * Lines;
+                units += (long)LtpHistoryUnits * _lines;
                 if (UsedLtpLag(slot) >= 0)
                 {
-                    units += (long)LtpUnits * Lines;
+                    units += (long)LtpUnits * _lines;
                 }
             }
 
@@ -567,7 +584,7 @@ internal sealed class FrameDecoder : IFrameDecoder
             }
 
             units += (long)DequantizeUnits * coded;
-            units += (long)(isShort ? ShortTransformUnits : LongTransformUnits) * Lines;
+            units += (long)(isShort ? ShortTransformUnits : LongTransformUnits) * _lines;
             if (slot[BlockRecord.Kind] is BlockRecord.KindPairFirst or BlockRecord.KindPairSecond)
             {
                 units += (long)StereoUnits * coded;
@@ -584,7 +601,7 @@ internal sealed class FrameDecoder : IFrameDecoder
                 for (int f = 0; f < filters; f++)
                 {
                     // The TNS analysis filter of long-term prediction's loop does the work of the synthesis filter again.
-                    units += (long)Math.Min(slot[BlockRecord.Tns + (f * BlockRecord.TnsFilterInts) + 2], _maxTnsOrder) * (isShort ? ShortLines : Lines) * (UsedLtpLag(slot) >= 0 ? 2 : 1);
+                    units += (long)Math.Min(slot[BlockRecord.Tns + (f * BlockRecord.TnsFilterInts) + 2], _maxTnsOrder) * (isShort ? ShortLines : _lines) * (UsedLtpLag(slot) >= 0 ? 2 : 1);
                 }
             }
         }
@@ -613,7 +630,7 @@ internal sealed class FrameDecoder : IFrameDecoder
             }
         }
 
-        ReadOnlySpan<int> values = slot.Slice(BlockRecord.Spectrum, Lines);
+        ReadOnlySpan<int> values = slot.Slice(BlockRecord.Spectrum, MaxLines);
         for (int i = 0; i < values.Length; i++)
         {
             if (values[i] != 0)
@@ -676,7 +693,7 @@ internal sealed class FrameDecoder : IFrameDecoder
         int sequence = slot[BlockRecord.WindowSequence];
         bool isShort = sequence == 2;
         int maxSfb = Math.Min(slot[BlockRecord.MaxSfb], isShort ? _shortBands : _longBands);
-        ReadOnlySpan<int> values = slot.Slice(BlockRecord.Spectrum, Lines);
+        ReadOnlySpan<int> values = slot.Slice(BlockRecord.Spectrum, MaxLines);
         if (!isShort && (slot[BlockRecord.Flags] & BlockRecord.FlagPulse) != 0)
         {
             // Pulse data (4.6.3.3) adds to the magnitudes of long windows; a value of zero takes the pulse as a negative one, as libxaac's ixheaacd_huffman_dec does.
@@ -689,7 +706,7 @@ internal sealed class FrameDecoder : IFrameDecoder
                 for (int i = 0; i < count && i < 4; i++)
                 {
                     k += slot[BlockRecord.Pulses + (2 * i)];
-                    if (k >= Lines)
+                    if (k >= _lines)
                     {
                         break;
                     }
@@ -969,7 +986,7 @@ internal sealed class FrameDecoder : IFrameDecoder
         bool isShort = slot[BlockRecord.WindowSequence] == 2;
         ushort[] offsets = isShort ? _shortOffsets : _longOffsets;
         int bands = isShort ? _shortBands : _longBands;
-        int maxBands = Tables.TnsMaxBands[Math.Min(_rateIndex, Tables.TnsMaxBands.Length - 1)][isShort ? 1 : 0];
+        int maxBands = isShort ? Tables.TnsMaxBands[Math.Min(_rateIndex, Tables.TnsMaxBands.Length - 1)][1] : _tnsMaxBandsLong[Math.Min(_rateIndex, _tnsMaxBandsLong.Length - 1)];
         int maxSfb = Math.Min(slot[BlockRecord.MaxSfb], bands);
         int filters = Math.Min(slot[BlockRecord.TnsFilters], BlockRecord.TnsMaxFilters);
         int lastWindow = -1;
@@ -1121,7 +1138,7 @@ internal sealed class FrameDecoder : IFrameDecoder
         {
             if (((used >> sfb) & 1) != 0 && slot[BlockRecord.Codebooks + sfb] != 13)
             {
-                return slot[BlockRecord.LtpLag];
+                return slot[BlockRecord.LtpLag] + _ltpOffset;
             }
         }
 
@@ -1203,10 +1220,10 @@ internal sealed class FrameDecoder : IFrameDecoder
         int previous = _previousShape[ch] == FirstShape ? shape : _previousShape[ch];
         BuildWindow(sequence, previous, shape, _ltpWindow!);
         float[] window = _ltpWindow!;
-        for (int i = 0; i < 2 * Lines; i++)
+        for (int i = 0; i < 2 * _lines; i++)
         {
-            int at = i - lag;
-            float value = at < 0 ? history[LtpHistory + at] : at < Lines ? overlap[at] : 0f;
+            int at = i - _ltpOffset - lag;
+            float value = at < 0 ? history[_ltpHistoryLength + at] : at < _lines ? overlap[at] : 0f;
             input[i] = coefficient * value * window[i];
         }
 
@@ -1236,10 +1253,10 @@ internal sealed class FrameDecoder : IFrameDecoder
 
     // The window of a long block (4.6.11.3): the rising half of the previous block's shape, or for a long stop the short one between flat parts, and the falling half of this
     // block's shape, or for a long start the short one.
-    private static void BuildWindow(int sequence, int previous, int shape, float[] window)
+    private void BuildWindow(int sequence, int previous, int shape, float[] window)
     {
-        float[] rise = Tables.LongRise[previous];
-        float[] fall = Tables.LongRise[shape];
+        float[] rise = _longRise[previous];
+        float[] fall = _longRise[shape];
         if (sequence == 3)
         {
             float[] shortRise = Tables.ShortRise[previous];
@@ -1253,14 +1270,14 @@ internal sealed class FrameDecoder : IFrameDecoder
                 window[448 + n] = shortRise[n];
             }
 
-            for (int n = 448 + ShortLines; n < Lines; n++)
+            for (int n = 448 + ShortLines; n < _lines; n++)
             {
                 window[n] = 1;
             }
         }
         else
         {
-            for (int n = 0; n < Lines; n++)
+            for (int n = 0; n < _lines; n++)
             {
                 window[n] = rise[n];
             }
@@ -1271,24 +1288,24 @@ internal sealed class FrameDecoder : IFrameDecoder
             float[] shortFall = Tables.ShortRise[shape];
             for (int n = 0; n < 448; n++)
             {
-                window[Lines + n] = 1;
+                window[_lines + n] = 1;
             }
 
             for (int n = 0; n < ShortLines; n++)
             {
-                window[Lines + 448 + n] = shortFall[ShortLines - 1 - n];
+                window[_lines + 448 + n] = shortFall[ShortLines - 1 - n];
             }
 
-            for (int n = 448 + ShortLines; n < Lines; n++)
+            for (int n = 448 + ShortLines; n < _lines; n++)
             {
-                window[Lines + n] = 0;
+                window[_lines + n] = 0;
             }
         }
         else
         {
-            for (int n = 0; n < Lines; n++)
+            for (int n = 0; n < _lines; n++)
             {
-                window[Lines + n] = fall[Lines - 1 - n];
+                window[_lines + n] = fall[_lines - 1 - n];
             }
         }
     }
@@ -1298,7 +1315,7 @@ internal sealed class FrameDecoder : IFrameDecoder
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void Synthesize(int ch, ReadOnlySpan<int> slot)
     {
-        Span<float> output = _planar.AsSpan(ch * Lines, Lines);
+        Span<float> output = _planar.AsSpan(ch * _lines, _lines);
         float[] overlap = _overlap[ch];
         int sequence = slot[BlockRecord.WindowSequence];
         int shape = slot[BlockRecord.WindowShape] & 1;
@@ -1306,7 +1323,7 @@ internal sealed class FrameDecoder : IFrameDecoder
         _previousShape[ch] = shape;
         if (_isSilent[ch])
         {
-            overlap.AsSpan(0, Lines).CopyTo(output);
+            overlap.AsSpan(0, _lines).CopyTo(output);
             Array.Clear(overlap);
             return;
         }
@@ -1315,9 +1332,9 @@ internal sealed class FrameDecoder : IFrameDecoder
         if (sequence != 2)
         {
             _longTransform.Transform(_spectrum[ch], _raw);
-            float[] rise = Tables.LongRise[previous];
-            float[] fall = Tables.LongRise[shape];
-            for (int n = 0; n < Lines; n++)
+            float[] rise = _longRise[previous];
+            float[] fall = _longRise[shape];
+            for (int n = 0; n < _lines; n++)
             {
                 block[n] = _raw[n] * rise[n];
             }
@@ -1336,7 +1353,7 @@ internal sealed class FrameDecoder : IFrameDecoder
                     block[448 + n] = _raw[448 + n] * shortRise[n];
                 }
 
-                for (int n = 448 + ShortLines; n < Lines; n++)
+                for (int n = 448 + ShortLines; n < _lines; n++)
                 {
                     block[n] = _raw[n];
                 }
@@ -1348,24 +1365,24 @@ internal sealed class FrameDecoder : IFrameDecoder
                 float[] shortFall = Tables.ShortRise[shape];
                 for (int n = 0; n < 448; n++)
                 {
-                    block[Lines + n] = _raw[Lines + n];
+                    block[_lines + n] = _raw[_lines + n];
                 }
 
                 for (int n = 0; n < ShortLines; n++)
                 {
-                    block[Lines + 448 + n] = _raw[Lines + 448 + n] * shortFall[ShortLines - 1 - n];
+                    block[_lines + 448 + n] = _raw[_lines + 448 + n] * shortFall[ShortLines - 1 - n];
                 }
 
-                for (int n = 448 + ShortLines; n < Lines; n++)
+                for (int n = 448 + ShortLines; n < _lines; n++)
                 {
-                    block[Lines + n] = 0;
+                    block[_lines + n] = 0;
                 }
             }
             else
             {
-                for (int n = 0; n < Lines; n++)
+                for (int n = 0; n < _lines; n++)
                 {
-                    block[Lines + n] = _raw[Lines + n] * fall[Lines - 1 - n];
+                    block[_lines + n] = _raw[_lines + n] * fall[_lines - 1 - n];
                 }
             }
         }
@@ -1386,10 +1403,10 @@ internal sealed class FrameDecoder : IFrameDecoder
             }
         }
 
-        for (int n = 0; n < Lines; n++)
+        for (int n = 0; n < _lines; n++)
         {
             output[n] = overlap[n] + block[n];
-            overlap[n] = block[Lines + n];
+            overlap[n] = block[_lines + n];
         }
     }
 }

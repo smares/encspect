@@ -484,6 +484,19 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
             Add("aac-" + label, () => new Case("aac-" + label, AacCases.Repeated(file)));
         }
 
+        // ER AAC LC, LTP and LD: the hand-built MP4 files that code every tool (virtual codebooks, RVLC with escapes, reordered spectral data, in pairs with a common window and in
+        // mono, long-term prediction with ltp_lag_update), whose access units are repeated in one track.
+        foreach ((string label, string file) in new[]
+        {
+            ("er-lc-pair-all-tools", "er-lc-pair-all-tools.m4a"),
+            ("er-ltp-pair-all-tools", "er-ltp-pair-all-tools.m4a"),
+            ("er-ld-512-pair-all-tools", "er-ld-512-pair-all-tools.m4a"),
+            ("er-ld-480-all-tools", "er-ld-480-all-tools.m4a"),
+        })
+        {
+            Add("aac-" + label, () => new Case("aac-" + label, AacCases.RepeatedMp4(file)));
+        }
+
         // WMA versions 1 and 2: stereo of ffmpeg's encoder (one block to a frame, with noise substitution at 32 kbit/s and without at 128), Microsoft's encoder (variable block
         // lengths and exponent reuse; mono, stereo, 22.05 kHz at the lowest rate and 48 kHz at the highest). Each case repeats the media objects of a file in one stream.
         foreach ((string label, string file) in new[]
@@ -1340,6 +1353,93 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
             long perCopy = Math.Max(1, Units(one));
             int copies = (int)Math.Clamp(target / perCopy, 2, 1 << 20);
             return Unpooled.Repeat(one, copies);
+        }
+
+        // The access units of an MP4 fixture of one AAC track, repeated in one chunk until the decoding charges about Target units.
+        public static byte[] RepeatedMp4(string fixture, long target = Target)
+        {
+            byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mp4", fixture));
+            long perCopy = Math.Max(1, Units(file));
+            int copies = (int)Math.Clamp(target / perCopy, 2, 1 << 16);
+            return RepeatedMp4(file, copies).File;
+        }
+
+        // The file's access units repeated copies times in one track; Frames is the number of access units in all.
+        public static (byte[] File, int Frames) RepeatedMp4(byte[] file, int copies)
+        {
+            (byte[] entry, List<byte[]> units) = Mp4Units(file);
+            byte[][] samples = new byte[copies * units.Count][];
+            for (int i = 0; i < samples.Length; i++)
+            {
+                samples[i] = units[i % units.Count];
+            }
+
+            byte[] built = Mp4Builder.FileWithMoov(
+                offset => Mp4Builder.Trak(1, entry, Mp4Builder.Stts(samples.Length, 1024), Mp4Builder.Stsc(samples.Length), Mp4Builder.Sizes(samples.Select(u => u.Length)), Mp4Builder.ChunkOffsets([offset])),
+                Unpooled.Join(samples));
+            return (built, samples.Length);
+        }
+
+        // The sample entry and the access units of an MP4 file of one track (box walk over moov, trak, mdia, minf and stbl; the sample tables of stsz, stsc and stco).
+        private static (byte[] Entry, List<byte[]> Units) Mp4Units(byte[] file)
+        {
+            static List<(string Type, int Start, int End)> Children(byte[] d, int start, int end)
+            {
+                var list = new List<(string, int, int)>();
+                for (int at = start; at + 8 <= end;)
+                {
+                    int size = BinaryPrimitives.ReadInt32BigEndian(d.AsSpan(at, 4));
+                    list.Add((System.Text.Encoding.ASCII.GetString(d, at + 4, 4), at + 8, at + size));
+                    at += size;
+                }
+
+                return list;
+            }
+
+            (int Start, int End) Find(IEnumerable<(string Type, int Start, int End)> boxes, string type)
+            {
+                (string _, int start, int end) = boxes.First(b => b.Type == type);
+                return (start, end);
+            }
+
+            (int start, int end) = (0, file.Length);
+            foreach (string type in new[] { "moov", "trak", "mdia", "minf", "stbl" })
+            {
+                (start, end) = Find(Children(file, start, end), type);
+            }
+
+            List<(string Type, int Start, int End)> tables = Children(file, start, end);
+            (int stsd, int stsdEnd) = Find(tables, "stsd");
+            byte[] entry = file[(stsd + 8)..stsdEnd];
+            (int stsz, _) = Find(tables, "stsz");
+            int count = BinaryPrimitives.ReadInt32BigEndian(file.AsSpan(stsz + 8, 4));
+            (int stsc, _) = Find(tables, "stsc");
+            int runs = BinaryPrimitives.ReadInt32BigEndian(file.AsSpan(stsc + 4, 4));
+            (int stco, _) = Find(tables, "stco");
+            int chunks = BinaryPrimitives.ReadInt32BigEndian(file.AsSpan(stco + 4, 4));
+            var units = new List<byte[]>(count);
+            int sample = 0;
+            for (int chunk = 0; chunk < chunks && sample < count; chunk++)
+            {
+                int perChunk = 0;
+                for (int r = 0; r < runs; r++)
+                {
+                    if (BinaryPrimitives.ReadInt32BigEndian(file.AsSpan(stsc + 8 + (12 * r), 4)) <= chunk + 1)
+                    {
+                        perChunk = BinaryPrimitives.ReadInt32BigEndian(file.AsSpan(stsc + 12 + (12 * r), 4));
+                    }
+                }
+
+                int offset = BinaryPrimitives.ReadInt32BigEndian(file.AsSpan(stco + 8 + (4 * chunk), 4));
+                for (int i = 0; i < perChunk && sample < count; i++, sample++)
+                {
+                    int size = BinaryPrimitives.ReadInt32BigEndian(file.AsSpan(stsz + 12 + (4 * sample), 4));
+                    units.Add(file[offset..(offset + size)]);
+                    offset += size;
+                }
+            }
+
+            return (entry, units);
         }
 
         public static long Units(byte[] file)

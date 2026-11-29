@@ -19,8 +19,8 @@ internal sealed class CodingTally
     // By window_sequence: only long, long start, eight short, long stop.
     public long[] WindowSequences { get; } = new long[4];
 
-    // By window_shape: sine, KBD.
-    public long[] WindowShapes { get; } = new long[2];
+    // By window_shape: sine, KBD, and for the low delay codec its low-overlap window.
+    public long[] WindowShapes { get; } = new long[3];
 
     // Channel streams with TNS data, by window sequence.
     public long[] Tns { get; } = new long[4];
@@ -49,7 +49,7 @@ internal sealed class CodingTally
     public long LongTermPredictionBandsAvailable { get; set; }
 
     // Scalefactor bands coded (window groups times max_sfb), per codebook.
-    public long[] Codebooks { get; } = new long[16];
+    public long[] Codebooks { get; } = new long[32];
 
     public long Bands { get; set; }
 

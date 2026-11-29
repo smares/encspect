@@ -1,0 +1,194 @@
+{
+ "description": "ER AAC LD with reordered spectral data whose third block states a length five bits longer than its codewords fill.",
+ "length": 1862,
+ "format": "MP4",
+ "boxes": [
+  [
+   "ftyp",
+   0,
+   28
+  ],
+  [
+   "moov",
+   28,
+   585
+  ],
+  [
+   "moov/mvhd",
+   36,
+   108
+  ],
+  [
+   "moov/trak",
+   144,
+   469
+  ],
+  [
+   "moov/trak/tkhd",
+   152,
+   92
+  ],
+  [
+   "moov/trak/mdia",
+   244,
+   369
+  ],
+  [
+   "moov/trak/mdia/mdhd",
+   252,
+   32
+  ],
+  [
+   "moov/trak/mdia/hdlr",
+   284,
+   45
+  ],
+  [
+   "moov/trak/mdia/minf",
+   329,
+   284
+  ],
+  [
+   "moov/trak/mdia/minf/smhd",
+   337,
+   16
+  ],
+  [
+   "moov/trak/mdia/minf/dinf",
+   353,
+   36
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref",
+   361,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref/url ",
+   377,
+   12
+  ],
+  [
+   "moov/trak/mdia/minf/stbl",
+   389,
+   224
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd",
+   397,
+   104
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a",
+   413,
+   88
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a/esds",
+   449,
+   52
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stts",
+   501,
+   24
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsc",
+   525,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsz",
+   553,
+   40
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stco",
+   593,
+   20
+  ],
+  [
+   "mdat",
+   613,
+   1249
+  ]
+ ],
+ "streams": [
+  {
+   "codec": "ER AAC LD",
+   "sample_rate": 44100,
+   "channels": 1,
+   "channel_mode": "Mono",
+   "channel_layout": [
+    "front center"
+   ],
+   "samples": 2560,
+   "is_vbr": true,
+   "lost_samples": 512
+  }
+ ],
+ "units": [
+  [
+   621,
+   249
+  ],
+  [
+   870,
+   248
+  ],
+  [
+   1118,
+   249
+  ],
+  [
+   1367,
+   249
+  ],
+  [
+   1616,
+   246
+  ]
+ ],
+ "fields": {
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/Audio Object Type": "23 (ER AAC LD)",
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/Error Protection Config": "0",
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/HasSectionDataResilience": "false",
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/HasScalefactorDataResilience": "false",
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/HasSpectralDataResilience": "true",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Block Usage/Only Long": "4 channel streams (100.0%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Window Shapes/Sine": "2 channel streams (50.0%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Window Shapes/Low overlap": "2 channel streams (50.0%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Codebooks/Codebook 0": "12 bands (8.3%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Codebooks/Codebook 1": "8 bands (5.6%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Codebooks/Codebook 2": "8 bands (5.6%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Codebooks/Codebook 3": "8 bands (5.6%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Codebooks/Codebook 4": "8 bands (5.6%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Codebooks/Codebook 5": "8 bands (5.6%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Codebooks/Codebook 6": "8 bands (5.6%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Codebooks/Codebook 7": "8 bands (5.6%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Codebooks/Codebook 8": "8 bands (5.6%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Codebooks/Codebook 9": "8 bands (5.6%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Codebooks/Codebook 10": "8 bands (5.6%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Codebooks/Codebook 11": "36 bands (25.0%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Codebooks/Codebook 13": "16 bands (11.1%)"
+ },
+ "findings": [
+  [
+   "aac.hcr-segment-mismatch",
+   "segment"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "mp4box": true,
+  "decode": false,
+  "faad": null,
+  "skip": {
+   "decode": "The file holds a block that breaks the syntax on purpose, which FFmpeg's decoder does not read either, and the tools are its own.",
+   "faad": "faad2 reads ER AAC in no MP4 file here (its -i prints the label NULL and 44100 Hz); ffmpeg decodes the types without the tools.",
+   "faad_trace": "faad2 does not decode the file.",
+   "ffprobe": "ffmpeg cannot open its decoder for a file with a resilience tool, for ER AAC LTP or for epConfig 1 to 3, so it lists no stream."
+  }
+ }
+}

@@ -85,11 +85,11 @@ internal static class CodingStatistics
             }
 
             Node shapes = shapesNode = statistics.Add(cover("Window Shapes", NodeValue.Integer(streams, "channel streams", "channel stream"), Explain.StatWindowShapes, Topics.Windows));
-            for (int s = 0; s < 2; s++)
+            for (int s = 0; s < 3; s++)
             {
                 if (tally.WindowShapes[s] > 0)
                 {
-                    shapes.Add(cover(s == 0 ? "Sine" : "KBD", Share(tally.WindowShapes[s], streams, "channel stream"), Explain.StatWindowShape, null));
+                    shapes.Add(cover(CodingCategories.WindowShapesLowDelay[s].Name, Share(tally.WindowShapes[s], streams, "channel stream"), Explain.StatWindowShape, null));
                 }
             }
         }
@@ -165,7 +165,7 @@ internal static class CodingStatistics
                 }
             }
 
-            if (tally.LongTermPrediction > 0 || setup.ObjectType == 4)
+            if (tally.LongTermPrediction > 0 || setup.ObjectType is 4 or 19 or 23)
             {
                 ltpNode = statistics.Add(cover("Long-Term Prediction", Share(tally.LongTermPrediction, streams, "channel stream"), Explain.StatLtp, Topics.LongTermPrediction));
                 if (tally.LongTermPredictionBandsAvailable > 0)
@@ -175,7 +175,7 @@ internal static class CodingStatistics
             }
 
             Node codebooks = statistics.Add(cover("Codebooks", NodeValue.Integer(tally.Bands, "bands", "band"), Explain.StatCodebooks, Topics.Codebooks));
-            for (int book = 0; book < 16; book++)
+            for (int book = 0; book < 32; book++)
             {
                 if (tally.Codebooks[book] > 0)
                 {

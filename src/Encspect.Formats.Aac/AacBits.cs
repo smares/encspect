@@ -50,6 +50,27 @@ internal ref struct AacBits
 
     public readonly int OriginalLimit => Limit + Skipped;
 
+    // Where the block ends in its own bits: the limit and every cut range that is still to come, which OriginalLimit does not know until the cuts are taken.
+    public readonly int OriginalEnd
+    {
+        get
+        {
+            int end = Limit + Skipped;
+            int at = _cut;
+            while (at < _cuts.Length)
+            {
+                int packed = UnitStore.ReadVarint(_cuts, ref at);
+                end += packed >> 3;
+                if ((CutKind)(packed & 7) == CutKind.Sbr)
+                {
+                    UnitStore.ReadVarint(_cuts, ref at);
+                }
+            }
+
+            return end;
+        }
+    }
+
     public readonly int Remaining => Limit - Position;
 
     public uint Read(int count)

@@ -461,7 +461,7 @@ public sealed class AacCodecParser : ICodecParser
                     Independent += tag;
                 }
             }
-            else if (_config is not null && AacTables.IsErrorResilient(_config.ObjectType))
+            else if (_config is not null && AacTables.IsErrorResilient(_config.ObjectType) && Blocks is null)
             {
                 flags |= IsErrorResilient;
             }

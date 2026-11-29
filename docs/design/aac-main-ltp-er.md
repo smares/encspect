@@ -1,6 +1,6 @@
 # AAC Main, LTP and ER AAC: the design of plan 0.5 item 3
 
-Status: draft of 2026-11-27, decided by the lead the same day; pull request 1 (Main and LTP) is built ([As built: AAC Main and LTP](lossy-decoders.md#as-built-aac-main-and-ltp)), the others are not. It designs item 3 of [plan.md](../plan.md#05-aac-and-wma), step 13 of [lossy-decoders.md](lossy-decoders.md#order), on top of the AAC LC and HE-AAC decoders ([As built: AAC LC](lossy-decoders.md#as-built-aac-lc), [As built: HE-AAC](lossy-decoders.md#as-built-he-aac)). The decoder contract, the determinism rules, withheld output and the cross-check bounds of [lossy-decoders.md](lossy-decoders.md) apply as they are; this text adds what the new object types bring. Where it sets out options, the [decisions](#decisions-for-the-lead) are the lead's. Claims no source read here confirms are marked **unverified**, figures worked out rather than measured **estimate**.
+Status: draft of 2026-11-27, decided by the lead the same day; pull requests 1 (Main and LTP) and 2 (the ER syntax with ER AAC LC, LTP and LD) are built ([As built: AAC Main and LTP](lossy-decoders.md#as-built-aac-main-and-ltp), [As built: AAC ER](lossy-decoders.md#as-built-aac-er)), the others are not. It designs item 3 of [plan.md](../plan.md#05-aac-and-wma), step 13 of [lossy-decoders.md](lossy-decoders.md#order), on top of the AAC LC and HE-AAC decoders ([As built: AAC LC](lossy-decoders.md#as-built-aac-lc), [As built: HE-AAC](lossy-decoders.md#as-built-he-aac)). The decoder contract, the determinism rules, withheld output and the cross-check bounds of [lossy-decoders.md](lossy-decoders.md) apply as they are; this text adds what the new object types bring. Where it sets out options, the [decisions](#decisions-for-the-lead) are the lead's. Claims no source read here confirms are marked **unverified**, figures worked out rather than measured **estimate**.
 
 ## In short
 
@@ -139,7 +139,7 @@ These rows join the AAC table of [the survey](coding-graphs.md#aac-adts-adif-mp4
 | Low-delay SBR | its frame classes and envelopes | "SBR Frame Classes" and "SBR Envelopes", with the low-delay classes as further categories | ELD |
 
 - **Not proposed:** the LTP lag as a series (a pitch period only where the signal has one; SILK's and Speex's pitch lags are not graphed either, so the three would come together); the resilience flags per unit (they are the stream's, shown in the configuration's nodes); RVLC escapes and HCR segment fill (no other format has a counterpart, and they say nothing about the audio).
-- **The entropy pass's cost:** HCR makes the walk of an ER stream heavier than a GA stream's; the second pull request measures it against [decision 10](lossy-decoders.md#decisions)'s 1.5 times.
+- **The entropy pass's cost:** HCR makes the walk of an ER stream heavier than a GA stream's; measured at about 2 times its plain twin's in the second pull request, against [decision 10](lossy-decoders.md#decisions)'s 1.5 times, and accepted, since only streams with codeword reordering pay it.
 
 ## Cost and memory
 
@@ -197,7 +197,7 @@ These rows join the AAC table of [the survey](coding-graphs.md#aac-adts-adif-mp4
 
 - **Against the ISO references:** the float bound of [lossy-decoders.md](lossy-decoders.md#the-pcm-cross-checks) (RMS at most 2^-15/√12, largest 2^-14), the references read at 24 bits. The accuracy criteria of ISO/IEC 14496-4 remain **unverified**.
 - **Against FFmpeg 6.1.1** (float, a black box) for the types it decodes, with the same bound; **against libxaac's test decoder** (its MP4 mode needs the access units with a metadata file, which a converter script writes) and **FDK** within the 16-bit bound, with libxaac's LTP rounding and its three ER AAC LC failures as listed differences.
-- **Determinism:** each fixture's PCM hash in its `.decode.json` golden, and the Main and ER cases in `DecoderDeterminismTests`; `MeasurementDeterminismTests` scans the assembly as before.
+- **Determinism:** each fixture's PCM hash in its `.decode.json` golden, the Main and ER fixtures included (`DecoderDeterminismTests` itself holds the scripted decoder only); `MeasurementDeterminismTests` scans the assembly as before.
 
 ## The pull requests
 
