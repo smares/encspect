@@ -1,120 +1,136 @@
 {
- "goldens": [
-  "tests/fixtures/matroska/",
-  "tests/fixtures/matroska/external-ffmpeg-flac.report.json",
-  "tests/fixtures/matroska/aac-legacy-mpeg2-main.report.json",
-  "tests/fixtures/matroska/aac-legacy-ltp.report.json"
- ],
- "added": [
-  {
-   "scope": "node",
-   "parent": [
-    "Matroska",
-    "Track 1 Frames"
-   ],
-   "name": "Compression Level"
-  },
-  {
-   "scope": "node",
-   "parent": [
-    "Matroska",
-    "Track 1 Frames",
-    "Statistics"
-   ],
-   "name": "Compression Level"
-  },
-  {
-   "scope": "node",
-   "parent": [
-    "Matroska",
-    "Track 1 Frames",
-    "Compression Level"
-   ],
-   "name": "Confidence"
-  },
-  {
-   "scope": "node",
-   "parent": [
-    "Matroska",
-    "Track 1 Frames",
-    "Compression Level"
-   ],
-   "name": "Evidence",
-   "last": 8
-  },
-  {
-   "scope": "node",
-   "parent": [
-    "Matroska",
-    "Track 1 Frames",
-    "AAC",
-    "Statistics",
-    "Prediction"
-   ],
-   "name": "Prediction Bands",
-   "goldens": [
-    "tests/fixtures/matroska/aac-legacy-mpeg2-main.report.json"
-   ]
-  },
-  {
-   "scope": "stream",
-   "array": "series",
-   "name": "Prediction Bands",
-   "goldens": [
-    "tests/fixtures/matroska/aac-legacy-mpeg2-main.report.json"
-   ]
-  },
-  {
-   "scope": "stream",
-   "array": "categorySeries",
-   "name": "Prediction",
-   "goldens": [
-    "tests/fixtures/matroska/aac-legacy-mpeg2-main.report.json"
-   ]
-  },
-  {
-   "scope": "node",
-   "parent": [
-    "Matroska",
-    "Track 1 Frames",
-    "AAC",
-    "Statistics",
-    "Long-Term Prediction"
-   ],
-   "name": "Long-Term Prediction Bands",
-   "goldens": [
-    "tests/fixtures/matroska/aac-legacy-ltp.report.json"
-   ]
-  },
-  {
-   "scope": "stream",
-   "array": "categorySeries",
-   "name": "Long-Term Prediction",
-   "goldens": [
-    "tests/fixtures/matroska/aac-legacy-ltp.report.json"
-   ]
-  },
-  {
-   "scope": "stream",
-   "array": "series",
-   "name": "Long-Term Prediction Bands",
-   "goldens": [
-    "tests/fixtures/matroska/aac-legacy-ltp.report.json"
-   ]
-  }
- ],
- "removed": [
-  {
-   "parent": [
-    "Matroska",
-    "Track 1 Frames",
-    "AAC",
-    "Statistics"
-   ],
-   "name": "Prediction",
-   "goldens": [
-    "tests/fixtures/matroska/aac-legacy-ltp.report.json"
-   ]
-  }
- ]
+  "goldens": [
+    "tests/fixtures/matroska/",
+    "tests/fixtures/matroska/aac-legacy-ltp.report.json",
+    "tests/fixtures/matroska/aac-legacy-mpeg2-main.report.json",
+    "tests/fixtures/matroska/external-ffmpeg-acm-wma-pro.report.json",
+    "tests/fixtures/matroska/external-ffmpeg-flac.report.json"
+  ],
+  "added": [
+    {
+      "scope": "node",
+      "parent": [
+        "Matroska",
+        "Track 1 Frames"
+      ],
+      "name": "Compression Level"
+    },
+    {
+      "scope": "node",
+      "parent": [
+        "Matroska",
+        "Track 1 Frames",
+        "Statistics"
+      ],
+      "name": "Compression Level"
+    },
+    {
+      "scope": "node",
+      "parent": [
+        "Matroska",
+        "Track 1 Frames",
+        "Compression Level"
+      ],
+      "name": "Confidence"
+    },
+    {
+      "scope": "node",
+      "parent": [
+        "Matroska",
+        "Track 1 Frames",
+        "Compression Level"
+      ],
+      "name": "Evidence",
+      "last": 8
+    },
+    {
+      "scope": "node",
+      "parent": [
+        "Matroska",
+        "Track 1 Frames",
+        "AAC",
+        "Statistics",
+        "Prediction"
+      ],
+      "name": "Prediction Bands",
+      "goldens": [
+        "tests/fixtures/matroska/aac-legacy-mpeg2-main.report.json"
+      ]
+    },
+    {
+      "scope": "stream",
+      "array": "series",
+      "name": "Prediction Bands",
+      "goldens": [
+        "tests/fixtures/matroska/aac-legacy-mpeg2-main.report.json"
+      ]
+    },
+    {
+      "scope": "stream",
+      "array": "categorySeries",
+      "name": "Prediction",
+      "goldens": [
+        "tests/fixtures/matroska/aac-legacy-mpeg2-main.report.json"
+      ]
+    },
+    {
+      "scope": "node",
+      "parent": [
+        "Matroska",
+        "Track 1 Frames",
+        "AAC",
+        "Statistics",
+        "Long-Term Prediction"
+      ],
+      "name": "Long-Term Prediction Bands",
+      "goldens": [
+        "tests/fixtures/matroska/aac-legacy-ltp.report.json"
+      ]
+    },
+    {
+      "scope": "stream",
+      "array": "categorySeries",
+      "name": "Long-Term Prediction",
+      "goldens": [
+        "tests/fixtures/matroska/aac-legacy-ltp.report.json"
+      ]
+    },
+    {
+      "scope": "stream",
+      "array": "series",
+      "name": "Long-Term Prediction Bands",
+      "goldens": [
+        "tests/fixtures/matroska/aac-legacy-ltp.report.json"
+      ]
+    },
+    {
+      "scope": "stream",
+      "array": "series",
+      "name": "Quantization Step"
+    },
+    {
+      "scope": "stream",
+      "array": "series",
+      "name": "Quantization Step Over Time"
+    },
+    {
+      "scope": "stream",
+      "array": "series",
+      "name": "Escape-Coded Coefficients"
+    }
+  ],
+  "removed": [
+    {
+      "parent": [
+        "Matroska",
+        "Track 1 Frames",
+        "AAC",
+        "Statistics"
+      ],
+      "name": "Prediction",
+      "goldens": [
+        "tests/fixtures/matroska/aac-legacy-ltp.report.json"
+      ]
+    }
+  ]
 }
