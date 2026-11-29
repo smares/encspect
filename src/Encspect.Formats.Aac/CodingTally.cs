@@ -49,7 +49,7 @@ internal sealed class CodingTally
     public long LongTermPredictionBandsAvailable { get; set; }
 
     // Scalefactor bands coded (window groups times max_sfb), per codebook.
-    public long[] Codebooks { get; } = new long[16];
+    public long[] Codebooks { get; } = new long[32];
 
     public long Bands { get; set; }
 

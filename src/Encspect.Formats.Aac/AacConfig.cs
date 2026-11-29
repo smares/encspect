@@ -39,6 +39,16 @@ internal sealed record AacConfig
     // Samples per access unit at the core's sample rate.
     public required int CoreFrameLength { get; init; }
 
+    // The error resilient syntax's switches (ISO/IEC 14496-3 4.4.1, Table 4.1, and 1.6.3.6): epConfig, and the three resilience flags of GASpecificConfig and ELDSpecificConfig, which
+    // are zero where the configuration does not carry them.
+    public int EpConfig { get; init; }
+
+    public bool HasSectionResilience { get; init; }
+
+    public bool HasScalefactorResilience { get; init; }
+
+    public bool HasSpectralResilience { get; init; }
+
     // USAC (object type 42): the output rate and samples per access unit, which UsacConfig gives.
     public int? UsacSampleRate { get; init; }
 

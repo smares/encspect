@@ -26,6 +26,7 @@ internal static class Topics
     public const string Intensity = "intensity-stereo";
     public const string ChannelLayouts = "channel-layouts";
     public const string CodedBandwidth = "coded-bandwidth";
+    public const string ErrorResilience = "aac-error-resilience";
 }
 
 // What each AAC node is, in the words the report shows next to it. Constants only: access unit and

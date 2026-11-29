@@ -51,6 +51,10 @@ internal static class AudioSpecificConfig
             Signaling = state.Signaling,
             ExtensionSampleRate = state.ExtensionSampleRate,
             CoreFrameLength = state.FrameLength,
+            EpConfig = state.EpConfig,
+            HasSectionResilience = state.SectionResilience,
+            HasScalefactorResilience = state.ScalefactorResilience,
+            HasSpectralResilience = state.SpectralResilience,
             UsacSampleRate = state.UsacSampleRate,
             UsacOutputFrameLength = state.UsacOutputFrameLength,
             UsacSbrRatio = state.UsacSbrRatio,
@@ -108,6 +112,7 @@ internal static class AudioSpecificConfig
         if (type is 17 or 19 or 20 or 21 or 22 or 23 or 24 or 25 or 26 or 27 or 39)
         {
             long epConfig = f.Read(node, "Error Protection Config", 2, Explain.ErrorProtectionConfig);
+            state.EpConfig = (int)epConfig;
             if (epConfig is 2 or 3)
             {
                 report(Severity.Info, "aac.error-protection-not-analyzed", "The ErrorProtectionSpecificConfig is not analyzed.", node);
@@ -272,9 +277,9 @@ internal static class AudioSpecificConfig
 
             if (type is 17 or 19 or 20 or 23)
             {
-                f.Flag(node, "HasSectionDataResilience", Explain.SectionResilience);
-                f.Flag(node, "HasScalefactorDataResilience", Explain.ScalefactorResilience);
-                f.Flag(node, "HasSpectralDataResilience", Explain.SpectralResilience);
+                state.SectionResilience = f.Flag(node, "HasSectionDataResilience", Explain.SectionResilience);
+                state.ScalefactorResilience = f.Flag(node, "HasScalefactorDataResilience", Explain.ScalefactorResilience);
+                state.SpectralResilience = f.Flag(node, "HasSpectralDataResilience", Explain.SpectralResilience);
             }
 
             if (f.Flag(node, "HasExtension3", Explain.HasExtension3))
@@ -290,9 +295,9 @@ internal static class AudioSpecificConfig
     {
         bool isShort = f.Read(node, "Frame Length", 1, Explain.FrameLength, v => NodeValue.Integer(v == 0 ? 512 : 480, "samples")) != 0;
         state.FrameLength = isShort ? 480 : 512;
-        f.Flag(node, "HasSectionDataResilience", Explain.SectionResilience);
-        f.Flag(node, "HasScalefactorDataResilience", Explain.ScalefactorResilience);
-        f.Flag(node, "HasSpectralDataResilience", Explain.SpectralResilience);
+        state.SectionResilience = f.Flag(node, "HasSectionDataResilience", Explain.SectionResilience);
+        state.ScalefactorResilience = f.Flag(node, "HasScalefactorDataResilience", Explain.ScalefactorResilience);
+        state.SpectralResilience = f.Flag(node, "HasSpectralDataResilience", Explain.SpectralResilience);
         if (f.Flag(node, "HasLowDelaySbr", Explain.HasLowDelaySbr, Topics.Sbr))
         {
             bool dualRate = f.Read(node, "Low Delay SBR Sampling Rate", 1, Explain.LowDelaySbrRate, v => v == 0 ? "downsampled SBR (core rate)" : "dual-rate SBR") != 0;
@@ -660,6 +665,14 @@ internal static class AudioSpecificConfig
         public int? ExtensionSampleRate { get; set; }
 
         public int FrameLength { get; set; } = 1024;
+
+        public int EpConfig { get; set; }
+
+        public bool SectionResilience { get; set; }
+
+        public bool ScalefactorResilience { get; set; }
+
+        public bool SpectralResilience { get; set; }
 
         public int? UsacSampleRate { get; set; }
 

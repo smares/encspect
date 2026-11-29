@@ -544,6 +544,23 @@ internal static class BandTables
         [0, 4, 8, 12, 16, 20, 24, 28, 36, 44, 52, 60, 72, 88, 108, 120],
     ];
 
+    // The scalefactor bands of the low delay object type's windows of 512 and 480 lines (ISO/IEC 14496-3 Tables 4.142 to 4.147): one table for 48 and 44.1 kHz and the rates above them, one
+    // for 32 kHz and one for 24 kHz and the rates below, as libxaac's scale_fac_bands_512 and _480 assign them to every sampling frequency index.
+    private static readonly ushort[] Bands512At48 = [0, 4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48, 52, 56, 60, 68, 76, 84, 92, 100, 112, 124, 136, 148, 164, 184, 208, 236, 268, 300, 332, 364, 396, 428, 460, 512];
+    private static readonly ushort[] Bands512At32 = [0, 4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48, 52, 56, 64, 72, 80, 88, 96, 108, 120, 132, 144, 160, 176, 192, 212, 236, 260, 288, 320, 352, 384, 416, 448, 480, 512];
+    private static readonly ushort[] Bands512At24 = [0, 4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 52, 60, 68, 80, 92, 104, 120, 140, 164, 192, 224, 256, 288, 320, 352, 384, 416, 448, 480, 512];
+    private static readonly ushort[] Bands480At48 = [0, 4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48, 52, 56, 64, 72, 80, 88, 96, 108, 120, 132, 144, 156, 172, 188, 212, 240, 272, 304, 336, 368, 400, 432, 480];
+    private static readonly ushort[] Bands480At32 = [0, 4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48, 52, 56, 60, 64, 72, 80, 88, 96, 104, 112, 124, 136, 148, 164, 180, 200, 224, 256, 288, 320, 352, 384, 416, 448, 480];
+    private static readonly ushort[] Bands480At24 = [0, 4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 52, 60, 68, 80, 92, 104, 120, 140, 164, 192, 224, 256, 288, 320, 352, 384, 416, 448, 480];
+
+    public static readonly ushort[][] Long512 = [.. Enumerable.Range(0, 13).Select(i => i <= 4 ? Bands512At48 : i == 5 ? Bands512At32 : Bands512At24)];
+
+    public static readonly ushort[][] Long480 = [.. Enumerable.Range(0, 13).Select(i => i <= 4 ? Bands480At48 : i == 5 ? Bands480At32 : Bands480At24)];
+
+    public static readonly byte[] NumLong512 = [.. Long512.Select(t => (byte)(t.Length - 1))];
+
+    public static readonly byte[] NumLong480 = [.. Long480.Select(t => (byte)(t.Length - 1))];
+
     public static readonly byte[] NumLong = [41, 41, 47, 49, 49, 51, 47, 47, 43, 43, 43, 40, 40];
 
     public static readonly byte[] NumShort = [12, 12, 12, 14, 14, 14, 15, 15, 15, 15, 15, 15, 15];

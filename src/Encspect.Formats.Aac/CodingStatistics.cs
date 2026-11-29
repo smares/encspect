@@ -175,7 +175,7 @@ internal static class CodingStatistics
             }
 
             Node codebooks = statistics.Add(cover("Codebooks", NodeValue.Integer(tally.Bands, "bands", "band"), Explain.StatCodebooks, Topics.Codebooks));
-            for (int book = 0; book < 16; book++)
+            for (int book = 0; book < 32; book++)
             {
                 if (tally.Codebooks[book] > 0)
                 {
