@@ -168,6 +168,7 @@ The formats of [planned.md](formats/planned.md#after-05-more-formats), as later 
 15. **Older lossless compressors and speech codecs:** Planned. Each named with its sources when its turn comes ([planned.md](formats/planned.md#15-older-lossless-compressors-and-speech-codecs)).
 16. **HALAC:** Planned. Starts once the source of the format the current releases write is published or the format is stated stable ([planned.md](formats/planned.md#16-halac)).
 17. **LC3 and LC3plus:** Planned. The codec of Bluetooth LE Audio, following liblc3 ([planned.md](formats/planned.md#17-lc3-and-lc3plus)).
+18. **MP3+V (PlusV):** Planned. VLSI Solution's high-band data in MPEG-2 Layer III frames, from its public specification ([planned.md](formats/planned.md#18-mp3v-plusv)).
 
 Work beside the formats, its place among them set when 0.5 is done unless it names a milestone:
 

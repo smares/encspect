@@ -128,6 +128,15 @@ Later milestones, in this order.
 - **Reference code:** Google's liblc3 (github.com/google/liblc3, Apache 2.0), which implements both; the decoder follows it with its notice.
 - **Fixtures:** liblc3's tools `elc3` and `dlc3`. Their files use the non-standard format of the reference encoder and decoder tools, as liblc3's README says, so the format they write is the one read first, and any other container (such as LC3 in MP4 or Matroska) when one is found.
 
+### 18. MP3+V (PlusV)
+
+- **What:** VLSI Solution's PlusV, from 2001: the upper half of the bandwidth coded parametrically (sines and noise per band, in fat and lean data blocks) and carried in the unused bytes between an MPEG-2 Layer III frame's main data and the next frame's, as mp3PRO's data is. The private bit of the frame header selects blocks of 576 or 384 samples. Plain MP3 decoders play the core only.
+- **Specification:** the PlusV Specification, revision 1.1 (2001-12-17), a public document of VLSI Solution (mp3-tech.org's programmer documents, and the vendor's site in the Wayback Machine): the bit stream, the block playback, decoder compliance (upsampling, sine and noise generation, delay) and the embedding in MP3.
+- **Scope:** detecting the data and reading its blocks into the tree first; a decoder of the high band from the specification after that.
+- **Licenses:** the reference source (PlusV 1.10) is GPL and is not read. The specification grants royalty-free use of Finnish patent application FI-2001 1924 (filed 2001-10-02) to GPL software only; a Finnish patent lasts at most 20 years from filing, so whether that still binds a decoder in an MIT program is checked before the decoder is built.
+- **Fixtures:** the PlusV 1.10 command-line encoder for Windows (Rarewares), run under Wine as a black box.
+- **Detection:** the bytes sit where the MPEG audio parser looks for mp3PRO's data, so its fixtures also check that a PlusV stream is not named mp3PRO, nor its bytes reported as junk.
+
 ## After 0.5: other work
 
 The details of the plan's items after 0.5 that are not formats and have no design of their own yet.
