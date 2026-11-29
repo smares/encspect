@@ -4,7 +4,7 @@ and checks its SHA-256 (and that FFmpeg's release holds every file ffmpeg_source
 of its copies stops serving it, before the fallback is all that is left. A Wayback Machine address that fails while another address of
 the same file serves its pinned bytes is a warning, not a problem: the Wayback Machine answers 404 now and then for captures
 it lists (BladeEnc 0.92.0, 2026-11-08), and the file is still at hand. So is any address whose server answers with an error (HTTP 5xx) while
-another address serves the pinned bytes: an outage of the original site (id3.org answered 500 for every page, 2026-11-28) is not a moved or
+an address other than a Wayback Machine capture serves the pinned bytes: an outage of the original site (id3.org answered 500 for every page, 2026-11-28) is not a moved or
 changed file, as a 404 or another SHA-256 would be, and those stay problems. A file that no address serves is always a problem. FAAC's releases are pinned by
 the commits of their tags (faac_tool.py), which it asks both repositories for, Apple's ALAC source by its commit (alac_tool.py), lossyWAV for POSIX by its commit (lossywav_tool.py), r8brain-free-src by its commit (r8brain_tool.py), the Helix A1 fork by its commit (helix_tool.py), and Xiph's libvorbis releases by the commits of their tags (xiph_tool.py).
 
@@ -222,19 +222,29 @@ def is_server_error(problem):
     return re.search(r"returned error: 5\d\d\b", problem) is not None
 
 
-def settle(failures, served, serves_elsewhere):
+def settle(failures, served, served_original, serves_elsewhere):
     """Splits the failed downloads into problems and warnings. failures holds (name, digest, address, problem);
-    served holds the (name, digest) some address served with its pinned bytes in this run; serves_elsewhere(name,
-    digest, address) tells whether another address of that file serves them, for a file no address served yet.
-    A Wayback Machine address, or any address whose server answers with an error, is only a warning when the file
-    is served elsewhere; every other failure is a problem."""
+    served holds the (name, digest) some address served with its pinned bytes in this run, served_original those an
+    address other than a Wayback Machine capture served; serves_elsewhere(name, digest, address) tells whether
+    another address that is no Wayback Machine capture serves them, for a file no such address served yet.
+    A Wayback Machine address is only a warning when the file is served elsewhere; an address whose server answers
+    with an error is only a warning when an address other than a Wayback Machine capture serves the file, since a
+    capture alone is the fallback the check exists to warn of; every other failure is a problem."""
     problems, warnings = [], []
     for name, digest, address, problem in failures:
-        if (is_wayback(address) or is_server_error(problem)) and ((name, digest) in served or serves_elsewhere(name, digest, address)):
-            warnings.append((name, digest, address, problem))
-            served.add((name, digest))
+        key = (name, digest)
+        if is_wayback(address):
+            covered = key in served
+        elif is_server_error(problem):
+            covered = key in served_original
         else:
             problems.append((name, digest, address, problem))
+            continue
+        if not covered and serves_elsewhere(name, digest, address):
+            served.add(key)
+            served_original.add(key)
+            covered = True
+        (warnings if covered else problems).append((name, digest, address, problem))
     return problems, warnings
 
 
@@ -268,6 +278,7 @@ def main():
     skipped = 0
     failures = []
     served = set()
+    served_original = set()
     alternatives = {}
     with tempfile.TemporaryDirectory() as temp:
         path = pathlib.Path(temp) / "download"
@@ -293,6 +304,8 @@ def main():
                     problem = f"serves SHA-256 {downloads.sha256(path)}"
                 else:
                     served.add((name, digest))
+                    if not is_wayback(address):
+                        served_original.add((name, digest))
                     if members:
                         for absent in ffmpeg_sources.missing(path, members):
                             problems += 1
@@ -309,7 +322,7 @@ def main():
                     return True
             return False
 
-        failed, warned = settle(failures, served, serves_elsewhere)
+        failed, warned = settle(failures, served, served_original, serves_elsewhere)
         for name, _, address, problem in failed:
             problems += 1
             print(f"{name}: {address} {problem}")
