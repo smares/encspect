@@ -654,7 +654,7 @@ internal sealed partial class BlockReader
     internal void ForgetWindows()
     {
         Array.Fill(_previousSequence, -1);
-        Array.Clear(_ltpPreviousLag);
+        Array.Fill(_ltpPreviousLag, -1);
     }
 
     // Whether a window of sequence next follows one of sequence previous as 4.6.11.3.1 lists the meaningful transitions: the right slope of the one (long for only long and long stop,
@@ -973,7 +973,9 @@ internal sealed partial class BlockReader
             update = bits.ReadBit();
             lagBits = update ? 10 : 0;
             lag = update ? (int)bits.Read(10) : _ltpPreviousLag[_ltpChannel];
-            _ltpPreviousLag[_ltpChannel] = lag;
+            ics.LagLost = lag < 0;
+            lag = Math.Max(lag, 0);
+            _ltpPreviousLag[_ltpChannel] = ics.LagLost ? -1 : lag;
         }
         else
         {
@@ -1644,6 +1646,7 @@ internal sealed partial class BlockReader
         {
             record[BlockRecord.LtpPresent] = 1;
             record[BlockRecord.LtpLag] = ics.LtpLag;
+            record[BlockRecord.Flags] |= ics.LagLost ? BlockRecord.FlagLagLost : 0;
             record[BlockRecord.LtpCoefficient] = ics.LtpCoefficient;
             record[BlockRecord.LtpUsedLow] = (int)(uint)ics.LtpUsed;
             record[BlockRecord.LtpUsedHigh] = (int)(uint)(ics.LtpUsed >> 32);
@@ -1777,6 +1780,9 @@ internal sealed partial class BlockReader
         public bool Ltp { get; set; }
 
         public int LtpLag { get; set; }
+
+        // ltp_lag_update 0 repeats a lag that a loss took (ForgetWindows): the lag is not known and the block's output depends on a state that is gone.
+        public bool LagLost { get; set; }
 
         public int LtpCoefficient { get; set; }
 

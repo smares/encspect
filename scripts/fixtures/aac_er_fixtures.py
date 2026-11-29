@@ -390,8 +390,25 @@ def damaged(name, description, config, damage, findings, pairs=False, sections=N
     return mp4(name, description, config, blocks, streams, findings=findings, lost=1, decode="The file holds a block that breaks the syntax on purpose, which FFmpeg's decoder does not read either, and the tools are its own.")
 
 
+def lag_after_loss():
+    """The first block sends a long-term prediction lag, the third breaks, and the ninth repeats the lag with ltp_lag_update 0: a lag the loss took, so its output is withheld."""
+    config = E.Config(23, 44100, 1, 512, False, False, True)
+    kinds = config.elements()
+    blocks = []
+    streams = []
+    for i in range(10):
+        predictor = (100, 3, [1, 0, 1, 1] * 10, True) if i == 0 else ((100, 3, [1, 0, 1, 1] * 10, False) if i == 8 else None)
+        ics = er_channel(config, M.ONLY_LONG, i % 2, [BOOKS], seed=i, steps=None, predictor=predictor)
+        blocks.append(E.raw_data_block(config, [M.Element(kinds[0], ics=ics)], damage="hcr-length" if i == 2 else None))
+        if i != 2:
+            streams.append(ics)
+    return mp4("er-ld-lag-after-loss", "ER AAC LD whose third block breaks and whose ninth block repeats the long-term prediction lag of the first with ltp_lag_update 0: the lag is lost state, so the "
+               "eighth block's output is withheld.", config, blocks, streams, findings=[["aac.hcr-segment-mismatch", "segment"]], lost=1,
+               decode="The file holds a block that breaks the syntax on purpose, which FFmpeg's decoder does not read either, and the tools are its own.")
+
+
 def damaged_fixtures():
-    return [
+    return [lag_after_loss(),
         damaged("er-rvlc-length-mismatch", "ER AAC LD with RVLC whose third block states a length of the RVLC codes that is 4 bits longer than the codes take: the block breaks, as the check "
                 "of 4.6.16.2.2 asks.", E.Config(23, 44100, 1, 512, False, True, False), "rvlc-length", [["aac.rvlc-length-mismatch", "states a length of its RVLC scalefactors"]]),
         damaged("er-rvlc-reverse-gain", "ER AAC LD with RVLC whose third block states a reverse global gain one above the last scalefactor its codes reach.",

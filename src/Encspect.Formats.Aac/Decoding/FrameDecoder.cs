@@ -247,7 +247,8 @@ internal sealed class FrameDecoder : IFrameDecoder
             ReadOnlySpan<int> slot = record.Slice(ch * BlockRecord.Stride, BlockRecord.Stride);
             _usedGroups[ch] = UsedGroups(slot);
             _ltpLag[ch] = UsedLtpLag(slot);
-            gapDepends |= _gap.Depends(ch, _usedGroups[ch], _ltpLag[ch], position);
+            bool lagLost = _ltpLag[ch] >= 0 && (slot[BlockRecord.Flags] & BlockRecord.FlagLagLost) != 0;
+            gapDepends |= lagLost || _gap.Depends(ch, _usedGroups[ch], _ltpLag[ch], position);
             failDepends |= _fail.Depends(ch, _usedGroups[ch], _ltpLag[ch], position);
         }
 

@@ -7,9 +7,9 @@ namespace Encspect.Tests.Formats.Aac;
 // What AAC Main's prediction and long-term prediction depend on after a gap (docs/design/aac-main-ltp-er.md, "Gaps and withheld output"), through the analysis with the measurements on.
 public class AacMainLtpDecoderTests
 {
-    private static StreamInfo Measured(string name)
+    private static StreamInfo Measured(string name, string folder = "aac/adts")
     {
-        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", "adts", name));
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, folder, name));
         Report report = Analyzer.CreateDefault().Analyze(name, new MemoryStream(file), new AnalysisOptions { Decoding = new DecodeOptions { MaxWork = long.MaxValue, Output = _ => new DecoderWorkTests.NullSink(), Measure = new MeasureOptions() } });
         Assert.DoesNotContain(report.Findings, f => f.Code is "parse.failed" or "decode.failed" or "measure.failed");
         return report.Streams.Single();
@@ -34,6 +34,16 @@ public class AacMainLtpDecoderTests
         StreamInfo stream = Measured("ltp-gap.aac");
 
         Assert.Equal(4 * 1024, stream.Measurements!.WithheldSamples);
+    }
+
+    // ER AAC LD repeats the lag of its last long-term prediction with ltp_lag_update 0 (Table 4.55). The third block breaks and the reader forgets the lag, so the ninth block, which repeats the
+    // first block's lag, predicts from a lag that is lost: it is withheld, and the one after it adds to its overlap. Block 4 follows the lost one and is withheld for its overlap.
+    [Fact]
+    public void ALongTermPredictionLagThatALossTookIsWithheld()
+    {
+        StreamInfo stream = Measured("er-ld-lag-after-loss.m4a", "mp4");
+
+        Assert.Equal(3 * 512, stream.Measurements!.WithheldSamples);
     }
 
     // A block whose ADTS CRC fails is written, and what depends on the state decoded from it is left out of the measurements as "checksum failed": Main's blocks that use a group not reset
