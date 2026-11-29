@@ -84,8 +84,10 @@ public sealed class WmaProParser : ICodecParser
             return pairs == 0 ? null : midSide > 0 ? 1 : 0;
         }
 
-        var reader = new WmaPacketReader(p, new ProFrameReader(p, tally), false, p.Channels, fault => ProExplain.Reason((ProFault)fault), context, findings, PacketLimit, new ProFrameReader(p, new ProTally()))
+        var feed = new ProDecodeFeed(context, stream, p);
+        var reader = new WmaPacketReader(p, new ProFrameReader(p, tally) { Writer = feed.Writer }, false, p.Channels, fault => ProExplain.Reason((ProFault)fault), context, findings, PacketLimit, new ProFrameReader(p, new ProTally()))
         {
+            Feed = feed,
             Stereo = p.Channels == 2 ? new UnitCategoryTally("Stereo Coding", ProReport.StereoCodings, "frame", GraphConcept.StereoCoding) : null,
             FrameStereo = p.Channels == 2 ? FrameStereo : null,
             FrameRead = isRecorded =>
@@ -99,6 +101,12 @@ public sealed class WmaProParser : ICodecParser
             },
         };
         reader.Run(packets);
+        if (reader.UnfinishedFrames > 0)
+        {
+            feed.Lost(reader.UnfinishedFrames, isUnfinished: true);
+        }
+
+        StreamVerification verification = feed.Finish();
 
         var nodes = new ProNodes(reader.Data, p);
         var packetNodes = new PacketNodes(reader.Data, p, false);
@@ -149,6 +157,7 @@ public sealed class WmaProParser : ICodecParser
             WriterConfidence = detected.WriterConfidence,
             Series = series,
             CategorySeries = ProReport.Categories(reader, series, stream, sizes),
+            Verification = verification,
         });
 
         findings.Flush(context);
