@@ -110,8 +110,8 @@ internal static class ProExplain
 
     // Series.
     public const string BitrateSeries = "The bitrate of each frame, as the frame's size over the time its samples last.";
-    public const string QuantizationStepSeries = "The largest quantization step of the subframes of each valid frame that code a channel, in decibels (the dequantization multiplies by 10 to the power of the step over 20, less the offset of each band's scale factor), at its frame's first byte.";
-    public const string QuantizationStepOverTimeSeries = "The largest quantization step of the frames that start in each second of audio, in decibels.";
+    public const string TotalGainSeries = "The quantization step of the subframes of each valid frame, in decibels: the largest of the subframes that code a channel (WMA versions 1 and 2 plot each block), at its frame's first byte. The dequantization multiplies each coefficient by 10 to the power of the step over 20, less the offset of its band's scale factor. The step includes the start value of 90 for 16-bit and 135 for 24-bit streams (the sample size times 90, over 16), which versions 1 and 2 have no counterpart of.";
+    public const string TotalGainOverTimeSeries = "The largest quantization step of the frames that start in each second of audio, in decibels, with the start value of the sample size included.";
     public const string EscapesSeries = "The share of the non-zero coefficients of each valid frame that are coded as an escape, whatever their level, in percent to a tenth, at its frame's first byte; a frame with no non-zero coefficient has no value.";
     public const string BitrateOverTimeSeries = "The bitrate of the frames that start in each second of audio.";
 

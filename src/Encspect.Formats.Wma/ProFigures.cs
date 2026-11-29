@@ -43,7 +43,7 @@ internal sealed class ProFigures
         Node? step = statistics.Children.FirstOrDefault(c => c.Name == "Largest Quantization Step");
         if (_steps.Count > 0)
         {
-            series.Add(Own("Quantization Step", "dB", _steps, 1, ProExplain.QuantizationStepSeries, step, frameOffsets, cancellation));
+            series.Add(Own("Total Gain", "dB", _steps, 1, ProExplain.TotalGainSeries, step, frameOffsets, cancellation));
             var x = new double[_seconds.Count];
             var values = new double[_seconds.Count];
             for (int i = 0; i < x.Length; i++)
@@ -52,7 +52,7 @@ internal sealed class ProFigures
                 values[i] = _seconds[i].Value;
             }
 
-            series.Add(new Series("Quantization Step Over Time", "dB", SeriesAxis.Seconds, x, values, step) { Description = ProExplain.QuantizationStepOverTimeSeries, Quantity = "Quantization Step" });
+            series.Add(new Series("Total Gain Over Time", "dB", SeriesAxis.Seconds, x, values, step) { Description = ProExplain.TotalGainOverTimeSeries, Quantity = "Total Gain" });
         }
 
         if (_escapes.Count > 0 && statistics.Children.FirstOrDefault(c => c.Name == "Escape-Coded Coefficients") is { } escapeNode)
