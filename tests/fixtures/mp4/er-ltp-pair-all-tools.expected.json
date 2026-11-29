@@ -1,0 +1,205 @@
+{
+ "description": "ER AAC LTP (object type 19) with all three tools: a channel pair with a common window, whose second channel's long-term prediction data comes after the first channel's data, long-term prediction in every long block, and long and short windows.",
+ "length": 3815,
+ "format": "MP4",
+ "boxes": [
+  [
+   "ftyp",
+   0,
+   28
+  ],
+  [
+   "moov",
+   28,
+   605
+  ],
+  [
+   "moov/mvhd",
+   36,
+   108
+  ],
+  [
+   "moov/trak",
+   144,
+   489
+  ],
+  [
+   "moov/trak/tkhd",
+   152,
+   92
+  ],
+  [
+   "moov/trak/mdia",
+   244,
+   389
+  ],
+  [
+   "moov/trak/mdia/mdhd",
+   252,
+   32
+  ],
+  [
+   "moov/trak/mdia/hdlr",
+   284,
+   45
+  ],
+  [
+   "moov/trak/mdia/minf",
+   329,
+   304
+  ],
+  [
+   "moov/trak/mdia/minf/smhd",
+   337,
+   16
+  ],
+  [
+   "moov/trak/mdia/minf/dinf",
+   353,
+   36
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref",
+   361,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref/url ",
+   377,
+   12
+  ],
+  [
+   "moov/trak/mdia/minf/stbl",
+   389,
+   244
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd",
+   397,
+   104
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a",
+   413,
+   88
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a/esds",
+   449,
+   52
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stts",
+   501,
+   24
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsc",
+   525,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsz",
+   553,
+   60
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stco",
+   613,
+   20
+  ],
+  [
+   "mdat",
+   633,
+   3182
+  ]
+ ],
+ "streams": [
+  {
+   "codec": "ER AAC LTP",
+   "sample_rate": 32000,
+   "channels": 2,
+   "channel_mode": "Stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 10240,
+   "is_vbr": true
+  }
+ ],
+ "units": [
+  [
+   641,
+   302
+  ],
+  [
+   943,
+   299
+  ],
+  [
+   1242,
+   343
+  ],
+  [
+   1585,
+   346
+  ],
+  [
+   1931,
+   299
+  ],
+  [
+   2230,
+   295
+  ],
+  [
+   2525,
+   302
+  ],
+  [
+   2827,
+   298
+  ],
+  [
+   3125,
+   345
+  ],
+  [
+   3470,
+   345
+  ]
+ ],
+ "fields": {
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/Audio Object Type": "19 (ER AAC LTP)",
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/Error Protection Config": "0",
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/HasSectionDataResilience": "true",
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/HasScalefactorDataResilience": "true",
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/HasSpectralDataResilience": "true",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Block Usage/Only Long": "6 channel streams (30.0%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Block Usage/Long Start": "4 channel streams (20.0%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Block Usage/Eight Short": "8 channel streams (40.0%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Block Usage/Long Stop": "2 channel streams (10.0%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Window Shapes/Sine": "6 channel streams (30.0%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Window Shapes/KBD": "14 channel streams (70.0%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Codebooks/Codebook 0": "52 bands (10.6%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Codebooks/Codebook 1": "52 bands (10.6%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Codebooks/Codebook 2": "40 bands (8.1%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Codebooks/Codebook 3": "32 bands (6.5%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Codebooks/Codebook 5": "64 bands (13.0%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Codebooks/Codebook 7": "80 bands (16.3%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Codebooks/Codebook 9": "48 bands (9.8%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Codebooks/Codebook 10": "48 bands (9.8%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Codebooks/Codebook 11": "20 bands (4.1%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Codebooks/Codebook 13": "40 bands (8.1%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Codebooks/Codebook 16": "4 bands (0.8%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Codebooks/Codebook 20": "12 bands (2.4%)"
+ },
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": false,
+  "mp4box": true,
+  "faad": null,
+  "skip": {}
+ }
+}

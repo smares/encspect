@@ -1,0 +1,201 @@
+{
+ "description": "ER AAC LD with 480 lines and RVLC, mono at 24000 Hz.",
+ "length": 3796,
+ "format": "MP4",
+ "boxes": [
+  [
+   "ftyp",
+   0,
+   28
+  ],
+  [
+   "moov",
+   28,
+   605
+  ],
+  [
+   "moov/mvhd",
+   36,
+   108
+  ],
+  [
+   "moov/trak",
+   144,
+   489
+  ],
+  [
+   "moov/trak/tkhd",
+   152,
+   92
+  ],
+  [
+   "moov/trak/mdia",
+   244,
+   389
+  ],
+  [
+   "moov/trak/mdia/mdhd",
+   252,
+   32
+  ],
+  [
+   "moov/trak/mdia/hdlr",
+   284,
+   45
+  ],
+  [
+   "moov/trak/mdia/minf",
+   329,
+   304
+  ],
+  [
+   "moov/trak/mdia/minf/smhd",
+   337,
+   16
+  ],
+  [
+   "moov/trak/mdia/minf/dinf",
+   353,
+   36
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref",
+   361,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref/url ",
+   377,
+   12
+  ],
+  [
+   "moov/trak/mdia/minf/stbl",
+   389,
+   244
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd",
+   397,
+   104
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a",
+   413,
+   88
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a/esds",
+   449,
+   52
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stts",
+   501,
+   24
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsc",
+   525,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsz",
+   553,
+   60
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stco",
+   613,
+   20
+  ],
+  [
+   "mdat",
+   633,
+   3163
+  ]
+ ],
+ "streams": [
+  {
+   "codec": "ER AAC LD",
+   "sample_rate": 24000,
+   "channels": 1,
+   "channel_mode": "Mono",
+   "channel_layout": [
+    "front center"
+   ],
+   "samples": 4800,
+   "is_vbr": true
+  }
+ ],
+ "units": [
+  [
+   641,
+   314
+  ],
+  [
+   955,
+   319
+  ],
+  [
+   1274,
+   314
+  ],
+  [
+   1588,
+   318
+  ],
+  [
+   1906,
+   312
+  ],
+  [
+   2218,
+   318
+  ],
+  [
+   2536,
+   312
+  ],
+  [
+   2848,
+   317
+  ],
+  [
+   3165,
+   313
+  ],
+  [
+   3478,
+   318
+  ]
+ ],
+ "fields": {
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/Audio Object Type": "23 (ER AAC LD)",
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/Error Protection Config": "0",
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/HasSectionDataResilience": "false",
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/HasScalefactorDataResilience": "true",
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/HasSpectralDataResilience": "false",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Block Usage/Only Long": "10 channel streams (100.0%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Window Shapes/Sine": "5 channel streams (50.0%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Window Shapes/Low overlap": "5 channel streams (50.0%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Codebooks/Codebook 0": "30 bands (10.0%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Codebooks/Codebook 1": "20 bands (6.7%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Codebooks/Codebook 2": "20 bands (6.7%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Codebooks/Codebook 3": "20 bands (6.7%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Codebooks/Codebook 4": "20 bands (6.7%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Codebooks/Codebook 5": "20 bands (6.7%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Codebooks/Codebook 6": "20 bands (6.7%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Codebooks/Codebook 7": "20 bands (6.7%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Codebooks/Codebook 8": "20 bands (6.7%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Codebooks/Codebook 9": "20 bands (6.7%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Codebooks/Codebook 10": "20 bands (6.7%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Codebooks/Codebook 11": "70 bands (23.3%)"
+ },
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": false,
+  "mp4box": true,
+  "faad": null,
+  "skip": {}
+ }
+}

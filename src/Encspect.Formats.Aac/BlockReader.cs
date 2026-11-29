@@ -714,7 +714,9 @@ internal sealed partial class BlockReader
 
         tally.ChannelStreams++;
         tally.WindowSequences[ics.WindowSequence]++;
-        tally.WindowShapes[ics.WindowShape]++;
+        // The low delay codec's window_shape 1 is its low-overlap window, a category of its own.
+        int shapeCode = ics.WindowShape == 1 && _setup.ObjectType == 23 ? 2 : ics.WindowShape;
+        tally.WindowShapes[shapeCode]++;
         if (tns)
         {
             tally.Tns[ics.WindowSequence]++;
@@ -782,7 +784,7 @@ internal sealed partial class BlockReader
         tally.NonZero += ics.NonZero;
         tally.Escapes += ics.Escapes;
         _recorder?.Stream(ics.WindowSequence, ics.Offsets[ics.MaxSfb], ics.LastLine, ics.NonZero, ics.Escapes);
-        _recorder?.Tools(ics.WindowShape, tns, pulse, noise);
+        _recorder?.Tools(shapeCode, tns, pulse, noise);
         tally.Gain(_channel + channel, gain);
     }
 

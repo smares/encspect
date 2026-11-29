@@ -39,6 +39,7 @@ internal static class CodingCategories
     [
         new("Sine", Explain.ShapeSine) { Topic = Topics.Windows },
         new("KBD", Explain.ShapeKbd) { Topic = Topics.Windows },
+        new("Low overlap", Explain.ShapeLowOverlap) { Topic = Topics.Windows },
     ];
 
     public static readonly Category[] WithTns =

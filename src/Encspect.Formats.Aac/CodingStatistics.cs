@@ -85,11 +85,11 @@ internal static class CodingStatistics
             }
 
             Node shapes = shapesNode = statistics.Add(cover("Window Shapes", NodeValue.Integer(streams, "channel streams", "channel stream"), Explain.StatWindowShapes, Topics.Windows));
-            for (int s = 0; s < 2; s++)
+            for (int s = 0; s < 3; s++)
             {
                 if (tally.WindowShapes[s] > 0)
                 {
-                    shapes.Add(cover(s == 0 ? "Sine" : "KBD", Share(tally.WindowShapes[s], streams, "channel stream"), Explain.StatWindowShape, null));
+                    shapes.Add(cover(CodingCategories.WindowShapes[s].Name, Share(tally.WindowShapes[s], streams, "channel stream"), Explain.StatWindowShape, null));
                 }
             }
         }
