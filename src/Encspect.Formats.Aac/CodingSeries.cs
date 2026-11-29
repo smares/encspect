@@ -39,6 +39,13 @@ internal static class CodingCategories
     [
         new("Sine", Explain.ShapeSine) { Topic = Topics.Windows },
         new("KBD", Explain.ShapeKbd) { Topic = Topics.Windows },
+    ];
+
+    // The low delay codec's window_shape 1 is its low-overlap window, not the Kaiser-Bessel derived one (ISO/IEC 14496-3 4.6.17.2.3): its own category, in the series of its streams only.
+    public static readonly Category[] WindowShapesLowDelay =
+    [
+        new("Sine", Explain.ShapeSine) { Topic = Topics.Windows },
+        new("KBD", Explain.ShapeKbd) { Topic = Topics.Windows },
         new("Low overlap", Explain.ShapeLowOverlap) { Topic = Topics.Windows },
     ];
 
@@ -189,7 +196,7 @@ internal sealed class CodingRecorder(StreamSetup setup)
     private readonly List<byte> _noise = [];
     private readonly List<byte> _sbr = [];
     private readonly List<byte> _ps = [];
-    private readonly CategorySeriesBuilder _shapeSeries = new("Window Shapes", CodingCategories.WindowShapes, "channel stream");
+    private readonly CategorySeriesBuilder _shapeSeries = new("Window Shapes", setup.ObjectType == 23 ? CodingCategories.WindowShapesLowDelay : CodingCategories.WindowShapes, "channel stream");
     private readonly CategorySeriesBuilder _tnsSeries = new("TNS", CodingCategories.WithTns, "channel stream");
     private readonly List<byte> _prediction = [];
     private readonly List<byte> _ltp = [];

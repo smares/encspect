@@ -1,5 +1,5 @@
 {
- "description": "The ISO/IEC 14496-26 conformance streams of AAC Main (am) and AAC LTP (ap), with their reference waveforms (24-bit WAV, ISO's publicly available standards site, DVD1 compressedMp4 and DVD2 referencesWav; ISO's license permits electronic copies in their original format without modification for the purposes it states, docs/design/lossy-decoders.md, \"Conformance material per format\"). A subset of item 3's design (decision 7): epConfig 0 streams of the types the decoder takes, one rate each, whose output equals the reference waveform within the float bound of docs/design/lossy-decoders.md (the RMS of the difference at most 2^-15 / sqrt(12) of full scale, its largest magnitude at most 2^-14), the references read at 24 bits. Downloaded and checked against their SHA-256, never committed. am05_44 (a coupling channel element, read and not applied) and am07_44 (its channel elements change their order in every block) are outside it. Per stream: the MP4 file and the reference waveforms (one file per channel where the reference is several), and the figures of the last run (the RMS and the largest difference of the worst channel, in LSB of 16 bits).",
+ "description": "The ISO/IEC 14496-26 conformance streams of AAC Main (am), AAC LTP (ap), ER AAC LC (er_al), ER AAC LTP (er_ap) and ER AAC LD (er_ad), with their reference waveforms (24-bit WAV, ISO's publicly available standards site, DVD1 compressedMp4 and DVD2 or DVD3 referencesWav; ISO's license permits electronic copies in their original format without modification for the purposes it states, docs/design/lossy-decoders.md, \"Conformance material per format\"). A subset of item 3's design (decision 7): epConfig 0 streams of the types the decoder takes, one rate each (22 of the error resilient ones: every combination of the three tools that the 7 LC, 3 LTP and 24 LD setups hold, mono and stereo, 512 and 480 lines), whose output equals the reference waveform within the float bound of docs/design/lossy-decoders.md (the RMS of the difference at most 2^-15 / sqrt(12) of full scale, its largest magnitude at most 2^-14), the references read at 24 bits. Downloaded and checked against their SHA-256, never committed. am05_44 (a coupling channel element, read and not applied) and am07_44 (its channel elements change their order in every block) are outside it, and so are er_ad1020np_22 and er_ad2160np_22 (RVLC with noise substitution and no long-term prediction), whose reference waveforms differ from the analyzer's output and from libxaac's in the noise substitution bands alone (docs/development.md, \"AAC Main, LTP and ER conformance\"). Per stream: the MP4 file and the reference waveforms (one file per channel where the reference is several).",
  "source": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/",
  "samples": [
   {
@@ -171,6 +171,358 @@
      "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD2/mpeg4audio-conformance/referencesWav/ap05_48.wav",
      "sha256": "6185a0b481dc9f5496fe591540e8bf53dcf33e0d28a8964e36e809add5c11687",
      "private": "mirrors/samples/aac-conformance/ap05_48.wav"
+    }
+   ]
+  },
+  {
+   "file": "er_al10_16_ep0.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/er_al10_16_ep0.mp4",
+   "sha256": "8e73a891430e3022a22605ba837c282749f05a1fac9ddfd7da64105f9c2f1c18",
+   "description": "ER AAC LC, mono, 16000 Hz, 1024 lines, no resilience tool",
+   "channels": 1,
+   "private": "mirrors/samples/aac-conformance/er_al10_16_ep0.mp4",
+   "references": [
+    {
+     "file": "er_al10_16.wav",
+     "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD3/mpeg4audio-conformance/referencesWav/er_al10_16.wav",
+     "sha256": "ed657408ed8e85ef5da77fb5b410fa079070c49371c29abc2f46a0b4c784a49e",
+     "private": "mirrors/samples/aac-conformance/er_al10_16.wav"
+    }
+   ]
+  },
+  {
+   "file": "er_al12_16_ep0.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/er_al12_16_ep0.mp4",
+   "sha256": "5ab3b6df8b5fdac8e944524a4435cdb50f1b58076fa5af7de51602ba43400b1d",
+   "description": "ER AAC LC, mono, 16000 Hz, 1024 lines, virtual codebooks",
+   "channels": 1,
+   "private": "mirrors/samples/aac-conformance/er_al12_16_ep0.mp4",
+   "references": [
+    {
+     "file": "er_al12_16.wav",
+     "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD3/mpeg4audio-conformance/referencesWav/er_al12_16.wav",
+     "sha256": "6fb894176886aaedd978ea58ea2adf0c022436c4613574481a4db19d729a13da",
+     "private": "mirrors/samples/aac-conformance/er_al12_16.wav"
+    }
+   ]
+  },
+  {
+   "file": "er_al15_16_ep0.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/er_al15_16_ep0.mp4",
+   "sha256": "3bed39052ec17216cb84dc64b27ccfa28ebc70c0a078f73a1e00d4c74e5bc046",
+   "description": "ER AAC LC, mono, 16000 Hz, 1024 lines, Huffman codeword reordering, noise substitution",
+   "channels": 1,
+   "private": "mirrors/samples/aac-conformance/er_al15_16_ep0.mp4",
+   "references": [
+    {
+     "file": "er_al15_16.wav",
+     "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD3/mpeg4audio-conformance/referencesWav/er_al15_16.wav",
+     "sha256": "98d45c9e889be51d2d3a406abad32c6a1694169e7e79988da91fead78d027991",
+     "private": "mirrors/samples/aac-conformance/er_al15_16.wav"
+    }
+   ]
+  },
+  {
+   "file": "er_al18_16_ep0.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/er_al18_16_ep0.mp4",
+   "sha256": "14cdae17c002db1e0f0aab4fd69b8f6e6748ec06ffb0e095151ebf3c28bb0c1e",
+   "description": "ER AAC LC, mono, 16000 Hz, 1024 lines, virtual codebooks, RVLC, Huffman codeword reordering",
+   "channels": 1,
+   "private": "mirrors/samples/aac-conformance/er_al18_16_ep0.mp4",
+   "references": [
+    {
+     "file": "er_al18_16.wav",
+     "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD3/mpeg4audio-conformance/referencesWav/er_al18_16.wav",
+     "sha256": "ae53099ef7a0488a9784c8f0c92e9413a5e01730226c17ccb385f6415d625638",
+     "private": "mirrors/samples/aac-conformance/er_al18_16.wav"
+    }
+   ]
+  },
+  {
+   "file": "er_al21_16_ep0.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/er_al21_16_ep0.mp4",
+   "sha256": "aef780172f5d20090dae4dca9acb0e6fbfe212d90c098460005f28d0e599292f",
+   "description": "ER AAC LC, stereo, 16000 Hz, 1024 lines, no resilience tool, noise substitution",
+   "channels": 2,
+   "private": "mirrors/samples/aac-conformance/er_al21_16_ep0.mp4",
+   "references": [
+    {
+     "file": "er_al21_16.wav",
+     "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD3/mpeg4audio-conformance/referencesWav/er_al21_16.wav",
+     "sha256": "f06cf172592a28f679c502b43a319e2032ceadf412c552bcf840da6fa2aa7022",
+     "private": "mirrors/samples/aac-conformance/er_al21_16.wav"
+    }
+   ]
+  },
+  {
+   "file": "er_al23_16_ep0.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/er_al23_16_ep0.mp4",
+   "sha256": "7461edb67495774bbaf0502e61707c17f163926c162e11e9286827c40afa2b18",
+   "description": "ER AAC LC, stereo, 16000 Hz, 1024 lines, RVLC",
+   "channels": 2,
+   "private": "mirrors/samples/aac-conformance/er_al23_16_ep0.mp4",
+   "references": [
+    {
+     "file": "er_al23_16.wav",
+     "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD3/mpeg4audio-conformance/referencesWav/er_al23_16.wav",
+     "sha256": "daf0b7abe92bab72a7a947ba460c35d8e35a63afed31f7421e69d33c7c7b4e06",
+     "private": "mirrors/samples/aac-conformance/er_al23_16.wav"
+    }
+   ]
+  },
+  {
+   "file": "er_al26_16_ep0.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/er_al26_16_ep0.mp4",
+   "sha256": "0c1bbe07453a38e46ce853348ac7f3227c0039aa40648d57aec9de720dff70aa",
+   "description": "ER AAC LC, stereo, 16000 Hz, 1024 lines, virtual codebooks, Huffman codeword reordering, noise substitution",
+   "channels": 2,
+   "private": "mirrors/samples/aac-conformance/er_al26_16_ep0.mp4",
+   "references": [
+    {
+     "file": "er_al26_16.wav",
+     "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD3/mpeg4audio-conformance/referencesWav/er_al26_16.wav",
+     "sha256": "eadcd50b2c79dca33f07bb13527cee4ae00416606129bd4eae4932ac21c3aa62",
+     "private": "mirrors/samples/aac-conformance/er_al26_16.wav"
+    }
+   ]
+  },
+  {
+   "file": "er_ap10_16_ep0.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/er_ap10_16_ep0.mp4",
+   "sha256": "4bc471768b34fca33b9c15b904d300fd95a5c7c78f1444a31aab17726ed0a7ea",
+   "description": "ER AAC LTP, mono, 16000 Hz, 1024 lines, no resilience tool, long-term prediction",
+   "channels": 1,
+   "private": "mirrors/samples/aac-conformance/er_ap10_16_ep0.mp4",
+   "references": [
+    {
+     "file": "er_ap10_16.wav",
+     "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD3/mpeg4audio-conformance/referencesWav/er_ap10_16.wav",
+     "sha256": "3a22b3acc3eb9f3c04785701228c6b1c48d8bef6baec49099a66bdf97e25f275",
+     "private": "mirrors/samples/aac-conformance/er_ap10_16.wav"
+    }
+   ]
+  },
+  {
+   "file": "er_ap14_16_ep0.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/er_ap14_16_ep0.mp4",
+   "sha256": "81c25ec3995f11679ff290f08257fddebe1add0d327831bd347fb1411cce4169",
+   "description": "ER AAC LTP, mono, 16000 Hz, 1024 lines, virtual codebooks, RVLC, long-term prediction",
+   "channels": 1,
+   "private": "mirrors/samples/aac-conformance/er_ap14_16_ep0.mp4",
+   "references": [
+    {
+     "file": "er_ap14_16.wav",
+     "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD3/mpeg4audio-conformance/referencesWav/er_ap14_16.wav",
+     "sha256": "59344fa039c3faed60c40f99d9d11911b9325d4a85793a96ba2bd72e5d3c7f6f",
+     "private": "mirrors/samples/aac-conformance/er_ap14_16.wav"
+    }
+   ]
+  },
+  {
+   "file": "er_ap27_16_ep0.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/er_ap27_16_ep0.mp4",
+   "sha256": "f5ac8ebd0d69219903a358f3bc2f1ceb028167682c78c9e72dc208fc92bb1543",
+   "description": "ER AAC LTP, stereo, 16000 Hz, 1024 lines, RVLC, Huffman codeword reordering, long-term prediction, noise substitution",
+   "channels": 2,
+   "private": "mirrors/samples/aac-conformance/er_ap27_16_ep0.mp4",
+   "references": [
+    {
+     "file": "er_ap27_16.wav",
+     "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD3/mpeg4audio-conformance/referencesWav/er_ap27_16.wav",
+     "sha256": "b922d3174a7711c17df25d1c228ac69e32051bf8792f07a8969f940fef65e2f4",
+     "private": "mirrors/samples/aac-conformance/er_ap27_16.wav"
+    }
+   ]
+  },
+  {
+   "file": "er_ad1000_22_ep0.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/er_ad1000_22_ep0.mp4",
+   "sha256": "39817055491e2cb0d7a853110f09b5f5e232f81d1164c7a8284b0f078aec4710",
+   "description": "ER AAC LD, mono, 22050 Hz, 512 lines, no resilience tool, long-term prediction",
+   "channels": 1,
+   "private": "mirrors/samples/aac-conformance/er_ad1000_22_ep0.mp4",
+   "references": [
+    {
+     "file": "er_ad1000_22.wav",
+     "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD2/mpeg4audio-conformance/referencesWav/er_ad1000_22.wav",
+     "sha256": "4745b2d8d87b26f49fe9d82d6527f84892d27eb523670b0575cf81623bbcf4f4",
+     "private": "mirrors/samples/aac-conformance/er_ad1000_22.wav"
+    }
+   ]
+  },
+  {
+   "file": "er_ad1009np_22_ep0.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/er_ad1009np_22_ep0.mp4",
+   "sha256": "5426f4151695e9cacd765783ad17f4908aa45d0ab492fbdf661af1f44246259f",
+   "description": "ER AAC LD, mono, 22050 Hz, 512 lines, no resilience tool, noise substitution",
+   "channels": 1,
+   "private": "mirrors/samples/aac-conformance/er_ad1009np_22_ep0.mp4",
+   "references": [
+    {
+     "file": "er_ad1009np_22.wav",
+     "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD2/mpeg4audio-conformance/referencesWav/er_ad1009np_22.wav",
+     "sha256": "cf19189513bca5209be3213bcd2ec79dfdeabc97b528109b1da12c4313bbb509",
+     "private": "mirrors/samples/aac-conformance/er_ad1009np_22.wav"
+    }
+   ]
+  },
+  {
+   "file": "er_ad1020_22_ep0.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/er_ad1020_22_ep0.mp4",
+   "sha256": "85c2761f2ddebe4296236cb88420ebf13513e8776578c51eb6b775db92fd2913",
+   "description": "ER AAC LD, mono, 22050 Hz, 512 lines, RVLC, long-term prediction, noise substitution",
+   "channels": 1,
+   "private": "mirrors/samples/aac-conformance/er_ad1020_22_ep0.mp4",
+   "references": [
+    {
+     "file": "er_ad1020_22.wav",
+     "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD2/mpeg4audio-conformance/referencesWav/er_ad1020_22.wav",
+     "sha256": "6eb3b5ac047d2aaeea7279aa35ec5df4eb6fabd5bd6ac163a011c81d9864e17b",
+     "private": "mirrors/samples/aac-conformance/er_ad1020_22.wav"
+    }
+   ]
+  },
+  {
+   "file": "er_ad1030_22_ep0.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/er_ad1030_22_ep0.mp4",
+   "sha256": "624d62c79457f0ab06623e11fb9001cfc0e768948bef80e1c803e2b09a0d1034",
+   "description": "ER AAC LD, mono, 22050 Hz, 512 lines, RVLC, Huffman codeword reordering, long-term prediction",
+   "channels": 1,
+   "private": "mirrors/samples/aac-conformance/er_ad1030_22_ep0.mp4",
+   "references": [
+    {
+     "file": "er_ad1030_22.wav",
+     "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD2/mpeg4audio-conformance/referencesWav/er_ad1030_22.wav",
+     "sha256": "c8efb611f5b7445beec14c86b10e5d56b1c8dab67bccc0c3da75abe1f52a82be",
+     "private": "mirrors/samples/aac-conformance/er_ad1030_22.wav"
+    }
+   ]
+  },
+  {
+   "file": "er_ad1100np_22_ep0.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/er_ad1100np_22_ep0.mp4",
+   "sha256": "50f3f717de7be3f4785c3addf967fd9093b038cd07d1989061d7e2a88160b34e",
+   "description": "ER AAC LD, mono, 22050 Hz, 480 lines, no resilience tool",
+   "channels": 1,
+   "private": "mirrors/samples/aac-conformance/er_ad1100np_22_ep0.mp4",
+   "references": [
+    {
+     "file": "er_ad1100np_22.wav",
+     "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD2/mpeg4audio-conformance/referencesWav/er_ad1100np_22.wav",
+     "sha256": "61e16170effa384cf71bc6a39c0b419616ed07fb8652ca48065b53f6c2f7f1be",
+     "private": "mirrors/samples/aac-conformance/er_ad1100np_22.wav"
+    }
+   ]
+  },
+  {
+   "file": "er_ad1111_22_ep0.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/er_ad1111_22_ep0.mp4",
+   "sha256": "986b3d4566428c15d3301a11547138077b2e37aea273449be81672240e938a79",
+   "description": "ER AAC LD, mono, 22050 Hz, 480 lines, Huffman codeword reordering, long-term prediction, noise substitution",
+   "channels": 1,
+   "private": "mirrors/samples/aac-conformance/er_ad1111_22_ep0.mp4",
+   "references": [
+    {
+     "file": "er_ad1111_22.wav",
+     "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD3/mpeg4audio-conformance/referencesWav/er_ad1111_22.wav",
+     "sha256": "de1e84d49c3ec8c16dc7d31d8f2577cfed7a5e1e37adc828e30347ca4a978555",
+     "private": "mirrors/samples/aac-conformance/er_ad1111_22.wav"
+    }
+   ]
+  },
+  {
+   "file": "er_ad1130np_22_ep0.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/er_ad1130np_22_ep0.mp4",
+   "sha256": "457a8b8dd83fff2af33c9de0026b4ee6c01ad00972d8f9d583f6c0f667a90fa8",
+   "description": "ER AAC LD, mono, 22050 Hz, 480 lines, RVLC, Huffman codeword reordering",
+   "channels": 1,
+   "private": "mirrors/samples/aac-conformance/er_ad1130np_22_ep0.mp4",
+   "references": [
+    {
+     "file": "er_ad1130np_22.wav",
+     "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD3/mpeg4audio-conformance/referencesWav/er_ad1130np_22.wav",
+     "sha256": "91223d528b1841816d59f4d928bc562037f48e9c5f7f28651ca2d436af087a4c",
+     "private": "mirrors/samples/aac-conformance/er_ad1130np_22.wav"
+    }
+   ]
+  },
+  {
+   "file": "er_ad1170np_22_ep0.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/er_ad1170np_22_ep0.mp4",
+   "sha256": "f910f51ffccecf25c76fe8eaf7874fbdb1ba1a1e6b900fb32b7444e03529f1ab",
+   "description": "ER AAC LD, mono, 22050 Hz, 480 lines, virtual codebooks, RVLC, Huffman codeword reordering",
+   "channels": 1,
+   "private": "mirrors/samples/aac-conformance/er_ad1170np_22_ep0.mp4",
+   "references": [
+    {
+     "file": "er_ad1170np_22.wav",
+     "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD3/mpeg4audio-conformance/referencesWav/er_ad1170np_22.wav",
+     "sha256": "77227c8e6429961ada329c9f7602e12a8cc08efe8981c8f950a57b894f8d68f3",
+     "private": "mirrors/samples/aac-conformance/er_ad1170np_22.wav"
+    }
+   ]
+  },
+  {
+   "file": "er_ad2040_22_ep0.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/er_ad2040_22_ep0.mp4",
+   "sha256": "db268a2b3e91d553883062839ce8763090f5ce2bdea533ba8ae379cf70bb64bd",
+   "description": "ER AAC LD, stereo, 22050 Hz, 512 lines, virtual codebooks, long-term prediction, noise substitution",
+   "channels": 2,
+   "private": "mirrors/samples/aac-conformance/er_ad2040_22_ep0.mp4",
+   "references": [
+    {
+     "file": "er_ad2040_22.wav",
+     "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD3/mpeg4audio-conformance/referencesWav/er_ad2040_22.wav",
+     "sha256": "26fa840dbf71e11f7c9712b2b08ff50db2198607e964a606e1feba6b79a983fe",
+     "private": "mirrors/samples/aac-conformance/er_ad2040_22.wav"
+    }
+   ]
+  },
+  {
+   "file": "er_ad2050_22_ep0.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/er_ad2050_22_ep0.mp4",
+   "sha256": "9d8aed8fb70aca57aec861b8a6419206c26833fad9b734eaf7a17be7a9c2c76d",
+   "description": "ER AAC LD, stereo, 22050 Hz, 512 lines, virtual codebooks, Huffman codeword reordering, long-term prediction",
+   "channels": 2,
+   "private": "mirrors/samples/aac-conformance/er_ad2050_22_ep0.mp4",
+   "references": [
+    {
+     "file": "er_ad2050_22.wav",
+     "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD3/mpeg4audio-conformance/referencesWav/er_ad2050_22.wav",
+     "sha256": "578fad6aa451bac2820b7472d95bf988969b5e591ef5ffeca6940aafa7767233",
+     "private": "mirrors/samples/aac-conformance/er_ad2050_22.wav"
+    }
+   ]
+  },
+  {
+   "file": "er_ad2160_22_ep0.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/er_ad2160_22_ep0.mp4",
+   "sha256": "0d154c7b945590ce3dfb0d37b3ec1c51d3de58083da837a887f5de711d0f48cb",
+   "description": "ER AAC LD, stereo, 22050 Hz, 480 lines, virtual codebooks, RVLC, long-term prediction, noise substitution",
+   "channels": 2,
+   "private": "mirrors/samples/aac-conformance/er_ad2160_22_ep0.mp4",
+   "references": [
+    {
+     "file": "er_ad2160_22.wav",
+     "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD3/mpeg4audio-conformance/referencesWav/er_ad2160_22.wav",
+     "sha256": "18c2674b3e3c1724fcce79b1e1fcf09963c46515afc62ae0a5f1bb9d6c7993e1",
+     "private": "mirrors/samples/aac-conformance/er_ad2160_22.wav"
+    }
+   ]
+  },
+  {
+   "file": "er_ad2170_22_ep0.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/er_ad2170_22_ep0.mp4",
+   "sha256": "e5eb0b1c2df032e707a8fc18fccb76863c534fd449f42c983a0c83e0befdb1d6",
+   "description": "ER AAC LD, stereo, 22050 Hz, 480 lines, virtual codebooks, RVLC, Huffman codeword reordering, long-term prediction",
+   "channels": 2,
+   "private": "mirrors/samples/aac-conformance/er_ad2170_22_ep0.mp4",
+   "references": [
+    {
+     "file": "er_ad2170_22.wav",
+     "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD3/mpeg4audio-conformance/referencesWav/er_ad2170_22.wav",
+     "sha256": "5d67fb96731bd87ca6758d49f6b68082faf5b89abd087142a812728416b47e49",
+     "private": "mirrors/samples/aac-conformance/er_ad2170_22.wav"
     }
    ]
   }

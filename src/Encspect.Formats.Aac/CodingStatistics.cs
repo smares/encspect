@@ -89,7 +89,7 @@ internal static class CodingStatistics
             {
                 if (tally.WindowShapes[s] > 0)
                 {
-                    shapes.Add(cover(CodingCategories.WindowShapes[s].Name, Share(tally.WindowShapes[s], streams, "channel stream"), Explain.StatWindowShape, null));
+                    shapes.Add(cover(CodingCategories.WindowShapesLowDelay[s].Name, Share(tally.WindowShapes[s], streams, "channel stream"), Explain.StatWindowShape, null));
                 }
             }
         }
