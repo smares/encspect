@@ -6,7 +6,7 @@ namespace Encspect.Formats.Aac.Decoding;
 // The inverse MDCT of the filter bank (ISO/IEC 14496-3 4.6.11.3.1) for a window of n samples and n/2 coefficients:
 //   y[i] = scale * sum over k of X[k] cos(2 pi / n * (i + 1/2 + n/4) * (k + 1/2)),
 // computed as a DCT-IV of the coefficients by a complex FFT of n/4 points with pre and post twiddles, then unfolded to the n samples. The FFT is radix 2 where n/4 is a power of two; where
-// it is a power of two times an odd number (the 120 points of the low delay codec's windows of 960 samples), it is that many radix-2 FFTs of the interleaved subsequences, combined by
+// it is a power of two times an odd number (the 240 points of the low delay codec's windows of 960 samples), it is that many radix-2 FFTs of the interleaved subsequences, combined by
 // direct sums in a fixed order. The tables come from DetMath and the
 // butterflies are element-wise float operations in an order that depends on n alone, so the output is the same on every platform. libxaac's filter bank (Apache 2.0) computes the
 // same sum in fixed point; this one is the sum in single precision.

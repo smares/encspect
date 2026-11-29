@@ -197,7 +197,7 @@ These rows join the AAC table of [the survey](coding-graphs.md#aac-adts-adif-mp4
 
 - **Against the ISO references:** the float bound of [lossy-decoders.md](lossy-decoders.md#the-pcm-cross-checks) (RMS at most 2^-15/√12, largest 2^-14), the references read at 24 bits. The accuracy criteria of ISO/IEC 14496-4 remain **unverified**.
 - **Against FFmpeg 6.1.1** (float, a black box) for the types it decodes, with the same bound; **against libxaac's test decoder** (its MP4 mode needs the access units with a metadata file, which a converter script writes) and **FDK** within the 16-bit bound, with libxaac's LTP rounding and its three ER AAC LC failures as listed differences.
-- **Determinism:** each fixture's PCM hash in its `.decode.json` golden, and the Main and ER cases in `DecoderDeterminismTests`; `MeasurementDeterminismTests` scans the assembly as before.
+- **Determinism:** each fixture's PCM hash in its `.decode.json` golden, the Main and ER fixtures included (`DecoderDeterminismTests` itself holds the scripted decoder only); `MeasurementDeterminismTests` scans the assembly as before.
 
 ## The pull requests
 
