@@ -74,6 +74,9 @@ NOISE = {
     "faac-adts.aac": "codes noise substitution",
     "faac.m4a": "codes noise substitution",
     "ffmpeg-adts.aac": "codes noise substitution",
+    "er-lc-twin-plain.m4a": "codes noise substitution",
+    "er-ld-twin-plain.m4a": "codes noise substitution",
+    "er-ld-window-sequence.m4a": "codes noise substitution",
     "ffmpeg-ltp.aac": "codes noise substitution",
     "ffmpeg-main.aac": "codes noise substitution",
     "ltp-tns-noise.aac": "codes noise substitution",
@@ -168,6 +171,8 @@ LIBXAAC_ER = {
     "er-ld-480-all-tools.m4a": None,
     "er-ld-480-rvlc.m4a": None,
     "er-ld-51.m4a": None,
+    "er-lc-twin-plain.m4a": None,
+    "er-ld-twin-plain.m4a": None,
 }
 
 # Each entry says what differs: "positions", positions that only one of the two decodes (a block the analyzer refuses, or one FFmpeg refuses), and the samples the two share then
