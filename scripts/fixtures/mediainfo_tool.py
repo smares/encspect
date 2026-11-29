@@ -255,7 +255,7 @@ class Tally:
     """Counts each field compared with MediaInfo and each reason one was not, for the summary, and
     collects the problems of one fixture at a time."""
 
-    def __init__(self, explained=None, crashes=None):
+    def __init__(self, explained=None, crashes=None, may_agree=None):
         self.counts = collections.Counter()
         # {fixture: (exit code, reason, optional)}: MediaInfo ends on the fixture with that code (negative: by that signal), with the
         # evidence. With optional, a build that does not end that way is no problem: the crash is undefined behavior of the library.
@@ -263,6 +263,9 @@ class Tally:
         self.crashed = set()
         # {fixture: {field: reason}}: MediaInfo's own reading of a field on a fixture, with the evidence.
         self.explained = explained or {}
+        # {(fixture, field)}: explained differences that may also agree, where MediaInfo's reading is undefined behavior of the library (it reads memory it
+        # never initialized), so that a build or heap that reads zero there is no problem.
+        self.may_agree = may_agree or set()
         self.used = set()
         self.problems = []
         self.name = None
@@ -298,7 +301,9 @@ class Tally:
         reason = self.explained.get(self.name, {}).get(field)
         if reason is not None:
             self.used.add((self.name, field))
-            if actual == expected:
+            if actual == expected and (self.name, field) in self.may_agree:
+                self.counts[(field, f"compared, agrees where the reading is undefined: {reason}")] += 1
+            elif actual == expected:
                 self.problems.append(f"MediaInfo's {field} {actual!r} now agrees; drop it from the explained differences")
             else:
                 self.counts[(field, f"skipped: {reason}")] += 1

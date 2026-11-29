@@ -1,0 +1,275 @@
+{
+ "description": "AAC Main (ADTS profile 0), mono: 60 frames that predict in all 40 bands and reset one group each, in a cycle of the 30, the sync word of frame 21 overwritten, so that the decoder starts again with its predictors reset and withholds the blocks that use a group not reset since: frames 22 to 52, 31 of the 39 after the gap.",
+ "length": 26285,
+ "format": "AAC",
+ "boxes": [],
+ "streams": [
+  {
+   "codec": "AAC Main",
+   "sample_rate": 44100,
+   "channels": 1,
+   "channel_mode": "Mono",
+   "channel_layout": [
+    "front center"
+   ],
+   "samples": 60416,
+   "is_vbr": true
+  }
+ ],
+ "units": [
+  [
+   0,
+   438
+  ],
+  [
+   438,
+   439
+  ],
+  [
+   877,
+   439
+  ],
+  [
+   1316,
+   438
+  ],
+  [
+   1754,
+   439
+  ],
+  [
+   2193,
+   437
+  ],
+  [
+   2630,
+   437
+  ],
+  [
+   3067,
+   438
+  ],
+  [
+   3505,
+   437
+  ],
+  [
+   3942,
+   437
+  ],
+  [
+   4379,
+   439
+  ],
+  [
+   4818,
+   438
+  ],
+  [
+   5256,
+   439
+  ],
+  [
+   5695,
+   439
+  ],
+  [
+   6134,
+   438
+  ],
+  [
+   6572,
+   438
+  ],
+  [
+   7010,
+   438
+  ],
+  [
+   7448,
+   437
+  ],
+  [
+   7885,
+   437
+  ],
+  [
+   8322,
+   438
+  ],
+  [
+   9198,
+   438
+  ],
+  [
+   9636,
+   439
+  ],
+  [
+   10075,
+   439
+  ],
+  [
+   10514,
+   439
+  ],
+  [
+   10953,
+   439
+  ],
+  [
+   11392,
+   438
+  ],
+  [
+   11830,
+   437
+  ],
+  [
+   12267,
+   438
+  ],
+  [
+   12705,
+   437
+  ],
+  [
+   13142,
+   437
+  ],
+  [
+   13579,
+   438
+  ],
+  [
+   14017,
+   438
+  ],
+  [
+   14455,
+   438
+  ],
+  [
+   14893,
+   439
+  ],
+  [
+   15332,
+   439
+  ],
+  [
+   15771,
+   438
+  ],
+  [
+   16209,
+   439
+  ],
+  [
+   16648,
+   437
+  ],
+  [
+   17085,
+   437
+  ],
+  [
+   17522,
+   438
+  ],
+  [
+   17960,
+   437
+  ],
+  [
+   18397,
+   437
+  ],
+  [
+   18834,
+   439
+  ],
+  [
+   19273,
+   438
+  ],
+  [
+   19711,
+   439
+  ],
+  [
+   20150,
+   439
+  ],
+  [
+   20589,
+   438
+  ],
+  [
+   21027,
+   438
+  ],
+  [
+   21465,
+   438
+  ],
+  [
+   21903,
+   437
+  ],
+  [
+   22340,
+   437
+  ],
+  [
+   22777,
+   438
+  ],
+  [
+   23215,
+   438
+  ],
+  [
+   23653,
+   438
+  ],
+  [
+   24091,
+   439
+  ],
+  [
+   24530,
+   439
+  ],
+  [
+   24969,
+   439
+  ],
+  [
+   25408,
+   439
+  ],
+  [
+   25847,
+   438
+  ]
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "aac.sync-lost",
+   "ADTS sync is lost for"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": false,
+  "faad": null,
+  "skip": {
+   "ffprobe": "ffmpeg resyncs after damage in its own way.",
+   "faad": "faad2 stops at the damaged frame.",
+   "faad_trace": "faad2 stops at the damaged frame.",
+   "decode": "ffmpeg's decoder rejects the frame whose sync word is overwritten (FFmpeg 8.0.1, libavcodec/aac/aacdec.c, aac_decode_frame_int: \"Error decoding AAC frame header.\") and decodes only some of the frames after it, as it resyncs in its own way."
+  }
+ }
+}

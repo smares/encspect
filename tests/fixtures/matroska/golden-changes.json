@@ -1,38 +1,120 @@
 {
-  "goldens": [
-    "tests/fixtures/matroska/"
-  ],
-  "changed": [
-    {
-      "path": [
-        "Matroska",
-        "Track 1 Frames",
-        "Windows Media Audio 1",
-        "Encoder",
-        "Evidence"
-      ],
-      "fields": [
-        "value"
-      ]
-    },
-    {
-      "path": [
-        "Matroska",
-        "Track 1 Frames",
-        "Windows Media Audio 2",
-        "Encoder",
-        "Evidence"
-      ],
-      "fields": [
-        "value"
-      ]
-    },
-    {
-      "scope": "finding",
-      "code": "mpeg-audio.writer-claim-differs",
-      "fields": [
-        "message"
-      ]
-    }
-  ]
+ "goldens": [
+  "tests/fixtures/matroska/",
+  "tests/fixtures/matroska/external-ffmpeg-flac.report.json",
+  "tests/fixtures/matroska/aac-legacy-mpeg2-main.report.json",
+  "tests/fixtures/matroska/aac-legacy-ltp.report.json"
+ ],
+ "added": [
+  {
+   "scope": "node",
+   "parent": [
+    "Matroska",
+    "Track 1 Frames"
+   ],
+   "name": "Compression Level"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Matroska",
+    "Track 1 Frames",
+    "Statistics"
+   ],
+   "name": "Compression Level"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Matroska",
+    "Track 1 Frames",
+    "Compression Level"
+   ],
+   "name": "Confidence"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Matroska",
+    "Track 1 Frames",
+    "Compression Level"
+   ],
+   "name": "Evidence",
+   "last": 8
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Matroska",
+    "Track 1 Frames",
+    "AAC",
+    "Statistics",
+    "Prediction"
+   ],
+   "name": "Prediction Bands",
+   "goldens": [
+    "tests/fixtures/matroska/aac-legacy-mpeg2-main.report.json"
+   ]
+  },
+  {
+   "scope": "stream",
+   "array": "series",
+   "name": "Prediction Bands",
+   "goldens": [
+    "tests/fixtures/matroska/aac-legacy-mpeg2-main.report.json"
+   ]
+  },
+  {
+   "scope": "stream",
+   "array": "categorySeries",
+   "name": "Prediction",
+   "goldens": [
+    "tests/fixtures/matroska/aac-legacy-mpeg2-main.report.json"
+   ]
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Matroska",
+    "Track 1 Frames",
+    "AAC",
+    "Statistics",
+    "Long-Term Prediction"
+   ],
+   "name": "Long-Term Prediction Bands",
+   "goldens": [
+    "tests/fixtures/matroska/aac-legacy-ltp.report.json"
+   ]
+  },
+  {
+   "scope": "stream",
+   "array": "categorySeries",
+   "name": "Long-Term Prediction",
+   "goldens": [
+    "tests/fixtures/matroska/aac-legacy-ltp.report.json"
+   ]
+  },
+  {
+   "scope": "stream",
+   "array": "series",
+   "name": "Long-Term Prediction Bands",
+   "goldens": [
+    "tests/fixtures/matroska/aac-legacy-ltp.report.json"
+   ]
+  }
+ ],
+ "removed": [
+  {
+   "parent": [
+    "Matroska",
+    "Track 1 Frames",
+    "AAC",
+    "Statistics"
+   ],
+   "name": "Prediction",
+   "goldens": [
+    "tests/fixtures/matroska/aac-legacy-ltp.report.json"
+   ]
+  }
+ ]
 }

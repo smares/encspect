@@ -597,6 +597,11 @@ STTS_COUNT = "MediaInfo counts the samples stts gives a duration (File_Mpeg4.cpp
 UNPLACED_UNITS = STTS_COUNT + ", whether or not the chunks place them in the file; the analyzer leaves out the samples that have no place, with a finding"
 UNPLACED_SIZE = "MediaInfo sums the sizes stsz lists (File_Mpeg4_Elements.cpp, stsz: stsz_StreamSize, filled in File_Mpeg4.cpp lines 801 and 855), whether or not the chunks place the samples in the file; the analyzer leaves out the samples that have no place, with a finding"
 ADTS_ERRORS = "MediaInfo counts only the ADTS frames whose raw data blocks it parses without an error; its trace (--Details=1) lists every frame"
+LTP_SCE = ("MediaInfo 26.01 reads the second ltp_data_present flag of an ics_info when its member common_window is set (File_Aac_GeneralAudio.cpp, ics_info), which only channel_pair_element sets "
+          "and File_Aac's constructor does not initialize, so for a mono LTP frame with ltp_data (single_channel_element) it depends on the heap's content whether MediaInfo misreads the frame, "
+          "to \"Missing ID_END\", and does not count it; with the heap zero-filled (MALLOC_PERTURB_=255) it counts every frame of these fixtures as the analyzer does")
+# Explained differences that MediaInfo may also not show: its reading is undefined behavior (LTP_SCE).
+MEDIAINFO_MAY_AGREE = {("adts/ltp-crc-failed", "access units"), ("adts/ltp-gap", "access units"), ("adts/ltp-tns-noise", "access units"), ("adts/ltp-feedback-growth", "access units")}
 # Fixtures on which MediaInfo reads a field differently, with the evidence.
 SBR_ANYWHERE = "MediaInfo 26.01 names a stream HE-AAC, with SBR signaled \"Yes (Implicit)\", from the first SBR payload it meets, anywhere in the file and in any frame (File_Aac_GeneralAudio_Sbr.cpp, sbr_extension_data); the analyzer decides on the first block read to its end in an intact frame, by whether it holds SBR data after a channel element (aac.sbr-inconsistent and aac.sbr-data-sparse where later blocks differ, docs/formats/aac.md)"
 PS_ONE_CHANNEL = "MediaInfo 26.01 names the stream HE-AAC v2 with two channels and the layout L R from the parametric stereo extension in the single channel element's SBR data (File_Aac_GeneralAudio_Sbr_Ps.cpp line 80 and FillInfosHEAACv2 in File_Aac_GeneralAudio.cpp; for a program config element, program_config_element calls FillInfosHEAACv2(\"NBC\"), lines 3109-3110, which gives PS \"Yes (NBC)\"), whatever the core; the analyzer, like the decoders, applies it to a core of one channel only (fdk-aac's sbrdecoder.cpp, ffmpeg's aacdec_template.c)"
@@ -629,6 +634,11 @@ MEDIAINFO_READS_OTHERWISE = {
     "adts/truncated": {"access units": "MediaInfo counts the complete ADTS frames only, and the last one is cut 5 bytes short"},
     "mp4/huge-sample-count": {"access units": STTS_COUNT + ": the 4294967280 that stts states, of which stsz sizes 20", "sample table duration": "MediaInfo takes the duration of the 4294967280 samples stts states (File_Mpeg4.cpp, Source_Duration), which no sample backs"},
     "mp4/sample-count-mismatch": {"access units": STTS_COUNT + ": 21, where stsz sizes 20"},
+    "adts/ltp-crc-failed": {"access units": LTP_SCE + " (2 of 24 counted: the two frames without ltp_data)"},
+    "adts/ltp-gap": {"access units": LTP_SCE + " (2 of 23 counted)"},
+    "adts/ltp-tns-noise": {"access units": LTP_SCE + " (7 of 8 counted)"},
+    "adts/ltp-feedback-growth": {"access units": LTP_SCE + " (1 of 260 counted: the first frame, which has no ltp_data; and past 128 frames it reports none, see main-prediction-overdue)"},
+    "adts/main-prediction-overdue": {"access units": "MediaInfo stops parsing an ADTS file at 128 frames at its default parse speed (Frame_Count_Valid, File_Aac.cpp) and reports no frame count for a file of more (the first 128 frames of this file give 128, 129 frames give none); the file has 246"},
     "adts/corrupt-syntax": {"access units": ADTS_ERRORS + " (21 frames, 16 counted)"},
     "adts/damaged-length": {"access units": ADTS_ERRORS + " (30 frames, 28 counted)"},
     "adts/raw-blocks": {"access units": "MediaInfo reads a crc_check in a frame of several raw data blocks also without protection (File_Aac_Main.cpp, adts_frame), which adts_header_error_check holds only when protection_absent is 0 (ISO/IEC 14496-3 1.A.3.2.3), so it misreads those blocks and counts none of the frames"},
@@ -886,7 +896,7 @@ def check_mediainfo(path, tally, check=None):
 def main():
     mi.require()
     tool_versions.require("ffmpeg", "ffprobe", "MP4Box", "faad")
-    tally = mi.Tally(MEDIAINFO_READS_OTHERWISE)
+    tally = mi.Tally(MEDIAINFO_READS_OTHERWISE, may_agree=MEDIAINFO_MAY_AGREE)
     failures = 0
     checked = 0
     traced = 0
