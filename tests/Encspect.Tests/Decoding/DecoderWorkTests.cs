@@ -214,6 +214,7 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
         _ when name.StartsWith("ac3", StringComparison.Ordinal) => new Ac3Decoder(),
         _ when name.StartsWith("eac3", StringComparison.Ordinal) => new Eac3Decoder(),
         _ when name.StartsWith("aac", StringComparison.Ordinal) => new Encspect.Formats.Aac.Decoding.AacDecoder(),
+        _ when name.StartsWith("wma-pro", StringComparison.Ordinal) => new Encspect.Formats.Wma.Decoding.WmaProDecoder(),
         _ when name.StartsWith("wma", StringComparison.Ordinal) => new Encspect.Formats.Wma.Decoding.WmaStandardDecoder(),
         _ when name.StartsWith("truehd", StringComparison.Ordinal) => TrueHdDecoder.TrueHd,
         _ when name.StartsWith("mlp", StringComparison.Ordinal) => TrueHdDecoder.Mlp,
@@ -498,6 +499,19 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
         })
         {
             Add("wma-" + label, () => new Case("wma-" + label, WmaCases.Repeated(file)));
+        }
+
+        // WMA Professional: Microsoft's encoder, stereo at 64 and 384 kbit/s and quality 10 (the most coefficient codes a byte), 5.1 at 384 kbit/s and quality 50.
+        foreach ((string label, string file) in new[]
+        {
+            ("stereo-128k", "external-windows-wma10pro-cbr-stereo-44k-128.wma"),
+            ("stereo-384k", "external-windows-wma10pro-cbr-stereo-44k-384-sdk.wma"),
+            ("stereo-q10", "external-windows-wma10pro-vbr-stereo-44k-q10.wma"),
+            ("surround-384k", "external-windows-wma10pro-cbr-5.1-48k-384.wma"),
+            ("surround-q50", "external-windows-wma10pro-vbr-5.1-48k-q50.wma"),
+        })
+        {
+            Add("wma-pro-" + label, () => new Case("wma-pro-" + label, WmaCases.Repeated(file)));
         }
 
         // E-AC-3: 5.1 and stereo from FFmpeg's encoder (no tools beyond coupling), and the hand-built files with the adaptive hybrid transform, spectral extension and enhanced
@@ -1342,7 +1356,7 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
     {
         public static byte[] Repeated(string fixture, long target = Target)
         {
-            int tag = fixture.Contains("wmav1", StringComparison.Ordinal) ? 0x0160 : 0x0161;
+            int tag = fixture.Contains("wmav1", StringComparison.Ordinal) ? 0x0160 : fixture.Contains("wma10pro", StringComparison.Ordinal) ? 0x0162 : 0x0161;
             string path = "asf/" + fixture;
             long perCopy = Math.Max(1, Units(MemoryTests.FileOfCycles(path, tag, 64)) / 64);
             int packets = (int)Math.Clamp(target / perCopy, 128, 1 << 20);
@@ -1352,10 +1366,11 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
         public static long Units(byte[] file)
         {
             var counting = new CountingDecoder(new Encspect.Formats.Wma.Decoding.WmaStandardDecoder());
-            var analyzer = new Analyzer(DefaultParsers.Tags, DefaultParsers.Formats, DefaultParsers.Codecs, [counting]);
+            var counting2 = new CountingDecoder(new Encspect.Formats.Wma.Decoding.WmaProDecoder());
+            var analyzer = new Analyzer(DefaultParsers.Tags, DefaultParsers.Formats, DefaultParsers.Codecs, [counting, counting2]);
             using var stream = new MemoryStream(file, writable: false);
             analyzer.Analyze("probe.wma", stream, new AnalysisOptions { Decoding = new DecodeOptions { MaxWork = long.MaxValue, Output = _ => new NullSink() } });
-            return counting.Units;
+            return counting.Units + counting2.Units;
         }
     }
 
