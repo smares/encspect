@@ -148,5 +148,24 @@ class FillBlockTests(unittest.TestCase):
         self.assertIsNone(wavpack.fill_block([self.block(0, 10)], 1000))
 
 
+class MayAgreeTests(unittest.TestCase):
+    def tally(self, may_agree):
+        tally = mediainfo_tool.Tally({"a": {"access units": "reason"}}, None, may_agree)
+        tally.start("a")
+        return tally
+
+    def test_an_explained_difference_that_agrees_is_a_problem(self):
+        tally = self.tally(None)
+        tally.compare("access units", "2", "2")
+        self.assertEqual(len(tally.problems), 1)
+
+    def test_one_marked_as_undefined_may_agree(self):
+        tally = self.tally({("a", "access units")})
+        tally.compare("access units", "2", "2")
+        tally.compare("access units", "1", "2")
+        self.assertEqual(tally.problems, [])
+        self.assertEqual(tally.unused(), [])
+
+
 if __name__ == "__main__":
     unittest.main()

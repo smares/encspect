@@ -269,7 +269,7 @@
    "ffprobe": "ffmpeg resyncs after damage in its own way.",
    "faad": "faad2 stops at the damaged frame.",
    "faad_trace": "faad2 stops at the damaged frame.",
-   "decode": "ffmpeg's decoder rejects the frame whose sync word is overwritten (FFmpeg 8.0.1, libavcodec/aac/aacdec.c, aac_decode_frame: \"Error decoding AAC frame header.\")."
+   "decode": "ffmpeg's decoder rejects the frame whose sync word is overwritten (FFmpeg 8.0.1, libavcodec/aac/aacdec.c, aac_decode_frame_int: \"Error decoding AAC frame header.\") and decodes only some of the frames after it, as it resyncs in its own way."
   }
  }
 }

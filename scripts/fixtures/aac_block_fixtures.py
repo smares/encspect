@@ -1627,7 +1627,7 @@ def main_ltp_decoding():
         "AAC Main (ADTS profile 0), mono: long windows with prediction and a TNS filter of order 12, 13, 20 and 31 over 30 bands: Main allows an order of 20, so the filters of 13 and 20 "
         "decode as coded and the one of 31 takes its first 20 coefficients.", data, rows, [stream("AAC Main", RATE, 1, "Mono", len(rows) * 1024)], {},
         [["aac.tns-order-too-high", "a TNS filter of a higher order than the 20 its window allows"]],
-        skip={"decode": "ffmpeg refuses the filter of order 31 (the fixture writes it on purpose), above the 20 of AAC Main (FFmpeg 8.0.1, libavcodec/aac/aacdec.c, decode_tns: \"TNS filter order 31 is greater than maximum 20.\"); the analyzer reads its first 20 coefficients."})))
+        skip={"decode": "ffmpeg refuses the filter of order 31 (the fixture writes it on purpose), above the 20 of AAC Main (FFmpeg 8.0.1, libavcodec/aac/aacdec.c, ff_aac_decode_tns: \"TNS filter order 31 is greater than maximum 20.\"); the analyzer reads its first 20 coefficients."})))
 
     # Reset groups 0 and 31, which the specification does not allow (13.3.3: the number cannot be 0 or 31): the decoder resets nothing for them.
     blocks = []
@@ -1655,7 +1655,7 @@ def main_ltp_decoding():
         "starts again with its predictors reset and withholds the blocks that use a group not reset since: frames 22 to 52, 31 of the 39 after the gap.", data, rows,
         [stream("AAC Main", RATE, 1, "Mono", 59 * 1024)], {}, [["aac.sync-lost", "ADTS sync is lost for"]],
         skip={"ffprobe": "ffmpeg resyncs after damage in its own way.", "faad": "faad2 stops at the damaged frame.",
-              "faad_trace": "faad2 stops at the damaged frame.", "decode": "ffmpeg's decoder rejects the frame whose sync word is overwritten (FFmpeg 8.0.1, libavcodec/aac/aacdec.c, aac_decode_frame: \"Error decoding AAC frame header.\")."})))
+              "faad_trace": "faad2 stops at the damaged frame.", "decode": "ffmpeg's decoder rejects the frame whose sync word is overwritten (FFmpeg 8.0.1, libavcodec/aac/aacdec.c, aac_decode_frame_int: \"Error decoding AAC frame header.\") and decodes only some of the frames after it, as it resyncs in its own way."})))
 
     # LTP: lag 0 and 2047, ltp_long_used over bands 0 to 39 of a window with max_sfb 49, for both channels of a pair with a common window.
     made = []
@@ -1700,7 +1700,7 @@ def main_ltp_decoding():
         "history and withholds the blocks that predict from it or from output it withheld: frames 10 to 13, until the pause of two frames lets the history refill.", data, rows,
         [stream("AAC LTP", RATE, 1, "Mono", 23 * 1024)], {}, [["aac.sync-lost", "ADTS sync is lost for"]],
         skip={"ffprobe": "ffmpeg resyncs after damage in its own way.", "faad": "faad2 stops at the damaged frame.",
-              "faad_trace": "faad2 stops at the damaged frame.", "decode": "ffmpeg's decoder rejects the frame whose sync word is overwritten (FFmpeg 8.0.1, libavcodec/aac/aacdec.c, aac_decode_frame: \"Error decoding AAC frame header.\")."})))
+              "faad_trace": "faad2 stops at the damaged frame.", "decode": "ffmpeg's decoder rejects the frame whose sync word is overwritten (FFmpeg 8.0.1, libavcodec/aac/aacdec.c, aac_decode_frame_int: \"Error decoding AAC frame header.\") and decodes only some of the frames after it, as it resyncs in its own way."})))
 
     # Long-term prediction feeding itself: one frame of large values, then 259 frames with no coded value that predict from the output at lag 1,024 with the largest coefficient
     # (1.37) in all 40 bands, so that the output grows by that factor in every block. Without a bound the output reaches infinity near block 210 and then NaN of either sign.
@@ -1753,7 +1753,7 @@ def main_ltp_decoding():
         "AAC LTP (MPEG-4 ADTS profile 3), stereo: a coupling channel element after each channel pair, dependently switched in every other frame, which 4.6.7.4.3 allows no stream of an LTP "
         "object type.", data, rows, [stream("AAC LTP", RATE, 2, "Stereo", len(rows) * 1024)], {},
         [["aac.coupling-without-program", "4 raw data blocks hold a coupling channel element"], ["aac.ltp-with-dependent-coupling", "a dependently switched coupling channel element"]],
-        skip={"faad": "faad2 reads ADTS profile 3 but its -i output names no LTP.", "decode": "ffmpeg does not apply coupling channel elements.",
+        skip={"faad": "faad2 reads ADTS profile 3 but its -i output names no LTP.", "decode": "ffmpeg cannot decode the frames: it finds no channel for the coupling element in a stream of channel configuration 2.",
               "ffprobe_streams": "ffmpeg cannot decode the frames (\"channel element 2.0 is not allocated\"), so it reports no sample rate.",
               "faad_trace": "faad2 is built without coupling and stops at the element."})))
     return out

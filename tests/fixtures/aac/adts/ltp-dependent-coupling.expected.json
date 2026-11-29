@@ -53,7 +53,7 @@
   "faad": null,
   "skip": {
    "faad": "faad2 reads ADTS profile 3 but its -i output names no LTP.",
-   "decode": "ffmpeg does not apply coupling channel elements.",
+   "decode": "ffmpeg cannot decode the frames: it finds no channel for the coupling element in a stream of channel configuration 2.",
    "ffprobe_streams": "ffmpeg cannot decode the frames (\"channel element 2.0 is not allocated\"), so it reports no sample rate.",
    "faad_trace": "faad2 is built without coupling and stops at the element."
   }

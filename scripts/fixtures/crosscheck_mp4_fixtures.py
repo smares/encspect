@@ -600,6 +600,8 @@ ADTS_ERRORS = "MediaInfo counts only the ADTS frames whose raw data blocks it pa
 LTP_SCE = ("MediaInfo 26.01 reads the second ltp_data_present flag of an ics_info when its member common_window is set (File_Aac_GeneralAudio.cpp, ics_info), which only channel_pair_element sets "
           "and File_Aac's constructor does not initialize, so for a mono LTP frame with ltp_data (single_channel_element) it depends on the heap's content whether MediaInfo misreads the frame, "
           "to \"Missing ID_END\", and does not count it; with the heap zero-filled (MALLOC_PERTURB_=255) it counts every frame of these fixtures as the analyzer does")
+# Explained differences that MediaInfo may also not show: its reading is undefined behavior (LTP_SCE).
+MEDIAINFO_MAY_AGREE = {("adts/ltp-crc-failed", "access units"), ("adts/ltp-gap", "access units"), ("adts/ltp-tns-noise", "access units"), ("adts/ltp-feedback-growth", "access units")}
 # Fixtures on which MediaInfo reads a field differently, with the evidence.
 SBR_ANYWHERE = "MediaInfo 26.01 names a stream HE-AAC, with SBR signaled \"Yes (Implicit)\", from the first SBR payload it meets, anywhere in the file and in any frame (File_Aac_GeneralAudio_Sbr.cpp, sbr_extension_data); the analyzer decides on the first block read to its end in an intact frame, by whether it holds SBR data after a channel element (aac.sbr-inconsistent and aac.sbr-data-sparse where later blocks differ, docs/formats/aac.md)"
 PS_ONE_CHANNEL = "MediaInfo 26.01 names the stream HE-AAC v2 with two channels and the layout L R from the parametric stereo extension in the single channel element's SBR data (File_Aac_GeneralAudio_Sbr_Ps.cpp line 80 and FillInfosHEAACv2 in File_Aac_GeneralAudio.cpp; for a program config element, program_config_element calls FillInfosHEAACv2(\"NBC\"), lines 3109-3110, which gives PS \"Yes (NBC)\"), whatever the core; the analyzer, like the decoders, applies it to a core of one channel only (fdk-aac's sbrdecoder.cpp, ffmpeg's aacdec_template.c)"
@@ -894,7 +896,7 @@ def check_mediainfo(path, tally, check=None):
 def main():
     mi.require()
     tool_versions.require("ffmpeg", "ffprobe", "MP4Box", "faad")
-    tally = mi.Tally(MEDIAINFO_READS_OTHERWISE)
+    tally = mi.Tally(MEDIAINFO_READS_OTHERWISE, may_agree=MEDIAINFO_MAY_AGREE)
     failures = 0
     checked = 0
     traced = 0
