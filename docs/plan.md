@@ -184,6 +184,7 @@ Work beside the formats, its place among them set when 0.5 is done unless it nam
 - **Columns the user chooses:** Planned, after 0.5.0. Which columns the file list shows, with columns that merge the tag formats ([planned.md](formats/planned.md#columns-the-user-chooses)).
 - **The GUI closer to each desktop platform:** Planned. Places, Windows' own navigation tree, the system's file-type icons and each platform's window look ([planned.md](formats/planned.md#the-gui-closer-to-each-desktop-platform)).
 - **A shorter development page:** Planned, as Encspect approaches its final version. [development.md](development.md) keeps what a reader outside the repository needs: what Encspect can and cannot do, and briefly why ([planned.md](formats/planned.md#a-shorter-development-page)).
+- **A final review of every implementation:** Planned, as the last of the formats is done. The parsers, decoders and measurements profiled for where their time goes, with faster algorithms only from published papers and permissively licensed code (FDK AAC stays out), and the code checked for duplication across formats and for optimizations that apply generally.
 
 ## Not planned
 
