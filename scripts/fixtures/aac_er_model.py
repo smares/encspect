@@ -379,7 +379,10 @@ def channel_stream(w, ics, config, common, damage=None):
     spectral = None
     if config.spectral:
         spectral, longest = reorder(hcr_words(ics, offsets), ics.sequence == M.EIGHT_SHORT)
-        w.put(len(spectral) + (5 if damage == "hcr-length" else 0), 14).put(longest, 6)
+        if damage == "hcr-extra":
+            spectral += "00000"
+        stated = 1 if damage == "hcr-no-segment" else len(spectral) + (5 if damage == "hcr-length" else 0)
+        w.put(stated, 14).put(63 if damage == "hcr-reserved" else longest, 6)
     if config.scalefactor:
         w.put(codes.value, codes.count)
         w.put(escapes.value, escapes.count)

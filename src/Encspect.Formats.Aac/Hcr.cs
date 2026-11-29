@@ -69,9 +69,10 @@ internal struct SerialCodeword
                         return StartSigns();
                     }
 
-                    if (next == 0 || _length >= 20)
+                    // Every spectral codebook is a complete prefix code (check_aac_tables.py), so a bit sequence always ends in a codeword within its longest.
+                    if (next == 0)
                     {
-                        throw new BlockError("aac.hcr-invalid-codeword", "holds a spectral codeword that is none of its codebook's", null);
+                        throw new InvalidDataException("A spectral codebook's codeword tree is incomplete.");
                     }
 
                     _node = next;
@@ -152,10 +153,6 @@ internal struct SerialCodeword
                     }
 
                     node = next;
-                    if (length >= 20)
-                    {
-                        throw new BlockError("aac.hcr-invalid-codeword", "holds a spectral codeword that is none of its codebook's", null);
-                    }
                 }
 
                 _node = node;
@@ -173,7 +170,7 @@ internal struct SerialCodeword
 
                 if (next == 0)
                 {
-                    throw new BlockError("aac.hcr-invalid-codeword", "holds a spectral codeword that is none of its codebook's", null);
+                    throw new InvalidDataException("A spectral codebook's codeword tree is incomplete.");
                 }
 
                 continue;

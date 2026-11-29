@@ -373,7 +373,7 @@ def ep_config(number):
                decode="The analyzer does not decode epConfig 1 to 3 (decode.not-possible), and the blocks are not an access unit's syntax.")
 
 
-def damaged(name, description, config, damage, findings, pairs=False, sections=None):
+def damaged(name, description, config, damage, findings, pairs=False, sections=None, damaged_error=True):
     """Blocks of valid syntax with the third one broken as damage says: the block before and after stay readable."""
     kinds = config.elements()
     blocks = []
@@ -385,9 +385,9 @@ def damaged(name, description, config, damage, findings, pairs=False, sections=N
             # A value of 40 in a band of virtual codebook 17, which allows 31.
             ics.values[(0, 5)] = [40] + ics.values[(0, 5)][1:]
         blocks.append(E.raw_data_block(config, [M.Element(kinds[0], ics=ics)], damage=damage if i == 2 else None))
-        if i != 2:
+        if i != 2 or not damaged_error:
             streams.append(ics)
-    return mp4(name, description, config, blocks, streams, findings=findings, lost=1, decode="The file holds a block that breaks the syntax on purpose, which FFmpeg's decoder does not read either, and the tools are its own.")
+    return mp4(name, description, config, blocks, streams, findings=findings, lost=1 if damaged_error else 0, decode="The file holds a block that breaks the syntax on purpose, which FFmpeg's decoder does not read either, and the tools are its own.")
 
 
 def lag_after_loss():
@@ -403,7 +403,7 @@ def lag_after_loss():
         if i != 2:
             streams.append(ics)
     return mp4("er-ld-lag-after-loss", "ER AAC LD whose third block breaks and whose ninth block repeats the long-term prediction lag of the first with ltp_lag_update 0: the lag is lost state, so the "
-               "eighth block's output is withheld.", config, blocks, streams, findings=[["aac.hcr-segment-mismatch", "segment"]], lost=1,
+               "ninth block's output is withheld.", config, blocks, streams, findings=[["aac.hcr-segment-mismatch", "segment"]], lost=1,
                decode="The file holds a block that breaks the syntax on purpose, which FFmpeg's decoder does not read either, and the tools are its own.")
 
 
@@ -420,6 +420,12 @@ def damaged_fixtures():
                 E.Config(23, 44100, 1, 512, False, True, False), "rvlc-forbidden", [["aac.rvlc-forbidden-codeword", "asymmetric RVLC codeword"]]),
         damaged("er-ld-window-sequence", "ER AAC LD whose third block codes a long start window, which the low delay codec has no block switching for (4.6.17.2.2).",
                 E.Config(23, 44100, 1, 512, False, False, False, extension=False), "ld-sequence", [["aac.window-sequence-not-allowed", "ER AAC LD codes no block switching"]]),
+        damaged("er-hcr-no-codewords-length", "ER AAC LD whose third block holds no spectral codeword (every band is zero) and states reordered spectral data of five bits.",
+                E.Config(23, 44100, 1, 512, False, False, True), "hcr-extra", [["aac.hcr-length-mismatch", "no codeword uses"]], sections=[[(0, 20)]]),
+        damaged("er-hcr-reserved-lengths", "ER AAC LD whose third block holds no spectral codeword and states 63 as the length of its longest codeword, which 4.6.16.3.2 reserves above 49.",
+                E.Config(23, 44100, 1, 512, False, False, True), "hcr-reserved", [["aac.hcr-lengths-reserved", "reserves"]], sections=[[(0, 20)]], damaged_error=False),
+        damaged("er-hcr-no-segment", "ER AAC LD whose third block states reordered spectral data of one bit, which no segment of its first codeword's width fits in.",
+                E.Config(23, 44100, 1, 512, False, False, True), "hcr-no-segment", [["aac.hcr-no-segment", "no segment"]]),
         damaged("er-hcr-length-mismatch", "ER AAC LD with reordered spectral data whose third block states a length five bits longer than its codewords fill.",
                 E.Config(23, 44100, 1, 512, False, False, True), "hcr-length", [["aac.hcr-segment-mismatch", "segment"]]),
     ]
