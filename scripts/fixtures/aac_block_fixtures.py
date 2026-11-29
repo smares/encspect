@@ -1626,7 +1626,8 @@ def main_ltp_decoding():
     out.append(("main-tns-order-20.aac", data, manifest(
         "AAC Main (ADTS profile 0), mono: long windows with prediction and a TNS filter of order 12, 13, 20 and 31 over 30 bands: Main allows an order of 20, so the filters of 13 and 20 "
         "decode as coded and the one of 31 takes its first 20 coefficients.", data, rows, [stream("AAC Main", RATE, 1, "Mono", len(rows) * 1024)], {},
-        [["aac.tns-order-too-high", "a TNS filter of a higher order than the 20 its window allows"]])))
+        [["aac.tns-order-too-high", "a TNS filter of a higher order than the 20 its window allows"]],
+        skip={"decode": "ffmpeg refuses the filter of order 31 (the fixture writes it on purpose), above the 20 of AAC Main (FFmpeg 8.0.1, libavcodec/aac/aacdec.c, decode_tns: \"TNS filter order 31 is greater than maximum 20.\"); the analyzer reads its first 20 coefficients."})))
 
     # Reset groups 0 and 31, which the specification does not allow (13.3.3: the number cannot be 0 or 31): the decoder resets nothing for them.
     blocks = []
@@ -1637,7 +1638,8 @@ def main_ltp_decoding():
     out.append(("main-prediction-reset-group-invalid.aac", data, manifest(
         "AAC Main (ADTS profile 0), mono: predictor resets of the groups 0 and 31 (two frames each) and of 5 and 7, which the specification does not allow for 0 and 31; the decoder resets "
         "no group for them.", data, rows, [stream("AAC Main", RATE, 1, "Mono", len(rows) * 1024)], {},
-        [["aac.predictor-reset-group-invalid", "predictor reset group"]])))
+        [["aac.predictor-reset-group-invalid", "predictor reset group"]],
+        skip={"decode": "ffmpeg rejects a predictor reset group of 0 or above 30, the groups 0 and 31 of this fixture (FFmpeg 8.0.1, libavcodec/aac/aacdec.c, decode_prediction: \"Invalid Predictor Reset Group.\")."})))
 
     # The sync word of frame 21 overwritten in a Main stream that predicts in all 40 bands of every frame and resets one group in each, in a cycle of the 30.
     blocks = []
@@ -1652,7 +1654,8 @@ def main_ltp_decoding():
         "AAC Main (ADTS profile 0), mono: 60 frames that predict in all 40 bands and reset one group each, in a cycle of the 30, the sync word of frame 21 overwritten, so that the decoder "
         "starts again with its predictors reset and withholds the blocks that use a group not reset since: frames 22 to 52, 31 of the 39 after the gap.", data, rows,
         [stream("AAC Main", RATE, 1, "Mono", 59 * 1024)], {}, [["aac.sync-lost", "ADTS sync is lost for"]],
-        skip={"ffprobe": "ffmpeg resyncs after damage in its own way.", "faad": "faad2 stops at the damaged frame."})))
+        skip={"ffprobe": "ffmpeg resyncs after damage in its own way.", "faad": "faad2 stops at the damaged frame.",
+              "faad_trace": "faad2 stops at the damaged frame.", "decode": "ffmpeg's decoder rejects the frame whose sync word is overwritten (FFmpeg 8.0.1, libavcodec/aac/aacdec.c, aac_decode_frame: \"Error decoding AAC frame header.\")."})))
 
     # LTP: lag 0 and 2047, ltp_long_used over bands 0 to 39 of a window with max_sfb 49, for both channels of a pair with a common window.
     made = []
@@ -1696,7 +1699,8 @@ def main_ltp_decoding():
         "AAC LTP (MPEG-4 ADTS profile 3), mono: 24 frames that use long-term prediction but 13 and 14, the sync word of frame 9 overwritten, so that the decoder starts again with an empty "
         "history and withholds the blocks that predict from it or from output it withheld: frames 10 to 13, until the pause of two frames lets the history refill.", data, rows,
         [stream("AAC LTP", RATE, 1, "Mono", 23 * 1024)], {}, [["aac.sync-lost", "ADTS sync is lost for"]],
-        skip={"ffprobe": "ffmpeg resyncs after damage in its own way.", "faad": "faad2 stops at the damaged frame."})))
+        skip={"ffprobe": "ffmpeg resyncs after damage in its own way.", "faad": "faad2 stops at the damaged frame.",
+              "faad_trace": "faad2 stops at the damaged frame.", "decode": "ffmpeg's decoder rejects the frame whose sync word is overwritten (FFmpeg 8.0.1, libavcodec/aac/aacdec.c, aac_decode_frame: \"Error decoding AAC frame header.\")."})))
 
     # Long-term prediction feeding itself: one frame of large values, then 259 frames with no coded value that predict from the output at lag 1,024 with the largest coefficient
     # (1.37) in all 40 bands, so that the output grows by that factor in every block. Without a bound the output reaches infinity near block 210 and then NaN of either sign.
@@ -1749,7 +1753,9 @@ def main_ltp_decoding():
         "AAC LTP (MPEG-4 ADTS profile 3), stereo: a coupling channel element after each channel pair, dependently switched in every other frame, which 4.6.7.4.3 allows no stream of an LTP "
         "object type.", data, rows, [stream("AAC LTP", RATE, 2, "Stereo", len(rows) * 1024)], {},
         [["aac.coupling-without-program", "4 raw data blocks hold a coupling channel element"], ["aac.ltp-with-dependent-coupling", "a dependently switched coupling channel element"]],
-        skip={"faad": "faad2 reads ADTS profile 3 but its -i output names no LTP.", "decode": "ffmpeg does not apply coupling channel elements."})))
+        skip={"faad": "faad2 reads ADTS profile 3 but its -i output names no LTP.", "decode": "ffmpeg does not apply coupling channel elements.",
+              "ffprobe_streams": "ffmpeg cannot decode the frames (\"channel element 2.0 is not allocated\"), so it reports no sample rate.",
+              "faad_trace": "faad2 is built without coupling and stops at the element."})))
     return out
 
 

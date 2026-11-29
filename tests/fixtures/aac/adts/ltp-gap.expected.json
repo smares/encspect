@@ -119,11 +119,13 @@
  ],
  "crosscheck": {
   "ffprobe": false,
-  "decode": true,
+  "decode": false,
   "faad": null,
   "skip": {
    "ffprobe": "ffmpeg resyncs after damage in its own way.",
-   "faad": "faad2 stops at the damaged frame."
+   "faad": "faad2 stops at the damaged frame.",
+   "faad_trace": "faad2 stops at the damaged frame.",
+   "decode": "ffmpeg's decoder rejects the frame whose sync word is overwritten (FFmpeg 8.0.1, libavcodec/aac/aacdec.c, aac_decode_frame: \"Error decoding AAC frame header.\")."
   }
  }
 }

@@ -43,10 +43,13 @@
  ],
  "crosscheck": {
   "ffprobe": true,
-  "decode": true,
+  "decode": false,
   "faad": {
    "seconds": "0.093",
    "rate": 44100
+  },
+  "skip": {
+   "decode": "ffmpeg refuses the filter of order 31 (the fixture writes it on purpose), above the 20 of AAC Main (FFmpeg 8.0.1, libavcodec/aac/aacdec.c, decode_tns: \"TNS filter order 31 is greater than maximum 20.\"); the analyzer reads its first 20 coefficients."
   }
  }
 }

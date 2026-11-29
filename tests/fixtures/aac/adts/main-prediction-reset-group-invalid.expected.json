@@ -51,10 +51,13 @@
  ],
  "crosscheck": {
   "ffprobe": true,
-  "decode": true,
+  "decode": false,
   "faad": {
    "seconds": "0.139",
    "rate": 44100
+  },
+  "skip": {
+   "decode": "ffmpeg rejects a predictor reset group of 0 or above 30, the groups 0 and 31 of this fixture (FFmpeg 8.0.1, libavcodec/aac/aacdec.c, decode_prediction: \"Invalid Predictor Reset Group.\")."
   }
  }
 }
