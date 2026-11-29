@@ -56,7 +56,8 @@ internal sealed partial class BlockReader
         }
 
         // cnt = bits_to_decode() / 8; while (cnt >= 1) cnt -= extension_payload(cnt) (Table 4.19).
-        int left = (bits.OriginalLimit - bits.Original) / 8;
+        int blockEnd = bits.OriginalEnd;
+        int left = (blockEnd - bits.Original) / 8;
         while (left >= 1)
         {
             int payloadStart = bits.Original;
@@ -67,14 +68,14 @@ internal sealed partial class BlockReader
             {
                 Soft("aac.fill-payload-overrun", $"an extension payload of {Counts.Of(used, "byte", "bytes")} that needs more than the {Counts.Of(left, "byte", "bytes")} left in its access unit",
                     payloadStart, payloadStart + 4, "Extension Type");
-                bits.MoveTo(bits.OriginalLimit);
+                bits.MoveTo(blockEnd);
                 break;
             }
 
             left -= used;
-            if (bits.Original != bits.OriginalLimit - (left * 8) && bits.OriginalLimit - (left * 8) >= bits.Original)
+            if (bits.Original != blockEnd - (left * 8) && blockEnd - (left * 8) >= bits.Original)
             {
-                bits.MoveTo(bits.OriginalLimit - (left * 8));
+                bits.MoveTo(blockEnd - (left * 8));
             }
 
             if (type is 13 or 14)
@@ -522,10 +523,15 @@ internal sealed partial class BlockReader
         int maximum = _lastChannelElement == 1 ? 12288 : 6144;
         ics.HcrLength = Math.Min(length, maximum);
         ics.HcrLongest = Math.Min(longest, 49);
-        if (ics.HcrLength != length || ics.HcrLongest != longest)
+        const string Reserved = "a length of reordered spectral data or of the longest codeword in the range the specification reserves, which decoders replace by the largest valid value (4.6.16.3.2)";
+        if (ics.HcrLength != length)
         {
-            Soft("aac.hcr-lengths-reserved", "a length of reordered spectral data or of the longest codeword in the range the specification reserves, which decoders replace by the largest valid value (4.6.16.3.2)",
-                start, start + 20, "Reordered Spectral Data Length");
+            Soft("aac.hcr-lengths-reserved", Reserved, start, start + 14, "Reordered Spectral Data Length");
+        }
+
+        if (ics.HcrLongest != longest)
+        {
+            Soft("aac.hcr-lengths-reserved", Reserved, start + 14, start + 20, "Longest Codeword Length");
         }
 
         if (parent is not null)
