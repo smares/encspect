@@ -161,6 +161,74 @@
       "scope": "stream",
       "array": "series",
       "name": "Escape-Coded Coefficients"
+    },
+    {
+      "scope": "stream",
+      "array": "series",
+      "name": "Coded Bandwidth"
+    },
+    {
+      "scope": "stream",
+      "array": "series",
+      "name": "Coded Bandwidth Over Time"
+    },
+    {
+      "scope": "stream",
+      "array": "categorySeries",
+      "name": "Channel Subframes Reusing Scale Factors"
+    },
+    {
+      "scope": "node",
+      "parent": [
+        "ASF",
+        "Data Object",
+        "Windows Media Audio Professional",
+        "Statistics"
+      ],
+      "name": "Channel Subframes Reusing Scale Factors"
+    },
+    {
+      "scope": "node",
+      "parent": [
+        "ASF",
+        "Data Object",
+        "Windows Media Audio Professional",
+        "Statistics"
+      ],
+      "name": "Coded Bandwidth"
+    },
+    {
+      "scope": "node",
+      "parent": [
+        "ASF",
+        "Data Object",
+        "Windows Media Audio Professional",
+        "Statistics",
+        "Coded Bandwidth"
+      ],
+      "name": "Lowest"
+    },
+    {
+      "scope": "node",
+      "parent": [
+        "ASF",
+        "Data Object",
+        "Windows Media Audio Professional",
+        "Statistics",
+        "Coded Bandwidth"
+      ],
+      "name": "Most Common"
+    },
+    {
+      "scope": "node",
+      "parent": [
+        "ASF",
+        "Data Object",
+        "Windows Media Audio Professional",
+        "Statistics",
+        "Coded Bandwidth"
+      ],
+      "name": "Highest"
     }
   ]
 }

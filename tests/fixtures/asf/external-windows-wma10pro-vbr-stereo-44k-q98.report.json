@@ -2969,12 +2969,6 @@
                           "length": 53642
                         },
                         {
-                          "name": "Channel Subframes Reusing Scale Factors",
-                          "value": "10 channel subframes (2.4%)",
-                          "offset": 4995,
-                          "length": 53642
-                        },
-                        {
                           "name": "Second Coefficient Codebook",
                           "value": "195 channel subframes (47.6%)",
                           "offset": 4995,
@@ -3001,6 +2995,12 @@
                         {
                           "name": "Escape-Coded Coefficients",
                           "value": 346,
+                          "offset": 4995,
+                          "length": 53642
+                        },
+                        {
+                          "name": "Channel Subframes Reusing Scale Factors",
+                          "value": "10 channel subframes (2.4%)",
                           "offset": 4995,
                           "length": 53642
                         },

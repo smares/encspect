@@ -170,7 +170,6 @@ internal static class ProReport
         Add("Coded Channel Subframes", NodeValue.Text(WmaText.Share(tally.CodedChannels, tally.ChannelSubframes, "channel subframe", "channel subframes")), ProExplain.StatCodedChannels, Topics.WmaCoefficients);
         Add("Scale Factors Sent", NodeValue.Text(WmaText.Share(tally.ScaleFactorsSent, tally.CodedChannels, "channel subframe", "channel subframes")), ProExplain.StatScaleFactorsSent, Topics.WmaScaleFactors);
         Add("Scale Factors as Differences", NodeValue.Text(WmaText.Share(tally.ScaleFactorDifferences, tally.ScaleFactorsSent, "channel subframe", "channel subframes")), ProExplain.StatScaleFactorDifferences, Topics.WmaScaleFactors);
-        Add("Channel Subframes Reusing Scale Factors", NodeValue.Text(WmaText.Share(tally.CodedChannels - tally.ScaleFactorsSent, tally.CodedChannels, "channel subframe", "channel subframes")), ProExplain.StatReusedScaleFactors, Topics.WmaScaleFactors);
         Add("Second Coefficient Codebook", NodeValue.Text(WmaText.Share(tally.SecondCodebook, tally.CodedChannels, "channel subframe", "channel subframes")), ProExplain.StatSecondCodebook, Topics.WmaCoefficients);
         if (tally.MinStep <= tally.MaxStep)
         {
@@ -180,7 +179,6 @@ internal static class ProReport
 
         Add("Non-Zero Coefficients", NodeValue.Integer(tally.NonZero), ProExplain.StatNonZero, Topics.WmaCoefficients);
         Add("Escape-Coded Coefficients", NodeValue.Integer(tally.Escapes), ProExplain.StatEscapes, Topics.WmaCoefficients);
-        figures?.AddBandwidthTo(statistics, parent);
         if (tally.Damaged > 0)
         {
             Add("Damaged Coefficient Codes", NodeValue.Integer(tally.Damaged), ProExplain.StatDamaged, Topics.WmaCoefficients);
@@ -191,6 +189,8 @@ internal static class ProReport
             Add("Low-Frequency Channel", NodeValue.Integer(p.LowFrequencyChannel + 1), ProExplain.StatLowFrequencyChannel, Topics.ChannelLayouts);
         }
 
+        Add("Channel Subframes Reusing Scale Factors", NodeValue.Text(WmaText.Share(tally.CodedChannels - tally.ScaleFactorsSent, tally.CodedChannels, "channel subframe", "channel subframes")), ProExplain.StatReusedScaleFactors, Topics.WmaScaleFactors);
+        figures?.AddBandwidthTo(statistics, parent);
         return statistics;
     }
 

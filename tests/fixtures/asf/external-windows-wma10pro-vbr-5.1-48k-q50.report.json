@@ -3498,12 +3498,6 @@
                           "length": 54820
                         },
                         {
-                          "name": "Channel Subframes Reusing Scale Factors",
-                          "value": "24 channel subframes (2.9%)",
-                          "offset": 4999,
-                          "length": 54820
-                        },
-                        {
                           "name": "Second Coefficient Codebook",
                           "value": "447 channel subframes (53.7%)",
                           "offset": 4999,
@@ -3534,6 +3528,18 @@
                           "length": 54820
                         },
                         {
+                          "name": "Low-Frequency Channel",
+                          "value": 4,
+                          "offset": 4999,
+                          "length": 54820
+                        },
+                        {
+                          "name": "Channel Subframes Reusing Scale Factors",
+                          "value": "24 channel subframes (2.9%)",
+                          "offset": 4999,
+                          "length": 54820
+                        },
+                        {
                           "name": "Coded Bandwidth",
                           "offset": 4999,
                           "length": 54820,
@@ -3560,12 +3566,6 @@
                               "length": 54820
                             }
                           ]
-                        },
-                        {
-                          "name": "Low-Frequency Channel",
-                          "value": 4,
-                          "offset": 4999,
-                          "length": 54820
                         }
                       ]
                     },
