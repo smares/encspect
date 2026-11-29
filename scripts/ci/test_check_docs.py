@@ -71,6 +71,24 @@ class PlanStatusTests(unittest.TestCase):
         self.assertEqual(len(check_docs.plan_statuses(PLAN.replace("Done (#1, #2).", "(done, 2026-01-02, #1):"))), 1)
         self.assertEqual(len(check_docs.plan_statuses(PLAN.replace("In progress.", "Built."))), 1)
 
+    def test_entries_not_in_the_item_form_are_found(self):
+        for old, new in [
+            ("3. **Third:** Next. Text.", "3. **Third** (done, 2026-01-02, #1): text."),
+            ("3. **Third:** Next. Text.", "3. Third: Next. Text."),
+            ("   - **A part:** In progress. Text.", "   - **A part** (in progress): text."),
+        ]:
+            with self.subTest(new=new):
+                self.assertEqual([line for line, _ in check_docs.plan_statuses(PLAN.replace(old, new))], [11] if "Third" in new else [9])
+
+    def test_a_status_takes_only_a_milestone_after_its_comma(self):
+        self.assertEqual(len(check_docs.plan_statuses(PLAN.replace("Done (#1, #2).", "Done (#1), or maybe not."))), 1)
+        self.assertEqual(len(check_docs.plan_statuses(PLAN.replace("Next. Text.", "Next, or maybe not. Text."))), 1)
+        self.assertEqual(check_docs.plan_statuses(PLAN.replace("Next. Text.", "Planned, after 0.5.0. Text.")), [])
+
+    def test_an_entry_under_not_planned_without_bold_is_found(self):
+        stale = PLAN.replace("- **Parked:** text. **Trigger:** a file.", "- Parked: text. **Trigger:** a file.")
+        self.assertEqual([line for line, _ in check_docs.plan_statuses(stale)], [15])
+
     def test_an_entry_under_not_planned_without_a_trigger_is_found(self):
         stale = PLAN.replace(" **Trigger:** a file.", "")
         self.assertEqual([line for line, _ in check_docs.plan_statuses(stale)], [15])

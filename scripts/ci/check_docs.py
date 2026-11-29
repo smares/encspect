@@ -80,15 +80,18 @@ def unlinked_references(page, known):
                 yield number, token
 
 
-STATUS = re.compile(r"(?:Done \(#\d+(?:, #\d+)*\)|In progress|Next|Planned)(?:,[^\n]*?)?\.(?: |$)")
+STATUS = re.compile(r"(?:Done \(#\d+(?:, #\d+)*\)|(?:In progress|Next|Planned)(?:, (?:with|after|as) [^\n]*?)?)\.(?: |$)")
+ENTRY = re.compile(r"^ *(?:\d+\. |- \*\*)")
 ITEM = re.compile(r"^( *)(?:\d+\.|-) \*\*(.+?):\*\* (.*)$")
 
 
 def plan_statuses(text):
     """(line, message) for each milestone item without a status or parts, and each "Not planned" entry without a trigger.
 
-    An item is a list entry whose bold name ends in a colon, under a milestone heading (### inside ## Milestones); its text
-    starts with its status, or the entries indented under it are its parts, each with a status of its own."""
+    Under a milestone heading (### inside ## Milestones), every numbered entry and every entry that starts in bold is an item:
+    a bold name ending in a colon, then its status (a status other than Done may name its milestone: "Planned, with 0.6."),
+    or the entries indented under it are its parts, each with a status of its own. Every top-level entry under Not planned
+    starts with its bold name and names its trigger or reason."""
     problems = []
     lines = text.splitlines()
     in_milestones = in_items = in_not_planned = False
@@ -99,13 +102,18 @@ def plan_statuses(text):
         if in_milestones and line.startswith("### "):
             in_items = True
             continue
+        if in_items and ENTRY.match(line) and not ITEM.match(line):
+            problems.append((index + 1, "the entry is not in the item form: a bold name ending in a colon, then its status"))
         if in_items and (item := ITEM.match(line)):
-            following = ITEM.match(lines[index + 1]) if index + 1 < len(lines) else None
+            following = re.match(r"( *)(?:\d+\. |- )", lines[index + 1]) if index + 1 < len(lines) else None
             has_parts = following is not None and len(following.group(1)) > len(item.group(1))
             if not STATUS.match(item.group(3)) and not has_parts:
                 problems.append((index + 1, f"the item {item.group(2)!r} has no status (Done (#N), In progress, Next or Planned) and no parts"))
-        if in_not_planned and line.startswith("- **") and "**Trigger:**" not in line and "**Reason:**" not in line:
-            problems.append((index + 1, "the entry under Not planned names no trigger (**Trigger:**) or reason (**Reason:**)"))
+        if in_not_planned and line.startswith("- "):
+            if not line.startswith("- **"):
+                problems.append((index + 1, "the entry under Not planned does not start with its bold name"))
+            if "**Trigger:**" not in line and "**Reason:**" not in line:
+                problems.append((index + 1, "the entry under Not planned names no trigger (**Trigger:**) or reason (**Reason:**)"))
     return problems
 
 
