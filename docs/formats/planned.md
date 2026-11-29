@@ -1,6 +1,6 @@
 # Planned formats
 
-The formats not read yet, in the order of the [plan's milestones](../plan.md#milestones). Each gets its own page when it is built, and each is its own pull request with fixtures, cross-checks and a review; a container's routes to these codecs follow as they did for the lossless formats.
+The formats not read yet, in the order of the [plan's milestones](../plan.md#milestones). The planned work beside the formats follows under [After 0.5: other work](#after-05-other-work). Each gets its own page when it is built, and each is its own pull request with fixtures, cross-checks and a review; a container's routes to these codecs follow as they did for the lossless formats.
 
 The order follows two rules: formats whose audio the existing parsers and decoders already read come first, since they cost a container or a transport and no codec; among the rest, the better documented a format is, the sooner it comes, so the most exotic come last (the lead, 2026-11-17). Where a format has no reason of its own below, its place follows from these rules alone.
 
@@ -127,6 +127,51 @@ Later milestones, in this order.
 - **Specifications:** the Bluetooth SIG's LC3 specification and ETSI TS 103 634 (LC3plus), both free.
 - **Reference code:** Google's liblc3 (github.com/google/liblc3, Apache 2.0), which implements both; the decoder follows it with its notice.
 - **Fixtures:** liblc3's tools `elc3` and `dlc3`. Their files use the non-standard format of the reference encoder and decoder tools, as liblc3's README says, so the format they write is the one read first, and any other container (such as LC3 in MP4 or Matroska) when one is found.
+
+## After 0.5: other work
+
+The details of the plan's items after 0.5 that are not formats and have no design of their own yet.
+
+### Stated gain and loudness
+
+- **What:** what a file states about its gain or loudness, under one name and unit for every format, next to the measured loudness (with 0.6).
+- **Today:** each format shows its own fields in its own tree and nothing applies them, apart from Opus's output gain, which RFC 7845 requires the decoder to apply. Covered:
+  - AC-3 and E-AC-3: dialogue normalization, compression gain, dynamic range gain;
+  - DTS: dialogue normalization, the dynamic range coefficient;
+  - AAC: dynamic range control, the program reference level, the loudness info extension;
+  - WMA Professional: the dynamic range gain;
+  - the LAME tag's ReplayGain and peak, Musepack's ReplayGain and Max Level, WAV's `bext` loudness values, MP4's iTunNORM as text;
+  - tags: the ReplayGain items of APEv2 and Vorbis comments, and ID3v2's RVA2 and RVAD.
+- **The figure:** one entry per stated value on the stream: the value with its unit and the reference level its specification gives, track or album where the field says so, and the field it came from. It is the file's claim, shown as such; the measured integrated loudness stands beside it as a second figure, with no difference or verdict drawn from the two.
+- **Read in the same change:** Opus's and Vorbis comments' `R128_TRACK_GAIN` and `R128_ALBUM_GAIN` (RFC 7845 section 5.2.1), the iTunNORM values, and MP4's `udta/ludt` loudness box (`tlou`), shown as an unread box today.
+- **Not in it:** applying any of these values when decoding; the decoders keep the coded samples, as the AC-3 design decided (decision 9 of [lossy-decoders.md](../design/lossy-decoders.md#decisions)).
+
+### One page of the reference tools' differences
+
+- **What:** the cross-check scripts keep, per tool and version, the files where a reference tool reads or decodes differently from the analyzer, each with its evidence and failing once the tool agrees; the entries are spread over a dozen scripts. One generated page gathers them for other tools' maintainers.
+- **Generated:** `docs/reference-tool-differences.md`, written by a script from those entries and checked in CI to match them, grouped by tool and version.
+- **A kind per entry:** the tool breaks a specification (FFmpeg 6.1.1 applying a Matroska block's DiscardPadding to every laced frame, RFC 9559), the tool reads otherwise within what the specification allows (MediaInfo taking the LAME tag's ABR target as the bitrate), or open (the cause not established).
+- **A case for it:** FFmpeg 9.1 and mpg123 1.33.7 decode the largest MPEG-2 Layer III intensity position, which ISO/IEC 13818-3 2.4.3.2 makes illegal and decodes with the mid/side equations, as an ordinary position; the crafted fixture `layer3/intensity-mpeg2-largest-position.mp3` shows it, and Fastencc 1.02 writes such positions ([mpeg-audio.md](mpeg-audio.md#fastencc-102)).
+- **What it is for:** the starting point for reporting the violations upstream, which stays the lead's decision per report.
+
+### Columns the user chooses
+
+- **What:** which columns the GUI's file list shows, with a set per format and the fields the formats share (after 0.5.0, a design first).
+- **Merged tag columns:** an "Artist" from ID3v1, ID3v2, APEv2, Vorbis comments or MP4 metadata, whichever the file holds, with a rule for tags that disagree.
+- **The CSV export:** what it does with the chosen columns.
+
+### The GUI closer to each desktop platform
+
+- **Places** at the top of the directory tree on every platform: Desktop, Documents, Music, Downloads, the drives and mounted volumes, from each system's known-folder and volume APIs, with the system's icons.
+- **Windows' own navigation tree:** the shell's `INameSpaceTreeControl` (This PC, Network, Libraries, OneDrive, the Recycle Bin), hosted in the left pane through Avalonia's `NativeControlHost`, with Encspect's own tree on the other platforms. An item without a file system path is browsed, not analyzed; the control's theme follows the system's.
+- **File-type icons in the file list,** from the system: the Windows shell's, macOS's workspace icons and the freedesktop icon theme on Linux.
+- **The Windows 11 look:** the Mica or acrylic window backdrop (Avalonia's transparency levels) and controls styled like WinUI's, and macOS's vibrancy where the platform offers it. Whether a managed theme library may be used for the controls is the lead's decision when the item starts.
+
+### A shorter development page
+
+- **What:** [development.md](../development.md), about 2,100 lines today, trimmed to what a reader outside the repository needs: what Encspect can and cannot do, and briefly why.
+- **What moves:** internal decisions and build history go to the private repository.
+- **When:** as Encspect approaches its final version.
 
 ## Not planned
 

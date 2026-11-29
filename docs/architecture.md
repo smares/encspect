@@ -348,6 +348,7 @@ Nobody reads the code line by line, so correctness comes from automated checks t
    - The fuzzer fails on `parse.failed` and on children that could not be built, as on an escaping exception.
 6. **Spec references in the code:** each parsed field cites the spec section it implements.
 7. **Independent review:** every implementation pull request, before it merges, and each milestone get a separate review agent that has the diff and the spec without the author's conclusions; its findings are fixed first and recorded in the pull request.
+   - A milestone's review runs two more passes, each by an agent that wrote none of what it checks: a **claims audit** (every claim of the milestone's pull request descriptions, of `docs/`, the README and the topic articles, checked against the code, tests and fixtures; a claim without backing is a finding) and a **catch-all audit** (every default and allow-list that takes what nothing names: the `rest` shard, CI scoping, the cross-checks' tables of explained differences, the tests' exclusion and exception lists and the routes' fallbacks, each checked for whether it is still needed and as narrow as it can be, with a mechanical guard proposed where one is cheap).
 
 - The per-format fixtures, tools and their pinned versions are in [development.md, "Fixtures and cross-checks"](development.md#fixtures-and-cross-checks).
 - Nothing merges with a red pipeline. Work is pushed to its own branch, never to main directly.
