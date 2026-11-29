@@ -116,6 +116,20 @@ Each license was read from its own text on 2026-11-07, as noted. This is a readi
   - TS 26.401 "describes the detailed mapping from an MPEG-4 bitstream containing Enhanced aacPlus coded audio to PCM sample output", and says the codec "is based on the AAC, SBR and Parametric Stereo coding tools defined in the MPEG-4 Audio standard", to which it refers.
   - TS 26.402 covers only "the error concealment algorithm, SBR parameter downmix and output resampling", with ISO/IEC 14496-3 as its normative reference.
 
+### USAC: encoders and what their files show
+
+- **Fraunhofer's encoder:** Fraunhofer's xHE-AAC encoder (MPEG-D USAC with MPEG-D DRC) is published in AOSP's `platform/external/aac` (`xhe-aac/`, under the license of fdk-aac), and fdk-aac `v3.0.0` (github.com/mstorsjo/fdk-aac) ships it as `libfdk-xhe-aac`. `fdk_tool.py` builds `v3.0.0` from its tag's commit with a front end: AOSP's example encoder (`xhe-aac-enc`, LOAS output) where the release carries it, or the fdkaac 2.0.3 patch shared on Hydrogenaudio (`-p 42`, VBR `-m 0` to `6`, `--xhe-loudness-mode 0` to `2`), pinned by SHA-256 and kept private unless its license is clear. It runs as a black box over its modes; no one who writes the USAC decoder reads its source.
+- **libxaac's encoder** (Apache 2.0; USAC at 64 and 96 kbps only, as its README says) is a second, independent encoder for fixtures.
+- **What the files show the parsers:** the Hydrogenaudio patch's first versions wrote sync samples (`stss`) and AudioPreRoll groups (`sbgp` and `sgpd` of type `prol`) that disagree with `usacIndependencyFlag`, as MediaInfo reported in the thread "fdkaac encoder with xhe-aac support"; the MP4 parser gains findings for that disagreement (ISO/IEC 14496-12 8.6.2 and 8.9, and ISO/IEC 23003-3's AudioPreRoll), with hand-built fixtures.
+- **Loudness mode 1:** the stream's program loudness is the value given on the command line (default -23 LUFS), not a measurement; the loudness measured from the decoded audio stands beside it as a figure, without a verdict.
+
+### OxideAV
+
+- When a format's decoder starts, the OxideAV project ([github.com/OxideAV](https://github.com/OxideAV), MIT, written from the specifications under a clean-room rule stricter than this project's) is checked for a crate of the format.
+- Its notes' measurements against other decoders are input for the design, and its decoder can serve as one more black-box cross-check.
+- Agreement with it is weak evidence, since it is also written with Claude and can share a misreading; a disagreement points to a passage to reread.
+- Code that follows it closely carries its MIT notice.
+
 ### The clean room
 
 - **WMA:** [wma-standard-format.md](wma-standard-format.md), [wma-pro-format.md](wma-pro-format.md) and [wma-voice-format.md](wma-voice-format.md) describe the syntax to the end of the coefficients. They say so: "No audio is rebuilt, so the dequantization, the noise generator, the line spectral pair curve, the transform and the windows are left out".

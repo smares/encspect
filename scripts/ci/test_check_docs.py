@@ -37,40 +37,43 @@ class UnlinkedReferenceTests(unittest.TestCase):
         self.assertEqual(found(text), [])
 
 
-PLAN = """### 0.9: Example
+PLAN = """## Milestones
 
-**Status:** in progress: items 1 to 2 and 4 are done; 3 is in review.
+- **Status:** an introduction, not an item.
 
-1. **First** (the lead, 2026-01-01; done, 2026-01-02, #1): text.
-2. **Second** (done, 2026-01-03; from the [survey](#survey)): text.
-   - **A sub-item** (done): not counted.
-3. **Third** (the lead, 2026-01-04): text.
-4. **Fourth** (the lead, 2026-01-05; done, 2026-01-06): text.
+### 0.9: Example
 
-### 1.0: Later
+1. **First:** Done (#1, #2). Text.
+2. **Second:** an item with parts.
+   - **A part:** In progress. Text.
+   - **Another part:** Planned, with 1.0. Text.
+3. **Third:** Next. Text.
 
-**Status:** planned.
+## Not planned
 
-1. **Planned** (the lead): text.
+- **Parked:** text. **Trigger:** a file.
+- **Out:** text. **Reason:** another domain.
+  - a sub-entry, not checked.
 """
 
 
 class PlanStatusTests(unittest.TestCase):
-    def test_a_status_line_that_names_the_done_items_passes(self):
-        self.assertEqual(check_docs.stale_statuses(PLAN), [])
+    def test_items_with_a_status_or_parts_pass(self):
+        self.assertEqual(check_docs.plan_statuses(PLAN), [])
 
-    def test_an_item_marked_done_but_not_named_is_found(self):
-        stale = PLAN.replace("items 1 to 2 and 4 are done", "items 1 to 2 are done")
-        self.assertEqual([line for line, _ in check_docs.stale_statuses(stale)], [3])
-        self.assertIn("done but not named: [4]", check_docs.stale_statuses(stale)[0][1])
+    def test_an_item_without_a_status_is_found(self):
+        stale = PLAN.replace("3. **Third:** Next. Text.", "3. **Third:** text.")
+        self.assertEqual([line for line, _ in check_docs.plan_statuses(stale)], [11])
+        self.assertIn("'Third' has no status", check_docs.plan_statuses(stale)[0][1])
 
-    def test_an_item_named_but_not_marked_done_is_found(self):
-        stale = PLAN.replace("items 1 to 2 and 4 are done", "items 1 to 4 are done")
-        self.assertIn("named but not done: [3]", check_docs.stale_statuses(stale)[0][1])
+    def test_done_without_a_pull_request_and_old_markers_are_found(self):
+        self.assertEqual(len(check_docs.plan_statuses(PLAN.replace("Done (#1, #2).", "Done."))), 1)
+        self.assertEqual(len(check_docs.plan_statuses(PLAN.replace("Done (#1, #2).", "(done, 2026-01-02, #1):"))), 1)
+        self.assertEqual(len(check_docs.plan_statuses(PLAN.replace("In progress.", "Built."))), 1)
 
-    def test_lists_with_commas_ranges_and_and_are_read(self):
-        self.assertEqual(check_docs.numbers("1 to 5, 7 and 16"), {1, 2, 3, 4, 5, 7, 16})
-        self.assertEqual(check_docs.numbers("1 to 12 and 16 to 18"), set(range(1, 13)) | {16, 17, 18})
+    def test_an_entry_under_not_planned_without_a_trigger_is_found(self):
+        stale = PLAN.replace(" **Trigger:** a file.", "")
+        self.assertEqual([line for line, _ in check_docs.plan_statuses(stale)], [15])
 
 
 if __name__ == "__main__":

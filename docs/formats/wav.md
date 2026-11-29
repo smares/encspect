@@ -172,6 +172,7 @@ The codec parser `pcm-samples` (`PcmCodecParser`, in this project) reads PCM sam
 
 ## What is not covered
 
+- Decoding of the ADPCM codings and GSM 6.10 (Microsoft ADPCM, IMA ADPCM, GSM 6.10 and the codings of the same kind the parsers name), in WAV and AIFF alike: planned, as decoders from their published descriptions, with files FFmpeg writes.
 - The sub-chunks of `sxml`, the XML of the Audio Definition Model (its IDs against `chna`) and `ubxt`.
 - IEC 61937 bursts of ATRAC, WMA Professional, MAT and the other codings that have no codec parser here (the stream is named and sized, not analyzed), bursts under the `-0cea-` sub-format GUIDs of Microsoft's list, and bursts in samples that are not 16-bit stereo (24-bit carriers, HBR formats over several channels).
 - The `CHAN`-style channel descriptions of other containers, and the contents of `levl`, `link`, `dbmd`, `qlty` and `r64m`.

@@ -1,6 +1,6 @@
 # lossyWAV and lossyFLAC: the marker and the low bits per span
 
-Status: signed off by the project lead on 2026-11-08, after its independent review and fix review. The lead resumed the work on 2026-11-08 from the paused text of the plan ([Paused and on hold](../plan.md#paused-and-on-hold)). Every claim here was checked against files lossyWAV wrote. The lead's decisions are under [The lead's decisions](#the-leads-decisions); where the text below names a decision, it is that one.
+Status: signed off by the project lead on 2026-11-08, after its independent review and fix review. The lead resumed the work on 2026-11-08 from the paused text of the plan ([history.md](../history.md#phases-and-gates)). Every claim here was checked against files lossyWAV wrote. The lead's decisions are under [The lead's decisions](#the-leads-decisions); where the text below names a decision, it is that one.
 
 ## Scope
 
