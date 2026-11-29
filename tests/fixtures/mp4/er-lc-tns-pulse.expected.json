@@ -1,6 +1,6 @@
 {
  "description": "ER AAC LC, mono, no resilience tool: TNS data (its flag with the other side information and its coefficients after the other categories) and pulse data (with the side information) in alternate blocks.",
- "length": 4788,
+ "length": 5301,
  "format": "MP4",
  "boxes": [
   [
@@ -111,7 +111,7 @@
   [
    "mdat",
    617,
-   4171
+   4684
   ]
  ],
  "streams": [
@@ -130,27 +130,27 @@
  "units": [
   [
    625,
-   696
+   782
   ],
   [
-   1321,
-   691
+   1407,
+   777
   ],
   [
-   2012,
-   698
+   2184,
+   783
   ],
   [
-   2710,
-   692
+   2967,
+   777
   ],
   [
-   3402,
-   695
+   3744,
+   781
   ],
   [
-   4097,
-   691
+   4525,
+   776
   ]
  ],
  "fields": {
@@ -167,17 +167,19 @@
   "MP4/mdat/Track 1 Samples/AAC/Statistics/Codebooks/Codebook 6": "12 bands (4.3%)",
   "MP4/mdat/Track 1 Samples/AAC/Statistics/Codebooks/Codebook 7": "12 bands (4.3%)",
   "MP4/mdat/Track 1 Samples/AAC/Statistics/Codebooks/Codebook 8": "12 bands (4.3%)",
-  "MP4/mdat/Track 1 Samples/AAC/Statistics/Codebooks/Codebook 9": "12 bands (4.3%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Codebooks/Codebook 9": "36 bands (12.8%)",
   "MP4/mdat/Track 1 Samples/AAC/Statistics/Codebooks/Codebook 10": "12 bands (4.3%)",
   "MP4/mdat/Track 1 Samples/AAC/Statistics/Codebooks/Codebook 11": "120 bands (42.6%)",
-  "MP4/mdat/Track 1 Samples/AAC/Statistics/Codebooks/Codebook 13": "24 bands (8.5%)",
   "MP4/mdat/Track 1 Samples/AAC/Statistics/Pulse Data": "3 channel streams (50.0%)"
  },
  "findings": [],
  "crosscheck": {
-  "ffprobe": false,
+  "ffprobe": true,
   "mp4box": true,
+  "decode": true,
   "faad": null,
-  "skip": {}
+  "skip": {
+   "faad": "faad2 reads ER AAC LC, LTP and LD in no MP4 file here (its -i output names them, but its decoder is not fed the file); ffmpeg decodes the types without the tools."
+  }
  }
 }

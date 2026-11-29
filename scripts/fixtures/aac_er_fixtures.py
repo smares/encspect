@@ -17,6 +17,9 @@ MODES = {1: ("Mono", ["front center"]), 2: ("Stereo", ["front left", "front righ
 WINDOWS = ["Only Long", "Long Start", "Eight Short", "Long Stop"]
 
 BOOKS = [(11, 3), (1, 2), (2, 2), (3, 2), (4, 2), (5, 2), (6, 2), (7, 2), (8, 2), (9, 2), (10, 2), (11, 4), (0, 3), (13, 4), (11, 15)]
+# The same without noise substitution, whose random values differ from decoder to decoder, for the files that FFmpeg's decoder is compared on.
+BOOKS_QUIET = [(11, 3), (1, 2), (2, 2), (3, 2), (4, 2), (5, 2), (6, 2), (7, 2), (8, 2), (9, 2), (10, 2), (11, 4), (0, 3), (9, 4), (11, 15)]
+SHORT_QUIET = [[(11, 2), (5, 3), (1, 4), (0, 3)], [(9, 4), (3, 4), (5, 4)], [(10, 3), (7, 4), (2, 5)]]
 SHORT = [[(11, 2), (5, 3), (1, 4), (0, 3)], [(9, 4), (3, 4), (13, 4)], [(10, 3), (7, 4), (2, 5)]]
 # One band each of codebook 11 and every virtual codebook, as the section resilience codes them.
 VIRTUAL = [(1, 3), (2, 2), (11, 1)] + [(book, 1) for book in range(16, 32)] + [(9, 3), (5, 4), (7, 4), (0, 2), (13, 3), (10, 4)]
@@ -58,7 +61,7 @@ def fit(sections, bands):
     return out
 
 
-def er_channel(config, sequence, shape, sections, groups=(1,), gain=100, seed=0, steps=None, bands=None, **options):
+def er_channel(config, sequence, shape, sections, groups=(1,), gain=80, seed=0, steps=None, bands=None, **options):
     """An ErIcs whose bands of codebooks 1 to 11 and 16 to 31 hold patterns and whose scalefactors vary around the global gain."""
     offsets = E.long_bands(config.index, config.frame) if sequence != M.EIGHT_SHORT else M.bands(config.index, sequence, config.frame == 960)
     limit = min(len(offsets) - 1, bands) if bands else len(offsets) - 1
@@ -96,7 +99,7 @@ def window_fields(streams, config):
     return fields
 
 
-def mp4(name, description, config, blocks, streams, findings=(), ffprobe=False, skip=None, extra_fields=None, samples=None):
+def mp4(name, description, config, blocks, streams, findings=(), ffprobe=True, skip=None, extra_fields=None, samples=None, decode=None, ffmpeg=False):
     mode, layout = MODES[config.channel_configuration]
     fields = {ASC_PATH + "/Audio Object Type": f"{config.object_type} ({TYPE_NAMES[config.object_type]})", ASC_PATH + "/Error Protection Config": str(config.ep)}
     if config.extension:
@@ -108,7 +111,13 @@ def mp4(name, description, config, blocks, streams, findings=(), ffprobe=False, 
     fields.update(extra_fields or {})
     count = len(blocks)
     entry = stream(TYPE_NAMES[config.object_type], config.rate, len(layout), mode, samples if samples is not None else count * config.frame, vbr=True, layout=layout)
-    crosscheck = {"ffprobe": ffprobe, "mp4box": True, "faad": None, "skip": dict(skip or {})}
+    skip = dict(skip or {})
+    if decode is None and not ffmpeg:
+        decode = NO_TOOLS
+    if decode is not None:
+        skip["decode"] = decode
+    skip.setdefault("faad", FAAD_SKIP)
+    crosscheck = {"ffprobe": ffprobe, "mp4box": True, "decode": decode is None, "faad": None, "skip": skip}
     return ("mp4",) + mp4_only(name, description, config.asc(), config.rate, len(layout), blocks, [config.frame] * count, [entry], fields, findings, crosscheck)
 
 
@@ -117,7 +126,7 @@ def mono(config, count, sections, short_sections=None, steps=None, ltp=False, **
     shapes; with ltp, long-term prediction in every other block (ER AAC LD repeats the lag in every fourth)."""
     sequences = [(M.ONLY_LONG, 0), (M.ONLY_LONG, 1), (M.ONLY_LONG, 0), (M.ONLY_LONG, 1)]
     if short_sections and config.object_type != 23:
-        sequences = [(M.ONLY_LONG, 1), (M.LONG_START, 1), (M.EIGHT_SHORT, 0), (M.EIGHT_SHORT, 1), (M.LONG_STOP, 0), (M.ONLY_LONG, 1)]
+        sequences = [(M.ONLY_LONG, 0), (M.LONG_START, 1), (M.EIGHT_SHORT, 0), (M.EIGHT_SHORT, 1), (M.LONG_STOP, 0), (M.ONLY_LONG, 1)]
     kinds = config.elements()
     streams = []
     blocks = []
@@ -141,7 +150,7 @@ def pair(config, count, first_sections, second_sections, short_sections=None, st
     kinds = config.elements()
     sequences = [(M.ONLY_LONG, 1), (M.ONLY_LONG, 0), (M.ONLY_LONG, 1), (M.ONLY_LONG, 0)]
     if short_sections and config.object_type != 23:
-        sequences = [(M.ONLY_LONG, 1), (M.LONG_START, 1), (M.EIGHT_SHORT, 0), (M.EIGHT_SHORT, 1), (M.LONG_STOP, 0), (M.ONLY_LONG, 1)]
+        sequences = [(M.ONLY_LONG, 0), (M.LONG_START, 1), (M.EIGHT_SHORT, 0), (M.EIGHT_SHORT, 1), (M.LONG_STOP, 0), (M.ONLY_LONG, 1)]
     streams = []
     blocks = []
     for i in range(count):
@@ -168,13 +177,18 @@ def pair(config, count, first_sections, second_sections, short_sections=None, st
     return blocks, streams
 
 
+FAAD_SKIP = "faad2 reads ER AAC LC, LTP and LD in no MP4 file here (its -i output names them, but its decoder is not fed the file); ffmpeg decodes the types without the tools."
+NO_TOOLS = "ffmpeg 6.1.1's decoder refuses the resilience tools of the file and ER AAC LTP (object type 19 is \"not implemented\"), and where it decodes long-term prediction in ER AAC LD its output differs from the analyzer's (crosscheck_aac_pcm.py, DIFFERENCES); the analyzer's output equals the ISO/IEC 14496-26 reference waveforms of the same tools."
+DECODES_480 = "ffmpeg 6.1.1's decoder decodes frames of 480 samples of ER AAC LD far from the ISO/IEC 14496-26 reference waveform of er_ad1100np_22 (an RMS of 6,891 LSB of 16 bits), where the analyzer's output is within 0.0014, so it is no reference for them."
+
+
 # --- The fixtures -------------------------------------------------------------------------------------
 
 def lc_plain():
     config = E.Config(17, 22050, 1, extension=False)
-    blocks, streams = mono(config, 12, [BOOKS], SHORT)
+    blocks, streams = mono(config, 12, [BOOKS_QUIET], SHORT_QUIET)
     return mp4("er-lc-plain", "ER AAC LC (object type 17) with extensionFlag 0, so with no resilience tool: mono at 22050 Hz, twelve blocks of every window sequence, with every Huffman "
-               "codebook and noise substitution, in the order of the error sensitivity categories (the TNS data after the other side information, none here).", config, blocks, streams)
+               "codebook and noise substitution, in the order of the error sensitivity categories (the TNS data after the other side information, none here).", config, blocks, streams, ffmpeg=True)
 
 
 def lc_tns_pulse():
@@ -185,11 +199,11 @@ def lc_tns_pulse():
     for i in range(6):
         resolution, compress = 1 - (i % 2), i % 2
         tns = [[(18, 8, i % 2, compress, resolution, [(j * 3 + i) % (1 << (3 + resolution - compress)) for j in range(8)])]]
-        ics = er_channel(config, M.ONLY_LONG, 1, [BOOKS], seed=i, tns=tns, pulse=(4, [(3, 5), (6, 2)]) if i % 2 == 0 else None)
+        ics = er_channel(config, M.ONLY_LONG, 1, [BOOKS_QUIET], seed=i, tns=tns, pulse=(4, [(3, 5), (6, 2)]) if i % 2 == 0 else None)
         streams.append(ics)
         blocks.append(E.raw_data_block(config, [M.Element(kinds[0], ics=ics)]))
     return mp4("er-lc-tns-pulse", "ER AAC LC, mono, no resilience tool: TNS data (its flag with the other side information and its coefficients after the other categories) and pulse "
-               "data (with the side information) in alternate blocks.", config, blocks, streams, extra_fields={f"{STATS}/Pulse Data": share(3, 6, "channel stream")})
+               "data (with the side information) in alternate blocks.", config, blocks, streams, extra_fields={f"{STATS}/Pulse Data": share(3, 6, "channel stream")}, ffmpeg=True)
 
 
 def lc_virtual():
@@ -237,7 +251,7 @@ def ltp_mono():
                config, blocks, streams)
 
 
-def ld(name, description, rate, frame, channels=1, tools=(False, False, False), ltp=True, count=10, **extra):
+def ld(name, description, rate, frame, channels=1, tools=(False, False, False), ltp=True, count=10, ffmpeg=False, decode=None, **extra):
     config = E.Config(23, rate, channels, frame, *tools, extension=extra.pop("extension", None))
     if channels == 2:
         first = [(1, 3), (11, 1), (2, 2), (5, 3), (9, 3), (0, 2), (13, 3), (7, 4), (10, 3)] if not tools[0] else [(1, 3), (11, 1), (20, 1), (2, 2), (5, 3), (9, 3), (0, 2), (13, 3), (7, 4), (10, 3)]
@@ -245,14 +259,18 @@ def ld(name, description, rate, frame, channels=1, tools=(False, False, False), 
         blocks, streams = pair(config, count, [first], [second], ltp=ltp, **extra)
     else:
         sections = [VIRTUAL[:2] + VIRTUAL[2:8] + [(9, 3), (5, 4), (7, 4), (0, 2), (13, 3), (10, 4)]] if tools[0] else [BOOKS]
-        blocks, streams = mono(config, count, sections, steps=spread if tools[1] else None, ltp=ltp)
-    return mp4(name, description, config, blocks, streams)
+        blocks, streams = mono(config, count, [BOOKS_QUIET] if ffmpeg else sections, steps=spread if tools[1] else None, ltp=ltp)
+    return mp4(name, description, config, blocks, streams, ffmpeg=ffmpeg, decode=decode)
 
 
 def ld_fixtures():
     return [
         ld("er-ld-512-plain", "ER AAC LD (object type 23) with no resilience tool, mono at 48000 Hz and 512 lines: no block switching, the window shapes sine and low overlap in "
            "turn, noise substitution, and long-term prediction with ltp_lag_update (a 10-bit lag, or the last one repeated).", 48000, 512, extension=False),
+        ld("er-ld-512-no-prediction", "ER AAC LD with no resilience tool and no long-term prediction, mono at 48000 Hz and 512 lines, whose output FFmpeg's decoder decodes too.", 48000, 512, ltp=False,
+           extension=False, ffmpeg=True),
+        ld("er-ld-480-no-prediction", "ER AAC LD with no resilience tool and no long-term prediction, mono at 32000 Hz and 480 lines.", 32000, 480,
+           ltp=False, extension=False, decode=DECODES_480),
         ld("er-ld-512-all-tools", "ER AAC LD with all three tools, mono at 44100 Hz and 512 lines.", 44100, 512, 1, (True, True, True)),
         ld("er-ld-512-pair-all-tools", "ER AAC LD with all three tools, a channel pair with a common window at 44100 Hz and 512 lines, long-term prediction in both channels.",
            44100, 512, 2, (True, True, True)),
@@ -291,13 +309,13 @@ def lc_extension_payload():
     streams = []
     blocks = []
     for i in range(6):
-        ics = er_channel(config, M.ONLY_LONG, i % 2, [BOOKS], seed=i)
+        ics = er_channel(config, M.ONLY_LONG, i % 2, [BOOKS_QUIET], seed=i)
         streams.append(ics)
         # An extension payload of EXT_FILL_DATA after the element: cnt bytes of type 1, the fill nibble and cnt - 1 fill bytes of 0xA5 (Table 4.57).
         payload = [(1, 4), (0, 4)] + [(0xA5, 8)] * (3 + i)
         blocks.append(E.raw_data_block(config, [M.Element(kinds[0], ics=ics)], payload=payload))
     return mp4("er-lc-extension-payload", "ER AAC LC with an extension payload (EXT_FILL_DATA) after the channel element, which er_raw_data_block reads from the bytes the access unit has "
-               "left (Table 4.19).", config, blocks, streams)
+               "left (Table 4.19).", config, blocks, streams, ffmpeg=True)
 
 
 def ep_config(number):
@@ -306,7 +324,8 @@ def ep_config(number):
     blocks = [bytes([(7 * i + j) % 251 for j in range(30 + i)]) for i in range(6)]
     # epConfig 2 and 3 add the ErrorProtectionSpecificConfig, which is not read: the configuration is shown up to epConfig.
     return mp4(f"er-ld-epconfig-{number}", f"ER AAC LD with epConfig {number}: the error protection tool (1.8) is not analyzed and the access units are not read.", config, blocks, [],
-               findings=[["aac.error-protection-not-analyzed", "The ErrorProtectionSpecificConfig is not analyzed"]] if number >= 2 else [])
+               findings=[["aac.error-protection-not-analyzed", "The ErrorProtectionSpecificConfig is not analyzed"]] if number >= 2 else [],
+               decode="The analyzer does not decode epConfig 1 to 3 (decode.not-possible), and the blocks are not an access unit's syntax.")
 
 
 def damaged(name, description, config, damage, findings, pairs=False, sections=None):
@@ -323,7 +342,7 @@ def damaged(name, description, config, damage, findings, pairs=False, sections=N
         blocks.append(E.raw_data_block(config, [M.Element(kinds[0], ics=ics)], damage=damage if i == 2 else None))
         if i != 2:
             streams.append(ics)
-    return mp4(name, description, config, blocks, streams, findings=findings)
+    return mp4(name, description, config, blocks, streams, findings=findings, decode="The file holds a block that breaks the syntax on purpose, which FFmpeg's decoder does not read either, and the tools are its own.")
 
 
 def damaged_fixtures():

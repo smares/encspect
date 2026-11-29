@@ -138,6 +138,38 @@ LIBXAAC_DIFFERENCES = {
     "loud-pulse-tns.aac": (LIBXAAC_TNS + "; block 3 holds filters, blocks 1 and 4 hold the overlap of filters (the pulses are applied alike; block 0, whose filters also differ, is left out with the first block)", [1, 3, 4], 165),
 }
 
+# The error resilient files libxaac's test decoder is held to (docs/design/aac-main-ltp-er.md, "The cross-checks"): None where it decodes the file, else why it does not. libxaac applies RVLC
+# only in ER AAC LD and ELD (its ixheaacd_channel.c reads the scalefactors of ER AAC LC as Huffman codes) and refuses ER AAC LTP (object type 19) and epConfig 1 to 3.
+LIBXAAC_ER_NO_RVLC = "libxaac reads the scalefactors of ER AAC LC with Huffman codes also where aacScalefactorDataResilienceFlag is set (ixheaacd_channel.c applies RVLC to ER AAC LD and ELD only)"
+LIBXAAC_ER_NO_LTP = "libxaac refuses ER AAC LTP (object type 19) at initialization"
+LIBXAAC_ER_FIRST_BLOCK = set()
+# Where libxaac's test decoder differs from the analyzer on an error resilient file otherwise, with the reason and the largest difference in LSB of 16 bits it is expected not to pass.
+LIBXAAC_ER_DIFFERENCES = {
+    "er-lc-tns-pulse.m4a": ("libxaac's 16-bit path for TNS filters in one channel (ixheaacd_tns_decode_coef, ixheaacd_tns_parcor_lpc_convert and ixheaacd_tns_ar_filter in ixheaacd_pns_js_thumb.c): "
+                            "the filter's coefficients are 16 bits, and the all-pole filter of order 8 amplifies their rounding, where the analyzer filters with the standard's real values", 40),
+}
+LIBXAAC_ER = {
+    "er-lc-plain.m4a": None,
+    "er-lc-tns-pulse.m4a": None,
+    "er-lc-virtual-codebooks.m4a": None,
+    "er-lc-rvlc.m4a": LIBXAAC_ER_NO_RVLC,
+    "er-lc-hcr.m4a": None,
+    "er-lc-pair-all-tools.m4a": LIBXAAC_ER_NO_RVLC,
+    "er-lc-extension-payload.m4a": None,
+    "er-ltp-mono.m4a": LIBXAAC_ER_NO_LTP,
+    "er-ltp-pair-all-tools.m4a": LIBXAAC_ER_NO_LTP,
+    "er-ld-512-plain.m4a": None,
+    "er-ld-512-no-prediction.m4a": None,
+    "er-ld-512-all-tools.m4a": None,
+    "er-ld-512-pair-all-tools.m4a": None,
+    "er-ld-512-hcr.m4a": None,
+    "er-ld-480-plain.m4a": None,
+    "er-ld-480-no-prediction.m4a": None,
+    "er-ld-480-all-tools.m4a": None,
+    "er-ld-480-rvlc.m4a": None,
+    "er-ld-51.m4a": None,
+}
+
 # Each entry says what differs: "positions", positions that only one of the two decodes (a block the analyzer refuses, or one FFmpeg refuses), and the samples the two share then
 # differ too, since FFmpeg reads such a block its own way.
 # Files whose output FFmpeg's decoder differs from the analyzer's, with the reason. The analyzer follows libxaac (docs/design/lossy-decoders.md, decision 1); the differences are
@@ -162,6 +194,12 @@ DIFFERENCES = {
     "window-sequences-invalid.aac": ("samples", "five windows whose slopes do not match those of the window before: FFmpeg windows those transitions differently, in the blocks that hold them and the "
                                                 "block after (a copy of the file 1,000 times as loud differs from FFmpeg's by up to 0.02 of full scale there and from libxaac's by 1 LSB at the most, so the analyzer follows libxaac; "
                                                 "this file's own peak, -88 dBFS, is 1.3 LSB of 16 bits, too quiet for libxaac's output to show it)"),
+    "er-ld-512-plain.m4a": ("samples", "long-term prediction in ER AAC LD (the file's long blocks use it): FFmpeg 6.1.1's output differs from the analyzer's by up to 2.3 x 10^-6 of full scale, "
+                                      "where the analyzer's output equals the ISO/IEC 14496-26 reference waveforms of ER AAC LD streams with long-term prediction (er_ad1000_22: RMS 0.006 LSB of 16 bits)"),
+    "er-ld-480-plain.m4a": ("samples", "frames of 480 samples of ER AAC LD, which FFmpeg 6.1.1 decodes far from the ISO/IEC 14496-26 reference waveform of er_ad1100np_22 (an RMS of 6,891 LSB of 16 bits, where the "
+                                      "analyzer's output is within 0.0014 LSB): the file's own differences are of the same cause, and it uses long-term prediction as well"),
+    "er-ld-480-no-prediction.m4a": ("samples", "frames of 480 samples of ER AAC LD, which FFmpeg 6.1.1 decodes far from the ISO/IEC 14496-26 reference waveform of er_ad1100np_22 (an RMS of 6,891 LSB of 16 bits, where "
+                                               "the analyzer's output is within 0.0014 LSB)"),
     "sbr-in-one-block.aac": ("samples", "a raw data block with SBR data in a stream whose first block holds none, so that it stays AAC LC: FFmpeg reads the SBR data and its output differs in that block and the next "
                                         "by up to 0.06 of full scale, where the analyzer decodes the core (the first block decides, aac.sbr-data-sparse)"),
     "sbr-in-three-blocks.aac": ("samples", "raw data blocks with SBR data in a stream whose first block holds none, so that it stays AAC LC: FFmpeg reads the SBR data of the first of them (its output differs in that block and the next), where the analyzer decodes the core "
@@ -173,7 +211,8 @@ DIFFERENCES = {
 
 
 def default_files():
-    return sorted(p for p in (FIXTURES / "aac").rglob("*") if p.suffix in EXTENSIONS)
+    # The hand-built error resilient files (aac_er_fixtures.py) are MP4 files of tests/fixtures/mp4, whose names start with "er-".
+    return sorted([p for p in (FIXTURES / "aac").rglob("*") if p.suffix in EXTENSIONS] + [p for p in (FIXTURES / "mp4").glob("er-*") if p.suffix in EXTENSIONS])
 
 
 def decode_ffmpeg(ffmpeg, path):
@@ -258,6 +297,55 @@ def libxaac_difference(mine, values, channels, lag, first=0):
     return sorted(blocks), largest
 
 
+def er_inputs(path, base):
+    """What xaacdec's MP4 mode reads for an MP4 file of one error resilient track: the AudioSpecificConfig followed by the access units, and the metadata file that lists their sizes
+    (xaacdec takes no ADTS for these types, which have no ADTS form). The boxes are walked here, not by the analyzer."""
+    data = path.read_bytes()
+
+    def children(start, end):
+        at = start
+        while at + 8 <= end:
+            size = int.from_bytes(data[at:at + 4], "big")
+            yield data[at + 4:at + 8].decode("latin-1"), at + 8, at + size
+            at += size
+
+    def find(start, end, names):
+        for name, a, b in children(start, end):
+            if name == names[0]:
+                return (a, b) if len(names) == 1 else find(a, b, names[1:])
+        raise SystemExit(f"{path}: no {names[0]} box")
+
+    start, end = find(0, len(data), ["moov", "trak", "mdia", "minf", "stbl"])
+    tables = {name: (a, b) for name, a, b in children(start, end)}
+    esds = data[tables["stsd"][0] + 8:tables["stsd"][1]]
+    marker = esds.index(b"\x05", esds.index(b"\x04"))
+    length = esds[marker + 1] if esds[marker + 1] < 0x80 else esds[marker + 4]
+    body = marker + 5 if esds[marker + 1] >= 0x80 else marker + 2
+    config = esds[body:body + length]
+    at = tables["stsz"][0]
+    count = int.from_bytes(data[at + 8:at + 12], "big")
+    sizes = [int.from_bytes(data[at + 12 + 4 * i:at + 16 + 4 * i], "big") for i in range(count)]
+    at = tables["stsc"][0]
+    runs = [tuple(int.from_bytes(data[at + 8 + 12 * i + 4 * j:at + 12 + 12 * i + 4 * j], "big") for j in range(3)) for i in range(int.from_bytes(data[at + 4:at + 8], "big"))]
+    at = tables["stco"][0]
+    offsets = [int.from_bytes(data[at + 8 + 4 * i:at + 12 + 4 * i], "big") for i in range(int.from_bytes(data[at + 4:at + 8], "big"))]
+    out = bytearray(config)
+    index = 0
+    for chunk, offset in enumerate(offsets):
+        per = [r for r in runs if r[0] <= chunk + 1][-1][1]
+        for _ in range(per):
+            if index >= count:
+                break
+            out += data[offset:offset + sizes[index]]
+            offset += sizes[index]
+            index += 1
+    raw = base / "xaac-er.raw"
+    raw.write_bytes(bytes(out))
+    meta = base / "xaac-er.meta"
+    meta.write_text(f"-dec_info_init:{len(config)}\n-g_track_count:1\n-ia_mp4_stsz_entries:{count}\n" + "".join(f"-ia_mp4_stsz_size:{z}\n" for z in sizes))
+    return raw, meta
+
+
 def compare(manifest, reference_file, channels, start, extra=(), fmt="float32", exclude_first=False):
     output = subprocess.run([sys.executable, str(HERE / "compare_pcm.py"), str(manifest), "--reference", str(reference_file), "--reference-format", fmt, "--reference-channels",
                              str(channels), "--reference-first-position", str(start), *(["--exclude", f"0:{FIRST_BLOCK}"] if exclude_first else []), "--json", *extra], capture_output=True, text=True)
@@ -310,6 +398,45 @@ def main(argv=None):
             mine.frombytes((dump / stream["pcm"]).read_bytes())
             problems = []
             note = ""
+            if xaac is not None and path.name in LIBXAAC_ER:
+                # The error resilient files go to xaacdec's MP4 mode, whatever FFmpeg does with them; the ones it cannot decode are listed in LIBXAAC_ER with the reason.
+                reason = LIBXAAC_ER[path.name]
+                raw, meta = er_inputs(path, base)
+                wav = base / "xaac.wav"
+                wav.unlink(missing_ok=True)
+                done = subprocess.run([str(xaac), f"-ifile:{raw}", f"-imeta:{meta}", f"-ofile:{wav}", "-mp4:1", "-pcmsz:16", "-peak_limiter_off:1"], capture_output=True)
+                values = read_wav(wav) if done.returncode == 0 and wav.exists() else None
+                if reason is not None:
+                    if values is None or len(values) == 0:
+                        print(f"ok   {path.name} (libxaac decodes nothing: {reason})")
+                    else:
+                        failed += 1
+                        print(f"FAIL {path.name}: listed in LIBXAAC_ER as undecoded by libxaac, but it decodes it")
+                elif values is None or len(values) == 0:
+                    failed += 1
+                    print(f"FAIL {path.name}: libxaac decodes nothing")
+                else:
+                    pcm = base / "xaac.pcm"
+                    pcm.write_bytes(values.tobytes())
+                    lag = find_start([v * 32768.0 for v in mine], [float(v) for v in values], channels, (220, 0, 1024, 2112))
+                    outcome2, found2 = compare(manifest, pcm, channels, lag, ["--skip-full-scale", "--max-lsb", str(LIBXAAC_MAX_LSB), "--rms-lsb", "1"], fmt="int16",
+                                               exclude_first=path.name in LIBXAAC_ER_FIRST_BLOCK)
+                    if path.name in LIBXAAC_ER_DIFFERENCES:
+                        reason, expected_largest = LIBXAAC_ER_DIFFERENCES[path.name]
+                        blocks, largest = libxaac_difference(mine, values, channels, lag, 0)
+                        if not found2:
+                            failed += 1
+                            print(f"FAIL {path.name}: listed in LIBXAAC_ER_DIFFERENCES, but libxaac agrees")
+                        elif largest > expected_largest:
+                            failed += 1
+                            print(f"FAIL {path.name}: libxaac differs by {largest} LSB, more than the {expected_largest} the entry says")
+                        else:
+                            print(f"ok   {path.name} (libxaac differs in blocks {blocks} by {largest} LSB at the most: {reason})")
+                    elif found2:
+                        failed += 1
+                        print(f"FAIL {path.name}: libxaac: {found2}")
+                    else:
+                        print(f"ok   {path.name} (libxaac agrees from sample {lag})")
             reference_bytes = decode_ffmpeg(args.ffmpeg, path)
             if reference_bytes is None:
                 print(f"ok   {path.name} (ffmpeg decodes nothing)")
