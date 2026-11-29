@@ -72,7 +72,7 @@ internal struct SerialCodeword
                     // Every spectral codebook is a complete prefix code (check_aac_tables.py), so a bit sequence always ends in a codeword within its longest.
                     if (next == 0)
                     {
-                        throw new InvalidDataException("A spectral codebook's codeword tree is incomplete.");
+                        throw new System.Diagnostics.UnreachableException("A spectral codebook's codeword tree is incomplete.");
                     }
 
                     _node = next;
@@ -170,7 +170,7 @@ internal struct SerialCodeword
 
                 if (next == 0)
                 {
-                    throw new InvalidDataException("A spectral codebook's codeword tree is incomplete.");
+                    throw new System.Diagnostics.UnreachableException("A spectral codebook's codeword tree is incomplete.");
                 }
 
                 continue;

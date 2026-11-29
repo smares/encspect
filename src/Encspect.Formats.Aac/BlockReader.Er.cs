@@ -483,7 +483,7 @@ internal sealed partial class BlockReader
         if (value == ErTables.NoMatch)
         {
             // The RVLC codewords and the forbidden ones fill the code tree (AacErTablesTests), so a codeword always ends within its longest.
-            throw new InvalidDataException("The RVLC codeword tree is incomplete.");
+            throw new System.Diagnostics.UnreachableException("The RVLC codeword tree is incomplete.");
         }
 
         if (hasEscapes && Math.Abs(value) == 7)
@@ -502,7 +502,7 @@ internal sealed partial class BlockReader
 
             if (escape == ErTables.NoMatch)
             {
-                throw new InvalidDataException("The RVLC escape codeword tree is incomplete.");
+                throw new System.Diagnostics.UnreachableException("The RVLC escape codeword tree is incomplete.");
             }
 
             value += value < 0 ? -escape : escape;
@@ -616,7 +616,7 @@ internal sealed partial class BlockReader
                     {
                         if (count >= MaxHcrWords)
                         {
-                            throw new InvalidDataException("A block holds more spectral codewords than its lines allow.");
+                            throw new System.Diagnostics.UnreachableException("A block holds more spectral codewords than its lines allow.");
                         }
 
                         _hcrWords![count++] = new HcrWord(position + (w * width) + line, ics.Offsets[sfb] + line, window + w, (byte)book, (byte)dimension);
