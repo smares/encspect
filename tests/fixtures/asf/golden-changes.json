@@ -145,5 +145,22 @@
         "tests/fixtures/wav/external-wmav2-in-wav.report.json"
       ]
     }
+  ],
+  "added": [
+    {
+      "scope": "stream",
+      "array": "series",
+      "name": "Quantization Step"
+    },
+    {
+      "scope": "stream",
+      "array": "series",
+      "name": "Quantization Step Over Time"
+    },
+    {
+      "scope": "stream",
+      "array": "series",
+      "name": "Escape-Coded Coefficients"
+    }
   ]
 }

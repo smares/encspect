@@ -99,6 +99,9 @@ internal sealed class WmaPacketReader
     // Called after every frame, in order, with whether the frame is one the series have a point for (the frames past FrameLimit are not).
     public Action<bool>? FrameRead { get; init; }
 
+    // Called after every frame that is recorded, in order, with its index and whether it is valid, before FrameRead.
+    public Action<int, bool>? FrameFigures { get; init; }
+
     // Called after the bits of a lost frame are read, which are no frame: what they added to the frame series' scratch is dropped.
     public Action? LostRead { get; init; }
 
@@ -1289,6 +1292,11 @@ internal sealed class WmaPacketReader
         }
 
         int? stereo = FrameStereo?.Invoke();
+        if (isRecorded)
+        {
+            FrameFigures?.Invoke(index, result.IsValid);
+        }
+
         FrameRead?.Invoke(isRecorded);
         if (isRecorded)
         {

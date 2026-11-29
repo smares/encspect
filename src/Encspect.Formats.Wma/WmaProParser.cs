@@ -84,14 +84,23 @@ public sealed class WmaProParser : ICodecParser
             return pairs == 0 ? null : midSide > 0 ? 1 : 0;
         }
 
+        var figures = new ProFigures(p);
         var feed = new ProDecodeFeed(context, stream, p);
         var reader = new WmaPacketReader(p, new ProFrameReader(p, tally) { Writer = feed.Writer }, false, p.Channels, fault => ProExplain.Reason((ProFault)fault), context, findings, PacketLimit, new ProFrameReader(p, new ProTally()))
         {
             Feed = feed,
             Stereo = p.Channels == 2 ? new UnitCategoryTally("Stereo Coding", ProReport.StereoCodings, "frame", GraphConcept.StereoCoding) : null,
             FrameStereo = p.Channels == 2 ? FrameStereo : null,
+            FrameFigures = (index, isValid) =>
+            {
+                if (isValid)
+                {
+                    figures.Add(index, tally.FrameStep, tally.FrameNonZero, tally.FrameEscapes);
+                }
+            },
             FrameRead = isRecorded =>
             {
+                tally.ResetFrame();
                 if (isRecorded)
                 {
                     ProReport.AddSizes(p.FrameLength, p.MinSubframe, sizes, tally.FrameSizes!);
@@ -138,7 +147,12 @@ public sealed class WmaProParser : ICodecParser
         }
 
         IReadOnlyList<Speaker>? layout = WmaStreams.Layout(p.ChannelMask, p.Channels);
-        IReadOnlyList<Series> series = frameCount > 0 ? ProReport.Series(p, reader, stream) : [];
+        List<Series> series = frameCount > 0 ? ProReport.Series(p, reader, stream) : [];
+        if (statistics is not null && frameCount > 0)
+        {
+            figures.AddTo(series, reader.BitrateX, statistics, context.CancellationToken);
+        }
+
         context.AddStream(new StreamInfo
         {
             Nodes = [stream],

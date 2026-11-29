@@ -110,6 +110,9 @@ internal static class ProExplain
 
     // Series.
     public const string BitrateSeries = "The bitrate of each frame, as the frame's size over the time its samples last.";
+    public const string QuantizationStepSeries = "The largest quantization step of the subframes of each valid frame that code a channel, in decibels (the dequantization multiplies by 10 to the power of the step over 20, less the offset of each band's scale factor), at its frame's first byte.";
+    public const string QuantizationStepOverTimeSeries = "The largest quantization step of the frames that start in each second of audio, in decibels.";
+    public const string EscapesSeries = "The share of the non-zero coefficients of each valid frame that are coded as an escape, whatever their level, in percent to a tenth, at its frame's first byte; a frame with no non-zero coefficient has no value.";
     public const string BitrateOverTimeSeries = "The bitrate of the frames that start in each second of audio.";
 
     public static string Reason(ProFault fault) => fault switch

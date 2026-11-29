@@ -57,6 +57,18 @@ internal sealed class ProTally
     public long NonZero;
     public long Escapes;
     public long Damaged;
+
+    // The figures of the frame being read, which the series take for each valid frame (ProFigures).
+    public long FrameStep = long.MinValue;
+    public long FrameNonZero;
+    public long FrameEscapes;
+
+    public void ResetFrame()
+    {
+        FrameStep = long.MinValue;
+        FrameNonZero = 0;
+        FrameEscapes = 0;
+    }
 }
 
 // Reads the syntax of one frame (docs/design/wma-pro-format.md, "Frame" and "Subframe"): it finds where every field ends, which is all the
@@ -746,6 +758,7 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
         _trace.PutSigned(step);
         tally.MinStep = Math.Min(tally.MinStep, step);
         tally.MaxStep = Math.Max(tally.MaxStep, step);
+        tally.FrameStep = Math.Max(tally.FrameStep, step);
     }
 
     private ProFault ReadScaleFactorsAndCoefficients(int members, int length, int size, int bands)
@@ -1007,6 +1020,8 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
 
         tally.NonZero += nonZero;
         tally.Escapes += escapes;
+        tally.FrameNonZero += nonZero;
+        tally.FrameEscapes += escapes;
         if (isDamaged)
         {
             tally.Damaged++;
