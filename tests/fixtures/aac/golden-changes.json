@@ -1,33 +1,90 @@
 {
   "goldens": [
-    "tests/fixtures/aac/adts/coupling.report.json",
-    "tests/fixtures/aac/adts/sbr-after-coupling-element.report.json",
-    "tests/fixtures/aac/adts/ps-in-multichannel-sce.report.json",
-    "tests/fixtures/aac/adts/ps-in-pce-multichannel.report.json",
-    "tests/fixtures/aac/adts/stereo-coding.report.json",
-    "tests/fixtures/mp4/ps-signaled-over-stereo-core.report.json",
-    "tests/fixtures/aac/adts/sbr-after-coupling-channel.report.json"
+    "tests/fixtures/aac/",
+    "tests/fixtures/mp4/",
+    "tests/fixtures/matroska/",
+    "tests/fixtures/aac/ffmpeg-main.report.json",
+    "tests/fixtures/aac/ffmpeg-ltp.report.json",
+    "tests/fixtures/aac/adts/ltp.report.json",
+    "tests/fixtures/aac/adts/main-prediction.report.json",
+    "tests/fixtures/aac/adts/main-prediction-bands.report.json"
   ],
-  "changed": [
+  "added": [
     {
-      "scope": "finding",
-      "code": "aac.coupling-without-program",
-      "fields": [
-        "message"
+      "scope": "node",
+      "parent": [
+        "ADTS",
+        "Statistics",
+        "Prediction"
+      ],
+      "name": "Prediction Bands",
+      "goldens": [
+        "tests/fixtures/aac/ffmpeg-main.report.json",
+        "tests/fixtures/aac/adts/main-prediction.report.json",
+        "tests/fixtures/aac/adts/main-prediction-bands.report.json"
       ]
     },
     {
-      "scope": "finding",
-      "code": "aac.ps-without-mono-core",
-      "fields": [
-        "message"
+      "scope": "stream",
+      "array": "series",
+      "name": "Prediction Bands",
+      "goldens": [
+        "tests/fixtures/aac/ffmpeg-main.report.json",
+        "tests/fixtures/aac/adts/main-prediction.report.json",
+        "tests/fixtures/aac/adts/main-prediction-bands.report.json"
       ]
     },
     {
-      "scope": "finding",
-      "code": "aac.intensity-without-common-window",
-      "fields": [
-        "message"
+      "scope": "stream",
+      "array": "categorySeries",
+      "name": "Prediction",
+      "goldens": [
+        "tests/fixtures/aac/ffmpeg-main.report.json",
+        "tests/fixtures/aac/adts/main-prediction.report.json",
+        "tests/fixtures/aac/adts/main-prediction-bands.report.json"
+      ]
+    },
+    {
+      "scope": "node",
+      "parent": [
+        "ADTS",
+        "Statistics",
+        "Long-Term Prediction"
+      ],
+      "name": "Long-Term Prediction Bands",
+      "goldens": [
+        "tests/fixtures/aac/ffmpeg-ltp.report.json",
+        "tests/fixtures/aac/adts/ltp.report.json"
+      ]
+    },
+    {
+      "scope": "stream",
+      "array": "categorySeries",
+      "name": "Long-Term Prediction",
+      "goldens": [
+        "tests/fixtures/aac/ffmpeg-ltp.report.json",
+        "tests/fixtures/aac/adts/ltp.report.json"
+      ]
+    },
+    {
+      "scope": "stream",
+      "array": "series",
+      "name": "Long-Term Prediction Bands",
+      "goldens": [
+        "tests/fixtures/aac/ffmpeg-ltp.report.json",
+        "tests/fixtures/aac/adts/ltp.report.json"
+      ]
+    }
+  ],
+  "removed": [
+    {
+      "parent": [
+        "ADTS",
+        "Statistics"
+      ],
+      "name": "Prediction",
+      "goldens": [
+        "tests/fixtures/aac/adts/ltp.report.json"
       ]
     }
   ]

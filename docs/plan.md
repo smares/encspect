@@ -61,7 +61,7 @@ The code is checked by tests and review agents rather than line by line by a per
 | No FFmpeg fallback | FFmpeg is a cross-check tool, never a decoder | Keeps the no-bundled-decoders rule |
 | Gaps, not concealment | A unit a decoder cannot decode is a gap, never concealed audio; the output that depends on its lost state is withheld, counted apart from lost and trimmed samples | Measurements cover only what the file holds ([lossy-decoders.md](design/lossy-decoders.md#gaps-withheld-output-and-priming), [official-decoder-crosschecks.md](design/official-decoder-crosschecks.md)) |
 | Routes | Containers route only the codec and container combinations that writers in the wild produce; any other combination is named at container level with `codec-not-analyzed` | Routing what nobody writes costs code and fixtures for no file ([formats/README.md](formats/README.md#codecs-in-containers)) |
-| Patents | No format waits for advice; the HE-AAC, USAC, E-AC-3 and WMA Professional decoders are built and included in the release binaries | The decoders exist for analysis only, and users are responsible for the laws where they live |
+| Patents | No format waits for advice; the HE-AAC and E-AC-3 decoders ship in the release binaries, and the USAC and WMA Professional decoders will once they are built | The decoders exist for analysis only, and users are responsible for the laws where they live |
 | Releases | Each milestone ends with a gate and a tagged GitHub pre-release | A release marks what a user can newly do ([development.md](development.md#releases)) |
 
 ### Working rules
@@ -112,7 +112,11 @@ The most common formats without a free specification are decoded, from permissiv
    - **Replicated bands:** Done (#432). A spectrum figure for upper bands that repeat a lower band ([as built: step 9](design/spectral-analysis.md#as-built-step-9)).
    - **Phases of the lowest sub subbands:** Planned. An analytic test with single-line tones pins the conjugated sub subbands where FFmpeg differs ([aac.md](formats/aac.md#decoding)).
    - **FDK AAC on the phase fixtures:** Planned. FDK AAC's PCM as a third opinion on the hand-built phase fixtures ([development.md](development.md#aac-decoding-by-fdk-aac)).
-3. **AAC Main, LTP and ER AAC:** In progress. The decoders of AAC Main's prediction and of LTP come first (#433), then ER AAC LC, LD and ELD with low-delay SBR ([lossy-decoders.md](design/lossy-decoders.md#what-each-decoder-covers)).
+3. **AAC Main, LTP and ER AAC:** in four pull requests ([aac-main-ltp-er.md](design/aac-main-ltp-er.md)).
+   - **Main and LTP:** Done (#433). The decoders of AAC Main's prediction and of LTP, checked against the ISO/IEC 14496-26 reference waveforms ([as built](design/lossy-decoders.md#as-built-aac-main-and-ltp)).
+   - **The ER syntax with ER AAC LC, LTP and LD:** Next.
+   - **ER AAC ELD with low-delay SBR:** Planned.
+   - **Frames of 960 samples:** Planned.
 4. **USAC (xHE-AAC):** Planned. The decoder, following libxaac, with Fraunhofer's and libxaac's encoders writing its fixtures ([lossy-decoders.md, "USAC"](design/lossy-decoders.md#usac-encoders-and-what-their-files-show)).
 5. **FAAC 3.0 files:** Planned. Fixtures of each new tool of FAAC 3.0 that the parsers read ([development.md, "Encoders"](development.md#encoders)).
 
@@ -172,6 +176,7 @@ Work beside the formats, its place among them set when 0.5 is done unless it nam
 - **An independent model of the Nyquist edge:** Planned, with 0.6. A second model written from the design alone ([spectral-analysis.md](design/spectral-analysis.md#as-built-step-10)).
 - **CELT folding detection:** Planned, with 0.6. A design that tests band energy envelopes first, then a trial on the Opus fixtures ([spectral-analysis.md](design/spectral-analysis.md#amendments-after-the-review-2026-11-27)).
 - **Stated gain and loudness:** Planned, with 0.6. What a file states about its gain or loudness, under one name and unit for every format, next to the measured loudness ([planned.md](formats/planned.md#stated-gain-and-loudness)).
+- **The other AAC object types:** Planned. AAC SSR, scalable and ER AAC scalable, ER BSAC, error protection and SLS, each from the specifications ([aac-main-ltp-er.md](design/aac-main-ltp-er.md#what-waits)).
 - **TAK's paired channel types as series:** Planned. The channel table's paired types of codec 4 as a coding graph ([coding-graphs.md](design/coding-graphs.md#optimfrog-and-tak-new-in-the-re-survey)).
 - **One page of the reference tools' differences:** Planned. A generated page of where reference tools read or decode otherwise than the analyzer ([planned.md](formats/planned.md#one-page-of-the-reference-tools-differences)).
 - **Columns the user chooses:** Planned, after 0.5.0. Which columns the file list shows, with columns that merge the tag formats ([planned.md](formats/planned.md#columns-the-user-chooses)).
