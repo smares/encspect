@@ -317,7 +317,7 @@ Two differences need no comparison: FFmpeg's output rule at the start and end, a
 
 The decoder of `src/Encspect.Formats.Wma/Decoding` follows this text; Microsoft's PCM of run 46257934870 against it ([development.md](../development.md#wma-professional-decoding)):
 
-- Sample counts equal in all 12 files; ten files (eight stereo, both 5.1) within 10^-6 over the whole file, start and end included.
+- Sample counts equal in all 12 files; ten files (eight stereo, both 5.1) within about 10^-6 (1.01 x 10^-6 at the most) over the whole file, start and end included.
 - **Item 1 settled:** the factor 181/128 is Microsoft's (without it the quality 50 file differs by 3 x 10^-3).
 - **Item 2 settled for the files:** the end of the stream and the end trim agree.
 - **Item 5 settled:** the pair of a multichannel stream is 181/256: it occurs with signal in frame 0 of both 5.1 files, which agree to 10^-6 with it and differ by 4.3 x 10^-5 with 1/√2.
