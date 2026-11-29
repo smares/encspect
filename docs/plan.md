@@ -146,7 +146,6 @@ The most common formats without a free specification are decoded, from permissiv
 13. **The GUI and the ID3v2 parser, from use of 0.4.0:** Done (#413). Windows that fit the screen, a hex cursor, copy menus and version-specific ID3v2 descriptions ([gui.md](gui.md)).
 14. **A band edge at another sample rate's Nyquist frequency:** Done (#422). A figure beside the spectral cutoff ([as built: step 10](design/spectral-analysis.md#as-built-step-10)).
 15. **An audit of every citation of copyleft source:** Done (#428, #429). Each citation names a specification, a permissive source or a tool run as a black box, or follows a clean-room description ([mp4-protection-format.md](design/mp4-protection-format.md)).
-16. **The website for 0.4.0:** In progress. The site's 0.4.0 text (0.4 item 20), with its CLI and GUI pages, is on the website repository's branch `release-0.4.0` and waits for the lead's OK to merge ([encspect.org](https://encspect.org)).
 
 ### After 0.5
 
