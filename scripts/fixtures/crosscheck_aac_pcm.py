@@ -172,6 +172,7 @@ LIBXAAC_ER = {
     "er-ld-480-rvlc.m4a": None,
     "er-ld-51.m4a": None,
     "eld.m4a": None,
+    "eld-mono-plain.m4a": None,
     "apple-aace-m4a-cbr-mono44.m4a": None,
     "er-lc-twin-plain.m4a": None,
     "er-ld-twin-plain.m4a": None,

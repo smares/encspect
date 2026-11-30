@@ -1903,5 +1903,7 @@ def fixtures():
     out += [("mp4",) + f for f in mp4_fixtures()]
     import aac_er_fixtures
     out += aac_er_fixtures.fixtures()
+    import aac_eld_fixtures
+    out += aac_eld_fixtures.fixtures()
     out += eld_ld_sbr() + parametric_stereo_cores() + signature_streams() + streams_limited() + sbr_evidence() + blocks_missing() + prediction_bands() + rate_fixtures()
     return out

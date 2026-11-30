@@ -1,0 +1,3216 @@
+[
+  {
+    "schemaVersion": 1,
+    "tool": {
+      "name": "encspect",
+      "version": "(build)"
+    },
+    "source": "eld-mono-plain.m4a",
+    "root": {
+      "name": "File",
+      "value": "MP4",
+      "offset": 0,
+      "length": 2577,
+      "children": [
+        {
+          "name": "MP4",
+          "value": "M4A (Apple audio)",
+          "offset": 0,
+          "length": 2577,
+          "children": [
+            {
+              "name": "ftyp",
+              "value": "M4A (Apple audio)",
+              "offset": 0,
+              "length": 28,
+              "children": [
+                {
+                  "name": "Size",
+                  "value": 28,
+                  "unit": "bytes",
+                  "offset": 0,
+                  "length": 4
+                },
+                {
+                  "name": "Type",
+                  "value": "ftyp",
+                  "offset": 4,
+                  "length": 4
+                },
+                {
+                  "name": "Major Brand",
+                  "value": "M4A ",
+                  "offset": 8,
+                  "length": 4
+                },
+                {
+                  "name": "Minor Version",
+                  "value": 0,
+                  "offset": 12,
+                  "length": 4
+                },
+                {
+                  "name": "Compatible Brand",
+                  "value": "M4A ",
+                  "offset": 16,
+                  "length": 4
+                },
+                {
+                  "name": "Compatible Brand",
+                  "value": "mp42",
+                  "offset": 20,
+                  "length": 4
+                },
+                {
+                  "name": "Compatible Brand",
+                  "value": "isom",
+                  "offset": 24,
+                  "length": 4
+                }
+              ]
+            },
+            {
+              "name": "moov",
+              "value": "Movie",
+              "offset": 28,
+              "length": 590,
+              "children": [
+                {
+                  "name": "Size",
+                  "value": 590,
+                  "unit": "bytes",
+                  "offset": 28,
+                  "length": 4
+                },
+                {
+                  "name": "Type",
+                  "value": "moov",
+                  "offset": 32,
+                  "length": 4
+                },
+                {
+                  "name": "mvhd",
+                  "value": "Movie Header",
+                  "offset": 36,
+                  "length": 108,
+                  "children": [
+                    {
+                      "name": "Size",
+                      "value": 108,
+                      "unit": "bytes",
+                      "offset": 36,
+                      "length": 4
+                    },
+                    {
+                      "name": "Type",
+                      "value": "mvhd",
+                      "offset": 40,
+                      "length": 4
+                    },
+                    {
+                      "name": "Version",
+                      "value": 0,
+                      "offset": 44,
+                      "length": 1
+                    },
+                    {
+                      "name": "Flags",
+                      "value": 0,
+                      "offset": 45,
+                      "length": 3
+                    },
+                    {
+                      "name": "Creation Time",
+                      "value": "0 (not set)",
+                      "offset": 48,
+                      "length": 4
+                    },
+                    {
+                      "name": "Modification Time",
+                      "value": "0 (not set)",
+                      "offset": 52,
+                      "length": 4
+                    },
+                    {
+                      "name": "Timescale",
+                      "value": 1000,
+                      "unit": "units per second",
+                      "offset": 56,
+                      "length": 4
+                    },
+                    {
+                      "name": "Duration",
+                      "value": "128 (0.128 s)",
+                      "offset": 60,
+                      "length": 4
+                    },
+                    {
+                      "name": "Rate",
+                      "value": 1,
+                      "offset": 64,
+                      "length": 4
+                    },
+                    {
+                      "name": "Volume",
+                      "value": 1,
+                      "offset": 68,
+                      "length": 2
+                    },
+                    {
+                      "name": "Matrix",
+                      "value": 36,
+                      "unit": "bytes",
+                      "offset": 80,
+                      "length": 36
+                    },
+                    {
+                      "name": "Next Track ID",
+                      "value": 2,
+                      "offset": 140,
+                      "length": 4
+                    }
+                  ]
+                },
+                {
+                  "name": "trak",
+                  "value": "Track",
+                  "offset": 144,
+                  "length": 474,
+                  "children": [
+                    {
+                      "name": "Size",
+                      "value": 474,
+                      "unit": "bytes",
+                      "offset": 144,
+                      "length": 4
+                    },
+                    {
+                      "name": "Type",
+                      "value": "trak",
+                      "offset": 148,
+                      "length": 4
+                    },
+                    {
+                      "name": "tkhd",
+                      "value": "Track Header, track 1",
+                      "offset": 152,
+                      "length": 92,
+                      "children": [
+                        {
+                          "name": "Size",
+                          "value": 92,
+                          "unit": "bytes",
+                          "offset": 152,
+                          "length": 4
+                        },
+                        {
+                          "name": "Type",
+                          "value": "tkhd",
+                          "offset": 156,
+                          "length": 4
+                        },
+                        {
+                          "name": "Version",
+                          "value": 0,
+                          "offset": 160,
+                          "length": 1
+                        },
+                        {
+                          "name": "Flags",
+                          "value": 3,
+                          "offset": 161,
+                          "length": 3
+                        },
+                        {
+                          "name": "IsEnabled",
+                          "value": true,
+                          "offset": 163,
+                          "length": 1,
+                          "bitOffset": 7,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Creation Time",
+                          "value": "0 (not set)",
+                          "offset": 164,
+                          "length": 4
+                        },
+                        {
+                          "name": "Modification Time",
+                          "value": "0 (not set)",
+                          "offset": 168,
+                          "length": 4
+                        },
+                        {
+                          "name": "Track ID",
+                          "value": 1,
+                          "offset": 172,
+                          "length": 4
+                        },
+                        {
+                          "name": "Duration",
+                          "value": "128 (0.128 s)",
+                          "offset": 180,
+                          "length": 4
+                        },
+                        {
+                          "name": "Layer",
+                          "value": 0,
+                          "offset": 192,
+                          "length": 2
+                        },
+                        {
+                          "name": "Alternate Group",
+                          "value": 1,
+                          "offset": 194,
+                          "length": 2
+                        },
+                        {
+                          "name": "Volume",
+                          "value": 1,
+                          "offset": 196,
+                          "length": 2
+                        },
+                        {
+                          "name": "Matrix",
+                          "value": 36,
+                          "unit": "bytes",
+                          "offset": 200,
+                          "length": 36
+                        },
+                        {
+                          "name": "Width",
+                          "value": 0,
+                          "offset": 236,
+                          "length": 4
+                        },
+                        {
+                          "name": "Height",
+                          "value": 0,
+                          "offset": 240,
+                          "length": 4
+                        }
+                      ]
+                    },
+                    {
+                      "name": "mdia",
+                      "value": "Media",
+                      "offset": 244,
+                      "length": 374,
+                      "children": [
+                        {
+                          "name": "Size",
+                          "value": 374,
+                          "unit": "bytes",
+                          "offset": 244,
+                          "length": 4
+                        },
+                        {
+                          "name": "Type",
+                          "value": "mdia",
+                          "offset": 248,
+                          "length": 4
+                        },
+                        {
+                          "name": "mdhd",
+                          "value": "Media Header",
+                          "offset": 252,
+                          "length": 32,
+                          "children": [
+                            {
+                              "name": "Size",
+                              "value": 32,
+                              "unit": "bytes",
+                              "offset": 252,
+                              "length": 4
+                            },
+                            {
+                              "name": "Type",
+                              "value": "mdhd",
+                              "offset": 256,
+                              "length": 4
+                            },
+                            {
+                              "name": "Version",
+                              "value": 0,
+                              "offset": 260,
+                              "length": 1
+                            },
+                            {
+                              "name": "Flags",
+                              "value": 0,
+                              "offset": 261,
+                              "length": 3
+                            },
+                            {
+                              "name": "Creation Time",
+                              "value": "0 (not set)",
+                              "offset": 264,
+                              "length": 4
+                            },
+                            {
+                              "name": "Modification Time",
+                              "value": "0 (not set)",
+                              "offset": 268,
+                              "length": 4
+                            },
+                            {
+                              "name": "Timescale",
+                              "value": 24000,
+                              "unit": "units per second",
+                              "offset": 272,
+                              "length": 4
+                            },
+                            {
+                              "name": "Duration",
+                              "value": "3072 (0.128 s)",
+                              "offset": 276,
+                              "length": 4
+                            },
+                            {
+                              "name": "Language",
+                              "value": "und",
+                              "offset": 280,
+                              "length": 2
+                            },
+                            {
+                              "name": "Quality",
+                              "value": 0,
+                              "offset": 282,
+                              "length": 2
+                            }
+                          ]
+                        },
+                        {
+                          "name": "hdlr",
+                          "value": "soun (sound)",
+                          "offset": 284,
+                          "length": 45,
+                          "children": [
+                            {
+                              "name": "Size",
+                              "value": 45,
+                              "unit": "bytes",
+                              "offset": 284,
+                              "length": 4
+                            },
+                            {
+                              "name": "Type",
+                              "value": "hdlr",
+                              "offset": 288,
+                              "length": 4
+                            },
+                            {
+                              "name": "Version",
+                              "value": 0,
+                              "offset": 292,
+                              "length": 1
+                            },
+                            {
+                              "name": "Flags",
+                              "value": 0,
+                              "offset": 293,
+                              "length": 3
+                            },
+                            {
+                              "name": "Component Type",
+                              "value": "....",
+                              "offset": 296,
+                              "length": 4
+                            },
+                            {
+                              "name": "Handler Type",
+                              "value": "soun",
+                              "offset": 300,
+                              "length": 4
+                            },
+                            {
+                              "name": "Name",
+                              "value": "SoundHandler",
+                              "offset": 316,
+                              "length": 13
+                            }
+                          ]
+                        },
+                        {
+                          "name": "minf",
+                          "value": "Media Information",
+                          "offset": 329,
+                          "length": 289,
+                          "children": [
+                            {
+                              "name": "Size",
+                              "value": 289,
+                              "unit": "bytes",
+                              "offset": 329,
+                              "length": 4
+                            },
+                            {
+                              "name": "Type",
+                              "value": "minf",
+                              "offset": 333,
+                              "length": 4
+                            },
+                            {
+                              "name": "smhd",
+                              "value": "Sound Media Header",
+                              "offset": 337,
+                              "length": 16,
+                              "children": [
+                                {
+                                  "name": "Size",
+                                  "value": 16,
+                                  "unit": "bytes",
+                                  "offset": 337,
+                                  "length": 4
+                                },
+                                {
+                                  "name": "Type",
+                                  "value": "smhd",
+                                  "offset": 341,
+                                  "length": 4
+                                },
+                                {
+                                  "name": "Version",
+                                  "value": 0,
+                                  "offset": 345,
+                                  "length": 1
+                                },
+                                {
+                                  "name": "Flags",
+                                  "value": 0,
+                                  "offset": 346,
+                                  "length": 3
+                                },
+                                {
+                                  "name": "Balance",
+                                  "value": 0,
+                                  "offset": 349,
+                                  "length": 2
+                                },
+                                {
+                                  "name": "Reserved",
+                                  "value": 0,
+                                  "offset": 351,
+                                  "length": 2
+                                }
+                              ]
+                            },
+                            {
+                              "name": "dinf",
+                              "value": "Data Information",
+                              "offset": 353,
+                              "length": 36,
+                              "children": [
+                                {
+                                  "name": "Size",
+                                  "value": 36,
+                                  "unit": "bytes",
+                                  "offset": 353,
+                                  "length": 4
+                                },
+                                {
+                                  "name": "Type",
+                                  "value": "dinf",
+                                  "offset": 357,
+                                  "length": 4
+                                },
+                                {
+                                  "name": "dref",
+                                  "value": "Data Reference",
+                                  "offset": 361,
+                                  "length": 28,
+                                  "children": [
+                                    {
+                                      "name": "Size",
+                                      "value": 28,
+                                      "unit": "bytes",
+                                      "offset": 361,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Type",
+                                      "value": "dref",
+                                      "offset": 365,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Version",
+                                      "value": 0,
+                                      "offset": 369,
+                                      "length": 1
+                                    },
+                                    {
+                                      "name": "Flags",
+                                      "value": 0,
+                                      "offset": 370,
+                                      "length": 3
+                                    },
+                                    {
+                                      "name": "Entries",
+                                      "value": 1,
+                                      "offset": 373,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "url ",
+                                      "value": "media data in this file",
+                                      "offset": 377,
+                                      "length": 12,
+                                      "children": [
+                                        {
+                                          "name": "Size",
+                                          "value": 12,
+                                          "unit": "bytes",
+                                          "offset": 377,
+                                          "length": 4
+                                        },
+                                        {
+                                          "name": "Type",
+                                          "value": "url ",
+                                          "offset": 381,
+                                          "length": 4
+                                        },
+                                        {
+                                          "name": "Version",
+                                          "value": 0,
+                                          "offset": 385,
+                                          "length": 1
+                                        },
+                                        {
+                                          "name": "Flags",
+                                          "value": 1,
+                                          "offset": 386,
+                                          "length": 3
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "stbl",
+                              "value": "Sample Table",
+                              "offset": 389,
+                              "length": 229,
+                              "children": [
+                                {
+                                  "name": "Size",
+                                  "value": 229,
+                                  "unit": "bytes",
+                                  "offset": 389,
+                                  "length": 4
+                                },
+                                {
+                                  "name": "Type",
+                                  "value": "stbl",
+                                  "offset": 393,
+                                  "length": 4
+                                },
+                                {
+                                  "name": "stsd",
+                                  "value": "Sample Description",
+                                  "offset": 397,
+                                  "length": 105,
+                                  "children": [
+                                    {
+                                      "name": "Size",
+                                      "value": 105,
+                                      "unit": "bytes",
+                                      "offset": 397,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Type",
+                                      "value": "stsd",
+                                      "offset": 401,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Version",
+                                      "value": 0,
+                                      "offset": 405,
+                                      "length": 1
+                                    },
+                                    {
+                                      "name": "Flags",
+                                      "value": 0,
+                                      "offset": 406,
+                                      "length": 3
+                                    },
+                                    {
+                                      "name": "Entries",
+                                      "value": 1,
+                                      "offset": 409,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "mp4a",
+                                      "value": "mp4a (MPEG-4 audio)",
+                                      "offset": 413,
+                                      "length": 89,
+                                      "children": [
+                                        {
+                                          "name": "Size",
+                                          "value": 89,
+                                          "unit": "bytes",
+                                          "offset": 413,
+                                          "length": 4
+                                        },
+                                        {
+                                          "name": "Type",
+                                          "value": "mp4a",
+                                          "offset": 417,
+                                          "length": 4
+                                        },
+                                        {
+                                          "name": "Reserved",
+                                          "value": 6,
+                                          "unit": "bytes",
+                                          "offset": 421,
+                                          "length": 6
+                                        },
+                                        {
+                                          "name": "Data Reference Index",
+                                          "value": 1,
+                                          "offset": 427,
+                                          "length": 2
+                                        },
+                                        {
+                                          "name": "Version",
+                                          "value": 0,
+                                          "offset": 429,
+                                          "length": 2
+                                        },
+                                        {
+                                          "name": "Revision Level",
+                                          "value": 0,
+                                          "offset": 431,
+                                          "length": 2
+                                        },
+                                        {
+                                          "name": "Vendor",
+                                          "value": "....",
+                                          "offset": 433,
+                                          "length": 4
+                                        },
+                                        {
+                                          "name": "Channels",
+                                          "value": 1,
+                                          "offset": 437,
+                                          "length": 2
+                                        },
+                                        {
+                                          "name": "Sample Size",
+                                          "value": 16,
+                                          "unit": "bits",
+                                          "offset": 439,
+                                          "length": 2
+                                        },
+                                        {
+                                          "name": "Compression ID",
+                                          "value": 0,
+                                          "offset": 441,
+                                          "length": 2
+                                        },
+                                        {
+                                          "name": "Packet Size",
+                                          "value": 0,
+                                          "offset": 443,
+                                          "length": 2
+                                        },
+                                        {
+                                          "name": "Sample Rate",
+                                          "value": 24000,
+                                          "unit": "Hz",
+                                          "offset": 445,
+                                          "length": 4
+                                        },
+                                        {
+                                          "name": "esds",
+                                          "value": "Elementary Stream Descriptor",
+                                          "offset": 449,
+                                          "length": 53,
+                                          "children": [
+                                            {
+                                              "name": "Size",
+                                              "value": 53,
+                                              "unit": "bytes",
+                                              "offset": 449,
+                                              "length": 4
+                                            },
+                                            {
+                                              "name": "Type",
+                                              "value": "esds",
+                                              "offset": 453,
+                                              "length": 4
+                                            },
+                                            {
+                                              "name": "Version",
+                                              "value": 0,
+                                              "offset": 457,
+                                              "length": 1
+                                            },
+                                            {
+                                              "name": "Flags",
+                                              "value": 0,
+                                              "offset": 458,
+                                              "length": 3
+                                            },
+                                            {
+                                              "name": "ES_Descriptor",
+                                              "offset": 461,
+                                              "length": 41,
+                                              "children": [
+                                                {
+                                                  "name": "Tag",
+                                                  "value": 3,
+                                                  "offset": 461,
+                                                  "length": 1
+                                                },
+                                                {
+                                                  "name": "Length",
+                                                  "value": 36,
+                                                  "unit": "bytes",
+                                                  "offset": 462,
+                                                  "length": 4
+                                                },
+                                                {
+                                                  "name": "ES ID",
+                                                  "value": 1,
+                                                  "offset": 466,
+                                                  "length": 2
+                                                },
+                                                {
+                                                  "name": "Flags",
+                                                  "value": 0,
+                                                  "offset": 468,
+                                                  "length": 1
+                                                },
+                                                {
+                                                  "name": "DecoderConfigDescriptor",
+                                                  "value": "0x40 (MPEG-4 audio)",
+                                                  "offset": 469,
+                                                  "length": 27,
+                                                  "children": [
+                                                    {
+                                                      "name": "Tag",
+                                                      "value": 4,
+                                                      "offset": 469,
+                                                      "length": 1
+                                                    },
+                                                    {
+                                                      "name": "Length",
+                                                      "value": 22,
+                                                      "unit": "bytes",
+                                                      "offset": 470,
+                                                      "length": 4
+                                                    },
+                                                    {
+                                                      "name": "Object Type Indication",
+                                                      "value": "0x40 (MPEG-4 audio)",
+                                                      "offset": 474,
+                                                      "length": 1
+                                                    },
+                                                    {
+                                                      "name": "Stream Type",
+                                                      "value": "5 (audio)",
+                                                      "offset": 475,
+                                                      "length": 1
+                                                    },
+                                                    {
+                                                      "name": "Buffer Size",
+                                                      "value": 0,
+                                                      "unit": "bytes",
+                                                      "offset": 476,
+                                                      "length": 3
+                                                    },
+                                                    {
+                                                      "name": "Maximum Bitrate",
+                                                      "value": 0,
+                                                      "unit": "bit/s",
+                                                      "offset": 479,
+                                                      "length": 4
+                                                    },
+                                                    {
+                                                      "name": "Average Bitrate",
+                                                      "value": "0 (variable bitrate)",
+                                                      "offset": 483,
+                                                      "length": 4
+                                                    },
+                                                    {
+                                                      "name": "DecoderSpecificInfo",
+                                                      "value": 4,
+                                                      "unit": "bytes",
+                                                      "offset": 487,
+                                                      "length": 9,
+                                                      "children": [
+                                                        {
+                                                          "name": "Tag",
+                                                          "value": 5,
+                                                          "offset": 487,
+                                                          "length": 1
+                                                        },
+                                                        {
+                                                          "name": "Length",
+                                                          "value": 4,
+                                                          "unit": "bytes",
+                                                          "offset": 488,
+                                                          "length": 4
+                                                        },
+                                                        {
+                                                          "name": "AudioSpecificConfig",
+                                                          "value": "ER AAC ELD",
+                                                          "offset": 492,
+                                                          "length": 4,
+                                                          "children": [
+                                                            {
+                                                              "name": "Audio Object Type",
+                                                              "value": "39 (ER AAC ELD)",
+                                                              "offset": 492,
+                                                              "length": 2,
+                                                              "bitOffset": 0,
+                                                              "bitLength": 11
+                                                            },
+                                                            {
+                                                              "name": "Sample Rate",
+                                                              "value": 24000,
+                                                              "unit": "Hz",
+                                                              "offset": 493,
+                                                              "length": 1,
+                                                              "bitOffset": 3,
+                                                              "bitLength": 4
+                                                            },
+                                                            {
+                                                              "name": "Channel Configuration",
+                                                              "value": "1 (mono)",
+                                                              "offset": 493,
+                                                              "length": 2,
+                                                              "bitOffset": 7,
+                                                              "bitLength": 4
+                                                            },
+                                                            {
+                                                              "name": "Frame Length",
+                                                              "value": 512,
+                                                              "unit": "samples",
+                                                              "offset": 494,
+                                                              "length": 1,
+                                                              "bitOffset": 3,
+                                                              "bitLength": 1
+                                                            },
+                                                            {
+                                                              "name": "HasSectionDataResilience",
+                                                              "value": false,
+                                                              "offset": 494,
+                                                              "length": 1,
+                                                              "bitOffset": 4,
+                                                              "bitLength": 1
+                                                            },
+                                                            {
+                                                              "name": "HasScalefactorDataResilience",
+                                                              "value": false,
+                                                              "offset": 494,
+                                                              "length": 1,
+                                                              "bitOffset": 5,
+                                                              "bitLength": 1
+                                                            },
+                                                            {
+                                                              "name": "HasSpectralDataResilience",
+                                                              "value": false,
+                                                              "offset": 494,
+                                                              "length": 1,
+                                                              "bitOffset": 6,
+                                                              "bitLength": 1
+                                                            },
+                                                            {
+                                                              "name": "HasLowDelaySbr",
+                                                              "value": false,
+                                                              "offset": 494,
+                                                              "length": 1,
+                                                              "bitOffset": 7,
+                                                              "bitLength": 1
+                                                            },
+                                                            {
+                                                              "name": "ELD Extension Terminator",
+                                                              "offset": 495,
+                                                              "length": 1,
+                                                              "bitOffset": 0,
+                                                              "bitLength": 4
+                                                            },
+                                                            {
+                                                              "name": "Error Protection Config",
+                                                              "value": 0,
+                                                              "offset": 495,
+                                                              "length": 1,
+                                                              "bitOffset": 4,
+                                                              "bitLength": 2
+                                                            }
+                                                          ]
+                                                        }
+                                                      ]
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "name": "SLConfigDescriptor",
+                                                  "offset": 496,
+                                                  "length": 6,
+                                                  "children": [
+                                                    {
+                                                      "name": "Tag",
+                                                      "value": 6,
+                                                      "offset": 496,
+                                                      "length": 1
+                                                    },
+                                                    {
+                                                      "name": "Length",
+                                                      "value": 1,
+                                                      "unit": "bytes",
+                                                      "offset": 497,
+                                                      "length": 4
+                                                    },
+                                                    {
+                                                      "name": "Predefined",
+                                                      "value": "2 (MP4 files)",
+                                                      "offset": 501,
+                                                      "length": 1
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "stts",
+                                  "value": "6 samples, 3072 (0.128 s)",
+                                  "offset": 502,
+                                  "length": 24,
+                                  "children": [
+                                    {
+                                      "name": "Size",
+                                      "value": 24,
+                                      "unit": "bytes",
+                                      "offset": 502,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Type",
+                                      "value": "stts",
+                                      "offset": 506,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Version",
+                                      "value": 0,
+                                      "offset": 510,
+                                      "length": 1
+                                    },
+                                    {
+                                      "name": "Flags",
+                                      "value": 0,
+                                      "offset": 511,
+                                      "length": 3
+                                    },
+                                    {
+                                      "name": "Entries",
+                                      "value": 1,
+                                      "offset": 514,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Entry",
+                                      "value": "6 × 512",
+                                      "offset": 518,
+                                      "length": 8,
+                                      "children": [
+                                        {
+                                          "name": "Sample Count",
+                                          "value": 6,
+                                          "offset": 518,
+                                          "length": 4
+                                        },
+                                        {
+                                          "name": "Sample Delta",
+                                          "value": 512,
+                                          "offset": 522,
+                                          "length": 4
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "stsc",
+                                  "value": "Sample to Chunk",
+                                  "offset": 526,
+                                  "length": 28,
+                                  "children": [
+                                    {
+                                      "name": "Size",
+                                      "value": 28,
+                                      "unit": "bytes",
+                                      "offset": 526,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Type",
+                                      "value": "stsc",
+                                      "offset": 530,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Version",
+                                      "value": 0,
+                                      "offset": 534,
+                                      "length": 1
+                                    },
+                                    {
+                                      "name": "Flags",
+                                      "value": 0,
+                                      "offset": 535,
+                                      "length": 3
+                                    },
+                                    {
+                                      "name": "Entries",
+                                      "value": 1,
+                                      "offset": 538,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Entry",
+                                      "value": "from chunk 1: 6 samples, description 1",
+                                      "offset": 542,
+                                      "length": 12,
+                                      "children": [
+                                        {
+                                          "name": "First Chunk",
+                                          "value": 1,
+                                          "offset": 542,
+                                          "length": 4
+                                        },
+                                        {
+                                          "name": "Samples Per Chunk",
+                                          "value": 6,
+                                          "offset": 546,
+                                          "length": 4
+                                        },
+                                        {
+                                          "name": "Sample Description Index",
+                                          "value": 1,
+                                          "offset": 550,
+                                          "length": 4
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "stsz",
+                                  "value": 6,
+                                  "unit": "samples",
+                                  "offset": 554,
+                                  "length": 44,
+                                  "children": [
+                                    {
+                                      "name": "Size",
+                                      "value": 44,
+                                      "unit": "bytes",
+                                      "offset": 554,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Type",
+                                      "value": "stsz",
+                                      "offset": 558,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Version",
+                                      "value": 0,
+                                      "offset": 562,
+                                      "length": 1
+                                    },
+                                    {
+                                      "name": "Flags",
+                                      "value": 0,
+                                      "offset": 563,
+                                      "length": 3
+                                    },
+                                    {
+                                      "name": "Sample Size",
+                                      "value": 0,
+                                      "unit": "bytes",
+                                      "offset": 566,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Sample Count",
+                                      "value": 6,
+                                      "offset": 570,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Entry Size",
+                                      "value": 326,
+                                      "unit": "bytes",
+                                      "offset": 574,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Entry Size",
+                                      "value": 326,
+                                      "unit": "bytes",
+                                      "offset": 578,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Entry Size",
+                                      "value": 326,
+                                      "unit": "bytes",
+                                      "offset": 582,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Entry Size",
+                                      "value": 325,
+                                      "unit": "bytes",
+                                      "offset": 586,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Entry Size",
+                                      "value": 324,
+                                      "unit": "bytes",
+                                      "offset": 590,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Entry Size",
+                                      "value": 324,
+                                      "unit": "bytes",
+                                      "offset": 594,
+                                      "length": 4
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "stco",
+                                  "value": 1,
+                                  "unit": "chunks",
+                                  "offset": 598,
+                                  "length": 20,
+                                  "children": [
+                                    {
+                                      "name": "Size",
+                                      "value": 20,
+                                      "unit": "bytes",
+                                      "offset": 598,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Type",
+                                      "value": "stco",
+                                      "offset": 602,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Version",
+                                      "value": 0,
+                                      "offset": 606,
+                                      "length": 1
+                                    },
+                                    {
+                                      "name": "Flags",
+                                      "value": 0,
+                                      "offset": 607,
+                                      "length": 3
+                                    },
+                                    {
+                                      "name": "Entries",
+                                      "value": 1,
+                                      "offset": 610,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Chunk Offset",
+                                      "value": 626,
+                                      "offset": 614,
+                                      "length": 4
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Gapless",
+                      "kind": "Statistics",
+                      "offset": 144,
+                      "length": 474,
+                      "children": [
+                        {
+                          "name": "Container Duration",
+                          "value": 0.128,
+                          "unit": "s",
+                          "offset": 144,
+                          "length": 474
+                        },
+                        {
+                          "name": "Container Samples",
+                          "value": 3072,
+                          "unit": "samples",
+                          "offset": 144,
+                          "length": 474
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "mdat",
+              "value": "Media Data",
+              "offset": 618,
+              "length": 1959,
+              "children": [
+                {
+                  "name": "Size",
+                  "value": 1959,
+                  "unit": "bytes",
+                  "offset": 618,
+                  "length": 4
+                },
+                {
+                  "name": "Type",
+                  "value": "mdat",
+                  "offset": 622,
+                  "length": 4
+                },
+                {
+                  "name": "Data",
+                  "value": 1951,
+                  "unit": "bytes",
+                  "offset": 626,
+                  "length": 1951
+                },
+                {
+                  "name": "Track 1 Samples",
+                  "value": 6,
+                  "unit": "samples",
+                  "offset": 626,
+                  "length": 1951,
+                  "children": [
+                    {
+                      "name": "AAC",
+                      "kind": "Stream",
+                      "value": 6,
+                      "unit": "access units",
+                      "offset": 626,
+                      "length": 1951,
+                      "children": [
+                        {
+                          "name": "Statistics",
+                          "kind": "Statistics",
+                          "offset": 626,
+                          "length": 1951,
+                          "children": [
+                            {
+                              "name": "Access Units",
+                              "value": 6,
+                              "unit": "access units",
+                              "offset": 626,
+                              "length": 1951
+                            },
+                            {
+                              "name": "Samples",
+                              "value": 3072,
+                              "unit": "samples",
+                              "offset": 626,
+                              "length": 1951
+                            },
+                            {
+                              "name": "Duration",
+                              "value": 0.128,
+                              "unit": "s",
+                              "offset": 626,
+                              "length": 1951
+                            },
+                            {
+                              "name": "Average Bitrate",
+                              "value": 121.9375,
+                              "unit": "kbps",
+                              "offset": 626,
+                              "length": 1951
+                            },
+                            {
+                              "name": "Smallest Access Unit",
+                              "value": 324,
+                              "unit": "bytes",
+                              "offset": 626,
+                              "length": 1951
+                            },
+                            {
+                              "name": "Largest Access Unit",
+                              "value": 326,
+                              "unit": "bytes",
+                              "offset": 626,
+                              "length": 1951
+                            },
+                            {
+                              "name": "Minimum Bitrate",
+                              "value": 121.5,
+                              "unit": "kbps",
+                              "offset": 626,
+                              "length": 1951
+                            },
+                            {
+                              "name": "Maximum Bitrate",
+                              "value": 122.25,
+                              "unit": "kbps",
+                              "offset": 626,
+                              "length": 1951
+                            },
+                            {
+                              "name": "Bitrate Mode",
+                              "value": "variable",
+                              "offset": 626,
+                              "length": 1951
+                            },
+                            {
+                              "name": "Bitrate Distribution",
+                              "offset": 626,
+                              "length": 1951,
+                              "children": [
+                                {
+                                  "name": "96 to 127 kbps",
+                                  "value": "6 access units (100.0%)",
+                                  "offset": 626,
+                                  "length": 1951
+                                }
+                              ]
+                            },
+                            {
+                              "name": "First Elements",
+                              "offset": 626,
+                              "length": 1951,
+                              "children": [
+                                {
+                                  "name": "SCE",
+                                  "value": 6,
+                                  "unit": "access units",
+                                  "offset": 626,
+                                  "length": 1951
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Raw Data Blocks",
+                              "value": 6,
+                              "unit": "blocks",
+                              "offset": 626,
+                              "length": 1951
+                            },
+                            {
+                              "name": "Elements",
+                              "value": 6,
+                              "unit": "elements",
+                              "offset": 626,
+                              "length": 1951,
+                              "children": [
+                                {
+                                  "name": "SCE",
+                                  "value": 6,
+                                  "unit": "elements",
+                                  "offset": 626,
+                                  "length": 1951
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Channel Streams",
+                              "value": 6,
+                              "unit": "channel streams",
+                              "offset": 626,
+                              "length": 1951
+                            },
+                            {
+                              "name": "Noise Substitution",
+                              "value": "0 channel streams (0.0%)",
+                              "offset": 626,
+                              "length": 1951,
+                              "children": [
+                                {
+                                  "name": "Noise Bands",
+                                  "value": 0,
+                                  "unit": "%",
+                                  "offset": 626,
+                                  "length": 1951
+                                }
+                              ]
+                            },
+                            {
+                              "name": "TNS",
+                              "value": "0 channel streams (0.0%)",
+                              "offset": 626,
+                              "length": 1951,
+                              "children": [
+                                {
+                                  "name": "Only Long",
+                                  "value": "0 of 6 (0.0%)",
+                                  "offset": 626,
+                                  "length": 1951
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Pulse Data",
+                              "value": "0 channel streams (0.0%)",
+                              "offset": 626,
+                              "length": 1951
+                            },
+                            {
+                              "name": "Codebooks",
+                              "value": 186,
+                              "unit": "bands",
+                              "offset": 626,
+                              "length": 1951,
+                              "children": [
+                                {
+                                  "name": "Codebook 0",
+                                  "value": "18 bands (9.7%)",
+                                  "offset": 626,
+                                  "length": 1951
+                                },
+                                {
+                                  "name": "Codebook 1",
+                                  "value": "12 bands (6.5%)",
+                                  "offset": 626,
+                                  "length": 1951
+                                },
+                                {
+                                  "name": "Codebook 2",
+                                  "value": "12 bands (6.5%)",
+                                  "offset": 626,
+                                  "length": 1951
+                                },
+                                {
+                                  "name": "Codebook 3",
+                                  "value": "12 bands (6.5%)",
+                                  "offset": 626,
+                                  "length": 1951
+                                },
+                                {
+                                  "name": "Codebook 4",
+                                  "value": "12 bands (6.5%)",
+                                  "offset": 626,
+                                  "length": 1951
+                                },
+                                {
+                                  "name": "Codebook 5",
+                                  "value": "12 bands (6.5%)",
+                                  "offset": 626,
+                                  "length": 1951
+                                },
+                                {
+                                  "name": "Codebook 6",
+                                  "value": "12 bands (6.5%)",
+                                  "offset": 626,
+                                  "length": 1951
+                                },
+                                {
+                                  "name": "Codebook 7",
+                                  "value": "12 bands (6.5%)",
+                                  "offset": 626,
+                                  "length": 1951
+                                },
+                                {
+                                  "name": "Codebook 8",
+                                  "value": "12 bands (6.5%)",
+                                  "offset": 626,
+                                  "length": 1951
+                                },
+                                {
+                                  "name": "Codebook 9",
+                                  "value": "18 bands (9.7%)",
+                                  "offset": 626,
+                                  "length": 1951
+                                },
+                                {
+                                  "name": "Codebook 10",
+                                  "value": "12 bands (6.5%)",
+                                  "offset": 626,
+                                  "length": 1951
+                                },
+                                {
+                                  "name": "Codebook 11",
+                                  "value": "42 bands (22.6%)",
+                                  "offset": 626,
+                                  "length": 1951
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Max SFB (Long Windows)",
+                              "value": 1,
+                              "unit": "values",
+                              "offset": 626,
+                              "length": 1951,
+                              "children": [
+                                {
+                                  "name": "31",
+                                  "value": "6 channel streams (100.0%)",
+                                  "offset": 626,
+                                  "length": 1951
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Coded Bandwidth",
+                              "offset": 626,
+                              "length": 1951,
+                              "children": [
+                                {
+                                  "name": "Lowest",
+                                  "value": 12000,
+                                  "unit": "Hz",
+                                  "offset": 626,
+                                  "length": 1951
+                                },
+                                {
+                                  "name": "Most Common",
+                                  "value": 12000,
+                                  "unit": "Hz",
+                                  "offset": 626,
+                                  "length": 1951
+                                },
+                                {
+                                  "name": "Highest",
+                                  "value": 12000,
+                                  "unit": "Hz",
+                                  "offset": 626,
+                                  "length": 1951
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Last Non-Zero Coefficient",
+                              "offset": 626,
+                              "length": 1951,
+                              "children": [
+                                {
+                                  "name": "Lowest",
+                                  "value": 12000,
+                                  "unit": "Hz",
+                                  "offset": 626,
+                                  "length": 1951
+                                },
+                                {
+                                  "name": "Most Common",
+                                  "value": 12000,
+                                  "unit": "Hz",
+                                  "offset": 626,
+                                  "length": 1951
+                                },
+                                {
+                                  "name": "Highest",
+                                  "value": 12000,
+                                  "unit": "Hz",
+                                  "offset": 626,
+                                  "length": 1951
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Non-Zero Coefficients",
+                              "value": 2349,
+                              "unit": "coefficients",
+                              "offset": 626,
+                              "length": 1951
+                            },
+                            {
+                              "name": "Escape-Coded Coefficients",
+                              "value": "159 coefficients (6.8%)",
+                              "offset": 626,
+                              "length": 1951
+                            },
+                            {
+                              "name": "Global Gain",
+                              "offset": 626,
+                              "length": 1951,
+                              "children": [
+                                {
+                                  "name": "Channel 0",
+                                  "offset": 626,
+                                  "length": 1951,
+                                  "children": [
+                                    {
+                                      "name": "Minimum",
+                                      "value": 66,
+                                      "offset": 626,
+                                      "length": 1951
+                                    },
+                                    {
+                                      "name": "Maximum",
+                                      "value": 66,
+                                      "offset": 626,
+                                      "length": 1951
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Access Unit",
+                          "kind": "Frame",
+                          "value": "326 bytes, SCE",
+                          "offset": 626,
+                          "length": 326,
+                          "children": [
+                            {
+                              "name": "SCE",
+                              "value": "single channel element, tag 0",
+                              "offset": 626,
+                              "length": 326,
+                              "bitOffset": 0,
+                              "bitLength": 2601,
+                              "children": [
+                                {
+                                  "name": "Channel",
+                                  "kind": "SideInfo",
+                                  "value": "global gain 66",
+                                  "offset": 626,
+                                  "length": 326,
+                                  "bitOffset": 0,
+                                  "bitLength": 2601,
+                                  "children": [
+                                    {
+                                      "name": "Global Gain",
+                                      "value": 66,
+                                      "offset": 626,
+                                      "length": 1
+                                    },
+                                    {
+                                      "name": "ICS Info",
+                                      "kind": "SideInfo",
+                                      "value": "low delay window, max_sfb 31",
+                                      "offset": 627,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 6,
+                                      "children": [
+                                        {
+                                          "name": "Max SFB",
+                                          "value": 31,
+                                          "offset": 627,
+                                          "length": 1,
+                                          "bitOffset": 0,
+                                          "bitLength": 6
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "Section Data",
+                                      "kind": "SideInfo",
+                                      "value": 14,
+                                      "unit": "sections",
+                                      "offset": 627,
+                                      "length": 17,
+                                      "bitOffset": 6,
+                                      "bitLength": 126,
+                                      "children": [
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 11 (unsigned pairs up to 16, which escapes to larger values), bands 0-2",
+                                          "offset": 627,
+                                          "length": 2,
+                                          "bitOffset": 6,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 1 (signed quadruples up to 1), bands 3-4",
+                                          "offset": 628,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 2 (signed quadruples up to 1), bands 5-6",
+                                          "offset": 630,
+                                          "length": 2,
+                                          "bitOffset": 0,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 3 (unsigned quadruples up to 2), bands 7-8",
+                                          "offset": 631,
+                                          "length": 2,
+                                          "bitOffset": 1,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 4 (unsigned quadruples up to 2), bands 9-10",
+                                          "offset": 632,
+                                          "length": 2,
+                                          "bitOffset": 2,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 5 (signed pairs up to 4), bands 11-12",
+                                          "offset": 633,
+                                          "length": 2,
+                                          "bitOffset": 3,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 6 (signed pairs up to 4), bands 13-14",
+                                          "offset": 634,
+                                          "length": 2,
+                                          "bitOffset": 4,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 7 (unsigned pairs up to 7), bands 15-16",
+                                          "offset": 635,
+                                          "length": 2,
+                                          "bitOffset": 5,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 8 (unsigned pairs up to 7), bands 17-18",
+                                          "offset": 636,
+                                          "length": 2,
+                                          "bitOffset": 6,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 9 (unsigned pairs up to 12), bands 19-20",
+                                          "offset": 637,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 10 (unsigned pairs up to 12), bands 21-22",
+                                          "offset": 639,
+                                          "length": 2,
+                                          "bitOffset": 0,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 11 (unsigned pairs up to 16, which escapes to larger values), bands 23-26",
+                                          "offset": 640,
+                                          "length": 2,
+                                          "bitOffset": 1,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 0 (zero), bands 27-29",
+                                          "offset": 641,
+                                          "length": 2,
+                                          "bitOffset": 2,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 9 (unsigned pairs up to 12), band 30",
+                                          "offset": 642,
+                                          "length": 2,
+                                          "bitOffset": 3,
+                                          "bitLength": 9
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "Scale Factor Data",
+                                      "kind": "SideInfo",
+                                      "value": 121,
+                                      "unit": "bits",
+                                      "offset": 643,
+                                      "length": 16,
+                                      "bitOffset": 4,
+                                      "bitLength": 121
+                                    },
+                                    {
+                                      "name": "HasTnsData",
+                                      "value": false,
+                                      "offset": 658,
+                                      "length": 1,
+                                      "bitOffset": 5,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Spectral Data",
+                                      "value": 2339,
+                                      "unit": "bits",
+                                      "offset": 658,
+                                      "length": 294,
+                                      "bitOffset": 6,
+                                      "bitLength": 2339
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 7,
+                              "unit": "bits",
+                              "offset": 951,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 7
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Access Unit",
+                          "kind": "Frame",
+                          "value": "326 bytes, SCE",
+                          "offset": 952,
+                          "length": 326,
+                          "children": [
+                            {
+                              "name": "SCE",
+                              "value": "single channel element, tag 0",
+                              "offset": 952,
+                              "length": 326,
+                              "bitOffset": 0,
+                              "bitLength": 2601,
+                              "children": [
+                                {
+                                  "name": "Channel",
+                                  "kind": "SideInfo",
+                                  "value": "global gain 66",
+                                  "offset": 952,
+                                  "length": 326,
+                                  "bitOffset": 0,
+                                  "bitLength": 2601,
+                                  "children": [
+                                    {
+                                      "name": "Global Gain",
+                                      "value": 66,
+                                      "offset": 952,
+                                      "length": 1
+                                    },
+                                    {
+                                      "name": "ICS Info",
+                                      "kind": "SideInfo",
+                                      "value": "low delay window, max_sfb 31",
+                                      "offset": 953,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 6,
+                                      "children": [
+                                        {
+                                          "name": "Max SFB",
+                                          "value": 31,
+                                          "offset": 953,
+                                          "length": 1,
+                                          "bitOffset": 0,
+                                          "bitLength": 6
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "Section Data",
+                                      "kind": "SideInfo",
+                                      "value": 14,
+                                      "unit": "sections",
+                                      "offset": 953,
+                                      "length": 17,
+                                      "bitOffset": 6,
+                                      "bitLength": 126,
+                                      "children": [
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 11 (unsigned pairs up to 16, which escapes to larger values), bands 0-2",
+                                          "offset": 953,
+                                          "length": 2,
+                                          "bitOffset": 6,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 1 (signed quadruples up to 1), bands 3-4",
+                                          "offset": 954,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 2 (signed quadruples up to 1), bands 5-6",
+                                          "offset": 956,
+                                          "length": 2,
+                                          "bitOffset": 0,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 3 (unsigned quadruples up to 2), bands 7-8",
+                                          "offset": 957,
+                                          "length": 2,
+                                          "bitOffset": 1,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 4 (unsigned quadruples up to 2), bands 9-10",
+                                          "offset": 958,
+                                          "length": 2,
+                                          "bitOffset": 2,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 5 (signed pairs up to 4), bands 11-12",
+                                          "offset": 959,
+                                          "length": 2,
+                                          "bitOffset": 3,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 6 (signed pairs up to 4), bands 13-14",
+                                          "offset": 960,
+                                          "length": 2,
+                                          "bitOffset": 4,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 7 (unsigned pairs up to 7), bands 15-16",
+                                          "offset": 961,
+                                          "length": 2,
+                                          "bitOffset": 5,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 8 (unsigned pairs up to 7), bands 17-18",
+                                          "offset": 962,
+                                          "length": 2,
+                                          "bitOffset": 6,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 9 (unsigned pairs up to 12), bands 19-20",
+                                          "offset": 963,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 10 (unsigned pairs up to 12), bands 21-22",
+                                          "offset": 965,
+                                          "length": 2,
+                                          "bitOffset": 0,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 11 (unsigned pairs up to 16, which escapes to larger values), bands 23-26",
+                                          "offset": 966,
+                                          "length": 2,
+                                          "bitOffset": 1,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 0 (zero), bands 27-29",
+                                          "offset": 967,
+                                          "length": 2,
+                                          "bitOffset": 2,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 9 (unsigned pairs up to 12), band 30",
+                                          "offset": 968,
+                                          "length": 2,
+                                          "bitOffset": 3,
+                                          "bitLength": 9
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "Scale Factor Data",
+                                      "kind": "SideInfo",
+                                      "value": 121,
+                                      "unit": "bits",
+                                      "offset": 969,
+                                      "length": 16,
+                                      "bitOffset": 4,
+                                      "bitLength": 121
+                                    },
+                                    {
+                                      "name": "HasTnsData",
+                                      "value": false,
+                                      "offset": 984,
+                                      "length": 1,
+                                      "bitOffset": 5,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Spectral Data",
+                                      "value": 2339,
+                                      "unit": "bits",
+                                      "offset": 984,
+                                      "length": 294,
+                                      "bitOffset": 6,
+                                      "bitLength": 2339
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 7,
+                              "unit": "bits",
+                              "offset": 1277,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 7
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Access Unit",
+                          "kind": "Frame",
+                          "value": "326 bytes, SCE",
+                          "offset": 1278,
+                          "length": 326,
+                          "children": [
+                            {
+                              "name": "SCE",
+                              "value": "single channel element, tag 0",
+                              "offset": 1278,
+                              "length": 326,
+                              "bitOffset": 0,
+                              "bitLength": 2605,
+                              "children": [
+                                {
+                                  "name": "Channel",
+                                  "kind": "SideInfo",
+                                  "value": "global gain 66",
+                                  "offset": 1278,
+                                  "length": 326,
+                                  "bitOffset": 0,
+                                  "bitLength": 2605,
+                                  "children": [
+                                    {
+                                      "name": "Global Gain",
+                                      "value": 66,
+                                      "offset": 1278,
+                                      "length": 1
+                                    },
+                                    {
+                                      "name": "ICS Info",
+                                      "kind": "SideInfo",
+                                      "value": "low delay window, max_sfb 31",
+                                      "offset": 1279,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 6,
+                                      "children": [
+                                        {
+                                          "name": "Max SFB",
+                                          "value": 31,
+                                          "offset": 1279,
+                                          "length": 1,
+                                          "bitOffset": 0,
+                                          "bitLength": 6
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "Section Data",
+                                      "kind": "SideInfo",
+                                      "value": 14,
+                                      "unit": "sections",
+                                      "offset": 1279,
+                                      "length": 17,
+                                      "bitOffset": 6,
+                                      "bitLength": 126,
+                                      "children": [
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 11 (unsigned pairs up to 16, which escapes to larger values), bands 0-2",
+                                          "offset": 1279,
+                                          "length": 2,
+                                          "bitOffset": 6,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 1 (signed quadruples up to 1), bands 3-4",
+                                          "offset": 1280,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 2 (signed quadruples up to 1), bands 5-6",
+                                          "offset": 1282,
+                                          "length": 2,
+                                          "bitOffset": 0,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 3 (unsigned quadruples up to 2), bands 7-8",
+                                          "offset": 1283,
+                                          "length": 2,
+                                          "bitOffset": 1,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 4 (unsigned quadruples up to 2), bands 9-10",
+                                          "offset": 1284,
+                                          "length": 2,
+                                          "bitOffset": 2,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 5 (signed pairs up to 4), bands 11-12",
+                                          "offset": 1285,
+                                          "length": 2,
+                                          "bitOffset": 3,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 6 (signed pairs up to 4), bands 13-14",
+                                          "offset": 1286,
+                                          "length": 2,
+                                          "bitOffset": 4,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 7 (unsigned pairs up to 7), bands 15-16",
+                                          "offset": 1287,
+                                          "length": 2,
+                                          "bitOffset": 5,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 8 (unsigned pairs up to 7), bands 17-18",
+                                          "offset": 1288,
+                                          "length": 2,
+                                          "bitOffset": 6,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 9 (unsigned pairs up to 12), bands 19-20",
+                                          "offset": 1289,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 10 (unsigned pairs up to 12), bands 21-22",
+                                          "offset": 1291,
+                                          "length": 2,
+                                          "bitOffset": 0,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 11 (unsigned pairs up to 16, which escapes to larger values), bands 23-26",
+                                          "offset": 1292,
+                                          "length": 2,
+                                          "bitOffset": 1,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 0 (zero), bands 27-29",
+                                          "offset": 1293,
+                                          "length": 2,
+                                          "bitOffset": 2,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 9 (unsigned pairs up to 12), band 30",
+                                          "offset": 1294,
+                                          "length": 2,
+                                          "bitOffset": 3,
+                                          "bitLength": 9
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "Scale Factor Data",
+                                      "kind": "SideInfo",
+                                      "value": 121,
+                                      "unit": "bits",
+                                      "offset": 1295,
+                                      "length": 16,
+                                      "bitOffset": 4,
+                                      "bitLength": 121
+                                    },
+                                    {
+                                      "name": "HasTnsData",
+                                      "value": false,
+                                      "offset": 1310,
+                                      "length": 1,
+                                      "bitOffset": 5,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Spectral Data",
+                                      "value": 2343,
+                                      "unit": "bits",
+                                      "offset": 1310,
+                                      "length": 294,
+                                      "bitOffset": 6,
+                                      "bitLength": 2343
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 3,
+                              "unit": "bits",
+                              "offset": 1603,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 3
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Access Unit",
+                          "kind": "Frame",
+                          "value": "325 bytes, SCE",
+                          "offset": 1604,
+                          "length": 325,
+                          "children": [
+                            {
+                              "name": "SCE",
+                              "value": "single channel element, tag 0",
+                              "offset": 1604,
+                              "length": 325,
+                              "children": [
+                                {
+                                  "name": "Channel",
+                                  "kind": "SideInfo",
+                                  "value": "global gain 66",
+                                  "offset": 1604,
+                                  "length": 325,
+                                  "children": [
+                                    {
+                                      "name": "Global Gain",
+                                      "value": 66,
+                                      "offset": 1604,
+                                      "length": 1
+                                    },
+                                    {
+                                      "name": "ICS Info",
+                                      "kind": "SideInfo",
+                                      "value": "low delay window, max_sfb 31",
+                                      "offset": 1605,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 6,
+                                      "children": [
+                                        {
+                                          "name": "Max SFB",
+                                          "value": 31,
+                                          "offset": 1605,
+                                          "length": 1,
+                                          "bitOffset": 0,
+                                          "bitLength": 6
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "Section Data",
+                                      "kind": "SideInfo",
+                                      "value": 14,
+                                      "unit": "sections",
+                                      "offset": 1605,
+                                      "length": 17,
+                                      "bitOffset": 6,
+                                      "bitLength": 126,
+                                      "children": [
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 11 (unsigned pairs up to 16, which escapes to larger values), bands 0-2",
+                                          "offset": 1605,
+                                          "length": 2,
+                                          "bitOffset": 6,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 1 (signed quadruples up to 1), bands 3-4",
+                                          "offset": 1606,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 2 (signed quadruples up to 1), bands 5-6",
+                                          "offset": 1608,
+                                          "length": 2,
+                                          "bitOffset": 0,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 3 (unsigned quadruples up to 2), bands 7-8",
+                                          "offset": 1609,
+                                          "length": 2,
+                                          "bitOffset": 1,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 4 (unsigned quadruples up to 2), bands 9-10",
+                                          "offset": 1610,
+                                          "length": 2,
+                                          "bitOffset": 2,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 5 (signed pairs up to 4), bands 11-12",
+                                          "offset": 1611,
+                                          "length": 2,
+                                          "bitOffset": 3,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 6 (signed pairs up to 4), bands 13-14",
+                                          "offset": 1612,
+                                          "length": 2,
+                                          "bitOffset": 4,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 7 (unsigned pairs up to 7), bands 15-16",
+                                          "offset": 1613,
+                                          "length": 2,
+                                          "bitOffset": 5,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 8 (unsigned pairs up to 7), bands 17-18",
+                                          "offset": 1614,
+                                          "length": 2,
+                                          "bitOffset": 6,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 9 (unsigned pairs up to 12), bands 19-20",
+                                          "offset": 1615,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 10 (unsigned pairs up to 12), bands 21-22",
+                                          "offset": 1617,
+                                          "length": 2,
+                                          "bitOffset": 0,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 11 (unsigned pairs up to 16, which escapes to larger values), bands 23-26",
+                                          "offset": 1618,
+                                          "length": 2,
+                                          "bitOffset": 1,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 0 (zero), bands 27-29",
+                                          "offset": 1619,
+                                          "length": 2,
+                                          "bitOffset": 2,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 9 (unsigned pairs up to 12), band 30",
+                                          "offset": 1620,
+                                          "length": 2,
+                                          "bitOffset": 3,
+                                          "bitLength": 9
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "Scale Factor Data",
+                                      "kind": "SideInfo",
+                                      "value": 121,
+                                      "unit": "bits",
+                                      "offset": 1621,
+                                      "length": 16,
+                                      "bitOffset": 4,
+                                      "bitLength": 121
+                                    },
+                                    {
+                                      "name": "HasTnsData",
+                                      "value": false,
+                                      "offset": 1636,
+                                      "length": 1,
+                                      "bitOffset": 5,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Spectral Data",
+                                      "value": 2338,
+                                      "unit": "bits",
+                                      "offset": 1636,
+                                      "length": 293,
+                                      "bitOffset": 6,
+                                      "bitLength": 2338
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Access Unit",
+                          "kind": "Frame",
+                          "value": "324 bytes, SCE",
+                          "offset": 1929,
+                          "length": 324,
+                          "children": [
+                            {
+                              "name": "SCE",
+                              "value": "single channel element, tag 0",
+                              "offset": 1929,
+                              "length": 324,
+                              "bitOffset": 0,
+                              "bitLength": 2590,
+                              "children": [
+                                {
+                                  "name": "Channel",
+                                  "kind": "SideInfo",
+                                  "value": "global gain 66",
+                                  "offset": 1929,
+                                  "length": 324,
+                                  "bitOffset": 0,
+                                  "bitLength": 2590,
+                                  "children": [
+                                    {
+                                      "name": "Global Gain",
+                                      "value": 66,
+                                      "offset": 1929,
+                                      "length": 1
+                                    },
+                                    {
+                                      "name": "ICS Info",
+                                      "kind": "SideInfo",
+                                      "value": "low delay window, max_sfb 31",
+                                      "offset": 1930,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 6,
+                                      "children": [
+                                        {
+                                          "name": "Max SFB",
+                                          "value": 31,
+                                          "offset": 1930,
+                                          "length": 1,
+                                          "bitOffset": 0,
+                                          "bitLength": 6
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "Section Data",
+                                      "kind": "SideInfo",
+                                      "value": 14,
+                                      "unit": "sections",
+                                      "offset": 1930,
+                                      "length": 17,
+                                      "bitOffset": 6,
+                                      "bitLength": 126,
+                                      "children": [
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 11 (unsigned pairs up to 16, which escapes to larger values), bands 0-2",
+                                          "offset": 1930,
+                                          "length": 2,
+                                          "bitOffset": 6,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 1 (signed quadruples up to 1), bands 3-4",
+                                          "offset": 1931,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 2 (signed quadruples up to 1), bands 5-6",
+                                          "offset": 1933,
+                                          "length": 2,
+                                          "bitOffset": 0,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 3 (unsigned quadruples up to 2), bands 7-8",
+                                          "offset": 1934,
+                                          "length": 2,
+                                          "bitOffset": 1,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 4 (unsigned quadruples up to 2), bands 9-10",
+                                          "offset": 1935,
+                                          "length": 2,
+                                          "bitOffset": 2,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 5 (signed pairs up to 4), bands 11-12",
+                                          "offset": 1936,
+                                          "length": 2,
+                                          "bitOffset": 3,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 6 (signed pairs up to 4), bands 13-14",
+                                          "offset": 1937,
+                                          "length": 2,
+                                          "bitOffset": 4,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 7 (unsigned pairs up to 7), bands 15-16",
+                                          "offset": 1938,
+                                          "length": 2,
+                                          "bitOffset": 5,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 8 (unsigned pairs up to 7), bands 17-18",
+                                          "offset": 1939,
+                                          "length": 2,
+                                          "bitOffset": 6,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 9 (unsigned pairs up to 12), bands 19-20",
+                                          "offset": 1940,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 10 (unsigned pairs up to 12), bands 21-22",
+                                          "offset": 1942,
+                                          "length": 2,
+                                          "bitOffset": 0,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 11 (unsigned pairs up to 16, which escapes to larger values), bands 23-26",
+                                          "offset": 1943,
+                                          "length": 2,
+                                          "bitOffset": 1,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 0 (zero), bands 27-29",
+                                          "offset": 1944,
+                                          "length": 2,
+                                          "bitOffset": 2,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 9 (unsigned pairs up to 12), band 30",
+                                          "offset": 1945,
+                                          "length": 2,
+                                          "bitOffset": 3,
+                                          "bitLength": 9
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "Scale Factor Data",
+                                      "kind": "SideInfo",
+                                      "value": 121,
+                                      "unit": "bits",
+                                      "offset": 1946,
+                                      "length": 16,
+                                      "bitOffset": 4,
+                                      "bitLength": 121
+                                    },
+                                    {
+                                      "name": "HasTnsData",
+                                      "value": false,
+                                      "offset": 1961,
+                                      "length": 1,
+                                      "bitOffset": 5,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Spectral Data",
+                                      "value": 2328,
+                                      "unit": "bits",
+                                      "offset": 1961,
+                                      "length": 292,
+                                      "bitOffset": 6,
+                                      "bitLength": 2328
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 2,
+                              "unit": "bits",
+                              "offset": 2252,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Access Unit",
+                          "kind": "Frame",
+                          "value": "324 bytes, SCE",
+                          "offset": 2253,
+                          "length": 324,
+                          "children": [
+                            {
+                              "name": "SCE",
+                              "value": "single channel element, tag 0",
+                              "offset": 2253,
+                              "length": 324,
+                              "bitOffset": 0,
+                              "bitLength": 2591,
+                              "children": [
+                                {
+                                  "name": "Channel",
+                                  "kind": "SideInfo",
+                                  "value": "global gain 66",
+                                  "offset": 2253,
+                                  "length": 324,
+                                  "bitOffset": 0,
+                                  "bitLength": 2591,
+                                  "children": [
+                                    {
+                                      "name": "Global Gain",
+                                      "value": 66,
+                                      "offset": 2253,
+                                      "length": 1
+                                    },
+                                    {
+                                      "name": "ICS Info",
+                                      "kind": "SideInfo",
+                                      "value": "low delay window, max_sfb 31",
+                                      "offset": 2254,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 6,
+                                      "children": [
+                                        {
+                                          "name": "Max SFB",
+                                          "value": 31,
+                                          "offset": 2254,
+                                          "length": 1,
+                                          "bitOffset": 0,
+                                          "bitLength": 6
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "Section Data",
+                                      "kind": "SideInfo",
+                                      "value": 14,
+                                      "unit": "sections",
+                                      "offset": 2254,
+                                      "length": 17,
+                                      "bitOffset": 6,
+                                      "bitLength": 126,
+                                      "children": [
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 11 (unsigned pairs up to 16, which escapes to larger values), bands 0-2",
+                                          "offset": 2254,
+                                          "length": 2,
+                                          "bitOffset": 6,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 1 (signed quadruples up to 1), bands 3-4",
+                                          "offset": 2255,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 2 (signed quadruples up to 1), bands 5-6",
+                                          "offset": 2257,
+                                          "length": 2,
+                                          "bitOffset": 0,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 3 (unsigned quadruples up to 2), bands 7-8",
+                                          "offset": 2258,
+                                          "length": 2,
+                                          "bitOffset": 1,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 4 (unsigned quadruples up to 2), bands 9-10",
+                                          "offset": 2259,
+                                          "length": 2,
+                                          "bitOffset": 2,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 5 (signed pairs up to 4), bands 11-12",
+                                          "offset": 2260,
+                                          "length": 2,
+                                          "bitOffset": 3,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 6 (signed pairs up to 4), bands 13-14",
+                                          "offset": 2261,
+                                          "length": 2,
+                                          "bitOffset": 4,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 7 (unsigned pairs up to 7), bands 15-16",
+                                          "offset": 2262,
+                                          "length": 2,
+                                          "bitOffset": 5,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 8 (unsigned pairs up to 7), bands 17-18",
+                                          "offset": 2263,
+                                          "length": 2,
+                                          "bitOffset": 6,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 9 (unsigned pairs up to 12), bands 19-20",
+                                          "offset": 2264,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 10 (unsigned pairs up to 12), bands 21-22",
+                                          "offset": 2266,
+                                          "length": 2,
+                                          "bitOffset": 0,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 11 (unsigned pairs up to 16, which escapes to larger values), bands 23-26",
+                                          "offset": 2267,
+                                          "length": 2,
+                                          "bitOffset": 1,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 0 (zero), bands 27-29",
+                                          "offset": 2268,
+                                          "length": 2,
+                                          "bitOffset": 2,
+                                          "bitLength": 9
+                                        },
+                                        {
+                                          "name": "Section",
+                                          "value": "codebook 9 (unsigned pairs up to 12), band 30",
+                                          "offset": 2269,
+                                          "length": 2,
+                                          "bitOffset": 3,
+                                          "bitLength": 9
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "Scale Factor Data",
+                                      "kind": "SideInfo",
+                                      "value": 121,
+                                      "unit": "bits",
+                                      "offset": 2270,
+                                      "length": 16,
+                                      "bitOffset": 4,
+                                      "bitLength": 121
+                                    },
+                                    {
+                                      "name": "HasTnsData",
+                                      "value": false,
+                                      "offset": 2285,
+                                      "length": 1,
+                                      "bitOffset": 5,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Spectral Data",
+                                      "value": 2329,
+                                      "unit": "bits",
+                                      "offset": 2285,
+                                      "length": 292,
+                                      "bitOffset": 6,
+                                      "bitLength": 2329
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 1,
+                              "unit": "bits",
+                              "offset": 2576,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "streams": [
+      {
+        "nodes": [
+          [
+            0,
+            2,
+            3,
+            0
+          ]
+        ],
+        "codec": "ER AAC ELD",
+        "codingClass": "lossy",
+        "sampleRate": 24000,
+        "channels": 1,
+        "channelMode": "Mono",
+        "channelLayout": [
+          "front center"
+        ],
+        "channelLayoutName": "mono",
+        "samples": 3072,
+        "duration": 0.128,
+        "averageBitrate": 121.9375,
+        "isVbr": true,
+        "playbackGroup": 1,
+        "series": [
+          {
+            "name": "Bitrate",
+            "unit": "kbps",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "Bitrate",
+            "x": [
+              626,
+              952,
+              1278,
+              1604,
+              1929,
+              2253
+            ],
+            "values": [
+              122.25,
+              122.25,
+              122.25,
+              121.875,
+              121.5,
+              121.5
+            ]
+          },
+          {
+            "name": "Bitrate Over Time",
+            "unit": "kbps",
+            "axis": "seconds",
+            "concept": "bitDistribution",
+            "quantity": "Bitrate",
+            "x": [
+              0
+            ],
+            "values": [
+              122
+            ]
+          },
+          {
+            "name": "Coded Bandwidth",
+            "unit": "Hz",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Coded Bandwidth",
+            "x": [
+              626,
+              952,
+              1278,
+              1604,
+              1929,
+              2253
+            ],
+            "values": [
+              12000,
+              12000,
+              12000,
+              12000,
+              12000,
+              12000
+            ]
+          },
+          {
+            "name": "Coded Bandwidth Over Time",
+            "unit": "Hz",
+            "axis": "seconds",
+            "concept": "codedBandwidth",
+            "quantity": "Coded Bandwidth",
+            "x": [
+              0
+            ],
+            "values": [
+              12000
+            ]
+          },
+          {
+            "name": "Last Non-Zero Coefficient",
+            "unit": "Hz",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Last Non-Zero Coefficient",
+            "x": [
+              626,
+              952,
+              1278,
+              1604,
+              1929,
+              2253
+            ],
+            "values": [
+              12000,
+              12000,
+              12000,
+              12000,
+              12000,
+              12000
+            ]
+          },
+          {
+            "name": "Last Non-Zero Coefficient Over Time",
+            "unit": "Hz",
+            "axis": "seconds",
+            "concept": "codedBandwidth",
+            "quantity": "Last Non-Zero Coefficient",
+            "x": [
+              0
+            ],
+            "values": [
+              12000
+            ]
+          },
+          {
+            "name": "Escape-Coded Coefficients",
+            "unit": "%",
+            "axis": "frameOffset",
+            "quantity": "Escape-Coded Coefficients",
+            "x": [
+              626,
+              952,
+              1278,
+              1604,
+              1929,
+              2253
+            ],
+            "values": [
+              6.9,
+              6.6,
+              6.9,
+              6.6,
+              6.9,
+              6.7
+            ]
+          }
+        ],
+        "categorySeries": [
+          {
+            "name": "TNS",
+            "valueLabel": "channel stream",
+            "categories": [
+              {
+                "name": "With TNS",
+                "count": 0
+              },
+              {
+                "name": "Without TNS",
+                "count": 6
+              }
+            ],
+            "total": 6,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                6
+              ]
+            ],
+            "runs": [
+              [
+                1,
+                6
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          },
+          {
+            "name": "Pulse Data",
+            "valueLabel": "channel stream",
+            "categories": [
+              {
+                "name": "With pulse data",
+                "count": 0
+              },
+              {
+                "name": "Without pulse data",
+                "count": 6
+              }
+            ],
+            "total": 6,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                6
+              ]
+            ],
+            "runs": [
+              [
+                1,
+                6
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          },
+          {
+            "name": "Noise Substitution",
+            "valueLabel": "channel stream",
+            "categories": [
+              {
+                "name": "With noise substitution",
+                "count": 0
+              },
+              {
+                "name": "Without noise substitution",
+                "count": 6
+              }
+            ],
+            "total": 6,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                6
+              ]
+            ],
+            "runs": [
+              [
+                1,
+                6
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          }
+        ]
+      }
+    ],
+    "findings": []
+  }
+]

@@ -363,7 +363,10 @@ def channel_stream(w, ics, config, common, damage=None):
     start = w.count
     w.put(ics.global_gain, 8)
     if not common:
-        ics_info(w, ics, config, False)
+        if config.object_type == 39:
+            w.put(ics.max_sfb, 6)                    # ics_info of ER AAC ELD: max_sfb alone (Table 4.79)
+        else:
+            ics_info(w, ics, config, False)
     section_data(w, ics, config.section)
     codes = escapes = None
     if config.scalefactor:
@@ -371,11 +374,13 @@ def channel_stream(w, ics, config, common, damage=None):
         header(w)
     else:
         M.scale_factor_data(w, ics)
-    w.put(1 if ics.pulse else 0, 1)
-    if ics.pulse:
-        M.pulse_data(w, ics.pulse)
+    if config.object_type != 39:
+        w.put(1 if ics.pulse else 0, 1)
+        if ics.pulse:
+            M.pulse_data(w, ics.pulse)
     w.put(1 if ics.tns else 0, 1)
-    w.put(0, 1)
+    if config.object_type != 39:
+        w.put(0, 1)
     spectral = None
     if config.spectral:
         spectral, longest = reorder(hcr_words(ics, offsets), ics.sequence == M.EIGHT_SHORT)
@@ -396,20 +401,31 @@ def channel_stream(w, ics, config, common, damage=None):
     return start
 
 
-def raw_data_block(config, elements, damage=None, payload=None):
+def raw_data_block(config, elements, damage=None, payload=None, sbr=None):
     """er_raw_data_block (Table 4.19) for the elements of the channel configuration, as M.Element objects (SCE with an "ics", CPE with "ics" (first, second), "common",
     "mask" and "ms_used"); the bytes are padded to a byte. Returns the bytes."""
     w = M.Writer()
+    eld = config.object_type == 39
     for element in elements:
         f = element.fields
-        w.put(f.get("tag", 0), 4)
+        if not eld:
+            w.put(f.get("tag", 0), 4)
         if element.kind in (M.SCE, M.LFE):
             channel_stream(w, f["ics"], config, False, damage)
             continue
         first, second = f["ics"]
-        common = f.get("common", True)
-        w.put(1 if common else 0, 1)
-        if common:
+        common = f.get("common", True) or eld
+        if not eld:
+            w.put(1 if common else 0, 1)
+        if eld:
+            w.put(first.max_sfb, 6)                  # ics_info of the channel pair element of ER AAC ELD (Table 4.78)
+            mask = f.get("mask", 0)
+            w.put(mask, 2)
+            if mask == 1:
+                for group in f["ms_used"]:
+                    for used in group:
+                        w.put(used, 1)
+        elif common:
             ics_info(w, first, config, True)
             mask = f.get("mask", 0)
             w.put(mask, 2)
@@ -421,6 +437,9 @@ def raw_data_block(config, elements, damage=None, payload=None):
             if common and config.object_type in (19, 23) and (first.predictor_present if first.predictor_present is not None else first.predictor is not None):
                 ltp_data(w, ics.predictor, config.object_type == 23, first.max_sfb)
             channel_stream(w, ics, config, common, damage)
+    if sbr:
+        for write in sbr:
+            write(w)
     if payload:
         for value, width in payload:
             w.put(value, width)
