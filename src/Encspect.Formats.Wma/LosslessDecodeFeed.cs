@@ -54,6 +54,7 @@ internal sealed class LosslessDecodeFeed : IFrameFeed
         _session.Decode(new CodedFrame(new MappedBytes(data.AsMemory(from, to - from), fileStart), "Frame", first, _parameters.FrameLength) { IsWalked = !lent.IsEmpty, FailsChecksum = failsChecksum, Node = _stream });
     }
 
+    // A lost frame is one frame whatever follows it: Lossless has no unfinished-frame tail, so isUnfinished is ignored.
     public void Lost(long count, bool isUnfinished = false)
     {
         for (long i = 0; i < count; i++)

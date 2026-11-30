@@ -13,6 +13,10 @@ internal sealed class LosslessFrameDecoder : IFrameDecoder
     private const int MaxFilters = 8;
     private const int MaxOrder = 256;
 
+    // Work units (docs/design/wma-lossless-decoding.md, "Cost per sample"): 2 for each tap of a cascaded or the multichannel filter and each sample, and a constant for each filter and sample.
+    private const long TapUnits = 2;
+    private const long FilterUnits = 16;
+
     // The multichannel filter's order is at most 32 and a stream has at most 8 channels.
     private const int MaxMultichannel = 32 * MaxMembers;
 
@@ -478,26 +482,28 @@ internal sealed class LosslessFrameDecoder : IFrameDecoder
             }
         }
 
-        // The floor of the frame covers the output; the filters are charged here, per subframe and channel, before they run.
-        long units = 0;
+        // The floor of the frame covers the output; the filters are charged here, per subframe and channel, before they run: 2 units a tap and a constant for each filter and sample (the
+        // window's copies and the loop around the sums), so that the high orders and the multichannel filter are covered by their weight.
         for (int c = 0; c < _channels; c++)
         {
-            if (_coded[c])
+            if (!_coded[c])
             {
-                long taps = 0;
-                for (int f = 0; f < _cascadeCount[c]; f++)
-                {
-                    taps += _cascades[c][f].Order;
-                }
-
-                units = 2 * taps * length;
-                if (_hasMultichannel)
-                {
-                    units += 2L * ((_multichannelOrder * _channels) + c) * length;
-                }
-
-                _context.AddWork(units);
+                continue;
             }
+
+            long taps = 0;
+            for (int f = 0; f < _cascadeCount[c]; f++)
+            {
+                taps += _cascades[c][f].Order;
+            }
+
+            long units = ((TapUnits * taps) + (FilterUnits * _cascadeCount[c])) * length;
+            if (_hasMultichannel)
+            {
+                units += ((TapUnits * ((_multichannelOrder * _channels) + c)) + FilterUnits) * length;
+            }
+
+            _context.AddWork(units);
         }
 
         if (_hasAc)
