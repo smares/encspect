@@ -48,6 +48,12 @@ internal sealed class VoicePostfilter
     private readonly double[] _imaginaryBins = new double[65];
     private readonly float[] _fullTap = new float[TailLength];
     private readonly float[] _result = new float[Half];
+    // ln 1.0331663, the step of the energy table (the description gives the ratio, not its logarithm).
+    private static readonly double LogEnergyStep = DetMath.Ln(1.0331663);
+
+    // The largest gain-control factor: the description gives no bound, so this is chosen (not determined) well above the factors of any decoded speech (about 1) and keeps a crafted stream's memory finite.
+    private const float MaxControl = 1e6f;
+
     private float _gainControl;
     private float _dc0;
     private float _dc1;
@@ -118,7 +124,12 @@ internal sealed class VoicePostfilter
         Flush(_inverse.AsSpan(0, _history));
         Flush(_resynthesis);
         Flush(_tail);
+        _gainControl = FlushValue(_gainControl);
+        _dc0 = FlushValue(_dc0);
+        _dc1 = FlushValue(_dc1);
     }
+
+    private static float FlushValue(float value) => Math.Abs(value) < 1e-30f ? 0 : value;
 
     private static void Flush(Span<float> values)
     {
@@ -259,6 +270,7 @@ internal sealed class VoicePostfilter
     }
 
     // The denoise filter on _filtered: y'' = y' filtered by the short filter of the half's spectrum, with the tail of the half before added.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void Denoise(int type, int fixedKind)
     {
         float[] y = _filtered;
@@ -319,7 +331,7 @@ internal sealed class VoicePostfilter
             double w = VoiceDecodingTables.DenoisePower[(strength * 64) + powerIndex];
             _theta[k] = w * span * kappa * 8 * 2.302585092994046 / Pi;
             double value = Math.Truncate(Math.Clamp(((w * span * kappa) - 0.0295) * 70.570526123, 0, 1073741824.0));
-            _gains[k] = value <= 127 ? VoiceDecodingTables.Energy[(int)value] : VoiceDecodingTables.Energy[127] * DetMath.Exp((value - 127) * 0.03263836419845);
+            _gains[k] = value <= 127 ? VoiceDecodingTables.Energy[(int)value] : VoiceDecodingTables.Energy[127] * DetMath.Exp((value - 127) * LogEnergyStep);
         }
 
         Phases();
@@ -411,6 +423,7 @@ internal sealed class VoicePostfilter
     }
 
     // phi = DST(DCT(theta)) in the 6.1.1 reading, with its three exceptions.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void Phases()
     {
         double[] d = _dct;
@@ -513,6 +526,7 @@ internal sealed class VoicePostfilter
     }
 
     // The filter's taps: the inverse transform of H, the tilt correction where the flag is set, and the normalization.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void BuildTaps(int n, bool tilt)
     {
         const int R = TailLength;
@@ -561,6 +575,7 @@ internal sealed class VoicePostfilter
     }
 
     // The gain control and the DC filter on the denoised half, into the output.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void Control(float[] synthesis, float[] output, int at)
     {
         float[] y = _filtered;
@@ -572,7 +587,7 @@ internal sealed class VoicePostfilter
             filtered += Math.Abs(y[i]);
         }
 
-        float g = filtered == 0 ? 0 : 0.01f * speech / filtered;
+        float g = filtered == 0 ? 0 : Math.Min(0.01f * speech / filtered, MaxControl);
         bool dc = _p.DcLevel > 8;
         for (int i = 0; i < Half; i++)
         {

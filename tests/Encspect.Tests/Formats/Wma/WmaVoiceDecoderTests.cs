@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using Encspect.Core;
 using Encspect.Host;
+using Encspect.Tests.Support;
 
 namespace Encspect.Tests.Formats.Wma;
 
@@ -128,5 +129,111 @@ public class WmaVoiceDecoderTests
         Assert.DoesNotContain(report.Findings, f => f.Code is "decode.failed" or "parse.failed" or "measure.failed");
         Assert.All(sink.Samples, s => Assert.True(float.IsFinite(s)));
         Assert.All(sink.Runs, r => Assert.Equal(0, r.First % 160));
+    }
+
+    // The Matroska file's blocks, three to a Cluster with their own CRC-32, one Cluster of which fails its check: its superframes are written and left out of the measurements as
+    // "checksum failed", and so are the following superframes that run on their state, as many as a gap withholds, though those are not "after a gap".
+    [Fact]
+    public void AFailedClusterWithholdsTheSuperframesAfterItFromTheMeasurements()
+    {
+        byte[] source = Read("matroska/external-ffmpeg-acm-wma-voice.mka");
+        byte[] tracks = Element(source, 0x1654AE6B);
+        List<byte[]> blocks = Blocks(source);
+        const int perCluster = 3;
+        const int failing = 2;
+
+        byte[] Build(bool isFailing)
+        {
+            var parts = new List<byte[]> { MatroskaBuilder.Info(), tracks };
+            for (int c = 0; c * perCluster < blocks.Count; c++)
+            {
+                var children = new List<byte[]> { MatroskaBuilder.Unsigned(0xE7, (ulong)c * 100) };
+                for (int b = c * perCluster; b < Math.Min(blocks.Count, (c + 1) * perCluster); b++)
+                {
+                    children.Add(MatroskaBuilder.SimpleBlock(1, (b - (c * perCluster)) * 10, blocks[b]));
+                }
+
+                byte[] body = MatroskaBuilder.Concat([.. children]);
+                uint crc = Crc(body) ^ (isFailing && c == failing ? 0x55u : 0u);
+                parts.Add(MatroskaBuilder.Element(0x1F43B675, MatroskaBuilder.Concat([0xBF, 0x84, (byte)crc, (byte)(crc >> 8), (byte)(crc >> 16), (byte)(crc >> 24)], body)));
+            }
+
+            return MatroskaBuilder.File([.. parts]);
+        }
+
+        (Report whole, Collect wholeSink) = Decode(Build(false), new MeasureOptions());
+        (Report report, Collect sink) = Decode(Build(true), new MeasureOptions());
+        StreamInfo stream = Assert.Single(report.Streams);
+        StreamMeasurements m = stream.Measurements!;
+
+        Assert.Contains(report.Findings, f => f.Code == "matroska.crc-mismatch");
+        Assert.DoesNotContain(whole.Findings, f => f.Code == "matroska.crc-mismatch");
+        Assert.Equal(wholeSink.Samples, sink.Samples);
+        Assert.Equal(0, Assert.Single(whole.Streams).Measurements!.WithheldSamples);
+        long own = m.WithheldByReason[WithholdReason.ChecksumFailed];
+        Assert.True(own > 0);
+        Assert.Equal(m.WithheldSamples, own);
+        // The cluster's own superframes are some hundreds of samples; the span after them is 0.65 s (at the file's rate) more.
+        Assert.True(own > 0.65 * stream.SampleRate, $"{own} samples withheld.");
+    }
+
+    private static uint Crc(byte[] data)
+    {
+        uint crc = 0xFFFFFFFF;
+        foreach (byte b in data)
+        {
+            crc ^= b;
+            for (int i = 0; i < 8; i++)
+            {
+                crc = (crc & 1) != 0 ? (crc >> 1) ^ 0xEDB88320 : crc >> 1;
+            }
+        }
+
+        return ~crc;
+    }
+
+    private static long Vint(byte[] data, ref int at, bool isId)
+    {
+        int length = System.Numerics.BitOperations.LeadingZeroCount((uint)data[at] << 24) + 1;
+        long value = isId ? data[at] : data[at] & ((1 << (8 - length)) - 1);
+        for (int i = 1; i < length; i++)
+        {
+            value = (value << 8) | data[at + i];
+        }
+
+        at += length;
+        return value;
+    }
+
+    // The raw element with the ID, searched among the children of the Segment.
+    private static byte[] Element(byte[] file, uint id)
+    {
+        byte[] pattern = [(byte)(id >> 24), (byte)(id >> 16), (byte)(id >> 8), (byte)id];
+        int at = file.AsSpan(0, file.AsSpan().IndexOf(new byte[] { 0x1F, 0x43, 0xB6, 0x75 })).LastIndexOf(pattern);
+        int size = at + 4;
+        long length = Vint(file, ref size, false);
+        return file[at..(size + (int)length)];
+    }
+
+    // The media of every SimpleBlock of the file: what follows the track number, timestamp and flags.
+    private static List<byte[]> Blocks(byte[] file)
+    {
+        var blocks = new List<byte[]>();
+        int cluster = file.AsSpan().IndexOf(new byte[] { 0x1F, 0x43, 0xB6, 0x75 }) + 4;
+        long size = Vint(file, ref cluster, false);
+        int end = cluster + (int)size;
+        while (cluster < end)
+        {
+            long id = Vint(file, ref cluster, true);
+            long length = Vint(file, ref cluster, false);
+            if (id == 0xA3)
+            {
+                blocks.Add(file[(cluster + 4)..(cluster + (int)length)]);
+            }
+
+            cluster += (int)length;
+        }
+
+        return blocks;
     }
 }

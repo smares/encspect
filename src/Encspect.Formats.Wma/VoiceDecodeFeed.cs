@@ -16,7 +16,6 @@ internal sealed class VoiceDecodeFeed
     private readonly Node _stream;
     private readonly IDecodeSession _session;
     private readonly VoiceRecordWriter _writer = new();
-    private int[] _lent = new int[512];
     private int _lost;
     private bool _isGap;
 
