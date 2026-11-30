@@ -101,8 +101,16 @@ internal sealed class SbrElement
         bool reset = false;
         if (valid)
         {
+            int previousKx = _previousKx;
             reset = UpdateHeader(slot);
             valid = _layout is not null;
+            if (valid && IsActive && !_lowDelay && _layout!.Kx > previousKx)
+            {
+                for (int c = 0; c < _channels; c++)
+                {
+                    _channel[c].ClearRaisedCrossover(previousKx, _layout.Kx);
+                }
+            }
         }
 
         for (int c = 0; c < _channels; c++)
