@@ -38,7 +38,7 @@ internal sealed class StreamSetup
         LowDelaySbrHeaders = config.LowDelaySbrHeaders;
         HasLowDelaySbrCrc = config.HasLowDelaySbrCrc;
         LowDelaySbrTimeSlots = HasLowDelaySbr ? config.CoreFrameLength / 32 : 0;
-        SbrSampleRate = (HasLowDelaySbr && !config.IsLowDelaySbrDualRate ? 1 : 2) * config.CoreSampleRate;
+        SbrSampleRate = 2 * config.CoreSampleRate;
         (ExpectedSce, ExpectedCpe, ExpectedLfe) = config.ChannelConfiguration switch
         {
             1 => (1, 0, 0),

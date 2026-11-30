@@ -1,5 +1,5 @@
 {
- "description": "The ISO/IEC 14496-26 conformance streams of AAC Main (am), AAC LTP (ap), ER AAC LC (er_al), ER AAC LTP (er_ap) and ER AAC LD (er_ad), with their reference waveforms (24-bit WAV, ISO's publicly available standards site, DVD1 compressedMp4 and DVD2 or DVD3 referencesWav; ISO's license permits electronic copies in their original format without modification for the purposes it states, docs/design/lossy-decoders.md, \"Conformance material per format\"). A subset of item 3's design (decision 7): epConfig 0 streams of the types the decoder takes, one rate each (22 of the error resilient ones: every combination of the three tools that the 7 LC, 3 LTP and 24 LD setups hold, mono and stereo, 512 and 480 lines), whose output equals the reference waveform within the float bound of docs/design/lossy-decoders.md (the RMS of the difference at most 2^-15 / sqrt(12) of full scale, its largest magnitude at most 2^-14), the references read at 24 bits. Downloaded and checked against their SHA-256, never committed. am05_44 (a coupling channel element, read and not applied) and am07_44 (its channel elements change their order in every block) are outside it, and so are er_ad1020np_22 and er_ad2160np_22 (RVLC with noise substitution and no long-term prediction), whose reference waveforms differ from the analyzer's output and from libxaac's in the noise substitution bands alone (docs/development.md, \"AAC Main, LTP and ER conformance\"). Per stream: the MP4 file and the reference waveforms (one file per channel where the reference is several).",
+ "description": "The ISO/IEC 14496-26 conformance streams of AAC Main (am), AAC LTP (ap), ER AAC LC (er_al), ER AAC LTP (er_ap) ER AAC LD (er_ad) and ER AAC ELD (er_eld, and er_eld_sbr with low-delay SBR), with their reference waveforms (the er_eld_sbr streams have none in the public set: they are decoded and cross-checked with libxaac by hand) (24-bit WAV, ISO's publicly available standards site, DVD1 compressedMp4 and DVD2 or DVD3 referencesWav; ISO's license permits electronic copies in their original format without modification for the purposes it states, docs/design/lossy-decoders.md, \"Conformance material per format\"). A subset of item 3's design (decision 7): epConfig 0 streams of the types the decoder takes, one rate each (22 of the error resilient ones: every combination of the three tools that the 7 LC, 3 LTP and 24 LD setups hold, mono and stereo, 512 and 480 lines), whose output equals the reference waveform within the float bound of docs/design/lossy-decoders.md (the RMS of the difference at most 2^-15 / sqrt(12) of full scale, its largest magnitude at most 2^-14), the references read at 24 bits. Downloaded and checked against their SHA-256, never committed. am05_44 (a coupling channel element, read and not applied) and am07_44 (its channel elements change their order in every block) are outside it, and so are er_ad1020np_22 and er_ad2160np_22 (RVLC with noise substitution and no long-term prediction), whose reference waveforms differ from the analyzer's output and from libxaac's in the noise substitution bands alone (docs/development.md, \"AAC Main, LTP and ER conformance\"). Per stream: the MP4 file and the reference waveforms (one file per channel where the reference is several).",
  "source": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/",
  "samples": [
   {
@@ -829,6 +829,240 @@
      "private": "mirrors/samples/aac-conformance/er_eld2150np_22.wav"
     }
    ]
+  },
+  {
+   "file": "er_eld_sbr_e_1_32.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/er_eld_sbr_e_1_32.mp4",
+   "sha256": "5a08d12a43855894a06ee1bd15104c621f329a2322fb464df1af5bbf78f345df",
+   "description": "ER AAC ELD with low-delay SBR (dual-rate), mono, output 48000 Hz, 512 lines; no reference waveform in the publicly available set",
+   "channels": 1,
+   "private": "mirrors/samples/aac-conformance/er_eld_sbr_e_1_32.mp4",
+   "references": []
+  },
+  {
+   "file": "er_eld_sbr_e_1_44.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/er_eld_sbr_e_1_44.mp4",
+   "sha256": "82db49e9853abf4e0881f9f4170c55c673d041c617cf29200e6a08986b76d6bc",
+   "description": "ER AAC ELD with low-delay SBR (dual-rate), mono, output 44100 Hz, 512 lines; no reference waveform in the publicly available set",
+   "channels": 1,
+   "private": "mirrors/samples/aac-conformance/er_eld_sbr_e_1_44.mp4",
+   "references": []
+  },
+  {
+   "file": "er_eld_sbr_e_1_48.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/er_eld_sbr_e_1_48.mp4",
+   "sha256": "6229ca1181207202bca9a192edc956f184d7f6fff0315313a66e4b4b7c963776",
+   "description": "ER AAC ELD with low-delay SBR (dual-rate), mono, output 48000 Hz, 512 lines; no reference waveform in the publicly available set",
+   "channels": 1,
+   "private": "mirrors/samples/aac-conformance/er_eld_sbr_e_1_48.mp4",
+   "references": []
+  },
+  {
+   "file": "er_eld_sbr_e_2_32.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/er_eld_sbr_e_2_32.mp4",
+   "sha256": "c1233e0e2b01085d23c65ef7aea3953ab64e4c3bc2b4a9e1f86208f19131e70b",
+   "description": "ER AAC ELD with low-delay SBR (dual-rate), stereo, output 48000 Hz, 512 lines; no reference waveform in the publicly available set",
+   "channels": 2,
+   "private": "mirrors/samples/aac-conformance/er_eld_sbr_e_2_32.mp4",
+   "references": []
+  },
+  {
+   "file": "er_eld_sbr_e_2_44.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/er_eld_sbr_e_2_44.mp4",
+   "sha256": "21c027c5e7276b709e1c52f01b3d7122b0a4bffbfc4aa031614ad8a1568178ae",
+   "description": "ER AAC ELD with low-delay SBR (dual-rate), stereo, output 44100 Hz, 512 lines; no reference waveform in the publicly available set",
+   "channels": 2,
+   "private": "mirrors/samples/aac-conformance/er_eld_sbr_e_2_44.mp4",
+   "references": []
+  },
+  {
+   "file": "er_eld_sbr_e_2_48.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/er_eld_sbr_e_2_48.mp4",
+   "sha256": "f0d2c49226f95b4398d32b5aa9008178858c47b4c3508d6ddbebda8a78400aac",
+   "description": "ER AAC ELD with low-delay SBR (dual-rate), stereo, output 48000 Hz, 512 lines; no reference waveform in the publicly available set",
+   "channels": 2,
+   "private": "mirrors/samples/aac-conformance/er_eld_sbr_e_2_48.mp4",
+   "references": []
+  },
+  {
+   "file": "er_eld_sbr_gh_1_32.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/er_eld_sbr_gh_1_32.mp4",
+   "sha256": "967f1e0bfe44531c250f7cc83454551e2106aadcca9b15e4d64600ca9c17ca23",
+   "description": "ER AAC ELD with low-delay SBR (dual-rate), mono, output 48000 Hz, 512 lines; no reference waveform in the publicly available set",
+   "channels": 1,
+   "private": "mirrors/samples/aac-conformance/er_eld_sbr_gh_1_32.mp4",
+   "references": []
+  },
+  {
+   "file": "er_eld_sbr_gh_1_44.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/er_eld_sbr_gh_1_44.mp4",
+   "sha256": "9b9b8c1a8e1ded1f2db6c6b5efa8067cc5cc81382003b03a5a83d5f1c9374e8e",
+   "description": "ER AAC ELD with low-delay SBR (dual-rate), mono, output 44100 Hz, 512 lines; no reference waveform in the publicly available set",
+   "channels": 1,
+   "private": "mirrors/samples/aac-conformance/er_eld_sbr_gh_1_44.mp4",
+   "references": []
+  },
+  {
+   "file": "er_eld_sbr_gh_1_48.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/er_eld_sbr_gh_1_48.mp4",
+   "sha256": "bcb019f4fe7522661c69b4ea5291a8c05dfeae54810f1074ff8a58bd2c027d64",
+   "description": "ER AAC ELD with low-delay SBR (dual-rate), mono, output 48000 Hz, 512 lines; no reference waveform in the publicly available set",
+   "channels": 1,
+   "private": "mirrors/samples/aac-conformance/er_eld_sbr_gh_1_48.mp4",
+   "references": []
+  },
+  {
+   "file": "er_eld_sbr_gh_2_32.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/er_eld_sbr_gh_2_32.mp4",
+   "sha256": "30266adf890b21ff4b09bbe429344c9fff9410c0df9baae271d47781b52b10cd",
+   "description": "ER AAC ELD with low-delay SBR (dual-rate), stereo, output 48000 Hz, 512 lines; no reference waveform in the publicly available set",
+   "channels": 2,
+   "private": "mirrors/samples/aac-conformance/er_eld_sbr_gh_2_32.mp4",
+   "references": []
+  },
+  {
+   "file": "er_eld_sbr_gh_2_44.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/er_eld_sbr_gh_2_44.mp4",
+   "sha256": "c771a9f60638ab1a2688336cb022f5d708c09c34f11482aad75d4a5e02686058",
+   "description": "ER AAC ELD with low-delay SBR (dual-rate), stereo, output 44100 Hz, 512 lines; no reference waveform in the publicly available set",
+   "channels": 2,
+   "private": "mirrors/samples/aac-conformance/er_eld_sbr_gh_2_44.mp4",
+   "references": []
+  },
+  {
+   "file": "er_eld_sbr_gh_2_48.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/er_eld_sbr_gh_2_48.mp4",
+   "sha256": "8c3f8b12b84a0ef98d34d92a5a1d94d773056a660551fa91a5040426136f279b",
+   "description": "ER AAC ELD with low-delay SBR (dual-rate), stereo, output 48000 Hz, 512 lines; no reference waveform in the publicly available set",
+   "channels": 2,
+   "private": "mirrors/samples/aac-conformance/er_eld_sbr_gh_2_48.mp4",
+   "references": []
+  },
+  {
+   "file": "er_eld_sbr_i_1_32.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/er_eld_sbr_i_1_32.mp4",
+   "sha256": "b6a0d9c65fa4a8d1fb91f765a20c703073a233f06047dde9c8abcaca0ab93e47",
+   "description": "ER AAC ELD with low-delay SBR (dual-rate), mono, output 48000 Hz, 512 lines; no reference waveform in the publicly available set",
+   "channels": 1,
+   "private": "mirrors/samples/aac-conformance/er_eld_sbr_i_1_32.mp4",
+   "references": []
+  },
+  {
+   "file": "er_eld_sbr_i_1_44.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/er_eld_sbr_i_1_44.mp4",
+   "sha256": "1589fc6b53f78d14cfb287a0c129ba3d4972e932e185bd38a35be1e73e875fed",
+   "description": "ER AAC ELD with low-delay SBR (dual-rate), mono, output 44100 Hz, 512 lines; no reference waveform in the publicly available set",
+   "channels": 1,
+   "private": "mirrors/samples/aac-conformance/er_eld_sbr_i_1_44.mp4",
+   "references": []
+  },
+  {
+   "file": "er_eld_sbr_i_1_48.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/er_eld_sbr_i_1_48.mp4",
+   "sha256": "dbb4ea8b4826e31254c927914ddfeb2460ca762334cc7314591f42548842f05f",
+   "description": "ER AAC ELD with low-delay SBR (dual-rate), mono, output 48000 Hz, 512 lines; no reference waveform in the publicly available set",
+   "channels": 1,
+   "private": "mirrors/samples/aac-conformance/er_eld_sbr_i_1_48.mp4",
+   "references": []
+  },
+  {
+   "file": "er_eld_sbr_i_2_32.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/er_eld_sbr_i_2_32.mp4",
+   "sha256": "0a31c899240190ce7241c69f5b23d765d207a3e7ab1efa15b9cda24ce252c523",
+   "description": "ER AAC ELD with low-delay SBR (dual-rate), stereo, output 48000 Hz, 512 lines; no reference waveform in the publicly available set",
+   "channels": 2,
+   "private": "mirrors/samples/aac-conformance/er_eld_sbr_i_2_32.mp4",
+   "references": []
+  },
+  {
+   "file": "er_eld_sbr_i_2_44.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/er_eld_sbr_i_2_44.mp4",
+   "sha256": "df33405b0354dfd4ed338d6b13bb79fe8fb6fdb90ec8c44af0dd585297a45963",
+   "description": "ER AAC ELD with low-delay SBR (dual-rate), stereo, output 44100 Hz, 512 lines; no reference waveform in the publicly available set",
+   "channels": 2,
+   "private": "mirrors/samples/aac-conformance/er_eld_sbr_i_2_44.mp4",
+   "references": []
+  },
+  {
+   "file": "er_eld_sbr_i_2_48.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/er_eld_sbr_i_2_48.mp4",
+   "sha256": "17570f8d6bafb94ac1120e2f4f3a124dc7de41bcd4626f6a70151b5b73707f6f",
+   "description": "ER AAC ELD with low-delay SBR (dual-rate), stereo, output 48000 Hz, 512 lines; no reference waveform in the publicly available set",
+   "channels": 2,
+   "private": "mirrors/samples/aac-conformance/er_eld_sbr_i_2_48.mp4",
+   "references": []
+  },
+  {
+   "file": "er_eld_sbr_s_1_32.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/er_eld_sbr_s_1_32.mp4",
+   "sha256": "83ee5a66baca057d89478b9e7b6f5a5b7a568404736380cf00307568ba373ba0",
+   "description": "ER AAC ELD with low-delay SBR (dual-rate), mono, output 48000 Hz, 512 lines; no reference waveform in the publicly available set",
+   "channels": 1,
+   "private": "mirrors/samples/aac-conformance/er_eld_sbr_s_1_32.mp4",
+   "references": []
+  },
+  {
+   "file": "er_eld_sbr_s_1_44.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/er_eld_sbr_s_1_44.mp4",
+   "sha256": "60d6f969cca1b3e83e7ac2c80d18debec5dcd4648ade3279617fe2912719d2e0",
+   "description": "ER AAC ELD with low-delay SBR (dual-rate), mono, output 44100 Hz, 512 lines; no reference waveform in the publicly available set",
+   "channels": 1,
+   "private": "mirrors/samples/aac-conformance/er_eld_sbr_s_1_44.mp4",
+   "references": []
+  },
+  {
+   "file": "er_eld_sbr_s_1_48.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/er_eld_sbr_s_1_48.mp4",
+   "sha256": "99847dfe7c968c279f4fc7dd151b2b28ef41624289d2fab29ada8a67c6016aac",
+   "description": "ER AAC ELD with low-delay SBR (dual-rate), mono, output 48000 Hz, 512 lines; no reference waveform in the publicly available set",
+   "channels": 1,
+   "private": "mirrors/samples/aac-conformance/er_eld_sbr_s_1_48.mp4",
+   "references": []
+  },
+  {
+   "file": "er_eld_sbr_s_2_32.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/er_eld_sbr_s_2_32.mp4",
+   "sha256": "dcbd09453e319ca09da4039f2b5c776a4202fda856b182d4530584c3c01efb14",
+   "description": "ER AAC ELD with low-delay SBR (dual-rate), stereo, output 48000 Hz, 512 lines; no reference waveform in the publicly available set",
+   "channels": 2,
+   "private": "mirrors/samples/aac-conformance/er_eld_sbr_s_2_32.mp4",
+   "references": []
+  },
+  {
+   "file": "er_eld_sbr_s_2_44.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/er_eld_sbr_s_2_44.mp4",
+   "sha256": "75c53ac9c5ff99d2e16f23a4243b4c8435dbab886d15d496feaeb9b6e440ee4c",
+   "description": "ER AAC ELD with low-delay SBR (dual-rate), stereo, output 44100 Hz, 512 lines; no reference waveform in the publicly available set",
+   "channels": 2,
+   "private": "mirrors/samples/aac-conformance/er_eld_sbr_s_2_44.mp4",
+   "references": []
+  },
+  {
+   "file": "er_eld_sbr_s_2_48.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/er_eld_sbr_s_2_48.mp4",
+   "sha256": "dafd68ac71331f60376fc8cf465542468205183954ff169b0206b6a676c1a285",
+   "description": "ER AAC ELD with low-delay SBR (dual-rate), stereo, output 48000 Hz, 512 lines; no reference waveform in the publicly available set",
+   "channels": 2,
+   "private": "mirrors/samples/aac-conformance/er_eld_sbr_s_2_48.mp4",
+   "references": []
+  },
+  {
+   "file": "er_eld_sbr_twi_1_24.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/er_eld_sbr_twi_1_24.mp4",
+   "sha256": "4c0c5fd6a03bfcdf8497c5270b229ca8213226939cee75881c867784c2a66a44",
+   "description": "ER AAC ELD with low-delay SBR (downsampled), mono, output 24000 Hz, 512 lines; no reference waveform in the publicly available set",
+   "channels": 1,
+   "private": "mirrors/samples/aac-conformance/er_eld_sbr_twi_1_24.mp4",
+   "references": []
+  },
+  {
+   "file": "er_eld_sbr_twi_1_48.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/er_eld_sbr_twi_1_48.mp4",
+   "sha256": "6f2290f439f22b3e85196520a896c4702ff1d9e28a3486a5bb027bfa27622c5c",
+   "description": "ER AAC ELD with low-delay SBR (dual-rate), mono, output 48000 Hz, 512 lines; no reference waveform in the publicly available set",
+   "channels": 1,
+   "private": "mirrors/samples/aac-conformance/er_eld_sbr_twi_1_48.mp4",
+   "references": []
   }
  ]
 }

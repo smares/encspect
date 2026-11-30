@@ -103,7 +103,7 @@ internal sealed partial class BlockReader
         bits.MoveTo(dataStart + length);
         if (parent is not null)
         {
-            Close(parent, n!, "Low Delay SBR Data", start, bits.Original, AacTables.ElementDescription(id), Explain.LowDelaySbrData, Topics.Sbr);
+            Close(parent, n!, "Low Delay SBR Data", start, bits.Original, AacTables.ElementDescription(id), Explain.LowDelaySbrData, Topics.LowDelaySbr);
         }
     }
 }

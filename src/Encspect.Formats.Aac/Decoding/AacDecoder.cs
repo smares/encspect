@@ -45,7 +45,7 @@ public sealed class AacDecoder : IDecoder
             throw new InvalidDataException("SBR over ER AAC is not decoded");
         }
 
-        if (config.IsDownsampled)
+        if (config.IsDownsampled && config.ObjectType != 39)
         {
             throw new InvalidDataException("Downsampled SBR (the extension rate equals the core's) is not decoded");
         }

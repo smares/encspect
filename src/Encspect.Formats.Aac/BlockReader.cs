@@ -928,7 +928,7 @@ internal sealed partial class BlockReader
             StoreWindow(ics);
             if (parent is not null)
             {
-                Close(parent, n!, "ICS Info", start, bits.Original, $"low delay window, max_sfb {ics.MaxSfb}", Explain.IcsInfoEld, Topics.Windows, NodeKind.SideInfo);
+                Close(parent, n!, "ICS Info", start, bits.Original, $"low delay window, max_sfb {ics.MaxSfb}", Explain.IcsInfoEld, Topics.EnhancedLowDelay, NodeKind.SideInfo);
             }
         }
         catch (Exception e) when (n is not null && e is BlockError or BlockOverrun)

@@ -35,6 +35,10 @@ internal sealed class SbrQmf
     private static readonly float[] LdSynthesisSin = new float[SynthesisBands * 128];
     private static readonly float[] LdAnalysisWindow = new float[320];
     private readonly float[] _v = new float[128];
+    private static readonly float[] LdDownCos = new float[32 * 64];
+    private static readonly float[] LdDownSin = new float[32 * 64];
+    private readonly float[] _downSynthesis = new float[640];
+    private int _downAt;
 
     public SbrQmf(bool lowDelay = false)
     {
@@ -60,6 +64,16 @@ internal sealed class SbrQmf
                 DetMath.SinCos((((2 * k) + 1) * ((2 * n) - 63)) & 511, 512, out double sin, out double cos);
                 LdSynthesisCos[(k * 128) + n] = (float)cos;
                 LdSynthesisSin[(k * 128) + n] = (float)sin;
+            }
+        }
+
+        for (int k = 0; k < 32; k++)
+        {
+            for (int n = 0; n < 64; n++)
+            {
+                DetMath.SinCos((((2 * k) + 1) * ((2 * n) - 31)) & 255, 256, out double sin, out double cos);
+                LdDownCos[(k * 64) + n] = (float)cos;
+                LdDownSin[(k * 64) + n] = (float)sin;
             }
         }
 
@@ -97,6 +111,8 @@ internal sealed class SbrQmf
 
     public void Reset()
     {
+        Array.Clear(_downSynthesis);
+        _downAt = 0;
         Array.Clear(_analysis);
         Array.Clear(_synthesis);
         _analysisAt = 0;
@@ -171,6 +187,35 @@ internal sealed class SbrQmf
 
             re[k] = sumRe;
             im[k] = sumIm;
+        }
+    }
+
+    // The downsampled synthesis of low delay SBR (4.6.19.4.3): 32 subbands to 32 samples at the core's rate, with the window interpolated to 320 values (the 1/64 is in the output scale).
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    public void SynthesizeDownsampled(ReadOnlySpan<float> re, ReadOnlySpan<float> im, Span<float> output)
+    {
+        _downAt = (_downAt + 640 - 64) % 640;
+        for (int n = 0; n < 64; n++)
+        {
+            float sum = 0;
+            for (int k = 0; k < 32; k++)
+            {
+                sum += (re[k] * LdDownCos[(k * 64) + n]) - (im[k] * LdDownSin[(k * 64) + n]);
+            }
+
+            _downSynthesis[(_downAt + n) % 640] = sum;
+        }
+
+        for (int k = 0; k < 32; k++)
+        {
+            float total = 0;
+            for (int j = 0; j < 10; j++)
+            {
+                int block = ((_downAt / 64) + j) % 10;
+                total += _downSynthesis[(block * 64) + ((j & 1) * 32) + k] * LdAnalysisWindow[(32 * j) + k];
+            }
+
+            output[k] = total;
         }
     }
 

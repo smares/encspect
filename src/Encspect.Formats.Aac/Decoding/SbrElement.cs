@@ -31,8 +31,11 @@ internal sealed class SbrElement
     private int _previousKx = 32;
 
     // The buffers are for a channel pair; Configure sets how many channels the element serves.
-    public SbrElement(int rate, int lines = 1024, bool lowDelay = false)
+    private readonly bool _downsampled;
+
+    public SbrElement(int rate, int lines = 1024, bool lowDelay = false, bool downsampled = false)
     {
+        _downsampled = downsampled;
         _channels = 1;
         _rate = rate;
         _slots = lines / 32;
@@ -187,6 +190,20 @@ internal sealed class SbrElement
     private void Synthesize(SbrQmf qmf, ReadOnlySpan<float> re, ReadOnlySpan<float> im, Span<float> output)
     {
         Span<float> block = stackalloc float[64];
+        if (_downsampled)
+        {
+            for (int l = 0; l < _slots; l++)
+            {
+                qmf.SynthesizeDownsampled(re.Slice(l * 64, 32), im.Slice(l * 64, 32), block);
+                for (int k = 0; k < 32; k++)
+                {
+                    output[(l * 32) + k] = block[k] * OutputScale;
+                }
+            }
+
+            return;
+        }
+
         for (int l = 0; l < _slots; l++)
         {
             qmf.Synthesize(re.Slice(l * 64, 64), im.Slice(l * 64, 64), block, 64);

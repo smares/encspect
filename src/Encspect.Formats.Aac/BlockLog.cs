@@ -37,7 +37,7 @@ internal sealed class BlockLog
     // Why a stream is not decoded, or null where it is.
     public static string? Refusal(AacConfig config)
     {
-        if (IsDownsampled(config))
+        if (config.ObjectType != 39 && IsDownsampled(config))
         {
             return "Downsampled SBR (the extension rate equals the core's) is not decoded";
         }
