@@ -13,6 +13,9 @@ internal sealed class LosslessFrameDecoder : IFrameDecoder
     private const int MaxFilters = 8;
     private const int MaxOrder = 256;
 
+    // The multichannel filter's order is at most 32 and a stream has at most 8 channels.
+    private const int MaxMultichannel = 32 * MaxMembers;
+
     private readonly DecodeContext _context;
     private readonly LosslessParameters _p;
     private readonly int _channels;
@@ -29,8 +32,9 @@ internal sealed class LosslessFrameDecoder : IFrameDecoder
     private readonly int[] _acBuffer;
     private readonly bool[] _coded = new bool[MaxMembers];
     private readonly List<Subframe> _subframes = [];
+    private readonly int[] _filled;
+    private int _used;
     private readonly int[] _y = new int[MaxMembers];
-    private readonly int[] _predictions = new int[MaxMembers];
     private int[] _acCoefficients = new int[16];
     private int _acOrder;
     private int _acScaling;
@@ -39,10 +43,10 @@ internal sealed class LosslessFrameDecoder : IFrameDecoder
     private bool _hasMultichannel;
     private int _multichannelOrder;
     private int _multichannelScaling;
-    private int[][] _multichannelA = [];
-    private int[][] _multichannelX = [];
-    private int[] _multichannelHistory = [];
-    private int[] _multichannelSigns = [];
+    private readonly int[][] _multichannelA;
+    private readonly int[][] _multichannelX;
+    private readonly int[] _multichannelHistory = new int[2 * MaxMultichannel];
+    private readonly int[] _multichannelSigns = new int[2 * MaxMultichannel];
     private int _multichannelAt;
     private int _step = 1;
     private IPcmSink? _sink;
@@ -70,6 +74,15 @@ internal sealed class LosslessFrameDecoder : IFrameDecoder
             _output[c] = new int[_frame];
             _cascades[c] = [.. Enumerable.Range(0, MaxFilters).Select(_ => new Cascade())];
             _acMemory[c] = new int[16];
+        }
+
+        _filled = new int[_channels];
+        _multichannelA = new int[_channels][];
+        _multichannelX = new int[_channels][];
+        for (int c = 0; c < _channels; c++)
+        {
+            _multichannelA[c] = new int[MaxMultichannel];
+            _multichannelX[c] = new int[_channels];
         }
 
         _planar = new int[_channels * _frame];
@@ -146,7 +159,7 @@ internal sealed class LosslessFrameDecoder : IFrameDecoder
             throw;
         }
 
-        int count = _subframes.Count;
+        int count = _used;
         int written = Math.Clamp(_frame - trimEnd, 0, _frame);
         bool isWithheld = false;
         int first = 0;
@@ -155,9 +168,10 @@ internal sealed class LosslessFrameDecoder : IFrameDecoder
             first = FirstSeekable(count);
             if (first < 0)
             {
-                // No state to rebuild from: only a frame of raw samples can be written.
-                first = count;
-                isWithheld = !AllRaw(count);
+                // No state to rebuild from: a frame of raw samples needs none and is written whole, any other frame is withheld.
+                bool isRaw = AllRaw(count);
+                first = isRaw ? 0 : count;
+                isWithheld = !isRaw;
             }
             else
             {
@@ -196,15 +210,16 @@ internal sealed class LosslessFrameDecoder : IFrameDecoder
         }
 
         // A frame whose container check failed leaves its state to the frames up to the next seekable subframe: they are written and left out of the measurements.
-        bool startsSeekable = count > 0 && _subframes[0].IsSeekable;
-        if (startsSeekable)
-        {
-            _isFailedSpan = false;
-        }
-
         if (_isFailedSpan)
         {
-            _context.WithholdFromMeasurements(frame.FirstSample, written);
+            // The span ends at the first seekable subframe: the positions before it depend on the failed frame's state, those from it on do not.
+            int seekable = FirstSeekable(count);
+            int span = seekable < 0 ? written : Math.Min(written, _subframes[seekable].Start);
+            _context.WithholdFromMeasurements(frame.FirstSample, span);
+            if (seekable >= 0)
+            {
+                _isFailedSpan = false;
+            }
         }
 
         if (frame.FailsChecksum)
@@ -271,16 +286,22 @@ internal sealed class LosslessFrameDecoder : IFrameDecoder
         }
 
         int at = 2;
-        int[] filled = new int[_channels];
-        _subframes.Clear();
+        int[] filled = _filled;
+        Array.Clear(filled);
+        _used = 0;
         for (int i = 0; i < count; i++)
         {
-            var s = new Subframe
+            while (_subframes.Count <= i)
             {
-                Start = At(r, at++),
-                Length = At(r, at++),
-                Members = At(r, at++),
-            };
+                _subframes.Add(new Subframe());
+            }
+
+            Subframe s = _subframes[i];
+            s.Start = At(r, at++);
+            s.Length = At(r, at++);
+            s.Members = At(r, at++);
+            s.HasLpc = false;
+            s.ParametersAt = 0;
             int flags = At(r, at++);
             s.IsSeekable = (flags & LosslessRecordWriter.SeekableFlag) != 0;
             s.IsRaw = (flags & LosslessRecordWriter.RawFlag) != 0;
@@ -334,7 +355,7 @@ internal sealed class LosslessFrameDecoder : IFrameDecoder
                 throw new InvalidDataException("the walk's values end inside a subframe");
             }
 
-            _subframes.Add(s);
+            _used = i + 1;
         }
 
         for (int c = 0; c < _channels; c++)
@@ -585,12 +606,10 @@ internal sealed class LosslessFrameDecoder : IFrameDecoder
             _multichannelScaling = r[at++];
             bool hasValues = r[at++] != 0;
             int n = _multichannelOrder * _channels;
-            _multichannelA = new int[_channels][];
-            _multichannelX = new int[_channels][];
             for (int c = 0; c < _channels; c++)
             {
-                _multichannelA[c] = new int[n];
-                _multichannelX[c] = new int[_channels];
+                Array.Clear(_multichannelA[c], 0, n);
+                Array.Clear(_multichannelX[c]);
             }
 
             if (hasValues)
@@ -612,8 +631,8 @@ internal sealed class LosslessFrameDecoder : IFrameDecoder
                 }
             }
 
-            _multichannelHistory = new int[2 * n];
-            _multichannelSigns = new int[2 * n];
+            Array.Clear(_multichannelHistory, 0, 2 * n);
+            Array.Clear(_multichannelSigns, 0, 2 * n);
             _multichannelAt = n;
         }
 

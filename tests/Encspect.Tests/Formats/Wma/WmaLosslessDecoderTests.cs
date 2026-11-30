@@ -1,4 +1,6 @@
 using Encspect.Core;
+using Encspect.Formats.Wma;
+using Encspect.Formats.Wma.Decoding.Lossless;
 using Encspect.Host;
 
 namespace Encspect.Tests.Formats.Wma;
@@ -147,5 +149,100 @@ public class WmaLosslessDecoderTests
         Assert.Equal(Assert.Single(whole.Streams).Samples, stream.Verification!.DecodedSamples);
         Assert.True(stream.Measurements!.WithheldSamples > 0);
         Assert.Equal(stream.Measurements.WithheldSamples, stream.Measurements.WithheldByReason[WithholdReason.ChecksumFailed]);
+    }
+
+    // Frames handed to the decoder directly, as the walk stores them: a frame of two channels of 2,048 samples.
+    private sealed class Direct
+    {
+        public const int F = 2048;
+
+        public List<(long First, int Length, int Sample)> Written { get; } = [];
+
+        public List<(long First, long Length)> Withheld { get; } = [];
+
+        public List<(long First, long Length)> LeftOut { get; } = [];
+
+        public IFrameDecoder Decoder { get; }
+
+        public int[] Record { get; set; } = [];
+
+        public Direct()
+        {
+            var format = new AudioFormat(0x0163, 2, 44100, 16000, 8192, 16) { ChannelMask = 3 };
+            byte[] codec = new byte[18];
+            codec[0] = 16;
+            codec[2] = 3;
+            LosslessParameters parameters = LosslessParameters.Create(format, codec);
+            var setup = new DecodeSetup { Stream = new Node("Stream", 0, 1), Channels = 2, BitsPerSample = 16, Shared = parameters };
+            var sink = new Marking(this);
+            var context = new DecodeContext(setup, CancellationToken.None, (_, _, _, _, _) => { }, _ => sink, _ => { }, () => new SampleBuffers(Record, [], 1, Record.Length),
+                (first, length, _) => Withheld.Add((first, length)), (first, length) => LeftOut.Add((first, length)));
+            Decoder = new WmaLosslessDecoder().Open(context);
+        }
+
+        public int Decode(long first, bool followsGap = false, bool failsChecksum = false) =>
+            Decoder.Decode(new CodedFrame(new MappedBytes(ReadOnlyMemory<byte>.Empty, 0), "Frame", first, F) { IsWalked = true, FollowsGap = followsGap, FailsChecksum = failsChecksum });
+
+        private sealed class Marking(Direct owner) : IPcmSink
+        {
+            public void Write(PcmBlock block) => owner.Written.Add((block.Position, block.Length, block.IntegerChannel(0)[0]));
+
+            public void End(long samples)
+            {
+            }
+        }
+    }
+
+    // A frame of one raw PCM subframe: the end trim, one subframe, then its position, length, members, flags, the zero low bits and the samples of both channels.
+    private static int[] RawFrame(int sample)
+    {
+        var record = new List<int> { 0, 1, 0, Direct.F, 3, LosslessRecordWriter.RawFlag, 0 };
+        record.AddRange(Enumerable.Repeat(sample, Direct.F));
+        record.AddRange(Enumerable.Repeat(sample, Direct.F));
+        return [.. record];
+    }
+
+    // A frame of one subframe that is neither seekable nor raw, with no channel coded: it needs the state a seekable subframe sets.
+    private static readonly int[] StatefulFrame = [0, 1, 0, Direct.F, 3, 0, 0, 0, 0];
+
+    // The first subframe of a frame is raw and not seekable and the second is raw and seekable (with parameters: no filters sent, one cascaded filter of order 8 for each channel).
+    private static int[] TwoSubframes(int half)
+    {
+        var record = new List<int> { 0, 2, 0, half, 3, LosslessRecordWriter.RawFlag, 0 };
+        record.AddRange(Enumerable.Repeat(5, half * 2));
+        record.AddRange([half, half, 3, LosslessRecordWriter.RawFlag | LosslessRecordWriter.SeekableFlag, 0, 0, 1, 8, 0, 1, 8, 0, 0, 1, 0]);
+        record.AddRange(Enumerable.Repeat(7, half * 2));
+        return [.. record];
+    }
+
+    // A frame of raw samples needs no state, so after a gap it is written whole while a frame that needs the state is withheld.
+    [Fact]
+    public void AfterAGapAFrameOfRawSamplesIsWrittenAndAnyOtherIsWithheld()
+    {
+        var direct = new Direct { Record = RawFrame(100) };
+        Assert.Equal(Direct.F, direct.Decode(0));
+        direct.Record = RawFrame(-3);
+
+        Assert.Equal(Direct.F, direct.Decode(Direct.F, followsGap: true));
+        Assert.Equal(-3, direct.Written[^1].Sample);
+
+        direct.Record = StatefulFrame;
+        Assert.Equal(0, direct.Decode(2 * Direct.F));
+        Assert.Equal([(2L * Direct.F, (long)Direct.F)], direct.Withheld);
+    }
+
+    // The failed frame's state reaches the positions up to the first seekable subframe of the frames after it, also where that subframe is not the first of its frame.
+    [Fact]
+    public void TheSpanOfAFailedFrameEndsAtTheFirstSeekableSubframe()
+    {
+        var direct = new Direct { Record = RawFrame(1) };
+        direct.Decode(0, failsChecksum: true);
+        direct.Record = TwoSubframes(Direct.F / 2);
+
+        Assert.Equal(Direct.F, direct.Decode(Direct.F));
+        Assert.Equal([(1L * Direct.F, (long)Direct.F / 2)], direct.LeftOut);
+        direct.Record = RawFrame(2);
+        direct.Decode(2 * Direct.F);
+        Assert.Single(direct.LeftOut);
     }
 }
