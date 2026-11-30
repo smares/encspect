@@ -1,5 +1,5 @@
 {
- "description": "AAC LTP (object type 4) with frames of 960 samples, mono at 22050 Hz: long-term prediction in every long block after the first (lags up to 2,047, whose history holds twice the frame's 960 samples and what the last windows left), around a long start, eight short windows and a long stop.",
+ "description": "AAC LTP (object type 4) with frames of 960 samples, mono at 22050 Hz: long-term prediction in every long block after the first (lags up to 2,047, more than the 1,920 samples of two frames, so the history behind the decoder's output is 2,048 samples long), around a long start, eight short windows and a long stop.",
  "length": 9271,
  "format": "MP4",
  "boxes": [

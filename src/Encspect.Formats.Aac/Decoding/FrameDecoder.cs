@@ -163,7 +163,7 @@ internal sealed class FrameDecoder : IFrameDecoder
             _eldSource[n] = mirrored ? (2 * _lines) - 1 - m - (_lines / 2) : m - (_lines / 2);
             _eldFactor[n] = (mirrored ? -1f : 1f) * _eldWindow[n];
         }
-        _ltpHistoryLength = _isLowDelay ? 4 * _lines : 2 * _lines;
+        _ltpHistoryLength = _isLowDelay ? 4 * _lines : Math.Max(2 * _lines, 2048);
         _ltpOffset = _isLowDelay ? _lines : 0;
         _tnsMaxBandsLong = _isLowDelay || _isEld ? Tables.TnsMaxBandsLowDelay(_lines) : [.. Tables.TnsMaxBands.Select(row => row[0])];
         _outputChannels = context.Setup.Channels;

@@ -915,7 +915,9 @@ jobs:
 
       # The analyzer's decoded samples equal FFmpeg's and libxaac's (built from its pinned commit, about a minute) within the bounds of docs/development.md ("AAC decoding"), fixture by fixture.
       - name: Compare the decoded PCM of the AAC fixtures
-        run: python3 scripts/fixtures/crosscheck_aac_pcm.py --libxaac
+        run: python3 scripts/fixtures/crosscheck_aac_pcm.py --libxaac --conformance .cache/aac-conformance
+        env:
+          ENCSPECT_PRIVATE_TOKEN: ${{ secrets.ENCSPECT_PRIVATE_TOKEN }}
 
       # The ISO/IEC 14496-26 streams of AAC Main and LTP and their reference waveforms (tests/conformance/aac-conformance.json), pinned by SHA-256: from ISO's site, else the private repository's copies.
       - name: Check the AAC Main and LTP conformance streams

@@ -116,8 +116,8 @@ def ltp_mono():
         ics = mono_ics(sequence, shape, i + 60, rate, **options)
         streams.append(ics)
         blocks.append(block([M.Element(M.SCE, ics=ics)], 4, rate))
-    return fixture("ltp-960", "AAC LTP (object type 4) with frames of 960 samples, mono at 22050 Hz: long-term prediction in every long block after the first (lags up to 2,047, whose history holds "
-                   "twice the frame's 960 samples and what the last windows left), around a long start, eight short windows and a long stop.", asc(4, rate, 1, frame960=True), rate, 1, blocks,
+    return fixture("ltp-960", "AAC LTP (object type 4) with frames of 960 samples, mono at 22050 Hz: long-term prediction in every long block after the first (lags up to 2,047, more than the 1,920 samples of two "
+                   "frames, so the history behind the decoder's output is 2,048 samples long), around a long start, eight short windows and a long stop.", asc(4, rate, 1, frame960=True), rate, 1, blocks,
                    stream("AAC LTP", rate, 1, "Mono", len(blocks) * 960), fields_of(4, "AAC LTP", streams, rate), ffprobe=False,
                    skip={"ffprobe": "ffmpeg lists no stream for AAC LTP in an MP4 file.", "decode": "ffmpeg's decoder decodes long-term prediction but differs from the analyzer's output within its floats' last bits (crosscheck_aac_pcm.py, DIFFERENCES)."})
 
@@ -203,7 +203,7 @@ def sbr_sweep(frame):
     fields = {ASC_PATH + "/Audio Object Type": "2 (AAC LC)", ASC_PATH + "/Sync Extension/HasSbr": "true", f"{STATS}/SBR": share(16, 16, "access unit"), f"{STATS}/SBR/SBR Headers": "8 headers"}
     return fixture(name, f"HE-AAC with frames of {frame} samples, a mono core at 22050 Hz with a line in every band and SBR to 44100 Hz: a header with another start frequency in every second "
                    "block (3, 5, 7, 5, 9, 3, 7, 9), so that the crossover of the high band rises in four of the changes and falls in two.",
-                   asc(2, core, 1, sbr=True, signaling="backward", extension_rate=2 * core, frame960=short), core, 1, blocks, stream("HE-AAC", 2 * core, 2, "Stereo", 16 * 2 * frame), fields,
+                   asc(2, core, 1, sbr=True, signaling="backward", extension_rate=2 * core, frame960=short), core, 1, blocks, stream("HE-AAC", 2 * core, 1, "Mono", 16 * 2 * frame), fields,
                    frame=frame, ffprobe=False,
                    skip={"ffprobe": "ffmpeg lists the core's rate and no SBR for frames of 960 samples." if short else "ffmpeg's SBR decoder and the analyzer differ where the crossover rises: libxaac and FDK AAC clear the columns, the analyzer follows them.",
                          "decode": "ffmpeg's decoder does not decode SBR over frames of 960 samples; libxaac's does and agrees (crosscheck_aac_pcm.py --libxaac)." if short else
