@@ -55,6 +55,7 @@ import sys
 import tempfile
 
 import wma1_microsoft_samples
+import wma_signals
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -288,6 +289,19 @@ def lossless_reference(path, bits, channels, work):
     return (values if bits == 16 else values >> 8).reshape(-1, channels)
 
 
+def lossless_source(path):
+    """The arguments of wma_signals.samples for a file whose provenance says its encoder was given one of its signals, else None. The Matroska remux is the 16-bit stereo file's."""
+    provenance = path.with_suffix(".provenance.json")
+    if path.suffix == ".mka":
+        provenance = FIXTURES / (LOSSLESS_ORIGINAL.rsplit(".", 1)[0] + ".provenance.json")
+    if not provenance.exists():
+        return None
+    given = json.loads(provenance.read_text()).get("input", {})
+    if given.get("generator") != "wma_signals.py":
+        return None
+    return given["rate"], given["channels"], given["bits"], given["seconds"], given["signal"]
+
+
 def check_lossless(path, args, work):
     """A Lossless file: the analyzer's samples equal ffmpeg's and Microsoft's, bit for bit, over the samples both write."""
     import numpy as np
@@ -327,6 +341,17 @@ def check_lossless(path, args, work):
         print(f"{path.name}: {len(mine)} samples, {n} against ffmpeg: {'equal' if holds else 'DIFFERENT'}")
         if not holds:
             messages.append("differs from ffmpeg or does not start at 0")
+            failed = True
+    source = lossless_source(path)
+    if source is not None and path.name != LOSSLESS_DAMAGED:
+        # Where the encoder was given a signal of wma_signals.py, the decoded samples are the signal: sample-identical over the whole length.
+        rate, rate_channels, rate_bits, seconds, kind = source
+        expected = np.array(list(wma_signals.samples(rate, rate_channels, rate_bits, seconds, kind)), dtype=np.int64).reshape(-1, rate_channels)
+        n = min(len(expected), len(mine))
+        holds = len(mine) == len(expected) and np.array_equal(mine[:n], expected[:n])
+        print(f"  against its source ({kind}, {rate_channels} channels at {rate} Hz, {rate_bits} bits): {'sample-identical' if holds else 'DIFFERENT'}")
+        if not holds:
+            messages.append("differs from the signal it was encoded from")
             failed = True
     if args.microsoft:
         pcm = pathlib.Path(args.microsoft) / (path.name + ".f32")
