@@ -64,6 +64,13 @@ DEFAULT_PCMDUMP = "dotnet " + str(ROOT / "tests" / "Encspect.PcmDump" / "bin" / 
 RMS_BOUND = 2.0 ** -15 / math.sqrt(12)
 MAX_BOUND = 2.0 ** -14
 
+# WMA Lossless (docs/design/wma-lossless-decoding.md): integers, so the comparison is bit for bit. The committed Windows files, the Matroska remux and the object-cut file (whose last frames
+# ffmpeg writes whole, past the data) are compared with ffmpeg's and Microsoft's samples over the samples both write. The damaged file differs from both on purpose: its frames after the gap.
+LOSSLESS_PATTERNS = ["external-windows-wma92lossless-*.wma", "derived-windows-wma92lossless-*.asf"]
+LOSSLESS_EXTRA = [ROOT / "tests" / "fixtures" / "matroska" / "external-ffmpeg-acm-wma-lossless.mka"]
+LOSSLESS_DAMAGED = "derived-windows-wma92lossless-stereo-44k-16-damaged.asf"
+LOSSLESS_ORIGINAL = "external-windows-wma92lossless-stereo-44k-16.wma"
+
 PRO_PATTERNS = ["external-windows-wma10pro-*.wma", "derived-windows-wma10pro-*.asf"]
 
 # Professional files whose output differs from Microsoft's (docs/design/wma-pro-decoding.md, "As built against Microsoft's PCM"): the extended header of every coded subframe of both holds fill bits,
@@ -258,7 +265,93 @@ def low_band_db(mine, theirs, channels, rate, count):
     return result
 
 
+def read_integers(path, bits):
+    """The samples of a PcmDump file of 16 or 24 bits as integers."""
+    import numpy as np
+
+    raw = np.fromfile(path, dtype=np.uint8)
+    if bits == 16:
+        return raw.view("<i2").astype(np.int64)
+    triples = raw.reshape(-1, 3).astype(np.int64)
+    values = triples[:, 0] | (triples[:, 1] << 8) | (triples[:, 2] << 16)
+    return np.where(values >= 1 << 23, values - (1 << 24), values)
+
+
+def lossless_reference(path, bits, channels, work):
+    """ffmpeg's samples as integers (the 24-bit ones arrive in the high bits of 32)."""
+    import numpy as np
+
+    out = pathlib.Path(work) / "ffmpeg-lossless.raw"
+    fmt = "s16le" if bits == 16 else "s32le"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(path), "-f", fmt, str(out)], check=True, stderr=subprocess.DEVNULL)
+    values = np.fromfile(out, dtype="<i2" if bits == 16 else "<i4").astype(np.int64)
+    return (values if bits == 16 else values >> 8).reshape(-1, channels)
+
+
+def check_lossless(path, args, work):
+    """A Lossless file: the analyzer's samples equal ffmpeg's and Microsoft's, bit for bit, over the samples both write."""
+    import numpy as np
+
+    folder = pathlib.Path(tempfile.mkdtemp(dir=work))
+    subprocess.run([*shlex.split(args.pcmdump), str(folder), str(path)], check=True, capture_output=True)
+    stream = json.loads(next(pathlib.Path(folder).glob("*.pcm.json")).read_text())["streams"][0]
+    channels = stream["channels"]
+    bits = stream["bitsPerSample"]
+    mine = read_integers(pathlib.Path(folder) / stream["pcm"], bits).reshape(-1, channels)
+    messages = []
+    failed = False
+    runs = stream["runs"]
+    if path.name == LOSSLESS_DAMAGED:
+        # The frames before the gap equal the undamaged file's; after it the decoder waits for the next seekable subframe, so the second run equals the undamaged file's frames from one of them.
+        original = FIXTURES / LOSSLESS_ORIGINAL
+        other = pathlib.Path(tempfile.mkdtemp(dir=work))
+        subprocess.run([*shlex.split(args.pcmdump), str(other), str(original)], check=True, capture_output=True)
+        meta = json.loads(next(other.glob("*.pcm.json")).read_text())["streams"][0]
+        whole = read_integers(other / meta["pcm"], bits).reshape(-1, channels)
+        at = 0
+        for start, count in runs:
+            segment = mine[at:at + count]
+            frames = [k for k in range(0, len(whole) // 2048) if np.array_equal(segment, whole[k * 2048:k * 2048 + count])]
+            print(f"{path.name}: run of {count} samples at {start} equals the undamaged file's from frame {frames[0] if frames else 'none'}")
+            if not frames:
+                messages.append(f"the run at {start} equals no frame of the undamaged file")
+                failed = True
+            at += count
+        if len(runs) < 2 or runs[0][0] != 0:
+            messages.append(f"the runs are {runs}, not one that starts at 0 and one after the gap")
+            failed = True
+    else:
+        reference = lossless_reference(path, bits, channels, work)
+        n = min(len(mine), len(reference))
+        holds = len(runs) == 1 and runs[0][0] == 0 and np.array_equal(mine[:n], reference[:n])
+        print(f"{path.name}: {len(mine)} samples, {n} against ffmpeg: {'equal' if holds else 'DIFFERENT'}")
+        if not holds:
+            messages.append("differs from ffmpeg or does not start at 0")
+            failed = True
+    if args.microsoft:
+        pcm = pathlib.Path(args.microsoft) / (path.name + ".f32")
+        if not pcm.exists():
+            return messages + [f"has no record of Microsoft's decoder in {args.microsoft}"], failed
+        theirs = np.rint(np.array(read_floats(pcm)) * (1 << (bits - 1))).astype(np.int64).reshape(-1, channels)
+        if path.name == LOSSLESS_DAMAGED:
+            print(f"  Microsoft's decoder gives {len(theirs)} samples, the analyzer {len(mine)}: Microsoft resumes at other frames after the gap (open, docs/formats/asf-wma.md)")
+        else:
+            n = min(len(theirs), len(mine))
+            equal = np.array_equal(theirs[:n], mine[:n])
+            print(f"  against Microsoft's decoder: {len(theirs)} samples, the analyzer {len(mine)}; the first {n} {'equal' if equal else 'DIFFER'}")
+            if not equal or (len(theirs) != len(mine) and path.name not in LOSSLESS_COUNTS):
+                messages.append("failed: Microsoft's decoder differs")
+                failed = True
+    return messages, failed
+
+
+# Files whose sample counts Microsoft's decoder and the analyzer differ on, with the reason (the analyzer writes the frames its walk reads; docs/formats/asf-wma.md plans Microsoft's damaged-input rules).
+LOSSLESS_COUNTS = {"derived-windows-wma92lossless-stereo-44k-16-object-cut.asf": "the frame the cut object's last packet ends in (Microsoft drops it, the analyzer writes it)"}
+
+
 def check(path, args, work):
+    if "wma92lossless" in path.name or "wma-lossless" in path.name:
+        return check_lossless(path, args, work)
     if "wma10pro" in path.name:
         return check_professional(path, args, work)
     folder = pathlib.Path(tempfile.mkdtemp(dir=work))
@@ -367,7 +460,7 @@ def main(argv=None):
     if args.samples_only and args.samples:
         paths = []
     else:
-        paths = [pathlib.Path(f) for f in args.files] or sorted({p for pattern in PATTERNS + PRO_PATTERNS for p in FIXTURES.glob(pattern)})
+        paths = [pathlib.Path(f) for f in args.files] or sorted({p for pattern in PATTERNS + PRO_PATTERNS + LOSSLESS_PATTERNS for p in FIXTURES.glob(pattern)} | set(LOSSLESS_EXTRA))
     if not paths and not args.samples:
         print("no fixtures found", file=sys.stderr)
         return 2
