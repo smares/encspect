@@ -54,7 +54,7 @@ internal sealed class VoiceStream
     public VoiceParameters Parameters => _p;
 
     // Where a session decodes: the values of the superframe being read, which the walk stores for the decoder, and the feed that hands them over. Null leaves the walk as it was.
-    public VoiceDecodeFeed? Feed { get; init; }
+    public VoiceDecodeFeed? Feed { get; set; }
 
     // Whether the media object being read, or the one the cached start came from, failed its container check.
     private bool _objectFails;

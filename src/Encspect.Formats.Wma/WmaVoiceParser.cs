@@ -78,6 +78,7 @@ public sealed class WmaVoiceParser : ICodecParser
 
         voice.Finish();
         StreamVerification verification = feed.Finish();
+        voice.Feed = null;
 
         VoiceTotals totals = voice.Totals;
         streamNode.Value = VoiceReport.Count(totals.Superframes, "superframe", "superframes");
