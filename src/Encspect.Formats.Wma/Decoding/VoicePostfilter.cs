@@ -26,6 +26,16 @@ internal sealed class VoicePostfilter
     private readonly double[] _lsp = new double[16];
     private readonly double[] _cosine = new double[Points];
     private readonly double[] _sine = new double[Points];
+
+    // cos(pi m / 63) for m = 0 to 125, sin(pi m / 65) and cos(pi m / 65) for m = 0 to 129 (the angles of the DCT, the DST and the odd extension, all periodic in m).
+    private readonly double[] _dctMatrix = new double[64 * 64];
+    private readonly double[] _dstMatrix = new double[64 * 64];
+    private readonly double[] _tapCosines = new double[TailLength * 64];
+    private readonly double[] _tapSines = new double[TailLength * 64];
+    private readonly double[] _cosine63 = new double[126];
+    private readonly double[] _sine63 = new double[126];
+    private readonly double[] _sine65 = new double[130];
+    private readonly double[] _cosine65 = new double[130];
     private readonly float[] _phaseCosine = new float[256];
     private readonly float[] _phaseSine = new float[256];
     private readonly float[] _taps = new float[TailLength];
@@ -52,6 +62,37 @@ internal sealed class VoicePostfilter
         for (int i = 0; i < Points; i++)
         {
             DetMath.SinCos(i, Points, out _sine[i], out _cosine[i]);
+        }
+
+        for (int m = 0; m < 126; m++)
+        {
+            _cosine63[m] = DetMath.Cos(Pi * m / 63);
+            _sine63[m] = DetMath.Sin(Pi * m / 63);
+        }
+
+        for (int m = 0; m < 130; m++)
+        {
+            _sine65[m] = DetMath.Sin(Pi * m / 65);
+            _cosine65[m] = DetMath.Cos(Pi * m / 65);
+        }
+
+        // The matrices of the three sums: the DCT's cos(pi n k / 63), the DST's sin(pi (n + 1)(k + 1) / 65) and the inverse transform's cos and sin(2 pi k m / 128).
+        for (int k = 0; k < 64; k++)
+        {
+            for (int n = 0; n < 64; n++)
+            {
+                _dctMatrix[(k * 64) + n] = _cosine63[(n * k) % 126];
+                _dstMatrix[(k * 64) + n] = _sine65[((n + 1) * (k + 1)) % 130];
+            }
+        }
+
+        for (int m = 0; m < TailLength; m++)
+        {
+            for (int k = 0; k < 64; k++)
+            {
+                _tapCosines[(m * 64) + k] = _cosine[(k * m) & (Points - 1)];
+                _tapSines[(m * 64) + k] = _sine[(k * m) & (Points - 1)];
+            }
         }
 
         for (int j = 0; j < 256; j++)
@@ -254,13 +295,12 @@ internal sealed class VoicePostfilter
         {
             double re = 0;
             double im = 0;
-            int index = 0;
             int bin = k == 64 ? 32 : k;
-            for (int j = 0; j < Points; j++)
+            for (int j = 0; j <= n + 1; j++)
             {
+                int index = (j * bin) & (Points - 1);
                 re += t[j] * _cosine[index];
                 im -= t[j] * _sine[index];
-                index = (index + bin) & (Points - 1);
             }
 
             double power = k == 0 || k == 64 ? re * re : (re * re) + (im * im);
@@ -292,15 +332,27 @@ internal sealed class VoicePostfilter
         float[] result = _result;
         for (int i = 0; i < Half + R - 1; i++)
         {
-            float sum = 0;
             int from = Math.Max(0, i - R + 1);
             int to = Math.Min(Half - 1, i);
-            for (int j = from; j <= to; j++)
+            float s0 = 0;
+            float s1 = 0;
+            float s2 = 0;
+            float s3 = 0;
+            int j = from;
+            for (; j + 4 <= to + 1; j += 4)
             {
-                sum += y[j] * _fullTap[i - j];
+                s0 += y[j] * _fullTap[i - j];
+                s1 += y[j + 1] * _fullTap[i - j - 1];
+                s2 += y[j + 2] * _fullTap[i - j - 2];
+                s3 += y[j + 3] * _fullTap[i - j - 3];
             }
 
-            sum *= 128f;
+            for (; j <= to; j++)
+            {
+                s0 += y[j] * _fullTap[i - j];
+            }
+
+            float sum = ((s0 + s1) + (s2 + s3)) * 128f;
             if (i < Half)
             {
                 result[i] = sum + (i < TailLength ? _tail[i] : 0);
@@ -313,6 +365,31 @@ internal sealed class VoicePostfilter
 
         result.AsSpan(0, Half).CopyTo(y);
         tail.CopyTo(_tail);
+    }
+
+    // The sum of a[from..] x b[start..], n products, in four partial sums combined as (0 + 1) + (2 + 3): an order that depends on the length alone.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    private static double Dot(double[] a, int from, double[] b, int start, int n)
+    {
+        double s0 = 0;
+        double s1 = 0;
+        double s2 = 0;
+        double s3 = 0;
+        int i = 0;
+        for (; i + 4 <= n; i += 4)
+        {
+            s0 += a[from + i] * b[start + i];
+            s1 += a[from + i + 1] * b[start + i + 1];
+            s2 += a[from + i + 2] * b[start + i + 2];
+            s3 += a[from + i + 3] * b[start + i + 3];
+        }
+
+        for (; i < n; i++)
+        {
+            s0 += a[from + i] * b[start + i];
+        }
+
+        return (s0 + s1) + (s2 + s3);
     }
 
     // tf(c, n) = (c_0 + sum_{k<n-1} c_k c_{k+1}) / (1 + sum_{k<n} c_k^2).
@@ -341,11 +418,7 @@ internal sealed class VoicePostfilter
         for (int k = 0; k < 64; k++)
         {
             double sum = 0.5 * (theta[0] + ((k & 1) == 0 ? theta[63] : -theta[63]));
-            for (int n = 1; n <= 62; n++)
-            {
-                sum += theta[n] * Cos63(n * k);
-            }
-
+            sum += Dot(_dctMatrix, (k * 64) + 1, theta, 1, 62);
             d[k] = sum / 32;
         }
 
@@ -358,12 +431,12 @@ internal sealed class VoicePostfilter
         {
             double a = Extension(theta, 2 * n);
             double b = Extension(theta, (2 * n) + 1);
-            double angle31 = 2 * Pi * 31 * n / 63;
-            double angle32 = 2 * Pi * 32 * n / 63;
-            double c31 = Cosine(angle31);
-            double s31 = Sine(angle31);
-            double c32 = Cosine(angle32);
-            double s32 = Sine(angle32);
+            int i31 = (62 * n) % 126;
+            int i32 = (64 * n) % 126;
+            double c31 = _cosine63[i31];
+            double s31 = _sine63[i31];
+            double c32 = _cosine63[i32];
+            double s32 = _sine63[i32];
             re31 += (a * c31) + (b * s31);
             im31 += (b * c31) - (a * s31);
             re32 += (a * c32) + (b * s32);
@@ -375,13 +448,7 @@ internal sealed class VoicePostfilter
 
         for (int k = 0; k < 64; k++)
         {
-            double sum = 0;
-            for (int n = 0; n < 64; n++)
-            {
-                sum += d[n] * Sine(Pi * (n + 1) * (k + 1) / 65);
-            }
-
-            _phases[k] = sum / 32;
+            _phases[k] = Dot(_dstMatrix, k * 64, d, 0, 64) / 32;
         }
 
         // phi_64 from the odd extension of D.
@@ -390,7 +457,7 @@ internal sealed class VoicePostfilter
         {
             double odd = OddExtension(d, (2 * n) + 1);
             double even = OddExtension(d, 2 * n);
-            last += (odd * Cosine(2 * Pi * n / 65)) + (even * Sine(2 * Pi * n / 65));
+            last += (odd * _cosine65[(2 * n) % 130]) + (even * _sine65[(2 * n) % 130]);
         }
 
         _phases[64] = last;
@@ -407,12 +474,6 @@ internal sealed class VoicePostfilter
         }
 
         return n <= 64 ? -d[n - 1] : d[129 - n];
-    }
-
-    private double Cos63(int index)
-    {
-        // cos(pi index / 63) = cos(2 pi index / 126), with the angle reduced to the first period.
-        return Cosine(Pi * index / 63);
     }
 
     // The library cosine and sine for the transforms' angles.
@@ -459,12 +520,7 @@ internal sealed class VoicePostfilter
         for (int m = 0; m < R; m++)
         {
             double sum = _realBins[0] + (_realBins[64] * ((m & 1) == 0 ? 1 : -1));
-            for (int k = 1; k <= 63; k++)
-            {
-                int index = (k * m) & (Points - 1);
-                sum += 2 * ((_realBins[k] * _cosine[index]) - (_imaginaryBins[k] * _sine[index]));
-            }
-
+            sum += 2 * (Dot(_tapCosines, (m * 64) + 1, _realBins, 1, 63) - Dot(_tapSines, (m * 64) + 1, _imaginaryBins, 1, 63));
             c[m] = sum;
         }
 

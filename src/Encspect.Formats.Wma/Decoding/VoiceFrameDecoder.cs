@@ -11,6 +11,9 @@ internal sealed class VoiceFrameDecoder : IFrameDecoder
     private const int FrameSamples = 160;
     private const int SuperframeSamples = 480;
 
+    // Work units per sample of a frame that is not silence for the denoise filter: the description's estimate was 141; the measured time of this decoder (DecoderWorkTests) asks for more.
+    private const int DenoiseUnits = 340;
+
     private static readonly float[] PredictionWeights = [0.8169f, -0.06545f, 0.1726f, 0.0185f, -0.0359f, 0.0458f];
 
     private readonly DecodeContext _context;
@@ -187,7 +190,7 @@ internal sealed class VoiceFrameDecoder : IFrameDecoder
         long perSample = DecodeWork.ForSample(4) + 20 + _k;
         if (_p.HasPostfilter)
         {
-            perSample += (2 * _k) + 2 + 9 + 141 + (_p.DcLevel > 8 ? 5 : 0);
+            perSample += (2 * _k) + 2 + 9 + DenoiseUnits + (_p.DcLevel > 8 ? 5 : 0);
         }
 
         return (perSample * SuperframeSamples) + 600;
