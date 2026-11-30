@@ -81,8 +81,8 @@ internal sealed class WmaPacketReader
 
     public StreamData Data { get; }
 
-    // Where a session decodes (Professional): the valid frames and the frames counted as lost are handed to it, in the order of the coded stage.
-    public ProDecodeFeed? Feed { get; init; }
+    // Where a session decodes: the valid frames and the frames counted as lost are handed to it, in the order of the coded stage.
+    public IFrameFeed? Feed { get; init; }
 
     // The packets the container's own check failed (a Matroska CRC-32 element): the frames that start or end in them are decoded and written, and left out of the measurements.
     private readonly HashSet<int> _failedPackets = [];
@@ -1195,7 +1195,10 @@ internal sealed class WmaPacketReader
         {
             if (!result.IsValid)
             {
-                feed.Lost(1);
+                if (!_isLossless)
+                {
+                    feed.Lost(1);
+                }
             }
             else
             {
@@ -1349,6 +1352,7 @@ internal sealed class WmaPacketReader
             if (_isLossless && _isDeclaredStart)
             {
                 DeclaredInvalidFrames++;
+                Feed?.Lost(1);
             }
 
             return;

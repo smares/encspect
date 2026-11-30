@@ -93,12 +93,27 @@ public sealed class WmaLosslessParser : ICodecParser
             return seekable == 0 ? null : midSide > 0 ? 1 : 0;
         }
 
-        var reader = new WmaPacketReader(p, new LosslessFrameReader(p, tally), true, p.Channels, fault => LosslessExplain.Reason((LosslessFault)fault), context, findings, probe: new LosslessFrameReader(p, new LosslessTally()))
+        var figures = new LosslessFigures();
+        var feed = new LosslessDecodeFeed(context, stream, p);
+        var reader = new WmaPacketReader(p, new LosslessFrameReader(p, tally) { Writer = feed.Writer }, true, p.Channels, fault => LosslessExplain.Reason((LosslessFault)fault), context, findings, probe: new LosslessFrameReader(p, new LosslessTally()))
         {
             FrameLimit = FrameLimit,
+            Feed = feed,
             Stereo = p.Channels == 2 ? new UnitCategoryTally("Stereo Coding", LosslessReport.StereoCodings, "frame", GraphConcept.StereoCoding) : null,
             FrameStereo = p.Channels == 2 ? FrameStereo : null,
-            LostRead = () => tally.FrameSizes!.Clear(),
+            LostRead = () =>
+            {
+                tally.FrameSizes!.Clear();
+                tally.FrameResiduals = 0;
+                tally.FrameEscapes = 0;
+            },
+            FrameFigures = (index, isValid) =>
+            {
+                if (isValid)
+                {
+                    figures.Add(index, tally.FrameResiduals, tally.FrameEscapes);
+                }
+            },
             FrameRead = isRecorded =>
             {
                 if (isRecorded)
@@ -107,9 +122,12 @@ public sealed class WmaLosslessParser : ICodecParser
                 }
 
                 tally.FrameSizes!.Clear();
+                tally.FrameResiduals = 0;
+                tally.FrameEscapes = 0;
             },
         };
         reader.Run(packets);
+        StreamVerification verification = feed.Finish();
 
         var nodes = new LosslessNodes(reader.Data, p);
         var packetNodes = new PacketNodes(reader.Data, p, true);
@@ -139,7 +157,12 @@ public sealed class WmaLosslessParser : ICodecParser
                 $"The stream has more than {WmaPacketReader.MaxPackets} media objects; the {reader.Skipped} after them are not read, so the statistics and the series cover the first {WmaPacketReader.MaxPackets}.", parent);
         }
 
-        IReadOnlyList<Series> series = frameCount > 0 ? LosslessReport.Series(p, reader, stream) : [];
+        List<Series> series = frameCount > 0 ? LosslessReport.Series(p, reader, stream) : [];
+        if (frameCount > 0 && stream.Children.FirstOrDefault(c => c.Kind == NodeKind.Statistics) is { } statistics)
+        {
+            figures.AddTo(series, reader.BitrateX, statistics, context.CancellationToken);
+        }
+
         context.AddStream(new StreamInfo
         {
             Nodes = [stream],
@@ -158,6 +181,7 @@ public sealed class WmaLosslessParser : ICodecParser
             WriterConfidence = detected.WriterConfidence,
             Series = series,
             CategorySeries = LosslessReport.Categories(reader, series, stream, sizes),
+            Verification = verification,
         });
 
         findings.Flush(context);

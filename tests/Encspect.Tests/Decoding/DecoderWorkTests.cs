@@ -214,6 +214,7 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
         _ when name.StartsWith("ac3", StringComparison.Ordinal) => new Ac3Decoder(),
         _ when name.StartsWith("eac3", StringComparison.Ordinal) => new Eac3Decoder(),
         _ when name.StartsWith("aac", StringComparison.Ordinal) => new Encspect.Formats.Aac.Decoding.AacDecoder(),
+        _ when name.StartsWith("wma-lossless", StringComparison.Ordinal) => new Encspect.Formats.Wma.Decoding.Lossless.WmaLosslessDecoder(),
         _ when name.StartsWith("wma-pro", StringComparison.Ordinal) => new Encspect.Formats.Wma.Decoding.WmaProDecoder(),
         _ when name.StartsWith("wma", StringComparison.Ordinal) => new Encspect.Formats.Wma.Decoding.WmaStandardDecoder(),
         _ when name.StartsWith("truehd", StringComparison.Ordinal) => TrueHdDecoder.TrueHd,
@@ -512,6 +513,17 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
         })
         {
             Add("wma-" + label, () => new Case("wma-" + label, WmaCases.Repeated(file)));
+        }
+
+        // WMA Lossless: Microsoft's encoder, stereo at 16 and 24 bits and 5.1 at 24 bits, each file's media objects repeated in one stream.
+        foreach ((string label, string file) in new[]
+        {
+            ("stereo-16", "external-windows-wma92lossless-stereo-44k-16.wma"),
+            ("stereo-24", "external-windows-wma92lossless-stereo-44k-24.wma"),
+            ("surround-24", "external-windows-wma92lossless-5.1-48k-24.wma"),
+        })
+        {
+            Add("wma-lossless-" + label, () => new Case("wma-lossless-" + label, WmaCases.Repeated(file)));
         }
 
         // WMA Professional: Microsoft's encoder, stereo at 64 and 384 kbit/s and quality 10 (the most coefficient codes a byte), 5.1 at 384 kbit/s and quality 50.
@@ -1456,7 +1468,7 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
     {
         public static byte[] Repeated(string fixture, long target = Target)
         {
-            int tag = fixture.Contains("wmav1", StringComparison.Ordinal) ? 0x0160 : fixture.Contains("wma10pro", StringComparison.Ordinal) ? 0x0162 : 0x0161;
+            int tag = fixture.Contains("wmav1", StringComparison.Ordinal) ? 0x0160 : fixture.Contains("wma10pro", StringComparison.Ordinal) ? 0x0162 : fixture.Contains("wma92lossless", StringComparison.Ordinal) ? 0x0163 : 0x0161;
             string path = "asf/" + fixture;
             long perCopy = Math.Max(1, Units(MemoryTests.FileOfCycles(path, tag, 64)) / 64);
             int packets = (int)Math.Clamp(target / perCopy, 128, 1 << 20);
@@ -1467,10 +1479,11 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
         {
             var counting = new CountingDecoder(new Encspect.Formats.Wma.Decoding.WmaStandardDecoder());
             var counting2 = new CountingDecoder(new Encspect.Formats.Wma.Decoding.WmaProDecoder());
-            var analyzer = new Analyzer(DefaultParsers.Tags, DefaultParsers.Formats, DefaultParsers.Codecs, [counting, counting2]);
+            var counting3 = new CountingDecoder(new Encspect.Formats.Wma.Decoding.Lossless.WmaLosslessDecoder());
+            var analyzer = new Analyzer(DefaultParsers.Tags, DefaultParsers.Formats, DefaultParsers.Codecs, [counting, counting2, counting3]);
             using var stream = new MemoryStream(file, writable: false);
             analyzer.Analyze("probe.wma", stream, new AnalysisOptions { Decoding = new DecodeOptions { MaxWork = long.MaxValue, Output = _ => new NullSink() } });
-            return counting.Units + counting2.Units;
+            return counting.Units + counting2.Units + counting3.Units;
         }
     }
 
