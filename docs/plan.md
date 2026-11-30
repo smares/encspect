@@ -115,7 +115,7 @@ The most common formats without a free specification are decoded, from permissiv
 3. **AAC Main, LTP and ER AAC:** in four pull requests ([aac-main-ltp-er.md](design/aac-main-ltp-er.md)).
    - **Main and LTP:** Done (#433). The decoders of AAC Main's prediction and of LTP, checked against the ISO/IEC 14496-26 reference waveforms ([as built](design/lossy-decoders.md#as-built-aac-main-and-ltp)).
    - **The ER syntax with ER AAC LC, LTP and LD:** In progress. The category-ordered walk with virtual codebooks, RVLC and Huffman codeword reordering, the decoders of ER AAC LC, LTP and LD, and the ER conformance streams ([aac-main-ltp-er.md](design/aac-main-ltp-er.md)).
-   - **ER AAC ELD with low-delay SBR:** Planned.
+   - **ER AAC ELD with low-delay SBR:** In progress. ER AAC ELD (the walk of er_raw_data_block_eld, the low delay window of four frames, low-delay SBR in dual-rate and downsampled modes), checked against 19 ISO/IEC 14496-26 reference waveforms and libxaac ([aac-main-ltp-er.md](design/aac-main-ltp-er.md), [as built](design/lossy-decoders.md#as-built-aac-eld)).
    - **Frames of 960 samples:** Planned.
 4. **USAC (xHE-AAC):** Planned. The decoder, following libxaac, with Fraunhofer's and libxaac's encoders writing its fixtures ([lossy-decoders.md, "USAC"](design/lossy-decoders.md#usac-encoders-and-what-their-files-show)).
 5. **FAAC 3.0 files:** Planned. Fixtures of each new tool of FAAC 3.0 that the parsers read ([development.md, "Encoders"](development.md#encoders)).
