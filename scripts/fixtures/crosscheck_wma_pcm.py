@@ -88,6 +88,7 @@ VOICE_FFMPEG_DB = 80.0
 VOICE_PUBLIC_DB = 65.0
 VOICE_PUBLIC = {sample["file"] for sample in json.loads((ROOT / "tests" / "conformance" / "wmavoice-samples.json").read_text())["samples"]}
 VOICE_MICROSOFT_DB = 14.0
+VOICE_PATTERNS = ["external-windows-wmavoice-*.wma", "voice-*.asf"]
 
 PRO_PATTERNS = ["external-windows-wma10pro-*.wma", "derived-windows-wma10pro-*.asf"]
 
