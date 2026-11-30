@@ -177,6 +177,45 @@ public class WmaVoiceDecoderTests
         Assert.True(own > 0.65 * stream.SampleRate, $"{own} samples withheld.");
     }
 
+    // A Cluster that fails its check inside the span a gap withholds: the superframes after that span still run on the failed one's state, so they are left out of the measurements as
+    // "checksum failed". One block to a Cluster, the file's blocks three times over; the fourth block is cut short, which is the gap.
+    [Theory]
+    [InlineData(4)]
+    [InlineData(5)]
+    [InlineData(6)]
+    [InlineData(7)]
+    public void AFailedClusterInsideAGapsWithheldSpanStillWithholdsWhatDependsOnIt(int failing)
+    {
+        byte[] source = Read("matroska/external-ffmpeg-acm-wma-voice.mka");
+        byte[] tracks = Element(source, 0x1654AE6B);
+        List<byte[]> blocks = [.. Blocks(source), .. Blocks(source), .. Blocks(source)];
+
+        byte[] Build(bool isFailing)
+        {
+            var parts = new List<byte[]> { MatroskaBuilder.Info(), tracks };
+            for (int c = 0; c < blocks.Count; c++)
+            {
+                byte[] block = c == 3 ? blocks[c][..(blocks[c].Length / 2)] : blocks[c];
+                byte[] body = MatroskaBuilder.Concat(MatroskaBuilder.Unsigned(0xE7, (ulong)c * 100), MatroskaBuilder.SimpleBlock(1, 0, block));
+                uint crc = Crc(body) ^ (isFailing && c == failing ? 0x55u : 0u);
+                parts.Add(MatroskaBuilder.Element(0x1F43B675, MatroskaBuilder.Concat([0xBF, 0x84, (byte)crc, (byte)(crc >> 8), (byte)(crc >> 16), (byte)(crc >> 24)], body)));
+            }
+
+            return MatroskaBuilder.File([.. parts]);
+        }
+
+        (Report plain, _) = Decode(Build(false), new MeasureOptions());
+        (Report report, _) = Decode(Build(true), new MeasureOptions());
+        StreamMeasurements before = Assert.Single(plain.Streams).Measurements!;
+        StreamMeasurements m = Assert.Single(report.Streams).Measurements!;
+
+        Assert.True(before.WithheldByReason[WithholdReason.AfterGap] > 0);
+        Assert.Equal(0, before.WithheldByReason[WithholdReason.ChecksumFailed]);
+        // The span after the gap is withheld in both; with the failed Cluster, what follows the span is withheld too.
+        Assert.True(m.WithheldSamples > before.WithheldSamples, $"failing {failing}: {m.WithheldSamples} against {before.WithheldSamples}");
+        Assert.DoesNotContain(report.Findings, f => f.Code is "decode.failed" or "parse.failed" or "measure.failed");
+    }
+
     private static uint Crc(byte[] data)
     {
         uint crc = 0xFFFFFFFF;

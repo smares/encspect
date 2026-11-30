@@ -183,16 +183,8 @@ internal sealed class VoiceFrameDecoder : IFrameDecoder
         }
 
         Commit();
-        if (_withholdLeft > 0)
-        {
-            _withholdLeft--;
-            _context.Withhold(frame.FirstSample, samples, WithholdReason.AfterGap);
-            return 0;
-        }
-
-        // A superframe whose container check failed, and the ones after it that run on its state, are written and left out of the measurements.
-        int span = (int)Math.Ceiling(0.65 * _p.SampleRate / SuperframeSamples);
-        bool isDependent = _failedLeft > 0;
+        // A superframe whose container check failed, and the ones after it that run on its state, are written and left out of the measurements; the count is set before a gap's withholding returns.
+        bool isDependent = _failedLeft > 0 && !frame.FailsChecksum;
         if (isDependent)
         {
             _failedLeft--;
@@ -200,17 +192,25 @@ internal sealed class VoiceFrameDecoder : IFrameDecoder
 
         if (frame.FailsChecksum)
         {
-            _failedLeft = span;
+            _failedLeft = (int)Math.Ceiling(0.65 * _p.SampleRate / SuperframeSamples);
+        }
+
+        if (_withholdLeft > 0)
+        {
+            _withholdLeft--;
+            _context.Withhold(frame.FirstSample, samples, WithholdReason.AfterGap);
+            return 0;
         }
 
         _sink ??= _context.DeclareOutput(new PcmFormat(_p.SampleRate, 1, 32, SampleFormat.Float32) { ChannelLayout = ChannelLayouts.Mono });
         if (samples > 0)
         {
-            _sink.Write(new PcmBlock(frame.FirstSample, samples, 1, samples, _output.AsSpan(0, samples)));
-            if (isDependent && !frame.FailsChecksum)
+            if (isDependent)
             {
                 _context.WithholdFromMeasurements(frame.FirstSample, samples);
             }
+
+            _sink.Write(new PcmBlock(frame.FirstSample, samples, 1, samples, _output.AsSpan(0, samples)));
         }
 
         return samples;
