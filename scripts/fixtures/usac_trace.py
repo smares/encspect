@@ -43,22 +43,28 @@ def libxaac_elements(xaac, path):
 
 
 def analyzer_elements(encspect, path):
-    done = subprocess.run([encspect, "--offsets", str(path)], capture_output=True, text=True)
-    elements = []
-    for line in done.stdout.splitlines():
-        match = re.match(r"\s+(SCE|CPE|LFE): .*\[0x([0-9A-F]+)(?:\+(\d))?, (\d+) bits?\]", line)
-        if match:
-            elements.append({"start": int(match.group(2), 16) * 8 + int(match.group(3) or 0), "length": int(match.group(4)), "sbr": None})
-            continue
-        match = re.match(r"\s+SBR: .*\[0x([0-9A-F]+)(?:\+(\d))?, (\d+) bits?\]", line)
-        if match and elements:
-            elements[-1]["sbr"] = (int(match.group(1), 16) * 8 + int(match.group(2) or 0), int(match.group(3)))
+    """The channel elements of the analyzer's report, in order: (core bits, SBR bits, MPEG Surround bits). A node's bit length is its length in bytes times 8, or its bitLength where it has one."""
+    import json
+    report = json.loads(subprocess.run([encspect, "--json", str(path)], capture_output=True, text=True).stdout)
+    root = (report[0] if isinstance(report, list) else report)["root"]
     result = []
-    for e in elements:
-        if e["sbr"] is None:
-            result.append((e["length"], 0))
-        else:
-            result.append((e["sbr"][0] - e["start"], e["sbr"][1]))
+
+    def bits(node):
+        return node["bitLength"] if "bitLength" in node else node["length"] * 8
+
+    def start(node):
+        return node["offset"] * 8 + node.get("bitOffset", 0)
+
+    def walk(node):
+        if node["name"] in ("SCE", "CPE", "LFE") and "children" in node:
+            sbr = next((c for c in node["children"] if c["name"] == "SBR"), None)
+            mps = next((c for c in node["children"] if c["name"] == "MPEG Surround Data"), None)
+            core = (start(sbr) if sbr else start(mps) if mps else start(node) + bits(node)) - start(node)
+            result.append((core, bits(sbr) if sbr else 0, bits(mps) if mps else 0))
+        for child in node.get("children", []):
+            walk(child)
+
+    walk(root)
     return result
 
 

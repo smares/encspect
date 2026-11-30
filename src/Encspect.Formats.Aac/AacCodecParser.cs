@@ -173,10 +173,10 @@ public sealed class AacCodecParser : ICodecParser
                 configNode ?? parent);
         }
 
-        if (config is { IsUsac: true })
+        if (config is { IsUsac: true } && log.Blocks is null)
         {
-            findings.AddNow(Severity.Info, "aac.usac-frames-not-analyzed",
-                "USAC access units are read only up to their usacIndependencyFlag; their coding is not analyzed yet.", configNode ?? parent);
+            findings.AddNow(Severity.Info, "aac.usac-units-not-read",
+                "The access units of this USAC stream are read only up to their usacIndependencyFlag: its configuration gives no core frame length, rate or element list that their syntax can be read with.", configNode ?? parent);
         }
 
         if (log.Empty > 0)
@@ -232,7 +232,7 @@ public sealed class AacCodecParser : ICodecParser
             nodes = CodingStatistics.Add(statistics, read, (name, value, description, topic) => Cover(name, value, description, topic: topic));
         }
 
-        if (config is { IsUsac: true })
+        if (config is { IsUsac: true } && log.Blocks is null)
         {
             statistics.Add(Cover("Independent Access Units", NodeValue.Integer(log.Independent, "access units", "access unit"), Explain.IndependentUnits, topic: Topics.Usac));
         }

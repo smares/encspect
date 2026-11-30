@@ -101,7 +101,7 @@ internal sealed partial class BlockReader
                 _usacState.Headers[elementIndex] = header;
             }
 
-            if (header.Bands is null)
+            if (header.Bands is null && !bits.IsSkeleton)
             {
                 throw new BlockError("aac.usac-sbr-header-invalid", $"holds an SBR header whose frequency tables cannot be built: {header.BandError ?? "no header was sent"} (start {header.StartFrequency}, stop {header.StopFrequency}, crossover {header.XoverBand}, scale {header.FrequencyScale}, noise bands {header.NoiseBands})", null);
             }
