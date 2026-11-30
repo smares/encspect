@@ -2201,6 +2201,9 @@ public sealed class MemoryTests(ITestOutputHelper output) : MemoryTestBase(outpu
     [InlineData("er-ld-512-pair-all-tools.m4a", 512)]
     [InlineData("eld-sbr-stereo.m4a", 1024)]
     [InlineData("eld-sbr-mono-480.m4a", 960)]
+    [InlineData("er-ltp-960-pair-all-tools.m4a", 960)]
+    [InlineData("sbr-960-stereo.m4a", 1920)]
+    [InlineData("ps-960.m4a", 1920)]
     public void DecodingManyErAacFramesHoldsNothingPerFrame(string name, int frameSamples)
     {
         byte[] source = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mp4", name));

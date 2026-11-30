@@ -1,5 +1,5 @@
 {
- "description": "The ISO/IEC 14496-26 conformance streams of AAC Main (am), AAC LTP (ap), ER AAC LC (er_al), ER AAC LTP (er_ap) ER AAC LD (er_ad) and ER AAC ELD (er_eld, and er_eld_sbr with low-delay SBR), with their reference waveforms (the er_eld_sbr streams have none in the public set: they are decoded and cross-checked with libxaac by hand) (24-bit WAV, ISO's publicly available standards site, DVD1 compressedMp4 and DVD2 or DVD3 referencesWav; ISO's license permits electronic copies in their original format without modification for the purposes it states, docs/design/lossy-decoders.md, \"Conformance material per format\"). A subset of item 3's design (decision 7): epConfig 0 streams of the types the decoder takes, one rate each (22 of the error resilient ones: every combination of the three tools that the 7 LC, 3 LTP and 24 LD setups hold, mono and stereo, 512 and 480 lines), whose output equals the reference waveform within the float bound of docs/design/lossy-decoders.md (the RMS of the difference at most 2^-15 / sqrt(12) of full scale, its largest magnitude at most 2^-14), the references read at 24 bits. Downloaded and checked against their SHA-256, never committed. am05_44 (a coupling channel element, read and not applied) and am07_44 (its channel elements change their order in every block) are outside it, and so are er_ad1020np_22 and er_ad2160np_22 (RVLC with noise substitution and no long-term prediction), whose reference waveforms differ from the analyzer's output and from libxaac's in the noise substitution bands alone (docs/development.md, \"AAC Main, LTP and ER conformance\"). Per stream: the MP4 file and the reference waveforms (one file per channel where the reference is several).",
+ "description": "The ISO/IEC 14496-26 conformance streams of AAC Main (am), AAC LTP (ap), ER AAC LC (er_al), ER AAC LTP (er_ap) ER AAC LD (er_ad) and ER AAC ELD (er_eld, and er_eld_sbr with low-delay SBR), and of AAC LC with SBR and parametric stereo over frames of 960 samples (al960_sbr), with their reference waveforms (the er_eld_sbr and al960_sbr streams have none in the public set: they are decoded, and cross-checked with libxaac and FDK AAC by hand) (24-bit WAV, ISO's publicly available standards site, DVD1 compressedMp4 and DVD2 or DVD3 referencesWav; ISO's license permits electronic copies in their original format without modification for the purposes it states, docs/design/lossy-decoders.md, \"Conformance material per format\"). A subset of item 3's design (decision 7): epConfig 0 streams of the types the decoder takes, one rate each (22 of the error resilient ones: every combination of the three tools that the 7 LC, 3 LTP and 24 LD setups hold, mono and stereo, 512 and 480 lines), whose output equals the reference waveform within the float bound of docs/design/lossy-decoders.md (the RMS of the difference at most 2^-15 / sqrt(12) of full scale, its largest magnitude at most 2^-14), the references read at 24 bits. Downloaded and checked against their SHA-256, never committed. am05_44 (a coupling channel element, read and not applied) and am07_44 (its channel elements change their order in every block) are outside it, and so are er_ad1020np_22 and er_ad2160np_22 (RVLC with noise substitution and no long-term prediction), whose reference waveforms differ from the analyzer's output and from libxaac's in the noise substitution bands alone (docs/development.md, \"AAC Main, LTP and ER conformance\"). Per stream: the MP4 file and the reference waveforms (one file per channel where the reference is several).",
  "source": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/",
  "samples": [
   {
@@ -1062,6 +1062,312 @@
    "description": "ER AAC ELD with low-delay SBR (dual-rate), mono, output 48000 Hz, 512 lines; no reference waveform in the publicly available set",
    "channels": 1,
    "private": "mirrors/samples/aac-conformance/er_eld_sbr_twi_1_48.mp4",
+   "references": []
+  },
+  {
+   "file": "al960_sbr_e_32_1.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/al960_sbr_e_32_1.mp4",
+   "sha256": "dc6def63c1c665b7973a0aff2cc38f7097bbc03348ab0e7f9f08903eca8b5b4b",
+   "description": "AAC LC with frames of 960 samples (frameLengthFlag 1), SBR, channel pair, output 32000 Hz; no reference waveform in the publicly available set",
+   "channels": 2,
+   "private": "mirrors/samples/aac-conformance/al960_sbr_e_32_1.mp4",
+   "references": []
+  },
+  {
+   "file": "al960_sbr_e_32_2.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/al960_sbr_e_32_2.mp4",
+   "sha256": "de18a408ccdd026a5e60bd414117023cc260b691f6578560325bb182ef338bd3",
+   "description": "AAC LC with frames of 960 samples (frameLengthFlag 1), SBR, channel pair, output 32000 Hz; no reference waveform in the publicly available set",
+   "channels": 2,
+   "private": "mirrors/samples/aac-conformance/al960_sbr_e_32_2.mp4",
+   "references": []
+  },
+  {
+   "file": "al960_sbr_e_44_1.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/al960_sbr_e_44_1.mp4",
+   "sha256": "6fb8217117193d018d0be409a8b1b69343d2601ddb93be73766f209e3df9e6bf",
+   "description": "AAC LC with frames of 960 samples (frameLengthFlag 1), SBR, channel pair, output 44100 Hz; no reference waveform in the publicly available set",
+   "channels": 2,
+   "private": "mirrors/samples/aac-conformance/al960_sbr_e_44_1.mp4",
+   "references": []
+  },
+  {
+   "file": "al960_sbr_e_44_2.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/al960_sbr_e_44_2.mp4",
+   "sha256": "3f1cddcd8030d0961610bc43e8ba0cf4aedbe3c5e032b52c4f595e5c0de553fa",
+   "description": "AAC LC with frames of 960 samples (frameLengthFlag 1), SBR, channel pair, output 44100 Hz; no reference waveform in the publicly available set",
+   "channels": 2,
+   "private": "mirrors/samples/aac-conformance/al960_sbr_e_44_2.mp4",
+   "references": []
+  },
+  {
+   "file": "al960_sbr_e_48_1.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/al960_sbr_e_48_1.mp4",
+   "sha256": "e945ab3ed2b5095e618af25043197e17b4ba348a79a20a8134037df0fac12eac",
+   "description": "AAC LC with frames of 960 samples (frameLengthFlag 1), SBR, channel pair, output 48000 Hz; no reference waveform in the publicly available set",
+   "channels": 2,
+   "private": "mirrors/samples/aac-conformance/al960_sbr_e_48_1.mp4",
+   "references": []
+  },
+  {
+   "file": "al960_sbr_e_48_2.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/al960_sbr_e_48_2.mp4",
+   "sha256": "c9ab1035036451c9a68029ad828a3bcf27422c8c791c1d065655c54827ac1f02",
+   "description": "AAC LC with frames of 960 samples (frameLengthFlag 1), SBR, channel pair, output 48000 Hz; no reference waveform in the publicly available set",
+   "channels": 2,
+   "private": "mirrors/samples/aac-conformance/al960_sbr_e_48_2.mp4",
+   "references": []
+  },
+  {
+   "file": "al960_sbr_gh_32_1.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/al960_sbr_gh_32_1.mp4",
+   "sha256": "32eea5f31a9553472f048bf584526130ea2b18a8b1cf0b30488dbc4937f1e498",
+   "description": "AAC LC with frames of 960 samples (frameLengthFlag 1), SBR, channel pair, output 32000 Hz; no reference waveform in the publicly available set",
+   "channels": 2,
+   "private": "mirrors/samples/aac-conformance/al960_sbr_gh_32_1.mp4",
+   "references": []
+  },
+  {
+   "file": "al960_sbr_gh_32_2.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/al960_sbr_gh_32_2.mp4",
+   "sha256": "926952e7e9b7532ab1342823dd07ee75cda305672ce927d1f6dd9cf9bdc2fff9",
+   "description": "AAC LC with frames of 960 samples (frameLengthFlag 1), SBR, channel pair, output 32000 Hz; no reference waveform in the publicly available set",
+   "channels": 2,
+   "private": "mirrors/samples/aac-conformance/al960_sbr_gh_32_2.mp4",
+   "references": []
+  },
+  {
+   "file": "al960_sbr_gh_44_1.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/al960_sbr_gh_44_1.mp4",
+   "sha256": "7026afd6fed8a9ebcf705836fe9efcc82a5913b47b5e6d2e8fe9d09e60c7e20a",
+   "description": "AAC LC with frames of 960 samples (frameLengthFlag 1), SBR, channel pair, output 44100 Hz; no reference waveform in the publicly available set",
+   "channels": 2,
+   "private": "mirrors/samples/aac-conformance/al960_sbr_gh_44_1.mp4",
+   "references": []
+  },
+  {
+   "file": "al960_sbr_gh_44_2.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/al960_sbr_gh_44_2.mp4",
+   "sha256": "b644d02542f491c48b6ca2056a10f4f9e3e550a61090604b130fc7e4e96439f1",
+   "description": "AAC LC with frames of 960 samples (frameLengthFlag 1), SBR, channel pair, output 44100 Hz; no reference waveform in the publicly available set",
+   "channels": 2,
+   "private": "mirrors/samples/aac-conformance/al960_sbr_gh_44_2.mp4",
+   "references": []
+  },
+  {
+   "file": "al960_sbr_gh_48_1.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/al960_sbr_gh_48_1.mp4",
+   "sha256": "360edc1824b197b80f5e66bde2bb9a8f0806db765c3d892acfc6d7fe626932dc",
+   "description": "AAC LC with frames of 960 samples (frameLengthFlag 1), SBR, channel pair, output 48000 Hz; no reference waveform in the publicly available set",
+   "channels": 2,
+   "private": "mirrors/samples/aac-conformance/al960_sbr_gh_48_1.mp4",
+   "references": []
+  },
+  {
+   "file": "al960_sbr_gh_48_2.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/al960_sbr_gh_48_2.mp4",
+   "sha256": "12033cfade7e48ed3e6721cffd5bf9fdccfc4f6b493bbe3ed6de8a68f98bdf34",
+   "description": "AAC LC with frames of 960 samples (frameLengthFlag 1), SBR, channel pair, output 48000 Hz; no reference waveform in the publicly available set",
+   "channels": 2,
+   "private": "mirrors/samples/aac-conformance/al960_sbr_gh_48_2.mp4",
+   "references": []
+  },
+  {
+   "file": "al960_sbr_i_32_1.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/al960_sbr_i_32_1.mp4",
+   "sha256": "a7704def60033cda29f6f1659bd901b2c2141b3f22e94e4e9208ff3111a4b9d1",
+   "description": "AAC LC with frames of 960 samples (frameLengthFlag 1), SBR, channel pair, output 32000 Hz; no reference waveform in the publicly available set",
+   "channels": 2,
+   "private": "mirrors/samples/aac-conformance/al960_sbr_i_32_1.mp4",
+   "references": []
+  },
+  {
+   "file": "al960_sbr_i_32_2.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/al960_sbr_i_32_2.mp4",
+   "sha256": "da1a5dda851a919785e86f9081e5ba605599f72d9b5e7fd823e6ad5b282639dd",
+   "description": "AAC LC with frames of 960 samples (frameLengthFlag 1), SBR, channel pair, output 32000 Hz; no reference waveform in the publicly available set",
+   "channels": 2,
+   "private": "mirrors/samples/aac-conformance/al960_sbr_i_32_2.mp4",
+   "references": []
+  },
+  {
+   "file": "al960_sbr_i_44_1.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/al960_sbr_i_44_1.mp4",
+   "sha256": "a608054e0a37d7f0242d48e1d66a1eaff99c425f19581f4ae00413b291197327",
+   "description": "AAC LC with frames of 960 samples (frameLengthFlag 1), SBR, channel pair, output 44100 Hz; no reference waveform in the publicly available set",
+   "channels": 2,
+   "private": "mirrors/samples/aac-conformance/al960_sbr_i_44_1.mp4",
+   "references": []
+  },
+  {
+   "file": "al960_sbr_i_44_2.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/al960_sbr_i_44_2.mp4",
+   "sha256": "2e6c558c4a772e7cb01b74b0518756d94b4e63903fbd2ffaca39942a245d035e",
+   "description": "AAC LC with frames of 960 samples (frameLengthFlag 1), SBR, channel pair, output 44100 Hz; no reference waveform in the publicly available set",
+   "channels": 2,
+   "private": "mirrors/samples/aac-conformance/al960_sbr_i_44_2.mp4",
+   "references": []
+  },
+  {
+   "file": "al960_sbr_i_48_1.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/al960_sbr_i_48_1.mp4",
+   "sha256": "ddb3792f4cf904d8eecc1e57443845d5ecde101e6a2f3eec0686a42b93043208",
+   "description": "AAC LC with frames of 960 samples (frameLengthFlag 1), SBR, channel pair, output 48000 Hz; no reference waveform in the publicly available set",
+   "channels": 2,
+   "private": "mirrors/samples/aac-conformance/al960_sbr_i_48_1.mp4",
+   "references": []
+  },
+  {
+   "file": "al960_sbr_i_48_2.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/al960_sbr_i_48_2.mp4",
+   "sha256": "f15ddfd4bf9d90f484443fdc5d358e15e7fa37530f993327e422bf5e55ce72d2",
+   "description": "AAC LC with frames of 960 samples (frameLengthFlag 1), SBR, channel pair, output 48000 Hz; no reference waveform in the publicly available set",
+   "channels": 2,
+   "private": "mirrors/samples/aac-conformance/al960_sbr_i_48_2.mp4",
+   "references": []
+  },
+  {
+   "file": "al960_sbr_ps_00.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/al960_sbr_ps_00.mp4",
+   "sha256": "aa928a889c8d79e73005a467720bae0509c7c0f0d8482b8aa509697f65e5f806",
+   "description": "AAC LC with frames of 960 samples (frameLengthFlag 1), SBR and parametric stereo (HE-AAC v2), mono core, output 32000 Hz; no reference waveform in the publicly available set",
+   "channels": 2,
+   "private": "mirrors/samples/aac-conformance/al960_sbr_ps_00.mp4",
+   "references": []
+  },
+  {
+   "file": "al960_sbr_ps_01.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/al960_sbr_ps_01.mp4",
+   "sha256": "cb27f06183f4ad6d08012d79cde32ead4cc2e31fe68dfc405c1cbca802c09a76",
+   "description": "AAC LC with frames of 960 samples (frameLengthFlag 1), SBR and parametric stereo (HE-AAC v2), mono core, output 32000 Hz; no reference waveform in the publicly available set",
+   "channels": 2,
+   "private": "mirrors/samples/aac-conformance/al960_sbr_ps_01.mp4",
+   "references": []
+  },
+  {
+   "file": "al960_sbr_ps_02.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/al960_sbr_ps_02.mp4",
+   "sha256": "490157cf5e52ded32290eda955f5ccaaa4a6bb14d41337a6b8f13de0aecc6951",
+   "description": "AAC LC with frames of 960 samples (frameLengthFlag 1), SBR and parametric stereo (HE-AAC v2), mono core, output 32000 Hz; no reference waveform in the publicly available set",
+   "channels": 2,
+   "private": "mirrors/samples/aac-conformance/al960_sbr_ps_02.mp4",
+   "references": []
+  },
+  {
+   "file": "al960_sbr_ps_03.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/al960_sbr_ps_03.mp4",
+   "sha256": "0445a467d376f0fd81e0ff5101e032956c1ef0e447765a89f1f77f4ce08954c8",
+   "description": "AAC LC with frames of 960 samples (frameLengthFlag 1), SBR and parametric stereo (HE-AAC v2), mono core, output 32000 Hz; no reference waveform in the publicly available set",
+   "channels": 2,
+   "private": "mirrors/samples/aac-conformance/al960_sbr_ps_03.mp4",
+   "references": []
+  },
+  {
+   "file": "al960_sbr_ps_04.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/al960_sbr_ps_04.mp4",
+   "sha256": "8385f9159e4fc6d09a7598445f463737c7b19f4e4cfb4b5514bff6cdc30f5668",
+   "description": "AAC LC with frames of 960 samples (frameLengthFlag 1), SBR and parametric stereo (HE-AAC v2), mono core, output 32000 Hz; no reference waveform in the publicly available set",
+   "channels": 2,
+   "private": "mirrors/samples/aac-conformance/al960_sbr_ps_04.mp4",
+   "references": []
+  },
+  {
+   "file": "al960_sbr_ps_05.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/al960_sbr_ps_05.mp4",
+   "sha256": "ded419cce6129bb86cb99b38e683481abff62f8d5cba7a9b12e8bb9f49244ce2",
+   "description": "AAC LC with frames of 960 samples (frameLengthFlag 1), SBR and parametric stereo (HE-AAC v2), mono core, output 32000 Hz; no reference waveform in the publicly available set",
+   "channels": 2,
+   "private": "mirrors/samples/aac-conformance/al960_sbr_ps_05.mp4",
+   "references": []
+  },
+  {
+   "file": "al960_sbr_ps_06.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/al960_sbr_ps_06.mp4",
+   "sha256": "66987d0b4fbd414b0568c5b4528eb545a0cf8120deaf08a5891c56f6e55b1d0d",
+   "description": "AAC LC with frames of 960 samples (frameLengthFlag 1), SBR and parametric stereo (HE-AAC v2), mono core, output 32000 Hz; no reference waveform in the publicly available set",
+   "channels": 2,
+   "private": "mirrors/samples/aac-conformance/al960_sbr_ps_06.mp4",
+   "references": []
+  },
+  {
+   "file": "al960_sbr_qmf_32_1.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/al960_sbr_qmf_32_1.mp4",
+   "sha256": "899883abd8a9af8e801f97446b415eb9cf0c6a3d891e38ef4a4c18a813396332",
+   "description": "AAC LC with frames of 960 samples (frameLengthFlag 1), SBR, channel pair, output 32000 Hz; no reference waveform in the publicly available set",
+   "channels": 2,
+   "private": "mirrors/samples/aac-conformance/al960_sbr_qmf_32_1.mp4",
+   "references": []
+  },
+  {
+   "file": "al960_sbr_qmf_44_1.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/al960_sbr_qmf_44_1.mp4",
+   "sha256": "4ff0d74de05954cdd5b9720e1b55d44da1e457f9a52554ee83d2808117fbefec",
+   "description": "AAC LC with frames of 960 samples (frameLengthFlag 1), SBR, channel pair, output 44100 Hz; no reference waveform in the publicly available set",
+   "channels": 2,
+   "private": "mirrors/samples/aac-conformance/al960_sbr_qmf_44_1.mp4",
+   "references": []
+  },
+  {
+   "file": "al960_sbr_qmf_48_1.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/al960_sbr_qmf_48_1.mp4",
+   "sha256": "c461661e402be215bf4933bea977383b16cb00e18a387739857ff7de43983a2b",
+   "description": "AAC LC with frames of 960 samples (frameLengthFlag 1), SBR, channel pair, output 48000 Hz; no reference waveform in the publicly available set",
+   "channels": 2,
+   "private": "mirrors/samples/aac-conformance/al960_sbr_qmf_48_1.mp4",
+   "references": []
+  },
+  {
+   "file": "al960_sbr_s_32_1.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/al960_sbr_s_32_1.mp4",
+   "sha256": "9b51832b8953ada62ce6138ed2272b4c976cb2a911d88995832953180d4d55dc",
+   "description": "AAC LC with frames of 960 samples (frameLengthFlag 1), SBR, channel pair, output 32000 Hz; no reference waveform in the publicly available set",
+   "channels": 2,
+   "private": "mirrors/samples/aac-conformance/al960_sbr_s_32_1.mp4",
+   "references": []
+  },
+  {
+   "file": "al960_sbr_s_32_2.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/al960_sbr_s_32_2.mp4",
+   "sha256": "50facca12d8b51af57ed4aa23b6447ad2efd1fe852d0d9e95358b9e76e6d01d5",
+   "description": "AAC LC with frames of 960 samples (frameLengthFlag 1), SBR, channel pair, output 32000 Hz; no reference waveform in the publicly available set",
+   "channels": 2,
+   "private": "mirrors/samples/aac-conformance/al960_sbr_s_32_2.mp4",
+   "references": []
+  },
+  {
+   "file": "al960_sbr_s_44_1.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/al960_sbr_s_44_1.mp4",
+   "sha256": "eb8e497ce280f2f04bc55931520243e3a417d9566590e2eb415cdddfeaab1e03",
+   "description": "AAC LC with frames of 960 samples (frameLengthFlag 1), SBR, channel pair, output 44100 Hz; no reference waveform in the publicly available set",
+   "channels": 2,
+   "private": "mirrors/samples/aac-conformance/al960_sbr_s_44_1.mp4",
+   "references": []
+  },
+  {
+   "file": "al960_sbr_s_44_2.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/al960_sbr_s_44_2.mp4",
+   "sha256": "cea044a17ce232a1ff337af524f1088a201e95f0374a98582fc2cd125be312a3",
+   "description": "AAC LC with frames of 960 samples (frameLengthFlag 1), SBR, channel pair, output 44100 Hz; no reference waveform in the publicly available set",
+   "channels": 2,
+   "private": "mirrors/samples/aac-conformance/al960_sbr_s_44_2.mp4",
+   "references": []
+  },
+  {
+   "file": "al960_sbr_s_48_1.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/al960_sbr_s_48_1.mp4",
+   "sha256": "4d85489cdd6d7275b7cce8efacd153d7f697fd41190b6feecb6fa08fc80305f2",
+   "description": "AAC LC with frames of 960 samples (frameLengthFlag 1), SBR, channel pair, output 48000 Hz; no reference waveform in the publicly available set",
+   "channels": 2,
+   "private": "mirrors/samples/aac-conformance/al960_sbr_s_48_1.mp4",
+   "references": []
+  },
+  {
+   "file": "al960_sbr_s_48_2.mp4",
+   "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/al960_sbr_s_48_2.mp4",
+   "sha256": "01ce295e1665ecd67e0585e57db9c0d65733d68a3ea2e35924fbd3c1b2bd7042",
+   "description": "AAC LC with frames of 960 samples (frameLengthFlag 1), SBR, channel pair, output 48000 Hz; no reference waveform in the publicly available set",
+   "channels": 2,
+   "private": "mirrors/samples/aac-conformance/al960_sbr_s_48_2.mp4",
    "references": []
   }
  ]

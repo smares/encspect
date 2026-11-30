@@ -204,7 +204,7 @@ These rows join the AAC table of [the survey](coding-graphs.md#aac-adts-adif-mp4
 1. **Main and LTP:** prediction, LTP, the withheld rules, SBR over these cores, the TNS correction, the Main and LTP rows of the survey, the fixtures above; [aac.md](../formats/aac.md) and articles on prediction and long-term prediction.
 2. **The ER syntax with ER AAC LC, LTP and LD:** the category-ordered walk with virtual codebooks, RVLC and HCR, LD's frame lengths and windows; the existing rows for these streams; an article on the error resilience tools; the conformance manifest and its job.
 3. **ER AAC ELD with low-delay SBR:** ELD's elements, the low-delay window and SBR; the ELD rows; the per-byte allowance measured.
-4. **Frames of 960 samples** (decision 6): the 960 and 120 transforms for every GA and ER type, LC included, with the `al960_*` conformance streams.
+4. **Frames of 960 samples** (decision 6): the 960 and 120 transforms for every GA and ER type, LC included, with the `al960_*` conformance streams. As built: AAC LC, LTP, ER AAC LC and LTP, with SBR and parametric stereo; AAC Main at 960 is not decoded (the predictor limit of Table 62 of ISO/IEC 13818-7 is given for 1,024 lines), a narrowing of "every GA type" that decision 6 leaves to the lead ([lossy-decoders.md](lossy-decoders.md#as-built-aac-frames-of-960-samples)).
 
 Each follows the definition of done of 0.3: decoder, entropy-pass figures, coding graphs, fixtures, goldens, cross-checks, an independent review.
 

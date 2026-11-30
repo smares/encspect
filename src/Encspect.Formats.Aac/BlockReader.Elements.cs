@@ -691,7 +691,17 @@ internal sealed partial class BlockReader
     // element, read where a header with usable frequency tables is known; a skeleton cuts the data.
     private void SbrPayload(ref AacBits bits, Node? n, bool crc, int end)
     {
-        _hasSbr = true;
+        // Table 4.75 gives an ELD stream's extension payloads no SBR data: it is read with the stream's grid (the low delay grid with ldSbrPresentFlag) and kept apart from the stream's own SBR data, headers and counts.
+        bool misplaced = _setup.IsEld;
+        if (misplaced)
+        {
+            Soft("aac.sbr-in-eld-extension", "an SBR payload in an extension payload of an ER AAC ELD stream, where Table 4.75 defines none, and the analyzer does not apply it", bits.Original - 4, bits.Original, "Extension Type");
+        }
+        else
+        {
+            _hasSbr = true;
+        }
+
         if (crc)
         {
             int at = bits.Original;
@@ -700,11 +710,11 @@ internal sealed partial class BlockReader
             if (_tally is not null && !bits.IsSkeleton && end <= bits.OriginalLimit)
             {
                 bool isEqual = Crc10.Of(bits.Window(at + 10, end)) == stored;
-                _tally.SbrCrcChecked++;
+                _tally.SbrCrcChecked += misplaced ? 0 : 1;
                 if (!isEqual)
                 {
-                    _tally.SbrCrcFailed++;
-                    _hasSbrCrcFailure = true;
+                    _tally.SbrCrcFailed += misplaced ? 0 : 1;
+                    _hasSbrCrcFailure |= !misplaced;
                     Soft("aac.sbr-crc-mismatch", "an SBR payload whose CRC differs from the one computed over its data (4.5.2.8.1)", at, at + 10, "SBR CRC");
                 }
             }
@@ -713,7 +723,7 @@ internal sealed partial class BlockReader
         int flag = bits.Original;
         bool hasHeader = bits.ReadBit();
         Field(n, "HasSbrHeader", flag, flag + 1, NodeValue.Boolean(hasHeader), Explain.HasSbrHeader, Topics.Sbr);
-        int key = (_lastChannelElement << 4) | _lastChannelTag;
+        int key = misplaced ? EldExtensionKey : (_lastChannelElement << 4) | _lastChannelTag;
         SbrHeader? header = null;
         if (hasHeader)
         {
@@ -742,7 +752,7 @@ internal sealed partial class BlockReader
         {
             if (_tally is not null)
             {
-                psAt = TallySbr(ref bits, key, header, dataStart, end, n);
+                psAt = TallySbr(ref bits, key, header, dataStart, end, n, misplaced);
             }
 
             if (length > 0)
@@ -751,7 +761,7 @@ internal sealed partial class BlockReader
             }
         }
 
-        if (psAt >= 0)
+        if (psAt >= 0 && !misplaced)
         {
             _hasPs = true;
         }
@@ -772,14 +782,15 @@ internal sealed partial class BlockReader
 
     // Reads the payload's sbr_data in the pass that counts the coding, with the element's header:
     // returns where its parametric stereo extension's ID lies, or -1.
-    private int TallySbr(ref AacBits bits, int key, SbrHeader? header, int dataStart, int end, Node? n)
+    private int TallySbr(ref AacBits bits, int key, SbrHeader? header, int dataStart, int end, Node? n, bool misplaced = false)
     {
         CodingTally tally = _tally!;
         // The statistics and series of SBR count the channels the stream outputs: a coupling channel's payload is read (it is evidence and its syntax is checked) and left out of them.
-        bool isCoupling = _lastChannelElement == 2;
+        bool isCoupling = _lastChannelElement == 2 && !misplaced;
+        bool counts = !isCoupling && !misplaced;
         if (header is not null)
         {
-            if (!isCoupling)
+            if (counts)
             {
                 tally.SbrHeaders++;
                 tally.SbrPlainHeaders += FaacSbr.HeaderFits(header) ? 1 : 0;
@@ -805,7 +816,7 @@ internal sealed partial class BlockReader
                 header = header with { Bands = previous.Bands, BandError = previous.BandError };
             }
 
-            if (isCoupling)
+            if (!counts)
             {
             }
             else if (tally.FirstHeader is null)
@@ -824,9 +835,9 @@ internal sealed partial class BlockReader
         // coupling channel element, whose id_aac is ID_SCE (Table 4.57, Note 1): it is read as a single channel element's. A payload after an LFE element or a dependently switched coupling
         // channel element (which is added to its targets before their SBR) or before any channel element has no AAC element to enhance: it is reported and not read or applied (decoders
         // differ on what they do with it; FAAC 2.0 and 2.1 write theirs after the LFE in 5.1).
-        _hasSbrEvidence = true;
+        _hasSbrEvidence |= !misplaced;
         Span<int> record = default;
-        if (_store is not null && _lastChannelElement is 0 or 1 && _ics[0].Slot >= 0)
+        if (_store is not null && !misplaced && _lastChannelElement is 0 or 1 && _ics[0].Slot >= 0)
         {
             // The payload's values go to a slot of their own, after the channel streams; it stays invalid (the decoder then treats the frame as one without SBR data) until the data is read to its end.
             record = _store.BeginSbr(_lastChannelTag);
@@ -840,24 +851,24 @@ internal sealed partial class BlockReader
             }
         }
 
-        if (_lastChannelElement is not (0 or 1) && !(isCoupling && _lastCceIsIndependent))
+        if (!misplaced && _lastChannelElement is not (0 or 1) && !(isCoupling && _lastCceIsIndependent))
         {
             Soft("aac.sbr-without-channel-element", "SBR data that follows no single channel element, channel pair element or independently switched coupling channel element, where 4.5.2.8.2.2 puts it", dataStart, end, "SBR Data");
-            tally.SbrUnread++;
+            tally.SbrUnread += misplaced ? 0 : 1;
             return -1;
         }
 
         if (!_sbr.TryGetValue(key, out SbrHeader? current))
         {
             Soft("aac.sbr-before-header", "SBR data before the first SBR header of its element, which decoders cannot read", dataStart, end, "SBR Data");
-            tally.SbrUnread++;
+            tally.SbrUnread += misplaced ? 0 : 1;
             return -1;
         }
 
         if (current.Bands is null)
         {
             Soft("aac.sbr-header-invalid", $"an SBR header whose frequency tables cannot be built: {current.BandError}", dataStart, end, "SBR Data");
-            tally.SbrUnread++;
+            tally.SbrUnread += misplaced ? 0 : 1;
             return -1;
         }
 
@@ -872,7 +883,7 @@ internal sealed partial class BlockReader
 
             int hasHeader = record.IsEmpty ? 0 : record[SbrRecord.HasHeader];
             Span<int> figures = stackalloc int[Sbr.Figures];
-            (int ps, string? error, bool plain) = Sbr.ReadData(ref sub, current, _lastChannelElement == 1, record, psState, figures);
+            (int ps, string? error, bool plain) = Sbr.ReadData(ref sub, current, !misplaced && _lastChannelElement == 1, record, psState, figures);
             _sbrConsumedEnd = error is null ? sub.Original : end;
             // The node of the payload's data ends where it was read to for low delay SBR, whose data has no stated length.
             int dataEnd = _setup.HasLowDelaySbr ? _sbrConsumedEnd : end;
@@ -883,11 +894,11 @@ internal sealed partial class BlockReader
             if (error is not null)
             {
                 Soft("aac.sbr-data-invalid", $"SBR data with {error}", dataStart, end, "SBR Data");
-                tally.SbrUnread++;
+                tally.SbrUnread += misplaced ? 0 : 1;
                 return -1;
             }
 
-            if (!isCoupling)
+            if (counts)
             {
                 tally.SbrPayloads++;
                 tally.SbrPlainPayloads += plain ? 1 : 0;
@@ -907,6 +918,11 @@ internal sealed partial class BlockReader
                 }
             }
 
+            if (misplaced)
+            {
+                return -1;
+            }
+
             if (ps == Sbr.PsInPair)
             {
                 Soft("aac.ps-in-channel-pair", "the parametric stereo extension's ID in a channel pair's SBR data, where only a single channel element can carry it, so decoders do not apply it",
@@ -920,7 +936,7 @@ internal sealed partial class BlockReader
         catch (BlockOverrun)
         {
             Soft("aac.sbr-past-fill", "SBR data that runs past its fill element", dataStart, end, "SBR Data");
-            tally.SbrUnread++;
+            tally.SbrUnread += misplaced ? 0 : 1;
             return -1;
         }
     }
@@ -943,7 +959,7 @@ internal sealed partial class BlockReader
         Field(n, "HasHeaderExtra1", start + 14, start + 15, NodeValue.Boolean(extra1), Explain.SbrHeaderExtra1);
         bool extra2 = bits.ReadBit();
         Field(n, "HasHeaderExtra2", start + 15, start + 16, NodeValue.Boolean(extra2), Explain.SbrHeaderExtra2);
-        var header = new SbrHeader { AmpRes = ampRes, StartFrequency = startFrequency, StopFrequency = stopFrequency, XoverBand = xover, HasHeaderExtra1 = extra1, HasHeaderExtra2 = extra2 };
+        var header = new SbrHeader { AmpRes = ampRes, FrameSlots = _setup.FrameLength == 960 ? 15 : 16, TimeSlots = _setup.LowDelaySbrTimeSlots, StartFrequency = startFrequency, StopFrequency = stopFrequency, XoverBand = xover, HasHeaderExtra1 = extra1, HasHeaderExtra2 = extra2 };
         if (extra1)
         {
             int at = bits.Original;

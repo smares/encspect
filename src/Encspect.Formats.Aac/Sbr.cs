@@ -13,6 +13,9 @@ internal sealed record SbrHeader
     // The time slots of a frame where the header belongs to low delay SBR (16 for frames of 512 samples, 15 for 480; ISO/IEC 14496-3 4.6.19.2.3), else 0: the frame's grid is sbr_ld_grid then.
     public int TimeSlots { get; init; }
 
+    // numTimeSlots of the standard SBR's frames: 16 for a core frame of 1,024 samples, 15 for 960 (ISO/IEC 14496-3 4.6.18.2.2).
+    public int FrameSlots { get; init; } = 16;
+
     public int StartFrequency { get; init; }
 
     public int StopFrequency { get; init; }

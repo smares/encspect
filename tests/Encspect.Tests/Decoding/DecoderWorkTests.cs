@@ -486,7 +486,7 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
             Add("aac-" + label, () => new Case("aac-" + label, AacCases.Repeated(file)));
         }
 
-        // ER AAC LC, LTP and LD: the hand-built MP4 files that code every tool (virtual codebooks, RVLC with escapes, reordered spectral data, in pairs with a common window and in
+        // ER AAC LC, LTP and LD, and AAC LC, LTP and HE-AAC with frames of 960 samples: the hand-built MP4 files that code every tool (virtual codebooks, RVLC with escapes, reordered spectral data, in pairs with a common window and in
         // mono, long-term prediction with ltp_lag_update), whose access units are repeated in one track.
         foreach ((string label, string file) in new[]
         {
@@ -497,6 +497,11 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
             ("eld", "eld.m4a"),
             ("eld-sbr-stereo", "eld-sbr-stereo.m4a"),
             ("eld-sbr-480", "eld-sbr-mono-480.m4a"),
+            ("lc-960-pair", "lc-960-pair.m4a"),
+            ("ltp-960", "ltp-960.m4a"),
+            ("sbr-960", "sbr-960-stereo.m4a"),
+            ("ps-960", "ps-960.m4a"),
+            ("er-ltp-960-pair-all-tools", "er-ltp-960-pair-all-tools.m4a"),
         })
         {
             Add("aac-" + label, () => new Case("aac-" + label, AacCases.RepeatedMp4(file)));
