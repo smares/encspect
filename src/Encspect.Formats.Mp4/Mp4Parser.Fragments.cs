@@ -153,7 +153,8 @@ public sealed partial class Mp4Parser
             if ((flags & 0x400) != 0)
             {
                 long flagsAt = f.Position;
-                entry?.Add(new Node("Flags", flagsAt, 4, NodeValue.Hex((long)f.Take(4), 8)) { Description = Explain.RunSampleFlags });
+                long sampleFlags = (long)f.Take(4);
+                entry?.Add(new Node("Flags", flagsAt, 4, NodeValue.Hex(sampleFlags, 8)) { Description = Explain.RunSampleFlags });
             }
 
             if ((flags & 0x800) != 0)
