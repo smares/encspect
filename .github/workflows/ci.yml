@@ -583,8 +583,10 @@ jobs:
           python3 scripts/fixtures/make_mpeg_fixtures.py
           python3 scripts/fixtures/make_external_mpeg_fixtures.py --writers-only
 
-      - name: Regenerate the hand-built Layer III fixtures
-        run: python3 scripts/fixtures/make_layer3_fixtures.py
+      - name: Regenerate the hand-built Layer III fixtures and the ones derived from an encoder's file
+        run: |
+          python3 scripts/fixtures/make_layer3_fixtures.py
+          python3 scripts/fixtures/make_layer3_derived_fixtures.py
 
       - name: Regenerate the hand-built Layer II fixtures
         run: python3 scripts/fixtures/make_layer2_fixtures.py

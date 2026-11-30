@@ -8,7 +8,7 @@ part2_3_length of the second channel of its 301st frame raised by 96 bits. The f
 belong to its Huffman data (ISO/IEC 11172-3 2.4.2.7): the bits are read as count1 quadruples (13818-3 2.4.3.4.6), and the last quadruple that fits has its code word inside
 part2_3_length and 2 of its 3 sign bits beyond it. The standard does not say what a decoder does with such a quadruple; Encspect drops it, as FFmpeg and libmad do, where
 minimp3 decodes it with the sign bits from beyond the granule and mpg123 keeps the one value whose sign bit lies inside (docs/formats/mpeg-audio.md, "Decoding"). That field
-is the only byte pair that differs from the source.
+is the only field that differs from the source.
 
 The manifest is the one of an encoder-written file (the encoder is the source's), with the statistics stream_stats.py computes from the frames. The script uses only the
 standard library and the shared helpers, and is deterministic, so CI reruns it and fails when the committed files differ.
@@ -98,7 +98,7 @@ def manifest(data, frames):
             "emphasis": "None",
         },
         "ffprobe_packets": [[o, n] for o, n in frames],
-        "findings": [],
+        "findings": ["id3v2.frame-empty"],
         "statistics": statistics,
     }
 
