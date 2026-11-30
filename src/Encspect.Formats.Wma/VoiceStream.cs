@@ -53,6 +53,13 @@ internal sealed class VoiceStream
 
     public VoiceParameters Parameters => _p;
 
+    // Where a session decodes: the values of the superframe being read, which the walk stores for the decoder, and the feed that hands them over. Null leaves the walk as it was.
+    public VoiceDecodeFeed? Feed { get; init; }
+
+    // Whether the media object being read, or the one the cached start came from, failed its container check.
+    private bool _objectFails;
+    private bool _tailFails;
+
     public VoiceList<VoicePacket> PacketRecords { get; } = new();
 
     public VoiceList<VoiceSuperframe> SuperframeRecords { get; } = new();
@@ -82,6 +89,7 @@ internal sealed class VoiceStream
         }
 
         int length = mediaObject.Length;
+        _objectFails = mediaObject.FailsChecksum;
         int align = _p.BlockAlign;
         // An object the container cut has its whole packets first and the cut one last; an uncut object longer than a packet starts with the lead.
         int lead = mediaObject.IsCut ? 0 : length % align;
@@ -216,6 +224,7 @@ internal sealed class VoiceStream
         int index = PacketRecords.Count;
         if (_dropped)
         {
+            Feed?.Gap();
             PacketRecords.Add(packet);
             return;
         }
@@ -251,6 +260,7 @@ internal sealed class VoiceStream
             if (at >= bits)
             {
                 // Passed over: the reading that went past the packet before went past this one too.
+                Feed?.Gap();
                 PacketRecords.Add(packet);
                 PastEnd(at, bits);
                 return;
@@ -286,10 +296,12 @@ internal sealed class VoiceStream
             Stop("superframes", MaxSuperframes);
         }
 
+        long first = Totals.Samples;
         int index = SuperframeRecords.Add(sf);
         if (sf.Outcome == VoiceOutcome.Read)
         {
             Count(in sf);
+            Feed?.Superframe(first, sf.Samples, _objectFails || (sf.IsCached && _tailFails), (sf.Needed + 7) / 8);
         }
         else
         {
@@ -299,6 +311,7 @@ internal sealed class VoiceStream
             Totals.Invalid++;
             Totals.Samples += declared;
             Totals.LostSamples += declared;
+            Feed?.Lost(first, declared);
         }
 
         return index;
@@ -444,6 +457,7 @@ internal sealed class VoiceStream
             }
             else
             {
+                Feed?.Gap();
                 _findings.Add(Severity.Info, "wma.voice-cache-overflow", () => _packetNode(index), OverflowMessage);
             }
 
@@ -515,6 +529,7 @@ internal sealed class VoiceStream
         else if (spillover > 0)
         {
             packet.Lead = VoiceLead.Skipped;
+            Feed?.Gap();
             Totals.SkippedSpilloverBits += spillover;
             position = headerEnd + spillover;
             bool afterMusic = failure == VoiceOutcome.Music;
@@ -595,6 +610,7 @@ internal sealed class VoiceStream
                 _cached = length;
                 _put = 0;
                 _tailPacket = index;
+                _tailFails = _objectFails;
                 _tailStart = position;
                 packet.TailStart = position;
                 packet.TailLength = length;
@@ -758,6 +774,8 @@ internal sealed class VoiceStream
         var sf = new VoiceSuperframe { Available = Math.Max(0, end - start), HasResidualLsps = residual, SpillPacket = -1, Samples = 0, Packet = -1 };
         var src = new BitSource(data, end);
         src.Seek(start);
+        VoiceRecordWriter? w = Feed?.Writer;
+        w?.Clear();
 
         if (src.Read(1) == 0)
         {
@@ -780,15 +798,18 @@ internal sealed class VoiceStream
             }
         }
 
+        w?.Add(samples);
+        w?.Add(residual ? 1 : 0);
         if (residual)
         {
-            src.Skip(_p.ResidualLspBits);
+            ReadStages(ref src, w, independent: true);
+            ReadStages(ref src, w, independent: false);
         }
 
         for (int i = 0; i < VoiceParameters.FramesPerSuperframe; i++)
         {
             VoiceFrame frame = default;
-            if (!ReadFrame(ref src, residual, ref frame))
+            if (!ReadFrame(ref src, residual, ref frame, w))
             {
                 sf.Needed = src.Position - start;
                 sf.Outcome = src.Position > end ? VoiceOutcome.Overrun : VoiceOutcome.FrameType;
@@ -824,13 +845,26 @@ internal sealed class VoiceStream
         return sf;
     }
 
+    // Reads the stage indexes of a set of LSPs (independent: 4 stages for 10 LSPs, 5 for 16; the residual part: the interpolation index and 3 stages), keeping them for the decoder.
+    private void ReadStages(ref BitSource src, VoiceRecordWriter? w, bool independent)
+    {
+        ReadOnlySpan<int> widths = independent
+            ? (_p.LspCount == 16 ? [8, 6, 7, 6, 7] : [8, 6, 5, 5])
+            : (_p.LspCount == 16 ? [5, 7, 7, 7] : [5, 7, 6, 6]);
+        foreach (int width in widths)
+        {
+            int value = (int)src.Read(width);
+            w?.Add(value);
+        }
+    }
+
     // Reads one frame; false where its type code has no type (the position is then after the code).
-    private bool ReadFrame(ref BitSource src, bool residual, ref VoiceFrame frame)
+    private bool ReadFrame(ref BitSource src, bool residual, ref VoiceFrame frame, VoiceRecordWriter? w)
     {
         int frameStart = src.Position;
         if (!residual)
         {
-            src.Skip(_p.IndependentLspBits);
+            ReadStages(ref src, w, independent: true);
         }
 
         int slot;
@@ -857,6 +891,7 @@ internal sealed class VoiceStream
             return false;
         }
 
+        w?.Add(type);
         byte[] descriptor = VoiceTables.FrameDescriptors[type];
         int blocks = descriptor[0];
         int adaptive = descriptor[2];
@@ -875,11 +910,15 @@ internal sealed class VoiceStream
             }
 
             frame.Pitch = (ushort)framePitch;
+            w?.Add(framePitch);
+            w?.Add(pitch);
         }
 
         if (fixedKind == 0)
         {
-            frame.Parameter = (ushort)src.Read(8);
+            int gain = (int)src.Read(8);
+            frame.Parameter = (ushort)gain;
+            w?.Add(gain);
         }
 
         if (fixedKind == 2)
@@ -904,8 +943,22 @@ internal sealed class VoiceStream
             bool lag = offset < VoiceParameters.FrameSamples / 2;
             frame.Parameter = (ushort)index;
             frame.Flags = (byte)((extended ? 1 : 0) | (lag ? 2 : 0));
-            src.Skip((extended ? 10 : 12) + (lag ? 5 : 4) + 1 + 7);
-            src.Skip(12 + (lag ? 3 : 4) + 1 + 7);
+            w?.Add(index);
+            int set = (int)src.Read(extended ? 10 : 12);
+            int pulse = (int)src.Read(lag ? 5 : 4);
+            int sign = (int)src.Read(1);
+            int gain0 = (int)src.Read(7);
+            int set1 = (int)src.Read(12);
+            int pulse1 = (int)src.Read(lag ? 3 : 4);
+            int sign1 = (int)src.Read(1);
+            int gain1 = (int)src.Read(7);
+            if (w is not null)
+            {
+                foreach (int v in new[] { set, pulse, sign, gain0, set1, pulse1, sign1, gain1 })
+                {
+                    w.Add(v);
+                }
+            }
         }
         else
         {
@@ -927,15 +980,33 @@ internal sealed class VoiceStream
                     }
 
                     blockPitch = BlockPitch(value);
+                    w?.Add(value);
                 }
 
                 if (fixedKind == 1)
                 {
-                    src.Skip(14);
+                    int start = (int)src.Read(8);
+                    int gain = (int)src.Read(6);
+                    w?.Add(start);
+                    w?.Add(gain);
                 }
                 else if (fixedKind == 3)
                 {
-                    src.Skip(12 + ((5 + pairs) * q));
+                    for (int m = 0; m < 5; m++)
+                    {
+                        int sign = (int)src.Read(1);
+                        int first = (int)src.Read(q);
+                        w?.Add(sign);
+                        w?.Add(first);
+                        if (m < pairs)
+                        {
+                            int second = (int)src.Read(q);
+                            w?.Add(second);
+                        }
+                    }
+
+                    int gain = (int)src.Read(7);
+                    w?.Add(gain);
                 }
             }
 
