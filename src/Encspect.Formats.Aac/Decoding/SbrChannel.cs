@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using Encspect.Core;
 
@@ -160,6 +161,12 @@ internal sealed class SbrChannel
         int start = frame[SbrRecord.Borders] * _rate;
         int end = _slots + ((frame[SbrRecord.Borders + envelopes] - (_lowDelay ? _slots : 16)) * _rate);
         int length = _lowDelay ? _slots : 38;
+
+        // The columns of the buffers end where the last envelope may (4.6.18.3.3: a border up to numTimeSlots + 3 for the standard SBR, numTimeSlots for low delay SBR); a record beyond them is no frame.
+        if (end > _slots + _delay - Offset || start < 0 || start > end)
+        {
+            throw new UnreachableException("The SBR envelope borders lie outside the frame's time slots");
+        }
         int[] noise = layout.Tables.Noise;
         int bandsLow = layout.Tables.Master[0];
 

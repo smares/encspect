@@ -53,6 +53,9 @@ internal sealed record AacConfig
     // whether SBR doubles the rate (dual rate) or works at the core's (downsampled).
     public IReadOnlyList<SbrHeader> LowDelaySbrHeaders { get; init; } = [];
 
+    // ldSbrPresentFlag: only the flag says that er_low_delay_sbr_block follows the elements, whatever a backward compatible SBR extension signals.
+    public bool HasLowDelaySbr { get; init; }
+
     public bool HasLowDelaySbrCrc { get; init; }
 
     public bool IsLowDelaySbrDualRate { get; init; }

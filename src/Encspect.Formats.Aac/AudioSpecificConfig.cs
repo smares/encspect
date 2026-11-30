@@ -56,6 +56,7 @@ internal static class AudioSpecificConfig
             HasScalefactorResilience = state.ScalefactorResilience,
             HasSpectralResilience = state.SpectralResilience,
             LowDelaySbrHeaders = state.LowDelaySbrHeaders,
+            HasLowDelaySbr = state.LowDelaySbr,
             HasLowDelaySbrCrc = state.LowDelaySbrCrc,
             IsLowDelaySbrDualRate = state.LowDelaySbrDualRate,
             UsacSampleRate = state.UsacSampleRate,
@@ -129,6 +130,15 @@ internal static class AudioSpecificConfig
         if (state.Signaling is null && f.Remaining >= 16)
         {
             BackwardCompatibleSignaling(f, node, state, report);
+        }
+
+        // ER AAC ELD has SBR only as low delay SBR (4.6.20.3): a backward compatible signal beside ldSbrPresentFlag 0 has no SBR data to go with it, so it is reported and not taken as SBR.
+        if (type == 39 && !state.LowDelaySbr && (state.Sbr == true || state.Ps == true))
+        {
+            report(Severity.Warning, "aac.eld-sbr-signal-without-low-delay-sbr", "An ER AAC ELD configuration signals SBR with a backward compatible extension while its ldSbrPresentFlag is 0, and the stream has no SBR data; the signal is not taken as SBR.", node);
+            state.Sbr = false;
+            state.Ps = false;
+            state.ExtensionSampleRate = null;
         }
     }
 
@@ -303,6 +313,7 @@ internal static class AudioSpecificConfig
         state.SpectralResilience = f.Flag(node, "HasSpectralDataResilience", Explain.SpectralResilience);
         if (f.Flag(node, "HasLowDelaySbr", Explain.HasLowDelaySbr, Topics.Sbr))
         {
+            state.LowDelaySbr = true;
             bool dualRate = f.Read(node, "Low Delay SBR Sampling Rate", 1, Explain.LowDelaySbrRate, v => v == 0 ? "downsampled SBR (core rate)" : "dual-rate SBR") != 0;
             state.LowDelaySbrCrc = f.Flag(node, "HasLowDelaySbrCrc", Explain.HasLowDelaySbrCrc);
             state.LowDelaySbrDualRate = dualRate;
@@ -687,6 +698,8 @@ internal static class AudioSpecificConfig
 
         // ELDSpecificConfig's low delay SBR: the header of each single channel and channel pair element (Table 4.181), whether low_delay_sbr_data carries a CRC, and whether SBR is dual rate.
         public IReadOnlyList<SbrHeader> LowDelaySbrHeaders { get; set; } = [];
+
+        public bool LowDelaySbr { get; set; }
 
         public bool LowDelaySbrCrc { get; set; }
 
