@@ -124,7 +124,9 @@ The most common formats without a free specification are decoded, from permissiv
 
 6. **WMA standard, Professional and Lossless:** each decoder after its clean-room supplement, with Microsoft's decoder as the reference.
    - **WMA standard (versions 1 and 2):** Done (#425, #431). The decoder and its figures from the stored values ([as built](design/lossy-decoders.md#as-built-wma-versions-1-and-2)).
-   - **WMA Professional:** In progress. The decoder, after its clean-room supplement ([wma-pro-format.md](design/wma-pro-format.md)).
+   - **WMA Professional:** In progress. The decoder (built, in review) and its figures from the stored values ([as built](design/lossy-decoders.md#as-built-wma-professional)); Microsoft's PCM equals it to about 10^-6 over ten of the twelve files and settles three points. One difference stays open: the extended header's fill bits code content above the coded bandwidth and in coarsely quantized channels that the decoder does not rebuild, and the spectral figures of such files describe the coded part only.
+   - **WMA Professional, extended header:** Planned, after 0.5. Decoding what the extended header's fill bits code, worked out against Microsoft's decoder as a black box, since no description or reference source covers it ([asf-wma.md](formats/asf-wma.md#decoding-professional)).
+   - **WMA Professional, stale scale factor window test:** Planned, after 0.5. A crafted bitstream in which a channel keeps scale factors from before a gap, to pin that the decoder withholds that subframe's window of 2L samples.
    - **WMA Lossless:** Planned. The decoder, after its clean-room supplement ([wma-lossless-format.md](design/wma-lossless-format.md)).
    - **Damaged input as Microsoft's decoder treats it:** Planned. Which units are refused or lost, and where decoding resumes, follow Microsoft's decoder instead of FFmpeg ([asf-wma.md](formats/asf-wma.md#reference-for-sample-counts)).
 7. **WMA Voice:** Planned. The decoder, after its clean-room supplement, so that the speech codec is covered as Speex is ([wma-voice-format.md](design/wma-voice-format.md)).
@@ -182,6 +184,7 @@ Work beside the formats, its place among them set when 0.5 is done unless it nam
 - **Columns the user chooses:** Planned, after 0.5.0. Which columns the file list shows, with columns that merge the tag formats ([planned.md](formats/planned.md#columns-the-user-chooses)).
 - **The GUI closer to each desktop platform:** Planned. Places, Windows' own navigation tree, the system's file-type icons and each platform's window look ([planned.md](formats/planned.md#the-gui-closer-to-each-desktop-platform)).
 - **A shorter development page:** Planned, as Encspect approaches its final version. [development.md](development.md) keeps what a reader outside the repository needs: what Encspect can and cannot do, and briefly why ([planned.md](formats/planned.md#a-shorter-development-page)).
+- **A final review of every implementation:** Planned, as the last of the formats is done. The parsers, decoders and measurements profiled for where their time goes, with faster algorithms only from published papers and permissively licensed code (FDK AAC stays out), and the code checked for duplication across formats and for optimizations that apply generally.
 
 ## Not planned
 

@@ -51,6 +51,7 @@ public sealed class DamagedInputCoverageTests
         ["dts"] = "dts/",
         ["aac"] = "aac/",
         ["wma"] = "asf/",
+        ["wma-pro"] = "asf/",
         ["pcm"] = "wav/",
     };
 

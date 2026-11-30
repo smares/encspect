@@ -110,6 +110,19 @@ internal static class ProExplain
 
     // Series.
     public const string BitrateSeries = "The bitrate of each frame, as the frame's size over the time its samples last.";
+    public const string TotalGainSeries = "The quantization step of the subframes of each valid frame, in decibels: the largest of the subframes that code a channel (WMA versions 1 and 2 plot each block), at its frame's first byte. The dequantization multiplies each coefficient by 10 to the power of the step over 20, less the offset of its band's scale factor. The step includes the start value of 90 for 16-bit and 135 for 24-bit streams (the sample size times 90, over 16), which versions 1 and 2 have no counterpart of.";
+    public const string TotalGainOverTimeSeries = "The largest quantization step of the frames that start in each second of audio, in decibels, with the start value of the sample size included.";
+    public const string StatCodedBandwidth = "The upper edge of the last non-zero coefficient that any channel of a subframe codes, in whole hertz: the position of that coefficient plus 1, times half the sample rate over the subframe's length. It is a value read from the vector and run-level codes at coefficient resolution, not a bound the stream states, not the encoder's lowpass setting and not a measurement of decoded audio.";
+    public const string BandwidthLowest = "The lowest coded bandwidth of any subframe of a valid frame that has one.";
+    public const string BandwidthMostCommon = "The coded bandwidth most subframes have; the lowest of them where several are equally common.";
+    public const string BandwidthHighest = "The highest coded bandwidth of any subframe of a valid frame.";
+    public const string CodedBandwidthSeries = "The coded bandwidth of each subframe of a valid frame in whole hertz: the upper edge of the last non-zero coefficient that any channel of the subframe codes. It is a value read from the codes, not a bound the stream states and not the encoder's lowpass setting; content that a subframe's extended header codes is not counted. A subframe with no non-zero coefficient has none; the subframes of a frame lie at the frame's first byte, so they share an x value.";
+    public const string CodedBandwidthOverTimeSeries = "The highest coded bandwidth of the subframes of the valid frames that start in each second of audio.";
+    public const string StatReusedScaleFactors = "The channel subframes that code coefficients and send no scale factors, so the channel's last set is carried over to the subframe's size.";
+    public const string ScaleFactorReuseSeries = "Whether each channel subframe that codes coefficients sends scale factors or reuses its channel's last set, a frame being the unit and its channel subframes the values.";
+    public const string CategoryWithReusedScaleFactors = "A channel subframe that codes coefficients and sends no scale factors: its channel's last set is carried over.";
+    public const string CategoryWithoutReusedScaleFactors = "A channel subframe that codes coefficients and sends scale factors, as a new set or as differences.";
+    public const string EscapesSeries = "The share of the non-zero coefficients of each valid frame that are coded as an escape, whatever their level, in percent to a tenth, at its frame's first byte; a frame with no non-zero coefficient has no value.";
     public const string BitrateOverTimeSeries = "The bitrate of the frames that start in each second of audio.";
 
     public static string Reason(ProFault fault) => fault switch

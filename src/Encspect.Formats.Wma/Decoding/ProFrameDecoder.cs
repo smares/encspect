@@ -1,0 +1,971 @@
+using System.Numerics;
+using System.Runtime.CompilerServices;
+using Encspect.Core;
+
+namespace Encspect.Formats.Wma.Decoding;
+
+// The decoding state of one stream of Windows Media Audio Professional: per channel the accumulation of two frames of output positions, the second half of its last subframe's
+// transform that waits for the next subframe's length, and the last scale factor set it sent. The section names are those of docs/design/wma-pro-decoding.md.
+internal sealed class ProFrameDecoder : IFrameDecoder
+{
+    // The band multipliers 10^(E / 20) are tabled for the exponents the clamp allows ("Determinism").
+    private const int MinExponent = -128;
+    private const int MaxExponent = 384;
+    private const double LnTenOverTwenty = 2.302585092994046 / 20;
+
+    private const int MaxMembers = 8;
+    private const int MaxBands = 32;
+
+    // Work units (docs/design/wma-pro-decoding.md, "Cost per sample").
+    private const int DequantizeUnits = 2;
+    private const int OverlapUnits = 2;
+
+    private static readonly int[][] DefaultMatrices =
+    [
+        [148, 181, 105, 148, -181, 105, 148, 0, -209],
+        [128, 167, 128, 69, 128, 69, -128, -167, 128, -69, -128, 167, 128, -167, 128, -69],
+        [114, 154, 131, 95, 50, 114, 95, -50, -154, -131, 114, 0, -162, 0, 162, 114, -95, -50, 154, -131, 114, -154, 131, -95, 50],
+        [105, 143, 128, 105, 74, 38, 105, 105, 0, -105, -148, -105, 105, 38, -128, -105, 74, 143, 105, -38, -128, 105, 74, -143, 105, -105, 0, 105, -148, 105, 105, -143, 128, -105, 74, -38],
+    ];
+
+    private readonly DecodeContext _context;
+    private readonly ProParameters _p;
+    private readonly int _channels;
+    private readonly int _frame;
+    private readonly int _sizes;
+    private readonly float[][] _accumulation;
+    private readonly float[][] _tail;
+    private readonly int[] _tailLength;
+    private readonly bool[] _isTailSilent;
+    private readonly int[][] _lastSet;
+    private readonly int[] _lastSize;
+    private readonly int[] _lastStep;
+    private readonly bool[] _isLastStale;
+    private readonly int[] _firstLength;
+    private readonly int[] _filled;
+    private readonly float[][] _lines;
+    private readonly int[][] _set;
+    private readonly float[] _y;
+    private readonly float[] _planar;
+    private readonly byte[] _marks;
+    private readonly InverseMdct[] _transforms;
+    private readonly float[][] _rise;
+    private readonly int[][][] _carry;
+    private readonly float[] _gains = new float[MaxExponent - MinExponent + 1];
+    private readonly float[] _angleSines = new float[33];
+    private readonly float[] _matrix = new float[MaxMembers * MaxMembers];
+    private readonly float[] _values = new float[MaxMembers];
+    private readonly bool[] _isNonZero = new bool[MaxMembers];
+    private readonly List<Subframe> _subframes = [];
+    private IPcmSink? _sink;
+    private bool _lostBefore;
+    private bool _followsFailedUnit;
+    private bool _hasLast;
+    private int _from;
+    private int _to;
+
+    public ProFrameDecoder(DecodeContext context, ProParameters parameters)
+    {
+        _context = context;
+        _p = parameters;
+        _channels = parameters.Channels;
+        _frame = parameters.FrameLength;
+        _sizes = parameters.SubframeCountBits + 1;
+        _accumulation = new float[_channels][];
+        _tail = new float[_channels][];
+        _lastSet = new int[_channels][];
+        _lines = new float[MaxMembers][];
+        _set = new int[MaxMembers][];
+        for (int c = 0; c < _channels; c++)
+        {
+            _accumulation[c] = new float[2 * _frame];
+            _tail[c] = new float[_frame];
+            _lastSet[c] = new int[MaxBands];
+        }
+
+        for (int i = 0; i < MaxMembers; i++)
+        {
+            _lines[i] = new float[_frame];
+            _set[i] = new int[MaxBands];
+        }
+
+        _tailLength = new int[_channels];
+        _isTailSilent = new bool[_channels];
+        _lastSize = new int[_channels];
+        _lastStep = new int[_channels];
+        _isLastStale = new bool[_channels];
+        _firstLength = new int[_channels];
+        _filled = new int[_channels];
+        _y = new float[2 * _frame];
+        _planar = new float[_channels * _frame];
+        _marks = new byte[2 * _frame];
+        _transforms = new InverseMdct[_sizes];
+        _rise = new float[_sizes][];
+        for (int k = 0; k < _sizes; k++)
+        {
+            int length = _frame >> k;
+
+            // 2 / L and 2^-(B - 1) are powers of two, so the factor is exact and applying it inside the transform changes no bit.
+            float scale = (float)(-2.0 / length * DetMath.PowerOfTwo(1 - parameters.SampleSize));
+            _transforms[k] = new InverseMdct(2 * length, scale);
+            float[] rise = new float[length];
+            for (int i = 0; i < length; i++)
+            {
+                DetMath.SinCos((2 * i) + 1, 8 * length, out double sin, out _);
+                rise[i] = (float)sin;
+            }
+
+            _rise[k] = rise;
+        }
+
+        for (int e = MinExponent; e <= MaxExponent; e++)
+        {
+            _gains[e - MinExponent] = (float)DetMath.Exp(e * LnTenOverTwenty);
+        }
+
+        for (int i = 0; i <= 32; i++)
+        {
+            DetMath.SinCos(i, 128, out double sin, out _);
+            _angleSines[i] = (float)sin;
+        }
+
+        _carry = new int[_sizes][][];
+        for (int k = 0; k < _sizes; k++)
+        {
+            _carry[k] = new int[_sizes][];
+            int[] edges = _p.BandEdges[k];
+            for (int source = 0; source < _sizes; source++)
+            {
+                int[] sourceEdges = _p.BandEdges[source];
+                int[] map = new int[edges.Length - 1];
+                for (int b = 0; b < map.Length; b++)
+                {
+                    long middle = (((long)(edges[b] + edges[b + 1] - 1)) << k) / 2;
+                    int v = 0;
+                    while (v < sourceEdges.Length - 2 && ((long)sourceEdges[v + 1] << source) < middle)
+                    {
+                        v++;
+                    }
+
+                    map[b] = v;
+                }
+
+                _carry[k][source] = map;
+            }
+        }
+
+        Reset();
+        Array.Fill(_lastSize, -1);
+        Array.Fill(_lastStep, 1);
+        Array.Clear(_isLastStale);
+    }
+
+    public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end) => [];
+
+    // What one subframe's values lie at in the record.
+    private sealed class Subframe
+    {
+        public int Mask;
+        public int Size;
+        public int Start;
+        public int Sent;
+        public int Count;
+        public int Step;
+        public int GroupCount;
+        public readonly int[] Channel = new int[MaxMembers];
+        public readonly int[] Modifier = new int[MaxMembers];
+        public readonly int[] ScaleFactorsAt = new int[MaxMembers];
+        public readonly int[] LinesAt = new int[MaxMembers];
+        public readonly int[] GroupMembers = new int[MaxMembers];
+        public readonly int[] GroupKind = new int[MaxMembers];
+        public readonly int[] GroupBands = new int[MaxMembers];
+        public readonly int[] GroupMatrixAt = new int[MaxMembers];
+    }
+
+    public int Decode(in CodedFrame frame)
+    {
+        SampleBuffers lent = _context.LentBuffers;
+        if (!frame.IsWalked || lent.IsEmpty)
+        {
+            _context.AddFinding(Severity.Info, "decode.frame-too-large", $"The frame at 0x{frame.Bytes.FileStart:X} holds more values than the host lends buffers for, so it is not decoded.", frame.Node);
+            Lose();
+            return 0;
+        }
+
+        ReadOnlySpan<int> record = lent.Narrow;
+        if (record.Length == 1 && record[0] == -1)
+        {
+            return Flush(frame);
+        }
+
+        bool follows = frame.FollowsGap || _lostBefore;
+        _lostBefore = false;
+        int count;
+        try
+        {
+            count = Parse(record);
+        }
+        catch (InvalidDataException)
+        {
+            Lose();
+            throw;
+        }
+
+        if (follows)
+        {
+            Reset();
+        }
+
+        _context.CancellationToken.ThrowIfCancellationRequested();
+        Charge(count);
+        Array.Clear(_firstLength);
+        for (int i = 0; i < count; i++)
+        {
+            try
+            {
+                Process(_subframes[i], record);
+            }
+            catch (InvalidDataException)
+            {
+                Lose();
+                throw;
+            }
+
+            _context.CancellationToken.ThrowIfCancellationRequested();
+        }
+
+        _hasLast = true;
+
+        // The first positions of the frame's output that a frame before it shapes: the overlap of each channel's first subframe with the one before, whose window is the shorter one's
+        // ("What crosses a lost frame"). After a gap they hold what the lost frame's state would have added.
+        int firstLength = 0;
+        for (int c = 0; c < _channels; c++)
+        {
+            firstLength = Math.Max(firstLength, _firstLength[c]);
+        }
+
+        int span = Math.Min((_frame / 2) + (firstLength / 2), _frame);
+        if (follows)
+        {
+            Array.Fill(_marks, (byte)1, 0, span);
+        }
+        else if (_followsFailedUnit)
+        {
+            Mark(0, span, 2);
+        }
+
+        _followsFailedUnit = frame.FailsChecksum;
+
+        for (int c = 0; c < _channels; c++)
+        {
+            Array.Copy(_accumulation[c], 0, _planar, c * _frame, _frame);
+            Array.Copy(_accumulation[c], _frame, _accumulation[c], 0, _frame);
+            Array.Clear(_accumulation[c], _frame, _frame);
+        }
+
+        int written = Emit(frame.FirstSample, _from, _to);
+        Array.Copy(_marks, _frame, _marks, 0, _frame);
+        Array.Clear(_marks, _frame, _frame);
+        return written;
+    }
+
+    // The part of the last overlap that no subframe changes any more, at the end of the stream; frame.Samples is what the feed states of it.
+    private int Flush(in CodedFrame frame)
+    {
+        if (!_hasLast)
+        {
+            return 0;
+        }
+
+        _hasLast = false;
+        int count = Math.Min(frame.Samples, _frame);
+        if (count <= 0)
+        {
+            return 0;
+        }
+
+        _context.AddWork(DecodeWork.ForSample(4) * count * _channels);
+        for (int c = 0; c < _channels; c++)
+        {
+            Array.Copy(_accumulation[c], 0, _planar, c * _frame, _frame);
+        }
+
+        return Emit(frame.FirstSample, 0, count);
+    }
+
+    // Writes the planar frame's samples from first to end (positions within it), leaving out the runs that depend on lost state.
+    private int Emit(long first, int from, int end)
+    {
+        _sink ??= _context.DeclareOutput(new PcmFormat(_p.SampleRate, _channels, 32, SampleFormat.Float32) { ChannelLayout = Layout() });
+        int written = 0;
+        int i = from;
+        while (i < end)
+        {
+            byte mark = _marks[i];
+            int j = i + 1;
+            while (j < end && _marks[j] == mark)
+            {
+                j++;
+            }
+
+            int length = j - i;
+            if (mark == 1)
+            {
+                _context.Withhold(first + i, length, WithholdReason.AfterGap);
+            }
+            else
+            {
+                if (mark == 2)
+                {
+                    _context.WithholdFromMeasurements(first + i, length);
+                }
+
+                _sink.Write(new PcmBlock(first + i, length, _channels, _frame, _planar.AsSpan(i)));
+                written += length;
+            }
+
+            i = j;
+        }
+
+        return written;
+    }
+
+    private IReadOnlyList<Speaker>? Layout() => WmaStreams.Layout(_p.ChannelMask, _channels);
+
+    // Marks output positions of the two-frame window: 1 withholds them (after a gap), 2 leaves them out of the measurements; a mark never weakens one that is set.
+    private void Mark(int from, int length, byte mark)
+    {
+        for (int i = Math.Max(from, 0); i < Math.Min(from + length, _marks.Length); i++)
+        {
+            if (mark == 1 || _marks[i] == 0)
+            {
+                _marks[i] = mark;
+            }
+        }
+    }
+
+    // A frame that is not decoded leaves the overlap of a lost one behind.
+    private void Lose()
+    {
+        _lostBefore = true;
+        _followsFailedUnit = false;
+        _hasLast = false;
+    }
+
+    // Starts every channel as the stream's start does: nothing to overlap with and the last subframe as long as the frame. The last scale factor sets stay, as the frame's first
+    // set for a channel replaces them; one used before that is withheld.
+    private void Reset()
+    {
+        for (int c = 0; c < _channels; c++)
+        {
+            Array.Clear(_accumulation[c]);
+            _tailLength[c] = _frame;
+            _isTailSilent[c] = true;
+            _isLastStale[c] = true;
+        }
+
+        Array.Clear(_marks);
+        _followsFailedUnit = false;
+    }
+
+    // Finds where each subframe's values lie in the record and checks that they are all there.
+    private int Parse(ReadOnlySpan<int> r)
+    {
+        if (r.Length < 3)
+        {
+            throw new InvalidDataException("the walk stored no subframes");
+        }
+
+        _from = Math.Clamp(r[0], 0, _frame);
+        _to = Math.Clamp(r[1], _from, _frame);
+        int count = r[2];
+        if (count < 1 || count > _channels * 32)
+        {
+            throw new InvalidDataException("the walk stored no subframes");
+        }
+
+        int at = 3;
+        int[] filled = _filled;
+        Array.Clear(filled);
+        for (int i = 0; i < count; i++)
+        {
+            while (_subframes.Count <= i)
+            {
+                _subframes.Add(new Subframe());
+            }
+
+            Subframe s = _subframes[i];
+            s.Mask = At(r, at++);
+            s.Size = At(r, at++);
+            s.Start = At(r, at++);
+            if ((uint)s.Size >= (uint)_sizes || s.Mask <= 0 || (s.Mask >> _channels) != 0)
+            {
+                throw new InvalidDataException("a subframe's size or channels are not the stream's");
+            }
+
+            int length = _frame >> s.Size;
+            s.Count = BitOperations.PopCount((uint)s.Mask);
+            int member = 0;
+            for (int c = 0; c < _channels; c++)
+            {
+                if ((s.Mask & (1 << c)) != 0)
+                {
+                    s.Channel[member++] = c;
+                    if (filled[c] != s.Start || s.Start + length > _frame)
+                    {
+                        throw new InvalidDataException("the walk's subframes do not add up to the frame");
+                    }
+
+                    filled[c] += length;
+                }
+            }
+
+            s.GroupCount = 0;
+            if (_channels > 1)
+            {
+                s.GroupCount = At(r, at++);
+                if ((uint)s.GroupCount > (uint)s.Count)
+                {
+                    throw new InvalidDataException("a subframe has more channel groups than channels");
+                }
+
+                for (int g = 0; g < s.GroupCount; g++)
+                {
+                    s.GroupMembers[g] = At(r, at++);
+                    s.GroupKind[g] = At(r, at++);
+                    s.GroupBands[g] = At(r, at++);
+                    int n = BitOperations.PopCount((uint)s.GroupMembers[g]);
+                    if (s.GroupMembers[g] < 0 || (s.GroupMembers[g] >> s.Count) != 0 || s.GroupKind[g] is < 0 or > 2)
+                    {
+                        throw new InvalidDataException("a channel group's members are not the subframe's");
+                    }
+
+                    s.GroupMatrixAt[g] = at;
+                    if (s.GroupKind[g] == ProRecordWriter.OnMatrix)
+                    {
+                        at += (n * (n - 1) / 2) + n;
+                        if (at > r.Length)
+                        {
+                            throw new InvalidDataException("the walk's values end inside a subframe");
+                        }
+                    }
+                }
+            }
+
+            s.Sent = At(r, at++);
+            if (s.Sent != 0)
+            {
+                s.Step = At(r, at++);
+                for (int m = 0; m < s.Count; m++)
+                {
+                    s.Modifier[m] = At(r, at++);
+                }
+
+                int bands = _p.BandEdges[s.Size].Length - 1;
+                for (int m = 0; m < s.Count; m++)
+                {
+                    s.ScaleFactorsAt[m] = at;
+                    int mode = At(r, at++);
+                    if (mode == 0)
+                    {
+                        at += 1 + bands;
+                    }
+                    else if (mode == 1)
+                    {
+                        int changes = At(r, at++);
+                        if (changes < 0 || changes > bands)
+                        {
+                            throw new InvalidDataException("a scale factor set has more changes than bands");
+                        }
+
+                        at += 2 * changes;
+                    }
+                    else if (mode != 2)
+                    {
+                        throw new InvalidDataException("a scale factor set has an unknown mode");
+                    }
+
+                    if (at > r.Length)
+                    {
+                        throw new InvalidDataException("the walk's values end inside a subframe");
+                    }
+                }
+
+                for (int m = 0; m < s.Count; m++)
+                {
+                    s.LinesAt[m] = -1;
+                    if ((s.Sent & (1 << m)) != 0)
+                    {
+                        s.LinesAt[m] = at;
+                        at += length;
+                    }
+                }
+
+                if (at > r.Length)
+                {
+                    throw new InvalidDataException("the walk's values end inside a subframe");
+                }
+            }
+        }
+
+        for (int c = 0; c < _channels; c++)
+        {
+            if (filled[c] != _frame)
+            {
+                throw new InvalidDataException("the walk's subframes do not add up to the frame");
+            }
+        }
+
+        return count;
+
+        static int At(ReadOnlySpan<int> r, int index) => (uint)index < (uint)r.Length ? r[index] : throw new InvalidDataException("the walk's values end inside a subframe");
+    }
+
+    // The work of the frame before it is done: the floor of every output sample, and the stages of each subframe.
+    private void Charge(int count)
+    {
+        long units = DecodeWork.ForSample(4) * _frame * _channels;
+        for (int i = 0; i < count; i++)
+        {
+            Subframe s = _subframes[i];
+            int length = _frame >> s.Size;
+            units += (long)OverlapUnits * length * s.Count;
+            if (s.Sent == 0)
+            {
+                continue;
+            }
+
+            int[] edges = _p.BandEdges[s.Size];
+            int transformed = s.Sent;
+            for (int g = 0; g < s.GroupCount; g++)
+            {
+                if (s.GroupKind[g] == 0)
+                {
+                    continue;
+                }
+
+                int n = BitOperations.PopCount((uint)s.GroupMembers[g]);
+                long on = 0;
+                for (int b = 0; b < edges.Length - 1; b++)
+                {
+                    if ((s.GroupBands[g] & (1 << b)) != 0)
+                    {
+                        on += edges[b + 1] - edges[b];
+                    }
+                }
+
+                units += (long)n * n * on;
+                if (_channels == 2 && n == 2)
+                {
+                    units += 2 * (length - on);
+                }
+
+                if ((s.GroupMembers[g] & s.Sent) != 0 && on > 0)
+                {
+                    transformed |= s.GroupMembers[g];
+                }
+            }
+
+            int bits = BitOperations.Log2((uint)(2 * length));
+            units += (long)(DequantizeUnits + (2 * bits)) * length * BitOperations.PopCount((uint)transformed);
+        }
+
+        _context.AddWork(units);
+    }
+
+    private void Process(Subframe s, ReadOnlySpan<int> r)
+    {
+        int length = _frame >> s.Size;
+        for (int m = 0; m < s.Count; m++)
+        {
+            int c = s.Channel[m];
+            if (_firstLength[c] == 0)
+            {
+                _firstLength[c] = length;
+            }
+        }
+
+        if (s.Sent == 0)
+        {
+            for (int m = 0; m < s.Count; m++)
+            {
+                Place(s.Channel[m], s.Size, s.Start, false);
+            }
+
+            return;
+        }
+
+        for (int m = 0; m < s.Count; m++)
+        {
+            float[] lines = _lines[m];
+            if (s.LinesAt[m] >= 0)
+            {
+                ToFloats(r.Slice(s.LinesAt[m], length), lines);
+            }
+            else
+            {
+                Array.Clear(lines, 0, length);
+            }
+
+            _isNonZero[m] = s.LinesAt[m] >= 0;
+        }
+
+        ApplyGroups(s, r, length);
+        for (int m = 0; m < s.Count; m++)
+        {
+            ReadScaleFactors(s, r, m);
+        }
+
+        for (int m = 0; m < s.Count; m++)
+        {
+            bool isNonZero = _isNonZero[m] && Dequantize(s, m, length);
+            if (isNonZero)
+            {
+                _transforms[s.Size].Transform(_lines[m].AsSpan(0, length), _y);
+            }
+
+            Place(s.Channel[m], s.Size, s.Start, isNonZero);
+        }
+    }
+
+    // The coded values as single precision floats: integers up to 2^24 are exact and larger ones round to nearest even.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    private static void ToFloats(ReadOnlySpan<int> values, float[] lines)
+    {
+        for (int x = 0; x < values.Length; x++)
+        {
+            lines[x] = values[x];
+        }
+    }
+
+    // The channel transforms of the subframe's groups, band by band ("Channel transforms").
+    private void ApplyGroups(Subframe s, ReadOnlySpan<int> r, int length)
+    {
+        int[] edges = _p.BandEdges[s.Size];
+        Span<int> members = stackalloc int[MaxMembers];
+        for (int g = 0; g < s.GroupCount; g++)
+        {
+            if (s.GroupKind[g] == 0)
+            {
+                continue;
+            }
+
+            int n = 0;
+            for (int m = 0; m < s.Count; m++)
+            {
+                if ((s.GroupMembers[g] & (1 << m)) != 0)
+                {
+                    members[n++] = m;
+                }
+            }
+
+            BuildMatrix(s, r, g, n);
+            bool isStereo = _channels == 2 && n == 2;
+            bool isAnyNonZero = false;
+            for (int i = 0; i < n; i++)
+            {
+                isAnyNonZero |= _isNonZero[members[i]];
+            }
+
+            if (!isAnyNonZero)
+            {
+                continue;
+            }
+
+            for (int b = 0; b < edges.Length - 1; b++)
+            {
+                if ((s.GroupBands[g] & (1 << b)) != 0)
+                {
+                    TransformBand(members, n, edges[b], edges[b + 1]);
+                }
+                else if (isStereo)
+                {
+                    ScaleBand(members, edges[b], edges[b + 1]);
+                }
+            }
+
+            for (int i = 0; i < n; i++)
+            {
+                _isNonZero[members[i]] = true;
+            }
+        }
+    }
+
+    // T applied to the members' values of lines from to end: row j of T is output member j, each product rounded and the sum taken in member order from 0.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    private void TransformBand(ReadOnlySpan<int> members, int n, int from, int end)
+    {
+        float[] matrix = _matrix;
+        float[] values = _values;
+        for (int x = from; x < end; x++)
+        {
+            for (int i = 0; i < n; i++)
+            {
+                values[i] = _lines[members[i]][x];
+            }
+
+            for (int j = 0; j < n; j++)
+            {
+                float sum = 0;
+                for (int i = 0; i < n; i++)
+                {
+                    sum += matrix[(j * n) + i] * values[i];
+                }
+
+                _lines[members[j]][x] = sum;
+            }
+        }
+    }
+
+    // The bands of a stereo stream's pair that the transform is off in: both channels are scaled by 181/128.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    private void ScaleBand(ReadOnlySpan<int> members, int from, int end)
+    {
+        const float Factor = 181f / 128f;
+        float[] first = _lines[members[0]];
+        float[] second = _lines[members[1]];
+        for (int x = from; x < end; x++)
+        {
+            first[x] *= Factor;
+            second[x] *= Factor;
+        }
+    }
+
+    // The group's matrix, n x n in _matrix: the pair's, the default one of three to six members or the one built from the angles sent ("Matrices sent as angles").
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    private void BuildMatrix(Subframe s, ReadOnlySpan<int> r, int group, int n)
+    {
+        float[] t = _matrix;
+        if (s.GroupKind[group] == ProRecordWriter.OnMatrix)
+        {
+            ReadOnlySpan<int> data = r.Slice(s.GroupMatrixAt[group], (n * (n - 1) / 2) + n);
+            Array.Clear(t, 0, n * n);
+            int angles = n * (n - 1) / 2;
+            for (int j = 0; j < n; j++)
+            {
+                t[(j * n) + j] = data[angles + j] != 0 ? 1f : -1f;
+            }
+
+            for (int i = 1; i < n; i++)
+            {
+                for (int x = 0; x < i; x++)
+                {
+                    int angle = data[(i * (i - 1) / 2) + x] & 63;
+                    float sin;
+                    float cos;
+                    if (angle < 32)
+                    {
+                        sin = _angleSines[angle];
+                        cos = _angleSines[32 - angle];
+                    }
+                    else
+                    {
+                        sin = _angleSines[64 - angle];
+                        cos = -_angleSines[angle - 32];
+                    }
+
+                    for (int y = 0; y <= i; y++)
+                    {
+                        float a = t[(x * n) + y];
+                        float b = t[(i * n) + y];
+                        float first = sin * a;
+                        float second = cos * b;
+                        float third = cos * a;
+                        float fourth = sin * b;
+                        t[(x * n) + y] = first - second;
+                        t[(i * n) + y] = third + fourth;
+                    }
+                }
+            }
+
+            // Microsoft's decoder holds the matrices in steps of 1/256 (found against its output, docs/design/wma-pro-decoding.md, "As built against Microsoft's PCM"): the finished matrix is
+            // rounded to the nearest multiple, halves away from zero.
+            for (int i = 0; i < n * n; i++)
+            {
+                t[i] = MathF.Round(t[i] * 256f, MidpointRounding.AwayFromZero) / 256f;
+            }
+
+            return;
+        }
+
+        if (n == 2)
+        {
+            float q = _channels == 2 ? 1f : 181f / 256f;
+            t[0] = q;
+            t[1] = -q;
+            t[2] = q;
+            t[3] = q;
+            return;
+        }
+
+        if (n < 3 || n > 6)
+        {
+            throw new InvalidDataException($"a group of {n} channels with no matrix sent has no default matrix");
+        }
+
+        int[] table = DefaultMatrices[n - 3];
+        for (int i = 0; i < n * n; i++)
+        {
+            t[i] = table[i] / 256f;
+        }
+    }
+
+    // The channel's scale factor set of this subframe, in _set[member] ("Scale factors").
+    private void ReadScaleFactors(Subframe s, ReadOnlySpan<int> r, int member)
+    {
+        int c = s.Channel[member];
+        int size = s.Size;
+        int bands = _p.BandEdges[size].Length - 1;
+        int[] set = _set[member];
+        int at = s.ScaleFactorsAt[member];
+        int mode = r[at];
+        if (mode == 0)
+        {
+            int step = r[at + 1];
+            int running = 45 / Math.Max(step, 1);
+            for (int b = 0; b < bands; b++)
+            {
+                running += r[at + 2 + b];
+                set[b] = running;
+            }
+
+            Store(c, set, size, bands);
+            _lastStep[c] = Math.Max(step, 1);
+            _isLastStale[c] = false;
+            return;
+        }
+
+        Carry(c, size, set, bands);
+        if (mode == 1)
+        {
+            int changes = r[at + 1];
+            for (int i = 0; i < changes; i++)
+            {
+                int band = r[at + 2 + (2 * i)];
+                if ((uint)band >= (uint)bands)
+                {
+                    throw new InvalidDataException("a scale factor change is outside the subframe's bands");
+                }
+
+                set[band] += r[at + 3 + (2 * i)];
+            }
+
+            Store(c, set, size, bands);
+        }
+        else if (_isLastStale[c])
+        {
+            // The set may come from before a gap: the subframe's window is withheld.
+            int length = _frame >> size;
+            Mark(s.Start + (_frame / 2) - (length / 2), 2 * length, 1);
+        }
+    }
+
+    private void Store(int channel, int[] set, int size, int bands)
+    {
+        Array.Copy(set, _lastSet[channel], bands);
+        _lastSize[channel] = size;
+    }
+
+    // The channel's last sent set carried over to another size ("Carrying a set over to another size"); 0 in every band where none was sent.
+    private void Carry(int channel, int size, int[] target, int bands)
+    {
+        int source = _lastSize[channel];
+        if (source < 0)
+        {
+            Array.Clear(target, 0, bands);
+            return;
+        }
+
+        if (source == size)
+        {
+            Array.Copy(_lastSet[channel], target, bands);
+            return;
+        }
+
+        int[] map = _carry[size][source];
+        for (int b = 0; b < bands; b++)
+        {
+            target[b] = _lastSet[channel][map[b]];
+        }
+    }
+
+    // X = c' x 10^(E / 20) with E = Q - (S - s) x t for every line of each band; false where every line is 0.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    private bool Dequantize(Subframe s, int member, int length)
+    {
+        int[] edges = _p.BandEdges[s.Size];
+        int bands = edges.Length - 1;
+        int[] set = _set[member];
+        int largest = set[0];
+        for (int b = 1; b < bands; b++)
+        {
+            largest = Math.Max(largest, set[b]);
+        }
+
+        long quantization = (long)s.Step + s.Modifier[member];
+        int step = _lastStep[s.Channel[member]];
+        float[] lines = _lines[member];
+        bool isNonZero = false;
+        for (int b = 0; b < bands; b++)
+        {
+            long exponent = quantization - ((long)(largest - set[b]) * step);
+            float gain = _gains[(int)Math.Clamp(exponent, MinExponent, MaxExponent) - MinExponent];
+            for (int x = edges[b]; x < edges[b + 1]; x++)
+            {
+                float value = lines[x] * gain;
+                lines[x] = value;
+                isNonZero |= value != 0;
+            }
+        }
+
+        return isNonZero;
+    }
+
+    // Adds the channel's subframe to its accumulation: the earlier subframe's second half with its falling window, then this one's first half with the rising one, and keeps this
+    // one's second half for the next ("Windows and overlap"). y is the transform's output where the subframe has values, else all 0.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    private void Place(int channel, int size, int start, bool hasValues)
+    {
+        int length = _frame >> size;
+        float[] accumulation = _accumulation[channel];
+        float[] tail = _tail[channel];
+        int before = _tailLength[channel];
+        int overlap = Math.Min(before, length);
+        float[] rise = _rise[BitOperations.Log2((uint)(_frame / overlap))];
+        if (!_isTailSilent[channel])
+        {
+            int at = start + (_frame / 2) - (before / 2);
+            int whole = (before - overlap) / 2;
+            for (int t = 0; t < whole; t++)
+            {
+                accumulation[at + t] += tail[t];
+            }
+
+            for (int t = 0; t < overlap; t++)
+            {
+                accumulation[at + whole + t] += tail[whole + t] * rise[overlap - 1 - t];
+            }
+        }
+
+        if (hasValues)
+        {
+            float[] y = _y;
+            int at = start + (_frame / 2) - (length / 2);
+            int whole = (length - overlap) / 2;
+            for (int i = 0; i < overlap; i++)
+            {
+                accumulation[at + whole + i] += y[whole + i] * rise[i];
+            }
+
+            for (int i = whole + overlap; i < length; i++)
+            {
+                accumulation[at + i] += y[i];
+            }
+
+            Array.Copy(y, length, tail, 0, length);
+        }
+
+        _isTailSilent[channel] = !hasValues;
+        _tailLength[channel] = length;
+    }
+}
