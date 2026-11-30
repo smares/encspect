@@ -58,6 +58,9 @@ internal sealed class FrameDecoder : IFrameDecoder
     // Samples per block and channel: 1,024, or for ER AAC LD 512 or 480 (the low delay codec has no block switching and its own windows, 4.6.17.2).
     private readonly int _lines;
     private readonly bool _isLowDelay;
+    private readonly bool _isEld;
+    private readonly float[] _eldWindow;
+    private readonly float[] _eldBlock;
     private readonly float[][] _longRise;
     private readonly int _ltpHistoryLength;
 
@@ -122,12 +125,15 @@ internal sealed class FrameDecoder : IFrameDecoder
         _context = context;
         _config = config;
         _isLowDelay = config.ObjectType == 23;
+        _isEld = config.ObjectType == 39;
         _lines = config.FrameLength;
         _longRise = _isLowDelay ? [Tables.SineRise(_lines), Tables.LowOverlapRise(_lines)] : Tables.LongRise;
-        _longTransform = new InverseMdct(2 * _lines, 1f / (_lines * 32768f));
+        _longTransform = new InverseMdct(2 * _lines, (_isEld ? -1f : 1f) / (_lines * 32768f));
+        _eldWindow = _isEld ? (_lines == 512 ? EldTableData.Window512 : EldTableData.Window480) : [];
+        _eldBlock = _isEld ? new float[4 * _lines] : [];
         _ltpHistoryLength = _isLowDelay ? 4 * _lines : 2 * _lines;
         _ltpOffset = _isLowDelay ? _lines : 0;
-        _tnsMaxBandsLong = _isLowDelay ? Tables.TnsMaxBandsLowDelay(_lines) : [.. Tables.TnsMaxBands.Select(row => row[0])];
+        _tnsMaxBandsLong = _isLowDelay || _isEld ? Tables.TnsMaxBandsLowDelay(_lines) : [.. Tables.TnsMaxBands.Select(row => row[0])];
         _outputChannels = context.Setup.Channels;
         _isSbr = config.IsSbrSignaled;
         _isPs = config.IsSbrSignaled && config.IsPsSignaled;
@@ -145,7 +151,7 @@ internal sealed class FrameDecoder : IFrameDecoder
         for (int ch = 0; ch < _channels; ch++)
         {
             _spectrum[ch] = new float[_lines];
-            _overlap[ch] = new float[_lines];
+            _overlap[ch] = new float[_isEld ? 3 * _lines : _lines];
         }
 
         _layout = new int[_channels];
@@ -157,8 +163,8 @@ internal sealed class FrameDecoder : IFrameDecoder
         _maxTnsOrder = config.ObjectType == 1 ? MainTnsOrder : OtherTnsOrder;
         _usedGroups = new uint[_channels];
         _ltpLag = new int[_channels];
-        _gap = new DependencyTrust(_channels);
-        _fail = new DependencyTrust(_channels);
+        _gap = new DependencyTrust(_channels, _isEld ? 3 : 1);
+        _fail = new DependencyTrust(_channels, _isEld ? 3 : 1);
         _bandGroups = new uint[_longBands + 1];
         _predictionLines = _longOffsets[Math.Min(BandTables.PredictionMax[index], _longBands)];
         for (int sfb = 0; sfb < _longBands; sfb++)
@@ -1313,6 +1319,56 @@ internal sealed class FrameDecoder : IFrameDecoder
     // The filter bank (4.6.11): the inverse MDCT of the window or windows, the window shape of the sequence, and the overlap-add with the previous window's second half, into the
     // channel's samples; the second half of this window's output is kept.
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    // The inverse MDCT of ER AAC ELD (4.6.20.2): the DCT-IV of the lines extended to 4 frames of samples, x[n] = -(1/N) * sum spec[k] cos(2 pi/N (n + n0)(k + 1/2)) with N = 2 lines and
+    // n0 = (-N/2 + 1)/2, windowed by w_LD of four frames, and each frame's output is the sum of the first frame of its own window and the later frames of the three before.
+    private void SynthesizeEld(int ch, Span<float> output, float[] overlap, bool silent)
+    {
+        int lines = _lines;
+        if (silent)
+        {
+            Array.Clear(_raw);
+        }
+        else
+        {
+            _longTransform.Transform(_spectrum[ch], _raw);
+        }
+
+
+        // _raw[i] is D(i + lines / 2) of the DCT-IV D(m) of the lines, for m = lines / 2 to 5 * lines / 2 - 1; D(-1 - m) = D(m), D(2 * lines - 1 - m) = -D(m), and the period is 4 * lines.
+        Span<float> block = _eldBlock;
+        for (int n = 0; n < 4 * lines; n++)
+        {
+            int m = n - (lines / 2);
+            m = ((m % (4 * lines)) + (4 * lines)) % (4 * lines);
+            if (m >= 2 * lines)
+            {
+                m = (4 * lines) - 1 - m;
+            }
+
+            // D(m) for m in 0 to 2 * lines - 1.
+            float d = m >= lines / 2 ? _raw[m - (lines / 2)] : -_raw[(2 * lines) - 1 - m - (lines / 2)];
+            block[n] = d * _eldWindow[n];
+        }
+
+        // The sum of the four overlapping windows on the timeline of the block's first sample: the first lines / 4 samples of the window are zero, so the samples from lines / 4 on are final
+        // with this block and are its output (the decoder has no delay for them), and the rest is kept for the blocks after.
+        for (int n = 0; n < 3 * lines; n++)
+        {
+            block[n] += overlap[n];
+        }
+
+        int skip = lines / 4;
+        for (int n = 0; n < lines; n++)
+        {
+            output[n] = block[skip + n];
+        }
+
+        for (int n = 0; n < 3 * lines; n++)
+        {
+            overlap[n] = block[lines + n];
+        }
+    }
+
     private void Synthesize(int ch, ReadOnlySpan<int> slot)
     {
         Span<float> output = _planar.AsSpan(ch * _lines, _lines);
@@ -1321,6 +1377,12 @@ internal sealed class FrameDecoder : IFrameDecoder
         int shape = slot[BlockRecord.WindowShape] & 1;
         int previous = _previousShape[ch] == FirstShape ? shape : _previousShape[ch];
         _previousShape[ch] = shape;
+        if (_isEld)
+        {
+            SynthesizeEld(ch, output, overlap, _isSilent[ch]);
+            return;
+        }
+
         if (_isSilent[ch])
         {
             overlap.AsSpan(0, _lines).CopyTo(output);

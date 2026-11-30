@@ -129,12 +129,16 @@ internal sealed partial class BlockReader
             }
 
             int flagStart = bits.Original;
-            bool pulse = bits.ReadBit();
-            Field(n, "HasPulseData", flagStart, flagStart + 1, NodeValue.Boolean(pulse), Explain.HasPulseData, Topics.PulseData);
-            Or(ics, BlockRecord.Flags, pulse ? BlockRecord.FlagPulse : 0);
-            if (pulse)
+            bool pulse = false;
+            if (!_setup.IsEld)
             {
-                PulseData(ref bits, n, ics, flagStart);
+                pulse = bits.ReadBit();
+                Field(n, "HasPulseData", flagStart, flagStart + 1, NodeValue.Boolean(pulse), Explain.HasPulseData, Topics.PulseData);
+                Or(ics, BlockRecord.Flags, pulse ? BlockRecord.FlagPulse : 0);
+                if (pulse)
+                {
+                    PulseData(ref bits, n, ics, flagStart);
+                }
             }
 
             flagStart = bits.Original;
@@ -142,8 +146,12 @@ internal sealed partial class BlockReader
             Field(n, "HasTnsData", flagStart, flagStart + 1, NodeValue.Boolean(tns), Explain.HasTnsData, Topics.Tns);
             Or(ics, BlockRecord.Flags, tns ? BlockRecord.FlagTns : 0);
             flagStart = bits.Original;
-            bool gainControl = bits.ReadBit();
-            Field(n, "HasGainControlData", flagStart, flagStart + 1, NodeValue.Boolean(gainControl), Explain.HasGainControlData);
+            bool gainControl = !_setup.IsEld && bits.ReadBit();
+            if (!_setup.IsEld)
+            {
+                Field(n, "HasGainControlData", flagStart, flagStart + 1, NodeValue.Boolean(gainControl), Explain.HasGainControlData);
+            }
+
             if (gainControl)
             {
                 Soft("aac.gain-control-not-allowed", $"gain control data, which only AAC SSR defines and which decoders reject in {AacTables.ObjectTypeName(_setup.ObjectType)}", flagStart, flagStart + 1, "HasGainControlData");

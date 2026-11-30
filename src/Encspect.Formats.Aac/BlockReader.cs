@@ -330,12 +330,18 @@ internal sealed partial class BlockReader
                 Head(n, id, start);
             }
 
-            int tag = (int)bits.Read(4);
-            Int(n, "Element Instance Tag", start + idBits, start + idBits + 4, tag, Explain.ElementInstanceTag);
+            int tag = 0;
+            int tagBits = _setup.IsEld ? 0 : 4;
+            if (!_setup.IsEld)
+            {
+                tag = (int)bits.Read(4);
+                Int(n, "Element Instance Tag", start + idBits, start + idBits + 4, tag, Explain.ElementInstanceTag);
+            }
+
             _lastChannelElement = id;
             _lastChannelTag = tag;
             _ics[0].Slot = _store?.Begin(id == 0 ? BlockRecord.KindSingle : BlockRecord.KindLfe, tag) ?? -1;
-            ChannelStream(ref bits, n, _ics[0], false, 0, "Channel", start + idBits + 4);
+            ChannelStream(ref bits, n, _ics[0], false, 0, "Channel", start + idBits + tagBits);
             _elements.Add(new ElementSpan(id, start, bits.Original, -1));
             if (parent is not null)
             {
@@ -366,12 +372,18 @@ internal sealed partial class BlockReader
                 Head(n, 1, start);
             }
 
-            int tag = (int)bits.Read(4);
-            Int(n, "Element Instance Tag", start + idBits, start + idBits + 4, tag, Explain.ElementInstanceTag);
+            int tag = 0;
+            bool common = true;
+            if (!_setup.IsEld)
+            {
+                tag = (int)bits.Read(4);
+                Int(n, "Element Instance Tag", start + idBits, start + idBits + 4, tag, Explain.ElementInstanceTag);
+                common = bits.ReadBit();
+                Field(n, "HasCommonWindow", start + idBits + 4, start + idBits + 5, NodeValue.Boolean(common), Explain.HasCommonWindow, Topics.Windows);
+            }
+
             _lastChannelElement = 1;
             _lastChannelTag = tag;
-            bool common = bits.ReadBit();
-            Field(n, "HasCommonWindow", start + idBits + 4, start + idBits + 5, NodeValue.Boolean(common), Explain.HasCommonWindow, Topics.Windows);
             int mask = 0;
             int msStart = -1;
             int msEnd = -1;
@@ -792,6 +804,12 @@ internal sealed partial class BlockReader
     // short windows, and for long windows the predictor data of AAC Main or LTP.
     private void IcsInfo(ref AacBits bits, Node? parent, Ics ics, bool common)
     {
+        if (_setup.IsEld)
+        {
+            EldIcsInfo(ref bits, parent, ics);
+            return;
+        }
+
         Node? n = Scratch();
         int start = bits.Original;
         try
@@ -876,6 +894,45 @@ internal sealed partial class BlockReader
         catch (Exception e) when (n is not null && e is BlockError or BlockOverrun)
         {
             throw Fail(e, parent, n, "ICS Info", start, bits, null, Explain.IcsInfo, NodeKind.SideInfo);
+        }
+    }
+
+    // What ER AAC ELD codes of ics_info: max_sfb alone, in 6 bits (Tables 4.78 and 4.79). Its window is the low delay window of 4.6.20.2, so it has no window sequence, no window shape and no predictor data.
+    private void EldIcsInfo(ref AacBits bits, Node? parent, Ics ics)
+    {
+        Node? n = Scratch();
+        int start = bits.Original;
+        try
+        {
+            ics.WindowSequence = 0;
+            ics.WindowShape = 0;
+            ics.Predictor = false;
+            ics.PredictorReset = false;
+            ics.PredictorGroup = 0;
+            ics.PredictionUsed = 0;
+            ics.Ltp = false;
+            ics.LtpUsed = 0;
+            ics.MaxSfb = (int)bits.Read(6);
+            ics.Bands = _setup.LongBands;
+            ics.Offsets = _setup.LongOffsets;
+            Node? maxSfbNode = n is null ? null : _where.Bits("Max SFB", start, bits.Original, NodeValue.Integer(ics.MaxSfb), Explain.MaxSfb, Topics.Windows);
+            n?.Add(maxSfbNode!);
+            if (ics.MaxSfb > ics.Bands)
+            {
+                throw new BlockError("aac.max-sfb-too-large", $"gives max_sfb {ics.MaxSfb}, more than the {ics.Bands} scalefactor bands of its window at {_setup.SampleRate} Hz", maxSfbNode);
+            }
+
+            ics.Groups = 1;
+            ics.GroupLengths[0] = 1;
+            StoreWindow(ics);
+            if (parent is not null)
+            {
+                Close(parent, n!, "ICS Info", start, bits.Original, $"low delay window, max_sfb {ics.MaxSfb}", Explain.IcsInfoEld, Topics.Windows, NodeKind.SideInfo);
+            }
+        }
+        catch (Exception e) when (n is not null && e is BlockError or BlockOverrun)
+        {
+            throw Fail(e, parent, n, "ICS Info", start, bits, null, Explain.IcsInfoEld, NodeKind.SideInfo);
         }
     }
 
