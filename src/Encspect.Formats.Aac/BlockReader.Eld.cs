@@ -28,6 +28,32 @@ internal sealed partial class BlockReader
         }
     }
 
+    // The end of low_delay_sbr_data that starts at dataStart in a read without the tally: where the SBR syntax ends, or the block's end where the data cannot be read.
+    private int ReadLowDelaySbrEnd(ref AacBits bits, int key, SbrHeader? header, int id, int dataStart, int blockEnd)
+    {
+        if (header is not null)
+        {
+            (SbrBands? bands, string? error) = Sbr.Derive(header, _setup.SbrSampleRate);
+            _sbr[key] = header with { Bands = bands, BandError = error };
+        }
+
+        if (!_sbr.TryGetValue(key, out SbrHeader? current) || current.Bands is null)
+        {
+            return blockEnd;
+        }
+
+        try
+        {
+            AacBits sub = bits.Window(dataStart, blockEnd);
+            (_, string? error, _) = Sbr.ReadData(ref sub, current, id == 1);
+            return error is null ? sub.Original : blockEnd;
+        }
+        catch (BlockOverrun)
+        {
+            return blockEnd;
+        }
+    }
+
     private void LowDelaySbrData(ref AacBits bits, Node? parent, int id, int index)
     {
         Node? n = Scratch();
@@ -52,7 +78,7 @@ internal sealed partial class BlockReader
             header = ReadSbrHeader(ref bits, n) with { TimeSlots = _setup.LowDelaySbrTimeSlots };
         }
 
-        if (_tally is not null && !_sbr.ContainsKey(key) && index < _setup.LowDelaySbrHeaders.Count)
+        if (!_sbr.ContainsKey(key) && index < _setup.LowDelaySbrHeaders.Count)
         {
             SbrHeader initial = _setup.LowDelaySbrHeaders[index] with { TimeSlots = _setup.LowDelaySbrTimeSlots };
             (SbrBands? bands, string? error) = Sbr.Derive(initial, _setup.SbrSampleRate);
@@ -76,6 +102,11 @@ internal sealed partial class BlockReader
             if (_tally is not null)
             {
                 psAt = TallySbr(ref bits, key, header, dataStart, blockEnd, n);
+            }
+            else
+            {
+                // Nodes of a block read without the tally (a broken block's): the data's end is found by reading it, as the tally pass does, so the elements after it keep their place.
+                _sbrConsumedEnd = ReadLowDelaySbrEnd(ref bits, key, header, id, dataStart, blockEnd);
             }
 
             // The data's end is where its syntax ends; where it could not be read, the rest of the block belongs to it.

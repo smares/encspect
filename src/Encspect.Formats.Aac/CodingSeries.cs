@@ -318,6 +318,12 @@ internal sealed class CodingRecorder(StreamSetup setup)
             if (figures[Sbr.FigureFrameClass + (2 * c)] >= 0)
             {
                 int frameClass = figures[Sbr.FigureFrameClass + (2 * c)];
+                if (setup.ObjectType == 39 && frameClass is >= 1 and <= 3)
+                {
+                    // SBR data of the standard syntax in a payload of an ELD stream that has no low delay SBR: its classes are not the two of low delay SBR.
+                    continue;
+                }
+
                 _sbrFrameClasses.Values.Add((byte)(frameClass == Sbr.FrameClassLdTran ? 1 : frameClass));
                 _sbrEnvelopes.Values.Add((byte)(figures[Sbr.FigureEnvelopes + (2 * c)] - 1));
             }
