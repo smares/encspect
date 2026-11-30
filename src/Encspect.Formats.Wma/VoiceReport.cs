@@ -35,7 +35,7 @@ internal static class VoiceReport
             Topic = Topics.WmaVoice,
         };
 
-        void Add(string name, NodeValue value, string description) => node.Add(name, container.Offset, container.Length, value, description);
+        void Add(string name, NodeValue value, string description, string? topic = null) => node.Add(name, container.Offset, container.Length, value, description, topic);
 
         Add("Packets", NodeValue.Integer(t.Packets), VoiceExplain.StatPackets);
         Add("Superframes", NodeValue.Integer(t.Superframes), VoiceExplain.StatSuperframes);
@@ -97,13 +97,13 @@ internal static class VoiceReport
         Add("LSPs per Frame", NodeValue.Integer(p.LspCount), VoiceExplain.StatLspsPerFrame);
         Add("Superframes with Residual LSPs", Share(t.WithResidualLsps, t.Superframes, "superframe", "superframes"), VoiceExplain.StatResidualLsps);
         Add("Superframes with Additional Data", NodeValue.Integer(t.WithAdditionalData), VoiceExplain.StatAdditionalData);
-        Add("Uses Postfilter", NodeValue.Boolean(p.HasPostfilter), VoiceExplain.StatPostfilter);
+        Add("Uses Postfilter", NodeValue.Boolean(p.HasPostfilter), VoiceExplain.StatPostfilter, Topics.WmaVoiceSynthesis);
         Add("Pitch Range", $"{p.MinPitch} to {p.MaxPitch - 1} samples", VoiceExplain.StatPitchRange);
 
         if (t.LongestPitch > 0)
         {
-            Add("Shortest Pitch", NodeValue.Integer(t.ShortestPitch, "samples"), VoiceExplain.StatShortestPitch);
-            Add("Longest Pitch", NodeValue.Integer(t.LongestPitch, "samples"), VoiceExplain.StatLongestPitch);
+            Add("Shortest Pitch", NodeValue.Integer(t.ShortestPitch, "samples"), VoiceExplain.StatShortestPitch, Topics.WmaVoiceSynthesis);
+            Add("Longest Pitch", NodeValue.Integer(t.LongestPitch, "samples"), VoiceExplain.StatLongestPitch, Topics.WmaVoiceSynthesis);
         }
 
         if (t.IgnoredBits > 0)
