@@ -80,6 +80,10 @@ EXPLAINED = {
                   "the illegal position, whose band is decoded with the mid/side equations; the right channel of the fixture is all zero, so every band is intensity coded. mpg123 1.32.5 (not a reference of this script) "
                   "does the same for slen 1 and 2 and follows the analyzer for slen 3. The analyzer and minimp3 follow the standard",
     },
+    # The mixed variants (mixed_variant) make granules of the source mixed blocks, so their data are read in other regions than they were coded for and a count1 quadruple's
+    # sign bits cross part2_3_length in some granule: minimp3 reads them from beyond it, the analyzer drops the quadruple (see count1-signs-past-part2-3-length.mp3).
+    "mixed-external-helix-r11-mono.mp3": {"minimp3": "a count1 quadruple crosses part2_3_length (largest difference 1.2e-4 of full scale); a scratch build of minimp3 that drops it matches the analyzer to 3.1e-7"},
+    "mixed-external-fhg-music-cbr.mp3": {"minimp3": "a count1 quadruple crosses part2_3_length (largest difference 5.3e-4 of full scale); a scratch build of minimp3 that drops it matches the analyzer to 3.3e-6"},
     "intensity-mixed-windows.mp3": {
         "minimp3": "minimp3 (as of commit ea99364f) takes one intensity stereo bound for the three windows of a mixed block, where ISO/IEC 13818-3 2.4.3.2 (bullet 3) finds each window's bound individually; "
                    "its output differs from the analyzer's by 0.031 of full scale, and FFmpeg 6.1.1 (8.9e-8), mpg123 1.32.5 (3.7e-8) and madplay 0.15.2b (4.1e-7) match the analyzer; "
