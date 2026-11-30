@@ -11,7 +11,7 @@ namespace Encspect.Formats.Wma;
 // "The output of a stream"), which docs/design/wma-pro-format.md's "What Microsoft's decoder outputs" counts as the stream's samples. The start cut is known with the first valid
 // frame. The end cut is the last valid frame's, so the feed keeps each valid frame until the next one arrives, and hands the last one over at the end with the positions it is to
 // write; the lost frames that follow a valid one wait behind it.
-internal sealed class ProDecodeFeed
+internal sealed class ProDecodeFeed : IFrameFeed
 {
     internal const string CodecId = "wma-pro";
 

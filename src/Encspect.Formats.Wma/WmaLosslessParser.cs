@@ -93,9 +93,11 @@ public sealed class WmaLosslessParser : ICodecParser
             return seekable == 0 ? null : midSide > 0 ? 1 : 0;
         }
 
-        var reader = new WmaPacketReader(p, new LosslessFrameReader(p, tally), true, p.Channels, fault => LosslessExplain.Reason((LosslessFault)fault), context, findings, probe: new LosslessFrameReader(p, new LosslessTally()))
+        var feed = new LosslessDecodeFeed(context, stream, p);
+        var reader = new WmaPacketReader(p, new LosslessFrameReader(p, tally) { Writer = feed.Writer }, true, p.Channels, fault => LosslessExplain.Reason((LosslessFault)fault), context, findings, probe: new LosslessFrameReader(p, new LosslessTally()))
         {
             FrameLimit = FrameLimit,
+            Feed = feed,
             Stereo = p.Channels == 2 ? new UnitCategoryTally("Stereo Coding", LosslessReport.StereoCodings, "frame", GraphConcept.StereoCoding) : null,
             FrameStereo = p.Channels == 2 ? FrameStereo : null,
             LostRead = () => tally.FrameSizes!.Clear(),
@@ -110,6 +112,7 @@ public sealed class WmaLosslessParser : ICodecParser
             },
         };
         reader.Run(packets);
+        StreamVerification verification = feed.Finish();
 
         var nodes = new LosslessNodes(reader.Data, p);
         var packetNodes = new PacketNodes(reader.Data, p, true);
@@ -158,6 +161,7 @@ public sealed class WmaLosslessParser : ICodecParser
             WriterConfidence = detected.WriterConfidence,
             Series = series,
             CategorySeries = LosslessReport.Categories(reader, series, stream, sizes),
+            Verification = verification,
         });
 
         findings.Flush(context);

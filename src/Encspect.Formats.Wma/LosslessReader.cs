@@ -82,8 +82,13 @@ internal sealed class LosslessFrameReader(LosslessParameters parameters, Lossles
     private bool _isReady;
     private bool _isMidSide;
     private int _meanScaling;
+    private int _subframeCountAt;
+    private int _stored;
 
     public int SubframesRead { get; private set; }
+
+    // Where a session decodes: the values of the frame being read, which the walk stores for the decoder (LosslessRecordWriter). Null leaves the walk as it was.
+    public LosslessRecordWriter? Writer { get; init; }
 
     public FrameOutcome Read(Bits bits, int start, int limit, int declaredLength, TraceWriter trace)
     {
@@ -147,7 +152,12 @@ internal sealed class LosslessFrameReader(LosslessParameters parameters, Lossles
             return Finish(ref result, LosslessFault.TrimTooLarge, start);
         }
 
+        Writer?.Clear();
+        Writer?.Add(result.TrimEnd);
+        _subframeCountAt = Writer?.Add(0) ?? 0;
+        _stored = 0;
         LosslessFault fault = ReadSubframes(ref result);
+        Writer?.Set(_subframeCountAt, _stored);
         if (fault != LosslessFault.None)
         {
             return Finish(ref result, fault, start);
@@ -320,6 +330,10 @@ internal sealed class LosslessFrameReader(LosslessParameters parameters, Lossles
             tally.Sizes[Math.Min(size, tally.Sizes.Length - 1)]++;
             tally.FrameSizes?.Add((byte)size);
 
+            Writer?.Add(start);
+            Writer?.Add(length);
+            Writer?.Add((int)mask);
+            _stored++;
             LosslessFault fault = ReadSubframe(length, mask);
             _trace.Put(LosslessTag.End);
             if (fault != LosslessFault.None)
@@ -349,6 +363,8 @@ internal sealed class LosslessFrameReader(LosslessParameters parameters, Lossles
         int b = parameters.SampleSize;
         int at = bits.Position;
         bool isSeekable = bits.ReadBit() != 0;
+        LosslessRecordWriter? writer = Writer;
+        int flagsAt = writer?.Add(isSeekable ? LosslessRecordWriter.SeekableFlag : 0) ?? 0;
         _trace.Put(LosslessTag.Seekable);
         _trace.Put(isSeekable ? 1 : 0);
         if (isSeekable)
@@ -373,6 +389,11 @@ internal sealed class LosslessFrameReader(LosslessParameters parameters, Lossles
 
         at = bits.Position;
         bool isRaw = bits.ReadBit() != 0;
+        if (isRaw)
+        {
+            writer?.Set(flagsAt, writer.Get(flagsAt) | LosslessRecordWriter.RawFlag);
+        }
+
         _trace.Put(LosslessTag.RawPcm);
         _trace.Put(isRaw ? 1 : 0);
         if (!isRaw && !_isReady)
@@ -404,14 +425,17 @@ internal sealed class LosslessFrameReader(LosslessParameters parameters, Lossles
             _trace.Put(LosslessTag.CodedChannels);
             _trace.Put(bits.Position - at);
             _trace.Put(codedMask);
+            writer?.Add((int)codedMask);
             tally.CodedChannels += BitOperations.PopCount(codedMask & members);
             tally.CodableChannelSubframes += BitOperations.PopCount(members);
+            int lpcAt = writer?.Add(0) ?? 0;
             if (parameters.HasLpcFlags)
             {
                 at = bits.Position;
                 int order = 0;
                 if (bits.ReadBit() != 0)
                 {
+                    writer?.Set(lpcAt, 1);
                     order = (int)bits.Read(5) + 1;
                     int scaling = (int)bits.Read(4);
                     int integerBits = (int)bits.Read(3) + 1;
@@ -437,6 +461,7 @@ internal sealed class LosslessFrameReader(LosslessParameters parameters, Lossles
             zeroBits = (int)bits.Read(5);
         }
 
+        writer?.Add(zeroBits);
         _trace.Put(LosslessTag.ZeroLowBits);
         _trace.Put(bits.Position - at);
         _trace.Put(zeroBits);
@@ -456,7 +481,19 @@ internal sealed class LosslessFrameReader(LosslessParameters parameters, Lossles
             for (int c = 0; c < _channels; c++)
             {
                 at = bits.Position;
-                bits.Skip(length * width);
+                if (writer is null)
+                {
+                    bits.Skip(length * width);
+                }
+                else
+                {
+                    int samples = writer.Reserve(length);
+                    for (int i = 0; i < length; i++)
+                    {
+                        writer.Set(samples + i, Signed(bits.Read(width), width));
+                    }
+                }
+
                 _trace.Put(LosslessTag.Samples);
                 _trace.Put(c);
                 _trace.Put(bits.Position - at);
@@ -491,6 +528,8 @@ internal sealed class LosslessFrameReader(LosslessParameters parameters, Lossles
         bool hasRecursive = bits.ReadBit() != 0;
         bool isMidSide = bits.ReadBit() != 0;
         bool hasMultichannel = bits.ReadBit() != 0;
+        LosslessRecordWriter? writer = Writer;
+        writer?.Add((hasRecursive ? 1 : 0) | (isMidSide ? 2 : 0) | (hasMultichannel ? 4 : 0));
         _trace.Put(LosslessTag.FilterFlags);
         _trace.Put(hasRecursive ? 1 : 0);
         _trace.Put(isMidSide ? 1 : 0);
@@ -506,7 +545,20 @@ internal sealed class LosslessFrameReader(LosslessParameters parameters, Lossles
         {
             int order = (int)bits.Read(4) + 1;
             int scaling = (int)bits.Read(4);
-            bits.Skip(order * scaling);
+            if (writer is null)
+            {
+                bits.Skip(order * scaling);
+            }
+            else
+            {
+                writer.Add(order);
+                writer.Add(scaling);
+                for (int i = 0; i < order; i++)
+                {
+                    writer.Add((short)(bits.Read(scaling) + 1));
+                }
+            }
+
             tally.RecursiveFilters++;
             _trace.Put(LosslessTag.RecursiveParameters);
             _trace.Put(bits.Position - at);
@@ -519,10 +571,25 @@ internal sealed class LosslessFrameReader(LosslessParameters parameters, Lossles
         {
             int order = (((int)bits.Read(4)) + 1) * 2;
             int scaling = (int)bits.Read(4);
-            if (bits.ReadBit() != 0)
+            writer?.Add(order);
+            writer?.Add(scaling);
+            bool hasValues = bits.ReadBit() != 0;
+            writer?.Add(hasValues ? 1 : 0);
+            if (hasValues)
             {
                 int width = (int)bits.Read(CeilLog2(scaling + 1)) + 2;
-                bits.Skip(width * ((order * _channels * _channels) + (_channels * (_channels - 1) / 2)));
+                int count = (order * _channels * _channels) + (_channels * (_channels - 1) / 2);
+                if (writer is null)
+                {
+                    bits.Skip(width * count);
+                }
+                else
+                {
+                    for (int i = 0; i < count; i++)
+                    {
+                        writer.Add((short)bits.Read(width));
+                    }
+                }
             }
 
             tally.MultichannelFilters++;
@@ -535,6 +602,7 @@ internal sealed class LosslessFrameReader(LosslessParameters parameters, Lossles
         // The cascaded filters: whether coefficients are sent, then for each channel the filters' orders, scalings and coefficients.
         at = bits.Position;
         bool hasCoefficients = bits.ReadBit() != 0;
+        writer?.Add(hasCoefficients ? 1 : 0);
         long filters = 0;
         int firstChannelFilters = 0;
         int fewest = int.MaxValue;
@@ -544,6 +612,7 @@ internal sealed class LosslessFrameReader(LosslessParameters parameters, Lossles
         for (int c = 0; c < _channels; c++)
         {
             int n = (int)bits.Read(3) + 1;
+            writer?.Add(n);
             filters += n;
             fewest = Math.Min(fewest, n);
             most = Math.Max(most, n);
@@ -555,6 +624,7 @@ internal sealed class LosslessFrameReader(LosslessParameters parameters, Lossles
             for (int i = 0; i < n; i++)
             {
                 orders[i] = (((int)bits.Read(7)) + 1) * 8;
+                writer?.Add(orders[i]);
                 if (orders[i] > MaxCascadedOrder)
                 {
                     _trace.Put(LosslessTag.CascadedFilters);
@@ -568,6 +638,7 @@ internal sealed class LosslessFrameReader(LosslessParameters parameters, Lossles
             for (int i = 0; i < n; i++)
             {
                 scalings[i] = (int)bits.Read(4);
+                writer?.Add(scalings[i]);
             }
 
             if (hasCoefficients)
@@ -576,7 +647,25 @@ internal sealed class LosslessFrameReader(LosslessParameters parameters, Lossles
                 {
                     int count = (int)bits.Read(CeilLog2(orders[i])) + 1;
                     int width = (int)bits.Read(CeilLog2(scalings[i] + 1)) + 2;
-                    bits.Skip(count * width);
+                    if (writer is null)
+                    {
+                        bits.Skip(count * width);
+                    }
+                    else
+                    {
+                        // The coefficient is the raw value times 2^(scaling + 2 - width), floored, as 16 bits; those past the order are read and dropped.
+                        int kept = Math.Min(count, orders[i]);
+                        writer.Add(kept);
+                        int shift = scalings[i] + 2 - width;
+                        for (int j = 0; j < count; j++)
+                        {
+                            long raw = bits.Read(width);
+                            if (j < kept)
+                            {
+                                writer.Add((short)(shift >= 0 ? raw << shift : raw >> -shift));
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -589,9 +678,11 @@ internal sealed class LosslessFrameReader(LosslessParameters parameters, Lossles
         tally.MaxFilters = Math.Max(tally.MaxFilters, most);
 
         _meanScaling = (int)bits.Read(3);
+        writer?.Add(_meanScaling);
         _trace.Put(LosslessTag.MeanScaling);
         _trace.Put(_meanScaling);
         int step = (int)bits.Read(8) + 1;
+        writer?.Add(step);
         _trace.Put(LosslessTag.QuantizationStep);
         _trace.Put(step);
         return LosslessFault.None;
@@ -609,12 +700,17 @@ internal sealed class LosslessFrameReader(LosslessParameters parameters, Lossles
             tally.Transients++;
         }
 
+        LosslessRecordWriter? writer = Writer;
+        int values = writer?.Reserve(length) ?? 0;
         int codes = length;
+        int index = 0;
         if (isSeekable)
         {
             uint mean = bits.Read(b);
             _sums[channel] = mean << (_meanScaling + 1);
-            bits.Skip(_isMidSide ? b + 1 : b);
+            int width = _isMidSide ? b + 1 : b;
+            writer?.Set(values, Signed(bits.Read(width), width));
+            index = 1;
             codes = length - 1;
         }
 
@@ -662,6 +758,7 @@ internal sealed class LosslessFrameReader(LosslessParameters parameters, Lossles
             }
 
             sum = sum + u - (sum >> k);
+            writer?.Set(values + index + i, (int)(u >> 1) ^ -(int)(u & 1));
         }
 
         _sums[channel] = sum;
@@ -674,6 +771,8 @@ internal sealed class LosslessFrameReader(LosslessParameters parameters, Lossles
         _trace.Put(escapes);
         _trace.Put(isTransient ? 1 : 0);
     }
+
+    private static int Signed(uint value, int width) => (int)(value << (32 - width)) >> (32 - width);
 
     private static int CeilLog2(int value) => value <= 1 ? 0 : 32 - BitOperations.LeadingZeroCount((uint)(value - 1));
 }
