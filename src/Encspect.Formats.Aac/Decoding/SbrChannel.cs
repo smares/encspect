@@ -179,8 +179,10 @@ internal sealed class SbrChannel
         for (int i = start; i < end; i++)
         {
             int row = (i + Offset) * 64;
-            Array.Clear(HighRe, row + k2, 64 - k2);
-            Array.Clear(HighIm, row + k2, 64 - k2);
+            // Every band of the SBR range that no patch fills is zero (4.6.18.6.3), not what the frame before generated there: the patches may stop short of k2 (the last one is dropped where it is
+            // narrower than 3 bands).
+            Array.Clear(HighRe, row + kx, 64 - kx);
+            Array.Clear(HighIm, row + kx, 64 - kx);
         }
 
         // The prediction coefficients of the low band's QMF bands below the patches' start (the covariance method of order 2).
