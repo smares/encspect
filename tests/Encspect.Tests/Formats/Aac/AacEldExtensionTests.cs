@@ -36,7 +36,7 @@ public class AacEldExtensionTests
     }
 
     // ldSbrPresentFlag alone says that er_low_delay_sbr_block follows the elements: an ELDSpecificConfig with the flag at 0 and a backward compatible SBR extension (1.6.2.1) after it
-    // signals SBR, and the block still ends with the elements.
+    // signals SBR that has no data: it is reported and not taken as SBR, and the block still ends with the elements.
     [Fact]
     public void A_backward_compatible_SBR_signal_does_not_give_an_ELD_stream_low_delay_SBR()
     {
@@ -51,12 +51,16 @@ public class AacEldExtensionTests
             }
         }
 
-        AacConfig? config = AudioSpecificConfig.Parse(new MappedBytes(bytes, 0), new Node("config", 0, 0), (_, _, _, _) => { });
+        var findings = new List<string>();
+        AacConfig? config = AudioSpecificConfig.Parse(new MappedBytes(bytes, 0), new Node("config", 0, 0), (_, code, _, _) => findings.Add(code));
 
         Assert.NotNull(config);
         Assert.Equal(39, config.ObjectType);
-        Assert.True(config.Sbr);
+        Assert.Contains("aac.eld-sbr-signal-without-low-delay-sbr", findings);
+        Assert.NotEqual(true, config.Sbr);
+        Assert.NotEqual(true, config.Ps);
         Assert.False(config.HasLowDelaySbr);
+        Assert.False(new StreamSetup(config).HasLowDelaySbr);
         var setup = new StreamSetup(config);
         Assert.False(setup.HasLowDelaySbr);
         Assert.Equal(0, setup.LowDelaySbrTimeSlots);

@@ -131,6 +131,15 @@ internal static class AudioSpecificConfig
         {
             BackwardCompatibleSignaling(f, node, state, report);
         }
+
+        // ER AAC ELD has SBR only as low delay SBR (4.6.20.3): a backward compatible signal beside ldSbrPresentFlag 0 has no SBR data to go with it, so it is reported and not taken as SBR.
+        if (type == 39 && !state.LowDelaySbr && (state.Sbr == true || state.Ps == true))
+        {
+            report(Severity.Warning, "aac.eld-sbr-signal-without-low-delay-sbr", "An ER AAC ELD configuration signals SBR with a backward compatible extension while its ldSbrPresentFlag is 0, and the stream has no SBR data; the signal is not taken as SBR.", node);
+            state.Sbr = false;
+            state.Ps = false;
+            state.ExtensionSampleRate = null;
+        }
     }
 
     private static void BackwardCompatibleSignaling(BitFields f, Node node, State state, Action<Severity, string, string, Node> report)
