@@ -57,7 +57,7 @@ R2 = (
 
 R3 = (
     "in the intensity stereo frames of a tone in the left channel the right channel codes no lines (scalefac_compress 90: slen 1, 1 and 3 over 7, 7 and 7 bands) and its positions are "
-    "the largest value of their fields (1 in bands 0 to 13, 7 in band 14: the encoder's way to say that a band is not intensity coded), which ISO/IEC 13818-3 2.4.3.2 (bullet 2) makes the illegal "
+    "the largest value of their fields (1 in bands 0 to 13, 7 in band 14: the encoder's way to say that a band is not intensity coded; bands 15 to 19 hold the legal 3-bit position 6 and band 20 a position of 0 to 2, so only those six bands are intensity coded, with the right channel at 0.59 of the left in the bands of position 6), which ISO/IEC 13818-3 2.4.3.2 (bullet 2) makes the illegal "
     "position, a band decoded as left/right without mid/side stereo (the right channel stays silent) or with the mid/side equations. FFmpeg 6.1.1 and 8.0.1 and mpg123 1.32.5 take the "
     "largest value as an ordinary position and put the tone into the right channel (RMS 0.21 to 0.25 of full scale, the analyzer's 0.003 or less); madplay 0.15.2b (`madplay -S -d`) "
     "decodes the right channel as silent, as minimp3 and the analyzer do (within 0.52 of a 16-bit step outside the granules of the next entry), and the right channel "
