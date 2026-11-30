@@ -55,6 +55,9 @@ internal static class AudioSpecificConfig
             HasSectionResilience = state.SectionResilience,
             HasScalefactorResilience = state.ScalefactorResilience,
             HasSpectralResilience = state.SpectralResilience,
+            LowDelaySbrHeaders = state.LowDelaySbrHeaders,
+            HasLowDelaySbrCrc = state.LowDelaySbrCrc,
+            IsLowDelaySbrDualRate = state.LowDelaySbrDualRate,
             UsacSampleRate = state.UsacSampleRate,
             UsacOutputFrameLength = state.UsacOutputFrameLength,
             UsacSbrRatio = state.UsacSbrRatio,
@@ -301,7 +304,9 @@ internal static class AudioSpecificConfig
         if (f.Flag(node, "HasLowDelaySbr", Explain.HasLowDelaySbr, Topics.Sbr))
         {
             bool dualRate = f.Read(node, "Low Delay SBR Sampling Rate", 1, Explain.LowDelaySbrRate, v => v == 0 ? "downsampled SBR (core rate)" : "dual-rate SBR") != 0;
-            f.Flag(node, "HasLowDelaySbrCrc", Explain.HasLowDelaySbrCrc);
+            state.LowDelaySbrCrc = f.Flag(node, "HasLowDelaySbrCrc", Explain.HasLowDelaySbrCrc);
+            state.LowDelaySbrDualRate = dualRate;
+            var parsed = new List<SbrHeader>();
             // One sbr_header() per single channel and channel pair element of the configuration (Table 4.181 gives configuration 7 four headers and none for the others in the 2009 edition;
             // 11, 12 and 14 are a later amendment's); the low
             // frequency elements carry none. fdk-aac's EldSpecificConfig_Parse (tpdec_asc.cpp) gives these
@@ -318,9 +323,11 @@ internal static class AudioSpecificConfig
             {
                 int start = f.Position;
                 var header = new Node("SBR Header", 0, 0);
-                SbrHeader(f, header);
+                parsed.Add(SbrHeader(f, header));
                 node.Add(f.Span("SBR Header", start, null, Explain.SbrHeader, header, Topics.Sbr));
             }
+
+            state.LowDelaySbrHeaders = parsed;
 
             state.Sbr = true;
             state.Ps = false;
@@ -359,29 +366,33 @@ internal static class AudioSpecificConfig
         }
     }
 
-    private static void SbrHeader(BitFields f, Node node)
+    private static SbrHeader SbrHeader(BitFields f, Node node)
     {
-        f.Read(node, "bs_amp_res", 1, Explain.SbrAmpRes);
-        f.Read(node, "bs_start_freq", 4, Explain.SbrStartFreq);
-        f.Read(node, "bs_stop_freq", 4, Explain.SbrStopFreq);
-        f.Read(node, "bs_xover_band", 3, Explain.SbrXoverBand);
+        int ampRes = (int)f.Read(node, "bs_amp_res", 1, Explain.SbrAmpRes);
+        int start = (int)f.Read(node, "bs_start_freq", 4, Explain.SbrStartFreq);
+        int stop = (int)f.Read(node, "bs_stop_freq", 4, Explain.SbrStopFreq);
+        int xover = (int)f.Read(node, "bs_xover_band", 3, Explain.SbrXoverBand);
         f.Read(node, "bs_reserved", 2, Explain.SbrReserved);
         bool extra1 = f.Flag(node, "HasHeaderExtra1", Explain.SbrHeaderExtra1);
         bool extra2 = f.Flag(node, "HasHeaderExtra2", Explain.SbrHeaderExtra2);
+        var header = new SbrHeader { AmpRes = ampRes, StartFrequency = start, StopFrequency = stop, XoverBand = xover, HasHeaderExtra1 = extra1, HasHeaderExtra2 = extra2 };
         if (extra1)
         {
-            f.Read(node, "bs_freq_scale", 2, Explain.SbrFreqScale);
-            f.Read(node, "bs_alter_scale", 1, Explain.SbrAlterScale);
-            f.Read(node, "bs_noise_bands", 2, Explain.SbrNoiseBands);
+            header = header with { FrequencyScale = (int)f.Read(node, "bs_freq_scale", 2, Explain.SbrFreqScale), AlterScale = (int)f.Read(node, "bs_alter_scale", 1, Explain.SbrAlterScale), NoiseBands = (int)f.Read(node, "bs_noise_bands", 2, Explain.SbrNoiseBands) };
         }
 
         if (extra2)
         {
-            f.Read(node, "bs_limiter_bands", 2, Explain.SbrLimiterBands);
-            f.Read(node, "bs_limiter_gains", 2, Explain.SbrLimiterGains);
-            f.Read(node, "bs_interpol_freq", 1, Explain.SbrInterpolFreq);
-            f.Read(node, "bs_smoothing_mode", 1, Explain.SbrSmoothingMode);
+            header = header with
+            {
+                LimiterBands = (int)f.Read(node, "bs_limiter_bands", 2, Explain.SbrLimiterBands),
+                LimiterGains = (int)f.Read(node, "bs_limiter_gains", 2, Explain.SbrLimiterGains),
+                InterpolatedFrequency = (int)f.Read(node, "bs_interpol_freq", 1, Explain.SbrInterpolFreq),
+                SmoothingMode = (int)f.Read(node, "bs_smoothing_mode", 1, Explain.SbrSmoothingMode),
+            };
         }
+
+        return header;
     }
 
     // ISO/IEC 23003-3 5.2, Tables 13 to 16 and 22: the output rate, the frame lengths and SBR ratio
@@ -673,6 +684,13 @@ internal static class AudioSpecificConfig
         public bool ScalefactorResilience { get; set; }
 
         public bool SpectralResilience { get; set; }
+
+        // ELDSpecificConfig's low delay SBR: the header of each single channel and channel pair element (Table 4.181), whether low_delay_sbr_data carries a CRC, and whether SBR is dual rate.
+        public IReadOnlyList<SbrHeader> LowDelaySbrHeaders { get; set; } = [];
+
+        public bool LowDelaySbrCrc { get; set; }
+
+        public bool LowDelaySbrDualRate { get; set; }
 
         public int? UsacSampleRate { get; set; }
 

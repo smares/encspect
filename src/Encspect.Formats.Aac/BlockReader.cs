@@ -130,6 +130,7 @@ internal sealed partial class BlockReader
         _lastChannelElement = -1;
         _lastChannelTag = 0;
         _elementCount = 0;
+        _eldElements = 0;
         _elementIds = 0;
         _hasSbr = false;
         _hasSbrEvidence = false;

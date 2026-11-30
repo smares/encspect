@@ -49,6 +49,14 @@ internal sealed record AacConfig
 
     public bool HasSpectralResilience { get; init; }
 
+    // ELD with low delay SBR (ELDSpecificConfig, Tables 4.180 and 4.181): the sbr_header of each single channel and channel pair element, whether low_delay_sbr_data starts with a CRC, and
+    // whether SBR doubles the rate (dual rate) or works at the core's (downsampled).
+    public IReadOnlyList<SbrHeader> LowDelaySbrHeaders { get; init; } = [];
+
+    public bool HasLowDelaySbrCrc { get; init; }
+
+    public bool IsLowDelaySbrDualRate { get; init; }
+
     // USAC (object type 42): the output rate and samples per access unit, which UsacConfig gives.
     public int? UsacSampleRate { get; init; }
 

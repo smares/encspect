@@ -31,6 +31,7 @@ internal sealed partial class BlockReader
                 _elementIds |= id << (3 * (_elementCount - 1));
             }
 
+            _ics[0].Slot = -1;
             if (id == 1)
             {
                 ChannelPair(ref bits, root, start);
@@ -53,6 +54,16 @@ internal sealed partial class BlockReader
             {
                 _tally.Elements[id]++;
             }
+
+            if (id != 3 && _eldElements < _eldSlots.Length)
+            {
+                _eldSlots[_eldElements++] = _ics[0].Slot;
+            }
+        }
+
+        if (_setup.HasLowDelaySbr)
+        {
+            ErLowDelaySbr(ref bits, root);
         }
 
         // cnt = bits_to_decode() / 8; while (cnt >= 1) cnt -= extension_payload(cnt) (Table 4.19).

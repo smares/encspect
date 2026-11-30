@@ -873,6 +873,7 @@ internal sealed partial class BlockReader
             int hasHeader = record.IsEmpty ? 0 : record[SbrRecord.HasHeader];
             Span<int> figures = stackalloc int[Sbr.Figures];
             (int ps, string? error, bool plain) = Sbr.ReadData(ref sub, current, _lastChannelElement == 1, record, psState, figures);
+            _sbrConsumedEnd = sub.Original;
             if (!record.IsEmpty)
             {
                 record[SbrRecord.HasHeader] = hasHeader;

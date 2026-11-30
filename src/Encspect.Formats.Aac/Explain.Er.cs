@@ -5,6 +5,8 @@ namespace Encspect.Formats.Aac;
 internal static partial class Explain
 {
     public const string WindowShapeLowDelay = "window_shape: 0 sine, 1 the low-overlap window of the low delay codec, whose slopes are short; the shape of the window's second half (ISO/IEC 14496-3 4.6.17.2.3, Table 4.171).";
+    public const string LowDelaySbrData = "low_delay_sbr_data: the SBR data of one single channel or channel pair element of ER AAC ELD, with an optional CRC, an optional SBR header and the envelope and noise floor data of low delay SBR (ISO/IEC 14496-3 4.6.19, Table 4.81).";
+
     public const string LtpLagUpdate = "ltp_lag_update: whether a new lag follows (1) or the channel's lag of the block before is repeated (0) (ISO/IEC 14496-3 4.6.7.2, Table 4.55, ER AAC LD).";
     public const string SfConcealment = "sf_concealment: whether the encoder says the scalefactors are similar to the last block's, which a decoder that conceals lost data may use; the standard fixes no criterion (ISO/IEC 14496-3 4.6.16.2.2).";
     public const string ReverseGlobalGain = "rev_global_gain: the last scalefactor, from which a decoder can decode the scalefactors backward (ISO/IEC 14496-3 4.6.16.2.2).";
