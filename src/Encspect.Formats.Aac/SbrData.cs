@@ -12,6 +12,9 @@ internal static partial class Sbr
     private static readonly string[] FrameClassNames = ["FIXFIX", "FIXVAR", "VARFIX", "VARVAR"];
     private static readonly int[] PointerBits = [0, 1, 2, 2, 3, 3];
 
+    // The frame class LD_TRAN of low delay SBR, as the record and the figures hold it (0 is FIXFIX there too).
+    public const int FrameClassLdTran = 4;
+
     // What ReadData gives for the parametric stereo extension's ID in a channel pair's SBR data.
     public const int PsInPair = -2;
 

@@ -58,7 +58,7 @@ internal static class CodingStatistics
         }
 
         long streams = tally.ChannelStreams;
-        if (streams > 0)
+        if (streams > 0 && setup.ObjectType != 39)
         {
             windows = statistics.Add(cover("Block Usage", NodeValue.Integer(streams, "channel streams", "channel stream"), Explain.StatWindowSequences, Topics.Windows));
             for (int w = 0; w < 4; w++)
@@ -247,7 +247,7 @@ internal static class CodingStatistics
                 }
             }
 
-            sbrFrameClassesNode = AddCategories(cover, sbr, "SBR Frame Classes", tally.SbrFrameClasses, CodingCategories.SbrFrameClasses, Explain.StatSbrFrameClasses, Topics.Sbr, "SBR channel");
+            sbrFrameClassesNode = AddCategories(cover, sbr, "SBR Frame Classes", setup.ObjectType == 39 ? [tally.SbrFrameClasses[0], tally.SbrFrameClasses[Sbr.FrameClassLdTran]] : tally.SbrFrameClasses[..4], setup.ObjectType == 39 ? CodingCategories.SbrFrameClassesLowDelay : CodingCategories.SbrFrameClasses, Explain.StatSbrFrameClasses, Topics.Sbr, "SBR channel");
             sbrEnvelopesNode = AddCategories(cover, sbr, "SBR Envelopes", tally.SbrEnvelopeCounts[1..], CodingCategories.SbrEnvelopes, Explain.StatSbrEnvelopes, Topics.Sbr, "SBR channel");
             psEnvelopesNode = AddCategories(cover, psNode, "Parametric Stereo Envelopes", tally.PsEnvelopeCounts, CodingCategories.PsEnvelopes, Explain.StatPsEnvelopes, Topics.ParametricStereo, "raw data block");
             psBandsNode = AddCategories(cover, psNode, "Parametric Stereo Bands", tally.PsBandCounts, CodingCategories.PsBands, Explain.StatPsBands, Topics.ParametricStereo, "raw data block");

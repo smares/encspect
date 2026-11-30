@@ -91,6 +91,13 @@ internal static class CodingCategories
         new("Without parametric stereo", Explain.FlagWithoutPs) { Topic = Topics.ParametricStereo },
     ];
 
+    // Low delay SBR has two frame classes (Table 4.177).
+    public static readonly Category[] SbrFrameClassesLowDelay =
+    [
+        new("FIXFIX", Explain.SbrFrameClassFixFix) { Topic = Topics.Sbr },
+        new("LD_TRAN", Explain.SbrFrameClassLdTran) { Topic = Topics.Sbr },
+    ];
+
     public static readonly Category[] SbrFrameClasses =
     [
         new("FIXFIX", Explain.SbrFrameClassFixFix) { Topic = Topics.Sbr },
@@ -218,7 +225,7 @@ internal sealed class CodingRecorder(StreamSetup setup)
     // The SBR and parametric stereo series exist from the first raw data block with SBR data, so that a stream without it keeps nothing for them but
     // the number of raw data blocks of each unit, which the units before that block get as values without SBR.
     private CategorySeriesBuilder? _sbrSeries;
-    private readonly LazySeries _sbrFrameClasses = new("SBR Frame Classes", CodingCategories.SbrFrameClasses, "SBR channel");
+    private readonly LazySeries _sbrFrameClasses = new("SBR Frame Classes", setup.ObjectType == 39 ? CodingCategories.SbrFrameClassesLowDelay : CodingCategories.SbrFrameClasses, "SBR channel");
     private readonly LazySeries _sbrEnvelopes = new("SBR Envelopes", CodingCategories.SbrEnvelopes, "SBR channel");
     private readonly LazySeries _psEnvelopes = new("Parametric Stereo Envelopes", CodingCategories.PsEnvelopes, "raw data block");
     private readonly LazySeries _psBands = new("Parametric Stereo Bands", CodingCategories.PsBands, "raw data block");
@@ -310,7 +317,8 @@ internal sealed class CodingRecorder(StreamSetup setup)
         {
             if (figures[Sbr.FigureFrameClass + (2 * c)] >= 0)
             {
-                _sbrFrameClasses.Values.Add((byte)figures[Sbr.FigureFrameClass + (2 * c)]);
+                int frameClass = figures[Sbr.FigureFrameClass + (2 * c)];
+                _sbrFrameClasses.Values.Add((byte)(frameClass == Sbr.FrameClassLdTran ? 1 : frameClass));
                 _sbrEnvelopes.Values.Add((byte)(figures[Sbr.FigureEnvelopes + (2 * c)] - 1));
             }
         }
@@ -487,7 +495,7 @@ internal sealed class CodingRecorder(StreamSetup setup)
             throw new ArgumentException("Every unit of the coding series has an x value.", nameof(offsets));
         }
 
-        if (nodes.WindowSequences is { } windowAnchor)
+        if (nodes.WindowSequences is { } windowAnchor && setup.ObjectType != 39)
         {
             CategorySeries windows = _windowSeries.Build(offsets, shared, windowAnchor, Explain.WindowSequencesSeries, Topics.Windows, time);
             categories.Add(windows);
@@ -507,7 +515,7 @@ internal sealed class CodingRecorder(StreamSetup setup)
             }
         }
 
-        Add(_shapeSeries, nodes.Shapes, Explain.WindowShapesSeries, Topics.Windows);
+        Add(setup.ObjectType == 39 ? null : _shapeSeries, nodes.Shapes, Explain.WindowShapesSeries, Topics.Windows);
         Add(_tnsSeries, nodes.Tns, Explain.TnsSeries, Topics.Tns);
         Add(_predictionSeries, nodes.Prediction, Explain.PredictionSeries, Topics.Prediction);
         Add(_ltpSeries, nodes.LongTermPrediction, Explain.LtpSeries, Topics.LongTermPrediction);

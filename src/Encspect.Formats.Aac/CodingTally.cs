@@ -121,7 +121,7 @@ internal sealed class CodingTally
 
     // The SBR payloads read to their end by the frame class and the envelope count of each channel, and the parametric stereo data by its envelope count (none to four) and its bands
     // (CodingCategories.PsBands).
-    public long[] SbrFrameClasses { get; } = new long[4];
+    public long[] SbrFrameClasses { get; } = new long[5];
 
     public long[] SbrEnvelopeCounts { get; } = new long[6];
 
