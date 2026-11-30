@@ -691,11 +691,11 @@ internal sealed partial class BlockReader
     // element, read where a header with usable frequency tables is known; a skeleton cuts the data.
     private void SbrPayload(ref AacBits bits, Node? n, bool crc, int end)
     {
-        // Table 4.75 gives an ELD stream's extension payloads no SBR data: it is read with the low delay grid and kept apart from the stream's own SBR data, headers and counts.
+        // Table 4.75 gives an ELD stream's extension payloads no SBR data: it is read with the stream's grid (the low delay grid with ldSbrPresentFlag) and kept apart from the stream's own SBR data, headers and counts.
         bool misplaced = _setup.IsEld;
         if (misplaced)
         {
-            Soft("aac.sbr-in-eld-extension", "an SBR payload in an extension payload of an ER AAC ELD stream, where Table 4.75 defines none, so decoders do not apply it", bits.Original - 4, bits.Original, "Extension Type");
+            Soft("aac.sbr-in-eld-extension", "an SBR payload in an extension payload of an ER AAC ELD stream, where Table 4.75 defines none, and the analyzer does not apply it", bits.Original - 4, bits.Original, "Extension Type");
         }
         else
         {
@@ -710,11 +710,11 @@ internal sealed partial class BlockReader
             if (_tally is not null && !bits.IsSkeleton && end <= bits.OriginalLimit)
             {
                 bool isEqual = Crc10.Of(bits.Window(at + 10, end)) == stored;
-                _tally.SbrCrcChecked++;
+                _tally.SbrCrcChecked += misplaced ? 0 : 1;
                 if (!isEqual)
                 {
-                    _tally.SbrCrcFailed++;
-                    _hasSbrCrcFailure = true;
+                    _tally.SbrCrcFailed += misplaced ? 0 : 1;
+                    _hasSbrCrcFailure |= !misplaced;
                     Soft("aac.sbr-crc-mismatch", "an SBR payload whose CRC differs from the one computed over its data (4.5.2.8.1)", at, at + 10, "SBR CRC");
                 }
             }
@@ -854,21 +854,21 @@ internal sealed partial class BlockReader
         if (!misplaced && _lastChannelElement is not (0 or 1) && !(isCoupling && _lastCceIsIndependent))
         {
             Soft("aac.sbr-without-channel-element", "SBR data that follows no single channel element, channel pair element or independently switched coupling channel element, where 4.5.2.8.2.2 puts it", dataStart, end, "SBR Data");
-            tally.SbrUnread++;
+            tally.SbrUnread += misplaced ? 0 : 1;
             return -1;
         }
 
         if (!_sbr.TryGetValue(key, out SbrHeader? current))
         {
             Soft("aac.sbr-before-header", "SBR data before the first SBR header of its element, which decoders cannot read", dataStart, end, "SBR Data");
-            tally.SbrUnread++;
+            tally.SbrUnread += misplaced ? 0 : 1;
             return -1;
         }
 
         if (current.Bands is null)
         {
             Soft("aac.sbr-header-invalid", $"an SBR header whose frequency tables cannot be built: {current.BandError}", dataStart, end, "SBR Data");
-            tally.SbrUnread++;
+            tally.SbrUnread += misplaced ? 0 : 1;
             return -1;
         }
 
@@ -894,7 +894,7 @@ internal sealed partial class BlockReader
             if (error is not null)
             {
                 Soft("aac.sbr-data-invalid", $"SBR data with {error}", dataStart, end, "SBR Data");
-                tally.SbrUnread++;
+                tally.SbrUnread += misplaced ? 0 : 1;
                 return -1;
             }
 
@@ -936,7 +936,7 @@ internal sealed partial class BlockReader
         catch (BlockOverrun)
         {
             Soft("aac.sbr-past-fill", "SBR data that runs past its fill element", dataStart, end, "SBR Data");
-            tally.SbrUnread++;
+            tally.SbrUnread += misplaced ? 0 : 1;
             return -1;
         }
     }

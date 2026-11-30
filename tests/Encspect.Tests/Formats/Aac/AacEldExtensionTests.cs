@@ -61,4 +61,18 @@ public class AacEldExtensionTests
         Assert.False(setup.HasLowDelaySbr);
         Assert.Equal(0, setup.LowDelaySbrTimeSlots);
     }
+
+    // The block's CRC (EXT_SBR_DATA_CRC) of a misplaced payload is reported, but it is no checksum of the stream: nothing counts it and no output is withheld for it.
+    [Fact]
+    public void The_CRC_of_a_misplaced_payload_is_reported_and_not_counted()
+    {
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "fuzz", "aac-eld-sbr-border-beyond-slots.bin"));
+        file[0x39D] = 0xFD; // the payload's extension type 13 becomes 14 (EXT_SBR_DATA_CRC), which puts a 10-bit CRC first
+        var options = new AnalysisOptions { Decoding = new DecodeOptions { Output = _ => new NullSink() } };
+        Report report = Analyzer.CreateDefault().Analyze("eld.m4a", new MemoryStream(file, writable: false), options);
+
+        Assert.Contains(report.Findings, f => f.Code == "aac.sbr-crc-mismatch");
+        Assert.DoesNotContain(report.Streams.Single().Verification!.Checksums, c => c.Name == "SBR CRC-10");
+        Assert.DoesNotContain(report.Findings, f => f.Code is "decode.failed" or "parse.failed");
+    }
 }
