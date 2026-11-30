@@ -47,7 +47,8 @@ public class AacFrames960Tests
         return (Analyzer.CreateDefault().Analyze(name, stream, options), sink);
     }
 
-    // The files' blocks are 960 samples long at the core's rate, 1,920 at the output rate of SBR; a parametric stereo stream comes out in two channels.
+    // The files' blocks are 960 samples a channel long at the core's rate, 1,920 at the output rate of SBR; a mono core with SBR comes out in two channels (the decoder's rule for a single channel
+    // element with SBR, as with parametric stereo).
     [Theory]
     [InlineData("lc-960-windows.m4a", 44100, 1, 12 * 960)]
     [InlineData("lc-960-pair.m4a", 48000, 2, 12 * 960)]
@@ -56,7 +57,7 @@ public class AacFrames960Tests
     [InlineData("er-ltp-960-pair-all-tools.m4a", 48000, 2, 10 * 960)]
     [InlineData("sbr-960-stereo.m4a", 44100, 2, 12 * 1920)]
     [InlineData("ps-960.m4a", 44100, 2, 12 * 1920)]
-    [InlineData("sbr-960-crossover.m4a", 44100, 1, 16 * 1920)]
+    [InlineData("sbr-960-crossover.m4a", 44100, 2, 16 * 1920)]
     public void ABlockOf960SamplesDecodesToItsLength(string name, int rate, int channels, int samples)
     {
         (Report report, FormatSink sink) = Decode(name);
@@ -65,7 +66,7 @@ public class AacFrames960Tests
         Assert.NotNull(sink.Format);
         Assert.Equal(rate, sink.Format!.SampleRate);
         Assert.Equal(channels, sink.Format.Channels);
-        Assert.Equal(samples, sink.Samples / channels);
+        Assert.Equal(samples, sink.Samples);
     }
 
     // AAC Main's predictor limit is given for 1,024 lines: its blocks of 960 are read and not decoded, and the session says why.
