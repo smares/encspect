@@ -5,7 +5,7 @@
 
 count1-signs-past-part2-3-length.mp3: the Nero mp3PRO fixture external-nero-rom-mp3pro-cbr64.mp3 (MPEG-2 Layer III, 22,050 Hz, joint stereo, 64 kbps) with the
 part2_3_length of the second channel of its 301st frame raised by 96 bits. The first 12 of the 13 bytes of ancillary data that follow that channel's data in the source then
-belong to its Huffman data (ISO/IEC 11172-3 2.4.2.7): the bits are read as count1 quadruples (13818-3 2.4.3.4.6), and the last quadruple that fits has its code word inside
+belong to its Huffman data (ISO/IEC 11172-3 2.4.2.7): the bits are read as count1 quadruples (11172-3 2.4.3.4.6), and the last quadruple that fits has its code word inside
 part2_3_length and 2 of its 3 sign bits beyond it. The standard does not say what a decoder does with such a quadruple; Encspect drops it, as FFmpeg and libmad do, where
 minimp3 decodes it with the sign bits from beyond the granule and mpg123 keeps the one value whose sign bit lies inside (docs/formats/mpeg-audio.md, "Decoding"). That field
 is the only field that differs from the source.
