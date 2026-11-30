@@ -5,7 +5,7 @@ using Encspect.Host;
 
 namespace Encspect.Tests.Formats.Wma;
 
-// Decodes every fixture with a Windows Media Audio version 1, 2, Professional or Lossless stream with a hashing sink: decoding changes no node, and what it adds to the report (the verification, the
+// Decodes every fixture with a Windows Media Audio version 1, 2, Professional, Lossless or Voice stream with a hashing sink: decoding changes no node, and what it adds to the report (the verification, the
 // decode findings and the hash of the PCM) is compared with <name>.decode.json (docs/design/lossy-decoders.md, decision 14: the hash pins the analyzer's own output for
 // determinism and says nothing about correctness, which crosscheck_wma_pcm.py checks against FFmpeg).
 public class WmaDecoderFixtureTests
@@ -36,7 +36,7 @@ public class WmaDecoderFixtureTests
 
     private static bool IsMedia(string path) => Path.GetExtension(path) is ".wma" or ".asf" or ".mka" or ".mkv" or ".webm";
 
-    private static bool IsWma(StreamInfo stream) => stream.Codec is "Windows Media Audio 1" or "Windows Media Audio 2" or "Windows Media Audio Professional" or "Windows Media Audio Lossless" && stream.Verification is not null;
+    private static bool IsWma(StreamInfo stream) => stream.Codec is "Windows Media Audio 1" or "Windows Media Audio 2" or "Windows Media Audio Professional" or "Windows Media Audio Lossless" or "Windows Media Audio Voice" && stream.Verification is not null;
 
     private static bool HasDecodedWma(string name) => Fixtures.AnalyzeMpeg(name).Streams.Any(IsWma);
 

@@ -66,6 +66,7 @@ public class DecoderSessionInvariantTests
         ["Windows Media Audio 2"] = "wma",
         ["Windows Media Audio Professional"] = "wma-pro",
         ["Windows Media Audio Lossless"] = "wma-lossless",
+        ["Windows Media Audio Voice"] = "wma-voice",
         ["MPEG-1 Layer I"] = "mpeg-audio",
         ["MPEG-1 Layer II"] = "mpeg-audio",
         ["MPEG-1 Layer III"] = "mpeg-audio",

@@ -53,6 +53,7 @@ public sealed class DamagedInputCoverageTests
         ["wma"] = "asf/",
         ["wma-pro"] = "asf/",
         ["wma-lossless"] = "asf/",
+        ["wma-voice"] = "asf/",
         ["pcm"] = "wav/",
     };
 
