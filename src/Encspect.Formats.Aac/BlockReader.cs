@@ -21,6 +21,9 @@ internal sealed partial class BlockReader
     private readonly CodingTally? _tally;
     private readonly CodingRecorder? _recorder;
     private readonly Dictionary<int, SbrHeader> _sbr = [];
+
+    // The key of the SBR header an ELD stream's extension payload holds: above every (id << 4) | index of the low delay SBR data.
+    private const int EldExtensionKey = 0xFF0;
     private readonly Dictionary<int, int> _sbrHeaderBlock = [];
     private readonly Dictionary<int, int[]> _psState = [];
     private readonly List<BlockCut> _cuts = [];

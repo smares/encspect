@@ -34,7 +34,7 @@ internal sealed class StreamSetup
         // SBR's frequency tables are derived at twice the core rate whatever extension rate the
         // configuration states (ISO/IEC 14496-3 4.6.18, SBR's sampling rate); the stated
         // rate only sets the output rate.
-        HasLowDelaySbr = config.ObjectType == 39 && config.Sbr == true;
+        HasLowDelaySbr = config.ObjectType == 39 && config.HasLowDelaySbr;
         LowDelaySbrHeaders = config.LowDelaySbrHeaders;
         HasLowDelaySbrCrc = config.HasLowDelaySbrCrc;
         LowDelaySbrTimeSlots = HasLowDelaySbr ? config.CoreFrameLength / 32 : 0;
