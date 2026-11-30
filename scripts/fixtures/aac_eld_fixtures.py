@@ -8,7 +8,7 @@ import aac_model as M
 from aac_block_fixtures import mp4_only, stream
 from mp4_boxes import Bits
 
-GAIN = 66
+GAIN = 84
 HEADER = {"start": 5, "stop": 9, "xover": 0, "amp_res": 1}
 
 
@@ -93,7 +93,7 @@ def low_delay_sbr_data(config, counts, grid="FIXFIX1", position=2, pair=False, c
 
         def envelopes(b, balance):
             for e in range(count):
-                M.sbr_envelope(b, counts, (12 if balance else 8 if coarse else 16) - e, balance, coarse, time and e == 0)
+                M.sbr_envelope(b, counts, (12 if balance else 12 if coarse else 24) - e, balance, coarse, time and e == 0)
 
         def noise(b, balance):
             for k in range(noises):
@@ -205,6 +205,13 @@ def fixtures():
     out.append(eld_fixture("eld-sbr-mono-480", "ER AAC ELD with frames of 480 samples (15 time slots), mono at 24000 Hz, dual-rate low-delay SBR: FIXFIX with one and two envelopes and LD_TRAN "
                            "at positions 3 and 10 (whose entry has two envelopes for 480).", mono(frame=480),
                            [dict(grid="FIXFIX1", amp_res=1), dict(grid="FIXFIX2"), dict(grid="LDTRAN", position=3), dict(grid="LDTRAN", position=10), dict(grid="FIXFIX1", amp_res=0)]))
+    # A header whose patches stop two bands short of its range (k2 23, patches to 21: the last patch is narrower than 3 bands and dropped, Figure 4.48) after one that fills
+    # bands 21 and 22: the bands the patches leave out are zero, not what the block before generated there.
+    fills = dict(start=3, stop=3, xover=0, amp_res=1)
+    short = dict(start=3, stop=1, xover=0, amp_res=1)
+    out.append(eld_fixture("eld-sbr-unfilled-bands", "ER AAC ELD, mono, dual-rate low-delay SBR whose headers alternate between one whose patches fill its SBR range (QMF bands 11 to 26) and one whose last "
+                           "patch is dropped, so that bands 21 and 22 of its range (11 to 22) have no patch: they stay zero in that block, whatever the block before generated there.",
+                           mono(headers=(fills,)), [dict(grid="FIXFIX2", header=h) for h in (fills, short, fills, short, fills, short)]))
     stereo = EldConfig(24000, 2)
     out.append(eld_fixture("eld-sbr-stereo", "ER AAC ELD, stereo (a channel pair element with a common window), dual-rate low-delay SBR: coupled and uncoupled SBR channels, FIXFIX and LD_TRAN.",
                            stereo, [dict(grid="FIXFIX1", amp_res=1), dict(grid="FIXFIX2", coupled=True), dict(grid="LDTRAN", position=5), dict(grid="LDTRAN", position=5, coupled=True),
