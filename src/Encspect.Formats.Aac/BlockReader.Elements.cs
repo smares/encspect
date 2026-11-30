@@ -695,7 +695,7 @@ internal sealed partial class BlockReader
         bool misplaced = _setup.IsEld;
         if (misplaced)
         {
-            Soft("aac.sbr-in-eld-extension", "an SBR payload in an extension payload of an ER AAC ELD stream, where Table 4.75 defines none, so decoders do not apply it", bits.Original - 4, end, "Extension Type");
+            Soft("aac.sbr-in-eld-extension", "an SBR payload in an extension payload of an ER AAC ELD stream, where Table 4.75 defines none, so decoders do not apply it", bits.Original - 4, bits.Original, "Extension Type");
         }
         else
         {
