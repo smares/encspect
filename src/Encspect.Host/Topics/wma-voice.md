@@ -1,7 +1,7 @@
 ---
 id: wma-voice
 title: Windows Media Audio Voice
-related: wma-voice-superframes, wma-voice-frames, wma-standard, wma-pro, asf-container, waveformatex
+related: wma-voice-superframes, wma-voice-frames, wma-voice-synthesis, wma-standard, wma-pro, asf-container, waveformatex
 references: Encspect's format description docs/design/wma-voice-format.md (Microsoft has published no specification)
 ---
 
@@ -11,7 +11,7 @@ references: Encspect's format description docs/design/wma-voice-format.md (Micro
 
 **What you see in a file.** The codec-specific data is 46 bytes, and FFmpeg's decoder refuses any other size: 18 bytes that no decoder reads, which FFmpeg's comments call Professional's codec data, a 32-bit flags word for the postfilter, the denoise settings and the number of line spectral pairs (LSPs), and a table that gives each of 17 frame types its code. The decoder accepts sample rates from 7,990 to 22,097 Hz, and the rate sets the widths of the pitch fields. Packets are the block alignment's size.
 
-**What the analyzer reads.** The codec data, each packet's header and spillover, each superframe's header, and each frame's type, pitch and block sizes. The excitation is read only to find where a frame ends: no gains, pulse positions or LSP values are reported, and no audio is built. A stream whose configuration FFmpeg's decoder rejects is described by what the container states, and its packets are counted.
+**What the analyzer reads.** The codec data, each packet's header and spillover, each superframe's header, and each frame's type, pitch and block sizes. The excitation fields (pulse positions, signs and gain indexes) and the LSP indexes are read and kept for the decoder, which builds the audio when asked; none of them is reported as a node of its own. A stream whose configuration FFmpeg's decoder rejects is described by what the container states, and its packets are counted. How the audio is rebuilt is in the article on Voice synthesis.
 
 **In Encspect's test files.** Every packet of the files from the Windows Media Format SDK's writer sets the residual LSPs flag, and no superframe of them states a sample count. The analyzer does not use this.
 

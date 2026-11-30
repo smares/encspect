@@ -2388,6 +2388,20 @@
                           "length": 1202
                         },
                         {
+                          "name": "Shortest Pitch",
+                          "value": 35,
+                          "unit": "samples",
+                          "offset": 330,
+                          "length": 1202
+                        },
+                        {
+                          "name": "Longest Pitch",
+                          "value": 121,
+                          "unit": "samples",
+                          "offset": 330,
+                          "length": 1202
+                        },
+                        {
                           "name": "Ignored Bits",
                           "value": 553,
                           "unit": "bits",
@@ -3325,6 +3339,26 @@
             ],
             "values": [
               7.8
+            ]
+          },
+          {
+            "name": "Pitch",
+            "unit": "samples",
+            "axis": "frameOffset",
+            "quantity": "Pitch",
+            "x": [
+              413,
+              413,
+              413,
+              987,
+              987
+            ],
+            "values": [
+              121,
+              105,
+              40,
+              112,
+              35
             ]
           }
         ],

@@ -190,6 +190,31 @@
    "scope": "stream",
    "array": "series",
    "name": "Escape-Coded Residuals"
+  },
+  {
+   "scope": "stream",
+   "array": "series",
+   "name": "Pitch"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Matroska",
+    "Track 1 Frames",
+    "Windows Media Audio Voice",
+    "Statistics"
+   ],
+   "name": "Shortest Pitch"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Matroska",
+    "Track 1 Frames",
+    "Windows Media Audio Voice",
+    "Statistics"
+   ],
+   "name": "Longest Pitch"
   }
  ],
  "removed": [
