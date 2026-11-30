@@ -2521,18 +2521,374 @@
                               ]
                             },
                             {
+                              "name": "Access Units Read",
+                              "value": 65,
+                              "unit": "access units",
+                              "offset": 1147,
+                              "length": 4330
+                            },
+                            {
+                              "name": "Elements",
+                              "value": 130,
+                              "unit": "elements",
+                              "offset": 1147,
+                              "length": 4330,
+                              "children": [
+                                {
+                                  "name": "CPE",
+                                  "value": 65,
+                                  "unit": "elements",
+                                  "offset": 1147,
+                                  "length": 4330
+                                },
+                                {
+                                  "name": "EXT",
+                                  "value": 65,
+                                  "unit": "elements",
+                                  "offset": 1147,
+                                  "length": 4330
+                                }
+                              ]
+                            },
+                            {
                               "name": "Independent Access Units",
                               "value": 3,
                               "unit": "access units",
                               "offset": 1147,
                               "length": 4330
+                            },
+                            {
+                              "name": "Extension Elements",
+                              "value": 65,
+                              "unit": "payloads",
+                              "offset": 1147,
+                              "length": 4330,
+                              "children": [
+                                {
+                                  "name": "audio pre-roll",
+                                  "value": "65 payloads, 213 bytes",
+                                  "offset": 1147,
+                                  "length": 4330
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Pre-Roll Access Units",
+                              "value": "1 access unit carry 1 pre-roll access unit",
+                              "offset": 1147,
+                              "length": 4330
+                            },
+                            {
+                              "name": "Core Modes",
+                              "value": 130,
+                              "unit": "channel streams",
+                              "offset": 1147,
+                              "length": 4330,
+                              "children": [
+                                {
+                                  "name": "Frequency domain",
+                                  "value": "130 channel streams (100.0%)",
+                                  "offset": 1147,
+                                  "length": 4330
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Block Usage",
+                              "value": 130,
+                              "unit": "channel streams",
+                              "offset": 1147,
+                              "length": 4330,
+                              "children": [
+                                {
+                                  "name": "Only Long",
+                                  "value": "124 channel streams (95.4%)",
+                                  "offset": 1147,
+                                  "length": 4330
+                                },
+                                {
+                                  "name": "Long Start",
+                                  "value": "2 channel streams (1.5%)",
+                                  "offset": 1147,
+                                  "length": 4330
+                                },
+                                {
+                                  "name": "Eight Short",
+                                  "value": "2 channel streams (1.5%)",
+                                  "offset": 1147,
+                                  "length": 4330
+                                },
+                                {
+                                  "name": "Long Stop",
+                                  "value": "2 channel streams (1.5%)",
+                                  "offset": 1147,
+                                  "length": 4330
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Block Sizes",
+                              "value": 130,
+                              "unit": "channel streams",
+                              "offset": 1147,
+                              "length": 4330,
+                              "children": [
+                                {
+                                  "name": "Long, start and stop",
+                                  "value": "128 channel streams (98.5%)",
+                                  "offset": 1147,
+                                  "length": 4330
+                                },
+                                {
+                                  "name": "Short",
+                                  "value": "2 channel streams (1.5%)",
+                                  "offset": 1147,
+                                  "length": 4330
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Window Shapes",
+                              "value": 130,
+                              "unit": "channel streams",
+                              "offset": 1147,
+                              "length": 4330,
+                              "children": [
+                                {
+                                  "name": "KBD",
+                                  "value": "130 channel streams (100.0%)",
+                                  "offset": 1147,
+                                  "length": 4330
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Noise Filling",
+                              "value": "130 channel streams (100.0%)",
+                              "offset": 1147,
+                              "length": 4330
+                            },
+                            {
+                              "name": "TNS",
+                              "value": "5 channel streams (3.8%)",
+                              "offset": 1147,
+                              "length": 4330,
+                              "children": [
+                                {
+                                  "name": "Only Long",
+                                  "value": "0 of 124 (0.0%)",
+                                  "offset": 1147,
+                                  "length": 4330
+                                },
+                                {
+                                  "name": "Long Start",
+                                  "value": "1 of 2 (50.0%)",
+                                  "offset": 1147,
+                                  "length": 4330
+                                },
+                                {
+                                  "name": "Eight Short",
+                                  "value": "2 of 2 (100.0%)",
+                                  "offset": 1147,
+                                  "length": 4330
+                                },
+                                {
+                                  "name": "Long Stop",
+                                  "value": "2 of 2 (100.0%)",
+                                  "offset": 1147,
+                                  "length": 4330
+                                },
+                                {
+                                  "name": "Filters",
+                                  "value": 5,
+                                  "unit": "filters",
+                                  "offset": 1147,
+                                  "length": 4330
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Max SFB (Long Windows)",
+                              "value": 2,
+                              "unit": "values",
+                              "offset": 1147,
+                              "length": 4330,
+                              "children": [
+                                {
+                                  "name": "43",
+                                  "value": "2 channel streams (1.6%)",
+                                  "offset": 1147,
+                                  "length": 4330
+                                },
+                                {
+                                  "name": "36",
+                                  "value": "126 channel streams (98.4%)",
+                                  "offset": 1147,
+                                  "length": 4330
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Max SFB (Short Windows)",
+                              "value": 1,
+                              "unit": "values",
+                              "offset": 1147,
+                              "length": 4330,
+                              "children": [
+                                {
+                                  "name": "12",
+                                  "value": "2 channel streams (100.0%)",
+                                  "offset": 1147,
+                                  "length": 4330
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Coded Bandwidth",
+                              "offset": 1147,
+                              "length": 4330,
+                              "children": [
+                                {
+                                  "name": "Lowest",
+                                  "value": 11714,
+                                  "unit": "Hz",
+                                  "offset": 1147,
+                                  "length": 4330
+                                },
+                                {
+                                  "name": "Most Common",
+                                  "value": 11714,
+                                  "unit": "Hz",
+                                  "offset": 1147,
+                                  "length": 4330
+                                },
+                                {
+                                  "name": "Highest",
+                                  "value": 16538,
+                                  "unit": "Hz",
+                                  "offset": 1147,
+                                  "length": 4330
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Last Non-Zero Coefficient",
+                              "offset": 1147,
+                              "length": 4330,
+                              "children": [
+                                {
+                                  "name": "Lowest",
+                                  "value": 732,
+                                  "unit": "Hz",
+                                  "offset": 1147,
+                                  "length": 4330
+                                },
+                                {
+                                  "name": "Most Common",
+                                  "value": 754,
+                                  "unit": "Hz",
+                                  "offset": 1147,
+                                  "length": 4330
+                                },
+                                {
+                                  "name": "Highest",
+                                  "value": 13781,
+                                  "unit": "Hz",
+                                  "offset": 1147,
+                                  "length": 4330
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Non-Zero Coefficients",
+                              "value": 2948,
+                              "unit": "coefficients",
+                              "offset": 1147,
+                              "length": 4330
+                            },
+                            {
+                              "name": "Escape-Coded Coefficients",
+                              "value": "0 coefficients (0.0%)",
+                              "offset": 1147,
+                              "length": 4330
+                            },
+                            {
+                              "name": "Channel Pairs",
+                              "value": 65,
+                              "unit": "elements",
+                              "offset": 1147,
+                              "length": 4330,
+                              "children": [
+                                {
+                                  "name": "Common Window",
+                                  "value": "65 elements (100.0%)",
+                                  "offset": 1147,
+                                  "length": 4330
+                                },
+                                {
+                                  "name": "Mid/Side Masks",
+                                  "value": 65,
+                                  "unit": "elements",
+                                  "offset": 1147,
+                                  "length": 4330,
+                                  "children": [
+                                    {
+                                      "name": "None (0)",
+                                      "value": "64 elements (98.5%)",
+                                      "offset": 1147,
+                                      "length": 4330
+                                    },
+                                    {
+                                      "name": "Complex Prediction (3)",
+                                      "value": "1 element (1.5%)",
+                                      "offset": 1147,
+                                      "length": 4330
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Mid/Side Bands",
+                                  "value": 0,
+                                  "unit": "%",
+                                  "offset": 1147,
+                                  "length": 4330
+                                },
+                                {
+                                  "name": "Complex Prediction Bands",
+                                  "value": 83.3,
+                                  "unit": "%",
+                                  "offset": 1147,
+                                  "length": 4330
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Stereo Coding",
+                              "value": 65,
+                              "unit": "channel pairs",
+                              "offset": 1147,
+                              "length": 4330,
+                              "children": [
+                                {
+                                  "name": "Left/right stereo",
+                                  "value": "64 channel pairs (98.5%)",
+                                  "offset": 1147,
+                                  "length": 4330
+                                },
+                                {
+                                  "name": "Complex prediction",
+                                  "value": "1 channel pair (1.5%)",
+                                  "offset": 1147,
+                                  "length": 4330
+                                }
+                              ]
                             }
                           ]
                         },
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "347 bytes, independent",
+                          "value": "347 bytes, EXT, CPE, independent",
                           "offset": 1147,
                           "length": 347,
                           "children": [
@@ -2543,13 +2899,641 @@
                               "length": 1,
                               "bitOffset": 0,
                               "bitLength": 1
+                            },
+                            {
+                              "name": "EXT",
+                              "value": "audio pre-roll element",
+                              "offset": 1147,
+                              "length": 215,
+                              "bitOffset": 1,
+                              "bitLength": 1714,
+                              "children": [
+                                {
+                                  "name": "IsPresent",
+                                  "value": true,
+                                  "offset": 1147,
+                                  "length": 1,
+                                  "bitOffset": 1,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "UsesDefaultLength",
+                                  "value": false,
+                                  "offset": 1147,
+                                  "length": 1,
+                                  "bitOffset": 2,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Payload Length",
+                                  "value": 213,
+                                  "unit": "bytes",
+                                  "offset": 1147,
+                                  "length": 2,
+                                  "bitOffset": 3,
+                                  "bitLength": 8
+                                },
+                                {
+                                  "name": "Audio Pre-Roll",
+                                  "value": "1 access unit",
+                                  "offset": 1148,
+                                  "length": 213,
+                                  "bitOffset": 3,
+                                  "bitLength": 1700,
+                                  "children": [
+                                    {
+                                      "name": "Configuration Length",
+                                      "value": 15,
+                                      "offset": 1148,
+                                      "length": 2,
+                                      "bitOffset": 3,
+                                      "bitLength": 8
+                                    },
+                                    {
+                                      "name": "Pre-Roll Configuration",
+                                      "value": "44100 Hz, 2 elements",
+                                      "offset": 1149,
+                                      "length": 16,
+                                      "bitOffset": 3,
+                                      "bitLength": 120
+                                    },
+                                    {
+                                      "name": "HasCrossfade",
+                                      "value": false,
+                                      "offset": 1164,
+                                      "length": 1,
+                                      "bitOffset": 3,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Reserved",
+                                      "value": 0,
+                                      "offset": 1164,
+                                      "length": 1,
+                                      "bitOffset": 4,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Pre-Roll Access Units",
+                                      "value": 1,
+                                      "offset": 1164,
+                                      "length": 1,
+                                      "bitOffset": 5,
+                                      "bitLength": 2
+                                    },
+                                    {
+                                      "name": "Pre-Roll Access Unit",
+                                      "value": 194,
+                                      "unit": "bytes",
+                                      "offset": 1164,
+                                      "length": 197,
+                                      "bitOffset": 7,
+                                      "bitLength": 1568,
+                                      "children": [
+                                        {
+                                          "name": "Length",
+                                          "value": 194,
+                                          "unit": "bytes",
+                                          "offset": 1164,
+                                          "length": 3,
+                                          "bitOffset": 7,
+                                          "bitLength": 16
+                                        },
+                                        {
+                                          "name": "IsIndependent",
+                                          "value": true,
+                                          "offset": 1166,
+                                          "length": 1,
+                                          "bitOffset": 7,
+                                          "bitLength": 1
+                                        },
+                                        {
+                                          "name": "EXT",
+                                          "value": "audio pre-roll element, absent",
+                                          "offset": 1167,
+                                          "length": 1,
+                                          "bitOffset": 0,
+                                          "bitLength": 1,
+                                          "children": [
+                                            {
+                                              "name": "IsPresent",
+                                              "value": false,
+                                              "offset": 1167,
+                                              "length": 1,
+                                              "bitOffset": 0,
+                                              "bitLength": 1
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "name": "CPE",
+                                          "value": "channel pair element",
+                                          "offset": 1167,
+                                          "length": 194,
+                                          "bitOffset": 1,
+                                          "bitLength": 1544,
+                                          "children": [
+                                            {
+                                              "name": "Core Mode",
+                                              "value": "0 (FD)",
+                                              "offset": 1167,
+                                              "length": 1,
+                                              "bitOffset": 1,
+                                              "bitLength": 1
+                                            },
+                                            {
+                                              "name": "Core Mode",
+                                              "value": "0 (FD)",
+                                              "offset": 1167,
+                                              "length": 1,
+                                              "bitOffset": 2,
+                                              "bitLength": 1
+                                            },
+                                            {
+                                              "name": "HasTnsActive",
+                                              "value": true,
+                                              "offset": 1167,
+                                              "length": 1,
+                                              "bitOffset": 3,
+                                              "bitLength": 1
+                                            },
+                                            {
+                                              "name": "HasCommonWindow",
+                                              "value": true,
+                                              "offset": 1167,
+                                              "length": 1,
+                                              "bitOffset": 4,
+                                              "bitLength": 1
+                                            },
+                                            {
+                                              "name": "ICS Info",
+                                              "offset": 1167,
+                                              "length": 3,
+                                              "bitOffset": 5,
+                                              "bitLength": 14,
+                                              "children": [
+                                                {
+                                                  "name": "Window Sequence",
+                                                  "value": "Eight Short",
+                                                  "offset": 1167,
+                                                  "length": 1,
+                                                  "bitOffset": 5,
+                                                  "bitLength": 2
+                                                },
+                                                {
+                                                  "name": "Window Shape",
+                                                  "value": "KBD",
+                                                  "offset": 1167,
+                                                  "length": 1,
+                                                  "bitOffset": 7,
+                                                  "bitLength": 1
+                                                },
+                                                {
+                                                  "name": "Max SFB",
+                                                  "value": 12,
+                                                  "offset": 1168,
+                                                  "length": 1,
+                                                  "bitOffset": 0,
+                                                  "bitLength": 4
+                                                },
+                                                {
+                                                  "name": "Scale Factor Grouping",
+                                                  "value": "0x63",
+                                                  "offset": 1168,
+                                                  "length": 2,
+                                                  "bitOffset": 4,
+                                                  "bitLength": 7
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "name": "HasCommonMaxSfb",
+                                              "value": true,
+                                              "offset": 1169,
+                                              "length": 1,
+                                              "bitOffset": 3,
+                                              "bitLength": 1
+                                            },
+                                            {
+                                              "name": "Mid/Side Mask Present",
+                                              "value": "0 (none)",
+                                              "offset": 1169,
+                                              "length": 1,
+                                              "bitOffset": 4,
+                                              "bitLength": 2
+                                            },
+                                            {
+                                              "name": "HasCommonTns",
+                                              "value": true,
+                                              "offset": 1169,
+                                              "length": 1,
+                                              "bitOffset": 6,
+                                              "bitLength": 1
+                                            },
+                                            {
+                                              "name": "HasTnsOnLeftRight",
+                                              "value": true,
+                                              "offset": 1169,
+                                              "length": 1,
+                                              "bitOffset": 7,
+                                              "bitLength": 1
+                                            },
+                                            {
+                                              "name": "TNS Data",
+                                              "value": 2,
+                                              "unit": "filters",
+                                              "offset": 1170,
+                                              "length": 5,
+                                              "bitOffset": 0,
+                                              "bitLength": 36
+                                            },
+                                            {
+                                              "name": "FD Channel Stream",
+                                              "value": "eight short window, max_sfb 12",
+                                              "offset": 1174,
+                                              "length": 97,
+                                              "bitOffset": 4,
+                                              "bitLength": 767,
+                                              "children": [
+                                                {
+                                                  "name": "Global Gain",
+                                                  "value": 68,
+                                                  "offset": 1174,
+                                                  "length": 2,
+                                                  "bitOffset": 4,
+                                                  "bitLength": 8
+                                                },
+                                                {
+                                                  "name": "Noise Level",
+                                                  "value": 7,
+                                                  "offset": 1175,
+                                                  "length": 1,
+                                                  "bitOffset": 4,
+                                                  "bitLength": 3
+                                                },
+                                                {
+                                                  "name": "Noise Offset",
+                                                  "value": 16,
+                                                  "offset": 1175,
+                                                  "length": 2,
+                                                  "bitOffset": 7,
+                                                  "bitLength": 5
+                                                },
+                                                {
+                                                  "name": "Scale Factors",
+                                                  "value": 48,
+                                                  "unit": "bands",
+                                                  "offset": 1176,
+                                                  "length": 23,
+                                                  "bitOffset": 4,
+                                                  "bitLength": 177
+                                                },
+                                                {
+                                                  "name": "Spectral Data",
+                                                  "value": 573,
+                                                  "unit": "bits",
+                                                  "offset": 1198,
+                                                  "length": 73,
+                                                  "bitOffset": 5,
+                                                  "bitLength": 573
+                                                },
+                                                {
+                                                  "name": "HasFacData",
+                                                  "value": false,
+                                                  "offset": 1270,
+                                                  "length": 1,
+                                                  "bitOffset": 2,
+                                                  "bitLength": 1
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "name": "FD Channel Stream",
+                                              "value": "eight short window, max_sfb 12",
+                                              "offset": 1270,
+                                              "length": 91,
+                                              "bitOffset": 3,
+                                              "bitLength": 718,
+                                              "children": [
+                                                {
+                                                  "name": "Global Gain",
+                                                  "value": 68,
+                                                  "offset": 1270,
+                                                  "length": 2,
+                                                  "bitOffset": 3,
+                                                  "bitLength": 8
+                                                },
+                                                {
+                                                  "name": "Noise Level",
+                                                  "value": 7,
+                                                  "offset": 1271,
+                                                  "length": 1,
+                                                  "bitOffset": 3,
+                                                  "bitLength": 3
+                                                },
+                                                {
+                                                  "name": "Noise Offset",
+                                                  "value": 16,
+                                                  "offset": 1271,
+                                                  "length": 2,
+                                                  "bitOffset": 6,
+                                                  "bitLength": 5
+                                                },
+                                                {
+                                                  "name": "Scale Factors",
+                                                  "value": 48,
+                                                  "unit": "bands",
+                                                  "offset": 1272,
+                                                  "length": 21,
+                                                  "bitOffset": 3,
+                                                  "bitLength": 161
+                                                },
+                                                {
+                                                  "name": "Spectral Data",
+                                                  "value": 540,
+                                                  "unit": "bits",
+                                                  "offset": 1292,
+                                                  "length": 68,
+                                                  "bitOffset": 4,
+                                                  "bitLength": 540
+                                                },
+                                                {
+                                                  "name": "HasFacData",
+                                                  "value": false,
+                                                  "offset": 1360,
+                                                  "length": 1,
+                                                  "bitOffset": 0,
+                                                  "bitLength": 1
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "CPE",
+                              "value": "channel pair element",
+                              "offset": 1361,
+                              "length": 133,
+                              "bitOffset": 3,
+                              "bitLength": 1056,
+                              "children": [
+                                {
+                                  "name": "Core Mode",
+                                  "value": "0 (FD)",
+                                  "offset": 1361,
+                                  "length": 1,
+                                  "bitOffset": 3,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Core Mode",
+                                  "value": "0 (FD)",
+                                  "offset": 1361,
+                                  "length": 1,
+                                  "bitOffset": 4,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "HasTnsActive",
+                                  "value": true,
+                                  "offset": 1361,
+                                  "length": 1,
+                                  "bitOffset": 5,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "HasCommonWindow",
+                                  "value": true,
+                                  "offset": 1361,
+                                  "length": 1,
+                                  "bitOffset": 6,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "ICS Info",
+                                  "offset": 1361,
+                                  "length": 2,
+                                  "bitOffset": 7,
+                                  "bitLength": 9,
+                                  "children": [
+                                    {
+                                      "name": "Window Sequence",
+                                      "value": "Long Stop",
+                                      "offset": 1361,
+                                      "length": 2,
+                                      "bitOffset": 7,
+                                      "bitLength": 2
+                                    },
+                                    {
+                                      "name": "Window Shape",
+                                      "value": "KBD",
+                                      "offset": 1362,
+                                      "length": 1,
+                                      "bitOffset": 1,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Max SFB",
+                                      "value": 43,
+                                      "offset": 1362,
+                                      "length": 1,
+                                      "bitOffset": 2,
+                                      "bitLength": 6
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "HasCommonMaxSfb",
+                                  "value": true,
+                                  "offset": 1363,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Mid/Side Mask Present",
+                                  "value": "0 (none)",
+                                  "offset": 1363,
+                                  "length": 1,
+                                  "bitOffset": 1,
+                                  "bitLength": 2
+                                },
+                                {
+                                  "name": "HasCommonTns",
+                                  "value": false,
+                                  "offset": 1363,
+                                  "length": 1,
+                                  "bitOffset": 3,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "HasTnsOnLeftRight",
+                                  "value": true,
+                                  "offset": 1363,
+                                  "length": 1,
+                                  "bitOffset": 4,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "HasTnsInBoth",
+                                  "value": true,
+                                  "offset": 1363,
+                                  "length": 1,
+                                  "bitOffset": 5,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "FD Channel Stream",
+                                  "value": "long stop window, max_sfb 43",
+                                  "offset": 1363,
+                                  "length": 63,
+                                  "bitOffset": 6,
+                                  "bitLength": 492,
+                                  "children": [
+                                    {
+                                      "name": "Global Gain",
+                                      "value": 142,
+                                      "offset": 1363,
+                                      "length": 2,
+                                      "bitOffset": 6,
+                                      "bitLength": 8
+                                    },
+                                    {
+                                      "name": "Noise Level",
+                                      "value": 1,
+                                      "offset": 1364,
+                                      "length": 2,
+                                      "bitOffset": 6,
+                                      "bitLength": 3
+                                    },
+                                    {
+                                      "name": "Noise Offset",
+                                      "value": 16,
+                                      "offset": 1365,
+                                      "length": 1,
+                                      "bitOffset": 1,
+                                      "bitLength": 5
+                                    },
+                                    {
+                                      "name": "Scale Factors",
+                                      "value": 43,
+                                      "unit": "bands",
+                                      "offset": 1365,
+                                      "length": 13,
+                                      "bitOffset": 6,
+                                      "bitLength": 95
+                                    },
+                                    {
+                                      "name": "TNS Data",
+                                      "value": 1,
+                                      "unit": "filters",
+                                      "offset": 1377,
+                                      "length": 4,
+                                      "bitOffset": 5,
+                                      "bitLength": 27
+                                    },
+                                    {
+                                      "name": "Spectral Data",
+                                      "value": 353,
+                                      "unit": "bits",
+                                      "offset": 1381,
+                                      "length": 45,
+                                      "bitOffset": 0,
+                                      "bitLength": 353
+                                    },
+                                    {
+                                      "name": "HasFacData",
+                                      "value": false,
+                                      "offset": 1425,
+                                      "length": 1,
+                                      "bitOffset": 1,
+                                      "bitLength": 1
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "FD Channel Stream",
+                                  "value": "long stop window, max_sfb 43",
+                                  "offset": 1425,
+                                  "length": 69,
+                                  "bitOffset": 2,
+                                  "bitLength": 545,
+                                  "children": [
+                                    {
+                                      "name": "Global Gain",
+                                      "value": 135,
+                                      "offset": 1425,
+                                      "length": 2,
+                                      "bitOffset": 2,
+                                      "bitLength": 8
+                                    },
+                                    {
+                                      "name": "Noise Level",
+                                      "value": 1,
+                                      "offset": 1426,
+                                      "length": 1,
+                                      "bitOffset": 2,
+                                      "bitLength": 3
+                                    },
+                                    {
+                                      "name": "Noise Offset",
+                                      "value": 16,
+                                      "offset": 1426,
+                                      "length": 2,
+                                      "bitOffset": 5,
+                                      "bitLength": 5
+                                    },
+                                    {
+                                      "name": "Scale Factors",
+                                      "value": 43,
+                                      "unit": "bands",
+                                      "offset": 1427,
+                                      "length": 14,
+                                      "bitOffset": 2,
+                                      "bitLength": 110
+                                    },
+                                    {
+                                      "name": "TNS Data",
+                                      "value": 1,
+                                      "unit": "filters",
+                                      "offset": 1441,
+                                      "length": 3,
+                                      "bitOffset": 0,
+                                      "bitLength": 19
+                                    },
+                                    {
+                                      "name": "Spectral Data",
+                                      "value": 399,
+                                      "unit": "bits",
+                                      "offset": 1443,
+                                      "length": 51,
+                                      "bitOffset": 3,
+                                      "bitLength": 399
+                                    },
+                                    {
+                                      "name": "HasFacData",
+                                      "value": false,
+                                      "offset": 1493,
+                                      "length": 1,
+                                      "bitOffset": 2,
+                                      "bitLength": 1
+                                    }
+                                  ]
+                                }
+                              ]
                             }
                           ]
                         },
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "62 bytes, dependent",
+                          "value": "62 bytes, EXT, CPE, dependent",
                           "offset": 1494,
                           "length": 62,
                           "children": [
@@ -2566,7 +3550,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "61 bytes, dependent",
+                          "value": "61 bytes, EXT, CPE, dependent",
                           "offset": 1556,
                           "length": 61,
                           "children": [
@@ -2583,7 +3567,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "60 bytes, dependent",
+                          "value": "60 bytes, EXT, CPE, dependent",
                           "offset": 1617,
                           "length": 60,
                           "children": [
@@ -2600,7 +3584,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "58 bytes, dependent",
+                          "value": "58 bytes, EXT, CPE, dependent",
                           "offset": 1677,
                           "length": 58,
                           "children": [
@@ -2617,7 +3601,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "59 bytes, dependent",
+                          "value": "59 bytes, EXT, CPE, dependent",
                           "offset": 1735,
                           "length": 59,
                           "children": [
@@ -2634,7 +3618,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "55 bytes, dependent",
+                          "value": "55 bytes, EXT, CPE, dependent",
                           "offset": 1794,
                           "length": 55,
                           "children": [
@@ -2651,7 +3635,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "60 bytes, dependent",
+                          "value": "60 bytes, EXT, CPE, dependent",
                           "offset": 1849,
                           "length": 60,
                           "children": [
@@ -2668,7 +3652,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "61 bytes, dependent",
+                          "value": "61 bytes, EXT, CPE, dependent",
                           "offset": 1909,
                           "length": 61,
                           "children": [
@@ -2685,7 +3669,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "62 bytes, dependent",
+                          "value": "62 bytes, EXT, CPE, dependent",
                           "offset": 1970,
                           "length": 62,
                           "children": [
@@ -2702,7 +3686,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "63 bytes, dependent",
+                          "value": "63 bytes, EXT, CPE, dependent",
                           "offset": 2032,
                           "length": 63,
                           "children": [
@@ -2719,7 +3703,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "61 bytes, dependent",
+                          "value": "61 bytes, EXT, CPE, dependent",
                           "offset": 2095,
                           "length": 61,
                           "children": [
@@ -2736,7 +3720,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "62 bytes, dependent",
+                          "value": "62 bytes, EXT, CPE, dependent",
                           "offset": 2156,
                           "length": 62,
                           "children": [
@@ -2753,7 +3737,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "61 bytes, dependent",
+                          "value": "61 bytes, EXT, CPE, dependent",
                           "offset": 2218,
                           "length": 61,
                           "children": [
@@ -2770,7 +3754,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "59 bytes, dependent",
+                          "value": "59 bytes, EXT, CPE, dependent",
                           "offset": 2279,
                           "length": 59,
                           "children": [
@@ -2787,7 +3771,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "60 bytes, dependent",
+                          "value": "60 bytes, EXT, CPE, dependent",
                           "offset": 2338,
                           "length": 60,
                           "children": [
@@ -2804,7 +3788,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "61 bytes, dependent",
+                          "value": "61 bytes, EXT, CPE, dependent",
                           "offset": 2398,
                           "length": 61,
                           "children": [
@@ -2821,7 +3805,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "58 bytes, dependent",
+                          "value": "58 bytes, EXT, CPE, dependent",
                           "offset": 2459,
                           "length": 58,
                           "children": [
@@ -2838,7 +3822,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "60 bytes, dependent",
+                          "value": "60 bytes, EXT, CPE, dependent",
                           "offset": 2517,
                           "length": 60,
                           "children": [
@@ -2855,7 +3839,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "62 bytes, dependent",
+                          "value": "62 bytes, EXT, CPE, dependent",
                           "offset": 2577,
                           "length": 62,
                           "children": [
@@ -2872,7 +3856,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "59 bytes, dependent",
+                          "value": "59 bytes, EXT, CPE, dependent",
                           "offset": 2639,
                           "length": 59,
                           "children": [
@@ -2889,7 +3873,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "58 bytes, dependent",
+                          "value": "58 bytes, EXT, CPE, dependent",
                           "offset": 2698,
                           "length": 58,
                           "children": [
@@ -2906,7 +3890,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "59 bytes, dependent",
+                          "value": "59 bytes, EXT, CPE, dependent",
                           "offset": 2756,
                           "length": 59,
                           "children": [
@@ -2923,7 +3907,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "58 bytes, dependent",
+                          "value": "58 bytes, EXT, CPE, dependent",
                           "offset": 2815,
                           "length": 58,
                           "children": [
@@ -2940,7 +3924,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "58 bytes, dependent",
+                          "value": "58 bytes, EXT, CPE, dependent",
                           "offset": 2873,
                           "length": 58,
                           "children": [
@@ -2957,7 +3941,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "60 bytes, dependent",
+                          "value": "60 bytes, EXT, CPE, dependent",
                           "offset": 2931,
                           "length": 60,
                           "children": [
@@ -2974,7 +3958,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "54 bytes, dependent",
+                          "value": "54 bytes, EXT, CPE, dependent",
                           "offset": 2991,
                           "length": 54,
                           "children": [
@@ -2991,7 +3975,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "62 bytes, dependent",
+                          "value": "62 bytes, EXT, CPE, dependent",
                           "offset": 3045,
                           "length": 62,
                           "children": [
@@ -3008,7 +3992,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "60 bytes, dependent",
+                          "value": "60 bytes, EXT, CPE, dependent",
                           "offset": 3107,
                           "length": 60,
                           "children": [
@@ -3025,7 +4009,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "55 bytes, dependent",
+                          "value": "55 bytes, EXT, CPE, dependent",
                           "offset": 3167,
                           "length": 55,
                           "children": [
@@ -3042,7 +4026,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "57 bytes, dependent",
+                          "value": "57 bytes, EXT, CPE, dependent",
                           "offset": 3222,
                           "length": 57,
                           "children": [
@@ -3059,7 +4043,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "59 bytes, dependent",
+                          "value": "59 bytes, EXT, CPE, dependent",
                           "offset": 3279,
                           "length": 59,
                           "children": [
@@ -3076,7 +4060,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "57 bytes, dependent",
+                          "value": "57 bytes, EXT, CPE, dependent",
                           "offset": 3338,
                           "length": 57,
                           "children": [
@@ -3093,7 +4077,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "55 bytes, dependent",
+                          "value": "55 bytes, EXT, CPE, dependent",
                           "offset": 3395,
                           "length": 55,
                           "children": [
@@ -3110,7 +4094,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "61 bytes, dependent",
+                          "value": "61 bytes, EXT, CPE, dependent",
                           "offset": 3450,
                           "length": 61,
                           "children": [
@@ -3127,7 +4111,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "57 bytes, dependent",
+                          "value": "57 bytes, EXT, CPE, dependent",
                           "offset": 3511,
                           "length": 57,
                           "children": [
@@ -3144,7 +4128,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "56 bytes, dependent",
+                          "value": "56 bytes, EXT, CPE, dependent",
                           "offset": 3568,
                           "length": 56,
                           "children": [
@@ -3161,7 +4145,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "58 bytes, dependent",
+                          "value": "58 bytes, EXT, CPE, dependent",
                           "offset": 3624,
                           "length": 58,
                           "children": [
@@ -3178,7 +4162,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "55 bytes, dependent",
+                          "value": "55 bytes, EXT, CPE, dependent",
                           "offset": 3682,
                           "length": 55,
                           "children": [
@@ -3195,7 +4179,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "58 bytes, dependent",
+                          "value": "58 bytes, EXT, CPE, dependent",
                           "offset": 3737,
                           "length": 58,
                           "children": [
@@ -3212,7 +4196,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "54 bytes, dependent",
+                          "value": "54 bytes, EXT, CPE, dependent",
                           "offset": 3795,
                           "length": 54,
                           "children": [
@@ -3229,7 +4213,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "62 bytes, independent",
+                          "value": "62 bytes, EXT, CPE, independent",
                           "offset": 3849,
                           "length": 62,
                           "children": [
@@ -3240,13 +4224,242 @@
                               "length": 1,
                               "bitOffset": 0,
                               "bitLength": 1
+                            },
+                            {
+                              "name": "EXT",
+                              "value": "audio pre-roll element, absent",
+                              "offset": 3849,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 1,
+                              "children": [
+                                {
+                                  "name": "IsPresent",
+                                  "value": false,
+                                  "offset": 3849,
+                                  "length": 1,
+                                  "bitOffset": 1,
+                                  "bitLength": 1
+                                }
+                              ]
+                            },
+                            {
+                              "name": "CPE",
+                              "value": "channel pair element",
+                              "offset": 3849,
+                              "length": 62,
+                              "bitOffset": 2,
+                              "bitLength": 489,
+                              "children": [
+                                {
+                                  "name": "Core Mode",
+                                  "value": "0 (FD)",
+                                  "offset": 3849,
+                                  "length": 1,
+                                  "bitOffset": 2,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Core Mode",
+                                  "value": "0 (FD)",
+                                  "offset": 3849,
+                                  "length": 1,
+                                  "bitOffset": 3,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "HasTnsActive",
+                                  "value": false,
+                                  "offset": 3849,
+                                  "length": 1,
+                                  "bitOffset": 4,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "HasCommonWindow",
+                                  "value": true,
+                                  "offset": 3849,
+                                  "length": 1,
+                                  "bitOffset": 5,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "ICS Info",
+                                  "offset": 3849,
+                                  "length": 2,
+                                  "bitOffset": 6,
+                                  "bitLength": 9,
+                                  "children": [
+                                    {
+                                      "name": "Window Sequence",
+                                      "value": "Only Long",
+                                      "offset": 3849,
+                                      "length": 1,
+                                      "bitOffset": 6,
+                                      "bitLength": 2
+                                    },
+                                    {
+                                      "name": "Window Shape",
+                                      "value": "KBD",
+                                      "offset": 3850,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Max SFB",
+                                      "value": 36,
+                                      "offset": 3850,
+                                      "length": 1,
+                                      "bitOffset": 1,
+                                      "bitLength": 6
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "HasCommonMaxSfb",
+                                  "value": true,
+                                  "offset": 3850,
+                                  "length": 1,
+                                  "bitOffset": 7,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Mid/Side Mask Present",
+                                  "value": "0 (none)",
+                                  "offset": 3851,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 2
+                                },
+                                {
+                                  "name": "FD Channel Stream",
+                                  "value": "only long window, max_sfb 36",
+                                  "offset": 3851,
+                                  "length": 33,
+                                  "bitOffset": 2,
+                                  "bitLength": 258,
+                                  "children": [
+                                    {
+                                      "name": "Global Gain",
+                                      "value": 129,
+                                      "offset": 3851,
+                                      "length": 2,
+                                      "bitOffset": 2,
+                                      "bitLength": 8
+                                    },
+                                    {
+                                      "name": "Noise Level",
+                                      "value": 1,
+                                      "offset": 3852,
+                                      "length": 1,
+                                      "bitOffset": 2,
+                                      "bitLength": 3
+                                    },
+                                    {
+                                      "name": "Noise Offset",
+                                      "value": 16,
+                                      "offset": 3852,
+                                      "length": 2,
+                                      "bitOffset": 5,
+                                      "bitLength": 5
+                                    },
+                                    {
+                                      "name": "Scale Factors",
+                                      "value": 36,
+                                      "unit": "bands",
+                                      "offset": 3853,
+                                      "length": 11,
+                                      "bitOffset": 2,
+                                      "bitLength": 81
+                                    },
+                                    {
+                                      "name": "Spectral Data",
+                                      "value": 160,
+                                      "unit": "bits",
+                                      "offset": 3863,
+                                      "length": 21,
+                                      "bitOffset": 3,
+                                      "bitLength": 160
+                                    },
+                                    {
+                                      "name": "HasFacData",
+                                      "value": false,
+                                      "offset": 3883,
+                                      "length": 1,
+                                      "bitOffset": 3,
+                                      "bitLength": 1
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "FD Channel Stream",
+                                  "value": "only long window, max_sfb 36",
+                                  "offset": 3883,
+                                  "length": 28,
+                                  "bitOffset": 4,
+                                  "bitLength": 215,
+                                  "children": [
+                                    {
+                                      "name": "Global Gain",
+                                      "value": 131,
+                                      "offset": 3883,
+                                      "length": 2,
+                                      "bitOffset": 4,
+                                      "bitLength": 8
+                                    },
+                                    {
+                                      "name": "Noise Level",
+                                      "value": 1,
+                                      "offset": 3884,
+                                      "length": 1,
+                                      "bitOffset": 4,
+                                      "bitLength": 3
+                                    },
+                                    {
+                                      "name": "Noise Offset",
+                                      "value": 16,
+                                      "offset": 3884,
+                                      "length": 2,
+                                      "bitOffset": 7,
+                                      "bitLength": 5
+                                    },
+                                    {
+                                      "name": "Scale Factors",
+                                      "value": 36,
+                                      "unit": "bands",
+                                      "offset": 3885,
+                                      "length": 10,
+                                      "bitOffset": 4,
+                                      "bitLength": 72
+                                    },
+                                    {
+                                      "name": "Spectral Data",
+                                      "value": 126,
+                                      "unit": "bits",
+                                      "offset": 3894,
+                                      "length": 17,
+                                      "bitOffset": 4,
+                                      "bitLength": 126
+                                    },
+                                    {
+                                      "name": "HasFacData",
+                                      "value": false,
+                                      "offset": 3910,
+                                      "length": 1,
+                                      "bitOffset": 2,
+                                      "bitLength": 1
+                                    }
+                                  ]
+                                }
+                              ]
                             }
                           ]
                         },
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "65 bytes, independent",
+                          "value": "65 bytes, EXT, CPE, independent",
                           "offset": 3911,
                           "length": 65,
                           "children": [
@@ -3257,13 +4470,242 @@
                               "length": 1,
                               "bitOffset": 0,
                               "bitLength": 1
+                            },
+                            {
+                              "name": "EXT",
+                              "value": "audio pre-roll element, absent",
+                              "offset": 3911,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 1,
+                              "children": [
+                                {
+                                  "name": "IsPresent",
+                                  "value": false,
+                                  "offset": 3911,
+                                  "length": 1,
+                                  "bitOffset": 1,
+                                  "bitLength": 1
+                                }
+                              ]
+                            },
+                            {
+                              "name": "CPE",
+                              "value": "channel pair element",
+                              "offset": 3911,
+                              "length": 65,
+                              "bitOffset": 2,
+                              "bitLength": 516,
+                              "children": [
+                                {
+                                  "name": "Core Mode",
+                                  "value": "0 (FD)",
+                                  "offset": 3911,
+                                  "length": 1,
+                                  "bitOffset": 2,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Core Mode",
+                                  "value": "0 (FD)",
+                                  "offset": 3911,
+                                  "length": 1,
+                                  "bitOffset": 3,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "HasTnsActive",
+                                  "value": false,
+                                  "offset": 3911,
+                                  "length": 1,
+                                  "bitOffset": 4,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "HasCommonWindow",
+                                  "value": true,
+                                  "offset": 3911,
+                                  "length": 1,
+                                  "bitOffset": 5,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "ICS Info",
+                                  "offset": 3911,
+                                  "length": 2,
+                                  "bitOffset": 6,
+                                  "bitLength": 9,
+                                  "children": [
+                                    {
+                                      "name": "Window Sequence",
+                                      "value": "Only Long",
+                                      "offset": 3911,
+                                      "length": 1,
+                                      "bitOffset": 6,
+                                      "bitLength": 2
+                                    },
+                                    {
+                                      "name": "Window Shape",
+                                      "value": "KBD",
+                                      "offset": 3912,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Max SFB",
+                                      "value": 36,
+                                      "offset": 3912,
+                                      "length": 1,
+                                      "bitOffset": 1,
+                                      "bitLength": 6
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "HasCommonMaxSfb",
+                                  "value": true,
+                                  "offset": 3912,
+                                  "length": 1,
+                                  "bitOffset": 7,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Mid/Side Mask Present",
+                                  "value": "0 (none)",
+                                  "offset": 3913,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 2
+                                },
+                                {
+                                  "name": "FD Channel Stream",
+                                  "value": "only long window, max_sfb 36",
+                                  "offset": 3913,
+                                  "length": 31,
+                                  "bitOffset": 2,
+                                  "bitLength": 244,
+                                  "children": [
+                                    {
+                                      "name": "Global Gain",
+                                      "value": 128,
+                                      "offset": 3913,
+                                      "length": 2,
+                                      "bitOffset": 2,
+                                      "bitLength": 8
+                                    },
+                                    {
+                                      "name": "Noise Level",
+                                      "value": 1,
+                                      "offset": 3914,
+                                      "length": 1,
+                                      "bitOffset": 2,
+                                      "bitLength": 3
+                                    },
+                                    {
+                                      "name": "Noise Offset",
+                                      "value": 16,
+                                      "offset": 3914,
+                                      "length": 2,
+                                      "bitOffset": 5,
+                                      "bitLength": 5
+                                    },
+                                    {
+                                      "name": "Scale Factors",
+                                      "value": 36,
+                                      "unit": "bands",
+                                      "offset": 3915,
+                                      "length": 11,
+                                      "bitOffset": 2,
+                                      "bitLength": 81
+                                    },
+                                    {
+                                      "name": "Spectral Data",
+                                      "value": 146,
+                                      "unit": "bits",
+                                      "offset": 3925,
+                                      "length": 19,
+                                      "bitOffset": 3,
+                                      "bitLength": 146
+                                    },
+                                    {
+                                      "name": "HasFacData",
+                                      "value": false,
+                                      "offset": 3943,
+                                      "length": 1,
+                                      "bitOffset": 5,
+                                      "bitLength": 1
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "FD Channel Stream",
+                                  "value": "only long window, max_sfb 36",
+                                  "offset": 3943,
+                                  "length": 33,
+                                  "bitOffset": 6,
+                                  "bitLength": 256,
+                                  "children": [
+                                    {
+                                      "name": "Global Gain",
+                                      "value": 126,
+                                      "offset": 3943,
+                                      "length": 2,
+                                      "bitOffset": 6,
+                                      "bitLength": 8
+                                    },
+                                    {
+                                      "name": "Noise Level",
+                                      "value": 1,
+                                      "offset": 3944,
+                                      "length": 2,
+                                      "bitOffset": 6,
+                                      "bitLength": 3
+                                    },
+                                    {
+                                      "name": "Noise Offset",
+                                      "value": 16,
+                                      "offset": 3945,
+                                      "length": 1,
+                                      "bitOffset": 1,
+                                      "bitLength": 5
+                                    },
+                                    {
+                                      "name": "Scale Factors",
+                                      "value": 36,
+                                      "unit": "bands",
+                                      "offset": 3945,
+                                      "length": 12,
+                                      "bitOffset": 6,
+                                      "bitLength": 85
+                                    },
+                                    {
+                                      "name": "Spectral Data",
+                                      "value": 154,
+                                      "unit": "bits",
+                                      "offset": 3956,
+                                      "length": 20,
+                                      "bitOffset": 3,
+                                      "bitLength": 154
+                                    },
+                                    {
+                                      "name": "HasFacData",
+                                      "value": false,
+                                      "offset": 3975,
+                                      "length": 1,
+                                      "bitOffset": 5,
+                                      "bitLength": 1
+                                    }
+                                  ]
+                                }
+                              ]
                             }
                           ]
                         },
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "58 bytes, dependent",
+                          "value": "58 bytes, EXT, CPE, dependent",
                           "offset": 3976,
                           "length": 58,
                           "children": [
@@ -3280,7 +4722,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "57 bytes, dependent",
+                          "value": "57 bytes, EXT, CPE, dependent",
                           "offset": 4034,
                           "length": 57,
                           "children": [
@@ -3297,7 +4739,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "59 bytes, dependent",
+                          "value": "59 bytes, EXT, CPE, dependent",
                           "offset": 4091,
                           "length": 59,
                           "children": [
@@ -3314,7 +4756,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "57 bytes, dependent",
+                          "value": "57 bytes, EXT, CPE, dependent",
                           "offset": 4150,
                           "length": 57,
                           "children": [
@@ -3331,7 +4773,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "54 bytes, dependent",
+                          "value": "54 bytes, EXT, CPE, dependent",
                           "offset": 4207,
                           "length": 54,
                           "children": [
@@ -3348,7 +4790,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "61 bytes, dependent",
+                          "value": "61 bytes, EXT, CPE, dependent",
                           "offset": 4261,
                           "length": 61,
                           "children": [
@@ -3365,7 +4807,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "53 bytes, dependent",
+                          "value": "53 bytes, EXT, CPE, dependent",
                           "offset": 4322,
                           "length": 53,
                           "children": [
@@ -3382,7 +4824,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "56 bytes, dependent",
+                          "value": "56 bytes, EXT, CPE, dependent",
                           "offset": 4375,
                           "length": 56,
                           "children": [
@@ -3399,7 +4841,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "58 bytes, dependent",
+                          "value": "58 bytes, EXT, CPE, dependent",
                           "offset": 4431,
                           "length": 58,
                           "children": [
@@ -3416,7 +4858,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "55 bytes, dependent",
+                          "value": "55 bytes, EXT, CPE, dependent",
                           "offset": 4489,
                           "length": 55,
                           "children": [
@@ -3433,7 +4875,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "57 bytes, dependent",
+                          "value": "57 bytes, EXT, CPE, dependent",
                           "offset": 4544,
                           "length": 57,
                           "children": [
@@ -3450,7 +4892,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "58 bytes, dependent",
+                          "value": "58 bytes, EXT, CPE, dependent",
                           "offset": 4601,
                           "length": 58,
                           "children": [
@@ -3467,7 +4909,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "60 bytes, dependent",
+                          "value": "60 bytes, EXT, CPE, dependent",
                           "offset": 4659,
                           "length": 60,
                           "children": [
@@ -3484,7 +4926,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "59 bytes, dependent",
+                          "value": "59 bytes, EXT, CPE, dependent",
                           "offset": 4719,
                           "length": 59,
                           "children": [
@@ -3501,7 +4943,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "61 bytes, dependent",
+                          "value": "61 bytes, EXT, CPE, dependent",
                           "offset": 4778,
                           "length": 61,
                           "children": [
@@ -3518,7 +4960,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "55 bytes, dependent",
+                          "value": "55 bytes, EXT, CPE, dependent",
                           "offset": 4839,
                           "length": 55,
                           "children": [
@@ -3535,7 +4977,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "60 bytes, dependent",
+                          "value": "60 bytes, EXT, CPE, dependent",
                           "offset": 4894,
                           "length": 60,
                           "children": [
@@ -3552,7 +4994,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "58 bytes, dependent",
+                          "value": "58 bytes, EXT, CPE, dependent",
                           "offset": 4954,
                           "length": 58,
                           "children": [
@@ -3569,7 +5011,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "55 bytes, dependent",
+                          "value": "55 bytes, EXT, CPE, dependent",
                           "offset": 5012,
                           "length": 55,
                           "children": [
@@ -3586,7 +5028,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "59 bytes, dependent",
+                          "value": "59 bytes, EXT, CPE, dependent",
                           "offset": 5067,
                           "length": 59,
                           "children": [
@@ -3603,7 +5045,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "112 bytes, dependent",
+                          "value": "112 bytes, EXT, CPE, dependent",
                           "offset": 5126,
                           "length": 112,
                           "children": [
@@ -3620,7 +5062,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "239 bytes, dependent",
+                          "value": "239 bytes, EXT, CPE, dependent",
                           "offset": 5238,
                           "length": 239,
                           "children": [
@@ -3829,34 +5271,959 @@
               23,
               24
             ]
+          },
+          {
+            "name": "Complex Prediction Bands",
+            "unit": "%",
+            "axis": "frameOffset",
+            "quantity": "Complex Prediction Bands",
+            "x": [
+              5238
+            ],
+            "values": [
+              83.3
+            ]
+          },
+          {
+            "name": "Mid/Side Bands",
+            "unit": "%",
+            "axis": "frameOffset",
+            "concept": "stereoCoding",
+            "quantity": "Mid/Side Bands",
+            "x": [
+              1147,
+              1494,
+              1556,
+              1617,
+              1677,
+              1735,
+              1794,
+              1849,
+              1909,
+              1970,
+              2032,
+              2095,
+              2156,
+              2218,
+              2279,
+              2338,
+              2398,
+              2459,
+              2517,
+              2577,
+              2639,
+              2698,
+              2756,
+              2815,
+              2873,
+              2931,
+              2991,
+              3045,
+              3107,
+              3167,
+              3222,
+              3279,
+              3338,
+              3395,
+              3450,
+              3511,
+              3568,
+              3624,
+              3682,
+              3737,
+              3795,
+              3849,
+              3911,
+              3976,
+              4034,
+              4091,
+              4150,
+              4207,
+              4261,
+              4322,
+              4375,
+              4431,
+              4489,
+              4544,
+              4601,
+              4659,
+              4719,
+              4778,
+              4839,
+              4894,
+              4954,
+              5012,
+              5067,
+              5126,
+              5238
+            ],
+            "values": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "name": "Coded Bandwidth",
+            "unit": "Hz",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Coded Bandwidth",
+            "x": [
+              1147,
+              1494,
+              1556,
+              1617,
+              1677,
+              1735,
+              1794,
+              1849,
+              1909,
+              1970,
+              2032,
+              2095,
+              2156,
+              2218,
+              2279,
+              2338,
+              2398,
+              2459,
+              2517,
+              2577,
+              2639,
+              2698,
+              2756,
+              2815,
+              2873,
+              2931,
+              2991,
+              3045,
+              3107,
+              3167,
+              3222,
+              3279,
+              3338,
+              3395,
+              3450,
+              3511,
+              3568,
+              3624,
+              3682,
+              3737,
+              3795,
+              3849,
+              3911,
+              3976,
+              4034,
+              4091,
+              4150,
+              4207,
+              4261,
+              4322,
+              4375,
+              4431,
+              4489,
+              4544,
+              4601,
+              4659,
+              4719,
+              4778,
+              4839,
+              4894,
+              4954,
+              5012,
+              5067,
+              5126,
+              5238
+            ],
+            "values": [
+              16538,
+              11714,
+              11714,
+              11714,
+              11714,
+              11714,
+              11714,
+              11714,
+              11714,
+              11714,
+              11714,
+              11714,
+              11714,
+              11714,
+              11714,
+              11714,
+              11714,
+              11714,
+              11714,
+              11714,
+              11714,
+              11714,
+              11714,
+              11714,
+              11714,
+              11714,
+              11714,
+              11714,
+              11714,
+              11714,
+              11714,
+              11714,
+              11714,
+              11714,
+              11714,
+              11714,
+              11714,
+              11714,
+              11714,
+              11714,
+              11714,
+              11714,
+              11714,
+              11714,
+              11714,
+              11714,
+              11714,
+              11714,
+              11714,
+              11714,
+              11714,
+              11714,
+              11714,
+              11714,
+              11714,
+              11714,
+              11714,
+              11714,
+              11714,
+              11714,
+              11714,
+              11714,
+              11714,
+              11714,
+              16538
+            ]
+          },
+          {
+            "name": "Coded Bandwidth Over Time",
+            "unit": "Hz",
+            "axis": "seconds",
+            "concept": "codedBandwidth",
+            "quantity": "Coded Bandwidth",
+            "x": [
+              0,
+              1
+            ],
+            "values": [
+              16538,
+              16538
+            ]
+          },
+          {
+            "name": "Last Non-Zero Coefficient",
+            "unit": "Hz",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Last Non-Zero Coefficient",
+            "x": [
+              1147,
+              1494,
+              1556,
+              1617,
+              1677,
+              1735,
+              1794,
+              1849,
+              1909,
+              1970,
+              2032,
+              2095,
+              2156,
+              2218,
+              2279,
+              2338,
+              2398,
+              2459,
+              2517,
+              2577,
+              2639,
+              2698,
+              2756,
+              2815,
+              2873,
+              2931,
+              2991,
+              3045,
+              3107,
+              3167,
+              3222,
+              3279,
+              3338,
+              3395,
+              3450,
+              3511,
+              3568,
+              3624,
+              3682,
+              3737,
+              3795,
+              3849,
+              3911,
+              3976,
+              4034,
+              4091,
+              4150,
+              4207,
+              4261,
+              4322,
+              4375,
+              4431,
+              4489,
+              4544,
+              4601,
+              4659,
+              4719,
+              4778,
+              4839,
+              4894,
+              4954,
+              5012,
+              5067,
+              5126,
+              5238
+            ],
+            "values": [
+              1637,
+              754,
+              797,
+              818,
+              754,
+              754,
+              754,
+              754,
+              754,
+              797,
+              818,
+              797,
+              754,
+              754,
+              775,
+              754,
+              754,
+              754,
+              754,
+              818,
+              754,
+              754,
+              754,
+              754,
+              754,
+              797,
+              754,
+              754,
+              754,
+              754,
+              754,
+              754,
+              754,
+              754,
+              732,
+              754,
+              754,
+              754,
+              754,
+              754,
+              754,
+              797,
+              754,
+              754,
+              754,
+              754,
+              754,
+              754,
+              797,
+              754,
+              754,
+              754,
+              754,
+              754,
+              732,
+              754,
+              754,
+              754,
+              754,
+              754,
+              754,
+              754,
+              754,
+              1400,
+              13781
+            ]
+          },
+          {
+            "name": "Last Non-Zero Coefficient Over Time",
+            "unit": "Hz",
+            "axis": "seconds",
+            "concept": "codedBandwidth",
+            "quantity": "Last Non-Zero Coefficient",
+            "x": [
+              0,
+              1
+            ],
+            "values": [
+              1637,
+              13781
+            ]
+          },
+          {
+            "name": "Escape-Coded Coefficients",
+            "unit": "%",
+            "axis": "frameOffset",
+            "quantity": "Escape-Coded Coefficients",
+            "x": [
+              1147,
+              1494,
+              1556,
+              1617,
+              1677,
+              1735,
+              1794,
+              1849,
+              1909,
+              1970,
+              2032,
+              2095,
+              2156,
+              2218,
+              2279,
+              2338,
+              2398,
+              2459,
+              2517,
+              2577,
+              2639,
+              2698,
+              2756,
+              2815,
+              2873,
+              2931,
+              2991,
+              3045,
+              3107,
+              3167,
+              3222,
+              3279,
+              3338,
+              3395,
+              3450,
+              3511,
+              3568,
+              3624,
+              3682,
+              3737,
+              3795,
+              3849,
+              3911,
+              3976,
+              4034,
+              4091,
+              4150,
+              4207,
+              4261,
+              4322,
+              4375,
+              4431,
+              4489,
+              4544,
+              4601,
+              4659,
+              4719,
+              4778,
+              4839,
+              4894,
+              4954,
+              5012,
+              5067,
+              5126,
+              5238
+            ],
+            "values": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "categorySeries": [
+          {
+            "name": "Block Usage",
+            "concept": "blockSwitching",
+            "valueLabel": "channel stream",
+            "categories": [
+              {
+                "name": "Only Long",
+                "count": 124
+              },
+              {
+                "name": "Long Start",
+                "count": 2
+              },
+              {
+                "name": "Eight Short",
+                "count": 2
+              },
+              {
+                "name": "Long Stop",
+                "count": 2
+              }
+            ],
+            "total": 130,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                2,
+                65
+              ]
+            ],
+            "runs": [
+              [
+                3,
+                2
+              ],
+              [
+                0,
+                124
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                2
+              ]
+            ],
+            "seconds": [
+              0,
+              44
+            ]
+          },
+          {
+            "name": "Block Sizes",
+            "concept": "blockSwitching",
+            "valueLabel": "channel stream",
+            "categories": [
+              {
+                "name": "Long, start and stop",
+                "count": 128
+              },
+              {
+                "name": "Short",
+                "count": 2
+              }
+            ],
+            "total": 130,
+            "xSeries": "Bitrate",
+            "groupOf": "Block Usage",
+            "map": [
+              0,
+              0,
+              1,
+              0
+            ],
+            "seconds": [
+              0,
+              44
+            ]
+          },
+          {
+            "name": "Stereo Coding",
+            "concept": "stereoCoding",
+            "valueLabel": "channel pair",
+            "categories": [
+              {
+                "name": "Left/right stereo",
+                "count": 64
+              },
+              {
+                "name": "Mid/side stereo",
+                "count": 0
+              },
+              {
+                "name": "Complex prediction",
+                "count": 1
+              },
+              {
+                "name": "MPEG Surround 2-1-2",
+                "count": 0
+              }
+            ],
+            "total": 65,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                65
+              ]
+            ],
+            "runs": [
+              [
+                0,
+                64
+              ],
+              [
+                2,
+                1
+              ]
+            ],
+            "seconds": [
+              0,
+              44
+            ]
+          },
+          {
+            "name": "Window Shapes",
+            "valueLabel": "channel stream",
+            "categories": [
+              {
+                "name": "Sine",
+                "count": 0
+              },
+              {
+                "name": "KBD",
+                "count": 130
+              }
+            ],
+            "total": 130,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                2,
+                65
+              ]
+            ],
+            "runs": [
+              [
+                1,
+                130
+              ]
+            ],
+            "seconds": [
+              0,
+              44
+            ]
+          },
+          {
+            "name": "TNS",
+            "valueLabel": "channel stream",
+            "categories": [
+              {
+                "name": "With TNS",
+                "count": 5
+              },
+              {
+                "name": "Without TNS",
+                "count": 125
+              }
+            ],
+            "total": 130,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                2,
+                65
+              ]
+            ],
+            "runs": [
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                125
+              ],
+              [
+                0,
+                3
+              ]
+            ],
+            "seconds": [
+              0,
+              44
+            ]
+          },
+          {
+            "name": "Core Modes",
+            "valueLabel": "channel stream",
+            "categories": [
+              {
+                "name": "Frequency domain",
+                "count": 130
+              },
+              {
+                "name": "Linear prediction domain",
+                "count": 0
+              }
+            ],
+            "total": 130,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                2,
+                65
+              ]
+            ],
+            "runs": [
+              [
+                0,
+                130
+              ]
+            ],
+            "seconds": [
+              0,
+              44
+            ]
+          },
+          {
+            "name": "Noise Filling",
+            "valueLabel": "channel stream",
+            "categories": [
+              {
+                "name": "With noise filling",
+                "count": 130
+              },
+              {
+                "name": "Without noise filling",
+                "count": 0
+              }
+            ],
+            "total": 130,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                2,
+                65
+              ]
+            ],
+            "runs": [
+              [
+                0,
+                130
+              ]
+            ],
+            "seconds": [
+              0,
+              44
+            ]
+          },
+          {
+            "name": "Pre-Roll Access Units",
+            "valueLabel": "access unit",
+            "categories": [
+              {
+                "name": "With pre-roll",
+                "count": 1
+              },
+              {
+                "name": "Without pre-roll",
+                "count": 64
+              }
+            ],
+            "total": 65,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                65
+              ]
+            ],
+            "runs": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                64
+              ]
+            ],
+            "seconds": [
+              0,
+              44
+            ]
+          },
+          {
+            "name": "Independent Access Units",
+            "valueLabel": "access unit",
+            "categories": [
+              {
+                "name": "Independent",
+                "count": 3
+              },
+              {
+                "name": "Dependent",
+                "count": 62
+              }
+            ],
+            "total": 65,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                65
+              ]
+            ],
+            "runs": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                40
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                22
+              ]
+            ],
+            "seconds": [
+              0,
+              44
+            ]
           }
         ]
       }
     ],
-    "findings": [
-      {
-        "severity": "Info",
-        "code": "aac.usac-frames-not-analyzed",
-        "message": "USAC access units are read only up to their usacIndependencyFlag; their coding is not analyzed yet.",
-        "offset": 571,
-        "length": 17,
-        "path": [
-          0,
-          1,
-          4,
-          4,
-          4,
-          4,
-          3,
-          5,
-          12,
-          4,
-          4,
-          7,
-          2
-        ],
-        "count": 1
-      }
-    ]
+    "findings": []
   }
 ]

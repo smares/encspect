@@ -19,9 +19,9 @@ sys.path.insert(0, str(HERE))
 
 # name: (options, channels)
 CASES = {
-    "xaac-fd-1024": (["-usac:1", "-ccfl_idx:1", "-br:64000", "-nf:1", "-tns:1", "-cmpx_pred:1"], 2),
-    "xaac-fd-768": (["-usac:1", "-ccfl_idx:0", "-br:64000", "-nf:1", "-tns:1"], 2),
-    "xaac-fd-mono": (["-usac:1", "-ccfl_idx:1", "-br:32000", "-nf:1", "-tns:1"], 1),
+    "xaac-fd-1024": (["-usac:1", "-ccfl_idx:1", "-esbr:0", "-br:64000", "-nf:1", "-tns:1", "-cmpx_pred:1"], 2),
+    "xaac-fd-768": (["-usac:1", "-ccfl_idx:0", "-esbr:0", "-br:64000", "-nf:1", "-tns:1"], 2),
+    "xaac-fd-mono": (["-usac:1", "-ccfl_idx:1", "-esbr:0", "-br:32000", "-nf:1", "-tns:1"], 1),
     "xaac-esbr-2-1": (["-usac:1", "-ccfl_idx:3", "-br:48000", "-nf:1", "-pvc_enc:1", "-harmonic_sbr:1", "-inter_tes_enc:1"], 2),
     "xaac-esbr-8-3": (["-usac:1", "-ccfl_idx:2", "-br:48000", "-nf:1", "-harmonic_sbr:1"], 2),
     "xaac-esbr-4-1": (["-usac:1", "-ccfl_idx:4", "-br:32000", "-nf:1", "-harmonic_sbr:1"], 2),
@@ -44,10 +44,10 @@ def descriptor(tag, payload):
     return bytes([tag, 0x80, 0x80, 0x80, len(payload)]) + payload
 
 
-def mp4(config, units, rate, frame):
+def mp4(config, units, rate, frame, channels):
     """A one-track MP4 file of the access units: ftyp, moov with the sample tables and mdat."""
     esds = full(b"esds", 0, 0, descriptor(3, struct.pack(">HB", 1, 0) + descriptor(4, bytes([0x40, 0x15, 0, 0, 0]) + struct.pack(">II", 0, 0) + descriptor(5, config)) + descriptor(6, b"\x02")))
-    mp4a = box(b"mp4a", bytes(6) + struct.pack(">HHHHHHHHH", 1, 0, 0, 0, 0, 2, 16, 0, 0) + struct.pack(">I", rate << 16) + esds)
+    mp4a = box(b"mp4a", bytes(6) + struct.pack(">HHHHHHHHH", 1, 0, 0, 0, 0, channels, 16, 0, 0) + struct.pack(">I", rate << 16) + esds)
     stsd = full(b"stsd", 0, 0, struct.pack(">I", 1) + mp4a)
     stts = full(b"stts", 0, 0, struct.pack(">III", 1, len(units), frame))
     stsc = full(b"stsc", 0, 0, struct.pack(">IIII", 1, 1, len(units), 1))
@@ -117,7 +117,7 @@ def main():
             index = (config[1] >> 4) if False else None
             rate = 48000
             frame = 1024 if "-ccfl_idx:1" in options else 768 if "-ccfl_idx:0" in options else 2048 if "-ccfl_idx:3" in options or "-ccfl_idx:2" in options else 4096
-            (out / f"{name}.m4a").write_bytes(mp4(config, units, rate, frame))
+            (out / f"{name}.m4a").write_bytes(mp4(config, units, rate, frame, channels))
             print(f"{name}: {len(units)} access units, {sum(len(u) for u in units)} bytes")
 
 

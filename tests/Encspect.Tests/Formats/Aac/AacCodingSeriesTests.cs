@@ -17,8 +17,9 @@ public class AacCodingSeriesTests
     [MemberData(nameof(Names))]
     public void The_values_of_every_unit_equal_what_its_nodes_state(string name)
     {
+        // USAC's units have their own nodes (UsacCodingSeriesTests).
         Report report = Fixtures.AnalyzeMpeg(name);
-        foreach (StreamInfo stream in report.Streams.Where(s => s.CategorySeries.Any(c => c.Name == "Block Usage" && c.ValuesPerUnit == 0)))
+        foreach (StreamInfo stream in report.Streams.Where(s => !s.Codec.StartsWith("xHE-AAC", StringComparison.Ordinal) && s.CategorySeries.Any(c => c.Name == "Block Usage" && c.ValuesPerUnit == 0)))
         {
             CategorySeries windows = Series(stream, "Block Usage")!;
             Unit[] units = Units(stream, windows);

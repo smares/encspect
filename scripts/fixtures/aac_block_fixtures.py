@@ -1476,10 +1476,10 @@ def rate_fixtures():
     config = bits.align().bytes()
     out.append(("mp4",) + mp4_only(
         "usac-reserved-rate", "xHE-AAC whose UsacConfig states usacSamplingFrequencyIndex 13, which ISO/IEC 23003-3 reserves: the sample rate is unknown.",
-        config, 48000, 1, [bytes([0x80, 0, 0, 0])] * 10, [1024] * 10,
+        config, 48000, 1, [bytes([0x80, 0, 0x01])] * 10, [1024] * 10,
         [{**stream("xHE-AAC (USAC)", 0, 1, "Mono", 10 * 1024, vbr=True)}],
         {asc_path + "/UsacConfig/Sample Rate": "13 (reserved)"},
-        [["aac.reserved-sample-rate", "usacSamplingFrequencyIndex 13 is reserved"], ["aac.usac-frames-not-analyzed", "usacIndependencyFlag"]],
+        [["aac.reserved-sample-rate", "usacSamplingFrequencyIndex 13 is reserved"]],
         {"ffprobe": False, "mp4box": True, "mp4box_samples": True, "faad": None,
          "skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                   "faad": "faad2 2.11 does not read USAC configurations (it fails to open the file)."}}))

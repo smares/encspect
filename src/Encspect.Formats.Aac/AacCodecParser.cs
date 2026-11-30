@@ -511,9 +511,10 @@ public sealed class AacCodecParser : ICodecParser
                         Node trailing = TrailingNode(where, result.End, packet.Length);
                         long offset = unit.Offset;
                         int count = packet.Length - (result.End / 8);
+                        string after = _config is { IsUsac: true } ? "the last element of their unit" : "the END element of their raw data block";
                         _findings.Add(Severity.Warning, "aac.unit-trailing-bytes", trailing, n => n == 1
-                            ? $"The access unit at 0x{offset:X} holds {Counts.Of(count, "byte", "bytes")} after the END element of its raw data block."
-                            : $"{n} access units hold bytes after the END element of their raw data block, first the one at 0x{offset:X}.");
+                            ? $"The access unit at 0x{offset:X} holds {Counts.Of(count, "byte", "bytes")} after {after.Replace("their", "its")}."
+                            : $"{n} access units hold bytes after {after}, first the one at 0x{offset:X}.");
                     }
                 }
             }
