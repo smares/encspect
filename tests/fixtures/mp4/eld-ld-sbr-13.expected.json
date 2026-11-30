@@ -1,5 +1,5 @@
 {
- "description": "AAC ELD, channel configuration 13, with low-delay SBR: no sbr_header (fdk-aac and MediaInfo read none for this configuration), then an ELD extension of one byte, the terminator and epConfig 0.",
+ "description": "AAC ELD, channel configuration 13, with low-delay SBR: no sbr_header (fdk-aac and MediaInfo read none for this configuration), then an ELD extension of one byte, the terminator and epConfig 0. The access units are one byte long, so no block holds an element: each is lost.",
  "length": 708,
  "format": "MP4",
  "boxes": [
@@ -147,7 +147,8 @@
     "bottom front right"
    ],
    "samples": 10240,
-   "is_vbr": true
+   "is_vbr": true,
+   "lost_samples": 0
   }
  ],
  "units": [

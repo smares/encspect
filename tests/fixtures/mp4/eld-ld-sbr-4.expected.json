@@ -1,5 +1,5 @@
 {
- "description": "AAC ELD, channel configuration 4, with low-delay SBR: 3 sbr_headers (one for each single channel and channel pair element), then an ELD extension of one byte, the terminator and epConfig 0.",
+ "description": "AAC ELD, channel configuration 4, with low-delay SBR: 3 sbr_headers (one for each single channel and channel pair element), then an ELD extension of one byte, the terminator and epConfig 0. The access units are one byte long, so no block holds an element: each is lost.",
  "length": 714,
  "format": "MP4",
  "boxes": [
@@ -127,7 +127,8 @@
     "back center"
    ],
    "samples": 10240,
-   "is_vbr": true
+   "is_vbr": true,
+   "lost_samples": 10240
   }
  ],
  "units": [
@@ -218,7 +219,12 @@
   "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/ELD Extension": "1 byte",
   "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/Error Protection Config": "0"
  },
- "findings": [],
+ "findings": [
+  [
+   "aac.element-past-end",
+   "20 raw data blocks are not read to their end"
+  ]
+ ],
  "crosscheck": {
   "ffprobe": false,
   "mp4box": true,

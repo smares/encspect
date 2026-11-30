@@ -1681,6 +1681,13 @@
                               "length": 20
                             },
                             {
+                              "name": "Lost Samples",
+                              "value": 10240,
+                              "unit": "samples",
+                              "offset": 694,
+                              "length": 20
+                            },
+                            {
                               "name": "Duration",
                               "value": 0.21333333333333335,
                               "unit": "s",
@@ -1740,148 +1747,804 @@
                                   "length": 20
                                 }
                               ]
+                            },
+                            {
+                              "name": "First Elements",
+                              "offset": 694,
+                              "length": 20,
+                              "children": [
+                                {
+                                  "name": "SCE",
+                                  "value": 20,
+                                  "unit": "access units",
+                                  "offset": 694,
+                                  "length": 20
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Raw Data Blocks",
+                              "value": 20,
+                              "unit": "blocks",
+                              "offset": 694,
+                              "length": 20,
+                              "children": [
+                                {
+                                  "name": "Unreadable Blocks",
+                                  "value": "20 blocks (100.0%)",
+                                  "offset": 694,
+                                  "length": 20
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Elements",
+                              "value": 0,
+                              "unit": "elements",
+                              "offset": 694,
+                              "length": 20
                             }
                           ]
                         },
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "1 byte",
+                          "value": "1 byte, SCE",
                           "offset": 694,
-                          "length": 1
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "SCE",
+                              "value": "single channel element",
+                              "offset": 694,
+                              "length": 1,
+                              "children": [
+                                {
+                                  "name": "Channel",
+                                  "kind": "SideInfo",
+                                  "value": "global gain 40",
+                                  "offset": 694,
+                                  "length": 1,
+                                  "children": [
+                                    {
+                                      "name": "Global Gain",
+                                      "value": 40,
+                                      "offset": 694,
+                                      "length": 1
+                                    },
+                                    {
+                                      "name": "ICS Info",
+                                      "kind": "SideInfo",
+                                      "offset": 695,
+                                      "length": 0
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
                         },
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "1 byte",
+                          "value": "1 byte, SCE",
                           "offset": 695,
-                          "length": 1
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "SCE",
+                              "value": "single channel element",
+                              "offset": 695,
+                              "length": 1,
+                              "children": [
+                                {
+                                  "name": "Channel",
+                                  "kind": "SideInfo",
+                                  "value": "global gain 44",
+                                  "offset": 695,
+                                  "length": 1,
+                                  "children": [
+                                    {
+                                      "name": "Global Gain",
+                                      "value": 44,
+                                      "offset": 695,
+                                      "length": 1
+                                    },
+                                    {
+                                      "name": "ICS Info",
+                                      "kind": "SideInfo",
+                                      "offset": 696,
+                                      "length": 0
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
                         },
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "1 byte",
+                          "value": "1 byte, SCE",
                           "offset": 696,
-                          "length": 1
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "SCE",
+                              "value": "single channel element",
+                              "offset": 696,
+                              "length": 1,
+                              "children": [
+                                {
+                                  "name": "Channel",
+                                  "kind": "SideInfo",
+                                  "value": "global gain 52",
+                                  "offset": 696,
+                                  "length": 1,
+                                  "children": [
+                                    {
+                                      "name": "Global Gain",
+                                      "value": 52,
+                                      "offset": 696,
+                                      "length": 1
+                                    },
+                                    {
+                                      "name": "ICS Info",
+                                      "kind": "SideInfo",
+                                      "offset": 697,
+                                      "length": 0
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
                         },
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "1 byte",
+                          "value": "1 byte, SCE",
                           "offset": 697,
-                          "length": 1
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "SCE",
+                              "value": "single channel element",
+                              "offset": 697,
+                              "length": 1,
+                              "children": [
+                                {
+                                  "name": "Channel",
+                                  "kind": "SideInfo",
+                                  "value": "global gain 60",
+                                  "offset": 697,
+                                  "length": 1,
+                                  "children": [
+                                    {
+                                      "name": "Global Gain",
+                                      "value": 60,
+                                      "offset": 697,
+                                      "length": 1
+                                    },
+                                    {
+                                      "name": "ICS Info",
+                                      "kind": "SideInfo",
+                                      "offset": 698,
+                                      "length": 0
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
                         },
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "1 byte",
+                          "value": "1 byte, SCE",
                           "offset": 698,
-                          "length": 1
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "SCE",
+                              "value": "single channel element",
+                              "offset": 698,
+                              "length": 1,
+                              "children": [
+                                {
+                                  "name": "Channel",
+                                  "kind": "SideInfo",
+                                  "value": "global gain 68",
+                                  "offset": 698,
+                                  "length": 1,
+                                  "children": [
+                                    {
+                                      "name": "Global Gain",
+                                      "value": 68,
+                                      "offset": 698,
+                                      "length": 1
+                                    },
+                                    {
+                                      "name": "ICS Info",
+                                      "kind": "SideInfo",
+                                      "offset": 699,
+                                      "length": 0
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
                         },
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "1 byte",
+                          "value": "1 byte, SCE",
                           "offset": 699,
-                          "length": 1
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "SCE",
+                              "value": "single channel element",
+                              "offset": 699,
+                              "length": 1,
+                              "children": [
+                                {
+                                  "name": "Channel",
+                                  "kind": "SideInfo",
+                                  "value": "global gain 44",
+                                  "offset": 699,
+                                  "length": 1,
+                                  "children": [
+                                    {
+                                      "name": "Global Gain",
+                                      "value": 44,
+                                      "offset": 699,
+                                      "length": 1
+                                    },
+                                    {
+                                      "name": "ICS Info",
+                                      "kind": "SideInfo",
+                                      "offset": 700,
+                                      "length": 0
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
                         },
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "1 byte",
+                          "value": "1 byte, SCE",
                           "offset": 700,
-                          "length": 1
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "SCE",
+                              "value": "single channel element",
+                              "offset": 700,
+                              "length": 1,
+                              "children": [
+                                {
+                                  "name": "Channel",
+                                  "kind": "SideInfo",
+                                  "value": "global gain 52",
+                                  "offset": 700,
+                                  "length": 1,
+                                  "children": [
+                                    {
+                                      "name": "Global Gain",
+                                      "value": 52,
+                                      "offset": 700,
+                                      "length": 1
+                                    },
+                                    {
+                                      "name": "ICS Info",
+                                      "kind": "SideInfo",
+                                      "offset": 701,
+                                      "length": 0
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
                         },
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "1 byte",
+                          "value": "1 byte, SCE",
                           "offset": 701,
-                          "length": 1
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "SCE",
+                              "value": "single channel element",
+                              "offset": 701,
+                              "length": 1,
+                              "children": [
+                                {
+                                  "name": "Channel",
+                                  "kind": "SideInfo",
+                                  "value": "global gain 56",
+                                  "offset": 701,
+                                  "length": 1,
+                                  "children": [
+                                    {
+                                      "name": "Global Gain",
+                                      "value": 56,
+                                      "offset": 701,
+                                      "length": 1
+                                    },
+                                    {
+                                      "name": "ICS Info",
+                                      "kind": "SideInfo",
+                                      "offset": 702,
+                                      "length": 0
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
                         },
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "1 byte",
+                          "value": "1 byte, SCE",
                           "offset": 702,
-                          "length": 1
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "SCE",
+                              "value": "single channel element",
+                              "offset": 702,
+                              "length": 1,
+                              "children": [
+                                {
+                                  "name": "Channel",
+                                  "kind": "SideInfo",
+                                  "value": "global gain 64",
+                                  "offset": 702,
+                                  "length": 1,
+                                  "children": [
+                                    {
+                                      "name": "Global Gain",
+                                      "value": 64,
+                                      "offset": 702,
+                                      "length": 1
+                                    },
+                                    {
+                                      "name": "ICS Info",
+                                      "kind": "SideInfo",
+                                      "offset": 703,
+                                      "length": 0
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
                         },
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "1 byte",
+                          "value": "1 byte, SCE",
                           "offset": 703,
-                          "length": 1
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "SCE",
+                              "value": "single channel element",
+                              "offset": 703,
+                              "length": 1,
+                              "children": [
+                                {
+                                  "name": "Channel",
+                                  "kind": "SideInfo",
+                                  "value": "global gain 40",
+                                  "offset": 703,
+                                  "length": 1,
+                                  "children": [
+                                    {
+                                      "name": "Global Gain",
+                                      "value": 40,
+                                      "offset": 703,
+                                      "length": 1
+                                    },
+                                    {
+                                      "name": "ICS Info",
+                                      "kind": "SideInfo",
+                                      "offset": 704,
+                                      "length": 0
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
                         },
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "1 byte",
+                          "value": "1 byte, SCE",
                           "offset": 704,
-                          "length": 1
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "SCE",
+                              "value": "single channel element",
+                              "offset": 704,
+                              "length": 1,
+                              "children": [
+                                {
+                                  "name": "Channel",
+                                  "kind": "SideInfo",
+                                  "value": "global gain 48",
+                                  "offset": 704,
+                                  "length": 1,
+                                  "children": [
+                                    {
+                                      "name": "Global Gain",
+                                      "value": 48,
+                                      "offset": 704,
+                                      "length": 1
+                                    },
+                                    {
+                                      "name": "ICS Info",
+                                      "kind": "SideInfo",
+                                      "offset": 705,
+                                      "length": 0
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
                         },
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "1 byte",
+                          "value": "1 byte, SCE",
                           "offset": 705,
-                          "length": 1
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "SCE",
+                              "value": "single channel element",
+                              "offset": 705,
+                              "length": 1,
+                              "children": [
+                                {
+                                  "name": "Channel",
+                                  "kind": "SideInfo",
+                                  "value": "global gain 56",
+                                  "offset": 705,
+                                  "length": 1,
+                                  "children": [
+                                    {
+                                      "name": "Global Gain",
+                                      "value": 56,
+                                      "offset": 705,
+                                      "length": 1
+                                    },
+                                    {
+                                      "name": "ICS Info",
+                                      "kind": "SideInfo",
+                                      "offset": 706,
+                                      "length": 0
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
                         },
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "1 byte",
+                          "value": "1 byte, SCE",
                           "offset": 706,
-                          "length": 1
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "SCE",
+                              "value": "single channel element",
+                              "offset": 706,
+                              "length": 1,
+                              "children": [
+                                {
+                                  "name": "Channel",
+                                  "kind": "SideInfo",
+                                  "value": "global gain 64",
+                                  "offset": 706,
+                                  "length": 1,
+                                  "children": [
+                                    {
+                                      "name": "Global Gain",
+                                      "value": 64,
+                                      "offset": 706,
+                                      "length": 1
+                                    },
+                                    {
+                                      "name": "ICS Info",
+                                      "kind": "SideInfo",
+                                      "offset": 707,
+                                      "length": 0
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
                         },
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "1 byte",
+                          "value": "1 byte, SCE",
                           "offset": 707,
-                          "length": 1
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "SCE",
+                              "value": "single channel element",
+                              "offset": 707,
+                              "length": 1,
+                              "children": [
+                                {
+                                  "name": "Channel",
+                                  "kind": "SideInfo",
+                                  "value": "global gain 40",
+                                  "offset": 707,
+                                  "length": 1,
+                                  "children": [
+                                    {
+                                      "name": "Global Gain",
+                                      "value": 40,
+                                      "offset": 707,
+                                      "length": 1
+                                    },
+                                    {
+                                      "name": "ICS Info",
+                                      "kind": "SideInfo",
+                                      "offset": 708,
+                                      "length": 0
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
                         },
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "1 byte",
+                          "value": "1 byte, SCE",
                           "offset": 708,
-                          "length": 1
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "SCE",
+                              "value": "single channel element",
+                              "offset": 708,
+                              "length": 1,
+                              "children": [
+                                {
+                                  "name": "Channel",
+                                  "kind": "SideInfo",
+                                  "value": "global gain 48",
+                                  "offset": 708,
+                                  "length": 1,
+                                  "children": [
+                                    {
+                                      "name": "Global Gain",
+                                      "value": 48,
+                                      "offset": 708,
+                                      "length": 1
+                                    },
+                                    {
+                                      "name": "ICS Info",
+                                      "kind": "SideInfo",
+                                      "offset": 709,
+                                      "length": 0
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
                         },
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "1 byte",
+                          "value": "1 byte, SCE",
                           "offset": 709,
-                          "length": 1
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "SCE",
+                              "value": "single channel element",
+                              "offset": 709,
+                              "length": 1,
+                              "children": [
+                                {
+                                  "name": "Channel",
+                                  "kind": "SideInfo",
+                                  "value": "global gain 52",
+                                  "offset": 709,
+                                  "length": 1,
+                                  "children": [
+                                    {
+                                      "name": "Global Gain",
+                                      "value": 52,
+                                      "offset": 709,
+                                      "length": 1
+                                    },
+                                    {
+                                      "name": "ICS Info",
+                                      "kind": "SideInfo",
+                                      "offset": 710,
+                                      "length": 0
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
                         },
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "1 byte",
+                          "value": "1 byte, SCE",
                           "offset": 710,
-                          "length": 1
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "SCE",
+                              "value": "single channel element",
+                              "offset": 710,
+                              "length": 1,
+                              "children": [
+                                {
+                                  "name": "Channel",
+                                  "kind": "SideInfo",
+                                  "value": "global gain 60",
+                                  "offset": 710,
+                                  "length": 1,
+                                  "children": [
+                                    {
+                                      "name": "Global Gain",
+                                      "value": 60,
+                                      "offset": 710,
+                                      "length": 1
+                                    },
+                                    {
+                                      "name": "ICS Info",
+                                      "kind": "SideInfo",
+                                      "offset": 711,
+                                      "length": 0
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
                         },
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "1 byte",
+                          "value": "1 byte, SCE",
                           "offset": 711,
-                          "length": 1
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "SCE",
+                              "value": "single channel element",
+                              "offset": 711,
+                              "length": 1,
+                              "children": [
+                                {
+                                  "name": "Channel",
+                                  "kind": "SideInfo",
+                                  "value": "global gain 68",
+                                  "offset": 711,
+                                  "length": 1,
+                                  "children": [
+                                    {
+                                      "name": "Global Gain",
+                                      "value": 68,
+                                      "offset": 711,
+                                      "length": 1
+                                    },
+                                    {
+                                      "name": "ICS Info",
+                                      "kind": "SideInfo",
+                                      "offset": 712,
+                                      "length": 0
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
                         },
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "1 byte",
+                          "value": "1 byte, SCE",
                           "offset": 712,
-                          "length": 1
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "SCE",
+                              "value": "single channel element",
+                              "offset": 712,
+                              "length": 1,
+                              "children": [
+                                {
+                                  "name": "Channel",
+                                  "kind": "SideInfo",
+                                  "value": "global gain 44",
+                                  "offset": 712,
+                                  "length": 1,
+                                  "children": [
+                                    {
+                                      "name": "Global Gain",
+                                      "value": 44,
+                                      "offset": 712,
+                                      "length": 1
+                                    },
+                                    {
+                                      "name": "ICS Info",
+                                      "kind": "SideInfo",
+                                      "offset": 713,
+                                      "length": 0
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
                         },
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "1 byte",
+                          "value": "1 byte, SCE",
                           "offset": 713,
-                          "length": 1
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "SCE",
+                              "value": "single channel element",
+                              "offset": 713,
+                              "length": 1,
+                              "children": [
+                                {
+                                  "name": "Channel",
+                                  "kind": "SideInfo",
+                                  "value": "global gain 52",
+                                  "offset": 713,
+                                  "length": 1,
+                                  "children": [
+                                    {
+                                      "name": "Global Gain",
+                                      "value": 52,
+                                      "offset": 713,
+                                      "length": 1
+                                    },
+                                    {
+                                      "name": "ICS Info",
+                                      "kind": "SideInfo",
+                                      "offset": 714,
+                                      "length": 0
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
                         }
                       ]
                     }
@@ -1918,6 +2581,7 @@
         ],
         "channelLayoutName": "5.1",
         "samples": 10240,
+        "lostSamples": 10240,
         "duration": 0.21333333333333335,
         "averageBitrate": 0.75,
         "isVbr": true,
@@ -1990,6 +2654,25 @@
         ]
       }
     ],
-    "findings": []
+    "findings": [
+      {
+        "severity": "Warning",
+        "code": "aac.element-past-end",
+        "message": "20 raw data blocks are not read to their end; in the first, the ICS Info at 0x2B7 runs past the end of its access unit.",
+        "offset": 695,
+        "length": 0,
+        "path": [
+          0,
+          2,
+          3,
+          0,
+          1,
+          0,
+          0,
+          1
+        ],
+        "count": 20
+      }
+    ]
   }
 ]
