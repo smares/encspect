@@ -542,7 +542,7 @@ def stereo_coding_elements():
 SBR_HEADER = {"amp_res": 1, "start": 5, "stop": 9, "xover": 0}
 
 
-def sbr_units(count, layout, ps=False, core=22050, coupled=False, crc=False, gain=100, low=(), env_start=40):
+def sbr_units(count, layout, ps=False, core=22050, coupled=False, crc=False, gain=100, low=(), env_start=40, alike=False):
     """Blocks of a channel element at the core rate and an SBR fill element after it; every fourth carries the SBR header."""
     counts = M.sbr_bands(SBR_HEADER, 2 * core)
     out = []
@@ -555,7 +555,7 @@ def sbr_units(count, layout, ps=False, core=22050, coupled=False, crc=False, gai
             out.append(M.raw_data_block([M.Element(M.SCE, ics=ics), fill], rate_index=rate_index(core)))
         else:
             block, _ = pair_block(0, rate=core, extra=[fill], first=channel(M.ONLY_LONG, 1, [[(11, 4), (3, 16)]], seed=i, rate=core),
-                                  second=channel(M.ONLY_LONG, 1, [[(9, 4), (1, 16)]], seed=i + 1, rate=core))
+                                  second=channel(M.ONLY_LONG, 1, [[(11, 4), (3, 16)]] if alike else [[(9, 4), (1, 16)]], seed=i + 1, rate=core))
             out.append(block)
     return out
 
@@ -726,7 +726,7 @@ FAAD_PS_ABSENT = {"label": "HE AAC", "channels": 2, "rate": 44100}
 def mp4_fixtures():
     stats = "MP4/mdat/Track 1 Samples/AAC/Statistics"
     out = []
-    units = [b for b, _ in sbr_units(12, "stereo", env_start=12)]
+    units = [b for b, _ in sbr_units(12, "stereo", env_start=12, alike=True)]
     out.append(mp4_fixture(
         "implicit-sbr", "AAC LC at 22050 Hz in its configuration, whose access units carry SBR data in fill elements: HE-AAC, signaled only "
         "implicitly, at 44100 Hz.", asc(2, 22050, 2), 22050, 2, units, "HE-AAC", 44100, 2, "Stereo",

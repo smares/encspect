@@ -161,7 +161,7 @@ def sbr_blocks(count, layout, ps, core, crc=lambda i: False):
             out.append(block([M.Element(M.SCE, ics=ics), fill], 2, core))
         else:
             a = channel(M.ONLY_LONG, 1, [[(11, 4), (3, 16)]], gain=SWEEP_GAIN, seed=i, rate=core, short_frame=True)
-            b = channel(M.ONLY_LONG, 1, [[(9, 4), (1, 16)]], gain=SWEEP_GAIN, seed=i + 1, rate=core, short_frame=True)
+            b = channel(M.ONLY_LONG, 1, [[(11, 4), (3, 16)]], gain=SWEEP_GAIN, seed=i + 1, rate=core, short_frame=True)
             out.append(block([M.Element(M.CPE, ics=(a, b), common=True, mask=0, ms_used=[[0] * a.max_sfb]), fill], 2, core))
     return out
 
