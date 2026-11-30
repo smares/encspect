@@ -12,10 +12,6 @@ internal sealed partial class BlockReader
         int start = bits.Original;
         UsacSetup usac = _setup.Usac!;
         _hasSbr = true;
-        if (!_nodes && Environment.GetEnvironmentVariable("ENCSPECT_USAC_DEBUG") is not null)
-        {
-            Console.Error.WriteLine($"SBR au {_block} tally {_tally is not null} start {bits.Original - _anchor} independent {_usacIndependent} next {bits.Peek(16):x}");
-        }
 
         try
         {
@@ -101,10 +97,6 @@ internal sealed partial class BlockReader
             if (changed)
             {
                 (SbrBands? bands, string? error) = Sbr.Derive(header, usac.SbrSampleRate, esbr: true, fourToOne: usac.SbrRatioIndex == 1);
-                if (!_nodes && Environment.GetEnvironmentVariable("ENCSPECT_USAC_DEBUG") is not null)
-                {
-                    Console.Error.WriteLine($"B start {header.StartFrequency} stop {header.StopFrequency} xover {header.XoverBand} scale {header.FrequencyScale} alter {header.AlterScale} noise {header.NoiseBands} lsb {bands?.Kx} usb {bands?.K2} lo {bands?.Low} hi {bands?.High} {error}");
-                }
                 header = header with { Bands = bands, BandError = error, FrameSlots = 16 };
                 _usacState.Headers[elementIndex] = header;
             }
@@ -124,7 +116,6 @@ internal sealed partial class BlockReader
             }
             else
             {
-                Sbr.Trace = !_nodes && Environment.GetEnvironmentVariable("ENCSPECT_USAC_DEBUG") is not null ? text => Console.Error.WriteLine($"{text} (anchor {_anchor})") : null;
                 string? problem = Sbr.ReadUsac(ref bits, header, pair == 1, layout.HarmonicSbr, layout.InterTes, _usacIndependent, figures);
                 if (problem is not null)
                 {
@@ -132,10 +123,6 @@ internal sealed partial class BlockReader
                 }
 
                 length = bits.Original - dataStart;
-                if (!_nodes && Environment.GetEnvironmentVariable("ENCSPECT_USAC_DEBUG") is not null)
-                {
-                    Console.Error.WriteLine($"S class {figures[Sbr.FigureFrameClass]} envelopes {figures[Sbr.FigureEnvelopes]} class2 {figures[Sbr.FigureFrameClass + 2]} intertes {figures[Sbr.FigureUsacInterTes]} pvc {figures[Sbr.FigureUsacPvc]} bands {header.Bands} len {length}");
-                }
 
                 _cuts.Add(new BlockCut(CutKind.Sbr, dataStart, length, -1));
                 if (_tally is not null)
@@ -171,10 +158,6 @@ internal sealed partial class BlockReader
         }
         else
         {
-            if (!_nodes && Environment.GetEnvironmentVariable("ENCSPECT_USAC_DEBUG") is not null)
-            {
-                UsacMps.Trace = text => Console.Error.WriteLine($"{text} (anchor {_anchor})");
-            }
 
             var mps = new UsacMps.Config(config.ParameterBands, config.PhaseBands(layout.StereoConfigIndex > 1), config.HasHighRateMode, config.HasPhaseCoding, config.TemporalShaping, usac.OutputFrameLength / 64);
             Span<int> figures = stackalloc int[UsacMps.Figures];
@@ -220,10 +203,6 @@ internal sealed partial class BlockReader
 
             LpdModeParts(lpdMode, mod);
             Field(n, "LPD Mode", at, bits.Original, $"{lpdMode} ({LpdModeText(mod)})", Explain.UsacLpdMode, Topics.Lpd);
-            if (!_nodes && Environment.GetEnvironmentVariable("ENCSPECT_USAC_DEBUG") is not null)
-            {
-                Console.Error.WriteLine($"L mode {lpdMode} acelp {acelpMode} start {start - _anchor}");
-            }
             UsacFlag(ref bits, n, "HasBassPostfilterControl", Explain.UsacBassPostfilter, Topics.Lpd);
             at = bits.Original;
             bool coreModeLast = bits.ReadBit();
@@ -242,10 +221,6 @@ internal sealed partial class BlockReader
             int subframes = Math.Max(1, usac.CoreFrameLength / 256);
             while (k < 4)
             {
-                if (!_nodes && Environment.GetEnvironmentVariable("ENCSPECT_USAC_DEBUG") is not null)
-                {
-                    Console.Error.WriteLine($"Q part k {k} mod {mod[k]} pos {bits.Original - _anchor}");
-                }
 
                 if (k == 0)
                 {
@@ -326,11 +301,6 @@ internal sealed partial class BlockReader
                 }
             }
 
-            if (!_nodes && Environment.GetEnvironmentVariable("ENCSPECT_USAC_DEBUG") is not null)
-            {
-                Console.Error.WriteLine($"Q before-lpc pos {bits.Original - _anchor}");
-            }
-
             int lpcStart = bits.Original;
             int lpcLength;
             if (bits.IsSkeleton)
@@ -372,6 +342,30 @@ internal sealed partial class BlockReader
         {
             throw Fail(e, parent, n, "LPD Channel Stream", start, bits, null, Explain.UsacLpdChannelStream);
         }
+    }
+
+    // The name of an lpd_mode: its frames in order, A for ACELP and the TCX frames by their lines (T256, T512, T1024 for a core frame of 1,024 lines).
+    internal static string LpdModeName(int mode)
+    {
+        Span<int> parts = stackalloc int[4];
+        LpdModeParts(mode, parts);
+        return LpdModeText(parts);
+    }
+
+    // The group of an lpd_mode: 0 for ACELP frames only, 1 for TCX frames only, 2 for both.
+    internal static byte LpdFrameType(int mode)
+    {
+        Span<int> parts = stackalloc int[4];
+        LpdModeParts(mode, parts);
+        bool acelp = false;
+        bool tcx = false;
+        for (int k = 0; k < 4; k++)
+        {
+            acelp |= parts[k] == 0;
+            tcx |= parts[k] != 0;
+        }
+
+        return acelp && tcx ? (byte)2 : tcx ? (byte)1 : (byte)0;
     }
 
     // The four parts of a frame from lpd_mode: 0 for an ACELP frame of a quarter, 1 for a TCX frame of a quarter, 2 for one of two quarters, 3 for one of the four.
@@ -673,6 +667,7 @@ internal sealed partial class BlockReader
         {
             _tally.PreRollUnits++;
             _tally.PreRollFrames += units;
+            _recorder?.UsacUnit(_usacIndependent, true);
         }
 
         var preRollState = new UsacState(usac);

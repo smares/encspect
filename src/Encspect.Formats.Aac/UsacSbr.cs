@@ -30,8 +30,6 @@ internal static partial class Sbr
         public int NoiseTime;
     }
 
-    internal static Action<string>? Trace;
-
     private static readonly int[] UsacPointerBits = [1, 2, 2, 3, 3, 3, 3];
 
     public static string? ReadUsac(ref AacBits bits, SbrHeader header, bool pair, bool harmonic, bool interTes, bool independent, scoped Span<int> figures)
@@ -91,17 +89,11 @@ internal static partial class Sbr
             {
                 return error;
             }
-
-            Trace?.Invoke($"R grid-end {bits.Original} class {grids[0].FrameClass} env {grids[0].Envelopes} noise {grids[0].Noises}");
             grids[0].EnvelopeTime = ReadDirections(ref bits, independent, 0, grids[0].Envelopes);
             grids[0].NoiseTime = ReadDirections(ref bits, independent, 0, grids[0].Noises);
-            Trace?.Invoke($"R dtdf-end {bits.Original}");
             bits.Skip(2 * bands.Noise);
-            Trace?.Invoke($"R invf-end {bits.Original}");
             UsacEnvelope(ref bits, bands, false, grids[0], interTes, ref interTesCount);
-            Trace?.Invoke($"R env-end {bits.Original}");
             Noise(ref bits, bands, grids[0].Noises, grids[0].NoiseTime, false);
-            Trace?.Invoke($"R noise-end {bits.Original}");
             Harmonics(ref bits, bands);
             figures[FigureFrameClass] = grids[0].FrameClass;
             figures[FigureEnvelopes] = grids[0].Envelopes;

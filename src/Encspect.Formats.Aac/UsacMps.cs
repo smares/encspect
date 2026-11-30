@@ -16,8 +16,6 @@ internal static class UsacMps
     private static readonly int[] TsdLength32 = [5, 9, 13, 16, 18, 20, 22, 24, 25, 26, 27, 28, 29, 29, 30, 30];
     private static readonly int[] TsdLength64 = [6, 11, 16, 20, 23, 27, 30, 33, 35, 38, 40, 42, 44, 46, 48, 49, 51, 52, 53, 55, 56, 57, 58, 58, 59, 60, 60, 60, 61, 61, 61, 61];
 
-    internal static Action<string>? Trace;
-
     private const int Cld = 0;
     private const int Icc = 1;
     private const int Ipd = 2;
@@ -54,22 +52,16 @@ internal static class UsacMps
                 previous = slot;
             }
         }
-
-        Trace?.Invoke($"M sets {sets} framed {framed} start {bits.Original}");
         bool frameIndependent = independent || bits.ReadBit();
         string? error = Data(ref bits, Cld, config.ParameterBands, sets, frameIndependent);
         if (error is not null)
         {
             return error;
         }
-
-        Trace?.Invoke($"M after-cld {bits.Original}");
         if ((error = Data(ref bits, Icc, config.ParameterBands, sets, frameIndependent)) is not null)
         {
             return error;
         }
-
-        Trace?.Invoke($"M after-icc {bits.Original}");
         if (config.HasPhaseCoding && bits.ReadBit())
         {
             figures[FigurePhase] = 1;

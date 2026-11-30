@@ -85,10 +85,6 @@ internal sealed partial class BlockReader
         }
         catch (BlockError error)
         {
-            if (!_nodes && Environment.GetEnvironmentVariable("ENCSPECT_USAC_DEBUG") is not null)
-            {
-                Console.Error.WriteLine($"X au {_block} {error.Code} {error.Message} at {bits.Original - _anchor}");
-            }
 
             error.Node ??= root?.Children.Count > 0 ? root.Children[^1] : null;
             CountDamaged();
@@ -96,10 +92,6 @@ internal sealed partial class BlockReader
         }
         catch (BlockOverrun)
         {
-            if (!_nodes && Environment.GetEnvironmentVariable("ENCSPECT_USAC_DEBUG") is not null)
-            {
-                Console.Error.WriteLine($"X au {_block} overrun at {bits.Original - _anchor} of {bits.OriginalLimit - _anchor}");
-            }
 
             var error = new BlockError("aac.element-past-end", "ends before its last element", null, toEnd: true) { Element = "access unit" };
             CountDamaged();
@@ -139,6 +131,8 @@ internal sealed partial class BlockReader
         {
             _tally.IndependentUnits++;
         }
+
+        _recorder?.UsacUnit(_usacIndependent, false);
 
         // The coder's context and the SBR and MPEG Surround time-differential data come from the unit before; at the stream's start and after a gap there is none, so a dependent
         // unit cannot be read (decision 2 of docs/design/usac.md).
@@ -185,27 +179,15 @@ internal sealed partial class BlockReader
         UsacSetup usac = _setup.Usac!;
         try
         {
-            if (!_nodes && Environment.GetEnvironmentVariable("ENCSPECT_USAC_DEBUG") is not null)
-            {
-                Console.Error.WriteLine($"E au {_block} tally {_tally is not null} {layout.Kind} start {bits.Original - _anchor} tally {_tally?.Blocks}");
-            }
 
             UsacCoreCoderData(ref bits, n, layout, coreChannels, isLfe, channel);
-            int afterCore = bits.Original - _anchor;
             if (!isLfe && usac.SbrRatioIndex > 0)
             {
                 UsacSbrData(ref bits, n, layout, elementIndex, isPair && (stereoConfig is 0 or 3) ? 2 : 1);
             }
-
-            int afterSbr = bits.Original - _anchor;
             if (isPair && stereoConfig > 0)
             {
                 UsacMps212Data(ref bits, n, layout, elementIndex);
-            }
-
-            if (!_nodes && Environment.GetEnvironmentVariable("ENCSPECT_USAC_DEBUG") is not null)
-            {
-                Console.Error.WriteLine($"D au {_block} nested {_tally is null} {layout.Kind} core {afterCore - (start - _anchor)} sbr {afterSbr - afterCore} mps {bits.Original - _anchor - afterSbr}");
             }
 
             if (isPair && _tally is not null)
@@ -405,6 +387,10 @@ internal sealed partial class BlockReader
             }
 
             _recorder?.PairBands(mask == 3 ? 0 : usedBands, totalBands);
+            if (mask == 3)
+            {
+                _recorder?.ComplexBands(usedBands, totalBands);
+            }
         }
 
         return mask;
@@ -939,6 +925,7 @@ internal sealed partial class BlockReader
             _elements.Add(new ElementSpan(4, start, bits.Original, -1));
             if (_tally is not null)
             {
+                _tally.Elements[4]++;
                 _tally.UsacExtensions[(int)Math.Min(layout.ExtensionType, 7)]++;
                 _tally.UsacExtensionBytes[(int)Math.Min(layout.ExtensionType, 7)] += length;
             }

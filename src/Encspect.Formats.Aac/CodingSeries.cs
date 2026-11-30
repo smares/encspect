@@ -150,6 +150,67 @@ internal static class CodingCategories
         new("Reserved", Explain.CodingReserved) { Topic = Topics.MidSide, IsReserved = true },
     ];
 
+    // The cores of USAC's channel streams.
+    public static readonly Category[] CoreModes =
+    [
+        new("Frequency domain", Explain.CoreModeFd) { Topic = Topics.Usac },
+        new("Linear prediction domain", Explain.CoreModeLpd) { Topic = Topics.Lpd },
+    ];
+
+    // The 26 lpd_modes of the linear prediction domain core, by how the four quarters of the frame split into ACELP frames (A) and TCX frames of 1, 2 or 4 quarters.
+    public static readonly Category[] LpdModes = [.. Enumerable.Range(0, 26).Select(mode => new Category(BlockReader.LpdModeName(mode), Explain.LpdModeCategory) { Topic = Topics.Lpd })];
+
+    // The three groups of the modes: only ACELP, only TCX, both.
+    public static readonly Category[] LpdFrameTypes =
+    [
+        new("ACELP only", Explain.LpdFrameAcelp) { Topic = Topics.Lpd },
+        new("TCX only", Explain.LpdFrameTcx) { Topic = Topics.Lpd },
+        new("ACELP and TCX", Explain.LpdFrameMixed) { Topic = Topics.Lpd },
+    ];
+
+    public static readonly byte[] LpdFrameTypeOf = [.. Enumerable.Range(0, 26).Select(mode => BlockReader.LpdFrameType(mode))];
+
+    public static readonly Category[] WithNoiseFilling =
+    [
+        new("With noise filling", Explain.FlagWithNoiseFilling) { Topic = Topics.NoiseFilling },
+        new("Without noise filling", Explain.FlagWithoutNoiseFilling) { Topic = Topics.NoiseFilling },
+    ];
+
+    public static readonly Category[] WithHarmonicTransposer =
+    [
+        new("With harmonic transposer", Explain.FlagWithHarmonic) { Topic = Topics.Sbr },
+        new("With standard patching", Explain.FlagWithoutHarmonic) { Topic = Topics.Sbr },
+    ];
+
+    public static readonly Category[] WithPvc =
+    [
+        new("With PVC", Explain.FlagWithPvc) { Topic = Topics.Sbr },
+        new("Without PVC", Explain.FlagWithoutPvc) { Topic = Topics.Sbr },
+    ];
+
+    public static readonly Category[] WithPreRoll =
+    [
+        new("With pre-roll", Explain.FlagWithPreRoll) { Topic = Topics.PreRoll },
+        new("Without pre-roll", Explain.FlagWithoutPreRoll) { Topic = Topics.PreRoll },
+    ];
+
+    public static readonly Category[] IndependentUnits =
+    [
+        new("Independent", Explain.FlagIndependent) { Topic = Topics.Usac },
+        new("Dependent", Explain.FlagDependent) { Topic = Topics.Usac },
+    ];
+
+    // The classes of the grid and a frame of predictive vector coding.
+    public static readonly Category[] SbrFrameClassesUsac =
+    [
+        .. SbrFrameClasses,
+        new("PVC", Explain.SbrFrameClassPvc) { Topic = Topics.Sbr },
+    ];
+
+    public static readonly Category[] SbrEnvelopesUsac = EnvelopeCategories(1, 8, Explain.SbrEnvelopeCount, Topics.Sbr);
+
+    public static readonly Category[] MpsParameterSets = [.. Enumerable.Range(1, 8).Select(n => new Category(n == 1 ? "1 parameter set" : $"{n} parameter sets", Explain.MpsParameterSetCount) { Topic = Topics.Mps212 })];
+
     // USAC's pairs: left/right, mid/side, complex prediction (a mid/side that predicts the residual from the downmix and its estimated imaginary part) and MPEG Surround 2-1-2.
     public static readonly Category[] UsacStereoCodings =
     [
@@ -200,6 +261,34 @@ internal sealed record CodingNodes(Node? WindowSequences, Node? BlockSizes, Node
     public Node? LastCoefficient { get; init; }
 
     public Node? Escapes { get; init; }
+
+    public UsacNodes? Usac { get; init; }
+}
+
+// The statistics nodes of USAC's series.
+internal sealed record UsacNodes
+{
+    public Node? CoreModes { get; init; }
+
+    public Node? LpdModes { get; init; }
+
+    public Node? LpdFrameTypes { get; init; }
+
+    public Node? NoiseFilling { get; init; }
+
+    public Node? Harmonic { get; init; }
+
+    public Node? Pvc { get; init; }
+
+    public Node? MpsSets { get; init; }
+
+    public Node? PreRoll { get; init; }
+
+    public Node? Independent { get; init; }
+
+    public Node? ComplexBands { get; init; }
+
+    public Node? InterTes { get; init; }
 }
 
 // Records the coding series of a stream while its raw data blocks are read: the window sequence of every channel stream, the
@@ -238,8 +327,8 @@ internal sealed class CodingRecorder(StreamSetup setup)
     // The SBR and parametric stereo series exist from the first raw data block with SBR data, so that a stream without it keeps nothing for them but
     // the number of raw data blocks of each unit, which the units before that block get as values without SBR.
     private CategorySeriesBuilder? _sbrSeries;
-    private readonly LazySeries _sbrFrameClasses = new("SBR Frame Classes", setup.ObjectType == 39 ? CodingCategories.SbrFrameClassesLowDelay : CodingCategories.SbrFrameClasses, "SBR channel");
-    private readonly LazySeries _sbrEnvelopes = new("SBR Envelopes", CodingCategories.SbrEnvelopes, "SBR channel");
+    private readonly LazySeries _sbrFrameClasses = new("SBR Frame Classes", setup.ObjectType == 39 ? CodingCategories.SbrFrameClassesLowDelay : setup.IsUsac ? CodingCategories.SbrFrameClassesUsac : CodingCategories.SbrFrameClasses, "SBR channel");
+    private readonly LazySeries _sbrEnvelopes = new("SBR Envelopes", setup.IsUsac ? CodingCategories.SbrEnvelopesUsac : CodingCategories.SbrEnvelopes, "SBR channel");
     private readonly LazySeries _psEnvelopes = new("Parametric Stereo Envelopes", CodingCategories.PsEnvelopes, "raw data block");
     private readonly LazySeries _psBands = new("Parametric Stereo Bands", CodingCategories.PsBands, "raw data block");
     private readonly LazySeries _psMixing = new("Parametric Stereo Mixing", CodingCategories.PsMixing, "raw data block");
@@ -269,14 +358,46 @@ internal sealed class CodingRecorder(StreamSetup setup)
     private readonly ChunkedList<int> _boundHertz = new();
     private int _unitBound = -1;
     private int _pairUnits;
-    private readonly ChunkedList<byte> _coreModes = new();
-    private readonly ChunkedList<byte> _harmonic = new();
-    private readonly ChunkedList<byte> _mpsSets = new();
-    private readonly ChunkedList<byte> _pvc = new();
     private int _unitInterTes;
     private int _unitInterTesEnvelopes;
-    private readonly ChunkedList<byte> _lpdModes = new();
-    private readonly ChunkedList<byte> _noiseFilling = new();
+
+    // USAC: per unit the values of its channel streams, SBR frames and MPEG Surround frames, kept as lists and series.
+    private readonly List<byte> _coreModes = [];
+    private readonly List<byte> _lpdModes = [];
+    private readonly List<byte> _noiseFilling = [];
+    private readonly List<byte> _harmonic = [];
+    private readonly List<byte> _pvc = [];
+    private readonly List<byte> _mpsSets = [];
+    private readonly CategorySeriesBuilder? _coreModeSeries = setup.IsUsac ? new("Core Modes", CodingCategories.CoreModes, "channel stream") : null;
+    private readonly CategorySeriesBuilder? _lpdModeSeries = setup.IsUsac ? new("LPD Modes", CodingCategories.LpdModes, "channel stream") : null;
+    private readonly CategorySeriesBuilder? _noiseFillingSeries = setup.IsUsac ? new("Noise Filling", CodingCategories.WithNoiseFilling, "channel stream") : null;
+    private readonly CategorySeriesBuilder? _harmonicSeries = setup.IsUsac ? new("Harmonic Transposer", CodingCategories.WithHarmonicTransposer, "SBR frame") : null;
+    private readonly CategorySeriesBuilder? _pvcSeries = setup.IsUsac ? new("PVC", CodingCategories.WithPvc, "SBR frame") : null;
+    private readonly CategorySeriesBuilder? _mpsSetSeries = setup.IsUsac ? new("MPEG Surround Parameter Sets", CodingCategories.MpsParameterSets, "frame") : null;
+    private readonly CategorySeriesBuilder? _preRollSeries = setup.IsUsac ? new("Pre-Roll Access Units", CodingCategories.WithPreRoll, "access unit") : null;
+    private readonly CategorySeriesBuilder? _independentSeries = setup.IsUsac ? new("Independent Access Units", CodingCategories.IndependentUnits, "access unit") : null;
+    private readonly ChunkedList<short> _complexShare = new();
+    private readonly ChunkedList<short> _interTesShare = new();
+    private int _complexShareUnits;
+    private int _interTesShareUnits;
+    private int _unitComplex;
+    private int _unitComplexBands;
+    private bool _unitPreRoll;
+    private bool _unitIndependent;
+
+    // A unit of USAC: whether it is independent and carries a pre-roll element.
+    public void UsacUnit(bool independent, bool preRoll)
+    {
+        _unitIndependent = independent;
+        _unitPreRoll |= preRoll;
+    }
+
+    // The bands of a pair that complex prediction covers, of those of its common window.
+    public void ComplexBands(int used, int bands)
+    {
+        _unitComplex += used;
+        _unitComplexBands += bands;
+    }
 
     // Units ended so far.
     public int Count { get; private set; }
@@ -314,7 +435,7 @@ internal sealed class CodingRecorder(StreamSetup setup)
         for (int c = 0; c < channels; c++)
         {
             _sbrFrameClasses.Values.Add((byte)figures[Sbr.FigureFrameClass + (2 * c)]);
-            _sbrEnvelopes.Values.Add((byte)Math.Max(0, Math.Min(figures[Sbr.FigureEnvelopes + (2 * c)], 5) - 1));
+            _sbrEnvelopes.Values.Add((byte)Math.Max(0, Math.Min(figures[Sbr.FigureEnvelopes + (2 * c)], 8) - 1));
         }
 
         if (figures[Sbr.FigureUsacHarmonic] >= 0)
@@ -478,6 +599,35 @@ internal sealed class CodingRecorder(StreamSetup setup)
         _predictionShareUnits += _unitPredictionAvailable == 0 ? 0 : 1;
         _ltpShare.Add(_unitLtpAvailable == 0 ? (short)-1 : (short)CodingStatistics.RoundHalfEven(_unitLtpUsed * 1000, _unitLtpAvailable));
         _ltpShareUnits += _unitLtpAvailable == 0 ? 0 : 1;
+        if (setup.IsUsac)
+        {
+            _coreModeSeries!.Add(CollectionsMarshal.AsSpan(_coreModes));
+            _lpdModeSeries!.Add(CollectionsMarshal.AsSpan(_lpdModes));
+            _noiseFillingSeries!.Add(CollectionsMarshal.AsSpan(_noiseFilling));
+            _harmonicSeries!.Add(CollectionsMarshal.AsSpan(_harmonic));
+            _pvcSeries!.Add(CollectionsMarshal.AsSpan(_pvc));
+            _mpsSetSeries!.Add(CollectionsMarshal.AsSpan(_mpsSets));
+            ReadOnlySpan<byte> one = [_unitPreRoll ? (byte)0 : (byte)1];
+            _preRollSeries!.Add(one);
+            _independentSeries!.Add([_unitIndependent ? (byte)0 : (byte)1]);
+            _complexShare.Add(_unitComplexBands == 0 ? (short)-1 : (short)CodingStatistics.RoundHalfEven(_unitComplex * 1000L, _unitComplexBands));
+            _complexShareUnits += _unitComplexBands == 0 ? 0 : 1;
+            _interTesShare.Add(_unitInterTesEnvelopes == 0 ? (short)-1 : (short)CodingStatistics.RoundHalfEven(_unitInterTes * 1000L, _unitInterTesEnvelopes));
+            _interTesShareUnits += _unitInterTesEnvelopes == 0 ? 0 : 1;
+            _coreModes.Clear();
+            _lpdModes.Clear();
+            _noiseFilling.Clear();
+            _harmonic.Clear();
+            _pvc.Clear();
+            _mpsSets.Clear();
+            _unitPreRoll = false;
+            _unitIndependent = false;
+            _unitComplex = 0;
+            _unitComplexBands = 0;
+            _unitInterTes = 0;
+            _unitInterTesEnvelopes = 0;
+        }
+
         AddSbr();
         _sbrFrameClasses.End(Count);
         _sbrEnvelopes.End(Count);
@@ -602,6 +752,26 @@ internal sealed class CodingRecorder(StreamSetup setup)
             Add(_sbrSeries, nodes.Sbr, Explain.SbrSeries, Topics.Sbr);
             Add(_psSeries!, nodes.ParametricStereo, Explain.PsSeries, Topics.ParametricStereo);
         }
+        if (setup.IsUsac && nodes.Usac is { } usac)
+        {
+            Add(_coreModeSeries, usac.CoreModes, Explain.CoreModesSeries, Topics.Usac);
+            if (usac.LpdModes is not null && _lpdModeSeries is not null)
+            {
+                CategorySeries lpd = _lpdModeSeries.Build(offsets, shared, usac.LpdModes, Explain.LpdModesSeries, Topics.Lpd, time);
+                categories.Add(lpd);
+                categories.Add(lpd.Group("LPD Frame Types", CodingCategories.LpdFrameTypes, CodingCategories.LpdFrameTypeOf, usac.LpdFrameTypes, Explain.LpdFrameTypesSeries, Topics.Lpd));
+            }
+
+            Add(_noiseFillingSeries, usac.NoiseFilling, Explain.NoiseFillingSeries, Topics.NoiseFilling);
+            Add(_harmonicSeries, usac.Harmonic, Explain.HarmonicSeries, Topics.Sbr);
+            Add(_pvcSeries, usac.Pvc, Explain.PvcSeries, Topics.Sbr);
+            Add(_mpsSetSeries, usac.MpsSets, Explain.MpsSetsSeries, Topics.Mps212);
+            Add(_preRollSeries, usac.PreRoll, Explain.PreRollSeries, Topics.PreRoll);
+            Add(_independentSeries, usac.Independent, Explain.IndependentSeries, Topics.Usac);
+            AddShare(_complexShare, _complexShareUnits, "Complex Prediction Bands", Explain.ComplexBandsSeries, offsets, usac.ComplexBands, series, cancellation);
+            AddShare(_interTesShare, _interTesShareUnits, "Inter-TES", Explain.InterTesSeries, offsets, usac.InterTes, series, cancellation);
+        }
+
         AddMidSideBands(offsets, nodes.MidSideBands, series, cancellation);
         AddPredictionBands(offsets, nodes.PredictionBands, series, cancellation);
         AddShare(_ltpShare, _ltpShareUnits, "Long-Term Prediction Bands", Explain.LtpBandsSeries, offsets, nodes.LongTermPredictionBands, series, cancellation);
