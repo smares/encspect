@@ -1,24 +1,25 @@
 # USAC (xHE-AAC): the design of plan 0.5 item 4
 
-Status: draft of 2026-11-30, for the lead's decisions; nothing of it is built. It designs item 4 of [plan.md](../plan.md#05-aac-and-wma), step 14 of [lossy-decoders.md](lossy-decoders.md#order), on top of the AAC decoders ([As built: AAC LC](lossy-decoders.md#as-built-aac-lc), [HE-AAC](lossy-decoders.md#as-built-he-aac), [Main and LTP](lossy-decoders.md#as-built-aac-main-and-ltp), [ER](lossy-decoders.md#as-built-aac-er), [ELD](lossy-decoders.md#as-built-aac-eld)). The decoder contract, the determinism rules, withheld output, damaged units and the cross-check bounds of [lossy-decoders.md](lossy-decoders.md), [decoders.md](decoders.md) and [damaged-units.md](damaged-units.md) apply as they are; this text adds what USAC brings. Where it sets out options, the [decisions](#decisions-for-the-lead) are the lead's. Claims no source read here confirms are marked **unverified**, figures worked out rather than measured **estimate**. A decision with no precedent in the earlier AAC and WMA decoders says so: **no precedent**.
+Status: draft of 2026-11-30, every decision decided by the lead the same day ([Decisions](#decisions)); nothing of it is built. It designs item 4 of [plan.md](../plan.md#05-aac-and-wma), step 14 of [lossy-decoders.md](lossy-decoders.md#order), on top of the AAC decoders ([As built: AAC LC](lossy-decoders.md#as-built-aac-lc), [HE-AAC](lossy-decoders.md#as-built-he-aac), [Main and LTP](lossy-decoders.md#as-built-aac-main-and-ltp), [ER](lossy-decoders.md#as-built-aac-er), [ELD](lossy-decoders.md#as-built-aac-eld)). The decoder contract, the determinism rules, withheld output, damaged units and the cross-check bounds of [lossy-decoders.md](lossy-decoders.md), [decoders.md](decoders.md) and [damaged-units.md](damaged-units.md) apply as they are; this text adds what USAC brings. Where it sets out options, the one recorded under [Decisions](#decisions) is the design; the others stay as the record of what was weighed. Claims no source read here confirms are marked **unverified**, figures worked out rather than measured **estimate**. A decision with no precedent in the earlier AAC and WMA decoders says so: **no precedent**.
 
 ## In short
 
 - **USAC is a second codec under the AAC codec ID:** arithmetic-coded spectra in the frequency domain core (FD), a linear prediction domain core (LPD: ACELP and TCX) with transitions between the two, enhanced SBR (eSBR: the harmonic transposer, PVC, inter-TES, ratios 2:1, 8:3 and 4:1), MPEG Surround 2-1-2, complex prediction stereo, AudioPreRoll and MPEG-D DRC with loudness information.
 - **Today the parser reads the UsacConfig and one bit of each access unit,** usacIndependencyFlag. Elements carry no lengths, so nothing past the first channel element can be found without walking every tool's syntax.
-- **Six pull requests are proposed** ([decision 1](#decisions-for-the-lead)): the whole walk first (every element, every tool's syntax, the graphs), then the FD decoder, eSBR, LPD, MPEG Surround 2-1-2, and DRC and loudness as stated figures.
+- **Six pull requests** ([decision 1](#decisions)): the whole walk first (every element, every tool's syntax, the graphs), then the FD decoder, eSBR, LPD, MPEG Surround 2-1-2, and DRC and loudness as stated figures.
 - **Decoded:** every tool libxaac decodes, at any channel count the elements give. **Read, not decoded:** time-warped MDCT (libxaac refuses it, no conformance stream has it), the multichannel MPEG Surround and SAOC extension elements, and DRC gains and loudness normalization, which are stated figures, never applied (decision 9 of [lossy-decoders.md](lossy-decoders.md#decisions)).
-- **Sources:** libxaac (Apache 2.0, the commit `libxaac_tool.py` pins) for the structure; ISO/IEC 23003-3 and 23003-4 are not in the project's private cache, so "follow the standard" can only be applied where the conformance reference waveforms show what the standard's decoder outputs ([Where libxaac departs from the standard](#where-libxaac-departs-from-the-standard)).
-- **References:** the ISO/IEC 23003-3:2019 conformance sequences, 916 streams with 24-bit reference waveforms, public on ISO's maintenance portal; libxaac's test decoder and FFmpeg 8.0.1 (CI's) as black boxes.
+- **Sources:** libxaac (Apache 2.0, the commit `libxaac_tool.py` pins) for the structure. There is no copy of ISO/IEC 23003-3 or 23003-4; ISO's free 2019 conformance reference waveforms stand for the standard's output, and where they show libxaac differs, the decoder follows them ([The lead's standing rule](#the-leads-standing-rule-for-this-item)).
+- **References:** the ISO/IEC 23003-3:2019 conformance sequences (906 streams, 892 reference waveforms of 24 bits; the tables list 916 sequences with their decoder settings), public on ISO's maintenance portal; libxaac's test decoder and FFmpeg 8.0.1 (CI's) as black boxes. ISO's reference software is not used: its license does not clearly allow it ([below](#isos-reference-software-the-license)).
 
-## The lead's standing decisions for this item
+## The lead's standing rule for this item
 
-Given on 2026-11-30, applied throughout:
+Given on 2026-11-30 and stated in the terms the lead fixed the same day (decision 12, decided (the lead, 2026-11-30)):
 
-- **Where libxaac departs from ISO/IEC 23003-3 (or 23003-4), the decoder follows the standard.** The difference is recorded as an explained difference in the cross-check, with the clause, as the AAC work did (the SBR crossover rule of 14496-3 4.6.18.5, the TNS order limit).
-- **Where the standard is silent or ambiguous,** the decoder follows libxaac and says so.
-- **Every place known to depart** is listed with its clause ([below](#where-libxaac-departs-from-the-standard)).
-- **Recommendations that follow the patterns of the earlier AAC and WMA decoders are accepted;** the ones marked **no precedent** wait for the lead.
+- **There is no copy of ISO/IEC 23003-3 or 23003-4,** and none is bought. The reference waveforms of ISO's free ISO/IEC 23003-3:2019 conformance sequences stand for the standard's output.
+- **Where those references show that libxaac differs, the decoder follows the references.** The difference is recorded as an explained difference in the cross-check, with the names of the streams that show it, as the AAC work recorded am02_44 for AAC Main's intensity bands and the `al_sbr_gh` streams for the SBR crossover rule.
+- **Where the references do not settle a point** (no stream exercises it, or both readings meet the references), the decoder follows libxaac and says so.
+- **Where the AAC work already decided a point from ISO/IEC 14496-3,** which is at hand, and USAC uses the same tool, that decision carries over until a USAC reference waveform contradicts it ([below](#where-libxaac-departs-from-the-standard)).
+- **Recommendations that follow the patterns of the earlier AAC and WMA decoders were accepted;** the four marked **no precedent** were decided one by one ([Decisions](#decisions)).
 
 ## What USAC brings
 
@@ -111,7 +112,7 @@ Given on 2026-11-30, applied throughout:
 
 ## Where libxaac departs from the standard
 
-The standard is not at hand: ISO/IEC 23003-3 and 23003-4 are neither in the private cache nor free, and the lead's rule is that nothing is bought. ISO's maintenance portal publishes the 2019 conformance sequences, their tables and the reference software, not the text. So the list below is what libxaac's code shows against what the conformance waveforms or the AAC work already established; clauses of 23003-3 are given where the parser already cites them and otherwise left for the first reader with a copy.
+By [the standing rule](#the-leads-standing-rule-for-this-item), a departure is what the conformance references show, named by stream. None has been measured yet: the decoder does not exist and the references are not downloaded. What follows is what libxaac's code shows against what the AAC work established from ISO/IEC 14496-3 for the same tool; each point is confirmed or dropped by the references in the pull request that builds the tool, and the streams that settle it are named here then.
 
 - **Inverse quantization:** libxaac takes |q|^(4/3) above 1,024 by linear interpolation in a table of 13 fractional bits and clamps |q| to 8,191 (`ixheaacd_esc_iquant`, `ixheaacd_arith_dec.c`). The AAC LC decoder computes the power exactly, since 14496-3 defines it so and libxaac's table was off by up to about 12 LSB at loud peaks ([As built: AAC LC](lossy-decoders.md#as-built-aac-lc)); the USAC decoder does the same. Whether 23003-3 limits |q| to 8,191 for arithmetic-coded spectra is **unverified**; the first pull request finds the largest value in the conformance streams and the encoders' files, and the decoder clamps only if a reference waveform shows a clamp.
 - **TNS** in 16-bit coefficients (`ixheaacd_tns.c`, `WORD16` filter coefficients). The AAC LC decoder filters with the coefficients in single precision, since libxaac's 16-bit path amplified the rounding by up to 9,739 LSB; the USAC decoder does the same, and the cross-check lists the difference where it shows.
@@ -169,7 +170,7 @@ The lossy decoders' rules apply as they are; the points USAC adds:
 
 ## Cost and memory
 
-**A decoder of its own:** `UsacDecoder`, in `Encspect.Formats.Aac.Decoding`, beside `AacDecoder`, with its own codec ID for its sessions (as AC-3 and E-AC-3, TrueHD and MLP have two), so that its per-byte allowance is its own and AAC's 32,768 stays ([decision 5](#decisions-for-the-lead)). It shares the FD tools, the transforms and SBR with the AAC decoder.
+**A decoder of its own:** `UsacDecoder`, in `Encspect.Formats.Aac.Decoding`, beside `AacDecoder`, with its own codec ID for its sessions (as AC-3 and E-AC-3, TrueHD and MLP have two), so that its per-byte allowance is its own and AAC's 32,768 stays ([decision 5](#decisions)). It shares the FD tools, the transforms and SBR with the AAC decoder.
 
 **Work units,** all **estimates** each pull request measures in `DecoderWorkTests` (at most twice the FLAC reference's time per unit):
 
@@ -185,7 +186,7 @@ The lossy decoders' rules apply as they are; the points USAC adds:
 | MPEG Surround 2-1-2 | 500 per output sample of each output channel | stereoConfigIndex above 0 |
 | Walk | none (the structure pass's cost) | |
 
-- **Per-byte allowance** ([decision 5](#decisions-for-the-lead)): xHE-AAC's lowest rates cost far more per byte than AAC's. A stereo stream at 12 kbit/s with 4:1 eSBR, the harmonic transposer and MPEG Surround 2-1-2 at 44.1 kHz charges about 1,350 units per output sample of each channel, about 1.2 × 10^8 a second against 1,500 bytes: about 80,000 units a byte (**estimate**; the lowest rates Fraunhofer's encoder accepts are **unverified**). Silence is covered by the floor, as for Vorbis and Opus.
+- **Per-byte allowance** ([decision 5](#decisions)): xHE-AAC's lowest rates cost far more per byte than AAC's. A stereo stream at 12 kbit/s with 4:1 eSBR, the harmonic transposer and MPEG Surround 2-1-2 at 44.1 kHz charges about 1,350 units per output sample of each channel, about 1.2 × 10^8 a second against 1,500 bytes: about 80,000 units a byte (**estimate**; the lowest rates Fraunhofer's encoder accepts are **unverified**). Silence is covered by the floor, as for Vorbis and Opus.
 - **Memory per stream:** per channel the FD overlap, the arithmetic context (512 tuples), LPD's buffers (a few KB), eSBR's QMF and transposer buffers (about 100 KB, **estimate**) and MPEG Surround's banks and decorrelators (about 100 KB, **estimate**): under 1 MB for stereo, inside the 4 MB [lossy-decoders.md](lossy-decoders.md#memory-per-stream) sets for AAC. `MemoryTests` gets a long USAC stream of each core.
 
 ## Figures and coding graphs
@@ -221,7 +222,20 @@ These rows join the AAC table of [the survey](coding-graphs.md#aac-adts-adif-mp4
 ### Downloaded, never committed
 
 - **ISO/IEC 23003-3:2019 conformance sequences** (ISO's maintenance portal, `iso-iec/23003/-3/ed-2/en`): one ZIP of 3.48 GB with 906 MP4 streams and 892 reference waveforms of 24 bits (FD 530 and 506, LPD 32, combined core 91, eSBR 39, MPS212 205, extensions 9 and 19), and the conformance tables (an XLSX of 916 sequences with each one's tools, rate and criterion). The portal serves byte ranges, so a script fetches single members of the ZIP by range and pins each by SHA-256 (`tests/conformance/usac-conformance.json`), with copies in the private repository as the fallback, as `aac-conformance.json` does (decision 10).
-- **The subset:** every LPD, combined core, eSBR and extension stream (all are one stream per test case), one rate per FD test case (about 60), and one stream per column of the MPS212 sheet (about 40): about 330 streams and 1 GB of references (**estimate**).
+- **The subset** (decision 10), sized from the ZIP's member list (streams and references, in MB):
+
+  | Tool | Rule | Streams | Streams, MB | References, MB |
+  | --- | --- | --- | --- | --- |
+  | FD core (`Fd_`) | one stream per test case, 48 kHz where the case has it | 84 | 22.4 | 1,005.9 |
+  | LPD core (`Lpd_`) | all | 32 | 7.7 | 122.9 |
+  | Combined core (`Cct_`) | all | 91 | 14.2 | 207.8 |
+  | eSBR (`eSbr_`) | all | 39 | 3.5 | 99.0 |
+  | MPEG Surround 2-1-2 (`Mps_`) | one stream per test condition | 23 | 2.1 | 111.3 |
+  | Extensions (`Ext_`) | all streams; of the 19 references only the 3 without loudness normalization or DRC compare, since the decoder applies neither | 9 | 0.5 | 6.5 |
+  | **Total** | | **278** | **50.4** | **1,553.4** |
+
+- **Disk:** the references do not fit at once on a runner or in this environment (a few GB free in the development container, and the FD references alone are 1 GB). The job fetches and compares one stream at a time, and reads each reference straight from its ZIP member by byte range without keeping it, so a run needs the streams (50 MB) and one reference at most. The earlier "about 330 streams" was an estimate before the listing was read.
+- **Terms of use:** the portal's licence for its electronic inserts permits their use "in their original format without any modifications for the purposes specified in their respective ISO standard(s)", under clauses 1, 7, 8 and 9 of the ISO Customer Licence Agreement (the portal page, read 2026-11-30). A conformance check of a decoder is that purpose; the files are never committed and never changed, and the private repository's fallback copies stay private.
 - **The FATE files** of `usac-samples.json` (eight conformance streams, Fraunhofer's demonstration files, one exhale file) stay as they are.
 
 ### Hand-built, committed (`aac_usac_fixtures.py`)
@@ -250,67 +264,83 @@ Each follows the definition of done of 0.3: decoder, entropy-pass figures, codin
 5. **MPEG Surround 2-1-2:** stereoConfigIndex 1 to 3 with residual and pseudo left/right. The MPS212 streams and `Sintel_24kbps_rap5s.mp4`.
 6. **DRC and loudness as stated figures:** loudnessInfoSet and uniDrcConfig read in full, uniDrcGain per unit, the statistics and the "DRC Gain" series, and the same series queued for AC-3 and AAC's dynamic_range_info; the extension conformance streams decode as without DRC.
 
-## Decisions for the lead
+## Decisions
+
+All twelve were decided by the lead on 2026-11-30; each says what was decided. The options weighed stay as the record.
 
 1. **The split into pull requests.**
    - (a) As above: the walk, FD, eSBR, LPD, MPEG Surround 2-1-2, DRC and loudness.
    - (b) The order of the brief's example: the walk, FD, LPD, eSBR, MPEG Surround 2-1-2, DRC.
    - (c) No separate walk: each decoder pull request brings its part of the walk.
-   - **Recommendation: (a).** The walk first follows "two pull requests per format where the walk changes many goldens" ([lossy-decoders.md](lossy-decoders.md#the-entropy-pass-joins-the-parsers)); (c) cannot work, since elements have no lengths and nothing after the first element is found without every tool's syntax. eSBR before LPD because exhale, the one encoder whose files are committed, writes FD with and without eSBR and never LPD, libxaac's encoder defaults to FD, and LPD serves only the switched and LPD modes at low rates; MPEG Surround 2-1-2 needs eSBR's QMF domain, so eSBR comes first either way. Of the downloaded files, three output 2,048 samples per unit and so use eSBR (`exhale-sbr.m4a`, `xhe-aac-config.m4a`, `Sintel_24kbps_rap5s.mp4`, [development.md](../development.md)); which of them uses LPD frames is not known until the walk reads them.
+   - **decided (the lead, 2026-11-30): (a).** The walk first follows "two pull requests per format where the walk changes many goldens" ([lossy-decoders.md](lossy-decoders.md#the-entropy-pass-joins-the-parsers)); (c) cannot work, since elements have no lengths and nothing after the first element is found without every tool's syntax. eSBR before LPD because exhale, the one encoder whose files are committed, writes FD with and without eSBR and never LPD, libxaac's encoder defaults to FD, and LPD serves only the switched and LPD modes at low rates; MPEG Surround 2-1-2 needs eSBR's QMF domain, so eSBR comes first either way. Of the downloaded files, three output 2,048 samples per unit and so use eSBR (`exhale-sbr.m4a`, `xhe-aac-config.m4a`, `Sintel_24kbps_rap5s.mp4`, [development.md](../development.md)); which of them uses LPD frames is not known until the walk reads them.
 2. **Dependent units after a gap.**
    - (a) Unreadable and lost until the next independent unit (or one that resets every context), with a finding.
    - (b) Walked with the context reset, as libxaac without concealment starts, and decoded with what comes out.
-   - **Recommendation: (a):** the walk cannot read them correctly, and decoding wrong values breaks the lead's rule of 2026-11-01. It follows the rule for Layer III frames whose main data is lost (decision 7 of [lossy-decoders.md](lossy-decoders.md#decisions)) as far as it goes, but here the parser loses them, not the decoder, since the syntax itself is lost.
+   - **decided (the lead, 2026-11-30): (a), also at a file's start (no precedent).** The walk cannot read them correctly, and decoding wrong values breaks the lead's rule of 2026-11-01. It follows the rule for Layer III frames whose main data is lost (decision 7 of [lossy-decoders.md](lossy-decoders.md#decisions)) as far as it goes, but here the parser loses them, not the decoder, since the syntax itself is lost.
 3. **Channels beyond two.**
    - (a) Decoded, element by element; checked by structure, against FFmpeg where it decodes them, and by a hand-built file whose elements equal mono and stereo streams that are checked.
    - (b) Refused, as libxaac does.
-   - **Recommendation: (a),** as AAC decodes every channel a PCE gives. No conformance stream has more than two channels, so the check is weaker, and the doc says so.
+   - **decided (the lead, 2026-11-30): (a),** as AAC decodes every channel a PCE gives. No conformance stream has more than two channels, so the check is weaker, and the doc says so.
 4. **AudioPreRoll and the output after it.**
    - (a) Pre-roll units decoded and discarded at the start, after a gap and at a change of configuration, skipped elsewhere (libxaac); after a gap, the unit that carries them is still withheld by the after-gap table, since the pre-roll units are not the lost units.
    - (b) As (a), but nothing withheld after a unit whose pre-roll was decoded, since the encoder made the pre-roll for this purpose.
    - (c) As (a), and the withheld span after such a unit set from a measurement: the PCM of a decode that starts at the unit with its pre-roll against the undamaged decode, on Fraunhofer's and libxaac's random-access files.
-   - **Recommendation: (c),** with (a) until the measurement is in. **No precedent:** no earlier format carries data meant to rebuild the decoder's state.
+   - **decided (the lead, 2026-11-30): (c),** with (a) until the measurement is in: pre-roll units decoded and their output dropped at the start, after a gap and at a change of configuration. **No precedent:** no earlier format carries data meant to rebuild the decoder's state.
 5. **The decoder and its per-byte allowance.**
    - (a) `UsacDecoder` with its own codec ID and allowance, declared from the cheapest legitimate stream each pull request's tools can decode (measured, as ELD's was), with silence covered by the floor.
    - (b) USAC inside `AacDecoder`, raising AAC's 32,768 to what USAC needs.
    - (c) As (a), capped at 32,768, so that the lowest-rate files with every tool stop with `decode.limit` after some minutes.
-   - **Recommendation: (a).** Two decoders follow AC-3 and E-AC-3. The cost: at about 80,000 units a byte (**estimate**) a crafted file of 100 MB runs about 80 minutes before `decode.limit`, where decision 18 of [lossy-decoders.md](lossy-decoders.md#decisions) weighed 8 and 33 minutes for Opus; the lead may prefer (c) for that reason, at the price of real files.
+   - **Recommended: (a).** Two decoders follow AC-3 and E-AC-3. The cost: at about 80,000 units a byte (**estimate**) a crafted file of 100 MB runs about 80 minutes before `decode.limit`, where decision 18 of [lossy-decoders.md](lossy-decoders.md#decisions) weighed 8 and 33 minutes for Opus.
+   - **decided (the lead, 2026-11-30): measure, then decide.** `UsacDecoder` with its own codec ID is built as (a). Once the FD decoder exists (pull request 2), the allowance is set from the lowest-bitrate real files (exhale's, libxaac's and Fraunhofer's encoders at their lowest rates) with a margin, and the figure and the worst-case time of a crafted 100 MB file go back to the lead before pull request 2 merges; each later pull request that adds a tool measures again and brings a raise back the same way.
 6. **The harmonic transposer: QMF-based or DFT-based.**
    - (a) The QMF-based transposer, libxaac's default (`esbr_hq` 0).
    - (b) The DFT-based one.
    - (c) Both, with the one the reference waveforms of `eSbr_*_Htq_*` and the other harmonic streams meet chosen; if both meet them, (a).
-   - **Recommendation: (c).** Which one 23003-3 makes normative is **unverified** here.
+   - **decided (the lead, 2026-11-30): (c).** Both are tried against the references; which one 23003-3 makes normative is **unverified** here.
 7. **Names of the new categories.**
    - (a) "Core Modes" (FD, LPD) and "LPD Modes" as USAC's own series, since their values are not Opus's "Modes" (SILK-only, hybrid, CELT-only).
    - (b) Opus's "Modes", with FD and LPD as entries, under "one concept, one name": both choose between a speech coder and a transform coder.
-   - **Recommendation: (a),** with the articles saying how the two compare. **No precedent.**
+   - **decided (the lead, 2026-11-30): (a),** with the articles saying how the two compare. **No precedent.**
 8. **DRC and loudness.**
    - (a) Read and reported as stated figures; never applied (decision 9 of [lossy-decoders.md](lossy-decoders.md#decisions)), so the measurements measure the coded audio.
    - (b) Applied at a fixed target (libxaac's default effect and -24 LUFS, as some players do) to a second measurement record.
-   - **Recommendation: (a).**
+   - **decided (the lead, 2026-11-30): (a).** The "DRC Gain" series is built for USAC in pull request 6 and queued for AC-3's dynamic range gain and AAC's dynamic_range_info in the same milestone (0.5, item 4), as the survey rule asks ([coding-graphs.md](coding-graphs.md#the-survey)). **No precedent** for the series.
 9. **Time-warped MDCT.**
    - (a) Read by the walk, not decoded, `decode.not-possible`; queued after 0.5 with the trigger "a file that uses it".
    - (b) Decoded from the standard alone, with hand-built files as the only check.
-   - **Recommendation: (a):** no permissive source, no conformance stream, no known encoder.
+   - **decided (the lead, 2026-11-30): (a):** no permissive source, no conformance stream, no known encoder.
 10. **How much conformance material CI downloads.**
-    - (a) The subset above (about 330 streams, about 1 GB, **estimate**), fetched by byte range and pinned.
+    - (a) The subset above (278 streams, 50 MB of streams and 1.55 GB of references, sized from the ZIP's listing), fetched by byte range and pinned.
     - (b) All 906 streams with their references (3.5 GB).
     - (c) Only the eight FATE streams.
-    - **Recommendation: (a),** as decision 7 of [aac-main-ltp-er.md](aac-main-ltp-er.md#decisions-for-the-lead): every test case's tools, not every rate.
+    - **decided (the lead, 2026-11-30): (a),** as decision 7 of [aac-main-ltp-er.md](aac-main-ltp-er.md#decisions-for-the-lead): every test case's tools, not every rate.
 11. **Bounds where the reference allows less.**
     - (a) The float bound everywhere, with each miss listed with its cause and held to its sheet's criterion.
     - (b) Each sheet's own criterion as the bound.
-    - **Recommendation: (a),** as the ER AAC streams' noise bands were listed.
+    - **decided (the lead, 2026-11-30): (a),** as the ER AAC streams' noise bands were listed.
 12. **Without the standard's text.**
     - (a) "Follow the standard" applied where a conformance reference waveform shows the standard's decoder differs from libxaac, as am02_44 settled AAC Main's intensity bands; elsewhere libxaac.
     - (b) Buy or borrow 23003-3 and 23003-4, against the rule of 2026-11-07.
     - (c) Build ISO's reference software (public on the same portal) as a black-box decoder; its license is not read here and may carry ISO/IEC SC 29's disclaimer.
-    - **Recommendation: (a),** with (c) as a question for the lead once its license is read.
+    - **decided (the lead, 2026-11-30): (a),** stated as [the standing rule](#the-leads-standing-rule-for-this-item). (c) only if the reference software's license allows it: read on 2026-11-30, it does not clearly allow it, so it is not used ([below](#isos-reference-software-the-license)).
+
+## ISO's reference software: the license
+
+Read on 2026-11-30 for the lead's question whether it may serve as a black-box reference decoder. Only license text was read: the portal's terms, the two readme files, and the leading comment of each source file, extracted by a script that printed nothing past the first line of code. No code was read and nothing was built.
+
+- **The archive:** `ISO_IEC_23003-3_2019(E)_Reference_Software.zip` (3.9 MB, SHA-256 `e775283a…`), `MPEG-D_USAC_refSoft_src_v02_03_00_20190711`, 869 C sources among 1,007 members. It holds no license file; `readme.txt` (build and conformance instructions) names none. The DRC part is not in it: `mpegD_drc/readme.txt` asks for the DRC reference software of the defect report w17028 to be copied in from elsewhere.
+- **The portal's licence for electronic inserts:** use "in their original format without any modifications for the purposes specified in their respective ISO standard(s)", under clauses 1 (ISO's copyright), 7, 8 and 9 of the ISO Customer Licence Agreement.
+- **The file headers,** grouped by their license words:
+  - 822 files carry an ISO/IEC software module notice, 657 of them in the words of the MPEG-2 AAC/MPEG-4 Audio notice (the others vary the wording and keep "Copyright is not released" for non-conforming products): "ISO/IEC gives users ... free license to this software module or modifications thereof for use in hardware or software products claiming conformance"; "Copyright is not released for non MPEG-2 AAC/MPEG-4 Audio conforming products"; the original developer may "inhibit third party from using the code for non ... conforming products"; use "may infringe existing patents"; the notice must be kept in copies. This is the disclaimer of the PacketVideo decoder and the 14496-5 software that [lossy-decoders.md](lossy-decoders.md#aacs-free-sources-read-for-this-revision) weighed.
+  - 11 files of the LPD decoder (`src_usac`, for example `dec_ace_fac.c`) carry VoiceAge's notice of 2009: "strictly confidential", "All Rights Reserved", "No part of this material may be reproduced ... without the prior written permission of the copyright holder". 132 files name VoiceAge in their headers.
+  - 32 files have no header; the bundled tools (AFsp, IsoLib, ssnrcd) have their own.
+- **Verdict: not clearly allowed, so not used.** The portal's licence covers unmodified use for the standard's purpose, which a conformance check is; but the module notice grants its free license only for products claiming conformance, which Encspect does not claim, and the VoiceAge files grant nothing and forbid reproduction without written permission, which building them is. That is the situation of 3GPP TS 26.410's code, which the project left out as a black-box tool for the same reason ([lossy-decoders.md](lossy-decoders.md#aacs-free-sources-read-for-this-revision)). The conformance reference waveforms, which this software produced, already give its output for every test case.
+- **What would change it:** written permission from VoiceAge for the 11 files and a reading of the module notice that covers a test tool, which is the lead's call; nothing in the design waits for it.
 
 ## Open questions and what cannot be verified
 
 - **Unverified:** the 23003-3 clauses beyond those the parser cites (5.2, 5.3.1, Tables 13 to 17, 22 and 72); whether 23003-3 clamps arithmetic escapes at 8,191; which harmonic transposer is normative; that eSBR keeps Figure 4.48's patches; how MPEG Surround's time-differential parsing depends on the previous frame; whether Matroska carries USAC in files in use; how libxaac's encoder frames its output; the lowest rates of Fraunhofer's encoder; what FFmpeg 8.0.1 decodes of USAC; whether a time-warped stream exists anywhere.
-- **Estimates:** every work weight, the per-byte figure, the memory figures, the withheld spans of LPD, eSBR and MPEG Surround, the subset's size, the walk's cost.
+- **Estimates:** every work weight, the per-byte figure (decision 5: measured after pull request 2), the memory figures, the withheld spans of LPD, eSBR and MPEG Surround, the walk's cost.
 - **FDK AAC's decoder** as a third opinion on PCM, as for the HE-AAC phase fixtures: the lead's rule for this item keeps FDK out but as a black-box encoder, so it is not proposed; it already gives sample counts.
 - **LATM and LOAS:** broadcast xHE-AAC waits for the transport parser after 0.5.
 
@@ -318,5 +348,5 @@ Each follows the definition of done of 0.3: decoder, entropy-pass figures, codin
 
 - **The repository** at origin/main 9347f60: [CLAUDE.md](../../CLAUDE.md); [plan.md](../plan.md) (0.5); [lossy-decoders.md](lossy-decoders.md) (the order, "USAC: encoders and what their files show", decision 1 as revised, withheld output, cost, the as-built sections of AAC); [aac-main-ltp-er.md](aac-main-ltp-er.md); [aac.md](../formats/aac.md); [decoders.md](decoders.md) (work units); [damaged-units.md](damaged-units.md); [coding-graphs.md](coding-graphs.md) (the AAC, Opus and Speex survey, names across formats); `UsacLayout.cs`, `AudioSpecificConfig.cs`, `FirstElement.cs`, `AacCodecParser.cs`, `AacDecoder.cs`, `FrameDecoder.cs` (weights), `DefaultParsers.cs`, `Mp4Parser.SampleTable.cs`; `tests/conformance/usac-samples.json`, `libxaac_tool.py`, `exhale_tool.py`.
 - **libxaac** at `2fbadd57` (fetched by `libxaac_tool.py` into the git-ignored `.cache/`): `README_dec.md`, `README_enc.md`; `ixheaacd_process.c` (`ixheaacd_usac_process`, `ixheaacd_read_ext_element`, `ixheaacd_sbr_ext_data_read`), `ixheaacd_decode_main.c` (`ixheaacd_audio_preroll_parsing` and the loop around it), `ixheaacd_arith_dec.c` (`ixheaacd_esc_iquant`, `ixheaacd_randomsign_fix`), `ixheaacd_spectrum_dec.c`, `ixheaacd_ext_ch_ele.c`, `ixheaacd_create.c` and `ixheaacd_init_config.c` (time-warped MDCT, pre-roll flag), `ixheaacd_cnst.h`, `ixheaacd_tns.c`; the function lists of the LPD, eSBR and MPEG Surround files; `test/decoder/ixheaacd_main.c` (options, defaults, pre-roll output); `ixheaacd_api.c` (defaults).
-- **ISO's maintenance portal** (`standards.iso.org/iso-iec/23003/-3/ed-2/en`, 2026-11-30): the listing, the conformance tables (XLSX, SHA-256 `db4e685e…`, read in full: every sheet's test cases, criteria and counts), the conformance ZIP's member list read by byte range (no member downloaded), the reference software ZIP's member list (no file read); the 23003-4 listing (`ed-3/en`, one ZIP of 298 MB, not opened).
-- **Run as a black box:** FFmpeg 6.1.1 (`-decoders`). **Not read:** FDK AAC's source (AOSP's `platform/external/aac` included), FFmpeg's, ISO's reference software, exhale's beyond what [aac.md](../formats/aac.md) records.
+- **ISO's maintenance portal** (`standards.iso.org/iso-iec/23003/-3/ed-2/en`, 2026-11-30): the listing and its licence for electronic inserts, the conformance tables (XLSX, SHA-256 `db4e685e…`, read in full: every sheet's test cases, criteria and counts), the conformance ZIP's member list with sizes read by byte range (no member downloaded), and of the reference software only its license text (above); the 23003-4 listing (`ed-3/en`, one ZIP of 298 MB, not opened).
+- **Run as a black box:** FFmpeg 6.1.1 (`-decoders`). **Not read:** FDK AAC's source (AOSP's `platform/external/aac` included), FFmpeg's, ISO's reference software beyond its license text, exhale's beyond what [aac.md](../formats/aac.md) records.
