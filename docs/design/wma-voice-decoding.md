@@ -376,6 +376,7 @@ The implementer's decoder ([lossy-decoders.md](lossy-decoders.md#as-built-wma-vo
 - **The denoise filter** reads the convolution's input and writes a separate array: a convolution that overwrites its own input diverges.
 - **Comfort noise after a gap** of unknown length is the one the frame counter gives (advanced by 3 for each lost superframe the parser counts): not determined by this text, and no file in the fixtures has a silence frame after a gap that Microsoft's decoder also decodes.
 - **Damaged superframes** follow [damaged-units.md](damaged-units.md): the first ceil(0.65 x rate / 480) superframes after a loss are withheld ("after a gap") and not written; a superframe whose container check fails, and as many superframes after it, are written and left out of the measurements ("checksum failed"); a superframe the decoder cannot decode is a loss.
+- **Gain control bound:** the gain-control factor g is capped at 1e6; this text gives no bound, so the value is chosen and not determined (it keeps the memory finite on a crafted stream; decoded speech has factors near 1).
 - **Work:** the denoise filter's 141 units a sample were too few for this decoder's time; 400 units a sample (340 measured 1.28 to 1.41 on a quiet machine and 1.60 to 1.75 on a loaded one) (with the other weights as in [Cost per sample](#cost-per-sample)) put the four work cases at 1.28 to 1.41 times the reference, and whole files use 530 to 2,409 units a byte under the declared 8,192.
 
 ## Not determined

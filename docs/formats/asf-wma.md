@@ -125,6 +125,7 @@ Voice is decoded for `--measure` and the front ends' output (the `wma-voice` dec
 
 - **Microsoft's output:** the six Windows files differ from it at 15 to 23 dB, in every band and frame type; where the difference comes from (the supplement has tried the 5.1.4 reading of FFmpeg, the postfilter left out and a fitted filter, none matches) is not determined, and the analyzer follows FFmpeg's reading.
 - Music superframes (Professional data inside Voice) and the denoise strengths 12 to 15, which FFmpeg refuses; the comfort noise after a gap of unknown length (the frame counter advances by 3 for each lost superframe, as the description says, and Microsoft's own count is not known); what Microsoft's decoder does with damaged streams (it stops at an error in 14 of the hand-built damaged files; the analyzer follows FFmpeg's reading and decodes what its walk reads).
+- **Gain control bound:** the description gives no bound for the gain-control factor; the decoder caps it at 1e6 (not determined), which no decoded speech reaches (about 1) and only a crafted stream touches.
 - A superframe the walk cannot hand over (more values than the host lends buffers for) is not decoded (`decode.frame-too-large`).
 
 ## Channel layout
