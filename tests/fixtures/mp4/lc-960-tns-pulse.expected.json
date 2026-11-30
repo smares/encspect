@@ -1,0 +1,196 @@
+{
+ "description": "AAC LC with frames of 960 samples, mono at 32000 Hz: a TNS filter (the 960-line band table sets its range) and pulse data in every other long block, with short windows of 120 lines between.",
+ "length": 7265,
+ "format": "MP4",
+ "boxes": [
+  [
+   "ftyp",
+   0,
+   28
+  ],
+  [
+   "moov",
+   28,
+   628
+  ],
+  [
+   "moov/mvhd",
+   36,
+   108
+  ],
+  [
+   "moov/trak",
+   144,
+   512
+  ],
+  [
+   "moov/trak/tkhd",
+   152,
+   92
+  ],
+  [
+   "moov/trak/mdia",
+   244,
+   412
+  ],
+  [
+   "moov/trak/mdia/mdhd",
+   252,
+   32
+  ],
+  [
+   "moov/trak/mdia/hdlr",
+   284,
+   45
+  ],
+  [
+   "moov/trak/mdia/minf",
+   329,
+   327
+  ],
+  [
+   "moov/trak/mdia/minf/smhd",
+   337,
+   16
+  ],
+  [
+   "moov/trak/mdia/minf/dinf",
+   353,
+   36
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref",
+   361,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref/url ",
+   377,
+   12
+  ],
+  [
+   "moov/trak/mdia/minf/stbl",
+   389,
+   267
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd",
+   397,
+   103
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a",
+   413,
+   87
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a/esds",
+   449,
+   51
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stts",
+   500,
+   24
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsc",
+   524,
+   40
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsz",
+   564,
+   68
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stco",
+   632,
+   24
+  ],
+  [
+   "mdat",
+   656,
+   6609
+  ]
+ ],
+ "streams": [
+  {
+   "codec": "AAC LC",
+   "sample_rate": 32000,
+   "channels": 1,
+   "channel_mode": "Mono",
+   "channel_layout": [
+    "front center"
+   ],
+   "samples": 11520,
+   "is_vbr": true
+  }
+ ],
+ "units": [
+  [
+   664,
+   611
+  ],
+  [
+   1275,
+   605
+  ],
+  [
+   1880,
+   613
+  ],
+  [
+   2493,
+   379
+  ],
+  [
+   2872,
+   380
+  ],
+  [
+   3252,
+   605
+  ],
+  [
+   3857,
+   611
+  ],
+  [
+   4468,
+   602
+  ],
+  [
+   5070,
+   610
+  ],
+  [
+   5680,
+   599
+  ],
+  [
+   6279,
+   608
+  ],
+  [
+   6887,
+   378
+  ]
+ ],
+ "fields": {
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/Audio Object Type": "2 (AAC LC)",
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/Frame Length": "960 samples",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Block Usage/Only Long": "6 channel streams (50.0%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Block Usage/Long Start": "2 channel streams (16.7%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Block Usage/Eight Short": "3 channel streams (25.0%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Block Usage/Long Stop": "1 channel stream (8.3%)"
+ },
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "mp4box": true,
+  "decode": true,
+  "faad": null,
+  "skip": {}
+ }
+}

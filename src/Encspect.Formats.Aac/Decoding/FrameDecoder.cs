@@ -176,10 +176,10 @@ internal sealed class FrameDecoder : IFrameDecoder
         _sbrPlanar = _isSbr ? new float[_outputChannels * _sbrLines] : [];
         int index = Math.Min(config.SampleRateIndex, BandTables.Long.Length - 1);
         _rateIndex = index;
-        _longOffsets = _lines switch { 512 => BandTables.Long512[index], 480 => BandTables.Long480[index], _ => BandTables.Long[index] };
-        _shortOffsets = BandTables.Short[index];
+        _longOffsets = _lines switch { 512 => BandTables.Long512[index], 480 => BandTables.Long480[index], 960 => BandTables.Long960[index], _ => BandTables.Long[index] };
+        _shortOffsets = _lines == 960 ? BandTables.Short120[index] : BandTables.Short[index];
         _longBands = _longOffsets.Length - 1;
-        _shortBands = BandTables.NumShort[index];
+        _shortBands = _lines == 960 ? BandTables.NumShort120[index] : BandTables.NumShort[index];
         _spectrum = new float[_channels][];
         _overlap = new float[_channels][];
         for (int ch = 0; ch < _channels; ch++)

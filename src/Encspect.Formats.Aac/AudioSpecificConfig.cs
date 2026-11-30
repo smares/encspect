@@ -238,7 +238,7 @@ internal static class AudioSpecificConfig
     {
         int full = type == 23 ? 512 : 1024;
         int shortened = type == 23 ? 480 : 960;
-        bool isShort = f.Read(node, "Frame Length", 1, Explain.FrameLength, v => NodeValue.Integer(v == 0 ? full : shortened, "samples")) != 0;
+        bool isShort = f.Read(node, "Frame Length", 1, Explain.FrameLength, v => NodeValue.Integer(v == 0 ? full : shortened, "samples"), type == 23 ? null : Topics.FrameLength960) != 0;
         state.FrameLength = isShort ? shortened : full;
         if (f.Flag(node, "DependsOnCoreCoder", Explain.DependsOnCoreCoder))
         {

@@ -1,0 +1,207 @@
+{
+ "description": "AAC LTP (object type 4) with frames of 960 samples, mono at 22050 Hz: long-term prediction in every long block after the first (lags up to 2,047, whose history holds twice the frame's 960 samples and what the last windows left), around a long start, eight short windows and a long stop.",
+ "length": 9271,
+ "format": "MP4",
+ "boxes": [
+  [
+   "ftyp",
+   0,
+   28
+  ],
+  [
+   "moov",
+   28,
+   636
+  ],
+  [
+   "moov/mvhd",
+   36,
+   108
+  ],
+  [
+   "moov/trak",
+   144,
+   520
+  ],
+  [
+   "moov/trak/tkhd",
+   152,
+   92
+  ],
+  [
+   "moov/trak/mdia",
+   244,
+   420
+  ],
+  [
+   "moov/trak/mdia/mdhd",
+   252,
+   32
+  ],
+  [
+   "moov/trak/mdia/hdlr",
+   284,
+   45
+  ],
+  [
+   "moov/trak/mdia/minf",
+   329,
+   335
+  ],
+  [
+   "moov/trak/mdia/minf/smhd",
+   337,
+   16
+  ],
+  [
+   "moov/trak/mdia/minf/dinf",
+   353,
+   36
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref",
+   361,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref/url ",
+   377,
+   12
+  ],
+  [
+   "moov/trak/mdia/minf/stbl",
+   389,
+   275
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd",
+   397,
+   103
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a",
+   413,
+   87
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a/esds",
+   449,
+   51
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stts",
+   500,
+   24
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsc",
+   524,
+   40
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsz",
+   564,
+   76
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stco",
+   640,
+   24
+  ],
+  [
+   "mdat",
+   664,
+   8607
+  ]
+ ],
+ "streams": [
+  {
+   "codec": "AAC LTP",
+   "sample_rate": 22050,
+   "channels": 1,
+   "channel_mode": "Mono",
+   "channel_layout": [
+    "front center"
+   ],
+   "samples": 13440,
+   "is_vbr": true
+  }
+ ],
+ "units": [
+  [
+   672,
+   716
+  ],
+  [
+   1388,
+   724
+  ],
+  [
+   2112,
+   725
+  ],
+  [
+   2837,
+   339
+  ],
+  [
+   3176,
+   340
+  ],
+  [
+   3516,
+   727
+  ],
+  [
+   4243,
+   726
+  ],
+  [
+   4969,
+   725
+  ],
+  [
+   5694,
+   727
+  ],
+  [
+   6421,
+   724
+  ],
+  [
+   7145,
+   724
+  ],
+  [
+   7869,
+   338
+  ],
+  [
+   8207,
+   339
+  ],
+  [
+   8546,
+   725
+  ]
+ ],
+ "fields": {
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/Audio Object Type": "4 (AAC LTP)",
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/Frame Length": "960 samples",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Block Usage/Only Long": "6 channel streams (42.9%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Block Usage/Long Start": "2 channel streams (14.3%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Block Usage/Eight Short": "4 channel streams (28.6%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Block Usage/Long Stop": "2 channel streams (14.3%)"
+ },
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": false,
+  "mp4box": true,
+  "decode": true,
+  "faad": null,
+  "skip": {
+   "ffprobe": "ffmpeg lists no stream for AAC LTP in an MP4 file.",
+   "decode": "ffmpeg's decoder decodes long-term prediction but differs from the analyzer's output within its floats' last bits (crosscheck_aac_pcm.py, DIFFERENCES)."
+  }
+ }
+}

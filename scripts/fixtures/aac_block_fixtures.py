@@ -25,9 +25,9 @@ def pattern(book, count, seed):
     return values
 
 
-def channel(sequence, shape, sections, groups=(1,), gain=100, seed=0, rate=RATE, **options):
-    """An Ics whose bands of codebooks 1 to 11 hold patterns and whose scalefactors vary around its global gain."""
-    offsets = M.bands(rate_index(rate), sequence)
+def channel(sequence, shape, sections, groups=(1,), gain=100, seed=0, rate=RATE, short_frame=False, **options):
+    """An Ics whose bands of codebooks 1 to 11 hold patterns and whose scalefactors vary around its global gain; short_frame for frames of 960 samples (960 and 120 lines)."""
+    offsets = M.bands(rate_index(rate), sequence, short_frame)
     max_sfb = sum(length for _, length in sections[0]) if sections else 0
     ics = M.Ics(sequence, shape, max_sfb, groups, sections or None, gain, **options)
     for g, books in enumerate(ics.codebooks()):
@@ -1905,5 +1905,7 @@ def fixtures():
     out += aac_er_fixtures.fixtures()
     import aac_eld_fixtures
     out += aac_eld_fixtures.fixtures()
+    import aac_960_fixtures
+    out += aac_960_fixtures.fixtures()
     out += eld_ld_sbr() + parametric_stereo_cores() + signature_streams() + streams_limited() + sbr_evidence() + blocks_missing() + prediction_bands() + rate_fixtures()
     return out

@@ -15,6 +15,7 @@ internal static class Topics
     public const string BitrateModes = "bitrate-modes";
     public const string EncoderDetection = "encoder-detection";
     public const string Windows = "aac-windows-and-blocks";
+    public const string FrameLength960 = "aac-frame-length-960";
     public const string Codebooks = "aac-section-data-and-codebooks";
     public const string Tns = "tns";
     public const string Prediction = "aac-prediction";

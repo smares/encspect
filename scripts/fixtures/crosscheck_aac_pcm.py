@@ -121,6 +121,8 @@ LIBXAAC_TNS = ("libxaac's 16-bit path for TNS filters in one or two channels (ix
 LIBXAAC_ORDER = ("the order of the tools: libxaac generates noise after intensity stereo (ixheaacd_channel.c), so an intensity band over a noise band of the first channel copies zeros, where "
                  "Figure 4.2 and 4.6.8.2.3 scale the noise (FFmpeg's decoder gives the second channel the noise too); block 0 differs by the first block's window shape (4.6.11.3.2)")
 LIBXAAC_DIFFERENCES = {
+    "ltp-960.m4a": ("samples", "long-term prediction over frames of 960 samples, which FFmpeg 6.1.1's decoder does not follow (its output grows by a factor of about 50 a block and overflows by the eighth block), where the "
+                               "analyzer's output is stable and follows the standard's N = 1,920 formulas (4.6.7.3)"),
     "faac-1.31.1-adts.aac": (LIBXAAC_ORDER, [0, 1], 340),
     "faac-1.31.1.m4a": (LIBXAAC_ORDER, [0, 1], 340),
     "faac-1.40-adts.aac": (LIBXAAC_ORDER, [0, 1], 340),
@@ -149,7 +151,10 @@ LIBXAAC_ER_FIRST_BLOCK = set()
 # Where libxaac's test decoder differs from the analyzer on an error resilient file otherwise, with the reason and the largest difference in LSB of 16 bits it is expected not to pass.
 LDSBR_REASON = "low-delay SBR of a hand-built file: libxaac's output bursts in blocks of the file (several times the analyzer's level in some, near silence in others), where FDK AAC 2.0.2 run as a black box has the analyzer's level"
 
+LTP_960 = ("long-term prediction over frames of 960 samples, which libxaac's decoder does not follow: the file's output differs from the analyzer's by up to 25,700 LSB, where the analyzer's equals the "
+           "standard's N = 1,920 formulas (4.6.7.3) with the filter bank of the frame length and agrees with the ISO/IEC 14496-26 reference waveforms of the 1,024-sample streams")
 LIBXAAC_ER_DIFFERENCES = {
+    "ltp-960.m4a": (LTP_960, 26000),
     "eld-sbr-mono-fixfix.m4a": (LDSBR_REASON, 563),
     "eld-sbr-mono-ldtran.m4a": (LDSBR_REASON, 494),
     "eld-sbr-mono-480.m4a": (LDSBR_REASON, 583),
@@ -194,6 +199,36 @@ LIBXAAC_ER = {
     "apple-aace-m4a-cbr-mono44.m4a": None,
     "er-lc-twin-plain.m4a": None,
     "er-ld-twin-plain.m4a": None,
+    "er-lc-960-plain.m4a": None,
+    "er-lc-960-pair-all-tools.m4a": LIBXAAC_ER_NO_RVLC,
+    "er-ltp-960-mono.m4a": LIBXAAC_ER_NO_LTP,
+    "er-ltp-960-pair-all-tools.m4a": LIBXAAC_ER_NO_LTP,
+    "lc-960-windows.m4a": None,
+    "lc-960-tns-pulse.m4a": None,
+    "lc-960-pair.m4a": None,
+    "ltp-960.m4a": None,
+}
+
+# The HE-AAC files over frames of 960 samples, which FFmpeg's decoder decodes without SBR, so crosscheck_he_aac_pcm.py cannot hold them to it: libxaac's output is held to the analyzer's
+# within an RMS of HE960_RMS_LSB and a largest difference of HE960_MAX_LSB of 16 bits (libxaac's fixed point against the analyzer's floats: 0.7 to 0.9 LSB RMS on the streams that agree), unless
+# the entry gives its own bounds and the reason. FDK AAC 2.0.2, run as a black box by hand, agrees with the analyzer to 0.3 to 0.5 LSB on the mono-channel streams of the conformance set where
+# libxaac differs (docs/development.md, "AAC Main, LTP and ER conformance"). The conformance streams are downloaded by --conformance (tests/conformance/aac-conformance.json).
+HE960_RMS_LSB = 1.5
+HE960_MAX_LSB = 16
+HE960_PS_CHECKS = "parametric stereo with procedure Rb or 34 bands: libxaac and FDK AAC 2.0.2 agree with each other and differ from the analyzer by 0.2 % to 0.5 % of the signal's RMS (the 34 bands libxaac maps to 20, docs/formats/aac.md); the cause of the rest is unverified"
+PATTERNED = "hand-built SBR data of one envelope with start values of 40 and no differences: libxaac's output differs from the analyzer's, as it does on the 1,024-sample file implicit-sbr.m4a (the second channel's RMS 727 against 213 LSB), where FFmpeg's output equals the analyzer's (crosscheck_he_aac_pcm.py: 0.0 on sbr-crossover-rises.m4a, 0.02 % on implicit-sbr.m4a) and FDK AAC 2.0.2's is silent after three blocks; real streams (the al960_sbr conformance set) agree"
+PS_ONSET = "the block where parametric stereo starts (the 54th, half way): 28 samples within 120 differ by 15 to 45 LSB, the stereo image's change at the start of the data differing by what libxaac's interpolation does in that block; the rest of the file is within 1 LSB"
+LIBXAAC_I = "SBR with the inverse filtering and limiter settings of the conformance stream `i`: libxaac's output differs from the analyzer's by up to 0.3 % of the signal's RMS while FDK AAC 2.0.2's equals the analyzer's to 0.4 LSB; the cause in libxaac is unverified"
+HE960 = {
+    "sbr-960-stereo.m4a": (PATTERNED, 20000, 60000), "ps-960.m4a": (PATTERNED, 10000, 40000), "sbr-960-crossover.m4a": (PATTERNED, 500, 3000),
+    "sbr-crossover-rises.m4a": (PATTERNED, 500, 3000),
+    **{f"al960_sbr_{kind}_{rate}_{n}.mp4": None for kind in ("e", "gh", "s") for rate in (32, 44, 48) for n in (1, 2)},
+    **{f"al960_sbr_qmf_{rate}_1.mp4": None for rate in (32, 44, 48)},
+    **{f"al960_sbr_ps_0{n}.mp4": (PS_ONSET, HE960_RMS_LSB, 60) for n in (0, 1, 2, 4, 5)},
+    **{f"al960_sbr_i_{rate}_{n}.mp4": (LIBXAAC_I, 10, 100) for rate in (32, 44, 48) for n in (1, 2)},
+    "al960_sbr_ps_03.mp4": (HE960_PS_CHECKS, 6, 60),
+    "al960_sbr_ps_06.mp4": (HE960_PS_CHECKS, 15, 130),
+    "al960_sbr_e_32_2.mp4": ("6 samples over full scale, which libxaac's 16-bit output wraps around where the analyzer's floats exceed it (the samples at full scale are left out of the comparison)", 1.5, 16),
 }
 
 # Each entry says what differs: "positions", positions that only one of the two decodes (a block the analyzer refuses, or one FFmpeg refuses), and the samples the two share then
@@ -236,9 +271,25 @@ DIFFERENCES = {
 }
 
 
+def conformance_files(cache):
+    """The al960_sbr_* streams of the conformance manifest, downloaded into cache (checked against their SHA-256, ISO's site first, then the private repository's copy)."""
+    import downloads
+    import urllib.parse
+    manifest = json.loads((ROOT / "tests" / "conformance" / "aac-conformance.json").read_text())
+    cache.mkdir(parents=True, exist_ok=True)
+    out = []
+    for sample in manifest["samples"]:
+        if sample["file"].startswith("al960_sbr_"):
+            downloads.fetch([sample["url"], downloads.private(urllib.parse.quote(sample["private"]))], sample["sha256"], cache / sample["file"])
+            out.append(cache / sample["file"])
+    return sorted(out)
+
+
 def default_files():
-    # The hand-built error resilient files (aac_er_fixtures.py) are MP4 files of tests/fixtures/mp4, whose names start with "er-".
-    return sorted([p for p in (FIXTURES / "aac").rglob("*") if p.suffix in EXTENSIONS] + [p for p in (FIXTURES / "mp4").glob("er-*") if p.suffix in EXTENSIONS])
+    # The hand-built error resilient files (aac_er_fixtures.py) are MP4 files of tests/fixtures/mp4, whose names start with "er-"; those of frames of 960 samples (aac_960_fixtures.py) start
+    # with "lc-960-" and "ltp-960".
+    mp4 = [p for pattern in ("er-*", "lc-960-*", "ltp-960*") for p in (FIXTURES / "mp4").glob(pattern) if p.suffix in EXTENSIONS]
+    return sorted([p for p in (FIXTURES / "aac").rglob("*") if p.suffix in EXTENSIONS] + mp4)
 
 
 def decode_ffmpeg(ffmpeg, path):
@@ -300,6 +351,28 @@ def read_wav(path):
             return values
         at += 8 + size + (size & 1)
     return None
+
+
+def libxaac_rms(mine, values, channels, lag):
+    """The RMS and the largest of the difference in LSB of 16 bits between the analyzer's floats, rounded to nearest, and libxaac's samples over what both have, leaving out the first
+    and the last 4,096 samples and every sample where either side is at full scale (libxaac wraps around there)."""
+    total = 0.0
+    count = 0
+    largest = 0
+    begin = max(lag, 0) + 4096
+    end = min(len(mine) // channels, len(values) // channels + lag) - 4096
+    for position in range(begin, end):
+        source = position - lag
+        for c in range(channels):
+            analyzer = mine[position * channels + c] * 32768.0
+            reference = values[source * channels + c]
+            if abs(analyzer) >= 32767.0 or abs(reference) >= 32767:
+                continue
+            difference = abs(math.floor(analyzer + 0.5) - reference)
+            largest = max(largest, difference)
+            total += difference * difference
+            count += 1
+    return (math.sqrt(total / count) if count else 0.0), largest
 
 
 def libxaac_difference(mine, values, channels, lag, first=0):
@@ -391,8 +464,12 @@ def main(argv=None):
     parser.add_argument("--ffmpeg", default="ffmpeg")
     parser.add_argument("--libxaac", action="store_true", help="also compare with libxaac's test decoder (built from the pinned commit)")
     parser.add_argument("--keep", type=pathlib.Path, help="keep the dumps and the references in this folder")
+    parser.add_argument("--conformance", type=pathlib.Path, nargs="?", const=ROOT / ".cache" / "aac-conformance",
+                        help="also take the al960_sbr_* streams of tests/conformance/aac-conformance.json, downloaded into this folder (default .cache/aac-conformance); needs --libxaac")
     args = parser.parse_args(argv)
     files = args.files or default_files()
+    if args.conformance is not None and not args.files:
+        files += conformance_files(args.conformance)
     xaac = None
     failed = compared = decoded = hand_over = 0
     seen = set()
@@ -414,6 +491,33 @@ def main(argv=None):
                 continue
             decoded += 1
             stream = streams[0]
+            if stream.get("streamCodec", "").startswith("HE-AAC") and xaac is not None and path.name in HE960:
+                # SBR over frames of 960 samples: FFmpeg decodes the core only, so libxaac is the comparison.
+                channels = stream["channels"]
+                mine = array.array("f")
+                mine.frombytes((dump / stream["pcm"]).read_bytes())
+                raw, meta = er_inputs(path, base)
+                wav = base / "xaac.wav"
+                wav.unlink(missing_ok=True)
+                done = subprocess.run([str(xaac), f"-ifile:{raw}", f"-imeta:{meta}", f"-ofile:{wav}", "-mp4:1", "-pcmsz:16", "-peak_limiter_off:1"], capture_output=True)
+                values = read_wav(wav) if done.returncode == 0 and wav.exists() else None
+                if values is None or len(values) == 0:
+                    failed += 1
+                    print(f"FAIL {path.name}: libxaac decodes nothing")
+                    continue
+                lag = find_start([v * 32768.0 for v in mine], [float(v) for v in values], channels, (0, 220))
+                rms, largest = libxaac_rms(mine, values, channels, lag)
+                reason, rms_bound, max_bound = HE960[path.name] or (None, HE960_RMS_LSB, HE960_MAX_LSB)
+                compared += 1
+                if rms > rms_bound or largest > max_bound:
+                    failed += 1
+                    print(f"FAIL {path.name}: libxaac differs by an RMS of {rms:.2f} LSB and {largest} at the most (bounds {rms_bound} and {max_bound})")
+                elif reason is not None and rms <= HE960_RMS_LSB and largest <= HE960_MAX_LSB:
+                    failed += 1
+                    print(f"FAIL {path.name}: listed in HE960 with a reason, but libxaac agrees within the default bounds")
+                else:
+                    print(f"ok   {path.name} (libxaac, from sample {lag}: RMS {rms:.2f} LSB, largest {largest}" + (f"; {reason})" if reason else ")"))
+                continue
             if stream.get("streamCodec", "").startswith("HE-AAC"):
                 # The analyzer decodes SBR (and parametric stereo) for this stream: its output is not the core's, and crosscheck_he_aac_pcm.py compares it.
                 hand_over += 1
