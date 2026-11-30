@@ -58,6 +58,12 @@ internal static class CodingStatistics
         }
 
         long streams = tally.ChannelStreams;
+        if (streams > 0 && setup.ObjectType == 39)
+        {
+            // ER AAC ELD codes no window sequence or shape; the channel streams are counted on their own, which the flags' shares refer to.
+            statistics.Add(cover("Channel Streams", NodeValue.Integer(streams, "channel streams", "channel stream"), Explain.StatChannelStreams, null));
+        }
+
         if (streams > 0 && setup.ObjectType != 39)
         {
             windows = statistics.Add(cover("Block Usage", NodeValue.Integer(streams, "channel streams", "channel stream"), Explain.StatWindowSequences, Topics.Windows));

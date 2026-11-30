@@ -98,6 +98,8 @@ internal static partial class Explain
     public const string StatDamagedBlocks = "Raw data blocks whose reading stopped at an element that breaks the syntax or runs past the block's end; their counts below stop there too.";
     public const string StatElements = "How many syntax elements of each kind the raw data blocks hold, END elements aside (ISO/IEC 14496-3 4.4.2.1).";
     public const string StatElementCount = "The elements of this kind in all raw data blocks.";
+    public const string StatChannelStreams = "The channel streams of the stream: every individual channel stream of every channel element (ISO/IEC 14496-3 4.4.2), which the shares of the tools beside it count in.";
+
     public const string StatWindowSequences = "The window sequence of every channel stream, the individual_channel_stream of each channel of each access unit: how often each block switching state occurs (ISO/IEC 14496-3 4.6.11).";
     public const string StatWindowShapes = "The window shape of every channel stream: sine or Kaiser-Bessel derived (KBD); encoders choose one or switch by the signal.";
     public const string StatWindowShape = "The channel streams of this window shape, with their share of all.";

@@ -376,7 +376,7 @@ AAC Main (object type 1), AAC LC (2) and AAC LTP (4), frames of 1,024 samples, w
 
 - The downmix metadata of 4.5.2.14 (`dmix_a_idx`, `dmix_b_idx` and the gains of the 7-to-5 and 5-to-2 channel downmixes), which Amendment 4 (2013) adds to ISO/IEC 14496-3:2009: not read, since the 2009 text the parser follows does not contain it and the amendment is not at hand. The decoder applies no downmix in any case (decision 9 of [lossy-decoders.md](../design/lossy-decoders.md)).
 - LATM: its bufferFullness is not read, so the LATM streams report no "Buffer Fullness".
-- Coded bandwidth, block switching and stereo coding for xHE-AAC (USAC): not covered yet. Its raw data blocks are not read element by element, which needs the frame-level parsing that comes with the format's decoder. ER AAC ELD is read; it codes no window sequence and no window shape, so "Block Usage", "Block Sizes" and "Window Shapes" are not built for it.
+- Coded bandwidth, block switching and stereo coding for xHE-AAC (USAC): not covered yet. Its raw data blocks are not read element by element, which needs the frame-level parsing that comes with the format's decoder. ER AAC ELD is read; it codes no window sequence and no window shape, so "Block Usage", "Block Sizes" and "Window Shapes" are not built for it, and "Channel Streams" counts its channel streams for the tools' shares.
 - AAC SSR, ER AAC and USAC decoding, and downsampled SBR. The SBR envelope and noise floor values and the parametric stereo data are read, stored and decoded, but the nodes show only the header, the grid and the PS ID, and no graph of them is built yet (the queued rows of the AAC survey in [coding-graphs.md](../design/coding-graphs.md#the-survey)).
 
 ## Articles
