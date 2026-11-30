@@ -943,7 +943,7 @@ internal sealed partial class BlockReader
         Field(n, "HasHeaderExtra1", start + 14, start + 15, NodeValue.Boolean(extra1), Explain.SbrHeaderExtra1);
         bool extra2 = bits.ReadBit();
         Field(n, "HasHeaderExtra2", start + 15, start + 16, NodeValue.Boolean(extra2), Explain.SbrHeaderExtra2);
-        var header = new SbrHeader { AmpRes = ampRes, StartFrequency = startFrequency, StopFrequency = stopFrequency, XoverBand = xover, HasHeaderExtra1 = extra1, HasHeaderExtra2 = extra2 };
+        var header = new SbrHeader { AmpRes = ampRes, FrameSlots = _setup.FrameLength == 960 ? 15 : 16, StartFrequency = startFrequency, StopFrequency = stopFrequency, XoverBand = xover, HasHeaderExtra1 = extra1, HasHeaderExtra2 = extra2 };
         if (extra1)
         {
             int at = bits.Original;

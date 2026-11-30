@@ -10,7 +10,7 @@ namespace Encspect.Formats.Aac.Decoding;
 internal sealed class FrameDecoder : IFrameDecoder
 {
     private const int MaxLines = 1024;
-    private const int ShortLines = 128;
+    private const int MaxShortLines = 128;
     // TNS_MAX_ORDER on long windows (4.6.9.3, Table 4.156): 20 for AAC Main, 12 for the other object types; a filter of a higher order takes its first coefficients.
     private const int MainTnsOrder = 20;
     private const int OtherTnsOrder = 12;
@@ -69,6 +69,11 @@ internal sealed class FrameDecoder : IFrameDecoder
     private readonly int[] _eldSource;
     private readonly float[] _eldFactor;
     private readonly float[][] _longRise;
+
+    // The short window's lines (128, or 120 for frames of 960 samples), where it starts inside a long window of the frame's lines ((lines - short lines) / 2: 448 or 420) and its rising halves.
+    private readonly int _shortLines;
+    private readonly int _shortStart;
+    private readonly float[][] _shortRise;
     private readonly int _ltpHistoryLength;
 
     // x_est(i) = ltp_coef * x_rec(i - M - ltp_lag) with M = N / 2 for ER AAC LD (4.6.7.3), which is a block's samples, and 0 otherwise.
@@ -90,7 +95,7 @@ internal sealed class FrameDecoder : IFrameDecoder
     private readonly int _shortBands;
     private readonly int _rateIndex;
     private readonly InverseMdct _longTransform;
-    private readonly InverseMdct _shortTransform = new(256, 1f / (128f * 32768f));
+    private readonly InverseMdct _shortTransform;
     private readonly float[][] _spectrum;
     private readonly float[][] _overlap;
     private readonly int[] _previousShape;
@@ -98,7 +103,7 @@ internal sealed class FrameDecoder : IFrameDecoder
     private readonly float[] _planar;
     private readonly float[] _raw = new float[2 * MaxLines];
     private readonly float[] _window = new float[2 * MaxLines];
-    private readonly float[] _partial = new float[2 * ShortLines];
+    private readonly float[] _partial = new float[2 * MaxShortLines];
     private readonly int[] _quantized = new int[MaxLines];
     private readonly int[] _noiseSeeds = new int[8 * 64];
     private readonly bool[] _hasNoiseSeed = new bool[8 * 64];
@@ -136,7 +141,11 @@ internal sealed class FrameDecoder : IFrameDecoder
         _isLowDelay = config.ObjectType == 23;
         _isEld = config.ObjectType == 39;
         _lines = config.FrameLength;
-        _longRise = _isLowDelay ? [Tables.SineRise(_lines), Tables.LowOverlapRise(_lines)] : Tables.LongRise;
+        _longRise = _isLowDelay ? [Tables.SineRise(_lines), Tables.LowOverlapRise(_lines)] : _lines == 960 ? Tables.LongRise960 : Tables.LongRise;
+        _shortLines = _lines == 960 ? 120 : MaxShortLines;
+        _shortStart = (_lines - _shortLines) / 2;
+        _shortRise = _lines == 960 ? Tables.ShortRise120 : Tables.ShortRise;
+        _shortTransform = new InverseMdct(2 * _shortLines, 1f / (_shortLines * 32768f));
         _longTransform = new InverseMdct(2 * _lines, (_isEld ? -1f : 1f) / (_lines * 32768f));
         _eldWindow = _isEld ? (_lines == 512 ? EldTableData.Window512 : EldTableData.Window480) : [];
         _eldBlock = _isEld ? new float[4 * _lines] : [];
@@ -433,7 +442,7 @@ internal sealed class FrameDecoder : IFrameDecoder
             if (_isPs)
             {
                 // Parametric stereo: the single channel's QMF domain becomes two, which the two syntheses turn into the output's left and right.
-                PsDecoder ps = _ps ??= new PsDecoder();
+                PsDecoder ps = _ps ??= new PsDecoder(_lines / 32);
                 ReadOnlySpan<int> data = !slot.IsEmpty && slot[SbrRecord.HasPs] == 1 ? slot.Slice(SbrRecord.Ps) : default;
                 ps.Process(element.Real(0), element.Imaginary(0), element.LookAheadReal(0), element.LookAheadImaginary(0), data, element.K2);
                 element.Synthesize(0, ps.LeftRe, ps.LeftIm, _sbrPlanar.AsSpan(0, 2 * _lines));
@@ -636,7 +645,7 @@ internal sealed class FrameDecoder : IFrameDecoder
                 for (int f = 0; f < filters; f++)
                 {
                     // The TNS analysis filter of long-term prediction's loop does the work of the synthesis filter again.
-                    units += (long)Math.Min(slot[BlockRecord.Tns + (f * BlockRecord.TnsFilterInts) + 2], _maxTnsOrder) * (isShort ? ShortLines : _lines) * (UsedLtpLag(slot) >= 0 ? 2 : 1);
+                    units += (long)Math.Min(slot[BlockRecord.Tns + (f * BlockRecord.TnsFilterInts) + 2], _maxTnsOrder) * (isShort ? _shortLines : _lines) * (UsedLtpLag(slot) >= 0 ? 2 : 1);
                 }
             }
         }
@@ -790,7 +799,7 @@ internal sealed class FrameDecoder : IFrameDecoder
                     float gain = Tables.Gain[Math.Clamp(slot[BlockRecord.ScaleFactors + (g * 64) + sfb], 0, 255)];
                     for (int w = 0; w < length; w++)
                     {
-                        int target = ((window + w) * ShortLines) + _shortOffsets[sfb];
+                        int target = ((window + w) * _shortLines) + _shortOffsets[sfb];
                         int source = position + (w * width);
                         for (int k = 0; k < width; k++)
                         {
@@ -851,7 +860,7 @@ internal sealed class FrameDecoder : IFrameDecoder
                 {
                     for (int w = 0; w < length; w++)
                     {
-                        int at = ((window + w) * (isShort ? ShortLines : 0)) + offsets[sfb];
+                        int at = ((window + w) * (isShort ? _shortLines : 0)) + offsets[sfb];
                         for (int k = 0; k < offsets[sfb + 1] - offsets[sfb]; k++)
                         {
                             float l = left[at + k];
@@ -906,7 +915,7 @@ internal sealed class FrameDecoder : IFrameDecoder
 
                     for (int w = 0; w < length; w++)
                     {
-                        int at = ((window + w) * (isShort ? ShortLines : 0)) + offsets[sfb];
+                        int at = ((window + w) * (isShort ? _shortLines : 0)) + offsets[sfb];
                         for (int k = 0; k < offsets[sfb + 1] - offsets[sfb]; k++)
                         {
                             right[at + k] = left[at + k] * scale;
@@ -969,7 +978,7 @@ internal sealed class FrameDecoder : IFrameDecoder
                     }
 
                     int energy = Math.Clamp(slot[BlockRecord.ScaleFactors + band], -100, 155);
-                    int at = ((window + w) * (isShort ? ShortLines : 0)) + offsets[sfb];
+                    int at = ((window + w) * (isShort ? _shortLines : 0)) + offsets[sfb];
                     Noise(spectrum.AsSpan(at, offsets[sfb + 1] - offsets[sfb]), ref seed, Tables.NoiseGain[energy + 100]);
                     if (!isShared)
                     {
@@ -1085,7 +1094,7 @@ internal sealed class FrameDecoder : IFrameDecoder
             }
 
             Array.Clear(_history);
-            int baseLine = isShort ? window * ShortLines : 0;
+            int baseLine = isShort ? window * _shortLines : 0;
             int size = end - start;
             if (isAnalysis)
             {
@@ -1294,18 +1303,18 @@ internal sealed class FrameDecoder : IFrameDecoder
         float[] fall = _longRise[shape];
         if (sequence == 3)
         {
-            float[] shortRise = Tables.ShortRise[previous];
-            for (int n = 0; n < 448; n++)
+            float[] shortRise = _shortRise[previous];
+            for (int n = 0; n < _shortStart; n++)
             {
                 window[n] = 0;
             }
 
-            for (int n = 0; n < ShortLines; n++)
+            for (int n = 0; n < _shortLines; n++)
             {
-                window[448 + n] = shortRise[n];
+                window[_shortStart + n] = shortRise[n];
             }
 
-            for (int n = 448 + ShortLines; n < _lines; n++)
+            for (int n = _shortStart + _shortLines; n < _lines; n++)
             {
                 window[n] = 1;
             }
@@ -1320,18 +1329,18 @@ internal sealed class FrameDecoder : IFrameDecoder
 
         if (sequence == 1)
         {
-            float[] shortFall = Tables.ShortRise[shape];
-            for (int n = 0; n < 448; n++)
+            float[] shortFall = _shortRise[shape];
+            for (int n = 0; n < _shortStart; n++)
             {
                 window[_lines + n] = 1;
             }
 
-            for (int n = 0; n < ShortLines; n++)
+            for (int n = 0; n < _shortLines; n++)
             {
-                window[_lines + 448 + n] = shortFall[ShortLines - 1 - n];
+                window[_lines + _shortStart + n] = shortFall[_shortLines - 1 - n];
             }
 
-            for (int n = 448 + ShortLines; n < _lines; n++)
+            for (int n = _shortStart + _shortLines; n < _lines; n++)
             {
                 window[_lines + n] = 0;
             }
@@ -1423,19 +1432,19 @@ internal sealed class FrameDecoder : IFrameDecoder
 
             if (sequence == 3)
             {
-                // Long stop: the left half is zero for 448 samples, then the short rise of the previous shape, then one.
-                float[] shortRise = Tables.ShortRise[previous];
-                for (int n = 0; n < 448; n++)
+                // Long stop: the left half is zero up to the short window's start, then the short rise of the previous shape, then one.
+                float[] shortRise = _shortRise[previous];
+                for (int n = 0; n < _shortStart; n++)
                 {
                     block[n] = 0;
                 }
 
-                for (int n = 0; n < ShortLines; n++)
+                for (int n = 0; n < _shortLines; n++)
                 {
-                    block[448 + n] = _raw[448 + n] * shortRise[n];
+                    block[_shortStart + n] = _raw[_shortStart + n] * shortRise[n];
                 }
 
-                for (int n = 448 + ShortLines; n < _lines; n++)
+                for (int n = _shortStart + _shortLines; n < _lines; n++)
                 {
                     block[n] = _raw[n];
                 }
@@ -1443,19 +1452,19 @@ internal sealed class FrameDecoder : IFrameDecoder
 
             if (sequence == 1)
             {
-                // Long start: one for 448 samples, then the short fall, then zero.
-                float[] shortFall = Tables.ShortRise[shape];
-                for (int n = 0; n < 448; n++)
+                // Long start: one up to the short window's start, then the short fall, then zero.
+                float[] shortFall = _shortRise[shape];
+                for (int n = 0; n < _shortStart; n++)
                 {
                     block[_lines + n] = _raw[_lines + n];
                 }
 
-                for (int n = 0; n < ShortLines; n++)
+                for (int n = 0; n < _shortLines; n++)
                 {
-                    block[_lines + 448 + n] = _raw[_lines + 448 + n] * shortFall[ShortLines - 1 - n];
+                    block[_lines + _shortStart + n] = _raw[_lines + _shortStart + n] * shortFall[_shortLines - 1 - n];
                 }
 
-                for (int n = 448 + ShortLines; n < _lines; n++)
+                for (int n = _shortStart + _shortLines; n < _lines; n++)
                 {
                     block[_lines + n] = 0;
                 }
@@ -1471,16 +1480,16 @@ internal sealed class FrameDecoder : IFrameDecoder
         else
         {
             block.Clear();
-            float[] currentRise = Tables.ShortRise[shape];
+            float[] currentRise = _shortRise[shape];
             for (int w = 0; w < 8; w++)
             {
-                _shortTransform.Transform(_spectrum[ch].AsSpan(w * ShortLines, ShortLines), _partial);
-                float[] rise = w == 0 ? Tables.ShortRise[previous] : currentRise;
-                int at = 448 + (w * ShortLines);
-                for (int n = 0; n < ShortLines; n++)
+                _shortTransform.Transform(_spectrum[ch].AsSpan(w * _shortLines, _shortLines), _partial);
+                float[] rise = w == 0 ? _shortRise[previous] : currentRise;
+                int at = _shortStart + (w * _shortLines);
+                for (int n = 0; n < _shortLines; n++)
                 {
                     block[at + n] += _partial[n] * rise[n];
-                    block[at + ShortLines + n] += _partial[ShortLines + n] * currentRise[ShortLines - 1 - n];
+                    block[at + _shortLines + n] += _partial[_shortLines + n] * currentRise[_shortLines - 1 - n];
                 }
             }
         }

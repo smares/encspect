@@ -309,6 +309,7 @@ internal static partial class Sbr
         }
 
         int frameClass = (int)bits.Read(2);
+        int slots = header.FrameSlots;
         int count;
         ampRes[channel] = header.AmpRes;
         Span<int> border = stackalloc int[MaxEnvelopes + 1];
@@ -334,13 +335,14 @@ internal static partial class Sbr
                 for (int e = 0; e < count; e++)
                 {
                     resolution[e] = shared;
-                    border[e] = e * (16 / count);
+                    border[e] = e * ((((2 * slots) / count) + 1) / 2);
                 }
 
-                border[count] = 16;
+                // relBordLead is NINT(numTimeSlots / LE) (4.6.18.3.3); the noise floor's middle border is the envelope border at half of the envelopes.
+                border[count] = slots;
                 noiseBorder[0] = 0;
-                noiseBorder[1] = count == 1 ? 16 : 8;
-                noiseBorder[2] = 16;
+                noiseBorder[1] = count == 1 ? slots : border[count / 2];
+                noiseBorder[2] = slots;
                 envelopes[channel] = count;
                 noises[channel] = count > 1 ? 2 : 1;
                 Store(record, frameClass, count, noises[channel], ampRes[channel], transient, border, noiseBorder, resolution);
@@ -351,7 +353,7 @@ internal static partial class Sbr
                     int relative = (int)bits.Read(2);
                     int variable = (int)bits.Read(2);
                     count = variable + 1;
-                    int edge = relative + 16;
+                    int edge = relative + slots;
                     border[0] = 0;
                     border[count] = edge;
                     for (int k = variable; k > 0; k--)
@@ -393,7 +395,7 @@ internal static partial class Sbr
                         border[k] = edge;
                     }
 
-                    border[count] = 16;
+                    border[count] = slots;
                     int pointer = (int)bits.Read(PointerBits[count]);
                     if (pointer > count + 1)
                     {
@@ -441,7 +443,7 @@ internal static partial class Sbr
                         border[k] = edge;
                     }
 
-                    edge = trail + 16;
+                    edge = trail + slots;
                     border[count] = edge;
                     for (int k = 0; k < trailBorders; k++)
                     {
@@ -464,13 +466,13 @@ internal static partial class Sbr
                     noiseBorder[0] = lead;
                     if (count == 1)
                     {
-                        noiseBorder[1] = trail + 16;
+                        noiseBorder[1] = trail + slots;
                         noises[channel] = 1;
                     }
                     else
                     {
                         noiseBorder[1] = pointer is 0 or 1 ? border[count - 1] : border[transient];
-                        noiseBorder[2] = trail + 16;
+                        noiseBorder[2] = trail + slots;
                         noises[channel] = 2;
                     }
 
@@ -478,8 +480,8 @@ internal static partial class Sbr
                 }
         }
 
-        // 4.6.18.3.3: the envelope borders rise strictly, from 0..3 at the start to 16..19 at the end of the frame, which also keeps every border inside the 40 time slots the decoder holds.
-        bool ordered = border[0] is >= 0 and <= 3 && border[count] is >= 16 and <= 19;
+        // 4.6.18.3.3: the envelope borders rise strictly, from 0..3 at the start to numTimeSlots..numTimeSlots + 3 at the end of the frame, which also keeps every border inside the 40 time slots the decoder holds.
+        bool ordered = border[0] is >= 0 and <= 3 && border[count] >= slots && border[count] <= slots + 3;
         for (int k = 1; ordered && k <= count; k++)
         {
             ordered = border[k] > border[k - 1];

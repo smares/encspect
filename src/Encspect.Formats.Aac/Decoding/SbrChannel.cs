@@ -20,6 +20,9 @@ internal sealed class SbrChannel
     private readonly int _rate;
     private readonly bool _lowDelay;
 
+    // numTimeSlots, the frame's length in the borders' units: 16 or 15 for low delay SBR (its slots), 16 for 32 slots of the standard SBR, 15 for 30 (a core frame of 960 samples).
+    private readonly int _timeSlots;
+
     private const float Epsilon = 1e-12f;
     private const float RelaxationParameter = 0.999999f;
 
@@ -67,7 +70,8 @@ internal sealed class SbrChannel
         LowIm = new float[(_delay + slots) * 64];
         HighRe = new float[(_delay + slots) * 64];
         HighIm = new float[(_delay + slots) * 64];
-        _previousEnd = slots == SbrQmf.Slots ? 16 : slots;
+        _timeSlots = lowDelay ? slots : slots / 2;
+        _previousEnd = _timeSlots;
     }
 
     public float[] LowRe { get; }
@@ -158,8 +162,8 @@ internal sealed class SbrChannel
         int k2 = layout.K2;
         int envelopes = frame[SbrRecord.EnvelopeCount];
         int start = frame[SbrRecord.Borders] * _rate;
-        int end = _slots + ((frame[SbrRecord.Borders + envelopes] - (_lowDelay ? _slots : 16)) * _rate);
-        int length = _lowDelay ? _slots : 38;
+        int end = _slots + ((frame[SbrRecord.Borders + envelopes] - _timeSlots) * _rate);
+        int length = _lowDelay ? _slots : _slots + 6;
         int[] noise = layout.Tables.Noise;
         int bandsLow = layout.Tables.Master[0];
 
