@@ -121,8 +121,6 @@ LIBXAAC_TNS = ("libxaac's 16-bit path for TNS filters in one or two channels (ix
 LIBXAAC_ORDER = ("the order of the tools: libxaac generates noise after intensity stereo (ixheaacd_channel.c), so an intensity band over a noise band of the first channel copies zeros, where "
                  "Figure 4.2 and 4.6.8.2.3 scale the noise (FFmpeg's decoder gives the second channel the noise too); block 0 differs by the first block's window shape (4.6.11.3.2)")
 LIBXAAC_DIFFERENCES = {
-    "ltp-960.m4a": ("samples", "long-term prediction over frames of 960 samples, which FFmpeg 6.1.1's decoder does not follow (its output grows by a factor of about 50 a block and overflows by the eighth block), where the "
-                               "analyzer's output is stable and follows the standard's N = 1,920 formulas (4.6.7.3)"),
     "faac-1.31.1-adts.aac": (LIBXAAC_ORDER, [0, 1], 340),
     "faac-1.31.1.m4a": (LIBXAAC_ORDER, [0, 1], 340),
     "faac-1.40-adts.aac": (LIBXAAC_ORDER, [0, 1], 340),
@@ -236,6 +234,8 @@ HE960 = {
 # Files whose output FFmpeg's decoder differs from the analyzer's, with the reason. The analyzer follows libxaac (docs/design/lossy-decoders.md, decision 1); the differences are
 # in what the specification leaves to the decoder and the hand-built files exercise.
 DIFFERENCES = {
+    "ltp-960.m4a": ("samples", "long-term prediction over frames of 960 samples, which FFmpeg 6.1.1's decoder does not follow (its output grows by a factor of about 50 a block and overflows by the eighth block), where the "
+                               "analyzer's output is stable and follows the standard's N = 1,920 formulas (4.6.7.3)"),
     "elements-order-changes.aac": ("samples", "the only block both decoders output is the first: every later one changes the order of the elements and is withheld (aac.layout-changed); the first block's left half takes its own Kaiser-Bessel derived shape (4.6.11.3.2), where FFmpeg starts with the sine window, as in FIRST_BLOCK_KBD, so it differs in that block alone"),
     "stereo-tool-order.aac": ("samples", "intensity bands under ms_mask_present 2, which FFmpeg's decoder inverts where 4.6.8.2.3 inverts under mask 1 alone (block 1, up to 0.03 of full scale), and noise substitution, "
                                          "where each decoder draws its own noise (blocks 5 to 14); the second channel of the blocks with mid/side flags over the first channel's noise equals the one without them in both decoders"),
