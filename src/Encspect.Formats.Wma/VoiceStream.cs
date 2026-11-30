@@ -347,6 +347,11 @@ internal sealed class VoiceStream
             t.FixedCodebooks[descriptor[3]]++;
             t.AdaptiveCodebooks[descriptor[2]]++;
             t.BlockCounts[descriptor[1]]++;
+            if (sf[i].Pitch > 0)
+            {
+                t.ShortestPitch = Math.Min(t.ShortestPitch, sf[i].Pitch);
+                t.LongestPitch = Math.Max(t.LongestPitch, sf[i].Pitch);
+            }
         }
     }
 

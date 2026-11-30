@@ -217,4 +217,6 @@ internal sealed class VoiceTotals
     public long[] FixedCodebooks = new long[4];
     public long[] AdaptiveCodebooks = new long[3];
     public long[] BlockCounts = new long[4];
+    public int ShortestPitch = int.MaxValue;
+    public int LongestPitch;
 }
