@@ -47,7 +47,6 @@ import pathlib
 import sys
 
 import ancillary_scan
-import make_layer3_derived_fixtures as derived
 import make_mpeg_fixtures as mpeg
 import stream_stats
 from make_mpeg_fixtures import Fixture, Frame, cbr_padding, junk, side_info_size
@@ -1491,8 +1490,8 @@ def mpeg2_scalefactor_scaling():
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for path in OUT.glob("*"):
-        # The files of make_layer3_derived_fixtures.py stay.
-        if not path.name.endswith((".report.json", ".decode.json", ".measure.json")) and path.name != "golden-changes.json" and not path.name.startswith(derived.NAME + "."):
+        # The files of make_layer3_derived_fixtures.py (derived-*) stay.
+        if not path.name.endswith((".report.json", ".decode.json", ".measure.json")) and path.name != "golden-changes.json" and not path.name.startswith("derived-"):
             path.unlink()
     names = set()
     for build in FIXTURES:
