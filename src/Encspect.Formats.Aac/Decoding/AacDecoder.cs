@@ -34,8 +34,8 @@ public sealed class AacDecoder : IDecoder
             throw new InvalidDataException(refusal);
         }
 
-        bool isLowDelay = config.ObjectType == 23 && config.FrameLength is 512 or 480;
-        if (config.ObjectType is not (1 or 2 or 4 or 17 or 19 or 23) || (config.FrameLength != 1024 && !isLowDelay) || (config.ObjectType != 23 && config.FrameLength != 1024))
+        bool isLowDelay = config.ObjectType is 23 or 39 && config.FrameLength is 512 or 480;
+        if (config.ObjectType is not (1 or 2 or 4 or 17 or 19 or 23 or 39) || (config.FrameLength != 1024 && !isLowDelay) || (config.ObjectType is not (23 or 39) && config.FrameLength != 1024))
         {
             throw new InvalidDataException("Only AAC Main, LC and LTP with frames of 1,024 samples are decoded");
         }
@@ -45,7 +45,7 @@ public sealed class AacDecoder : IDecoder
             throw new InvalidDataException("SBR over ER AAC is not decoded");
         }
 
-        if (config.IsDownsampled)
+        if (config.IsDownsampled && config.ObjectType != 39)
         {
             throw new InvalidDataException("Downsampled SBR (the extension rate equals the core's) is not decoded");
         }

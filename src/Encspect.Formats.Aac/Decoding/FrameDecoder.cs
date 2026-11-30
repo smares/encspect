@@ -40,6 +40,9 @@ internal sealed class FrameDecoder : IFrameDecoder
     // the envelopes case at 2.18 on macOS Intel (the nightly run of 2026-11-27); at 400 they run near the AAC LC cases.
     private const int SbrUnits = 400;
 
+    // ER AAC ELD's window of four frames: 6 units for each output sample of the core on top of the transform, for the longer window and the sum of four frames.
+    private const int EldWindowUnits = 6;
+
     // Parametric stereo's phases (and the matrices of procedure Rb, tabulated once): for each envelope and each of the 34 parameter bands, the smoothed angles, their cosines and sines and the rotation of
     // the four matrices, about 40 times a unit's 0.6 ns apiece, with the double-precision functions of DetMath; charged for an envelope count of 5 at most.
     private const int PsPhaseUnits = 700;
@@ -58,6 +61,13 @@ internal sealed class FrameDecoder : IFrameDecoder
     // Samples per block and channel: 1,024, or for ER AAC LD 512 or 480 (the low delay codec has no block switching and its own windows, 4.6.17.2).
     private readonly int _lines;
     private readonly bool _isLowDelay;
+    private readonly bool _isEld;
+    private readonly float[] _eldWindow;
+    private readonly float[] _eldBlock;
+
+    // Where each of the 4 * lines samples of the extended DCT-IV is in the transform's output, and its sign, and the window with that sign applied.
+    private readonly int[] _eldSource;
+    private readonly float[] _eldFactor;
     private readonly float[][] _longRise;
     private readonly int _ltpHistoryLength;
 
@@ -72,6 +82,8 @@ internal sealed class FrameDecoder : IFrameDecoder
     private readonly int[] _layout;
     private readonly SbrElement?[] _elements;
     private readonly float[] _sbrPlanar;
+    private readonly bool _isDownsampledSbr;
+    private readonly int _sbrLines;
     private readonly ushort[] _longOffsets;
     private readonly ushort[] _shortOffsets;
     private readonly int _longBands;
@@ -122,18 +134,37 @@ internal sealed class FrameDecoder : IFrameDecoder
         _context = context;
         _config = config;
         _isLowDelay = config.ObjectType == 23;
+        _isEld = config.ObjectType == 39;
         _lines = config.FrameLength;
         _longRise = _isLowDelay ? [Tables.SineRise(_lines), Tables.LowOverlapRise(_lines)] : Tables.LongRise;
-        _longTransform = new InverseMdct(2 * _lines, 1f / (_lines * 32768f));
+        _longTransform = new InverseMdct(2 * _lines, (_isEld ? -1f : 1f) / (_lines * 32768f));
+        _eldWindow = _isEld ? (_lines == 512 ? EldTableData.Window512 : EldTableData.Window480) : [];
+        _eldBlock = _isEld ? new float[4 * _lines] : [];
+        _eldSource = new int[_isEld ? 4 * _lines : 0];
+        _eldFactor = new float[_isEld ? 4 * _lines : 0];
+        for (int n = 0; n < _eldSource.Length; n++)
+        {
+            int m = ((n - (_lines / 2)) % (4 * _lines) + (4 * _lines)) % (4 * _lines);
+            if (m >= 2 * _lines)
+            {
+                m = (4 * _lines) - 1 - m;
+            }
+
+            bool mirrored = m < _lines / 2;
+            _eldSource[n] = mirrored ? (2 * _lines) - 1 - m - (_lines / 2) : m - (_lines / 2);
+            _eldFactor[n] = (mirrored ? -1f : 1f) * _eldWindow[n];
+        }
         _ltpHistoryLength = _isLowDelay ? 4 * _lines : 2 * _lines;
         _ltpOffset = _isLowDelay ? _lines : 0;
-        _tnsMaxBandsLong = _isLowDelay ? Tables.TnsMaxBandsLowDelay(_lines) : [.. Tables.TnsMaxBands.Select(row => row[0])];
+        _tnsMaxBandsLong = _isLowDelay || _isEld ? Tables.TnsMaxBandsLowDelay(_lines) : [.. Tables.TnsMaxBands.Select(row => row[0])];
         _outputChannels = context.Setup.Channels;
         _isSbr = config.IsSbrSignaled;
         _isPs = config.IsSbrSignaled && config.IsPsSignaled;
         _channels = _isPs ? 1 : _outputChannels;
         _elements = new SbrElement?[_channels];
-        _sbrPlanar = _isSbr ? new float[_outputChannels * 2 * _lines] : [];
+        _isDownsampledSbr = _isEld && _isSbr && config.IsDownsampled;
+        _sbrLines = _isDownsampledSbr ? _lines : 2 * _lines;
+        _sbrPlanar = _isSbr ? new float[_outputChannels * _sbrLines] : [];
         int index = Math.Min(config.SampleRateIndex, BandTables.Long.Length - 1);
         _rateIndex = index;
         _longOffsets = _lines switch { 512 => BandTables.Long512[index], 480 => BandTables.Long480[index], _ => BandTables.Long[index] };
@@ -145,7 +176,7 @@ internal sealed class FrameDecoder : IFrameDecoder
         for (int ch = 0; ch < _channels; ch++)
         {
             _spectrum[ch] = new float[_lines];
-            _overlap[ch] = new float[_lines];
+            _overlap[ch] = new float[_isEld ? 3 * _lines : _lines];
         }
 
         _layout = new int[_channels];
@@ -157,8 +188,8 @@ internal sealed class FrameDecoder : IFrameDecoder
         _maxTnsOrder = config.ObjectType == 1 ? MainTnsOrder : OtherTnsOrder;
         _usedGroups = new uint[_channels];
         _ltpLag = new int[_channels];
-        _gap = new DependencyTrust(_channels);
-        _fail = new DependencyTrust(_channels);
+        _gap = new DependencyTrust(_channels, _isEld ? 3 : 1);
+        _fail = new DependencyTrust(_channels, _isEld ? 3 : 1);
         _bandGroups = new uint[_longBands + 1];
         _predictionLines = _longOffsets[Math.Min(BandTables.PredictionMax[index], _longBands)];
         for (int sfb = 0; sfb < _longBands; sfb++)
@@ -332,9 +363,9 @@ internal sealed class FrameDecoder : IFrameDecoder
         if (_isSbr)
         {
             RunSbr(record);
-            count = 2 * _lines;
+            count = _sbrLines;
             pcm = _sbrPlanar;
-            stride = 2 * _lines;
+            stride = _sbrLines;
         }
 
         // A block is wrong where it uses what was lost, and the one after it adds to its second half (DependencyTrust).
@@ -366,7 +397,7 @@ internal sealed class FrameDecoder : IFrameDecoder
             _context.WithholdFromMeasurements(frame.FirstSample, count);
         }
 
-        _sink ??= _context.DeclareOutput(new PcmFormat(_isSbr ? 2 * _config.SampleRate : _config.SampleRate, _outputChannels, 32, SampleFormat.Float32) { ChannelLayout = _config.Layout });
+        _sink ??= _context.DeclareOutput(new PcmFormat(_isSbr && !_isDownsampledSbr ? 2 * _config.SampleRate : _config.SampleRate, _outputChannels, 32, SampleFormat.Float32) { ChannelLayout = _config.Layout });
         _sink.Write(new PcmBlock(frame.FirstSample, count, _outputChannels, stride, pcm));
         return count;
     }
@@ -382,7 +413,7 @@ internal sealed class FrameDecoder : IFrameDecoder
         {
             int kind = record[(ch * BlockRecord.Stride) + BlockRecord.Kind];
             int width = kind == BlockRecord.KindPairFirst ? 2 : 1;
-            SbrElement element = _elements[ch] ??= new SbrElement(2 * _config.SampleRate);
+            SbrElement element = _elements[ch] ??= new SbrElement(2 * _config.SampleRate, _lines, _isEld, _isDownsampledSbr);
             element.Configure(width);
             ReadOnlySpan<int> slot = default;
             if (kind != BlockRecord.KindLfe)
@@ -414,7 +445,7 @@ internal sealed class FrameDecoder : IFrameDecoder
 
             for (int c = 0; c < width; c++)
             {
-                element.Synthesize(c, element.Real(c), element.Imaginary(c), _sbrPlanar.AsSpan((output + c) * 2 * _lines, 2 * _lines));
+                element.Synthesize(c, element.Real(c), element.Imaginary(c), _sbrPlanar.AsSpan((output + c) * _sbrLines, _sbrLines));
             }
 
             output += width;
@@ -527,10 +558,10 @@ internal sealed class FrameDecoder : IFrameDecoder
     // The work of the block before it is done: the floor of every output sample, and the stages of each channel that has anything to transform.
     private void Charge(ReadOnlySpan<int> record)
     {
-        long units = DecodeWork.ForSample(4) * _lines * _outputChannels * (_isSbr ? 2 : 1);
+        long units = DecodeWork.ForSample(4) * _lines * _outputChannels * (_isSbr && !_isDownsampledSbr ? 2 : 1);
         if (_isSbr)
         {
-            units += (long)SbrUnits * 2 * _lines * _outputChannels;
+            units += (long)SbrUnits * _sbrLines * _outputChannels;
         }
 
         if (_isPs)
@@ -585,6 +616,10 @@ internal sealed class FrameDecoder : IFrameDecoder
 
             units += (long)DequantizeUnits * coded;
             units += (long)(isShort ? ShortTransformUnits : LongTransformUnits) * _lines;
+            if (_isEld)
+            {
+                units += (long)EldWindowUnits * _lines;
+            }
             if (slot[BlockRecord.Kind] is BlockRecord.KindPairFirst or BlockRecord.KindPairSecond)
             {
                 units += (long)StereoUnits * coded;
@@ -1313,6 +1348,47 @@ internal sealed class FrameDecoder : IFrameDecoder
     // The filter bank (4.6.11): the inverse MDCT of the window or windows, the window shape of the sequence, and the overlap-add with the previous window's second half, into the
     // channel's samples; the second half of this window's output is kept.
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    // The inverse MDCT of ER AAC ELD (4.6.20.2): the DCT-IV of the lines extended to 4 frames of samples, x[n] = -(1/N) * sum spec[k] cos(2 pi/N (n + n0)(k + 1/2)) with N = 2 lines and
+    // n0 = (-N/2 + 1)/2, windowed by w_LD of four frames, and each frame's output is the sum of the first frame of its own window and the later frames of the three before.
+    private void SynthesizeEld(int ch, Span<float> output, float[] overlap, bool silent)
+    {
+        int lines = _lines;
+        if (silent)
+        {
+            Array.Clear(_raw);
+        }
+        else
+        {
+            _longTransform.Transform(_spectrum[ch], _raw);
+        }
+
+
+        // _raw[i] is D(i + lines / 2) of the DCT-IV D(m) of the lines, for m = lines / 2 to 5 * lines / 2 - 1; D(-1 - m) = D(m), D(2 * lines - 1 - m) = -D(m), and the period is 4 * lines.
+        Span<float> block = _eldBlock;
+        for (int n = 0; n < 4 * lines; n++)
+        {
+            block[n] = _raw[_eldSource[n]] * _eldFactor[n];
+        }
+
+        // The sum of the four overlapping windows on the timeline of the block's first sample: the first lines / 4 samples of the window are zero, so the samples from lines / 4 on are final
+        // with this block and are its output (the decoder has no delay for them), and the rest is kept for the blocks after.
+        for (int n = 0; n < 3 * lines; n++)
+        {
+            block[n] += overlap[n];
+        }
+
+        int skip = lines / 4;
+        for (int n = 0; n < lines; n++)
+        {
+            output[n] = block[skip + n];
+        }
+
+        for (int n = 0; n < 3 * lines; n++)
+        {
+            overlap[n] = block[lines + n];
+        }
+    }
+
     private void Synthesize(int ch, ReadOnlySpan<int> slot)
     {
         Span<float> output = _planar.AsSpan(ch * _lines, _lines);
@@ -1321,6 +1397,12 @@ internal sealed class FrameDecoder : IFrameDecoder
         int shape = slot[BlockRecord.WindowShape] & 1;
         int previous = _previousShape[ch] == FirstShape ? shape : _previousShape[ch];
         _previousShape[ch] = shape;
+        if (_isEld)
+        {
+            SynthesizeEld(ch, output, overlap, _isSilent[ch]);
+            return;
+        }
+
         if (_isSilent[ch])
         {
             overlap.AsSpan(0, _lines).CopyTo(output);

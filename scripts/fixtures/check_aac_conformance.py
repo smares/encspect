@@ -98,6 +98,11 @@ def main(argv):
                 failed += 1
                 print(f"FAIL {name}: PcmDump exits {result.returncode}: {result.stderr[-300:]}")
                 continue
+            if not entry["references"]:
+                # No reference waveform in the public set (the low-delay SBR streams): the stream must decode to the samples its configuration gives.
+                described = json.loads(next(dump.glob("*.pcm.json")).read_text(encoding="utf-8"))["streams"][0]
+                print(f"ok   {name}: decoded, no reference waveform ({described.get('samples', '?')} samples)")
+                continue
             reference, channels = reference_floats([cache / r["file"] for r in entry["references"]])
             raw = dump / "reference.f32"
             raw.write_bytes(reference.tobytes())

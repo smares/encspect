@@ -1125,18 +1125,18 @@ def eld_ld_sbr():
         bits.put(0, 4)  # ELDEXT_TERM
         bits.put(0, 2)  # epConfig
         config = bits.align().bytes()
-        samples = [bytes([(i * 7) % 30 + 40]) for i in range(20)]
+        samples = [bytes([((i * 7) % 30 + 40) & 0xFC]) for i in range(20)]
         asc = "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig"
         fields = {asc + "/Channel Configuration": f"{configuration} ({ELD_NAMES[configuration]})", asc + "/HasLowDelaySbr": "true",
                   asc + "/ELD Extension": "1 byte", asc + "/ELD Extension Terminator": "", asc + "/Error Protection Config": "0"}
         fields = {k: v for k, v in fields.items() if v != ""}
-        entry = stream("ER AAC ELD with SBR", 48000, len(layout), mode, 20 * 512, vbr=True, layout=layout)
+        entry = stream("ER AAC ELD with SBR", 48000, len(layout), mode, 20 * 512, vbr=True, layout=layout, lost_samples=20 * 512 if headers else 0)
         out.append(('mp4',) + mp4_only(
             f"eld-ld-sbr-{configuration}",
             f"AAC ELD, channel configuration {configuration}, with low-delay SBR: "
             + (f"{headers} sbr_header{'' if headers == 1 else 's'} (one for each single channel and channel pair element)" if headers else "no sbr_header (fdk-aac and MediaInfo read none for this configuration)")
-            + ", then an ELD extension of one byte, the terminator and epConfig 0.",
-            config, 48000, len(layout), samples, [512] * 20, [entry], fields, [],
+            + ", then an ELD extension of one byte, the terminator and epConfig 0. The access units are one byte long, so no block holds an element: each is lost.",
+            config, 48000, len(layout), samples, [512] * 20, [entry], fields, [["aac.element-past-end", "20 raw data blocks are not read to their end"]] if headers else [],
             {"ffprobe": False, "mp4box": True, "faad": None,
              "skip": {"ffprobe": "ffmpeg cannot open its decoder for ELD with low-delay SBR (\"Not yet implemented in FFmpeg\"), so it lists no stream.",
                       "faad": "faad2 decodes ER AAC LD but not ELD."}}))
@@ -1903,5 +1903,7 @@ def fixtures():
     out += [("mp4",) + f for f in mp4_fixtures()]
     import aac_er_fixtures
     out += aac_er_fixtures.fixtures()
+    import aac_eld_fixtures
+    out += aac_eld_fixtures.fixtures()
     out += eld_ld_sbr() + parametric_stereo_cores() + signature_streams() + streams_limited() + sbr_evidence() + blocks_missing() + prediction_bands() + rate_fixtures()
     return out

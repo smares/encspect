@@ -8,7 +8,8 @@ namespace Encspect.Formats.Aac.Decoding;
 // frame the element only upsamples: the low band goes through the analysis and the synthesis alone, which libxaac does for a frame without SBR data too.
 internal sealed class SbrElement
 {
-    private const int FrameSamples = 1024;
+    private readonly int _slots;
+    private readonly bool _lowDelay;
     private const float InputScale = 32768f;
 
     // The synthesis bank's gain for this analysis bank (measured by SbrQmfTests: the chain's gain on a sinusoid in a low band).
@@ -23,25 +24,31 @@ internal sealed class SbrElement
     private readonly float[][] _noise = [new float[2 * 8], new float[2 * 8]];
     private readonly int[] _header = new int[16];
     private readonly float[] _chirp = new float[8];
-    private readonly float[] _scaled = new float[FrameSamples];
+    private readonly float[] _scaled;
     private readonly SbrQmf _secondQmf = new();
     private SbrLayout? _layout;
     private bool _hasHeader;
     private int _previousKx = 32;
 
     // The buffers are for a channel pair; Configure sets how many channels the element serves.
-    public SbrElement(int rate)
+    private readonly bool _downsampled;
+
+    public SbrElement(int rate, int lines = 1024, bool lowDelay = false, bool downsampled = false)
     {
+        _downsampled = downsampled;
         _channels = 1;
         _rate = rate;
+        _slots = lines / 32;
+        _lowDelay = lowDelay;
+        _scaled = new float[lines];
         _channel = new SbrChannel[2];
         _re = new float[2][];
         _im = new float[2][];
         for (int c = 0; c < 2; c++)
         {
-            _channel[c] = new SbrChannel();
-            _re[c] = new float[SbrQmf.Slots * 64];
-            _im[c] = new float[SbrQmf.Slots * 64];
+            _channel[c] = new SbrChannel(_slots, lowDelay);
+            _re[c] = new float[_slots * 64];
+            _im[c] = new float[_slots * 64];
         }
     }
 
@@ -100,7 +107,7 @@ internal sealed class SbrElement
 
         for (int c = 0; c < _channels; c++)
         {
-            for (int i = 0; i < FrameSamples; i++)
+            for (int i = 0; i < _scaled.Length; i++)
             {
                 _scaled[i] = core[((firstChannel + c) * stride) + i] * InputScale;
             }
@@ -122,7 +129,7 @@ internal sealed class SbrElement
                 ReadOnlySpan<int> frame = slot.Slice(SbrRecord.FirstChannel + (c * SbrRecord.ChannelStride), SbrRecord.ChannelStride);
                 _channel[c].Generate(_layout!, frame, _chirp);
                 _channel[c].Adjust(_layout!, frame, slot, _energy[c], _noise[c], reset);
-                Assemble(c, frame[SbrRecord.Borders] * 2);
+                Assemble(c, frame[SbrRecord.Borders] * (_lowDelay ? 1 : 2));
             }
 
             _previousKx = _layout!.Kx;
@@ -147,7 +154,7 @@ internal sealed class SbrElement
     {
         SbrChannel source = _channel[channel];
         int kx = IsActive ? _layout!.Kx : 32;
-        for (int l = 0; l < SbrQmf.Slots; l++)
+        for (int l = 0; l < _slots; l++)
         {
             int cross = l < stop ? _previousKx : kx;
             int row = (l + SbrChannel.Offset) * 64;
@@ -180,10 +187,24 @@ internal sealed class SbrElement
     public void SynthesizeSecond(ReadOnlySpan<float> re, ReadOnlySpan<float> im, Span<float> output) => Synthesize(_secondQmf, re, im, output);
 
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
-    private static void Synthesize(SbrQmf qmf, ReadOnlySpan<float> re, ReadOnlySpan<float> im, Span<float> output)
+    private void Synthesize(SbrQmf qmf, ReadOnlySpan<float> re, ReadOnlySpan<float> im, Span<float> output)
     {
         Span<float> block = stackalloc float[64];
-        for (int l = 0; l < SbrQmf.Slots; l++)
+        if (_downsampled)
+        {
+            for (int l = 0; l < _slots; l++)
+            {
+                qmf.SynthesizeDownsampled(re.Slice(l * 64, 32), im.Slice(l * 64, 32), block);
+                for (int k = 0; k < 32; k++)
+                {
+                    output[(l * 32) + k] = block[k] * OutputScale;
+                }
+            }
+
+            return;
+        }
+
+        for (int l = 0; l < _slots; l++)
         {
             qmf.Synthesize(re.Slice(l * 64, 64), im.Slice(l * 64, 64), block, 64);
             for (int k = 0; k < 64; k++)

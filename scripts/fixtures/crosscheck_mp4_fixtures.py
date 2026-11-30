@@ -611,7 +611,16 @@ NO_FORMAT = "MediaInfo names the coding from the esds box of the sample entry (F
 MOOV_TRACKS = "MediaInfo lists the audio tracks of moov; the analyzer reports a stream only for samples its tables or fragments place, and these fragments place them for one track or none"
 FIRST_ENTRY = "MediaInfo reads the first sample entry of the track (File_Mpeg4_Elements.cpp), which does not say that the track is encrypted; the analyzer reads the entries the chunks use"
 ALAC_TRACK = "MediaInfo lists the audio track from its sample entry; the analyzer reports a stream only for a coding it analyzes (mp4.codec-not-analyzed)"
+LD_SBR_DUAL_RATE = ("MediaInfo 26.01 skips ldSbrSamplingRate in ELDSpecificConfig (File_Aac_GeneralAudio.cpp, ELDSpecificConfig: Skip_SB(\"ldSbrSamplingRate\")) "
+                    "and reports the core rate; with dual-rate low-delay SBR the output is twice that rate (ISO/IEC 14496-3, 4.6.19), which the analyzer reports")
 MEDIAINFO_READS_OTHERWISE = {
+    "mp4/eld-sbr-crc": {"sample rate": LD_SBR_DUAL_RATE},
+    "mp4/eld-sbr-mono-480": {"sample rate": LD_SBR_DUAL_RATE},
+    "mp4/eld-sbr-mono-fixfix": {"sample rate": LD_SBR_DUAL_RATE},
+    "mp4/eld-sbr-mono-ldtran": {"sample rate": LD_SBR_DUAL_RATE},
+    "mp4/eld-sbr-stereo": {"sample rate": LD_SBR_DUAL_RATE},
+    "mp4/eld-sbr-truncated": {"sample rate": LD_SBR_DUAL_RATE},
+    "mp4/eld-sbr-unfilled-bands": {"sample rate": LD_SBR_DUAL_RATE},
     "adts/fill-sbr-with-other-payload": dict.fromkeys(["format", "sample rate", "SBR signaling"], "MediaInfo 26.01 finds no SBR in a fill element whose first extension payload is another type, which 4.5.2.1.5.2 does not allow next to SBR data: it names the stream AAC LC at the core rate, where the analyzer reads the SBR data and reports aac.fill-sbr-with-other-payload"),
     "mp4/ffmpeg-cenc-mp3": {"channels": NO_CHANNELS},
     "mp4/cenc-ac3": {"channels": NO_CHANNELS},

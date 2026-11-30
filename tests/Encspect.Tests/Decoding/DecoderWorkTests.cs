@@ -493,6 +493,9 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
             ("er-ltp-pair-all-tools", "er-ltp-pair-all-tools.m4a"),
             ("er-ld-512-pair-all-tools", "er-ld-512-pair-all-tools.m4a"),
             ("er-ld-480-all-tools", "er-ld-480-all-tools.m4a"),
+            ("eld", "eld.m4a"),
+            ("eld-sbr-stereo", "eld-sbr-stereo.m4a"),
+            ("eld-sbr-480", "eld-sbr-mono-480.m4a"),
         })
         {
             Add("aac-" + label, () => new Case("aac-" + label, AacCases.RepeatedMp4(file)));

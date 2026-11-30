@@ -7,7 +7,7 @@ namespace Encspect.Formats.Aac.Decoding;
 // - Long-term prediction (ISO/IEC 14496-3 4.6.7.3): the position up to which the decoder's output is not trustworthy, and whether the overlap, the aliased half the next block
 //   adds to, is. A block whose lag reaches samples before that position, or that predicts from an overlap that is not right, is wrong where it uses the prediction.
 // A block that is wrong, or follows one whose second half is, is withheld: its output lies beyond that position, which it extends to its own end.
-internal sealed class DependencyTrust(int channels)
+internal sealed class DependencyTrust(int channels, int overlapFrames = 1)
 {
     internal const uint AllGroups = (1u << 30) - 1;
 
@@ -15,15 +15,20 @@ internal sealed class DependencyTrust(int channels)
     // The start of a stream is synchronized (docs/design/aac-main-ltp-er.md, decision 4): the history before it is the zeros the specification starts with.
     private long _end = long.MinValue / 2;
 
-    // The next block adds to an overlap that is not right.
-    public bool IsOverlapUntrusted { get; private set; }
+    // How many of the next blocks add to an overlap that is not right: one for the filter banks of AAC with a window of two frames, three for the low delay window of ER AAC ELD (four frames).
+    private int _untrustedFrames;
+
+    public bool IsOverlapUntrusted => _untrustedFrames > 0;
 
     // A loss: the predictors' state or the history before position is gone or doubtful. The overlap is too, where the loss is a gap.
     public void Lose(long end, bool isOverlapUntrusted)
     {
         Array.Fill(_open, AllGroups);
         _end = Math.Max(_end, end);
-        IsOverlapUntrusted |= isOverlapUntrusted;
+        if (isOverlapUntrusted)
+        {
+            _untrustedFrames = overlapFrames;
+        }
     }
 
     // Nothing is doubtful: the decoding starts over (a gap resets the state this instance tracks).
@@ -31,7 +36,7 @@ internal sealed class DependencyTrust(int channels)
     {
         Array.Clear(_open);
         _end = position;
-        IsOverlapUntrusted = false;
+        _untrustedFrames = 0;
     }
 
     // Whether the channel's prediction in a block at position depends on what is lost: groups the bands that use Main's prediction cover (a bit for each reset group), lag the
@@ -47,7 +52,7 @@ internal sealed class DependencyTrust(int channels)
             _end = Math.Max(_end, end);
         }
 
-        IsOverlapUntrusted = depends;
+        _untrustedFrames = depends ? overlapFrames : Math.Max(0, _untrustedFrames - 1);
     }
 
     // Predictor reset group 1 to 30 of the channel (13.3.3).

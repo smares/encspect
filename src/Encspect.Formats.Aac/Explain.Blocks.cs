@@ -13,6 +13,8 @@ internal static partial class Explain
     public const string MidSideBands = "The bands whose ms_used flag is set, which the pair codes as mid/side instead of left/right; a band that either channel codes with noise substitution gets no mid/side (4.6.8.1.3, 4.6.13.3; faad2 skips the first channel's noise bands only, fdk-aac bands where both channels code noise), and on intensity stereo bands the flag inverts the sign instead, under ms_mask_present 1 (4.6.8.2.3).";
     public const string ChannelStream = "One channel's individual_channel_stream: its global gain, window information, sections, scalefactors, tools and spectral data (ISO/IEC 14496-3 4.4.2).";
     public const string GlobalGain = "global_gain: the first scalefactor of the channel, from which the others are coded as differences; it sets the overall quantizer step (ISO/IEC 14496-3 4.6.2).";
+    public const string IcsInfoEld = "The ics_info of ER AAC ELD: only max_sfb, the number of scalefactor bands that are coded. The window is the low delay window of four frames (ISO/IEC 14496-3 4.6.20.2), so there is no window sequence, shape or predictor data (Tables 4.78 and 4.79).";
+
     public const string IcsInfo = "ics_info: the window sequence and shape, how many scalefactor bands are coded (max_sfb), the grouping of short windows and the predictor data (ISO/IEC 14496-3 4.4.2).";
     public const string IcsReservedBit = "ics_reserved_bit, which must be 0 (ISO/IEC 14496-3 4.5.2).";
     public const string WindowSequence = "window_sequence: 0 one long window, 1 a long start window before short ones, 2 eight short windows, 3 a long stop window after them (ISO/IEC 14496-3 4.5.2, 4.6.11).";
@@ -96,6 +98,8 @@ internal static partial class Explain
     public const string StatDamagedBlocks = "Raw data blocks whose reading stopped at an element that breaks the syntax or runs past the block's end; their counts below stop there too.";
     public const string StatElements = "How many syntax elements of each kind the raw data blocks hold, END elements aside (ISO/IEC 14496-3 4.4.2.1).";
     public const string StatElementCount = "The elements of this kind in all raw data blocks.";
+    public const string StatChannelStreams = "The channel streams of the stream: every individual channel stream of every channel element (ISO/IEC 14496-3 4.4.2), which the shares of the tools beside it count in.";
+
     public const string StatWindowSequences = "The window sequence of every channel stream, the individual_channel_stream of each channel of each access unit: how often each block switching state occurs (ISO/IEC 14496-3 4.6.11).";
     public const string StatWindowShapes = "The window shape of every channel stream: sine or Kaiser-Bessel derived (KBD); encoders choose one or switch by the signal.";
     public const string StatWindowShape = "The channel streams of this window shape, with their share of all.";

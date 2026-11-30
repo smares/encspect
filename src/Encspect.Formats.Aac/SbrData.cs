@@ -12,6 +12,9 @@ internal static partial class Sbr
     private static readonly string[] FrameClassNames = ["FIXFIX", "FIXVAR", "VARFIX", "VARVAR"];
     private static readonly int[] PointerBits = [0, 1, 2, 2, 3, 3];
 
+    // The frame class LD_TRAN of low delay SBR, as the record and the figures hold it (0 is FIXFIX there too).
+    public const int FrameClassLdTran = 4;
+
     // What ReadData gives for the parametric stereo extension's ID in a channel pair's SBR data.
     public const int PsInPair = -2;
 
@@ -209,8 +212,102 @@ internal static partial class Sbr
 
     // sbr_grid: the frame class, the envelopes and noise floors, and each envelope's frequency resolution; with a record, the borders as the decoder uses them (libxaac's
     // ixheaacd_sbr_time_freq_grid_info; the borders count in time slots of two QMF columns, 16 to a frame).
+    // Table 4.179, LD_Envelope_Table: per bs_transient_position the number of envelopes, the borders 1 and 2 and the index of the envelope the transient starts; the entry of position 10 for frames of
+    // 480 samples has two envelopes.
+    private static readonly int[][] LdEnvelopes =
+    [
+        [2, 4, -1, 0], [2, 5, -1, 0], [3, 2, 6, 1], [3, 3, 7, 1], [3, 4, 8, 1], [3, 5, 9, 1], [3, 6, 10, 1], [3, 7, 11, 1],
+        [3, 8, 12, 1], [3, 9, 13, 1], [3, 10, 14, 1], [2, 11, -1, 1], [2, 12, -1, 1], [2, 13, -1, 1], [2, 14, -1, 1], [2, 15, -1, 1],
+    ];
+
+    private static readonly int[] LdEnvelopes480Position10 = [2, 10, -1, 1];
+
+    // sbr_ld_grid (Table 4.178) with the borders of 4.6.19.3.3: FIXFIX divides the frame into 1, 2 or 4 envelopes, LD_TRAN places one border by bs_transient_position. The frame class is stored
+    // as 0 for FIXFIX and 4 for LD_TRAN.
+    private static string? LdGrid(ref AacBits bits, SbrHeader header, int channel, scoped Span<int> envelopes, scoped Span<int> noises, scoped Span<int> ampRes, Span<int> record, ref bool plain)
+    {
+        int slots = header.TimeSlots;
+        Span<int> border = stackalloc int[MaxEnvelopes + 1];
+        Span<int> noiseBorder = stackalloc int[3];
+        Span<int> resolution = stackalloc int[MaxEnvelopes];
+        ampRes[channel] = header.AmpRes;
+        int count;
+        int transient = -1;
+        int frameClass;
+        if (bits.Read(1) == 0)
+        {
+            frameClass = 0;
+            count = 1 << (int)bits.Read(2);
+            if (count > 4)
+            {
+                return string.Create(CultureInfo.InvariantCulture, $"a low delay SBR frame of class FIXFIX with {count} envelopes, more than 4");
+            }
+
+            if (count == 1)
+            {
+                ampRes[channel] = (int)bits.Read(1);
+            }
+
+            int shared = (int)bits.Read(1);
+            for (int e = 0; e < count; e++)
+            {
+                resolution[e] = shared;
+                border[e] = ((e * slots * 2) + count) / (2 * count);
+            }
+
+            border[count] = slots;
+            noiseBorder[0] = 0;
+            noiseBorder[1] = count == 1 ? slots : border[count / 2];
+            noiseBorder[2] = slots;
+            noises[channel] = count > 1 ? 2 : 1;
+            if (count == 1)
+            {
+                noiseBorder[1] = slots;
+            }
+        }
+        else
+        {
+            frameClass = 4;
+            plain = false;
+            int position = (int)bits.Read(4);
+            int[] entry = slots == 15 && position == 10 ? LdEnvelopes480Position10 : LdEnvelopes[position];
+            if (slots == 15 && position == 15)
+            {
+                return "a low delay SBR frame whose bs_transient_position 15 does not exist for frames of 480 samples";
+            }
+
+            count = entry[0];
+            border[0] = 0;
+            for (int k = 1; k < count; k++)
+            {
+                border[k] = entry[k];
+            }
+
+            border[count] = slots;
+            for (int e = 0; e < count; e++)
+            {
+                resolution[e] = (int)bits.Read(1);
+            }
+
+            transient = entry[3];
+            noises[channel] = 2;
+            noiseBorder[0] = 0;
+            noiseBorder[1] = border[1];
+            noiseBorder[2] = slots;
+        }
+
+        envelopes[channel] = count;
+        Store(record, frameClass, count, noises[channel], ampRes[channel], transient, border, noiseBorder, resolution);
+        return null;
+    }
+
     private static string? Grid(ref AacBits bits, SbrHeader header, int channel, scoped Span<int> envelopes, scoped Span<int> noises, scoped Span<int> ampRes, Span<int> record, ref bool plain)
     {
+        if (header.TimeSlots > 0)
+        {
+            return LdGrid(ref bits, header, channel, envelopes, noises, ampRes, record, ref plain);
+        }
+
         int frameClass = (int)bits.Read(2);
         int count;
         ampRes[channel] = header.AmpRes;

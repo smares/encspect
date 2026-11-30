@@ -1,0 +1,173 @@
+{
+ "description": "ER AAC ELD, mono, dual-rate low-delay SBR: LD_TRAN frames at bs_transient_position 0, 2, 7, 10 and 15 (two or three envelopes), the noise floor in two parts.",
+ "length": 2653,
+ "format": "MP4",
+ "boxes": [
+  [
+   "ftyp",
+   0,
+   28
+  ],
+  [
+   "moov",
+   28,
+   592
+  ],
+  [
+   "moov/mvhd",
+   36,
+   108
+  ],
+  [
+   "moov/trak",
+   144,
+   476
+  ],
+  [
+   "moov/trak/tkhd",
+   152,
+   92
+  ],
+  [
+   "moov/trak/mdia",
+   244,
+   376
+  ],
+  [
+   "moov/trak/mdia/mdhd",
+   252,
+   32
+  ],
+  [
+   "moov/trak/mdia/hdlr",
+   284,
+   45
+  ],
+  [
+   "moov/trak/mdia/minf",
+   329,
+   291
+  ],
+  [
+   "moov/trak/mdia/minf/smhd",
+   337,
+   16
+  ],
+  [
+   "moov/trak/mdia/minf/dinf",
+   353,
+   36
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref",
+   361,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref/url ",
+   377,
+   12
+  ],
+  [
+   "moov/trak/mdia/minf/stbl",
+   389,
+   231
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd",
+   397,
+   107
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a",
+   413,
+   91
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a/esds",
+   449,
+   55
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stts",
+   504,
+   24
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsc",
+   528,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsz",
+   556,
+   44
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stco",
+   600,
+   20
+  ],
+  [
+   "mdat",
+   620,
+   2033
+  ]
+ ],
+ "streams": [
+  {
+   "codec": "ER AAC ELD with SBR",
+   "sample_rate": 48000,
+   "channels": 1,
+   "channel_mode": "Mono",
+   "channel_layout": [
+    "front center"
+   ],
+   "samples": 6144,
+   "is_vbr": true
+  }
+ ],
+ "units": [
+  [
+   628,
+   338
+  ],
+  [
+   966,
+   339
+  ],
+  [
+   1305,
+   339
+  ],
+  [
+   1644,
+   338
+  ],
+  [
+   1982,
+   334
+  ],
+  [
+   2316,
+   337
+  ]
+ ],
+ "fields": {
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/Audio Object Type": "39 (ER AAC ELD)",
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/HasLowDelaySbr": "true"
+ },
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": false,
+  "mp4box": true,
+  "decode": false,
+  "faad": null,
+  "skip": {
+   "ffprobe": "ffmpeg cannot open its decoder for ELD with low-delay SBR, so it lists no stream.",
+   "faad": "faad2 decodes ER AAC LD but not ELD.",
+   "decode": "ffmpeg's decoder does not decode ELD with low-delay SBR; libxaac's does and agrees (crosscheck_aac_pcm.py --libxaac).",
+   "faad_trace": "faad2 does not decode the file."
+  }
+ }
+}

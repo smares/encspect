@@ -873,6 +873,9 @@ internal sealed partial class BlockReader
             int hasHeader = record.IsEmpty ? 0 : record[SbrRecord.HasHeader];
             Span<int> figures = stackalloc int[Sbr.Figures];
             (int ps, string? error, bool plain) = Sbr.ReadData(ref sub, current, _lastChannelElement == 1, record, psState, figures);
+            _sbrConsumedEnd = error is null ? sub.Original : end;
+            // The node of the payload's data ends where it was read to for low delay SBR, whose data has no stated length.
+            int dataEnd = _setup.HasLowDelaySbr ? _sbrConsumedEnd : end;
             if (!record.IsEmpty)
             {
                 record[SbrRecord.HasHeader] = hasHeader;
@@ -894,12 +897,12 @@ internal sealed partial class BlockReader
                 {
                     if ((figures[Sbr.FigurePsIssues] & Sbr.PsOverrun) != 0)
                     {
-                        Soft("aac.ps-extension-overrun", "parametric stereo phase data that runs past its extension (ISO/IEC 14496-3 8.4.2, ps_extension_size), which the decoder does not apply", dataStart, end, "SBR Data");
+                        Soft("aac.ps-extension-overrun", "parametric stereo phase data that runs past its extension (ISO/IEC 14496-3 8.4.2, ps_extension_size), which the decoder does not apply", dataStart, dataEnd, "SBR Data");
                     }
 
                     if ((figures[Sbr.FigurePsIssues] & Sbr.PsPhaseWithoutIntensity) != 0)
                     {
-                        Soft("aac.ps-phase-without-intensity", "parametric stereo phase differences with enable_iid 0, which 8.4.2 does not allow (their number follows the intensity differences' mode)", dataStart, end, "SBR Data");
+                        Soft("aac.ps-phase-without-intensity", "parametric stereo phase differences with enable_iid 0, which 8.4.2 does not allow (their number follows the intensity differences' mode)", dataStart, dataEnd, "SBR Data");
                     }
                 }
             }
@@ -907,7 +910,7 @@ internal sealed partial class BlockReader
             if (ps == Sbr.PsInPair)
             {
                 Soft("aac.ps-in-channel-pair", "the parametric stereo extension's ID in a channel pair's SBR data, where only a single channel element can carry it, so decoders do not apply it",
-                    dataStart, end, "SBR Data");
+                    dataStart, dataEnd, "SBR Data");
                 return -1;
             }
 

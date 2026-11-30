@@ -147,7 +147,17 @@ LIBXAAC_ER_NO_RVLC = "libxaac reads the scalefactors of ER AAC LC with Huffman c
 LIBXAAC_ER_NO_LTP = "libxaac refuses ER AAC LTP (object type 19) at initialization"
 LIBXAAC_ER_FIRST_BLOCK = set()
 # Where libxaac's test decoder differs from the analyzer on an error resilient file otherwise, with the reason and the largest difference in LSB of 16 bits it is expected not to pass.
+LDSBR_REASON = "low-delay SBR of a hand-built file: libxaac's output bursts in blocks of the file (several times the analyzer's level in some, near silence in others), where FDK AAC 2.0.2 run as a black box has the analyzer's level"
+
 LIBXAAC_ER_DIFFERENCES = {
+    "eld-sbr-mono-fixfix.m4a": (LDSBR_REASON, 563),
+    "eld-sbr-mono-ldtran.m4a": (LDSBR_REASON, 494),
+    "eld-sbr-mono-480.m4a": (LDSBR_REASON, 583),
+    "eld-sbr-stereo.m4a": (LDSBR_REASON, 562),
+    "eld-sbr-crc.m4a": (LDSBR_REASON, 109),
+    "eld-sbr-downsampled.m4a": (LDSBR_REASON, 130),
+    "eld-sbr-truncated.m4a": (LDSBR_REASON, 435),
+    "eld-sbr-unfilled-bands.m4a": (LDSBR_REASON, 232),
     "er-lc-tns-pulse.m4a": ("libxaac's 16-bit path for TNS filters in one channel (ixheaacd_tns_decode_coef, ixheaacd_tns_parcor_lpc_convert and ixheaacd_tns_ar_filter in ixheaacd_pns_js_thumb.c): "
                             "the filter's coefficients are 16 bits, and the all-pole filter of order 8 amplifies their rounding, where the analyzer filters with the standard's real values", 40),
 }
@@ -171,6 +181,17 @@ LIBXAAC_ER = {
     "er-ld-480-all-tools.m4a": None,
     "er-ld-480-rvlc.m4a": None,
     "er-ld-51.m4a": None,
+    "eld.m4a": None,
+    "eld-sbr-mono-fixfix.m4a": None,
+    "eld-sbr-mono-ldtran.m4a": None,
+    "eld-sbr-mono-480.m4a": None,
+    "eld-sbr-stereo.m4a": None,
+    "eld-sbr-crc.m4a": None,
+    "eld-sbr-downsampled.m4a": None,
+    "eld-sbr-truncated.m4a": None,
+    "eld-sbr-unfilled-bands.m4a": None,
+    "eld-mono-plain.m4a": None,
+    "apple-aace-m4a-cbr-mono44.m4a": None,
     "er-lc-twin-plain.m4a": None,
     "er-ld-twin-plain.m4a": None,
 }
