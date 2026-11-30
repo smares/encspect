@@ -130,7 +130,7 @@ The most common formats without a free specification are decoded, from permissiv
    - **WMA Lossless:** In progress. The decoder (built, in review) and its figures ([as built](design/decoders.md#as-built-wma-lossless)); bit for bit equal to FFmpeg's and Microsoft's samples on the three Windows fixtures. Open: what Microsoft's decoder does after a gap and at a cut object (see the damaged-input item below).
    - **WMA Lossless, work case for the costly filters:** Planned, after 0.5. A `DecoderWorkTests` case that times cascaded filters of high order (up to 256, several per channel) and the multichannel filter, from a crafted or newly encoded file: no fixture has them, so their 2 units a tap are the supplement's estimate ([as built](design/decoders.md#as-built-wma-lossless)).
    - **Damaged input as Microsoft's decoder treats it:** Planned. Which units are refused or lost, and where decoding resumes, follow Microsoft's decoder instead of FFmpeg ([asf-wma.md](formats/asf-wma.md#reference-for-sample-counts)).
-7. **WMA Voice:** Planned. The decoder, after its clean-room supplement, so that the speech codec is covered as Speex is ([wma-voice-format.md](design/wma-voice-format.md)).
+7. **WMA Voice:** In progress. The decoder (built, in review) and its figures ([as built](design/lossy-decoders.md#as-built-wma-voice)): 82 to 126 dB against ffmpeg 6.1.1 on the committed files and 70.6 to 113 dB on the public ones; 15 to 23 dB against Microsoft's decoder, a difference not determined ([asf-wma.md](formats/asf-wma.md#what-is-not-covered-voice-decoding)).
 8. **PCM and MPEG Layer I and II in ASF:** Done (#420). ASF, WAV and Matroska's `A_MS/ACM` route by one table of format tags ([asf-wma.md](formats/asf-wma.md#asf-what-is-reported)).
 
 **Other items**

@@ -367,6 +367,17 @@ Run 46400567394 of `windows-wma-decode.yml` (branch `ci/wma-voice-pcm`; Windows 
 - **What follows for the decoder:** it implements this text, whose output is FFmpeg's to within single precision rounding. A cross-check against Microsoft's PCM can only bound the difference (about 15 dB at the worst fixture); a cross-check against ffmpeg holds it tightly.
 - **Configurations:** Microsoft refuses the codec data of `voice-config-align`, `-extra`, `-rate`, `-rate-low`, `-size` and `-table` as FFmpeg does, refuses `voice-config-overlap` (four types in a group), which FFmpeg decodes, and decodes `voice-config-denoise` (strength 12), which FFmpeg refuses.
 
+## As built
+
+The implementer's decoder ([lossy-decoders.md](lossy-decoders.md#as-built-wma-voice)) follows this text; what the implementation settled or added (2026-11-30):
+
+- **Against ffmpeg 6.1.1** (a black box): the signal over the difference is 82.1 to 113.9 dB on the six Windows fixtures, 83.8 to 126.2 dB on the valid hand-built files and 70.6 to 113.1 dB on the public files, over the samples both write. With the postfilter's flag cleared in copies of the codec data, the stages before it equal ffmpeg's to 113 to 121 dB, so the LSPs, the excitation and the synthesis are right, and the lowest figures lie in the postfilter's sums.
+- **Window pulses:** in each pulse group the sign bit is the top bit and the position bits are the low ones, as the description's "lowest (sign bit and position) group" reads once the group's width is the position bits plus one; a reading with the sign as the lowest bit gave 10 dB on the two 8 kHz low-rate files.
+- **The denoise filter** reads the convolution's input and writes a separate array: a convolution that overwrites its own input diverges.
+- **Comfort noise after a gap** of unknown length is the one the frame counter gives (advanced by 3 for each lost superframe the parser counts): not determined by this text, and no file in the fixtures has a silence frame after a gap that Microsoft's decoder also decodes.
+- **Damaged superframes** are written as they decode and withheld from the measurements as the decision of [damaged-units.md](damaged-units.md) says: the first ceil(0.65 x rate / 480) superframes after a loss ("after a gap").
+- **Work:** the denoise filter's 141 units a sample were too few for this decoder's time; 340 units a sample (with the other weights as in [Cost per sample](#cost-per-sample)) put the four work cases at 1.28 to 1.41 times the reference, and whole files use 530 to 2,409 units a byte under the declared 8,192.
+
 ## Not determined
 
 - Where Microsoft's decoder differs from this text's reconstruction (item 1 above), and its arithmetic.
