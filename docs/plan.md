@@ -114,7 +114,7 @@ The most common formats without a free specification are decoded, from permissiv
    - **FDK AAC on the phase fixtures:** Planned. FDK AAC's PCM as a third opinion on the hand-built phase fixtures ([development.md](development.md#aac-decoding-by-fdk-aac)).
 3. **AAC Main, LTP and ER AAC:** in four pull requests ([aac-main-ltp-er.md](design/aac-main-ltp-er.md)).
    - **Main and LTP:** Done (#433). The decoders of AAC Main's prediction and of LTP, checked against the ISO/IEC 14496-26 reference waveforms ([as built](design/lossy-decoders.md#as-built-aac-main-and-ltp)).
-   - **The ER syntax with ER AAC LC, LTP and LD:** In progress. The category-ordered walk with virtual codebooks, RVLC and Huffman codeword reordering, the decoders of ER AAC LC, LTP and LD, and the ER conformance streams ([aac-main-ltp-er.md](design/aac-main-ltp-er.md)).
+   - **The ER syntax with ER AAC LC, LTP and LD:** Done (#436). The category-ordered walk with virtual codebooks, RVLC and Huffman codeword reordering, the decoders of ER AAC LC, LTP and LD, and the ER conformance streams ([aac-main-ltp-er.md](design/aac-main-ltp-er.md)).
    - **ER AAC ELD with low-delay SBR:** Planned.
    - **Frames of 960 samples:** Planned.
 4. **USAC (xHE-AAC):** Planned. The decoder, following libxaac, with Fraunhofer's and libxaac's encoders writing its fixtures ([lossy-decoders.md, "USAC"](design/lossy-decoders.md#usac-encoders-and-what-their-files-show)).
