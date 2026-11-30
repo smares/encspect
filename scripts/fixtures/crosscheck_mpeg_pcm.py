@@ -81,7 +81,7 @@ EXPLAINED = {
                   "does the same for slen 1 and 2 and follows the analyzer for slen 3. The analyzer and minimp3 follow the standard",
     },
     # The mixed variants (mixed_variant) make granules of the source mixed blocks, so their data are read in other regions than they were coded for and a count1 quadruple's
-    # sign bits cross part2_3_length in some granule: minimp3 reads them from beyond it, the analyzer drops the quadruple (see count1-signs-past-part2-3-length.mp3).
+    # sign bits cross part2_3_length in some granule: minimp3 reads them from beyond it, the analyzer drops the quadruple (see derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length.mp3).
     "mixed-external-helix-r11-mono.mp3": {"minimp3": "a count1 quadruple crosses part2_3_length (largest difference 1.2e-4 of full scale); a scratch build of minimp3 that drops it matches the analyzer to 3.1e-7"},
     "mixed-external-fhg-music-cbr.mp3": {"minimp3": "a count1 quadruple crosses part2_3_length (largest difference 5.3e-4 of full scale); a scratch build of minimp3 that drops it matches the analyzer to 3.3e-6"},
     "intensity-mixed-windows.mp3": {
@@ -102,7 +102,7 @@ EXPLAINED = {
     "external-nero-rom-mp3pro-cbr64.mp3": {
         "ffmpeg": "in the granules 327 to 355 (positions 188,352 to 205,056) " + R3 + ". The comparison with FFmpeg leaves those positions out (FFMPEG_RANGES)"
     },
-    "count1-signs-past-part2-3-length.mp3": {
+    "derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length.mp3": {
         "ffmpeg": "the granules 327 to 355 of the Nero file it is derived from, as listed for external-nero-rom-mp3pro-cbr64.mp3: " + R3 + ". The comparison with FFmpeg leaves those positions out "
                   "(FFMPEG_RANGES) and agrees in granules 300 to 302, where the quadruple is",
         "minimp3": "in the granules 300 to 302 (positions 172,800 to 174,528; MINIMP3_RANGES) minimp3 differs from the analyzer by 0.034 of full scale (channel 1; FFmpeg 6.1.1 and libmad (madplay "
@@ -249,7 +249,7 @@ def minimp3_reference(binary, path, work):
 # outside them fails, so a change elsewhere in these files is not hidden by the listing, and a range that is not needed fails as stale.
 FFMPEG_RANGES = {
     "external-nero-rom-mp3pro-cbr64.mp3": [[188352, 205056]],
-    "count1-signs-past-part2-3-length.mp3": [[188352, 205056]],
+    "derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length.mp3": [[188352, 205056]],
     "external-nero-rom-mp3pro-vbr-low.mp3": [[134208, 135360], [188352, 205056]],
     # Plugger+ 0.4 and 8hz-MP3 0.2b (old Wine encoders; Fraunhofer's l3codecp 3.4 file listed below is MPEG-2). Only FFmpeg differs from the analyzer on the MPEG-1 files, in 3 to 5 granules of channel 0 with tails into
     # the next ones (up to 0.026 of full scale): mpg123 1.32.5 (`mpg123 -e f32 --no-gapless`), madplay 0.15.2b and minimp3 all match the analyzer (largest difference 8e-7, 1.4e-6 and 3e-7),
@@ -267,7 +267,7 @@ FFMPEG_RANGES = {
 
 # The positions of a file that the comparison with minimp3 leaves out because minimp3 differs there for a reason listed in EXPLAINED, as FFMPEG_RANGES does for FFmpeg.
 MINIMP3_RANGES = {
-    "count1-signs-past-part2-3-length.mp3": [[172800, 174528]],
+    "derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length.mp3": [[172800, 174528]],
 }
 
 

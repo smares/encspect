@@ -3,7 +3,7 @@
 
     python3 scripts/fixtures/make_layer3_derived_fixtures.py
 
-count1-signs-past-part2-3-length.mp3: the Nero mp3PRO fixture external-nero-rom-mp3pro-cbr64.mp3 (MPEG-2 Layer III, 22,050 Hz, joint stereo, 64 kbps) with the
+derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length.mp3: the Nero mp3PRO fixture external-nero-rom-mp3pro-cbr64.mp3 (MPEG-2 Layer III, 22,050 Hz, joint stereo, 64 kbps) with the
 part2_3_length of the second channel of its 301st frame raised by 96 bits. The first 12 of the 13 bytes of ancillary data that follow that channel's data in the source then
 belong to its Huffman data (ISO/IEC 11172-3 2.4.2.7): the bits are read as count1 quadruples (11172-3 2.4.3.4.6), and the last quadruple that fits has its code word inside
 part2_3_length and 2 of its 3 sign bits beyond it. The standard does not say what a decoder does with such a quadruple; Encspect drops it, as the outputs of FFmpeg and libmad
@@ -25,7 +25,7 @@ FIXTURES = ROOT / "tests" / "fixtures" / "mpeg-audio"
 SOURCE = FIXTURES / "sample-kit" / "external-nero-rom-mp3pro-cbr64.mp3"
 OUT = FIXTURES / "layer3"
 
-NAME = "count1-signs-past-part2-3-length"
+NAME = "derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length"
 FRAME = 300
 EXTRA_BITS = 96
 # MPEG-2 stereo side information (ISO/IEC 13818-3 2.4.1.7): main_data_begin 8 bits, private bits 2, then per channel part2_3_length 12 bits, big_values 9, global_gain 8,
@@ -78,12 +78,11 @@ def manifest(data, frames):
             f"{EXTRA_BITS} bits: its ancillary data become count1 quadruples, and the last one that fits has its code word inside part2_3_length and 2 of its 3 sign bits beyond it."
         ),
         "crosscheck": True,
-        "derived_from": {
-            "file": "mpeg-audio/sample-kit/external-nero-rom-mp3pro-cbr64.mp3",
+        "derived": {
+            "from": "sample-kit/external-nero-rom-mp3pro-cbr64.mp3",
             "sha256": hashlib.sha256(SOURCE.read_bytes()).hexdigest(),
-            "changes": [
-                f"frame {FRAME} (counting from 0), channel {CHANNEL}: part2_3_length 706 to {706 + EXTRA_BITS}",
-            ],
+            "note": "Not an encoder's output: the source file with one field of its side information changed.",
+            "changes": [f"frame {FRAME} (counting from 0), channel {CHANNEL}: part2_3_length 706 to {706 + EXTRA_BITS}"],
         },
         "encoder": {
             "tool": "Nero Burning ROM 2026 (28.0.1.7), mp3PRO output (the source file's encoder)",
