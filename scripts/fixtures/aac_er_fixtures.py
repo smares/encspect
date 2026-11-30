@@ -431,9 +431,42 @@ def damaged_fixtures():
     ]
 
 
+# --- Frames of 960 samples (pull request 4) -------------------------------------------------------------
+
+def lc_960_plain():
+    config = E.Config(17, 32000, 1, 960, extension=False)
+    blocks, streams = mono(config, 12, [BOOKS_QUIET], SHORT_QUIET)
+    return mp4("er-lc-960-plain", "ER AAC LC with frames of 960 samples (frameLengthFlag 1) and no resilience tool: mono at 32000 Hz, twelve blocks of every window sequence with long windows of 960 lines "
+               "and short ones of 120, every Huffman codebook and noise substitution, in the order of the error sensitivity categories.", config, blocks, streams, ffmpeg=True)
+
+
+def lc_960_all():
+    config = E.Config(17, 44100, 2, 960, section=True, scalefactor=True, spectral=True)
+    first = [(1, 3), (11, 1), (20, 1), (2, 2), (5, 3), (31, 1), (9, 3), (0, 2), (13, 3), (7, 4), (16, 1), (10, 3)]
+    second = [(9, 4), (11, 1), (17, 1), (3, 3), (14, 4), (15, 6), (0, 2), (13, 3), (4, 4), (6, 4)]
+    blocks, streams = pair(config, 12, [first], [second], [[(11, 1), (16, 1), (5, 3), (0, 3)], [(11, 1), (3, 4), (0, 3)], [(7, 4), (1, 4)]], steps=spread)
+    return mp4("er-lc-960-pair-all-tools", "ER AAC LC with frames of 960 samples and all three resilience tools: a channel pair with a common window at 44100 Hz, mid/side stereo in two thirds of the "
+               "blocks and intensity stereo in the second channel, noise substitution, long and short windows, the reordered spectral data of 960 and 120 lines.", config, blocks, streams)
+
+
+def ltp_960_all():
+    config = E.Config(19, 48000, 2, 960, section=True, scalefactor=True, spectral=True)
+    first = [(1, 3), (11, 1), (20, 1), (2, 2), (5, 3), (9, 3), (0, 2), (13, 3), (7, 4), (10, 3)]
+    blocks, streams = pair(config, 10, [first], [first], [[(11, 1), (16, 1), (5, 3), (0, 3)], [(11, 1), (3, 4), (0, 3)], [(7, 4), (1, 4)]], ltp=True)
+    return mp4("er-ltp-960-pair-all-tools", "ER AAC LTP with frames of 960 samples and all three resilience tools: a channel pair with a common window at 48000 Hz, long-term prediction in every long "
+               "block, and long and short windows.", config, blocks, streams)
+
+
+def ltp_960_mono():
+    config = E.Config(19, 24000, 1, 960, extension=False)
+    blocks, streams = mono(config, 10, [BOOKS], SHORT, ltp=True)
+    return mp4("er-ltp-960-mono", "ER AAC LTP with frames of 960 samples, mono at 24000 Hz, no resilience tool: the long-term prediction data in every other long block.", config, blocks, streams)
+
+
 def fixtures():
     """(kind, name, data, manifest) of the error resilient fixtures."""
     out = [lc_plain(), lc_tns_pulse(), lc_virtual(), lc_rvlc(), lc_hcr(), lc_all(), ltp_all(), ltp_mono()]
     out += twins("lc", 17, 22050, 1024) + twins("ltp", 19, 22050, 1024) + twins("ld", 23, 44100, 512)
     out += ld_fixtures() + [ld_51(), lc_extension_payload(), ep_config(1), ep_config(2), ep_config(3)] + damaged_fixtures()
+    out += [lc_960_plain(), lc_960_all(), ltp_960_mono(), ltp_960_all()]
     return out

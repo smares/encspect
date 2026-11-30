@@ -25,9 +25,9 @@ def pattern(book, count, seed):
     return values
 
 
-def channel(sequence, shape, sections, groups=(1,), gain=100, seed=0, rate=RATE, **options):
-    """An Ics whose bands of codebooks 1 to 11 hold patterns and whose scalefactors vary around its global gain."""
-    offsets = M.bands(rate_index(rate), sequence)
+def channel(sequence, shape, sections, groups=(1,), gain=100, seed=0, rate=RATE, short_frame=False, **options):
+    """An Ics whose bands of codebooks 1 to 11 hold patterns and whose scalefactors vary around its global gain; short_frame for frames of 960 samples (960 and 120 lines)."""
+    offsets = M.bands(rate_index(rate), sequence, short_frame)
     max_sfb = sum(length for _, length in sections[0]) if sections else 0
     ics = M.Ics(sequence, shape, max_sfb, groups, sections or None, gain, **options)
     for g, books in enumerate(ics.codebooks()):
@@ -542,20 +542,20 @@ def stereo_coding_elements():
 SBR_HEADER = {"amp_res": 1, "start": 5, "stop": 9, "xover": 0}
 
 
-def sbr_units(count, layout, ps=False, core=22050, coupled=False, crc=False, gain=100, low=()):
+def sbr_units(count, layout, ps=False, core=22050, coupled=False, crc=False, gain=100, low=(), env_start=40, alike=False):
     """Blocks of a channel element at the core rate and an SBR fill element after it; every fourth carries the SBR header."""
     counts = M.sbr_bands(SBR_HEADER, 2 * core)
     out = []
     for i in range(count):
         header = SBR_HEADER if i % 4 == 0 else None
-        payload = M.sbr_payload(counts, header, pair=layout != "mono", coupled=coupled, ps=ps, crc=crc)
+        payload = M.sbr_payload(counts, header, pair=layout != "mono", coupled=coupled, ps=ps, crc=crc, env_start=env_start)
         fill = M.Element(M.FIL, payload=payload)
         if layout == "mono":
             ics = channel(M.ONLY_LONG, 1, [[*low, (11, 4), (3, 16)]], gain=gain, seed=i, rate=core)
             out.append(M.raw_data_block([M.Element(M.SCE, ics=ics), fill], rate_index=rate_index(core)))
         else:
             block, _ = pair_block(0, rate=core, extra=[fill], first=channel(M.ONLY_LONG, 1, [[(11, 4), (3, 16)]], seed=i, rate=core),
-                                  second=channel(M.ONLY_LONG, 1, [[(9, 4), (1, 16)]], seed=i + 1, rate=core))
+                                  second=channel(M.ONLY_LONG, 1, [[(11, 4), (3, 16)]] if alike else [[(9, 4), (1, 16)]], seed=i + 1, rate=core))
             out.append(block)
     return out
 
@@ -726,7 +726,7 @@ FAAD_PS_ABSENT = {"label": "HE AAC", "channels": 2, "rate": 44100}
 def mp4_fixtures():
     stats = "MP4/mdat/Track 1 Samples/AAC/Statistics"
     out = []
-    units = [b for b, _ in sbr_units(12, "stereo")]
+    units = [b for b, _ in sbr_units(12, "stereo", env_start=12, alike=True)]
     out.append(mp4_fixture(
         "implicit-sbr", "AAC LC at 22050 Hz in its configuration, whose access units carry SBR data in fill elements: HE-AAC, signaled only "
         "implicitly, at 44100 Hz.", asc(2, 22050, 2), 22050, 2, units, "HE-AAC", 44100, 2, "Stereo",
@@ -1905,5 +1905,7 @@ def fixtures():
     out += aac_er_fixtures.fixtures()
     import aac_eld_fixtures
     out += aac_eld_fixtures.fixtures()
+    import aac_960_fixtures
+    out += aac_960_fixtures.fixtures()
     out += eld_ld_sbr() + parametric_stereo_cores() + signature_streams() + streams_limited() + sbr_evidence() + blocks_missing() + prediction_bands() + rate_fixtures()
     return out

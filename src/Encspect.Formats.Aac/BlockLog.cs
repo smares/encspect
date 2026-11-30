@@ -30,8 +30,8 @@ internal sealed class BlockLog
     // The decoding of the stream, or null where its coding is not decoded: the walk then stores values for the blocks it is given the feed for.
     public DecodeFeed? Feed { get; set; }
 
-    // Whether a stream of this configuration is decoded: AAC Main, LC and LTP with frames of 1,024 samples, with SBR and PS where the stream has them (not downsampled SBR), and the error
-    // resilient ER AAC LC and LTP (1,024 samples) and LD (512 or 480) at epConfig 0 without SBR (docs/design/aac-main-ltp-er.md, "What waits").
+    // Whether a stream of this configuration is decoded: AAC Main with frames of 1,024 samples, LC and LTP with 1,024 or 960, with SBR and PS where the stream has them (not downsampled SBR), and the error
+    // resilient ER AAC LC and LTP (1,024 or 960 samples) and LD (512 or 480) at epConfig 0 without SBR (docs/design/aac-main-ltp-er.md, "What waits").
     public static bool CanDecode(AacConfig config) => Refusal(config) is null;
 
     // Why a stream is not decoded, or null where it is.
@@ -44,12 +44,13 @@ internal sealed class BlockLog
 
         switch (config.ObjectType)
         {
-            case 1 or 2 or 4:
-                return config.CoreFrameLength == 1024 ? null : "Only AAC Main, LC and LTP with frames of 1,024 samples are decoded";
+            case 1:
+                return config.CoreFrameLength == 1024 ? null : "AAC Main with frames of 960 samples is not decoded (its predictor bands are defined for 1,024)";
+            case 2 or 4:
+                return config.CoreFrameLength is 1024 or 960 ? null : "Only AAC LC and LTP with frames of 1,024 or 960 samples are decoded";
             case 17 or 19:
                 return config.EpConfig != 0 ? $"ER AAC with epConfig {config.EpConfig} (the error protection tool) is not decoded"
                     : config.Sbr == true ? "SBR over ER AAC is not decoded"
-                    : config.CoreFrameLength != 1024 ? "ER AAC with frames of 960 samples is not decoded"
                     : StreamSetup.CanRead(config) ? null : "The channel configuration of the ER AAC stream names no elements of er_raw_data_block (ISO/IEC 14496-3 Table 4.19)";
             case 23:
                 return config.EpConfig != 0 ? $"ER AAC with epConfig {config.EpConfig} (the error protection tool) is not decoded"

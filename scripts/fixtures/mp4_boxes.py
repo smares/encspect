@@ -133,7 +133,7 @@ def frequency(bits, rate):
         bits.put(15, 4).put(rate, 24)
 
 
-def asc(aot=2, rate=44100, channels=2, sbr=None, ps=None, signaling=None, extension_rate=None, pce=None):
+def asc(aot=2, rate=44100, channels=2, sbr=None, ps=None, signaling=None, extension_rate=None, pce=None, frame960=False):
     """An AudioSpecificConfig (1.6.2.1): signaling None, "hierarchical" or "backward"; sbr and ps the flags
     the backward-compatible extension carries."""
     bits = Bits()
@@ -148,7 +148,7 @@ def asc(aot=2, rate=44100, channels=2, sbr=None, ps=None, signaling=None, extens
         frequency(bits, rate)
         bits.put(channels, 4)
     # GASpecificConfig: frameLengthFlag, dependsOnCoreCoder, extensionFlag.
-    bits.put(0, 1).put(0, 1).put(0, 1)
+    bits.put(1 if frame960 else 0, 1).put(0, 1).put(0, 1)
     if channels == 0:
         pce(bits)
     if signaling == "backward":

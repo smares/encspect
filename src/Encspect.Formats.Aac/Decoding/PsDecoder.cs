@@ -13,7 +13,8 @@ namespace Encspect.Formats.Aac.Decoding;
 // Rb and the phase follow libxaac's ixheaacd_esbr_ps_apply_rotation in structure, with the standard's formulas and DetMath's functions, and are computed in double precision before they are stored in single.
 internal sealed class PsDecoder
 {
-    public const int Slots = 32;
+    // The QMF slots of a frame at most (a core frame of 1,024 samples); a frame of 960 has 30.
+    public const int MaxSlots = 32;
     private const int Bands = 64;
     private const int History = 6;
     private const int LookAhead = 6;
@@ -44,16 +45,16 @@ internal sealed class PsDecoder
     private const double PhaseHistoryWeight2 = 0.25;
 
     // The input and the hybrid analysis: the last 12 slots of the QMF domain and this frame's.
-    private readonly float[] _extRe = new float[(History + Slots + LookAhead) * Bands];
-    private readonly float[] _extIm = new float[(History + Slots + LookAhead) * Bands];
-    private readonly float[] _hybLeftRe = new float[Slots * MaxSub];
-    private readonly float[] _hybLeftIm = new float[Slots * MaxSub];
-    private readonly float[] _hybRightRe = new float[Slots * MaxSub];
-    private readonly float[] _hybRightIm = new float[Slots * MaxSub];
-    private readonly float[] _leftRe = new float[Slots * Bands];
-    private readonly float[] _leftIm = new float[Slots * Bands];
-    private readonly float[] _rightRe = new float[Slots * Bands];
-    private readonly float[] _rightIm = new float[Slots * Bands];
+    private readonly float[] _extRe;
+    private readonly float[] _extIm;
+    private readonly float[] _hybLeftRe;
+    private readonly float[] _hybLeftIm;
+    private readonly float[] _hybRightRe;
+    private readonly float[] _hybRightIm;
+    private readonly float[] _leftRe;
+    private readonly float[] _leftIm;
+    private readonly float[] _rightRe;
+    private readonly float[] _rightIm;
 
     // The decorrelator's state.
     private readonly float[] _subDelayRe = new float[HighDelay * Bands];
@@ -70,8 +71,8 @@ internal sealed class PsDecoder
     private readonly float[] _peak = new float[34];
     private readonly float[] _previousDifference = new float[34];
     private readonly float[] _energy = new float[34];
-    private readonly float[] _power = new float[Slots * 34];
-    private readonly float[] _transient = new float[Slots * 34];
+    private readonly float[] _power;
+    private readonly float[] _transient;
 
     // The mixing matrices of the last envelope, in the bands of the resolution in use, and what the parameters carry from frame to frame.
     private readonly float[] _h = new float[4 * 34];
@@ -120,10 +121,25 @@ internal sealed class PsDecoder
     private bool _present;
     private int _envelopes;
 
+    private readonly int _slots;
+
     private readonly float[][] _states;
 
-    public PsDecoder()
+    public PsDecoder(int slots = MaxSlots)
     {
+        _slots = slots;
+        _extRe = new float[(History + _slots + LookAhead) * Bands];
+        _extIm = new float[(History + _slots + LookAhead) * Bands];
+        _hybLeftRe = new float[_slots * MaxSub];
+        _hybLeftIm = new float[_slots * MaxSub];
+        _hybRightRe = new float[_slots * MaxSub];
+        _hybRightIm = new float[_slots * MaxSub];
+        _leftRe = new float[_slots * Bands];
+        _leftIm = new float[_slots * Bands];
+        _rightRe = new float[_slots * Bands];
+        _rightIm = new float[_slots * Bands];
+        _power = new float[_slots * 34];
+        _transient = new float[_slots * 34];
         _states = [_peak, _previousDifference, _energy, _subDelayRe, _subDelayIm, _delayRe, _delayIm, _subSerRe, _subSerIm, _serRe, _serIm];
         Reset();
     }
@@ -236,12 +252,12 @@ internal sealed class PsDecoder
             ClearDecorrelator();
         }
 
-        Array.Copy(_extRe, Slots * Bands, _extRe, 0, History * Bands);
-        Array.Copy(_extIm, Slots * Bands, _extIm, 0, History * Bands);
-        re[..(Slots * Bands)].CopyTo(_extRe.AsSpan(History * Bands));
-        im[..(Slots * Bands)].CopyTo(_extIm.AsSpan(History * Bands));
-        lookAheadRe[..(LookAhead * Bands)].CopyTo(_extRe.AsSpan((History + Slots) * Bands));
-        lookAheadIm[..(LookAhead * Bands)].CopyTo(_extIm.AsSpan((History + Slots) * Bands));
+        Array.Copy(_extRe, _slots * Bands, _extRe, 0, History * Bands);
+        Array.Copy(_extIm, _slots * Bands, _extIm, 0, History * Bands);
+        re[..(_slots * Bands)].CopyTo(_extRe.AsSpan(History * Bands));
+        im[..(_slots * Bands)].CopyTo(_extIm.AsSpan(History * Bands));
+        lookAheadRe[..(LookAhead * Bands)].CopyTo(_extRe.AsSpan((History + _slots) * Bands));
+        lookAheadIm[..(LookAhead * Bands)].CopyTo(_extIm.AsSpan((History + _slots) * Bands));
         for (int sb = Math.Clamp(upperBand, 0, Bands); sb < Bands; sb++)
         {
             for (int m = 0; m < Links; m++)
@@ -269,7 +285,7 @@ internal sealed class PsDecoder
 
         HybridAnalysis(wide);
         // The QMF domain of the bands the hybrid bank leaves alone, and the hybrid bands' sum of their subbands later.
-        for (int l = 0; l < Slots; l++)
+        for (int l = 0; l < _slots; l++)
         {
             Array.Copy(_extRe, (l + History) * Bands, _leftRe, l * Bands, Bands);
             Array.Copy(_extIm, (l + History) * Bands, _leftIm, l * Bands, Bands);
@@ -432,10 +448,10 @@ internal sealed class PsDecoder
             int shift = _envelopes switch { 2 => 1, 4 => 2, _ => 0 };
             for (int e = 1; e < _envelopes; e++)
             {
-                _border[e] = (e * Slots) >> shift;
+                _border[e] = (e * _slots) >> shift;
             }
 
-            _border[_envelopes] = Slots;
+            _border[_envelopes] = _slots;
         }
         else
         {
@@ -444,11 +460,11 @@ internal sealed class PsDecoder
                 _border[e] = ps[SbrRecord.PsBorders + e];
             }
 
-            if (_border[_envelopes] < Slots)
+            if (_border[_envelopes] < _slots)
             {
                 _hasExtraEnvelope = true;
                 _envelopes++;
-                _border[_envelopes] = Slots;
+                _border[_envelopes] = _slots;
                 for (int i = 0; i < 34; i++)
                 {
                     _iid[_envelopes - 1, i] = _iid[_envelopes - 2, i];
@@ -460,7 +476,7 @@ internal sealed class PsDecoder
 
             for (int e = 1; e < _envelopes; e++)
             {
-                int threshold = Slots - (_envelopes - e);
+                int threshold = _slots - (_envelopes - e);
                 if (_border[e] > threshold)
                 {
                     _border[e] = threshold;
@@ -569,7 +585,7 @@ internal sealed class PsDecoder
         for (int band = 0; band < count; band++)
         {
             int resolution = wide ? PsTableData.BandResHyb34[band] : PsTableData.BandResHyb20[band];
-            for (int i = 0; i < Slots; i++)
+            for (int i = 0; i < _slots; i++)
             {
                 for (int q = 0; q < resolution; q++)
                 {
@@ -612,7 +628,7 @@ internal sealed class PsDecoder
 
         if (!wide)
         {
-            for (int i = 0; i < Slots; i++)
+            for (int i = 0; i < _slots; i++)
             {
                 int row = i * MaxSub;
                 _hybLeftRe[row + 3] += _hybLeftRe[row + 4];
@@ -636,14 +652,14 @@ internal sealed class PsDecoder
         float[] subPhaseIm = wide ? PsTableData.FracDelayPhaseFacQmfSubIm34 : PsTableData.FracDelayPhaseFacQmfSubIm20;
         float[] subSerRe = wide ? PsTableData.FracDelayPhaseFacSerQmfSubRe34 : PsTableData.FracDelayPhaseFacSerQmfSubRe20;
         float[] subSerIm = wide ? PsTableData.FracDelayPhaseFacSerQmfSubIm34 : PsTableData.FracDelayPhaseFacSerQmfSubIm20;
-        Array.Clear(_power, 0, Slots * 34);
+        Array.Clear(_power, 0, _slots * 34);
         for (int gr = 0; gr < groups; gr++)
         {
             int bin = map[gr] & ~NegateMask;
             if (gr < subGroups)
             {
                 int sb = borders[gr];
-                for (int k = 0; k < Slots; k++)
+                for (int k = 0; k < _slots; k++)
                 {
                     float a = _hybLeftRe[(k * MaxSub) + sb];
                     float b = _hybLeftIm[(k * MaxSub) + sb];
@@ -654,7 +670,7 @@ internal sealed class PsDecoder
             {
                 for (int sb = borders[gr]; sb < borders[gr + 1]; sb++)
                 {
-                    for (int k = 0; k < Slots; k++)
+                    for (int k = 0; k < _slots; k++)
                     {
                         float a = _leftRe[(k * Bands) + sb];
                         float b = _leftIm[(k * Bands) + sb];
@@ -666,7 +682,7 @@ internal sealed class PsDecoder
 
         for (int bin = 0; bin < bins; bin++)
         {
-            for (int k = 0; k < Slots; k++)
+            for (int k = 0; k < _slots; k++)
             {
                 float power = _power[(k * 34) + bin];
                 _peak[bin] *= PeakDecay;
@@ -708,7 +724,7 @@ internal sealed class PsDecoder
                     serAt[m] = _serAt[m];
                 }
 
-                for (int k = 0; k < Slots; k++)
+                for (int k = 0; k < _slots; k++)
                 {
                     float inRe;
                     float inIm;
@@ -981,7 +997,7 @@ internal sealed class PsDecoder
         for (int band = 0; band < hybridBands; band++)
         {
             int resolution = wide ? PsTableData.BandResHyb34[band] : PsTableData.BandResHyb20[band];
-            for (int n = 0; n < Slots; n++)
+            for (int n = 0; n < _slots; n++)
             {
                 float lr = 0;
                 float li = 0;
