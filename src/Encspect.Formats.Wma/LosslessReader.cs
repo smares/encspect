@@ -709,7 +709,8 @@ internal sealed class LosslessFrameReader(LosslessParameters parameters, Lossles
             uint mean = bits.Read(b);
             _sums[channel] = mean << (_meanScaling + 1);
             int width = _isMidSide ? b + 1 : b;
-            writer?.Set(values, Signed(bits.Read(width), width));
+            int first = Signed(bits.Read(width), width);
+            writer?.Set(values, first);
             index = 1;
             codes = length - 1;
         }
