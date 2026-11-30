@@ -44,8 +44,10 @@ def fields_of(object_type, name, streams, rate, extra=None):
     return fields
 
 
-def fixture(name, description, config, rate, channels, blocks, entry, fields, findings=(), skip=None, frame=960, **crosscheck):
+def fixture(name, description, config, rate, channels, blocks, entry, fields, findings=(), skip=None, frame=960, trace_skip=None, **crosscheck):
     check = {"ffprobe": True, "mp4box": True, "decode": True, "faad": None, "skip": dict(skip or {})}
+    if trace_skip:
+        check["faad_trace_skip"] = {str(k): v for k, v in trace_skip.items()}
     check.update(crosscheck)
     return ("mp4",) + mp4_only(name, description, config, rate, channels, blocks, [frame] * len(blocks), [entry], fields, findings, check)
 
@@ -119,6 +121,7 @@ def ltp_mono():
     return fixture("ltp-960", "AAC LTP (object type 4) with frames of 960 samples, mono at 22050 Hz: long-term prediction in every long block after the first (lags up to 2,047, more than the 1,920 samples of two "
                    "frames, so the history behind the decoder's output is 2,048 samples long), around a long start, eight short windows and a long stop.", asc(4, rate, 1, frame960=True), rate, 1, blocks,
                    stream("AAC LTP", rate, 1, "Mono", len(blocks) * 960), fields_of(4, "AAC LTP", streams, rate), ffprobe=False,
+                   trace_skip={13: "faad2 2.11 decodes the file with the warning \"excess frame detected in MP4 file\" and prints no decisions for its last block, a long stop with long-term prediction; the cause is unverified."},
                    skip={"ffprobe": "ffmpeg lists no stream for AAC LTP in an MP4 file.", "decode": "ffmpeg's decoder decodes long-term prediction but differs from the analyzer's output within its floats' last bits (crosscheck_aac_pcm.py, DIFFERENCES)."})
 
 

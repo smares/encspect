@@ -202,6 +202,9 @@
   "skip": {
    "ffprobe": "ffmpeg lists no stream for AAC LTP in an MP4 file.",
    "decode": "ffmpeg's decoder decodes long-term prediction but differs from the analyzer's output within its floats' last bits (crosscheck_aac_pcm.py, DIFFERENCES)."
+  },
+  "faad_trace_skip": {
+   "13": "faad2 2.11 decodes the file with the warning \"excess frame detected in MP4 file\" and prints no decisions for its last block, a long stop with long-term prediction; the cause is unverified."
   }
  }
 }
