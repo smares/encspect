@@ -40,7 +40,7 @@ public sealed class AacDecoder : IDecoder
             throw new InvalidDataException("Only AAC Main, LC and LTP with frames of 1,024 samples are decoded");
         }
 
-        if (config.ObjectType is 17 or 19 or 23 or 39 && config.IsSbrSignaled)
+        if (config.ObjectType is 17 or 19 or 23 && config.IsSbrSignaled)
         {
             throw new InvalidDataException("SBR over ER AAC is not decoded");
         }

@@ -57,7 +57,6 @@ internal sealed class BlockLog
                     : StreamSetup.CanRead(config) ? null : "The channel configuration of the ER AAC stream names no elements of er_raw_data_block (ISO/IEC 14496-3 Table 4.19)";
             case 39:
                 return config.EpConfig != 0 ? $"ER AAC with epConfig {config.EpConfig} (the error protection tool) is not decoded"
-                    : config.Sbr == true ? "Low delay SBR is not decoded"
                     : StreamSetup.CanRead(config) ? null : "The channel configuration of the ER AAC stream names no elements of er_raw_data_block_eld (ISO/IEC 14496-3 Table 4.75)";
             default:
                 return "Only AAC Main, LC and LTP with frames of 1,024 samples are decoded";

@@ -25,9 +25,49 @@ internal sealed class SbrQmf
     private readonly float[] _b = new float[64];
     private int _analysisAt;
     private int _synthesisAt;
+    private readonly bool _lowDelay;
+
+    // The complex low delay filter banks of low delay SBR (4.6.19.4): the analysis modulation 2 exp(i pi (k + 1/2)(2n - 95) / 64) over 64 values, the synthesis modulation
+    // exp(i pi (k + 1/2)(2n - 63) / 128) over 128 values (its 1/64 is in the output scale, as the standard bank's is), and the analysis window of 320 values interpolated from the table's.
+    private static readonly float[] LdAnalysisCos = new float[AnalysisBands * 64];
+    private static readonly float[] LdAnalysisSin = new float[AnalysisBands * 64];
+    private static readonly float[] LdSynthesisCos = new float[SynthesisBands * 128];
+    private static readonly float[] LdSynthesisSin = new float[SynthesisBands * 128];
+    private static readonly float[] LdAnalysisWindow = new float[320];
+    private readonly float[] _v = new float[128];
+
+    public SbrQmf(bool lowDelay = false)
+    {
+        _lowDelay = lowDelay;
+    }
 
     static SbrQmf()
     {
+        for (int k = 0; k < AnalysisBands; k++)
+        {
+            for (int n = 0; n < 64; n++)
+            {
+                DetMath.SinCos((((2 * k) + 1) * ((2 * n) - 95)) & 255, 256, out double sin, out double cos);
+                LdAnalysisCos[(k * 64) + n] = (float)(2 * cos);
+                LdAnalysisSin[(k * 64) + n] = (float)(2 * sin);
+            }
+        }
+
+        for (int k = 0; k < SynthesisBands; k++)
+        {
+            for (int n = 0; n < 128; n++)
+            {
+                DetMath.SinCos((((2 * k) + 1) * ((2 * n) - 63)) & 511, 512, out double sin, out double cos);
+                LdSynthesisCos[(k * 128) + n] = (float)cos;
+                LdSynthesisSin[(k * 128) + n] = (float)sin;
+            }
+        }
+
+        for (int i = 0; i < 320; i++)
+        {
+            LdAnalysisWindow[i] = 0.5f * (EldTableData.Cldfb[(2 * i) + 1] + EldTableData.Cldfb[2 * i]);
+        }
+
         for (int k = 0; k < AnalysisBands; k++)
         {
             for (int n = 0; n < 64; n++)
@@ -73,6 +113,38 @@ internal sealed class SbrQmf
             _analysis[(_analysisAt + n) % 320] = samples[31 - n];
         }
 
+        if (_lowDelay)
+        {
+            for (int m = 0; m < 64; m++)
+            {
+                float sum = 0;
+                for (int j = 0; j < 5; j++)
+                {
+                    int n = m + (64 * j);
+                    sum += _analysis[(_analysisAt + n) % 320] * LdAnalysisWindow[n];
+                }
+
+                _u[m] = sum;
+            }
+
+            for (int k = 0; k < AnalysisBands; k++)
+            {
+                float sumRe = 0;
+                float sumIm = 0;
+                int row = k * 64;
+                for (int n = 0; n < 64; n++)
+                {
+                    sumRe += _u[n] * LdAnalysisCos[row + n];
+                    sumIm += _u[n] * LdAnalysisSin[row + n];
+                }
+
+                re[k] = sumRe;
+                im[k] = sumIm;
+            }
+
+            return;
+        }
+
         float[] window = SbrTableData.Qmf;
         for (int m = 0; m < 64; m++)
         {
@@ -107,6 +179,45 @@ internal sealed class SbrQmf
     public void Synthesize(ReadOnlySpan<float> re, ReadOnlySpan<float> im, Span<float> output, int bands)
     {
         _synthesisAt = (_synthesisAt + 1280 - 128) % 1280;
+        if (_lowDelay)
+        {
+            for (int n = 0; n < 128; n++)
+            {
+                _v[n] = 0;
+            }
+
+            for (int k = 0; k < bands; k++)
+            {
+                float r = re[k];
+                float i = im[k];
+                int row = k * 128;
+                for (int n = 0; n < 128; n++)
+                {
+                    _v[n] += (r * LdSynthesisCos[row + n]) - (i * LdSynthesisSin[row + n]);
+                }
+            }
+
+            for (int n = 0; n < 128; n++)
+            {
+                _synthesis[(_synthesisAt + n) % 1280] = _v[n];
+            }
+
+            float[] cldfb = EldTableData.Cldfb;
+            for (int k = 0; k < 64; k++)
+            {
+                float sum = 0;
+                for (int j = 0; j < 10; j++)
+                {
+                    int block = ((_synthesisAt / 128) + j) % 10;
+                    sum += _synthesis[(block * 128) + ((j & 1) * 64) + k] * cldfb[(64 * j) + k];
+                }
+
+                output[k] = sum;
+            }
+
+            return;
+        }
+
         for (int n = 0; n < 64; n++)
         {
             _a[n] = 0;

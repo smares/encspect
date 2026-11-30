@@ -388,7 +388,7 @@ internal sealed class FrameDecoder : IFrameDecoder
         {
             int kind = record[(ch * BlockRecord.Stride) + BlockRecord.Kind];
             int width = kind == BlockRecord.KindPairFirst ? 2 : 1;
-            SbrElement element = _elements[ch] ??= new SbrElement(2 * _config.SampleRate);
+            SbrElement element = _elements[ch] ??= new SbrElement(2 * _config.SampleRate, _lines, _isEld);
             element.Configure(width);
             ReadOnlySpan<int> slot = default;
             if (kind != BlockRecord.KindLfe)

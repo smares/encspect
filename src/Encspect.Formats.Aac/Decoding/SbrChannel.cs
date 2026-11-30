@@ -12,6 +12,14 @@ internal sealed class SbrChannel
 {
     public const int Columns = 40;
     public const int Offset = 2;
+
+    // The frame's time slots of the core's samples (32 for AAC of 1,024 samples, 16 or 15 for low delay SBR), the columns before them that the last frame leaves (8, of which 2 are the generator's history
+    // and 6 the delay of the standard SBR; 2 for low delay SBR, whose generator has no delay, 4.6.19.2.3), and how many QMF slots one border unit is (RATE: 2, or 1 for low delay SBR).
+    private readonly int _slots;
+    private readonly int _delay;
+    private readonly int _rate;
+    private readonly bool _lowDelay;
+
     private const float Epsilon = 1e-12f;
     private const float RelaxationParameter = 0.999999f;
 
@@ -34,7 +42,7 @@ internal sealed class SbrChannel
         [0.03183050093751f, 0.11516383427084f, 0.21816949906249f, 0.30150283239582f, 0.33333333333333f],
     ];
 
-    private readonly SbrQmf _qmf = new();
+    private readonly SbrQmf _qmf;
     private readonly float[] _gainHistory = new float[5 * 64];
     private readonly float[] _noiseHistory = new float[5 * 64];
     private readonly float[] _chirpPrevious = new float[5];
@@ -48,13 +56,27 @@ internal sealed class SbrChannel
     private readonly float[] _alphaIm = new float[64 * 2];
     private readonly bool[] _harmonic = new bool[64];
 
-    public float[] LowRe { get; } = new float[Columns * 64];
+    public SbrChannel(int slots = SbrQmf.Slots, bool lowDelay = false)
+    {
+        _slots = slots;
+        _lowDelay = lowDelay;
+        _delay = lowDelay ? 2 : 8;
+        _rate = lowDelay ? 1 : 2;
+        _qmf = new SbrQmf(lowDelay);
+        LowRe = new float[(_delay + slots) * 64];
+        LowIm = new float[(_delay + slots) * 64];
+        HighRe = new float[(_delay + slots) * 64];
+        HighIm = new float[(_delay + slots) * 64];
+        _previousEnd = slots == SbrQmf.Slots ? 16 : slots;
+    }
 
-    public float[] LowIm { get; } = new float[Columns * 64];
+    public float[] LowRe { get; }
 
-    public float[] HighRe { get; } = new float[Columns * 64];
+    public float[] LowIm { get; }
 
-    public float[] HighIm { get; } = new float[Columns * 64];
+    public float[] HighRe { get; }
+
+    public float[] HighIm { get; }
 
     // The previous frame's inverse filtering modes, envelope values (as indexes, on the high resolution bands) and noise values, for what is coded across time.
     public int[] PreviousInverseFilter { get; } = new int[5];
@@ -70,7 +92,7 @@ internal sealed class SbrChannel
     private int _phaseIndex;
     private int _harmonicIndex;
     private int _shortPrevious = -1;
-    private int _previousEnd = 16;
+    private int _previousEnd;
 
     // The frame class and borders of the frame before, for the time borders of the envelope that starts this one.
     public int PreviousEnd => _previousEnd;
@@ -107,19 +129,19 @@ internal sealed class SbrChannel
     // Moves the last 8 columns to the front, for the next frame.
     public void Carry()
     {
-        int from = SbrQmf.Slots * 64;
-        Array.Copy(LowRe, from, LowRe, 0, 8 * 64);
-        Array.Copy(LowIm, from, LowIm, 0, 8 * 64);
-        Array.Copy(HighRe, from, HighRe, 0, 8 * 64);
-        Array.Copy(HighIm, from, HighIm, 0, 8 * 64);
+        int from = _slots * 64;
+        Array.Copy(LowRe, from, LowRe, 0, _delay * 64);
+        Array.Copy(LowIm, from, LowIm, 0, _delay * 64);
+        Array.Copy(HighRe, from, HighRe, 0, _delay * 64);
+        Array.Copy(HighIm, from, HighIm, 0, _delay * 64);
     }
 
     // The 32 analysis slots of a frame of the core's samples (1,024 of them, scaled to 16-bit values by the caller) into the columns 8 to 39 of the low band.
     public void Analyze(ReadOnlySpan<float> core)
     {
-        for (int slot = 0; slot < SbrQmf.Slots; slot++)
+        for (int slot = 0; slot < _slots; slot++)
         {
-            int column = (8 + slot) * 64;
+            int column = (_delay + slot) * 64;
             _qmf.Analyze(core.Slice(slot * 32, 32), LowRe.AsSpan(column, 32), LowIm.AsSpan(column, 32));
             Array.Clear(LowRe, column + 32, 32);
             Array.Clear(LowIm, column + 32, 32);
@@ -135,9 +157,9 @@ internal sealed class SbrChannel
         int kx = layout.Kx;
         int k2 = layout.K2;
         int envelopes = frame[SbrRecord.EnvelopeCount];
-        int start = frame[SbrRecord.Borders] * 2;
-        int end = 32 + ((frame[SbrRecord.Borders + envelopes] - 16) * 2);
-        int length = 38;
+        int start = frame[SbrRecord.Borders] * _rate;
+        int end = _slots + ((frame[SbrRecord.Borders + envelopes] - (_lowDelay ? _slots : 16)) * _rate);
+        int length = _lowDelay ? _slots : 38;
         int[] noise = layout.Tables.Noise;
         int bandsLow = layout.Tables.Master[0];
 
@@ -338,11 +360,11 @@ internal sealed class SbrChannel
                 }
                 else
                 {
-                    int count = 2 * (envelopeEnd - envelopeStart);
+                    int count = _rate * (envelopeEnd - envelopeStart);
                     for (int k = li; k < ui; k++)
                     {
                         float energy = 0;
-                        for (int l = 2 * envelopeStart; l < 2 * envelopeEnd; l++)
+                        for (int l = _rate * envelopeStart; l < _rate * envelopeEnd; l++)
                         {
                             int at = ((l + Offset) * 64) + k;
                             energy += (HighRe[at] * HighRe[at]) + (HighIm[at] * HighIm[at]);
@@ -475,7 +497,7 @@ internal sealed class SbrChannel
                 startUp = false;
             }
 
-            for (int l = 2 * envelopeStart; l < 2 * envelopeEnd; l++)
+            for (int l = _rate * envelopeStart; l < _rate * envelopeEnd; l++)
             {
                 int row = (l + Offset) * 64;
                 for (int k = 0; k < bands; k++)
@@ -511,7 +533,7 @@ internal sealed class SbrChannel
                 // The oldest column is the one just consumed; it moves to the end and is overwritten at the next column.
             }
 
-            for (int l = 2 * envelopeStart; l < 2 * envelopeEnd; l++)
+            for (int l = _rate * envelopeStart; l < _rate * envelopeEnd; l++)
             {
                 int row = (l + Offset) * 64;
                 int sign = (kx & 1) != 0 ? -1 : 1;
