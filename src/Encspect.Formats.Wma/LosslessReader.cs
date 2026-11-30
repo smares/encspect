@@ -38,6 +38,10 @@ internal sealed class LosslessTally
     public long LpcFilters;
     public long MinFilters = long.MaxValue;
     public long MaxFilters;
+
+    // The figures of the frame being read, which the series take for each valid frame (LosslessFigures).
+    public long FrameResiduals;
+    public long FrameEscapes;
 }
 
 internal static class LosslessTag
@@ -765,6 +769,8 @@ internal sealed class LosslessFrameReader(LosslessParameters parameters, Lossles
         _sums[channel] = sum;
         tally.Residuals += length;
         tally.Escapes += escapes;
+        tally.FrameResiduals += length;
+        tally.FrameEscapes += escapes;
         _trace.Put(LosslessTag.Residuals);
         _trace.Put(channel);
         _trace.Put(bits.Position - at);
