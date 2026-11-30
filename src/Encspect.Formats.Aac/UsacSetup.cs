@@ -12,6 +12,7 @@ internal sealed class UsacSetup
         CoreFrameLength = config.CoreFrameLength;
         SbrRatioIndex = config.UsacSbrRatio ?? 0;
         OutputFrameLength = config.UsacOutputFrameLength ?? CoreFrameLength;
+        Layout = layout;
         Elements = layout.Elements;
         ConfigExtensions = layout.ConfigExtensions;
         int outputRate = config.UsacSampleRate ?? config.CoreSampleRate;
@@ -40,6 +41,8 @@ internal sealed class UsacSetup
             ChannelStreams += element.Kind switch { "CPE" => element.StereoConfigIndex == 1 ? 1 : 2, "SCE" or "LFE" => 1, _ => 0 };
         }
     }
+
+    public UsacLayout Layout { get; }
 
     public int CoreFrameLength { get; }
 

@@ -18,8 +18,8 @@ internal sealed partial class BlockReader
     private const int MaxBands = 64;
 
     private readonly StreamSetup _setup;
-    private readonly CodingTally? _tally;
-    private readonly CodingRecorder? _recorder;
+    private CodingTally? _tally;
+    private CodingRecorder? _recorder;
     private readonly Dictionary<int, SbrHeader> _sbr = [];
 
     // The key of the SBR header an ELD stream's extension payload holds: above every (id << 4) | index of the low delay SBR data.

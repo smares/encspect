@@ -36,6 +36,7 @@ internal static class Topics
     public const string NoiseFilling = "usac-noise-filling";
     public const string Fac = "usac-forward-aliasing-cancellation";
     public const string Mps212 = "usac-mpeg-surround";
+    public const string PreRoll = "usac-audio-pre-roll";
 }
 
 // What each AAC node is, in the words the report shows next to it. Constants only: access unit and

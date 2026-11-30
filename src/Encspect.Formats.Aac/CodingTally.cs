@@ -101,6 +101,11 @@ internal sealed class CodingTally
     // complex prediction covers, the channel streams with noise filling and with time warping, and the extension elements by type with their payload bytes.
     public long IndependentUnits { get; set; }
 
+    // The access units that carry an audio pre-roll element, and the access units of those elements.
+    public long PreRollUnits { get; set; }
+
+    public long PreRollFrames { get; set; }
+
     public long[] CoreModes { get; } = new long[2];
 
     public long[] LpdModes { get; } = new long[26];

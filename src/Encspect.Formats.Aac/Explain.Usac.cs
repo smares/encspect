@@ -40,4 +40,12 @@ internal static partial class Explain
     public const string UsacExtPayload = "usacExtElementSegmentData: the payload's bytes, which the analyzer does not read further for this extension type.";
     public const string CodingComplexPrediction = "Mid/side stereo with complex prediction: the second channel is predicted from the first channel's downmix and an estimate of its imaginary part (ISO/IEC 23003-3).";
     public const string CodingMps212 = "MPEG Surround 2-1-2: a downmix with stereo parameters, optionally with a residual (ISO/IEC 23003-3).";
+    public const string UsacPreRoll = "An audio pre-roll element (AudioPreRoll): a UsacConfig and the access units that precede this one, with which a decoder that starts here rebuilds the state its first frames need.";
+    public const string UsacPreRollConfigLength = "The length in bytes of the UsacConfig that follows, 0 where the configuration is left out.";
+    public const string UsacPreRollConfig = "The UsacConfig the pre-roll access units are decoded with, which a decoder compares with the one it has.";
+    public const string UsacPreRollCrossfade = "applyCrossfade: whether the decoder crossfades from what it output before into the audio of this frame.";
+    public const string UsacPreRollReserved = "A reserved bit of AudioPreRoll.";
+    public const string UsacPreRollCount = "numPreRollFrames: how many access units follow the configuration.";
+    public const string UsacPreRollUnit = "An access unit that precedes this one in the stream and that the decoder decodes, dropping its output, before this one.";
+    public const string UsacPreRollUnitLength = "The pre-roll access unit's length in bytes (16 bits, and 16 more where they are all ones).";
 }

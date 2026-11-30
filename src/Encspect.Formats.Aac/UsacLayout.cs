@@ -5,7 +5,17 @@ namespace Encspect.Formats.Aac;
 // The shape of a UsacConfig read to its end (ISO/IEC 23003-3 5.2): the coreSbrFrameLengthIndex,
 // its elements in order and its configuration extensions. Config is the UsacConfig node.
 internal sealed record UsacLayout(Node Config, int CoreSbrFrameLengthIndex, IReadOnlyList<UsacElementLayout> Elements,
-    IReadOnlyList<UsacExtensionLayout> ConfigExtensions);
+    IReadOnlyList<UsacExtensionLayout> ConfigExtensions)
+{
+    // The sampling rate the UsacConfig states.
+    public int SampleRate { get; init; }
+
+    // Whether another UsacConfig (an audio pre-roll element's) states the same frame length, rate, elements and extensions.
+    public bool Equals(UsacLayout? other) => other is not null && CoreSbrFrameLengthIndex == other.CoreSbrFrameLengthIndex && SampleRate == other.SampleRate
+        && Elements.SequenceEqual(other.Elements) && ConfigExtensions.SequenceEqual(other.ConfigExtensions);
+
+    public override int GetHashCode() => HashCode.Combine(CoreSbrFrameLengthIndex, SampleRate, Elements.Count);
+}
 
 // One element of UsacDecoderConfig(): its kind ("SCE", "CPE", "LFE" or "EXT"), for a single
 // channel or channel pair element its core settings and, with SBR, its SbrConfig defaults and the

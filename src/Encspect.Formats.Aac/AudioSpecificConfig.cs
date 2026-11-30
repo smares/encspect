@@ -410,6 +410,23 @@ internal static class AudioSpecificConfig
     // (Table 72, coreSbrFrameLengthIndex), the channel configuration and the elements' types and
     // core settings. A channel pair element with an MPEG Surround 2-1-2 configuration and anything
     // after it is shown as unread.
+    // A UsacConfig (ISO/IEC 23003-3 5.2) on its own, as the audio pre-roll extension carries one: what it states, or null where it is cut short or breaks the syntax.
+    internal static UsacLayout? ParseUsacConfig(MappedBytes data, Action<Severity, string, string, Node> report)
+    {
+        var fields = new BitFields(data);
+        var state = new State();
+        try
+        {
+            UsacConfig(fields, new Node("Scratch", 0, 0), state, report);
+        }
+        catch (EndOfStreamException)
+        {
+            return null;
+        }
+
+        return state.UsacLayout;
+    }
+
     private static void UsacConfig(BitFields f, Node node, State state, Action<Severity, string, string, Node> report)
     {
         int usacStart = f.Position;
@@ -592,7 +609,7 @@ internal static class AudioSpecificConfig
             }
 
             Node config = node.Add(f.Span("UsacConfig", usacStart, $"{rate} Hz, {Counts.Of(output, "sample", "samples")} per frame", Explain.UsacConfig, usac, Topics.Usac));
-            state.UsacLayout = new UsacLayout(config, (int)frameIndex, layouts, extensionLayouts);
+            state.UsacLayout = new UsacLayout(config, (int)frameIndex, layouts, extensionLayouts) { SampleRate = rate };
             if (index == 31)
             {
                 ReportImplausibleRate(rate, rateNode, report);

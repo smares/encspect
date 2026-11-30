@@ -75,48 +75,9 @@ internal sealed partial class BlockReader
     {
         UsacSetup usac = _setup.Usac!;
         _usacState ??= new UsacState(usac);
-        int channel = 0;
-        int elementIndex = 0;
         try
         {
-            int at = bits.Original;
-            _usacIndependent = bits.ReadBit();
-            root?.Add(_where.Bits("IsIndependent", at, at + 1, NodeValue.Boolean(_usacIndependent), Explain.IsIndependent));
-            if (_tally is not null && _usacIndependent)
-            {
-                _tally.IndependentUnits++;
-            }
-
-            // The coder's context and the SBR and MPEG Surround time-differential data come from the unit before; at the stream's start and after a gap there is none, so a
-            // dependent unit cannot be read (decision 2 of docs/design/usac.md).
-            if (_tally is not null && _usacFirstUnit && !_usacIndependent)
-            {
-                throw new BlockError("aac.usac-dependent-without-context", "is not independent but follows no unit that gives it the arithmetic coder's context", null, toEnd: true) { Element = "access unit" };
-            }
-
-            foreach (UsacElementLayout layout in usac.Elements)
-            {
-                int start = bits.Original;
-                _elementCount++;
-                int id = layout.Kind switch { "SCE" => 0, "CPE" => 1, "LFE" => 3, _ => 4 };
-                if (_elementCount <= 8)
-                {
-                    _elementIds |= id << (3 * (_elementCount - 1));
-                }
-
-                if (layout.Kind == "EXT")
-                {
-                    UsacExtensionElement(ref bits, root, layout, elementIndex, start);
-                }
-                else
-                {
-                    UsacChannelElement(ref bits, root, layout, elementIndex, start, ref channel);
-                }
-
-                elementIndex++;
-            }
-
-            bits.Align(_anchor);
+            UsacUnitBody(ref bits, root, _anchor, false);
         }
         catch (BlockError error)
         {
@@ -148,6 +109,53 @@ internal sealed partial class BlockReader
 
         _usacFirstUnit = false;
         return new BlockResult(true, bits.Original, Packed(), _hasSbr, _hasPs, null, _hasSbrEvidence, _hasSbrCrcFailure);
+    }
+
+    // UsacFrame (Table 21): the flag and the elements, ending on a byte boundary counted from anchor. An access unit inside an audio pre-roll element is read the same way, with
+    // a context of its own and none of its elements counted.
+    private void UsacUnitBody(ref AacBits bits, Node? root, int anchor, bool nested)
+    {
+        UsacSetup usac = _setup.Usac!;
+        int channel = 0;
+        int elementIndex = 0;
+        int at = bits.Original;
+        _usacIndependent = bits.ReadBit();
+        root?.Add(_where.Bits("IsIndependent", at, at + 1, NodeValue.Boolean(_usacIndependent), Explain.IsIndependent));
+        if (_tally is not null && _usacIndependent)
+        {
+            _tally.IndependentUnits++;
+        }
+
+        // The coder's context and the SBR and MPEG Surround time-differential data come from the unit before; at the stream's start and after a gap there is none, so a dependent
+        // unit cannot be read (decision 2 of docs/design/usac.md).
+        if (_tally is not null && !nested && _usacFirstUnit && !_usacIndependent)
+        {
+            throw new BlockError("aac.usac-dependent-without-context", "is not independent but follows no unit that gives it the arithmetic coder's context", null, toEnd: true) { Element = "access unit" };
+        }
+
+        foreach (UsacElementLayout layout in usac.Elements)
+        {
+            int start = bits.Original;
+            _elementCount++;
+            int id = layout.Kind switch { "SCE" => 0, "CPE" => 1, "LFE" => 3, _ => 4 };
+            if (_elementCount <= 8)
+            {
+                _elementIds |= id << (3 * (_elementCount - 1));
+            }
+
+            if (layout.Kind == "EXT")
+            {
+                UsacExtensionElement(ref bits, root, layout, elementIndex, start);
+            }
+            else
+            {
+                UsacChannelElement(ref bits, root, layout, elementIndex, start, ref channel);
+            }
+
+            elementIndex++;
+        }
+
+        bits.Align(anchor);
     }
 
     // UsacSingleChannelElement, UsacChannelPairElement and UsacLfeElement (Table 22 to 24): the core data, then the SBR data of a non-LFE element with SBR, then the MPEG Surround
@@ -884,7 +892,7 @@ internal sealed partial class BlockReader
                     Field(n, "Payload Length", at, bits.Original, NodeValue.Integer(length, "bytes", "byte"), Explain.UsacExtLength);
                 }
 
-                if (length * 8 > bits.Remaining)
+                if (bits.Original + (length * 8) > bits.OriginalEnd)
                 {
                     throw new BlockError("aac.usac-extension-past-end", "holds a payload longer than the bytes left in its access unit", null);
                 }
