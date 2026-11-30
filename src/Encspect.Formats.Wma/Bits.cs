@@ -14,6 +14,9 @@ internal sealed class Bits(byte[] data, int length)
 
     public int Position { get; set; }
 
+    // The bytes the bits are read from.
+    public byte[] Data => data;
+
     // The bits the data holds.
     public int Length => length;
 

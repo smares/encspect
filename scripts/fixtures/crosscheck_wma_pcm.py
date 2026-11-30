@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compares the PCM that Encspect's decoder of Windows Media Audio versions 1 and 2 delivers with FFmpeg's, and where a Windows run exists with Microsoft's
+"""Compares the PCM that Encspect's decoders of Windows Media Audio versions 1 and 2 and Professional deliver with FFmpeg's, and where a Windows run exists with Microsoft's
 (docs/formats/asf-wma.md, "Decoding"; docs/design/lossy-decoders.md, "The PCM cross-checks"; docs/development.md, "WMA versions 1 and 2 decoding").
 
     crosscheck_wma_pcm.py [--pcmdump CMD] [--microsoft DIR] [--samples DIR [--samples-only]] [--keep DIR] [FILE ...]
@@ -21,6 +21,15 @@ For each file:
 - DIFFERENCES lists the files whose output FFmpeg's decoder differs from the analyzer's on purpose, each with the reason; an entry that no longer differs fails the run (the
   stale-entry rule of docs/development.md), as does a difference that has no entry. Seven committed fixtures have an entry where the analyzer follows Microsoft's decoder (the version 1 stereo coefficient limit, the exponents of a channel not coded), and six of the
   sample kit files under asf/sample-kit have one for their line spectral pairs in short blocks; so do the files of the private sample kit that have them (the block's own angles, item 1 of "Points to settle against Microsoft's decoder" in docs/design/wma-standard-decoding.md); name them on the command line to see it.
+
+Professional files (the Windows files of tests/fixtures/asf, `external-windows-wma10pro-*` and `derived-windows-wma10pro-*`; docs/design/wma-pro-decoding.md):
+
+- The analyzer writes Microsoft's output rule: the timeline from the start cut (a frame in these files) to the end of the last overlap's complete part, less the end trim, so its run is one that starts at
+  the frame length and has the stream's samples. FFmpeg starts at the same position and ends where its last frame does, (F - last subframe)/2 samples earlier (512 in the stereo files), and the
+  comparison covers what both write. The bounds are those above; the files agree to 2.4 x 10^-7 but for the two 5.1 files (below).
+- With --microsoft the sample counts must be equal and the figures are compared with the same bounds. MICROSOFT_DIFFERENCES lists the files that differ from Microsoft's output and why (the content their
+  extended headers code, which is not rebuilt: the part below 10 kHz is held to a bound in decibels); an entry that no longer differs fails the run, as does a difference that has no entry (--strict).
+  FFMPEG_DIFFERENCES lists the two 5.1 files that differ from ffmpeg in the samples of the frames with matrices sent as angles (the first 1,344 and the last 1,152), with the same stale-entry rule.
 
 With --microsoft DIR (the artifact of the Windows run: `wma-decode-probe wma-pcm`, `.github/workflows/windows-wma-decode.yml`, a folder of <name>.f32 and <name>.json) the same
 files are compared with Microsoft's Source Reader output, which is the reference: the sample counts must be equal, and the RMS and the largest difference are printed for each file.
@@ -54,6 +63,31 @@ DEFAULT_PCMDUMP = "dotnet " + str(ROOT / "tests" / "Encspect.PcmDump" / "bin" / 
 
 RMS_BOUND = 2.0 ** -15 / math.sqrt(12)
 MAX_BOUND = 2.0 ** -14
+
+PRO_PATTERNS = ["external-windows-wma10pro-*.wma", "derived-windows-wma10pro-*.asf"]
+
+# Professional files whose output differs from Microsoft's (docs/design/wma-pro-decoding.md, "As built against Microsoft's PCM"): the extended header of every coded subframe of both holds fill bits,
+# and what they code (content above the coded bandwidth, and more where the quantization step modifiers are large) is not decoded, so the analyzer and ffmpeg write the coded part only. The
+# comparison holds the part below LOW_BAND_HERTZ: the RMS of the difference over the RMS of Microsoft's output there must stay under the bound (in decibels) of the entry, and not under the
+# whole-file bounds, which the missing content breaks. The figures were -60.5 dB and -38.3 / -23.2 dB (the two channels), rounded up.
+EXTENDED_HEADER = "extended header fill bits code content the decoder does not rebuild (above the coded bandwidth, and where the quantization step modifiers are large)"
+LOW_BAND_HERTZ = 10_000
+MICROSOFT_DIFFERENCES = {
+    "external-windows-wma10pro-cbr-stereo-44k-64.wma": (EXTENDED_HEADER, -58.0),
+    "external-windows-wma10pro-vbr-stereo-44k-q10.wma": (EXTENDED_HEADER, -20.0),
+}
+
+# Professional files whose output differs from ffmpeg's: the 5.1 files send channel matrices as angles in three frames of the first, and ffmpeg keeps the matrix at the precision of the
+# angles where Microsoft's decoder (and the analyzer) rounds it to steps of 1/256. The difference lies in the samples of those frames, which the entry lists as ranges (the start of the output
+# and the last FFMPEG_TAIL samples); outside them the whole-file bounds hold. The largest figures were 1.19 x 10^-3 and 2.05 x 10^-3.
+MATRIX_ANGLES = "matrices sent as angles are rounded to steps of 1/256 (Microsoft's decoder); ffmpeg does not"
+FFMPEG_HEAD = 1344
+FFMPEG_TAIL = 1152
+FFMPEG_LARGEST = 2.5e-3
+FFMPEG_DIFFERENCES = {
+    "external-windows-wma10pro-cbr-5.1-48k-384.wma": MATRIX_ANGLES,
+    "external-windows-wma10pro-vbr-5.1-48k-q50.wma": MATRIX_ANGLES,
+}
 
 PATTERNS = ["external-ffmpeg-wmav*.wma", "external-windows-wma92-[cv]*.wma", "external-remux-ffmpeg-wma92-*.wma", "derived-ffmpeg-wmav2-*.asf", "sample-kit/external-wme9-*.wma"]
 
@@ -134,7 +168,99 @@ def frame_length(stream, path, version1=None):
     return 512 if rate <= 16000 else 1024 if rate <= 22050 or (version1 and rate <= 32000) else 2048
 
 
+def check_professional(path, args, work):
+    """A Professional file: the analyzer's run against ffmpeg's output over the samples both write, and with --microsoft against Microsoft's."""
+    folder = pathlib.Path(tempfile.mkdtemp(dir=work))
+    stream, mine = dump(args.pcmdump, folder, path)
+    channels = stream["channels"]
+    runs = stream["runs"]
+    messages = []
+    failed = False
+    if len(runs) != 1:
+        return [f"the runs are {runs}, not one"], True
+    reference = ffmpeg_pcm(path, folder / "ffmpeg.f32")
+    # FFmpeg's first output is the position the analyzer's run starts at (the start trim is a frame in these files); it ends earlier.
+    count = min(len(mine), len(reference)) // channels
+    known = FFMPEG_DIFFERENCES.get(path.name)
+    if known is None:
+        figures = channel_figures(mine, reference, channels, count)
+        rms = max(f[0] for f in figures)
+        largest = max(f[1] for f in figures)
+        holds = rms <= RMS_BOUND and largest <= MAX_BOUND
+        print(f"{path.name}: {stream['samples']} samples, {count} against ffmpeg, RMS {rms:.2e}, largest {largest:.2e}: {'ok' if holds else 'differs'}")
+        if not holds:
+            messages.append(f"differs from ffmpeg: RMS {rms:.2e}, largest {largest:.2e} (bounds {RMS_BOUND:.2e} and {MAX_BOUND:.2e})")
+            failed = True
+    else:
+        # The listed ranges hold the largest figure of the entry; the samples between them hold the whole-file bounds, and the entry fails when the listed ranges no longer differ.
+        middle = max(0, min(count, stream["samples"]) - FFMPEG_TAIL - FFMPEG_HEAD)
+        inner = channel_figures(mine[FFMPEG_HEAD * channels:], reference[FFMPEG_HEAD * channels:], channels, middle)
+        edge = channel_figures(mine, reference, channels, FFMPEG_HEAD)
+        tail_at = (stream["samples"] - FFMPEG_TAIL) * channels
+        edge += channel_figures(mine[tail_at:], reference[tail_at:], channels, min(FFMPEG_TAIL, count - (stream["samples"] - FFMPEG_TAIL)) if count > stream["samples"] - FFMPEG_TAIL else 0)
+        rms = max(f[0] for f in inner)
+        largest = max(f[1] for f in inner)
+        edge_largest = max(f[1] for f in edge)
+        print(f"{path.name}: {stream['samples']} samples, between the listed ranges RMS {rms:.2e}, largest {largest:.2e}; listed ranges largest {edge_largest:.2e} (listed: {known})")
+        if rms > RMS_BOUND or largest > MAX_BOUND:
+            messages.append(f"differs from ffmpeg between the listed ranges: RMS {rms:.2e}, largest {largest:.2e}")
+            failed = True
+        if edge_largest <= MAX_BOUND:
+            messages.append(f"is listed as different from ffmpeg ({known}) and no longer differs: remove the entry")
+            failed = True
+        elif edge_largest > FFMPEG_LARGEST:
+            messages.append(f"differs from ffmpeg more than listed: largest {edge_largest:.2e} (bound {FFMPEG_LARGEST:.2e})")
+            failed = True
+    if args.microsoft:
+        pcm = pathlib.Path(args.microsoft) / (path.name + ".f32")
+        if not pcm.exists():
+            return messages + [f"has no record of Microsoft's decoder in {args.microsoft}"], failed
+        theirs = read_floats(pcm)
+        note = []
+        if len(theirs) != len(mine):
+            note.append(f"Microsoft's decoder gives {len(theirs) // channels} samples, the analyzer {len(mine) // channels}")
+        n = min(len(theirs), len(mine)) // channels
+        figures = channel_figures(mine, theirs, channels, n)
+        ms_rms = max(f[0] for f in figures)
+        ms_largest = max(f[1] for f in figures)
+        entry = MICROSOFT_DIFFERENCES.get(path.name)
+        within = ms_rms <= RMS_BOUND and ms_largest <= MAX_BOUND
+        print(f"  against Microsoft's decoder: {n} samples, RMS {ms_rms:.2e}, largest {ms_largest:.2e}{'' if entry is None else ' (listed: ' + entry[0] + ')'}")
+        if entry is not None:
+            low = low_band_db(mine, theirs, channels, stream["sampleRate"], n)
+            print(f"    below {LOW_BAND_HERTZ} Hz the difference is {max(low):.1f} dB of Microsoft's output (bound {entry[1]:.1f} dB)")
+        if args.strict:
+            if note:
+                note.append("failed: the sample counts differ")
+            elif entry is None and not within:
+                note.append("failed: Microsoft's decoder differs beyond the bounds")
+            elif entry is not None and within:
+                note.append(f"failed: is listed as different ({entry[0]}) and no longer differs")
+            elif entry is not None and max(low) > entry[1]:
+                note.append(f"failed: the part below {LOW_BAND_HERTZ} Hz differs more than listed ({max(low):.1f} dB, bound {entry[1]:.1f} dB)")
+        messages += note
+        failed |= any("failed" in m for m in note)
+    return messages, failed
+
+
+def low_band_db(mine, theirs, channels, rate, count):
+    """Per channel, the energy of the difference below LOW_BAND_HERTZ over the energy of Microsoft's output there, in decibels."""
+    import numpy as np
+
+    a = np.frombuffer(mine, dtype="<f4")[: count * channels].reshape(-1, channels).astype(np.float64)
+    b = np.frombuffer(theirs, dtype="<f4")[: count * channels].reshape(-1, channels).astype(np.float64)
+    result = []
+    for c in range(channels):
+        low = np.fft.rfftfreq(count, 1 / rate) < LOW_BAND_HERTZ
+        x = np.fft.rfft(a[:, c])[low]
+        y = np.fft.rfft(b[:, c])[low]
+        result.append(10 * math.log10(np.sum(np.abs(x - y) ** 2) / np.sum(np.abs(y) ** 2)))
+    return result
+
+
 def check(path, args, work):
+    if "wma10pro" in path.name:
+        return check_professional(path, args, work)
     folder = pathlib.Path(tempfile.mkdtemp(dir=work))
     stream, mine = dump(args.pcmdump, folder, path)
     channels = stream["channels"]
@@ -241,7 +367,7 @@ def main(argv=None):
     if args.samples_only and args.samples:
         paths = []
     else:
-        paths = [pathlib.Path(f) for f in args.files] or sorted({p for pattern in PATTERNS for p in FIXTURES.glob(pattern)})
+        paths = [pathlib.Path(f) for f in args.files] or sorted({p for pattern in PATTERNS + PRO_PATTERNS for p in FIXTURES.glob(pattern)})
     if not paths and not args.samples:
         print("no fixtures found", file=sys.stderr)
         return 2

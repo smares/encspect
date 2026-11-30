@@ -72,6 +72,7 @@ public sealed class WmaProParser : ICodecParser
 
         WmaEncoder.Detected detected = WmaEncoder.Apply(context, stream, findings);
         var sizes = new CategorySeriesBuilder("Subframe Sizes", ProReport.SizeCategories(p.FrameLength, p.MinSubframe), "subframe", isOrdered: true, concept: GraphConcept.BlockSwitching);
+        var reuse = new CategorySeriesBuilder("Channel Subframes Reusing Scale Factors", ProReport.ReuseCategories, "channel subframe");
         var tally = new ProTally { FrameSizes = [] };
         long pairsSeen = 0;
         long midSideSeen = 0;
@@ -84,27 +85,45 @@ public sealed class WmaProParser : ICodecParser
             return pairs == 0 ? null : midSide > 0 ? 1 : 0;
         }
 
-        var reader = new WmaPacketReader(p, new ProFrameReader(p, tally), false, p.Channels, fault => ProExplain.Reason((ProFault)fault), context, findings, PacketLimit, new ProFrameReader(p, new ProTally()))
+        var figures = new ProFigures(p);
+        var feed = new ProDecodeFeed(context, stream, p);
+        var reader = new WmaPacketReader(p, new ProFrameReader(p, tally) { Writer = feed.Writer }, false, p.Channels, fault => ProExplain.Reason((ProFault)fault), context, findings, PacketLimit, new ProFrameReader(p, new ProTally()))
         {
+            Feed = feed,
             Stereo = p.Channels == 2 ? new UnitCategoryTally("Stereo Coding", ProReport.StereoCodings, "frame", GraphConcept.StereoCoding) : null,
             FrameStereo = p.Channels == 2 ? FrameStereo : null,
+            FrameFigures = (index, isValid) =>
+            {
+                if (isValid)
+                {
+                    figures.Add(index, tally.FrameStep, tally.FrameNonZero, tally.FrameEscapes, tally.FrameHertz);
+                }
+            },
             FrameRead = isRecorded =>
             {
                 if (isRecorded)
                 {
                     ProReport.AddSizes(p.FrameLength, p.MinSubframe, sizes, tally.FrameSizes!);
+                    reuse.Add(System.Runtime.InteropServices.CollectionsMarshal.AsSpan(tally.FrameReuse));
                 }
 
                 tally.FrameSizes!.Clear();
+                tally.ResetFrame();
             },
         };
         reader.Run(packets);
+        if (reader.UnfinishedFrames > 0)
+        {
+            feed.Lost(reader.UnfinishedFrames, isUnfinished: true);
+        }
+
+        StreamVerification verification = feed.Finish();
 
         var nodes = new ProNodes(reader.Data, p);
         var packetNodes = new PacketNodes(reader.Data, p, false);
         long frameCount = reader.Data.Frames.Count;
         double duration = reader.Samples / (double)p.SampleRate;
-        Node? statistics = frameCount > 0 || reader.LostSamples > 0 ? ProReport.Statistics(p, reader, tally, parent, duration, configuration) : null;
+        Node? statistics = frameCount > 0 || reader.LostSamples > 0 ? ProReport.Statistics(p, reader, tally, parent, duration, configuration, figures) : null;
         if (statistics is not null)
         {
             stream.Add(statistics);
@@ -130,7 +149,12 @@ public sealed class WmaProParser : ICodecParser
         }
 
         IReadOnlyList<Speaker>? layout = WmaStreams.Layout(p.ChannelMask, p.Channels);
-        IReadOnlyList<Series> series = frameCount > 0 ? ProReport.Series(p, reader, stream) : [];
+        List<Series> series = frameCount > 0 ? ProReport.Series(p, reader, stream) : [];
+        if (statistics is not null && frameCount > 0)
+        {
+            figures.AddTo(series, reader.BitrateX, statistics, context.CancellationToken);
+        }
+
         context.AddStream(new StreamInfo
         {
             Nodes = [stream],
@@ -148,7 +172,8 @@ public sealed class WmaProParser : ICodecParser
             Writer = detected.Writer,
             WriterConfidence = detected.WriterConfidence,
             Series = series,
-            CategorySeries = ProReport.Categories(reader, series, stream, sizes),
+            CategorySeries = ProReport.Categories(reader, series, stream, sizes, reuse),
+            Verification = verification,
         });
 
         findings.Flush(context);

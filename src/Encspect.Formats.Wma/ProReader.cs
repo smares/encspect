@@ -57,6 +57,24 @@ internal sealed class ProTally
     public long NonZero;
     public long Escapes;
     public long Damaged;
+
+    // The figures of the frame being read, which the series take for each valid frame (ProFigures).
+    public long FrameStep = long.MinValue;
+    public long FrameNonZero;
+    public long FrameEscapes;
+
+    // Per subframe of the frame that codes a channel: the upper edge of its last non-zero coefficient in hertz (0 where none), and per coded channel whether its scale factors were not sent.
+    public readonly List<int> FrameHertz = [];
+    public readonly List<byte> FrameReuse = [];
+
+    public void ResetFrame()
+    {
+        FrameHertz.Clear();
+        FrameReuse.Clear();
+        FrameStep = long.MinValue;
+        FrameNonZero = 0;
+        FrameEscapes = 0;
+    }
 }
 
 // Reads the syntax of one frame (docs/design/wma-pro-format.md, "Frame" and "Subframe"): it finds where every field ends, which is all the
@@ -79,9 +97,13 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
     private int _limit;
     private TraceWriter _trace = null!;
     private bool _hasCounts;
+    private int _reach;
 
     // The subframes read so far, for the statistics of the frame level (the number is also in the trace).
     public int SubframesRead { get; private set; }
+
+    // Where a session decodes: the values of the frame being read, which the walk stores for the decoder (ProRecordWriter). Null leaves the walk as it was.
+    public ProRecordWriter? Writer { get; init; }
 
     public FrameOutcome Read(Bits bits, int start, int limit, int declaredLength, TraceWriter trace)
     {
@@ -330,6 +352,10 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
         ProParameters p = parameters;
         Array.Clear(_done);
         Array.Clear(_next);
+        ProRecordWriter? writer = Writer;
+        writer?.Clear();
+        int countAt = writer?.Add(0) ?? 0;
+        int stored = 0;
         while (true)
         {
             int start = int.MaxValue;
@@ -340,6 +366,7 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
 
             if (start >= p.FrameLength)
             {
+                writer?.Set(countAt, stored);
                 return ProFault.None;
             }
 
@@ -381,6 +408,10 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
             tally.Sizes[size]++;
             tally.FrameSizes?.Add((byte)size);
 
+            writer?.Add((int)mask);
+            writer?.Add(size);
+            writer?.Add(start);
+            stored++;
             ProFault fault = ReadSubframe(members, length, size);
             _trace.Put(Tag.End);
             if (fault != ProFault.None)
@@ -466,6 +497,7 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
         _trace.Put(Tag.CoefficientsSent);
         _trace.Put(bits.Position - at);
         _trace.Put(sent);
+        Writer?.Add((int)sent);
         if (!isAnySent)
         {
             return ProFault.None;
@@ -529,6 +561,10 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
 
         // The groups are traced after the total, which is known at the end.
         var groups = new List<(uint Mask, int Bits, int Bands)>(4);
+        ProRecordWriter? writer = Writer;
+        int groupsAt = writer?.Add(0) ?? 0;
+        Span<int> matrix = stackalloc int[40];
+        int matrixCount = 0;
         uint remaining = (1u << members) - 1;
         bool isValid = true;
         while (remaining != 0 && groups.Count < members)
@@ -550,11 +586,13 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
 
             int size = BitOperations.PopCount(group);
             bool isOn = false;
+            int kind = 0;
             if (size == 2)
             {
                 if (bits.ReadBit() == 0)
                 {
                     isOn = true;
+                    kind = ProRecordWriter.OnDefault;
                 }
                 else if (bits.ReadBit() != 0)
                 {
@@ -564,25 +602,50 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
             else if (size > 2 && bits.ReadBit() != 0)
             {
                 isOn = true;
+                kind = ProRecordWriter.OnDefault;
                 if (bits.ReadBit() != 0)
                 {
-                    bits.Skip((size * (size - 1) / 2 * 6) + size);
+                    kind = ProRecordWriter.OnMatrix;
+                    int angles = size * (size - 1) / 2;
+                    if (writer is null || angles + size > matrix.Length)
+                    {
+                        bits.Skip((angles * 6) + size);
+                        matrixCount = -1;
+                    }
+                    else
+                    {
+                        for (int i = 0; i < angles; i++)
+                        {
+                            matrix[i] = (int)bits.Read(6);
+                        }
+
+                        for (int i = 0; i < size; i++)
+                        {
+                            matrix[angles + i] = bits.ReadBit();
+                        }
+
+                        matrixCount = angles + size;
+                    }
                 }
             }
 
             int onBands = -1;
+            uint bandMask = 0;
             if (isOn && isValid)
             {
                 onBands = 0;
                 if (bits.ReadBit() != 0)
                 {
                     onBands = bands;
+                    bandMask = (1u << bands) - 1;
                 }
                 else
                 {
                     for (int b = 0; b < bands; b++)
                     {
-                        onBands += bits.ReadBit();
+                        int on = bits.ReadBit();
+                        onBands += on;
+                        bandMask |= (uint)on << b;
                     }
                 }
             }
@@ -607,8 +670,25 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
             {
                 break;
             }
+
+            if (writer is not null)
+            {
+                writer.Add((int)group);
+                writer.Add(isOn ? kind : 0);
+                writer.Add((int)bandMask);
+                if (isOn && kind == ProRecordWriter.OnMatrix)
+                {
+                    // More than 8 members cannot occur (a stream has at most 8 channels), so the matrix always fits.
+                    for (int i = 0; i < matrixCount; i++)
+                    {
+                        writer.Add(matrix[i]);
+                    }
+                }
+            }
+            matrixCount = 0;
         }
 
+        writer?.Set(groupsAt, groups.Count);
         _trace.Put(Tag.ChannelTransform);
         _trace.Put(bits.Position - at);
         _trace.Put(groups.Count + 1);
@@ -659,16 +739,25 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
             step += value > 0 ? sum : -sum;
         }
 
+        ProRecordWriter? writer = Writer;
+        writer?.Add((int)Math.Clamp(step, int.MinValue, int.MaxValue));
         if (members > 1)
         {
             int k = (int)bits.Read(3);
             for (int i = 0; i < members; i++)
             {
+                int modifier = 0;
                 if (bits.ReadBit() != 0)
                 {
-                    bits.Skip(k);
+                    modifier = (int)bits.Read(k) + 1;
                 }
+
+                writer?.Add(modifier);
             }
+        }
+        else
+        {
+            writer?.Add(0);
         }
 
         _trace.Put(Tag.QuantizationStep);
@@ -676,6 +765,7 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
         _trace.PutSigned(step);
         tally.MinStep = Math.Min(tally.MinStep, step);
         tally.MaxStep = Math.Max(tally.MaxStep, step);
+        tally.FrameStep = Math.Max(tally.FrameStep, step);
     }
 
     private ProFault ReadScaleFactorsAndCoefficients(int members, int length, int size, int bands)
@@ -689,20 +779,27 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
             int mode = 2;
             int step = 0;
             bool isInvalid = false;
+            ProRecordWriter? writer = Writer;
             if (isSent)
             {
                 if (!_hasSet[c])
                 {
                     mode = 0;
                     step = (int)bits.Read(2) + 1;
+                    writer?.Add(0);
+                    writer?.Add(step);
                     for (int b = 0; b < bands; b++)
                     {
-                        ProCodes.Scale.Read(bits);
+                        int symbol = ProCodes.Scale.Read(bits);
+                        writer?.Add(symbol - 60);
                     }
                 }
                 else
                 {
                     mode = 1;
+                    writer?.Add(1);
+                    int changesAt = writer?.Add(0) ?? 0;
+                    int changes = 0;
                     int index = 0;
                     while (index < bands)
                     {
@@ -713,14 +810,20 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
                         }
 
                         int run;
+                        int level;
+                        bool isPositive;
                         if (symbol <= 0)
                         {
-                            run = (int)((bits.Read(14) >> 1) & 31);
+                            int escape = (int)bits.Read(14);
+                            run = (escape >> 1) & 31;
+                            level = escape >> 6;
+                            isPositive = (escape & 1) != 0;
                         }
                         else
                         {
                             run = ProTables.ScaleRlRun[symbol];
-                            bits.ReadBit();
+                            level = ProTables.ScaleRlLevel[symbol];
+                            isPositive = bits.ReadBit() != 0;
                         }
 
                         index += run;
@@ -730,11 +833,24 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
                             break;
                         }
 
+                        if (writer is not null)
+                        {
+                            writer.Add(index);
+                            writer.Add(isPositive ? level : -level);
+                            changes++;
+                        }
+
                         index++;
                     }
+
+                    writer?.Set(changesAt, changes);
                 }
 
                 _hasSet[c] = true;
+            }
+            else
+            {
+                writer?.Add(2);
             }
 
             _trace.Put(Tag.ScaleFactors);
@@ -749,6 +865,7 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
 
             if (_sends[i])
             {
+                tally.FrameReuse.Add(mode == 2 ? (byte)0 : (byte)1);
                 tally.CodedChannels++;
                 if (mode != 2)
                 {
@@ -762,16 +879,24 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
             }
         }
 
+        _reach = 0;
         for (int i = 0; i < members; i++)
         {
-            if (!_sends[i] || bits.Position >= _limit)
+            if (!_sends[i])
             {
+                continue;
+            }
+
+            if (bits.Position >= _limit)
+            {
+                Writer?.Reserve(length);
                 continue;
             }
 
             ReadChannelCoefficients(i, length);
         }
 
+        tally.FrameHertz.Add(_reach == 0 ? 0 : (int)((((long)parameters.SampleRate * _reach) + length) / (2L * length)));
         return ProFault.None;
     }
 
@@ -796,6 +921,9 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
         bool isSwitched = false;
         int zeroLimit = length >> 8;
         Span<int> values = stackalloc int[4];
+        ProRecordWriter? writer = Writer;
+        int lines = writer?.Reserve(length) ?? 0;
+        int lastNonZero = 0;
         while (position + 3 < vectorLimit && !isSwitched)
         {
             int code = ProCodes.Vector4.Read(bits);
@@ -811,7 +939,7 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
                             int value = ProCodes.Vector1.Read(bits);
                             if (value == 100)
                             {
-                                value += LargeValue(bits);
+                                value = (int)Math.Min(100L + LargeValue(bits), int.MaxValue);
                             }
 
                             values[(pair * 2) + single] = value;
@@ -836,7 +964,9 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
             {
                 if (values[i] != 0)
                 {
-                    bits.ReadBit();
+                    int isPositive = bits.ReadBit();
+                    writer?.Set(lines + position + i, isPositive != 0 ? values[i] : -values[i]);
+                    lastNonZero = Math.Max(lastNonZero, position + i + 1);
                     nonZero++;
                     zeros = 0;
                 }
@@ -858,9 +988,10 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
             }
 
             int run;
+            int level;
             if (symbol <= 0)
             {
-                LargeValue(bits);
+                level = LargeValue(bits);
                 escapes++;
                 if (bits.ReadBit() == 0)
                 {
@@ -883,9 +1014,10 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
             else
             {
                 run = codebook == 0 ? ProTables.Coefficient0Run[symbol] : ProTables.Coefficient1Run[symbol];
+                level = codebook == 0 ? ProTables.Coefficient0Level[symbol] : ProTables.Coefficient1Level[symbol];
             }
 
-            bits.ReadBit();
+            int sign = bits.ReadBit();
             position += run;
             if (position >= length)
             {
@@ -893,12 +1025,17 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
                 break;
             }
 
+            writer?.Set(lines + position, sign != 0 ? level : -level);
+            lastNonZero = Math.Max(lastNonZero, position + 1);
             nonZero++;
             position++;
         }
 
+        _reach = Math.Max(_reach, lastNonZero);
         tally.NonZero += nonZero;
         tally.Escapes += escapes;
+        tally.FrameNonZero += nonZero;
+        tally.FrameEscapes += escapes;
         if (isDamaged)
         {
             tally.Damaged++;

@@ -3,7 +3,8 @@
   "tests/fixtures/matroska/",
   "tests/fixtures/matroska/external-ffmpeg-flac.report.json",
   "tests/fixtures/matroska/aac-legacy-mpeg2-main.report.json",
-  "tests/fixtures/matroska/aac-legacy-ltp.report.json"
+  "tests/fixtures/matroska/aac-legacy-ltp.report.json",
+  "tests/fixtures/matroska/external-ffmpeg-acm-wma-pro.report.json"
  ],
  "added": [
   {
@@ -101,6 +102,89 @@
    "goldens": [
     "tests/fixtures/matroska/aac-legacy-ltp.report.json"
    ]
+  },
+  {
+   "scope": "stream",
+   "array": "series",
+   "name": "Total Gain"
+  },
+  {
+   "scope": "stream",
+   "array": "series",
+   "name": "Total Gain Over Time"
+  },
+  {
+   "scope": "stream",
+   "array": "series",
+   "name": "Escape-Coded Coefficients"
+  },
+  {
+   "scope": "stream",
+   "array": "series",
+   "name": "Coded Bandwidth"
+  },
+  {
+   "scope": "stream",
+   "array": "series",
+   "name": "Coded Bandwidth Over Time"
+  },
+  {
+   "scope": "stream",
+   "array": "categorySeries",
+   "name": "Channel Subframes Reusing Scale Factors"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Matroska",
+    "Track 1 Frames",
+    "Windows Media Audio Professional",
+    "Statistics"
+   ],
+   "name": "Channel Subframes Reusing Scale Factors"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Matroska",
+    "Track 1 Frames",
+    "Windows Media Audio Professional",
+    "Statistics"
+   ],
+   "name": "Coded Bandwidth"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Matroska",
+    "Track 1 Frames",
+    "Windows Media Audio Professional",
+    "Statistics",
+    "Coded Bandwidth"
+   ],
+   "name": "Lowest"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Matroska",
+    "Track 1 Frames",
+    "Windows Media Audio Professional",
+    "Statistics",
+    "Coded Bandwidth"
+   ],
+   "name": "Most Common"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Matroska",
+    "Track 1 Frames",
+    "Windows Media Audio Professional",
+    "Statistics",
+    "Coded Bandwidth"
+   ],
+   "name": "Highest"
   }
  ],
  "removed": [

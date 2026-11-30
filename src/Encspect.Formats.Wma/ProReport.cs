@@ -37,7 +37,13 @@ internal static class ProReport
         builder.Add(codes);
     }
 
-    public static IReadOnlyList<CategorySeries> Categories(WmaPacketReader reader, IReadOnlyList<Series> series, Node stream, CategorySeriesBuilder sizes)
+    public static readonly Category[] ReuseCategories =
+    [
+        new("With reused scale factors", ProExplain.CategoryWithReusedScaleFactors) { Topic = Topics.WmaScaleFactors },
+        new("Without reused scale factors", ProExplain.CategoryWithoutReusedScaleFactors) { Topic = Topics.WmaScaleFactors },
+    ];
+
+    public static IReadOnlyList<CategorySeries> Categories(WmaPacketReader reader, IReadOnlyList<Series> series, Node stream, CategorySeriesBuilder sizes, CategorySeriesBuilder reuse)
     {
         var categories = new List<CategorySeries>();
         if (series.Count == 0 || series[0].Name != "Bitrate")
@@ -57,10 +63,15 @@ internal static class ProReport
             categories.Add(sizes.Build(series[0].X, series[0], sizeNode, ProExplain.SubframeSizesSeries, Topics.WmaSubframes));
         }
 
+        if (statistics?.Children.FirstOrDefault(c => c.Name == "Channel Subframes Reusing Scale Factors") is { } reuseNode && reuse.Count == series[0].X.Length)
+        {
+            categories.Add(reuse.Build(series[0].X, series[0], reuseNode, ProExplain.ScaleFactorReuseSeries, Topics.WmaScaleFactors));
+        }
+
         return categories;
     }
 
-    public static Node Statistics(ProParameters p, WmaPacketReader reader, ProTally tally, Node parent, double duration, CodecConfiguration? configuration)
+    public static Node Statistics(ProParameters p, WmaPacketReader reader, ProTally tally, Node parent, double duration, CodecConfiguration? configuration, ProFigures? figures = null)
     {
         long frames = reader.Data.Frames.Count;
         string value = string.Create(CultureInfo.InvariantCulture, $"{Counts.Of(frames, "frame", "frames")}, {duration:0.000} s");
@@ -178,6 +189,8 @@ internal static class ProReport
             Add("Low-Frequency Channel", NodeValue.Integer(p.LowFrequencyChannel + 1), ProExplain.StatLowFrequencyChannel, Topics.ChannelLayouts);
         }
 
+        Add("Channel Subframes Reusing Scale Factors", NodeValue.Text(WmaText.Share(tally.CodedChannels - tally.ScaleFactorsSent, tally.CodedChannels, "channel subframe", "channel subframes")), ProExplain.StatReusedScaleFactors, Topics.WmaScaleFactors);
+        figures?.AddBandwidthTo(statistics, parent);
         return statistics;
     }
 
