@@ -56,6 +56,7 @@ internal static class AudioSpecificConfig
             HasScalefactorResilience = state.ScalefactorResilience,
             HasSpectralResilience = state.SpectralResilience,
             LowDelaySbrHeaders = state.LowDelaySbrHeaders,
+            HasLowDelaySbr = state.LowDelaySbr,
             HasLowDelaySbrCrc = state.LowDelaySbrCrc,
             IsLowDelaySbrDualRate = state.LowDelaySbrDualRate,
             UsacSampleRate = state.UsacSampleRate,
@@ -303,6 +304,7 @@ internal static class AudioSpecificConfig
         state.SpectralResilience = f.Flag(node, "HasSpectralDataResilience", Explain.SpectralResilience);
         if (f.Flag(node, "HasLowDelaySbr", Explain.HasLowDelaySbr, Topics.Sbr))
         {
+            state.LowDelaySbr = true;
             bool dualRate = f.Read(node, "Low Delay SBR Sampling Rate", 1, Explain.LowDelaySbrRate, v => v == 0 ? "downsampled SBR (core rate)" : "dual-rate SBR") != 0;
             state.LowDelaySbrCrc = f.Flag(node, "HasLowDelaySbrCrc", Explain.HasLowDelaySbrCrc);
             state.LowDelaySbrDualRate = dualRate;
@@ -687,6 +689,8 @@ internal static class AudioSpecificConfig
 
         // ELDSpecificConfig's low delay SBR: the header of each single channel and channel pair element (Table 4.181), whether low_delay_sbr_data carries a CRC, and whether SBR is dual rate.
         public IReadOnlyList<SbrHeader> LowDelaySbrHeaders { get; set; } = [];
+
+        public bool LowDelaySbr { get; set; }
 
         public bool LowDelaySbrCrc { get; set; }
 

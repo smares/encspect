@@ -1,4 +1,5 @@
 using Encspect.Core;
+using Encspect.Formats.Aac;
 using Encspect.Host;
 
 namespace Encspect.Tests.Formats.Aac;
@@ -32,5 +33,32 @@ public class AacEldExtensionTests
 
         Assert.Contains(report.Findings, f => f.Code == "aac.sbr-in-eld-extension");
         Assert.DoesNotContain(report.Findings, f => f.Code is "aac.ps-signaled-absent" or "decode.failed" or "parse.failed");
+    }
+
+    // ldSbrPresentFlag alone says that er_low_delay_sbr_block follows the elements: an ELDSpecificConfig with the flag at 0 and a backward compatible SBR extension (1.6.2.1) after it
+    // signals SBR, and the block still ends with the elements.
+    [Fact]
+    public void A_backward_compatible_SBR_signal_does_not_give_an_ELD_stream_low_delay_SBR()
+    {
+        // 31 + 7 (ELD), 24 kHz, mono, frame length 512, no resilience, ldSbrPresentFlag 0, terminator, epConfig 0, then 0x2B7, object type 5, SBR present, 24 kHz.
+        string bits = "11111" + "000111" + "0110" + "0001" + "0" + "000" + "0" + "0000" + "00" + "01010110111" + "00101" + "1" + "0110";
+        byte[] bytes = new byte[(bits.Length + 7) / 8];
+        for (int i = 0; i < bits.Length; i++)
+        {
+            if (bits[i] == '1')
+            {
+                bytes[i / 8] |= (byte)(0x80 >> (i % 8));
+            }
+        }
+
+        AacConfig? config = AudioSpecificConfig.Parse(new MappedBytes(bytes, 0), new Node("config", 0, 0), (_, _, _, _) => { });
+
+        Assert.NotNull(config);
+        Assert.Equal(39, config.ObjectType);
+        Assert.True(config.Sbr);
+        Assert.False(config.HasLowDelaySbr);
+        var setup = new StreamSetup(config);
+        Assert.False(setup.HasLowDelaySbr);
+        Assert.Equal(0, setup.LowDelaySbrTimeSlots);
     }
 }
