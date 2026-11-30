@@ -76,11 +76,11 @@ LOSSLESS_DAMAGED = "derived-windows-wma92lossless-stereo-44k-16-damaged.asf"
 LOSSLESS_ORIGINAL = "external-windows-wma92lossless-stereo-44k-16.wma"
 
 # WMA Voice (docs/design/wma-voice-decoding.md, docs/formats/asf-wma.md): ffmpeg 6.1.1 decodes the files to 32-bit floats and the analyzer's samples must agree with them to VOICE_FFMPEG_DB (the
-# signal over the difference, over the samples both write; the lowest of the committed files is 82.1 dB, the two low-rate 8 kHz files at 4 and 5 kbit/s hold the floor). Microsoft's output is a
-# bound only, after both are quantized to 16 bits and clipped: the decoders differ in the denoise strength of the postfilter and in the rounding of single precision (15.1 to 23.2 dB in the
-# committed Windows files), and the bound is VOICE_MICROSOFT_DB. A file whose runs are not one that starts at 0 or whose sample count differs from ffmpeg's is a damaged-input file: the
-# analyzer withholds what follows a gap (docs/design/damaged-units.md) and ffmpeg does not, so the figures are printed and only the samples both write in the first run are held to the bound.
-VOICE_PATTERNS = ["external-windows-wmavoice-*.wma", "voice-*.asf"]
+# signal over the difference, over the samples both write; the lowest of the committed files is 82.1 dB, the 4 kbit/s file at 8 kHz). Microsoft's output is a bound only, after both are
+# quantized to 16 bits and clipped (15.1 to 23.2 dB in the committed Windows files; where the difference comes from is not determined, docs/design/wma-voice-decoding-microsoft.md), and
+# the bound is VOICE_MICROSOFT_DB. A file whose output is one run from 0 is held to the bound over the samples both write, also where the counts differ (a cut object, dropped superframes);
+# a file with several runs, or one that starts after 0, is a damaged-input file (the analyzer withholds what follows a gap, docs/design/damaged-units.md, and ffmpeg does not): its figures are
+# printed and decide nothing.
 VOICE_FFMPEG_DB = 80.0
 
 # The 11 public files of Microsoft's encoder (tests/conformance/wmavoice-samples.json; check_wmavoice_samples.py downloads them, and they are named on the command line): they hold silence frames,

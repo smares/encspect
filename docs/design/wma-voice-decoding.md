@@ -256,7 +256,7 @@ For a silence frame the half passes unfiltered: y″ = y′ plus the tail kept f
 5. **Phase index** of a value z: n = clip(trunc(z), −255, 255) and the angle α = (|n| + 0.5) π/512; it gives cos α and a sine that is sin α for n ≥ 0 and −sin α for n < 0. FFmpeg takes them from a 511-entry table made from a sine window of 512 (sin((j + 0.5) π/512), single).
 6. **Coefficient spectrum** H, 65 bins: H_0 = G_0 cos α(φ_64); the last value Ω = G_64 cos α(φ_64 − 2 φ_63); for k = 1 to 63, H_k = G_k (cos α + i sine) of the index of (−1)^k φ_64 − 2 φ_(k−1) (so −φ_64 for odd k, +φ_64 for even k). Then the bins and the last value are placed as the readings say.
 7. **Coefficients:** c = the inverse DFT of H (below), c_n = 0 for n ≥ R. Where the tilt correction flag is set: c_(R−1) = 0, τ_2 = −1.8 × tf(c, R − 1), and c_n becomes c_n − τ_2 c_(n−1) for n = R − 1 down to 1. Then c_n is multiplied by (1/64) / sqrt(Σ_(n<R) c_n²).
-8. **Filtering:** y′ (80 samples) is convolved with c (R taps); the 126 outputs are scaled as the readings say. The first 80, plus the tail kept from the half before (added to its first samples), are y″; outputs 80 to 126 become the new tail. (FFmpeg multiplies the two 128-point spectra and transforms back; with 80 + 47 − 1 outputs nothing wraps around.)
+8. **Filtering:** y′ (80 samples) is convolved with c (R taps); the 126 outputs are scaled as the readings say. The first 80, plus the tail kept from the half before (added to its first samples), are y″; outputs 80 to 125 become the new tail. (FFmpeg multiplies the two 128-point spectra and transforms back; with 80 + 47 − 1 outputs nothing wraps around.)
 
 **FFmpeg 6.1.1's reading** (what ffmpeg 6.1.1 outputs, and FFmpeg 8.0.1, which has the same code):
 
@@ -375,8 +375,8 @@ The implementer's decoder ([lossy-decoders.md](lossy-decoders.md#as-built-wma-vo
 - **Window pulses:** in each pulse group the sign bit is the top bit and the position bits are the low ones, as the description's "lowest (sign bit and position) group" reads once the group's width is the position bits plus one; a reading with the sign as the lowest bit gave 10 dB on the two 8 kHz low-rate files.
 - **The denoise filter** reads the convolution's input and writes a separate array: a convolution that overwrites its own input diverges.
 - **Comfort noise after a gap** of unknown length is the one the frame counter gives (advanced by 3 for each lost superframe the parser counts): not determined by this text, and no file in the fixtures has a silence frame after a gap that Microsoft's decoder also decodes.
-- **Damaged superframes** are written as they decode and withheld from the measurements as the decision of [damaged-units.md](damaged-units.md) says: the first ceil(0.65 x rate / 480) superframes after a loss ("after a gap").
-- **Work:** the denoise filter's 141 units a sample were too few for this decoder's time; 340 units a sample (with the other weights as in [Cost per sample](#cost-per-sample)) put the four work cases at 1.28 to 1.41 times the reference, and whole files use 530 to 2,409 units a byte under the declared 8,192.
+- **Damaged superframes** follow [damaged-units.md](damaged-units.md): the first ceil(0.65 x rate / 480) superframes after a loss are withheld ("after a gap") and not written; a superframe whose container check fails, and as many superframes after it, are written and left out of the measurements ("checksum failed"); a superframe the decoder cannot decode is a loss.
+- **Work:** the denoise filter's 141 units a sample were too few for this decoder's time; 400 units a sample (340 measured 1.28 to 1.41 on a quiet machine and 1.60 to 1.75 on a loaded one) (with the other weights as in [Cost per sample](#cost-per-sample)) put the four work cases at 1.28 to 1.41 times the reference, and whole files use 530 to 2,409 units a byte under the declared 8,192.
 
 ## Not determined
 
