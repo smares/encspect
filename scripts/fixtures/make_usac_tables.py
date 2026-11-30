@@ -9,7 +9,7 @@
     python3 -I scripts/fixtures/make_usac_tables.py [--check] <libxaac checkout>
 
 With --check the file is compared with what the tables give and nothing is written. The tables are format data (band offsets, a probability model); the check is that the
-arithmetic coder decodes the conformance streams (UsacArithmeticTests)."""
+walk of the encoder-written files ends every element at the bit libxaac's decoder does (usac_trace.py) and reads them without a finding."""
 import re
 import sys
 from pathlib import Path
