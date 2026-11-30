@@ -1,6 +1,6 @@
 # Windows Media Audio Voice: decoding supplement
 
-**Status:** written on 2026-11-30 by a Claude agent (Opus) that read FFmpeg 6.1.1's LGPL WMA Voice decoder, its tables and the library code it calls for the reconstruction, and the postfilter of FFmpeg 5.1.4 (listed under [Sources](#sources)). The text was checked against ffmpeg as a black box, against Microsoft-encoded files and against the signals they were encoded from. It contains no code. Whoever implements the decoder must not read FFmpeg's `wmavoice.c`, `wmavoice_data.h`, `acelp_vectors.c`, `acelp_filters.c`, `celp_filters.c`, `lsp.c`, `float_dsp.c`, `sinewin_tablegen.h`, `libavutil/tx*` or the 5.1.4 files `dct.c` and `rdft.c`, nor any other FFmpeg source or copy, nor the files and folders [Implementer's sources](#implementers-sources) marks as not safe. FFmpeg serves only as a black-box cross-check, and Microsoft's decoder is the reference (item 7 of 0.5 in [plan.md](../plan.md#05-aac-and-wma)).
+**Status:** written on 2026-11-30, and compared with Microsoft's PCM the same day, by a Claude agent (Opus) that read FFmpeg 6.1.1's LGPL WMA Voice decoder, its tables and the library code it calls for the reconstruction, and the postfilter of FFmpeg 5.1.4 (listed under [Sources](#sources)). The text was checked against ffmpeg as a black box, against Microsoft-encoded files and against the signals they were encoded from. It contains no code. Whoever implements the decoder must not read FFmpeg's `wmavoice.c`, `wmavoice_data.h`, `acelp_vectors.c`, `acelp_filters.c`, `celp_filters.c`, `lsp.c`, `float_dsp.c`, `sinewin_tablegen.h`, `libavutil/tx*` or the 5.1.4 files `dct.c` and `rdft.c`, nor any other FFmpeg source or copy, nor the files and folders [Implementer's sources](#implementers-sources) marks as not safe. FFmpeg serves only as a black-box cross-check, and Microsoft's decoder is the reference (item 7 of 0.5 in [plan.md](../plan.md#05-aac-and-wma)).
 
 This is the clean-room supplement that decision 12 of [lossy-decoders.md](lossy-decoders.md#decisions) asks for. It continues [wma-voice-format.md](wma-voice-format.md), which describes the packets, superframes and frames down to the widths of their fields and the pitch state, and uses its conventions and terms (R, A, Pmin, Pmax, D, P, a0 to a3, H, DP, Rb, BP, B, q, d, L, c, p_n, superframe, frame, block, residual and independent LSPs). It describes how a decoder turns the fields into samples:
 
@@ -10,7 +10,7 @@ This is the clean-room supplement that decision 12 of [lossy-decoders.md](lossy-
 - the output of a superframe and of a stream, and what a lost superframe takes with it;
 - the arithmetic for a deterministic decoder, and the cost in work units.
 
-It states FFmpeg 6.1.1's computations as the rule, with one exception that needs a decision: FFmpeg 6.0 moved the postfilter's denoise filter to a new transform library, and the port changed what it computes ([The denoise filter](#the-denoise-filter)). Both readings are described; Microsoft's output decides between them ([Points to settle](#points-to-settle-against-microsofts-decoder)).
+It states FFmpeg 6.1.1's computations as the rule. FFmpeg 6.0 moved the postfilter's denoise filter to a new transform library, and the port changed what it computes ([The denoise filter](#the-denoise-filter)); Microsoft's PCM is closer to the 6.1.1 reading than to the earlier one on every Windows fixture, so the 6.1.1 reading is the rule and the earlier one is recorded only as rejected. Neither matches Microsoft's decoder closely: this text's output, as FFmpeg's, is 15 to 23 dB from Microsoft's ([What Microsoft's output showed](#what-microsofts-output-showed)); the difference starts in the first frame and is not confined to the postfilter, and where it arises is not determined.
 
 ## Sources
 
@@ -40,7 +40,7 @@ It states FFmpeg 6.1.1's computations as the rule, with one exception that needs
   - Not compared: the last superframe of `external-windows-wmavoice-cbr-mono-8k-8-speech.wma` and `streaming_CBR-19K-timecomp.wma`, which FFmpeg reads from old cache bytes ([wma-voice-format.md](wma-voice-format.md#ffmpegs-implementation-choices)); the hand-built damaged fixtures and the cut and music files beyond the point where the throwaway's simplified packet walk departs from FFmpeg's (a matter of the walk, which the format description covers).
 - **With the 5.1.4 reading of the denoise filter** the output differs from ffmpeg 6.1.1's by 13 dB signal-to-difference ratio on the 5 kbit/s tone fixture. That reading could not be checked against an FFmpeg 5.1.4 build (none was available to the session); it rests on the reading of its source and on the transforms' definitions, which an emulation of `dct.c` and `rdft.c` confirmed.
 - **Against the signals the files were encoded from:** the speech fixtures correlate with their source at 0.55 to 0.73 (a low bitrate speech coder), aligned at lag −2 (8 kbit/s), −4 (16 kbit/s) and +58 and +59 samples (4 and 5 kbit/s: the output is later than the source). Neither reading of the denoise filter is clearly closer to the source: on the three speech fixtures compared, the 6.1.1 reading gives a log-spectral distance 0.3 to 1.1 dB lower, the 5.1.4 reading a correlation up to 0.01 higher in two of them.
-- **Microsoft's decoder** has written no PCM of a Voice stream; its sample counts of the six Windows fixtures equal FFmpeg's ([What Microsoft's output showed](#what-microsofts-output-showed)).
+- **Against Microsoft's decoder:** its PCM of the six Windows fixtures (run 46400567394) is 15.1 to 23.2 dB from ffmpeg 6.1.1's output, at lag 0 and with the same sample counts, and 11.3 to 19.6 dB from the 5.1.4 reading's ([What Microsoft's output showed](#what-microsofts-output-showed), with the figures in [wma-voice-decoding-microsoft.md](wma-voice-decoding-microsoft.md)).
 
 ## Conventions
 
@@ -267,7 +267,7 @@ For a silence frame the half passes unfiltered: y″ = y′ plus the tail kept f
 - The coefficient spectrum: H_0 … H_63 as computed, then the real part of H_32 replaced by Ω, and H_64 = 0.
 - The inverse DFT unnormalized: c_n = Re H_0 + Re H_64 (−1)^n + 2 Σ_(k=1..63) Re(H_k e^(2πi kn/128)) (imaginary parts of H_0 and H_64 ignored). The convolution's outputs are multiplied by 128.
 
-**FFmpeg 5.1.4's reading** (before the port; the transforms of its `dct.c` and `rdft.c`):
+**FFmpeg 5.1.4's reading** (before the port; the transforms of its `dct.c` and `rdft.c`). Rejected: Microsoft's output is 1.1 to 5.0 dB farther from it than from the 6.1.1 reading on every Windows fixture. It is kept here because the 6.1.1 reading's exceptions look like artifacts and a later FFmpeg may restore it:
 
 - ℓ_64 = log10((Re T_64)²), the Nyquist bin.
 - The DCT: 65 values D_k = ½ (θ_0 + (−1)^k θ_64) + Σ_(n=1..63) θ_n cos(π n k/64), k = 0 to 64, unscaled.
@@ -277,14 +277,14 @@ For a silence frame the half passes unfiltered: y″ = y′ plus the tail kept f
 
 The scale of c enters only the tilt correction's factor (tf has a 1 in its denominator); the normalization removes it otherwise. The scale of the outputs is evened out by the gain control, over its time constant of about 100 samples.
 
-**The difference:** in the 6.1.1 reading the phase values are about a thousandth of the 5.1.4 reading's (the transforms' scale, 1/32 each, against unscaled), so nearly every phase index is 0 and its filter is close to zero phase; on the 5 kbit/s speech fixture the median phase index is 0 against 11, and none reaches the clip in either. On the 5 kbit/s tone fixture the two outputs differ by 13 dB signal-to-difference ratio. [Points to settle](#points-to-settle-against-microsofts-decoder), item 1.
+**The difference:** in the 6.1.1 reading the phase values are about a thousandth of the 5.1.4 reading's (the transforms' scale, 1/32 each, against unscaled), so nearly every phase index is 0 and its filter is close to zero phase; on the 5 kbit/s speech fixture the median phase index is 0 against 11, and none reaches the clip in either. On the 5 kbit/s tone fixture the two outputs differ by 13 dB signal-to-difference ratio. Microsoft's output is closer to the 6.1.1 reading ([What Microsoft's output showed](#what-microsofts-output-showed)).
 
 ## The output of a superframe and of a stream
 
 - A superframe outputs its first n_s samples of 480; the three frames are decoded whole whatever n_s is, and the state is that of all 480.
-- The output is single precision at full scale 1.0, unclipped; the real files peak at 0.46 to 1.64, the hand-built ones with random fields at up to 1.95.
+- The output is single precision at full scale 1.0, unclipped; the real files peak at 0.46 to 1.64, the hand-built ones with random fields at up to 1.95. Microsoft's decoder writes 16-bit samples, clipped at full scale (75 samples of the 16 kbit/s speech fixture, where this output reaches 1.13); a comparison with it quantizes and clips this output first.
 - There is no delay and no trim in the decoder: superframe j's output starts at the sum of the earlier superframes' n_s (480 j in every file but the last superframe). The stream's samples are the sum of the n_s ([wma-voice-format.md](wma-voice-format.md#superframe)).
-- Microsoft's sample counts of the six Windows fixtures equal this sum (and FFmpeg's).
+- Microsoft's output of the six Windows fixtures has this length and starts at the same sample (lag 0, no priming; its first samples agree with this output's to about 10⁻⁴).
 - Against their sources, the 8 and 16 kbit/s speech fixtures are aligned within 4 samples and the 4 and 5 kbit/s ones 58 and 59 samples late (the encoder's own delay at those settings; the decoder adds none). This is an observation of Encspect's test files, not a rule.
 
 ## Errors, gaps and withheld output
@@ -302,7 +302,7 @@ This settles the WMA Voice row of "What each decoder withholds after a gap" in [
 - **Everything in [Decoder state](#decoder-state):** Λ enters the first frame's interpolation and, with residual LSPs, the first two frames' LSPs; the excitation history feeds the adaptive codebook, which feeds itself (its gains reach 1.36); the synthesis filters and the postfilter's memories are recursive; the pitch state sets the first frame's pitch contour; the frame counter selects the comfort noise.
 - **Convergence, measured:** the throwaway decoder, with two superframes left out at each of 81 places of the four speech fixtures, comes within 10⁻⁴ of full scale of the undamaged decode after a median of 2,000 samples at 8 kHz (4 superframes) and 4,500 at 16 kHz (9), 4,000 and 8,200 in 90% of the cases, and 4,967 and 9,556 at most (10.3 and 19.9 superframes, about 0.6 s at either rate). Right after the gap the output is off by up to 1.85, more than the signal's peak. Starting over from the initial state or going on with the state from before the gap converges the same way.
 - **Recommendation:** after a gap (and after a superframe the decoder cannot decode) the decoder starts over from the initial state of [Decoder state](#decoder-state), but advances the frame counter by 3 for each superframe lost, so that its comfort noise is that of an undamaged decode; and it withholds ("after a gap") the first ceil(0.65 R / 480) superframes after the gap: 11 at 8 kHz, 15 at 11,025 Hz, 22 at 16 kHz, 30 at 22,050 Hz. This is an **estimate** from the fixtures, as Speex's span is ([lossy-decoders.md](lossy-decoders.md#as-built-speex)); a frame that has no adaptive codebook (silence and hardcoded) does not shorten it, since the filters stay recursive.
-- **Where the parser does not know** how many superframes were lost (a dropped rest of a media object does not say), the frame counter cannot be advanced; the comfort noise of silence frames after such a gap then differs from an undamaged decode's for as long as the stream lasts, and is not withheld for that. Item 6 of [Points to settle](#points-to-settle-against-microsofts-decoder).
+- **Where the parser does not know** how many superframes were lost (a dropped rest of a media object does not say), the frame counter cannot be advanced; the comfort noise of silence frames after such a gap then differs from an undamaged decode's for as long as the stream lasts, and is not withheld for that. Item 5 of [Points to settle](#points-to-settle-against-microsofts-decoder).
 - **Damaged units:** the format stores no checksum, and ASF none over the media objects; a superframe flagged by a container check (a Matroska CRC-32 element) is written and left out of the measurements with the span above after it ([damaged-units.md](damaged-units.md)).
 - **Superframes the decoder cannot decode:** a music superframe, a sample count above 480, a frame type code with no type, an overrun; each is a gap (`decode.frame-invalid` where the parser reports nothing), and what follows is withheld as above.
 
@@ -343,26 +343,33 @@ The weights of [Work units per format](lossy-decoders.md#work-units-per-format),
 
 ## Points to settle against Microsoft's decoder
 
-FFmpeg's choices that the files at hand do not confirm as Microsoft's:
+Settled by Microsoft's PCM of run 46400567394:
 
-1. **The denoise filter: the 6.1.1 or the 5.1.4 reading** ([The denoise filter](#the-denoise-filter)). They differ by 13 dB; the 6.1.1 reading's exceptions are artifacts of a port, which makes the 5.1.4 reading the likelier one, but only Microsoft's PCM can tell. Every Windows fixture has the postfilter on, so its PCM settles it. Until then this text recommends the 6.1.1 reading, which the cross-check against ffmpeg can hold to tight bounds.
-2. **The rest of the postfilter** (smoothing, gain control, the DC filter, the tilts), which FFmpeg's comments describe as reverse-engineered and which no other source confirms.
-3. **The excitation and synthesis:** the codebooks, the gain prediction, the interpolation and the window pulses come from the same reverse engineering. Microsoft's PCM would confirm them at the precision of a lossy decoder.
-4. **The denoise strength of 12 to 15:** FFmpeg refuses the stream; Microsoft's Source Reader decodes `voice-config-denoise.asf` (strength 12) to 2,880 samples. Which gains it uses is not known (the power table has 12 rows).
-5. **Music superframes** (WMA Professional inside Voice), which FFmpeg does not decode.
-6. **The comfort noise after a gap:** whether Microsoft's frame counter counts lost frames.
-7. **Damaged input:** Microsoft's counts of the hand-built damaged fixtures differ from FFmpeg's ([What Microsoft's output showed](#what-microsofts-output-showed)); [asf-wma.md](../formats/asf-wma.md#reference-for-sample-counts) plans the damaged-input behavior from Microsoft's records.
-8. **The start:** whether Microsoft's decoder outputs the first superframe's samples as FFmpeg does (its counts say it outputs as many; whether they are the same samples needs PCM).
+- **The denoise filter's reading:** the 6.1.1 reading (above).
+- **The start:** Microsoft's output starts at the first superframe's first sample, as this text's does.
+- **The output's form:** 16-bit, clipped (above).
+
+Still open, each for the reason given:
+
+1. **Where Microsoft's decoder differs from this text.** The agreement is 15 to 23 dB on the Windows fixtures. Leaving the postfilter out gives 14 to 21 dB (closer on the 8 kbit/s fixture only), and a linear filter fitted anew for each superframe from the unfiltered synthesis to Microsoft's output reaches only 22 to 26 dB, so part of the difference lies in the excitation or the synthesis. The PCM shows how far, not where; finding it needs the reverse engineering this text has no source for.
+2. **The denoise strength of 12 to 15:** Microsoft decodes `voice-config-denoise.asf` (strength 12), but on a stream of random fields its output is only 3 to 5 dB from any decode at hand, too far for the strength's gains to show.
+3. **Four frame types in a group:** Microsoft's decoder refuses `voice-config-overlap.asf` at its input type, which FFmpeg decodes; the format description's rule follows FFmpeg ([wma-voice-format.md](wma-voice-format.md#frame-type-codes)).
+4. **Music superframes:** no file with them was in the run (`wmav_8.wma` is not committed).
+5. **The comfort noise after a gap,** and what Microsoft's decoder outputs around damage: the run wrote PCM of no damaged file. Its records show that it outputs nothing for a media object it fails and goes on with the next one, never part of an object ([wma-voice-decoding-microsoft.md](wma-voice-decoding-microsoft.md#records-of-the-other-fixtures)); which objects fail is the walk's question, which [asf-wma.md](../formats/asf-wma.md#reference-for-sample-counts) plans from these records.
+6. **The residual LSP flag across packets:** on `voice-lsp-flag-changes.asf` Microsoft's decoder fails three of the eight packets whose flag differs from the packet before (8,460 samples against FFmpeg's 11,340); the counts do not say why.
 
 ## What Microsoft's output showed
 
-- **Sample counts** (run 46257934870 of `windows-wma-decode.yml`, the Source Reader of Windows Server 2025, `WMSPDMOD.DLL` 10.0.26100.33438): 24,000, 48,000 and 96,000 for the six Windows fixtures, equal to FFmpeg's and the analyzer's; equal also for the valid hand-built fixtures it opens (`voice-11k-two-blocks`, `voice-16k-independent`, `voice-8k-residual`, `voice-config-unreachable`, `voice-superframe-exact-fill`). It decodes `voice-config-denoise.asf`, which FFmpeg refuses, and its counts differ on the damaged ones (`voice-cache-overflow`, `voice-invalid-superframes`, `voice-object-*`, `voice-spillover`) and on `voice-lsp-flag-changes.asf` (8,460 against 11,340), a valid stream whose packets change the residual LSP flag.
-- **PCM:** none. The workflow's step that writes the Source Reader's samples selects the files of versions 1 and 2 by name; no Voice file is in its list.
-- **Next step:** add `tests/fixtures/asf/external-windows-wmavoice-*.wma` (and, for item 4, `voice-config-denoise.asf`) to that step and run the workflow once; items 1 to 3 and 8 are then compared on the Windows fixtures.
+Run 46400567394 of `windows-wma-decode.yml` (branch `ci/wma-voice-pcm`; Windows Server 2025, `WMSPDMOD.DLL` 10.0.26100.33438) wrote the Source Reader's PCM of the six Windows fixtures and of `voice-config-denoise.asf`, and records of all 35 Voice fixtures. The figures are in [wma-voice-decoding-microsoft.md](wma-voice-decoding-microsoft.md).
+
+- **Sample counts and alignment:** equal to this text's and FFmpeg's for the six Windows fixtures and the valid hand-built fixtures Microsoft's decoder opens (`voice-11k-two-blocks`, `voice-16k-independent`, `voice-8k-residual`, `voice-config-unreachable`, `voice-superframe-exact-fill`); lag 0.
+- **The samples:** signal-to-difference ratio against ffmpeg 6.1.1 (this text's 6.1.1 reading) 23.2 and 22.5 dB at 16 kbit/s, 15.1, 19.2, 18.1 and 18.6 dB at 4, 5 (speech and tones) and 8 kbit/s; RMS differences of 441 to 955 and peaks of 5,292 to 12,302 in units of 1/32,768. The 5.1.4 reading: 11.3 to 19.6 dB. Without the postfilter: 14.3 to 20.8 dB.
+- **What follows for the decoder:** it implements this text, whose output is FFmpeg's to within single precision rounding. A cross-check against Microsoft's PCM can only bound the difference (about 15 dB at the worst fixture); a cross-check against ffmpeg holds it tightly.
+- **Configurations:** Microsoft refuses the codec data of `voice-config-align`, `-extra`, `-rate`, `-rate-low`, `-size` and `-table` as FFmpeg does, refuses `voice-config-overlap` (four types in a group), which FFmpeg decodes, and decodes `voice-config-denoise` (strength 12), which FFmpeg refuses.
 
 ## Not determined
 
-- Which reading of the denoise filter is Microsoft's, and Microsoft's arithmetic generally (its PCM will tell how far it is from this text's output).
+- Where Microsoft's decoder differs from this text's reconstruction (item 1 above), and its arithmetic.
 - The decoding of music superframes, and the gains of denoise strengths 12 to 15.
 - The origin of the one unexplained episode in the 7 kbit/s archive files (under [Sources](#sources)).
 
