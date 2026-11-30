@@ -509,8 +509,8 @@ internal static class Layer3Syntax
             }
 
             bits.Skip(leaf & 7);
-            // ISO/IEC 11172-3 2.4.2.7 and 2.4.3.4.6 end the Huffman data at part2_3_length and say nothing of a quadruple whose sign bits cross it: it is dropped, as
-            // FFmpeg and libmad do (minimp3 checks the end of the code word only and reads the sign bits from beyond the granule; mpg123 keeps the values whose sign fits).
+            // ISO/IEC 11172-3 2.4.2.7 and 2.4.3.4.6 end the Huffman data at part2_3_length and say nothing of a quadruple whose sign bits cross it: it is dropped. On the fixture
+            // count1-signs-past-part2-3-length.mp3 the outputs of FFmpeg and libmad show the same; minimp3 checks the end of the code word only and reads the sign bits from beyond the granule.
             if (bits.Position + BitOperations.PopCount((uint)(leaf & 0xF0)) > limit)
             {
                 break;

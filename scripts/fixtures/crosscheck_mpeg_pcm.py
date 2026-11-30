@@ -108,8 +108,9 @@ EXPLAINED = {
         "minimp3": "in the granules 300 to 302 (positions 172,800 to 174,528; MINIMP3_RANGES) minimp3 differs from the analyzer by 0.034 of full scale (channel 1; FFmpeg 6.1.1 and libmad (madplay "
                    "0.15.2b, within 0.52 of a 16-bit step) agree with the analyzer): the last count1 quadruple of the second channel of frame 300 has its code word inside part2_3_length and "
                    "2 of its 3 sign bits beyond it; ISO/IEC 11172-3 2.4.2.7 ends the granule's Huffman data at part2_3_length and 2.4.3.4.6 (count1 region) say nothing of a quadruple that crosses "
-                   "it. minimp3 checks the end of the code word only and reads the sign bits from beyond the granule; the analyzer, FFmpeg and libmad drop the quadruple, and mpg123 1.32.5 "
-                   "(not a reference of this script) keeps the value whose sign bit lies inside. Scratch builds of minimp3 with each rule are bit-identical to FFmpeg and mpg123 there",
+                   "it. minimp3 checks the end of the code word only and reads the sign bits from beyond the granule; the analyzer drops the quadruple, and so do the outputs of FFmpeg 6.1.1 and "
+                   "libmad on this file (a scratch build of minimp3 that drops it is bit-identical to FFmpeg's output there). The output of mpg123 1.32.5 (not a reference of this script) "
+                   "matches a scratch build of minimp3 that keeps the values whose sign bit lies inside",
     },
     "external-nero-rom-mp3pro-vbr-low.mp3": {
         "ffmpeg": "the same difference in the granules 327 to 355 (positions 188,352 to 205,056), where the right channel again has scalefac_compress 90 and the largest values of its fields as positions (see "
