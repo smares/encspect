@@ -104,7 +104,7 @@ internal sealed class SbrElement
             int previousKx = _previousKx;
             reset = UpdateHeader(slot);
             valid = _layout is not null;
-            if (valid && IsActive && !_lowDelay && _layout!.Kx > previousKx)
+            if (valid && IsActive && _layout!.Kx > previousKx)
             {
                 for (int c = 0; c < _channels; c++)
                 {

@@ -130,13 +130,11 @@ internal sealed class SbrChannel
         _shortPrevious = -1;
     }
 
-    // Where the crossover rises (a header with a higher start frequency or crossover band): the QMF bands from the old crossover to the new one were SBR's, and the low band columns the
-    // frame before left for this one hold nothing of them past the columns its last envelope covered: libxaac clears them (ixheaacd_rescale_x_overlap), so that the high frequency generator
-    // reads zeros there where the analysis has the core's samples. The columns count from the buffer's start, which holds the generator's two history columns first (Offset).
+    // The generator's history columns (t_HFGen: all of the columns the last frame leaves) hold the low band only below the previous frame's crossover and zero above it (ISO/IEC 14496-3
+    // 4.6.18.5, the definition of X_Low); the bands from the old crossover up to a higher new one are zeroed there, since the generator reads them as low band now.
     public void ClearRaisedCrossover(int oldKx, int newKx)
     {
-        int covered = (_previousEnd - _timeSlots) * _rate;
-        for (int column = Offset + covered; column < _delay; column++)
+        for (int column = 0; column < _delay; column++)
         {
             Array.Clear(LowRe, (column * 64) + oldKx, newKx - oldKx);
             Array.Clear(LowIm, (column * 64) + oldKx, newKx - oldKx);

@@ -215,12 +215,11 @@ LIBXAAC_ER = {
 HE960_RMS_LSB = 2.0
 HE960_MAX_LSB = 25
 HE960_PS_CHECKS = "parametric stereo with procedure Rb or 34 bands: libxaac and FDK AAC 2.0.2 agree with each other and differ from the analyzer by 0.2 % to 0.5 % of the signal's RMS (the 34 bands libxaac maps to 20, docs/formats/aac.md); the cause of the rest is unverified"
-PATTERNED = "hand-built SBR data of one envelope with start values of 40 and no differences: libxaac's output differs from the analyzer's, as it does on the 1,024-sample file implicit-sbr.m4a (the second channel's RMS 727 against 213 LSB), where FFmpeg's output equals the analyzer's (crosscheck_he_aac_pcm.py: 0.0 on sbr-crossover-rises.m4a, 0.02 % on implicit-sbr.m4a) and FDK AAC 2.0.2's is silent after three blocks; real streams (the al960_sbr conformance set) agree"
-PS_ONSET = "the block where parametric stereo starts (the 54th, half way): 28 samples within 120 differ by 15 to 45 LSB, the stereo image's change at the start of the data differing by what libxaac's interpolation does in that block; the rest of the file is within 1 LSB"
+PAIR = "hand-built SBR data of a channel pair (or parametric stereo over a mono core), whose envelopes start at 12 and do not vary: the second channel of libxaac's output is about four times as loud as the analyzer's (the first channel agrees within 1 LSB RMS), and FDK AAC 2.0.2's two channels equal each other at levels between the two; the mono files of the same model agree within 1 LSB (sbr-960-crossover, sbr-crossover-rises), and so do FFmpeg and the analyzer at 1,024 samples; the cause is unverified"
+PS_ONSET = "the block where parametric stereo starts (the 54th, half way): 28 samples within 120 differ by 15 to 57 LSB, the stereo image's change at the start of the data differing by what libxaac's interpolation does in that block; the rest of the file is within 1 LSB"
 LIBXAAC_I = "SBR with the inverse filtering and limiter settings of the conformance stream `i`: libxaac's output differs from the analyzer's by up to 0.3 % of the signal's RMS while FDK AAC 2.0.2's equals the analyzer's to 0.4 LSB; the cause in libxaac is unverified"
 HE960 = {
-    "sbr-960-stereo.m4a": (PATTERNED, 20000, 60000), "ps-960.m4a": (PATTERNED, 10000, 40000), "sbr-960-crossover.m4a": (PATTERNED, 500, 3000),
-    "sbr-crossover-rises.m4a": (PATTERNED, 500, 3000),
+    "sbr-960-stereo.m4a": (PAIR, 30, 400), "ps-960.m4a": (PAIR, 10, 50), "sbr-960-crossover.m4a": None, "sbr-crossover-rises.m4a": None, "implicit-sbr.m4a": (PAIR, 5, 80),
     **{f"al960_sbr_{kind}_{rate}_{n}.mp4": None for kind in ("e", "gh", "s") for rate in (32, 44, 48) for n in (1, 2)},
     **{f"al960_sbr_qmf_{rate}_1.mp4": None for rate in (32, 44, 48)},
     **{f"al960_sbr_ps_0{n}.mp4": (PS_ONSET, HE960_RMS_LSB, 60) for n in (0, 1, 2, 4, 5)},
@@ -288,7 +287,7 @@ def conformance_files(cache):
 def default_files():
     # The hand-built error resilient files (aac_er_fixtures.py) are MP4 files of tests/fixtures/mp4, whose names start with "er-"; those of frames of 960 samples (aac_960_fixtures.py) start
     # with "lc-960-" and "ltp-960".
-    mp4 = [p for pattern in ("er-*", "lc-960-*", "ltp-960*") for p in (FIXTURES / "mp4").glob(pattern) if p.suffix in EXTENSIONS]
+    mp4 = [p for pattern in ("er-*", "lc-960-*", "ltp-960*", "sbr-960-*", "ps-960*", "sbr-crossover-rises*", "implicit-sbr*") for p in (FIXTURES / "mp4").glob(pattern) if p.suffix in EXTENSIONS]
     return sorted([p for p in (FIXTURES / "aac").rglob("*") if p.suffix in EXTENSIONS] + mp4)
 
 

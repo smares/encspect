@@ -8,6 +8,9 @@ from mp4_boxes import asc, rate_index
 
 GAIN = 100
 SWEEP_GAIN = 80
+# The envelope start value: the model's 40 is 2^20 of energy a band in 1.5 dB steps and above the largest value of 3 dB steps (35, 4.6.18.3), which the frames of the other classes than FIXFIX
+# use; libxaac's fixed point does not follow either (an RMS of 139 to 11,700 LSB away from the analyzer's), and with 12 and less it does (below 3 LSB).
+ENV_START = 12
 STATS = "MP4/mdat/Track 1 Samples/AAC/Statistics"
 ASC_PATH = "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig"
 SEQUENCES = [(M.ONLY_LONG, 0), (M.ONLY_LONG, 1), (M.LONG_START, 1), (M.EIGHT_SHORT, 0), (M.EIGHT_SHORT, 1), (M.LONG_STOP, 0), (M.ONLY_LONG, 1), (M.ONLY_LONG, 0)]
@@ -144,23 +147,36 @@ SBR_HEADER = {"amp_res": 1, "start": 5, "stop": 9, "xover": 0}
 GRIDS = ["FIXFIX", "FIXVAR", "VARFIX", "VARVAR"]
 
 
-def sbr_blocks(count, layout, ps, core):
+def sbr_blocks(count, layout, ps, core, crc=lambda i: False):
     """Blocks of a channel element at the core rate with an SBR fill element after it: every fourth carries the header, and the frame class of the grid goes through the four classes."""
     counts = M.sbr_bands(SBR_HEADER, 2 * core)
     out = []
     for i in range(count):
         header = SBR_HEADER if i % 4 == 0 else None
         grid = GRIDS[i % 4]
-        payload = M.sbr_payload(counts, header, pair=layout != "mono", ps=ps, grid=grid, time_env=i % 4 == 1, time_noise=i % 4 == 1 and layout == "mono")
+        payload = M.sbr_payload(counts, header, pair=layout != "mono", ps=ps, grid=grid, env_start=ENV_START, crc=crc(i), time_env=i % 4 == 1, time_noise=i % 4 == 1 and layout == "mono")
         fill = M.Element(M.FIL, payload=payload)
         if layout == "mono":
-            ics = channel(M.ONLY_LONG, 1, [[(11, 4), (3, 16)]], gain=GAIN, seed=i, rate=core, short_frame=True)
+            ics = channel(M.ONLY_LONG, 1, [[(11, 4), (3, 16)]], gain=SWEEP_GAIN, seed=i, rate=core, short_frame=True)
             out.append(block([M.Element(M.SCE, ics=ics), fill], 2, core))
         else:
-            a = channel(M.ONLY_LONG, 1, [[(11, 4), (3, 16)]], seed=i, rate=core, short_frame=True)
-            b = channel(M.ONLY_LONG, 1, [[(9, 4), (1, 16)]], seed=i + 1, rate=core, short_frame=True)
-            out.append(block([M.Element(M.CPE, ics=(a, b), common=False, mask=0), fill], 2, core))
+            a = channel(M.ONLY_LONG, 1, [[(11, 4), (3, 16)]], gain=SWEEP_GAIN, seed=i, rate=core, short_frame=True)
+            b = channel(M.ONLY_LONG, 1, [[(9, 4), (1, 16)]], gain=SWEEP_GAIN, seed=i + 1, rate=core, short_frame=True)
+            out.append(block([M.Element(M.CPE, ics=(a, b), common=True, mask=0, ms_used=[[0] * a.max_sfb]), fill], 2, core))
     return out
+
+
+def sbr_crc_failed():
+    """SBR over frames of 960 samples whose EXT_SBR_DATA_CRC payloads fail their CRC-10 in blocks 5 to 7: their output is written and what depends on it is left out of the measurements. (ADTS has
+    no frameLengthFlag, so no ADTS CRC-16 can fail at 960 samples; the CRC-10 of SBR is the checksum of this length.)"""
+    core = 22050
+    blocks = sbr_blocks(12, "stereo", False, core, crc=lambda i: "wrong" if 5 <= i <= 7 else True)
+    fields = {ASC_PATH + "/Audio Object Type": "2 (AAC LC)", ASC_PATH + "/Sync Extension/HasSbr": "true", f"{STATS}/SBR": share(12, 12, "access unit")}
+    return fixture("sbr-960-crc-failed", "HE-AAC with frames of 960 samples, a channel pair at 22050 Hz with SBR to 44100 Hz, every SBR payload with a CRC-10 and the CRC wrong in blocks 5 to 7.",
+                   asc(2, core, 2, sbr=True, signaling="backward", extension_rate=2 * core, frame960=True), core, 2, blocks, stream("HE-AAC", 2 * core, 2, "Stereo", 12 * 1920), fields,
+                   findings=[["aac.sbr-crc-mismatch", "3 raw data blocks hold an SBR payload whose CRC differs"]], ffprobe=False,
+                   skip={"ffprobe": "ffmpeg decodes the core of HE-AAC with frames of 960 samples only: it lists 22050 Hz and no SBR.",
+                         "decode": "ffmpeg's decoder does not decode SBR over frames of 960 samples."})
 
 
 def sbr_stereo():
@@ -199,7 +215,7 @@ def sbr_sweep(frame):
         if header:
             current = header
         counts = M.sbr_bands(current, 2 * core)
-        payload = M.sbr_payload(counts, header, pair=False, grid=GRIDS[(i // 2) % 2])
+        payload = M.sbr_payload(counts, header, pair=False, grid=GRIDS[(i // 2) % 2], env_start=ENV_START)
         ics = channel(M.ONLY_LONG, 1, [[(11, 4), (3, 40)]], gain=SWEEP_GAIN, seed=i, rate=core, short_frame=short)
         blocks.append(block([M.Element(M.SCE, ics=ics), M.Element(M.FIL, payload=payload)], 2, core, short))
     name = "sbr-960-crossover" if short else "sbr-crossover-rises"
@@ -214,4 +230,4 @@ def sbr_sweep(frame):
 
 
 def fixtures():
-    return [lc_windows(), lc_tools(), lc_pair(), ltp_mono(), sbr_stereo(), ps_mono(), sbr_sweep(960), sbr_sweep(1024), main_960()]
+    return [lc_windows(), lc_tools(), lc_pair(), ltp_mono(), sbr_stereo(), ps_mono(), sbr_crc_failed(), sbr_sweep(960), sbr_sweep(1024), main_960()]

@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Encspect.Core;
 using Encspect.Formats.Aac.Decoding;
 using Encspect.Host;
@@ -82,29 +83,75 @@ public class AacFrames960Tests
         Assert.Contains(report.Findings, f => f.Code == "decode.not-possible" && f.Message.Contains("960", StringComparison.Ordinal));
     }
 
-    // Where the crossover rises, the low band columns the frame before leaves are cleared from the old crossover to the new one, from the column after what its last envelope covered
-    // on (libxaac's ixheaacd_rescale_x_overlap; the buffer's first two columns are the generator's offset). Nothing is covered here: the last border of a fresh channel is the frame's end.
+    // Where the crossover rises, the generator's history columns are zero from the old crossover to the new one (ISO/IEC 14496-3 4.6.18.5, X_Low), in all of them.
     [Theory]
-    [InlineData(32)]
-    [InlineData(30)]
-    public void ARisingCrossoverClearsTheLowBandHistoryAboveTheOldOne(int slots)
+    [InlineData(32, false, 8)]
+    [InlineData(30, false, 8)]
+    [InlineData(16, true, 2)]
+    public void ARisingCrossoverClearsTheLowBandHistoryAboveTheOldOne(int slots, bool lowDelay, int history)
     {
-        var channel = new SbrChannel(slots);
+        var channel = new SbrChannel(slots, lowDelay);
         Array.Fill(channel.LowRe, 1f);
         Array.Fill(channel.LowIm, 1f);
 
         channel.ClearRaisedCrossover(10, 13);
 
-        for (int column = 0; column < 8; column++)
+        for (int column = 0; column < history; column++)
         {
             for (int band = 0; band < 64; band++)
             {
-                bool cleared = column >= 2 && band is >= 10 and < 13;
-                Assert.Equal(cleared ? 0f : 1f, channel.LowRe[(column * 64) + band]);
-                Assert.Equal(cleared ? 0f : 1f, channel.LowIm[(column * 64) + band]);
+                float expected = band is >= 10 and < 13 ? 0f : 1f;
+                Assert.Equal(expected, channel.LowRe[(column * 64) + band]);
+                Assert.Equal(expected, channel.LowIm[(column * 64) + band]);
             }
         }
 
-        Assert.All(channel.LowRe.AsSpan(8 * 64).ToArray(), v => Assert.Equal(1f, v));
+        Assert.All(channel.LowRe.AsSpan(history * 64).ToArray(), v => Assert.Equal(1f, v));
+    }
+
+    private static StreamInfo Measured(byte[] file, string name)
+    {
+        Report report = Analyzer.CreateDefault().Analyze(name, new MemoryStream(file), new AnalysisOptions { Decoding = new DecodeOptions { MaxWork = long.MaxValue, Output = _ => new Encspect.Tests.Decoding.DecoderWorkTests.NullSink(), Measure = new MeasureOptions() } });
+        Assert.DoesNotContain(report.Findings, f => f.Code is "parse.failed" or "decode.failed" or "measure.failed");
+        return report.Streams.Single();
+    }
+
+    // The access unit k of an MP4 fixture, overwritten with bytes that are no raw data block: the parser loses it (a gap).
+    private static byte[] WithAGap(string name, int k)
+    {
+        string path = Path.Combine(Fixtures.FixtureDirectory, "mp4", name);
+        byte[] file = File.ReadAllBytes(path);
+        using JsonDocument manifest = JsonDocument.Parse(File.ReadAllText(Path.ChangeExtension(path, ".expected.json")));
+        JsonElement unit = manifest.RootElement.GetProperty("units")[k];
+        file.AsSpan(unit[0].GetInt32(), unit[1].GetInt32()).Fill(0xFF);
+        return file;
+    }
+
+    // The fifth block lost at 960 samples: the block after it is withheld for its overlap (one block: 960 samples, 1,920 with SBR's output rate), and in the LTP file the blocks that predict from
+    // the history the gap emptied too (8 blocks: its lags reach 2,047). The lost block itself is not decoded (decode.frame-invalid). Nothing else is withheld, and nothing fails.
+    [Theory]
+    [InlineData("lc-960-windows.m4a", 4, 960)]
+    [InlineData("lc-960-pair.m4a", 4, 960)]
+    [InlineData("ltp-960.m4a", 4, 7680)]
+    [InlineData("sbr-960-stereo.m4a", 4, 1920)]
+    [InlineData("ps-960.m4a", 4, 1920)]
+    public void ABlockLostAt960SamplesWithholdsWhatDependsOnIt(string name, int lost, int withheld)
+    {
+        StreamInfo stream = Measured(WithAGap(name, lost), name);
+
+        Assert.Equal(withheld, stream.Measurements!.WithheldSamples);
+        Assert.Equal(stream.Measurements.WithheldSamples, stream.Measurements.WithheldByReason.AfterGap);
+        Assert.Equal(0, stream.Measurements.WithheldByReason.ChecksumFailed);
+    }
+
+    // The CRC-10 of SBR payloads that fails in blocks 5 to 7 of a stream of 960 samples: the blocks are written, and the ones that depend on them are withheld as "checksum failed".
+    [Fact]
+    public void ASbrChecksumThatFailsAt960SamplesWithholdsWhatDependsOnIt()
+    {
+        StreamInfo stream = Measured(File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mp4", "sbr-960-crc-failed.m4a")), "sbr-960-crc-failed.m4a");
+
+        Assert.Equal(4 * 1920, stream.Measurements!.WithheldSamples);
+        Assert.Equal(stream.Measurements.WithheldSamples, stream.Measurements.WithheldByReason.ChecksumFailed);
+        Assert.Equal(0, stream.Measurements.WithheldByReason.AfterGap);
     }
 }
