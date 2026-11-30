@@ -184,7 +184,7 @@ Professional is decoded for `--measure` and the front ends' output (the `wma-pro
 
 ## WMA Lossless
 
-Format tag 0x0163, routed as the codec "wma-lossless". The format is described in [wma-lossless-format.md](../design/wma-lossless-format.md). The layout of the frames is read; the filters that turn residuals into samples are not run, so no sample is reconstructed or checked (that is the decoder of phase 3).
+Format tag 0x0163, routed as the codec "wma-lossless". The format is described in [wma-lossless-format.md](../design/wma-lossless-format.md). The layout of the frames is read, and the samples are decoded where a session asks for them ([Decoding](#decoding-lossless)).
 
 What is read:
 - **The codec-specific data:** the same 18 bytes as Professional's, with the sample size (16 or 24 bits, the low byte of its field) and the flag in bit 8 of the decode flags that adds an LPC flag to each subframe. A failed check (data under 18 bytes, a sample size other than 16 and 24, no channels or more than 8, more than 32 subframes per frame, no sampling rate, a block alignment of 0) gives `wma.format-unsupported`.
@@ -199,7 +199,22 @@ What is reported:
 - **Samples:** each frame's samples less the trim at its end (the trim at the start is read and not applied; the first frame is output). A frame that fails in a subframe adds the samples of the subframes before it where it is the first of its run; a frame cut short by the end of the data adds its length less the end trim, and is lost (Lost Samples).
 - **Findings:** the packet and frame findings of Professional, `wma.frame-boundary` (a frame says that no frame follows it, but bits lie between its end and the place the next packet's count gives), `wma.trailer-without-frame` (a frame says that another follows it in its packet, but no bits are left), `wma.run-too-long`, `wma.packet-overread`, `wma.lossless-spliced` and `wma.lossless-channel-count` (the channel mask names another count than the WAVEFORMATEX). At most 524,288 frames are listed and described; the rest are counted in the figures and the samples (`wma.records-limit`), and the series cover the listed ones.
 
-Not covered: the frames of a run that does not fit the decoder's buffer (they are not walked); whether a packet's seekable bit agrees with the frames that start in it; the bits after the last frame (real files hold nonzero bits there); reconstruction (the filters, mid/side, the quantization step), the checksum-verifying decoder (phase 3), arithmetic coding (not supported), the LPC filter's coefficients, and resynchronization at the next seekable packet after damage (the reading goes on with the running sums it has, as a decoder does).
+Not covered: the frames of a run that does not fit the decoder's buffer (they are not walked); whether a packet's seekable bit agrees with the frames that start in it; the bits after the last frame (real files hold nonzero bits there); arithmetic coding (not supported), the LPC filter's coefficients, and resynchronization at the next seekable packet after damage (the reading goes on with the running sums it has, as a decoder does).
+### Decoding (Lossless)
+
+Lossless is decoded for `--measure` and the front ends' output (the `wma-lossless` decoder, `src/Encspect.Formats.Wma/Decoding/Lossless`), from the frames the walk of `LosslessFrameReader` reads: where a session decodes, the walk stores each valid frame's values (`LosslessRecordWriter`: the subframes, each seekable subframe's filter parameters and coefficients, the coded channels, the zero low bits, and the residuals or raw samples) and `LosslessDecodeFeed` hands them over with the frame's position. The decoder follows [wma-lossless-decoding.md](../design/wma-lossless-decoding.md), a description written without code from a reading of FFmpeg's decoder by an agent that wrote no decoder; the decoder's author read none of FFmpeg and ran it only as a black box.
+
+- **What is rebuilt:** the cascaded LMS filters of each channel with their update speed (both readings of the V3 RTM flag), the multichannel LMS filter, mid/side, the AC filter, the quantization step and the zero low bits, all in integers with 32-bit wrapping, in the order of the description's "Order of the stages". It lives outside the determinism rules of the lossy decoders and uses vector registers for the filters' sums and updates.
+- **Positions:** frame i is written at i times the frame length at the coded stage, F less its end trim samples; the start trim, the transient, the dynamic range gain and LPC are read and not applied (a frame with LPC parameters cannot be decoded and is a gap). The samples are the stream's "Samples" on a stream with no damage.
+- **Gaps and withheld output:** the filter state crosses frames, so after a lost frame (and after a frame the decoder cannot decode) the decoder withholds whole frames ("after a gap") up to the first frame whose first subframe is seekable; that subframe clears every filter and the next frames equal an undamaged decode. A frame of raw samples only is written whatever comes before. A frame whose container check fails is written and left out of the measurements, with the frames after it up to the next seekable subframe. A frame whose residual codes ran out of bits or whose seekable parameters are refused is the parser's invalid frame, a gap.
+- **Cost:** 4,096 units a byte declared; 19 units a sample of each channel for 24 bits and 16 for 16 bits, 2 units a tap of each coded channel's cascaded filters and of the multichannel filter, the AC filter's order for each sample of every channel. `DecoderWorkTests` holds three `wma-lossless-*` cases.
+- **Verification:** the stream stores no checksum, so `--verify` decodes nothing; `--measure` and the front ends' output do. The samples are checked against the sources: sample-identical in the three Windows fixtures and the Matroska remux.
+- **Accuracy:** bit for bit equal to FFmpeg 6.1.1 on the three Windows fixtures, the Matroska remux and, over the samples both write, the object-cut file ([development.md](../development.md#wma-lossless-decoding)), and to Microsoft's decoder (run 46330855047) on the three Windows fixtures. On the damaged file, after the gap the decoder writes the frames from the next seekable subframe, which equal the undamaged file's from frame 39 (FFmpeg writes three wrong frames there first); Microsoft's decoder resumes at other frames and writes 65,672 samples against the analyzer's 39,048, and on the object-cut file 83,968 against 86,016 (the common samples are equal): what Microsoft drops after a gap and at a cut is open (the plan's damaged-input item).
+- **Not decoded:** a stream the parser does not read (encrypted samples, an unsupported configuration), frames with arithmetic coding or LPC, and the frames before the first seekable subframe.
+
+### What is not covered (Lossless decoding)
+
+- What Microsoft's decoder does after a gap and where a media object is cut; the start trim; an end trim in a frame that is not the last (FFmpeg concatenates the frames, the decoder writes each at its coded position); subframes that differ between channels (FFmpeg's rule is followed); filters added at a seekable subframe, which are cleared; the update speed change without the V3 RTM flag at a position its order does not divide; the coefficients a seekable subframe sends; values outside the sample size at the output (wrapped); a seekable raw PCM subframe: no file at hand has them ([wma-lossless-decoding.md](../design/wma-lossless-decoding.md#points-to-settle-against-microsofts-decoder)).
 
 ## WMA Voice
 
@@ -302,7 +317,7 @@ The Encoder node and the Writer node of a stream each list their evidence and na
 
 ## Not yet covered
 
-- Decoding WMA Lossless and Voice (planned in 0.5, with their clean-room descriptions); versions 1 and 2 and Professional are decoded ([Decoding](#decoding-versions-1-and-2), [Decoding](#decoding-professional)).
+- Decoding WMA Voice (planned in 0.5, with its clean-room description); versions 1 and 2, Professional and Lossless are decoded ([Decoding](#decoding-versions-1-and-2), [Decoding](#decoding-professional), [Decoding](#decoding-lossless)).
 - Decrypting protected content (out of scope; see "ASF: protection" for what is reported).
 
 ## Articles

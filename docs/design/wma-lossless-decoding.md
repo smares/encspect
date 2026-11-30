@@ -272,8 +272,17 @@ FFmpeg's choices that the files at hand do not confirm as Microsoft's. Items 2 t
 ## What Microsoft's output showed
 
 - **Sample counts** (run 46257934870 of `windows-wma-decode.yml`, the Source Reader of Windows Server 2025, `WMADMOD.DLL` 10.0.26100.33438): 88,200, 88,200 and 24,000 for the three Windows fixtures, equal to FFmpeg's and the analyzer's. On the damaged fixture 65,672 (the analyzer 73,864, ffmpeg 9.0.2 45,192); on the object-cut fixture 83,968 (the analyzer and ffmpeg 88,064).
-- **PCM:** none. The workflow's step that writes the Source Reader's samples selects the files of versions 1 and 2 by name (and, on the branch of the Professional decoder, the Professional files); no Lossless file is in its list. The samples it writes are floats at full scale, which hold 16- and 24-bit integers exactly.
+- **PCM:** run 46330855047 wrote the Source Reader's floats of the five Lossless fixtures (see [As built](#as-built-against-microsofts-pcm)). The samples it writes are floats at full scale, which hold 16- and 24-bit integers exactly.
 - **Next step:** add `tests/fixtures/asf/external-windows-wma92lossless-*.wma` and `tests/fixtures/asf/derived-windows-wma92lossless-*.asf` to that step and run the workflow once; the three Windows fixtures are then compared bit for bit (item 1), and the derived ones show Microsoft's samples around a gap and a cut (item 11).
+
+## As built against Microsoft's PCM
+
+The decoder of `src/Encspect.Formats.Wma/Decoding/Lossless` follows this text; Microsoft's PCM of run 46330855047 against it ([development.md](../development.md#wma-lossless-decoding)):
+
+- **Item 1 settled:** the three Windows fixtures equal Microsoft's output bit for bit.
+- **Item 11, what Microsoft shows:** on the object-cut fixture Microsoft writes 41 frames, equal to the analyzer's first 41 (the analyzer's 42nd, the frame its last packet ends in, is the cut frame; FFmpeg writes it too). On the damaged fixture Microsoft writes frames 0 to 16, then 18 and 19, then 30 to 43 of the undamaged file, each equal to it at its frame number, and drops the others: it does not wait for the seekable subframe at frame 39 as FFmpeg and the analyzer do, so it keeps more state across the gap than this text assumes, or conceals. Its rule is not determined.
+- **Items 2 to 10 open:** no committed file exercises them.
+- **Decisions of the lead (2026-11-30):** withhold whole frames up to the next seekable subframe, with the parser unchanged; clear every filter at a seekable subframe; declare 4,096 units a byte.
 
 ## Not determined
 

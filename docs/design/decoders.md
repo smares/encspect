@@ -1792,6 +1792,17 @@ Step 3 of [spectral-analysis.md](spectral-analysis.md) (the measurements) added 
 
 The rest is in [wav.md](../formats/wav.md#decoding) and [aiff.md](../formats/aiff.md#decoding).
 
+## As built: WMA Lossless
+
+`Encspect.Formats.Wma.Decoding.Lossless.WmaLosslessDecoder` (ID `wma-lossless`), registered in `DefaultParsers.Decoders` after `wma-pro`; [asf-wma.md](../formats/asf-wma.md#decoding-lossless) describes it from the user's side and [wma-lossless-decoding.md](wma-lossless-decoding.md) is the clean-room supplement it follows.
+
+- **The walk keeps its values:** `LosslessFrameReader.Writer` (a `LosslessRecordWriter`) stores per frame the end trim and, per subframe, its position, length, members, seekable and raw flags, each seekable subframe's parameters (the AC, multichannel and cascaded filters with the coefficients they send, the mean scaling, the quantization step), the coded channels, the zero low bits and the residuals (the first sample of a seekable subframe as it stands) or raw samples. The walk reads the same bits as before; every analysis with decoding off is unchanged. `LosslessDecodeFeed` hands each valid frame over and counts the lost frames of the coded stage (invalid frames at a declared start and the frames a loss throws away) as unreadable.
+- **Decisions (the lead, 2026-11-30):** after a gap or a frame the decoder cannot decode, whole frames are withheld ("after a gap") until the first frame whose first subframe is seekable, with the parser unchanged; a seekable subframe clears every filter of every channel (FFmpeg keeps what added filters held); the declared allowance is 4,096 units a byte, and digital silence is left to the floor.
+- **Work:** per frame the floor, `DecodeWork.ForSample(ceil(B / 8))` per sample of each channel written; then per subframe and coded channel 2 units a tap of its cascaded filters and of the multichannel filter, and the AC filter's order per sample of every channel; raw PCM subframes the floor only. A withheld frame charges nothing and returns 0.
+- **Arithmetic:** 32-bit integers with wrapping, 16-bit coefficients and update entries, histories clamped to the sample size; the dot products and updates use `Vector<int>`, the history and entries live in a window of N places in a buffer of 2N, as the supplement's layout note describes. The output is B-bit integers (`SampleFormat.Integer`).
+- **Memory:** per channel up to 8 filters of order 256, a frame of values and output, 16 AC outputs, and the multichannel filter's history; the record is one frame of ints.
+- **Checked:** `WmaDecoderFixtureTests` (the `.decode.json` goldens), `WmaLosslessDecoderTests`, `DecoderWorkTests` (three cases) and `crosscheck_wma_pcm.py`: bit for bit against ffmpeg and Microsoft's PCM ([development.md](../development.md#wma-lossless-decoding)).
+
 ## As built: the TTA decoder
 
 Step L2 of [lossy-decoders.md, "Order"](lossy-decoders.md#order): `Encspect.Formats.Tta.Decoding.TtaDecoder` (ID `tta`), registered in `DefaultParsers.Decoders` after `monkeys-audio`. [tta.md](../formats/tta.md#decoding) describes it from the user's side.
