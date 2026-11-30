@@ -114,7 +114,7 @@ The most common formats without a free specification are decoded, from permissiv
    - **FDK AAC on the phase fixtures:** Planned. FDK AAC's PCM as a third opinion on the hand-built phase fixtures ([development.md](development.md#aac-decoding-by-fdk-aac)).
 3. **AAC Main, LTP and ER AAC:** in four pull requests ([aac-main-ltp-er.md](design/aac-main-ltp-er.md)).
    - **Main and LTP:** Done (#433). The decoders of AAC Main's prediction and of LTP, checked against the ISO/IEC 14496-26 reference waveforms ([as built](design/lossy-decoders.md#as-built-aac-main-and-ltp)).
-   - **The ER syntax with ER AAC LC, LTP and LD:** In progress. The category-ordered walk with virtual codebooks, RVLC and Huffman codeword reordering, the decoders of ER AAC LC, LTP and LD, and the ER conformance streams ([aac-main-ltp-er.md](design/aac-main-ltp-er.md)).
+   - **The ER syntax with ER AAC LC, LTP and LD:** Done (#436). The category-ordered walk with virtual codebooks, RVLC and Huffman codeword reordering, the decoders of ER AAC LC, LTP and LD, and the ER conformance streams ([aac-main-ltp-er.md](design/aac-main-ltp-er.md)).
    - **ER AAC ELD with low-delay SBR:** Planned.
    - **Frames of 960 samples:** Planned.
 4. **USAC (xHE-AAC):** Planned. The decoder, following libxaac, with Fraunhofer's and libxaac's encoders writing its fixtures ([lossy-decoders.md, "USAC"](design/lossy-decoders.md#usac-encoders-and-what-their-files-show)).
@@ -124,7 +124,7 @@ The most common formats without a free specification are decoded, from permissiv
 
 6. **WMA standard, Professional and Lossless:** each decoder after its clean-room supplement, with Microsoft's decoder as the reference.
    - **WMA standard (versions 1 and 2):** Done (#425, #431). The decoder and its figures from the stored values ([as built](design/lossy-decoders.md#as-built-wma-versions-1-and-2)).
-   - **WMA Professional:** In progress. The decoder (built, in review) and its figures from the stored values ([as built](design/lossy-decoders.md#as-built-wma-professional)); Microsoft's PCM equals it to about 10^-6 over ten of the twelve files and settles three points. One difference stays open: the extended header's fill bits code content above the coded bandwidth and in coarsely quantized channels that the decoder does not rebuild, and the spectral figures of such files describe the coded part only.
+   - **WMA Professional:** Done (#437). The decoder and its figures from the stored values ([as built](design/lossy-decoders.md#as-built-wma-professional)); Microsoft's PCM equals it to about 10^-6 over ten of the twelve files and settles three points. One difference stays open: the extended header's fill bits code content above the coded bandwidth and in coarsely quantized channels that the decoder does not rebuild, and the spectral figures of such files describe the coded part only.
    - **WMA Professional, extended header:** Planned, after 0.5. Decoding what the extended header's fill bits code, worked out against Microsoft's decoder as a black box, since no description or reference source covers it ([asf-wma.md](formats/asf-wma.md#decoding-professional)).
    - **WMA Professional, stale scale factor window test:** Planned, after 0.5. A crafted bitstream in which a channel keeps scale factors from before a gap, to pin that the decoder withholds that subframe's window of 2L samples.
    - **WMA Lossless:** Planned. The decoder, after its clean-room supplement ([wma-lossless-format.md](design/wma-lossless-format.md)).
@@ -170,6 +170,7 @@ The formats of [planned.md](formats/planned.md#after-05-more-formats), as later 
 15. **Older lossless compressors and speech codecs:** Planned. Each named with its sources when its turn comes ([planned.md](formats/planned.md#15-older-lossless-compressors-and-speech-codecs)).
 16. **HALAC:** Planned. Starts once the source of the format the current releases write is published or the format is stated stable ([planned.md](formats/planned.md#16-halac)).
 17. **LC3 and LC3plus:** Planned. The codec of Bluetooth LE Audio, following liblc3 ([planned.md](formats/planned.md#17-lc3-and-lc3plus)).
+18. **MP3+V (PlusV):** Planned. VLSI Solution's high-band data in MPEG-2 Layer III frames, from its public specification ([planned.md](formats/planned.md#18-mp3v-plusv)).
 
 Work beside the formats, its place among them set when 0.5 is done unless it names a milestone:
 
