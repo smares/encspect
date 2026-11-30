@@ -23,7 +23,7 @@ For each file:
   sample kit files under asf/sample-kit have one for their line spectral pairs in short blocks; so do the files of the private sample kit that have them (the block's own angles, item 1 of "Points to settle against Microsoft's decoder" in docs/design/wma-standard-decoding.md); name them on the command line to see it.
 
 WMA Voice files (`external-windows-wmavoice-*` and `voice-*` of tests/fixtures/asf; docs/design/wma-voice-decoding.md): the signal over the difference against ffmpeg must be at least 80 dB over the
-samples both write, and with --microsoft at least 14 dB against Microsoft's output at 16 bits (the committed Windows files give 15.1 to 23.2 dB); damaged-input files print their figures only.
+samples both write, and with --microsoft at least 14 dB against Microsoft's output at 16 bits (the committed Windows files give 15.1 to 23.2 dB); damaged-input files print their figures only. The 11 public files (named on the command line) must reach 65 dB.
 
 Professional files (the Windows files of tests/fixtures/asf, `external-windows-wma10pro-*` and `derived-windows-wma10pro-*`; docs/design/wma-pro-decoding.md):
 
@@ -82,6 +82,11 @@ LOSSLESS_ORIGINAL = "external-windows-wma92lossless-stereo-44k-16.wma"
 # analyzer withholds what follows a gap (docs/design/damaged-units.md) and ffmpeg does not, so the figures are printed and only the samples both write in the first run are held to the bound.
 VOICE_PATTERNS = ["external-windows-wmavoice-*.wma", "voice-*.asf"]
 VOICE_FFMPEG_DB = 80.0
+
+# The 11 public files of Microsoft's encoder (tests/conformance/wmavoice-samples.json; check_wmavoice_samples.py downloads them, and they are named on the command line): they hold silence frames,
+# frames of every type in the proportions of speech and 19 kbit/s superframes, which the committed files do not, and their lowest figure is 70.6 dB (the two 19 kbit/s files).
+VOICE_PUBLIC_DB = 65.0
+VOICE_PUBLIC = {sample["file"] for sample in json.loads((ROOT / "tests" / "conformance" / "wmavoice-samples.json").read_text())["samples"]}
 VOICE_MICROSOFT_DB = 14.0
 
 PRO_PATTERNS = ["external-windows-wma10pro-*.wma", "derived-windows-wma10pro-*.asf"]
@@ -415,11 +420,11 @@ def check_voice(path, args, work):
     else:
         n = min(len(mine), len(reference))
         figure = decibels(reference[:n], mine[:n] - reference[:n])
-        holds = figure >= VOICE_FFMPEG_DB
+        holds = figure >= (VOICE_PUBLIC_DB if path.name in VOICE_PUBLIC else VOICE_FFMPEG_DB)
         note = "" if len(mine) == len(reference) else f" (the analyzer writes {len(mine)}, ffmpeg {len(reference)}: damaged input)"
         print(f"{path.name}: {n} samples against ffmpeg, {figure:.1f} dB{note}: {'ok' if holds else 'differs'}")
         if not holds:
-            messages.append(f"differs from ffmpeg: {figure:.1f} dB, the bound is {VOICE_FFMPEG_DB} dB")
+            messages.append(f"differs from ffmpeg: {figure:.1f} dB, the bound is {VOICE_PUBLIC_DB if path.name in VOICE_PUBLIC else VOICE_FFMPEG_DB} dB")
             failed = True
     if args.microsoft:
         pcm = pathlib.Path(args.microsoft) / (path.name + ".f32")
@@ -438,7 +443,7 @@ def check_voice(path, args, work):
 
 
 def check(path, args, work):
-    if "wmavoice" in path.name or path.name.startswith("voice-"):
+    if "wmavoice" in path.name or path.name.startswith("voice-") or path.name in VOICE_PUBLIC:
         return check_voice(path, args, work)
     if "wma92lossless" in path.name or "wma-lossless" in path.name:
         return check_lossless(path, args, work)
