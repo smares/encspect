@@ -22,6 +22,9 @@ For each file:
   stale-entry rule of docs/development.md), as does a difference that has no entry. Seven committed fixtures have an entry where the analyzer follows Microsoft's decoder (the version 1 stereo coefficient limit, the exponents of a channel not coded), and six of the
   sample kit files under asf/sample-kit have one for their line spectral pairs in short blocks; so do the files of the private sample kit that have them (the block's own angles, item 1 of "Points to settle against Microsoft's decoder" in docs/design/wma-standard-decoding.md); name them on the command line to see it.
 
+WMA Voice files (`external-windows-wmavoice-*` and `voice-*` of tests/fixtures/asf; docs/design/wma-voice-decoding.md): the signal over the difference against ffmpeg must be at least 80 dB over the
+samples both write, and with --microsoft at least 14 dB against Microsoft's output at 16 bits (the committed Windows files give 15.1 to 23.2 dB); damaged-input files print their figures only.
+
 Professional files (the Windows files of tests/fixtures/asf, `external-windows-wma10pro-*` and `derived-windows-wma10pro-*`; docs/design/wma-pro-decoding.md):
 
 - The analyzer writes Microsoft's output rule: the timeline from the start cut (a frame in these files) to the end of the last overlap's complete part, less the end trim, so its run is one that starts at
@@ -71,6 +74,15 @@ LOSSLESS_PATTERNS = ["external-windows-wma92lossless-*.wma", "derived-windows-wm
 LOSSLESS_EXTRA = [ROOT / "tests" / "fixtures" / "matroska" / "external-ffmpeg-acm-wma-lossless.mka"]
 LOSSLESS_DAMAGED = "derived-windows-wma92lossless-stereo-44k-16-damaged.asf"
 LOSSLESS_ORIGINAL = "external-windows-wma92lossless-stereo-44k-16.wma"
+
+# WMA Voice (docs/design/wma-voice-decoding.md, docs/formats/asf-wma.md): ffmpeg 6.1.1 decodes the files to 32-bit floats and the analyzer's samples must agree with them to VOICE_FFMPEG_DB (the
+# signal over the difference, over the samples both write; the lowest of the committed files is 82.1 dB, the two low-rate 8 kHz files at 4 and 5 kbit/s hold the floor). Microsoft's output is a
+# bound only, after both are quantized to 16 bits and clipped: the decoders differ in the denoise strength of the postfilter and in the rounding of single precision (15.1 to 23.2 dB in the
+# committed Windows files), and the bound is VOICE_MICROSOFT_DB. A file whose runs are not one that starts at 0 or whose sample count differs from ffmpeg's is a damaged-input file: the
+# analyzer withholds what follows a gap (docs/design/damaged-units.md) and ffmpeg does not, so the figures are printed and only the samples both write in the first run are held to the bound.
+VOICE_PATTERNS = ["external-windows-wmavoice-*.wma", "voice-*.asf"]
+VOICE_FFMPEG_DB = 80.0
+VOICE_MICROSOFT_DB = 14.0
 
 PRO_PATTERNS = ["external-windows-wma10pro-*.wma", "derived-windows-wma10pro-*.asf"]
 
@@ -374,7 +386,60 @@ def check_lossless(path, args, work):
 LOSSLESS_COUNTS = {"derived-windows-wma92lossless-stereo-44k-16-object-cut.asf": "the frame the cut object's last packet ends in (Microsoft drops it, the analyzer writes it)"}
 
 
+def decibels(reference, difference):
+    import numpy as np
+
+    return 10 * math.log10(float(np.sum(reference ** 2)) / max(float(np.sum(difference ** 2)), 1e-30))
+
+
+def check_voice(path, args, work):
+    import numpy as np
+
+    folder = pathlib.Path(tempfile.mkdtemp(dir=work))
+    subprocess.run([*shlex.split(args.pcmdump), str(folder), str(path)], check=True, capture_output=True)
+    streams = json.loads(next(pathlib.Path(folder).glob("*.pcm.json")).read_text())["streams"]
+    if not streams:
+        print(f"{path.name}: the analyzer decodes no stream of it (a configuration it does not decode)")
+        return [], False
+    stream = streams[0]
+    mine = np.fromfile(pathlib.Path(folder) / stream["pcm"], dtype="<f4").astype(np.float64)
+    runs = stream["runs"]
+    out = pathlib.Path(folder) / "ffmpeg.f32"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(path), "-f", "f32le", "-ac", "1", str(out)], check=True, stderr=subprocess.DEVNULL)
+    reference = np.fromfile(out, dtype="<f4").astype(np.float64)
+    messages = []
+    failed = False
+    whole = len(runs) == 1 and runs[0][0] == 0
+    if not whole:
+        print(f"{path.name}: runs {runs[:4]}, {len(mine)} samples, ffmpeg {len(reference)}: damaged input, the figures decide nothing")
+    else:
+        n = min(len(mine), len(reference))
+        figure = decibels(reference[:n], mine[:n] - reference[:n])
+        holds = figure >= VOICE_FFMPEG_DB
+        note = "" if len(mine) == len(reference) else f" (the analyzer writes {len(mine)}, ffmpeg {len(reference)}: damaged input)"
+        print(f"{path.name}: {n} samples against ffmpeg, {figure:.1f} dB{note}: {'ok' if holds else 'differs'}")
+        if not holds:
+            messages.append(f"differs from ffmpeg: {figure:.1f} dB, the bound is {VOICE_FFMPEG_DB} dB")
+            failed = True
+    if args.microsoft:
+        pcm = pathlib.Path(args.microsoft) / (path.name + ".f32")
+        if not pcm.exists():
+            return messages, failed
+        theirs = np.fromfile(pcm, dtype="<f4").astype(np.float64)
+        quantize = lambda x: np.clip(np.rint(x * 32768), -32768, 32767) / 32768
+        n = min(len(mine), len(theirs))
+        figure = decibels(quantize(theirs[:n]), quantize(mine[:n]) - quantize(theirs[:n]))
+        counts = "" if len(theirs) == len(mine) else f", Microsoft {len(theirs)} samples, the analyzer {len(mine)}"
+        print(f"  against Microsoft's decoder: {n} samples, {figure:.1f} dB at 16 bits{counts}")
+        if figure < VOICE_MICROSOFT_DB or counts:
+            messages.append(f"failed: Microsoft's decoder differs beyond the bound ({VOICE_MICROSOFT_DB} dB){counts}")
+            failed = True
+    return messages, failed
+
+
 def check(path, args, work):
+    if "wmavoice" in path.name or path.name.startswith("voice-"):
+        return check_voice(path, args, work)
     if "wma92lossless" in path.name or "wma-lossless" in path.name:
         return check_lossless(path, args, work)
     if "wma10pro" in path.name:
@@ -485,7 +550,7 @@ def main(argv=None):
     if args.samples_only and args.samples:
         paths = []
     else:
-        paths = [pathlib.Path(f) for f in args.files] or sorted({p for pattern in PATTERNS + PRO_PATTERNS + LOSSLESS_PATTERNS for p in FIXTURES.glob(pattern)} | set(LOSSLESS_EXTRA))
+        paths = [pathlib.Path(f) for f in args.files] or sorted({p for pattern in PATTERNS + PRO_PATTERNS + LOSSLESS_PATTERNS + VOICE_PATTERNS for p in FIXTURES.glob(pattern)} | set(LOSSLESS_EXTRA))
     if not paths and not args.samples:
         print("no fixtures found", file=sys.stderr)
         return 2
