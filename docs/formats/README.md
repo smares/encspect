@@ -86,10 +86,10 @@ How far into each coding Encspect sees today, on the depth levels of the [plan](
 | Opus | every SILK and CELT frame to its final range coder state (the entropy pass, every analysis) | measured | Modes, Frame Sizes, Channel Coding, Coded Bandwidth (from the TOC bytes), Block Sizes, Stereo Coding, Intensity Stereo Bound (CELT) |
 | Speex | every frame's parameters (the entropy pass, every analysis) | measured (libspeex 1.2.1's fixed-point decoder, bit for bit) | Narrowband Submodes, Wideband Submodes, Ultra-Wideband Submodes |
 | Musepack | every frame's resolutions, scalefactors and samples (the entropy pass, every analysis); the SV4 to SV6 streams libmpcdec 1.2.6 refuses not read | measured (SV7 and SV8; SV4 to SV6 as libmpcdec 1.2.6 decodes them) | Stereo Coding, Noise-Substituted Channels, Coded Bandwidth |
-| WMA versions 1 and 2 | walked to the end of every frame, with the run-level coefficients | no (0.5) | Stereo Coding, Block Sizes, Noise-Substituted Blocks, Coded Bandwidth |
-| WMA Professional | walked to the end of every frame | no (0.5) | Stereo Coding, Subframe Sizes |
+| WMA versions 1 and 2 | walked to the end of every frame, with the run-level coefficients | measured | Stereo Coding, Block Sizes, Noise-Substituted Blocks, Coded Bandwidth |
+| WMA Professional | walked to the end of every frame, with the coefficients | measured | Stereo Coding, Subframe Sizes, Total Gain, Escape-Coded Coefficients, Coded Bandwidth, Channel Subframes Reusing Scale Factors |
 | WMA Voice | the sizes that end a frame | no (0.5, if the lead wants it) | Frame Types |
-| WMA Lossless | walked to the end of every frame | no (0.5) | Stereo Coding, Subframe Sizes |
+| WMA Lossless | walked to the end of every frame, with the residuals | measured (bit for bit against FFmpeg's and Microsoft's samples) | Stereo Coding, Subframe Sizes, Compression Ratio, Escape-Coded Residuals |
 | FLAC | walked by the parser | verified and measured | Stereo Coding, Subframe Types, Fixed Predictor Orders, Partition Orders, Rice With 5-Bit Parameters, Highest Predictor Order, Coefficient Precision, Block Size |
 | WavPack | walked by the decoder | verified and measured | Stereo Coding, Decorrelation Passes |
 | Monkey's Audio | walked by the decoder | verified and measured (versions 3.80 to 3.99 and 4.11) | Stereo Coding, Silent Frames |

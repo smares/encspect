@@ -1573,10 +1573,10 @@ jobs:
       # ffmpeg 8.0.1 and MediaInfo 26.01 from Ubuntu 26.04, the versions the scripts assert (the
       # manifests were checked with 6.1.1 and 24.01). The tables of the WMA parser are generated from FFmpeg 6.1.1's source, pinned by its
       # SHA-256; the check fails if Tables.cs differs from what wma_tables.py writes.
-      - name: Install ffmpeg and mediainfo
+      - name: Install ffmpeg, mediainfo and numpy
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg mediainfo
+          sudo apt-get install -y ffmpeg mediainfo python3-numpy
 
       - name: Check the WMA tables against FFmpeg's source
         run: python3 scripts/fixtures/wma_tables.py --check

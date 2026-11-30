@@ -114,7 +114,7 @@ The most common formats without a free specification are decoded, from permissiv
    - **FDK AAC on the phase fixtures:** Planned. FDK AAC's PCM as a third opinion on the hand-built phase fixtures ([development.md](development.md#aac-decoding-by-fdk-aac)).
 3. **AAC Main, LTP and ER AAC:** in four pull requests ([aac-main-ltp-er.md](design/aac-main-ltp-er.md)).
    - **Main and LTP:** Done (#433). The decoders of AAC Main's prediction and of LTP, checked against the ISO/IEC 14496-26 reference waveforms ([as built](design/lossy-decoders.md#as-built-aac-main-and-ltp)).
-   - **The ER syntax with ER AAC LC, LTP and LD:** In progress. The category-ordered walk with virtual codebooks, RVLC and Huffman codeword reordering, the decoders of ER AAC LC, LTP and LD, and the ER conformance streams ([aac-main-ltp-er.md](design/aac-main-ltp-er.md)).
+   - **The ER syntax with ER AAC LC, LTP and LD:** Done (#436). The category-ordered walk with virtual codebooks, RVLC and Huffman codeword reordering, the decoders of ER AAC LC, LTP and LD, and the ER conformance streams ([aac-main-ltp-er.md](design/aac-main-ltp-er.md)).
    - **ER AAC ELD with low-delay SBR:** In progress. ER AAC ELD (the walk of er_raw_data_block_eld, the low delay window of four frames, low-delay SBR in dual-rate and downsampled modes), checked against 19 ISO/IEC 14496-26 reference waveforms and libxaac ([aac-main-ltp-er.md](design/aac-main-ltp-er.md), [as built](design/lossy-decoders.md#as-built-aac-eld)).
    - **Frames of 960 samples:** Planned.
 4. **USAC (xHE-AAC):** Planned. The decoder, following libxaac, with Fraunhofer's and libxaac's encoders writing its fixtures ([lossy-decoders.md, "USAC"](design/lossy-decoders.md#usac-encoders-and-what-their-files-show)).
@@ -124,8 +124,11 @@ The most common formats without a free specification are decoded, from permissiv
 
 6. **WMA standard, Professional and Lossless:** each decoder after its clean-room supplement, with Microsoft's decoder as the reference.
    - **WMA standard (versions 1 and 2):** Done (#425, #431). The decoder and its figures from the stored values ([as built](design/lossy-decoders.md#as-built-wma-versions-1-and-2)).
-   - **WMA Professional:** In progress. The decoder, after its clean-room supplement ([wma-pro-format.md](design/wma-pro-format.md)).
-   - **WMA Lossless:** Planned. The decoder, after its clean-room supplement ([wma-lossless-format.md](design/wma-lossless-format.md)).
+   - **WMA Professional:** Done (#437). The decoder and its figures from the stored values ([as built](design/lossy-decoders.md#as-built-wma-professional)); Microsoft's PCM equals it to about 10^-6 over ten of the twelve files and settles three points. One difference stays open: the extended header's fill bits code content above the coded bandwidth and in coarsely quantized channels that the decoder does not rebuild, and the spectral figures of such files describe the coded part only.
+   - **WMA Professional, extended header:** Planned, after 0.5. Decoding what the extended header's fill bits code, worked out against Microsoft's decoder as a black box, since no description or reference source covers it ([asf-wma.md](formats/asf-wma.md#decoding-professional)).
+   - **WMA Professional, stale scale factor window test:** Planned, after 0.5. A crafted bitstream in which a channel keeps scale factors from before a gap, to pin that the decoder withholds that subframe's window of 2L samples.
+   - **WMA Lossless:** In progress. The decoder (built, in review) and its figures ([as built](design/decoders.md#as-built-wma-lossless)); bit for bit equal to FFmpeg's and Microsoft's samples on the three Windows fixtures. Open: what Microsoft's decoder does after a gap and at a cut object (see the damaged-input item below).
+   - **WMA Lossless, work case for the costly filters:** Planned, after 0.5. A `DecoderWorkTests` case that times cascaded filters of high order (up to 256, several per channel) and the multichannel filter, from a crafted or newly encoded file: no fixture has them, so their 2 units a tap are the supplement's estimate ([as built](design/decoders.md#as-built-wma-lossless)).
    - **Damaged input as Microsoft's decoder treats it:** Planned. Which units are refused or lost, and where decoding resumes, follow Microsoft's decoder instead of FFmpeg ([asf-wma.md](formats/asf-wma.md#reference-for-sample-counts)).
 7. **WMA Voice:** Planned. The decoder, after its clean-room supplement, so that the speech codec is covered as Speex is ([wma-voice-format.md](design/wma-voice-format.md)).
 8. **PCM and MPEG Layer I and II in ASF:** Done (#420). ASF, WAV and Matroska's `A_MS/ACM` route by one table of format tags ([asf-wma.md](formats/asf-wma.md#asf-what-is-reported)).
@@ -168,6 +171,7 @@ The formats of [planned.md](formats/planned.md#after-05-more-formats), as later 
 15. **Older lossless compressors and speech codecs:** Planned. Each named with its sources when its turn comes ([planned.md](formats/planned.md#15-older-lossless-compressors-and-speech-codecs)).
 16. **HALAC:** Planned. Starts once the source of the format the current releases write is published or the format is stated stable ([planned.md](formats/planned.md#16-halac)).
 17. **LC3 and LC3plus:** Planned. The codec of Bluetooth LE Audio, following liblc3 ([planned.md](formats/planned.md#17-lc3-and-lc3plus)).
+18. **MP3+V (PlusV):** Planned. VLSI Solution's high-band data in MPEG-2 Layer III frames, from its public specification ([planned.md](formats/planned.md#18-mp3v-plusv)).
 
 Work beside the formats, its place among them set when 0.5 is done unless it names a milestone:
 
@@ -182,6 +186,7 @@ Work beside the formats, its place among them set when 0.5 is done unless it nam
 - **Columns the user chooses:** Planned, after 0.5.0. Which columns the file list shows, with columns that merge the tag formats ([planned.md](formats/planned.md#columns-the-user-chooses)).
 - **The GUI closer to each desktop platform:** Planned. Places, Windows' own navigation tree, the system's file-type icons and each platform's window look ([planned.md](formats/planned.md#the-gui-closer-to-each-desktop-platform)).
 - **A shorter development page:** Planned, as Encspect approaches its final version. [development.md](development.md) keeps what a reader outside the repository needs: what Encspect can and cannot do, and briefly why ([planned.md](formats/planned.md#a-shorter-development-page)).
+- **A final review of every implementation:** Planned, as the last of the formats is done. The parsers, decoders and measurements profiled for where their time goes, with faster algorithms only from published papers and permissively licensed code (FDK AAC stays out), and the code checked for duplication across formats and for optimizations that apply generally.
 
 ## Not planned
 

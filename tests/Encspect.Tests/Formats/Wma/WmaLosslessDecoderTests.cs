@@ -1,0 +1,248 @@
+using Encspect.Core;
+using Encspect.Formats.Wma;
+using Encspect.Formats.Wma.Decoding.Lossless;
+using Encspect.Host;
+
+namespace Encspect.Tests.Formats.Wma;
+
+// The decoder of Windows Media Audio Lossless (docs/design/wma-lossless-decoding.md): the positions of what it writes, the channels of a multichannel stream, and what a gap takes with it.
+// The samples against FFmpeg's and Microsoft's are the cross-check's (crosscheck_wma_pcm.py), their hashes the goldens'.
+public class WmaLosslessDecoderTests
+{
+    private sealed class Collect : IPcmSink
+    {
+        public List<(long First, int[] Values)> Runs { get; } = [];
+
+        public long Samples => Runs.Sum(r => (long)r.Values.Length) / Math.Max(1, Channels);
+
+        public int Channels { get; set; } = 1;
+
+        public void Write(PcmBlock block)
+        {
+            Channels = block.Channels;
+            var all = new int[block.Length * block.Channels];
+            for (int c = 0; c < block.Channels; c++)
+            {
+                block.IntegerChannel(c).CopyTo(all.AsSpan(c * block.Length));
+            }
+
+            Runs.Add((block.Position, all));
+        }
+
+        public void End(long samples)
+        {
+        }
+
+        // The stretches of consecutive positions, each as the first position and the samples of channel 0.
+        public List<(long First, int[] Samples)> Stretches()
+        {
+            var stretches = new List<(long First, List<int> Samples)>();
+            foreach ((long first, int[] values) in Runs)
+            {
+                int length = values.Length / Channels;
+                if (stretches.Count == 0 || stretches[^1].First + stretches[^1].Samples.Count != first)
+                {
+                    stretches.Add((first, []));
+                }
+
+                stretches[^1].Samples.AddRange(values.Take(length));
+            }
+
+            return [.. stretches.Select(s => (s.First, s.Samples.ToArray()))];
+        }
+    }
+
+    private static (Report Report, Collect Sink) Decode(byte[] data, MeasureOptions? measure = null)
+    {
+        var sink = new Collect();
+        using var file = new MemoryStream(data);
+        Report report = Analyzer.CreateDefault().Analyze("probe.wma", file, new AnalysisOptions { Decoding = new DecodeOptions { Output = _ => sink, Measure = measure } });
+        return (report, sink);
+    }
+
+    private static byte[] Read(string name) => File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, name));
+
+    [Theory]
+    [InlineData("asf/external-windows-wma92lossless-stereo-44k-16.wma", 88_200, 2)]
+    [InlineData("asf/external-windows-wma92lossless-stereo-44k-24.wma", 88_200, 2)]
+    [InlineData("asf/external-windows-wma92lossless-5.1-48k-24.wma", 24_000, 6)]
+    public void TheOutputIsEveryFramesSamplesFromThePositionZero(string name, long samples, int channels)
+    {
+        (Report report, Collect sink) = Decode(Read(name));
+        StreamInfo stream = Assert.Single(report.Streams);
+
+        Assert.Equal(samples, stream.Samples);
+        Assert.Equal(samples, stream.Verification!.DecodedSamples);
+        Assert.Equal(0, sink.Runs[0].First);
+        Assert.Equal(samples, sink.Samples);
+        Assert.Equal(channels, sink.Channels);
+        Assert.False(stream.Verification.IsLossy);
+        Assert.DoesNotContain(report.Findings, f => f.Code.StartsWith("decode.", StringComparison.Ordinal));
+    }
+
+    // The 16-bit file's channels are integers of 16 bits and the 24-bit file's of 24: nothing outside them is written.
+    [Fact]
+    public void TheSamplesFitTheirWidth()
+    {
+        (_, Collect sink) = Decode(Read("asf/external-windows-wma92lossless-stereo-44k-16.wma"));
+        Assert.All(sink.Runs.SelectMany(r => r.Values), v => Assert.InRange(v, short.MinValue, short.MaxValue));
+        (_, Collect wide) = Decode(Read("asf/external-windows-wma92lossless-stereo-44k-24.wma"));
+        Assert.All(wide.Runs.SelectMany(r => r.Values), v => Assert.InRange(v, -(1 << 23), (1 << 23) - 1));
+    }
+
+    // After the gap the decoder withholds whole frames up to the next seekable subframe; from there the output equals the undamaged file's (frame 39 of it here).
+    [Fact]
+    public void AfterAGapTheFramesUpToTheNextSeekableSubframeAreWithheld()
+    {
+        (Report report, Collect sink) = Decode(Read("asf/derived-windows-wma92lossless-stereo-44k-16-damaged.asf"), new MeasureOptions());
+        (_, Collect whole) = Decode(Read("asf/external-windows-wma92lossless-stereo-44k-16.wma"));
+        StreamInfo stream = Assert.Single(report.Streams);
+
+        List<(long First, int[] Samples)> stretches = sink.Stretches();
+        Assert.Equal(2, stretches.Count);
+        int[] undamaged = whole.Stretches()[0].Samples;
+        Assert.Equal(undamaged.Take(30_720), stretches[0].Samples);
+        Assert.Equal(undamaged.Skip(39 * 2048).Take(8_328), stretches[1].Samples);
+        Assert.True(stream.Measurements!.WithheldSamples > 0);
+        Assert.Equal(stream.Measurements.WithheldSamples, stream.Measurements.WithheldByReason[WithholdReason.AfterGap]);
+        Assert.DoesNotContain(report.Findings, f => f.Code is "decode.failed" or "parse.failed" or "measure.failed");
+    }
+
+    // Damage anywhere never throws, and what is written is a whole number of frames' samples at frame positions.
+    [Theory]
+    [InlineData(3_000)]
+    [InlineData(30_000)]
+    [InlineData(90_000)]
+    public void DamagedDataIsAGapAndNeverAnException(int at)
+    {
+        byte[] data = Read("asf/external-windows-wma92lossless-stereo-44k-16.wma");
+        var random = new Random(at);
+        for (int i = 0; i < 300; i++)
+        {
+            data[at + i] = (byte)random.Next(256);
+        }
+
+        (Report report, Collect sink) = Decode(data, new MeasureOptions());
+        StreamInfo stream = Assert.Single(report.Streams);
+
+        Assert.DoesNotContain(report.Findings, f => f.Code is "decode.failed" or "parse.failed" or "measure.failed");
+        Assert.Equal(stream.Verification!.DecodedSamples, sink.Samples);
+        Assert.All(sink.Runs, r => Assert.Equal(0, r.First % 2048));
+    }
+
+    // The stored CRC-32 of the Matroska file's Cluster changed: its frames are written as they are and the measurements leave their positions out as "checksum failed".
+    [Fact]
+    public void AFrameInAClusterWhoseCrcFailsIsWrittenAndWithheldFromTheMeasurements()
+    {
+        byte[] data = Read("matroska/external-ffmpeg-acm-wma-lossless.mka");
+        (Report whole, Collect wholeSink) = Decode(data, new MeasureOptions());
+        int cluster = data.AsSpan().IndexOf(new byte[] { 0x1F, 0x43, 0xB6, 0x75 });
+        int crc = Array.IndexOf(data, (byte)0xBF, cluster + 4);
+        Assert.Equal(0x84, data[crc + 1]);
+        data[crc + 2] ^= 0xFF;
+
+        (Report report, Collect sink) = Decode(data, new MeasureOptions());
+        StreamInfo stream = Assert.Single(report.Streams);
+
+        Assert.Contains(report.Findings, f => f.Code == "matroska.crc-mismatch");
+        Assert.Equal(wholeSink.Runs.SelectMany(r => r.Values), sink.Runs.SelectMany(r => r.Values));
+        Assert.Equal(Assert.Single(whole.Streams).Samples, stream.Verification!.DecodedSamples);
+        Assert.True(stream.Measurements!.WithheldSamples > 0);
+        Assert.Equal(stream.Measurements.WithheldSamples, stream.Measurements.WithheldByReason[WithholdReason.ChecksumFailed]);
+    }
+
+    // Frames handed to the decoder directly, as the walk stores them: a frame of two channels of 2,048 samples.
+    private sealed class Direct
+    {
+        public const int F = 2048;
+
+        public List<(long First, int Length, int Sample)> Written { get; } = [];
+
+        public List<(long First, long Length)> Withheld { get; } = [];
+
+        public List<(long First, long Length)> LeftOut { get; } = [];
+
+        public IFrameDecoder Decoder { get; }
+
+        public int[] Record { get; set; } = [];
+
+        public Direct()
+        {
+            var format = new AudioFormat(0x0163, 2, 44100, 16000, 8192, 16) { ChannelMask = 3 };
+            byte[] codec = new byte[18];
+            codec[0] = 16;
+            codec[2] = 3;
+            LosslessParameters parameters = LosslessParameters.Create(format, codec);
+            var setup = new DecodeSetup { Stream = new Node("Stream", 0, 1), Channels = 2, BitsPerSample = 16, Shared = parameters };
+            var sink = new Marking(this);
+            var context = new DecodeContext(setup, CancellationToken.None, (_, _, _, _, _) => { }, _ => sink, _ => { }, () => new SampleBuffers(Record, [], 1, Record.Length),
+                (first, length, _) => Withheld.Add((first, length)), (first, length) => LeftOut.Add((first, length)));
+            Decoder = new WmaLosslessDecoder().Open(context);
+        }
+
+        public int Decode(long first, bool followsGap = false, bool failsChecksum = false) =>
+            Decoder.Decode(new CodedFrame(new MappedBytes(ReadOnlyMemory<byte>.Empty, 0), "Frame", first, F) { IsWalked = true, FollowsGap = followsGap, FailsChecksum = failsChecksum });
+
+        private sealed class Marking(Direct owner) : IPcmSink
+        {
+            public void Write(PcmBlock block) => owner.Written.Add((block.Position, block.Length, block.IntegerChannel(0)[0]));
+
+            public void End(long samples)
+            {
+            }
+        }
+    }
+
+    // A frame of one raw PCM subframe: the end trim, one subframe, then its position, length, members, flags, the zero low bits and the samples of both channels.
+    private static int[] RawFrame(int sample)
+    {
+        var record = new List<int> { 0, 1, 0, Direct.F, 3, LosslessRecordWriter.RawFlag, 0 };
+        record.AddRange(Enumerable.Repeat(sample, Direct.F));
+        record.AddRange(Enumerable.Repeat(sample, Direct.F));
+        return [.. record];
+    }
+
+    // A frame of one subframe that is neither seekable nor raw, with no channel coded: it needs the state a seekable subframe sets.
+    private static readonly int[] StatefulFrame = [0, 1, 0, Direct.F, 3, 0, 0, 0, 0];
+
+    // The first subframe of a frame is raw and not seekable and the second is raw and seekable (with parameters: no filters sent, one cascaded filter of order 8 for each channel).
+    private static int[] TwoSubframes(int half)
+    {
+        var record = new List<int> { 0, 2, 0, half, 3, LosslessRecordWriter.RawFlag, 0 };
+        record.AddRange(Enumerable.Repeat(5, half * 2));
+        record.AddRange([half, half, 3, LosslessRecordWriter.RawFlag | LosslessRecordWriter.SeekableFlag, 0, 0, 1, 8, 0, 1, 8, 0, 0, 1, 0]);
+        record.AddRange(Enumerable.Repeat(7, half * 2));
+        return [.. record];
+    }
+
+    // A frame of raw samples needs no state, so after a gap it is written whole while a frame that needs the state is withheld.
+    [Fact]
+    public void AfterAGapAFrameOfRawSamplesIsWrittenAndAnyOtherIsWithheld()
+    {
+        var direct = new Direct { Record = RawFrame(100) };
+        Assert.Equal(Direct.F, direct.Decode(0));
+        direct.Record = RawFrame(-3);
+
+        Assert.Equal(Direct.F, direct.Decode(Direct.F, followsGap: true));
+        Assert.Equal(-3, direct.Written[^1].Sample);
+
+        direct.Record = StatefulFrame;
+        Assert.Equal(0, direct.Decode(2 * Direct.F));
+        Assert.Equal([(2L * Direct.F, (long)Direct.F)], direct.Withheld);
+    }
+
+    // The failed frame's state reaches the positions up to the first seekable subframe of the frames after it, also where that subframe is not the first of its frame.
+    [Fact]
+    public void TheSpanOfAFailedFrameEndsAtTheFirstSeekableSubframe()
+    {
+        var direct = new Direct { Record = RawFrame(1) };
+        direct.Decode(0, failsChecksum: true);
+        direct.Record = TwoSubframes(Direct.F / 2);
+
+        Assert.Equal(Direct.F, direct.Decode(Direct.F));
+        Assert.Equal([(1L * Direct.F, (long)Direct.F / 2)], direct.LeftOut);
+        direct.Record = RawFrame(2);
+        direct.Decode(2 * Direct.F);
+        Assert.Single(direct.LeftOut);
+    }
+}

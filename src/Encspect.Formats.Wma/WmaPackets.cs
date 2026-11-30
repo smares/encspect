@@ -81,6 +81,12 @@ internal sealed class WmaPacketReader
 
     public StreamData Data { get; }
 
+    // Where a session decodes: the valid frames and the frames counted as lost are handed to it, in the order of the coded stage.
+    public IFrameFeed? Feed { get; init; }
+
+    // The packets the container's own check failed (a Matroska CRC-32 element): the frames that start or end in them are decoded and written, and left out of the measurements.
+    private readonly HashSet<int> _failedPackets = [];
+
     // How many frames are kept as records (Data.Frames and what hangs on them); the figures count the others too.
     public long FrameLimit { get; init; } = long.MaxValue;
 
@@ -92,6 +98,9 @@ internal sealed class WmaPacketReader
 
     // Called after every frame, in order, with whether the frame is one the series have a point for (the frames past FrameLimit are not).
     public Action<bool>? FrameRead { get; init; }
+
+    // Called after every frame that is recorded, in order, with its index and whether it is valid, before FrameRead.
+    public Action<int, bool>? FrameFigures { get; init; }
 
     // Called after the bits of a lost frame are read, which are no frame: what they added to the frame series' scratch is dropped.
     public Action? LostRead { get; init; }
@@ -298,6 +307,11 @@ internal sealed class WmaPacketReader
         IStreamParameters p = _p;
         int index = Data.Packets.Count;
         _currentPacket = index;
+        if (packet.FailsChecksum)
+        {
+            _failedPackets.Add(index);
+        }
+
         int length = Math.Min(packet.Length, p.BlockAlignment);
         Data.Table.Add(packet.FileRanges(0, length), packet.FileStart);
         var record = new PacketRecord();
@@ -504,6 +518,8 @@ internal sealed class WmaPacketReader
         }
 
         CutFrames += frames;
+        // A cut object is the end of the file: the frames it declares follow the last frame that was read without taking away what its overlap completes, as the unfinished one.
+        Feed?.Lost(frames, isUnfinished: true);
     }
 
     // The loss the packet a cut media object ends in counts, and the packet's index: where it is the last packet, the stream stays under Microsoft's
@@ -632,6 +648,7 @@ internal sealed class WmaPacketReader
             int left = end - position;
             int declared = left > p.CountWidth ? (int)bits.Peek(p.CountWidth) : 0;
             DroppedFrames++;
+            Feed?.Lost(1);
             if (_isLossless)
             {
                 // A Lossless frame counts its length less its end trim, which the frame states.
@@ -1024,6 +1041,7 @@ internal sealed class WmaPacketReader
             _context.CancellationToken.ThrowIfCancellationRequested();
             FrameOutcome result = _probe.Read(joined, position, total, 0, _trace);
             DroppedFrames++;
+            Feed?.Lost(1);
             Samples += _p.FrameLength;
             position += Math.Max(result.Bits, 1);
             if (!result.IsValid || !result.Trailer)
@@ -1040,6 +1058,7 @@ internal sealed class WmaPacketReader
         if (p.HasLengthPrefix && !_isLossless)
         {
             DroppedFrames++;
+            Feed?.Lost(1);
             Samples += p.FrameLength;
             return;
         }
@@ -1056,6 +1075,7 @@ internal sealed class WmaPacketReader
         {
             FrameOutcome result = _probe.Read(joined, position, total, 0, _trace);
             DroppedFrames++;
+            Feed?.Lost(1);
             Samples += _isLossless ? Math.Max(0, p.FrameLength - result.TrimEnd) : p.FrameLength;
             position += Math.Max(result.Bits, 1);
             if (!result.IsValid || (!result.Trailer && !(isFirst && _isLossless)))
@@ -1171,6 +1191,21 @@ internal sealed class WmaPacketReader
 
         _framesInCall++;
         Account(result, index, isRecorded, parts);
+        if (Feed is { } feed)
+        {
+            if (!result.IsValid)
+            {
+                if (!_isLossless)
+                {
+                    feed.Lost(1);
+                }
+            }
+            else
+            {
+                feed.Frame(bits.Data, start, result.Bits, feed.IsDecoding ? BitNodes.OffsetOf(Data.Table, parts.ToArray(), 0) : 0, result, parts.Any(part => _failedPackets.Contains(part.Packet)));
+            }
+        }
+
         return result;
     }
 
@@ -1261,6 +1296,11 @@ internal sealed class WmaPacketReader
         }
 
         int? stereo = FrameStereo?.Invoke();
+        if (isRecorded)
+        {
+            FrameFigures?.Invoke(index, result.IsValid);
+        }
+
         FrameRead?.Invoke(isRecorded);
         if (isRecorded)
         {
@@ -1312,6 +1352,7 @@ internal sealed class WmaPacketReader
             if (_isLossless && _isDeclaredStart)
             {
                 DeclaredInvalidFrames++;
+                Feed?.Lost(1);
             }
 
             return;

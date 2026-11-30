@@ -143,4 +143,25 @@ public class Mp4NodeLimitTests
         Assert.Equal(2, truncated.Path!.Count);
         Assert.All(report.Findings, f => Assert.NotNull(f.Path));
     }
+
+    // A run with per-sample flags and more samples than the node budget lists: the flags of the unlisted samples are still consumed, so their durations
+    // and sizes (and the samples after them) are read from the right bytes.
+    [Fact]
+    public void RunSamplesPastTheNodeLimitWithPerSampleFlagsAreReadInStep()
+    {
+        const int count = 1500;
+        byte[] unit = Mp4Builder.AacUnit();
+        byte[] moov = Mp4Builder.Box("moov", Mp4Builder.Mvhd(), Mp4Builder.Trak(1, Mp4Builder.AacEntry(), Mp4Builder.EmptyTables()),
+            Mp4Builder.Box("mvex", Mp4Builder.FullBox("trex", Mp4Builder.U32(1), Mp4Builder.U32(1), Mp4Builder.U32(1024), Mp4Builder.U32(unit.Length), Mp4Builder.U32(0))));
+        byte[] entries = Mp4Builder.Join([.. Enumerable.Repeat(Mp4Builder.Join(Mp4Builder.U32(1024), Mp4Builder.U32(unit.Length), Mp4Builder.U32(0x02000000), Mp4Builder.U32(0)), count)]);
+        byte[] Moof(long dataOffset) => Mp4Builder.Box("moof", Mp4Builder.FullBox("mfhd", Mp4Builder.U32(1)),
+            Mp4Builder.Box("traf", Mp4Builder.Box("tfhd", [0, 2, 0, 0], Mp4Builder.U32(1)), Mp4Builder.Box("trun", [0, 0, 0x0F, 0x01], Mp4Builder.U32(count), Mp4Builder.U32(dataOffset), entries)));
+        byte[] data = Mp4Builder.Join(Mp4Builder.Ftyp(), moov, Moof(Moof(0).Length + 8), Mp4Builder.Box("mdat", Mp4Builder.Join([.. Enumerable.Repeat(unit, count)])));
+
+        Report report = Analyzer.CreateDefault().Analyze("flags.mp4", new MemoryStream(data));
+
+        Assert.DoesNotContain(report.Findings, f => f.Code == "parse.failed");
+        StreamInfo stream = Assert.Single(report.Streams);
+        Assert.Equal(count * 1024L, stream.Samples);
+    }
 }
