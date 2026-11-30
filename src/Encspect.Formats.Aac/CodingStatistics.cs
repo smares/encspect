@@ -126,11 +126,12 @@ internal static class CodingStatistics
             }
 
             stereo = statistics.Add(cover("Stereo Coding", NodeValue.Integer(tally.Pairs, "channel pairs", "channel pair"), Explain.StatStereoCoding, Topics.MidSide));
-            for (int code = 0; code < CodingCategories.StereoCodings.Length; code++)
+            Category[] Codings = log.Setup.IsUsac ? CodingCategories.UsacStereoCodings : CodingCategories.StereoCodings;
+            for (int code = 0; code < Codings.Length; code++)
             {
                 if (tally.StereoCodings[code] > 0)
                 {
-                    stereo.Add(cover(CodingCategories.StereoCodings[code].Name, Share(tally.StereoCodings[code], tally.Pairs, "channel pair"), CodingCategories.StereoCodings[code].Description, null));
+                    stereo.Add(cover(Codings[code].Name, Share(tally.StereoCodings[code], tally.Pairs, "channel pair"), Codings[code].Description, null));
                 }
             }
         }

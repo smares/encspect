@@ -129,10 +129,11 @@ internal sealed class BlockLog
             string element = error.Element ?? "access unit";
             long offset = node.Offset;
             string message = error.Message;
-            string rest = element == "raw data block" ? "" : "; the rest of its raw data block is not read";
+            string unitName = setup.IsUsac ? "access unit" : "raw data block";
+            string rest = element == unitName ? "" : $"; the rest of its {unitName} is not read";
             findings.Add(Severity.Warning, error.Code, node, count => count == 1
                 ? $"The {element} at 0x{offset:X} {message}{rest}."
-                : $"{count} raw data blocks are not read to their end; in the first, the {element} at 0x{offset:X} {message}.");
+                : $"{count} {unitName}s are not read to their end; in the first, the {element} at 0x{offset:X} {message}.");
         }
 
         foreach (SoftFinding soft in report ? reader.SoftFindings : [])
@@ -225,7 +226,7 @@ internal sealed class BlockLog
 
     // The access unit's or frame's figures for its node's summary: its elements, by the packed IDs
     // of BlockResult.Elements.
-    public static string ElementList(int packed)
+    public static string ElementList(int packed, bool usac = false)
     {
         int count = (packed >> 24) & 0xF;
         if (count == 0)
@@ -236,7 +237,8 @@ internal sealed class BlockLog
         var names = new List<string>(Math.Min(count, 8));
         for (int i = 0; i < Math.Min(count, 8); i++)
         {
-            names.Add(AacTables.ElementName((packed >> (3 * i)) & 7));
+            int id = (packed >> (3 * i)) & 7;
+            names.Add(usac && id == 4 ? "EXT" : AacTables.ElementName(id));
         }
 
         return string.Join(", ", names) + (count > 8 ? ", ..." : string.Empty);

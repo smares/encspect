@@ -97,6 +97,26 @@ internal sealed class CodingTally
 
     public List<int> MaximumGain { get; } = [];
 
+    // USAC (ISO/IEC 23003-3): the access units with usacIndependencyFlag set, the channel streams by core (FD, LPD) and the LPD frames by lpd_mode, the bands of the pairs that
+    // complex prediction covers, the channel streams with noise filling and with time warping, and the extension elements by type with their payload bytes.
+    public long IndependentUnits { get; set; }
+
+    public long[] CoreModes { get; } = new long[2];
+
+    public long[] LpdModes { get; } = new long[26];
+
+    public long ComplexPredictionBands { get; set; }
+
+    public long ComplexPredictionAvailable { get; set; }
+
+    public long NoiseFilled { get; set; }
+
+    public long TimeWarped { get; set; }
+
+    public long[] UsacExtensions { get; } = new long[8];
+
+    public long[] UsacExtensionBytes { get; } = new long[8];
+
     public long FillBytes { get; set; }
 
     // Extension payloads by extension_type, and their bytes.

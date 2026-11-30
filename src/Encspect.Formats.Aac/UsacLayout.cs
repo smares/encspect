@@ -38,6 +38,8 @@ internal sealed record UsacElementLayout
 
     public bool HasDefaultLength { get; init; }
 
+    public long DefaultLength { get; init; }
+
     public bool Fragmented { get; init; }
 
     public int Channels => Kind switch { "CPE" => 2, "SCE" or "LFE" => 1, _ => 0 };

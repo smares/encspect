@@ -35,6 +35,10 @@ internal static class CodingCategories
     public const byte CodeMidSideAndIntensity = 3;
     public const byte CodeReserved = 4;
 
+    // The codes of USAC's "Stereo Coding" series, which has no intensity stereo: left/right and mid/side as above, then complex prediction and MPEG Surround 2-1-2.
+    public const byte UsacComplexPrediction = 2;
+    public const byte UsacMps212 = 3;
+
     public static readonly Category[] WindowShapes =
     [
         new("Sine", Explain.ShapeSine) { Topic = Topics.Windows },
@@ -144,6 +148,15 @@ internal static class CodingCategories
         new("Intensity stereo", Explain.CodingIntensity) { Topic = Topics.Intensity },
         new("Mid/side and intensity stereo", Explain.CodingMidSideAndIntensity) { Topic = Topics.Intensity },
         new("Reserved", Explain.CodingReserved) { Topic = Topics.MidSide, IsReserved = true },
+    ];
+
+    // USAC's pairs: left/right, mid/side, complex prediction (a mid/side that predicts the residual from the downmix and its estimated imaginary part) and MPEG Surround 2-1-2.
+    public static readonly Category[] UsacStereoCodings =
+    [
+        new("Left/right stereo", Explain.CodingLeftRight) { Topic = Topics.MidSide },
+        new("Mid/side stereo", Explain.CodingMidSide) { Topic = Topics.MidSide },
+        new("Complex prediction", Explain.CodingComplexPrediction) { Topic = Topics.ComplexPrediction },
+        new("MPEG Surround 2-1-2", Explain.CodingMps212) { Topic = Topics.Mps212 },
     ];
 }
 
@@ -256,6 +269,8 @@ internal sealed class CodingRecorder(StreamSetup setup)
     private readonly ChunkedList<int> _boundHertz = new();
     private int _unitBound = -1;
     private int _pairUnits;
+    private readonly ChunkedList<byte> _coreModes = new();
+    private readonly ChunkedList<byte> _noiseFilling = new();
 
     // Units ended so far.
     public int Count { get; private set; }
@@ -283,6 +298,16 @@ internal sealed class CodingRecorder(StreamSetup setup)
     }
 
     public void Pair(byte code) => _pairs.Add(code);
+
+    // A channel stream of USAC: its core (0 for FD, 1 for LPD) and, for an FD one, whether noise filling is on.
+    public void UsacStream(int core, bool noiseFilled)
+    {
+        _coreModes.Add((byte)core);
+        if (core == 0)
+        {
+            _noiseFilling.Add(noiseFilled ? (byte)0 : (byte)1);
+        }
+    }
 
     // What the channel stream uses besides its window: the window shape, temporal noise shaping, pulse data and noise substitution.
     public void Tools(int windowShape, bool hasTns, bool hasPulses, bool hasNoise)
@@ -426,7 +451,7 @@ internal sealed class CodingRecorder(StreamSetup setup)
         if (_pairs.Count > 0 && _pairSeries is null)
         {
             // The first pair: the units before it have no pair and get empty units, so that a stream without pairs keeps nothing.
-            _pairSeries = new("Stereo Coding", CodingCategories.StereoCodings, "channel pair", concept: GraphConcept.StereoCoding);
+            _pairSeries = new("Stereo Coding", setup.IsUsac ? CodingCategories.UsacStereoCodings : CodingCategories.StereoCodings, "channel pair", concept: GraphConcept.StereoCoding);
             for (; _pairUnits < Count; _pairUnits++)
             {
                 _pairSeries.Add([]);

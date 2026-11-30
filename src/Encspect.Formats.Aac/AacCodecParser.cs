@@ -92,7 +92,7 @@ public sealed class AacCodecParser : ICodecParser
             index++;
         }
 
-        if (config is not null && log.Blocks is { } blocks)
+        if (config is not null && log.Blocks is { } blocks && !config.IsUsac)
         {
             config = config with { SbrFound = blocks.Tally.IsSbrEvident, PsFound = blocks.Tally.IsPsEvident };
             blocks.ReportSignaling(config, configNode ?? parent, where);
@@ -287,7 +287,7 @@ public sealed class AacCodecParser : ICodecParser
         string summary;
         if ((unit.Flags & IsRead) != 0)
         {
-            summary = $"{Counts.Of(unit.Length, "byte", "bytes")}, {BlockLog.ElementList(unit.Elements)}";
+            summary = $"{Counts.Of(unit.Length, "byte", "bytes")}, {BlockLog.ElementList(unit.Elements, (unit.Flags & IsUsac) != 0)}{((unit.Flags & IsUsac) != 0 ? (unit.Tag != 0 ? ", independent" : ", dependent") : string.Empty)}";
         }
         else if ((unit.Flags & IsUsac) != 0)
         {
@@ -315,7 +315,7 @@ public sealed class AacCodecParser : ICodecParser
     private static List<Node> UnitChildren(UnitRecords log, int index, Unit unit, IReadOnlyList<ByteRange>? ranges)
     {
         var bytes = new UnitBytes(unit.Offset, unit.Length, ranges);
-        if ((unit.Flags & IsUsac) != 0)
+        if ((unit.Flags & IsUsac) != 0 && (unit.Flags & IsRead) == 0)
         {
             return unit.Length > 0 ? [bytes.Bits("IsIndependent", 0, 1, NodeValue.Boolean(unit.Tag != 0), Explain.IsIndependent)] : [];
         }
@@ -452,7 +452,7 @@ public sealed class AacCodecParser : ICodecParser
                 Blocks?.Skip();
                 Blocks?.Feed?.Lost(packet, "Access Unit", null);
             }
-            else if (_config is { IsUsac: true })
+            else if (_config is { IsUsac: true } && Blocks is null)
             {
                 flags |= IsUsac;
                 if (packet.Length > 0)
@@ -468,6 +468,16 @@ public sealed class AacCodecParser : ICodecParser
             else if (Blocks is not null)
             {
                 flags |= IsRead;
+                if (_config is { IsUsac: true })
+                {
+                    flags |= IsUsac;
+                    if (packet.Length > 0)
+                    {
+                        tag = (byte)(packet.Span[0] >> 7);
+                        Independent += tag;
+                    }
+                }
+
                 var where = new UnitBytes(packet.FileStart, packet.Length, ranges.Count > 1 ? ranges : null);
                 (skeleton, BlockResult result) = Blocks.Read(packet.Span, 0, packet.Length * 8, where, () => UnitNodeAt(packet, ranges), report: !packet.IsCut);
                 if (Blocks.Feed is { } feed && packet.Length > 0)
@@ -485,10 +495,13 @@ public sealed class AacCodecParser : ICodecParser
                 isLost |= !result.Ok && packet.Length > 0;
                 Blocks.EndUnit();
                 elements = result.Elements;
-                Blocks.AddEvidence(result, Blocks.Count - 1);
-                int first = BlockLog.FirstElement(elements);
-                ElementCounts[(elements >> 24) == 0 && !result.Ok ? 8 : first]++;
-                HasElements = true;
+                if (_config is not { IsUsac: true })
+                {
+                    Blocks.AddEvidence(result, Blocks.Count - 1);
+                    int first = BlockLog.FirstElement(elements);
+                    ElementCounts[(elements >> 24) == 0 && !result.Ok ? 8 : first]++;
+                    HasElements = true;
+                }
                 if (result.Ok)
                 {
                     if (result.End < packet.Length * 8)

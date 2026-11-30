@@ -541,9 +541,10 @@ internal static class AudioSpecificConfig
                     element.Children[^1].Value = $"{extensionType} ({extensionType switch { 0 => "fill", 1 => "MPEG Surround", 2 => "SAOC", 3 => "audio pre-roll", 4 => "DRC", _ => "reserved" }})";
                     long length = f.Escaped(element, "Configuration Length", Explain.ExtConfigLength, 4, 8, 16);
                     bool hasDefaultLength = f.Flag(element, "HasDefaultLength", Explain.HasDefaultLength);
+                    long defaultLength = 0;
                     if (hasDefaultLength)
                     {
-                        f.Escaped(element, "Default Length", Explain.DefaultLength, 8, 16, 0, add: 1);
+                        defaultLength = f.Escaped(element, "Default Length", Explain.DefaultLength, 8, 16, 0, add: 1);
                     }
 
                     bool fragmented = f.Flag(element, "HasPayloadFragmentation", Explain.PayloadFragmentation);
@@ -563,7 +564,7 @@ internal static class AudioSpecificConfig
                         f.Skip(length * 8);
                     }
 
-                    layout = layout with { ExtensionType = extensionType, ConfigLength = length, HasDefaultLength = hasDefaultLength, Fragmented = fragmented };
+                    layout = layout with { ExtensionType = extensionType, ConfigLength = length, HasDefaultLength = hasDefaultLength, DefaultLength = defaultLength, Fragmented = fragmented };
                 }
 
                 layouts.Add(layout);

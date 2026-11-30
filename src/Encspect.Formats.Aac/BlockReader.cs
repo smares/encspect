@@ -140,6 +140,11 @@ internal sealed partial class BlockReader
         _hasSbrCrcFailure = false;
         _hasPs = false;
         _hasCoupling = false;
+        if (_setup.IsUsac)
+        {
+            return RunUsac(ref bits, root);
+        }
+
         int sce = 0;
         int cpe = 0;
         int lfe = 0;
@@ -671,6 +676,7 @@ internal sealed partial class BlockReader
     {
         Array.Fill(_previousSequence, -1);
         Array.Fill(_ltpPreviousLag, -1);
+        _usacFirstUnit = true;
     }
 
     // Whether a window of sequence next follows one of sequence previous as 4.6.11.3.1 lists the meaningful transitions: the right slope of the one (long for only long and long stop,
