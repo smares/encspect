@@ -114,6 +114,61 @@ internal sealed class CodingTally
 
     public long ComplexPredictionAvailable { get; set; }
 
+    // The SBR channels of USAC by frame class (the four of the grid and a predictive vector coding frame), by the envelopes they hold, the channel streams of frames that use the
+    // harmonic transposer, and the envelopes with inter-TES shaping of the envelopes read.
+    public long[] UsacSbrFrameClasses { get; } = new long[5];
+
+    public long[] UsacSbrEnvelopes { get; } = new long[9];
+
+    public long UsacSbrFrames { get; set; }
+
+    public long UsacHarmonicFrames { get; set; }
+
+    public long UsacHarmonicAvailable { get; set; }
+
+    public long UsacPvcFrames { get; set; }
+
+    public long UsacInterTes { get; set; }
+
+    public long UsacInterTesEnvelopes { get; set; }
+
+    public void UsacSbr(ReadOnlySpan<int> figures, int channels)
+    {
+        UsacSbrFrames++;
+        for (int c = 0; c < channels; c++)
+        {
+            UsacSbrFrameClasses[figures[Sbr.FigureFrameClass + (2 * c)]]++;
+            UsacSbrEnvelopes[Math.Min(figures[Sbr.FigureEnvelopes + (2 * c)], 8)]++;
+        }
+
+        if (figures[Sbr.FigureUsacHarmonic] >= 0)
+        {
+            UsacHarmonicAvailable++;
+            UsacHarmonicFrames += figures[Sbr.FigureUsacHarmonic] == 0 ? 1 : 0;
+        }
+
+        UsacPvcFrames += figures[Sbr.FigureUsacPvc];
+        UsacInterTes += figures[Sbr.FigureUsacInterTes];
+        UsacInterTesEnvelopes += figures[Sbr.FigureUsacEnvelopes];
+    }
+
+    // MPEG Surround 2-1-2 frames, their parameter sets by count (1 to 8), the frames with phase differences and with temporal shaping.
+    public long UsacMpsFrames { get; set; }
+
+    public long[] UsacMpsParameterSets { get; } = new long[9];
+
+    public long UsacMpsPhase { get; set; }
+
+    public long UsacMpsShaping { get; set; }
+
+    public void UsacMpsFrame(ReadOnlySpan<int> figures)
+    {
+        UsacMpsFrames++;
+        UsacMpsParameterSets[Math.Min(figures[UsacMps.FigureParameterSets], 8)]++;
+        UsacMpsPhase += figures[UsacMps.FigurePhase];
+        UsacMpsShaping += figures[UsacMps.FigureTemporalShaping] != 0 ? 1 : 0;
+    }
+
     public long NoiseFilled { get; set; }
 
     public long TimeWarped { get; set; }

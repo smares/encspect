@@ -270,6 +270,12 @@ internal sealed class CodingRecorder(StreamSetup setup)
     private int _unitBound = -1;
     private int _pairUnits;
     private readonly ChunkedList<byte> _coreModes = new();
+    private readonly ChunkedList<byte> _harmonic = new();
+    private readonly ChunkedList<byte> _mpsSets = new();
+    private readonly ChunkedList<byte> _pvc = new();
+    private int _unitInterTes;
+    private int _unitInterTesEnvelopes;
+    private readonly ChunkedList<byte> _lpdModes = new();
     private readonly ChunkedList<byte> _noiseFilling = new();
 
     // Units ended so far.
@@ -298,6 +304,39 @@ internal sealed class CodingRecorder(StreamSetup setup)
     }
 
     public void Pair(byte code) => _pairs.Add(code);
+
+    // The MPEG Surround 2-1-2 frame of a pair of USAC: its parameter sets.
+    public void UsacMpsFrame(ReadOnlySpan<int> figures) => _mpsSets.Add((byte)Math.Max(0, Math.Min(figures[UsacMps.FigureParameterSets], 8) - 1));
+
+    // The SBR data of a channel element of USAC, with the figures Sbr.ReadUsac states of it.
+    public void UsacSbr(ReadOnlySpan<int> figures, int channels)
+    {
+        for (int c = 0; c < channels; c++)
+        {
+            _sbrFrameClasses.Values.Add((byte)figures[Sbr.FigureFrameClass + (2 * c)]);
+            _sbrEnvelopes.Values.Add((byte)Math.Max(0, Math.Min(figures[Sbr.FigureEnvelopes + (2 * c)], 5) - 1));
+        }
+
+        if (figures[Sbr.FigureUsacHarmonic] >= 0)
+        {
+            _harmonic.Add(figures[Sbr.FigureUsacHarmonic] == 0 ? (byte)0 : (byte)1);
+        }
+
+        _pvc.Add(figures[Sbr.FigureUsacPvc] != 0 ? (byte)0 : (byte)1);
+        _unitInterTes += figures[Sbr.FigureUsacInterTes];
+        _unitInterTesEnvelopes += figures[Sbr.FigureUsacEnvelopes];
+    }
+
+    // An LPD channel stream: its lpd_mode, the highest nonzero line of its TCX frames (of lines lines each) and its nonzero values.
+    public void Lpd(int mode, int lastLine, int lines, long nonZero)
+    {
+        _lpdModes.Add((byte)mode);
+        _unitNonZero += nonZero;
+        if (lastLine > 0 && lines > 0)
+        {
+            _unitValueHertz = Math.Max(_unitValueHertz, (int)Math.Min(int.MaxValue, CodingStatistics.RoundHalfEven((long)lastLine * setup.SampleRate, 2L * lines)));
+        }
+    }
 
     // A channel stream of USAC: its core (0 for FD, 1 for LPD) and, for an FD one, whether noise filling is on.
     public void UsacStream(int core, bool noiseFilled)

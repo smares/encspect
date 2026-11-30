@@ -40,7 +40,13 @@ internal sealed record UsacElementLayout
 
     public bool DefaultHeaderExtra2 { get; init; }
 
+    // The SbrConfig's default header (usacSbrConfig): the frequency fields, with the standard's defaults for those it leaves out.
+    public SbrHeader? DefaultHeader { get; init; }
+
     public long StereoConfigIndex { get; init; }
+
+    // The Mps212Config of a pair with stereoConfigIndex above 0.
+    public UsacMpsConfig? Mps { get; init; }
 
     public long ExtensionType { get; init; } = -1;
 
@@ -58,3 +64,17 @@ internal sealed record UsacElementLayout
 // One UsacConfigExtension() entry: its type, its length in bytes and, for loudness info, whether
 // it holds one loudnessInfo() with one measurement (AudioSpecificConfig.IsSingleLoudnessMeasurement).
 internal sealed record UsacExtensionLayout(long Type, long Length, bool SingleLoudnessMeasurement);
+
+// The fields of Mps212Config (ISO/IEC 23003-3 5.2) that the syntax of the frames depends on.
+internal sealed record UsacMpsConfig(int FrequencyResolution, bool HasHighRateMode, bool HasPhaseCoding, int? OttBandsPhase, int ResidualBands, int TemporalShaping)
+{
+    // The parameter bands of the frequency resolution index (ixheaacd_freq_res_table; 0 is reserved).
+    public int ParameterBands => FrequencyResolution is >= 1 and <= 7 ? new[] { 0, 28, 20, 14, 10, 7, 5, 4 }[FrequencyResolution] : 0;
+
+    // The bands the phase differences are sent in: the configured number or one by the parameter bands (ixheaacd_mps_header_decode), and at least the residual's.
+    public int PhaseBands(bool residual)
+    {
+        int bands = OttBandsPhase ?? ParameterBands switch { 4 or 5 => 2, 7 => 3, 10 => 5, 14 => 7, 20 or 28 => 10, _ => 0 };
+        return residual ? Math.Max(ResidualBands, bands) : bands;
+    }
+}

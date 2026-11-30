@@ -16,6 +16,7 @@ internal sealed class UsacSetup
         Elements = layout.Elements;
         ConfigExtensions = layout.ConfigExtensions;
         int outputRate = config.UsacSampleRate ?? config.CoreSampleRate;
+        SbrSampleRate = outputRate;
         CoreSampleRate = SbrRatioIndex switch
         {
             1 => outputRate / 4,
@@ -52,6 +53,9 @@ internal sealed class UsacSetup
     public int SbrRatioIndex { get; }
 
     public int CoreSampleRate { get; }
+
+    // The rate SBR's tables are built for: the output rate of the UsacConfig.
+    public int SbrSampleRate { get; }
 
     public int RateIndex { get; }
 

@@ -37,6 +37,7 @@ internal static class Topics
     public const string Fac = "usac-forward-aliasing-cancellation";
     public const string Mps212 = "usac-mpeg-surround";
     public const string PreRoll = "usac-audio-pre-roll";
+    public const string Lpd = "usac-lpd-core";
 }
 
 // What each AAC node is, in the words the report shows next to it. Constants only: access unit and

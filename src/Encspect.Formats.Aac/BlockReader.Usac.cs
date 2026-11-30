@@ -23,6 +23,7 @@ internal sealed partial class BlockReader
     {
         public UsacState(UsacSetup setup)
         {
+            Headers = new SbrHeader?[setup.Elements.Count];
             Arith = new UsacArithmetic.State[setup.ChannelStreams];
             for (int i = 0; i < Arith.Length; i++)
             {
@@ -31,6 +32,9 @@ internal sealed partial class BlockReader
         }
 
         public UsacArithmetic.State[] Arith { get; }
+
+        // The header of each element with SBR, which holds until the element sends another.
+        public SbrHeader?[] Headers { get; }
     }
 
     private sealed class UsacIcs
@@ -81,12 +85,22 @@ internal sealed partial class BlockReader
         }
         catch (BlockError error)
         {
+            if (!_nodes && Environment.GetEnvironmentVariable("ENCSPECT_USAC_DEBUG") is not null)
+            {
+                Console.Error.WriteLine($"X au {_block} {error.Code} {error.Message} at {bits.Original - _anchor}");
+            }
+
             error.Node ??= root?.Children.Count > 0 ? root.Children[^1] : null;
             CountDamaged();
             return new BlockResult(false, bits.Original, Packed(), _hasSbr, _hasPs, error);
         }
         catch (BlockOverrun)
         {
+            if (!_nodes && Environment.GetEnvironmentVariable("ENCSPECT_USAC_DEBUG") is not null)
+            {
+                Console.Error.WriteLine($"X au {_block} overrun at {bits.Original - _anchor} of {bits.OriginalLimit - _anchor}");
+            }
+
             var error = new BlockError("aac.element-past-end", "ends before its last element", null, toEnd: true) { Element = "access unit" };
             CountDamaged();
             return new BlockResult(false, bits.Original, Packed(), _hasSbr, _hasPs, error);
@@ -171,15 +185,27 @@ internal sealed partial class BlockReader
         UsacSetup usac = _setup.Usac!;
         try
         {
+            if (!_nodes && Environment.GetEnvironmentVariable("ENCSPECT_USAC_DEBUG") is not null)
+            {
+                Console.Error.WriteLine($"E au {_block} tally {_tally is not null} {layout.Kind} start {bits.Original - _anchor} tally {_tally?.Blocks}");
+            }
+
             UsacCoreCoderData(ref bits, n, layout, coreChannels, isLfe, channel);
+            int afterCore = bits.Original - _anchor;
             if (!isLfe && usac.SbrRatioIndex > 0)
             {
                 UsacSbrData(ref bits, n, layout, elementIndex, isPair && (stereoConfig is 0 or 3) ? 2 : 1);
             }
 
+            int afterSbr = bits.Original - _anchor;
             if (isPair && stereoConfig > 0)
             {
                 UsacMps212Data(ref bits, n, layout, elementIndex);
+            }
+
+            if (!_nodes && Environment.GetEnvironmentVariable("ENCSPECT_USAC_DEBUG") is not null)
+            {
+                Console.Error.WriteLine($"D au {_block} nested {_tally is null} {layout.Kind} core {afterCore - (start - _anchor)} sbr {afterSbr - afterCore} mps {bits.Original - _anchor - afterSbr}");
             }
 
             if (isPair && _tally is not null)

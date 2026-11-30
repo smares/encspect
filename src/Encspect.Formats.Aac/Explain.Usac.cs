@@ -48,4 +48,21 @@ internal static partial class Explain
     public const string UsacPreRollCount = "numPreRollFrames: how many access units follow the configuration.";
     public const string UsacPreRollUnit = "An access unit that precedes this one in the stream and that the decoder decodes, dropping its output, before this one.";
     public const string UsacPreRollUnitLength = "The pre-roll access unit's length in bytes (16 bits, and 16 more where they are all ones).";
+    public const string UsacLpdChannelStream = "lpd_channel_stream: a channel stream of the linear prediction domain core, which splits the frame into four quarters coded by ACELP (a speech codec) or by TCX (a transform of the LPC residual) and describes the LPC filters.";
+    public const string UsacAcelpCoreMode = "acelp_core_mode: the bit rate mode of the frame's ACELP frames, which sets how many bits the algebraic codebook indexes take.";
+    public const string UsacLpdMode = "lpd_mode: how the frame's four quarters are coded: each as an ACELP frame or as TCX over one, two or all four quarters. 26 combinations exist; 26 to 31 are reserved.";
+    public const string UsacBassPostfilter = "bpf_control_info: whether the bass postfilter, which reduces noise between the harmonics of low frequencies, is on for the frame.";
+    public const string UsacCoreModeLast = "core_mode_last: which core coded the previous frame of this channel; a frame after a frequency domain frame starts its LPC filters again and needs forward aliasing cancellation.";
+    public const string UsacAcelpFrame = "An ACELP frame of a quarter of the frame: its mean energy and, for each subframe, the adaptive codebook index, the long-term filter flag, the algebraic codebook indexes and the gain.";
+    public const string UsacTcxFrame = "A TCX frame over one, two or four quarters of the frame: its noise factor and global gain and an arithmetic-coded spectrum of the LPC residual.";
+    public const string UsacTcxNoiseFactor = "noise_factor: the level of the noise that fills the TCX spectrum's zeros.";
+    public const string UsacLpcData = "lpc_data: the LPC filters of the frame as quantizer indexes, absolute for the first and relative to another filter for the rest.";
+    public const string UsacShortFac = "short_fac_flag: whether the closing forward aliasing cancellation covers a short transform window (an eighth of the frame) or a long one.";
+    public const string UsacSbrElement = "The SBR data of a channel element of USAC (enhanced SBR): sbr_info and sbr_header where the frame sends them, then the frame's envelopes, noise floors and sinusoids, which follow the core data without a length.";
+    public const string UsacSbrInfoPresent = "sbrInfoPresent: whether the frame sends sbr_info, which sets the amplitude resolution, the crossover band, the preprocessing flag and the PVC mode; an independent frame always does.";
+    public const string UsacSbrHeaderPresent = "sbrHeaderPresent: whether the frame sends an sbr_header, the frequency range of SBR; an independent frame always does.";
+    public const string UsacSbrPreprocessing = "bs_sbr_preprocessing: whether the high band the transposer builds is preprocessed (its gains limited) before the envelope is applied.";
+    public const string UsacSbrPvcMode = "bs_pvc_mode: 0 codes the envelope as usual; 1 and 2 predict it from the low band by predictive vector coding, and 3 by a fixed predictor.";
+    public const string UsacSbrDefaultHeader = "bs_use_default_header: whether the SBR header takes the default values of the UsacConfig; if not, its own fields follow.";
+    public const string UsacMpsData = "Mps212Data: the frame of MPEG Surround 2-1-2: how many parameter sets it holds and where, and for each the level differences and correlations between the two channels (and their phase differences where the configuration says so), entropy coded, with smoothing and temporal shaping data.";
 }
