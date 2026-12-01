@@ -70,6 +70,7 @@ jobs:
 
       # Microsoft's samples of the fixtures of versions 1 and 2, floats at full scale, for scripts/fixtures/crosscheck_wma_pcm.py --microsoft (the decoder is the reference of the
       # decoder of versions 1 and 2, docs/design/wma-standard-decoding.md).
+      # The derived-windows-* files (a media object cut, short, lost or damaged, docs/development.md, "Damaged input") are in the list too: the analyzer's samples of them follow Microsoft's.
       - name: Write the decoded samples of the version 1 and 2 fixtures
         if: always()
         shell: bash
