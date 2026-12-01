@@ -47,7 +47,7 @@ internal static partial class CodingStatistics
         {
             usac = usac with
             {
-                PreRoll = statistics.Add(cover("Pre-Roll Access Units", $"{Count(tally.PreRollUnits, "access unit")} carry {Count(tally.PreRollFrames, "pre-roll access unit")}", Explain.StatPreRoll, Topics.PreRoll)),
+                PreRoll = statistics.Add(cover("Pre-Roll Access Units", $"{Count(tally.PreRollUnits, "access unit")} {(tally.PreRollUnits == 1 ? "carries" : "carry")} {Count(tally.PreRollFrames, "pre-roll access unit")}", Explain.StatPreRoll, Topics.PreRoll)),
             };
         }
 
