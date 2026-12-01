@@ -2830,7 +2830,7 @@
       {
         "severity": "Warning",
         "code": "aac.usac-preroll-unit-invalid",
-        "message": "3 raw data blocks hold an audio pre-roll element whose access unit breaks the syntax; the first at 0x269.",
+        "message": "3 access units hold an audio pre-roll element whose access unit breaks the syntax; the first at 0x269.",
         "offset": 617,
         "length": 13,
         "path": [

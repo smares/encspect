@@ -169,11 +169,6 @@ internal static class UsacMps
             bool coarse = bits.ReadBit();
             int stride = (int)bits.Read(2);
             int dataBands = ((bands - 1) / StrideTable[stride]) + 1;
-            if (dataBands <= 0)
-            {
-                return "a parameter set without bands";
-            }
-
             string? error = PairData(ref bits, type, dataBands, pair, coarse, (!(frameIndependent && i == 0)) || setIndex > 0);
             if (error is not null)
             {

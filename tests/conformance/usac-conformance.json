@@ -836,7 +836,17 @@
     "member": "referencesWav/Cct_2_c1_Cnf_0x1b.wav",
     "size": 3052580,
     "crc32": "20dacd01"
-   }
+   },
+   "findings": [
+    [
+     "aac.usac-dependent-without-context",
+     "is not independent but follows no unit that gives it"
+    ],
+    [
+     "aac.usac-extension-past-end",
+     "holds a payload longer than the bytes left in its access unit"
+    ]
+   ]
   },
   {
    "file": "Cct_2_c1_Flta_0x08.mp4",
@@ -2114,7 +2124,17 @@
    "file": "Lpd_1_c1_Bpf_6000.mp4",
    "member": "compressedMp4/Lpd_1_c1_Bpf_6000.mp4",
    "size": 196052,
-   "sha256": "d29109d4009807cc4d812ec9396eaf169fa095935585477adbbc11d4d5bf3e5f"
+   "sha256": "d29109d4009807cc4d812ec9396eaf169fa095935585477adbbc11d4d5bf3e5f",
+   "findings": [
+    [
+     "aac.usac-dependent-without-context",
+     "is not independent but follows no unit that gives it"
+    ],
+    [
+     "aac.usac-extension-past-end",
+     "holds a payload longer than the bytes left in its access unit"
+    ]
+   ]
   },
   {
    "file": "Lpd_1_c1_Lpc_0x1a.mp4",
@@ -2158,7 +2178,17 @@
     "member": "referencesWav/Lpd_2_c0_Ace_0x1b.wav",
     "size": 3676454,
     "crc32": "d6474de2"
-   }
+   },
+   "findings": [
+    [
+     "aac.usac-dependent-without-context",
+     "is not independent but follows no unit that gives it"
+    ],
+    [
+     "aac.usac-extension-past-end",
+     "holds a payload longer than the bytes left in its access unit"
+    ]
+   ]
   },
   {
    "file": "Lpd_2_c0_Avq_0x1b.mp4",
@@ -2191,7 +2221,17 @@
     "member": "referencesWav/Lpd_2_c0_Bpfs_0x1b.wav",
     "size": 4918538,
     "crc32": "8a24f3c1"
-   }
+   },
+   "findings": [
+    [
+     "aac.usac-dependent-without-context",
+     "is not independent but follows no unit that gives it"
+    ],
+    [
+     "aac.usac-extension-past-end",
+     "holds a payload longer than the bytes left in its access unit"
+    ]
+   ]
   },
   {
    "file": "Lpd_2_c0_Lpc_0x1b.mp4",
@@ -2202,7 +2242,17 @@
     "member": "referencesWav/Lpd_2_c0_Lpc_0x1b.wav",
     "size": 2070560,
     "crc32": "6db11c17"
-   }
+   },
+   "findings": [
+    [
+     "aac.usac-dependent-without-context",
+     "is not independent but follows no unit that gives it"
+    ],
+    [
+     "aac.usac-extension-past-end",
+     "holds a payload longer than the bytes left in its access unit"
+    ]
+   ]
   },
   {
    "file": "Lpd_2_c0_Lpd_0x1b.mp4",
@@ -2213,7 +2263,17 @@
     "member": "referencesWav/Lpd_2_c0_Lpd_0x1b.wav",
     "size": 3279038,
     "crc32": "d7a93df0"
-   }
+   },
+   "findings": [
+    [
+     "aac.usac-dependent-without-context",
+     "is not independent but follows no unit that gives it"
+    ],
+    [
+     "aac.usac-extension-past-end",
+     "holds a payload longer than the bytes left in its access unit"
+    ]
+   ]
   },
   {
    "file": "Lpd_2_c0_Tcx_0x1b.mp4",
@@ -2224,7 +2284,17 @@
     "member": "referencesWav/Lpd_2_c0_Tcx_0x1b.wav",
     "size": 3869990,
     "crc32": "2225ee6a"
-   }
+   },
+   "findings": [
+    [
+     "aac.usac-dependent-without-context",
+     "is not independent but follows no unit that gives it"
+    ],
+    [
+     "aac.usac-extension-past-end",
+     "holds a payload longer than the bytes left in its access unit"
+    ]
+   ]
   },
   {
    "file": "Lpd_2_c1_Ace_0x1a.mp4",
@@ -2753,7 +2823,17 @@
     "member": "referencesWav/eSbr_1_c3_Qma_0x03.wav",
     "size": 2160044,
     "crc32": "5639d2e9"
-   }
+   },
+   "findings": [
+    [
+     "aac.usac-dependent-without-context",
+     "is not independent but follows no unit that gives it"
+    ],
+    [
+     "aac.usac-extension-past-end",
+     "holds a payload longer than the bytes left in its access unit"
+    ]
+   ]
   },
   {
    "file": "eSbr_1_c3_Tes_0x03.mp4",

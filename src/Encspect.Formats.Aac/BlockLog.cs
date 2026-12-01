@@ -124,7 +124,8 @@ internal sealed class BlockLog
         {
             position = Store.AddWhole(data, start, limit);
             new BlockReader(setup, null).Nodes(data, start, limit, where, out BlockError? located);
-            BlockError error = located ?? result.Error!;
+            // The pass that locates the error starts without the state the unit follows (a dependent unit has none): where it finds another error than the reading did, the reading's stands.
+            BlockError error = located is not null && result.Error is { } read && located.Code != read.Code ? read : located ?? result.Error!;
             Node node = error.Node ?? unitNode();
             string element = error.Element ?? "access unit";
             long offset = node.Offset;
@@ -142,8 +143,8 @@ internal sealed class BlockLog
             long offset = node.Offset;
             string what = soft.Message;
             findings.Add(SeverityOf(soft.Code), soft.Code, node, count => count == 1
-                ? $"The raw data block at 0x{offset:X} holds {what}."
-                : $"{count} raw data blocks hold {what}; the first at 0x{offset:X}.");
+                ? $"The {(setup.IsUsac ? "access unit" : "raw data block")} at 0x{offset:X} holds {what}."
+                : $"{count} {(setup.IsUsac ? "access units hold" : "raw data blocks hold")} {what}; the first at 0x{offset:X}.");
         }
 
         Count++;

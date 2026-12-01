@@ -136,7 +136,7 @@ internal sealed partial class BlockReader
 
         // The coder's context and the SBR and MPEG Surround time-differential data come from the unit before; at the stream's start and after a gap there is none, so a dependent
         // unit cannot be read (decision 2 of docs/design/usac.md).
-        if (!nested && _usacFirstUnit && !_usacIndependent)
+        if (_tally is not null && !nested && _usacFirstUnit && !_usacIndependent)
         {
             throw new BlockError("aac.usac-dependent-without-context", "is not independent but follows no unit that gives it the arithmetic coder's context", null, toEnd: true) { Element = "access unit" };
         }

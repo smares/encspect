@@ -5,7 +5,7 @@ is read and nothing is kept. ISO's licence for the portal's electronic inserts a
 
     usac_conformance.py list                       the subset the rules below choose from the ZIP's member list, with the sizes
     usac_conformance.py manifest                   fetches each stream of the subset, once, and writes tests/conformance/usac-conformance.json (pins by SHA-256)
-    usac_conformance.py structure [--cli PATH] [--only PREFIX] [--seconds N]
+    usac_conformance.py structure [--cli PATH] [--only PREFIX] [--seconds N] [--record]
                                                    fetches each pinned stream, checks its SHA-256, analyzes it with the encspect CLI and checks the findings against the
                                                    manifest (none, or the ones it lists); the stream is deleted before the next is fetched
 
@@ -135,13 +135,21 @@ def manifest_command(found):
     MANIFEST.write_text(json.dumps(document, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
-def structure_command(found, cli, only, seconds):
+# The part of each finding's message that the manifest lists.
+FRAGMENTS = {
+    "aac.usac-extension-past-end": "holds a payload longer than the bytes left in its access unit",
+    "aac.usac-dependent-without-context": "is not independent but follows no unit that gives it",
+    "aac.usac-lpd-mode-reserved": "has a reserved lpd_mode",
+}
+
+
+def structure_command(found, cli, only, seconds, record=False):
     document = json.loads(MANIFEST.read_text(encoding="utf-8"))
     started = time.monotonic()
     problems = []
     checked = 0
     for entry in document["streams"]:
-        if only and not entry["file"].startswith(only):
+        if only and not entry["file"].startswith(tuple(only.split(","))):
             continue
         if seconds and time.monotonic() - started > seconds:
             print("time is up: the rest is not checked")
@@ -157,6 +165,10 @@ def structure_command(found, cli, only, seconds):
             report = json.loads(done.stdout)
             report = report[0] if isinstance(report, list) else report
         got = sorted((f["code"], f["message"]) for f in report.get("findings", []))
+        if record:
+            entry["findings"] = [[c, FRAGMENTS[c]] for c in sorted({c for c, _ in got})] if got else []
+            if not entry["findings"]:
+                entry.pop("findings")
         want = entry.get("findings", [])
         unexpected = [c for c, m in got if not any(c == w[0] and w[1] in m for w in want)]
         missing = [w for w in want if not any(c == w[0] and w[1] in m for c, m in got)]
@@ -164,6 +176,8 @@ def structure_command(found, cli, only, seconds):
             problems.append(f"{entry['file']}: unexpected {unexpected}, missing {missing}")
         checked += 1
         print(f"{entry['file']}: {'ok' if not (unexpected or missing) else 'differs'}")
+    if record:
+        MANIFEST.write_text(json.dumps(document, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"{checked} streams checked, {len(problems)} problems")
     for line in problems:
         print(line)
@@ -176,6 +190,7 @@ def main():
     parser.add_argument("--cli", default=str(ROOT / "src/Encspect.Cli/bin/Release/net10.0/encspect"))
     parser.add_argument("--only", default="")
     parser.add_argument("--seconds", type=float, default=0)
+    parser.add_argument("--record", action="store_true", help="write the findings the analysis gives into the manifest (for a stream whose findings are explained)")
     args = parser.parse_args()
     found = members()
     if args.command == "list":
@@ -183,7 +198,7 @@ def main():
     elif args.command == "manifest":
         manifest_command(found)
     else:
-        sys.exit(structure_command(found, args.cli, args.only, args.seconds))
+        sys.exit(structure_command(found, args.cli, args.only, args.seconds, args.record))
 
 
 if __name__ == "__main__":

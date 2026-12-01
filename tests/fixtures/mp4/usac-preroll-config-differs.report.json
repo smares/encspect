@@ -2596,7 +2596,7 @@
       {
         "severity": "Warning",
         "code": "aac.usac-preroll-config-differs",
-        "message": "3 raw data blocks hold an audio pre-roll element whose UsacConfig differs from the stream's; the first at 0x26A.",
+        "message": "3 access units hold an audio pre-roll element whose UsacConfig differs from the stream's; the first at 0x26A.",
         "offset": 618,
         "length": 6,
         "path": [
