@@ -66,6 +66,7 @@ public class DecoderSessionInvariantTests
         ["Windows Media Audio 2"] = "wma",
         ["Windows Media Audio Professional"] = "wma-pro",
         ["Windows Media Audio Lossless"] = "wma-lossless",
+        ["Windows Media Audio Voice"] = "wma-voice",
         ["MPEG-1 Layer I"] = "mpeg-audio",
         ["MPEG-1 Layer II"] = "mpeg-audio",
         ["MPEG-1 Layer III"] = "mpeg-audio",
@@ -99,11 +100,20 @@ public class DecoderSessionInvariantTests
     // Excluded files with streams of both kinds: some have a session, the others have a header the decoder refuses.
     private static readonly HashSet<string> Mixed = new(StringComparer.Ordinal) { "ogg/opus-head-invalid.opus" };
 
+    private const string VoiceRefused = "a configuration the Voice description refuses (as FFmpeg does), so the stream is described by the container's figures and not decoded";
+
     private static readonly Dictionary<string, string> Excluded = new(StringComparer.Ordinal)
     {
         ["mp4/cenc-eac3.m4a"] = "the samples are encrypted, so the container hands over no E-AC-3 frame",
         ["mp4/ffmpeg-cenc-eac3.mp4"] = "the samples are encrypted, so the container hands over no E-AC-3 frame",
         ["ac3/reduced-rate.eac3"] = "E-AC-3 at a reduced sample rate (fscod2) has a bit allocation A/52 does not specify, so it is not decoded",
+        ["asf/voice-config-align.asf"] = VoiceRefused,
+        ["asf/voice-config-denoise.asf"] = VoiceRefused,
+        ["asf/voice-config-extra.asf"] = VoiceRefused,
+        ["asf/voice-config-rate-low.asf"] = VoiceRefused,
+        ["asf/voice-config-rate.asf"] = VoiceRefused,
+        ["asf/voice-config-size.asf"] = VoiceRefused,
+        ["asf/voice-config-table.asf"] = VoiceRefused,
         ["wav/built-alaw-16-bits.wav"] = CompandedWidth,
         ["wav/built-format-14-bytes-alaw.wav"] = CompandedWidth,
         ["wav/built-block-align-mismatch.wav"] = NotDescribable,

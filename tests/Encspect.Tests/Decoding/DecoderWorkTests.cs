@@ -214,6 +214,7 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
         _ when name.StartsWith("ac3", StringComparison.Ordinal) => new Ac3Decoder(),
         _ when name.StartsWith("eac3", StringComparison.Ordinal) => new Eac3Decoder(),
         _ when name.StartsWith("aac", StringComparison.Ordinal) => new Encspect.Formats.Aac.Decoding.AacDecoder(),
+        _ when name.StartsWith("wma-voice", StringComparison.Ordinal) => new Encspect.Formats.Wma.Decoding.WmaVoiceDecoder(),
         _ when name.StartsWith("wma-lossless", StringComparison.Ordinal) => new Encspect.Formats.Wma.Decoding.Lossless.WmaLosslessDecoder(),
         _ when name.StartsWith("wma-pro", StringComparison.Ordinal) => new Encspect.Formats.Wma.Decoding.WmaProDecoder(),
         _ when name.StartsWith("wma", StringComparison.Ordinal) => new Encspect.Formats.Wma.Decoding.WmaStandardDecoder(),
@@ -485,7 +486,7 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
             Add("aac-" + label, () => new Case("aac-" + label, AacCases.Repeated(file)));
         }
 
-        // ER AAC LC, LTP and LD: the hand-built MP4 files that code every tool (virtual codebooks, RVLC with escapes, reordered spectral data, in pairs with a common window and in
+        // ER AAC LC, LTP and LD, and AAC LC, LTP and HE-AAC with frames of 960 samples: the hand-built MP4 files that code every tool (virtual codebooks, RVLC with escapes, reordered spectral data, in pairs with a common window and in
         // mono, long-term prediction with ltp_lag_update), whose access units are repeated in one track.
         foreach ((string label, string file) in new[]
         {
@@ -496,6 +497,11 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
             ("eld", "eld.m4a"),
             ("eld-sbr-stereo", "eld-sbr-stereo.m4a"),
             ("eld-sbr-480", "eld-sbr-mono-480.m4a"),
+            ("lc-960-pair", "lc-960-pair.m4a"),
+            ("ltp-960", "ltp-960.m4a"),
+            ("sbr-960", "sbr-960-stereo.m4a"),
+            ("ps-960", "ps-960.m4a"),
+            ("er-ltp-960-pair-all-tools", "er-ltp-960-pair-all-tools.m4a"),
         })
         {
             Add("aac-" + label, () => new Case("aac-" + label, AacCases.RepeatedMp4(file)));
@@ -516,6 +522,18 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
         })
         {
             Add("wma-" + label, () => new Case("wma-" + label, WmaCases.Repeated(file)));
+        }
+
+        // WMA Voice: Microsoft's encoder at 4, 5 and 8 kbit/s (8 kHz, the window pulses and the pulse sets of the low rates, 10 LSPs) and 16 kbit/s (16 kHz, 16 LSPs), the speech and the tones.
+        foreach ((string label, string file) in new[]
+        {
+            ("4k-speech", "external-windows-wmavoice-cbr-mono-8k-4-speech.wma"),
+            ("5k-tones", "external-windows-wmavoice-cbr-mono-8k-5.wma"),
+            ("8k-speech", "external-windows-wmavoice-cbr-mono-8k-8-speech.wma"),
+            ("16k-speech", "external-windows-wmavoice-cbr-mono-16k-16-speech.wma"),
+        })
+        {
+            Add("wma-voice-" + label, () => new Case("wma-voice-" + label, WmaCases.Repeated(file)));
         }
 
         // WMA Lossless: Microsoft's encoder, stereo at 16 and 24 bits and 5.1 at 24 bits, each file's media objects repeated in one stream.
@@ -1471,7 +1489,7 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
     {
         public static byte[] Repeated(string fixture, long target = Target)
         {
-            int tag = fixture.Contains("wmav1", StringComparison.Ordinal) ? 0x0160 : fixture.Contains("wma10pro", StringComparison.Ordinal) ? 0x0162 : fixture.Contains("wma92lossless", StringComparison.Ordinal) ? 0x0163 : 0x0161;
+            int tag = fixture.Contains("wmav1", StringComparison.Ordinal) ? 0x0160 : fixture.Contains("wma10pro", StringComparison.Ordinal) ? 0x0162 : fixture.Contains("wma92lossless", StringComparison.Ordinal) ? 0x0163 : fixture.Contains("wmavoice", StringComparison.Ordinal) ? 0x000A : 0x0161;
             string path = "asf/" + fixture;
             long perCopy = Math.Max(1, Units(MemoryTests.FileOfCycles(path, tag, 64)) / 64);
             int packets = (int)Math.Clamp(target / perCopy, 128, 1 << 20);
@@ -1483,10 +1501,11 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
             var counting = new CountingDecoder(new Encspect.Formats.Wma.Decoding.WmaStandardDecoder());
             var counting2 = new CountingDecoder(new Encspect.Formats.Wma.Decoding.WmaProDecoder());
             var counting3 = new CountingDecoder(new Encspect.Formats.Wma.Decoding.Lossless.WmaLosslessDecoder());
-            var analyzer = new Analyzer(DefaultParsers.Tags, DefaultParsers.Formats, DefaultParsers.Codecs, [counting, counting2, counting3]);
+            var counting4 = new CountingDecoder(new Encspect.Formats.Wma.Decoding.WmaVoiceDecoder());
+            var analyzer = new Analyzer(DefaultParsers.Tags, DefaultParsers.Formats, DefaultParsers.Codecs, [counting, counting2, counting3, counting4]);
             using var stream = new MemoryStream(file, writable: false);
             analyzer.Analyze("probe.wma", stream, new AnalysisOptions { Decoding = new DecodeOptions { MaxWork = long.MaxValue, Output = _ => new NullSink() } });
-            return counting.Units + counting2.Units + counting3.Units;
+            return counting.Units + counting2.Units + counting3.Units + counting4.Units;
         }
     }
 

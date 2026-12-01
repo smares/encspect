@@ -35,7 +35,7 @@ internal static class VoiceReport
             Topic = Topics.WmaVoice,
         };
 
-        void Add(string name, NodeValue value, string description) => node.Add(name, container.Offset, container.Length, value, description);
+        void Add(string name, NodeValue value, string description, string? topic = null) => node.Add(name, container.Offset, container.Length, value, description, topic);
 
         Add("Packets", NodeValue.Integer(t.Packets), VoiceExplain.StatPackets);
         Add("Superframes", NodeValue.Integer(t.Superframes), VoiceExplain.StatSuperframes);
@@ -97,8 +97,14 @@ internal static class VoiceReport
         Add("LSPs per Frame", NodeValue.Integer(p.LspCount), VoiceExplain.StatLspsPerFrame);
         Add("Superframes with Residual LSPs", Share(t.WithResidualLsps, t.Superframes, "superframe", "superframes"), VoiceExplain.StatResidualLsps);
         Add("Superframes with Additional Data", NodeValue.Integer(t.WithAdditionalData), VoiceExplain.StatAdditionalData);
-        Add("Uses Postfilter", NodeValue.Boolean(p.HasPostfilter), VoiceExplain.StatPostfilter);
+        Add("Uses Postfilter", NodeValue.Boolean(p.HasPostfilter), VoiceExplain.StatPostfilter, Topics.WmaVoiceSynthesis);
         Add("Pitch Range", $"{p.MinPitch} to {p.MaxPitch - 1} samples", VoiceExplain.StatPitchRange);
+
+        if (t.LongestPitch > 0)
+        {
+            Add("Shortest Pitch", NodeValue.Integer(t.ShortestPitch, "samples"), VoiceExplain.StatShortestPitch, Topics.WmaVoiceSynthesis);
+            Add("Longest Pitch", NodeValue.Integer(t.LongestPitch, "samples"), VoiceExplain.StatLongestPitch, Topics.WmaVoiceSynthesis);
+        }
 
         if (t.IgnoredBits > 0)
         {
@@ -203,7 +209,39 @@ internal static class VoiceReport
             Concept = GraphConcept.BitDistribution,
             Quantity = "Bitrate",
         };
-        return [perSuperframe, perSecond];
+        Series? pitch = PitchOf(stream, offsets, statistics);
+        return pitch is null ? [perSuperframe, perSecond] : [perSuperframe, perSecond, pitch];
+    }
+
+    // The pitch of each frame that sends one (types 2 to 16: the pitch of the frame, or of its last block), at its superframe's offset; the three frames of a superframe share the x.
+    private static Series? PitchOf(VoiceStream stream, double[] offsets, Node statistics)
+    {
+        if (statistics.Children.FirstOrDefault(c => c.Name == "Longest Pitch") is not { } anchor)
+        {
+            return null;
+        }
+
+        var x = new List<double>();
+        var y = new List<double>();
+        for (int i = 0; i < stream.Superframes; i++)
+        {
+            VoiceSuperframe sf = stream.SuperframeRecords[i];
+            if (sf.Outcome != VoiceOutcome.Read)
+            {
+                continue;
+            }
+
+            for (int f = 0; f < sf.Frames; f++)
+            {
+                if (sf[f].Pitch > 0)
+                {
+                    x.Add(offsets[i]);
+                    y.Add(sf[f].Pitch);
+                }
+            }
+        }
+
+        return x.Count == 0 ? null : new Series("Pitch", "samples", SeriesAxis.FrameOffset, x.ToArray(), y.ToArray(), anchor) { Description = VoiceExplain.PitchSeries, Quantity = "Pitch" };
     }
 
     private static readonly Category[] FrameTypeCategories = [.. Enumerable.Range(0, VoiceParameters.FrameTypes)

@@ -26,6 +26,11 @@ internal static class Tables
 
     public static readonly float[][] ShortRise = [SineRise(128), KbdRise(128, 6)];
 
+    // The same for frames of 960 samples: windows of 1,920 and 240 samples (4.6.11.3.2, N = 1920 and 240), whose Kaiser-Bessel derived shapes take alpha 4 and 6 as those of 2,048 and 256.
+    public static readonly float[][] LongRise960 = [SineRise(960), KbdRise(960, 4)];
+
+    public static readonly float[][] ShortRise120 = [SineRise(120), KbdRise(120, 6)];
+
     // The LTP coefficients of ltp_coef 0 to 7 (Table 4.152).
     public static readonly float[] LtpCoefficients = [0.570829f, 0.696616f, 0.813004f, 0.911304f, 0.984900f, 1.067894f, 1.194601f, 1.369533f];
 

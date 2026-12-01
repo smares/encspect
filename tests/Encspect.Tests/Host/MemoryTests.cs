@@ -1096,6 +1096,49 @@ public sealed class MemoryTests(ITestOutputHelper output) : MemoryTestBase(outpu
         Assert.True(heldPerFrame < DecodingFrameBound, $"Decoding held {heldPerFrame:F2} more bytes per further frame at the last frame than the analysis ends with. {RuntimeSettings()}");
     }
 
+    // The decoding of a Windows Media Audio Voice file holds one superframe's values, the excitation history and the postfilter's memories, so what it holds does not grow with the superframes.
+    // The superframes of a repeated media object of Microsoft's encoder (480 samples each); a first pass counts the blocks the decoder writes.
+    [Fact]
+    public void DecodingManyVoiceSuperframesHoldsNothingPerSuperframe()
+    {
+        const int fewer = 2_000;
+        const int packets = 8_000;
+        byte[] Packets(int count) => FileOfCycles("asf/external-windows-wmavoice-cbr-mono-8k-5.wma", 0x000A, count);
+
+        int Superframes(int count)
+        {
+            var counter = new CountingSink();
+            Report report = Analyzer.CreateDefault().Analyze("count.wma", new MemoryStream(Packets(count)), new AnalysisOptions { Decoding = new DecodeOptions { Output = _ => counter } });
+            Assert.Equal(counter.Samples, report.Streams.Single().Verification!.DecodedSamples);
+            Assert.Equal(0, counter.Samples % 480);
+            return (int)(counter.Samples / 480);
+        }
+
+        Analyzer.CreateDefault().Analyze("warm-up", new MemoryStream(Packets(500)), new AnalysisOptions { Decoding = new DecodeOptions { Output = _ => new DecoderWorkTests.NullSink() } });
+
+        int fewerSuperframes = Superframes(fewer);
+        int superframes = Superframes(packets);
+        (long fewerHeld, long fewerKept) = LastFrameReading("frames.wma", Packets(fewer), fewerSuperframes, 480);
+        (long held, long kept) = LastFrameReading("frames.wma", Packets(packets), superframes, 480);
+        (_, long plainKept) = LastFrameReading("frames.wma", Packets(packets), superframes, 480, isDecoding: false);
+
+        double heldPerSuperframe = (held - fewerHeld) / (double)(superframes - fewerSuperframes);
+        Output.WriteLine($"{kept} bytes kept with decoding and {plainKept} without; held above the end state at the last superframe: {fewerHeld} at {fewerSuperframes} superframes and {held} at {superframes} ({Hundredths(heldPerSuperframe)} per further superframe)");
+        Assert.True(kept < plainKept + 1_000_000, $"Decoding made the report keep {(kept - plainKept) / (double)superframes:F2} bytes more per superframe.");
+        Assert.True(heldPerSuperframe < DecodingFrameBound, $"Decoding held {heldPerSuperframe:F2} more bytes per further superframe at the last superframe than the analysis ends with. {RuntimeSettings()}");
+    }
+
+    private sealed class CountingSink : IPcmSink
+    {
+        public long Samples { get; private set; }
+
+        public void Write(PcmBlock block) => Samples += block.Length;
+
+        public void End(long samples)
+        {
+        }
+    }
+
     // The same reading for ALAC, whose frames are one sample each here (the walk lends one frame's buffers and the decoder keeps nothing per frame).
     [Fact]
     public void DecodingManyAlacFramesHoldsNothingPerFrame()
@@ -2158,6 +2201,9 @@ public sealed class MemoryTests(ITestOutputHelper output) : MemoryTestBase(outpu
     [InlineData("er-ld-512-pair-all-tools.m4a", 512)]
     [InlineData("eld-sbr-stereo.m4a", 1024)]
     [InlineData("eld-sbr-mono-480.m4a", 960)]
+    [InlineData("er-ltp-960-pair-all-tools.m4a", 960)]
+    [InlineData("sbr-960-stereo.m4a", 1920)]
+    [InlineData("ps-960.m4a", 1920)]
     public void DecodingManyErAacFramesHoldsNothingPerFrame(string name, int frameSamples)
     {
         byte[] source = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mp4", name));

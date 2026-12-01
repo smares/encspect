@@ -1,0 +1,198 @@
+{
+ "description": "HE-AAC v2 with frames of 960 samples: a mono core at 22050 Hz with SBR and a parametric stereo extension in 20 bands and 2 envelopes of 30 QMF slots, with the phase differences, upmixed to stereo at 44100 Hz.",
+ "length": 2960,
+ "format": "MP4",
+ "boxes": [
+  [
+   "ftyp",
+   0,
+   28
+  ],
+  [
+   "moov",
+   28,
+   633
+  ],
+  [
+   "moov/mvhd",
+   36,
+   108
+  ],
+  [
+   "moov/trak",
+   144,
+   517
+  ],
+  [
+   "moov/trak/tkhd",
+   152,
+   92
+  ],
+  [
+   "moov/trak/mdia",
+   244,
+   417
+  ],
+  [
+   "moov/trak/mdia/mdhd",
+   252,
+   32
+  ],
+  [
+   "moov/trak/mdia/hdlr",
+   284,
+   45
+  ],
+  [
+   "moov/trak/mdia/minf",
+   329,
+   332
+  ],
+  [
+   "moov/trak/mdia/minf/smhd",
+   337,
+   16
+  ],
+  [
+   "moov/trak/mdia/minf/dinf",
+   353,
+   36
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref",
+   361,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref/url ",
+   377,
+   12
+  ],
+  [
+   "moov/trak/mdia/minf/stbl",
+   389,
+   272
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd",
+   397,
+   108
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a",
+   413,
+   92
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a/esds",
+   449,
+   56
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stts",
+   505,
+   24
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsc",
+   529,
+   40
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsz",
+   569,
+   68
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stco",
+   637,
+   24
+  ],
+  [
+   "mdat",
+   661,
+   2299
+  ]
+ ],
+ "streams": [
+  {
+   "codec": "HE-AAC v2",
+   "sample_rate": 44100,
+   "channels": 2,
+   "channel_mode": "Parametric stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 23040,
+   "is_vbr": true
+  }
+ ],
+ "units": [
+  [
+   669,
+   193
+  ],
+  [
+   862,
+   190
+  ],
+  [
+   1052,
+   190
+  ],
+  [
+   1242,
+   192
+  ],
+  [
+   1434,
+   195
+  ],
+  [
+   1629,
+   189
+  ],
+  [
+   1818,
+   191
+  ],
+  [
+   2009,
+   190
+  ],
+  [
+   2199,
+   193
+  ],
+  [
+   2392,
+   188
+  ],
+  [
+   2580,
+   189
+  ],
+  [
+   2769,
+   191
+  ]
+ ],
+ "fields": {
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/Audio Object Type": "2 (AAC LC)",
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/Sync Extension/HasSbr": "true",
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/Frame Length": "960 samples",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/SBR/Parametric Stereo": "12 access units (100.0%)"
+ },
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": false,
+  "mp4box": true,
+  "decode": true,
+  "faad": null,
+  "skip": {
+   "ffprobe": "ffmpeg decodes the core of HE-AAC v2 with frames of 960 samples only: it lists 22050 Hz and one channel.",
+   "decode": "ffmpeg's decoder does not decode SBR over frames of 960 samples; libxaac's does and agrees (crosscheck_aac_pcm.py --libxaac)."
+  }
+ }
+}

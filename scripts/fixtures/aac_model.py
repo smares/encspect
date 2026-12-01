@@ -484,7 +484,7 @@ def sbr_fixvar_data(w, counts, channels):
     w.put(0, 1)                                      # bs_extended_data
 
 
-def sbr_data(w, counts, pair=False, coupled=False, ps=False, grid="FIXFIX", data_extra=False, time_env=False, time_noise=False, harmonic=False,
+def sbr_data(w, counts, pair=False, coupled=False, ps=False, grid="FIXFIX", env_start=40, data_extra=False, time_env=False, time_noise=False, harmonic=False,
              extension=False):
     """sbr_single_channel_element or sbr_channel_pair_element (4.4.2), then the extended data, here a parametric stereo extension of a
     PS header that enables nothing and no envelopes, so a decoder upmixes the mono core plainly. The options are the optional tools a
@@ -499,7 +499,7 @@ def sbr_data(w, counts, pair=False, coupled=False, ps=False, grid="FIXFIX", data
         sbr_grid(w, grid)
         w.put(1 if time_env else 0, 1).put(1 if time_noise else 0, 1)   # bs_df_env, bs_df_noise
         w.put(0, 2 * n_q)                            # bs_invf_mode
-        sbr_envelope(w, counts, 40, False, coarse, time_env)
+        sbr_envelope(w, counts, env_start, False, coarse, time_env)
         sbr_noise(w, counts, 10, False, time_noise)
         sbr_harmonics(w, counts, harmonic)
     elif coupled:
@@ -511,7 +511,7 @@ def sbr_data(w, counts, pair=False, coupled=False, ps=False, grid="FIXFIX", data
         w.put(1 if time_env else 0, 1).put(1 if time_noise else 0, 1)   # sbr_dtdf of the first channel
         w.put(0, 2)                                  # and of the second
         w.put(0, 2 * n_q)
-        sbr_envelope(w, counts, 40, False, coarse, time_env)
+        sbr_envelope(w, counts, env_start, False, coarse, time_env)
         sbr_noise(w, counts, 10, False, time_noise)
         sbr_envelope(w, counts, 12, True, coarse)
         sbr_noise(w, counts, 6, True)
@@ -527,8 +527,8 @@ def sbr_data(w, counts, pair=False, coupled=False, ps=False, grid="FIXFIX", data
         w.put(1 if time_env else 0, 1).put(1 if time_noise else 0, 1)
         w.put(0, 2)
         w.put(0, 4 * n_q)
-        sbr_envelope(w, counts, 40, False, coarse, time_env)
-        sbr_envelope(w, counts, 40, False, coarse)
+        sbr_envelope(w, counts, env_start, False, coarse, time_env)
+        sbr_envelope(w, counts, env_start, False, coarse)
         sbr_noise(w, counts, 10, False, time_noise)
         sbr_noise(w, counts, 10, False)
         sbr_harmonics(w, counts, harmonic)
