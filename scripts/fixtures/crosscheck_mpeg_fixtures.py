@@ -1154,6 +1154,8 @@ M3E_VBR_NAMED = ("Lame (old) or m3e", "EncSpot's guess for M3E's frames is old L
 ACM_NAMED = ("FhG (ACM or producer pro)", "EncSpot names the Fraunhofer ACM codec's frames, which the analyzer's Fraunhofer rule leaves unnamed for MPEG-2, where "
              "scfsi, the habit its rule excludes, does not exist")
 ENCSPOT_ENCODER_DIFFERENCES = {
+    "derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length": ("FhG (fastenc, low quality mode)", "EncSpot guesses from the habits of the frames; the analyzer names an encoder here only from "
+                                                                     "the mp3PRO signature, which is no longer in the ancillary data of every frame (frame 300's is cut to one byte), so it names none"),
     "external-lame320w-cbr": ("Gogo (before 3.0)", PRE_380_CBR),
     "external-lame334w-cbr": ("Gogo (before 3.0)", PRE_380_CBR),
     "external-lame357w-cbr": ("Gogo (before 3.0)", PRE_380_CBR),
