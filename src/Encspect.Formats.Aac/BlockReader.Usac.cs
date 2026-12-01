@@ -22,6 +22,10 @@ internal sealed partial class BlockReader
     private byte[]? _prerollConfig;
     private bool _prerollSwitch;
 
+    // Set where an audio pre-roll element carries a UsacConfig that is read but cannot be walked (no element, or more channel streams than the walk takes): libxaac rebuilds the decoder
+    // with it, so this unit and every one after it would be read with the wrong syntax, and none is read.
+    private bool _usacUnreadable;
+
     private int _usacPairMask = -1;
 
     // Per channel stream of the stream: the arithmetic coder's context (it crosses access units and the two cores).
@@ -92,6 +96,12 @@ internal sealed partial class BlockReader
         {
             AacBits scan = bits;
             UsacPreRollScan(ref scan);
+        }
+
+        if (_usacUnreadable)
+        {
+            CountDamaged();
+            return new BlockResult(false, bits.Original, Packed(), _hasSbr, _hasPs, UnreadableConfiguration());
         }
 
         UsacSetup usac = _setup.Usac!;

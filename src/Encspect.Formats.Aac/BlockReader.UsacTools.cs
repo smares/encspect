@@ -629,6 +629,9 @@ internal sealed partial class BlockReader
         }
     }
 
+    private static BlockError UnreadableConfiguration() =>
+        new("aac.usac-units-not-read", "holds an audio pre-roll element whose UsacConfig the walk cannot read (it lists no element, or more channel streams than the walk takes), and the decoder is rebuilt with it, so this unit and those after it are not read", null, toEnd: true) { Element = "access unit" };
+
     // A channel stream's first spectrum after a gap needs the coder's context of the unit before it, unless the unit resets it.
     private void UsacContext(int channel, bool reset)
     {
@@ -727,6 +730,7 @@ internal sealed partial class BlockReader
 
         if (next is null)
         {
+            _usacUnreadable = true;
             return;
         }
 

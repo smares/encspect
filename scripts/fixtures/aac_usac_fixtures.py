@@ -227,6 +227,10 @@ def cases():
                                       "and whose middle unit carries none.", pre,
                                       [preroll_unit(inner, [(None, silent)]), bits_unit([(1, 1), (0, 1)], PLAIN_ZEROS), preroll_unit(inner, [(None, silent)])], [], 1, 1024)
     nf = config([("EXT", 3), ("SCE", True)], asc=False)
+    wide = config([("CPE", False)] * 33, channels=2, asc=False)
+    out["usac-preroll-config-unreadable"] = ("xHE-AAC whose audio pre-roll element carries a UsacConfig of 33 channel pair elements, which the walk reads and cannot walk (66 channel streams): libxaac rebuilds the decoder "
+                                             "with it, so the unit and those after it are not read.", pre, [preroll_unit(wide, []) for _ in range(3)],
+                                             [("aac.usac-units-not-read", "whose UsacConfig the walk cannot read"), ("aac.usac-preroll-config-differs", "whose UsacConfig differs from the one the stream is read with")], 1, 1024)
     out["usac-preroll-config-changes"] = ("xHE-AAC whose third access unit carries an audio pre-roll element with a UsacConfig of other settings (noise filling) than the first's: the decoder is rebuilt "
                                           "with it there, and the unit and those after it are read with noise filling.", pre,
                                           [preroll_unit(inner, []), bits_unit([(1, 1), (0, 1)], PLAIN_ZEROS), preroll_unit(nf, [], zeros=24), bits_unit([(1, 1), (0, 1)], PLAIN_ZEROS + 8)],
@@ -333,7 +337,7 @@ def fixtures():
         code = name.replace("usac-", "aac.usac-")
         out.append(("mp4",) + fixture(name, description, cfg, units, (code, text), channels, frame, lost=3))
     for name, (description, cfg, units, finding, channels, frame) in cases().items():
-        lost = {"usac-starts-dependent": 1, "usac-sbr-envelope-borders": 3, "usac-max-sfb-invalid": 3, "usac-lpd-mode-reserved": 3, "usac-extension-past-end": 3, "usac-preroll-invalid": 3}.get(name, 0)
+        lost = {"usac-starts-dependent": 1, "usac-preroll-config-unreadable": 3, "usac-sbr-envelope-borders": 3, "usac-max-sfb-invalid": 3, "usac-lpd-mode-reserved": 3, "usac-extension-past-end": 3, "usac-preroll-invalid": 3}.get(name, 0)
         out.append(("mp4",) + fixture(name, description, cfg, units, finding, channels, frame, lost=lost))
     return out
 
