@@ -829,7 +829,7 @@ def main_data_findings(path, packets, rows):
     that starts before the stream, inside the previous frame's (overlap) or runs past the end of its
     own frame (overflow), as BladeEnc 0.80 and 0.81 write it; and main_data_begin beyond the decoder
     buffer, which holds one frame at bitrate_index 14 at the stream's sample rate, as LAME writes it
-    at high bitrates since 3.81. main_data_begin and part2_3_length are read here, since minimp3
+    at high bitrates (releases 3.20 to 4.0 in the test files). main_data_begin and part2_3_length are read here, since minimp3
     rejects the side information of some of those frames. The frames lie back to back: ffprobe lists
     each but a Xing or Info frame, which minimp3 lists and which takes its place in the reservoir
     without main data; a truncated last frame cannot overflow."""

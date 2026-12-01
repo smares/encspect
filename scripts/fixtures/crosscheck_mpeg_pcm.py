@@ -136,8 +136,9 @@ EXPLAINED = {
                    "the second channel's first granule from the previous values and reads 6 bits of them instead of 41, so its Huffman data start 35 bits earlier than the specification places them"
     },
     "reservoir-across-gap.mp3": {
-        "ffmpeg": "after the 40 bytes of junk (less than a frame) the analyzer withholds 1,056 samples and decodes the frames whose main data reach back across the junk, as minimp3 does; "
-                  "FFmpeg's output differs from theirs in positions that both output (largest 11.4 of full scale, RMS 0.97 against the analyzer); the cause is not established"
+        "ffmpeg": "after the 40 bytes of junk (less than a frame) the analyzer withholds 1,056 samples and decodes the frames whose main data reach back across the junk from the bytes before it; "
+                  "minimp3 and libmad (madplay 0.15.2b: \"lost synchronization\") empty the reservoir there and output nothing for those two frames, and agree with the analyzer exactly from the next one on; "
+                  "FFmpeg keeps the reservoir and outputs those frames, and differs from the analyzer in positions that both output (largest 11.4 of full scale, positions 5,824 to 7,356); the cause is not established"
     },
 }
 
