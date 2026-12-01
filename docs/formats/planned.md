@@ -96,7 +96,7 @@ Later milestones, in this order.
   - ATRAC, ATRAC3 and ATRAC3plus (`.oma`/`.aa3`, `.at3`, and ATRAC in WAV), with fixtures from Sony's command-line at3tool (the PSP and PS3 builds Rarewares keeps);
   - RealAudio: the RealMedia container with Cook, RealAudio 14.4 and 28.8, and RealAudio Lossless;
   - ACELP.net, Sipro Lab Telecom's speech codec (format tag 0x0130; RealAudio's `sipr`, which FFmpeg 6.1.1 names "RealAudio SIPR / ACELP.NET" and decodes from Windows Media Encoder's files), as one codec parser for ASF, WAV and RealMedia (the lead, 2026-11-27): today only its header is shown (`asf.codec-not-analyzed`); the private sample kit holds Windows Media Encoder 9's four modes (5, 6.5, 8.5 and 16 kbit/s) and Windows Media Encoder 7.1's 6.5 kbit/s profile;
-  - TwinVQ (`.vqf`);
+  - TwinVQ (`.vqf`), with fixtures from NTT's encoder and, as a second encoder, Yamaha's SoundVQ 2.60b9 (Rarewares), whose terms are not stated, so it is run by hand and its output is not committed unless they allow it;
   - QDesign Music, in QuickTime;
   - Nellymoser, in FLV.
 - **Scope:** header and frame level.
@@ -184,6 +184,16 @@ The details of the plan's items after 0.5 that are not formats and have no desig
 - **Windows' own navigation tree:** the shell's `INameSpaceTreeControl` (This PC, Network, Libraries, OneDrive, the Recycle Bin), hosted in the left pane through Avalonia's `NativeControlHost`, with Encspect's own tree on the other platforms. An item without a file system path is browsed, not analyzed; the control's theme follows the system's.
 - **File-type icons in the file list,** from the system: the Windows shell's, macOS's workspace icons and the freedesktop icon theme on Linux.
 - **The Windows 11 look:** the Mica or acrylic window backdrop (Avalonia's transparency levels) and controls styled like WinUI's, and macOS's vibrancy where the platform offers it. Whether a managed theme library may be used for the controls is the lead's decision when the item starts.
+
+### Encoders that write mixed blocks
+
+- **What:** encodes from MPEG audio encoders that write Layer III mixed blocks (ISO/IEC 11172-3 2.4.2.7, `mixed_block_flag`), which no encoder Encspect has run writes; its mixed-block fixtures are hand-built today.
+- **Encoders:**
+  - Uzura3 0.4a and Uzura1 (2002, Rarewares): open-source Fortran MP3 and MP1 encoders that build on Linux with gfortran; reported to write mixed blocks, which their encodes confirm or not when the item starts.
+  - OxideAV's MP3 encoder (github.com/OxideAV/oxideav-mp3, Rust, MIT): its README says the start and stop granules around short blocks carry the mixed-block flag and that a forced-mixed mode exists at every rate, and that decoders differ on mixed blocks at the MPEG-2 and 2.5 rates. It has encoder examples, no command-line tool.
+  - mp2enc 0.10 (Rarewares), an open-source MP2 encoder.
+- **Checks:** the encodes cross-checked against FFmpeg, mpg123, libmad and minimp3 as the other encoders' are, with the differences explained; the encoders named where their traits allow it.
+- **Fixtures:** their licenses allow committing the output.
 
 ### A shorter development page
 
