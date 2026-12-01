@@ -775,6 +775,7 @@ internal sealed partial class BlockReader
         {
             _tally.PreRollUnits++;
             _tally.PreRollFrames += units;
+            _unitPreRollUnits = units;
             _recorder?.UsacUnit(_usacIndependent, true);
         }
 

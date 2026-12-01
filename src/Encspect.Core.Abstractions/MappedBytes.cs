@@ -113,6 +113,7 @@ public sealed class MappedBytes
         IsCut = isCut;
         FailsChecksum = failsChecksum;
         IsSyncSample = other.IsSyncSample;
+        RollDistance = other.RollDistance;
     }
 
     private MappedBytes(ReadOnlyMemory<byte> data, long fileStart, long fileEnd)
@@ -157,6 +158,12 @@ public sealed class MappedBytes
     // not carried by Slice.
     public bool? IsSyncSample { get; init; }
 
+    // For a packet a container hands to a codec parser: the roll distance the container gives its sample, the number of samples (packets) a decoder must decode before it to have the
+    // state it needs, as a negative number (an MP4 sample's roll_distance in the audio pre-roll group `prol`, ISO/IEC 14496-12 10.3; 0 for a sample of a track that has such a group and
+    // lies in none of it). Null where the container says nothing: a track with no such group states no roll distances. A codec whose units carry pre-roll units of their own (USAC's
+    // AudioPreRoll) compares the two and reports a sample whose distance is not the number of its pre-roll units. Like IsCut it describes a packet and is not carried by Slice.
+    public int? RollDistance { get; init; }
+
     // For a packet a container hands to a codec parser: a byte of the packet lies on an Ogg page whose CRC fails, or inside a Matroska element whose CRC-32 fails (a
     // Cluster, or the Segment), so the container's own check fails over it; a check that covers several packets marks every one. The codec parser passes it on as
     // CodedFrame.FailsChecksum, which keeps the unit's output out of the measurements (docs/design/damaged-units.md, decision 2). It is not a finding of the codec's:
@@ -190,7 +197,7 @@ public sealed class MappedBytes
     public MappedBytes AsChecksumFailed() => FailsChecksum ? this : new MappedBytes(this, IsCut, true);
 
     // Reads the ranges, in file order, into one buffer: a packet put together from its pages.
-    public static MappedBytes Read(ByteReader reader, IReadOnlyList<ByteRange> ranges, bool isCut = false, bool? isSyncSample = null, bool followsGap = false)
+    public static MappedBytes Read(ByteReader reader, IReadOnlyList<ByteRange> ranges, bool isCut = false, bool? isSyncSample = null, bool followsGap = false, int? rollDistance = null)
     {
         ArgumentNullException.ThrowIfNull(reader);
         ArgumentNullException.ThrowIfNull(ranges);
@@ -225,7 +232,7 @@ public sealed class MappedBytes
             at += (int)range.Length;
         }
 
-        return new MappedBytes(data, ranges, ranges.Count > 0 ? ranges[^1].End : reader.Start) { IsCut = isCut, IsSyncSample = isSyncSample, FollowsGap = followsGap };
+        return new MappedBytes(data, ranges, ranges.Count > 0 ? ranges[^1].End : reader.Start) { IsCut = isCut, IsSyncSample = isSyncSample, FollowsGap = followsGap, RollDistance = rollDistance };
     }
 
     // The file offset of the byte at index; Length maps to FileEnd.

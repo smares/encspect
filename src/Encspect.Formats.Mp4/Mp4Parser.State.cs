@@ -194,6 +194,9 @@ public sealed partial class Mp4Parser
 
         public long[]? ChunkOffsets { get; set; }
 
+        // The runs of the sample to group box of type prol (samples, group description index; 0 for none), where the sample table has one.
+        public List<(uint Samples, uint Index)>? PreRollRuns { get; set; }
+
         // The sample numbers of the stss box (from 1, as stored), where the track has one.
         public uint[]? SyncSamples { get; set; }
 

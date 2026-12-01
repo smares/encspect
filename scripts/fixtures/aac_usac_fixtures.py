@@ -9,6 +9,7 @@ appears); the seeds found are the SEEDS table, so the files regenerate byte for 
 
 import json
 import os
+import struct
 import random
 import subprocess
 import sys
@@ -283,6 +284,29 @@ def gap_fixtures():
     return out
 
 
+def roll_fixtures():
+    """Units of which the first carries one pre-roll access unit and the third two, with the audio pre-roll group of the sample table (ISO/IEC 14496-12 10.3: sgpd and sbgp of type prol, the
+    roll distances -1 and -2): the samples in the groups that say so, one in the group of the wrong distance, and one in no group."""
+    inner = config([("EXT", 3), ("SCE", False)], asc=False)
+    silent = bytes([0x80]) + bytes(8)
+    units = [preroll_unit(inner, [(None, silent)]), bits_unit([(1, 1), (0, 1)], PLAIN_ZEROS), preroll_unit(inner, [(None, silent), (None, silent)]), bits_unit([(1, 1), (0, 1)], PLAIN_ZEROS)]
+    cfg = config([("EXT", 3), ("SCE", False)])
+    out = []
+    for name, description, third, findings in [
+        ("usac-roll-distance", "xHE-AAC whose first and third access units carry 1 and 2 pre-roll access units and are in the audio pre-roll groups of the roll distances -1 and -2, the others in none.", 2, []),
+        ("usac-roll-distance-differs", "xHE-AAC whose third access unit carries 2 pre-roll access units and is in the audio pre-roll group of the roll distance -1.", 1,
+         [("aac.usac-roll-distance-differs", "is in the audio pre-roll group of roll distance -1")]),
+        ("usac-roll-distance-missing", "xHE-AAC whose third access unit carries 2 pre-roll access units and is in no audio pre-roll group, where the first is in one.", 0,
+         [("aac.usac-roll-distance-differs", "is in no audio pre-roll group of its track")]),
+    ]:
+        sgpd = fullbox("sgpd", 1, 0, b"prol" + u32(2) + u32(2) + struct.pack(">hh", -1, -2))
+        runs = [(1, 1), (1, 0), (1, third), (1, 0)]
+        sbgp = fullbox("sbgp", 0, 0, b"prol" + u32(len(runs)) + b"".join(u32(c) + u32(i) for c, i in runs))
+        out.append(("mp4",) + mp4_only(name, description, cfg, RATE, 1, units, [1024] * len(units),
+                                       [stream("xHE-AAC (USAC)", RATE, 1, "Mono", len(units) * 1024, vbr=True)], {}, [list(f) for f in findings], CHECK, extra=[sgpd, sbgp]))
+    return out
+
+
 def sync_fixtures():
     """Silent mono units, every third an independent one, with an stss box (ISO/IEC 14496-12 8.6.2): one that lists the independent units only, and one that also lists a dependent unit."""
     cfg = config([("SCE", False)])
@@ -303,7 +327,7 @@ def sync_fixtures():
 
 def fixtures():
     """(directory, name, data, manifest) of every fixture."""
-    out = sync_fixtures() + gap_fixtures()
+    out = sync_fixtures() + gap_fixtures() + roll_fixtures()
     for name, seed in SEEDS.items():
         description, text, frame = SEED_DESCRIPTIONS[name]
         cfg, units, channels = seeded(name, seed)

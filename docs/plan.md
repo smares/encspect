@@ -120,7 +120,6 @@ The most common formats without a free specification are decoded, from permissiv
 4. **USAC (xHE-AAC):** Planned. The decoder, following libxaac, with Fraunhofer's and libxaac's encoders writing its fixtures ([lossy-decoders.md, "USAC"](design/lossy-decoders.md#usac-encoders-and-what-their-files-show)); designed in six pull requests, decided by the lead on 2026-11-30 ([usac.md](design/usac.md)).
    - **The walk:** In progress. Every element and tool's syntax in the parser, with the coding graphs and the conformance manifest; no decoding.
    - **Matroska keyframes as sync samples:** Planned, with the FD decoder. `MappedBytes.IsSyncSample` is set by MP4 only; Matroska's SimpleBlock keyframe bit is set on every audio block by common muxers, so what it says about USAC's independent units is measured on real files first.
-   - **MP4 `prol` groups against usacIndependencyFlag:** Planned, with the FD decoder. The roll distance of the sample groups is a second container fact beside the sync sample's.
    - **The FD decoder:** Planned. The frequency domain core; the per-byte allowance is measured on the lowest-bitrate real files and brought back to the lead.
    - **eSBR:** Planned. The ratios, the harmonic transposer (both versions tried against the references), PVC and inter-TES.
    - **LPD:** Planned. ACELP, TCX, the transitions and the bass postfilter.

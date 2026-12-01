@@ -423,6 +423,24 @@ public sealed class AacCodecParser : ICodecParser
 
         public (string Text, int Index)? Signature { get; private set; }
 
+        // A sample whose roll distance the container states (MappedBytes.RollDistance) is as far from what a decoder must decode before it as the unit says: the pre-roll access units
+        // its audio pre-roll element carries, each a sample's worth (ISO/IEC 14496-12 10.3).
+        private void CheckRollDistance(MappedBytes packet, IReadOnlyList<ByteRange> ranges, int preRollUnits)
+        {
+            if (packet.RollDistance is not { } distance || distance == -preRollUnits)
+            {
+                return;
+            }
+
+            Node unit = UnitNodeAt(packet, ranges);
+            long offset = unit.Offset;
+            string stated = distance == 0 ? "is in no audio pre-roll group of its track" : $"is in the audio pre-roll group of roll distance {distance}";
+            string carried = preRollUnits == 0 ? "carries no pre-roll access units" : $"carries {Counts.Of(preRollUnits, "pre-roll access unit", "pre-roll access units")}";
+            _findings.Add(Severity.Warning, "aac.usac-roll-distance-differs", unit, n => n == 1
+                ? $"The access unit at 0x{offset:X} {carried} and its sample {stated}, where the roll distance is minus the number of pre-roll access units."
+                : $"{n} access units carry another number of pre-roll access units than their samples' roll distances state, first the one at 0x{offset:X} ({carried}; its sample {stated}).");
+        }
+
         // A sample the container marks as one a decoder can start at (MappedBytes.IsSyncSample) must stand alone: usacIndependencyFlag 1 (ISO/IEC 23003-3 5.5.1).
         private void CheckSyncSample(MappedBytes packet, IReadOnlyList<ByteRange> ranges, byte independent)
         {
@@ -517,6 +535,11 @@ public sealed class AacCodecParser : ICodecParser
                 }
 
                 isLost |= !result.Ok && packet.Length > 0;
+                if (result.Ok)
+                {
+                    CheckRollDistance(packet, ranges, result.PreRollUnits);
+                }
+
                 Blocks.EndUnit();
                 elements = result.Elements;
                 if (_config is not { IsUsac: true })
