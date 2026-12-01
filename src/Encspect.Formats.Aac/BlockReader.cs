@@ -17,7 +17,7 @@ internal sealed partial class BlockReader
     private const int MaxGroups = 8;
     private const int MaxBands = 64;
 
-    private readonly StreamSetup _setup;
+    private StreamSetup _setup;
     private CodingTally? _tally;
     private CodingRecorder? _recorder;
     private readonly Dictionary<int, SbrHeader> _sbr = [];
@@ -72,6 +72,9 @@ internal sealed partial class BlockReader
             _groupActivity = new int[BlockRecord.MaxSlots * 30];
         }
     }
+
+    // The setup the stream is read with now: the configuration's, or that of the audio pre-roll element the last block switched to.
+    public StreamSetup Setup => _setup;
 
     // What the last block's skeleton leaves out, in order.
     public IReadOnlyList<BlockCut> Cuts => _cuts;

@@ -1,6 +1,6 @@
 {
- "description": "xHE-AAC whose audio pre-roll element carries a UsacConfig of other settings than the stream's (noise filling).",
- "length": 647,
+ "description": "xHE-AAC whose audio pre-roll element carries a UsacConfig of other settings than the stream's (noise filling): the first unit rebuilds the decoder with it, as libxaac does, and the units after it are read with noise filling too.",
+ "length": 650,
  "format": "MP4",
  "boxes": [
   [
@@ -111,7 +111,7 @@
   [
    "mdat",
    609,
-   38
+   41
   ]
  ],
  "streams": [
@@ -131,22 +131,22 @@
  "units": [
   [
    617,
-   10
+   11
   ],
   [
-   627,
-   10
+   628,
+   11
   ],
   [
-   637,
-   10
+   639,
+   11
   ]
  ],
  "fields": {},
  "findings": [
   [
    "aac.usac-preroll-config-differs",
-   "whose UsacConfig differs from the stream's"
+   "whose UsacConfig differs from the one the stream is read with"
   ]
  ],
  "crosscheck": {

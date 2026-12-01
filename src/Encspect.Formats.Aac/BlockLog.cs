@@ -115,6 +115,10 @@ internal sealed class BlockLog
         if (result.Ok)
         {
             position = Store.AddSkeleton(data, start, result.End, reader.Cuts);
+            if (!ReferenceEquals(reader.Setup, setup))
+            {
+                Store.SetSetup(position, reader.Setup);
+            }
         }
         else if (!report)
         {
@@ -123,7 +127,7 @@ internal sealed class BlockLog
         else
         {
             position = Store.AddWhole(data, start, limit);
-            new BlockReader(setup, null).Nodes(data, start, limit, where, out BlockError? located);
+            new BlockReader(reader.Setup, null).Nodes(data, start, limit, where, out BlockError? located);
             // The pass that locates the error starts without the state the unit follows (a dependent unit has none): where it finds another error than the reading did, the reading's stands.
             BlockError error = located is not null && result.Error is { } read && located.Code != read.Code ? read : located ?? result.Error!;
             Node node = error.Node ?? unitNode();
@@ -223,7 +227,7 @@ internal sealed class BlockLog
 
     // The nodes of the block the store keeps at position, read again; where places them.
     public static List<Node> Nodes(UnitStore store, StreamSetup setup, long position, UnitBytes where) =>
-        new BlockReader(setup, null).Nodes(store.Read(position), where);
+        new BlockReader(store.SetupAt(position) ?? setup, null).Nodes(store.Read(position), where);
 
     // The access unit's or frame's figures for its node's summary: its elements, by the packed IDs
     // of BlockResult.Elements.

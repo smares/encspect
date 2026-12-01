@@ -16,6 +16,11 @@ internal sealed partial class BlockReader
     private UsacState? _usacState;
     private bool _usacIndependent;
     private bool _usacFirstUnit = true;
+
+    // The UsacConfig of the last audio pre-roll element (libxaac's preroll_config_prev), and whether the unit read now rebuilds the decoder with one: the first pre-roll's and
+    // every one that differs from the one before.
+    private byte[]? _prerollConfig;
+    private bool _prerollSwitch;
     private int _usacPairMask = -1;
 
     // Per channel stream of the stream: the arithmetic coder's context (it crosses access units and the two cores).
@@ -77,6 +82,13 @@ internal sealed partial class BlockReader
 
     private BlockResult RunUsac(ref AacBits bits, Node? root)
     {
+        _prerollSwitch = false;
+        if (_setup.Usac!.Elements[0] is { Kind: "EXT", ExtensionType: 3 })
+        {
+            AacBits scan = bits;
+            UsacPreRollScan(ref scan);
+        }
+
         UsacSetup usac = _setup.Usac!;
         _usacState ??= new UsacState(usac);
         try

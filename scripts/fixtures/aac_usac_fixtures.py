@@ -101,7 +101,7 @@ PLAIN_ZEROS = 20
 FILL_ZEROS = 20
 
 
-def preroll_unit(inner_config, units):
+def preroll_unit(inner_config, units, zeros=None):
     """An access unit whose first element is an audio pre-roll extension element (Table 33): the configuration, crossfade off, the units as (stated length or None, bytes),
     then a mono channel element of silence."""
     payload = Bits()
@@ -119,7 +119,7 @@ def preroll_unit(inner_config, units):
     bits.put(1, 1).put(1, 1).put(0, 1).put(len(body), 8)
     for byte in body:
         bits.put(byte, 8)
-    bits.put(0, SILENT_SCE)
+    bits.put(0, SILENT_SCE if zeros is None else zeros)
     return bits.align().bytes()
 
 
@@ -199,9 +199,10 @@ def cases():
     pre = config([("EXT", 3), ("SCE", False)])
     inner = config([("EXT", 3), ("SCE", False)], asc=False)
     silent = bytes([0x80]) + bytes(8)
-    out["usac-preroll-config-differs"] = ("xHE-AAC whose audio pre-roll element carries a UsacConfig of other settings than the stream's (noise filling).", pre,
-                                          [preroll_unit(config([("EXT", 3), ("SCE", True)], asc=False), []) for _ in range(3)],
-                                          ("aac.usac-preroll-config-differs", "whose UsacConfig differs from the stream's"), 1, 1024)
+    out["usac-preroll-config-differs"] = ("xHE-AAC whose audio pre-roll element carries a UsacConfig of other settings than the stream's (noise filling): "
+                                          "the first unit rebuilds the decoder with it, as libxaac does, and the units after it are read with noise filling too.", pre,
+                                          [preroll_unit(config([("EXT", 3), ("SCE", True)], asc=False), [], zeros=24) for _ in range(3)],
+                                          ("aac.usac-preroll-config-differs", "whose UsacConfig differs from the one the stream is read with"), 1, 1024)
     out["usac-preroll-config-invalid"] = ("xHE-AAC whose audio pre-roll element carries a configuration that is no UsacConfig.", pre,
                                           [preroll_unit(b"\xff\xff", []) for _ in range(3)],
                                           ("aac.usac-preroll-config-invalid", "whose UsacConfig cannot be read"), 1, 1024)
@@ -223,6 +224,11 @@ def cases():
     out["usac-preroll-mid-stream"] = ("xHE-AAC whose first and last access units carry an audio pre-roll element with the stream's own configuration and one access unit, "
                                       "and whose middle unit carries none.", pre,
                                       [preroll_unit(inner, [(None, silent)]), bits_unit([(1, 1), (0, 1)], PLAIN_ZEROS), preroll_unit(inner, [(None, silent)])], [], 1, 1024)
+    nf = config([("EXT", 3), ("SCE", True)], asc=False)
+    out["usac-preroll-config-changes"] = ("xHE-AAC whose third access unit carries an audio pre-roll element with a UsacConfig of other settings (noise filling) than the first's: the decoder is rebuilt "
+                                          "with it there, and the unit and those after it are read with noise filling.", pre,
+                                          [preroll_unit(inner, []), bits_unit([(1, 1), (0, 1)], PLAIN_ZEROS), preroll_unit(nf, [], zeros=24), bits_unit([(1, 1), (0, 1)], PLAIN_ZEROS + 8)],
+                                          ("aac.usac-preroll-config-differs", "whose UsacConfig differs from the one the stream is read with"), 1, 1024)
     fill = config([("EXT", {"type": 0, "default": 3, "fragmented": True}), ("EXT", 0), ("SCE", False)])
     out["usac-extension-lengths"] = ("xHE-AAC with two fill extension elements: the first of a default length of 3 bytes with payload fragmentation (a whole payload), the second of "
                                      "an escaped length of 300 bytes, and in the last two units of 253 and 254 bytes, whose escape adds 0 and 1 to 255 and takes 2 off (ISO/IEC 23003-3 Table 31).", fill,

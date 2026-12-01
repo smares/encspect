@@ -20,6 +20,13 @@ internal sealed class UnitStore
 
     public long Bytes { get; private set; }
 
+    // The setup of the units that were read with another than the stream's (USAC's audio pre-roll elements that carry a UsacConfig of their own), by the position of their entry.
+    private readonly Dictionary<long, StreamSetup> _setups = [];
+
+    public void SetSetup(long position, StreamSetup setup) => _setups[position] = setup;
+
+    public StreamSetup? SetupAt(long position) => _setups.GetValueOrDefault(position);
+
     // Stores the bits [0, end) of a block that its reader read without error, minus the cuts, which
     // lie in order inside it; returns where the entry starts.
     public long AddSkeleton(ReadOnlySpan<byte> block, int start, int end, IReadOnlyList<BlockCut> cuts)

@@ -623,6 +623,87 @@ internal sealed partial class BlockReader
         }
     }
 
+    // The audio pre-roll element that opens a unit, read ahead (libxaac ixheaacd_audio_preroll_parsing and the loop of ixheaacd_dec_main): its UsacConfig is compared with the last
+    // pre-roll's, not with the stream's, and the first one and each that differs rebuilds the decoder with it. The unit is then read from its start with that configuration, the
+    // pre-roll units first and the unit after them with the state they leave.
+    private void UsacPreRollScan(ref AacBits bits)
+    {
+        if (bits.Remaining < 3 + 8 + 4)
+        {
+            return;
+        }
+
+        bits.Skip(1);
+        if (!bits.ReadBit() || bits.ReadBit())
+        {
+            return;
+        }
+
+        long length = bits.Read(8);
+        if (length == 255)
+        {
+            length += (long)bits.Read(16) - 2;
+        }
+
+        if (length * 8 > bits.Remaining)
+        {
+            return;
+        }
+
+        int configLength = 0;
+        int value = (int)bits.Read(4);
+        configLength = value;
+        if (value == 15)
+        {
+            int more = (int)bits.Read(4);
+            configLength += more;
+            if (more == 15)
+            {
+                configLength += (int)bits.Read(8);
+            }
+        }
+
+        if (configLength == 0 || configLength * 8 > bits.Remaining)
+        {
+            return;
+        }
+
+        int configStart = bits.Original;
+        byte[] config = new byte[configLength];
+        for (int i = 0; i < configLength; i++)
+        {
+            config[i] = (byte)bits.Read(8);
+        }
+
+        if (_prerollConfig is not null && config.AsSpan().SequenceEqual(_prerollConfig))
+        {
+            return;
+        }
+
+        _prerollConfig = config;
+        UsacLayout? layout = AudioSpecificConfig.ParseUsacConfig(new MappedBytes(config, 0), (_, _, _, _) => { });
+        if (layout is null)
+        {
+            return;
+        }
+
+        bool differs = !layout.Equals(_setup.Usac!.Layout);
+        StreamSetup? next = differs ? _setup.WithUsacLayout(layout) : _setup;
+        if (differs)
+        {
+            Soft("aac.usac-preroll-config-differs", "an audio pre-roll element whose UsacConfig differs from the one the stream is read with", configStart, bits.Original, "Pre-Roll Configuration");
+        }
+
+        if (next is null)
+        {
+            return;
+        }
+
+        _setup = next;
+        _usacState = null;
+        _prerollSwitch = true;
+    }
+
     // AudioPreRoll (ISO/IEC 23003-3 Table 33; libxaac ixheaacd_audio_preroll_parsing): a UsacConfig, the crossfade flag, and access units that rebuild the decoder's state where playback
     // starts. Its access units are read after the configuration's own, each as an access unit of its own with a context of its own, and are not counted.
     private void UsacAudioPreRoll(ref AacBits bits, Node? parent, int length)
@@ -650,11 +731,7 @@ internal sealed partial class BlockReader
             layout = AudioSpecificConfig.ParseUsacConfig(new MappedBytes(config, 0), (_, _, _, _) => { });
             string text = layout is null ? "unreadable" : $"{layout.SampleRate} Hz, {Counts.Of(layout.Elements.Count, "element", "elements")}";
             Field(n, "Pre-Roll Configuration", configStart, bits.Original, text, Explain.UsacPreRollConfig, Topics.PreRoll);
-            if (layout is not null && !layout.Equals(usac.Layout))
-            {
-                Soft("aac.usac-preroll-config-differs", "an audio pre-roll element whose UsacConfig differs from the stream's", configStart, bits.Original, "Pre-Roll Configuration");
-            }
-            else if (layout is null)
+            if (layout is null)
             {
                 Soft("aac.usac-preroll-config-invalid", "an audio pre-roll element whose UsacConfig cannot be read", configStart, bits.Original, "Pre-Roll Configuration");
             }
@@ -670,7 +747,8 @@ internal sealed partial class BlockReader
             _recorder?.UsacUnit(_usacIndependent, true);
         }
 
-        var preRollState = new UsacState(usac);
+        // Where the decoder is rebuilt, the pre-roll units are read with the state the unit after them continues.
+        UsacState preRollState = _prerollSwitch ? _usacState! : new UsacState(usac);
         for (int i = 0; i < units; i++)
         {
             int lengthAt = bits.Original;
@@ -693,6 +771,11 @@ internal sealed partial class BlockReader
             {
                 Close(holder, u!, "Pre-Roll Access Unit", lengthAt, unitEnd, NodeValue.Integer(unitLength, "bytes", "byte"), Explain.UsacPreRollUnit, Topics.PreRoll);
             }
+        }
+
+        if (_prerollSwitch && units > 0)
+        {
+            _usacFirstUnit = false;
         }
 
         if (parent is not null)

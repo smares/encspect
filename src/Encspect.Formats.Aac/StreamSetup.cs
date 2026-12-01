@@ -6,8 +6,11 @@ namespace Encspect.Formats.Aac;
 // so it is never changed.
 internal sealed class StreamSetup
 {
+    private readonly AacConfig _config;
+
     public StreamSetup(AacConfig config)
     {
+        _config = config;
         ObjectType = config.ObjectType;
         SampleRate = config.CoreSampleRate;
         int index = SampleRateIndex(config.CoreSampleRate);
@@ -95,6 +98,23 @@ internal sealed class StreamSetup
     public bool IsUsac => Usac is not null;
 
     public UsacSetup? Usac { get; }
+
+    // The setup of a stream whose audio pre-roll element carries a UsacConfig of its own (libxaac reconfigures the decoder with it, and reads the pre-roll units and every unit after
+    // them with it); null where the layout cannot be read.
+    public StreamSetup? WithUsacLayout(UsacLayout layout)
+    {
+        (int core, int output, int ratio) = layout.CoreSbrFrameLengthIndex switch
+        {
+            0 => (768, 768, 0),
+            1 => (1024, 1024, 0),
+            2 => (768, 2048, 2),
+            3 => (1024, 2048, 3),
+            4 => (1024, 4096, 1),
+            _ => (1024, 1024, 0),
+        };
+        AacConfig variant = _config with { UsacLayout = layout, CoreFrameLength = core, UsacOutputFrameLength = output, UsacSbrRatio = ratio, UsacSampleRate = layout.SampleRate };
+        return UsacSetup.CanRead(variant) ? new StreamSetup(variant) : null;
+    }
 
     // Low delay SBR of ER AAC ELD (4.6.19): its time slots per frame (16 or 15), the headers and CRC flag of the configuration.
     public bool HasLowDelaySbr { get; }
