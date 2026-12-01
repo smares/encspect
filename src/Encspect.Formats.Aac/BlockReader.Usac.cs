@@ -412,6 +412,11 @@ internal sealed partial class BlockReader
                 }
             }
 
+            if (!commonWindow)
+            {
+                Array.Clear(_usacState!.AlphaPrevious);
+            }
+
             if (_tally is not null && commonWindow)
             {
                 _tally.CommonWindow++;

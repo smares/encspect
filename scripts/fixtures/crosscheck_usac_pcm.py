@@ -1,0 +1,177 @@
+#!/usr/bin/env python3
+"""Compares the PCM that Encspect's decoder of xHE-AAC (USAC) delivers with ISO's reference waveforms and with libxaac's test decoder
+(docs/design/usac.md, "Checks"; docs/design/lossy-decoders.md, "The PCM cross-checks"; docs/development.md, "xHE-AAC decoding").
+
+    crosscheck_usac_pcm.py [--pcmdump CMD] [--only PREFIX] [--every N] [--xaacdec PATH | --libxaac] [--no-conformance] [--no-fixtures] [--keep DIR]
+
+CMD runs a built tests/Encspect.PcmDump (the default is its Release build in the repository).
+
+- **Conformance streams** (tests/conformance/usac-conformance.json, fetched one at a time by byte range from ISO's ZIP and kept in the download cache by their SHA-256; the reference
+  waveform of 24 bits is fetched by range, converted and deleted at once): every stream with a reference whose tool the decoder takes (the frequency domain core, the streams
+  that name no tool of the walk's other parts), each compared by position within the float bound of the design (per channel the RMS of the difference at most 2^-15 / sqrt(12) of full scale and
+  the largest magnitude at most 2^-14). The reference starts at the media time of the stream's edit list, which is where the analyzer's untrimmed positions are matched. A stream the analyzer
+  does not decode (eSBR, MPEG Surround 2-1-2, the linear prediction domain core: `decode.not-possible` or no output) is counted and left out. --only takes a name prefix, --every N every Nth stream.
+- **Fixtures** (the xHE-AAC files of tests/fixtures/aac and tests/fixtures/mp4 that the analyzer decodes): with libxaac's test decoder (`xaacdec`, built from the pinned commit by
+  libxaac_tool.py, or --xaacdec), 16 bits, peak limiter off, compared from position 0 as crosscheck_aac_pcm.py compares AAC (the analyzer's floats rounded to nearest, an RMS of 1 LSB and 32 LSB at most).
+- DIFFERENCES lists the streams that miss a bound with the reason (the stale-entry rule of docs/development.md: an entry that meets its bound again fails the run).
+
+Exit status 0 where every bound holds, 1 where one fails, 2 for a usage error.
+"""
+
+import argparse
+import json
+import pathlib
+import shlex
+import struct
+import subprocess
+import sys
+import tempfile
+
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+
+import crosscheck_aac_pcm as aac  # noqa: E402
+import usac_conformance as conformance  # noqa: E402
+
+ROOT = HERE.parents[1]
+FIXTURES = ROOT / "tests" / "fixtures"
+DEFAULT_PCMDUMP = aac.DEFAULT_PCMDUMP
+
+# Streams that miss the float bound, each with what the difference is. None so far.
+DIFFERENCES = {}
+
+
+def edit_list_start(data):
+    """The media time of the first entry of the stream's edit list: the sample of the decoder's output that the file's first sample is."""
+    at = data.find(b"elst")
+    if at < 0:
+        return 0
+    version = data[at + 4]
+    return struct.unpack(">i", data[at + 16:at + 20])[0] if version == 0 else struct.unpack(">q", data[at + 20:at + 28])[0]
+
+
+def wav_samples(data):
+    """A reference waveform of 24 bits as 32-bit floats (little-endian bytes) and its channel count."""
+    fmt = data.find(b"fmt ")
+    channels = struct.unpack("<H", data[fmt + 10:fmt + 12])[0]
+    bits = struct.unpack("<H", data[fmt + 22:fmt + 24])[0]
+    if bits != 24:
+        raise ValueError(f"a reference of {bits} bits")
+    start = data.find(b"data")
+    size = struct.unpack("<I", data[start + 4:start + 8])[0]
+    raw = data[start + 8:start + 8 + size]
+    count = len(raw) // 3
+    out = bytearray(count * 4)
+    for i in range(count):
+        value = int.from_bytes(raw[3 * i:3 * i + 3], "little", signed=True)
+        out[4 * i:4 * i + 4] = struct.pack("<f", value / 8388608.0)
+    return bytes(out), channels
+
+
+def conformance_run(args, base, dump_command):
+    document = json.loads(conformance.MANIFEST.read_text(encoding="utf-8"))
+    entries = [e for e in document["streams"] if "reference" in e and e["file"].startswith(args.only)]
+    entries = entries[::args.every]
+    found = []
+    failed = compared = skipped = 0
+    for entry in entries:
+        name = entry["file"]
+        stream_file = base / name
+        stream_file.write_bytes(conformance.stream_bytes(found, entry))
+        dump = base / "dump"
+        subprocess.run(shlex.split(dump_command) + [str(dump), str(stream_file)], capture_output=True)
+        manifest = dump / f"0000-{name}.pcm.json"
+        streams = json.loads(manifest.read_text())["streams"] if manifest.exists() else []
+        if not streams or "pcm" not in streams[0] or streams[0].get("samples", 0) == 0:
+            skipped += 1
+            print(f"skip {name}: the analyzer does not decode it")
+            stream_file.unlink()
+            continue
+        if not found:
+            found.append(conformance.members())
+        reference, channels = wav_samples(conformance.fetch(found[0], entry["reference"]["member"]))
+        pcm = base / "reference.f32"
+        pcm.write_bytes(reference)
+        start = edit_list_start(stream_file.read_bytes())
+        result, problem = aac.compare(manifest, pcm, channels, start)
+        compared += 1
+        listed = DIFFERENCES.get(name)
+        if problem and listed is None:
+            failed += 1
+            print(f"FAIL {name}: {problem}")
+        elif not problem and listed is not None:
+            failed += 1
+            print(f"FAIL {name}: listed in DIFFERENCES, but it meets the bound")
+        else:
+            worst = max(c["max"] for c in result["channels"])
+            print(f"ok   {name} (largest difference {worst:.2g})" + (f"; {listed}" if listed else ""))
+        stream_file.unlink()
+        pcm.unlink()
+        for leftover in dump.glob("*"):
+            leftover.unlink()
+    print(f"conformance: {compared} compared, {skipped} not decoded, {failed} failed")
+    return failed
+
+
+def fixture_run(args, base, dump_command, xaacdec):
+    files = sorted(p for folder in ("aac", "mp4") for p in (FIXTURES / folder).glob("*.m4a") if p.name.startswith(("xaac-", "exhale", "usac-", "xhe-")))
+    dump = base / "dump"
+    subprocess.run(shlex.split(dump_command) + [str(dump)] + [str(f) for f in files], capture_output=True)
+    failed = compared = 0
+    for number, path in enumerate(files):
+        manifest = dump / f"{number:04d}-{path.name}.pcm.json"
+        streams = json.loads(manifest.read_text())["streams"] if manifest.exists() else []
+        if not streams or not streams[0].get("samples"):
+            continue
+        stream = streams[0]
+        channels = stream["channels"]
+        raw, meta = aac.er_inputs(path, base)
+        wav = base / "xaac.wav"
+        wav.unlink(missing_ok=True)
+        done = subprocess.run([str(xaacdec), f"-ifile:{raw}", f"-imeta:{meta}", f"-ofile:{wav}", "-mp4:1", "-pcmsz:16", "-peak_limiter_off:1"], capture_output=True)
+        values = aac.read_wav(wav) if done.returncode == 0 and wav.exists() else None
+        if values is None or len(values) == 0:
+            print(f"skip {path.name}: libxaac decodes nothing")
+            continue
+        reference = base / "xaac.pcm"
+        reference.write_bytes(values.tobytes())
+        result, problem = aac.compare(manifest, reference, channels, 0, ["--skip-full-scale", "--max-lsb", str(aac.LIBXAAC_MAX_LSB), "--rms-lsb", "1"], fmt="int16")
+        compared += 1
+        if problem:
+            failed += 1
+            print(f"FAIL {path.name}: {problem}")
+        else:
+            worst = max(c["max"] for c in result["channels"])
+            print(f"ok   {path.name} (libxaac, largest difference {worst:.2g} LSB)")
+    print(f"fixtures: {compared} compared with libxaac, {failed} failed")
+    return failed
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("--pcmdump", default=DEFAULT_PCMDUMP)
+    parser.add_argument("--only", default="", help="a prefix of the conformance streams' names")
+    parser.add_argument("--every", type=int, default=1, help="every Nth conformance stream")
+    parser.add_argument("--xaacdec", type=pathlib.Path, help="libxaac's test decoder, built")
+    parser.add_argument("--libxaac", action="store_true", help="build libxaac's test decoder from the pinned commit")
+    parser.add_argument("--no-conformance", action="store_true")
+    parser.add_argument("--no-fixtures", action="store_true")
+    parser.add_argument("--keep", type=pathlib.Path)
+    args = parser.parse_args(argv)
+    failed = 0
+    with tempfile.TemporaryDirectory() as temporary:
+        base = args.keep or pathlib.Path(temporary)
+        base.mkdir(parents=True, exist_ok=True)
+        if not args.no_conformance:
+            failed += conformance_run(args, base, args.pcmdump)
+        if not args.no_fixtures and (args.xaacdec or args.libxaac):
+            xaacdec = args.xaacdec
+            if xaacdec is None:
+                import libxaac_tool
+                xaacdec = libxaac_tool.build(base)
+            failed += fixture_run(args, base, args.pcmdump, xaacdec)
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
