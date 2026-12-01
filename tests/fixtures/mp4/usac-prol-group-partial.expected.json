@@ -1,5 +1,5 @@
 {
- "description": "xHE-AAC whose audio pre-roll group misses the third access unit, which is independent.",
+ "description": "xHE-AAC whose audio pre-roll group holds only the first access unit of its two independent ones, as ISO/IEC 23003-3's conformance streams leave independent units out of it: no finding.",
  "length": 758,
  "format": "MP4",
  "boxes": [
@@ -156,12 +156,7 @@
   ]
  ],
  "fields": {},
- "findings": [
-  [
-   "aac.usac-preroll-group-differs",
-   "is independent (usacIndependencyFlag 1) and its sample is in no audio pre-roll group of its track"
-  ]
- ],
+ "findings": [],
  "crosscheck": {
   "ffprobe": false,
   "mp4box": true,

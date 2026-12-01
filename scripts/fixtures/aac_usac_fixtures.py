@@ -287,7 +287,7 @@ def gap_fixtures():
 def roll_fixtures():
     """Units of which the first and the third are independent and carry pre-roll access units, and the others are dependent, with the audio pre-roll group of the sample table (ISO/IEC 14496-12
     10.3: sgpd and sbgp of type prol, one description of the roll distance 1, as ISO/IEC 23003-3's conformance streams have it for their independent units): the group holds the independent
-    units, a dependent one, or misses one."""
+    units, a dependent one too, or only one of two independent ones."""
     inner = config([("EXT", 3), ("SCE", False)], asc=False)
     silent = bytes([0x80]) + bytes(8)
     units = [preroll_unit(inner, [(None, silent)]), bits_unit([(0, 1), (0, 1)], PLAIN_ZEROS), preroll_unit(inner, [(None, silent), (None, silent)]), bits_unit([(0, 1), (0, 1)], PLAIN_ZEROS)]
@@ -297,8 +297,7 @@ def roll_fixtures():
         ("usac-prol-group", "xHE-AAC whose audio pre-roll group (roll distance 1) holds the first and third access units, which are the independent ones.", [(1, 1), (1, 0), (1, 1), (1, 0)], []),
         ("usac-prol-group-differs", "xHE-AAC whose audio pre-roll group holds the second access unit, which is dependent, as well as the independent ones.", [(1, 1), (1, 1), (1, 1), (1, 0)],
          [("aac.usac-preroll-group-differs", "is dependent (usacIndependencyFlag 0) and its sample is in the audio pre-roll group of roll distance 1")]),
-        ("usac-prol-group-missing", "xHE-AAC whose audio pre-roll group misses the third access unit, which is independent.", [(1, 1), (1, 0), (1, 0), (1, 0)],
-         [("aac.usac-preroll-group-differs", "is independent (usacIndependencyFlag 1) and its sample is in no audio pre-roll group of its track")]),
+        ("usac-prol-group-partial", "xHE-AAC whose audio pre-roll group holds only the first access unit of its two independent ones, as ISO/IEC 23003-3's conformance streams leave independent units out of it: no finding.", [(1, 1), (1, 0), (1, 0), (1, 0)], []),
     ]:
         sgpd = sgpd_roll(1, b"prol")
         sbgp = fullbox("sbgp", 0, 0, b"prol" + u32(len(runs)) + b"".join(u32(c) + u32(i) for c, i in runs))

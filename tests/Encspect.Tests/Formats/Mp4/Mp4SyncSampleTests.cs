@@ -79,7 +79,7 @@ public class Mp4SyncSampleTests
     {
         Assert.Equal<int?>([1, 0, 1, 0], Rolls(Read("mp4", "usac-prol-group.m4a")));
         Assert.Equal<int?>([1, 1, 1, 0], Rolls(Read("mp4", "usac-prol-group-differs.m4a")));
-        Assert.Equal<int?>([1, 0, 0, 0], Rolls(Read("mp4", "usac-prol-group-missing.m4a")));
+        Assert.Equal<int?>([1, 0, 0, 0], Rolls(Read("mp4", "usac-prol-group-partial.m4a")));
         Assert.All(Rolls(Read("mp4", "xhe-aac-config.m4a")), r => Assert.Null(r));
     }
 }

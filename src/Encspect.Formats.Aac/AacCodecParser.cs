@@ -424,20 +424,19 @@ public sealed class AacCodecParser : ICodecParser
         public (string Text, int Index)? Signature { get; private set; }
 
         // A sample the container puts in an audio pre-roll group (MappedBytes.RollDistance, ISO/IEC 14496-12 10.3) is one a decoder can start at, and a unit of that kind states
-        // usacIndependencyFlag 1: the two agree, as they do in ISO/IEC 23003-3's conformance streams, where the group holds the independent units and no others.
+        // usacIndependencyFlag 1. The group need not hold every independent unit: ISO/IEC 23003-3's conformance streams leave out some (the first, and those that follow another).
         private void CheckPreRollGroup(MappedBytes packet, IReadOnlyList<ByteRange> ranges, byte independent)
         {
-            if (packet.RollDistance is not { } distance || (distance != 0) == (independent != 0))
+            if (packet.RollDistance is not { } distance || distance == 0 || independent != 0)
             {
                 return;
             }
 
             Node unit = UnitNodeAt(packet, ranges);
             long offset = unit.Offset;
-            string what = independent != 0 ? "is independent (usacIndependencyFlag 1) and its sample is in no audio pre-roll group of its track" : $"is dependent (usacIndependencyFlag 0) and its sample is in the audio pre-roll group of roll distance {distance}";
             _findings.Add(Severity.Warning, "aac.usac-preroll-group-differs", unit, n => n == 1
-                ? $"The access unit at 0x{offset:X} {what}."
-                : $"{n} access units differ from their samples' audio pre-roll groups in being independent or not, first the one at 0x{offset:X}, which {what}.");
+                ? $"The access unit at 0x{offset:X} is dependent (usacIndependencyFlag 0) and its sample is in the audio pre-roll group of roll distance {distance}, which holds samples a decoder can start at."
+                : $"{n} access units are dependent (usacIndependencyFlag 0) and their samples are in the audio pre-roll group, which holds samples a decoder can start at; the first is the one at 0x{offset:X}.");
         }
 
         // A sample the container marks as one a decoder can start at (MappedBytes.IsSyncSample) must stand alone: usacIndependencyFlag 1 (ISO/IEC 23003-3 5.5.1).
