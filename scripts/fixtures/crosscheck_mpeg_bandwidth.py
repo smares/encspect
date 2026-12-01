@@ -23,6 +23,7 @@ import minimp3_coded  # noqa: E402
 EXPLAINED = {
     "side-info-long-blocks.mp3": "the private bits are 111, which minimp3 reads as scfsi bits of the first granule, so its Huffman data of the second channel start 35 bits early",
     "intensity-mixed-windows.mp3": "the right channel's windows of a mixed block end in different short bands; the analyzer takes the intensity stereo bound per window as ISO/IEC 11172-3 2.4.3.4.9.3 and ISO/IEC 13818-3 2.4.3.2 require, minimp3 takes one bound for the block",
+    "derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length.mp3": "the last count1 quadruple of the second channel of frame 300 has its code word inside part2_3_length and 2 of its 3 sign bits beyond it; ISO/IEC 11172-3 2.4.2.7 ends the granule's Huffman data at part2_3_length and 2.4.3.4.6 says nothing of a quadruple that crosses it; minimp3 reads the sign bits from beyond the granule and counts the quadruple's lines, the analyzer drops the quadruple (as the outputs of FFmpeg 6.1.1 and libmad on this file show), so its coded bandwidth of that frame is 9,685 Hz against minimp3's 9,762 Hz",
     "intensity-mixed-windows-mpeg2.mp3": "the right channel's windows of a mixed block end in different short bands; the analyzer takes the intensity stereo bound per window as ISO/IEC 11172-3 2.4.3.4.9.3 and ISO/IEC 13818-3 2.4.3.2 require, minimp3 takes one bound for the block",
 }
 
