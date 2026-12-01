@@ -196,6 +196,13 @@ The details of the plan's items after 0.5 that are not formats and have no desig
 - **Checks:** the encodes cross-checked against FFmpeg, mpg123, libmad and minimp3 as the other encoders' are, with the differences explained; the encoders named where their traits allow it.
 - **Fixtures:** their licenses and whether their output may be committed are checked when the item starts.
 
+### TAK 1.0 fixtures
+
+- **What:** files written by Takc 1.0 (2007-01-23), the first TAK release, from Encspect's own signals at its presets Turbo to Extra (`-p0` to `-p4`). They are codec 0 ("Integer 24 bit (TAK 1.0)"), which Encspect reads to the header and names "TAK 1.0" with medium confidence when no encoder info object is present; today one real file backs that ([tak.md](tak.md)).
+- **Source:** the only old TAK archive still attached on Hydrogenaudio, kept in the private repository next to TAK 2.3.3 and pinned by SHA-256; the TAK workflow reaches it with the private repository's read-only token.
+- **Terms:** freeware for private, non-commercial, educational and scientific use, as TAK 2.3.3: the files Takc writes are committed, the archive is not.
+- **Checks:** the header fields, the seek table and the last frame without the last frame info object (that came with 1.1.1), Takc 1.0's own test decode (`-t`), and FFmpeg's reading of the files.
+
 ### A shorter development page
 
 - **What:** [development.md](../development.md), about 2,100 lines today, trimmed to what a reader outside the repository needs: what Encspect can and cannot do, and briefly why.
