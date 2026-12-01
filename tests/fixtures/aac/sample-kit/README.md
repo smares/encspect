@@ -1,0 +1,153 @@
+# Fixtures in `aac/sample-kit`
+
+Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. A new fixture needs a `description` in its manifest, and this file is regenerated (`python3 scripts/fixtures/make_fixture_readmes.py`).
+
+A selection of the files of a private sample kit, imported without running an encoder.
+
+Scripts of `scripts/fixtures` that write this folder (docs/development.md): `import_neroaactag_fixtures.py`.
+
+- Fixtures: 45.
+- With a manifest: 45, of which without a description: 0.
+- Without a manifest: 0.
+
+Parent folder: [`aac`](../README.md).
+
+Back to the [index of the folders](../../README.md).
+
+## Written by an encoder (45)
+
+- [`external-itunes-aac-he-48.m4a`](external-itunes-aac-he-48.m4a): MP4; encoder: iTunes AAC encoder (Apple's CoreAudioToolbox 7.10.9.0).
+  - What ffprobe reads of the file (crosscheck_sample_kit_fixtures.py recomputes it and adds MediaInfo's reading).
+  - Alongside: [manifest](external-itunes-aac-he-48.expected.json), [report](external-itunes-aac-he-48.report.json), [decode golden](external-itunes-aac-he-48.decode.json), [provenance](external-itunes-aac-he-48.provenance.json).
+- [`external-itunes-aac-lc-128-tagged.m4a`](external-itunes-aac-lc-128-tagged.m4a): MP4; encoder: iTunes AAC encoder (Apple's CoreAudioToolbox 7.10.9.0).
+  - What ffprobe reads of the file (crosscheck_sample_kit_fixtures.py recomputes it and adds MediaInfo's reading).
+  - Alongside: [manifest](external-itunes-aac-lc-128-tagged.expected.json), [report](external-itunes-aac-lc-128-tagged.report.json), [decode golden](external-itunes-aac-lc-128-tagged.decode.json), [provenance](external-itunes-aac-lc-128-tagged.provenance.json).
+- [`external-itunes-aac-mono-64.m4a`](external-itunes-aac-mono-64.m4a): MP4; encoder: iTunes AAC encoder (Apple's CoreAudioToolbox 7.10.9.0).
+  - What ffprobe reads of the file (crosscheck_sample_kit_fixtures.py recomputes it and adds MediaInfo's reading).
+  - Alongside: [manifest](external-itunes-aac-mono-64.expected.json), [report](external-itunes-aac-mono-64.report.json), [decode golden](external-itunes-aac-mono-64.decode.json), [provenance](external-itunes-aac-mono-64.provenance.json).
+- [`external-itunes-aac-spoken-podcast.m4a`](external-itunes-aac-spoken-podcast.m4a): MP4; encoder: iTunes AAC encoder (Apple's CoreAudioToolbox 7.10.9.0).
+  - What ffprobe reads of the file (crosscheck_sample_kit_fixtures.py recomputes it and adds MediaInfo's reading).
+  - Alongside: [manifest](external-itunes-aac-spoken-podcast.expected.json), [report](external-itunes-aac-spoken-podcast.report.json), [decode golden](external-itunes-aac-spoken-podcast.decode.json), [provenance](external-itunes-aac-spoken-podcast.provenance.json).
+- [`external-ms-aac-mono-96k-adts.aac`](external-ms-aac-mono-96k-adts.aac): AAC; encoder: Microsoft AAC Audio Encoder MFT (Media Foundation).
+  - What ffprobe reads of the file (crosscheck_sample_kit_fixtures.py recomputes it and adds MediaInfo's reading).
+  - Alongside: [manifest](external-ms-aac-mono-96k-adts.expected.json), [report](external-ms-aac-mono-96k-adts.report.json), [decode golden](external-ms-aac-mono-96k-adts.decode.json), [provenance](external-ms-aac-mono-96k-adts.provenance.json).
+- [`external-ms-aac-mono-96k-sinkwriter.m4a`](external-ms-aac-mono-96k-sinkwriter.m4a): MP4; encoder: Microsoft AAC Audio Encoder MFT (Media Foundation).
+  - What ffprobe reads of the file (crosscheck_sample_kit_fixtures.py recomputes it and adds MediaInfo's reading).
+  - Alongside: [manifest](external-ms-aac-mono-96k-sinkwriter.expected.json), [report](external-ms-aac-mono-96k-sinkwriter.report.json), [decode golden](external-ms-aac-mono-96k-sinkwriter.decode.json), [provenance](external-ms-aac-mono-96k-sinkwriter.provenance.json).
+- [`external-nero-rom-aac-22k-vbr-q050.mp4`](external-nero-rom-aac-22k-vbr-q050.mp4): MP4; encoder: Nero Burning ROM 2026 (28.0.1.7), Extras > Encode Files, Nero AAC output.
+  - What ffprobe reads of the file (crosscheck_sample_kit_fixtures.py recomputes it and adds MediaInfo's reading).
+  - Alongside: [manifest](external-nero-rom-aac-22k-vbr-q050.expected.json), [report](external-nero-rom-aac-22k-vbr-q050.report.json), [decode golden](external-nero-rom-aac-22k-vbr-q050.decode.json), [provenance](external-nero-rom-aac-22k-vbr-q050.provenance.json).
+- [`external-nero-rom-aac-51-vbr-q050.mp4`](external-nero-rom-aac-51-vbr-q050.mp4): MP4; encoder: Nero Burning ROM 2026 (28.0.1.7), Extras > Encode Files, Nero AAC output.
+  - What ffprobe reads of the file (crosscheck_sample_kit_fixtures.py recomputes it and adds MediaInfo's reading).
+  - Alongside: [manifest](external-nero-rom-aac-51-vbr-q050.expected.json), [report](external-nero-rom-aac-51-vbr-q050.report.json), [decode golden](external-nero-rom-aac-51-vbr-q050.decode.json), [provenance](external-nero-rom-aac-51-vbr-q050.provenance.json).
+- [`external-nero-rom-aac-8k-mono-cbr12.mp4`](external-nero-rom-aac-8k-mono-cbr12.mp4): MP4; encoder: Nero Burning ROM 2026 (28.0.1.7), Extras > Encode Files, Nero AAC output.
+  - What ffprobe reads of the file (crosscheck_sample_kit_fixtures.py recomputes it and adds MediaInfo's reading).
+  - Alongside: [manifest](external-nero-rom-aac-8k-mono-cbr12.expected.json), [report](external-nero-rom-aac-8k-mono-cbr12.report.json), [decode golden](external-nero-rom-aac-8k-mono-cbr12.decode.json), [provenance](external-nero-rom-aac-8k-mono-cbr12.provenance.json).
+- [`external-nero-rom-aac-abr32.mp4`](external-nero-rom-aac-abr32.mp4): MP4; encoder: Nero Burning ROM 2026 (28.0.1.7), Extras > Encode Files, Nero AAC output.
+  - What ffprobe reads of the file (crosscheck_sample_kit_fixtures.py recomputes it and adds MediaInfo's reading).
+  - Alongside: [manifest](external-nero-rom-aac-abr32.expected.json), [report](external-nero-rom-aac-abr32.report.json), [decode golden](external-nero-rom-aac-abr32.decode.json), [provenance](external-nero-rom-aac-abr32.provenance.json).
+- [`external-nero-rom-aac-cbr128.mp4`](external-nero-rom-aac-cbr128.mp4): MP4; encoder: Nero Burning ROM 2026 (28.0.1.7), Extras > Encode Files, Nero AAC output.
+  - What ffprobe reads of the file (crosscheck_sample_kit_fixtures.py recomputes it and adds MediaInfo's reading).
+  - Alongside: [manifest](external-nero-rom-aac-cbr128.expected.json), [report](external-nero-rom-aac-cbr128.report.json), [decode golden](external-nero-rom-aac-cbr128.decode.json), [provenance](external-nero-rom-aac-cbr128.provenance.json).
+- [`external-nero-rom-aac-cbr64.mp4`](external-nero-rom-aac-cbr64.mp4): MP4; encoder: Nero Burning ROM 2026 (28.0.1.7), Extras > Encode Files, Nero AAC output.
+  - What ffprobe reads of the file (crosscheck_sample_kit_fixtures.py recomputes it and adds MediaInfo's reading).
+  - Alongside: [manifest](external-nero-rom-aac-cbr64.expected.json), [report](external-nero-rom-aac-cbr64.report.json), [decode golden](external-nero-rom-aac-cbr64.decode.json), [provenance](external-nero-rom-aac-cbr64.provenance.json).
+- [`external-nero-rom-aac-mono-cbr32.m4a`](external-nero-rom-aac-mono-cbr32.m4a): MP4; encoder: Nero Burning ROM 2026 (28.0.1.7), Extras > Encode Files, Nero AAC output.
+  - What ffprobe reads of the file (crosscheck_sample_kit_fixtures.py recomputes it and adds MediaInfo's reading).
+  - Alongside: [manifest](external-nero-rom-aac-mono-cbr32.expected.json), [report](external-nero-rom-aac-mono-cbr32.report.json), [decode golden](external-nero-rom-aac-mono-cbr32.decode.json), [provenance](external-nero-rom-aac-mono-cbr32.provenance.json).
+- [`external-neroaacenc-1002-he-mono-cbr32.m4a`](external-neroaacenc-1002-he-mono-cbr32.m4a): MP4; encoder: neroAacEnc (Nero AAC Codec).
+  - What ffprobe reads of the file (crosscheck_sample_kit_fixtures.py recomputes it and adds MediaInfo's reading).
+  - Alongside: [manifest](external-neroaacenc-1002-he-mono-cbr32.expected.json), [report](external-neroaacenc-1002-he-mono-cbr32.report.json), [decode golden](external-neroaacenc-1002-he-mono-cbr32.decode.json), [provenance](external-neroaacenc-1002-he-mono-cbr32.provenance.json).
+- [`external-neroaacenc-1002-hev2-cbr32.m4a`](external-neroaacenc-1002-hev2-cbr32.m4a): MP4; encoder: neroAacEnc (Nero AAC Codec).
+  - What ffprobe reads of the file (crosscheck_sample_kit_fixtures.py recomputes it and adds MediaInfo's reading).
+  - Alongside: [manifest](external-neroaacenc-1002-hev2-cbr32.expected.json), [report](external-neroaacenc-1002-hev2-cbr32.report.json), [decode golden](external-neroaacenc-1002-hev2-cbr32.decode.json), [provenance](external-neroaacenc-1002-hev2-cbr32.provenance.json).
+- [`external-neroaacenc-1070-he-mono-cbr32.m4a`](external-neroaacenc-1070-he-mono-cbr32.m4a): MP4; encoder: neroAacEnc (Nero AAC Codec).
+  - What ffprobe reads of the file (crosscheck_sample_kit_fixtures.py recomputes it and adds MediaInfo's reading).
+  - Alongside: [manifest](external-neroaacenc-1070-he-mono-cbr32.expected.json), [report](external-neroaacenc-1070-he-mono-cbr32.report.json), [decode golden](external-neroaacenc-1070-he-mono-cbr32.decode.json), [provenance](external-neroaacenc-1070-he-mono-cbr32.provenance.json).
+- [`external-neroaacenc-1070-hev2-cbr32.m4a`](external-neroaacenc-1070-hev2-cbr32.m4a): MP4; encoder: neroAacEnc (Nero AAC Codec).
+  - What ffprobe reads of the file (crosscheck_sample_kit_fixtures.py recomputes it and adds MediaInfo's reading).
+  - Alongside: [manifest](external-neroaacenc-1070-hev2-cbr32.expected.json), [report](external-neroaacenc-1070-hev2-cbr32.report.json), [decode golden](external-neroaacenc-1070-hev2-cbr32.decode.json), [provenance](external-neroaacenc-1070-hev2-cbr32.provenance.json).
+- [`external-neroaacenc-11342-he-mono-cbr32.m4a`](external-neroaacenc-11342-he-mono-cbr32.m4a): MP4; encoder: neroAacEnc (Nero AAC Codec).
+  - What ffprobe reads of the file (crosscheck_sample_kit_fixtures.py recomputes it and adds MediaInfo's reading).
+  - Alongside: [manifest](external-neroaacenc-11342-he-mono-cbr32.expected.json), [report](external-neroaacenc-11342-he-mono-cbr32.report.json), [decode golden](external-neroaacenc-11342-he-mono-cbr32.decode.json), [provenance](external-neroaacenc-11342-he-mono-cbr32.provenance.json).
+- [`external-neroaacenc-11342-hev2-cbr32.m4a`](external-neroaacenc-11342-hev2-cbr32.m4a): MP4; encoder: neroAacEnc (Nero AAC Codec).
+  - What ffprobe reads of the file (crosscheck_sample_kit_fixtures.py recomputes it and adds MediaInfo's reading).
+  - Alongside: [manifest](external-neroaacenc-11342-hev2-cbr32.expected.json), [report](external-neroaacenc-11342-hev2-cbr32.report.json), [decode golden](external-neroaacenc-11342-hev2-cbr32.decode.json), [provenance](external-neroaacenc-11342-hev2-cbr32.provenance.json).
+- [`external-neroaacenc-1330-he-mono-cbr32.m4a`](external-neroaacenc-1330-he-mono-cbr32.m4a): MP4; encoder: neroAacEnc (Nero AAC Codec).
+  - What ffprobe reads of the file (crosscheck_sample_kit_fixtures.py recomputes it and adds MediaInfo's reading).
+  - Alongside: [manifest](external-neroaacenc-1330-he-mono-cbr32.expected.json), [report](external-neroaacenc-1330-he-mono-cbr32.report.json), [decode golden](external-neroaacenc-1330-he-mono-cbr32.decode.json), [provenance](external-neroaacenc-1330-he-mono-cbr32.provenance.json).
+- [`external-neroaacenc-1330-hev2-cbr32.m4a`](external-neroaacenc-1330-hev2-cbr32.m4a): MP4; encoder: neroAacEnc (Nero AAC Codec).
+  - What ffprobe reads of the file (crosscheck_sample_kit_fixtures.py recomputes it and adds MediaInfo's reading).
+  - Alongside: [manifest](external-neroaacenc-1330-hev2-cbr32.expected.json), [report](external-neroaacenc-1330-hev2-cbr32.report.json), [decode golden](external-neroaacenc-1330-hev2-cbr32.decode.json), [provenance](external-neroaacenc-1330-hev2-cbr32.provenance.json).
+- [`external-neroaacenc-1530-he-mono-cbr32.m4a`](external-neroaacenc-1530-he-mono-cbr32.m4a): MP4; encoder: neroAacEnc (Nero AAC Codec).
+  - What ffprobe reads of the file (crosscheck_sample_kit_fixtures.py recomputes it and adds MediaInfo's reading).
+  - Alongside: [manifest](external-neroaacenc-1530-he-mono-cbr32.expected.json), [report](external-neroaacenc-1530-he-mono-cbr32.report.json), [decode golden](external-neroaacenc-1530-he-mono-cbr32.decode.json), [provenance](external-neroaacenc-1530-he-mono-cbr32.provenance.json).
+- [`external-neroaacenc-1530-hev2-cbr32.m4a`](external-neroaacenc-1530-hev2-cbr32.m4a): MP4; encoder: neroAacEnc (Nero AAC Codec).
+  - What ffprobe reads of the file (crosscheck_sample_kit_fixtures.py recomputes it and adds MediaInfo's reading).
+  - Alongside: [manifest](external-neroaacenc-1530-hev2-cbr32.expected.json), [report](external-neroaacenc-1530-hev2-cbr32.report.json), [decode golden](external-neroaacenc-1530-hev2-cbr32.decode.json), [provenance](external-neroaacenc-1530-hev2-cbr32.provenance.json).
+- [`external-neroaacenc-1540-22k-q050.m4a`](external-neroaacenc-1540-22k-q050.m4a): MP4; encoder: neroAacEnc (Nero AAC Codec).
+  - What ffprobe reads of the file (crosscheck_sample_kit_fixtures.py recomputes it and adds MediaInfo's reading).
+  - Alongside: [manifest](external-neroaacenc-1540-22k-q050.expected.json), [report](external-neroaacenc-1540-22k-q050.report.json), [decode golden](external-neroaacenc-1540-22k-q050.decode.json), [provenance](external-neroaacenc-1540-22k-q050.provenance.json).
+- [`external-neroaacenc-1540-he-mono-cbr32.m4a`](external-neroaacenc-1540-he-mono-cbr32.m4a): MP4; encoder: neroAacEnc (Nero AAC Codec).
+  - What ffprobe reads of the file (crosscheck_sample_kit_fixtures.py recomputes it and adds MediaInfo's reading).
+  - Alongside: [manifest](external-neroaacenc-1540-he-mono-cbr32.expected.json), [report](external-neroaacenc-1540-he-mono-cbr32.report.json), [decode golden](external-neroaacenc-1540-he-mono-cbr32.decode.json), [provenance](external-neroaacenc-1540-he-mono-cbr32.provenance.json).
+- [`external-neroaacenc-1540-hev2-cbr32.m4a`](external-neroaacenc-1540-hev2-cbr32.m4a): MP4; encoder: neroAacEnc (Nero AAC Codec).
+  - What ffprobe reads of the file (crosscheck_sample_kit_fixtures.py recomputes it and adds MediaInfo's reading).
+  - Alongside: [manifest](external-neroaacenc-1540-hev2-cbr32.expected.json), [report](external-neroaacenc-1540-hev2-cbr32.report.json), [decode golden](external-neroaacenc-1540-hev2-cbr32.decode.json), [provenance](external-neroaacenc-1540-hev2-cbr32.provenance.json).
+- [`external-neroaactag-chapters.m4a`](external-neroaactag-chapters.m4a): MP4; encoder: neroAacEnc (Nero AAC Codec) with neroAacTag.
+  - What ffprobe reads of the file (crosscheck_sample_kit_fixtures.py recomputes it and adds MediaInfo's reading).
+  - Alongside: [manifest](external-neroaactag-chapters.expected.json), [report](external-neroaactag-chapters.report.json), [decode golden](external-neroaactag-chapters.decode.json), [provenance](external-neroaactag-chapters.provenance.json).
+- [`external-neroaactag-cover.m4a`](external-neroaactag-cover.m4a): MP4; encoder: neroAacEnc (Nero AAC Codec) with neroAacTag.
+  - What ffprobe reads of the file (crosscheck_sample_kit_fixtures.py recomputes it and adds MediaInfo's reading).
+  - Alongside: [manifest](external-neroaactag-cover.expected.json), [report](external-neroaactag-cover.report.json), [decode golden](external-neroaactag-cover.decode.json), [provenance](external-neroaactag-cover.provenance.json).
+- [`external-neroaactag-unicode.m4a`](external-neroaactag-unicode.m4a): MP4; encoder: neroAacEnc (Nero AAC Codec) with neroAacTag.
+  - What ffprobe reads of the file (crosscheck_sample_kit_fixtures.py recomputes it and adds MediaInfo's reading).
+  - Alongside: [manifest](external-neroaactag-unicode.expected.json), [report](external-neroaactag-unicode.report.json), [decode golden](external-neroaactag-unicode.decode.json), [provenance](external-neroaactag-unicode.provenance.json).
+- [`external-neroaactag-userfield.m4a`](external-neroaactag-userfield.m4a): MP4; encoder: neroAacEnc (Nero AAC Codec) with neroAacTag.
+  - What ffprobe reads of the file (crosscheck_sample_kit_fixtures.py recomputes it and adds MediaInfo's reading).
+  - Alongside: [manifest](external-neroaactag-userfield.expected.json), [report](external-neroaactag-userfield.report.json), [decode golden](external-neroaactag-userfield.decode.json), [provenance](external-neroaactag-userfield.provenance.json).
+- [`external-qaac-16k-mono-lc-cbr32.m4a`](external-qaac-16k-mono-lc-cbr32.m4a): MP4; encoder: qaac (Apple's AAC encoder in CoreAudioToolbox).
+  - What ffprobe reads of the file (crosscheck_sample_kit_fixtures.py recomputes it and adds MediaInfo's reading).
+  - Alongside: [manifest](external-qaac-16k-mono-lc-cbr32.expected.json), [report](external-qaac-16k-mono-lc-cbr32.report.json), [decode golden](external-qaac-16k-mono-lc-cbr32.decode.json), [provenance](external-qaac-16k-mono-lc-cbr32.provenance.json).
+- [`external-qaac-51-he-cbr160.m4a`](external-qaac-51-he-cbr160.m4a): MP4; encoder: qaac (Apple's AAC encoder in CoreAudioToolbox).
+  - What ffprobe reads of the file (crosscheck_sample_kit_fixtures.py recomputes it and adds MediaInfo's reading).
+  - Alongside: [manifest](external-qaac-51-he-cbr160.expected.json), [report](external-qaac-51-he-cbr160.report.json), [decode golden](external-qaac-51-he-cbr160.decode.json), [provenance](external-qaac-51-he-cbr160.provenance.json).
+- [`external-qaac-8k-mono-lc-cbr16.m4a`](external-qaac-8k-mono-lc-cbr16.m4a): MP4; encoder: qaac (Apple's AAC encoder in CoreAudioToolbox).
+  - What ffprobe reads of the file (crosscheck_sample_kit_fixtures.py recomputes it and adds MediaInfo's reading).
+  - Alongside: [manifest](external-qaac-8k-mono-lc-cbr16.expected.json), [report](external-qaac-8k-mono-lc-cbr16.report.json), [decode golden](external-qaac-8k-mono-lc-cbr16.decode.json), [provenance](external-qaac-8k-mono-lc-cbr16.provenance.json).
+- [`external-qaac-he-cbr64.m4a`](external-qaac-he-cbr64.m4a): MP4; encoder: qaac (Apple's AAC encoder in CoreAudioToolbox).
+  - What ffprobe reads of the file (crosscheck_sample_kit_fixtures.py recomputes it and adds MediaInfo's reading).
+  - Alongside: [manifest](external-qaac-he-cbr64.expected.json), [report](external-qaac-he-cbr64.report.json), [decode golden](external-qaac-he-cbr64.decode.json), [provenance](external-qaac-he-cbr64.provenance.json).
+- [`external-qaac-he-cbr64-adts.aac`](external-qaac-he-cbr64-adts.aac): AAC; encoder: qaac (Apple's AAC encoder in CoreAudioToolbox).
+  - What ffprobe reads of the file (crosscheck_sample_kit_fixtures.py recomputes it and adds MediaInfo's reading).
+  - Alongside: [manifest](external-qaac-he-cbr64-adts.expected.json), [report](external-qaac-he-cbr64-adts.report.json), [decode golden](external-qaac-he-cbr64-adts.decode.json), [provenance](external-qaac-he-cbr64-adts.provenance.json).
+- [`external-qaac-mono-lc-tvbr91.m4a`](external-qaac-mono-lc-tvbr91.m4a): MP4; encoder: qaac (Apple's AAC encoder in CoreAudioToolbox).
+  - What ffprobe reads of the file (crosscheck_sample_kit_fixtures.py recomputes it and adds MediaInfo's reading).
+  - Alongside: [manifest](external-qaac-mono-lc-tvbr91.expected.json), [report](external-qaac-mono-lc-tvbr91.report.json), [decode golden](external-qaac-mono-lc-tvbr91.decode.json), [provenance](external-qaac-mono-lc-tvbr91.provenance.json).
+- [`external-winamp-aacplus-16k-mono-he-cbr8-adts.aac`](external-winamp-aacplus-16k-mono-he-cbr8-adts.aac): AAC; encoder: Coding Technologies aacPlus encoder in Winamp's enc_aacplus.dll (aacPlus encoding 1998-2009 Coding Technologies, v1.3).
+  - What ffprobe reads of the file (crosscheck_sample_kit_fixtures.py recomputes it and adds MediaInfo's reading).
+  - Alongside: [manifest](external-winamp-aacplus-16k-mono-he-cbr8-adts.expected.json), [report](external-winamp-aacplus-16k-mono-he-cbr8-adts.report.json), [decode golden](external-winamp-aacplus-16k-mono-he-cbr8-adts.decode.json), [provenance](external-winamp-aacplus-16k-mono-he-cbr8-adts.provenance.json).
+- [`external-winamp-aacplus-he-cbr64-adts.aac`](external-winamp-aacplus-he-cbr64-adts.aac): AAC; encoder: Coding Technologies aacPlus encoder in Winamp's enc_aacplus.dll (aacPlus encoding 1998-2009 Coding Technologies, v1.3).
+  - What ffprobe reads of the file (crosscheck_sample_kit_fixtures.py recomputes it and adds MediaInfo's reading).
+  - Alongside: [manifest](external-winamp-aacplus-he-cbr64-adts.expected.json), [report](external-winamp-aacplus-he-cbr64-adts.report.json), [decode golden](external-winamp-aacplus-he-cbr64-adts.decode.json), [provenance](external-winamp-aacplus-he-cbr64-adts.provenance.json).
+- [`external-winamp-aacplus-hev2-cbr32.m4a`](external-winamp-aacplus-hev2-cbr32.m4a): MP4; encoder: Coding Technologies aacPlus encoder in Winamp's enc_aacplus.dll (aacPlus encoding 1998-2009 Coding Technologies, v1.3).
+  - What ffprobe reads of the file (crosscheck_sample_kit_fixtures.py recomputes it and adds MediaInfo's reading).
+  - Alongside: [manifest](external-winamp-aacplus-hev2-cbr32.expected.json), [report](external-winamp-aacplus-hev2-cbr32.report.json), [decode golden](external-winamp-aacplus-hev2-cbr32.decode.json), [provenance](external-winamp-aacplus-hev2-cbr32.provenance.json).
+- [`external-winamp-aacplus-lc-cbr128-mp4entry.m4a`](external-winamp-aacplus-lc-cbr128-mp4entry.m4a): MP4; encoder: Coding Technologies aacPlus encoder in Winamp's enc_aacplus.dll (aacPlus encoding 1998-2009 Coding Technologies, v1.3).
+  - What ffprobe reads of the file (crosscheck_sample_kit_fixtures.py recomputes it and adds MediaInfo's reading).
+  - Alongside: [manifest](external-winamp-aacplus-lc-cbr128-mp4entry.expected.json), [report](external-winamp-aacplus-lc-cbr128-mp4entry.report.json), [decode golden](external-winamp-aacplus-lc-cbr128-mp4entry.decode.json), [provenance](external-winamp-aacplus-lc-cbr128-mp4entry.provenance.json).
+- [`external-winamp-fhgaac-8k-mono-cbr16.m4a`](external-winamp-fhgaac-8k-mono-cbr16.m4a): MP4; encoder: Fraunhofer IIS AAC encoder in Winamp's enc_fhgaac.dll (MPEG-4 AAC Encoder v1.08).
+  - What ffprobe reads of the file (crosscheck_sample_kit_fixtures.py recomputes it and adds MediaInfo's reading).
+  - Alongside: [manifest](external-winamp-fhgaac-8k-mono-cbr16.expected.json), [report](external-winamp-fhgaac-8k-mono-cbr16.report.json), [decode golden](external-winamp-fhgaac-8k-mono-cbr16.decode.json), [provenance](external-winamp-fhgaac-8k-mono-cbr16.provenance.json).
+- [`external-winamp-fhgaac-he-cbr64.m4a`](external-winamp-fhgaac-he-cbr64.m4a): MP4; encoder: Fraunhofer IIS AAC encoder in Winamp's enc_fhgaac.dll (MPEG-4 AAC Encoder v1.08).
+  - What ffprobe reads of the file (crosscheck_sample_kit_fixtures.py recomputes it and adds MediaInfo's reading).
+  - Alongside: [manifest](external-winamp-fhgaac-he-cbr64.expected.json), [report](external-winamp-fhgaac-he-cbr64.report.json), [decode golden](external-winamp-fhgaac-he-cbr64.decode.json), [provenance](external-winamp-fhgaac-he-cbr64.provenance.json).
+- [`external-winamp-fhgaac-he-cbr64-adts.aac`](external-winamp-fhgaac-he-cbr64-adts.aac): AAC; encoder: Fraunhofer IIS AAC encoder in Winamp's enc_fhgaac.dll (MPEG-4 AAC Encoder v1.08).
+  - What ffprobe reads of the file (crosscheck_sample_kit_fixtures.py recomputes it and adds MediaInfo's reading).
+  - Alongside: [manifest](external-winamp-fhgaac-he-cbr64-adts.expected.json), [report](external-winamp-fhgaac-he-cbr64-adts.report.json), [decode golden](external-winamp-fhgaac-he-cbr64-adts.decode.json), [provenance](external-winamp-fhgaac-he-cbr64-adts.provenance.json).
+- [`external-winamp-fhgaac-hev2-cbr32.m4a`](external-winamp-fhgaac-hev2-cbr32.m4a): MP4; encoder: Fraunhofer IIS AAC encoder in Winamp's enc_fhgaac.dll (MPEG-4 AAC Encoder v1.08).
+  - What ffprobe reads of the file (crosscheck_sample_kit_fixtures.py recomputes it and adds MediaInfo's reading).
+  - Alongside: [manifest](external-winamp-fhgaac-hev2-cbr32.expected.json), [report](external-winamp-fhgaac-hev2-cbr32.report.json), [decode golden](external-winamp-fhgaac-hev2-cbr32.decode.json), [provenance](external-winamp-fhgaac-hev2-cbr32.provenance.json).
+- [`external-winamp-fhgaac-mono-vbr4.m4a`](external-winamp-fhgaac-mono-vbr4.m4a): MP4; encoder: Fraunhofer IIS AAC encoder in Winamp's enc_fhgaac.dll (MPEG-4 AAC Encoder v1.08).
+  - What ffprobe reads of the file (crosscheck_sample_kit_fixtures.py recomputes it and adds MediaInfo's reading).
+  - Alongside: [manifest](external-winamp-fhgaac-mono-vbr4.expected.json), [report](external-winamp-fhgaac-mono-vbr4.report.json), [decode golden](external-winamp-fhgaac-mono-vbr4.decode.json), [provenance](external-winamp-fhgaac-mono-vbr4.provenance.json).

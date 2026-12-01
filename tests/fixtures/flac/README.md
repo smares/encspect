@@ -1,0 +1,723 @@
+# Fixtures in `flac`
+
+Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. A new fixture needs a `description` in its manifest, and this file is regenerated (`python3 scripts/fixtures/make_fixture_readmes.py`).
+
+FLAC.
+
+Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_flac_fixtures.py`, `make_external_flac_fixtures.py`.
+
+- Fixtures: 232.
+- With a manifest: 232, of which without a description: 173.
+- Without a manifest: 0.
+
+Subfolders: [`damaged-units`](damaged-units/README.md), [`sample-kit`](sample-kit/README.md).
+
+Back to the [index of the folders](../README.md).
+
+## Hand-built (59)
+
+- [`built-block-size-out-of-range.flac`](built-block-size-out-of-range.flac): FLAC; hand-built.
+  - STREAMINFO gives a block size of 2048, below the frames' 4096; FFmpeg refuses the frames.
+  - Alongside: [manifest](built-block-size-out-of-range.expected.json), [report](built-block-size-out-of-range.report.json), [decode golden](built-block-size-out-of-range.decode.json).
+- [`built-blocking-strategy-changes.flac`](built-blocking-strategy-changes.flac): FLAC; hand-built.
+  - The third frame's header says the stream has variable block sizes; the others say fixed.
+  - Alongside: [manifest](built-blocking-strategy-changes.expected.json), [report](built-blocking-strategy-changes.report.json), [decode golden](built-blocking-strategy-changes.decode.json).
+- [`built-blocks-repeated.flac`](built-blocks-repeated.flac): FLAC; hand-built.
+  - Two seek tables, two Vorbis comments and two cue sheets.
+  - Alongside: [manifest](built-blocks-repeated.expected.json), [report](built-blocks-repeated.report.json), [decode golden](built-blocks-repeated.decode.json).
+- [`built-comment-trailing-bytes.flac`](built-comment-trailing-bytes.flac): FLAC; hand-built.
+  - A Vorbis comment followed by 5 bytes that belong to no comment.
+  - Alongside: [manifest](built-comment-trailing-bytes.expected.json), [report](built-comment-trailing-bytes.report.json), [decode golden](built-comment-trailing-bytes.decode.json).
+- [`built-crc16-fails.flac`](built-crc16-fails.flac): FLAC; hand-built.
+  - The CRC-16 of the fourth frame differs by one bit.
+  - Alongside: [manifest](built-crc16-fails.expected.json), [report](built-crc16-fails.report.json), [decode golden](built-crc16-fails.decode.json), [measurements](built-crc16-fails.measure.json).
+- [`built-crc8-fails.flac`](built-crc8-fails.flac): FLAC; hand-built.
+  - The CRC-8 of the third frame's header differs by one bit, which its CRC-16 over the header sees too; the rest of the frame reads and the next frame follows it.
+  - Alongside: [manifest](built-crc8-fails.expected.json), [report](built-crc8-fails.report.json), [decode golden](built-crc8-fails.decode.json).
+- [`built-crc8-fails-crc16-holds.flac`](built-crc8-fails-crc16-holds.flac): FLAC; hand-built.
+  - The CRC-8 of the third frame's header differs by one bit and the frame's CRC-16 is recomputed, so that only the header's checksum fails.
+  - Alongside: [manifest](built-crc8-fails-crc16-holds.expected.json), [report](built-crc8-fails-crc16-holds.report.json), [decode golden](built-crc8-fails-crc16-holds.decode.json).
+- [`built-cuesheet-invalid.flac`](built-cuesheet-invalid.flac): FLAC; hand-built.
+  - A cue sheet shorter than its fixed fields, one that counts three tracks and holds one, and one whose last track is not the lead-out.
+  - Alongside: [manifest](built-cuesheet-invalid.expected.json), [report](built-cuesheet-invalid.report.json), [decode golden](built-cuesheet-invalid.decode.json).
+- [`built-cuesheet-reserved.flac`](built-cuesheet-reserved.flac): FLAC; hand-built.
+  - A cue sheet with a reserved bit set in its first track's flags.
+  - Alongside: [manifest](built-cuesheet-reserved.expected.json), [report](built-cuesheet-reserved.report.json), [decode golden](built-cuesheet-reserved.decode.json).
+- [`built-cut-after-frame.flac`](built-cut-after-frame.flac): FLAC; hand-built.
+  - The file ends after the fourth frame, so STREAMINFO counts two frames more than it holds; every CRC-16 holds.
+  - Alongside: [manifest](built-cut-after-frame.expected.json), [report](built-cut-after-frame.report.json), [decode golden](built-cut-after-frame.decode.json).
+- [`built-cut-in-header.flac`](built-cut-in-header.flac): FLAC; hand-built.
+  - The file ends three bytes into the fourth frame's header.
+  - Alongside: [manifest](built-cut-in-header.expected.json), [report](built-cut-in-header.report.json), [decode golden](built-cut-in-header.decode.json).
+- [`built-cut-mid-frame.flac`](built-cut-mid-frame.flac): FLAC; hand-built.
+  - The file ends in the middle of the fourth frame.
+  - Alongside: [manifest](built-cut-mid-frame.expected.json), [report](built-cut-mid-frame.report.json), [decode golden](built-cut-mid-frame.decode.json).
+- [`built-damaged-frame-after-frame.flac`](built-damaged-frame-after-frame.flac): FLAC; hand-built.
+  - A copy of a frame header with its CRC-8 and 30 junk bytes right after the second frame, where a frame should start: a frame with a header that reads and a subframe that does not.
+  - Alongside: [manifest](built-damaged-frame-after-frame.expected.json), [report](built-damaged-frame-after-frame.report.json), [decode golden](built-damaged-frame-after-frame.decode.json).
+- [`built-decoy-header-between-frames.flac`](built-decoy-header-between-frames.flac): FLAC; hand-built.
+  - 20 junk bytes, a copy of a frame header with its CRC-8 and 30 more junk bytes between the second and third frames: a header found by search counts only when a chain of frames follows it.
+  - Alongside: [manifest](built-decoy-header-between-frames.expected.json), [report](built-decoy-header-between-frames.report.json), [decode golden](built-decoy-header-between-frames.decode.json).
+- [`built-eight-channels.flac`](built-eight-channels.flac): FLAC; hand-built.
+  - One frame of eight verbatim channels of 8 bits.
+  - Alongside: [manifest](built-eight-channels.expected.json), [report](built-eight-channels.report.json), [decode golden](built-eight-channels.decode.json).
+- [`built-first-frame-removed-md5-zero.flac`](built-first-frame-removed-md5-zero.flac): FLAC; hand-built.
+  - The first frame is removed, and the MD5 is 0, as in a stream cut out of a longer one: every CRC holds; the stream is not verified.
+  - Alongside: [manifest](built-first-frame-removed-md5-zero.expected.json), [report](built-first-frame-removed-md5-zero.report.json), [decode golden](built-first-frame-removed-md5-zero.decode.json).
+- [`built-frame-differs-from-streaminfo.flac`](built-frame-differs-from-streaminfo.flac): FLAC; hand-built.
+  - The frames code 44,100 Hz, 16 bits and two channels in their headers; STREAMINFO says 48,000 Hz, 24 bits and one channel.
+  - Alongside: [manifest](built-frame-differs-from-streaminfo.expected.json), [report](built-frame-differs-from-streaminfo.report.json), [decode golden](built-frame-differs-from-streaminfo.decode.json).
+- [`built-frame-repeated.flac`](built-frame-repeated.flac): FLAC; hand-built.
+  - The second frame appears twice in a row.
+  - Alongside: [manifest](built-frame-repeated.expected.json), [report](built-frame-repeated.report.json), [decode golden](built-frame-repeated.decode.json).
+- [`built-frame-size-out-of-range.flac`](built-frame-size-out-of-range.flac): FLAC; hand-built.
+  - STREAMINFO gives a maximum frame size smaller than the frames.
+  - Alongside: [manifest](built-frame-size-out-of-range.expected.json), [report](built-frame-size-out-of-range.report.json), [decode golden](built-frame-size-out-of-range.decode.json).
+- [`built-frames-past-detail-limit.flac`](built-frames-past-detail-limit.flac): FLAC; hand-built.
+  - 4,200 mono frames of 16 samples with fixed predictors of order 1 and 2, more than the 4,096 frames whose subframes the report lists: the subframe tallies and series count the frames past the limit too.
+  - Alongside: [manifest](built-frames-past-detail-limit.expected.json), [report](built-frames-past-detail-limit.report.json), [decode golden](built-frames-past-detail-limit.decode.json).
+- [`built-frames-swapped.flac`](built-frames-swapped.flac): FLAC; hand-built.
+  - The second and third frames change places; each frame is intact and the count is right, but the numbers are out of order.
+  - Alongside: [manifest](built-frames-swapped.expected.json), [report](built-frames-swapped.report.json), [decode golden](built-frames-swapped.decode.json).
+- [`built-frames-swapped-md5-zero.flac`](built-frames-swapped-md5-zero.flac): FLAC; hand-built.
+  - As frames-swapped, with an MD5 of 0: every CRC holds and the count is right, and the stream is not verified, as the frames are out of order.
+  - Alongside: [manifest](built-frames-swapped-md5-zero.expected.json), [report](built-frames-swapped-md5-zero.report.json), [decode golden](built-frames-swapped-md5-zero.decode.json).
+- [`built-gap-frames-removed.flac`](built-gap-frames-removed.flac): FLAC; hand-built.
+  - The second and third frames are removed: the numbers jump and STREAMINFO counts samples the frames no longer hold.
+  - Alongside: [manifest](built-gap-frames-removed.expected.json), [report](built-gap-frames-removed.report.json), [decode golden](built-gap-frames-removed.decode.json).
+- [`built-gap-md5-zero.flac`](built-gap-md5-zero.flac): FLAC; hand-built.
+  - As gap-frames-removed, with an MD5 of 0: every CRC holds, and the stream is not verified, as samples are missing.
+  - Alongside: [manifest](built-gap-md5-zero.expected.json), [report](built-gap-md5-zero.report.json), [decode golden](built-gap-md5-zero.decode.json).
+- [`built-header-codes.flac`](built-header-codes.flac): FLAC; hand-built.
+  - 12-bit mono frames whose headers name the sample rate by a table code, leave it to STREAMINFO, state it in Hz, in kHz and in tens of Hz, and name or leave the sample size.
+  - Alongside: [manifest](built-header-codes.expected.json), [report](built-header-codes.report.json), [decode golden](built-header-codes.decode.json).
+- [`built-junk-after-last-frame.flac`](built-junk-after-last-frame.flac): FLAC; hand-built.
+  - 40 junk bytes after the last frame.
+  - Alongside: [manifest](built-junk-after-last-frame.expected.json), [report](built-junk-after-last-frame.report.json), [decode golden](built-junk-after-last-frame.decode.json).
+- [`built-junk-before-first-frame.flac`](built-junk-before-first-frame.flac): FLAC; hand-built.
+  - 50 junk bytes between the last metadata block and the first frame.
+  - Alongside: [manifest](built-junk-before-first-frame.expected.json), [report](built-junk-before-first-frame.report.json), [decode golden](built-junk-before-first-frame.decode.json).
+- [`built-junk-between-frames.flac`](built-junk-between-frames.flac): FLAC; hand-built.
+  - 100 bytes without a sync code between the second and third frames; no sample is missing.
+  - Alongside: [manifest](built-junk-between-frames.expected.json), [report](built-junk-between-frames.report.json), [decode golden](built-junk-between-frames.decode.json).
+- [`built-leading-id3v2.flac`](built-leading-id3v2.flac): FLAC; hand-built.
+  - An ID3v2 tag before the marker.
+  - Alongside: [manifest](built-leading-id3v2.expected.json), [report](built-leading-id3v2.report.json), [decode golden](built-leading-id3v2.decode.json).
+- [`built-md5-mismatch.flac`](built-md5-mismatch.flac): FLAC; hand-built.
+  - One bit of a Rice remainder in the second frame is flipped and the frame's CRC-16 recomputed: every coded checksum holds, and only the MD5 of the decoded audio differs.
+  - Alongside: [manifest](built-md5-mismatch.expected.json), [report](built-md5-mismatch.report.json), [decode golden](built-md5-mismatch.decode.json).
+- [`built-md5-mismatch-stored.flac`](built-md5-mismatch-stored.flac): FLAC; hand-built.
+  - The MD5 in STREAMINFO differs from the audio's by one bit; every frame is intact.
+  - Alongside: [manifest](built-md5-mismatch-stored.expected.json), [report](built-md5-mismatch-stored.report.json), [decode golden](built-md5-mismatch-stored.decode.json).
+- [`built-md5-zero.flac`](built-md5-zero.flac): FLAC; hand-built.
+  - STREAMINFO's MD5 is 0, which means not known: the CRC-16 of every frame, with no frame missing, verifies the stream.
+  - Alongside: [manifest](built-md5-zero.expected.json), [report](built-md5-zero.report.json), [decode golden](built-md5-zero.decode.json).
+- [`built-md5-zero-cut-after-frame.flac`](built-md5-zero-cut-after-frame.flac): FLAC; hand-built.
+  - As cut-after-frame, with an MD5 of 0: every CRC holds and nothing is compared, yet the stream is not verified, as frames are missing.
+  - Alongside: [manifest](built-md5-zero-cut-after-frame.expected.json), [report](built-md5-zero-cut-after-frame.report.json), [decode golden](built-md5-zero-cut-after-frame.decode.json).
+- [`built-metadata-all-types.flac`](built-metadata-all-types.flac): FLAC; hand-built.
+  - One block of every type: padding of zeros, an application block, a seek table with a placeholder, a Vorbis comment, a cue sheet with two tracks and a lead-out, a picture, and a block of a reserved type.
+  - Alongside: [manifest](built-metadata-all-types.expected.json), [report](built-metadata-all-types.report.json), [decode golden](built-metadata-all-types.decode.json).
+- [`built-metadata-blocks-not-listed.flac`](built-metadata-blocks-not-listed.flac): FLAC; hand-built.
+  - 1,100 empty padding blocks after STREAMINFO, more than the report lists.
+  - Alongside: [manifest](built-metadata-blocks-not-listed.expected.json), [report](built-metadata-blocks-not-listed.report.json), [decode golden](built-metadata-blocks-not-listed.decode.json).
+- [`built-metadata-forbidden-type.flac`](built-metadata-forbidden-type.flac): FLAC; hand-built.
+  - A block header with the forbidden type 127 after STREAMINFO.
+  - Alongside: [manifest](built-metadata-forbidden-type.expected.json), [report](built-metadata-forbidden-type.report.json), [decode golden](built-metadata-forbidden-type.decode.json).
+- [`built-metadata-no-last-block.flac`](built-metadata-no-last-block.flac): FLAC; hand-built.
+  - No metadata block has the last-block flag; the first frame follows STREAMINFO.
+  - Alongside: [manifest](built-metadata-no-last-block.expected.json), [report](built-metadata-no-last-block.report.json), [decode golden](built-metadata-no-last-block.decode.json).
+- [`built-metadata-truncated.flac`](built-metadata-truncated.flac): FLAC; hand-built.
+  - A block states 1,000 bytes and the file ends after 20.
+  - Alongside: [manifest](built-metadata-truncated.expected.json), [report](built-metadata-truncated.report.json), [decode golden](built-metadata-truncated.decode.json).
+- [`built-no-marker.flac`](built-no-marker.flac): FLAC; hand-built.
+  - A stream cut out of a longer one: it starts at a frame, with no marker and no metadata.
+  - Alongside: [manifest](built-no-marker.expected.json), [report](built-no-marker.report.json), [decode golden](built-no-marker.decode.json).
+- [`built-no-streaminfo.flac`](built-no-streaminfo.flac): FLAC; hand-built.
+  - The only metadata block is a padding block.
+  - Alongside: [manifest](built-no-streaminfo.expected.json), [report](built-no-streaminfo.report.json), [decode golden](built-no-streaminfo.decode.json).
+- [`built-padding-bits-set.flac`](built-padding-bits-set.flac): FLAC; hand-built.
+  - The padding bits that bring a frame to a byte boundary are set; its CRC-16 is recomputed.
+  - Alongside: [manifest](built-padding-bits-set.expected.json), [report](built-padding-bits-set.report.json), [decode golden](built-padding-bits-set.decode.json).
+- [`built-padding-not-zero.flac`](built-padding-not-zero.flac): FLAC; hand-built.
+  - A padding block with a byte that is not 0.
+  - Alongside: [manifest](built-padding-not-zero.expected.json), [report](built-padding-not-zero.report.json), [decode golden](built-padding-not-zero.decode.json).
+- [`built-picture-invalid.flac`](built-picture-invalid.flac): FLAC; hand-built.
+  - A picture block that ends inside its MIME type, one that states more data than it holds, and one that ends before its length fields.
+  - Alongside: [manifest](built-picture-invalid.expected.json), [report](built-picture-invalid.report.json), [decode golden](built-picture-invalid.decode.json).
+- [`built-residual-bit-flipped.flac`](built-residual-bit-flipped.flac): FLAC; hand-built.
+  - One bit of the second frame's residual is flipped, so the frame's walk ends elsewhere and its CRC-16 fails; the next frame is found by search.
+  - Alongside: [manifest](built-residual-bit-flipped.expected.json), [report](built-residual-bit-flipped.report.json), [decode golden](built-residual-bit-flipped.decode.json), [measurements](built-residual-bit-flipped.measure.json).
+- [`built-seek-table-bad.flac`](built-seek-table-bad.flac): FLAC; hand-built.
+  - A seek table of 40 bytes, which holds two points and 4 bytes over, whose points do not rise and one of which follows a placeholder.
+  - Alongside: [manifest](built-seek-table-bad.expected.json), [report](built-seek-table-bad.report.json), [decode golden](built-seek-table-bad.decode.json).
+- [`built-seek-table-placeholder.flac`](built-seek-table-placeholder.flac): FLAC; hand-built.
+  - A seek point after a placeholder.
+  - Alongside: [manifest](built-seek-table-placeholder.expected.json), [report](built-seek-table-placeholder.report.json), [decode golden](built-seek-table-placeholder.decode.json).
+- [`built-seek-tag-between-frames.flac`](built-seek-tag-between-frames.flac): FLAC; hand-built.
+  - An ID3v2.4 tag whose SEEK frame points at a second ID3v2 tag after the second frame, then the other frames: the stream is read up to the second tag and the bytes after it are not read.
+  - Alongside: [manifest](built-seek-tag-between-frames.expected.json), [report](built-seek-tag-between-frames.report.json), [decode golden](built-seek-tag-between-frames.decode.json).
+- [`built-side-33-bit.flac`](built-side-33-bit.flac): FLAC; hand-built.
+  - A 32-bit stereo stream whose side channel needs 33 bits: left/side, side/right and mid/side frames, one with a wasted bit in the side channel.
+  - Alongside: [manifest](built-side-33-bit.expected.json), [report](built-side-33-bit.report.json), [decode golden](built-side-33-bit.decode.json).
+- [`built-streaminfo-invalid.flac`](built-streaminfo-invalid.flac): FLAC; hand-built.
+  - A STREAMINFO block with a block size below 16, a sample rate of 0 Hz and 3 bits per sample.
+  - Alongside: [manifest](built-streaminfo-invalid.expected.json), [report](built-streaminfo-invalid.report.json), [decode golden](built-streaminfo-invalid.decode.json).
+- [`built-streaminfo-length.flac`](built-streaminfo-length.flac): FLAC; hand-built.
+  - A STREAMINFO block of 40 bytes.
+  - Alongside: [manifest](built-streaminfo-length.expected.json), [report](built-streaminfo-length.report.json), [decode golden](built-streaminfo-length.decode.json).
+- [`built-streaminfo-misplaced.flac`](built-streaminfo-misplaced.flac): FLAC; hand-built.
+  - A padding block first and STREAMINFO second.
+  - Alongside: [manifest](built-streaminfo-misplaced.expected.json), [report](built-streaminfo-misplaced.report.json), [decode golden](built-streaminfo-misplaced.decode.json).
+- [`built-subframe-faults.flac`](built-subframe-faults.flac): FLAC; hand-built.
+  - Frames whose headers read and whose subframes cannot be read: a reserved type, a reserved first bit, as many wasted bits as the sample has, the forbidden precision, a negative shift, a reserved residual method, a partition order the block size does not divide into and a Rice code that does not fit 32 bits; each between intact frames.
+  - Alongside: [manifest](built-subframe-faults.expected.json), [report](built-subframe-faults.report.json), [decode golden](built-subframe-faults.decode.json).
+- [`built-subframe-types.flac`](built-subframe-types.flac): FLAC; hand-built.
+  - Frames of 1,024 samples that between them use a constant, a verbatim, every fixed order, two linear predictors, partitions of every order up to 4, escaped partitions (of 17 bits, of 0 bits and of 20 bits), 5-bit Rice parameters and wasted bits.
+  - Alongside: [manifest](built-subframe-types.expected.json), [report](built-subframe-types.report.json), [decode golden](built-subframe-types.decode.json).
+- [`built-total-samples-too-many.flac`](built-total-samples-too-many.flac): FLAC; hand-built.
+  - STREAMINFO counts 1000 samples more than the frames hold.
+  - Alongside: [manifest](built-total-samples-too-many.expected.json), [report](built-total-samples-too-many.report.json), [decode golden](built-total-samples-too-many.decode.json).
+- [`built-total-samples-unknown.flac`](built-total-samples-unknown.flac): FLAC; hand-built.
+  - STREAMINFO counts no samples (0); the frames are intact and the MD5 is the audio's.
+  - Alongside: [manifest](built-total-samples-unknown.expected.json), [report](built-total-samples-unknown.report.json), [decode golden](built-total-samples-unknown.decode.json).
+- [`built-trailing-ape.flac`](built-trailing-ape.flac): FLAC; hand-built.
+  - An APEv2 tag after the last frame.
+  - Alongside: [manifest](built-trailing-ape.expected.json), [report](built-trailing-ape.report.json), [decode golden](built-trailing-ape.decode.json).
+- [`built-trailing-id3v1.flac`](built-trailing-id3v1.flac): FLAC; hand-built.
+  - An ID3v1 tag after the last frame.
+  - Alongside: [manifest](built-trailing-id3v1.expected.json), [report](built-trailing-id3v1.report.json), [decode golden](built-trailing-id3v1.decode.json).
+- [`built-variable-block-sizes.flac`](built-variable-block-sizes.flac): FLAC; hand-built.
+  - Mono frames of 192, 576, 1000, 100, 4096, 300, 16 and 2,048 samples with variable block size: each header counts samples; the sizes 1000 and 300 are stated in 16 and 8 bits... and 100 in 8.
+  - Alongside: [manifest](built-variable-block-sizes.expected.json), [report](built-variable-block-sizes.report.json), [decode golden](built-variable-block-sizes.decode.json).
+- [`built-variable-block-strategy.flac`](built-variable-block-strategy.flac): FLAC; hand-built.
+  - Every frame header counts samples instead of frames (variable block size); the blocks keep their sizes.
+  - Alongside: [manifest](built-variable-block-strategy.expected.json), [report](built-variable-block-strategy.report.json), [decode golden](built-variable-block-strategy.decode.json).
+
+## Written by an encoder (173)
+
+- [`external-11025-stereo.flac`](external-11025-stereo.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-11025-stereo.expected.json), [report](external-11025-stereo.report.json), [decode golden](external-11025-stereo.decode.json).
+- [`external-12000-stereo.flac`](external-12000-stereo.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-12000-stereo.expected.json), [report](external-12000-stereo.report.json), [decode golden](external-12000-stereo.decode.json).
+- [`external-16-3ch.flac`](external-16-3ch.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-16-3ch.expected.json), [report](external-16-3ch.report.json), [decode golden](external-16-3ch.decode.json).
+- [`external-16-4ch.flac`](external-16-4ch.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-16-4ch.expected.json), [report](external-16-4ch.report.json), [decode golden](external-16-4ch.decode.json).
+- [`external-16-5ch.flac`](external-16-5ch.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-16-5ch.expected.json), [report](external-16-5ch.report.json), [decode golden](external-16-5ch.decode.json).
+- [`external-16-6ch.flac`](external-16-6ch.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-16-6ch.expected.json), [report](external-16-6ch.report.json), [decode golden](external-16-6ch.decode.json).
+- [`external-16-loud-noise.flac`](external-16-loud-noise.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-16-loud-noise.expected.json), [report](external-16-loud-noise.report.json), [decode golden](external-16-loud-noise.decode.json).
+- [`external-16-mono.flac`](external-16-mono.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-16-mono.expected.json), [report](external-16-mono.report.json), [decode golden](external-16-mono.decode.json).
+- [`external-16-silent.flac`](external-16-silent.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-16-silent.expected.json), [report](external-16-silent.report.json), [decode golden](external-16-silent.decode.json).
+- [`external-16-stereo-adaptive-mid-side.flac`](external-16-stereo-adaptive-mid-side.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-16-stereo-adaptive-mid-side.expected.json), [report](external-16-stereo-adaptive-mid-side.report.json), [decode golden](external-16-stereo-adaptive-mid-side.decode.json).
+- [`external-16-stereo-b100.flac`](external-16-stereo-b100.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-16-stereo-b100.expected.json), [report](external-16-stereo-b100.report.json), [decode golden](external-16-stereo-b100.decode.json).
+- [`external-16-stereo-b1152.flac`](external-16-stereo-b1152.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-16-stereo-b1152.expected.json), [report](external-16-stereo-b1152.report.json), [decode golden](external-16-stereo-b1152.decode.json).
+- [`external-16-stereo-b16384.flac`](external-16-stereo-b16384.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-16-stereo-b16384.expected.json), [report](external-16-stereo-b16384.report.json), [decode golden](external-16-stereo-b16384.decode.json).
+- [`external-16-stereo-b4608.flac`](external-16-stereo-b4608.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-16-stereo-b4608.expected.json), [report](external-16-stereo-b4608.report.json), [decode golden](external-16-stereo-b4608.decode.json).
+- [`external-16-stereo-b5000.flac`](external-16-stereo-b5000.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-16-stereo-b5000.expected.json), [report](external-16-stereo-b5000.report.json), [decode golden](external-16-stereo-b5000.decode.json).
+- [`external-16-stereo-b576.flac`](external-16-stereo-b576.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-16-stereo-b576.expected.json), [report](external-16-stereo-b576.report.json), [decode golden](external-16-stereo-b576.decode.json).
+- [`external-16-stereo-cuesheet-picture.flac`](external-16-stereo-cuesheet-picture.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-16-stereo-cuesheet-picture.expected.json), [report](external-16-stereo-cuesheet-picture.report.json), [decode golden](external-16-stereo-cuesheet-picture.decode.json).
+- [`external-16-stereo-independent.flac`](external-16-stereo-independent.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-16-stereo-independent.expected.json), [report](external-16-stereo-independent.report.json), [decode golden](external-16-stereo-independent.decode.json).
+- [`external-16-stereo-l0.flac`](external-16-stereo-l0.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-16-stereo-l0.expected.json), [report](external-16-stereo-l0.report.json), [decode golden](external-16-stereo-l0.decode.json).
+- [`external-16-stereo-l5.flac`](external-16-stereo-l5.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-16-stereo-l5.expected.json), [report](external-16-stereo-l5.report.json), [decode golden](external-16-stereo-l5.decode.json).
+- [`external-16-stereo-l8.flac`](external-16-stereo-l8.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-16-stereo-l8.expected.json), [report](external-16-stereo-l8.report.json), [decode golden](external-16-stereo-l8.decode.json).
+- [`external-16-stereo-l8-exhaustive.flac`](external-16-stereo-l8-exhaustive.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-16-stereo-l8-exhaustive.expected.json), [report](external-16-stereo-l8-exhaustive.report.json), [decode golden](external-16-stereo-l8-exhaustive.decode.json).
+- [`external-16-stereo-no-padding.flac`](external-16-stereo-no-padding.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-16-stereo-no-padding.expected.json), [report](external-16-stereo-no-padding.report.json), [decode golden](external-16-stereo-no-padding.decode.json).
+- [`external-16-stereo-seekpoints.flac`](external-16-stereo-seekpoints.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-16-stereo-seekpoints.expected.json), [report](external-16-stereo-seekpoints.report.json), [decode golden](external-16-stereo-seekpoints.decode.json).
+- [`external-16-stereo-tags.flac`](external-16-stereo-tags.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-16-stereo-tags.expected.json), [report](external-16-stereo-tags.report.json), [decode golden](external-16-stereo-tags.decode.json).
+- [`external-16-wasted-bits.flac`](external-16-wasted-bits.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-16-wasted-bits.expected.json), [report](external-16-wasted-bits.report.json), [decode golden](external-16-wasted-bits.decode.json).
+- [`external-176400-stereo.flac`](external-176400-stereo.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-176400-stereo.expected.json), [report](external-176400-stereo.report.json), [decode golden](external-176400-stereo.decode.json).
+- [`external-192000-stereo.flac`](external-192000-stereo.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-192000-stereo.expected.json), [report](external-192000-stereo.report.json), [decode golden](external-192000-stereo.decode.json).
+- [`external-20-stereo.flac`](external-20-stereo.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-20-stereo.expected.json), [report](external-20-stereo.report.json), [decode golden](external-20-stereo.decode.json).
+- [`external-22050-stereo.flac`](external-22050-stereo.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-22050-stereo.expected.json), [report](external-22050-stereo.report.json), [decode golden](external-22050-stereo.decode.json).
+- [`external-24-8ch.flac`](external-24-8ch.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-24-8ch.expected.json), [report](external-24-8ch.report.json), [decode golden](external-24-8ch.decode.json).
+- [`external-24-stereo.flac`](external-24-stereo.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-24-stereo.expected.json), [report](external-24-stereo.report.json), [decode golden](external-24-stereo.decode.json).
+- [`external-32-opposed.flac`](external-32-opposed.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-32-opposed.expected.json), [report](external-32-opposed.report.json), [decode golden](external-32-opposed.decode.json).
+- [`external-32-stereo.flac`](external-32-stereo.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-32-stereo.expected.json), [report](external-32-stereo.report.json), [decode golden](external-32-stereo.decode.json).
+- [`external-32000-stereo.flac`](external-32000-stereo.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-32000-stereo.expected.json), [report](external-32000-stereo.report.json), [decode golden](external-32000-stereo.decode.json).
+- [`external-640000-mono.flac`](external-640000-mono.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-640000-mono.expected.json), [report](external-640000-mono.report.json), [decode golden](external-640000-mono.decode.json).
+- [`external-8-mono-b65535.flac`](external-8-mono-b65535.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-8-mono-b65535.expected.json), [report](external-8-mono-b65535.report.json), [decode golden](external-8-mono-b65535.decode.json).
+- [`external-8-stereo.flac`](external-8-stereo.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-8-stereo.expected.json), [report](external-8-stereo.report.json), [decode golden](external-8-stereo.decode.json).
+- [`external-8000-mono.flac`](external-8000-mono.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-8000-mono.expected.json), [report](external-8000-mono.report.json), [decode golden](external-8000-mono.decode.json).
+- [`external-88200-stereo.flac`](external-88200-stereo.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-88200-stereo.expected.json), [report](external-88200-stereo.report.json), [decode golden](external-88200-stereo.decode.json).
+- [`external-96000-stereo.flac`](external-96000-stereo.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-96000-stereo.expected.json), [report](external-96000-stereo.report.json), [decode golden](external-96000-stereo.decode.json).
+- [`external-ffmpeg-16-in-24-mid-side-b512.flac`](external-ffmpeg-16-in-24-mid-side-b512.flac): FLAC; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-16-in-24-mid-side-b512.expected.json), [report](external-ffmpeg-16-in-24-mid-side-b512.report.json), [decode golden](external-ffmpeg-16-in-24-mid-side-b512.decode.json).
+- [`external-ffmpeg-16-stereo.flac`](external-ffmpeg-16-stereo.flac): FLAC; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-16-stereo.expected.json), [report](external-ffmpeg-16-stereo.report.json), [decode golden](external-ffmpeg-16-stereo.decode.json).
+- [`external-ffmpeg-24-stereo.flac`](external-ffmpeg-24-stereo.flac): FLAC; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-24-stereo.expected.json), [report](external-ffmpeg-24-stereo.report.json), [decode golden](external-ffmpeg-24-stereo.decode.json).
+- [`external-ffmpeg-8ch.flac`](external-ffmpeg-8ch.flac): FLAC; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-8ch.expected.json), [report](external-ffmpeg-8ch.report.json), [decode golden](external-ffmpeg-8ch.decode.json).
+- [`external-ffmpeg-indep.flac`](external-ffmpeg-indep.flac): FLAC; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-indep.expected.json), [report](external-ffmpeg-indep.report.json), [decode golden](external-ffmpeg-indep.decode.json).
+- [`external-ffmpeg-left-side.flac`](external-ffmpeg-left-side.flac): FLAC; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-left-side.expected.json), [report](external-ffmpeg-left-side.report.json), [decode golden](external-ffmpeg-left-side.decode.json).
+- [`external-ffmpeg-level-0-mono.flac`](external-ffmpeg-level-0-mono.flac): FLAC; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-level-0-mono.expected.json), [report](external-ffmpeg-level-0-mono.report.json), [decode golden](external-ffmpeg-level-0-mono.decode.json).
+- [`external-ffmpeg-level-0-mono-192000.flac`](external-ffmpeg-level-0-mono-192000.flac): FLAC; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-level-0-mono-192000.expected.json), [report](external-ffmpeg-level-0-mono-192000.report.json), [decode golden](external-ffmpeg-level-0-mono-192000.decode.json).
+- [`external-ffmpeg-level-0-mono-22050.flac`](external-ffmpeg-level-0-mono-22050.flac): FLAC; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-level-0-mono-22050.expected.json), [report](external-ffmpeg-level-0-mono-22050.report.json), [decode golden](external-ffmpeg-level-0-mono-22050.decode.json).
+- [`external-ffmpeg-level-0-mono-48000.flac`](external-ffmpeg-level-0-mono-48000.flac): FLAC; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-level-0-mono-48000.expected.json), [report](external-ffmpeg-level-0-mono-48000.report.json), [decode golden](external-ffmpeg-level-0-mono-48000.decode.json).
+- [`external-ffmpeg-level-0-mono-8000.flac`](external-ffmpeg-level-0-mono-8000.flac): FLAC; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-level-0-mono-8000.expected.json), [report](external-ffmpeg-level-0-mono-8000.report.json), [decode golden](external-ffmpeg-level-0-mono-8000.decode.json).
+- [`external-ffmpeg-level-0-mono-96000.flac`](external-ffmpeg-level-0-mono-96000.flac): FLAC; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-level-0-mono-96000.expected.json), [report](external-ffmpeg-level-0-mono-96000.report.json), [decode golden](external-ffmpeg-level-0-mono-96000.decode.json).
+- [`external-ffmpeg-level-0-stereo.flac`](external-ffmpeg-level-0-stereo.flac): FLAC; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-level-0-stereo.expected.json), [report](external-ffmpeg-level-0-stereo.report.json), [decode golden](external-ffmpeg-level-0-stereo.decode.json).
+- [`external-ffmpeg-level-1-mono.flac`](external-ffmpeg-level-1-mono.flac): FLAC; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-level-1-mono.expected.json), [report](external-ffmpeg-level-1-mono.report.json), [decode golden](external-ffmpeg-level-1-mono.decode.json).
+- [`external-ffmpeg-level-1-stereo.flac`](external-ffmpeg-level-1-stereo.flac): FLAC; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-level-1-stereo.expected.json), [report](external-ffmpeg-level-1-stereo.report.json), [decode golden](external-ffmpeg-level-1-stereo.decode.json).
+- [`external-ffmpeg-level-10-mono.flac`](external-ffmpeg-level-10-mono.flac): FLAC; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-level-10-mono.expected.json), [report](external-ffmpeg-level-10-mono.report.json), [decode golden](external-ffmpeg-level-10-mono.decode.json).
+- [`external-ffmpeg-level-10-stereo.flac`](external-ffmpeg-level-10-stereo.flac): FLAC; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-level-10-stereo.expected.json), [report](external-ffmpeg-level-10-stereo.report.json), [decode golden](external-ffmpeg-level-10-stereo.decode.json).
+- [`external-ffmpeg-level-11-mono.flac`](external-ffmpeg-level-11-mono.flac): FLAC; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-level-11-mono.expected.json), [report](external-ffmpeg-level-11-mono.report.json), [decode golden](external-ffmpeg-level-11-mono.decode.json).
+- [`external-ffmpeg-level-11-stereo.flac`](external-ffmpeg-level-11-stereo.flac): FLAC; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-level-11-stereo.expected.json), [report](external-ffmpeg-level-11-stereo.report.json), [decode golden](external-ffmpeg-level-11-stereo.decode.json).
+- [`external-ffmpeg-level-12-mono.flac`](external-ffmpeg-level-12-mono.flac): FLAC; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-level-12-mono.expected.json), [report](external-ffmpeg-level-12-mono.report.json), [decode golden](external-ffmpeg-level-12-mono.decode.json).
+- [`external-ffmpeg-level-12-stereo.flac`](external-ffmpeg-level-12-stereo.flac): FLAC; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-level-12-stereo.expected.json), [report](external-ffmpeg-level-12-stereo.report.json), [decode golden](external-ffmpeg-level-12-stereo.decode.json).
+- [`external-ffmpeg-level-2-mono.flac`](external-ffmpeg-level-2-mono.flac): FLAC; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-level-2-mono.expected.json), [report](external-ffmpeg-level-2-mono.report.json), [decode golden](external-ffmpeg-level-2-mono.decode.json).
+- [`external-ffmpeg-level-2-stereo.flac`](external-ffmpeg-level-2-stereo.flac): FLAC; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-level-2-stereo.expected.json), [report](external-ffmpeg-level-2-stereo.report.json), [decode golden](external-ffmpeg-level-2-stereo.decode.json).
+- [`external-ffmpeg-level-3-mono.flac`](external-ffmpeg-level-3-mono.flac): FLAC; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-level-3-mono.expected.json), [report](external-ffmpeg-level-3-mono.report.json), [decode golden](external-ffmpeg-level-3-mono.decode.json).
+- [`external-ffmpeg-level-3-stereo.flac`](external-ffmpeg-level-3-stereo.flac): FLAC; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-level-3-stereo.expected.json), [report](external-ffmpeg-level-3-stereo.report.json), [decode golden](external-ffmpeg-level-3-stereo.decode.json).
+- [`external-ffmpeg-level-4-mono.flac`](external-ffmpeg-level-4-mono.flac): FLAC; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-level-4-mono.expected.json), [report](external-ffmpeg-level-4-mono.report.json), [decode golden](external-ffmpeg-level-4-mono.decode.json).
+- [`external-ffmpeg-level-4-stereo.flac`](external-ffmpeg-level-4-stereo.flac): FLAC; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-level-4-stereo.expected.json), [report](external-ffmpeg-level-4-stereo.report.json), [decode golden](external-ffmpeg-level-4-stereo.decode.json).
+- [`external-ffmpeg-level-5-from-lowbits-mixed-stereo.flac`](external-ffmpeg-level-5-from-lowbits-mixed-stereo.flac): FLAC; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-level-5-from-lowbits-mixed-stereo.expected.json), [report](external-ffmpeg-level-5-from-lowbits-mixed-stereo.report.json), [decode golden](external-ffmpeg-level-5-from-lowbits-mixed-stereo.decode.json).
+- [`external-ffmpeg-level-5-mono.flac`](external-ffmpeg-level-5-mono.flac): FLAC; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-level-5-mono.expected.json), [report](external-ffmpeg-level-5-mono.report.json), [decode golden](external-ffmpeg-level-5-mono.decode.json).
+- [`external-ffmpeg-level-5-mono-192000.flac`](external-ffmpeg-level-5-mono-192000.flac): FLAC; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-level-5-mono-192000.expected.json), [report](external-ffmpeg-level-5-mono-192000.report.json), [decode golden](external-ffmpeg-level-5-mono-192000.decode.json).
+- [`external-ffmpeg-level-5-mono-22050.flac`](external-ffmpeg-level-5-mono-22050.flac): FLAC; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-level-5-mono-22050.expected.json), [report](external-ffmpeg-level-5-mono-22050.report.json), [decode golden](external-ffmpeg-level-5-mono-22050.decode.json).
+- [`external-ffmpeg-level-5-mono-48000.flac`](external-ffmpeg-level-5-mono-48000.flac): FLAC; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-level-5-mono-48000.expected.json), [report](external-ffmpeg-level-5-mono-48000.report.json), [decode golden](external-ffmpeg-level-5-mono-48000.decode.json).
+- [`external-ffmpeg-level-5-mono-8000.flac`](external-ffmpeg-level-5-mono-8000.flac): FLAC; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-level-5-mono-8000.expected.json), [report](external-ffmpeg-level-5-mono-8000.report.json), [decode golden](external-ffmpeg-level-5-mono-8000.decode.json).
+- [`external-ffmpeg-level-5-mono-96000.flac`](external-ffmpeg-level-5-mono-96000.flac): FLAC; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-level-5-mono-96000.expected.json), [report](external-ffmpeg-level-5-mono-96000.report.json), [decode golden](external-ffmpeg-level-5-mono-96000.decode.json).
+- [`external-ffmpeg-level-5-mono-ffmpeg-0.11.5.flac`](external-ffmpeg-level-5-mono-ffmpeg-0.11.5.flac): FLAC; encoder: ffmpeg version 0.11.5 (built from its release tarball by ffmpeg_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-level-5-mono-ffmpeg-0.11.5.expected.json), [report](external-ffmpeg-level-5-mono-ffmpeg-0.11.5.report.json), [decode golden](external-ffmpeg-level-5-mono-ffmpeg-0.11.5.decode.json).
+- [`external-ffmpeg-level-5-mono-ffmpeg-1.0.10.flac`](external-ffmpeg-level-5-mono-ffmpeg-1.0.10.flac): FLAC; encoder: ffmpeg version 1.0.10 (built from its release tarball by ffmpeg_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-level-5-mono-ffmpeg-1.0.10.expected.json), [report](external-ffmpeg-level-5-mono-ffmpeg-1.0.10.report.json), [decode golden](external-ffmpeg-level-5-mono-ffmpeg-1.0.10.decode.json).
+- [`external-ffmpeg-level-5-mono-ffmpeg-1.2.12.flac`](external-ffmpeg-level-5-mono-ffmpeg-1.2.12.flac): FLAC; encoder: ffmpeg version 1.2.12 (built from its release tarball by ffmpeg_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-level-5-mono-ffmpeg-1.2.12.expected.json), [report](external-ffmpeg-level-5-mono-ffmpeg-1.2.12.report.json), [decode golden](external-ffmpeg-level-5-mono-ffmpeg-1.2.12.decode.json).
+- [`external-ffmpeg-level-5-mono-ffmpeg-2.4.14.flac`](external-ffmpeg-level-5-mono-ffmpeg-2.4.14.flac): FLAC; encoder: ffmpeg version 2.4.14 Copyright (c) 2000-2017 the FFmpeg developers (built from its release tarball by ffmpeg_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-level-5-mono-ffmpeg-2.4.14.expected.json), [report](external-ffmpeg-level-5-mono-ffmpeg-2.4.14.report.json), [decode golden](external-ffmpeg-level-5-mono-ffmpeg-2.4.14.decode.json).
+- [`external-ffmpeg-level-5-mono-ffmpeg-2.8.22.flac`](external-ffmpeg-level-5-mono-ffmpeg-2.8.22.flac): FLAC; encoder: ffmpeg version 2.8.22 Copyright (c) 2000-2023 the FFmpeg developers (built from its release tarball by ffmpeg_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-level-5-mono-ffmpeg-2.8.22.expected.json), [report](external-ffmpeg-level-5-mono-ffmpeg-2.8.22.report.json), [decode golden](external-ffmpeg-level-5-mono-ffmpeg-2.8.22.decode.json).
+- [`external-ffmpeg-level-5-mono-ffmpeg-3.4.14.flac`](external-ffmpeg-level-5-mono-ffmpeg-3.4.14.flac): FLAC; encoder: ffmpeg version 3.4.14 Copyright (c) 2000-2025 the FFmpeg developers (built from its release tarball by ffmpeg_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-level-5-mono-ffmpeg-3.4.14.expected.json), [report](external-ffmpeg-level-5-mono-ffmpeg-3.4.14.report.json), [decode golden](external-ffmpeg-level-5-mono-ffmpeg-3.4.14.decode.json).
+- [`external-ffmpeg-level-5-mono-ffmpeg-4.3.9.flac`](external-ffmpeg-level-5-mono-ffmpeg-4.3.9.flac): FLAC; encoder: ffmpeg version 4.3.9 Copyright (c) 2000-2025 the FFmpeg developers (built from its release tarball by ffmpeg_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-level-5-mono-ffmpeg-4.3.9.expected.json), [report](external-ffmpeg-level-5-mono-ffmpeg-4.3.9.report.json), [decode golden](external-ffmpeg-level-5-mono-ffmpeg-4.3.9.decode.json).
+- [`external-ffmpeg-level-5-mono-ffmpeg-4.4.6.flac`](external-ffmpeg-level-5-mono-ffmpeg-4.4.6.flac): FLAC; encoder: ffmpeg version 4.4.6 Copyright (c) 2000-2025 the FFmpeg developers (built from its release tarball by ffmpeg_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-level-5-mono-ffmpeg-4.4.6.expected.json), [report](external-ffmpeg-level-5-mono-ffmpeg-4.4.6.report.json), [decode golden](external-ffmpeg-level-5-mono-ffmpeg-4.4.6.decode.json).
+- [`external-ffmpeg-level-5-mono-ffmpeg-5.0.3.flac`](external-ffmpeg-level-5-mono-ffmpeg-5.0.3.flac): FLAC; encoder: ffmpeg version 5.0.3 Copyright (c) 2000-2022 the FFmpeg developers (built from its release tarball by ffmpeg_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-level-5-mono-ffmpeg-5.0.3.expected.json), [report](external-ffmpeg-level-5-mono-ffmpeg-5.0.3.report.json), [decode golden](external-ffmpeg-level-5-mono-ffmpeg-5.0.3.decode.json).
+- [`external-ffmpeg-level-5-mono-ffmpeg-5.1.8.flac`](external-ffmpeg-level-5-mono-ffmpeg-5.1.8.flac): FLAC; encoder: ffmpeg version 5.1.8 Copyright (c) 2000-2025 the FFmpeg developers (built from its release tarball by ffmpeg_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-level-5-mono-ffmpeg-5.1.8.expected.json), [report](external-ffmpeg-level-5-mono-ffmpeg-5.1.8.report.json), [decode golden](external-ffmpeg-level-5-mono-ffmpeg-5.1.8.decode.json).
+- [`external-ffmpeg-level-5-mono-ffmpeg-6.0.1.flac`](external-ffmpeg-level-5-mono-ffmpeg-6.0.1.flac): FLAC; encoder: ffmpeg version 6.0.1 Copyright (c) 2000-2023 the FFmpeg developers (built from its release tarball by ffmpeg_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-level-5-mono-ffmpeg-6.0.1.expected.json), [report](external-ffmpeg-level-5-mono-ffmpeg-6.0.1.report.json), [decode golden](external-ffmpeg-level-5-mono-ffmpeg-6.0.1.decode.json).
+- [`external-ffmpeg-level-5-mono-ffmpeg-7.0.2.flac`](external-ffmpeg-level-5-mono-ffmpeg-7.0.2.flac): FLAC; encoder: ffmpeg version 7.0.2 Copyright (c) 2000-2024 the FFmpeg developers (built from its release tarball by ffmpeg_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-level-5-mono-ffmpeg-7.0.2.expected.json), [report](external-ffmpeg-level-5-mono-ffmpeg-7.0.2.report.json), [decode golden](external-ffmpeg-level-5-mono-ffmpeg-7.0.2.decode.json).
+- [`external-ffmpeg-level-5-mono-ffmpeg-7.1.0.flac`](external-ffmpeg-level-5-mono-ffmpeg-7.1.0.flac): FLAC; encoder: ffmpeg version 7.1 Copyright (c) 2000-2024 the FFmpeg developers (built from its release tarball by ffmpeg_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-level-5-mono-ffmpeg-7.1.0.expected.json), [report](external-ffmpeg-level-5-mono-ffmpeg-7.1.0.report.json), [decode golden](external-ffmpeg-level-5-mono-ffmpeg-7.1.0.decode.json).
+- [`external-ffmpeg-level-5-mono-ffmpeg-7.1.3.flac`](external-ffmpeg-level-5-mono-ffmpeg-7.1.3.flac): FLAC; encoder: ffmpeg version 7.1.3 Copyright (c) 2000-2025 the FFmpeg developers (built from its release tarball by ffmpeg_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-level-5-mono-ffmpeg-7.1.3.expected.json), [report](external-ffmpeg-level-5-mono-ffmpeg-7.1.3.report.json), [decode golden](external-ffmpeg-level-5-mono-ffmpeg-7.1.3.decode.json).
+- [`external-ffmpeg-level-5-mono-ffmpeg-8.0.1.flac`](external-ffmpeg-level-5-mono-ffmpeg-8.0.1.flac): FLAC; encoder: ffmpeg version 8.0.1 Copyright (c) 2000-2025 the FFmpeg developers (built from its release tarball by ffmpeg_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-level-5-mono-ffmpeg-8.0.1.expected.json), [report](external-ffmpeg-level-5-mono-ffmpeg-8.0.1.report.json), [decode golden](external-ffmpeg-level-5-mono-ffmpeg-8.0.1.decode.json).
+- [`external-ffmpeg-level-5-stereo.flac`](external-ffmpeg-level-5-stereo.flac): FLAC; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-level-5-stereo.expected.json), [report](external-ffmpeg-level-5-stereo.report.json), [decode golden](external-ffmpeg-level-5-stereo.decode.json).
+- [`external-ffmpeg-level-6-mono.flac`](external-ffmpeg-level-6-mono.flac): FLAC; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-level-6-mono.expected.json), [report](external-ffmpeg-level-6-mono.report.json), [decode golden](external-ffmpeg-level-6-mono.decode.json).
+- [`external-ffmpeg-level-6-mono-ffmpeg-0.11.5.flac`](external-ffmpeg-level-6-mono-ffmpeg-0.11.5.flac): FLAC; encoder: ffmpeg version 0.11.5 (built from its release tarball by ffmpeg_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-level-6-mono-ffmpeg-0.11.5.expected.json), [report](external-ffmpeg-level-6-mono-ffmpeg-0.11.5.report.json), [decode golden](external-ffmpeg-level-6-mono-ffmpeg-0.11.5.decode.json).
+- [`external-ffmpeg-level-6-mono-ffmpeg-1.0.10.flac`](external-ffmpeg-level-6-mono-ffmpeg-1.0.10.flac): FLAC; encoder: ffmpeg version 1.0.10 (built from its release tarball by ffmpeg_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-level-6-mono-ffmpeg-1.0.10.expected.json), [report](external-ffmpeg-level-6-mono-ffmpeg-1.0.10.report.json), [decode golden](external-ffmpeg-level-6-mono-ffmpeg-1.0.10.decode.json).
+- [`external-ffmpeg-level-6-stereo.flac`](external-ffmpeg-level-6-stereo.flac): FLAC; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-level-6-stereo.expected.json), [report](external-ffmpeg-level-6-stereo.report.json), [decode golden](external-ffmpeg-level-6-stereo.decode.json).
+- [`external-ffmpeg-level-7-mono.flac`](external-ffmpeg-level-7-mono.flac): FLAC; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-level-7-mono.expected.json), [report](external-ffmpeg-level-7-mono.report.json), [decode golden](external-ffmpeg-level-7-mono.decode.json).
+- [`external-ffmpeg-level-7-stereo.flac`](external-ffmpeg-level-7-stereo.flac): FLAC; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-level-7-stereo.expected.json), [report](external-ffmpeg-level-7-stereo.report.json), [decode golden](external-ffmpeg-level-7-stereo.decode.json).
+- [`external-ffmpeg-level-8-mono.flac`](external-ffmpeg-level-8-mono.flac): FLAC; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-level-8-mono.expected.json), [report](external-ffmpeg-level-8-mono.report.json), [decode golden](external-ffmpeg-level-8-mono.decode.json).
+- [`external-ffmpeg-level-8-mono-ffmpeg-0.11.5.flac`](external-ffmpeg-level-8-mono-ffmpeg-0.11.5.flac): FLAC; encoder: ffmpeg version 0.11.5 (built from its release tarball by ffmpeg_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-level-8-mono-ffmpeg-0.11.5.expected.json), [report](external-ffmpeg-level-8-mono-ffmpeg-0.11.5.report.json), [decode golden](external-ffmpeg-level-8-mono-ffmpeg-0.11.5.decode.json).
+- [`external-ffmpeg-level-8-mono-ffmpeg-1.0.10.flac`](external-ffmpeg-level-8-mono-ffmpeg-1.0.10.flac): FLAC; encoder: ffmpeg version 1.0.10 (built from its release tarball by ffmpeg_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-level-8-mono-ffmpeg-1.0.10.expected.json), [report](external-ffmpeg-level-8-mono-ffmpeg-1.0.10.report.json), [decode golden](external-ffmpeg-level-8-mono-ffmpeg-1.0.10.decode.json).
+- [`external-ffmpeg-level-8-mono-ffmpeg-8.0.1.flac`](external-ffmpeg-level-8-mono-ffmpeg-8.0.1.flac): FLAC; encoder: ffmpeg version 8.0.1 Copyright (c) 2000-2025 the FFmpeg developers (built from its release tarball by ffmpeg_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-level-8-mono-ffmpeg-8.0.1.expected.json), [report](external-ffmpeg-level-8-mono-ffmpeg-8.0.1.report.json), [decode golden](external-ffmpeg-level-8-mono-ffmpeg-8.0.1.decode.json).
+- [`external-ffmpeg-level-8-stereo.flac`](external-ffmpeg-level-8-stereo.flac): FLAC; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-level-8-stereo.expected.json), [report](external-ffmpeg-level-8-stereo.report.json), [decode golden](external-ffmpeg-level-8-stereo.decode.json).
+- [`external-ffmpeg-level-9-mono.flac`](external-ffmpeg-level-9-mono.flac): FLAC; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-level-9-mono.expected.json), [report](external-ffmpeg-level-9-mono.report.json), [decode golden](external-ffmpeg-level-9-mono.decode.json).
+- [`external-ffmpeg-level-9-stereo.flac`](external-ffmpeg-level-9-stereo.flac): FLAC; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-level-9-stereo.expected.json), [report](external-ffmpeg-level-9-stereo.report.json), [decode golden](external-ffmpeg-level-9-stereo.decode.json).
+- [`external-ffmpeg-level0-fixed.flac`](external-ffmpeg-level0-fixed.flac): FLAC; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-level0-fixed.expected.json), [report](external-ffmpeg-level0-fixed.report.json), [decode golden](external-ffmpeg-level0-fixed.decode.json).
+- [`external-ffmpeg-mid-side.flac`](external-ffmpeg-mid-side.flac): FLAC; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-mid-side.expected.json), [report](external-ffmpeg-mid-side.report.json), [decode golden](external-ffmpeg-mid-side.decode.json).
+- [`external-ffmpeg-mono.flac`](external-ffmpeg-mono.flac): FLAC; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-mono.expected.json), [report](external-ffmpeg-mono.report.json), [decode golden](external-ffmpeg-mono.decode.json).
+- [`external-ffmpeg-pipe.flac`](external-ffmpeg-pipe.flac): FLAC; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-pipe.expected.json), [report](external-ffmpeg-pipe.report.json), [decode golden](external-ffmpeg-pipe.decode.json).
+- [`external-ffmpeg-remux-libflac-level-2-stereo.flac`](external-ffmpeg-remux-libflac-level-2-stereo.flac): FLAC; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-remux-libflac-level-2-stereo.expected.json), [report](external-ffmpeg-remux-libflac-level-2-stereo.report.json), [decode golden](external-ffmpeg-remux-libflac-level-2-stereo.decode.json).
+- [`external-ffmpeg-remux-libflac-level-5-stereo.flac`](external-ffmpeg-remux-libflac-level-5-stereo.flac): FLAC; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-remux-libflac-level-5-stereo.expected.json), [report](external-ffmpeg-remux-libflac-level-5-stereo.report.json), [decode golden](external-ffmpeg-remux-libflac-level-5-stereo.decode.json).
+- [`external-ffmpeg-right-side.flac`](external-ffmpeg-right-side.flac): FLAC; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-right-side.expected.json), [report](external-ffmpeg-right-side.report.json), [decode golden](external-ffmpeg-right-side.decode.json).
+- [`external-level-0-mono.flac`](external-level-0-mono.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-level-0-mono.expected.json), [report](external-level-0-mono.report.json), [decode golden](external-level-0-mono.decode.json).
+- [`external-level-0-stereo.flac`](external-level-0-stereo.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-level-0-stereo.expected.json), [report](external-level-0-stereo.report.json), [decode golden](external-level-0-stereo.decode.json).
+- [`external-level-1-mono.flac`](external-level-1-mono.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-level-1-mono.expected.json), [report](external-level-1-mono.report.json), [decode golden](external-level-1-mono.decode.json).
+- [`external-level-1-stereo.flac`](external-level-1-stereo.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-level-1-stereo.expected.json), [report](external-level-1-stereo.report.json), [decode golden](external-level-1-stereo.decode.json).
+- [`external-level-1-stereo-libflac-1.1.0.flac`](external-level-1-stereo-libflac-1.1.0.flac): FLAC; encoder: flac 1.1.0 (built from its release tarball by flac_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-level-1-stereo-libflac-1.1.0.expected.json), [report](external-level-1-stereo-libflac-1.1.0.report.json), [decode golden](external-level-1-stereo-libflac-1.1.0.decode.json).
+- [`external-level-1-stereo-libflac-1.1.3.flac`](external-level-1-stereo-libflac-1.1.3.flac): FLAC; encoder: flac 1.1.3 (built from its release tarball by flac_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-level-1-stereo-libflac-1.1.3.expected.json), [report](external-level-1-stereo-libflac-1.1.3.report.json), [decode golden](external-level-1-stereo-libflac-1.1.3.decode.json).
+- [`external-level-1-stereo-libflac-1.1.4.flac`](external-level-1-stereo-libflac-1.1.4.flac): FLAC; encoder: flac 1.1.4 (built from its release tarball by flac_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-level-1-stereo-libflac-1.1.4.expected.json), [report](external-level-1-stereo-libflac-1.1.4.report.json), [decode golden](external-level-1-stereo-libflac-1.1.4.decode.json).
+- [`external-level-1-stereo-libflac-1.5.0.flac`](external-level-1-stereo-libflac-1.5.0.flac): FLAC; encoder: flac 1.5.0 (built from its release tarball by flac_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-level-1-stereo-libflac-1.5.0.expected.json), [report](external-level-1-stereo-libflac-1.5.0.report.json), [decode golden](external-level-1-stereo-libflac-1.5.0.decode.json).
+- [`external-level-2-mono.flac`](external-level-2-mono.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-level-2-mono.expected.json), [report](external-level-2-mono.report.json), [decode golden](external-level-2-mono.decode.json).
+- [`external-level-2-stereo.flac`](external-level-2-stereo.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-level-2-stereo.expected.json), [report](external-level-2-stereo.report.json), [decode golden](external-level-2-stereo.decode.json).
+- [`external-level-3-mono.flac`](external-level-3-mono.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-level-3-mono.expected.json), [report](external-level-3-mono.report.json), [decode golden](external-level-3-mono.decode.json).
+- [`external-level-3-stereo.flac`](external-level-3-stereo.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-level-3-stereo.expected.json), [report](external-level-3-stereo.report.json), [decode golden](external-level-3-stereo.decode.json).
+- [`external-level-4-mono.flac`](external-level-4-mono.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-level-4-mono.expected.json), [report](external-level-4-mono.report.json), [decode golden](external-level-4-mono.decode.json).
+- [`external-level-4-stereo.flac`](external-level-4-stereo.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-level-4-stereo.expected.json), [report](external-level-4-stereo.report.json), [decode golden](external-level-4-stereo.decode.json).
+- [`external-level-4-stereo-libflac-1.1.2.flac`](external-level-4-stereo-libflac-1.1.2.flac): FLAC; encoder: flac 1.1.2 (built from its release tarball by flac_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-level-4-stereo-libflac-1.1.2.expected.json), [report](external-level-4-stereo-libflac-1.1.2.report.json), [decode golden](external-level-4-stereo-libflac-1.1.2.decode.json).
+- [`external-level-4-stereo-libflac-1.2.0.flac`](external-level-4-stereo-libflac-1.2.0.flac): FLAC; encoder: flac 1.2.0 (built from its release tarball by flac_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-level-4-stereo-libflac-1.2.0.expected.json), [report](external-level-4-stereo-libflac-1.2.0.report.json), [decode golden](external-level-4-stereo-libflac-1.2.0.decode.json).
+- [`external-level-5-mono.flac`](external-level-5-mono.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-level-5-mono.expected.json), [report](external-level-5-mono.report.json), [decode golden](external-level-5-mono.decode.json).
+- [`external-level-5-stereo.flac`](external-level-5-stereo.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-level-5-stereo.expected.json), [report](external-level-5-stereo.report.json), [decode golden](external-level-5-stereo.decode.json).
+- [`external-level-5-stereo-libflac-1.1.4.flac`](external-level-5-stereo-libflac-1.1.4.flac): FLAC; encoder: flac 1.1.4 (built from its release tarball by flac_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-level-5-stereo-libflac-1.1.4.expected.json), [report](external-level-5-stereo-libflac-1.1.4.report.json), [decode golden](external-level-5-stereo-libflac-1.1.4.decode.json).
+- [`external-level-6-from-lines-slope-mono.flac`](external-level-6-from-lines-slope-mono.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-level-6-from-lines-slope-mono.expected.json), [report](external-level-6-from-lines-slope-mono.report.json), [decode golden](external-level-6-from-lines-slope-mono.decode.json).
+- [`external-level-6-mono.flac`](external-level-6-mono.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-level-6-mono.expected.json), [report](external-level-6-mono.report.json), [decode golden](external-level-6-mono.decode.json).
+- [`external-level-6-stereo.flac`](external-level-6-stereo.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-level-6-stereo.expected.json), [report](external-level-6-stereo.report.json), [decode golden](external-level-6-stereo.decode.json).
+- [`external-level-6-stereo-libflac-1.1.0.flac`](external-level-6-stereo-libflac-1.1.0.flac): FLAC; encoder: flac 1.1.0 (built from its release tarball by flac_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-level-6-stereo-libflac-1.1.0.expected.json), [report](external-level-6-stereo-libflac-1.1.0.report.json), [decode golden](external-level-6-stereo-libflac-1.1.0.decode.json).
+- [`external-level-6-stereo-libflac-1.1.3.flac`](external-level-6-stereo-libflac-1.1.3.flac): FLAC; encoder: flac 1.1.3 (built from its release tarball by flac_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-level-6-stereo-libflac-1.1.3.expected.json), [report](external-level-6-stereo-libflac-1.1.3.report.json), [decode golden](external-level-6-stereo-libflac-1.1.3.decode.json).
+- [`external-level-6-stereo-libflac-1.2.0.flac`](external-level-6-stereo-libflac-1.2.0.flac): FLAC; encoder: flac 1.2.0 (built from its release tarball by flac_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-level-6-stereo-libflac-1.2.0.expected.json), [report](external-level-6-stereo-libflac-1.2.0.report.json), [decode golden](external-level-6-stereo-libflac-1.2.0.decode.json).
+- [`external-level-6-stereo-libflac-1.2.1.flac`](external-level-6-stereo-libflac-1.2.1.flac): FLAC; encoder: flac 1.2.1 (built from its release tarball by flac_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-level-6-stereo-libflac-1.2.1.expected.json), [report](external-level-6-stereo-libflac-1.2.1.report.json), [decode golden](external-level-6-stereo-libflac-1.2.1.decode.json).
+- [`external-level-7-mono.flac`](external-level-7-mono.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-level-7-mono.expected.json), [report](external-level-7-mono.report.json), [decode golden](external-level-7-mono.decode.json).
+- [`external-level-7-stereo.flac`](external-level-7-stereo.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-level-7-stereo.expected.json), [report](external-level-7-stereo.report.json), [decode golden](external-level-7-stereo.decode.json).
+- [`external-level-7-stereo-libflac-1.1.2.flac`](external-level-7-stereo-libflac-1.1.2.flac): FLAC; encoder: flac 1.1.2 (built from its release tarball by flac_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-level-7-stereo-libflac-1.1.2.expected.json), [report](external-level-7-stereo-libflac-1.1.2.report.json), [decode golden](external-level-7-stereo-libflac-1.1.2.decode.json).
+- [`external-level-7-stereo-libflac-1.2.1.flac`](external-level-7-stereo-libflac-1.2.1.flac): FLAC; encoder: flac 1.2.1 (built from its release tarball by flac_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-level-7-stereo-libflac-1.2.1.expected.json), [report](external-level-7-stereo-libflac-1.2.1.report.json), [decode golden](external-level-7-stereo-libflac-1.2.1.decode.json).
+- [`external-level-7-stereo-libflac-1.3.0.flac`](external-level-7-stereo-libflac-1.3.0.flac): FLAC; encoder: flac 1.3.0 (built from its release tarball by flac_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-level-7-stereo-libflac-1.3.0.expected.json), [report](external-level-7-stereo-libflac-1.3.0.report.json), [decode golden](external-level-7-stereo-libflac-1.3.0.decode.json).
+- [`external-level-7-stereo-libflac-1.3.1.flac`](external-level-7-stereo-libflac-1.3.1.flac): FLAC; encoder: flac 1.3.1 (built from its release tarball by flac_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-level-7-stereo-libflac-1.3.1.expected.json), [report](external-level-7-stereo-libflac-1.3.1.report.json), [decode golden](external-level-7-stereo-libflac-1.3.1.decode.json).
+- [`external-level-7-stereo-libflac-1.5.0.flac`](external-level-7-stereo-libflac-1.5.0.flac): FLAC; encoder: flac 1.5.0 (built from its release tarball by flac_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-level-7-stereo-libflac-1.5.0.expected.json), [report](external-level-7-stereo-libflac-1.5.0.report.json), [decode golden](external-level-7-stereo-libflac-1.5.0.decode.json).
+- [`external-level-8-mono.flac`](external-level-8-mono.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-level-8-mono.expected.json), [report](external-level-8-mono.report.json), [decode golden](external-level-8-mono.decode.json).
+- [`external-level-8-stereo.flac`](external-level-8-stereo.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-level-8-stereo.expected.json), [report](external-level-8-stereo.report.json), [decode golden](external-level-8-stereo.decode.json).
+- [`external-level-8-stereo-libflac-1.1.0.flac`](external-level-8-stereo-libflac-1.1.0.flac): FLAC; encoder: flac 1.1.0 (built from its release tarball by flac_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-level-8-stereo-libflac-1.1.0.expected.json), [report](external-level-8-stereo-libflac-1.1.0.report.json), [decode golden](external-level-8-stereo-libflac-1.1.0.decode.json).
+- [`external-level-8-stereo-libflac-1.1.4.flac`](external-level-8-stereo-libflac-1.1.4.flac): FLAC; encoder: flac 1.1.4 (built from its release tarball by flac_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-level-8-stereo-libflac-1.1.4.expected.json), [report](external-level-8-stereo-libflac-1.1.4.report.json), [decode golden](external-level-8-stereo-libflac-1.1.4.decode.json).
+- [`external-level-8-stereo-libflac-1.2.1.flac`](external-level-8-stereo-libflac-1.2.1.flac): FLAC; encoder: flac 1.2.1 (built from its release tarball by flac_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-level-8-stereo-libflac-1.2.1.expected.json), [report](external-level-8-stereo-libflac-1.2.1.report.json), [decode golden](external-level-8-stereo-libflac-1.2.1.decode.json).
+- [`external-level-8-stereo-libflac-1.3.0.flac`](external-level-8-stereo-libflac-1.3.0.flac): FLAC; encoder: flac 1.3.0 (built from its release tarball by flac_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-level-8-stereo-libflac-1.3.0.expected.json), [report](external-level-8-stereo-libflac-1.3.0.report.json), [decode golden](external-level-8-stereo-libflac-1.3.0.decode.json).
+- [`external-lossyflac-6ch.flac`](external-lossyflac-6ch.flac): FLAC; encoder: flac 1.5.0 (the flac package of the CI runner, ubuntu-26.04).
+  - No description yet.
+  - Alongside: [manifest](external-lossyflac-6ch.expected.json), [report](external-lossyflac-6ch.report.json), [decode golden](external-lossyflac-6ch.decode.json), [provenance](external-lossyflac-6ch.provenance.json).
+- [`external-lossyflac-96k-b1024.flac`](external-lossyflac-96k-b1024.flac): FLAC; encoder: flac 1.5.0 (the flac package of the CI runner, ubuntu-26.04).
+  - No description yet.
+  - Alongside: [manifest](external-lossyflac-96k-b1024.expected.json), [report](external-lossyflac-96k-b1024.report.json), [decode golden](external-lossyflac-96k-b1024.decode.json), [provenance](external-lossyflac-96k-b1024.provenance.json).
+- [`external-lossyflac-96k-b512.flac`](external-lossyflac-96k-b512.flac): FLAC; encoder: flac 1.5.0 (the flac package of the CI runner, ubuntu-26.04).
+  - No description yet.
+  - Alongside: [manifest](external-lossyflac-96k-b512.expected.json), [report](external-lossyflac-96k-b512.report.json), [decode golden](external-lossyflac-96k-b512.decode.json), [provenance](external-lossyflac-96k-b512.provenance.json).
+- [`external-lossyflac-b4096.flac`](external-lossyflac-b4096.flac): FLAC; encoder: flac 1.5.0 (the flac package of the CI runner, ubuntu-26.04).
+  - No description yet.
+  - Alongside: [manifest](external-lossyflac-b4096.expected.json), [report](external-lossyflac-b4096.report.json), [decode golden](external-lossyflac-b4096.decode.json), [provenance](external-lossyflac-b4096.provenance.json).
+- [`external-lossyflac-b512.flac`](external-lossyflac-b512.flac): FLAC; encoder: flac 1.5.0 (the flac package of the CI runner, ubuntu-26.04).
+  - No description yet.
+  - Alongside: [manifest](external-lossyflac-b512.expected.json), [report](external-lossyflac-b512.report.json), [decode golden](external-lossyflac-b512.decode.json), [provenance](external-lossyflac-b512.provenance.json).
+- [`external-lossyflac-b512-foreign.flac`](external-lossyflac-b512-foreign.flac): FLAC; encoder: flac 1.5.0 (the flac package of the CI runner, ubuntu-26.04).
+  - No description yet.
+  - Alongside: [manifest](external-lossyflac-b512-foreign.expected.json), [report](external-lossyflac-b512-foreign.report.json), [decode golden](external-lossyflac-b512-foreign.decode.json), [provenance](external-lossyflac-b512-foreign.provenance.json).
+- [`external-lossyflac-floor-176k.flac`](external-lossyflac-floor-176k.flac): FLAC; encoder: flac 1.5.0 (the flac package of the CI runner, ubuntu-26.04).
+  - No description yet.
+  - Alongside: [manifest](external-lossyflac-floor-176k.expected.json), [report](external-lossyflac-floor-176k.report.json), [decode golden](external-lossyflac-floor-176k.decode.json), [provenance](external-lossyflac-floor-176k.provenance.json).
+- [`external-lossyflac-floor-192k.flac`](external-lossyflac-floor-192k.flac): FLAC; encoder: flac 1.5.0 (the flac package of the CI runner, ubuntu-26.04).
+  - No description yet.
+  - Alongside: [manifest](external-lossyflac-floor-192k.expected.json), [report](external-lossyflac-floor-192k.report.json), [decode golden](external-lossyflac-floor-192k.decode.json), [provenance](external-lossyflac-floor-192k.provenance.json).
+- [`external-lossyflac-floor-22k.flac`](external-lossyflac-floor-22k.flac): FLAC; encoder: flac 1.5.0 (the flac package of the CI runner, ubuntu-26.04).
+  - No description yet.
+  - Alongside: [manifest](external-lossyflac-floor-22k.expected.json), [report](external-lossyflac-floor-22k.report.json), [decode golden](external-lossyflac-floor-22k.decode.json), [provenance](external-lossyflac-floor-22k.provenance.json).
+- [`external-lossyflac-floor-32k.flac`](external-lossyflac-floor-32k.flac): FLAC; encoder: flac 1.5.0 (the flac package of the CI runner, ubuntu-26.04).
+  - No description yet.
+  - Alongside: [manifest](external-lossyflac-floor-32k.expected.json), [report](external-lossyflac-floor-32k.report.json), [decode golden](external-lossyflac-floor-32k.decode.json), [provenance](external-lossyflac-floor-32k.provenance.json).
+- [`external-lossyflac-floor-44k.flac`](external-lossyflac-floor-44k.flac): FLAC; encoder: flac 1.5.0 (the flac package of the CI runner, ubuntu-26.04).
+  - No description yet.
+  - Alongside: [manifest](external-lossyflac-floor-44k.expected.json), [report](external-lossyflac-floor-44k.report.json), [decode golden](external-lossyflac-floor-44k.decode.json), [provenance](external-lossyflac-floor-44k.provenance.json).
+- [`external-lossyflac-floor-44k-16bit.flac`](external-lossyflac-floor-44k-16bit.flac): FLAC; encoder: flac 1.5.0 (the flac package of the CI runner, ubuntu-26.04).
+  - No description yet.
+  - Alongside: [manifest](external-lossyflac-floor-44k-16bit.expected.json), [report](external-lossyflac-floor-44k-16bit.report.json), [decode golden](external-lossyflac-floor-44k-16bit.decode.json), [provenance](external-lossyflac-floor-44k-16bit.provenance.json).
+- [`external-lossyflac-floor-44k-16bit-quiet.flac`](external-lossyflac-floor-44k-16bit-quiet.flac): FLAC; encoder: flac 1.5.0 (the flac package of the CI runner, ubuntu-26.04).
+  - No description yet.
+  - Alongside: [manifest](external-lossyflac-floor-44k-16bit-quiet.expected.json), [report](external-lossyflac-floor-44k-16bit-quiet.report.json), [decode golden](external-lossyflac-floor-44k-16bit-quiet.decode.json), [provenance](external-lossyflac-floor-44k-16bit-quiet.provenance.json).
+- [`external-lossyflac-floor-88k.flac`](external-lossyflac-floor-88k.flac): FLAC; encoder: flac 1.5.0 (the flac package of the CI runner, ubuntu-26.04).
+  - No description yet.
+  - Alongside: [manifest](external-lossyflac-floor-88k.expected.json), [report](external-lossyflac-floor-88k.report.json), [decode golden](external-lossyflac-floor-88k.decode.json), [provenance](external-lossyflac-floor-88k.provenance.json).
+- [`external-lossyflac-synthetic-b4096.flac`](external-lossyflac-synthetic-b4096.flac): FLAC; encoder: flac 1.5.0 (the flac package of the CI runner, ubuntu-26.04).
+  - No description yet.
+  - Alongside: [manifest](external-lossyflac-synthetic-b4096.expected.json), [report](external-lossyflac-synthetic-b4096.report.json), [decode golden](external-lossyflac-synthetic-b4096.decode.json), [provenance](external-lossyflac-synthetic-b4096.provenance.json).
+- [`external-lossyflac-synthetic-b512.flac`](external-lossyflac-synthetic-b512.flac): FLAC; encoder: flac 1.5.0 (the flac package of the CI runner, ubuntu-26.04).
+  - No description yet.
+  - Alongside: [manifest](external-lossyflac-synthetic-b512.expected.json), [report](external-lossyflac-synthetic-b512.report.json), [decode golden](external-lossyflac-synthetic-b512.decode.json), [provenance](external-lossyflac-synthetic-b512.provenance.json).
+- [`external-ogg-16-mono-l8.ogg`](external-ogg-16-mono-l8.ogg): Ogg; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ogg-16-mono-l8.expected.json), [report](external-ogg-16-mono-l8.report.json), [decode golden](external-ogg-16-mono-l8.decode.json).
+- [`external-ogg-16-stereo.ogg`](external-ogg-16-stereo.ogg): Ogg; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ogg-16-stereo.expected.json), [report](external-ogg-16-stereo.report.json), [decode golden](external-ogg-16-stereo.decode.json).
+- [`external-ogg-24-8ch-tags.ogg`](external-ogg-24-8ch-tags.ogg): Ogg; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ogg-24-8ch-tags.expected.json), [report](external-ogg-24-8ch-tags.report.json), [decode golden](external-ogg-24-8ch-tags.decode.json).
+- [`external-ogg-24-stereo-spanning.ogg`](external-ogg-24-stereo-spanning.ogg): Ogg; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ogg-24-stereo-spanning.expected.json), [report](external-ogg-24-stereo-spanning.report.json), [decode golden](external-ogg-24-stereo-spanning.decode.json).
+- [`external-ogg-ffmpeg-16-stereo.ogg`](external-ogg-ffmpeg-16-stereo.ogg): Ogg; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ogg-ffmpeg-16-stereo.expected.json), [report](external-ogg-ffmpeg-16-stereo.report.json), [decode golden](external-ogg-ffmpeg-16-stereo.decode.json).
+- [`external-ogg-ffmpeg-level-5-mono-ffmpeg-0.11.5.ogg`](external-ogg-ffmpeg-level-5-mono-ffmpeg-0.11.5.ogg): Ogg; encoder: ffmpeg version 0.11.5 (built from its release tarball by ffmpeg_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-ogg-ffmpeg-level-5-mono-ffmpeg-0.11.5.expected.json), [report](external-ogg-ffmpeg-level-5-mono-ffmpeg-0.11.5.report.json), [decode golden](external-ogg-ffmpeg-level-5-mono-ffmpeg-0.11.5.decode.json).
+- [`external-ogg-ffmpeg-level-5-mono-ffmpeg-1.0.10.ogg`](external-ogg-ffmpeg-level-5-mono-ffmpeg-1.0.10.ogg): Ogg; encoder: ffmpeg version 1.0.10 (built from its release tarball by ffmpeg_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-ogg-ffmpeg-level-5-mono-ffmpeg-1.0.10.expected.json), [report](external-ogg-ffmpeg-level-5-mono-ffmpeg-1.0.10.report.json), [decode golden](external-ogg-ffmpeg-level-5-mono-ffmpeg-1.0.10.decode.json).
+
+## Other files
+
+JSON files that belong to no fixture of this folder:
+
+- [`golden-changes.json`](golden-changes.json)

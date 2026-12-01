@@ -126,7 +126,7 @@ public class MusepackFixtureTests
         string musepack = Path.Combine(Fixtures.FixtureDirectory, "musepack");
         foreach (string path in Directory.EnumerateFiles(Fixtures.FixtureDirectory, "*", SearchOption.AllDirectories))
         {
-            if (path.StartsWith(musepack, StringComparison.Ordinal) || path.EndsWith(".json", StringComparison.Ordinal))
+            if (path.StartsWith(musepack, StringComparison.Ordinal) || path.EndsWith(".json", StringComparison.Ordinal) || Path.GetFileName(path) == "README.md")
             {
                 continue;
             }

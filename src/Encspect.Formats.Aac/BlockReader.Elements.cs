@@ -911,6 +911,11 @@ internal sealed partial class BlockReader
                         Soft("aac.ps-extension-overrun", "parametric stereo phase data that runs past its extension (ISO/IEC 14496-3 8.4.2, ps_extension_size), which the decoder does not apply", dataStart, dataEnd, "SBR Data");
                     }
 
+                    if ((figures[Sbr.FigurePsIssues] & Sbr.PsBorderPastFrame) != 0)
+                    {
+                        Soft("aac.ps-border-past-frame", "a parametric stereo envelope border (bs_border_position + 1, ISO/IEC 14496-3 8.4.2) past the frame's QMF slots (30 for a frame of 960 samples, 32 for 1,024), which the decoder holds to the frame's end", dataStart, dataEnd, "SBR Data");
+                    }
+
                     if ((figures[Sbr.FigurePsIssues] & Sbr.PsPhaseWithoutIntensity) != 0)
                     {
                         Soft("aac.ps-phase-without-intensity", "parametric stereo phase differences with enable_iid 0, which 8.4.2 does not allow (their number follows the intensity differences' mode)", dataStart, dataEnd, "SBR Data");

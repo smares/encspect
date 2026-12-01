@@ -1,0 +1,235 @@
+# Fixtures in `truehd`
+
+Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. A new fixture needs a `description` in its manifest, and this file is regenerated (`python3 scripts/fixtures/make_fixture_readmes.py`).
+
+Dolby TrueHD and MLP.
+
+Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_truehd_fixtures.py`, `make_external_truehd_fixtures.py`.
+
+- Fixtures: 70.
+- With a manifest: 70, of which without a description: 39.
+- Without a manifest: 0.
+
+Back to the [index of the folders](../README.md).
+
+## Hand-built (31)
+
+- [`built-atmos-signaled.thd`](built-atmos-signaled.thd): Dolby TrueHD; hand-built.
+  - A 5.1 stream with a copy of the second substream as the third and a fourth of other bytes, and bit 7 of the substream info set: what a stream with Dolby Atmos signals. The first three substreams are read, the fourth is only checked against the directory.
+  - Alongside: [manifest](built-atmos-signaled.expected.json), [report](built-atmos-signaled.report.json), [decode golden](built-atmos-signaled.decode.json).
+- [`built-audio-bit-flipped.thd`](built-audio-bit-flipped.thd): Dolby TrueHD; hand-built.
+  - One bit of the coded residual of unit 20 is flipped and the unit's checks are recomputed, so every coded check holds and only the lossless check at the restart header of unit 32 shows it.
+  - Alongside: [manifest](built-audio-bit-flipped.expected.json), [report](built-audio-bit-flipped.report.json), [decode golden](built-audio-bit-flipped.decode.json), [measurements](built-audio-bit-flipped.measure.json).
+- [`built-block-size-check.thd`](built-block-size-check.thd): Dolby TrueHD; hand-built.
+  - The restart header of the first unit states the block size check, so every block carries the 16-bit size field before its residuals and the check byte after them: the three units are written again that way, and their blocks are read.
+  - Alongside: [manifest](built-block-size-check.expected.json), [report](built-block-size-check.report.json), [decode golden](built-block-size-check.decode.json).
+- [`built-block-size-invalid.thd`](built-block-size-invalid.thd): Dolby TrueHD; hand-built.
+  - The block size in the first decoding parameters of unit 32 is 0, with the substream's checks recomputed: the substream cannot be read.
+  - Alongside: [manifest](built-block-size-invalid.expected.json), [report](built-block-size-invalid.report.json), [decode golden](built-block-size-invalid.decode.json).
+- [`built-data-skipped.thd`](built-data-skipped.thd): Dolby TrueHD; hand-built.
+  - 37 bytes of junk lie between units 20 and 21: the stream is found again at the next major sync, in unit 32.
+  - Alongside: [manifest](built-data-skipped.expected.json), [report](built-data-skipped.report.json), [decode golden](built-data-skipped.decode.json).
+- [`built-directory-end-past-unit.thd`](built-directory-end-past-unit.thd): Dolby TrueHD; hand-built.
+  - The directory of unit 40 puts the end of its substream 100 words past the unit: the unit cannot be read and the next seven wait for the next major sync.
+  - Alongside: [manifest](built-directory-end-past-unit.expected.json), [report](built-directory-end-past-unit.report.json), [decode golden](built-directory-end-past-unit.decode.json).
+- [`built-leading-units.thd`](built-leading-units.thd): Dolby TrueHD; hand-built.
+  - The stream starts eight units before its first major sync, as a stream cut out of a longer one does.
+  - Alongside: [manifest](built-leading-units.expected.json), [report](built-leading-units.report.json), [decode golden](built-leading-units.decode.json).
+- [`built-lossless-check-mismatch.thd`](built-lossless-check-mismatch.thd): Dolby TrueHD; hand-built.
+  - The lossless check in the restart header of unit 32 is changed, with its CRC-8 and the substream's checks recomputed, so that only the lossless check of the interval before it fails.
+  - Alongside: [manifest](built-lossless-check-mismatch.expected.json), [report](built-lossless-check-mismatch.report.json), [decode golden](built-lossless-check-mismatch.decode.json).
+- [`built-mlp-group-rates.mlp`](built-mlp-group-rates.mlp): MLP; hand-built.
+  - The major syncs of units 16 and 32 give the second MLP channel group the same depth as the first and the sampling rate code 1: not damage, but not read either. Those units and the ones after them up to the major sync of unit 48 are not read, and the stream goes on there.
+  - Alongside: [manifest](built-mlp-group-rates.expected.json), [report](built-mlp-group-rates.report.json), [decode golden](built-mlp-group-rates.decode.json).
+- [`built-mlp-stereo-coding.mlp`](built-mlp-stereo-coding.mlp): MLP; hand-built.
+  - Three restart intervals of sixteen units of an MLP stream, each coding the stereo pair differently by the matrices of its first unit: left and side, mid and side by two matrices, and FFmpeg's channel less half the other. The lossless checks are worked out again from FFmpeg's decoding.
+  - Alongside: [manifest](built-mlp-stereo-coding.expected.json), [report](built-mlp-stereo-coding.report.json), [decode golden](built-mlp-stereo-coding.decode.json).
+- [`built-mlp-substream-crc-mismatch.mlp`](built-mlp-substream-crc-mismatch.mlp): MLP; hand-built.
+  - The CRC-8 of unit 9's substream is changed in an MLP stream: the unit is read and decodes, the stream is not verified.
+  - Alongside: [manifest](built-mlp-substream-crc-mismatch.expected.json), [report](built-mlp-substream-crc-mismatch.report.json), [decode golden](built-mlp-substream-crc-mismatch.decode.json), [measurements](built-mlp-substream-crc-mismatch.measure.json).
+- [`built-mlp-sync-crc-mismatch.mlp`](built-mlp-sync-crc-mismatch.mlp): MLP; hand-built.
+  - The CRC of the major sync of unit 16 differs in an MLP stream.
+  - Alongside: [manifest](built-mlp-sync-crc-mismatch.expected.json), [report](built-mlp-sync-crc-mismatch.report.json), [decode golden](built-mlp-sync-crc-mismatch.decode.json).
+- [`built-parameters-change.thd`](built-parameters-change.thd): Dolby TrueHD; hand-built.
+  - A second stream, 96 kHz, follows the first one: its major sync changes the sampling rate. Decoding does not follow the change and the units of the second stretch are not handed to the decoder; the duration counts each stretch at its own rate.
+  - Alongside: [manifest](built-parameters-change.expected.json), [report](built-parameters-change.report.json), [decode golden](built-parameters-change.decode.json).
+- [`built-parameters-change-within-unit.thd`](built-parameters-change-within-unit.thd): Dolby TrueHD; hand-built.
+  - The second block of the first unit states output shifts, which the first block's parameters do not: the unit changes them within itself.
+  - Alongside: [manifest](built-parameters-change-within-unit.expected.json), [report](built-parameters-change-within-unit.report.json), [decode golden](built-parameters-change-within-unit.decode.json).
+- [`built-parity-mismatch.thd`](built-parity-mismatch.thd): Dolby TrueHD; hand-built.
+  - The check nibble of unit 20 is changed, so the parity of its header and directory fails: the unit cannot be read and the next 11 wait for the next major sync.
+  - Alongside: [manifest](built-parity-mismatch.expected.json), [report](built-parity-mismatch.report.json), [decode golden](built-parity-mismatch.decode.json).
+- [`built-restart-crc-mismatch.thd`](built-restart-crc-mismatch.thd): Dolby TrueHD; hand-built.
+  - The CRC-8 of the restart header in unit 16 differs; the header's values are intact, and the substream's own checks are recomputed.
+  - Alongside: [manifest](built-restart-crc-mismatch.expected.json), [report](built-restart-crc-mismatch.report.json), [decode golden](built-restart-crc-mismatch.decode.json).
+- [`built-restart-sync-invalid.thd`](built-restart-sync-invalid.thd): Dolby TrueHD; hand-built.
+  - The sync of the restart header in unit 16's first substream is damaged (a bit of 0x18F5 flipped), with the substream's checks recomputed: the substream cannot be read.
+  - Alongside: [manifest](built-restart-sync-invalid.expected.json), [report](built-restart-sync-invalid.report.json), [decode golden](built-restart-sync-invalid.decode.json).
+- [`built-signature-unexpected.thd`](built-signature-unexpected.thd): Dolby TrueHD; hand-built.
+  - The signature field of the first major sync is 0xB753, with the CRC recomputed.
+  - Alongside: [manifest](built-signature-unexpected.expected.json), [report](built-signature-unexpected.report.json), [decode golden](built-signature-unexpected.decode.json).
+- [`built-splice-channel-count.thd`](built-splice-channel-count.thd): Dolby TrueHD; hand-built.
+  - A 5.1 stream of two substreams, then a 4.0 stream of two substreams at the same rate, then the 5.1 stream again, each a run of 33 units cut before its end of stream marker. The decoder was opened for six channels, so it cannot decode the 4.0 stretch and starts again at the next 5.1 major sync; no lossless check is compared across the splices, and none may fail.
+  - Alongside: [manifest](built-splice-channel-count.expected.json), [report](built-splice-channel-count.report.json), [decode golden](built-splice-channel-count.decode.json).
+- [`built-stereo-coding.thd`](built-stereo-coding.thd): Dolby TrueHD; hand-built.
+  - Eleven restart intervals of eight units, each coding the stereo pair differently by the matrices of its first unit: FFmpeg's channel less half the other, a matrix that keeps its channel, one that flips its sign, left and side, side and right, mid and side by two matrices, a matrix that rebuilds both channels from one, left and side with a noise coefficient, left and side under a restart header that swaps the channel assignment, the first coding again with left and side stated in the fourth unit, in the middle of the interval, and a matrix that scales its channel by 1.5. The lossless checks are worked out again from FFmpeg's decoding.
+  - Alongside: [manifest](built-stereo-coding.expected.json), [report](built-stereo-coding.report.json), [decode golden](built-stereo-coding.decode.json).
+- [`built-stereo-coding-51.thd`](built-stereo-coding-51.thd): Dolby TrueHD; hand-built.
+  - A 5.1 stream of two substreams in three restart intervals of sixteen units. The two-channel presentation of substream 0 is coded as mid and side, then as left and side, then without matrices; substream 1 states matrices over all six channels in the first two intervals. Only substream 0 counts. The lossless checks of both presentations are worked out again from FFmpeg's decoding.
+  - Alongside: [manifest](built-stereo-coding-51.expected.json), [report](built-stereo-coding-51.report.json), [decode golden](built-stereo-coding-51.decode.json).
+- [`built-stereo-coding-second-block.thd`](built-stereo-coding-second-block.thd): Dolby TrueHD; hand-built.
+  - The second block of the first unit states left and side, which the first block's FFmpeg matrices do not: the unit codes left and side at its end, and the two units after it keep it.
+  - Alongside: [manifest](built-stereo-coding-second-block.expected.json), [report](built-stereo-coding-second-block.report.json), [decode golden](built-stereo-coding-second-block.decode.json).
+- [`built-substream-crc-mismatch.thd`](built-substream-crc-mismatch.thd): Dolby TrueHD; hand-built.
+  - The CRC-8 of unit 10's substream is changed: the unit is read and decodes, the stream is not verified.
+  - Alongside: [manifest](built-substream-crc-mismatch.expected.json), [report](built-substream-crc-mismatch.report.json), [decode golden](built-substream-crc-mismatch.decode.json), [measurements](built-substream-crc-mismatch.measure.json).
+- [`built-substream-parity-mismatch.thd`](built-substream-parity-mismatch.thd): Dolby TrueHD; hand-built.
+  - The parity byte of unit 11's substream is changed; its CRC-8 does not cover it and holds.
+  - Alongside: [manifest](built-substream-parity-mismatch.expected.json), [report](built-substream-parity-mismatch.report.json), [decode golden](built-substream-parity-mismatch.decode.json), [measurements](built-substream-parity-mismatch.measure.json).
+- [`built-substream-without-restart-header.thd`](built-substream-without-restart-header.thd): Dolby TrueHD; hand-built.
+  - The first block of unit 16's second substream does not state a restart header (its second bit is cleared), though the unit has a major sync: the substream cannot be read.
+  - Alongside: [manifest](built-substream-without-restart-header.expected.json), [report](built-substream-without-restart-header.report.json), [decode golden](built-substream-without-restart-header.decode.json).
+- [`built-sync-crc-mismatch.thd`](built-sync-crc-mismatch.thd): Dolby TrueHD; hand-built.
+  - The CRC of the major sync of unit 32 differs: the unit cannot be read, and the stream waits for the next major sync, 15 units on.
+  - Alongside: [manifest](built-sync-crc-mismatch.expected.json), [report](built-sync-crc-mismatch.report.json), [decode golden](built-sync-crc-mismatch.decode.json).
+- [`built-three-substreams.thd`](built-three-substreams.thd): Dolby TrueHD; hand-built.
+  - A 5.1 stream with a third substream, a copy of the second: the highest substream the analyzer reads outputs the presentation, and every presentation has its lossless check.
+  - Alongside: [manifest](built-three-substreams.expected.json), [report](built-three-substreams.report.json), [decode golden](built-three-substreams.decode.json).
+- [`built-tiny-mlp-stereo.mlp`](built-tiny-mlp-stereo.mlp): MLP; hand-built.
+  - Twelve units of an MLP stream, for a golden report that lists every node.
+  - Alongside: [manifest](built-tiny-mlp-stereo.expected.json), [report](built-tiny-mlp-stereo.report.json), [decode golden](built-tiny-mlp-stereo.decode.json).
+- [`built-tiny-truehd-51.thd`](built-tiny-truehd-51.thd): Dolby TrueHD; hand-built.
+  - Twelve units of a 5.1 stream of two substreams, for a golden report that lists every node.
+  - Alongside: [manifest](built-tiny-truehd-51.expected.json), [report](built-tiny-truehd-51.report.json), [decode golden](built-tiny-truehd-51.decode.json).
+- [`built-tiny-truehd-stereo.thd`](built-tiny-truehd-stereo.thd): Dolby TrueHD; hand-built.
+  - Twelve units of a stereo stream, a major sync and eleven units, for a golden report that lists every node.
+  - Alongside: [manifest](built-tiny-truehd-stereo.expected.json), [report](built-tiny-truehd-stereo.report.json), [decode golden](built-tiny-truehd-stereo.decode.json).
+- [`built-unit-cut.thd`](built-unit-cut.thd): Dolby TrueHD; hand-built.
+  - The file ends in the middle of its last unit.
+  - Alongside: [manifest](built-unit-cut.expected.json), [report](built-unit-cut.report.json), [decode golden](built-unit-cut.decode.json).
+
+## Written by an encoder (39)
+
+- [`external-mlp-21-48k-16.mlp`](external-mlp-21-48k-16.mlp): MLP; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-mlp-21-48k-16.expected.json), [report](external-mlp-21-48k-16.report.json), [decode golden](external-mlp-21-48k-16.decode.json).
+- [`external-mlp-30-48k-24.mlp`](external-mlp-30-48k-24.mlp): MLP; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-mlp-30-48k-24.expected.json), [report](external-mlp-30-48k-24.report.json), [decode golden](external-mlp-30-48k-24.decode.json).
+- [`external-mlp-30-back-48k-16.mlp`](external-mlp-30-back-48k-16.mlp): MLP; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-mlp-30-back-48k-16.expected.json), [report](external-mlp-30-back-48k-16.report.json), [decode golden](external-mlp-30-back-48k-16.decode.json).
+- [`external-mlp-31-48k-16.mlp`](external-mlp-31-48k-16.mlp): MLP; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-mlp-31-48k-16.expected.json), [report](external-mlp-31-48k-16.report.json), [decode golden](external-mlp-31-48k-16.decode.json).
+- [`external-mlp-40-48k-24.mlp`](external-mlp-40-48k-24.mlp): MLP; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-mlp-40-48k-24.expected.json), [report](external-mlp-40-48k-24.report.json), [decode golden](external-mlp-40-48k-24.decode.json).
+- [`external-mlp-41-48k-16.mlp`](external-mlp-41-48k-16.mlp): MLP; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-mlp-41-48k-16.expected.json), [report](external-mlp-41-48k-16.report.json), [decode golden](external-mlp-41-48k-16.decode.json).
+- [`external-mlp-50-48k-24.mlp`](external-mlp-50-48k-24.mlp): MLP; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-mlp-50-48k-24.expected.json), [report](external-mlp-50-48k-24.report.json), [decode golden](external-mlp-50-48k-24.decode.json).
+- [`external-mlp-51-44k-16-loud.mlp`](external-mlp-51-44k-16-loud.mlp): MLP; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-mlp-51-44k-16-loud.expected.json), [report](external-mlp-51-44k-16-loud.report.json), [decode golden](external-mlp-51-44k-16-loud.decode.json).
+- [`external-mlp-51-48k-24.mlp`](external-mlp-51-48k-24.mlp): MLP; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-mlp-51-48k-24.expected.json), [report](external-mlp-51-48k-24.report.json), [decode golden](external-mlp-51-48k-24.decode.json).
+- [`external-mlp-mono-44k-16.mlp`](external-mlp-mono-44k-16.mlp): MLP; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-mlp-mono-44k-16.expected.json), [report](external-mlp-mono-44k-16.report.json), [decode golden](external-mlp-mono-44k-16.decode.json).
+- [`external-mlp-quad-48k-24.mlp`](external-mlp-quad-48k-24.mlp): MLP; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-mlp-quad-48k-24.expected.json), [report](external-mlp-quad-48k-24.report.json), [decode golden](external-mlp-quad-48k-24.decode.json).
+- [`external-mlp-stereo-176k-24.mlp`](external-mlp-stereo-176k-24.mlp): MLP; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-mlp-stereo-176k-24.expected.json), [report](external-mlp-stereo-176k-24.report.json), [decode golden](external-mlp-stereo-176k-24.decode.json).
+- [`external-mlp-stereo-192k-24.mlp`](external-mlp-stereo-192k-24.mlp): MLP; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-mlp-stereo-192k-24.expected.json), [report](external-mlp-stereo-192k-24.report.json), [decode golden](external-mlp-stereo-192k-24.decode.json).
+- [`external-mlp-stereo-44k-16-odd-length.mlp`](external-mlp-stereo-44k-16-odd-length.mlp): MLP; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-mlp-stereo-44k-16-odd-length.expected.json), [report](external-mlp-stereo-44k-16-odd-length.report.json), [decode golden](external-mlp-stereo-44k-16-odd-length.decode.json).
+- [`external-mlp-stereo-48k-24.mlp`](external-mlp-stereo-48k-24.mlp): MLP; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-mlp-stereo-48k-24.expected.json), [report](external-mlp-stereo-48k-24.report.json), [decode golden](external-mlp-stereo-48k-24.decode.json).
+- [`external-mlp-stereo-48k-24-interval-128.mlp`](external-mlp-stereo-48k-24-interval-128.mlp): MLP; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-mlp-stereo-48k-24-interval-128.expected.json), [report](external-mlp-stereo-48k-24-interval-128.report.json), [decode golden](external-mlp-stereo-48k-24-interval-128.decode.json).
+- [`external-mlp-stereo-88k-16.mlp`](external-mlp-stereo-88k-16.mlp): MLP; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-mlp-stereo-88k-16.expected.json), [report](external-mlp-stereo-88k-16.report.json), [decode golden](external-mlp-stereo-88k-16.decode.json).
+- [`external-mlp-stereo-96k-16.mlp`](external-mlp-stereo-96k-16.mlp): MLP; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-mlp-stereo-96k-16.expected.json), [report](external-mlp-stereo-96k-16.report.json), [decode golden](external-mlp-stereo-96k-16.decode.json).
+- [`external-truehd-21-48k-16.thd`](external-truehd-21-48k-16.thd): Dolby TrueHD; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-truehd-21-48k-16.expected.json), [report](external-truehd-21-48k-16.report.json), [decode golden](external-truehd-21-48k-16.decode.json).
+- [`external-truehd-31-48k-24.thd`](external-truehd-31-48k-24.thd): Dolby TrueHD; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-truehd-31-48k-24.expected.json), [report](external-truehd-31-48k-24.report.json), [decode golden](external-truehd-31-48k-24.decode.json).
+- [`external-truehd-40-48k-16.thd`](external-truehd-40-48k-16.thd): Dolby TrueHD; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-truehd-40-48k-16.expected.json), [report](external-truehd-40-48k-16.report.json), [decode golden](external-truehd-40-48k-16.decode.json).
+- [`external-truehd-41-48k-24.thd`](external-truehd-41-48k-24.thd): Dolby TrueHD; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-truehd-41-48k-24.expected.json), [report](external-truehd-41-48k-24.report.json), [decode golden](external-truehd-41-48k-24.decode.json).
+- [`external-truehd-50-48k-24.thd`](external-truehd-50-48k-24.thd): Dolby TrueHD; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-truehd-50-48k-24.expected.json), [report](external-truehd-50-48k-24.report.json), [decode golden](external-truehd-50-48k-24.decode.json).
+- [`external-truehd-51-48k-16-loud.thd`](external-truehd-51-48k-16-loud.thd): Dolby TrueHD; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-truehd-51-48k-16-loud.expected.json), [report](external-truehd-51-48k-16-loud.report.json), [decode golden](external-truehd-51-48k-16-loud.decode.json).
+- [`external-truehd-51-48k-24.thd`](external-truehd-51-48k-24.thd): Dolby TrueHD; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-truehd-51-48k-24.expected.json), [report](external-truehd-51-48k-24.report.json), [decode golden](external-truehd-51-48k-24.decode.json).
+- [`external-truehd-51-48k-24-cholesky.thd`](external-truehd-51-48k-24-cholesky.thd): Dolby TrueHD; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-truehd-51-48k-24-cholesky.expected.json), [report](external-truehd-51-48k-24-cholesky.report.json), [decode golden](external-truehd-51-48k-24-cholesky.decode.json).
+- [`external-truehd-51-96k-24.thd`](external-truehd-51-96k-24.thd): Dolby TrueHD; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-truehd-51-96k-24.expected.json), [report](external-truehd-51-96k-24.report.json), [decode golden](external-truehd-51-96k-24.decode.json).
+- [`external-truehd-mono-48k-16.thd`](external-truehd-mono-48k-16.thd): Dolby TrueHD; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-truehd-mono-48k-16.expected.json), [report](external-truehd-mono-48k-16.report.json), [decode golden](external-truehd-mono-48k-16.decode.json).
+- [`external-truehd-stereo-176k-16.thd`](external-truehd-stereo-176k-16.thd): Dolby TrueHD; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-truehd-stereo-176k-16.expected.json), [report](external-truehd-stereo-176k-16.report.json), [decode golden](external-truehd-stereo-176k-16.decode.json).
+- [`external-truehd-stereo-192k-24.thd`](external-truehd-stereo-192k-24.thd): Dolby TrueHD; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-truehd-stereo-192k-24.expected.json), [report](external-truehd-stereo-192k-24.report.json), [decode golden](external-truehd-stereo-192k-24.decode.json).
+- [`external-truehd-stereo-44k-16.thd`](external-truehd-stereo-44k-16.thd): Dolby TrueHD; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-truehd-stereo-44k-16.expected.json), [report](external-truehd-stereo-44k-16.report.json), [decode golden](external-truehd-stereo-44k-16.decode.json).
+- [`external-truehd-stereo-44k-24-lossywav.thd`](external-truehd-stereo-44k-24-lossywav.thd): Dolby TrueHD; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-truehd-stereo-44k-24-lossywav.expected.json), [report](external-truehd-stereo-44k-24-lossywav.report.json), [decode golden](external-truehd-stereo-44k-24-lossywav.decode.json).
+- [`external-truehd-stereo-48k-24.thd`](external-truehd-stereo-48k-24.thd): Dolby TrueHD; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-truehd-stereo-48k-24.expected.json), [report](external-truehd-stereo-48k-24.report.json), [decode golden](external-truehd-stereo-48k-24.decode.json).
+- [`external-truehd-stereo-48k-24-interval-8.thd`](external-truehd-stereo-48k-24-interval-8.thd): Dolby TrueHD; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-truehd-stereo-48k-24-interval-8.expected.json), [report](external-truehd-stereo-48k-24-interval-8.report.json), [decode golden](external-truehd-stereo-48k-24-interval-8.decode.json).
+- [`external-truehd-stereo-48k-24-odd-length.thd`](external-truehd-stereo-48k-24-odd-length.thd): Dolby TrueHD; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-truehd-stereo-48k-24-odd-length.expected.json), [report](external-truehd-stereo-48k-24-odd-length.report.json), [decode golden](external-truehd-stereo-48k-24-odd-length.decode.json).
+- [`external-truehd-stereo-48k-24-search.thd`](external-truehd-stereo-48k-24-search.thd): Dolby TrueHD; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-truehd-stereo-48k-24-search.expected.json), [report](external-truehd-stereo-48k-24-search.report.json), [decode golden](external-truehd-stereo-48k-24-search.decode.json).
+- [`external-truehd-stereo-48k-24-silent.thd`](external-truehd-stereo-48k-24-silent.thd): Dolby TrueHD; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-truehd-stereo-48k-24-silent.expected.json), [report](external-truehd-stereo-48k-24-silent.report.json), [decode golden](external-truehd-stereo-48k-24-silent.decode.json).
+- [`external-truehd-stereo-88k-24.thd`](external-truehd-stereo-88k-24.thd): Dolby TrueHD; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-truehd-stereo-88k-24.expected.json), [report](external-truehd-stereo-88k-24.report.json), [decode golden](external-truehd-stereo-88k-24.decode.json).
+- [`external-truehd-stereo-96k-24.thd`](external-truehd-stereo-96k-24.thd): Dolby TrueHD; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-truehd-stereo-96k-24.expected.json), [report](external-truehd-stereo-96k-24.report.json), [decode golden](external-truehd-stereo-96k-24.decode.json).
+
+## Other files
+
+JSON files that belong to no fixture of this folder:
+
+- [`golden-changes.json`](golden-changes.json)
