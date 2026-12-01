@@ -151,7 +151,14 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
 
         ReadOnlySpan<int> record = lent.Narrow;
         int slots = record[BlockRecord.Slots];
-        Validate(record, slots);
+        if (HasLpd(record, slots))
+        {
+            _context.AddWork(DecodeWork.ForSample(4) * _lines * _channels);
+            _lostBefore = true;
+            _context.Withhold(frame.FirstSample, _lines, WithholdReason.AfterGap);
+            return 0;
+        }
+
         bool follows = frame.FollowsGap || _lostBefore;
         _lostBefore = false;
         bool rebuild = slots > 0 && record[BlockRecord.UsacRebuild] != 0;
@@ -225,17 +232,18 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         return _lines;
     }
 
-    // A unit whose channel streams the decoder does not take is not decoded, and the state that follows no longer matches.
-    private void Validate(ReadOnlySpan<int> record, int slots)
+    // A unit with a channel stream of the LPD core is not decoded: its samples are withheld and the state after it is lost, like a gap.
+    private static bool HasLpd(ReadOnlySpan<int> record, int slots)
     {
         for (int s = 0; s < slots; s++)
         {
             if (record[(s * BlockRecord.Stride) + BlockRecord.UsacCoreMode] != 0)
             {
-                _lostBefore = true;
-                throw new InvalidDataException("The access unit holds a channel stream of the linear prediction domain core, which is not decoded yet");
+                return true;
             }
         }
+
+        return false;
     }
 
     private void Reset(ReadOnlySpan<int> record)
