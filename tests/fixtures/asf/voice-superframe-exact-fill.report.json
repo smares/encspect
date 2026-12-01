@@ -2058,6 +2058,20 @@
                           "length": 554
                         },
                         {
+                          "name": "Shortest Pitch",
+                          "value": 35,
+                          "unit": "samples",
+                          "offset": 330,
+                          "length": 554
+                        },
+                        {
+                          "name": "Longest Pitch",
+                          "value": 121,
+                          "unit": "samples",
+                          "offset": 330,
+                          "length": 554
+                        },
+                        {
                           "name": "Bits After the Last Superframe",
                           "value": 51,
                           "unit": "bits",
@@ -4005,6 +4019,48 @@
             ],
             "values": [
               7.7
+            ]
+          },
+          {
+            "name": "Pitch",
+            "unit": "samples",
+            "axis": "frameOffset",
+            "quantity": "Pitch",
+            "x": [
+              413,
+              413,
+              413,
+              461,
+              461,
+              581,
+              581,
+              581,
+              651,
+              651,
+              753,
+              753,
+              753,
+              807,
+              807,
+              807
+            ],
+            "values": [
+              121,
+              105,
+              40,
+              112,
+              35,
+              69,
+              120,
+              80,
+              72,
+              43,
+              114,
+              88,
+              58,
+              94,
+              81,
+              117
             ]
           }
         ],

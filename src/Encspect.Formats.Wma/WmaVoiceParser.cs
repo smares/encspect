@@ -49,10 +49,16 @@ public sealed class WmaVoiceParser : ICodecParser
         }
 
         Node parent = context.Parent;
-        Node? streamNode = null;
+        Node? streamNode = new Node(VoiceReport.CodecName, parent.Offset, parent.Length)
+        {
+            Kind = NodeKind.Stream,
+            Description = VoiceExplain.Stream,
+            Topic = Topics.WmaVoice,
+        };
         VoiceNodes? nodes = null;
         VoiceStream? voice = null;
-        voice = new VoiceStream(parameters, findings, i => nodes!.PacketNode(i), i => nodes!.SuperframeNode(i), context.CancellationToken);
+        var feed = new VoiceDecodeFeed(context, streamNode, parameters);
+        voice = new VoiceStream(parameters, findings, i => nodes!.PacketNode(i), i => nodes!.SuperframeNode(i), context.CancellationToken) { Feed = feed };
         nodes = new VoiceNodes(voice);
 
         int mediaObjects = 0;
@@ -71,14 +77,12 @@ public sealed class WmaVoiceParser : ICodecParser
         }
 
         voice.Finish();
+        StreamVerification verification = feed.Finish();
+        voice.Feed = null;
 
         VoiceTotals totals = voice.Totals;
-        streamNode = parent.Add(new Node(VoiceReport.CodecName, parent.Offset, parent.Length, VoiceReport.Count(totals.Superframes, "superframe", "superframes"))
-        {
-            Kind = NodeKind.Stream,
-            Description = VoiceExplain.Stream,
-            Topic = Topics.WmaVoice,
-        });
+        streamNode.Value = VoiceReport.Count(totals.Superframes, "superframe", "superframes");
+        parent.Add(streamNode);
 
         WmaEncoder.Detected detected = WmaEncoder.Apply(context, streamNode, findings);
         Node? statistics = null;
@@ -138,6 +142,7 @@ public sealed class WmaVoiceParser : ICodecParser
             WriterConfidence = detected.WriterConfidence,
             Series = series,
             CategorySeries = statistics is null ? [] : VoiceReport.CategoriesOf(voice, series, statistics, context.CancellationToken),
+            Verification = verification,
         });
 
         findings.Flush(context);

@@ -71,7 +71,7 @@ Which container hands which codec to its codec parser, and which codecs are deco
 How far into each coding Encspect sees today, on the depth levels of the [plan](../plan.md#breadth-and-depth); a milestone in parentheses is where the missing level is planned. Each format's page has the detail.
 
 - **Container structure:** every container (MP4, Matroska and WebM, Ogg, ASF, WAV, Wave64, BW64, AIFF, `.dtshd`) is read at its own level, and each raw stream format by its frames, so the table leaves that level out. The exception is WavPack 1 to 3, whose files are read at header level (the stored WAV header, the WavPack header, the bitstream as one region, the trailer and the stream figures) and whose audio is decoded on request ([WavPack 1 to 3](wavpack.md#wavpack-1-to-3)).
-- **Codec syntax:** the headers and frame-level fields of every coding are read, so the table leaves that level out too; WMA Voice is read down to the sizes that end a frame and the fields that name it.
+- **Codec syntax:** the headers and frame-level fields of every coding are read, so the table leaves that level out too; WMA Voice is read down to the sizes that end a frame and the fields that name it, and its values are kept for the decoder.
 - **Entropy-coded data:** whether the parser or the decoder walks the coded values (Huffman, Golomb, range or run-level codes).
 - **Decoded audio:** verified means a decoder checks a checksum stored over the decoded audio; measured means `--measure` gets the spectrum, levels and loudness.
 - **Interpretation:** every format reports its statistics and bitrate series, and names the encoder and writer where its evidence allows. The last column names, by series name, the graphs of coding choices it adds: category and flag series, and the numeric "Coded Bandwidth" and "Channel Bit Share".
@@ -88,7 +88,7 @@ How far into each coding Encspect sees today, on the depth levels of the [plan](
 | Musepack | every frame's resolutions, scalefactors and samples (the entropy pass, every analysis); the SV4 to SV6 streams libmpcdec 1.2.6 refuses not read | measured (SV7 and SV8; SV4 to SV6 as libmpcdec 1.2.6 decodes them) | Stereo Coding, Noise-Substituted Channels, Coded Bandwidth |
 | WMA versions 1 and 2 | walked to the end of every frame, with the run-level coefficients | measured | Stereo Coding, Block Sizes, Noise-Substituted Blocks, Coded Bandwidth |
 | WMA Professional | walked to the end of every frame, with the coefficients | measured | Stereo Coding, Subframe Sizes, Total Gain, Escape-Coded Coefficients, Coded Bandwidth, Channel Subframes Reusing Scale Factors |
-| WMA Voice | the sizes that end a frame | no (0.5, if the lead wants it) | Frame Types |
+| WMA Voice | the sizes that end a frame, with the values the decoder needs | measured | Frame Types, Pitch |
 | WMA Lossless | walked to the end of every frame, with the residuals | measured (bit for bit against FFmpeg's and Microsoft's samples) | Stereo Coding, Subframe Sizes, Compression Ratio, Escape-Coded Residuals |
 | FLAC | walked by the parser | verified and measured | Stereo Coding, Subframe Types, Fixed Predictor Orders, Partition Orders, Rice With 5-Bit Parameters, Highest Predictor Order, Coefficient Precision, Block Size |
 | WavPack | walked by the decoder | verified and measured | Stereo Coding, Decorrelation Passes |

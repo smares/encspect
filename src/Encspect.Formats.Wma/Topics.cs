@@ -11,6 +11,7 @@ internal static class Topics
     public const string WmaVoice = "wma-voice";
     public const string WmaVoiceSuperframes = "wma-voice-superframes";
     public const string WmaVoiceFrames = "wma-voice-frames";
+    public const string WmaVoiceSynthesis = "wma-voice-synthesis";
     public const string ChannelLayouts = "channel-layouts";
     public const string WmaPackets = "wma-packets";
     public const string WmaSubframes = "wma-subframes";

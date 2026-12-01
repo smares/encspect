@@ -59,6 +59,9 @@ internal static class VoiceExplain
     public const string StatResidualLsps = "The superframes read with their LSPs sent once for the three frames, as the packet's header says.";
     public const string StatAdditionalData = "How many superframes carry additional data, which a decoder skips.";
     public const string StatPostfilter = "Whether the flags of the codec-specific data switch the postfilter on, a filter a decoder applies to the audio.";
+    public const string StatShortestPitch = "The shortest pitch any frame of the stream sends, in samples: the delay of its adaptive codebook, or for a frame with a pitch per block that of its last block.";
+    public const string StatLongestPitch = "The longest pitch any frame of the stream sends, in samples, counted as the shortest pitch is.";
+    public const string PitchSeries = "The pitch of each frame that sends one, in samples: the pitch of the frame, or of its last block where the pitch is sent for each block. A superframe's frames share its offset; silence frames and frames with a hardcoded codebook send none.";
     public const string StatPitchRange = "The shortest and longest pitch a frame can send, in samples, which follow from the sample rate.";
     public const string StatIgnoredBits = "Bits of a superframe's span in the packets that it did not use, where it used only bits from the file.";
     public const string StatBitsAfterLast = "Bits at the end of the stream after the last superframe, or the bits of a last start that could not be finished.";
