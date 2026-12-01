@@ -1,6 +1,6 @@
 {
  "description": "xHE-AAC with 2:1 SBR whose channel pair element uses MPEG Surround 2-1-2 with residual coding: its Mps212Config is read and the fill element after it too. No encoder is named.",
- "length": 2071,
+ "length": 1126,
  "format": "MP4",
  "boxes": [
   [
@@ -111,7 +111,7 @@
   [
    "mdat",
    728,
-   1343
+   398
   ]
  ],
  "streams": [
@@ -131,123 +131,123 @@
  "units": [
   [
    736,
-   21
+   13
   ],
   [
-   757,
-   34
+   749,
+   13
   ],
   [
-   791,
-   47
+   762,
+   13
   ],
   [
-   838,
-   60
+   775,
+   13
   ],
   [
-   898,
-   23
+   788,
+   13
   ],
   [
-   921,
-   36
+   801,
+   13
+  ],
+  [
+   814,
+   13
+  ],
+  [
+   827,
+   13
+  ],
+  [
+   840,
+   13
+  ],
+  [
+   853,
+   13
+  ],
+  [
+   866,
+   13
+  ],
+  [
+   879,
+   13
+  ],
+  [
+   892,
+   13
+  ],
+  [
+   905,
+   13
+  ],
+  [
+   918,
+   13
+  ],
+  [
+   931,
+   13
+  ],
+  [
+   944,
+   13
   ],
   [
    957,
-   49
+   13
   ],
   [
-   1006,
-   62
+   970,
+   13
   ],
   [
-   1068,
-   25
+   983,
+   13
   ],
   [
-   1093,
-   38
+   996,
+   13
   ],
   [
-   1131,
-   51
+   1009,
+   13
   ],
   [
-   1182,
-   64
+   1022,
+   13
   ],
   [
-   1246,
-   27
+   1035,
+   13
   ],
   [
-   1273,
-   40
+   1048,
+   13
   ],
   [
-   1313,
-   53
+   1061,
+   13
   ],
   [
-   1366,
-   66
+   1074,
+   13
   ],
   [
-   1432,
-   29
+   1087,
+   13
   ],
   [
-   1461,
-   42
+   1100,
+   13
   ],
   [
-   1503,
-   55
-  ],
-  [
-   1558,
-   68
-  ],
-  [
-   1626,
-   31
-  ],
-  [
-   1657,
-   44
-  ],
-  [
-   1701,
-   57
-  ],
-  [
-   1758,
-   70
-  ],
-  [
-   1828,
-   33
-  ],
-  [
-   1861,
-   46
-  ],
-  [
-   1907,
-   59
-  ],
-  [
-   1966,
-   22
-  ],
-  [
-   1988,
-   35
-  ],
-  [
-   2023,
-   48
+   1113,
+   13
   ]
  ],
  "fields": {
@@ -262,12 +262,7 @@
   "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/UsacConfig/UsacDecoderConfig/Element[2]/Extension Element Type": "0 (fill)",
   "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/UsacConfig/HasConfigExtension": "false"
  },
- "findings": [
-  [
-   "aac.usac-frames-not-analyzed",
-   "usacIndependencyFlag"
-  ]
- ],
+ "findings": [],
  "crosscheck": {
   "ffprobe": false,
   "mp4box": true,

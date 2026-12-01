@@ -613,7 +613,7 @@ public sealed partial class Mp4Parser
     // that lie in the file are cut by the walk's budget of bytes, so the work stays bounded by the file's size.
     // The samples that lie in the file add up to at most the walk's budget of bytes: the walk ends at the first sample that would pass it, since
     // samples of a valid file do not overlap and chunks that share bytes could otherwise yield billions of samples from a few bytes of tables.
-    private static IEnumerable<(long Offset, long Size, long Count)> Samples(Track track, long fileEnd, SampleWalk walk)
+    private static IEnumerable<(long Offset, long Size, long Count, bool? IsSync)> Samples(Track track, long fileEnd, SampleWalk walk)
     {
         long sizes = (long?)track.Sizes?.Length ?? (track.SampleSize != 0 ? track.SampleCount : 0L);
         if (track.ChunkOffsets is { } offsets && track.SampleToChunk is { Count: > 0 } runs && sizes > 0)
@@ -638,7 +638,7 @@ public sealed partial class Mp4Parser
                     bool isPartial = !isInFile && position >= 0 && position < fileEnd && size > 0;
                     if (track.Sizes is null && !isInFile && !isPartial)
                     {
-                        yield return (position, size, inChunk - i);
+                        yield return (position, size, inChunk - i, null);
                         index += inChunk - i;
                         break;
                     }
@@ -655,7 +655,7 @@ public sealed partial class Mp4Parser
                         walk.Placed += present;
                     }
 
-                    yield return (position, size, 1);
+                    yield return (position, size, 1, null);
                     position += size;
                     index++;
                 }
@@ -665,7 +665,7 @@ public sealed partial class Mp4Parser
         for (int i = 0; i < track.FragmentSamples.Count; i++)
         {
             FragmentSample sample = track.FragmentSamples[i];
-            yield return (sample.Offset, sample.Size, 1);
+            yield return (sample.Offset, sample.Size, 1, sample.IsSync);
         }
     }
 
@@ -694,7 +694,7 @@ public sealed partial class Mp4Parser
         long accepted = 0;
         track.SampleBudget = state.SampleBytesLeft;
         var walk = new SampleWalk(track.SampleBudget);
-        foreach ((long Offset, long Size, long Count) entry in Samples(track, state.Reader.End, walk))
+        foreach ((long Offset, long Size, long Count, bool? IsSync) entry in Samples(track, state.Reader.End, walk))
         {
             if (index++ % 4096 == 0)
             {
@@ -793,7 +793,13 @@ public sealed partial class Mp4Parser
     private static IEnumerable<MappedBytes> Packets(State state, Track track)
     {
         long index = 0;
-        foreach ((long Offset, long Size, long _) entry in Samples(track, state.Reader.End, new SampleWalk(track.SampleBudget)))
+
+        // The sample's number from 1, for the stss box; the samples of a table come first and the fragments' after them, which state their own flags.
+        long number = 1;
+        bool isGap = false;
+        RollTable? rolls = track.FragmentSamples.Count == 0 ? RollTable.Of(track) : null;
+        uint[]? sync = track.SyncSamples is { } listed ? [.. listed.Order()] : null;
+        foreach ((long Offset, long Size, long Count, bool? IsSync) entry in Samples(track, state.Reader.End, new SampleWalk(track.SampleBudget)))
         {
             (long Offset, long Size) sample = (entry.Offset, entry.Size);
             if (index++ % 4096 == 0)
@@ -801,12 +807,74 @@ public sealed partial class Mp4Parser
                 state.Context.CancellationToken.ThrowIfCancellationRequested();
             }
 
+            bool? isSync = entry.IsSync ?? (sync is not null ? Array.BinarySearch(sync, (uint)Math.Min(number, uint.MaxValue)) >= 0 : null);
+            number += entry.Count;
+            int? roll = rolls?.Next(entry.Count);
             long present = Present(state, sample);
             if (present > 0)
             {
-                // A sample the file ends inside is handed with the bytes present, flagged as cut: the codec's own syntax cannot show it.
-                yield return MappedBytes.Read(state.Reader, [new ByteRange(sample.Offset, present)], isCut: present < sample.Size);
+                // A sample the file ends inside is handed with the bytes present, flagged as cut: the codec's own syntax cannot show it. One after samples that lie outside the file
+                // follows a gap.
+                yield return MappedBytes.Read(state.Reader, [new ByteRange(sample.Offset, present)], isCut: present < sample.Size, isSyncSample: isSync, followsGap: isGap, rollDistance: roll);
+                isGap = false;
             }
+            else if (sample.Size > 0 || entry.Count > 1)
+            {
+                isGap = true;
+            }
+        }
+    }
+
+    // The roll distance of each sample of a track whose sample table has an audio pre-roll group (sgpd and sbgp of type prol): the distance of the description its run names, and 0
+    // for a sample in no run or in the run of index 0 (it needs no pre-roll).
+    private sealed class RollTable
+    {
+        private readonly int[] _distances;
+        private readonly List<(uint Samples, uint Index)> _runs;
+        private int _run;
+        private long _left;
+
+        private RollTable(int[] distances, List<(uint Samples, uint Index)> runs)
+        {
+            _distances = distances;
+            _runs = runs;
+            _left = runs.Count > 0 ? runs[0].Samples : 0;
+        }
+
+        public static RollTable? Of(Track track)
+        {
+            int[] distances = [.. track.Rolls.Where(r => r.Type == "prol").Select(r => r.Distance)];
+            return track.PreRollRuns is { } runs && distances.Length > 0 ? new RollTable(distances, runs) : null;
+        }
+
+        // The distance of the next sample, after which count samples are used up (the sample and, for a run of samples that lie nowhere, the others).
+        public int? Next(long count)
+        {
+            while (_left == 0 && _run + 1 < _runs.Count)
+            {
+                _run++;
+                _left = _runs[_run].Samples;
+            }
+
+            uint index = _run < _runs.Count && _left > 0 ? _runs[_run].Index : 0;
+            int distance = index > 0 && index <= _distances.Length ? _distances[index - 1] : 0;
+            for (long take = count; take > 0 && _run < _runs.Count;)
+            {
+                long step = Math.Min(take, _left);
+                _left -= step;
+                take -= step;
+                if (_left == 0 && _run + 1 < _runs.Count)
+                {
+                    _run++;
+                    _left = _runs[_run].Samples;
+                }
+                else if (_left == 0)
+                {
+                    break;
+                }
+            }
+
+            return distance;
         }
     }
 

@@ -1,6 +1,6 @@
 {
  "description": "xHE-AAC with exhale's layout but for a fill element after the channel pair element, as Fraunhofer's demonstration files and libxaac write: no encoder is named.",
- "length": 2076,
+ "length": 981,
  "format": "MP4",
  "boxes": [
   [
@@ -111,7 +111,7 @@
   [
    "mdat",
    733,
-   1343
+   248
   ]
  ],
  "streams": [
@@ -131,123 +131,123 @@
  "units": [
   [
    741,
-   21
+   8
   ],
   [
-   762,
-   34
+   749,
+   8
   ],
   [
-   796,
-   47
+   757,
+   8
   ],
   [
-   843,
-   60
+   765,
+   8
   ],
   [
-   903,
-   23
+   773,
+   8
   ],
   [
-   926,
-   36
+   781,
+   8
   ],
   [
-   962,
-   49
+   789,
+   8
   ],
   [
-   1011,
-   62
+   797,
+   8
   ],
   [
-   1073,
-   25
+   805,
+   8
   ],
   [
-   1098,
-   38
+   813,
+   8
   ],
   [
-   1136,
-   51
+   821,
+   8
   ],
   [
-   1187,
-   64
+   829,
+   8
   ],
   [
-   1251,
-   27
+   837,
+   8
   ],
   [
-   1278,
-   40
+   845,
+   8
   ],
   [
-   1318,
-   53
+   853,
+   8
   ],
   [
-   1371,
-   66
+   861,
+   8
   ],
   [
-   1437,
-   29
+   869,
+   8
   ],
   [
-   1466,
-   42
+   877,
+   8
   ],
   [
-   1508,
-   55
+   885,
+   8
   ],
   [
-   1563,
-   68
+   893,
+   8
   ],
   [
-   1631,
-   31
+   901,
+   8
   ],
   [
-   1662,
-   44
+   909,
+   8
   ],
   [
-   1706,
-   57
+   917,
+   8
   ],
   [
-   1763,
-   70
+   925,
+   8
   ],
   [
-   1833,
-   33
+   933,
+   8
   ],
   [
-   1866,
-   46
+   941,
+   8
   ],
   [
-   1912,
-   59
+   949,
+   8
   ],
   [
-   1971,
-   22
+   957,
+   8
   ],
   [
-   1993,
-   35
+   965,
+   8
   ],
   [
-   2028,
-   48
+   973,
+   8
   ]
  ],
  "fields": {
@@ -256,12 +256,7 @@
   "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/UsacConfig/UsacDecoderConfig/Element[1]": "CPE",
   "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/UsacConfig/UsacConfigExtension/Extension Type": "2 (loudness info)"
  },
- "findings": [
-  [
-   "aac.usac-frames-not-analyzed",
-   "usacIndependencyFlag"
-  ]
- ],
+ "findings": [],
  "crosscheck": {
   "ffprobe": false,
   "mp4box": true,

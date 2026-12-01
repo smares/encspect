@@ -6,8 +6,8 @@ MP4 and AAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`, `aac_block_fixtures.py`, `make_protection_fixtures.py`, `make_external_aac_fixtures.py`, `make_external_protection_fixtures.py`, `make_external_mp4_fixtures.py`, `make_external_mpeg_in_mp4_fixtures.py`, `import_macos_aac_fixtures.py`.
 
-- Fixtures: 290.
-- With a manifest: 290, of which without a description: 0.
+- Fixtures: 320.
+- With a manifest: 320, of which without a description: 0.
 - Without a manifest: 0.
 
 Back to the [index of the folders](../README.md).
@@ -117,7 +117,7 @@ Back to the [index of the folders](../README.md).
   - MP4Box -quiet -crypt {crypt} {clear} -out {out} on 1.5 s of a 440/660 Hz tone, with the test key and key ID of this script.
   - Alongside: [manifest](mp4box-cens-aac.expected.json), [report](mp4box-cens-aac.report.json), [decode golden](mp4box-cens-aac.decode.json).
 
-## Origin not recorded (256)
+## Origin not recorded (286)
 
 - [`aac-too-lavc.m4a`](aac-too-lavc.m4a): MP4; origin not recorded.
   - AAC LC with ffmpeg's signature in a fill element of its first access unit, laid out as the first access unit of tests/fixtures/aac/ffmpeg-adts.aac shows it, and a tool atom set to a libavcodec encoder ID: the atom adds to the encoder's evidence and names no writer.
@@ -866,9 +866,99 @@ Back to the [index of the folders](../README.md).
 - [`two-tracks.m4a`](two-tracks.m4a): MP4; origin not recorded.
   - Two audio tracks, stereo at 44100 Hz and mono at 22050 Hz, with their chunks interleaved in mdat.
   - Alongside: [manifest](two-tracks.expected.json), [report](two-tracks.report.json), [decode golden](two-tracks.decode.json).
+- [`usac-extension-lengths.m4a`](usac-extension-lengths.m4a): MP4; origin not recorded.
+  - xHE-AAC with two fill extension elements: the first of a default length of 3 bytes with payload fragmentation (a whole payload), the second of an escaped length of 300 bytes, and in the last two units of 253 and 254 bytes, whose escape adds 0 and 1 to 255 and takes 2 off (ISO/IEC 23003-3 Table 31).
+  - Alongside: [manifest](usac-extension-lengths.expected.json), [report](usac-extension-lengths.report.json).
+- [`usac-extension-past-end.m4a`](usac-extension-past-end.m4a): MP4; origin not recorded.
+  - xHE-AAC whose fill extension element states a payload of 200 bytes in an access unit of 12.
+  - Alongside: [manifest](usac-extension-past-end.expected.json), [report](usac-extension-past-end.report.json).
+- [`usac-fac-invalid.m4a`](usac-fac-invalid.m4a): MP4; origin not recorded.
+  - xHE-AAC whose linear prediction frame's forward aliasing cancellation data codes a quantizer beyond what the syntax allows.
+  - Alongside: [manifest](usac-fac-invalid.expected.json), [report](usac-fac-invalid.report.json).
+- [`usac-gap-before-dependent.m4a`](usac-gap-before-dependent.m4a): MP4; origin not recorded.
+  - xHE-AAC whose third access unit lies outside the file, so that the dependent unit after it follows a gap and has no arithmetic coder context to be read with.
+  - Alongside: [manifest](usac-gap-before-dependent.expected.json), [report](usac-gap-before-dependent.report.json).
+- [`usac-gap-before-independent.m4a`](usac-gap-before-independent.m4a): MP4; origin not recorded.
+  - xHE-AAC whose third access unit lies outside the file, followed by an independent unit, which needs nothing before it.
+  - Alongside: [manifest](usac-gap-before-independent.expected.json), [report](usac-gap-before-independent.report.json).
+- [`usac-gap-before-resetting-dependent.m4a`](usac-gap-before-resetting-dependent.m4a): MP4; origin not recorded.
+  - xHE-AAC whose third access unit lies outside the file, followed by a dependent unit whose spectrum states arith_reset_flag: it is read.
+  - Alongside: [manifest](usac-gap-before-resetting-dependent.expected.json), [report](usac-gap-before-resetting-dependent.report.json).
+- [`usac-lpd-mode-reserved.m4a`](usac-lpd-mode-reserved.m4a): MP4; origin not recorded.
+  - xHE-AAC whose linear prediction domain frame states lpd_mode 31, which the standard reserves.
+  - Alongside: [manifest](usac-lpd-mode-reserved.expected.json), [report](usac-lpd-mode-reserved.report.json).
+- [`usac-max-sfb-invalid.m4a`](usac-max-sfb-invalid.m4a): MP4; origin not recorded.
+  - xHE-AAC whose first window states max_sfb 63, more scalefactor bands than a long window of 1,024 lines at 44.1 kHz has.
+  - Alongside: [manifest](usac-max-sfb-invalid.expected.json), [report](usac-max-sfb-invalid.report.json).
+- [`usac-mps-data-invalid.m4a`](usac-mps-data-invalid.m4a): MP4; origin not recorded.
+  - xHE-AAC whose MPEG Surround 2-1-2 data states what the standard does not allow.
+  - Alongside: [manifest](usac-mps-data-invalid.expected.json), [report](usac-mps-data-invalid.report.json).
+- [`usac-preroll-config-changes.m4a`](usac-preroll-config-changes.m4a): MP4; origin not recorded.
+  - xHE-AAC whose third access unit carries an audio pre-roll element with a UsacConfig of other settings (noise filling) than the first's: the decoder is rebuilt with it there, and the unit and those after it are read with noise filling.
+  - Alongside: [manifest](usac-preroll-config-changes.expected.json), [report](usac-preroll-config-changes.report.json).
+- [`usac-preroll-config-differs.m4a`](usac-preroll-config-differs.m4a): MP4; origin not recorded.
+  - xHE-AAC whose audio pre-roll element carries a UsacConfig of other settings than the stream's (noise filling): the first unit rebuilds the decoder with it, as libxaac does, and the units after it are read with noise filling too.
+  - Alongside: [manifest](usac-preroll-config-differs.expected.json), [report](usac-preroll-config-differs.report.json).
+- [`usac-preroll-config-invalid.m4a`](usac-preroll-config-invalid.m4a): MP4; origin not recorded.
+  - xHE-AAC whose audio pre-roll element carries a configuration that is no UsacConfig.
+  - Alongside: [manifest](usac-preroll-config-invalid.expected.json), [report](usac-preroll-config-invalid.report.json).
+- [`usac-preroll-config-unreadable.m4a`](usac-preroll-config-unreadable.m4a): MP4; origin not recorded.
+  - xHE-AAC whose audio pre-roll element carries a UsacConfig of 33 channel pair elements, which the walk reads and cannot walk (66 channel streams): libxaac rebuilds the decoder with it, so the unit and those after it are not read.
+  - Alongside: [manifest](usac-preroll-config-unreadable.expected.json), [report](usac-preroll-config-unreadable.report.json).
+- [`usac-preroll-invalid.m4a`](usac-preroll-invalid.m4a): MP4; origin not recorded.
+  - xHE-AAC whose audio pre-roll element states a pre-roll access unit of 100 bytes in a payload of a few.
+  - Alongside: [manifest](usac-preroll-invalid.expected.json), [report](usac-preroll-invalid.report.json).
+- [`usac-preroll-mid-stream.m4a`](usac-preroll-mid-stream.m4a): MP4; origin not recorded.
+  - xHE-AAC whose first and last access units carry an audio pre-roll element with the stream's own configuration and one access unit, and whose middle unit carries none.
+  - Alongside: [manifest](usac-preroll-mid-stream.expected.json), [report](usac-preroll-mid-stream.report.json).
+- [`usac-preroll-position.m4a`](usac-preroll-position.m4a): MP4; origin not recorded.
+  - xHE-AAC whose audio pre-roll extension element comes after the channel element, where libxaac reads one only as the first element of the unit.
+  - Alongside: [manifest](usac-preroll-position.expected.json), [report](usac-preroll-position.report.json).
+- [`usac-preroll-unit-invalid.m4a`](usac-preroll-unit-invalid.m4a): MP4; origin not recorded.
+  - xHE-AAC whose audio pre-roll element holds an access unit that ends before its channel element does.
+  - Alongside: [manifest](usac-preroll-unit-invalid.expected.json), [report](usac-preroll-unit-invalid.report.json).
+- [`usac-prol-group.m4a`](usac-prol-group.m4a): MP4; origin not recorded.
+  - xHE-AAC whose audio pre-roll group (roll distance 1) holds the first and third access units, which are the independent ones.
+  - Alongside: [manifest](usac-prol-group.expected.json), [report](usac-prol-group.report.json).
+- [`usac-prol-group-differs.m4a`](usac-prol-group-differs.m4a): MP4; origin not recorded.
+  - xHE-AAC whose audio pre-roll group holds the second access unit, which is dependent, as well as the independent ones.
+  - Alongside: [manifest](usac-prol-group-differs.expected.json), [report](usac-prol-group-differs.report.json).
+- [`usac-prol-group-partial.m4a`](usac-prol-group-partial.m4a): MP4; origin not recorded.
+  - xHE-AAC whose audio pre-roll group holds only the first of its two independent access units (both carry pre-roll units; the conformance streams leave out such units): no finding.
+  - Alongside: [manifest](usac-prol-group-partial.expected.json), [report](usac-prol-group-partial.report.json).
 - [`usac-reserved-rate.m4a`](usac-reserved-rate.m4a): MP4; origin not recorded.
   - xHE-AAC whose UsacConfig states usacSamplingFrequencyIndex 13, which ISO/IEC 23003-3 reserves: the sample rate is unknown.
   - Alongside: [manifest](usac-reserved-rate.expected.json), [report](usac-reserved-rate.report.json).
+- [`usac-sbr-data-invalid.m4a`](usac-sbr-data-invalid.m4a): MP4; origin not recorded.
+  - xHE-AAC whose eSBR data states what the standard does not allow.
+  - Alongside: [manifest](usac-sbr-data-invalid.expected.json), [report](usac-sbr-data-invalid.report.json).
+- [`usac-sbr-envelope-borders.m4a`](usac-sbr-envelope-borders.m4a): MP4; origin not recorded.
+  - xHE-AAC whose eSBR frame is of class VARVAR with a lead border of 3 and three relative borders after it of 8 slots each: its envelopes start at 3, 11, 19 and 27 and end at 16, borders that do not rise.
+  - Alongside: [manifest](usac-sbr-envelope-borders.expected.json), [report](usac-sbr-envelope-borders.report.json).
+- [`usac-spectral-value-invalid.m4a`](usac-spectral-value-invalid.m4a): MP4; origin not recorded.
+  - xHE-AAC whose arithmetic-coded spectrum escapes beyond the largest value decoders take.
+  - Alongside: [manifest](usac-spectral-value-invalid.expected.json), [report](usac-spectral-value-invalid.report.json).
+- [`usac-starts-dependent.m4a`](usac-starts-dependent.m4a): MP4; origin not recorded.
+  - xHE-AAC whose first access unit is dependent, as in a file cut from a longer stream: the arithmetic coder's context is missing.
+  - Alongside: [manifest](usac-starts-dependent.expected.json), [report](usac-starts-dependent.report.json).
+- [`usac-sync-sample-dependent.m4a`](usac-sync-sample-dependent.m4a): MP4; origin not recorded.
+  - xHE-AAC whose stss box lists a sample 5 as a sync sample, an access unit that starts with usacIndependencyFlag 0.
+  - Alongside: [manifest](usac-sync-sample-dependent.expected.json), [report](usac-sync-sample-dependent.report.json).
+- [`usac-sync-samples.m4a`](usac-sync-samples.m4a): MP4; origin not recorded.
+  - xHE-AAC whose stss box lists exactly the access units that start with usacIndependencyFlag 1.
+  - Alongside: [manifest](usac-sync-samples.expected.json), [report](usac-sync-samples.report.json).
+- [`usac-sync-samples-unordered.m4a`](usac-sync-samples-unordered.m4a): MP4; origin not recorded.
+  - xHE-AAC whose stss box lists the sync samples out of order (4, 1, 7): they are still the independent units.
+  - Alongside: [manifest](usac-sync-samples-unordered.expected.json), [report](usac-sync-samples-unordered.report.json).
+- [`usac-three-channel-elements.m4a`](usac-three-channel-elements.m4a): MP4; origin not recorded.
+  - xHE-AAC of 5.1: a single channel element, two channel pair elements and a low frequency element, each in the order of the configuration.
+  - Alongside: [manifest](usac-three-channel-elements.expected.json), [report](usac-three-channel-elements.report.json).
+- [`usac-time-warped-mdct.m4a`](usac-time-warped-mdct.m4a): MP4; origin not recorded.
+  - xHE-AAC with time-warped MDCT: the time warping data of a channel stream is read, not applied.
+  - Alongside: [manifest](usac-time-warped-mdct.expected.json), [report](usac-time-warped-mdct.report.json).
+- [`usac-units-not-read.m4a`](usac-units-not-read.m4a): MP4; origin not recorded.
+  - xHE-AAC whose UsacConfig lists 33 channel pair elements, 66 channel streams, more than the walk reads (64).
+  - Alongside: [manifest](usac-units-not-read.expected.json), [report](usac-units-not-read.report.json).
 - [`xhe-aac-config.m4a`](xhe-aac-config.m4a): MP4; origin not recorded.
   - xHE-AAC: audio object type 42 with a UsacConfig of one channel pair element with 2:1 SBR; each access unit starts with usacIndependencyFlag.
   - Alongside: [manifest](xhe-aac-config.expected.json), [report](xhe-aac-config.report.json).

@@ -6,8 +6,8 @@ MPEG audio.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mpeg_fixtures.py`, `make_layer2_fixtures.py`, `make_layer3_fixtures.py`, `make_layer3_derived_fixtures.py`, `make_vbr_fixtures.py`, `make_stats_fixtures.py`, `make_external_mpeg_fixtures.py`.
 
-- Fixtures: 241.
-- With a manifest: 241, of which without a description: 0.
+- Fixtures: 243.
+- With a manifest: 243, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`damaged-units`](damaged-units/README.md), [`layer2`](layer2/README.md), [`layer3`](layer3/README.md), [`music`](music/README.md), [`sample-kit`](sample-kit/README.md), [`stats`](stats/README.md), [`vbr`](vbr/README.md).
@@ -560,7 +560,7 @@ Back to the [index of the folders](../README.md).
   - tompg -L3 -B56 -M0 on 2 s of tones, noise with clicks and a chord, 48000 Hz, 2 channels.
   - Alongside: [manifest](external-xing-stereo.expected.json), [report](external-xing-stereo.report.json), [decode golden](external-xing-stereo.decode.json).
 
-## Origin not recorded (60)
+## Origin not recorded (62)
 
 - [`ape-encoder-lavc.mp3`](ape-encoder-lavc.mp3): MPEG audio; origin not recorded.
   - APEv2 tag whose Encoder item holds ffmpeg's libavcodec encoder ID, which names the encoder in whichever field it stands, after frames that show no encoder's habits: the item alone names the encoder, with low confidence.
@@ -742,6 +742,12 @@ Back to the [index of the folders](../README.md).
 - [`two-frames.mp3`](two-frames.mp3): MPEG audio; origin not recorded.
   - A file of exactly two frames: the chain is short but ends exactly at the end of the data.
   - Alongside: [manifest](two-frames.expected.json), [report](two-frames.report.json), [decode golden](two-frames.decode.json).
+- [`zero-bytes-after-every-frame.mp3`](zero-bytes-after-every-frame.mp3): MPEG audio; origin not recorded.
+  - Eight frames, each followed by one zero byte. Zero bytes are junk like any other byte and break the chain, so no three frames follow each other directly and no format is recognized (decided by the lead, 2026-12-01).
+  - Alongside: [manifest](zero-bytes-after-every-frame.expected.json), [report](zero-bytes-after-every-frame.report.json).
+- [`zero-bytes-between-chains.mp3`](zero-bytes-between-chains.mp3): MPEG audio; origin not recorded.
+  - Twelve frames in three groups of four that follow each other directly, with one zero byte between the first two groups and two between the last two. Each run is a gap of lost sync, as any other bytes are, found again at the next chain.
+  - Alongside: [manifest](zero-bytes-between-chains.expected.json), [report](zero-bytes-between-chains.report.json), [decode golden](zero-bytes-between-chains.decode.json).
 
 ## Other files
 

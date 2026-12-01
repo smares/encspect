@@ -469,6 +469,9 @@ internal static class HuffmanData
         [-6, -4, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 9, 11, 13, 16],
         [-4, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 9, 11, 13, 16, 20],
         [-2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 9, 11, 13, 16, 20, 24],
+
+        // The class of 40,000 Hz of USAC's enhanced SBR (libxaac ixheaacd_calc_start_band).
+        [-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 13, 15, 17, 19],
     ];
 }
 

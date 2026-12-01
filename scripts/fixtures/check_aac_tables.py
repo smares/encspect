@@ -218,7 +218,8 @@ def check_specification(path, problems):
     block = " ".join(lines[start:start + 14])
     found = [[int(v) for v in re.findall(r"-?\d+", row)] for row in re.findall(r"\[([^\]]*)\]", block)]
     found = [row for row in found if len(row) == 16]
-    if found != T.SBR_OFFSET:
+    # The seventh row, USAC's 40 kHz group, is not in 14496-3.
+    if found != T.SBR_OFFSET[:6]:
         problems.append("SBR_OFFSET differs from 4.6.18.3.2.1")
 
 

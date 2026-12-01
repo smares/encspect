@@ -1,6 +1,6 @@
 {
  "description": "xHE-AAC whose UsacConfig has the layout exhale writes: an audio pre-roll element first, then a channel pair element, no fill element, and loudness info as its only configuration extension. It names exhale as the encoder with medium confidence.",
- "length": 2074,
+ "length": 979,
  "format": "MP4",
  "boxes": [
   [
@@ -111,7 +111,7 @@
   [
    "mdat",
    731,
-   1343
+   248
   ]
  ],
  "streams": [
@@ -135,123 +135,123 @@
  "units": [
   [
    739,
-   21
+   8
   ],
   [
-   760,
-   34
+   747,
+   8
   ],
   [
-   794,
-   47
+   755,
+   8
   ],
   [
-   841,
-   60
+   763,
+   8
   ],
   [
-   901,
-   23
+   771,
+   8
   ],
   [
-   924,
-   36
+   779,
+   8
   ],
   [
-   960,
-   49
+   787,
+   8
   ],
   [
-   1009,
-   62
+   795,
+   8
   ],
   [
-   1071,
-   25
+   803,
+   8
   ],
   [
-   1096,
-   38
+   811,
+   8
   ],
   [
-   1134,
-   51
+   819,
+   8
   ],
   [
-   1185,
-   64
+   827,
+   8
   ],
   [
-   1249,
-   27
+   835,
+   8
   ],
   [
-   1276,
-   40
+   843,
+   8
   ],
   [
-   1316,
-   53
+   851,
+   8
   ],
   [
-   1369,
-   66
+   859,
+   8
   ],
   [
-   1435,
-   29
+   867,
+   8
   ],
   [
-   1464,
-   42
+   875,
+   8
   ],
   [
-   1506,
-   55
+   883,
+   8
   ],
   [
-   1561,
-   68
+   891,
+   8
   ],
   [
-   1629,
-   31
+   899,
+   8
   ],
   [
-   1660,
-   44
+   907,
+   8
   ],
   [
-   1704,
-   57
+   915,
+   8
   ],
   [
-   1761,
-   70
+   923,
+   8
   ],
   [
-   1831,
-   33
+   931,
+   8
   ],
   [
-   1864,
-   46
+   939,
+   8
   ],
   [
-   1910,
-   59
+   947,
+   8
   ],
   [
-   1969,
-   22
+   955,
+   8
   ],
   [
-   1991,
-   35
+   963,
+   8
   ],
   [
-   2026,
-   48
+   971,
+   8
   ]
  ],
  "fields": {
@@ -260,12 +260,7 @@
   "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/UsacConfig/UsacDecoderConfig/Element[1]": "CPE",
   "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/UsacConfig/UsacConfigExtension/Extension Type": "2 (loudness info)"
  },
- "findings": [
-  [
-   "aac.usac-frames-not-analyzed",
-   "usacIndependencyFlag"
-  ]
- ],
+ "findings": [],
  "crosscheck": {
   "ffprobe": false,
   "mp4box": true,

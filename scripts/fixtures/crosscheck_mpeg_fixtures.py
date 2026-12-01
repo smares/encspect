@@ -1515,6 +1515,7 @@ MEDIAINFO_READS_OTHERWISE = {
     "mpeg-audio/lone-frame-overflow": {"format": MEDIAINFO_LONE},
     "mpeg-audio/lone-frames-forbidden-allocation": {"format": MEDIAINFO_LONE},
     "layer3/lone-frame-invalid-side-info": {"format": MEDIAINFO_LONE},
+    "mpeg-audio/zero-bytes-after-every-frame": {"format": "observed with MediaInfo 26.01 (CI run 46703877462): it takes the eight frames, each followed by a zero byte, for MPEG Audio, where the analyzer counts zero bytes between frames as junk that breaks the chain of frames (the lead, 2026-12-01), so no three frames follow each other directly and no format is recognized"},
     "mpeg-audio/protected-weak-chain": {"format": "observed with MediaInfo 26.01 (CI run 43113298773): it takes the six protected Layer III frames after 300 bytes of data for MPEG Audio "
                                             "although none of their CRCs holds, where the analyzer leaves a protected chain further in than the start of the data with no CRC that "
                                             "holds unidentified (SniffResult.WeakClass, format.weak-candidate)"},

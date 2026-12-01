@@ -921,7 +921,7 @@ def reservoir_gap():
     f = Layer3Fixture(
         "reservoir-across-gap",
         "The reservoir chain with 40 bytes of junk between frames 3 and 4: frame 4's main data lies in frame 3, "
-        "across the junk. ffmpeg keeps the reservoir across the gap, minimp3 and libmad empty it. Four frames come "
+        "across the junk. ffmpeg keeps the reservoir across the gap; libmad skips the two frames that reach back, and minimp3, which does not decode the four frames before the junk, starts after it with an empty reservoir. Four frames come "
         "first, because two frames before junk are not a chain.",
         crosscheck=False,
         silent=False,
@@ -988,8 +988,8 @@ def reservoir_iso_buffer():
         "reservoir-iso-buffer",
         "MPEG-1 Layer III stereo at 48000 Hz, where a frame at 320 kbps, the highest bitrate, is 960 bytes long: the "
         "decoder buffer ISO/IEC 11172-3 sets. Frames at 256 kbps (768 bytes) may reach back 192 bytes; the second "
-        "frame does, the third reaches back 250, and a 320 kbps frame reaches back 10 where ISO allows none. LAME "
-        "has written such files since 3.81, and decoders accept them.",
+        "frame does, the third reaches back 250, and a 320 kbps frame reaches back 10 where ISO allows none. Encspect's "
+        "LAME test files show such frames, in CBR streams too, in releases from 3.20 to 4.0, and decoders accept them.",
     )
     specs = [(256, 100, 0), (256, 300, 192), (256, 300, 250), (320, 100, 10), (256, 100, 0)]
     frames = [Layer3Frame(bitrate=bitrate, rate=48000, mode="Joint stereo", main_data_begin=begin,

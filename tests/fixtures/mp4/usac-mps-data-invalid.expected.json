@@ -1,0 +1,163 @@
+{
+ "description": "xHE-AAC whose MPEG Surround 2-1-2 data states what the standard does not allow.",
+ "length": 741,
+ "format": "MP4",
+ "boxes": [
+  [
+   "ftyp",
+   0,
+   28
+  ],
+  [
+   "moov",
+   28,
+   585
+  ],
+  [
+   "moov/mvhd",
+   36,
+   108
+  ],
+  [
+   "moov/trak",
+   144,
+   469
+  ],
+  [
+   "moov/trak/tkhd",
+   152,
+   92
+  ],
+  [
+   "moov/trak/mdia",
+   244,
+   369
+  ],
+  [
+   "moov/trak/mdia/mdhd",
+   252,
+   32
+  ],
+  [
+   "moov/trak/mdia/hdlr",
+   284,
+   45
+  ],
+  [
+   "moov/trak/mdia/minf",
+   329,
+   284
+  ],
+  [
+   "moov/trak/mdia/minf/smhd",
+   337,
+   16
+  ],
+  [
+   "moov/trak/mdia/minf/dinf",
+   353,
+   36
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref",
+   361,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref/url ",
+   377,
+   12
+  ],
+  [
+   "moov/trak/mdia/minf/stbl",
+   389,
+   224
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd",
+   397,
+   112
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a",
+   413,
+   96
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a/esds",
+   449,
+   60
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stts",
+   509,
+   24
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsc",
+   533,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsz",
+   561,
+   32
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stco",
+   593,
+   20
+  ],
+  [
+   "mdat",
+   613,
+   128
+  ]
+ ],
+ "streams": [
+  {
+   "codec": "xHE-AAC (USAC)",
+   "sample_rate": 44100,
+   "channels": 2,
+   "channel_mode": "Stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 6144,
+   "is_vbr": true,
+   "lost_samples": 6144
+  }
+ ],
+ "units": [
+  [
+   621,
+   40
+  ],
+  [
+   661,
+   40
+  ],
+  [
+   701,
+   40
+  ]
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "aac.usac-mps-data-invalid",
+   "holds MPEG Surround data with"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "mp4box": true,
+  "mp4box_samples": true,
+  "faad": null,
+  "skip": {
+   "ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
+   "faad": "faad2 2.11 does not read USAC configurations (it fails to open the file)."
+  }
+ }
+}

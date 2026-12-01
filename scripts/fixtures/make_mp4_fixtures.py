@@ -251,9 +251,24 @@ def usac_config():
     return bits.align().bytes()
 
 
+def silent_usac_units(count, independent_length, dependent_length, default_header_bit=None):
+    """Access units that code silence: every tool's coded values are zero bits, which are valid (the delta codewords are all zeros), so only the
+    lengths matter; usacIndependencyFlag leads every tenth unit, and where the unit holds an SBR header, the bit that says it is the default one."""
+    units = []
+    for i in range(count):
+        independent = i % 10 == 0
+        unit = bytearray(independent_length if independent else dependent_length)
+        if independent:
+            unit[0] |= 0x80
+            if default_header_bit is not None:
+                unit[default_header_bit // 8] |= 0x80 >> (default_header_bit % 8)
+        units.append(bytes(unit))
+    return units
+
+
 def xhe():
     config = usac_config()
-    samples = [bytes([0x80 if i % 10 == 0 else 0x00]) + bytes((i * 13) % 50 + 20) for i in range(30)]
+    samples = silent_usac_units(30, 19, 19, default_header_bit=63)
     entry = aac_entry(config, 44100, 2)
     track = Track(1, samples, 44100, 2, entry, durations=[2048] * 30)
     data, records, offsets = movie([track], ftyp_box=ftyp(b"mp42", 0, (b"mp42", b"isom")))
@@ -264,7 +279,7 @@ def xhe():
         "units": unit_list(offsets[0], samples, 10),
         "fields": {ASC + "/Audio Object Type": "42 (USAC)", ASC + "/UsacConfig/Core SBR Frame Length Index": "3 (1024 core samples, 2:1 SBR, 2048 output samples)",
                    ASC + "/UsacConfig/UsacDecoderConfig": "1 element", ASC + "/UsacConfig/UsacDecoderConfig/Element": "CPE"},
-        "findings": [["aac.usac-frames-not-analyzed", "usacIndependencyFlag"]],
+        "findings": [],
         "crosscheck": {"ffprobe": False, "mp4box": True, "mp4box_samples": True, "faad": None,
                        "skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                                 "faad": "faad2 2.11 does not read USAC configurations (it fails to open the file)."}},
@@ -312,7 +327,7 @@ def xhe_layouts():
          [["aac.writer-other-format", "which writes AAC, not xHE-AAC (USAC)"]]),
     ]:
         config = usac_layout_config(fill_element)
-        samples = [bytes([0x80 if i % 10 == 0 else 0x00]) + bytes((i * 13) % 50 + 20) for i in range(30)]
+        samples = silent_usac_units(30, 8, 8)
         track = Track(1, samples, 44100, 2, aac_entry(config, 44100, 2))
         extra = [udta(ilst_meta(text_item(b"\xa9too", tool)))] if tool else []
         data, records, offsets = movie([track], ftyp_box=ftyp(b"mp42", 0, (b"mp42", b"isom")), moov_extra=extra)
@@ -323,7 +338,7 @@ def xhe_layouts():
             "units": unit_list(offsets[0], samples, 10),
             "fields": {elements: f"{3 if fill_element else 2} elements", elements + "/Element[0]/Extension Element Type": "3 (audio pre-roll)",
                        elements + "/Element[1]": "CPE", ASC + "/UsacConfig/UsacConfigExtension/Extension Type": "2 (loudness info)"},
-            "findings": [["aac.usac-frames-not-analyzed", "usacIndependencyFlag"]] + findings,
+            "findings": findings,
             "crosscheck": {"ffprobe": False, "mp4box": True, "mp4box_samples": True, "faad": None,
                            "skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                                     "faad": "faad2 2.11 does not read USAC configurations (it fails to open the file)."}},
@@ -348,7 +363,7 @@ def xhe_mps212():
     bits.put(3, 2).put(0, 4).put(0, 4).put(0, 1).put(0, 1)  # ID_USAC_EXT, ID_EXT_ELE_FILL
     bits.put(0, 1)  # usacConfigExtensionPresent
     config = bits.align().bytes()
-    samples = [bytes([0x80 if i % 10 == 0 else 0x00]) + bytes((i * 13) % 50 + 20) for i in range(30)]
+    samples = silent_usac_units(30, 13, 13, default_header_bit=64)
     track = Track(1, samples, 44100, 2, aac_entry(config, 44100, 2), durations=[2048] * 30)
     data, records, offsets = movie([track], ftyp_box=ftyp(b"mp42", 0, (b"mp42", b"isom")))
     pair = ASC + "/UsacConfig/UsacDecoderConfig/Element[1]"
@@ -363,7 +378,7 @@ def xhe_mps212():
                    mps + "/Frequency Resolution": "2 (20 parameter bands)", mps + "/Temporal Shaping Config": "2", mps + "/OTT Bands Phase": "7",
                    mps + "/Residual Bands": "5", mps + "/HasPseudoLr": "true", mps + "/Envelope Quantization Mode": "0",
                    ASC + "/UsacConfig/UsacDecoderConfig/Element[2]/Extension Element Type": "0 (fill)", ASC + "/UsacConfig/HasConfigExtension": "false"},
-        "findings": [["aac.usac-frames-not-analyzed", "usacIndependencyFlag"]],
+        "findings": [],
         "crosscheck": {"ffprobe": False, "mp4box": True, "mp4box_samples": True, "faad": None,
                        "skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                                 "faad": "faad2 2.11 does not read USAC configurations (it fails to open the file)."}},
