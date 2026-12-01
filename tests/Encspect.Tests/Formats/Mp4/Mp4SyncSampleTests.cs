@@ -82,4 +82,17 @@ public class Mp4SyncSampleTests
         Assert.Equal<int?>([1, 0, 0, 0], Rolls(Read("mp4", "usac-prol-group-partial.m4a")));
         Assert.All(Rolls(Read("mp4", "xhe-aac-config.m4a")), r => Assert.Null(r));
     }
+
+    // The roll distance, like the sync flag, survives the copies of a packet and is dropped by a slice.
+    [Fact]
+    public void TheRollDistanceSurvivesTheCopiesOfAPacketAndNotASlice()
+    {
+        MappedBytes marked = MappedBytes.Read(new ByteReader(new MemoryStream([1, 2, 3]), CancellationToken.None), [new ByteRange(0, 3)], rollDistance: 1);
+
+        Assert.Equal(1, marked.RollDistance);
+        Assert.Equal(1, marked.AsCut().RollDistance);
+        Assert.Equal(1, marked.AsChecksumFailed().RollDistance);
+        Assert.Null(marked.Slice(0, 2).RollDistance);
+        Assert.Null(MappedBytes.Opaque(new byte[] { 1 }, 0, 1).RollDistance);
+    }
 }
