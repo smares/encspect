@@ -1,0 +1,381 @@
+{
+ "length": 831130,
+ "regions": [
+  {
+   "name": "Ogg",
+   "offset": 0,
+   "length": 831130
+  }
+ ],
+ "pages": [
+  {
+   "name": "Page",
+   "offset": 0,
+   "length": 58,
+   "serial": 185270337,
+   "sequence": 0,
+   "granule": 0,
+   "flags": 2,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 58,
+   "length": 65084,
+   "serial": 185270337,
+   "sequence": 1,
+   "granule": 0,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 65142,
+   "length": 65307,
+   "serial": 185270337,
+   "sequence": 2,
+   "granule": -1,
+   "flags": 1,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 130449,
+   "length": 65307,
+   "serial": 185270337,
+   "sequence": 3,
+   "granule": -1,
+   "flags": 1,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 195756,
+   "length": 65307,
+   "serial": 185270337,
+   "sequence": 4,
+   "granule": -1,
+   "flags": 1,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 261063,
+   "length": 65307,
+   "serial": 185270337,
+   "sequence": 5,
+   "granule": -1,
+   "flags": 1,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 326370,
+   "length": 65307,
+   "serial": 185270337,
+   "sequence": 6,
+   "granule": -1,
+   "flags": 1,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 391677,
+   "length": 65307,
+   "serial": 185270337,
+   "sequence": 7,
+   "granule": -1,
+   "flags": 1,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 456984,
+   "length": 65307,
+   "serial": 185270337,
+   "sequence": 8,
+   "granule": -1,
+   "flags": 1,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 522291,
+   "length": 65307,
+   "serial": 185270337,
+   "sequence": 9,
+   "granule": -1,
+   "flags": 1,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 587598,
+   "length": 65307,
+   "serial": 185270337,
+   "sequence": 10,
+   "granule": -1,
+   "flags": 1,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 652905,
+   "length": 65307,
+   "serial": 185270337,
+   "sequence": 11,
+   "granule": -1,
+   "flags": 1,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 718212,
+   "length": 65307,
+   "serial": 185270337,
+   "sequence": 12,
+   "granule": -1,
+   "flags": 1,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 783519,
+   "length": 6531,
+   "serial": 185270337,
+   "sequence": 13,
+   "granule": 0,
+   "flags": 1,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 790050,
+   "length": 19053,
+   "serial": 185270337,
+   "sequence": 14,
+   "granule": 7168,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 809103,
+   "length": 13947,
+   "serial": 185270337,
+   "sequence": 15,
+   "granule": 13568,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 823050,
+   "length": 8080,
+   "serial": 185270337,
+   "sequence": 16,
+   "granule": 17564,
+   "flags": 4,
+   "crc_ok": true
+  }
+ ],
+ "streams": [
+  {
+   "serial": "0x0B0B0041",
+   "codec": "Vorbis",
+   "link": 1,
+   "pages": 17,
+   "packets": 23,
+   "has_eos": true,
+   "vorbis": {
+    "header": {
+     "Packet Type": "1",
+     "Vorbis String": "vorbis",
+     "Vorbis Version": "0",
+     "Channels": "1",
+     "Channel Layout": "Mono: front center",
+     "Sample Rate": "44100 Hz",
+     "Bitrate Maximum": "0 (not set)",
+     "Bitrate Nominal": "0 (not set)",
+     "Bitrate Minimum": "0 (not set)",
+     "Bitrate Hint": "None set: the encoder gives no hint",
+     "Blocksize 0": "256 samples",
+     "Blocksize 1": "2048 samples",
+     "Framing Bit": "true"
+    },
+    "comment": {
+     "vendor": "Encspect fixture",
+     "comments": []
+    },
+    "setup": {
+     "value": "2 codebooks, 1 floor, 1 residue, 1 mapping, 2 modes",
+     "groups": {
+      "Codebooks": "2 codebooks",
+      "Time Domain Transforms": "1 placeholder",
+      "Floors": "1 floor, type 1",
+      "Residues": "1 residue, type 1",
+      "Mappings": "1 mapping, no coupling",
+      "Modes": "2 modes: 1 long, 1 short"
+     }
+    },
+    "packets": [
+     [
+      790155,
+      2915
+     ],
+     [
+      793070,
+      2189
+     ],
+     [
+      795259,
+      2915
+     ],
+     [
+      798174,
+      1458
+     ],
+     [
+      799632,
+      2186
+     ],
+     [
+      801818,
+      2912
+     ],
+     [
+      804730,
+      2912
+     ],
+     [
+      807642,
+      1461
+     ],
+     [
+      809189,
+      2190
+     ],
+     [
+      811379,
+      2183
+     ],
+     [
+      813562,
+      1461
+     ],
+     [
+      815023,
+      2916
+     ],
+     [
+      817939,
+      5
+     ],
+     [
+      817944,
+      5
+     ],
+     [
+      817949,
+      2913
+     ],
+     [
+      820862,
+      2188
+     ],
+     [
+      823110,
+      2189
+     ],
+     [
+      825299,
+      1461
+     ],
+     [
+      826760,
+      2186
+     ],
+     [
+      828946,
+      2184
+     ]
+    ],
+    "blocks": [
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "S0",
+     "S0",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1"
+    ],
+    "statistics": {
+     "Packets": "20",
+     "Block Sizes": "20 packets",
+     "Block Sizes/Long": "18 packets (90.0%)",
+     "Block Sizes/Short": "2 packets (10.0%)",
+     "Coded Samples": "17664 samples",
+     "Start Offset": "0 samples",
+     "Start Trimming": "0 samples",
+     "End Trimming": "100 samples",
+     "Samples": "17564 samples",
+     "Duration": "0.398 s",
+     "Average Bitrate": "815.5 kbps",
+     "Minimum Bitrate": "13.8 kbps",
+     "Maximum Bitrate": "1004.7 kbps",
+     "Bitrate Mode": "variable",
+     "Bitrate Distribution": null,
+     "Bitrate Distribution/0 to 31 kbps": "2 packets (10.0%)",
+     "Bitrate Distribution/480 to 511 kbps": "4 packets (20.0%)",
+     "Bitrate Distribution/736 to 767 kbps": "8 packets (40.0%)",
+     "Bitrate Distribution/992 to 1023 kbps": "6 packets (30.0%)",
+     "Packet Sizes": "13 sizes",
+     "Packet Sizes/Long Blocks": "1458 to 2916 bytes, 2267.7 on average",
+     "Packet Sizes/Short Blocks": "5 to 5 bytes, 5.0 on average",
+     "Modes": "2 modes used",
+     "Modes/Mode 0 (short block)": "2 packets (10.0%)",
+     "Modes/Mode 1 (long block)": "18 packets (90.0%)",
+     "Coded Bandwidth": null,
+     "Coded Bandwidth/Lowest": "0 Hz",
+     "Coded Bandwidth/Most Common": "22050 Hz",
+     "Coded Bandwidth/Highest": "22050 Hz"
+    }
+   }
+  }
+ ],
+ "stream_infos": [
+  {
+   "codec": "Vorbis",
+   "sample_rate": 44100,
+   "channels": 1,
+   "channel_layout": [
+    "front center"
+   ],
+   "samples": 17564,
+   "lost_samples": 0,
+   "duration": 0.3982766439909297,
+   "average_bitrate": 815.4705163043478,
+   "is_vbr": true,
+   "channel_mode": "Mono",
+   "playback_group": 1
+  }
+ ],
+ "findings": [],
+ "crosscheck": {
+  "valid": true,
+  "skip": {}
+ }
+}
