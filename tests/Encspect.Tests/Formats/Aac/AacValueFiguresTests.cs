@@ -26,7 +26,8 @@ public class AacValueFiguresTests
                 continue;
             }
 
-            Series bandwidth = stream.Series.Single(s => s.Name == "Coded Bandwidth");
+            // USAC's TCX frames have a last line and no coded bandwidth: a stream of them has no such series, and a switched stream has points of it for its FD units only.
+            Series? bandwidth = stream.Series.FirstOrDefault(s => s.Name == "Coded Bandwidth");
             Series bitrate = stream.Series.Single(s => s.Name == "Bitrate");
             Series overTime = stream.Series.Single(s => s.Name == "Last Non-Zero Coefficient Over Time");
             Assert.Equal(["Hz", "Hz"], [last.Unit, overTime.Unit]);
@@ -40,14 +41,24 @@ public class AacValueFiguresTests
             // A unit's last nonzero line lies at or below the top of its last band, which is the coded bandwidth at the same x.
             for (int i = 0; i < last.X.Length; i++)
             {
-                int at = bandwidth.X.Span.IndexOf(last.X.Span[i]);
+                int at = bandwidth?.X.Span.IndexOf(last.X.Span[i]) ?? -1;
+                if (at < 0 && stream.Codec.StartsWith("xHE-AAC", StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
                 Assert.True(at >= 0, $"{name}: no coded bandwidth at {last.X.Span[i]}");
-                Assert.True(last.Values.Span[i] <= bandwidth.Values.Span[at], $"{name}: {last.Values.Span[i]} above {bandwidth.Values.Span[at]} at {last.X.Span[i]}");
+                Assert.True(last.Values.Span[i] <= bandwidth!.Values.Span[at], $"{name}: {last.Values.Span[i]} above {bandwidth.Values.Span[at]} at {last.X.Span[i]}");
             }
 
             Assert.Equal($"{last.Values.Span.ToArray().Max():0} Hz", overTime.Anchor.Children.Single(c => c.Name == "Highest").Value!.ToString());
             Assert.Equal($"{last.Values.Span.ToArray().Min():0} Hz", overTime.Anchor.Children.Single(c => c.Name == "Lowest").Value!.ToString());
             Assert.True(bitrate.X.Length >= last.X.Length);
+
+            if (escapes is null && stream.Codec.StartsWith("xHE-AAC", StringComparison.Ordinal))
+            {
+                continue;
+            }
 
             Assert.NotNull(escapes);
             Assert.Equal("%", escapes.Unit);

@@ -240,4 +240,5 @@ internal enum CutKind : byte
     Sbr = 4,
     Gains = 5,
     Payload = 6,
+    Lpd = 7,
 }

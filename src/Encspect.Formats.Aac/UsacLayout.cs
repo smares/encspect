@@ -5,7 +5,17 @@ namespace Encspect.Formats.Aac;
 // The shape of a UsacConfig read to its end (ISO/IEC 23003-3 5.2): the coreSbrFrameLengthIndex,
 // its elements in order and its configuration extensions. Config is the UsacConfig node.
 internal sealed record UsacLayout(Node Config, int CoreSbrFrameLengthIndex, IReadOnlyList<UsacElementLayout> Elements,
-    IReadOnlyList<UsacExtensionLayout> ConfigExtensions);
+    IReadOnlyList<UsacExtensionLayout> ConfigExtensions)
+{
+    // The sampling rate the UsacConfig states.
+    public int SampleRate { get; init; }
+
+    // Whether another UsacConfig (an audio pre-roll element's) states the same frame length, rate, elements and extensions.
+    public bool Equals(UsacLayout? other) => other is not null && CoreSbrFrameLengthIndex == other.CoreSbrFrameLengthIndex && SampleRate == other.SampleRate
+        && Elements.SequenceEqual(other.Elements) && ConfigExtensions.SequenceEqual(other.ConfigExtensions);
+
+    public override int GetHashCode() => HashCode.Combine(CoreSbrFrameLengthIndex, SampleRate, Elements.Count);
+}
 
 // One element of UsacDecoderConfig(): its kind ("SCE", "CPE", "LFE" or "EXT"), for a single
 // channel or channel pair element its core settings and, with SBR, its SbrConfig defaults and the
@@ -30,13 +40,21 @@ internal sealed record UsacElementLayout
 
     public bool DefaultHeaderExtra2 { get; init; }
 
+    // The SbrConfig's default header (usacSbrConfig): the frequency fields, with the standard's defaults for those it leaves out.
+    public SbrHeader? DefaultHeader { get; init; }
+
     public long StereoConfigIndex { get; init; }
+
+    // The Mps212Config of a pair with stereoConfigIndex above 0.
+    public UsacMpsConfig? Mps { get; init; }
 
     public long ExtensionType { get; init; } = -1;
 
     public long ConfigLength { get; init; }
 
     public bool HasDefaultLength { get; init; }
+
+    public long DefaultLength { get; init; }
 
     public bool Fragmented { get; init; }
 
@@ -46,3 +64,17 @@ internal sealed record UsacElementLayout
 // One UsacConfigExtension() entry: its type, its length in bytes and, for loudness info, whether
 // it holds one loudnessInfo() with one measurement (AudioSpecificConfig.IsSingleLoudnessMeasurement).
 internal sealed record UsacExtensionLayout(long Type, long Length, bool SingleLoudnessMeasurement);
+
+// The fields of Mps212Config (ISO/IEC 23003-3 5.2) that the syntax of the frames depends on.
+internal sealed record UsacMpsConfig(int FrequencyResolution, bool HasHighRateMode, bool HasPhaseCoding, int? OttBandsPhase, int ResidualBands, int TemporalShaping)
+{
+    // The parameter bands of the frequency resolution index (ixheaacd_freq_res_table; 0 is reserved).
+    public int ParameterBands => FrequencyResolution is >= 1 and <= 7 ? new[] { 0, 28, 20, 14, 10, 7, 5, 4 }[FrequencyResolution] : 0;
+
+    // The bands the phase differences are sent in: the configured number or one by the parameter bands (ixheaacd_mps_header_decode), and at least the residual's.
+    public int PhaseBands(bool residual)
+    {
+        int bands = OttBandsPhase ?? ParameterBands switch { 4 or 5 => 2, 7 => 3, 10 => 5, 14 => 7, 20 or 28 => 10, _ => 0 };
+        return residual ? Math.Max(ResidualBands, bands) : bands;
+    }
+}

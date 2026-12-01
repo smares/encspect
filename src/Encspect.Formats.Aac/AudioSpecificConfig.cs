@@ -410,6 +410,23 @@ internal static class AudioSpecificConfig
     // (Table 72, coreSbrFrameLengthIndex), the channel configuration and the elements' types and
     // core settings. A channel pair element with an MPEG Surround 2-1-2 configuration and anything
     // after it is shown as unread.
+    // A UsacConfig (ISO/IEC 23003-3 5.2) on its own, as the audio pre-roll extension carries one: what it states, or null where it is cut short or breaks the syntax.
+    internal static UsacLayout? ParseUsacConfig(MappedBytes data, Action<Severity, string, string, Node> report)
+    {
+        var fields = new BitFields(data);
+        var state = new State();
+        try
+        {
+            UsacConfig(fields, new Node("Scratch", 0, 0), state, report);
+        }
+        catch (EndOfStreamException)
+        {
+            return null;
+        }
+
+        return state.UsacLayout;
+    }
+
     private static void UsacConfig(BitFields f, Node node, State state, Action<Severity, string, string, Node> report)
     {
         int usacStart = f.Position;
@@ -508,21 +525,29 @@ internal static class AudioSpecificConfig
                         };
                         bool extra1 = f.Flag(element, "HasDefaultHeaderExtra1", Explain.DefaultHeaderExtra1);
                         bool extra2 = f.Flag(element, "HasDefaultHeaderExtra2", Explain.DefaultHeaderExtra2);
-                        layout = layout with { DefaultHeaderExtra2 = extra2 };
+                        var header = new SbrHeader { StartFrequency = (int)(layout.StartFrequency ?? 0), StopFrequency = (int)(layout.StopFrequency ?? 0), HasHeaderExtra1 = extra1, HasHeaderExtra2 = extra2 };
                         if (extra1)
                         {
-                            f.Read(element, "Default Frequency Scale", 2, Explain.DefaultFreqScale);
-                            f.Read(element, "Default Alter Scale", 1, Explain.DefaultAlterScale);
-                            f.Read(element, "Default Noise Bands", 2, Explain.DefaultNoiseBands);
+                            header = header with
+                            {
+                                FrequencyScale = (int)f.Read(element, "Default Frequency Scale", 2, Explain.DefaultFreqScale),
+                                AlterScale = (int)f.Read(element, "Default Alter Scale", 1, Explain.DefaultAlterScale),
+                                NoiseBands = (int)f.Read(element, "Default Noise Bands", 2, Explain.DefaultNoiseBands),
+                            };
                         }
 
                         if (extra2)
                         {
-                            f.Read(element, "Default Limiter Bands", 2, Explain.DefaultLimiterBands);
-                            f.Read(element, "Default Limiter Gains", 2, Explain.DefaultLimiterGains);
-                            f.Read(element, "Default Interpolated Frequency", 1, Explain.DefaultInterpolFreq);
-                            f.Read(element, "Default Smoothing Mode", 1, Explain.DefaultSmoothingMode);
+                            header = header with
+                            {
+                                LimiterBands = (int)f.Read(element, "Default Limiter Bands", 2, Explain.DefaultLimiterBands),
+                                LimiterGains = (int)f.Read(element, "Default Limiter Gains", 2, Explain.DefaultLimiterGains),
+                                InterpolatedFrequency = (int)f.Read(element, "Default Interpolated Frequency", 1, Explain.DefaultInterpolFreq),
+                                SmoothingMode = (int)f.Read(element, "Default Smoothing Mode", 1, Explain.DefaultSmoothingMode),
+                            };
                         }
+
+                        layout = layout with { DefaultHeaderExtra2 = extra2, DefaultHeader = header };
 
                         if (kind == 1)
                         {
@@ -530,7 +555,7 @@ internal static class AudioSpecificConfig
                             layout = layout with { StereoConfigIndex = stereo };
                             if (stereo > 0)
                             {
-                                Mps212Config(f, element, stereo);
+                                layout = layout with { Mps = Mps212Config(f, element, stereo) };
                             }
                         }
                     }
@@ -541,9 +566,10 @@ internal static class AudioSpecificConfig
                     element.Children[^1].Value = $"{extensionType} ({extensionType switch { 0 => "fill", 1 => "MPEG Surround", 2 => "SAOC", 3 => "audio pre-roll", 4 => "DRC", _ => "reserved" }})";
                     long length = f.Escaped(element, "Configuration Length", Explain.ExtConfigLength, 4, 8, 16);
                     bool hasDefaultLength = f.Flag(element, "HasDefaultLength", Explain.HasDefaultLength);
+                    long defaultLength = 0;
                     if (hasDefaultLength)
                     {
-                        f.Escaped(element, "Default Length", Explain.DefaultLength, 8, 16, 0, add: 1);
+                        defaultLength = f.Escaped(element, "Default Length", Explain.DefaultLength, 8, 16, 0, add: 1);
                     }
 
                     bool fragmented = f.Flag(element, "HasPayloadFragmentation", Explain.PayloadFragmentation);
@@ -563,7 +589,7 @@ internal static class AudioSpecificConfig
                         f.Skip(length * 8);
                     }
 
-                    layout = layout with { ExtensionType = extensionType, ConfigLength = length, HasDefaultLength = hasDefaultLength, Fragmented = fragmented };
+                    layout = layout with { ExtensionType = extensionType, ConfigLength = length, HasDefaultLength = hasDefaultLength, DefaultLength = defaultLength, Fragmented = fragmented };
                 }
 
                 layouts.Add(layout);
@@ -591,7 +617,7 @@ internal static class AudioSpecificConfig
             }
 
             Node config = node.Add(f.Span("UsacConfig", usacStart, $"{rate} Hz, {Counts.Of(output, "sample", "samples")} per frame", Explain.UsacConfig, usac, Topics.Usac));
-            state.UsacLayout = new UsacLayout(config, (int)frameIndex, layouts, extensionLayouts);
+            state.UsacLayout = new UsacLayout(config, (int)frameIndex, layouts, extensionLayouts) { SampleRate = rate };
             if (index == 31)
             {
                 ReportImplausibleRate(rate, rateNode, report);
@@ -614,11 +640,11 @@ internal static class AudioSpecificConfig
 
     // Mps212Config() (ISO/IEC 23003-3 5.2), the MPEG Surround 2-1-2 settings of a channel pair
     // element whose stereoConfigIndex is 1 to 3, read as libxaac's ixheaacd_mps212_config does (decoder/ixheaacd_init_config.c).
-    private static void Mps212Config(BitFields f, Node element, long stereoConfigIndex)
+    private static UsacMpsConfig Mps212Config(BitFields f, Node element, long stereoConfigIndex)
     {
         int start = f.Position;
         var mps = new Node("Mps212Config", 0, 0);
-        f.Read(mps, "Frequency Resolution", 3, Explain.MpsFreqRes, v => v switch
+        long resolution = f.Read(mps, "Frequency Resolution", 3, Explain.MpsFreqRes, v => v switch
         {
             0 => "0 (reserved)",
             _ => $"{v} ({new[] { 0, 28, 20, 14, 10, 7, 5, 4 }[v]} parameter bands)",
@@ -626,16 +652,18 @@ internal static class AudioSpecificConfig
         f.Read(mps, "Fixed Downmix Gain", 3, Explain.MpsFixedGainDmx);
         long shaping = f.Read(mps, "Temporal Shaping Config", 2, Explain.MpsTempShapeConfig);
         f.Read(mps, "Decorrelation Config", 2, Explain.MpsDecorrConfig);
-        f.Flag(mps, "HasHighRateMode", Explain.MpsHighRateMode);
-        f.Flag(mps, "HasPhaseCoding", Explain.MpsPhaseCoding);
+        bool highRate = f.Flag(mps, "HasHighRateMode", Explain.MpsHighRateMode);
+        bool phase = f.Flag(mps, "HasPhaseCoding", Explain.MpsPhaseCoding);
+        int? ottBands = null;
         if (f.Flag(mps, "HasOttBandsPhase", Explain.MpsOttBandsPhasePresent))
         {
-            f.Read(mps, "OTT Bands Phase", 5, Explain.MpsOttBandsPhase);
+            ottBands = (int)f.Read(mps, "OTT Bands Phase", 5, Explain.MpsOttBandsPhase);
         }
 
+        int residual = 0;
         if (stereoConfigIndex > 1)
         {
-            f.Read(mps, "Residual Bands", 5, Explain.MpsResidualBands);
+            residual = (int)f.Read(mps, "Residual Bands", 5, Explain.MpsResidualBands);
             f.Flag(mps, "HasPseudoLr", Explain.MpsPseudoLr);
         }
 
@@ -645,6 +673,7 @@ internal static class AudioSpecificConfig
         }
 
         element.Add(f.Span("Mps212Config", start, null, Explain.Mps212Config, mps));
+        return new UsacMpsConfig((int)resolution, highRate, phase, ottBands, residual, (int)shaping);
     }
 
     // Whether a loudness info configuration extension holds a loudnessInfoSet() (ISO/IEC 23003-4)

@@ -542,15 +542,40 @@ public sealed partial class Mp4Parser
     }
 
     // 8.6.2: the samples a decoder can start at; without this box every sample is one.
-    private static void SyncSamples(Node node, BoxFields f)
+    private static void SyncSamples(State state, Node node, BoxFields f)
     {
         FullBox(node, f);
         uint count = f.U32(node, "Entries", Explain.SyncSampleEntries);
         node.Value = NodeValue.Integer(count, "sync samples", "sync sample");
         long start = f.Position;
-        for (uint i = 0; i < count && i < MaxListedEntries && f.Remaining >= 4; i++)
+
+        // The numbers are kept for the codec parser's comparison with the units' own flags, as many as the box holds room for.
+        var numbers = new uint[Math.Min(count, f.Remaining / 4)];
+        for (uint i = 0; i < count && f.Remaining >= 4; i++)
         {
-            f.U32(node, "Sample Number", Explain.SyncSampleNumber);
+            if (i < MaxListedEntries)
+            {
+                numbers[i] = f.U32(node, "Sample Number", Explain.SyncSampleNumber);
+            }
+            else
+            {
+                numbers[i] = (uint)f.Take(4);
+            }
+        }
+
+        if (state.Track is { SyncSamples: null } track)
+        {
+            track.SyncSamples = numbers;
+        }
+
+        // 8.6.2 lists the sample numbers in increasing order; they are looked up as a set whatever their order.
+        for (int i = 1; i < numbers.Length; i++)
+        {
+            if (numbers[i] <= numbers[i - 1])
+            {
+                state.Findings.AddNow(Severity.Warning, "mp4.sync-samples-unordered", $"The stss box at 0x{node.Offset:X} lists sample numbers that do not increase (sample {numbers[i]} after {numbers[i - 1]}); ISO/IEC 14496-12 8.6.2 lists them in increasing order.", node);
+                break;
+            }
         }
 
         MoreEntries(node, count, start + (MaxListedEntries * 4L), Math.Min(f.End, start + (count * 4L)));
@@ -724,15 +749,29 @@ public sealed partial class Mp4Parser
 
         uint count = f.U32(node, "Entries", Explain.SampleToGroupEntries);
         long start = f.Position;
-        for (uint i = 0; i < count && i < MaxListedEntries && f.Remaining >= 8; i++)
+
+        // The runs of the audio pre-roll group are kept whole, for the codec parser's comparison with the units' own pre-roll (as many as the box holds room for).
+        List<(uint Samples, uint Index)>? runs = grouping == "prol" && state.ParentType == "stbl" && state.Track is { PreRollRuns: null } ? [] : null;
+        for (uint i = 0; i < count && (i < MaxListedEntries || runs is not null) && f.Remaining >= 8; i++)
         {
             long at = f.Position;
             uint samples = (uint)f.Take(4);
             uint index = (uint)f.Take(4);
+            runs?.Add((samples, index));
+            if (i >= MaxListedEntries)
+            {
+                continue;
+            }
+
             var entry = new Node("Entry", at, 8, $"{Counts.Of(samples, "sample", "samples")} in group {index}") { Description = Explain.SampleToGroupEntry };
             entry.Add(new Node("Sample Count", at, 4, NodeValue.Integer(samples)) { Description = Explain.GroupSampleCount });
             entry.Add(new Node("Group Description Index", at + 4, 4, NodeValue.Integer(index)) { Description = Explain.GroupDescriptionIndex });
             node.Add(entry);
+        }
+
+        if (runs is not null)
+        {
+            state.Track!.PreRollRuns = runs;
         }
 
         MoreEntries(node, count, start + (MaxListedEntries * 8L), Math.Min(f.End, start + (count * 8L)));

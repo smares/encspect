@@ -83,9 +83,10 @@ public sealed partial class Mp4Parser
         uint? defaultDuration = (flags & 0x8) != 0 ? f.U32(node, "Default Sample Duration", Explain.TfhdDuration) : null;
 
         uint? defaultSize = (flags & 0x10) != 0 ? f.U32(node, "Default Sample Size", Explain.TfhdSize, unit: "bytes") : null;
+        uint? defaultFlags = null;
         if ((flags & 0x20) != 0)
         {
-            f.Field(node, "Default Sample Flags", 4, Explain.SampleFlags, v => NodeValue.Hex((long)v, 8));
+            defaultFlags = (uint)f.Field(node, "Default Sample Flags", 4, Explain.SampleFlags, v => NodeValue.Hex((long)v, 8));
         }
 
         if (state.Fragment is { } fragment)
@@ -100,6 +101,7 @@ public sealed partial class Mp4Parser
             fragment.BaseIsMoof = (flags & 0x20000) != 0;
             fragment.DefaultSize = defaultSize;
             fragment.DefaultDuration = defaultDuration;
+            fragment.DefaultFlags = defaultFlags;
         }
     }
 
@@ -109,15 +111,17 @@ public sealed partial class Mp4Parser
     {
         uint count = f.U32(node, "Sample Count", Explain.RunSamples);
         long? dataOffset = (flags & 0x1) != 0 ? (int)(uint)f.Field(node, "Data Offset", 4, Explain.DataOffset, v => NodeValue.Integer((int)(uint)v, "bytes")) : null;
+        uint? firstFlags = null;
         if ((flags & 0x4) != 0)
         {
-            f.Field(node, "First Sample Flags", 4, Explain.FirstSampleFlags, v => NodeValue.Hex((long)v, 8));
+            firstFlags = (uint)f.Field(node, "First Sample Flags", 4, Explain.FirstSampleFlags, v => NodeValue.Hex((long)v, 8));
         }
 
         int entrySize = 4 * (int)(((flags >> 8) & 1) + ((flags >> 9) & 1) + ((flags >> 10) & 1) + ((flags >> 11) & 1));
         node.Value = NodeValue.Integer(count, "samples", "sample");
         List<uint>? sizes = (flags & 0x200) != 0 ? [] : null;
         List<uint>? durations = (flags & 0x100) != 0 ? [] : null;
+        List<uint>? sampleFlagsList = (flags & 0x400) != 0 ? [] : null;
         uint listed = count;
         if (entrySize > 0 && (long)count * entrySize > f.Remaining)
         {
@@ -154,6 +158,7 @@ public sealed partial class Mp4Parser
             {
                 long flagsAt = f.Position;
                 long sampleFlags = (long)f.Take(4);
+                sampleFlagsList!.Add((uint)sampleFlags);
                 entry?.Add(new Node("Flags", flagsAt, 4, NodeValue.Hex(sampleFlags, 8)) { Description = Explain.RunSampleFlags });
             }
 
@@ -181,7 +186,7 @@ public sealed partial class Mp4Parser
             MoreEntries(node, listed, start + (MaxListedEntries * (long)entrySize), f.Position);
         }
 
-        state.Fragment?.Runs.Add(new FragmentRun(dataOffset, listed, sizes, durations, node));
+        state.Fragment?.Runs.Add(new FragmentRun(dataOffset, listed, sizes, durations, node, sampleFlagsList, firstFlags));
     }
 
     // Places the track fragment's samples once its boxes are read.
@@ -285,7 +290,11 @@ public sealed partial class Mp4Parser
                 if (isKept)
                 {
                     state.FragmentSampleCount++;
-                    track.FragmentSamples.Add(new FragmentSample(position, (int)Math.Min(size, int.MaxValue)));
+                    // ISO/IEC 14496-12 8.8.8.1: the flags of the run's sample, or its first sample's, or the fragment's default, or the track's (trex); bit 16 is sample_is_non_sync_sample.
+                    uint? sampleFlags = runInfo.Flags is { } listedFlags && placed < listedFlags.Count ? listedFlags[(int)placed]
+                        : placed == 0 && runInfo.FirstFlags is { } first ? first
+                        : fragment.DefaultFlags ?? defaults?.Flags;
+                    track.FragmentSamples.Add(new FragmentSample(position, (int)Math.Min(size, int.MaxValue), sampleFlags is { } flagBits ? (flagBits & 0x10000) == 0 : null));
                 }
                 else
                 {

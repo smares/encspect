@@ -123,16 +123,23 @@ internal sealed class BlockLog
         else
         {
             position = Store.AddWhole(data, start, limit);
-            new BlockReader(setup, null).Nodes(data, start, limit, where, out BlockError? located);
-            BlockError error = located ?? result.Error!;
+            new BlockReader(reader.Setup, null).Nodes(data, start, limit, where, out BlockError? located);
+            // The pass that locates the error starts without the state the unit follows (a dependent unit has none): where it finds another error than the reading did, the reading's stands.
+            BlockError error = located is not null && result.Error is { } read && located.Code != read.Code ? read : located ?? result.Error!;
             Node node = error.Node ?? unitNode();
             string element = error.Element ?? "access unit";
             long offset = node.Offset;
             string message = error.Message;
-            string rest = element == "raw data block" ? "" : "; the rest of its raw data block is not read";
+            string unitName = setup.IsUsac ? "access unit" : "raw data block";
+            string rest = element == unitName ? "" : $"; the rest of its {unitName} is not read";
             findings.Add(Severity.Warning, error.Code, node, count => count == 1
                 ? $"The {element} at 0x{offset:X} {message}{rest}."
-                : $"{count} raw data blocks are not read to their end; in the first, the {element} at 0x{offset:X} {message}.");
+                : $"{count} {unitName}s are not read to their end; in the first, the {element} at 0x{offset:X} {message}.");
+        }
+
+        if (position >= 0)
+        {
+            Store.NoteSetup(position, reader.Setup, setup);
         }
 
         foreach (SoftFinding soft in report ? reader.SoftFindings : [])
@@ -141,8 +148,8 @@ internal sealed class BlockLog
             long offset = node.Offset;
             string what = soft.Message;
             findings.Add(SeverityOf(soft.Code), soft.Code, node, count => count == 1
-                ? $"The raw data block at 0x{offset:X} holds {what}."
-                : $"{count} raw data blocks hold {what}; the first at 0x{offset:X}.");
+                ? $"The {(setup.IsUsac ? "access unit" : "raw data block")} at 0x{offset:X} holds {what}."
+                : $"{count} {(setup.IsUsac ? "access units hold" : "raw data blocks hold")} {what}; the first at 0x{offset:X}.");
         }
 
         Count++;
@@ -221,11 +228,11 @@ internal sealed class BlockLog
 
     // The nodes of the block the store keeps at position, read again; where places them.
     public static List<Node> Nodes(UnitStore store, StreamSetup setup, long position, UnitBytes where) =>
-        new BlockReader(setup, null).Nodes(store.Read(position), where);
+        new BlockReader(store.SetupAt(position) ?? setup, null).Nodes(store.Read(position), where);
 
     // The access unit's or frame's figures for its node's summary: its elements, by the packed IDs
     // of BlockResult.Elements.
-    public static string ElementList(int packed)
+    public static string ElementList(int packed, bool usac = false)
     {
         int count = (packed >> 24) & 0xF;
         if (count == 0)
@@ -236,7 +243,8 @@ internal sealed class BlockLog
         var names = new List<string>(Math.Min(count, 8));
         for (int i = 0; i < Math.Min(count, 8); i++)
         {
-            names.Add(AacTables.ElementName((packed >> (3 * i)) & 7));
+            int id = (packed >> (3 * i)) & 7;
+            names.Add(usac && id == 4 ? "EXT" : AacTables.ElementName(id));
         }
 
         return string.Join(", ", names) + (count > 8 ? ", ..." : string.Empty);
