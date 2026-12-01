@@ -137,9 +137,9 @@ internal sealed class BlockLog
                 : $"{count} {unitName}s are not read to their end; in the first, the {element} at 0x{offset:X} {message}.");
         }
 
-        if (!ReferenceEquals(reader.Setup, setup) && position >= 0)
+        if (position >= 0)
         {
-            Store.SetSetup(position, reader.Setup);
+            Store.NoteSetup(position, reader.Setup, setup);
         }
 
         foreach (SoftFinding soft in report ? reader.SoftFindings : [])

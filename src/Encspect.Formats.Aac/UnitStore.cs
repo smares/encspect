@@ -20,12 +20,42 @@ internal sealed class UnitStore
 
     public long Bytes { get; private set; }
 
-    // The setup of the units that were read with another than the stream's (USAC's audio pre-roll elements that carry a UsacConfig of their own), by the position of their entry.
-    private readonly Dictionary<long, StreamSetup> _setups = [];
+    // The setup the units were read with, where it is not the stream's (USAC's audio pre-roll elements that carry a UsacConfig of their own): the positions where it changes, which
+    // rise, and the setup from there on.
+    private readonly List<(long Position, StreamSetup Setup)> _setupChanges = [];
 
-    public void SetSetup(long position, StreamSetup setup) => _setups[position] = setup;
+    // Notes the setup the unit at position was read with, keeping only a change from the one before it (the stream's own setup, until one is noted).
+    public void NoteSetup(long position, StreamSetup setup, StreamSetup streams)
+    {
+        StreamSetup current = _setupChanges.Count > 0 ? _setupChanges[^1].Setup : streams;
+        if (!ReferenceEquals(current, setup))
+        {
+            _setupChanges.Add((position, setup));
+        }
+    }
 
-    public StreamSetup? SetupAt(long position) => _setups.GetValueOrDefault(position);
+    // The setup of the unit at position: that of the last change at or before it, or null where it was never changed.
+    public StreamSetup? SetupAt(long position)
+    {
+        int low = 0;
+        int high = _setupChanges.Count - 1;
+        StreamSetup? found = null;
+        while (low <= high)
+        {
+            int middle = (low + high) / 2;
+            if (_setupChanges[middle].Position <= position)
+            {
+                found = _setupChanges[middle].Setup;
+                low = middle + 1;
+            }
+            else
+            {
+                high = middle - 1;
+            }
+        }
+
+        return found;
+    }
 
     // Stores the bits [0, end) of a block that its reader read without error, minus the cuts, which
     // lie in order inside it; returns where the entry starts.
