@@ -517,7 +517,7 @@ public sealed class AacCodecParser : ICodecParser
                         tag = (byte)(packet.Span[0] >> 7);
                         Independent += tag;
                         CheckSyncSample(packet, ranges, tag);
-                    CheckPreRollGroup(packet, ranges, tag);
+                        CheckPreRollGroup(packet, ranges, tag);
                     }
                 }
 
