@@ -61,7 +61,7 @@ The code is checked by tests and review agents rather than line by line by a per
 | No FFmpeg fallback | FFmpeg is a cross-check tool, never a decoder | Keeps the no-bundled-decoders rule |
 | Gaps, not concealment | A unit a decoder cannot decode is a gap, never concealed audio; the output that depends on its lost state is withheld, counted apart from lost and trimmed samples | Measurements cover only what the file holds ([lossy-decoders.md](design/lossy-decoders.md#gaps-withheld-output-and-priming), [official-decoder-crosschecks.md](design/official-decoder-crosschecks.md)) |
 | Routes | Containers route only the codec and container combinations that writers in the wild produce; any other combination is named at container level with `codec-not-analyzed` | Routing what nobody writes costs code and fixtures for no file ([formats/README.md](formats/README.md#codecs-in-containers)) |
-| Patents | No format waits for advice; the HE-AAC and E-AC-3 decoders ship in the release binaries, and the USAC and WMA Professional decoders will once they are built | The decoders exist for analysis only, and users are responsible for the laws where they live |
+| Patents | No format waits for advice; the HE-AAC, E-AC-3 and WMA Professional decoders ship in the release binaries, and the USAC decoder will once it is built | The decoders exist for analysis only, and users are responsible for the laws where they live |
 | Releases | Each milestone ends with a gate and a tagged GitHub pre-release | A release marks what a user can newly do ([development.md](development.md#releases)) |
 
 ### Working rules
@@ -111,6 +111,7 @@ The most common formats without a free specification are decoded, from permissiv
    - **The decoder:** Done (#417, #426, #427). SBR, parametric stereo with its phase differences, and AAC LC's figures from the stored values ([as built](design/lossy-decoders.md#as-built-he-aac)).
    - **Replicated bands:** Done (#432). A spectrum figure for upper bands that repeat a lower band ([as built: step 9](design/spectral-analysis.md#as-built-step-9)).
    - **Phases of the lowest sub subbands:** Planned. An analytic test with single-line tones pins the conjugated sub subbands where FFmpeg differs ([aac.md](formats/aac.md#decoding)).
+   - **The phase difference heat map:** Planned. Decided by the lead on 2026-12-01: the IPD and OPD indices of each parameter band over time, as the heat map the replicated-bands view (#432) can now draw, with the share of each index over the stream ([coding-graphs.md](design/coding-graphs.md#aac)).
    - **FDK AAC on the phase fixtures:** Planned. FDK AAC's PCM as a third opinion on the hand-built phase fixtures ([development.md](development.md#aac-decoding-by-fdk-aac)).
 3. **AAC Main, LTP and ER AAC:** in four pull requests ([aac-main-ltp-er.md](design/aac-main-ltp-er.md)).
    - **Main and LTP:** Done (#433). The decoders of AAC Main's prediction and of LTP, checked against the ISO/IEC 14496-26 reference waveforms ([as built](design/lossy-decoders.md#as-built-aac-main-and-ltp)).
@@ -146,7 +147,7 @@ The most common formats without a free specification are decoded, from permissiv
    - **Opus mapping family 3:** Done (#419). Decoding through the Ambisonics demixing matrix ([as built](design/lossy-decoders.md#as-built-opus)).
    - **The Vorbis codebook limit:** Planned. Raised toward libvorbis's only if a real file needs it ([vorbis.md](formats/vorbis.md#not-covered)).
    - **ADPCM and GSM 6.10 in WAV and AIFF:** Planned. Decoders from the published descriptions, with files FFmpeg writes ([wav.md](formats/wav.md#what-is-not-covered)).
-   - **DSD to PCM:** Planned. A conversion for WavPack DSD that the DSF and DSDIFF items reuse, designed first ([wavpack.md](formats/wavpack.md#not-covered)).
+   - **DSD to PCM:** Planned. A conversion for WavPack DSD that the DSF and DSDIFF items reuse, designed first ([wavpack.md](formats/wavpack.md#not-covered)); designed in [dsd-to-pcm.md](design/dsd-to-pcm.md), approved by the lead on 2026-12-01.
 10. **Finding coverage and the test gaps of the 0.4 gate:** Planned. An input for each code not yet covered, the cross-checks' remaining skips as pinned lists, and withheld and gap counts in the lossy decode goldens ([development.md](development.md#fixtures-and-cross-checks)).
     - **The first node of every stream:** Planned. Every container gives the node a stream starts at the Kind Stream, also where it falls back ([development.md](development.md#fixtures-and-cross-checks)).
     - **Opus mode and bandwidth switching in a real encode:** Planned. An opusenc file of varied music, mono at 48 kHz with `--bitrate 24.4 --hard-cbr`, where libopus is reported to switch between SILK-only, hybrid and CELT-only and among wideband, super-wideband and fullband, so far tested only on hand-built and Ambisonics files; its golden report pins the Modes, Bandwidths and Frames With Redundancy figures, and its decode is checked against libopus ([opus.md](formats/opus.md#reported)).
@@ -160,6 +161,7 @@ The most common formats without a free specification are decoded, from permissiv
 16. **Zero bytes between MPEG frames:** Done (#448). They stay junk like any other bytes and break the chain, decided by the lead (2026-12-01) ([mpeg-audio.md](formats/mpeg-audio.md#frames-and-sync)); the descriptions of `reservoir-across-gap` (what FFmpeg, minimp3 and libmad do) and of `reservoir-iso-buffer` (LAME 3.20 to 4.0) are corrected.
 17. **Cross-check alignment of minimp3 after skipped leading frames:** Planned. `crosscheck_mpeg_pcm.py` counts the positions of minimp3's output from its first listed frame, so where minimp3 skips frames before the analyzer's first (`reservoir-across-gap`), the two outputs are shifted and two such files pass only because their frames repeat; the frame offsets of the analyzer's decoded frames (`tests/Encspect.PcmDump` manifest) let the script align both by offset.
 18. **A README for every fixture folder:** Done (#449). `make_fixture_readmes.py` writes an index README for `tests/fixtures` and a README in each folder that holds fixtures (its files, their formats and origins, the manifests' descriptions), and CI checks them; a new fixture needs a description ([development.md](development.md#fixture-readmes)).
+19. **Speex coding graphs:** Planned. Decided by the lead on 2026-12-01: the balance and energy ratio over time, the line spectral pair indexes, and the pitch and innovation gains with the gain corrections, the rows the plan lost when it was shortened (#434) ([coding-graphs.md](design/coding-graphs.md#speex)).
 
 ### After 0.5
 
