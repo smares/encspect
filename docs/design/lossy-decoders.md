@@ -52,7 +52,7 @@ Status: approved by the project lead on 2026-11-08, with every recommendation of
 | `musepack` (new; the format parser starts no session today) | SV7 and SV8; SV4 to SV6 as libmpcdec 1.2.6 decodes them | the SV4 to SV6 streams that libmpcdec 1.2.6 refuses (the parser reads their header only) |
 | `dts` | the core, at the core rate, in all four bitstream forms | every extension (XCh, XXCH, X96, XBR, LBR, XLL): follow-ups |
 | `speex` | narrowband, wideband and ultra-wideband, in-band stereo | nothing |
-| `aac` and `aac-adts` | step 1: AAC LC; step 2: SBR (HE-AAC) and parametric stereo (HE-AAC v2); step 3: AAC Main and LTP (built, [As built](#as-built-aac-main-and-ltp)), ER AAC LC, LTP and LD (built, [As built](#as-built-aac-er)), then ER AAC ELD (with low-delay SBR), designed in [aac-main-ltp-er.md](aac-main-ltp-er.md); step 4: USAC (xHE-AAC) | SSR gain control (FDK refuses it); MPEG Surround beyond USAC's 2-1-2; DRC and loudness normalization (decision 9) |
+| `aac` and `aac-adts` | step 1: AAC LC; step 2: SBR (HE-AAC) and parametric stereo (HE-AAC v2); step 3: AAC Main and LTP (built, [As built](#as-built-aac-main-and-ltp)), ER AAC LC, LTP and LD (built, [As built](#as-built-aac-er)), then ER AAC ELD (with low-delay SBR), designed in [aac-main-ltp-er.md](aac-main-ltp-er.md); step 4: USAC (xHE-AAC; the frequency domain core built, [As built](#as-built-xhe-aac-the-frequency-domain-core), the other tools in [usac.md](usac.md)) | SSR gain control (FDK refuses it); MPEG Surround beyond USAC's 2-1-2; DRC and loudness normalization (decision 9) |
 | `wma`, `wma-pro`, `wma-voice` | versions 1 and 2, Professional, Voice | what the parsers leave open: version 1 with variable block lengths and scale factor exponents, and version 2 at 49,048 Hz and above ([asf-wma.md](../formats/asf-wma.md): the description leaves their band lists open); Professional frames that span three packets or exceed the 32,768 bytes a decoder buffers, and the default channel transform matrices, which the parser does not read ([asf-wma.md](../formats/asf-wma.md)); music superframes inside Voice. Each supplement (decision 12) states whether it closes these |
 
 ### Order
@@ -76,7 +76,7 @@ Value is how many files a decoder makes measurable and how much the measurements
 | 10 | HE-AAC (SBR, parametric stereo) | high | high: two large tools with QMF banks, also clean-room | builds on step 9 |
 | 11, 12 | WMA standard, Professional, and WMA Lossless | medium | high: clean-room supplements of the reconstruction come first (decision 12) | Microsoft's decoder on the Windows runners is the reference; WMA Lossless shares the clean-room write-up and is checked bit for bit |
 | 13 | AAC Main, LTP and ER AAC | low | medium | rare object types |
-| 14 | USAC (xHE-AAC) | low today | highest: a second codec (arithmetic coding, LPD with ACELP and TCX, eSBR, MPEG Surround 2-1-2) | last but one |
+| 14 | USAC (xHE-AAC; the frequency domain core built) | low today | highest: a second codec (arithmetic coding, LPD with ACELP and TCX, eSBR, MPEG Surround 2-1-2) | last but one |
 | 15 | WMA Voice | low | high: a speech codec with many tables, clean-room | last (the lead wants it, 2026-11-08) |
 
 ## Sources and licenses
@@ -1009,6 +1009,17 @@ What the fourth pull request of plan 0.5 item 3 ([aac-main-ltp-er.md](aac-main-l
 - **Cost:** the weights per sample are those of the 1,024 frame (the transform's per line); `DecoderWorkTests` times `lc-960-pair`, `ltp-960`, `sbr-960`, `ps-960` and `er-ltp-960-pair-all-tools`.
 - **Fixtures:** `aac_960_fixtures.py` writes the hand-built files (LC with every window sequence and shape, with TNS and pulse data, a channel pair with mid/side and intensity stereo, LTP, SBR in a channel pair and with parametric stereo through the four grid classes, a header sweep with a rising and a falling crossover at 960 and at 1,024 samples, and Main, refused), and `aac_er_fixtures.py` ER AAC LC and LTP at 960 with and without the resilience tools. No encoder in reach writes frames of 960 samples (FDK AAC 2.0.2's `aacEncoder_SetParam(AACENC_GRANULE_LENGTH, 960)` returns AACENC_UNSUPPORTED_PARAMETER, FFmpeg 6.1.1's aac encoder has no such option and Apple's afconvert fails with `aac#960`), so the conformance streams are the only real files: they are never committed (`tests/conformance/aac-conformance.json`).
 - **Per-byte allowance:** unchanged (32,768 units a byte); the `al960_sbr_ps` streams, the smallest of the set (about 255 bytes for each block of 1,920 samples), decode to their end.
+
+## As built: xHE-AAC, the frequency domain core
+
+What the second pull request of plan 0.5 item 4 ([usac.md](usac.md#as-built-the-fd-decoder-pull-request-2)) added; the description is in [aac.md](../formats/aac.md#decoding).
+
+- **Decoder:** `UsacDecoder` (codec ID `usac`) in `src/Encspect.Formats.Aac/Decoding`, beside `AacDecoder`: arithmetic-coded spectra, noise filling, mid/side and complex prediction, TNS, long, start, short, stop and stop-start windows at 1,024 and 768 lines, audio pre-roll units. eSBR, MPEG Surround 2-1-2, time-warped MDCT and the LPD core are refused (`decode.not-possible`, or `decode.frame-invalid` for an LPD unit after the first).
+- **Walk and record:** the walk of `BlockReader.Usac*.cs` stores every channel stream's values in the slots of `BlockRecord` (the `Usac*` fields); the decoder reads only the record.
+- **Determinism:** single precision, `InverseMdct` for the transforms (1,536 and 192 samples take its odd-factor path), tables by `DetMath`, no fused multiply-add, one `float` sum in the order of the lines; the PCM hashes of the 12 and 37 fixtures are pinned in their `.decode.json` goldens, and the assembly is scanned by `MeasurementDeterminismTests` like the other lossy decoders.
+- **Cost:** the weights of [usac.md](usac.md#cost-and-memory) (output 22, transform 22 or 16, overlap 2, inverse quantization 2, stereo 1, noise 3, complex prediction 16, TNS order) hold in `DecoderWorkTests` (ratios 0.7 to 1.0, 1.5 at 768 lines).
+- **Per-byte allowance:** 32,768 as AAC's; see [usac.md](usac.md#as-built-the-fd-decoder-pull-request-2) for the measured figures and the worst-case time, which the lead decides on.
+- **Agreement:** 80 conformance streams equal ISO/IEC 23003-3's reference waveforms within the float bound (worst RMS 3.1 x 10^-7, largest 6.6 x 10^-6 of full scale), and the encoder-written files equal libxaac's output within 1.3 LSB of 16 bits (7 for exhale's); `crosscheck_usac_pcm.py`.
 
 ## Unverified claims and estimates
 
