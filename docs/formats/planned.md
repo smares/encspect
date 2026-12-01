@@ -137,6 +137,15 @@ Later milestones, in this order.
 - **Fixtures:** the PlusV 1.10 command-line encoder for Windows (Rarewares), run under Wine as a black box.
 - **Detection:** the bytes sit where the MPEG audio parser looks for mp3PRO's data, so its fixtures also check that a PlusV stream is not named mp3PRO, nor its bytes reported as junk.
 
+### 19. HXLC
+
+- **What:** `.hxlc`, a lossless codec by GladosAudio, announced on Hydrogenaudio on 2026-11-04: integer PCM up to 32 channels, a layered mode that stores hi-res audio as a 44.1 or 48 kHz base layer plus lossless upper bands, and DSD from DSF and DSDIFF.
+- **Specification:** the author's bitstream description, `FORMAT.md`, shipped with each release.
+- **Why late:** the format changed from version 1 to version 6 within four weeks (releases 1.0 to 1.4.0), and the author has not yet stated it frozen; it starts once the author does.
+- **Licenses:** releases 1.0 to 1.3.1 came with MIT source; from 1.4.0 the decoder library is LGPL v3 and the encoder and programs are GPL v3, which is not read. The decoder is written from `FORMAT.md` where its license allows, and otherwise through a clean-room split.
+- **Reuse:** its DSD part uses the DSD-to-PCM conversion that DSF and DSDIFF need.
+- **Fixtures:** files written by the release's own encoder from Encspect's signals.
+
 ## After 0.5: other work
 
 The details of the plan's items after 0.5 that are not formats and have no design of their own yet.
