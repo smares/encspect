@@ -278,7 +278,8 @@ def gap_fixtures():
         out.append(("mp4", name, data, {
             "description": description, "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)),
             "streams": [stream("xHE-AAC (USAC)", RATE, 1, "Mono", len(rows) * 1024, vbr=True, lost_samples=lost * 1024)],
-            "units": rows, "fields": {}, "findings": [list(f) for f in findings], "crosscheck": CHECK}))
+            "units": rows, "fields": {}, "findings": [list(f) for f in findings],
+            "crosscheck": {"ffprobe": False, "mp4box": False, "faad": None, "skip": {"all": "a damaged file, which tools read in their own ways"}}}))
     return out
 
 
