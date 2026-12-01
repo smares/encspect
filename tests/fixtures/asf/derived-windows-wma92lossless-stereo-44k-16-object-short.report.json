@@ -13712,7 +13712,7 @@
       {
         "severity": "Warning",
         "code": "wma.packet-short",
-        "message": "A unit of the stream's data holds fewer bytes than the block alignment of 13375, which a decoder rejects (Microsoft's decoder does, and FFmpeg's Professional decoder; its Lossless decoder reads the bytes it has); the first is at 0x28835.",
+        "message": "A unit of the stream's data holds fewer bytes than the block alignment of 13375, which a decoder rejects (Microsoft's decoder does; FFmpeg's reads the bytes it has); the first is at 0x28835.",
         "offset": 165941,
         "length": 12375,
         "path": [
