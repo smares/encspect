@@ -137,7 +137,7 @@ EXPLAINED = {
     },
     "reservoir-across-gap.mp3": {
         "ffmpeg": "after the 40 bytes of junk (less than a frame) the analyzer withholds 1,056 samples and decodes the frames whose main data reach back across the junk from the bytes before it; "
-                  "minimp3 and libmad (madplay 0.15.2b: \"lost synchronization\") empty the reservoir there and output nothing for those two frames, and agree with the analyzer exactly from the next one on; "
+                  "minimp3 lists no frame before the junk (its first sync search does not take the four frames before it) and starts after it with an empty reservoir, outputting nothing for the two frames that reach back, and libmad (madplay 0.15.2b: \"lost synchronization\") skips those two frames too, so both agree with the analyzer exactly from the next one on; "
                   "FFmpeg keeps the reservoir and outputs those frames, and differs from the analyzer in positions that both output (largest 11.4 of full scale, positions 5,824 to 7,356); the cause is not established"
     },
 }

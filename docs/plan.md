@@ -150,6 +150,8 @@ The most common formats without a free specification are decoded, from permissiv
 13. **The GUI and the ID3v2 parser, from use of 0.4.0:** Done (#413). Windows that fit the screen, a hex cursor, copy menus and version-specific ID3v2 descriptions ([gui.md](gui.md)).
 14. **A band edge at another sample rate's Nyquist frequency:** Done (#422). A figure beside the spectral cutoff ([as built: step 10](design/spectral-analysis.md#as-built-step-10)).
 15. **An audit of every citation of copyleft source:** Done (#428, #429). Each citation names a specification, a permissive source or a tool run as a black box, or follows a clean-room description ([mp4-protection-format.md](design/mp4-protection-format.md)).
+16. **Zero bytes between MPEG frames:** Done (#448). They stay junk like any other bytes and break the chain, decided by the lead (2026-12-01) ([mpeg-audio.md](formats/mpeg-audio.md#frames-and-sync)); the descriptions of `reservoir-across-gap` (what FFmpeg, minimp3 and libmad do) and of `reservoir-iso-buffer` (LAME 3.20 to 4.0) are corrected.
+
 
 ### After 0.5
 

@@ -1,0 +1,21 @@
+{
+ "description": "Eight frames, each followed by one zero byte. Zero bytes are junk like any other byte and break the chain, so no three frames follow each other directly and no format is recognized (decided by the lead, 2026-12-01).",
+ "length": 3351,
+ "crosscheck": false,
+ "regions": [
+  {
+   "name": "Data",
+   "offset": 0,
+   "length": 3351
+  }
+ ],
+ "frames": [],
+ "gaps": [],
+ "streams": [],
+ "findings": [
+  {
+   "code": "format.unrecognized",
+   "contains": "No format parser"
+  }
+ ]
+}

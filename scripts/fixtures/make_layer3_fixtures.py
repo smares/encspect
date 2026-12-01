@@ -921,7 +921,7 @@ def reservoir_gap():
     f = Layer3Fixture(
         "reservoir-across-gap",
         "The reservoir chain with 40 bytes of junk between frames 3 and 4: frame 4's main data lies in frame 3, "
-        "across the junk. ffmpeg keeps the reservoir across the gap, minimp3 and libmad empty it. Four frames come "
+        "across the junk. ffmpeg keeps the reservoir across the gap; libmad skips the two frames that reach back, and minimp3, which does not decode the four frames before the junk, starts after it with an empty reservoir. Four frames come "
         "first, because two frames before junk are not a chain.",
         crosscheck=False,
         silent=False,

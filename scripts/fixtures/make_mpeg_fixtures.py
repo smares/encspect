@@ -860,6 +860,41 @@ def truncated_last_frame():
 
 
 @fixture
+def zero_bytes_after_every_frame():
+    f = Fixture(
+        "zero-bytes-after-every-frame",
+        ".mp3",
+        "Eight frames, each followed by one zero byte. Zero bytes are junk like any other byte and break the chain, so no three frames follow each "
+        "other directly and no format is recognized (decided by the lead, 2026-12-01).",
+        crosscheck=False,
+    )
+    data = bytearray()
+    for frame in stream(8):
+        data += frame.bytes() + b"\x00"
+    f.data += data
+    f.regions.append({"name": "Data", "offset": 0, "length": len(data)})
+    return f.finding("format.unrecognized", "No format parser")
+
+
+@fixture
+def zero_bytes_between_chains():
+    f = Fixture(
+        "zero-bytes-between-chains",
+        ".mp3",
+        "Twelve frames in three groups of four that follow each other directly, with one zero byte between the first two groups and two between the "
+        "last two. Each run is a gap of lost sync, as any other bytes are, found again at the next chain.",
+        crosscheck=False,
+    )
+    frames = stream(12)
+    for i, size in enumerate((1, 2)):
+        f.add_frames(frames[i * 4 : i * 4 + 4])
+        f.gap(bytes(size))
+    f.add_frames(frames[8:])
+    f.finding("mpeg-audio.sync-lost", "Sync is lost for 1 byte")
+    return f.finding("mpeg-audio.sync-lost", "Sync is lost for 2 bytes")
+
+
+@fixture
 def trailing_garbage():
     f = Fixture("trailing-garbage", ".mp3", "Eight frames followed by 50 bytes that are neither a frame nor a tag.", crosscheck=False)
     f.add_frames(stream(8))
