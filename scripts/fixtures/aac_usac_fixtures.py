@@ -297,7 +297,7 @@ def roll_fixtures():
         ("usac-prol-group", "xHE-AAC whose audio pre-roll group (roll distance 1) holds the first and third access units, which are the independent ones.", [(1, 1), (1, 0), (1, 1), (1, 0)], []),
         ("usac-prol-group-differs", "xHE-AAC whose audio pre-roll group holds the second access unit, which is dependent, as well as the independent ones.", [(1, 1), (1, 1), (1, 1), (1, 0)],
          [("aac.usac-preroll-group-differs", "is dependent (usacIndependencyFlag 0) and its sample is in the audio pre-roll group of roll distance 1")]),
-        ("usac-prol-group-partial", "xHE-AAC whose audio pre-roll group holds only the first access unit of its two independent ones, as ISO/IEC 23003-3's conformance streams leave independent units out of it: no finding.", [(1, 1), (1, 0), (1, 0), (1, 0)], []),
+        ("usac-prol-group-partial", "xHE-AAC whose audio pre-roll group holds only the first of its two independent access units (both carry pre-roll units; the conformance streams leave out such units): no finding.", [(1, 1), (1, 0), (1, 0), (1, 0)], []),
     ]:
         sgpd = sgpd_roll(1, b"prol")
         sbgp = fullbox("sbgp", 0, 0, b"prol" + u32(len(runs)) + b"".join(u32(c) + u32(i) for c, i in runs))
