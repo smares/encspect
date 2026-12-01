@@ -1,0 +1,609 @@
+# Fixtures in `wavpack`
+
+Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. A new fixture needs a `description` in its manifest, and this file is regenerated (`python3 scripts/fixtures/make_fixture_readmes.py`).
+
+WavPack.
+
+Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_wavpack_fixtures.py`, `make_external_wavpack_fixtures.py`, `wavpack_decode.py`.
+
+- Fixtures: 199.
+- With a manifest: 190, of which without a description: 101.
+- Without a manifest: 9.
+
+Subfolders: [`damaged-units`](damaged-units/README.md), [`legacy`](legacy/README.md).
+
+Back to the [index of the folders](../README.md).
+
+## Hand-built (89)
+
+- [`built-ape-and-id3v1.wv`](built-ape-and-id3v1.wv): WavPack; hand-built.
+  - An ID3v1 tag after the APEv2 tag.
+  - Alongside: [manifest](built-ape-and-id3v1.expected.json), [report](built-ape-and-id3v1.report.json), [decode golden](built-ape-and-id3v1.decode.json).
+- [`built-ape-encoder-claim.wv`](built-ape-encoder-claim.wv): WavPack; hand-built.
+  - An APEv2 tag after the blocks whose "encoder" item names LAME, spelled in lower case: the writer, which the blocks' encoder does not contradict, but LAME writes MPEG audio, not WavPack.
+  - Alongside: [manifest](built-ape-encoder-claim.expected.json), [report](built-ape-encoder-claim.report.json), [decode golden](built-ape-encoder-claim.decode.json).
+- [`built-ape-encoder-wavpack.wv`](built-ape-encoder-wavpack.wv): WavPack; hand-built.
+  - An APEv2 tag after the blocks whose Encoder item names WavPack.
+  - Alongside: [manifest](built-ape-encoder-wavpack.expected.json), [report](built-ape-encoder-wavpack.report.json), [decode golden](built-ape-encoder-wavpack.decode.json).
+- [`built-audio-bit-flipped.wv`](built-audio-bit-flipped.wv): WavPack; hand-built.
+  - One bit of the first block's bitstream flipped and the block checksum worked out again: every checksum over the coded data holds, and only the CRC of the block's audio and the MD5 differ.
+  - Alongside: [manifest](built-audio-bit-flipped.expected.json), [report](built-audio-bit-flipped.report.json), [decode golden](built-audio-bit-flipped.decode.json), [measurements](built-audio-bit-flipped.measure.json).
+- [`built-audio-without-bitstream.wv`](built-audio-without-bitstream.wv): WavPack; hand-built.
+  - The bitstream sub-block left out of the third block.
+  - Alongside: [manifest](built-audio-without-bitstream.expected.json), [report](built-audio-without-bitstream.report.json), [decode golden](built-audio-without-bitstream.decode.json).
+- [`built-bad-checksum.wv`](built-bad-checksum.wv): WavPack; hand-built.
+  - One byte of the second block's audio changed, so its checksum no longer fits.
+  - Alongside: [manifest](built-bad-checksum.expected.json), [report](built-bad-checksum.report.json), [decode golden](built-bad-checksum.decode.json), [measurements](built-bad-checksum.measure.json).
+- [`built-bad-signature.wv`](built-bad-signature.wv): WavPack; hand-built.
+  - The signature of the second block changed to "wvpx".
+  - Alongside: [manifest](built-bad-signature.expected.json), [report](built-bad-signature.report.json), [decode golden](built-bad-signature.decode.json).
+- [`built-bitstream-cut.wv`](built-bitstream-cut.wv): WavPack; hand-built.
+  - The bitstream of the second block cut by 100 bytes, its sizes and checksum put right: the coded data ends before its samples do, so libwavpack mutes the block.
+  - Alongside: [manifest](built-bitstream-cut.expected.json), [report](built-bitstream-cut.report.json), [decode golden](built-bitstream-cut.decode.json), [measurements](built-bitstream-cut.measure.json).
+- [`built-block-crc-changed.wv`](built-block-crc-changed.wv): WavPack; hand-built.
+  - The CRC of the audio in the second block's header changed and the block checksum worked out again: the audio is intact, the CRC it should have is not.
+  - Alongside: [manifest](built-block-crc-changed.expected.json), [report](built-block-crc-changed.report.json), [decode golden](built-block-crc-changed.decode.json), [measurements](built-block-crc-changed.measure.json).
+- [`built-block-index-40-bit.wv`](built-block-index-40-bit.wv): WavPack; hand-built.
+  - The block indexes use the upper byte: 0x1 in every block.
+  - Alongside: [manifest](built-block-index-40-bit.expected.json), [report](built-block-index-40-bit.report.json), [decode golden](built-block-index-40-bit.decode.json).
+- [`built-block-index-gap.wv`](built-block-index-gap.wv): WavPack; hand-built.
+  - The second block left out.
+  - Alongside: [manifest](built-block-index-gap.expected.json), [report](built-block-index-gap.report.json), [decode golden](built-block-index-gap.decode.json).
+- [`built-block-index-overlap.wv`](built-block-index-overlap.wv): WavPack; hand-built.
+  - The second block twice.
+  - Alongside: [manifest](built-block-index-overlap.expected.json), [report](built-block-index-overlap.report.json), [decode golden](built-block-index-overlap.decode.json).
+- [`built-block-removed-md5.wv`](built-block-removed-md5.wv): WavPack; hand-built.
+  - The second block left out of a file with an MD5: the first sample of the third block does not follow the first block.
+  - Alongside: [manifest](built-block-removed-md5.expected.json), [report](built-block-removed-md5.report.json), [decode golden](built-block-removed-md5.decode.json).
+- [`built-block-repeated-md5.wv`](built-block-repeated-md5.wv): WavPack; hand-built.
+  - The second block twice in a file with an MD5.
+  - Alongside: [manifest](built-block-repeated-md5.expected.json), [report](built-block-repeated-md5.report.json), [decode golden](built-block-repeated-md5.decode.json).
+- [`built-block-size-too-large.wv`](built-block-size-too-large.wv): WavPack; hand-built.
+  - The first block states 100 bytes more than it has.
+  - Alongside: [manifest](built-block-size-too-large.expected.json), [report](built-block-size-too-large.report.json), [decode golden](built-block-size-too-large.decode.json).
+- [`built-block-size-too-small.wv`](built-block-size-too-small.wv): WavPack; hand-built.
+  - The first block states 50 bytes less than it has.
+  - Alongside: [manifest](built-block-size-too-small.expected.json), [report](built-block-size-too-small.report.json), [decode golden](built-block-size-too-small.decode.json).
+- [`built-block-trailing-byte.wv`](built-block-trailing-byte.wv): WavPack; hand-built.
+  - The first block has a byte after its last sub-block, and states two.
+  - Alongside: [manifest](built-block-trailing-byte.expected.json), [report](built-block-trailing-byte.report.json), [decode golden](built-block-trailing-byte.decode.json).
+- [`built-blocks-swapped-md5.wv`](built-blocks-swapped-md5.wv): WavPack; hand-built.
+  - The second and third block exchanged in a file with an MD5.
+  - Alongside: [manifest](built-blocks-swapped-md5.expected.json), [report](built-blocks-swapped-md5.report.json), [decode golden](built-blocks-swapped-md5.decode.json).
+- [`built-channel-identities.wv`](built-channel-identities.wv): WavPack; hand-built.
+  - Identities of the two channels the channel mask names none for.
+  - Alongside: [manifest](built-channel-identities.expected.json), [report](built-channel-identities.report.json), [decode golden](built-channel-identities.decode.json).
+- [`built-channel-info-after-bad-block.wv`](built-channel-info-after-bad-block.wv): WavPack; hand-built.
+  - The first block's audio changed so its checksum fails, and a channel info of 6 channels in the second: libwavpack skips the first block, so the second is the first audio block that verifies and its channel info settles the channels.
+  - Alongside: [manifest](built-channel-info-after-bad-block.expected.json), [report](built-channel-info-after-bad-block.report.json), [decode golden](built-channel-info-after-bad-block.decode.json).
+- [`built-channel-info-after-first-block.wv`](built-channel-info-after-first-block.wv): WavPack; hand-built.
+  - Channel infos in the second and third block of a stereo file whose first block has none (6 channels with a 5.1 mask, then 2 channels with 8 speakers): libwavpack settled on the flags' stereo by then and takes neither.
+  - Alongside: [manifest](built-channel-info-after-first-block.expected.json), [report](built-channel-info-after-first-block.report.json), [decode golden](built-channel-info-after-first-block.decode.json).
+- [`built-channel-info-four.wv`](built-channel-info-four.wv): WavPack; hand-built.
+  - Channel info for four channels in a file of six.
+  - Alongside: [manifest](built-channel-info-four.expected.json), [report](built-channel-info-four.report.json), [decode golden](built-channel-info-four.decode.json).
+- [`built-channel-info-ignored.wv`](built-channel-info-ignored.wv): WavPack; hand-built.
+  - A channel info of 2 channels and a mask of 8 speakers in the initial block of the second set, after the first block's: libwavpack keeps the first.
+  - Alongside: [manifest](built-channel-info-ignored.expected.json), [report](built-channel-info-ignored.report.json), [decode golden](built-channel-info-ignored.decode.json).
+- [`built-channel-info-no-count.wv`](built-channel-info-no-count.wv): WavPack; hand-built.
+  - A channel info of one byte, a count of 0 and no mask, in the first block: libwavpack takes the channels from the flags.
+  - Alongside: [manifest](built-channel-info-no-count.expected.json), [report](built-channel-info-no-count.report.json), [decode golden](built-channel-info-no-count.decode.json).
+- [`built-channel-info-zero.wv`](built-channel-info-zero.wv): WavPack; hand-built.
+  - Channel info with no channels.
+  - Alongside: [manifest](built-channel-info-zero.expected.json), [report](built-channel-info-zero.report.json), [decode golden](built-channel-info-zero.decode.json).
+- [`built-channels-change.wv`](built-channels-change.wv): WavPack; hand-built.
+  - The third block of a file of small stereo blocks with the mono flag set: its set holds 1 channel, the first set 2.
+  - Alongside: [manifest](built-channels-change.expected.json), [report](built-channels-change.report.json), [decode golden](built-channels-change.decode.json).
+- [`built-checksum-missing.wv`](built-checksum-missing.wv): WavPack; hand-built.
+  - The second block says it ends with a checksum, but its checksum sub-block is a dummy.
+  - Alongside: [manifest](built-checksum-missing.expected.json), [report](built-checksum-missing.report.json), [decode golden](built-checksum-missing.decode.json), [measurements](built-checksum-missing.measure.json).
+- [`built-cut-after-block.wv`](built-cut-after-block.wv): WavPack; hand-built.
+  - The file cut after its second block: every checksum over the coded data holds, the audio is not all there and the MD5 block is gone.
+  - Alongside: [manifest](built-cut-after-block.expected.json), [report](built-cut-after-block.report.json), [decode golden](built-cut-after-block.decode.json).
+- [`built-decorr-terms-invalid.wv`](built-decorr-terms-invalid.wv): WavPack; hand-built.
+  - A decorrelation pass with the term 0 in the first block.
+  - Alongside: [manifest](built-decorr-terms-invalid.expected.json), [report](built-decorr-terms-invalid.report.json), [decode golden](built-decorr-terms-invalid.decode.json).
+- [`built-dsd-fast-history-only.wv`](built-dsd-fast-history-only.wv): WavPack; hand-built.
+  - The first DSD block in the fast mode with data that ends right after the history bits.
+  - Alongside: [manifest](built-dsd-fast-history-only.expected.json), [report](built-dsd-fast-history-only.report.json), [decode golden](built-dsd-fast-history-only.decode.json).
+- [`built-dsd-high-rate-step.wv`](built-dsd-high-rate-step.wv): WavPack; hand-built.
+  - The rate step of the high mode in the DSD block of the first block set to 19, not the 20 libwavpack takes.
+  - Alongside: [manifest](built-dsd-high-rate-step.expected.json), [report](built-dsd-high-rate-step.report.json), [decode golden](built-dsd-high-rate-step.decode.json).
+- [`built-dsd-high-short.wv`](built-dsd-high-short.wv): WavPack; hand-built.
+  - The DSD block of the first block of a high mode file cut to the mode and 8 bytes: the mode needs 20 for a stereo block.
+  - Alongside: [manifest](built-dsd-high-short.expected.json), [report](built-dsd-high-short.report.json), [decode golden](built-dsd-high-short.decode.json).
+- [`built-dsd-invalid.wv`](built-dsd-invalid.wv): WavPack; hand-built.
+  - The DSD block of the first block with a mode of 2.
+  - Alongside: [manifest](built-dsd-invalid.expected.json), [report](built-dsd-invalid.report.json), [decode golden](built-dsd-invalid.decode.json).
+- [`built-dsd-md5-changed.wv`](built-dsd-md5-changed.wv): WavPack; hand-built.
+  - The MD5 digest in the last block of a DSD file changed and the block checksum worked out again.
+  - Alongside: [manifest](built-dsd-md5-changed.expected.json), [report](built-dsd-md5-changed.report.json), [decode golden](built-dsd-md5-changed.decode.json).
+- [`built-dsd-rate-overflow.wv`](built-dsd-rate-overflow.wv): WavPack; hand-built.
+  - A DSD file of 2,147,483,647 Hz with a rate power of 31, whose bit rate overflows 32 bits.
+  - Alongside: [manifest](built-dsd-rate-overflow.expected.json), [report](built-dsd-rate-overflow.report.json), [decode golden](built-dsd-rate-overflow.decode.json).
+- [`built-dsd-stored-mode.wv`](built-dsd-stored-mode.wv): WavPack; hand-built.
+  - The first DSD block in the stored mode with exactly the bytes it counts.
+  - Alongside: [manifest](built-dsd-stored-mode.expected.json), [report](built-dsd-stored-mode.report.json), [decode golden](built-dsd-stored-mode.decode.json).
+- [`built-dsd-stored-size.wv`](built-dsd-stored-size.wv): WavPack; hand-built.
+  - The first DSD block in the stored mode with 37 bytes of audio, not the bytes it counts.
+  - Alongside: [manifest](built-dsd-stored-size.expected.json), [report](built-dsd-stored-size.report.json), [decode golden](built-dsd-stored-size.decode.json).
+- [`built-dummy-and-large-subblocks.wv`](built-dummy-and-large-subblocks.wv): WavPack; hand-built.
+  - A dummy sub-block and a large, odd-sized one in the first block.
+  - Alongside: [manifest](built-dummy-and-large-subblocks.expected.json), [report](built-dummy-and-large-subblocks.report.json), [decode golden](built-dummy-and-large-subblocks.decode.json).
+- [`built-extra-bitstream-missing.wv`](built-extra-bitstream-missing.wv): WavPack; hand-built.
+  - The extra bitstreams of a 32-bit integer file left out.
+  - Alongside: [manifest](built-extra-bitstream-missing.expected.json), [report](built-extra-bitstream-missing.report.json), [decode golden](built-extra-bitstream-missing.decode.json).
+- [`built-extra-crc-changed.wv`](built-extra-crc-changed.wv): WavPack; hand-built.
+  - The CRC of the extra bits in the first block of a 32-bit file changed and the block checksum worked out again: the CRC of the block's audio and the MD5 hold, the CRC of the extra bits does not.
+  - Alongside: [manifest](built-extra-crc-changed.expected.json), [report](built-extra-crc-changed.report.json), [decode golden](built-extra-crc-changed.decode.json).
+- [`built-flags-invalid.wv`](built-flags-invalid.wv): WavPack; hand-built.
+  - The mono flag and the false stereo flag both set in the first block of a mono file.
+  - Alongside: [manifest](built-flags-invalid.expected.json), [report](built-flags-invalid.report.json), [decode golden](built-flags-invalid.decode.json).
+- [`built-garbage-between-blocks.wv`](built-garbage-between-blocks.wv): WavPack; hand-built.
+  - 37 bytes that are no block between the first and the second block.
+  - Alongside: [manifest](built-garbage-between-blocks.expected.json), [report](built-garbage-between-blocks.report.json), [decode golden](built-garbage-between-blocks.decode.json).
+- [`built-garbage-prefix.wv`](built-garbage-prefix.wv): WavPack; hand-built.
+  - 100 bytes that are no block before the first block.
+  - Alongside: [manifest](built-garbage-prefix.expected.json), [report](built-garbage-prefix.report.json), [decode golden](built-garbage-prefix.decode.json).
+- [`built-id3v1.wv`](built-id3v1.wv): WavPack; hand-built.
+  - An ID3v1 tag after the blocks.
+  - Alongside: [manifest](built-id3v1.expected.json), [report](built-id3v1.report.json), [decode golden](built-id3v1.decode.json).
+- [`built-inner-block-index-md5.wv`](built-inner-block-index-md5.wv): WavPack; hand-built.
+  - The block index of the second block of the first set of a 5.1 file with an MD5 changed from 0 to 5, its checksum worked out again: libwavpack takes the index of each block of a set from the block itself (open_utils.c 357) and decodes the audio, whose MD5 holds.
+  - Alongside: [manifest](built-inner-block-index-md5.expected.json), [report](built-inner-block-index-md5.report.json), [decode golden](built-inner-block-index-md5.decode.json).
+- [`built-leading-block-without-set-md5.wv`](built-leading-block-without-set-md5.wv): WavPack; hand-built.
+  - The total samples unknown in every block and the initial flag cleared in the first audio block: libwavpack reads on to the next block that starts a set, so the audio before it is missing and the MD5 is not compared.
+  - Alongside: [manifest](built-leading-block-without-set-md5.expected.json), [report](built-leading-block-without-set-md5.report.json), [decode golden](built-leading-block-without-set-md5.decode.json).
+- [`built-leading-id3v2.wv`](built-leading-id3v2.wv): WavPack; hand-built.
+  - An ID3v2 tag before the blocks.
+  - Alongside: [manifest](built-leading-id3v2.expected.json), [report](built-leading-id3v2.report.json), [decode golden](built-leading-id3v2.decode.json).
+- [`built-md5-digest-changed.wv`](built-md5-digest-changed.wv): WavPack; hand-built.
+  - The MD5 digest in the last block changed and the block checksum worked out again: only the MD5 of the audio differs.
+  - Alongside: [manifest](built-md5-digest-changed.expected.json), [report](built-md5-digest-changed.report.json), [decode golden](built-md5-digest-changed.decode.json).
+- [`built-md5-file-cut.wv`](built-md5-file-cut.wv): WavPack; hand-built.
+  - A file with an MD5 cut 1,500 bytes before the end of its last block with audio, which takes the MD5 block with it.
+  - Alongside: [manifest](built-md5-file-cut.expected.json), [report](built-md5-file-cut.report.json), [decode golden](built-md5-file-cut.decode.json).
+- [`built-md5-layout-differs.wv`](built-md5-layout-differs.wv): WavPack; hand-built.
+  - The qualify mode in the new config block of a file from a big-endian source changed to little-endian, so the MD5 of the audio is worked out over another layout than the one stored.
+  - Alongside: [manifest](built-md5-layout-differs.expected.json), [report](built-md5-layout-differs.report.json), [decode golden](built-md5-layout-differs.decode.json).
+- [`built-missing-first-block.wv`](built-missing-first-block.wv): WavPack; hand-built.
+  - The first block left out, as in a part cut from a longer stream.
+  - Alongside: [manifest](built-missing-first-block.expected.json), [report](built-missing-first-block.report.json), [decode golden](built-missing-first-block.decode.json).
+- [`built-no-audio.wv`](built-no-audio.wv): WavPack; hand-built.
+  - A single block with no samples, which holds an MD5 digest.
+  - Alongside: [manifest](built-no-audio.expected.json), [report](built-no-audio.report.json), [decode golden](built-no-audio.decode.json).
+- [`built-pair-block-removed.wv`](built-pair-block-removed.wv): WavPack; hand-built.
+  - The correction file of hybrid-b4-correction without its third block: the third main block has none.
+  - Alongside: [manifest](built-pair-block-removed.expected.json), [report](built-pair-block-removed.report.json), [decode golden](built-pair-block-removed.decode.json).
+- [`built-pair-block-repeated.wv`](built-pair-block-repeated.wv): WavPack; hand-built.
+  - The correction file of hybrid-b4-correction with its third block twice: one correction block matches no main block.
+  - Alongside: [manifest](built-pair-block-repeated.expected.json), [report](built-pair-block-repeated.report.json), [decode golden](built-pair-block-repeated.decode.json).
+- [`built-pair-checksum-broken.wv`](built-pair-checksum-broken.wv): WavPack; hand-built.
+  - The correction file of hybrid-b4-correction with one bit of the third block's stored checksum changed: libwavpack does not use a block that fails its checksum.
+  - Alongside: [manifest](built-pair-checksum-broken.expected.json), [report](built-pair-checksum-broken.report.json), [decode golden](built-pair-checksum-broken.decode.json).
+- [`built-pair-cut.wv`](built-pair-cut.wv): WavPack; hand-built.
+  - The correction file of hybrid-b4-correction cut inside its last block.
+  - Alongside: [manifest](built-pair-cut.expected.json), [report](built-pair-cut.report.json), [decode golden](built-pair-cut.decode.json).
+- [`built-pair-empty.wv`](built-pair-empty.wv): WavPack; hand-built.
+  - An empty file as the correction file of hybrid-b4-correction.
+  - Alongside: [manifest](built-pair-empty.expected.json), [report](built-pair-empty.report.json), [decode golden](built-pair-empty.decode.json).
+- [`built-pair-first-block-removed.wv`](built-pair-first-block-removed.wv): WavPack; hand-built.
+  - The correction file of hybrid-b4-correction without its first block: it states a first block index that is not the file's, so the pairing finds another stream and the decoder uses none of it, though libwavpack takes the blocks that match.
+  - Alongside: [manifest](built-pair-first-block-removed.expected.json), [report](built-pair-first-block-removed.report.json), [decode golden](built-pair-first-block-removed.decode.json).
+- [`built-pair-flags-differ.wv`](built-pair-flags-differ.wv): WavPack; hand-built.
+  - The correction file of hybrid-b4-correction with the initial block flag cleared in its first block, its checksum worked out again: the first main block has none and the first correction block is skipped.
+  - Alongside: [manifest](built-pair-flags-differ.expected.json), [report](built-pair-flags-differ.report.json), [decode golden](built-pair-flags-differ.decode.json).
+- [`built-pair-lossless-companion.wv`](built-pair-lossless-companion.wv): WavPack; hand-built.
+  - A lossless WavPack file as the correction file of hybrid-b4-correction.
+  - Alongside: [manifest](built-pair-lossless-companion.expected.json), [report](built-pair-lossless-companion.report.json), [decode golden](built-pair-lossless-companion.decode.json).
+- [`built-pair-not-written.wv`](built-pair-not-written.wv): WavPack; hand-built.
+  - The correction file of hybrid-b4-correction beside hybrid-b4-md5, which was written without one: a companion that is found is checked as any other.
+  - Alongside: [manifest](built-pair-not-written.expected.json), [report](built-pair-not-written.report.json), [decode golden](built-pair-not-written.decode.json).
+- [`built-pair-other-encode.wv`](built-pair-other-encode.wv): WavPack; hand-built.
+  - The correction file of hybrid-b4-maximum (the same blocks encoded with -cc) beside hybrid-b4-correction: the blocks agree in index, samples and size but not in flags, so libwavpack uses none of them.
+  - Alongside: [manifest](built-pair-other-encode.expected.json), [report](built-pair-other-encode.report.json), [decode golden](built-pair-other-encode.decode.json).
+- [`built-pair-other-stream.wv`](built-pair-other-stream.wv): WavPack; hand-built.
+  - The correction file of the mono hybrid-mono-b3-correction beside the stereo hybrid-b4-correction.
+  - Alongside: [manifest](built-pair-other-stream.expected.json), [report](built-pair-other-stream.report.json), [decode golden](built-pair-other-stream.decode.json).
+- [`built-pair-other-stream-damaged.wv`](built-pair-other-stream-damaged.wv): WavPack; hand-built.
+  - The correction file of the mono hybrid-mono-b3-correction with one bit of its first block's stored checksum changed, beside the stereo hybrid-b4-correction: a file of another stream, whose checksums are not the stream's.
+  - Alongside: [manifest](built-pair-other-stream-damaged.expected.json), [report](built-pair-other-stream-damaged.report.json), [decode golden](built-pair-other-stream-damaged.decode.json).
+- [`built-pair-set-block-removed.wv`](built-pair-set-block-removed.wv): WavPack; hand-built.
+  - The correction file of hybrid-51-b3-correction without the second block of its first set: the main block takes the third, whose flags equal its own, and the main block after it has none. The manifest's audio is the analyzer's: libwavpack mutes the block whose CRC fails and no tool keeps it.
+  - Alongside: [manifest](built-pair-set-block-removed.expected.json), [report](built-pair-set-block-removed.report.json), [decode golden](built-pair-set-block-removed.decode.json).
+- [`built-reorder-too-long.wv`](built-reorder-too-long.wv): WavPack; hand-built.
+  - The new config block of the first block names a layout of 2 channels and 3 bytes of channel reordering.
+  - Alongside: [manifest](built-reorder-too-long.expected.json), [report](built-reorder-too-long.report.json), [decode golden](built-reorder-too-long.decode.json).
+- [`built-reserved-flag.wv`](built-reserved-flag.wv): WavPack; hand-built.
+  - Bit 27, which is reserved, set in the first block.
+  - Alongside: [manifest](built-reserved-flag.expected.json), [report](built-reserved-flag.report.json), [decode golden](built-reserved-flag.decode.json).
+- [`built-sample-rate-missing.wv`](built-sample-rate-missing.wv): WavPack; hand-built.
+  - The sample rate sub-block left out of a file of 12,345 Hz.
+  - Alongside: [manifest](built-sample-rate-missing.expected.json), [report](built-sample-rate-missing.report.json), [decode golden](built-sample-rate-missing.decode.json).
+- [`built-sample-rate-zero.wv`](built-sample-rate-zero.wv): WavPack; hand-built.
+  - A sample rate sub-block of 0 Hz in a file whose flags give 44100 Hz: libwavpack ignores it.
+  - Alongside: [manifest](built-sample-rate-zero.expected.json), [report](built-sample-rate-zero.report.json), [decode golden](built-sample-rate-zero.decode.json).
+- [`built-sample-rate-zero-custom.wv`](built-sample-rate-zero-custom.wv): WavPack; hand-built.
+  - The sample rate sub-block of a file of 12,345 Hz set to 0, so the flags' index 15 leaves libwavpack the 44100 Hz it takes then.
+  - Alongside: [manifest](built-sample-rate-zero-custom.expected.json), [report](built-sample-rate-zero-custom.report.json), [decode golden](built-sample-rate-zero-custom.decode.json).
+- [`built-seek-tag-between-blocks.wv`](built-seek-tag-between-blocks.wv): WavPack; hand-built.
+  - Stray bytes and a block after an ID3v2.4 tag whose SEEK frame points at a second ID3v2 tag, then the other blocks: the stream declares no end, so it is read up to the second tag and the bytes after it are not read.
+  - Alongside: [manifest](built-seek-tag-between-blocks.expected.json), [report](built-seek-tag-between-blocks.report.json), [decode golden](built-seek-tag-between-blocks.decode.json).
+- [`built-set-channels-missing.wv`](built-set-channels-missing.wv): WavPack; hand-built.
+  - The second block of the first set of a 5.1 file left out, so the set holds five channels where the stream has six.
+  - Alongside: [manifest](built-set-channels-missing.expected.json), [report](built-set-channels-missing.report.json), [decode golden](built-set-channels-missing.decode.json).
+- [`built-set-without-final.wv`](built-set-without-final.wv): WavPack; hand-built.
+  - The second block without the final block flag.
+  - Alongside: [manifest](built-set-without-final.expected.json), [report](built-set-without-final.report.json), [decode golden](built-set-without-final.decode.json).
+- [`built-set-without-final-limit.wv`](built-set-without-final-limit.wv): WavPack; hand-built.
+  - 24 stereo blocks of which only the first is initial and none is final, each 8 of them with one first sample: libwavpack ends a set at its 8 streams.
+  - Alongside: [manifest](built-set-without-final-limit.expected.json), [report](built-set-without-final-limit.report.json), [decode golden](built-set-without-final-limit.decode.json).
+- [`built-set-without-initial.wv`](built-set-without-initial.wv): WavPack; hand-built.
+  - The second block without the initial block flag.
+  - Alongside: [manifest](built-set-without-initial.expected.json), [report](built-set-without-initial.report.json), [decode golden](built-set-without-initial.decode.json).
+- [`built-shift-too-large.wv`](built-shift-too-large.wv): WavPack; hand-built.
+  - A left shift of 31 bits in every block of a file of 8-bit samples.
+  - Alongside: [manifest](built-shift-too-large.expected.json), [report](built-shift-too-large.report.json), [decode golden](built-shift-too-large.decode.json).
+- [`built-stereo-mute-limit.wv`](built-stereo-mute-limit.wv): WavPack; hand-built.
+  - The magnitude field of the first block's flags changed from 15 to 8 and its checksum worked out again: samples of the block pass libwavpack's mute limit, so the block is muted and its CRC fails.
+  - Alongside: [manifest](built-stereo-mute-limit.expected.json), [report](built-stereo-mute-limit.report.json), [decode golden](built-stereo-mute-limit.decode.json), [measurements](built-stereo-mute-limit.measure.json).
+- [`built-subblock-overrun.wv`](built-subblock-overrun.wv): WavPack; hand-built.
+  - The bitstream of the second block states 16,777,214 bytes.
+  - Alongside: [manifest](built-subblock-overrun.expected.json), [report](built-subblock-overrun.report.json), [decode golden](built-subblock-overrun.decode.json).
+- [`built-subblock-sizes-mixed.wv`](built-subblock-sizes-mixed.wv): WavPack; hand-built.
+  - Entropy variables of 8 bytes in the first block, and two MD5 sub-blocks of 10 and 12 bytes in the second.
+  - Alongside: [manifest](built-subblock-sizes-mixed.expected.json), [report](built-subblock-sizes-mixed.report.json), [decode golden](built-subblock-sizes-mixed.decode.json).
+- [`built-tag-inside-block.wv`](built-tag-inside-block.wv): WavPack; hand-built.
+  - Bytes that look like an ID3v1 tag 128 bytes before the end, inside the last block's audio.
+  - Alongside: [manifest](built-tag-inside-block.expected.json), [report](built-tag-inside-block.report.json), [decode golden](built-tag-inside-block.decode.json).
+- [`built-total-samples-40-bit.wv`](built-total-samples-40-bit.wv): WavPack; hand-built.
+  - The first block's total samples use the upper byte: 0x1 and 0x10.
+  - Alongside: [manifest](built-total-samples-40-bit.expected.json), [report](built-total-samples-40-bit.report.json), [decode golden](built-total-samples-40-bit.decode.json).
+- [`built-total-samples-mismatch.wv`](built-total-samples-mismatch.wv): WavPack; hand-built.
+  - The first block says the file holds 30,000 samples.
+  - Alongside: [manifest](built-total-samples-mismatch.expected.json), [report](built-total-samples-mismatch.report.json), [decode golden](built-total-samples-mismatch.decode.json).
+- [`built-total-samples-unknown.wv`](built-total-samples-unknown.wv): WavPack; hand-built.
+  - The first block says the length is unknown.
+  - Alongside: [manifest](built-total-samples-unknown.expected.json), [report](built-total-samples-unknown.report.json), [decode golden](built-total-samples-unknown.decode.json).
+- [`built-trailing-garbage.wv`](built-trailing-garbage.wv): WavPack; hand-built.
+  - 50 bytes that are no block after the last block.
+  - Alongside: [manifest](built-trailing-garbage.expected.json), [report](built-trailing-garbage.report.json), [decode golden](built-trailing-garbage.decode.json).
+- [`built-truncated-header.wv`](built-truncated-header.wv): WavPack; hand-built.
+  - The file cut ten bytes into the third block's header.
+  - Alongside: [manifest](built-truncated-header.expected.json), [report](built-truncated-header.report.json), [decode golden](built-truncated-header.decode.json).
+- [`built-truncated-last-block.wv`](built-truncated-last-block.wv): WavPack; hand-built.
+  - The last block cut 1,000 bytes before its end.
+  - Alongside: [manifest](built-truncated-last-block.expected.json), [report](built-truncated-last-block.report.json), [decode golden](built-truncated-last-block.decode.json).
+- [`built-unknown-subblocks.wv`](built-unknown-subblocks.wv): WavPack; hand-built.
+  - A sub-block that is not optional and one that is, both unknown, in two blocks.
+  - Alongside: [manifest](built-unknown-subblocks.expected.json), [report](built-unknown-subblocks.report.json), [decode golden](built-unknown-subblocks.decode.json).
+- [`built-version-unsupported.wv`](built-version-unsupported.wv): WavPack; hand-built.
+  - Stream version 0x411 in all three blocks.
+  - Alongside: [manifest](built-version-unsupported.expected.json), [report](built-version-unsupported.report.json), [decode golden](built-version-unsupported.decode.json).
+- [`built-weights-without-terms.wv`](built-weights-without-terms.wv): WavPack; hand-built.
+  - The decorrelation terms left out of the second block, which keeps its weights and samples.
+  - Alongside: [manifest](built-weights-without-terms.expected.json), [report](built-weights-without-terms.report.json), [decode golden](built-weights-without-terms.decode.json).
+
+## Written by an encoder (101)
+
+- [`external-apev2-tag.wv`](external-apev2-tag.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-apev2-tag.expected.json), [report](external-apev2-tag.report.json), [decode golden](external-apev2-tag.decode.json).
+- [`external-dsd-128.wv`](external-dsd-128.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-dsd-128.expected.json), [report](external-dsd-128.report.json), [decode golden](external-dsd-128.decode.json).
+- [`external-dsd-64.wv`](external-dsd-64.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-dsd-64.expected.json), [report](external-dsd-64.report.json), [decode golden](external-dsd-64.decode.json).
+- [`external-dsd-64-high.wv`](external-dsd-64-high.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-dsd-64-high.expected.json), [report](external-dsd-64-high.report.json), [decode golden](external-dsd-64-high.decode.json).
+- [`external-dsd-64-high-md5.wv`](external-dsd-64-high-md5.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-dsd-64-high-md5.expected.json), [report](external-dsd-64-high-md5.report.json), [decode golden](external-dsd-64-high-md5.decode.json).
+- [`external-dsd-64-md5.wv`](external-dsd-64-md5.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-dsd-64-md5.expected.json), [report](external-dsd-64-md5.report.json), [decode golden](external-dsd-64-md5.decode.json).
+- [`external-dsd-64-mono.wv`](external-dsd-64-mono.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-dsd-64-mono.expected.json), [report](external-dsd-64-mono.report.json), [decode golden](external-dsd-64-mono.decode.json).
+- [`external-dsd-64-mono-md5.wv`](external-dsd-64-mono-md5.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-dsd-64-mono-md5.expected.json), [report](external-dsd-64-mono-md5.report.json), [decode golden](external-dsd-64-mono-md5.decode.json).
+- [`external-ffmpeg-16-stereo.wv`](external-ffmpeg-16-stereo.wv): WavPack; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-16-stereo.expected.json), [report](external-ffmpeg-16-stereo.report.json), [decode golden](external-ffmpeg-16-stereo.decode.json).
+- [`external-ffmpeg-24-stereo.wv`](external-ffmpeg-24-stereo.wv): WavPack; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-24-stereo.expected.json), [report](external-ffmpeg-24-stereo.report.json), [decode golden](external-ffmpeg-24-stereo.decode.json).
+- [`external-ffmpeg-51-16.wv`](external-ffmpeg-51-16.wv): WavPack; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-51-16.expected.json), [report](external-ffmpeg-51-16.report.json), [decode golden](external-ffmpeg-51-16.decode.json).
+- [`external-ffmpeg-8-mono.wv`](external-ffmpeg-8-mono.wv): WavPack; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-8-mono.expected.json), [report](external-ffmpeg-8-mono.report.json), [decode golden](external-ffmpeg-8-mono.decode.json).
+- [`external-ffmpeg-apev2-tag.wv`](external-ffmpeg-apev2-tag.wv): WavPack; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-apev2-tag.expected.json), [report](external-ffmpeg-apev2-tag.report.json), [decode golden](external-ffmpeg-apev2-tag.decode.json).
+- [`external-ffmpeg-float-stereo.wv`](external-ffmpeg-float-stereo.wv): WavPack; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-float-stereo.expected.json), [report](external-ffmpeg-float-stereo.report.json), [decode golden](external-ffmpeg-float-stereo.decode.json).
+- [`external-ffmpeg-silence-16-in-24.wv`](external-ffmpeg-silence-16-in-24.wv): WavPack; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-silence-16-in-24.expected.json), [report](external-ffmpeg-silence-16-in-24.report.json), [decode golden](external-ffmpeg-silence-16-in-24.decode.json).
+- [`external-from-aiff.wv`](external-from-aiff.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-from-aiff.expected.json), [report](external-from-aiff.report.json), [decode golden](external-from-aiff.decode.json).
+- [`external-from-aiff-md5.wv`](external-from-aiff-md5.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-from-aiff-md5.expected.json), [report](external-from-aiff-md5.report.json), [decode golden](external-from-aiff-md5.decode.json).
+- [`external-from-caf.wv`](external-from-caf.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-from-caf.expected.json), [report](external-from-caf.report.json), [decode golden](external-from-caf.decode.json).
+- [`external-from-caf-51.wv`](external-from-caf-51.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-from-caf-51.expected.json), [report](external-from-caf-51.report.json), [decode golden](external-from-caf-51.decode.json).
+- [`external-from-caf-51-md5.wv`](external-from-caf-51-md5.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-from-caf-51-md5.expected.json), [report](external-from-caf-51-md5.report.json), [decode golden](external-from-caf-51-md5.decode.json).
+- [`external-from-caf-md5.wv`](external-from-caf-md5.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-from-caf-md5.expected.json), [report](external-from-caf-md5.report.json), [decode golden](external-from-caf-md5.decode.json).
+- [`external-hybrid-24-b8-correction.wv`](external-hybrid-24-b8-correction.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-hybrid-24-b8-correction.expected.json), [report](external-hybrid-24-b8-correction.report.json), [decode golden](external-hybrid-24-b8-correction.decode.json).
+- [`external-hybrid-24-b8-correction-wvc.wvc`](external-hybrid-24-b8-correction-wvc.wvc): WavPack correction file; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-hybrid-24-b8-correction-wvc.expected.json), [report](external-hybrid-24-b8-correction-wvc.report.json), [decode golden](external-hybrid-24-b8-correction-wvc.decode.json).
+- [`external-hybrid-32-b12.wv`](external-hybrid-32-b12.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-hybrid-32-b12.expected.json), [report](external-hybrid-32-b12.report.json), [decode golden](external-hybrid-32-b12.decode.json).
+- [`external-hybrid-32-b12-correction.wv`](external-hybrid-32-b12-correction.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-hybrid-32-b12-correction.expected.json), [report](external-hybrid-32-b12-correction.report.json), [decode golden](external-hybrid-32-b12-correction.decode.json).
+- [`external-hybrid-32-b12-correction-wvc.wvc`](external-hybrid-32-b12-correction-wvc.wvc): WavPack correction file; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-hybrid-32-b12-correction-wvc.expected.json), [report](external-hybrid-32-b12-correction-wvc.report.json), [decode golden](external-hybrid-32-b12-correction-wvc.decode.json).
+- [`external-hybrid-51-b3-correction.wv`](external-hybrid-51-b3-correction.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-hybrid-51-b3-correction.expected.json), [report](external-hybrid-51-b3-correction.report.json), [decode golden](external-hybrid-51-b3-correction.decode.json).
+- [`external-hybrid-51-b3-correction-wvc.wvc`](external-hybrid-51-b3-correction-wvc.wvc): WavPack correction file; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-hybrid-51-b3-correction-wvc.expected.json), [report](external-hybrid-51-b3-correction-wvc.report.json), [decode golden](external-hybrid-51-b3-correction-wvc.decode.json).
+- [`external-hybrid-b2.wv`](external-hybrid-b2.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-hybrid-b2.expected.json), [report](external-hybrid-b2.report.json), [decode golden](external-hybrid-b2.decode.json).
+- [`external-hybrid-b22.wv`](external-hybrid-b22.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-hybrid-b22.expected.json), [report](external-hybrid-b22.report.json), [decode golden](external-hybrid-b22.decode.json).
+- [`external-hybrid-b4-correction.wv`](external-hybrid-b4-correction.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-hybrid-b4-correction.expected.json), [report](external-hybrid-b4-correction.report.json), [decode golden](external-hybrid-b4-correction.decode.json).
+- [`external-hybrid-b4-correction-md5.wv`](external-hybrid-b4-correction-md5.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-hybrid-b4-correction-md5.expected.json), [report](external-hybrid-b4-correction-md5.report.json), [decode golden](external-hybrid-b4-correction-md5.decode.json).
+- [`external-hybrid-b4-correction-md5-pair.wv`](external-hybrid-b4-correction-md5-pair.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-hybrid-b4-correction-md5-pair.expected.json), [report](external-hybrid-b4-correction-md5-pair.report.json), [decode golden](external-hybrid-b4-correction-md5-pair.decode.json).
+- [`external-hybrid-b4-correction-md5-pair-wvc.wvc`](external-hybrid-b4-correction-md5-pair-wvc.wvc): WavPack correction file; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-hybrid-b4-correction-md5-pair-wvc.expected.json), [report](external-hybrid-b4-correction-md5-pair-wvc.report.json), [decode golden](external-hybrid-b4-correction-md5-pair-wvc.decode.json).
+- [`external-hybrid-b4-correction-wvc.wvc`](external-hybrid-b4-correction-wvc.wvc): WavPack correction file; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-hybrid-b4-correction-wvc.expected.json), [report](external-hybrid-b4-correction-wvc.report.json), [decode golden](external-hybrid-b4-correction-wvc.decode.json).
+- [`external-hybrid-b4-flat-noise.wv`](external-hybrid-b4-flat-noise.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-hybrid-b4-flat-noise.expected.json), [report](external-hybrid-b4-flat-noise.report.json), [decode golden](external-hybrid-b4-flat-noise.decode.json).
+- [`external-hybrid-b4-left-right.wv`](external-hybrid-b4-left-right.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-hybrid-b4-left-right.expected.json), [report](external-hybrid-b4-left-right.report.json), [decode golden](external-hybrid-b4-left-right.decode.json).
+- [`external-hybrid-b4-left-right-wvc.wvc`](external-hybrid-b4-left-right-wvc.wvc): WavPack correction file; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-hybrid-b4-left-right-wvc.expected.json), [report](external-hybrid-b4-left-right-wvc.report.json), [decode golden](external-hybrid-b4-left-right-wvc.decode.json).
+- [`external-hybrid-b4-maximum.wv`](external-hybrid-b4-maximum.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-hybrid-b4-maximum.expected.json), [report](external-hybrid-b4-maximum.report.json), [decode golden](external-hybrid-b4-maximum.decode.json).
+- [`external-hybrid-b4-maximum-wvc.wvc`](external-hybrid-b4-maximum-wvc.wvc): WavPack correction file; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-hybrid-b4-maximum-wvc.expected.json), [report](external-hybrid-b4-maximum-wvc.report.json), [decode golden](external-hybrid-b4-maximum-wvc.decode.json).
+- [`external-hybrid-b4-md5.wv`](external-hybrid-b4-md5.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-hybrid-b4-md5.expected.json), [report](external-hybrid-b4-md5.report.json), [decode golden](external-hybrid-b4-md5.decode.json).
+- [`external-hybrid-clip-16.wv`](external-hybrid-clip-16.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-hybrid-clip-16.expected.json), [report](external-hybrid-clip-16.report.json), [decode golden](external-hybrid-clip-16.decode.json).
+- [`external-hybrid-clip-24.wv`](external-hybrid-clip-24.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-hybrid-clip-24.expected.json), [report](external-hybrid-clip-24.report.json), [decode golden](external-hybrid-clip-24.decode.json).
+- [`external-hybrid-false-stereo-b2.wv`](external-hybrid-false-stereo-b2.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-hybrid-false-stereo-b2.expected.json), [report](external-hybrid-false-stereo-b2.report.json), [decode golden](external-hybrid-false-stereo-b2.decode.json).
+- [`external-hybrid-false-stereo-b4.wv`](external-hybrid-false-stereo-b4.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-hybrid-false-stereo-b4.expected.json), [report](external-hybrid-false-stereo-b4.report.json), [decode golden](external-hybrid-false-stereo-b4.decode.json).
+- [`external-hybrid-float-b8-correction.wv`](external-hybrid-float-b8-correction.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-hybrid-float-b8-correction.expected.json), [report](external-hybrid-float-b8-correction.report.json), [decode golden](external-hybrid-float-b8-correction.decode.json).
+- [`external-hybrid-float-b8-correction-wvc.wvc`](external-hybrid-float-b8-correction-wvc.wvc): WavPack correction file; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-hybrid-float-b8-correction-wvc.expected.json), [report](external-hybrid-float-b8-correction-wvc.report.json), [decode golden](external-hybrid-float-b8-correction-wvc.decode.json).
+- [`external-hybrid-kbps-b256.wv`](external-hybrid-kbps-b256.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-hybrid-kbps-b256.expected.json), [report](external-hybrid-kbps-b256.report.json), [decode golden](external-hybrid-kbps-b256.decode.json).
+- [`external-hybrid-lossy-b4.wv`](external-hybrid-lossy-b4.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-hybrid-lossy-b4.expected.json), [report](external-hybrid-lossy-b4.report.json), [decode golden](external-hybrid-lossy-b4.decode.json).
+- [`external-hybrid-mono-b3.wv`](external-hybrid-mono-b3.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-hybrid-mono-b3.expected.json), [report](external-hybrid-mono-b3.report.json), [decode golden](external-hybrid-mono-b3.decode.json).
+- [`external-hybrid-mono-b3-correction.wv`](external-hybrid-mono-b3-correction.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-hybrid-mono-b3-correction.expected.json), [report](external-hybrid-mono-b3-correction.report.json), [decode golden](external-hybrid-mono-b3-correction.decode.json).
+- [`external-hybrid-mono-b3-correction-wvc.wvc`](external-hybrid-mono-b3-correction-wvc.wvc): WavPack correction file; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-hybrid-mono-b3-correction-wvc.expected.json), [report](external-hybrid-mono-b3-correction-wvc.report.json), [decode golden](external-hybrid-mono-b3-correction-wvc.decode.json).
+- [`external-hybrid-mono-b3-md5.wv`](external-hybrid-mono-b3-md5.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-hybrid-mono-b3-md5.expected.json), [report](external-hybrid-mono-b3-md5.report.json), [decode golden](external-hybrid-mono-b3-md5.decode.json).
+- [`external-joint-stereo-off.wv`](external-joint-stereo-off.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-joint-stereo-off.expected.json), [report](external-joint-stereo-off.report.json), [decode golden](external-joint-stereo-off.decode.json).
+- [`external-joint-stereo-on.wv`](external-joint-stereo-on.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-joint-stereo-on.expected.json), [report](external-joint-stereo-on.report.json), [decode golden](external-joint-stereo-on.decode.json).
+- [`external-lossless-16-mono.wv`](external-lossless-16-mono.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-lossless-16-mono.expected.json), [report](external-lossless-16-mono.report.json), [decode golden](external-lossless-16-mono.decode.json).
+- [`external-lossless-16-mono-md5.wv`](external-lossless-16-mono-md5.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-lossless-16-mono-md5.expected.json), [report](external-lossless-16-mono-md5.report.json), [decode golden](external-lossless-16-mono-md5.decode.json).
+- [`external-lossless-16-stereo.wv`](external-lossless-16-stereo.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-lossless-16-stereo.expected.json), [report](external-lossless-16-stereo.report.json), [decode golden](external-lossless-16-stereo.decode.json).
+- [`external-lossless-16-stereo-blocks.wv`](external-lossless-16-stereo-blocks.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-lossless-16-stereo-blocks.expected.json), [report](external-lossless-16-stereo-blocks.report.json), [decode golden](external-lossless-16-stereo-blocks.decode.json).
+- [`external-lossless-16-stereo-chunks.wv`](external-lossless-16-stereo-chunks.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-lossless-16-stereo-chunks.expected.json), [report](external-lossless-16-stereo-chunks.report.json), [decode golden](external-lossless-16-stereo-chunks.decode.json).
+- [`external-lossless-16-stereo-md5.wv`](external-lossless-16-stereo-md5.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-lossless-16-stereo-md5.expected.json), [report](external-lossless-16-stereo-md5.report.json), [decode golden](external-lossless-16-stereo-md5.decode.json).
+- [`external-lossless-16-stereo-md5-small-blocks.wv`](external-lossless-16-stereo-md5-small-blocks.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-lossless-16-stereo-md5-small-blocks.expected.json), [report](external-lossless-16-stereo-md5-small-blocks.report.json), [decode golden](external-lossless-16-stereo-md5-small-blocks.decode.json).
+- [`external-lossless-16-stereo-no-wrapper.wv`](external-lossless-16-stereo-no-wrapper.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-lossless-16-stereo-no-wrapper.expected.json), [report](external-lossless-16-stereo-no-wrapper.report.json), [decode golden](external-lossless-16-stereo-no-wrapper.decode.json).
+- [`external-lossless-16-stereo-small-blocks.wv`](external-lossless-16-stereo-small-blocks.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-lossless-16-stereo-small-blocks.expected.json), [report](external-lossless-16-stereo-small-blocks.report.json), [decode golden](external-lossless-16-stereo-small-blocks.decode.json).
+- [`external-lossless-24-stereo.wv`](external-lossless-24-stereo.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-lossless-24-stereo.expected.json), [report](external-lossless-24-stereo.report.json), [decode golden](external-lossless-24-stereo.decode.json).
+- [`external-lossless-24-stereo-md5.wv`](external-lossless-24-stereo-md5.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-lossless-24-stereo-md5.expected.json), [report](external-lossless-24-stereo-md5.report.json), [decode golden](external-lossless-24-stereo-md5.decode.json).
+- [`external-lossless-32-stereo.wv`](external-lossless-32-stereo.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-lossless-32-stereo.expected.json), [report](external-lossless-32-stereo.report.json), [decode golden](external-lossless-32-stereo.decode.json).
+- [`external-lossless-32-stereo-md5.wv`](external-lossless-32-stereo-md5.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-lossless-32-stereo-md5.expected.json), [report](external-lossless-32-stereo-md5.report.json), [decode golden](external-lossless-32-stereo-md5.decode.json).
+- [`external-lossless-3ch-unassigned.wv`](external-lossless-3ch-unassigned.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-lossless-3ch-unassigned.expected.json), [report](external-lossless-3ch-unassigned.report.json), [decode golden](external-lossless-3ch-unassigned.decode.json).
+- [`external-lossless-4ch-two-unassigned.wv`](external-lossless-4ch-two-unassigned.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-lossless-4ch-two-unassigned.expected.json), [report](external-lossless-4ch-two-unassigned.report.json), [decode golden](external-lossless-4ch-two-unassigned.decode.json).
+- [`external-lossless-51-16.wv`](external-lossless-51-16.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-lossless-51-16.expected.json), [report](external-lossless-51-16.report.json), [decode golden](external-lossless-51-16.decode.json).
+- [`external-lossless-51-16-md5.wv`](external-lossless-51-16-md5.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-lossless-51-16-md5.expected.json), [report](external-lossless-51-16-md5.report.json), [decode golden](external-lossless-51-16-md5.decode.json).
+- [`external-lossless-71-16.wv`](external-lossless-71-16.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-lossless-71-16.expected.json), [report](external-lossless-71-16.report.json), [decode golden](external-lossless-71-16.decode.json).
+- [`external-lossless-8-stereo.wv`](external-lossless-8-stereo.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-lossless-8-stereo.expected.json), [report](external-lossless-8-stereo.report.json), [decode golden](external-lossless-8-stereo.decode.json).
+- [`external-lossless-8-stereo-md5.wv`](external-lossless-8-stereo-md5.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-lossless-8-stereo-md5.expected.json), [report](external-lossless-8-stereo-md5.report.json), [decode golden](external-lossless-8-stereo-md5.decode.json).
+- [`external-lossless-float-mono-48k.wv`](external-lossless-float-mono-48k.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-lossless-float-mono-48k.expected.json), [report](external-lossless-float-mono-48k.report.json), [decode golden](external-lossless-float-mono-48k.decode.json).
+- [`external-lossless-float-stereo.wv`](external-lossless-float-stereo.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-lossless-float-stereo.expected.json), [report](external-lossless-float-stereo.report.json), [decode golden](external-lossless-float-stereo.decode.json).
+- [`external-lossless-float-stereo-md5.wv`](external-lossless-float-stereo-md5.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-lossless-float-stereo-md5.expected.json), [report](external-lossless-float-stereo-md5.report.json), [decode golden](external-lossless-float-stereo-md5.decode.json).
+- [`external-lossywav.wv`](external-lossywav.wv): WavPack; encoder: wavpack 5.9.0 (the wavpack package of the CI runner, ubuntu-26.04).
+  - No description yet.
+  - Alongside: [manifest](external-lossywav.expected.json), [report](external-lossywav.report.json), [decode golden](external-lossywav.decode.json), [provenance](external-lossywav.provenance.json).
+- [`external-lossywav-floor-44k-merge-blocks.wv`](external-lossywav-floor-44k-merge-blocks.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-lossywav-floor-44k-merge-blocks.expected.json), [report](external-lossywav-floor-44k-merge-blocks.report.json), [decode golden](external-lossywav-floor-44k-merge-blocks.decode.json).
+- [`external-lossywav-merge-blocks.wv`](external-lossywav-merge-blocks.wv): WavPack; encoder: wavpack 5.9.0 (the wavpack package of the CI runner, ubuntu-26.04).
+  - No description yet.
+  - Alongside: [manifest](external-lossywav-merge-blocks.expected.json), [report](external-lossywav-merge-blocks.report.json), [decode golden](external-lossywav-merge-blocks.decode.json), [provenance](external-lossywav-merge-blocks.provenance.json).
+- [`external-lossywav-synthetic-merge-blocks.wv`](external-lossywav-synthetic-merge-blocks.wv): WavPack; encoder: wavpack 5.9.0 (the wavpack package of the CI runner, ubuntu-26.04).
+  - No description yet.
+  - Alongside: [manifest](external-lossywav-synthetic-merge-blocks.expected.json), [report](external-lossywav-synthetic-merge-blocks.report.json), [decode golden](external-lossywav-synthetic-merge-blocks.decode.json), [provenance](external-lossywav-synthetic-merge-blocks.provenance.json).
+- [`external-mode-extra-1.wv`](external-mode-extra-1.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-mode-extra-1.expected.json), [report](external-mode-extra-1.report.json), [decode golden](external-mode-extra-1.decode.json).
+- [`external-mode-extra-3.wv`](external-mode-extra-3.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-mode-extra-3.expected.json), [report](external-mode-extra-3.report.json), [decode golden](external-mode-extra-3.decode.json).
+- [`external-mode-extra-6.wv`](external-mode-extra-6.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-mode-extra-6.expected.json), [report](external-mode-extra-6.report.json), [decode golden](external-mode-extra-6.decode.json).
+- [`external-mode-fast.wv`](external-mode-fast.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-mode-fast.expected.json), [report](external-mode-fast.report.json), [decode golden](external-mode-fast.decode.json).
+- [`external-mode-high.wv`](external-mode-high.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-mode-high.expected.json), [report](external-mode-high.report.json), [decode golden](external-mode-high.decode.json).
+- [`external-mode-very-high.wv`](external-mode-very-high.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-mode-very-high.expected.json), [report](external-mode-very-high.report.json), [decode golden](external-mode-very-high.decode.json).
+- [`external-rate-12345.wv`](external-rate-12345.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-rate-12345.expected.json), [report](external-rate-12345.report.json), [decode golden](external-rate-12345.decode.json).
+- [`external-rate-192000-mono.wv`](external-rate-192000-mono.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-rate-192000-mono.expected.json), [report](external-rate-192000-mono.report.json), [decode golden](external-rate-192000-mono.decode.json).
+- [`external-rate-8000-mono-8.wv`](external-rate-8000-mono-8.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-rate-8000-mono-8.expected.json), [report](external-rate-8000-mono-8.report.json), [decode golden](external-rate-8000-mono-8.decode.json).
+- [`external-rate-96000-mono.wv`](external-rate-96000-mono.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-rate-96000-mono.expected.json), [report](external-rate-96000-mono.report.json), [decode golden](external-rate-96000-mono.decode.json).
+- [`external-silence-16-in-24-merge-blocks.wv`](external-silence-16-in-24-merge-blocks.wv): WavPack; encoder: wavpack 5.6.0.
+  - No description yet.
+  - Alongside: [manifest](external-silence-16-in-24-merge-blocks.expected.json), [report](external-silence-16-in-24-merge-blocks.report.json), [decode golden](external-silence-16-in-24-merge-blocks.decode.json).
+- [`external-wv431-hybrid-320-correction.wv`](external-wv431-hybrid-320-correction.wv): WavPack; encoder: WavPack 4.31 for DOS (ReallyRareWares: WVDOS431.ZIP), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv431-hybrid-320-correction.expected.json), [report](external-wv431-hybrid-320-correction.report.json), [decode golden](external-wv431-hybrid-320-correction.decode.json).
+- [`external-wv431-hybrid-320-correction-wvc.wvc`](external-wv431-hybrid-320-correction-wvc.wvc): WavPack correction file; encoder: WavPack 4.31 for DOS (ReallyRareWares: WVDOS431.ZIP), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv431-hybrid-320-correction-wvc.expected.json), [report](external-wv431-hybrid-320-correction-wvc.report.json), [decode golden](external-wv431-hybrid-320-correction-wvc.decode.json).
+- [`external-wv431-lossless-16-stereo.wv`](external-wv431-lossless-16-stereo.wv): WavPack; encoder: WavPack 4.31 for DOS (ReallyRareWares: WVDOS431.ZIP), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv431-lossless-16-stereo.expected.json), [report](external-wv431-lossless-16-stereo.report.json), [decode golden](external-wv431-lossless-16-stereo.decode.json).
+- [`external-wv431-lossless-16-stereo-md5.wv`](external-wv431-lossless-16-stereo-md5.wv): WavPack; encoder: WavPack 4.31 for DOS (ReallyRareWares: WVDOS431.ZIP), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv431-lossless-16-stereo-md5.expected.json), [report](external-wv431-lossless-16-stereo-md5.report.json), [decode golden](external-wv431-lossless-16-stereo-md5.decode.json).
+- [`external-wv431-lossless-24-stereo.wv`](external-wv431-lossless-24-stereo.wv): WavPack; encoder: WavPack 4.31 for DOS (ReallyRareWares: WVDOS431.ZIP), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv431-lossless-24-stereo.expected.json), [report](external-wv431-lossless-24-stereo.report.json), [decode golden](external-wv431-lossless-24-stereo.decode.json).
+- [`external-wv431-mode-extra-1.wv`](external-wv431-mode-extra-1.wv): WavPack; encoder: WavPack 4.31 for DOS (ReallyRareWares: WVDOS431.ZIP), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv431-mode-extra-1.expected.json), [report](external-wv431-mode-extra-1.report.json), [decode golden](external-wv431-mode-extra-1.decode.json).
+- [`external-wv431-mode-fast.wv`](external-wv431-mode-fast.wv): WavPack; encoder: WavPack 4.31 for DOS (ReallyRareWares: WVDOS431.ZIP), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv431-mode-fast.expected.json), [report](external-wv431-mode-fast.report.json), [decode golden](external-wv431-mode-fast.decode.json).
+- [`external-wv431-mode-high.wv`](external-wv431-mode-high.wv): WavPack; encoder: WavPack 4.31 for DOS (ReallyRareWares: WVDOS431.ZIP), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv431-mode-high.expected.json), [report](external-wv431-mode-high.report.json), [decode golden](external-wv431-mode-high.decode.json).
+
+## Files without a manifest (9)
+
+- [`built-pair-block-removed-wvc.wvc`](built-pair-block-removed-wvc.wvc): WavPack correction file; no manifest.
+- [`built-pair-block-repeated-wvc.wvc`](built-pair-block-repeated-wvc.wvc): WavPack correction file; no manifest.
+- [`built-pair-checksum-broken-wvc.wvc`](built-pair-checksum-broken-wvc.wvc): WavPack correction file; no manifest.
+- [`built-pair-cut-wvc.wvc`](built-pair-cut-wvc.wvc): WavPack correction file; no manifest.
+- [`built-pair-empty-wvc.wvc`](built-pair-empty-wvc.wvc): WavPack correction file; no manifest.
+- [`built-pair-first-block-removed-wvc.wvc`](built-pair-first-block-removed-wvc.wvc): WavPack correction file; no manifest.
+- [`built-pair-flags-differ-wvc.wvc`](built-pair-flags-differ-wvc.wvc): WavPack correction file; no manifest.
+- [`built-pair-other-stream-damaged-wvc.wvc`](built-pair-other-stream-damaged-wvc.wvc): WavPack correction file; no manifest.
+- [`built-pair-set-block-removed-wvc.wvc`](built-pair-set-block-removed-wvc.wvc): WavPack correction file; no manifest.
+
+## Other files
+
+JSON files that belong to no fixture of this folder:
+
+- [`golden-changes.json`](golden-changes.json)

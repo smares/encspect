@@ -1,0 +1,351 @@
+# Fixtures in `alac`
+
+Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. A new fixture needs a `description` in its manifest, and this file is regenerated (`python3 scripts/fixtures/make_fixture_readmes.py`).
+
+ALAC.
+
+Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_alac_fixtures.py`, `make_external_alac_fixtures.py`.
+
+- Fixtures: 107.
+- With a manifest: 105, of which without a description: 35.
+- Without a manifest: 2.
+
+Subfolders: [`sample-kit`](sample-kit/README.md).
+
+Back to the [index of the folders](../README.md).
+
+## Hand-built (70)
+
+- [`built-bit-depth-12.m4a`](built-bit-depth-12.m4a): MP4; hand-built.
+  - A cookie of 12-bit audio, which Apple's encoder does not write; the frames are written to that width and read to their end.
+  - Alongside: [manifest](built-bit-depth-12.expected.json), [report](built-bit-depth-12.report.json), [decode golden](built-bit-depth-12.decode.json), [measurements](built-bit-depth-12.measure.json).
+- [`built-channels-exceed.m4a`](built-channels-exceed.m4a): MP4; hand-built.
+  - The second packet holds a channel pair element and a single channel element, three channels, where the cookie states two.
+  - Alongside: [manifest](built-channels-exceed.expected.json), [report](built-channels-exceed.report.json), [decode golden](built-channels-exceed.decode.json), [measurements](built-channels-exceed.measure.json).
+- [`built-channels-missing.m4a`](built-channels-missing.m4a): MP4; hand-built.
+  - The second packet holds one single channel element, where the cookie states two channels.
+  - Alongside: [manifest](built-channels-missing.expected.json), [report](built-channels-missing.report.json), [decode golden](built-channels-missing.decode.json), [measurements](built-channels-missing.measure.json).
+- [`built-channels-zero.m4a`](built-channels-zero.m4a): MP4; hand-built.
+  - A cookie that states 0 channels: the stream's channels are unknown and its frames are not read.
+  - Alongside: [manifest](built-channels-zero.expected.json), [report](built-channels-zero.report.json), [decode golden](built-channels-zero.decode.json), [measurements](built-channels-zero.measure.json).
+- [`built-compatible-version.m4a`](built-compatible-version.m4a): MP4; hand-built.
+  - A cookie that states the compatible version 1, which Apple's decoder refuses.
+  - Alongside: [manifest](built-compatible-version.expected.json), [report](built-compatible-version.report.json), [decode golden](built-compatible-version.decode.json), [measurements](built-compatible-version.measure.json).
+- [`built-cookie-extra.m4a`](built-cookie-extra.m4a): MP4; hand-built.
+  - The cookie is followed by six bytes the description does not define.
+  - Alongside: [manifest](built-cookie-extra.expected.json), [report](built-cookie-extra.report.json), [decode golden](built-cookie-extra.decode.json), [measurements](built-cookie-extra.measure.json).
+- [`built-cookie-missing-mka.mka`](built-cookie-missing-mka.mka): Matroska; hand-built.
+  - A Matroska file of ALAC frames with no CodecPrivate: the frames cannot be read.
+  - Alongside: [manifest](built-cookie-missing-mka.expected.json), [report](built-cookie-missing-mka.report.json), [decode golden](built-cookie-missing-mka.decode.json).
+- [`built-cookie-too-short.m4a`](built-cookie-too-short.m4a): MP4; hand-built.
+  - The alac box holds 20 bytes, fewer than the 24 of the ALACSpecificConfig: the stream's figures are unknown and its frames are not read.
+  - Alongside: [manifest](built-cookie-too-short.expected.json), [report](built-cookie-too-short.report.json), [decode golden](built-cookie-too-short.decode.json).
+- [`built-element-invalid-shift.m4a`](built-element-invalid-shift.m4a): MP4; hand-built.
+  - The first element of the second packet states 3 bytes shifted, which the reference decoder refuses.
+  - Alongside: [manifest](built-element-invalid-shift.expected.json), [report](built-element-invalid-shift.report.json), [decode golden](built-element-invalid-shift.decode.json), [measurements](built-element-invalid-shift.measure.json).
+- [`built-element-reserved-bits.m4a`](built-element-reserved-bits.m4a): MP4; hand-built.
+  - The 12 reserved bits of the first element of the second packet hold 1, which the reference decoder refuses: the frame is not read further.
+  - Alongside: [manifest](built-element-reserved-bits.expected.json), [report](built-element-reserved-bits.report.json), [decode golden](built-element-reserved-bits.decode.json), [measurements](built-element-reserved-bits.measure.json).
+- [`built-element-samples-after-channels.m4a`](built-element-samples-after-channels.m4a): MP4; hand-built.
+  - The second packet holds the channel pair element of the cookie's two channels, then a single channel element that states 1 sample: Apple's decoder has stopped reading by then, so the frame has the pair's 4,096 samples.
+  - Alongside: [manifest](built-element-samples-after-channels.expected.json), [report](built-element-samples-after-channels.report.json), [decode golden](built-element-samples-after-channels.decode.json), [measurements](built-element-samples-after-channels.measure.json).
+- [`built-element-samples-differ.m4a`](built-element-samples-differ.m4a): MP4; hand-built.
+  - The second packet holds two single channel elements of 4,096 and 3,000 samples.
+  - Alongside: [manifest](built-element-samples-differ.expected.json), [report](built-element-samples-differ.report.json), [decode golden](built-element-samples-differ.decode.json), [measurements](built-element-samples-differ.measure.json).
+- [`built-element-unknown-after-channels.m4a`](built-element-unknown-after-channels.m4a): MP4; hand-built.
+  - The second packet holds the channel pair element of the cookie's two channels, then a coupling channel element (tag 2) and no end tag: Apple's decoder has stopped reading by then and decodes the frame.
+  - Alongside: [manifest](built-element-unknown-after-channels.expected.json), [report](built-element-unknown-after-channels.report.json), [decode golden](built-element-unknown-after-channels.decode.json), [measurements](built-element-unknown-after-channels.measure.json).
+- [`built-element-unknown-cce.m4a`](built-element-unknown-cce.m4a): MP4; hand-built.
+  - The second packet begins with a coupling channel element, tag 2, which ALAC defines no syntax for.
+  - Alongside: [manifest](built-element-unknown-cce.expected.json), [report](built-element-unknown-cce.report.json), [decode golden](built-element-unknown-cce.decode.json), [measurements](built-element-unknown-cce.measure.json).
+- [`built-element-unknown-pce.m4a`](built-element-unknown-pce.m4a): MP4; hand-built.
+  - The second packet begins with a program config element, tag 5, which ALAC defines no syntax for.
+  - Alongside: [manifest](built-element-unknown-pce.expected.json), [report](built-element-unknown-pce.report.json), [decode golden](built-element-unknown-pce.decode.json), [measurements](built-element-unknown-pce.measure.json).
+- [`built-end-missing.m4a`](built-end-missing.m4a): MP4; hand-built.
+  - The second packet ends after its channel pair element, and the fill elements that bring its length to a byte boundary, without an end tag.
+  - Alongside: [manifest](built-end-missing.expected.json), [report](built-end-missing.report.json), [decode golden](built-end-missing.decode.json), [measurements](built-end-missing.measure.json).
+- [`built-escape-shifted.m4a`](built-escape-shifted.m4a): MP4; hand-built.
+  - A 24-bit mono stream whose second element is uncompressed and states 1 byte shifted; the reference decoder reads its samples 16 bits wide.
+  - Alongside: [manifest](built-escape-shifted.expected.json), [report](built-escape-shifted.report.json), [decode golden](built-escape-shifted.decode.json), [measurements](built-escape-shifted.measure.json).
+- [`built-five-one-16.m4a`](built-five-one-16.m4a): MP4; hand-built.
+  - 5.1 audio (center, left, right, left surround, right surround, LFE) as Apple's encoder writes it: SCE, CPE, CPE and a fourth element.
+  - Alongside: [manifest](built-five-one-16.expected.json), [report](built-five-one-16.report.json), [decode golden](built-five-one-16.decode.json), [measurements](built-five-one-16.measure.json).
+- [`built-five-one-16-lfe-tag.m4a`](built-five-one-16-lfe-tag.m4a): MP4; hand-built.
+  - 5.1 audio whose sixth channel is an LFE element, tag 3, which the decoder reads as a single channel element.
+  - Alongside: [manifest](built-five-one-16-lfe-tag.expected.json), [report](built-five-one-16-lfe-tag.report.json), [decode golden](built-five-one-16-lfe-tag.decode.json), [measurements](built-five-one-16-lfe-tag.measure.json).
+- [`built-four-channels-16.m4a`](built-four-channels-16.m4a): MP4; hand-built.
+  - Four channels (center, left, right, back center): a single channel element, a channel pair element and a single channel element.
+  - Alongside: [manifest](built-four-channels-16.expected.json), [report](built-four-channels-16.report.json), [decode golden](built-four-channels-16.decode.json), [measurements](built-four-channels-16.measure.json).
+- [`built-frame-larger-than-stated.m4a`](built-frame-larger-than-stated.m4a): MP4; hand-built.
+  - A cookie that states a maximum packet size of 1,000 bytes, which the frames exceed.
+  - Alongside: [manifest](built-frame-larger-than-stated.expected.json), [report](built-frame-larger-than-stated.report.json), [decode golden](built-frame-larger-than-stated.decode.json), [measurements](built-frame-larger-than-stated.measure.json).
+- [`built-frame-length-too-large.m4a`](built-frame-length-too-large.m4a): MP4; hand-built.
+  - A cookie that states a frame length of 1,048,577, one more than 2^20; every element states its own sample count.
+  - Alongside: [manifest](built-frame-length-too-large.expected.json), [report](built-frame-length-too-large.report.json), [decode golden](built-frame-length-too-large.decode.json), [measurements](built-frame-length-too-large.measure.json).
+- [`built-frame-length-zero.m4a`](built-frame-length-zero.m4a): MP4; hand-built.
+  - A cookie that states a frame length of 0; every element states its own sample count, which is more than that, so the frames read and each is a partial frame too long.
+  - Alongside: [manifest](built-frame-length-zero.expected.json), [report](built-frame-length-zero.report.json), [decode golden](built-frame-length-zero.decode.json), [measurements](built-frame-length-zero.measure.json).
+- [`built-frame-overrun-after-channels.m4a`](built-frame-overrun-after-channels.m4a): MP4; hand-built.
+  - The second packet holds the channel pair element of the cookie's two channels, then a single channel element that the packet is cut 200 bytes short inside: Apple's decoder never reads it and decodes the frame.
+  - Alongside: [manifest](built-frame-overrun-after-channels.expected.json), [report](built-frame-overrun-after-channels.report.json), [decode golden](built-frame-overrun-after-channels.decode.json), [measurements](built-frame-overrun-after-channels.measure.json).
+- [`built-frame-overrun-header.m4a`](built-frame-overrun-header.m4a): MP4; hand-built.
+  - The second packet is cut to 5 bytes, inside its first element's header.
+  - Alongside: [manifest](built-frame-overrun-header.expected.json), [report](built-frame-overrun-header.report.json), [decode golden](built-frame-overrun-header.decode.json), [measurements](built-frame-overrun-header.measure.json).
+- [`built-frame-overrun-no-audio.m4a`](built-frame-overrun-no-audio.m4a): MP4; hand-built.
+  - The second packet holds one fill element and then ends, before any of the cookie's two channels is there.
+  - Alongside: [manifest](built-frame-overrun-no-audio.expected.json), [report](built-frame-overrun-no-audio.report.json), [decode golden](built-frame-overrun-no-audio.decode.json), [measurements](built-frame-overrun-no-audio.measure.json).
+- [`built-frame-overrun-residuals.m4a`](built-frame-overrun-residuals.m4a): MP4; hand-built.
+  - The second packet is cut 200 bytes short, inside the residuals of its first channel's successor.
+  - Alongside: [manifest](built-frame-overrun-residuals.expected.json), [report](built-frame-overrun-residuals.report.json), [decode golden](built-frame-overrun-residuals.decode.json), [measurements](built-frame-overrun-residuals.measure.json).
+- [`built-frame-underrun.m4a`](built-frame-underrun.m4a): MP4; hand-built.
+  - Nine bytes follow the end tag of the second packet.
+  - Alongside: [manifest](built-frame-underrun.expected.json), [report](built-frame-underrun.report.json), [decode golden](built-frame-underrun.decode.json), [measurements](built-frame-underrun.measure.json).
+- [`built-layout-differs.m4a`](built-layout-differs.m4a): MP4; hand-built.
+  - A cookie of two channels whose channel layout info names the six channels of 5.1.
+  - Alongside: [manifest](built-layout-differs.expected.json), [report](built-layout-differs.report.json), [decode golden](built-layout-differs.decode.json), [measurements](built-layout-differs.measure.json).
+- [`built-mka-cookie-atom.mka`](built-mka-cookie-atom.mka): Matroska; hand-built.
+  - A Matroska file whose CodecPrivate is the cookie in an alac atom of 36 bytes, the form FFmpeg keeps for an MP4 file's cookie; FFmpeg 8.0.1 reads a Matroska track's CodecPrivate as the configuration alone and refuses this one, so only alacconvert decodes it.
+  - Alongside: [manifest](built-mka-cookie-atom.expected.json), [report](built-mka-cookie-atom.report.json), [decode golden](built-mka-cookie-atom.decode.json), [measurements](built-mka-cookie-atom.measure.json).
+- [`built-mka-cookie-five-one.mka`](built-mka-cookie-five-one.mka): Matroska; hand-built.
+  - A Matroska file of 5.1 audio whose CodecPrivate holds the config and the channel layout info (48 bytes), as Apple's encoder writes it.
+  - Alongside: [manifest](built-mka-cookie-five-one.expected.json), [report](built-mka-cookie-five-one.report.json), [decode golden](built-mka-cookie-five-one.decode.json), [measurements](built-mka-cookie-five-one.measure.json).
+- [`built-mka-cookie-old-form.mka`](built-mka-cookie-old-form.mka): Matroska; hand-built.
+  - A Matroska file whose CodecPrivate is the older encoders' cookie: the format atom, the alac atom, the config and the terminator atom, 56 bytes; FFmpeg 8.0.1 refuses it, as the 36-byte form.
+  - Alongside: [manifest](built-mka-cookie-old-form.expected.json), [report](built-mka-cookie-old-form.report.json), [decode golden](built-mka-cookie-old-form.decode.json), [measurements](built-mka-cookie-old-form.measure.json).
+- [`built-mka-cookie-plain.mka`](built-mka-cookie-plain.mka): Matroska; hand-built.
+  - A Matroska file whose CodecPrivate is the 24-byte ALACSpecificConfig alone.
+  - Alongside: [manifest](built-mka-cookie-plain.expected.json), [report](built-mka-cookie-plain.report.json), [decode golden](built-mka-cookie-plain.decode.json), [measurements](built-mka-cookie-plain.measure.json).
+- [`built-mono-16.m4a`](built-mono-16.m4a): MP4; hand-built.
+  - One channel of 16-bit audio at 44,100 Hz: two whole frames and a partial one of 1,808 samples, each a single channel element with a filter of 4 coefficients.
+  - Alongside: [manifest](built-mono-16.expected.json), [report](built-mono-16.report.json), [decode golden](built-mono-16.decode.json), [measurements](built-mono-16.measure.json).
+- [`built-mono-16-silence-long-run.m4a`](built-mono-16-silence-long-run.m4a): MP4; hand-built.
+  - A single frame of 70,000 samples (the cookie's frame length) that are silent but for the first and the last: one run of zero residuals longer than 65,535, which the code splits. FFmpeg 8.0.1 decodes one sample of it other than Apple's decoder does (sample 65,551 comes out as -1, not 0), so only alacconvert decodes it back to the input.
+  - Alongside: [manifest](built-mono-16-silence-long-run.expected.json), [report](built-mono-16-silence-long-run.report.json), [decode golden](built-mono-16-silence-long-run.decode.json), [measurements](built-mono-16-silence-long-run.measure.json).
+- [`built-mono-24-escape.m4a`](built-mono-24-escape.m4a): MP4; hand-built.
+  - 24-bit mono audio with an uncompressed second frame.
+  - Alongside: [manifest](built-mono-24-escape.expected.json), [report](built-mono-24-escape.report.json), [decode golden](built-mono-24-escape.decode.json), [measurements](built-mono-24-escape.measure.json).
+- [`built-partial-frame-too-long.m4a`](built-partial-frame-too-long.m4a): MP4; hand-built.
+  - The second packet states 5,000 samples, more than the frame length of 4,096 in the cookie.
+  - Alongside: [manifest](built-partial-frame-too-long.expected.json), [report](built-partial-frame-too-long.report.json), [decode golden](built-partial-frame-too-long.decode.json), [measurements](built-partial-frame-too-long.measure.json).
+- [`built-residual-run-too-long.m4a`](built-residual-run-too-long.m4a): MP4; hand-built.
+  - The first element of the second packet states 100 samples, but its residuals code a run of 999 zeros after the first.
+  - Alongside: [manifest](built-residual-run-too-long.expected.json), [report](built-residual-run-too-long.report.json), [decode golden](built-residual-run-too-long.decode.json), [measurements](built-residual-run-too-long.measure.json).
+- [`built-sample-rate-zero.m4a`](built-sample-rate-zero.m4a): MP4; hand-built.
+  - A cookie that states a sample rate of 0 Hz; the container states 44,100.
+  - Alongside: [manifest](built-sample-rate-zero.expected.json), [report](built-sample-rate-zero.report.json), [decode golden](built-sample-rate-zero.decode.json), [measurements](built-sample-rate-zero.measure.json).
+- [`built-seven-one-16.m4a`](built-seven-one-16.m4a): MP4; hand-built.
+  - 7.1 audio (center, left center, right center, left, right, left surround, right surround, LFE): SCE, CPE, CPE, CPE and SCE.
+  - Alongside: [manifest](built-seven-one-16.expected.json), [report](built-seven-one-16.report.json), [decode golden](built-seven-one-16.decode.json), [measurements](built-seven-one-16.measure.json).
+- [`built-seven-one-24.m4a`](built-seven-one-24.m4a): MP4; hand-built.
+  - 7.1 audio at 24 bits with one byte shifted out of every sample.
+  - Alongside: [manifest](built-seven-one-24.expected.json), [report](built-seven-one-24.report.json), [decode golden](built-seven-one-24.decode.json), [measurements](built-seven-one-24.measure.json).
+- [`built-stereo-16-escape.m4a`](built-stereo-16-escape.m4a): MP4; hand-built.
+  - A channel pair whose second frame and last partial frame hold their samples uncompressed (the escape flag), between compressed frames.
+  - Alongside: [manifest](built-stereo-16-escape.expected.json), [report](built-stereo-16-escape.report.json), [decode golden](built-stereo-16-escape.decode.json), [measurements](built-stereo-16-escape.measure.json).
+- [`built-stereo-16-fill-and-data-stream.m4a`](built-stereo-16-fill-and-data-stream.m4a): MP4; hand-built.
+  - Fill and data stream elements around the audio: a fill element of 3 bytes before the channel pair element, then a data stream element of 7 bytes, an aligned one of 280 bytes (a count of 255 and 25 more) and a fill element of 20 bytes (a count of 15 and 6 more). FFmpeg 8.0.1 does not decode the element types ("Not yet implemented"), so only alacconvert does.
+  - Alongside: [manifest](built-stereo-16-fill-and-data-stream.expected.json), [report](built-stereo-16-fill-and-data-stream.report.json), [decode golden](built-stereo-16-fill-and-data-stream.decode.json), [measurements](built-stereo-16-fill-and-data-stream.measure.json).
+- [`built-stereo-16-long-filters.m4a`](built-stereo-16-long-filters.m4a): MP4; hand-built.
+  - A channel pair with filters of 16 and 12 coefficients and a history weight factor of 2 in the second channel.
+  - Alongside: [manifest](built-stereo-16-long-filters.expected.json), [report](built-stereo-16-long-filters.report.json), [decode golden](built-stereo-16-long-filters.decode.json), [measurements](built-stereo-16-long-filters.measure.json).
+- [`built-stereo-16-mix-kinds.m4a`](built-stereo-16-mix-kinds.m4a): MP4; hand-built.
+  - A channel pair whose frames state a mix resolution of 4 and mix bits 2 (left/side stereo), mix bits 3 (mid/side stereo), mix resolution 3 (a weighted mix) and mix resolution 2 (mid/side stereo).
+  - Alongside: [manifest](built-stereo-16-mix-kinds.expected.json), [report](built-stereo-16-mix-kinds.report.json), [decode golden](built-stereo-16-mix-kinds.decode.json), [measurements](built-stereo-16-mix-kinds.measure.json).
+- [`built-stereo-16-mixed.m4a`](built-stereo-16-mixed.m4a): MP4; hand-built.
+  - A channel pair of 16-bit audio with the channels mixed (mix bits 2, mix resolution 2: mid/side stereo), filters of 8 and 4 coefficients.
+  - Alongside: [manifest](built-stereo-16-mixed.expected.json), [report](built-stereo-16-mixed.report.json), [decode golden](built-stereo-16-mixed.decode.json), [measurements](built-stereo-16-mixed.measure.json).
+- [`built-stereo-16-mixed-weights.m4a`](built-stereo-16-mixed-weights.m4a): MP4; hand-built.
+  - A channel pair mixed with the weights 1/4 and 3/4 (mix bits 2, mix resolution 1), whose frames alternate with plain ones.
+  - Alongside: [manifest](built-stereo-16-mixed-weights.expected.json), [report](built-stereo-16-mixed-weights.report.json), [decode golden](built-stereo-16-mixed-weights.decode.json), [measurements](built-stereo-16-mixed-weights.measure.json).
+- [`built-stereo-16-one-sample-last-frame.m4a`](built-stereo-16-one-sample-last-frame.m4a): MP4; hand-built.
+  - 8,193 samples: the last frame holds one sample.
+  - Alongside: [manifest](built-stereo-16-one-sample-last-frame.expected.json), [report](built-stereo-16-one-sample-last-frame.report.json), [decode golden](built-stereo-16-one-sample-last-frame.decode.json), [measurements](built-stereo-16-one-sample-last-frame.measure.json).
+- [`built-stereo-16-order-0.m4a`](built-stereo-16-order-0.m4a): MP4; hand-built.
+  - A channel pair with no filter (0 coefficients), so the residuals are the samples.
+  - Alongside: [manifest](built-stereo-16-order-0.expected.json), [report](built-stereo-16-order-0.report.json), [decode golden](built-stereo-16-order-0.decode.json), [measurements](built-stereo-16-order-0.measure.json).
+- [`built-stereo-16-order-30-shift-15-ramp.m4a`](built-stereo-16-order-30-shift-15-ramp.m4a): MP4; hand-built.
+  - A channel pair of 2,048-sample frames whose filters have 30 coefficients, all 0, and a predictor shift of 15, over a steep ramp: the sign adaptation of the filter runs over every tap for every sample, the most work a sample of the decoder costs.
+  - Alongside: [manifest](built-stereo-16-order-30-shift-15-ramp.expected.json), [report](built-stereo-16-order-30-shift-15-ramp.report.json), [decode golden](built-stereo-16-order-30-shift-15-ramp.decode.json), [measurements](built-stereo-16-order-30-shift-15-ramp.measure.json).
+- [`built-stereo-16-order-31.m4a`](built-stereo-16-order-31.m4a): MP4; hand-built.
+  - A channel pair whose channels state 31 coefficients: not a filter of 31 taps but the first-order difference (dp_dec.c, numactive 31), the coefficients being read and ignored.
+  - Alongside: [manifest](built-stereo-16-order-31.expected.json), [report](built-stereo-16-order-31.report.json), [decode golden](built-stereo-16-order-31.decode.json), [measurements](built-stereo-16-order-31.measure.json).
+- [`built-stereo-16-order-31-prediction-type-1.m4a`](built-stereo-16-order-31-prediction-type-1.m4a): MP4; hand-built.
+  - A channel pair of 31 coefficients and prediction type 1: the first-order pass of the type, then the difference of order 31.
+  - Alongside: [manifest](built-stereo-16-order-31-prediction-type-1.expected.json), [report](built-stereo-16-order-31-prediction-type-1.report.json), [decode golden](built-stereo-16-order-31-prediction-type-1.decode.json), [measurements](built-stereo-16-order-31-prediction-type-1.measure.json).
+- [`built-stereo-16-orders-21-and-25.m4a`](built-stereo-16-orders-21-and-25.m4a): MP4; hand-built.
+  - A channel pair with filters of 21 and 25 coefficients, orders between those of the other fixtures and the largest the format codes.
+  - Alongside: [manifest](built-stereo-16-orders-21-and-25.expected.json), [report](built-stereo-16-orders-21-and-25.report.json), [decode golden](built-stereo-16-orders-21-and-25.decode.json), [measurements](built-stereo-16-orders-21-and-25.measure.json).
+- [`built-stereo-16-orders-30-and-28-shift-15.m4a`](built-stereo-16-orders-30-and-28-shift-15.m4a): MP4; hand-built.
+  - A channel pair with filters of 30 and 28 coefficients and a predictor shift of 15, the largest the header codes.
+  - Alongside: [manifest](built-stereo-16-orders-30-and-28-shift-15.expected.json), [report](built-stereo-16-orders-30-and-28-shift-15.report.json), [decode golden](built-stereo-16-orders-30-and-28-shift-15.decode.json), [measurements](built-stereo-16-orders-30-and-28-shift-15.measure.json).
+- [`built-stereo-16-partial-count-carried.m4a`](built-stereo-16-partial-count-carried.m4a): MP4; hand-built.
+  - One frame of 100 samples: a single channel element that states its count (the partial flag) and a second one without the flag, which keeps the 100 as the reference decoder does. FFmpeg 8.0.1 reads the second element as a whole frame, so only alacconvert decodes it.
+  - Alongside: [manifest](built-stereo-16-partial-count-carried.expected.json), [report](built-stereo-16-partial-count-carried.report.json), [decode golden](built-stereo-16-partial-count-carried.decode.json), [measurements](built-stereo-16-partial-count-carried.measure.json).
+- [`built-stereo-16-plain.m4a`](built-stereo-16-plain.m4a): MP4; hand-built.
+  - A channel pair coded as left and right (mix resolution 0) with filters of 8 and 4 coefficients.
+  - Alongside: [manifest](built-stereo-16-plain.expected.json), [report](built-stereo-16-plain.report.json), [decode golden](built-stereo-16-plain.decode.json), [measurements](built-stereo-16-plain.measure.json).
+- [`built-stereo-16-prediction-type-1.m4a`](built-stereo-16-prediction-type-1.m4a): MP4; hand-built.
+  - A channel pair whose channels state prediction type 1, the first-order pass Apple's decoder runs before the filter; FFmpeg 6.1.1 does not decode it as Apple's decoder does.
+  - Alongside: [manifest](built-stereo-16-prediction-type-1.expected.json), [report](built-stereo-16-prediction-type-1.report.json), [decode golden](built-stereo-16-prediction-type-1.decode.json), [measurements](built-stereo-16-prediction-type-1.measure.json).
+- [`built-stereo-16-short.m4a`](built-stereo-16-short.m4a): MP4; hand-built.
+  - 1,000 samples, less than a frame: the only frame is a partial one.
+  - Alongside: [manifest](built-stereo-16-short.expected.json), [report](built-stereo-16-short.report.json), [decode golden](built-stereo-16-short.decode.json), [measurements](built-stereo-16-short.measure.json).
+- [`built-stereo-16-spikes.m4a`](built-stereo-16-spikes.m4a): MP4; hand-built.
+  - Faint noise in a channel pair with a full-scale spike every 37 samples: the spikes' residuals are written with the long prefix, nine ones and then the value as it is.
+  - Alongside: [manifest](built-stereo-16-spikes.expected.json), [report](built-stereo-16-spikes.report.json), [decode golden](built-stereo-16-spikes.decode.json), [measurements](built-stereo-16-spikes.measure.json).
+- [`built-stereo-16-uncompressed-only.m4a`](built-stereo-16-uncompressed-only.m4a): MP4; hand-built.
+  - A stream of uncompressed frames only, with a cookie whose tuning parameters (pb, mb and kb) are all 0, as FFmpeg's encoder writes it at compression level 0.
+  - Alongside: [manifest](built-stereo-16-uncompressed-only.expected.json), [report](built-stereo-16-uncompressed-only.report.json), [decode golden](built-stereo-16-uncompressed-only.decode.json), [measurements](built-stereo-16-uncompressed-only.measure.json).
+- [`built-stereo-16-whole-frames.m4a`](built-stereo-16-whole-frames.m4a): MP4; hand-built.
+  - Exactly 8,192 samples: two whole frames, no partial one.
+  - Alongside: [manifest](built-stereo-16-whole-frames.expected.json), [report](built-stereo-16-whole-frames.report.json), [decode golden](built-stereo-16-whole-frames.decode.json), [measurements](built-stereo-16-whole-frames.measure.json).
+- [`built-stereo-20.m4a`](built-stereo-20.m4a): MP4; hand-built.
+  - 20-bit audio, a bit depth Apple's encoder takes; Apple's alacconvert cannot decode it, FFmpeg gives the samples left-aligned in 32 bits.
+  - Alongside: [manifest](built-stereo-20.expected.json), [report](built-stereo-20.report.json), [decode golden](built-stereo-20.decode.json), [measurements](built-stereo-20.measure.json).
+- [`built-stereo-24-escape.m4a`](built-stereo-24-escape.m4a): MP4; hand-built.
+  - 24-bit audio with an uncompressed second frame, whose samples are 24 bits each.
+  - Alongside: [manifest](built-stereo-24-escape.expected.json), [report](built-stereo-24-escape.report.json), [decode golden](built-stereo-24-escape.decode.json), [measurements](built-stereo-24-escape.measure.json).
+- [`built-stereo-24-shifted.m4a`](built-stereo-24-shifted.m4a): MP4; hand-built.
+  - 24-bit audio as Apple's encoder writes it: one byte of every sample shifted out and stored apart, mid/side mixing.
+  - Alongside: [manifest](built-stereo-24-shifted.expected.json), [report](built-stereo-24-shifted.report.json), [decode golden](built-stereo-24-shifted.decode.json), [measurements](built-stereo-24-shifted.measure.json).
+- [`built-stereo-24-unshifted.m4a`](built-stereo-24-unshifted.m4a): MP4; hand-built.
+  - 24-bit audio with no byte shifted out, which the format allows.
+  - Alongside: [manifest](built-stereo-24-unshifted.expected.json), [report](built-stereo-24-unshifted.report.json), [decode golden](built-stereo-24-unshifted.decode.json), [measurements](built-stereo-24-unshifted.measure.json).
+- [`built-stereo-32-escape.m4a`](built-stereo-32-escape.m4a): MP4; hand-built.
+  - 32-bit audio with an uncompressed second frame, whose samples are 32 bits each; FFmpeg 8.0.1 refuses it ("bps 33 is not implemented"), so only alacconvert decodes it.
+  - Alongside: [manifest](built-stereo-32-escape.expected.json), [report](built-stereo-32-escape.report.json), [decode golden](built-stereo-32-escape.decode.json), [measurements](built-stereo-32-escape.measure.json).
+- [`built-stereo-32-shifted.m4a`](built-stereo-32-shifted.m4a): MP4; hand-built.
+  - 32-bit audio as Apple's encoder writes it: two bytes of every sample shifted out.
+  - Alongside: [manifest](built-stereo-32-shifted.expected.json), [report](built-stereo-32-shifted.report.json), [decode golden](built-stereo-32-shifted.decode.json), [measurements](built-stereo-32-shifted.measure.json).
+- [`built-three-channels-16.m4a`](built-three-channels-16.m4a): MP4; hand-built.
+  - Three channels (center, left, right) as Apple's encoder writes them: a single channel element and a channel pair element, with the channel layout info in the cookie.
+  - Alongside: [manifest](built-three-channels-16.expected.json), [report](built-three-channels-16.report.json), [decode golden](built-three-channels-16.decode.json), [measurements](built-three-channels-16.measure.json).
+- [`built-tuning-kb-zero.m4a`](built-tuning-kb-zero.m4a): MP4; hand-built.
+  - A cookie whose maximum Golomb parameter (kb) is 0, which the reference code leaves undefined, over compressed frames: their first elements are not read.
+  - Alongside: [manifest](built-tuning-kb-zero.expected.json), [report](built-tuning-kb-zero.report.json), [decode golden](built-tuning-kb-zero.decode.json), [measurements](built-tuning-kb-zero.measure.json).
+- [`built-tuning-nonstandard.m4a`](built-tuning-nonstandard.m4a): MP4; hand-built.
+  - A cookie with the tuning parameters 30, 12 and 10 in place of Apple's 40, 10 and 14; the frames are coded with them and read to their end.
+  - Alongside: [manifest](built-tuning-nonstandard.expected.json), [report](built-tuning-nonstandard.report.json), [decode golden](built-tuning-nonstandard.decode.json), [measurements](built-tuning-nonstandard.measure.json).
+
+## Written by an encoder (35)
+
+- [`apple-alac-m4a-st44q16.m4a`](apple-alac-m4a-st44q16.m4a): MP4; encoder: afconvert (Apple AudioToolbox).
+  - No description yet.
+  - Alongside: [manifest](apple-alac-m4a-st44q16.expected.json), [report](apple-alac-m4a-st44q16.report.json), [decode golden](apple-alac-m4a-st44q16.decode.json), [measurements](apple-alac-m4a-st44q16.measure.json), [provenance](apple-alac-m4a-st44q16.provenance.json).
+- [`apple-alac-m4a-st44q24.m4a`](apple-alac-m4a-st44q24.m4a): MP4; encoder: afconvert (Apple AudioToolbox).
+  - No description yet.
+  - Alongside: [manifest](apple-alac-m4a-st44q24.expected.json), [report](apple-alac-m4a-st44q24.report.json), [decode golden](apple-alac-m4a-st44q24.decode.json), [measurements](apple-alac-m4a-st44q24.measure.json), [provenance](apple-alac-m4a-st44q24.provenance.json).
+- [`external-alacconvert-16-3ch.m4a`](external-alacconvert-16-3ch.m4a): MP4; encoder: alacconvert (Apple's ALAC reference implementation, commit c38887c5c5e64a4b31108733bd79ca9b2496d987, built by alac_tool.py), CAF copied into MP4 by MP4Box - GPAC version 2.2.1-rev2.2.1+dfsg1-3.1build2.
+  - No description yet.
+  - Alongside: [manifest](external-alacconvert-16-3ch.expected.json), [report](external-alacconvert-16-3ch.report.json), [decode golden](external-alacconvert-16-3ch.decode.json), [measurements](external-alacconvert-16-3ch.measure.json).
+- [`external-alacconvert-16-6ch.m4a`](external-alacconvert-16-6ch.m4a): MP4; encoder: alacconvert (Apple's ALAC reference implementation, commit c38887c5c5e64a4b31108733bd79ca9b2496d987, built by alac_tool.py), CAF copied into MP4 by MP4Box - GPAC version 2.2.1-rev2.2.1+dfsg1-3.1build2.
+  - No description yet.
+  - Alongside: [manifest](external-alacconvert-16-6ch.expected.json), [report](external-alacconvert-16-6ch.report.json), [decode golden](external-alacconvert-16-6ch.decode.json), [measurements](external-alacconvert-16-6ch.measure.json).
+- [`external-alacconvert-16-8ch.m4a`](external-alacconvert-16-8ch.m4a): MP4; encoder: alacconvert (Apple's ALAC reference implementation, commit c38887c5c5e64a4b31108733bd79ca9b2496d987, built by alac_tool.py), CAF copied into MP4 by MP4Box - GPAC version 2.2.1-rev2.2.1+dfsg1-3.1build2.
+  - No description yet.
+  - Alongside: [manifest](external-alacconvert-16-8ch.expected.json), [report](external-alacconvert-16-8ch.report.json), [decode golden](external-alacconvert-16-8ch.decode.json), [measurements](external-alacconvert-16-8ch.measure.json).
+- [`external-alacconvert-16-loud-noise.m4a`](external-alacconvert-16-loud-noise.m4a): MP4; encoder: alacconvert (Apple's ALAC reference implementation, commit c38887c5c5e64a4b31108733bd79ca9b2496d987, built by alac_tool.py), CAF copied into MP4 by MP4Box - GPAC version 2.2.1-rev2.2.1+dfsg1-3.1build2.
+  - No description yet.
+  - Alongside: [manifest](external-alacconvert-16-loud-noise.expected.json), [report](external-alacconvert-16-loud-noise.report.json), [decode golden](external-alacconvert-16-loud-noise.decode.json), [measurements](external-alacconvert-16-loud-noise.measure.json).
+- [`external-alacconvert-16-mono.m4a`](external-alacconvert-16-mono.m4a): MP4; encoder: alacconvert (Apple's ALAC reference implementation, commit c38887c5c5e64a4b31108733bd79ca9b2496d987, built by alac_tool.py), CAF copied into MP4 by MP4Box - GPAC version 2.2.1-rev2.2.1+dfsg1-3.1build2.
+  - No description yet.
+  - Alongside: [manifest](external-alacconvert-16-mono.expected.json), [report](external-alacconvert-16-mono.report.json), [decode golden](external-alacconvert-16-mono.decode.json), [measurements](external-alacconvert-16-mono.measure.json).
+- [`external-alacconvert-16-silent.m4a`](external-alacconvert-16-silent.m4a): MP4; encoder: alacconvert (Apple's ALAC reference implementation, commit c38887c5c5e64a4b31108733bd79ca9b2496d987, built by alac_tool.py), CAF copied into MP4 by MP4Box - GPAC version 2.2.1-rev2.2.1+dfsg1-3.1build2.
+  - No description yet.
+  - Alongside: [manifest](external-alacconvert-16-silent.expected.json), [report](external-alacconvert-16-silent.report.json), [decode golden](external-alacconvert-16-silent.decode.json), [measurements](external-alacconvert-16-silent.measure.json).
+- [`external-alacconvert-16-stereo.m4a`](external-alacconvert-16-stereo.m4a): MP4; encoder: alacconvert (Apple's ALAC reference implementation, commit c38887c5c5e64a4b31108733bd79ca9b2496d987, built by alac_tool.py), CAF copied into MP4 by MP4Box - GPAC version 2.2.1-rev2.2.1+dfsg1-3.1build2.
+  - No description yet.
+  - Alongside: [manifest](external-alacconvert-16-stereo.expected.json), [report](external-alacconvert-16-stereo.report.json), [decode golden](external-alacconvert-16-stereo.decode.json), [measurements](external-alacconvert-16-stereo.measure.json).
+- [`external-alacconvert-16-stereo-last-frame-one-sample.m4a`](external-alacconvert-16-stereo-last-frame-one-sample.m4a): MP4; encoder: alacconvert (Apple's ALAC reference implementation, commit c38887c5c5e64a4b31108733bd79ca9b2496d987, built by alac_tool.py), CAF copied into MP4 by MP4Box - GPAC version 2.2.1-rev2.2.1+dfsg1-3.1build2.
+  - No description yet.
+  - Alongside: [manifest](external-alacconvert-16-stereo-last-frame-one-sample.expected.json), [report](external-alacconvert-16-stereo-last-frame-one-sample.report.json), [decode golden](external-alacconvert-16-stereo-last-frame-one-sample.decode.json), [measurements](external-alacconvert-16-stereo-last-frame-one-sample.measure.json).
+- [`external-alacconvert-24-stereo.m4a`](external-alacconvert-24-stereo.m4a): MP4; encoder: alacconvert (Apple's ALAC reference implementation, commit c38887c5c5e64a4b31108733bd79ca9b2496d987, built by alac_tool.py), CAF copied into MP4 by MP4Box - GPAC version 2.2.1-rev2.2.1+dfsg1-3.1build2.
+  - No description yet.
+  - Alongside: [manifest](external-alacconvert-24-stereo.expected.json), [report](external-alacconvert-24-stereo.report.json), [decode golden](external-alacconvert-24-stereo.decode.json), [measurements](external-alacconvert-24-stereo.measure.json).
+- [`external-alacconvert-24-stereo-lossywav.m4a`](external-alacconvert-24-stereo-lossywav.m4a): MP4; encoder: alacconvert (Apple's ALAC reference implementation, commit c38887c5c5e64a4b31108733bd79ca9b2496d987, built by alac_tool.py), CAF copied into MP4 by MP4Box - GPAC version 2.2.1-rev2.2.1+dfsg1-3.1build2.
+  - No description yet.
+  - Alongside: [manifest](external-alacconvert-24-stereo-lossywav.expected.json), [report](external-alacconvert-24-stereo-lossywav.report.json), [decode golden](external-alacconvert-24-stereo-lossywav.decode.json), [measurements](external-alacconvert-24-stereo-lossywav.measure.json).
+- [`external-alacconvert-32-stereo.m4a`](external-alacconvert-32-stereo.m4a): MP4; encoder: alacconvert (Apple's ALAC reference implementation, commit c38887c5c5e64a4b31108733bd79ca9b2496d987, built by alac_tool.py), CAF copied into MP4 by MP4Box - GPAC version 2.2.1-rev2.2.1+dfsg1-3.1build2.
+  - No description yet.
+  - Alongside: [manifest](external-alacconvert-32-stereo.expected.json), [report](external-alacconvert-32-stereo.report.json), [decode golden](external-alacconvert-32-stereo.decode.json), [measurements](external-alacconvert-32-stereo.measure.json).
+- [`external-ffmpeg-16-4ch.m4a`](external-ffmpeg-16-4ch.m4a): MP4; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-16-4ch.expected.json), [report](external-ffmpeg-16-4ch.report.json), [decode golden](external-ffmpeg-16-4ch.decode.json), [measurements](external-ffmpeg-16-4ch.measure.json).
+- [`external-ffmpeg-16-5ch.m4a`](external-ffmpeg-16-5ch.m4a): MP4; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-16-5ch.expected.json), [report](external-ffmpeg-16-5ch.report.json), [decode golden](external-ffmpeg-16-5ch.decode.json), [measurements](external-ffmpeg-16-5ch.measure.json).
+- [`external-ffmpeg-16-6ch.m4a`](external-ffmpeg-16-6ch.m4a): MP4; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-16-6ch.expected.json), [report](external-ffmpeg-16-6ch.report.json), [decode golden](external-ffmpeg-16-6ch.decode.json), [measurements](external-ffmpeg-16-6ch.measure.json).
+- [`external-ffmpeg-16-7ch.m4a`](external-ffmpeg-16-7ch.m4a): MP4; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-16-7ch.expected.json), [report](external-ffmpeg-16-7ch.report.json), [decode golden](external-ffmpeg-16-7ch.decode.json), [measurements](external-ffmpeg-16-7ch.measure.json).
+- [`external-ffmpeg-16-loud-noise.m4a`](external-ffmpeg-16-loud-noise.m4a): MP4; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-16-loud-noise.expected.json), [report](external-ffmpeg-16-loud-noise.report.json), [decode golden](external-ffmpeg-16-loud-noise.decode.json), [measurements](external-ffmpeg-16-loud-noise.measure.json).
+- [`external-ffmpeg-16-mono.m4a`](external-ffmpeg-16-mono.m4a): MP4; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-16-mono.expected.json), [report](external-ffmpeg-16-mono.report.json), [decode golden](external-ffmpeg-16-mono.decode.json), [measurements](external-ffmpeg-16-mono.measure.json).
+- [`external-ffmpeg-16-silent.m4a`](external-ffmpeg-16-silent.m4a): MP4; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-16-silent.expected.json), [report](external-ffmpeg-16-silent.report.json), [decode golden](external-ffmpeg-16-silent.decode.json), [measurements](external-ffmpeg-16-silent.measure.json).
+- [`external-ffmpeg-16-stereo.m4a`](external-ffmpeg-16-stereo.m4a): MP4; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-16-stereo.expected.json), [report](external-ffmpeg-16-stereo.report.json), [decode golden](external-ffmpeg-16-stereo.decode.json), [measurements](external-ffmpeg-16-stereo.measure.json).
+- [`external-ffmpeg-16-stereo-escape-frames.m4a`](external-ffmpeg-16-stereo-escape-frames.m4a): MP4; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-16-stereo-escape-frames.expected.json), [report](external-ffmpeg-16-stereo-escape-frames.report.json), [decode golden](external-ffmpeg-16-stereo-escape-frames.decode.json), [measurements](external-ffmpeg-16-stereo-escape-frames.measure.json).
+- [`external-ffmpeg-16-stereo-last-frame-one-sample.m4a`](external-ffmpeg-16-stereo-last-frame-one-sample.m4a): MP4; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-16-stereo-last-frame-one-sample.expected.json), [report](external-ffmpeg-16-stereo-last-frame-one-sample.report.json), [decode golden](external-ffmpeg-16-stereo-last-frame-one-sample.decode.json), [measurements](external-ffmpeg-16-stereo-last-frame-one-sample.measure.json).
+- [`external-ffmpeg-16-stereo-level-0.m4a`](external-ffmpeg-16-stereo-level-0.m4a): MP4; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-16-stereo-level-0.expected.json), [report](external-ffmpeg-16-stereo-level-0.report.json), [decode golden](external-ffmpeg-16-stereo-level-0.decode.json), [measurements](external-ffmpeg-16-stereo-level-0.measure.json).
+- [`external-ffmpeg-16-stereo-level-1.m4a`](external-ffmpeg-16-stereo-level-1.m4a): MP4; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-16-stereo-level-1.expected.json), [report](external-ffmpeg-16-stereo-level-1.report.json), [decode golden](external-ffmpeg-16-stereo-level-1.decode.json), [measurements](external-ffmpeg-16-stereo-level-1.measure.json).
+- [`external-ffmpeg-16-stereo-one-frame.m4a`](external-ffmpeg-16-stereo-one-frame.m4a): MP4; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-16-stereo-one-frame.expected.json), [report](external-ffmpeg-16-stereo-one-frame.report.json), [decode golden](external-ffmpeg-16-stereo-one-frame.decode.json), [measurements](external-ffmpeg-16-stereo-one-frame.measure.json).
+- [`external-ffmpeg-16-stereo-order-20.m4a`](external-ffmpeg-16-stereo-order-20.m4a): MP4; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-16-stereo-order-20.expected.json), [report](external-ffmpeg-16-stereo-order-20.report.json), [decode golden](external-ffmpeg-16-stereo-order-20.decode.json), [measurements](external-ffmpeg-16-stereo-order-20.measure.json).
+- [`external-ffmpeg-16-stereo-whole-frames.m4a`](external-ffmpeg-16-stereo-whole-frames.m4a): MP4; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-16-stereo-whole-frames.expected.json), [report](external-ffmpeg-16-stereo-whole-frames.report.json), [decode golden](external-ffmpeg-16-stereo-whole-frames.decode.json), [measurements](external-ffmpeg-16-stereo-whole-frames.measure.json).
+- [`external-ffmpeg-24-6ch.m4a`](external-ffmpeg-24-6ch.m4a): MP4; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-24-6ch.expected.json), [report](external-ffmpeg-24-6ch.report.json), [decode golden](external-ffmpeg-24-6ch.decode.json), [measurements](external-ffmpeg-24-6ch.measure.json).
+- [`external-ffmpeg-24-mono.m4a`](external-ffmpeg-24-mono.m4a): MP4; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-24-mono.expected.json), [report](external-ffmpeg-24-mono.report.json), [decode golden](external-ffmpeg-24-mono.decode.json), [measurements](external-ffmpeg-24-mono.measure.json).
+- [`external-ffmpeg-24-stereo.m4a`](external-ffmpeg-24-stereo.m4a): MP4; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-24-stereo.expected.json), [report](external-ffmpeg-24-stereo.report.json), [decode golden](external-ffmpeg-24-stereo.decode.json), [measurements](external-ffmpeg-24-stereo.measure.json).
+- [`external-mkvmerge-16-6ch.mka`](external-mkvmerge-16-6ch.mka): Matroska; encoder: mkvmerge v82.0 ('I'm The President') 64-bit (mkvtoolnix package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-mkvmerge-16-6ch.expected.json), [report](external-mkvmerge-16-6ch.report.json), [decode golden](external-mkvmerge-16-6ch.decode.json), [measurements](external-mkvmerge-16-6ch.measure.json).
+- [`external-mkvmerge-16-stereo.mka`](external-mkvmerge-16-stereo.mka): Matroska; encoder: mkvmerge v82.0 ('I'm The President') 64-bit (mkvtoolnix package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-mkvmerge-16-stereo.expected.json), [report](external-mkvmerge-16-stereo.report.json), [decode golden](external-mkvmerge-16-stereo.decode.json), [measurements](external-mkvmerge-16-stereo.measure.json).
+- [`external-mkvmerge-16-stereo-btrt-in-cookie.mka`](external-mkvmerge-16-stereo-btrt-in-cookie.mka): Matroska; encoder: mkvmerge v82.0 ('I'm The President') 64-bit (mkvtoolnix package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-mkvmerge-16-stereo-btrt-in-cookie.expected.json), [report](external-mkvmerge-16-stereo-btrt-in-cookie.report.json), [decode golden](external-mkvmerge-16-stereo-btrt-in-cookie.decode.json), [measurements](external-mkvmerge-16-stereo-btrt-in-cookie.measure.json).
+- [`external-mkvmerge-24-stereo.mka`](external-mkvmerge-24-stereo.mka): Matroska; encoder: mkvmerge v82.0 ('I'm The President') 64-bit (mkvtoolnix package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-mkvmerge-24-stereo.expected.json), [report](external-mkvmerge-24-stereo.report.json), [decode golden](external-mkvmerge-24-stereo.decode.json), [measurements](external-mkvmerge-24-stereo.measure.json).
+
+## Files without a manifest (2)
+
+- [`apple-alac-caf-st44q16.caf`](apple-alac-caf-st44q16.caf): CAF; encoder: afconvert (Apple AudioToolbox).
+  - afconvert -v -f caff -d alac pcm/st44q16.wav encoded/alac-caf-st44q16.caf on 0.5 s of the quiet signal of wma_signals.py.
+  - Alongside: [provenance](apple-alac-caf-st44q16.provenance.json).
+- [`apple-alac-caf-st44q24.caf`](apple-alac-caf-st44q24.caf): CAF; encoder: afconvert (Apple AudioToolbox).
+  - afconvert -v -f caff -d alac pcm/st44q24.wav encoded/alac-caf-st44q24.caf on 0.5 s of the quiet signal of wma_signals.py.
+  - Alongside: [provenance](apple-alac-caf-st44q24.provenance.json).
+
+## Other files
+
+JSON files that belong to no fixture of this folder:
+
+- [`golden-changes.json`](golden-changes.json)

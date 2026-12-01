@@ -104,7 +104,7 @@ public class DtsHdTests
         int checkedFiles = 0;
         foreach (string path in Directory.EnumerateFiles(Fixtures.FixtureDirectory, "*", SearchOption.AllDirectories))
         {
-            if (path.EndsWith(".json", StringComparison.Ordinal) || path.EndsWith(".dtshd", StringComparison.Ordinal))
+            if (path.EndsWith(".json", StringComparison.Ordinal) || Path.GetFileName(path) == "README.md" || path.EndsWith(".dtshd", StringComparison.Ordinal))
             {
                 continue;
             }

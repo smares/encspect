@@ -1,0 +1,192 @@
+# Fixtures in `mpeg-audio/vbr`
+
+Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. A new fixture needs a `description` in its manifest, and this file is regenerated (`python3 scripts/fixtures/make_fixture_readmes.py`).
+
+MPEG audio.
+
+Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_vbr_fixtures.py`.
+
+- Fixtures: 58.
+- With a manifest: 58, of which without a description: 0.
+- Without a manifest: 0.
+
+Parent folder: [`mpeg-audio`](../README.md).
+
+Back to the [index of the folders](../../README.md).
+
+## Origin not recorded (58)
+
+- [`info-junk-after.mp3`](info-junk-after.mp3): MPEG audio; origin not recorded.
+  - An Info header frame, 100 bytes that are not audio, then CBR audio frames.
+  - Alongside: [manifest](info-junk-after.expected.json), [report](info-junk-after.report.json), [decode golden](info-junk-after.decode.json).
+- [`lame-after-gap.mp3`](lame-after-gap.mp3): MPEG audio; origin not recorded.
+  - Two LAME files joined with 300 bytes of junk between them: the second Info frame follows a gap, but players that resync play it as silence all the same, so it is in the middle of the stream.
+  - Alongside: [manifest](lame-after-gap.expected.json), [report](lame-after-gap.report.json), [decode golden](lame-after-gap.decode.json).
+- [`lame-after-joined-frames.mp3`](lame-after-joined-frames.mp3): MPEG audio; origin not recorded.
+  - Six frames at 48 kHz without a header, then a LAME file at 44.1 kHz, as when files are joined: the LAME tag describes only the five frames after it, so it does not name the region's encoder with its own confidence, and its gapless figures say which frames they cover.
+  - Alongside: [manifest](lame-after-joined-frames.expected.json), [report](lame-after-joined-frames.report.json), [decode golden](lame-after-joined-frames.decode.json).
+- [`lame-before-joined-frames.mp3`](lame-before-joined-frames.mp3): MPEG audio; origin not recorded.
+  - A LAME file at 44.1 kHz, then six frames at 48 kHz without a header: the LAME tag describes only the first five audio frames, so it names the region's encoder with medium confidence, and its gapless figures say which frames they cover.
+  - Alongside: [manifest](lame-before-joined-frames.expected.json), [report](lame-before-joined-frames.report.json), [decode golden](lame-before-joined-frames.decode.json).
+- [`lame-every-field.mp3`](lame-every-field.mp3): MPEG audio; origin not recorded.
+  - An Info header and a LAME tag with every field set to a distinctive value: revision 1, lowpass 16 kHz, peak 0.5, radio and audiophile ReplayGain, all four encoding flags but one, delay and padding, noise shaping 2, unwise settings, 48 kHz source, MP3 gain -3 dB, DPL2 surround and the Standard preset. "LAME3.99r" is a release of 3.99 with a patch level the tag has no room for.
+  - Alongside: [manifest](lame-every-field.expected.json), [report](lame-every-field.report.json), [decode golden](lame-every-field.decode.json).
+- [`lame-ffmpeg-crc.mp3`](lame-ffmpeg-crc.mp3): MPEG audio; origin not recorded.
+  - An Info header and LAME tag 21 bytes into an MPEG-1 mono frame whose tag CRC covers the frame's first 190 bytes with the CRC field zero, as ffmpeg 6.1 writes it, instead of the 175 bytes before the CRC.
+  - Alongside: [manifest](lame-ffmpeg-crc.expected.json), [report](lame-ffmpeg-crc.report.json), [decode golden](lame-ffmpeg-crc.decode.json).
+- [`lame-joined-other-version.mp3`](lame-joined-other-version.mp3): MPEG audio; origin not recorded.
+  - Two LAME files joined, the second with a LAME 3.99 tag: the region holds frames of two encoders, so the first tag names its encoder with medium confidence.
+  - Alongside: [manifest](lame-joined-other-version.expected.json), [report](lame-joined-other-version.report.json), [decode golden](lame-joined-other-version.decode.json).
+- [`lame-mid-stream.mp3`](lame-mid-stream.mp3): MPEG audio; origin not recorded.
+  - Two LAME files concatenated without tags: the second Info frame sits in the middle of the stream, where decoders that only look at the first frame play it as a frame of silence.
+  - Alongside: [manifest](lame-mid-stream.expected.json), [report](lame-mid-stream.report.json), [decode golden](lame-mid-stream.decode.json).
+- [`lame-mid-stream-junk-after.mp3`](lame-mid-stream-junk-after.mp3): MPEG audio; origin not recorded.
+  - Five frames, then an Info frame with a LAME tag in the middle of the stream, 100 bytes of junk and five more frames: the exception for junk after a header frame is for the one that starts the audio, so this is lost sync, and the music CRC, which covers the junk, does not hold.
+  - Alongside: [manifest](lame-mid-stream-junk-after.expected.json), [report](lame-mid-stream-junk-after.report.json), [decode golden](lame-mid-stream-junk-after.decode.json).
+- [`lame-mpeg2-mono.mp3`](lame-mpeg2-mono.mp3): MPEG audio; origin not recorded.
+  - MPEG-2 Layer III mono, 24000 Hz: Xing 13 bytes into the frame.
+  - Alongside: [manifest](lame-mpeg2-mono.expected.json), [report](lame-mpeg2-mono.report.json), [decode golden](lame-mpeg2-mono.decode.json).
+- [`lame-mpeg25-stereo.mp3`](lame-mpeg25-stereo.mp3): MPEG audio; origin not recorded.
+  - MPEG-2.5 Layer III joint stereo, 11025 Hz: Xing 21 bytes into the frame.
+  - Alongside: [manifest](lame-mpeg25-stereo.expected.json), [report](lame-mpeg25-stereo.report.json), [decode golden](lame-mpeg25-stereo.decode.json).
+- [`lame-music-crc-mismatch.mp3`](lame-music-crc-mismatch.mp3): MPEG audio; origin not recorded.
+  - A LAME tag whose music CRC does not match the frames after it, as after MP3Gain or any other edit of the audio data.
+  - Alongside: [manifest](lame-music-crc-mismatch.expected.json), [report](lame-music-crc-mismatch.report.json), [decode golden](lame-music-crc-mismatch.decode.json).
+- [`lame-music-length-long.mp3`](lame-music-length-long.mp3): MPEG audio; origin not recorded.
+  - A LAME tag whose music length runs 1000 bytes past the end of the file, though the stream holds every frame and byte its Info header counts: the length is wrong, and the music CRC is not verified.
+  - Alongside: [manifest](lame-music-length-long.expected.json), [report](lame-music-length-long.report.json), [decode golden](lame-music-length-long.decode.json).
+- [`lame-music-length-not-set.mp3`](lame-music-length-not-set.mp3): MPEG audio; origin not recorded.
+  - A LAME tag whose music length is 0, which the Mp3 Info Tag specification defines as not set: no warning, and the music CRC is not verified.
+  - Alongside: [manifest](lame-music-length-not-set.expected.json), [report](lame-music-length-not-set.report.json), [decode golden](lame-music-length-not-set.decode.json).
+- [`lame-music-length-short.mp3`](lame-music-length-short.mp3): MPEG audio; origin not recorded.
+  - A LAME tag whose music length is 100 bytes, shorter than its own frame: the music CRC is not verified.
+  - Alongside: [manifest](lame-music-length-short.expected.json), [report](lame-music-length-short.report.json), [decode golden](lame-music-length-short.decode.json).
+- [`lame-old-gain-reference.mp3`](lame-old-gain-reference.mp3): MPEG audio; origin not recorded.
+  - A LAME 3.94 tag with ReplayGain it determined itself: before 3.95, LAME computed it against 83 dB instead of 89 dB, so the gain reads 6 dB lower than a later version's, which the report says. The audiophile gain, set by the user, is shown as stored.
+  - Alongside: [manifest](lame-old-gain-reference.expected.json), [report](lame-old-gain-reference.report.json), [decode golden](lame-old-gain-reference.decode.json).
+- [`lame-old-string.mp3`](lame-old-string.mp3): MPEG audio; origin not recorded.
+  - A Xing header followed by "LAME3.88 (beta)": LAME before 3.90 wrote only its version string, so there are no LAME tag fields or CRC to read.
+  - Alongside: [manifest](lame-old-string.expected.json), [report](lame-old-string.report.json), [decode golden](lame-old-string.decode.json).
+- [`lame-protected.mp3`](lame-protected.mp3): MPEG audio; origin not recorded.
+  - A CRC-protected stream: LAME writes Info 36 bytes into the frame, as without a CRC, so its first two bytes are the last two of the side information the frame CRC covers.
+  - Alongside: [manifest](lame-protected.expected.json), [report](lame-protected.report.json), [decode golden](lame-protected.decode.json).
+- [`lame-signature.mp3`](lame-signature.mp3): MPEG audio; origin not recorded.
+  - No VBR header, but every frame's ancillary data starts with "LAME3.99r" on a byte boundary, as LAME pads unused bits; the 3.99 release whose patch level that does not say.
+  - Alongside: [manifest](lame-signature.expected.json), [report](lame-signature.report.json), [decode golden](lame-signature.decode.json).
+- [`lame-signature-across-frames.mp3`](lame-signature-across-frames.mp3): MPEG audio; origin not recorded.
+  - No VBR header; the first frame's ancillary data ends with "LAM" and the second frame, which has no main data, starts with "E3.100", so the signature only shows where the ancillary data is read across the frame boundary.
+  - Alongside: [manifest](lame-signature-across-frames.expected.json), [report](lame-signature-across-frames.report.json), [decode golden](lame-signature-across-frames.decode.json).
+- [`lame-signature-cut.mp3`](lame-signature-cut.mp3): MPEG audio; origin not recorded.
+  - No VBR header; only the last frame's ancillary data holds LAME's version, and it ends with the data after "LAME3.10", where LAME ran out of bits: the version may be cut short, so only LAME is named.
+  - Alongside: [manifest](lame-signature-cut.expected.json), [report](lame-signature-cut.report.json), [decode golden](lame-signature-cut.decode.json).
+- [`lame-signature-tsse.mp3`](lame-signature-tsse.mp3): MPEG audio; origin not recorded.
+  - LAME's version in ancillary data and in an ID3v2.3 TSSE frame, as LAME writes it with tags: the frames and the tag agree, which together make medium confidence.
+  - Alongside: [manifest](lame-signature-tsse.expected.json), [report](lame-signature-tsse.report.json), [decode golden](lame-signature-tsse.decode.json).
+- [`lame-signature-tsse-flame.mp3`](lame-signature-tsse-flame.mp3): MPEG audio; origin not recorded.
+  - LAME's version in ancillary data and an ID3v2.3 TSSE frame naming "Flame 2.5": a name that only contains "lame" does not name LAME, so the claim does not raise the confidence and is reported as naming another encoder.
+  - Alongside: [manifest](lame-signature-tsse-flame.expected.json), [report](lame-signature-tsse-flame.report.json), [decode golden](lame-signature-tsse-flame.decode.json).
+- [`lame-signature-unaligned.mp3`](lame-signature-unaligned.mp3): MPEG audio; origin not recorded.
+  - No VBR header; each granule codes three bits, so the ancillary data and the "LAME3.100" in it start 4 bits into a byte, where a byte-aligned search does not find it.
+  - Alongside: [manifest](lame-signature-unaligned.expected.json), [report](lame-signature-unaligned.report.json), [decode golden](lame-signature-unaligned.decode.json).
+- [`lame-tag-crc-mismatch.mp3`](lame-tag-crc-mismatch.mp3): MPEG audio; origin not recorded.
+  - A LAME tag whose CRC does not match the bytes before it, so the tag may be damaged; ffmpeg then ignores its encoder string and ReplayGain.
+  - Alongside: [manifest](lame-tag-crc-mismatch.expected.json), [report](lame-tag-crc-mismatch.report.json), [decode golden](lame-tag-crc-mismatch.decode.json).
+- [`lame-tag-lavf-alone.mp3`](lame-tag-lavf-alone.mp3): MPEG audio; origin not recorded.
+  - An Info header and a LAME tag with ffmpeg's "Lavf" before frames that show no encoder's habits: a remux names no encoder, and nothing else does.
+  - Alongside: [manifest](lame-tag-lavf-alone.expected.json), [report](lame-tag-lavf-alone.report.json), [decode golden](lame-tag-lavf-alone.decode.json).
+- [`lame-tag-lavf-remux.mp3`](lame-tag-lavf-remux.mp3): MPEG audio; origin not recorded.
+  - An Info header and a LAME tag with ffmpeg's "Lavf", as ffmpeg -c copy writes them for a stream whose encoder it does not know, before 24 frames that show Xing's habits: a remux names no encoder, so the frames do, with low confidence and the tag as support.
+  - Alongside: [manifest](lame-tag-lavf-remux.expected.json), [report](lame-tag-lavf-remux.report.json), [decode golden](lame-tag-lavf-remux.decode.json).
+- [`lame-tag-text.mp3`](lame-tag-text.mp3): MPEG audio; origin not recorded.
+  - An Info header followed by other text where a LAME tag would start: only "LAME", "L" with a version and ffmpeg's "Lavc" and "Lavf" start one, as mp3guessenc and ffmpeg read it, so the text is no tag, names no encoder and gives no gapless figures.
+  - Alongside: [manifest](lame-tag-text.expected.json), [report](lame-tag-text.report.json), [decode golden](lame-tag-text.decode.json).
+- [`lame-truncated-last-frame.mp3`](lame-truncated-last-frame.mp3): MPEG audio; origin not recorded.
+  - A LAME stream whose file ends 100 bytes into the last of the eight frames its Info header counts. The frame was written whole, so the frame count and the gapless sample count include it; bytes are missing, so the byte count does not match and the music CRC is not verified.
+  - Alongside: [manifest](lame-truncated-last-frame.expected.json), [report](lame-truncated-last-frame.report.json), [decode golden](lame-truncated-last-frame.decode.json).
+- [`lame-truncated-music.mp3`](lame-truncated-music.mp3): MPEG audio; origin not recorded.
+  - A LAME tag for ten frames, of which the file holds six, so the music CRC cannot be verified.
+  - Alongside: [manifest](lame-truncated-music.expected.json), [report](lame-truncated-music.report.json), [decode golden](lame-truncated-music.decode.json).
+- [`lame-tsse-differs.mp3`](lame-tsse-differs.mp3): MPEG audio; origin not recorded.
+  - An ID3v2.3 TSSE frame that names BladeEnc before a stream whose LAME tag names LAME, as after re-encoding with tags kept: the LAME tag decides, the claim is reported.
+  - Alongside: [manifest](lame-tsse-differs.expected.json), [report](lame-tsse-differs.report.json), [decode golden](lame-tsse-differs.decode.json).
+- [`lame-vbr-mono.mp3`](lame-vbr-mono.mp3): MPEG audio; origin not recorded.
+  - MPEG-1 Layer III mono, 44100 Hz: Xing 21 bytes into the frame, so the LAME tag CRC covers the first 175 bytes, not 190.
+  - Alongside: [manifest](lame-vbr-mono.expected.json), [report](lame-vbr-mono.report.json), [decode golden](lame-vbr-mono.decode.json).
+- [`lame-version-differs.mp3`](lame-version-differs.mp3): MPEG audio; origin not recorded.
+  - A LAME tag with "LAME3.99r" before frames whose ancillary data holds "LAME3.98 (beta 8)": the tag and the frames name different versions, so the tag's is shown and the report says so.
+  - Alongside: [manifest](lame-version-differs.expected.json), [report](lame-version-differs.report.json), [decode golden](lame-version-differs.decode.json).
+- [`lame-version-tag-and-ancillary.mp3`](lame-version-tag-and-ancillary.mp3): MPEG audio; origin not recorded.
+  - A LAME tag with "LAME3.98b" before frames whose ancillary data holds "LAME3.98 (beta 8)", as LAME 3.98 beta 8 writes both: they agree, and the ancillary data says which beta.
+  - Alongside: [manifest](lame-version-tag-and-ancillary.expected.json), [report](lame-version-tag-and-ancillary.report.json), [decode golden](lame-version-tag-and-ancillary.decode.json).
+- [`main-data-before-header-frame.mp3`](main-data-before-header-frame.mp3): MPEG audio; origin not recorded.
+  - An Info frame with a LAME tag before frames whose first main_data_begin is 450, more than the Info frame's 381 bytes: the main data begins before the stream, which was cut.
+  - Alongside: [manifest](main-data-before-header-frame.expected.json), [report](main-data-before-header-frame.report.json), [decode golden](main-data-before-header-frame.decode.json).
+- [`main-data-in-header-frame.mp3`](main-data-in-header-frame.mp3): MPEG audio; origin not recorded.
+  - An Info frame with a LAME tag before frames whose first main_data_begin is 200, as ffmpeg -ss -c copy writes a cut: its main data begins in the Info frame's unused bytes. minimp3 decodes it from them, mpg123 and ffmpeg skip the Info frame, so the frame is decoded with data missing.
+  - Alongside: [manifest](main-data-in-header-frame.expected.json), [report](main-data-in-header-frame.report.json), [decode golden](main-data-in-header-frame.decode.json).
+- [`main-data-in-header-frame-after-junk.mp3`](main-data-in-header-frame-after-junk.mp3): MPEG audio; origin not recorded.
+  - An Info frame with a LAME tag, 100 bytes that are not audio, then frames whose first main_data_begin is 200: its main data begins in the Info frame's unused bytes, across the junk. The finding about the header frame names the file's shape, not the one about a gap. The LAME tag's music CRC covers bytes the junk changed, so it is not verified.
+  - Alongside: [manifest](main-data-in-header-frame-after-junk.expected.json), [report](main-data-in-header-frame-after-junk.report.json), [decode golden](main-data-in-header-frame-after-junk.decode.json).
+- [`tsse-lavf-alone.mp3`](tsse-lavf-alone.mp3): MPEG audio; origin not recorded.
+  - An ID3v2.3 TSSE frame with ffmpeg's version, which its muxer writes whatever encoded the stream, before frames without a header that show no encoder's habits: no encoder is named.
+  - Alongside: [manifest](tsse-lavf-alone.expected.json), [report](tsse-lavf-alone.report.json), [decode golden](tsse-lavf-alone.decode.json).
+- [`vbri-entry-size-1.mp3`](vbri-entry-size-1.mp3): MPEG audio; origin not recorded.
+  - MPEG-2.5 Layer III stereo, 11025 Hz, VBRI with 1-byte TOC entries and a scale of 2.
+  - Alongside: [manifest](vbri-entry-size-1.expected.json), [report](vbri-entry-size-1.report.json), [decode golden](vbri-entry-size-1.decode.json).
+- [`vbri-entry-size-4.mp3`](vbri-entry-size-4.mp3): MPEG audio; origin not recorded.
+  - MPEG-1 Layer III mono, 48000 Hz, VBRI with 4-byte TOC entries.
+  - Alongside: [manifest](vbri-entry-size-4.expected.json), [report](vbri-entry-size-4.report.json), [decode golden](vbri-entry-size-4.decode.json).
+- [`vbri-entry-size-invalid.mp3`](vbri-entry-size-invalid.mp3): MPEG audio; origin not recorded.
+  - A VBRI header with 5-byte TOC entries; Fraunhofer's reader knows 1 to 4 bytes, so the TOC is not read, although it fits the frame.
+  - Alongside: [manifest](vbri-entry-size-invalid.expected.json), [report](vbri-entry-size-invalid.report.json), [decode golden](vbri-entry-size-invalid.decode.json).
+- [`vbri-junk-after.mp3`](vbri-junk-after.mp3): MPEG audio; origin not recorded.
+  - A VBRI header frame, 100 bytes that are not audio, then the audio frames, as one of the private MP3 samples has them.
+  - Alongside: [manifest](vbri-junk-after.expected.json), [report](vbri-junk-after.report.json), [decode golden](vbri-junk-after.decode.json).
+- [`vbri-mp3pro.mp3`](vbri-mp3pro.mp3): MPEG audio; origin not recorded.
+  - A VBRI header before twelve MPEG-2 frames at 22050 Hz with the mp3PRO signature in their ancillary data: Fraunhofer's mp3PRO encoder.
+  - Alongside: [manifest](vbri-mp3pro.expected.json), [report](vbri-mp3pro.report.json), [decode golden](vbri-mp3pro.decode.json).
+- [`vbri-mpeg2-mono.mp3`](vbri-mpeg2-mono.mp3): MPEG audio; origin not recorded.
+  - MPEG-2 Layer III mono, 22050 Hz: VBRI is 36 bytes into the frame in every mode; 3-byte TOC entries with a scale of 2, two frames per entry.
+  - Alongside: [manifest](vbri-mpeg2-mono.expected.json), [report](vbri-mpeg2-mono.report.json), [decode golden](vbri-mpeg2-mono.decode.json).
+- [`vbri-protected-stream.mp3`](vbri-protected-stream.mp3): MPEG audio; origin not recorded.
+  - A VBRI header 36 bytes into the first frame, with 2-byte TOC entries, before a CRC-protected stream; Fraunhofer's encoders leave the VBRI frame unprotected.
+  - Alongside: [manifest](vbri-protected-stream.expected.json), [report](vbri-protected-stream.report.json), [decode golden](vbri-protected-stream.decode.json).
+- [`vbri-truncated.mp3`](vbri-truncated.mp3): MPEG audio; origin not recorded.
+  - A VBRI header whose TOC announces 200 entries of 2 bytes, more than the 417-byte frame holds.
+  - Alongside: [manifest](vbri-truncated.expected.json), [report](vbri-truncated.report.json), [decode golden](vbri-truncated.decode.json).
+- [`vbri-version-unknown.mp3`](vbri-version-unknown.mp3): MPEG audio; origin not recorded.
+  - A VBRI header of version 7, where only version 1 is known; ffmpeg ignores the header.
+  - Alongside: [manifest](vbri-version-unknown.expected.json), [report](vbri-version-unknown.report.json), [decode golden](vbri-version-unknown.decode.json).
+- [`xing-after-junk.mp3`](xing-after-junk.mp3): MPEG audio; origin not recorded.
+  - 50 bytes that are not audio, then a Xing header frame, 100 more bytes and the audio frames: the exception holds only for a header frame at the start of the audio, so all of it is leading junk.
+  - Alongside: [manifest](xing-after-junk.expected.json), [report](xing-after-junk.report.json), [decode golden](xing-after-junk.decode.json).
+- [`xing-all-fields.mp3`](xing-all-fields.mp3): MPEG audio; origin not recorded.
+  - MPEG-1 Layer III, 44100 Hz, joint stereo, ten frames from 64 to 224 kbps after a Xing header with frame count, byte count, TOC and quality, and no LAME tag.
+  - Alongside: [manifest](xing-all-fields.expected.json), [report](xing-all-fields.report.json), [decode golden](xing-all-fields.decode.json).
+- [`xing-bytes-quality.mp3`](xing-bytes-quality.mp3): MPEG audio; origin not recorded.
+  - MPEG-2 Layer III stereo, 22050 Hz: the Xing header (21 bytes in) has the byte count and quality, so the quality follows the byte count directly.
+  - Alongside: [manifest](xing-bytes-quality.expected.json), [report](xing-bytes-quality.report.json), [decode golden](xing-bytes-quality.decode.json).
+- [`xing-frames-only.mp3`](xing-frames-only.mp3): MPEG audio; origin not recorded.
+  - MPEG-1 Layer III mono, 32000 Hz: the Xing header (21 bytes in) has only the frame count.
+  - Alongside: [manifest](xing-frames-only.expected.json), [report](xing-frames-only.report.json), [decode golden](xing-frames-only.decode.json).
+- [`xing-implausible-junk.mp3`](xing-implausible-junk.mp3): MPEG audio; origin not recorded.
+  - A frame header with "Xing" at the right offset but flags no header sets and no chain of frames after it: it is not accepted as a header frame, so it is part of the leading junk.
+  - Alongside: [manifest](xing-implausible-junk.expected.json), [report](xing-implausible-junk.report.json), [decode golden](xing-implausible-junk.decode.json).
+- [`xing-in-layer2.mp2`](xing-in-layer2.mp2): MPEG audio Layer II; origin not recorded.
+  - MPEG-1 Layer II frames with "Xing" where a Layer III frame would hold it; Layer II frames carry no VBR header, so these bytes are ancillary data.
+  - Alongside: [manifest](xing-in-layer2.expected.json), [report](xing-in-layer2.report.json), [decode golden](xing-in-layer2.decode.json).
+- [`xing-junk-after.mp3`](xing-junk-after.mp3): MPEG audio; origin not recorded.
+  - A Xing header frame, 100 bytes that are not audio, then the audio frames: the header frame is a frame on its own structure, and the 100 bytes are junk between it and the audio, not leading junk.
+  - Alongside: [manifest](xing-junk-after.expected.json), [report](xing-junk-after.report.json), [decode golden](xing-junk-after.decode.json).
+- [`xing-junk-starts-with-header.mp3`](xing-junk-starts-with-header.mp3): MPEG audio; origin not recorded.
+  - A Xing header frame, then 100 bytes that are not audio and start with a copy of the audio frames' header: sync rests on the header frame alone, so everything up to the audio chain is junk, not a cut frame.
+  - Alongside: [manifest](xing-junk-starts-with-header.expected.json), [report](xing-junk-starts-with-header.report.json), [decode golden](xing-junk-starts-with-header.decode.json).
+- [`xing-other-stream-after.mp3`](xing-other-stream-after.mp3): MPEG audio; origin not recorded.
+  - A Xing header frame at 44100 Hz, 100 bytes that are not audio, then frames at 48000 Hz: the audio is not of the header frame's stream, so the header frame is not accepted and is part of the leading junk.
+  - Alongside: [manifest](xing-other-stream-after.expected.json), [report](xing-other-stream-after.report.json), [decode golden](xing-other-stream-after.decode.json).
+- [`xing-toc-decreasing.mp3`](xing-toc-decreasing.mp3): MPEG audio; origin not recorded.
+  - MPEG-1 Layer III stereo, 48000 Hz: entry 41 of the Xing TOC is smaller than entry 40, so seeking by it goes backwards.
+  - Alongside: [manifest](xing-toc-decreasing.expected.json), [report](xing-toc-decreasing.report.json), [decode golden](xing-toc-decreasing.decode.json).
+- [`xing-truncated.mp3`](xing-truncated.mp3): MPEG audio; origin not recorded.
+  - MPEG-2.5 Layer III mono, 8000 Hz, 8 kbps: the frame holding the Xing header is 72 bytes long, so the TOC its flags announce does not fit; the frame and byte counts before it do.
+  - Alongside: [manifest](xing-truncated.expected.json), [report](xing-truncated.report.json), [decode golden](xing-truncated.decode.json).

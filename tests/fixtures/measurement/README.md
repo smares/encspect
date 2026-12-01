@@ -1,0 +1,670 @@
+# Fixtures in `measurement`
+
+Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. A new fixture needs a `description` in its manifest, and this file is regenerated (`python3 scripts/fixtures/make_fixture_readmes.py`).
+
+Signals, encoder-written lossy files decoded and stored as FLAC, and resampled files, each with the figures the measurements must give (`.measure.json`). Covers several formats.
+
+Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_measurement_fixtures.py`, `make_external_measurement_fixtures.py`.
+
+- Fixtures: 215.
+- With a manifest: 215, of which without a description: 0.
+- Without a manifest: 0.
+
+Back to the [index of the folders](../README.md).
+
+## Written by an encoder (87)
+
+- [`lossy-aac-48k.flac`](lossy-aac-48k.flac): FLAC; encoder: FFmpeg aac 6.1.1.
+  - FFmpeg 6.1.1's aac encoder at 48kbps on pink noise at 44,100 Hz, decoded with FFmpeg.
+  - Alongside: [manifest](lossy-aac-48k.expected.json), [measurements](lossy-aac-48k.measure.json).
+- [`lossy-aac-64k.flac`](lossy-aac-64k.flac): FLAC; encoder: FFmpeg aac 6.1.1.
+  - FFmpeg 6.1.1's aac encoder at 64kbps on pink noise at 44,100 Hz, decoded with FFmpeg.
+  - Alongside: [manifest](lossy-aac-64k.expected.json), [measurements](lossy-aac-64k.measure.json).
+- [`lossy-aac-96k.flac`](lossy-aac-96k.flac): FLAC; encoder: FFmpeg aac 6.1.1.
+  - FFmpeg 6.1.1's aac encoder at 96kbps on pink noise at 44,100 Hz, decoded with FFmpeg.
+  - Alongside: [manifest](lossy-aac-96k.expected.json), [measurements](lossy-aac-96k.measure.json).
+- [`lossy-lame-b160.flac`](lossy-lame-b160.flac): FLAC; encoder: LAME 3.100.
+  - LAME 3.100 -b 160 on pink noise at 44100 Hz, decoded with lame --decode.
+  - Alongside: [manifest](lossy-lame-b160.expected.json), [measurements](lossy-lame-b160.measure.json).
+- [`lossy-lame-b32-22050.flac`](lossy-lame-b32-22050.flac): FLAC; encoder: LAME 3.100.
+  - LAME 3.100 -b 32 on pink noise at 22050 Hz, decoded with lame --decode.
+  - Alongside: [manifest](lossy-lame-b32-22050.expected.json), [measurements](lossy-lame-b32-22050.measure.json).
+- [`lossy-lame-b64.flac`](lossy-lame-b64.flac): FLAC; encoder: LAME 3.100.
+  - LAME 3.100 -b 64 on pink noise at 44100 Hz, decoded with lame --decode.
+  - Alongside: [manifest](lossy-lame-b64.expected.json), [measurements](lossy-lame-b64.measure.json).
+- [`lossy-lame-b64-48000.flac`](lossy-lame-b64-48000.flac): FLAC; encoder: LAME 3.100.
+  - LAME 3.100 -b 64 on pink noise at 48000 Hz, decoded with lame --decode.
+  - Alongside: [manifest](lossy-lame-b64-48000.expected.json), [measurements](lossy-lame-b64-48000.measure.json).
+- [`lossy-lame-b64-then-source.flac`](lossy-lame-b64-then-source.flac): FLAC; encoder: LAME 3.100.
+  - Pink noise at 44,100 Hz, 2 s: the first second encoded with LAME 3.100 -b 64 and decoded with lame --decode, the second the source itself: half of the stream is from a lossy encode.
+  - Alongside: [manifest](lossy-lame-b64-then-source.expected.json), [measurements](lossy-lame-b64-then-source.measure.json).
+- [`lossy-lame-b96.flac`](lossy-lame-b96.flac): FLAC; encoder: LAME 3.100.
+  - LAME 3.100 -b 96 on pink noise at 44100 Hz, decoded with lame --decode.
+  - Alongside: [manifest](lossy-lame-b96.expected.json), [measurements](lossy-lame-b96.measure.json).
+- [`lossy-lame-v0.flac`](lossy-lame-v0.flac): FLAC; encoder: LAME 3.100.
+  - LAME 3.100 -V 0 on pink noise at 44100 Hz, decoded with lame --decode.
+  - Alongside: [manifest](lossy-lame-v0.expected.json), [measurements](lossy-lame-v0.measure.json).
+- [`lossy-lame-v2.flac`](lossy-lame-v2.flac): FLAC; encoder: LAME 3.100.
+  - LAME 3.100 -V 2 on pink noise at 44100 Hz, decoded with lame --decode.
+  - Alongside: [manifest](lossy-lame-v2.expected.json), [measurements](lossy-lame-v2.measure.json).
+- [`lossy-lame-v5.flac`](lossy-lame-v5.flac): FLAC; encoder: LAME 3.100.
+  - LAME 3.100 -V 5 on pink noise at 44100 Hz, decoded with lame --decode.
+  - Alongside: [manifest](lossy-lame-v5.expected.json), [measurements](lossy-lame-v5.measure.json).
+- [`lossy-oggenc-q0-48000.flac`](lossy-oggenc-q0-48000.flac): FLAC; encoder: oggenc vorbis-tools 1.4.2.
+  - oggenc (vorbis-tools 1.4.2) -q 0 on pink noise at 48,000 Hz, decoded with oggdec: its lowpass lies at 15,844 Hz, under the Nyquist frequency of 32,000 Hz.
+  - Alongside: [manifest](lossy-oggenc-q0-48000.expected.json), [measurements](lossy-oggenc-q0-48000.measure.json).
+- [`lossy-oggenc-q2.flac`](lossy-oggenc-q2.flac): FLAC; encoder: oggenc vorbis-tools 1.4.2.
+  - oggenc (vorbis-tools 1.4.2) -q 2 on pink noise at 44,100 Hz, decoded with oggdec.
+  - Alongside: [manifest](lossy-oggenc-q2.expected.json), [measurements](lossy-oggenc-q2.measure.json).
+- [`lossy-oggenc-q5.flac`](lossy-oggenc-q5.flac): FLAC; encoder: oggenc vorbis-tools 1.4.2.
+  - oggenc (vorbis-tools 1.4.2) -q 5 on pink noise at 44,100 Hz, decoded with oggdec.
+  - Alongside: [manifest](lossy-oggenc-q5.expected.json), [measurements](lossy-oggenc-q5.measure.json).
+- [`lossy-oggenc-q8.flac`](lossy-oggenc-q8.flac): FLAC; encoder: oggenc vorbis-tools 1.4.2.
+  - oggenc (vorbis-tools 1.4.2) -q 8 on pink noise at 44,100 Hz, decoded with oggdec.
+  - Alongside: [manifest](lossy-oggenc-q8.expected.json), [measurements](lossy-oggenc-q8.measure.json).
+- [`lossy-opus-48k.flac`](lossy-opus-48k.flac): FLAC; encoder: opusenc opus-tools 0.2, libopus 1.4.
+  - opusenc (opus-tools 0.2, libopus 1.4) at 48 kbit/s on pink noise at 48,000 Hz, decoded with opusdec.
+  - Alongside: [manifest](lossy-opus-48k.expected.json), [measurements](lossy-opus-48k.measure.json).
+- [`lossy-opusenc-16-harmonic.flac`](lossy-opusenc-16-harmonic.flac): FLAC; encoder: opusenc opus-tools 0.2, libopus 1.4.
+  - The committed ogg/external-opusenc-16-harmonic.opus (opusenc, opus-tools 0.2, libopus 1.4, at 16 kbit/s, 4 s of stereo harmonics of a pitch that changes every 0.5 s at 48,000 Hz), decoded with opusdec.
+  - Alongside: [manifest](lossy-opusenc-16-harmonic.expected.json), [measurements](lossy-opusenc-16-harmonic.measure.json).
+- [`lossy-opusenc-16-pink-side-12-db.flac`](lossy-opusenc-16-pink-side-12-db.flac): FLAC; encoder: opusenc opus-tools 0.2, libopus 1.4.
+  - The committed ogg/external-opusenc-16-pink-side-12-db.opus (opusenc, opus-tools 0.2, libopus 1.4, at 16 kbit/s, 4 s of stereo pink noise (a mid signal and a side signal 12 dB lower) at 48,000 Hz), decoded with opusdec.
+  - Alongside: [manifest](lossy-opusenc-16-pink-side-12-db.expected.json), [measurements](lossy-opusenc-16-pink-side-12-db.measure.json).
+- [`lossy-opusenc-32-harmonic.flac`](lossy-opusenc-32-harmonic.flac): FLAC; encoder: opusenc opus-tools 0.2, libopus 1.4.
+  - The committed ogg/external-opusenc-32-harmonic.opus (opusenc, opus-tools 0.2, libopus 1.4, at 32 kbit/s, 4 s of stereo harmonics of a pitch that changes every 0.5 s at 48,000 Hz), decoded with opusdec.
+  - Alongside: [manifest](lossy-opusenc-32-harmonic.expected.json), [measurements](lossy-opusenc-32-harmonic.measure.json).
+- [`lossy-opusenc-32-pink-side-12-db.flac`](lossy-opusenc-32-pink-side-12-db.flac): FLAC; encoder: opusenc opus-tools 0.2, libopus 1.4.
+  - The committed ogg/external-opusenc-32-pink-side-12-db.opus (opusenc, opus-tools 0.2, libopus 1.4, at 32 kbit/s, 4 s of stereo pink noise (a mid signal and a side signal 12 dB lower) at 48,000 Hz), decoded with opusdec.
+  - Alongside: [manifest](lossy-opusenc-32-pink-side-12-db.expected.json), [measurements](lossy-opusenc-32-pink-side-12-db.measure.json).
+- [`lossy-stereo-aac-64k.flac`](lossy-stereo-aac-64k.flac): FLAC; encoder: FFmpeg aac 6.1.1.
+  - FFmpeg 6.1.1's aac encoder at 64kbps on 2 s of stereo pink noise (a mid signal and a side signal 12 dB lower) at 44100 Hz, decoded with FFmpeg.
+  - Alongside: [manifest](lossy-stereo-aac-64k.expected.json), [measurements](lossy-stereo-aac-64k.measure.json).
+- [`lossy-stereo-aac-64k-nopns.flac`](lossy-stereo-aac-64k-nopns.flac): FLAC; encoder: FFmpeg aac 6.1.1.
+  - FFmpeg 6.1.1's aac encoder at 64kbps with perceptual noise substitution off on 2 s of stereo pink noise (a mid signal and a side signal 12 dB lower) at 44100 Hz, decoded with FFmpeg.
+  - Alongside: [manifest](lossy-stereo-aac-64k-nopns.expected.json), [measurements](lossy-stereo-aac-64k-nopns.measure.json).
+- [`lossy-stereo-equal-aac-64k.flac`](lossy-stereo-equal-aac-64k.flac): FLAC; encoder: FFmpeg aac 6.1.1.
+  - FFmpeg 6.1.1's aac encoder at 64kbps on 2 s of stereo pink noise (a mid signal and a side signal as loud as the mid) at 44100 Hz, decoded with FFmpeg.
+  - Alongside: [manifest](lossy-stereo-equal-aac-64k.expected.json), [measurements](lossy-stereo-equal-aac-64k.measure.json).
+- [`lossy-stereo-equal-aac-64k-nopns.flac`](lossy-stereo-equal-aac-64k-nopns.flac): FLAC; encoder: FFmpeg aac 6.1.1.
+  - FFmpeg 6.1.1's aac encoder at 64kbps with perceptual noise substitution off on 2 s of stereo pink noise (a mid signal and a side signal as loud as the mid) at 44100 Hz, decoded with FFmpeg.
+  - Alongside: [manifest](lossy-stereo-equal-aac-64k-nopns.expected.json), [measurements](lossy-stereo-equal-aac-64k-nopns.measure.json).
+- [`lossy-stereo-equal-lame-j-b128.flac`](lossy-stereo-equal-lame-j-b128.flac): FLAC; encoder: LAME 3.100.
+  - LAME 3.100 -m j -b 128 on 2 s of stereo pink noise (a mid signal and a side signal as loud as the mid) at 44100 Hz, decoded with lame --decode.
+  - Alongside: [manifest](lossy-stereo-equal-lame-j-b128.expected.json), [measurements](lossy-stereo-equal-lame-j-b128.measure.json).
+- [`lossy-stereo-equal-lame-j-b64.flac`](lossy-stereo-equal-lame-j-b64.flac): FLAC; encoder: LAME 3.100.
+  - LAME 3.100 -m j -b 64 on 2 s of stereo pink noise (a mid signal and a side signal as loud as the mid) at 44100 Hz, decoded with lame --decode at 24000 Hz.
+  - Alongside: [manifest](lossy-stereo-equal-lame-j-b64.expected.json), [measurements](lossy-stereo-equal-lame-j-b64.measure.json).
+- [`lossy-stereo-equal-lame-s-b128.flac`](lossy-stereo-equal-lame-s-b128.flac): FLAC; encoder: LAME 3.100.
+  - LAME 3.100 -m s -b 128 on 2 s of stereo pink noise (a mid signal and a side signal as loud as the mid) at 44100 Hz, decoded with lame --decode.
+  - Alongside: [manifest](lossy-stereo-equal-lame-s-b128.expected.json), [measurements](lossy-stereo-equal-lame-s-b128.measure.json).
+- [`lossy-stereo-equal-oggenc-q0.flac`](lossy-stereo-equal-oggenc-q0.flac): FLAC; encoder: oggenc vorbis-tools 1.4.2.
+  - oggenc (vorbis-tools 1.4.2) -q 0 on 2 s of stereo pink noise (a mid signal and a side signal as loud as the mid) at 44100 Hz, decoded with oggdec.
+  - Alongside: [manifest](lossy-stereo-equal-oggenc-q0.expected.json), [measurements](lossy-stereo-equal-oggenc-q0.measure.json).
+- [`lossy-stereo-equal-opus-24k.flac`](lossy-stereo-equal-opus-24k.flac): FLAC; encoder: opusenc opus-tools 0.2, libopus 1.4.
+  - opusenc (opus-tools 0.2, libopus 1.4) at 24 kbit/s on 2 s of stereo pink noise (a mid signal and a side signal as loud as the mid) at 48000 Hz, decoded with opusdec.
+  - Alongside: [manifest](lossy-stereo-equal-opus-24k.expected.json), [measurements](lossy-stereo-equal-opus-24k.measure.json).
+- [`lossy-stereo-equal-opus-48k.flac`](lossy-stereo-equal-opus-48k.flac): FLAC; encoder: opusenc opus-tools 0.2, libopus 1.4.
+  - opusenc (opus-tools 0.2, libopus 1.4) at 48 kbit/s on 2 s of stereo pink noise (a mid signal and a side signal as loud as the mid) at 48000 Hz, decoded with opusdec.
+  - Alongside: [manifest](lossy-stereo-equal-opus-48k.expected.json), [measurements](lossy-stereo-equal-opus-48k.measure.json).
+- [`lossy-stereo-equal-twolame-j-b128.flac`](lossy-stereo-equal-twolame-j-b128.flac): FLAC; encoder: TwoLAME 0.4.0.
+  - TwoLAME 0.4.0 -m j -b 128 on 2 s of stereo pink noise (a mid signal and a side signal as loud as the mid) at 44100 Hz, decoded with FFmpeg.
+  - Alongside: [manifest](lossy-stereo-equal-twolame-j-b128.expected.json), [measurements](lossy-stereo-equal-twolame-j-b128.measure.json).
+- [`lossy-stereo-equal-twolame-j-b192.flac`](lossy-stereo-equal-twolame-j-b192.flac): FLAC; encoder: TwoLAME 0.4.0.
+  - TwoLAME 0.4.0 -m j -b 192 on 2 s of stereo pink noise (a mid signal and a side signal as loud as the mid) at 44100 Hz, decoded with FFmpeg.
+  - Alongside: [manifest](lossy-stereo-equal-twolame-j-b192.expected.json), [measurements](lossy-stereo-equal-twolame-j-b192.measure.json).
+- [`lossy-stereo-equal-twolame-s-b128.flac`](lossy-stereo-equal-twolame-s-b128.flac): FLAC; encoder: TwoLAME 0.4.0.
+  - TwoLAME 0.4.0 -m s -b 128 on 2 s of stereo pink noise (a mid signal and a side signal as loud as the mid) at 44100 Hz, decoded with FFmpeg.
+  - Alongside: [manifest](lossy-stereo-equal-twolame-s-b128.expected.json), [measurements](lossy-stereo-equal-twolame-s-b128.measure.json).
+- [`lossy-stereo-lame-j-b128.flac`](lossy-stereo-lame-j-b128.flac): FLAC; encoder: LAME 3.100.
+  - LAME 3.100 -m j -b 128 on 2 s of stereo pink noise (a mid signal and a side signal 12 dB lower) at 44100 Hz, decoded with lame --decode.
+  - Alongside: [manifest](lossy-stereo-lame-j-b128.expected.json), [measurements](lossy-stereo-lame-j-b128.measure.json).
+- [`lossy-stereo-lame-j-b64.flac`](lossy-stereo-lame-j-b64.flac): FLAC; encoder: LAME 3.100.
+  - LAME 3.100 -m j -b 64 on 2 s of stereo pink noise (a mid signal and a side signal 12 dB lower) at 44100 Hz, decoded with lame --decode at 24000 Hz.
+  - Alongside: [manifest](lossy-stereo-lame-j-b64.expected.json), [measurements](lossy-stereo-lame-j-b64.measure.json).
+- [`lossy-stereo-lame-s-b128.flac`](lossy-stereo-lame-s-b128.flac): FLAC; encoder: LAME 3.100.
+  - LAME 3.100 -m s -b 128 on 2 s of stereo pink noise (a mid signal and a side signal 12 dB lower) at 44100 Hz, decoded with lame --decode.
+  - Alongside: [manifest](lossy-stereo-lame-s-b128.expected.json), [measurements](lossy-stereo-lame-s-b128.measure.json).
+- [`lossy-stereo-oggenc-q0.flac`](lossy-stereo-oggenc-q0.flac): FLAC; encoder: oggenc vorbis-tools 1.4.2.
+  - oggenc (vorbis-tools 1.4.2) -q 0 on 2 s of stereo pink noise (a mid signal and a side signal 12 dB lower) at 44100 Hz, decoded with oggdec.
+  - Alongside: [manifest](lossy-stereo-oggenc-q0.expected.json), [measurements](lossy-stereo-oggenc-q0.measure.json).
+- [`lossy-stereo-opus-24k.flac`](lossy-stereo-opus-24k.flac): FLAC; encoder: opusenc opus-tools 0.2, libopus 1.4.
+  - opusenc (opus-tools 0.2, libopus 1.4) at 24 kbit/s on 2 s of stereo pink noise (a mid signal and a side signal 12 dB lower) at 48000 Hz, decoded with opusdec.
+  - Alongside: [manifest](lossy-stereo-opus-24k.expected.json), [measurements](lossy-stereo-opus-24k.measure.json).
+- [`lossy-stereo-opus-48k.flac`](lossy-stereo-opus-48k.flac): FLAC; encoder: opusenc opus-tools 0.2, libopus 1.4.
+  - opusenc (opus-tools 0.2, libopus 1.4) at 48 kbit/s on 2 s of stereo pink noise (a mid signal and a side signal 12 dB lower) at 48000 Hz, decoded with opusdec.
+  - Alongside: [manifest](lossy-stereo-opus-48k.expected.json), [measurements](lossy-stereo-opus-48k.measure.json).
+- [`lossy-stereo-twolame-j-b128.flac`](lossy-stereo-twolame-j-b128.flac): FLAC; encoder: TwoLAME 0.4.0.
+  - TwoLAME 0.4.0 -m j -b 128 on 2 s of stereo pink noise (a mid signal and a side signal 12 dB lower) at 44100 Hz, decoded with FFmpeg.
+  - Alongside: [manifest](lossy-stereo-twolame-j-b128.expected.json), [measurements](lossy-stereo-twolame-j-b128.measure.json).
+- [`lossy-stereo-twolame-j-b192.flac`](lossy-stereo-twolame-j-b192.flac): FLAC; encoder: TwoLAME 0.4.0.
+  - TwoLAME 0.4.0 -m j -b 192 on 2 s of stereo pink noise (a mid signal and a side signal 12 dB lower) at 44100 Hz, decoded with FFmpeg.
+  - Alongside: [manifest](lossy-stereo-twolame-j-b192.expected.json), [measurements](lossy-stereo-twolame-j-b192.measure.json).
+- [`lossy-stereo-twolame-s-b128.flac`](lossy-stereo-twolame-s-b128.flac): FLAC; encoder: TwoLAME 0.4.0.
+  - TwoLAME 0.4.0 -m s -b 128 on 2 s of stereo pink noise (a mid signal and a side signal 12 dB lower) at 44100 Hz, decoded with FFmpeg.
+  - Alongside: [manifest](lossy-stereo-twolame-s-b128.expected.json), [measurements](lossy-stereo-twolame-s-b128.measure.json).
+- [`lossy-wmav2-b128-48000.flac`](lossy-wmav2-b128-48000.flac): FLAC; encoder: FFmpeg wmav2 6.1.1.
+  - FFmpeg 6.1.1's wmav2 encoder at 128 kbit/s on pink noise at 48,000 Hz, decoded with FFmpeg: its lowpass lies at 21,891 Hz, under the Nyquist frequency of 44,100 Hz.
+  - Alongside: [manifest](lossy-wmav2-b128-48000.expected.json), [measurements](lossy-wmav2-b128-48000.measure.json).
+- [`resampled-ffmpeg-44100-to-48000.flac`](resampled-ffmpeg-44100-to-48000.flac): FLAC; encoder: FFmpeg swresample 6.1.1.
+  - The pink noise at 44100 Hz resampled to 48000 Hz by FFmpeg 6.1.1's default resampler (libswresample), 16 bits, no dither option.
+  - Alongside: [manifest](resampled-ffmpeg-44100-to-48000.expected.json), [measurements](resampled-ffmpeg-44100-to-48000.measure.json).
+- [`resampled-ffmpeg-44100-to-96000.flac`](resampled-ffmpeg-44100-to-96000.flac): FLAC; encoder: FFmpeg swresample 6.1.1.
+  - The pink noise at 44100 Hz resampled to 96000 Hz by FFmpeg 6.1.1's default resampler (libswresample), 16 bits, no dither option.
+  - Alongside: [manifest](resampled-ffmpeg-44100-to-96000.expected.json), [measurements](resampled-ffmpeg-44100-to-96000.measure.json).
+- [`resampled-ffmpeg-48000-to-44100.flac`](resampled-ffmpeg-48000-to-44100.flac): FLAC; encoder: FFmpeg swresample 6.1.1.
+  - The pink noise at 48000 Hz resampled to 44100 Hz by FFmpeg 6.1.1's default resampler (libswresample), 16 bits, no dither option.
+  - Alongside: [manifest](resampled-ffmpeg-48000-to-44100.expected.json), [measurements](resampled-ffmpeg-48000-to-44100.measure.json).
+- [`resampled-ffmpeg-pink-22050-to-44100-16.flac`](resampled-ffmpeg-pink-22050-to-44100-16.flac): FLAC; encoder: FFmpeg swresample 6.1.1.
+  - Pink noise with a 330 Hz tone, -20 dBFS RMS, 1 s at 22,050 Hz (16 bits, TPDF dither of one least significant bit), converted to 44,100 Hz by FFmpeg 6.1.1's default resampler (libswresample), 16 bits, no dither option.
+  - Alongside: [manifest](resampled-ffmpeg-pink-22050-to-44100-16.expected.json), [measurements](resampled-ffmpeg-pink-22050-to-44100-16.measure.json).
+- [`resampled-ffmpeg-pink-32000-to-48000-16.flac`](resampled-ffmpeg-pink-32000-to-48000-16.flac): FLAC; encoder: FFmpeg swresample 6.1.1.
+  - Pink noise with a 330 Hz tone, -20 dBFS RMS, 1 s at 32,000 Hz (16 bits, TPDF dither of one least significant bit), converted to 48,000 Hz by FFmpeg 6.1.1's default resampler (libswresample), 16 bits, no dither option.
+  - Alongside: [manifest](resampled-ffmpeg-pink-32000-to-48000-16.expected.json), [measurements](resampled-ffmpeg-pink-32000-to-48000-16.measure.json).
+- [`resampled-ffmpeg-pink-8000-to-44100-16.flac`](resampled-ffmpeg-pink-8000-to-44100-16.flac): FLAC; encoder: FFmpeg swresample 6.1.1.
+  - Pink noise with a 330 Hz tone, -20 dBFS RMS, 1 s at 8,000 Hz (16 bits, TPDF dither of one least significant bit), converted to 44,100 Hz by FFmpeg 6.1.1's default resampler (libswresample), 16 bits, no dither option.
+  - Alongside: [manifest](resampled-ffmpeg-pink-8000-to-44100-16.expected.json), [measurements](resampled-ffmpeg-pink-8000-to-44100-16.measure.json).
+- [`resampled-ffmpeg-soxr-44100-to-48000.flac`](resampled-ffmpeg-soxr-44100-to-48000.flac): FLAC; encoder: FFmpeg swresample 6.1.1.
+  - The pink noise at 44100 Hz resampled to 48000 Hz by FFmpeg 6.1.1's soxr resampler (libsoxr, -af aresample=resampler=soxr), 16 bits, no dither option.
+  - Alongside: [manifest](resampled-ffmpeg-soxr-44100-to-48000.expected.json), [measurements](resampled-ffmpeg-soxr-44100-to-48000.measure.json).
+- [`resampled-r8brain-tb05-pink-44100-to-48000-16.flac`](resampled-r8brain-tb05-pink-44100-to-48000-16.flac): FLAC; encoder: r8brain-free-src r8brain-free-src 5792291.
+  - Pink noise with a 330 Hz tone, -20 dBFS RMS, 1 s at 44,100 Hz (16 bits, TPDF dither of one least significant bit), converted to 48,000 Hz by r8brain-free-src 5792291 (MIT) with a transition band of 0.5 % and an attenuation of 206.91 dB (run as a black box, doubles) and quantized to 16 bits with TPDF dither of one least significant bit.
+  - Alongside: [manifest](resampled-r8brain-tb05-pink-44100-to-48000-16.expected.json), [measurements](resampled-r8brain-tb05-pink-44100-to-48000-16.measure.json).
+- [`resampled-r8brain-tb05-pink-44100-to-48000-24.flac`](resampled-r8brain-tb05-pink-44100-to-48000-24.flac): FLAC; encoder: r8brain-free-src r8brain-free-src 5792291.
+  - Pink noise with a 330 Hz tone, -20 dBFS RMS, 1 s at 44,100 Hz (16 bits, TPDF dither of one least significant bit), converted to 48,000 Hz by r8brain-free-src 5792291 (MIT) with a transition band of 0.5 % and an attenuation of 206.91 dB (run as a black box, doubles) and quantized to 24 bits with TPDF dither of one least significant bit.
+  - Alongside: [manifest](resampled-r8brain-tb05-pink-44100-to-48000-24.expected.json), [measurements](resampled-r8brain-tb05-pink-44100-to-48000-24.measure.json).
+- [`resampled-r8brain-tb10-pink-44100-to-48000-16.flac`](resampled-r8brain-tb10-pink-44100-to-48000-16.flac): FLAC; encoder: r8brain-free-src r8brain-free-src 5792291.
+  - Pink noise with a 330 Hz tone, -20 dBFS RMS, 1 s at 44,100 Hz (16 bits, TPDF dither of one least significant bit), converted to 48,000 Hz by r8brain-free-src 5792291 (MIT) with a transition band of 10 % and an attenuation of 100 dB (run as a black box, doubles) and quantized to 16 bits with TPDF dither of one least significant bit.
+  - Alongside: [manifest](resampled-r8brain-tb10-pink-44100-to-48000-16.expected.json), [measurements](resampled-r8brain-tb10-pink-44100-to-48000-16.measure.json).
+- [`resampled-r8brain-tb10-pink-44100-to-48000-24.flac`](resampled-r8brain-tb10-pink-44100-to-48000-24.flac): FLAC; encoder: r8brain-free-src r8brain-free-src 5792291.
+  - Pink noise with a 330 Hz tone, -20 dBFS RMS, 1 s at 44,100 Hz (16 bits, TPDF dither of one least significant bit), converted to 48,000 Hz by r8brain-free-src 5792291 (MIT) with a transition band of 10 % and an attenuation of 100 dB (run as a black box, doubles) and quantized to 24 bits with TPDF dither of one least significant bit.
+  - Alongside: [manifest](resampled-r8brain-tb10-pink-44100-to-48000-24.expected.json), [measurements](resampled-r8brain-tb10-pink-44100-to-48000-24.measure.json).
+- [`resampled-r8brain-tb2-music-44100-to-48000-16.flac`](resampled-r8brain-tb2-music-44100-to-48000-16.flac): FLAC; encoder: r8brain-free-src r8brain-free-src 5792291.
+  - Synthetic music (a decaying harmonic note every quarter second with partials to the Nyquist frequency, noise hits, 6 dB an octave down above 4 kHz), -18 dBFS RMS, 1 s at 44,100 Hz (16 bits, TPDF dither of one least significant bit), converted to 48,000 Hz by r8brain-free-src 5792291 (MIT) with a transition band of 2 % and an attenuation of 206.91 dB (run as a black box, doubles) and quantized to 16 bits with TPDF dither of one least significant bit.
+  - Alongside: [manifest](resampled-r8brain-tb2-music-44100-to-48000-16.expected.json), [measurements](resampled-r8brain-tb2-music-44100-to-48000-16.measure.json).
+- [`resampled-r8brain-tb2-music-44100-to-96000-24.flac`](resampled-r8brain-tb2-music-44100-to-96000-24.flac): FLAC; encoder: r8brain-free-src r8brain-free-src 5792291.
+  - Synthetic music (a decaying harmonic note every quarter second with partials to the Nyquist frequency, noise hits, 6 dB an octave down above 4 kHz), -18 dBFS RMS, 1 s at 44,100 Hz (16 bits, TPDF dither of one least significant bit), converted to 96,000 Hz by r8brain-free-src 5792291 (MIT) with a transition band of 2 % and an attenuation of 206.91 dB (run as a black box, doubles) and quantized to 24 bits with TPDF dither of one least significant bit.
+  - Alongside: [manifest](resampled-r8brain-tb2-music-44100-to-96000-24.expected.json), [measurements](resampled-r8brain-tb2-music-44100-to-96000-24.measure.json).
+- [`resampled-r8brain-tb2-music-48000-to-88200-24.flac`](resampled-r8brain-tb2-music-48000-to-88200-24.flac): FLAC; encoder: r8brain-free-src r8brain-free-src 5792291.
+  - Synthetic music (a decaying harmonic note every quarter second with partials to the Nyquist frequency, noise hits, 6 dB an octave down above 4 kHz), -18 dBFS RMS, 1 s at 48,000 Hz (16 bits, TPDF dither of one least significant bit), converted to 88,200 Hz by r8brain-free-src 5792291 (MIT) with a transition band of 2 % and an attenuation of 206.91 dB (run as a black box, doubles) and quantized to 24 bits with TPDF dither of one least significant bit.
+  - Alongside: [manifest](resampled-r8brain-tb2-music-48000-to-88200-24.expected.json), [measurements](resampled-r8brain-tb2-music-48000-to-88200-24.measure.json).
+- [`resampled-r8brain-tb2-pink-22050-to-44100-16.flac`](resampled-r8brain-tb2-pink-22050-to-44100-16.flac): FLAC; encoder: r8brain-free-src r8brain-free-src 5792291.
+  - Pink noise with a 330 Hz tone, -20 dBFS RMS, 1 s at 22,050 Hz (16 bits, TPDF dither of one least significant bit), converted to 44,100 Hz by r8brain-free-src 5792291 (MIT) with a transition band of 2 % and an attenuation of 206.91 dB (run as a black box, doubles) and quantized to 16 bits with TPDF dither of one least significant bit.
+  - Alongside: [manifest](resampled-r8brain-tb2-pink-22050-to-44100-16.expected.json), [measurements](resampled-r8brain-tb2-pink-22050-to-44100-16.measure.json).
+- [`resampled-r8brain-tb2-pink-32000-to-48000-16.flac`](resampled-r8brain-tb2-pink-32000-to-48000-16.flac): FLAC; encoder: r8brain-free-src r8brain-free-src 5792291.
+  - Pink noise with a 330 Hz tone, -20 dBFS RMS, 1 s at 32,000 Hz (16 bits, TPDF dither of one least significant bit), converted to 48,000 Hz by r8brain-free-src 5792291 (MIT) with a transition band of 2 % and an attenuation of 206.91 dB (run as a black box, doubles) and quantized to 16 bits with TPDF dither of one least significant bit.
+  - Alongside: [manifest](resampled-r8brain-tb2-pink-32000-to-48000-16.expected.json), [measurements](resampled-r8brain-tb2-pink-32000-to-48000-16.measure.json).
+- [`resampled-r8brain-tb2-pink-44100-to-48000-16.flac`](resampled-r8brain-tb2-pink-44100-to-48000-16.flac): FLAC; encoder: r8brain-free-src r8brain-free-src 5792291.
+  - Pink noise with a 330 Hz tone, -20 dBFS RMS, 1 s at 44,100 Hz (16 bits, TPDF dither of one least significant bit), converted to 48,000 Hz by r8brain-free-src 5792291 (MIT) with a transition band of 2 % and an attenuation of 206.91 dB (run as a black box, doubles) and quantized to 16 bits with TPDF dither of one least significant bit.
+  - Alongside: [manifest](resampled-r8brain-tb2-pink-44100-to-48000-16.expected.json), [measurements](resampled-r8brain-tb2-pink-44100-to-48000-16.measure.json).
+- [`resampled-r8brain-tb2-pink-44100-to-48000-24.flac`](resampled-r8brain-tb2-pink-44100-to-48000-24.flac): FLAC; encoder: r8brain-free-src r8brain-free-src 5792291.
+  - Pink noise with a 330 Hz tone, -20 dBFS RMS, 1 s at 44,100 Hz (16 bits, TPDF dither of one least significant bit), converted to 48,000 Hz by r8brain-free-src 5792291 (MIT) with a transition band of 2 % and an attenuation of 206.91 dB (run as a black box, doubles) and quantized to 24 bits with TPDF dither of one least significant bit.
+  - Alongside: [manifest](resampled-r8brain-tb2-pink-44100-to-48000-24.expected.json), [measurements](resampled-r8brain-tb2-pink-44100-to-48000-24.measure.json).
+- [`resampled-r8brain-tb2-pink-44100-to-96000-24.flac`](resampled-r8brain-tb2-pink-44100-to-96000-24.flac): FLAC; encoder: r8brain-free-src r8brain-free-src 5792291.
+  - Pink noise with a 330 Hz tone, -20 dBFS RMS, 1 s at 44,100 Hz (16 bits, TPDF dither of one least significant bit), converted to 96,000 Hz by r8brain-free-src 5792291 (MIT) with a transition band of 2 % and an attenuation of 206.91 dB (run as a black box, doubles) and quantized to 24 bits with TPDF dither of one least significant bit.
+  - Alongside: [manifest](resampled-r8brain-tb2-pink-44100-to-96000-24.expected.json), [measurements](resampled-r8brain-tb2-pink-44100-to-96000-24.measure.json).
+- [`resampled-r8brain-tb2-pink-48000-to-88200-24.flac`](resampled-r8brain-tb2-pink-48000-to-88200-24.flac): FLAC; encoder: r8brain-free-src r8brain-free-src 5792291.
+  - Pink noise with a 330 Hz tone, -20 dBFS RMS, 1 s at 48,000 Hz (16 bits, TPDF dither of one least significant bit), converted to 88,200 Hz by r8brain-free-src 5792291 (MIT) with a transition band of 2 % and an attenuation of 206.91 dB (run as a black box, doubles) and quantized to 24 bits with TPDF dither of one least significant bit.
+  - Alongside: [manifest](resampled-r8brain-tb2-pink-48000-to-88200-24.expected.json), [measurements](resampled-r8brain-tb2-pink-48000-to-88200-24.measure.json).
+- [`resampled-r8brain-tb2-pink-8000-to-44100-16.flac`](resampled-r8brain-tb2-pink-8000-to-44100-16.flac): FLAC; encoder: r8brain-free-src r8brain-free-src 5792291.
+  - Pink noise with a 330 Hz tone, -20 dBFS RMS, 1 s at 8,000 Hz (16 bits, TPDF dither of one least significant bit), converted to 44,100 Hz by r8brain-free-src 5792291 (MIT) with a transition band of 2 % and an attenuation of 206.91 dB (run as a black box, doubles) and quantized to 16 bits with TPDF dither of one least significant bit.
+  - Alongside: [manifest](resampled-r8brain-tb2-pink-8000-to-44100-16.expected.json), [measurements](resampled-r8brain-tb2-pink-8000-to-44100-16.measure.json).
+- [`resampled-r8brain-tb2-sweep-44100-to-48000-16.flac`](resampled-r8brain-tb2-sweep-44100-to-48000-16.flac): FLAC; encoder: r8brain-free-src r8brain-free-src 5792291.
+  - A linear sweep from 20 Hz to 99.9 % of the Nyquist frequency in 1 s at -6 dBFS, 1 s at 44,100 Hz (16 bits, TPDF dither of one least significant bit), converted to 48,000 Hz by r8brain-free-src 5792291 (MIT) with a transition band of 2 % and an attenuation of 206.91 dB (run as a black box, doubles) and quantized to 16 bits with TPDF dither of one least significant bit.
+  - Alongside: [manifest](resampled-r8brain-tb2-sweep-44100-to-48000-16.expected.json), [measurements](resampled-r8brain-tb2-sweep-44100-to-48000-16.measure.json).
+- [`resampled-r8brain-tb2-sweep-44100-to-96000-24.flac`](resampled-r8brain-tb2-sweep-44100-to-96000-24.flac): FLAC; encoder: r8brain-free-src r8brain-free-src 5792291.
+  - A linear sweep from 20 Hz to 99.9 % of the Nyquist frequency in 1 s at -6 dBFS, 1 s at 44,100 Hz (16 bits, TPDF dither of one least significant bit), converted to 96,000 Hz by r8brain-free-src 5792291 (MIT) with a transition band of 2 % and an attenuation of 206.91 dB (run as a black box, doubles) and quantized to 24 bits with TPDF dither of one least significant bit.
+  - Alongside: [manifest](resampled-r8brain-tb2-sweep-44100-to-96000-24.expected.json), [measurements](resampled-r8brain-tb2-sweep-44100-to-96000-24.measure.json).
+- [`resampled-r8brain-tb4-pink-44100-to-48000-16.flac`](resampled-r8brain-tb4-pink-44100-to-48000-16.flac): FLAC; encoder: r8brain-free-src r8brain-free-src 5792291.
+  - Pink noise with a 330 Hz tone, -20 dBFS RMS, 1 s at 44,100 Hz (16 bits, TPDF dither of one least significant bit), converted to 48,000 Hz by r8brain-free-src 5792291 (MIT) with a transition band of 4 % and an attenuation of 136 dB (run as a black box, doubles) and quantized to 16 bits with TPDF dither of one least significant bit.
+  - Alongside: [manifest](resampled-r8brain-tb4-pink-44100-to-48000-16.expected.json), [measurements](resampled-r8brain-tb4-pink-44100-to-48000-16.measure.json).
+- [`resampled-r8brain-tb4-pink-44100-to-48000-24.flac`](resampled-r8brain-tb4-pink-44100-to-48000-24.flac): FLAC; encoder: r8brain-free-src r8brain-free-src 5792291.
+  - Pink noise with a 330 Hz tone, -20 dBFS RMS, 1 s at 44,100 Hz (16 bits, TPDF dither of one least significant bit), converted to 48,000 Hz by r8brain-free-src 5792291 (MIT) with a transition band of 4 % and an attenuation of 136 dB (run as a black box, doubles) and quantized to 24 bits with TPDF dither of one least significant bit.
+  - Alongside: [manifest](resampled-r8brain-tb4-pink-44100-to-48000-24.expected.json), [measurements](resampled-r8brain-tb4-pink-44100-to-48000-24.measure.json).
+- [`resampled-sox-h-pink-44100-to-48000-16.flac`](resampled-sox-h-pink-44100-to-48000-16.flac): FLAC; encoder: SoX 14.4.2.
+  - Pink noise with a 330 Hz tone, -20 dBFS RMS, 1 s at 44,100 Hz (16 bits, TPDF dither of one least significant bit), converted to 48,000 Hz by SoX 14.4.2's `rate -h` (run as a black box, 32-bit floating point output) and quantized to 16 bits with TPDF dither of one least significant bit.
+  - Alongside: [manifest](resampled-sox-h-pink-44100-to-48000-16.expected.json), [measurements](resampled-sox-h-pink-44100-to-48000-16.measure.json).
+- [`resampled-sox-h-pink-44100-to-48000-24.flac`](resampled-sox-h-pink-44100-to-48000-24.flac): FLAC; encoder: SoX 14.4.2.
+  - Pink noise with a 330 Hz tone, -20 dBFS RMS, 1 s at 44,100 Hz (16 bits, TPDF dither of one least significant bit), converted to 48,000 Hz by SoX 14.4.2's `rate -h` (run as a black box, 32-bit floating point output) and quantized to 24 bits with TPDF dither of one least significant bit.
+  - Alongside: [manifest](resampled-sox-h-pink-44100-to-48000-24.expected.json), [measurements](resampled-sox-h-pink-44100-to-48000-24.measure.json).
+- [`resampled-sox-l-pink-44100-to-48000-16.flac`](resampled-sox-l-pink-44100-to-48000-16.flac): FLAC; encoder: SoX 14.4.2.
+  - Pink noise with a 330 Hz tone, -20 dBFS RMS, 1 s at 44,100 Hz (16 bits, TPDF dither of one least significant bit), converted to 48,000 Hz by SoX 14.4.2's `rate -l` (run as a black box, 32-bit floating point output) and quantized to 16 bits with TPDF dither of one least significant bit.
+  - Alongside: [manifest](resampled-sox-l-pink-44100-to-48000-16.expected.json), [measurements](resampled-sox-l-pink-44100-to-48000-16.measure.json).
+- [`resampled-sox-q-pink-44100-to-48000-16.flac`](resampled-sox-q-pink-44100-to-48000-16.flac): FLAC; encoder: SoX 14.4.2.
+  - Pink noise with a 330 Hz tone, -20 dBFS RMS, 1 s at 44,100 Hz (16 bits, TPDF dither of one least significant bit), converted to 48,000 Hz by SoX 14.4.2's `rate -q` (run as a black box, 32-bit floating point output) and quantized to 16 bits with TPDF dither of one least significant bit.
+  - Alongside: [manifest](resampled-sox-q-pink-44100-to-48000-16.expected.json), [measurements](resampled-sox-q-pink-44100-to-48000-16.measure.json).
+- [`resampled-sox-v-music-44100-to-48000-16.flac`](resampled-sox-v-music-44100-to-48000-16.flac): FLAC; encoder: SoX 14.4.2.
+  - Synthetic music (a decaying harmonic note every quarter second with partials to the Nyquist frequency, noise hits, 6 dB an octave down above 4 kHz), -18 dBFS RMS, 1 s at 44,100 Hz (16 bits, TPDF dither of one least significant bit), converted to 48,000 Hz by SoX 14.4.2's `rate -v` (run as a black box, 32-bit floating point output) and quantized to 16 bits with TPDF dither of one least significant bit.
+  - Alongside: [manifest](resampled-sox-v-music-44100-to-48000-16.expected.json), [measurements](resampled-sox-v-music-44100-to-48000-16.measure.json).
+- [`resampled-sox-v-music-44100-to-96000-24.flac`](resampled-sox-v-music-44100-to-96000-24.flac): FLAC; encoder: SoX 14.4.2.
+  - Synthetic music (a decaying harmonic note every quarter second with partials to the Nyquist frequency, noise hits, 6 dB an octave down above 4 kHz), -18 dBFS RMS, 1 s at 44,100 Hz (16 bits, TPDF dither of one least significant bit), converted to 96,000 Hz by SoX 14.4.2's `rate -v` (run as a black box, 32-bit floating point output) and quantized to 24 bits with TPDF dither of one least significant bit.
+  - Alongside: [manifest](resampled-sox-v-music-44100-to-96000-24.expected.json), [measurements](resampled-sox-v-music-44100-to-96000-24.measure.json).
+- [`resampled-sox-v-music-48000-to-88200-24.flac`](resampled-sox-v-music-48000-to-88200-24.flac): FLAC; encoder: SoX 14.4.2.
+  - Synthetic music (a decaying harmonic note every quarter second with partials to the Nyquist frequency, noise hits, 6 dB an octave down above 4 kHz), -18 dBFS RMS, 1 s at 48,000 Hz (16 bits, TPDF dither of one least significant bit), converted to 88,200 Hz by SoX 14.4.2's `rate -v` (run as a black box, 32-bit floating point output) and quantized to 24 bits with TPDF dither of one least significant bit.
+  - Alongside: [manifest](resampled-sox-v-music-48000-to-88200-24.expected.json), [measurements](resampled-sox-v-music-48000-to-88200-24.measure.json).
+- [`resampled-sox-v-pink-22050-to-44100-16.flac`](resampled-sox-v-pink-22050-to-44100-16.flac): FLAC; encoder: SoX 14.4.2.
+  - Pink noise with a 330 Hz tone, -20 dBFS RMS, 1 s at 22,050 Hz (16 bits, TPDF dither of one least significant bit), converted to 44,100 Hz by SoX 14.4.2's `rate -v` (run as a black box, 32-bit floating point output) and quantized to 16 bits with TPDF dither of one least significant bit.
+  - Alongside: [manifest](resampled-sox-v-pink-22050-to-44100-16.expected.json), [measurements](resampled-sox-v-pink-22050-to-44100-16.measure.json).
+- [`resampled-sox-v-pink-32000-to-48000-16.flac`](resampled-sox-v-pink-32000-to-48000-16.flac): FLAC; encoder: SoX 14.4.2.
+  - Pink noise with a 330 Hz tone, -20 dBFS RMS, 1 s at 32,000 Hz (16 bits, TPDF dither of one least significant bit), converted to 48,000 Hz by SoX 14.4.2's `rate -v` (run as a black box, 32-bit floating point output) and quantized to 16 bits with TPDF dither of one least significant bit.
+  - Alongside: [manifest](resampled-sox-v-pink-32000-to-48000-16.expected.json), [measurements](resampled-sox-v-pink-32000-to-48000-16.measure.json).
+- [`resampled-sox-v-pink-44100-to-48000-16.flac`](resampled-sox-v-pink-44100-to-48000-16.flac): FLAC; encoder: SoX 14.4.2.
+  - Pink noise with a 330 Hz tone, -20 dBFS RMS, 1 s at 44,100 Hz (16 bits, TPDF dither of one least significant bit), converted to 48,000 Hz by SoX 14.4.2's `rate -v` (run as a black box, 32-bit floating point output) and quantized to 16 bits with TPDF dither of one least significant bit.
+  - Alongside: [manifest](resampled-sox-v-pink-44100-to-48000-16.expected.json), [measurements](resampled-sox-v-pink-44100-to-48000-16.measure.json).
+- [`resampled-sox-v-pink-44100-to-48000-24.flac`](resampled-sox-v-pink-44100-to-48000-24.flac): FLAC; encoder: SoX 14.4.2.
+  - Pink noise with a 330 Hz tone, -20 dBFS RMS, 1 s at 44,100 Hz (16 bits, TPDF dither of one least significant bit), converted to 48,000 Hz by SoX 14.4.2's `rate -v` (run as a black box, 32-bit floating point output) and quantized to 24 bits with TPDF dither of one least significant bit.
+  - Alongside: [manifest](resampled-sox-v-pink-44100-to-48000-24.expected.json), [measurements](resampled-sox-v-pink-44100-to-48000-24.measure.json).
+- [`resampled-sox-v-pink-44100-to-96000-24.flac`](resampled-sox-v-pink-44100-to-96000-24.flac): FLAC; encoder: SoX 14.4.2.
+  - Pink noise with a 330 Hz tone, -20 dBFS RMS, 1 s at 44,100 Hz (16 bits, TPDF dither of one least significant bit), converted to 96,000 Hz by SoX 14.4.2's `rate -v` (run as a black box, 32-bit floating point output) and quantized to 24 bits with TPDF dither of one least significant bit.
+  - Alongside: [manifest](resampled-sox-v-pink-44100-to-96000-24.expected.json), [measurements](resampled-sox-v-pink-44100-to-96000-24.measure.json).
+- [`resampled-sox-v-pink-48000-to-88200-24.flac`](resampled-sox-v-pink-48000-to-88200-24.flac): FLAC; encoder: SoX 14.4.2.
+  - Pink noise with a 330 Hz tone, -20 dBFS RMS, 1 s at 48,000 Hz (16 bits, TPDF dither of one least significant bit), converted to 88,200 Hz by SoX 14.4.2's `rate -v` (run as a black box, 32-bit floating point output) and quantized to 24 bits with TPDF dither of one least significant bit.
+  - Alongside: [manifest](resampled-sox-v-pink-48000-to-88200-24.expected.json), [measurements](resampled-sox-v-pink-48000-to-88200-24.measure.json).
+- [`resampled-sox-v-pink-8000-to-44100-16.flac`](resampled-sox-v-pink-8000-to-44100-16.flac): FLAC; encoder: SoX 14.4.2.
+  - Pink noise with a 330 Hz tone, -20 dBFS RMS, 1 s at 8,000 Hz (16 bits, TPDF dither of one least significant bit), converted to 44,100 Hz by SoX 14.4.2's `rate -v` (run as a black box, 32-bit floating point output) and quantized to 16 bits with TPDF dither of one least significant bit.
+  - Alongside: [manifest](resampled-sox-v-pink-8000-to-44100-16.expected.json), [measurements](resampled-sox-v-pink-8000-to-44100-16.measure.json).
+- [`resampled-sox-v-s-pink-44100-to-48000-16.flac`](resampled-sox-v-s-pink-44100-to-48000-16.flac): FLAC; encoder: SoX 14.4.2.
+  - Pink noise with a 330 Hz tone, -20 dBFS RMS, 1 s at 44,100 Hz (16 bits, TPDF dither of one least significant bit), converted to 48,000 Hz by SoX 14.4.2's `rate -v -s` (run as a black box, 32-bit floating point output) and quantized to 16 bits with TPDF dither of one least significant bit.
+  - Alongside: [manifest](resampled-sox-v-s-pink-44100-to-48000-16.expected.json), [measurements](resampled-sox-v-s-pink-44100-to-48000-16.measure.json).
+- [`resampled-sox-v-s-pink-44100-to-48000-24.flac`](resampled-sox-v-s-pink-44100-to-48000-24.flac): FLAC; encoder: SoX 14.4.2.
+  - Pink noise with a 330 Hz tone, -20 dBFS RMS, 1 s at 44,100 Hz (16 bits, TPDF dither of one least significant bit), converted to 48,000 Hz by SoX 14.4.2's `rate -v -s` (run as a black box, 32-bit floating point output) and quantized to 24 bits with TPDF dither of one least significant bit.
+  - Alongside: [manifest](resampled-sox-v-s-pink-44100-to-48000-24.expected.json), [measurements](resampled-sox-v-s-pink-44100-to-48000-24.measure.json).
+- [`resampled-sox-v-sweep-44100-to-48000-16.flac`](resampled-sox-v-sweep-44100-to-48000-16.flac): FLAC; encoder: SoX 14.4.2.
+  - A linear sweep from 20 Hz to 99.9 % of the Nyquist frequency in 1 s at -6 dBFS, 1 s at 44,100 Hz (16 bits, TPDF dither of one least significant bit), converted to 48,000 Hz by SoX 14.4.2's `rate -v` (run as a black box, 32-bit floating point output) and quantized to 16 bits with TPDF dither of one least significant bit.
+  - Alongside: [manifest](resampled-sox-v-sweep-44100-to-48000-16.expected.json), [measurements](resampled-sox-v-sweep-44100-to-48000-16.measure.json).
+- [`resampled-sox-v-sweep-44100-to-96000-24.flac`](resampled-sox-v-sweep-44100-to-96000-24.flac): FLAC; encoder: SoX 14.4.2.
+  - A linear sweep from 20 Hz to 99.9 % of the Nyquist frequency in 1 s at -6 dBFS, 1 s at 44,100 Hz (16 bits, TPDF dither of one least significant bit), converted to 96,000 Hz by SoX 14.4.2's `rate -v` (run as a black box, 32-bit floating point output) and quantized to 24 bits with TPDF dither of one least significant bit.
+  - Alongside: [manifest](resampled-sox-v-sweep-44100-to-96000-24.expected.json), [measurements](resampled-sox-v-sweep-44100-to-96000-24.measure.json).
+
+## Origin not recorded (128)
+
+- [`synthetic-coherence-above-4000.flac`](synthetic-coherence-above-4000.flac): FLAC; origin not recorded.
+  - Stereo, 0.6 s: independent lines under 3.9 kHz in each channel and the same lines from 4.1 kHz to 20 kHz in both, -20 dBFS RMS, the right channel's high signal half the left's all the time, each channel with TPDF dither of one least significant bit: a run of coherence 1 from about 4 kHz.
+  - Alongside: [manifest](synthetic-coherence-above-4000.expected.json), [measurements](synthetic-coherence-above-4000.measure.json).
+- [`synthetic-coherence-delay-1-ms.flac`](synthetic-coherence-delay-1-ms.flac): FLAC; origin not recorded.
+  - Stereo, 0.6 s: lines at the bin centers from 40 Hz to 20 kHz in the left channel and the same signal 44 samples (1 ms) later in the right, each channel with TPDF dither of one least significant bit: the phase of the cross-spectrum turns once round a kilohertz, so no inter-channel coherence is found.
+  - Alongside: [manifest](synthetic-coherence-delay-1-ms.expected.json), [measurements](synthetic-coherence-delay-1-ms.measure.json).
+- [`synthetic-coherence-factor-1152.flac`](synthetic-coherence-factor-1152.flac): FLAC; origin not recorded.
+  - Stereo, 0.6 s: independent lines under 3.9 kHz in each channel and the same lines from 4.1 kHz to 20 kHz in both, -20 dBFS RMS, the right channel's high factor alternating between 1 and 0.5 every 1,152 samples, each channel with TPDF dither of one least significant bit: a run from about 4 kHz (0.9).
+  - Alongside: [manifest](synthetic-coherence-factor-1152.expected.json), [measurements](synthetic-coherence-factor-1152.measure.json).
+- [`synthetic-coherence-factor-384.flac`](synthetic-coherence-factor-384.flac): FLAC; origin not recorded.
+  - Stereo, 0.6 s: independent lines under 3.9 kHz in each channel and the same lines from 4.1 kHz to 20 kHz in both, -20 dBFS RMS, the right channel's high factor alternating between 1 and 0.5 every 384 samples, each channel with TPDF dither of one least significant bit: a run from about 4 kHz (the coherence of a factor that changes is 0.9).
+  - Alongside: [manifest](synthetic-coherence-factor-384.expected.json), [measurements](synthetic-coherence-factor-384.measure.json).
+- [`synthetic-coherence-side-12-db.flac`](synthetic-coherence-side-12-db.flac): FLAC; origin not recorded.
+  - Stereo, 0.6 s: left is mid + side and right mid - side, the mid signal lines at the bin centers from 40 Hz to 20 kHz (-20 dBFS RMS) and the side signal lines 12 dB lower, each channel with TPDF dither of one least significant bit: the coherence of the pair is about 0.78 (79 % at the top band), so no inter-channel coherence is found.
+  - Alongside: [manifest](synthetic-coherence-side-12-db.expected.json), [measurements](synthetic-coherence-side-12-db.measure.json).
+- [`synthetic-coherence-sign-960.flac`](synthetic-coherence-sign-960.flac): FLAC; origin not recorded.
+  - Stereo, 0.6 s: independent lines under 3.9 kHz in each channel and the same lines from 4.1 kHz to 20 kHz in both, -20 dBFS RMS, the right channel's high signal flipping its sign every 960 samples, each channel with TPDF dither of one least significant bit: none found: the sign flips cancel the cross-spectrum.
+  - Alongside: [manifest](synthetic-coherence-sign-960.expected.json), [measurements](synthetic-coherence-sign-960.measure.json).
+- [`synthetic-gap-frames-removed.flac`](synthetic-gap-frames-removed.flac): FLAC; origin not recorded.
+  - The 16 kHz lines with the fourth and fifth frames removed: the positions jump by 8,192 samples.
+  - Alongside: [manifest](synthetic-gap-frames-removed.expected.json), [measurements](synthetic-gap-frames-removed.measure.json).
+- [`synthetic-gap-jump-2-40.flac`](synthetic-gap-jump-2-40.flac): FLAC; origin not recorded.
+  - Two blocks, then two more numbered 2^28 frames later: the positions jump by about 2^40 samples.
+  - Alongside: [manifest](synthetic-gap-jump-2-40.expected.json), [measurements](synthetic-gap-jump-2-40.measure.json).
+- [`synthetic-harmonic-440-20000.flac`](synthetic-harmonic-440-20000.flac): FLAC; origin not recorded.
+  - Harmonics of 440 Hz up to 20 kHz (amplitude 1 / n, fixed random phases), -20 dBFS RMS, with TPDF dither of one least significant bit: a sparse spectrum.
+  - Alongside: [manifest](synthetic-harmonic-440-20000.expected.json), [measurements](synthetic-harmonic-440-20000.measure.json).
+- [`synthetic-harmonic-440-8000.flac`](synthetic-harmonic-440-8000.flac): FLAC; origin not recorded.
+  - Harmonics of 440 Hz up to 8 kHz (amplitude 1 / n, fixed random phases), -20 dBFS RMS, with TPDF dither of one least significant bit: the band of an instrument.
+  - Alongside: [manifest](synthetic-harmonic-440-8000.expected.json), [measurements](synthetic-harmonic-440-8000.measure.json).
+- [`synthetic-holes-band-in-half-of-the-frames.flac`](synthetic-holes-band-in-half-of-the-frames.flac): FLAC; origin not recorded.
+  - The same lines at -20 dBFS RMS with a band of 8 rows left out at row 200 in the second half of the stream only: the band is a hole in the frames of the second half.
+  - Alongside: [manifest](synthetic-holes-band-in-half-of-the-frames.expected.json), [measurements](synthetic-holes-band-in-half-of-the-frames.measure.json).
+- [`synthetic-holes-bands-2-4-8-16.flac`](synthetic-holes-bands-2-4-8-16.flac): FLAC; origin not recorded.
+  - Lines at every bin center from 40 Hz to 20 kHz, -20 dBFS RMS, with TPDF dither of one least significant bit, with bands of 2, 4, 8 and 16 rows (8, 16, 32 and 64 bins) left out in every frame at rows 80, 160, 240 and 360: holes in the inner rows of each band.
+  - Alongside: [manifest](synthetic-holes-bands-2-4-8-16.expected.json), [measurements](synthetic-holes-bands-2-4-8-16.measure.json).
+- [`synthetic-impulse-silence-44100.flac`](synthetic-impulse-silence-44100.flac): FLAC; origin not recorded.
+  - An impulse of 30,000 at sample 1,000, then digital silence.
+  - Alongside: [manifest](synthetic-impulse-silence-44100.expected.json), [measurements](synthetic-impulse-silence-44100.measure.json).
+- [`synthetic-impulse-silence-48000.flac`](synthetic-impulse-silence-48000.flac): FLAC; origin not recorded.
+  - An impulse of 30,000 at sample 1,000, then digital silence.
+  - Alongside: [manifest](synthetic-impulse-silence-48000.expected.json), [measurements](synthetic-impulse-silence-48000.measure.json).
+- [`synthetic-levels-clipping-16-in-24.flac`](synthetic-levels-clipping-16-in-24.flac), [`synthetic-levels-clipping-16-in-24.wav`](synthetic-levels-clipping-16-in-24.wav): FLAC, WAV; origin not recorded.
+  - 24-bit stereo made of 16-bit noise shifted left by 8, so that its extremes are 0x7FFF00 and -0x800000. Left: runs of 3 and 50 at 0x7FFF00 (the 50 across the block boundary at 4,096) and 4 at -0x800000, a run of 2 at 0x7FFF00 and one of 3 at 0x7FFE00 (neither counts). Right: a run of 3 at 0x7FFF00. Both signs count at the 16 bits in use.
+  - Alongside: [manifest](synthetic-levels-clipping-16-in-24.expected.json), [measurements](synthetic-levels-clipping-16-in-24.measure.json).
+- [`synthetic-levels-clipping-20-in-24.flac`](synthetic-levels-clipping-20-in-24.flac), [`synthetic-levels-clipping-20-in-24.wav`](synthetic-levels-clipping-20-in-24.wav): FLAC, WAV; origin not recorded.
+  - The same without the odd sample: the bits in use end at 20, so only the run at 0x7FFFF0 counts at the positive end (and both negative runs).
+  - Alongside: [manifest](synthetic-levels-clipping-20-in-24.expected.json), [measurements](synthetic-levels-clipping-20-in-24.measure.json).
+- [`synthetic-levels-clipping-bits-in-use-falls.flac`](synthetic-levels-clipping-bits-in-use-falls.flac), [`synthetic-levels-clipping-bits-in-use-falls.wav`](synthetic-levels-clipping-bits-in-use-falls.wav): FLAC, WAV; origin not recorded.
+  - 24-bit mono: 16-bit noise shifted left by 8 with a run of 5 at 0x7FFF00 and one of 4 at -0x800000, then 20-bit noise shifted left by 4 with a run of 5 at 0x7FFFF0 and one of 3 at -0x800000, then one odd sample: the bits in use end at 24, so neither positive run is at an extreme and only the negative ones count.
+  - Alongside: [manifest](synthetic-levels-clipping-bits-in-use-falls.expected.json), [measurements](synthetic-levels-clipping-bits-in-use-falls.measure.json).
+- [`synthetic-levels-clipping-runs.flac`](synthetic-levels-clipping-runs.flac), [`synthetic-levels-clipping-runs.wav`](synthetic-levels-clipping-runs.wav): FLAC, WAV; origin not recorded.
+  - Noise with runs at the extreme codes: 1 and 2 samples (not runs), 3 at the start, 3 at each extreme, 100, two of 2 at opposite extremes side by side, 5 across a block boundary and 4 at the end.
+  - Alongside: [manifest](synthetic-levels-clipping-runs.expected.json), [measurements](synthetic-levels-clipping-runs.measure.json).
+- [`synthetic-levels-crc16-fails.flac`](synthetic-levels-crc16-fails.flac): FLAC; origin not recorded.
+  - Blocks of 1,024 samples of noise that never reaches 0 but where silence is put: the first block, 2,548 to 3,500 and 3,503 to 4,640 are silent, and three samples at +32,767 stand in the fourth block, whose coded audio has one bit flipped, so its CRC-16 fails. The frame is decoded and written, but the measurements leave it out as withheld samples and measure after it as after a gap: the stretch of silence is cut in two at the frame and the full-scale run is not counted.
+  - Alongside: [manifest](synthetic-levels-crc16-fails.expected.json), [measurements](synthetic-levels-crc16-fails.measure.json).
+- [`synthetic-levels-dc-offset.flac`](synthetic-levels-dc-offset.flac), [`synthetic-levels-dc-offset.wav`](synthetic-levels-dc-offset.wav): FLAC, WAV; origin not recorded.
+  - Two channels alternating around a constant: 1,000 (left) and -300 (right) in 16 bits, so the means are exact.
+  - Alongside: [manifest](synthetic-levels-dc-offset.expected.json), [measurements](synthetic-levels-dc-offset.measure.json).
+- [`synthetic-levels-full-scale-32-bits.flac`](synthetic-levels-full-scale-32-bits.flac), [`synthetic-levels-full-scale-32-bits.wav`](synthetic-levels-full-scale-32-bits.wav): FLAC, WAV; origin not recorded.
+  - A 32-bit square wave between +2,147,483,647 and -2,147,483,648, high for 96 and low for 32 samples of every 128: the sum of squares passes 2^64 within two samples.
+  - Alongside: [manifest](synthetic-levels-full-scale-32-bits.expected.json), [measurements](synthetic-levels-full-scale-32-bits.measure.json).
+- [`synthetic-levels-gaps.flac`](synthetic-levels-gaps.flac): FLAC; origin not recorded.
+  - Blocks of 1,024 samples with the second, fourth and sixth removed: the first block and the start of the third are silent (the stretch at the start ends at the gap), two samples at +32,767 end the third block and one starts the fifth (no run), 300 zeros end the fifth block, and the last two blocks are silent (the stretch at the end starts after the gap).
+  - Alongside: [manifest](synthetic-levels-gaps.expected.json), [measurements](synthetic-levels-gaps.measure.json).
+- [`synthetic-levels-low-bits-24-in-16.flac`](synthetic-levels-low-bits-24-in-16.flac), [`synthetic-levels-low-bits-24-in-16.wav`](synthetic-levels-low-bits-24-in-16.wav): FLAC, WAV; origin not recorded.
+  - 16-bit noise as 24-bit samples shifted left by 8 (left) and by 12 (right): the low bits that are never set.
+  - Alongside: [manifest](synthetic-levels-low-bits-24-in-16.expected.json), [measurements](synthetic-levels-low-bits-24-in-16.measure.json).
+- [`synthetic-levels-most-negative-8-bits.flac`](synthetic-levels-most-negative-8-bits.flac), [`synthetic-levels-most-negative-8-bits.wav`](synthetic-levels-most-negative-8-bits.wav): FLAC, WAV; origin not recorded.
+  - 8-bit noise with four samples of the most negative code, -128, and one of +127: the most negative code counts as full scale.
+  - Alongside: [manifest](synthetic-levels-most-negative-8-bits.expected.json), [measurements](synthetic-levels-most-negative-8-bits.measure.json).
+- [`synthetic-levels-silence-positions.flac`](synthetic-levels-silence-positions.flac), [`synthetic-levels-silence-positions.wav`](synthetic-levels-silence-positions.wav): FLAC, WAV; origin not recorded.
+  - Noise that never reaches 0 with 1,000 samples of digital silence at the start, 500 in the middle and 2,000 at the end.
+  - Alongside: [manifest](synthetic-levels-silence-positions.expected.json), [measurements](synthetic-levels-silence-positions.measure.json).
+- [`synthetic-levels-silence-stereo.flac`](synthetic-levels-silence-stereo.flac), [`synthetic-levels-silence-stereo.wav`](synthetic-levels-silence-stereo.wav): FLAC, WAV; origin not recorded.
+  - Two channels of noise that never reaches 0: the left silent for its first 3,000 samples, the right for its first 1,000 and last 500; the sample frames silent in both are the first 1,000.
+  - Alongside: [manifest](synthetic-levels-silence-stereo.expected.json), [measurements](synthetic-levels-silence-stereo.measure.json).
+- [`synthetic-levels-silence-stretches.flac`](synthetic-levels-silence-stretches.flac), [`synthetic-levels-silence-stretches.wav`](synthetic-levels-silence-stretches.wav): FLAC, WAV; origin not recorded.
+  - 22,050 Hz stereo (the minimum is 221 samples): tones with an envelope, one zero frame at the start (under the minimum), stretches of 220 and 221 zero frames (only the second counts), a passage of a sine rounded without dither whose zero crossings make runs of about 25 zeros, a stretch of 2,000 zeros in the left channel only, and 1,000 zero frames at the end.
+  - Alongside: [manifest](synthetic-levels-silence-stretches.expected.json), [measurements](synthetic-levels-silence-stretches.measure.json).
+- [`synthetic-levels-silence-stretches-gaps.flac`](synthetic-levels-silence-stretches-gaps.flac): FLAC; origin not recorded.
+  - 44.1 kHz noise in blocks of 1,024 with the third and the sixth removed: 300 zero frames end the block before the first gap and 300 start the block after it (two parts under the minimum of 441: no stretch), 500 end the block before the second gap (a stretch).
+  - Alongside: [manifest](synthetic-levels-silence-stretches-gaps.expected.json), [measurements](synthetic-levels-silence-stretches-gaps.measure.json).
+- [`synthetic-levels-silent.flac`](synthetic-levels-silent.flac), [`synthetic-levels-silent.wav`](synthetic-levels-silent.wav): FLAC, WAV; origin not recorded.
+  - 8,192 samples of digital silence: no peak, no level, no bit in use.
+  - Alongside: [manifest](synthetic-levels-silent.expected.json), [measurements](synthetic-levels-silent.measure.json).
+- [`synthetic-levels-sine-full-scale.flac`](synthetic-levels-sine-full-scale.flac), [`synthetic-levels-sine-full-scale.wav`](synthetic-levels-sine-full-scale.wav): FLAC, WAV; origin not recorded.
+  - A sine of amplitude 1.0 with a period of 441 samples in 16 bits: its peak is clamped to 32,767.
+  - Alongside: [manifest](synthetic-levels-sine-full-scale.expected.json), [measurements](synthetic-levels-sine-full-scale.measure.json).
+- [`synthetic-levels-square-full-scale.flac`](synthetic-levels-square-full-scale.flac), [`synthetic-levels-square-full-scale.wav`](synthetic-levels-square-full-scale.wav): FLAC, WAV; origin not recorded.
+  - A square wave between +32,767 and -32,768 with a half period of 50 samples: RMS and peak read 0 dBFS, every half period is a run.
+  - Alongside: [manifest](synthetic-levels-square-full-scale.expected.json), [measurements](synthetic-levels-square-full-scale.measure.json).
+- [`synthetic-lines-11000-44100.flac`](synthetic-lines-11000-44100.flac): FLAC; origin not recorded.
+  - Lines at the bin centers from 40 Hz to 11000 Hz at 44100 Hz with fixed random phases, -20 dBFS RMS, with TPDF dither of one least significant bit: a brickwall at 11000 Hz.
+  - Alongside: [manifest](synthetic-lines-11000-44100.expected.json), [measurements](synthetic-lines-11000-44100.measure.json).
+- [`synthetic-lines-16000-44100.flac`](synthetic-lines-16000-44100.flac), [`synthetic-lines-16000-44100.wav`](synthetic-lines-16000-44100.wav): FLAC, WAV; origin not recorded.
+  - Lines at the bin centers from 40 Hz to 16000 Hz at 44100 Hz with fixed random phases, -20 dBFS RMS, undithered: a brickwall at 16000 Hz.
+  - Alongside: [manifest](synthetic-lines-16000-44100.expected.json), [measurements](synthetic-lines-16000-44100.measure.json).
+- [`synthetic-lines-16000-44100-b1152.flac`](synthetic-lines-16000-44100-b1152.flac): FLAC; origin not recorded.
+  - The audio of lines-16000-44100 in blocks of 1,152 samples.
+  - Alongside: [manifest](synthetic-lines-16000-44100-b1152.expected.json), [measurements](synthetic-lines-16000-44100-b1152.measure.json).
+- [`synthetic-lines-16000-44100-dithered.flac`](synthetic-lines-16000-44100-dithered.flac): FLAC; origin not recorded.
+  - The 16 kHz lines with TPDF dither of one least significant bit.
+  - Alongside: [manifest](synthetic-lines-16000-44100-dithered.expected.json), [measurements](synthetic-lines-16000-44100-dithered.measure.json).
+- [`synthetic-lines-16000-44100-quiet-30.flac`](synthetic-lines-16000-44100-quiet-30.flac): FLAC; origin not recorded.
+  - The 16 kHz lines lowered by 30 dB, with TPDF dither of one least significant bit.
+  - Alongside: [manifest](synthetic-lines-16000-44100-quiet-30.expected.json), [measurements](synthetic-lines-16000-44100-quiet-30.measure.json).
+- [`synthetic-lines-16000-44100-quiet-45.flac`](synthetic-lines-16000-44100-quiet-45.flac): FLAC; origin not recorded.
+  - The 16 kHz lines lowered by 45 dB, with TPDF dither of one least significant bit.
+  - Alongside: [manifest](synthetic-lines-16000-44100-quiet-45.expected.json), [measurements](synthetic-lines-16000-44100-quiet-45.measure.json).
+- [`synthetic-lines-16000-44100-quiet-60.flac`](synthetic-lines-16000-44100-quiet-60.flac): FLAC; origin not recorded.
+  - The 16 kHz lines lowered by 60 dB, with TPDF dither of one least significant bit.
+  - Alongside: [manifest](synthetic-lines-16000-44100-quiet-60.expected.json), [measurements](synthetic-lines-16000-44100-quiet-60.measure.json).
+- [`synthetic-lines-16000-48000.flac`](synthetic-lines-16000-48000.flac): FLAC; origin not recorded.
+  - Lines at the bin centers from 40 Hz to 16000 Hz at 48000 Hz with fixed random phases, -20 dBFS RMS, with TPDF dither of one least significant bit: a brickwall at 16000 Hz.
+  - Alongside: [manifest](synthetic-lines-16000-48000.expected.json), [measurements](synthetic-lines-16000-48000.measure.json).
+- [`synthetic-lines-16000-then-silence.flac`](synthetic-lines-16000-then-silence.flac), [`synthetic-lines-16000-then-silence.wav`](synthetic-lines-16000-then-silence.wav): FLAC, WAV; origin not recorded.
+  - Half a second of 16 kHz lines and as much digital silence: the silent frames count as without signal.
+  - Alongside: [manifest](synthetic-lines-16000-then-silence.expected.json), [measurements](synthetic-lines-16000-then-silence.measure.json).
+- [`synthetic-lines-19000-44100.flac`](synthetic-lines-19000-44100.flac): FLAC; origin not recorded.
+  - Lines at the bin centers from 40 Hz to 19000 Hz at 44100 Hz with fixed random phases, -20 dBFS RMS, with TPDF dither of one least significant bit: a brickwall at 19000 Hz.
+  - Alongside: [manifest](synthetic-lines-19000-44100.expected.json), [measurements](synthetic-lines-19000-44100.measure.json).
+- [`synthetic-lines-20000-192000.flac`](synthetic-lines-20000-192000.flac), [`synthetic-lines-20000-192000.wav`](synthetic-lines-20000-192000.wav): FLAC, WAV; origin not recorded.
+  - Lines up to 20 kHz at 192 kHz (the frame is 16,384 points), -40 dBFS RMS, with TPDF dither of one least significant bit.
+  - Alongside: [manifest](synthetic-lines-20000-192000.expected.json), [measurements](synthetic-lines-20000-192000.measure.json).
+- [`synthetic-lines-20500-44100.flac`](synthetic-lines-20500-44100.flac): FLAC; origin not recorded.
+  - Lines at the bin centers from 40 Hz to 20500 Hz at 44100 Hz with fixed random phases, -20 dBFS RMS, with TPDF dither of one least significant bit: a brickwall at 20500 Hz.
+  - Alongside: [manifest](synthetic-lines-20500-44100.expected.json), [measurements](synthetic-lines-20500-44100.measure.json).
+- [`synthetic-lines-3200-8000.flac`](synthetic-lines-3200-8000.flac), [`synthetic-lines-3200-8000.wav`](synthetic-lines-3200-8000.wav): FLAC, WAV; origin not recorded.
+  - Lines up to 3,200 Hz at 8,000 Hz (the frame is 1,024 points).
+  - Alongside: [manifest](synthetic-lines-3200-8000.expected.json), [measurements](synthetic-lines-3200-8000.measure.json).
+- [`synthetic-lines-4400-11025.flac`](synthetic-lines-4400-11025.flac): FLAC; origin not recorded.
+  - Lines up to 4,400 Hz at 11,025 Hz.
+  - Alongside: [manifest](synthetic-lines-4400-11025.expected.json), [measurements](synthetic-lines-4400-11025.measure.json).
+- [`synthetic-lines-8000-22050.flac`](synthetic-lines-8000-22050.flac), [`synthetic-lines-8000-22050.wav`](synthetic-lines-8000-22050.wav): FLAC, WAV; origin not recorded.
+  - Lines up to 8,000 Hz at 22,050 Hz (the frame is 2,048 points).
+  - Alongside: [manifest](synthetic-lines-8000-22050.expected.json), [measurements](synthetic-lines-8000-22050.measure.json).
+- [`synthetic-lines-slope-15000-17000.flac`](synthetic-lines-slope-15000-17000.flac): FLAC; origin not recorded.
+  - Lines at the bin centers from 40 Hz to 17 kHz, flat to 15 kHz and falling linearly to -90 dB at 17 kHz (a sloped lowpass), with TPDF dither of one least significant bit.
+  - Alongside: [manifest](synthetic-lines-slope-15000-17000.expected.json), [measurements](synthetic-lines-slope-15000-17000.measure.json).
+- [`synthetic-lines-slope-18000-22000-44100.flac`](synthetic-lines-slope-18000-22000-44100.flac): FLAC; origin not recorded.
+  - Lines at the bin centers from 40 Hz to 22,000 Hz at 44,100 Hz, flat to 18,000 Hz and falling linearly to -40 dB at 22,000 Hz (10.0 dB per kHz), with TPDF dither of one least significant bit: a spectrum still falling at the top of the search.
+  - Alongside: [manifest](synthetic-lines-slope-18000-22000-44100.expected.json), [measurements](synthetic-lines-slope-18000-22000-44100.measure.json).
+- [`synthetic-lines-slope-19000-22000-44100.flac`](synthetic-lines-slope-19000-22000-44100.flac): FLAC; origin not recorded.
+  - Lines at the bin centers from 40 Hz to 22,000 Hz at 44,100 Hz, flat to 19,000 Hz and falling linearly to -6 dB at 22,000 Hz (2.0 dB per kHz), with TPDF dither of one least significant bit: a spectrum still falling at the top of the search.
+  - Alongside: [manifest](synthetic-lines-slope-19000-22000-44100.expected.json), [measurements](synthetic-lines-slope-19000-22000-44100.measure.json).
+- [`synthetic-lines-slope-20000-22000-44100.flac`](synthetic-lines-slope-20000-22000-44100.flac): FLAC; origin not recorded.
+  - Lines at the bin centers from 40 Hz to 22,000 Hz at 44,100 Hz, flat to 20,000 Hz and falling linearly to -12 dB at 22,000 Hz (6.0 dB per kHz), with TPDF dither of one least significant bit: a spectrum still falling at the top of the search.
+  - Alongside: [manifest](synthetic-lines-slope-20000-22000-44100.expected.json), [measurements](synthetic-lines-slope-20000-22000-44100.measure.json).
+- [`synthetic-lines-slope-21000-23900-48000.flac`](synthetic-lines-slope-21000-23900-48000.flac): FLAC; origin not recorded.
+  - Lines at the bin centers from 40 Hz to 23,900 Hz at 48,000 Hz, flat to 21,000 Hz and falling linearly to -20 dB at 23,900 Hz (6.9 dB per kHz), with TPDF dither of one least significant bit: a spectrum still falling at the top of the search.
+  - Alongside: [manifest](synthetic-lines-slope-21000-23900-48000.expected.json), [measurements](synthetic-lines-slope-21000-23900-48000.measure.json).
+- [`synthetic-long-bursts-48-seconds.flac`](synthetic-long-bursts-48-seconds.flac): FLAC; origin not recorded.
+  - 48 s of digital silence with a burst of white noise at 10, 25 and 40 s: more than 1,024 hops, so the grid merges its columns.
+  - Alongside: [manifest](synthetic-long-bursts-48-seconds.expected.json), [measurements](synthetic-long-bursts-48-seconds.measure.json).
+- [`synthetic-loudness-5-1-lfe-only-8000.flac`](synthetic-loudness-5-1-lfe-only-8000.flac): FLAC; origin not recorded.
+  - Six channels at 8 kHz: a sine of 125 Hz at -20 dBFS in the LFE alone, which loudness leaves out: no block is above the absolute gate.
+  - Alongside: [manifest](synthetic-loudness-5-1-lfe-only-8000.expected.json), [measurements](synthetic-loudness-5-1-lfe-only-8000.measure.json).
+- [`synthetic-loudness-5-1-surround-pair-8000.flac`](synthetic-loudness-5-1-surround-pair-8000.flac): FLAC; origin not recorded.
+  - Six channels (front left and right, center, LFE, back left and right) at 8 kHz: the same sine in the back pair, which is the surround pair of a 5.1 (weight 1.41).
+  - Alongside: [manifest](synthetic-loudness-5-1-surround-pair-8000.expected.json), [measurements](synthetic-loudness-5-1-surround-pair-8000.measure.json).
+- [`synthetic-loudness-7-1-rear-pair-8000.flac`](synthetic-loudness-7-1-rear-pair-8000.flac): FLAC; origin not recorded.
+  - Eight channels (front left and right, center, LFE, back left and right, side left and right) at 8 kHz: a sine of 125 Hz at -20 dBFS in the back pair, silence elsewhere. The back pair is the rear pair of a 7.1 (weight 1.00).
+  - Alongside: [manifest](synthetic-loudness-7-1-rear-pair-8000.expected.json), [measurements](synthetic-loudness-7-1-rear-pair-8000.measure.json).
+- [`synthetic-loudness-gap-8000.flac`](synthetic-loudness-gap-8000.flac): FLAC; origin not recorded.
+  - A mono sine of 125 Hz at 8 kHz for 3 s in blocks of 1,024 samples with four blocks removed from the middle: the gating blocks do not span the gap.
+  - Alongside: [manifest](synthetic-loudness-gap-8000.expected.json), [measurements](synthetic-loudness-gap-8000.measure.json).
+- [`synthetic-loudness-gate-straddle-8000.flac`](synthetic-loudness-gate-straddle-8000.flac): FLAC; origin not recorded.
+  - A mono sine of 125 Hz at 8 kHz, 24-bit: 2 s at -6 dBFS, then two quiet tones of 4 s whose blocks straddle the relative gate within one 0.01 LU step (amplitudes differing by 0.02 %): only the first quiet tone passes the gate, -15.1 LUFS.
+  - Alongside: [manifest](synthetic-loudness-gate-straddle-8000.expected.json), [measurements](synthetic-loudness-gate-straddle-8000.measure.json).
+- [`synthetic-loudness-gates-8000.flac`](synthetic-loudness-gates-8000.flac): FLAC; origin not recorded.
+  - A mono sine of 125 Hz at 8 kHz: 2 s at -12 dBFS, 2 s of digital silence, 2 s at -50 dBFS: the silence is below the absolute gate and the quiet tone below the relative gate, so only the loud tone's blocks count.
+  - Alongside: [manifest](synthetic-loudness-gates-8000.expected.json), [measurements](synthetic-loudness-gates-8000.measure.json).
+- [`synthetic-loudness-range-gates-8000.flac`](synthetic-loudness-range-gates-8000.flac): FLAC; origin not recorded.
+  - A mono sine of 125 Hz at 8 kHz for 45 s: 5 s each at -18, -50, -24 and -85 dBFS, 20 s at -30 and 5 s at -18 dBFS: the -50 dBFS tone is below the relative gate of the loudness range and the -85 dBFS one below the absolute gate.
+  - Alongside: [manifest](synthetic-loudness-range-gates-8000.expected.json), [measurements](synthetic-loudness-range-gates-8000.measure.json).
+- [`synthetic-loudness-range-steps-8000.flac`](synthetic-loudness-range-steps-8000.flac): FLAC; origin not recorded.
+  - A mono sine of 125 Hz at 8 kHz for 30 s in six steps of 5 s at -20, -35, -25, -35, -30 and -20 dBFS: 271 short-term values, a loudness range of 15 LU.
+  - Alongside: [manifest](synthetic-loudness-range-steps-8000.expected.json), [measurements](synthetic-loudness-range-steps-8000.measure.json).
+- [`synthetic-loudness-sine-mono-48000.flac`](synthetic-loudness-sine-mono-48000.flac): FLAC; origin not recorded.
+  - Tech 3341 case 1 as one channel: a sine of 1 kHz at -20.0 dBFS peak at 48 kHz for 3.05 s, which reads the loudness of the stereo sine at -23.0 dBFS.
+  - Alongside: [manifest](synthetic-loudness-sine-mono-48000.expected.json), [measurements](synthetic-loudness-sine-mono-48000.measure.json).
+- [`synthetic-loudness-steps-8000.flac`](synthetic-loudness-steps-8000.flac): FLAC; origin not recorded.
+  - A mono sine of 125 Hz at 8 kHz: 4 s at -20 dBFS and then 4 s at -30 dBFS (Tech 3342 case 1 shortened): a loudness range of 10 LU.
+  - Alongside: [manifest](synthetic-loudness-steps-8000.expected.json), [measurements](synthetic-loudness-steps-8000.measure.json).
+- [`synthetic-lowbits-alaw-8000.flac`](synthetic-lowbits-alaw-8000.flac): FLAC; origin not recorded.
+  - The A-law fixture wav/external-alaw-mono-8000.wav expanded to 16 bits: A-law's step grows with the level, so the count follows the level of each span (40 changes) and has no grid.
+  - Alongside: [manifest](synthetic-lowbits-alaw-8000.expected.json), [measurements](synthetic-lowbits-alaw-8000.measure.json).
+- [`synthetic-lowbits-alaw-b512-44100.flac`](synthetic-lowbits-alaw-b512-44100.flac): FLAC; origin not recorded.
+  - The A-law fixture expanded to 16 bits, repeated to one second, labeled 44.1 kHz and coded in frames of 512 samples with wasted bits: the counts follow the level, not a block grid, so the behavior claim must not name lossyWAV.
+  - Alongside: [manifest](synthetic-lowbits-alaw-b512-44100.expected.json), [measurements](synthetic-lowbits-alaw-b512-44100.measure.json).
+- [`synthetic-lowbits-alaw-b64-44100.flac`](synthetic-lowbits-alaw-b64-44100.flac): FLAC; origin not recorded.
+  - The same audio coded in frames of 64 samples with wasted bits: its changes lie on a grid of 64, not lossyWAV's 512, so the behavior claim must not name lossyWAV.
+  - Alongside: [manifest](synthetic-lowbits-alaw-b64-44100.expected.json), [measurements](synthetic-lowbits-alaw-b64-44100.measure.json).
+- [`synthetic-lowbits-lossywav-cut-100.flac`](synthetic-lowbits-lossywav-cut-100.flac): FLAC; origin not recorded.
+  - The output of lossyWAV (standard, a noise floor at -100 dBFS, 24 bits, the fixture external-lossyflac-floor-44k) without its first 100 samples: the block grid of 512 stays.
+  - Alongside: [manifest](synthetic-lowbits-lossywav-cut-100.expected.json), [measurements](synthetic-lowbits-lossywav-cut-100.measure.json).
+- [`synthetic-lowbits-lossywav-dither.flac`](synthetic-lowbits-lossywav-dither.flac): FLAC; origin not recorded.
+  - The output of lossyWAV (the 24-bit noise-floor fixture) with TPDF dither of one least significant bit: the zeroed bits are gone.
+  - Alongside: [manifest](synthetic-lowbits-lossywav-dither.expected.json), [measurements](synthetic-lowbits-lossywav-dither.measure.json).
+- [`synthetic-lowbits-lossywav-fade-end.flac`](synthetic-lowbits-lossywav-fade-end.flac): FLAC; origin not recorded.
+  - The output of lossyWAV faded to digital silence over its last 0.2 s: the unfaded part keeps its grid.
+  - Alongside: [manifest](synthetic-lowbits-lossywav-fade-end.expected.json), [measurements](synthetic-lowbits-lossywav-fade-end.measure.json).
+- [`synthetic-lowbits-lossywav-fade-silence.flac`](synthetic-lowbits-lossywav-fade-silence.flac): FLAC; origin not recorded.
+  - The first half second of lossyWAV's output faded out over a quarter second, a quarter second of digital silence, and the same half second again.
+  - Alongside: [manifest](synthetic-lowbits-lossywav-fade-silence.expected.json), [measurements](synthetic-lowbits-lossywav-fade-silence.measure.json).
+- [`synthetic-lowbits-lossywav-gain.flac`](synthetic-lowbits-lossywav-gain.flac): FLAC; origin not recorded.
+  - The output of lossyWAV after a gain of -0.5 dB, rounded: the pattern is gone.
+  - Alongside: [manifest](synthetic-lowbits-lossywav-gain.expected.json), [measurements](synthetic-lowbits-lossywav-gain.measure.json).
+- [`synthetic-lowbits-lossywav-joined.flac`](synthetic-lowbits-lossywav-joined.flac): FLAC; origin not recorded.
+  - Two outputs of lossyWAV joined with the second shifted by 100 samples against the grid of the first: two phases, so no grid, while the changes stay.
+  - Alongside: [manifest](synthetic-lowbits-lossywav-joined.expected.json), [measurements](synthetic-lowbits-lossywav-joined.measure.json).
+- [`synthetic-lowbits-lossywav16-dither.flac`](synthetic-lowbits-lossywav16-dither.flac): FLAC; origin not recorded.
+  - 16-bit audio with TPDF dither of one least significant bit (the lossyWAV run of the 16-bit noise-floor fixture removed no bit, so this is dither on 16-bit audio).
+  - Alongside: [manifest](synthetic-lowbits-lossywav16-dither.expected.json), [measurements](synthetic-lowbits-lossywav16-dither.measure.json).
+- [`synthetic-lowbits-mixed-16-24.flac`](synthetic-lowbits-mixed-16-24.flac): FLAC; origin not recorded.
+  - The same signal in 24 bits: the first half truncated to 16 bits, the second half whole.
+  - Alongside: [manifest](synthetic-lowbits-mixed-16-24.expected.json), [measurements](synthetic-lowbits-mixed-16-24.measure.json).
+- [`synthetic-lowbits-other-4096.flac`](synthetic-lowbits-other-4096.flac): FLAC; origin not recorded.
+  - A noise-floor signal of 5 s in 24 bits with a count of 6 to 12 low bits zeroed per block of 4,096 samples and channel, as another tool might: its grid is 4,096.
+  - Alongside: [manifest](synthetic-lowbits-other-4096.expected.json), [measurements](synthetic-lowbits-other-4096.measure.json).
+- [`synthetic-lowbits-pad-16-in-24.flac`](synthetic-lowbits-pad-16-in-24.flac): FLAC; origin not recorded.
+  - 16-bit audio (the 16-bit noise-floor fixture, whose lossyWAV run removed no bits) shifted left by 8 in 24 bits: one count, no change.
+  - Alongside: [manifest](synthetic-lowbits-pad-16-in-24.expected.json), [measurements](synthetic-lowbits-pad-16-in-24.measure.json).
+- [`synthetic-lowbits-silence-16-in-24.flac`](synthetic-lowbits-silence-16-in-24.flac): FLAC; origin not recorded.
+  - 16-bit noise in 24 bits (8 wasted bits) with ten passages of digital silence, coded in frames of 512 with wasted bits: a silent subframe states 0, and has no count in the rule.
+  - Alongside: [manifest](synthetic-lowbits-silence-16-in-24.expected.json), [measurements](synthetic-lowbits-silence-16-in-24.measure.json).
+- [`synthetic-lowbits-silence-8ch-16-in-24.flac`](synthetic-lowbits-silence-8ch-16-in-24.flac): FLAC; origin not recorded.
+  - The same in eight channels at 48 kHz with two passages: many channels change at few positions, which the gate of 20 counts as few.
+  - Alongside: [manifest](synthetic-lowbits-silence-8ch-16-in-24.expected.json), [measurements](synthetic-lowbits-silence-8ch-16-in-24.measure.json).
+- [`synthetic-lowbits-truncated-14.flac`](synthetic-lowbits-truncated-14.flac): FLAC; origin not recorded.
+  - A noise-floor signal in 24 bits truncated to 14 bits: one count, no change.
+  - Alongside: [manifest](synthetic-lowbits-truncated-14.expected.json), [measurements](synthetic-lowbits-truncated-14.measure.json).
+- [`synthetic-lowbits-truncated-14-dither.flac`](synthetic-lowbits-truncated-14-dither.flac): FLAC; origin not recorded.
+  - The same signal with TPDF dither of one least significant bit of 14 bits before the truncation.
+  - Alongside: [manifest](synthetic-lowbits-truncated-14-dither.expected.json), [measurements](synthetic-lowbits-truncated-14-dither.measure.json).
+- [`synthetic-mixed-half-and-half.flac`](synthetic-mixed-half-and-half.flac): FLAC; origin not recorded.
+  - Half a second of 16 kHz lines, then as much white noise at the same level: part of the stream has the edge.
+  - Alongside: [manifest](synthetic-mixed-half-and-half.expected.json), [measurements](synthetic-mixed-half-and-half.measure.json).
+- [`synthetic-mixed-lines-20-percent.flac`](synthetic-mixed-lines-20-percent.flac): FLAC; origin not recorded.
+  - 20 % of the stream (the first 8820 samples) is 16 kHz lines and the rest white noise at the same level: part of the stream has the edge.
+  - Alongside: [manifest](synthetic-mixed-lines-20-percent.expected.json), [measurements](synthetic-mixed-lines-20-percent.measure.json).
+- [`synthetic-mixed-lines-80-percent.flac`](synthetic-mixed-lines-80-percent.flac): FLAC; origin not recorded.
+  - 80 % of the stream (the first 35280 samples) is 16 kHz lines and the rest white noise at the same level: part of the stream has the edge.
+  - Alongside: [manifest](synthetic-mixed-lines-80-percent.expected.json), [measurements](synthetic-mixed-lines-80-percent.measure.json).
+- [`synthetic-nyquist-lines-22050-48000.flac`](synthetic-nyquist-lines-22050-48000.flac): FLAC; origin not recorded.
+  - Lines at the bin centers of the 4,096-point frame from 40 Hz to 22,050 Hz at 48 kHz, -20 dBFS RMS, TPDF dither of one least significant bit: a lowpass at the Nyquist frequency of 44,100 Hz.
+  - Alongside: [manifest](synthetic-nyquist-lines-22050-48000.expected.json), [measurements](synthetic-nyquist-lines-22050-48000.measure.json).
+- [`synthetic-nyquist-music-48000-16.flac`](synthetic-nyquist-music-48000-16.flac): FLAC; origin not recorded.
+  - Synthetic music (a decaying harmonic note every quarter second with partials to the Nyquist frequency, noise hits, 6 dB an octave down above 4 kHz), -18 dBFS RMS at 48000 Hz, quantized to 16 bits with TPDF dither of one least significant bit and not resampled: the content reaches the Nyquist frequency.
+  - Alongside: [manifest](synthetic-nyquist-music-48000-16.expected.json), [measurements](synthetic-nyquist-music-48000-16.measure.json).
+- [`synthetic-nyquist-pink-48000-16.flac`](synthetic-nyquist-pink-48000-16.flac): FLAC; origin not recorded.
+  - Pink noise with a 330 Hz tone, -20 dBFS RMS at 48000 Hz, quantized to 16 bits with TPDF dither of one least significant bit and not resampled: the content reaches the Nyquist frequency.
+  - Alongside: [manifest](synthetic-nyquist-pink-48000-16.expected.json), [measurements](synthetic-nyquist-pink-48000-16.measure.json).
+- [`synthetic-nyquist-pink-96000-16.flac`](synthetic-nyquist-pink-96000-16.flac): FLAC; origin not recorded.
+  - Pink noise with a 330 Hz tone, -20 dBFS RMS at 96000 Hz, quantized to 16 bits with TPDF dither of one least significant bit and not resampled: the content reaches the Nyquist frequency.
+  - Alongside: [manifest](synthetic-nyquist-pink-96000-16.expected.json), [measurements](synthetic-nyquist-pink-96000-16.measure.json).
+- [`synthetic-nyquist-sweep-48000-16.flac`](synthetic-nyquist-sweep-48000-16.flac): FLAC; origin not recorded.
+  - A linear sweep from 20 Hz to 99.9 % of the Nyquist frequency in 1 s at -6 dBFS at 48000 Hz, quantized to 16 bits with TPDF dither of one least significant bit and not resampled: the content reaches the Nyquist frequency.
+  - Alongside: [manifest](synthetic-nyquist-sweep-48000-16.expected.json), [measurements](synthetic-nyquist-sweep-48000-16.measure.json).
+- [`synthetic-nyquist-two-edges-16000-22050-96000.flac`](synthetic-nyquist-two-edges-16000-22050-96000.flac): FLAC; origin not recorded.
+  - Lines to 16 kHz at 44.1 kHz with TPDF dither at 16 bits (-20 dBFS RMS), resampled to 96 kHz by a windowed-sinc filter (cutoff 21.8 kHz, 601 taps) and quantized to 24 bits with TPDF dither: the lines end at 16 kHz over the 16-bit floor, which ends at 22,050 Hz over the 24-bit floor.
+  - Alongside: [manifest](synthetic-nyquist-two-edges-16000-22050-96000.expected.json), [measurements](synthetic-nyquist-two-edges-16000-22050-96000.measure.json).
+- [`synthetic-pcm-channels-33.wav`](synthetic-pcm-channels-33.wav): WAV; origin not recorded.
+  - 33 channels of 1,024 samples without a channel mask: 32 are measured.
+  - Alongside: [manifest](synthetic-pcm-channels-33.expected.json), [measurements](synthetic-pcm-channels-33.measure.json).
+- [`synthetic-pcm-channels-65535.wav`](synthetic-pcm-channels-65535.wav): WAV; origin not recorded.
+  - A header that declares 65,535 channels of 8-bit samples and a data chunk of one sample frame: 32 are measured.
+  - Alongside: [manifest](synthetic-pcm-channels-65535.expected.json), [measurements](synthetic-pcm-channels-65535.measure.json).
+- [`synthetic-pcm-float32-16-bit-grid.wav`](synthetic-pcm-float32-16-bit-grid.wav): WAV; origin not recorded.
+  - A sine of amplitude 0.5 as 32-bit floats that are all whole multiples of 2^-15, with runs of 4 and 2 at 32767/32768 (the largest 16-bit value, so one run), 3 at -1.0 and 3 at 32766/32768 (not an extreme): the extremes are those of the 16-bit grid, so 2 runs.
+  - Alongside: [manifest](synthetic-pcm-float32-16-bit-grid.expected.json), [measurements](synthetic-pcm-float32-16-bit-grid.measure.json).
+- [`synthetic-pcm-float32-24-bit-grid.wav`](synthetic-pcm-float32-24-bit-grid.wav): WAV; origin not recorded.
+  - A sine of amplitude 0.25 as 32-bit floats that are all whole multiples of 2^-23 and not all of 2^-15, with a run of 5 and one of 2 at 8388607/8388608 (one run), 3 at -1.0 and 4 at 32767/32768 (a 16-bit value, not an extreme of the 24-bit grid): the extremes are those of the 24-bit grid, so 2 runs.
+  - Alongside: [manifest](synthetic-pcm-float32-24-bit-grid.expected.json), [measurements](synthetic-pcm-float32-24-bit-grid.measure.json).
+- [`synthetic-pcm-float32-loudness-above-30.wav`](synthetic-pcm-float32-loudness-above-30.wav): WAV; origin not recorded.
+  - A mono sine of 125 Hz at 8 kHz as 32-bit floats: 2 s at amplitude 251 (+48 dBFS) and 1.5 s at amplitude 56: the quiet tone is below the relative gate, which lies above +30 LUFS.
+  - Alongside: [manifest](synthetic-pcm-float32-loudness-above-30.expected.json), [measurements](synthetic-pcm-float32-loudness-above-30.measure.json).
+- [`synthetic-pcm-float32-non-finite.wav`](synthetic-pcm-float32-non-finite.wav): WAV; origin not recorded.
+  - 32-bit floats with three NaN, +infinity and -infinity, and one sample of 1e30: the non-finite ones are counted and measured as 0, the large one is clamped.
+  - Alongside: [manifest](synthetic-pcm-float32-non-finite.expected.json), [measurements](synthetic-pcm-float32-non-finite.measure.json).
+- [`synthetic-pcm-float32-sine.wav`](synthetic-pcm-float32-sine.wav): WAV; origin not recorded.
+  - A sine at the center of bin 400, amplitude 0.5, as 32-bit floats: the floats are taken as they are.
+  - Alongside: [manifest](synthetic-pcm-float32-sine.expected.json), [measurements](synthetic-pcm-float32-sine.measure.json).
+- [`synthetic-pcm-float64-huge.wav`](synthetic-pcm-float64-huge.wav): WAV; origin not recorded.
+  - 64-bit floats with samples of 1e300 and -1e300 (clamped), a subnormal 5e-324 and a very small 1e-310: no figure is NaN.
+  - Alongside: [manifest](synthetic-pcm-float64-huge.expected.json), [measurements](synthetic-pcm-float64-huge.measure.json).
+- [`synthetic-pcm-float64-sine.wav`](synthetic-pcm-float64-sine.wav): WAV; origin not recorded.
+  - The same sine as 64-bit floats.
+  - Alongside: [manifest](synthetic-pcm-float64-sine.expected.json), [measurements](synthetic-pcm-float64-sine.measure.json).
+- [`synthetic-replicated-blend-50.flac`](synthetic-replicated-blend-50.flac): FLAC; origin not recorded.
+  - Mono, 3 s: as replicated-copy-5000 with the copy blended with a line of its own at half the power each: lower shares.
+  - Alongside: [manifest](synthetic-replicated-blend-50.expected.json), [measurements](synthetic-replicated-blend-50.measure.json).
+- [`synthetic-replicated-copy-5000.flac`](synthetic-replicated-copy-5000.flac): FLAC; origin not recorded.
+  - Mono, 3 s: lines from 40 Hz to 13 kHz, the lines from 3 to 8 kHz copied 5 kHz up onto the bins from 8 to 13 kHz in every block: found from about 8 kHz, 5 kHz up.
+  - Alongside: [manifest](synthetic-replicated-copy-5000.expected.json), [measurements](synthetic-replicated-copy-5000.measure.json).
+- [`synthetic-replicated-glide.flac`](synthetic-replicated-glide.flac): FLAC; origin not recorded.
+  - Mono, 3 s: harmonics of a fundamental gliding from 220 to 440 Hz (amplitude 1 / n, fixed random phases) up to 20 kHz, -30 dBFS RMS: periodic bands, none found.
+  - Alongside: [manifest](synthetic-replicated-glide.expected.json), [measurements](synthetic-replicated-glide.measure.json).
+- [`synthetic-replicated-narrow-patch.flac`](synthetic-replicated-narrow-patch.flac): FLAC; origin not recorded.
+  - Mono, 3 s: lines from 40 Hz to 13 kHz, a patch of 600 Hz (3 to 3.6 kHz copied 5 kHz up) and a patch of 3 kHz (3 to 6 kHz copied 10 kHz up, onto 13 to 16 kHz, cut at 13 kHz): the narrow patch is narrower than a band of 1 kHz.
+  - Alongside: [manifest](synthetic-replicated-narrow-patch.expected.json), [measurements](synthetic-replicated-narrow-patch.measure.json).
+- [`synthetic-replicated-offset-changes.flac`](synthetic-replicated-offset-changes.flac): FLAC; origin not recorded.
+  - Mono, 3 s: as replicated-copy-5000 with the offset growing by one row (43 Hz) in each block over five blocks in turn: the offset changes with every frame, none found.
+  - Alongside: [manifest](synthetic-replicated-offset-changes.expected.json), [measurements](synthetic-replicated-offset-changes.measure.json).
+- [`synthetic-replicated-sawtooth-220.flac`](synthetic-replicated-sawtooth-220.flac): FLAC; origin not recorded.
+  - Mono, 3 s: harmonics of 220 Hz up to 20 kHz (amplitude 1 / n, fixed random phases), -30 dBFS RMS: the fine structure repeats at every multiple of 220 Hz, so the bands are periodic and none is found.
+  - Alongside: [manifest](synthetic-replicated-sawtooth-220.expected.json), [measurements](synthetic-replicated-sawtooth-220.measure.json).
+- [`synthetic-replicated-two-patches.flac`](synthetic-replicated-two-patches.flac): FLAC; origin not recorded.
+  - Mono, 3 s: lines from 40 Hz to 14 kHz, the lines from 2 to 6 kHz copied 6 kHz up and those from 2 to 4 kHz copied 10 kHz up (onto 12 to 14 kHz): found from about 8 kHz with two offsets.
+  - Alongside: [manifest](synthetic-replicated-two-patches.expected.json), [measurements](synthetic-replicated-two-patches.measure.json).
+- [`synthetic-replicated-white-noise.flac`](synthetic-replicated-white-noise.flac): FLAC; origin not recorded.
+  - Mono, 3 s of white noise, -30 dBFS RMS: no replicated bands.
+  - Alongside: [manifest](synthetic-replicated-white-noise.expected.json), [measurements](synthetic-replicated-white-noise.measure.json).
+- [`synthetic-rolloff-1.flac`](synthetic-rolloff-1.flac): FLAC; origin not recorded.
+  - Pink noise with a 330 Hz tone through 1 cascaded second-order lowpass sections at 16 kHz: a gradual rolloff, no cutoff.
+  - Alongside: [manifest](synthetic-rolloff-1.expected.json), [measurements](synthetic-rolloff-1.measure.json).
+- [`synthetic-rolloff-2.flac`](synthetic-rolloff-2.flac): FLAC; origin not recorded.
+  - Pink noise with a 330 Hz tone through 2 cascaded second-order lowpass sections at 16 kHz: a gradual rolloff, no cutoff.
+  - Alongside: [manifest](synthetic-rolloff-2.expected.json), [measurements](synthetic-rolloff-2.measure.json).
+- [`synthetic-rolloff-4.flac`](synthetic-rolloff-4.flac): FLAC; origin not recorded.
+  - Pink noise with a 330 Hz tone through 4 cascaded second-order lowpass sections at 16 kHz: a gradual rolloff, no cutoff.
+  - Alongside: [manifest](synthetic-rolloff-4.expected.json), [measurements](synthetic-rolloff-4.measure.json).
+- [`synthetic-short-1000-samples.flac`](synthetic-short-1000-samples.flac), [`synthetic-short-1000-samples.wav`](synthetic-short-1000-samples.wav): FLAC, WAV; origin not recorded.
+  - A stream of 1,000 samples, shorter than one frame: measured as one frame padded with zeros.
+  - Alongside: [manifest](synthetic-short-1000-samples.expected.json), [measurements](synthetic-short-1000-samples.measure.json).
+- [`synthetic-sine-24-bits.aiff`](synthetic-sine-24-bits.aiff), [`synthetic-sine-24-bits.flac`](synthetic-sine-24-bits.flac), [`synthetic-sine-24-bits.wav`](synthetic-sine-24-bits.wav): AIFF, FLAC, WAV; origin not recorded.
+  - The sine of bin 400 in 24 bits.
+  - Alongside: [manifest](synthetic-sine-24-bits.expected.json), [measurements](synthetic-sine-24-bits.measure.json).
+- [`synthetic-sine-32-bits.flac`](synthetic-sine-32-bits.flac), [`synthetic-sine-32-bits.wav`](synthetic-sine-32-bits.wav): FLAC, WAV; origin not recorded.
+  - The sine of bin 400 in 32 bits.
+  - Alongside: [manifest](synthetic-sine-32-bits.expected.json), [measurements](synthetic-sine-32-bits.measure.json).
+- [`synthetic-sine-8-bits.flac`](synthetic-sine-8-bits.flac), [`synthetic-sine-8-bits.wav`](synthetic-sine-8-bits.wav): FLAC, WAV; origin not recorded.
+  - The sine of bin 400 in 8 bits.
+  - Alongside: [manifest](synthetic-sine-8-bits.expected.json), [measurements](synthetic-sine-8-bits.measure.json).
+- [`synthetic-sine-between-bins.flac`](synthetic-sine-between-bins.flac): FLAC; origin not recorded.
+  - A sine halfway between bins 400 and 401, amplitude 0.5.
+  - Alongside: [manifest](synthetic-sine-between-bins.expected.json), [measurements](synthetic-sine-between-bins.measure.json).
+- [`synthetic-sine-bin-center.aiff`](synthetic-sine-bin-center.aiff), [`synthetic-sine-bin-center.flac`](synthetic-sine-bin-center.flac), [`synthetic-sine-bin-center.w64`](synthetic-sine-bin-center.w64), [`synthetic-sine-bin-center.wav`](synthetic-sine-bin-center.wav): AIFF, FLAC, Wave64, WAV; origin not recorded.
+  - A sine at the center of bin 400 of the 4,096-point frame (about 4,306.6 Hz), amplitude 0.5.
+  - Alongside: [manifest](synthetic-sine-bin-center.expected.json), [measurements](synthetic-sine-bin-center.measure.json).
+- [`synthetic-stereo-identical-channels.flac`](synthetic-stereo-identical-channels.flac): FLAC; origin not recorded.
+  - Stereo with the same pink noise (and 330 Hz tone) in both channels, without dither: the side signal has no power at all.
+  - Alongside: [manifest](synthetic-stereo-identical-channels.expected.json), [measurements](synthetic-stereo-identical-channels.measure.json).
+- [`synthetic-stereo-independent-noise.flac`](synthetic-stereo-independent-noise.flac): FLAC; origin not recorded.
+  - Stereo with white noise from two generators in the channels, -20 dBFS RMS each: the mid and side spectra are alike.
+  - Alongside: [manifest](synthetic-stereo-independent-noise.expected.json), [measurements](synthetic-stereo-independent-noise.measure.json).
+- [`synthetic-stereo-mid-16000-side-11000.flac`](synthetic-stereo-mid-16000-side-11000.flac): FLAC; origin not recorded.
+  - Stereo: left is mid + side and right mid - side, the mid signal lines at the bin centers from 40 Hz to 16 kHz (-23 dBFS RMS) and the side signal lines up to 11 kHz, 10 dB lower, each channel with TPDF dither of one least significant bit: a mid cutoff of 16 kHz and a side cutoff of 11 kHz.
+  - Alongside: [manifest](synthetic-stereo-mid-16000-side-11000.expected.json), [measurements](synthetic-stereo-mid-16000-side-11000.measure.json).
+- [`synthetic-surround-5-1-wideband-lfe.flac`](synthetic-surround-5-1-wideband-lfe.flac), [`synthetic-surround-5-1-wideband-lfe.wav`](synthetic-surround-5-1-wideband-lfe.wav): FLAC, WAV; origin not recorded.
+  - Six channels at 22,050 Hz: five with lines up to 8 kHz and a wideband LFE, which the combined spectrum leaves out.
+  - Alongside: [manifest](synthetic-surround-5-1-wideband-lfe.expected.json), [measurements](synthetic-surround-5-1-wideband-lfe.measure.json).
+- [`synthetic-sweep.flac`](synthetic-sweep.flac): FLAC; origin not recorded.
+  - A logarithmic sweep from 100 Hz to 20 kHz in 2 s at amplitude 0.5.
+  - Alongside: [manifest](synthetic-sweep.expected.json), [measurements](synthetic-sweep.measure.json).
+- [`synthetic-truepeak-fs4-192000.flac`](synthetic-truepeak-fs4-192000.flac): FLAC; origin not recorded.
+  - One channel at 192 kHz (the true peak is the sample peak): a sine at a quarter of the rate, phase 45 degrees, peak 0.9 of full scale.
+  - Alongside: [manifest](synthetic-truepeak-fs4-192000.expected.json), [measurements](synthetic-truepeak-fs4-192000.measure.json).
+- [`synthetic-truepeak-fs4-44100.flac`](synthetic-truepeak-fs4-44100.flac): FLAC; origin not recorded.
+  - Two channels at 44.1 kHz: left a sine at a quarter of the rate, phase 45 degrees, peak -0.9151 dBFS (0.9 of full scale): its samples reach only -3.9 dBFS, its true peak about -0.9 dBTP; right a sine at a sixth of the rate at -6.02 dBFS, phase 60 degrees.
+  - Alongside: [manifest](synthetic-truepeak-fs4-44100.expected.json), [measurements](synthetic-truepeak-fs4-44100.measure.json).
+- [`synthetic-truepeak-fs4-96000.flac`](synthetic-truepeak-fs4-96000.flac): FLAC; origin not recorded.
+  - Two channels at 96 kHz (oversampling by 2): the same sine at a quarter of the rate in the left, silence in the right.
+  - Alongside: [manifest](synthetic-truepeak-fs4-96000.expected.json), [measurements](synthetic-truepeak-fs4-96000.measure.json).
+- [`synthetic-upsampled-22050-to-44100.flac`](synthetic-upsampled-22050-to-44100.flac): FLAC; origin not recorded.
+  - Pink noise with a 330 Hz tone at 22050 Hz, -20 dBFS RMS, resampled to 44100 Hz by a windowed-sinc filter (cutoff 10.025 kHz) and quantized to 16 bits with TPDF dither of one least significant bit: no content above the old Nyquist rate less the filter's transition.
+  - Alongside: [manifest](synthetic-upsampled-22050-to-44100.expected.json), [measurements](synthetic-upsampled-22050-to-44100.measure.json).
+- [`synthetic-upsampled-44100-to-48000.flac`](synthetic-upsampled-44100-to-48000.flac): FLAC; origin not recorded.
+  - Pink noise with a 330 Hz tone at 44100 Hz, -20 dBFS RMS, resampled to 48000 Hz by a windowed-sinc filter (cutoff 21.05 kHz) and quantized to 16 bits with TPDF dither of one least significant bit: no content above the old Nyquist rate less the filter's transition.
+  - Alongside: [manifest](synthetic-upsampled-44100-to-48000.expected.json), [measurements](synthetic-upsampled-44100-to-48000.measure.json).
+- [`synthetic-upsampled-44100-to-48000-24-bit.flac`](synthetic-upsampled-44100-to-48000-24-bit.flac): FLAC; origin not recorded.
+  - Pink noise with a 330 Hz tone at 44100 Hz, -20 dBFS RMS, resampled to 48000 Hz by a windowed-sinc filter (cutoff 21.05 kHz) and quantized to 24 bits with TPDF dither of one least significant bit: no content above the old Nyquist rate less the filter's transition.
+  - Alongside: [manifest](synthetic-upsampled-44100-to-48000-24-bit.expected.json), [measurements](synthetic-upsampled-44100-to-48000-24-bit.measure.json).
+- [`synthetic-upsampled-44100-to-96000.flac`](synthetic-upsampled-44100-to-96000.flac): FLAC; origin not recorded.
+  - Pink noise with a 330 Hz tone at 44100 Hz, -20 dBFS RMS, resampled to 96000 Hz by a windowed-sinc filter (cutoff 21.05 kHz) and quantized to 16 bits with TPDF dither of one least significant bit: no content above the old Nyquist rate less the filter's transition.
+  - Alongside: [manifest](synthetic-upsampled-44100-to-96000.expected.json), [measurements](synthetic-upsampled-44100-to-96000.measure.json).
+- [`synthetic-white-2000.flac`](synthetic-white-2000.flac), [`synthetic-white-2000.wav`](synthetic-white-2000.wav): FLAC, WAV; origin not recorded.
+  - White noise at 2,000 Hz: under 8,000 Hz no cutoff is searched.
+  - Alongside: [manifest](synthetic-white-2000.expected.json), [measurements](synthetic-white-2000.measure.json).
+- [`synthetic-white-44100.flac`](synthetic-white-44100.flac): FLAC; origin not recorded.
+  - White noise, -20 dBFS RMS: no cutoff.
+  - Alongside: [manifest](synthetic-white-44100.expected.json), [measurements](synthetic-white-44100.measure.json).
+
+## Other files
+
+JSON files that belong to no fixture of this folder:
+
+- [`golden-changes.json`](golden-changes.json)
