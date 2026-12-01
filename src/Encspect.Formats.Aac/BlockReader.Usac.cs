@@ -940,7 +940,7 @@ internal sealed partial class BlockReader
 
                 if (layout.ExtensionType == 3 && elementIndex > 0)
                 {
-                    Soft("aac.usac-preroll-position", "an audio pre-roll element that is not the first element of the unit, where libxaac reads none", start, bits.Original, "EXT");
+                    Soft("aac.usac-preroll-position", "an audio pre-roll element that is not the first element of the unit, where libxaac reads none", start, bits.Original, null);
                 }
 
                 if (length > 0)

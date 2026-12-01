@@ -71,4 +71,46 @@ public class UsacDamagedInputTests
             Assert.DoesNotContain(report.Findings, f => f.Code is "parse.failed");
         }
     }
+
+    // A finding points at a node the tree keeps, which the host finds by its name, offset and length (the fuzzer requires it): a finding of the walk made over a span that no node has,
+    // as the header of an extension element when the element's node holds its payload too, would have none.
+    [Theory]
+    [MemberData(nameof(UsacFixtureNames))]
+    public void EveryFindingOfEveryUsacFixtureHasANodeInTheTree(string name)
+    {
+        Report report = Analyzer.CreateDefault().Analyze(name, new MemoryStream(File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, name))));
+
+        Assert.All(report.Findings, f => Assert.True(f.Path is not null, $"{name}: the node of {f.Code} is not in the tree."));
+    }
+
+    // The fuzzer's input of seed 697702048, iteration 84563, cut to 19,500 bytes: an audio pre-roll element that is not the first element, whose finding was made over the element's header
+    // and so had no node in the tree, since the element's node holds its payload as well.
+    [Fact]
+    public void ThePreRollPositionFindingPointsAtANodeOfTheTree()
+    {
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "fuzz", "usac-preroll-position-node.bin"));
+
+        Report report = Analyzer.CreateDefault().Analyze("pin.bin", new MemoryStream(file));
+
+        Assert.Contains(report.Findings, f => f.Code == "aac.usac-preroll-position");
+        Assert.All(report.Findings, f => Assert.True(f.Path is not null, $"The node of {f.Code} is not in the tree."));
+    }
+
+    public static TheoryData<string> UsacFixtureNames()
+    {
+        var names = new TheoryData<string>();
+        foreach (string folder in new[] { "mp4", "aac" })
+        {
+            foreach (string path in Directory.EnumerateFiles(Path.Combine(Fixtures.FixtureDirectory, folder), "*.m4a").Order(StringComparer.Ordinal))
+            {
+                string file = Path.GetFileName(path);
+                if (file.StartsWith("usac-", StringComparison.Ordinal) || file.StartsWith("xhe-", StringComparison.Ordinal) || file.StartsWith("xaac-", StringComparison.Ordinal) || file.StartsWith("exhale", StringComparison.Ordinal))
+                {
+                    names.Add(Path.Combine(folder, file));
+                }
+            }
+        }
+
+        return names;
+    }
 }
