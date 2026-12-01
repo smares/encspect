@@ -42,6 +42,7 @@ public class AacHeAacDamagedInputTests
         Report report = Decode("aac-ps-border-past-the-last-slot.bin");
 
         Assert.DoesNotContain(report.Findings, f => f.Code is "parse.failed" or "decode.failed");
+        Assert.Contains(report.Findings, f => f.Code == "aac.ps-border-past-frame");
     }
 
     // Bits flipped in the parametric stereo extension's IPD and OPD, its size and its coded values: whatever they come to, the stream is analyzed and decoded without an unhandled exception.
