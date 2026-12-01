@@ -172,7 +172,7 @@ internal sealed class WmaPacketReader
     // the frame the last packet starts and no packet finishes (wma.frame-unfinished) count a frame length. Lossless: each invalid frame that starts at
     // a declared frame start counts a frame length; bits read after a loss before the next declared start, which include the bits that finish a lost
     // frame, count nothing.
-    public long LostSamples => _isLossless ? (DeclaredInvalidFrames + DroppedFrames) * _p.FrameLength : (InvalidFrames + UnfinishedFrames + CutFrames + DroppedFrames) * _p.FrameLength;
+    public long LostSamples => _isLossless ? (DeclaredInvalidFrames + DroppedFrames + CutFrames) * _p.FrameLength : (InvalidFrames + UnfinishedFrames + CutFrames + DroppedFrames) * _p.FrameLength;
 
     // The frames that start at a declared start and are in the file, but that a loss throws away unread (a sequence gap, a refused run, a short or
     // cut packet): they count a frame length and are lost (docs/design/samples-definition.md, rule 1).
@@ -192,7 +192,7 @@ internal sealed class WmaPacketReader
 
     // The frames' declared samples before any trim: every valid frame counts a frame length, and in a Professional stream so does every invalid
     // one and the unfinished one.
-    public long CodedSamples => _isLossless ? (ValidFrames + DeclaredInvalidFrames + DroppedFrames) * _p.FrameLength : (ValidFrames + InvalidFrames + UnfinishedFrames + CutFrames + DroppedFrames) * _p.FrameLength;
+    public long CodedSamples => _isLossless ? (ValidFrames + DeclaredInvalidFrames + DroppedFrames + CutFrames) * _p.FrameLength : (ValidFrames + InvalidFrames + UnfinishedFrames + CutFrames + DroppedFrames) * _p.FrameLength;
 
     public long TrimmedSamples { get; private set; }
 
@@ -296,6 +296,16 @@ internal sealed class WmaPacketReader
         IsDecoderRule = true;
     }
 
+    // The run kept from the packets before a loss: the frames it holds whole are read and decoded, the one it cannot finish is lost.
+    private void FlushRunAtLoss()
+    {
+        if (_savedBits > 0)
+        {
+            DecodeRun(true, false, false);
+            ClearSaved();
+        }
+    }
+
     private void MarkLoss()
     {
         _isLoss = true;
@@ -322,34 +332,30 @@ internal sealed class WmaPacketReader
 
         if (packet.Length < p.BlockAlignment)
         {
+            // Microsoft's decoder takes a media object shorter than the block alignment as no input at all (nothing of it is decoded, and the frame
+            // that goes on in it is lost), where FFmpeg's Professional decoder rejects it too and its Lossless decoder reads the bytes it has.
             long firstOffset = packet.FileStart;
+            record.Kind = PacketKind.Short;
+            record.HasHeader = packet.Length * 8 >= p.HeaderBits;
+            Data.Packets.Add(record);
+            _findings.Add(Severity.Warning, "wma.packet-short", () => PacketNode(index), count =>
+                count == 1
+                    ? $"A unit of the stream's data holds fewer bytes than the block alignment of {p.BlockAlignment}, which a decoder rejects ({DecoderFile}); the first is at 0x{WmaText.Hex(firstOffset)}."
+                    : $"{count} units of the stream's data hold fewer bytes than the block alignment of {p.BlockAlignment}, which a decoder rejects ({DecoderFile}); the first is at 0x{WmaText.Hex(firstOffset)}.");
             if (_isLossless)
             {
-                // A Lossless decoder has no minimum packet size: it reads the bytes it has, up to the block alignment.
-                _findings.Add(Severity.Info, "wma.packet-short", () => PacketNode(index), count =>
-                    count == 1
-                        ? $"A unit of the stream's data holds fewer bytes than the block alignment of {p.BlockAlignment}; a decoder reads the bytes it has as a packet ({DecoderFile}). The first is at 0x{WmaText.Hex(firstOffset)}."
-                        : $"{count} units of the stream's data hold fewer bytes than the block alignment of {p.BlockAlignment}; a decoder reads the bytes they have as packets ({DecoderFile}). The first is at 0x{WmaText.Hex(firstOffset)}.");
+                FlushRunAtLoss();
             }
-            else
-            {
-                record.Kind = PacketKind.Short;
-                record.HasHeader = packet.Length * 8 >= p.HeaderBits;
-                Data.Packets.Add(record);
-                _findings.Add(Severity.Warning, "wma.packet-short", () => PacketNode(index), count =>
-                    count == 1
-                        ? $"A unit of the stream's data holds fewer bytes than the block alignment of {p.BlockAlignment}, which a decoder rejects ({DecoderFile}); the first is at 0x{WmaText.Hex(firstOffset)}."
-                        : $"{count} units of the stream's data hold fewer bytes than the block alignment of {p.BlockAlignment}, which a decoder rejects ({DecoderFile}); the first is at 0x{WmaText.Hex(firstOffset)}.");
-                if (packet.IsCut && record.HasHeader)
-                {
-                    CountCutFrames(packet.Span, length * 8);
-                }
 
-                _lossesBeforeCut = Losses;
-                MarkLoss();
-                _cutPacket = packet.IsCut ? index : -1;
-                return;
+            if (packet.IsCut && record.HasHeader)
+            {
+                CountCutFrames(packet.Span, length * 8);
             }
+
+            _lossesBeforeCut = Losses;
+            MarkLoss();
+            _cutPacket = packet.IsCut ? index : -1;
+            return;
         }
 
         if (packet.Length > p.BlockAlignment)
@@ -438,6 +444,11 @@ internal sealed class WmaPacketReader
         _hasSequence = true;
         bool isDropped = _isLoss || isGap;
         _isLoss = false;
+        if (isGap && _isLossless)
+        {
+            // Microsoft's decoder has decoded the frames the packets before the gap finished; only the frame that goes on across the gap is lost.
+            FlushRunAtLoss();
+        }
 
         if (isSpliced)
         {
@@ -518,6 +529,11 @@ internal sealed class WmaPacketReader
         }
 
         CutFrames += frames;
+        if (_isLossless)
+        {
+            Samples += frames * p.FrameLength;
+        }
+
         // A cut object is the end of the file: the frames it declares follow the last frame that was read without taking away what its overlap completes, as the unfinished one.
         Feed?.Lost(frames, isUnfinished: true);
     }

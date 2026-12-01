@@ -53,6 +53,7 @@ internal sealed class StdFrameDecoder : IFrameDecoder
     private bool _hasLast;
     private int _lastSize;
     private int _lastNext;
+    private long _lastFirstSample = -1;
 
     public StdFrameDecoder(DecodeContext context, StdParameters parameters)
     {
@@ -179,8 +180,10 @@ internal sealed class StdFrameDecoder : IFrameDecoder
             throw;
         }
 
+        int tail = 0;
         if (follows)
         {
+            tail = FlushBeforeGap();
             Reset();
         }
 
@@ -215,7 +218,8 @@ internal sealed class StdFrameDecoder : IFrameDecoder
         _followsFailedUnit = frame.FailsChecksum;
 
         long index = frame.FirstSample / _frame;
-        int written = 0;
+        int written = tail;
+        _lastFirstSample = frame.FirstSample;
         for (int c = 0; c < _channels; c++)
         {
             Array.Copy(_overlap[c], 0, _planar, c * _frame, _frame);
@@ -230,6 +234,34 @@ internal sealed class StdFrameDecoder : IFrameDecoder
 
         Array.Copy(_marks, _frame, _marks, 0, _frame);
         Array.Clear(_marks, _frame, _frame);
+        return written;
+    }
+
+    // Where a frame follows a gap, the part of the last block's overlap that no block changes any more is written as at the end of the stream, after the last frame
+    // before the gap: Microsoft's decoder outputs every value that is complete (docs/design/wma-standard-decoding.md, "What crosses a lost frame").
+    private int FlushBeforeGap()
+    {
+        if (!_hasLast || !_p.UsesBitReservoir || _lastFirstSample < 0)
+        {
+            return 0;
+        }
+
+        int own = (_frame - Math.Min(_frame >> _lastSize, _frame >> _lastNext)) / 2;
+        _hasLast = false;
+        if (own <= 0)
+        {
+            return 0;
+        }
+
+        for (int c = 0; c < _channels; c++)
+        {
+            Array.Copy(_overlap[c], 0, _planar, c * _frame, _frame);
+        }
+
+        byte[] saved = (byte[])_marks.Clone();
+        Array.Clear(_marks);
+        int written = Emit(_lastFirstSample + _frame, own);
+        saved.CopyTo(_marks, 0);
         return written;
     }
 
