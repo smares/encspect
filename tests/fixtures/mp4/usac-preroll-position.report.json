@@ -2409,16 +2409,15 @@
       {
         "severity": "Warning",
         "code": "aac.usac-preroll-position",
-        "message": "3 access units hold an audio pre-roll element that is not the first element of the unit, where libxaac reads none; the first at 0x26B.",
-        "offset": 619,
-        "length": 2,
+        "message": "3 access units hold an audio pre-roll element that is not the first element of the unit, where libxaac reads none; the first at 0x269.",
+        "offset": 617,
+        "length": 4,
         "path": [
           0,
           2,
           3,
           0,
-          1,
-          2
+          1
         ],
         "count": 3
       }
