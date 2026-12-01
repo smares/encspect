@@ -1,5 +1,5 @@
-using Encspect.Core;
 using System.Globalization;
+using Encspect.Core;
 
 namespace Encspect.Formats.Aac;
 
