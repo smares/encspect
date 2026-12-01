@@ -39,6 +39,8 @@ public sealed partial class AsfParser
         int total = 0;
         bool followsGap = false;
         bool objectGap = false;
+        uint previousNumber = 0;
+        bool hasPrevious = false;
 
         while (position < end)
         {
@@ -117,6 +119,15 @@ public sealed partial class AsfParser
                         followsGap = true;
                         continue;
                     }
+
+                    // A media object number that skips forward means media objects the file does not hold: a loss before this object.
+                    if (hasPrevious && payload.ObjectNumber > previousNumber + 1)
+                    {
+                        followsGap = true;
+                    }
+
+                    previousNumber = payload.ObjectNumber;
+                    hasPrevious = true;
 
                     // A loss that happens while the object is open belongs to the next one.
                     objectGap = followsGap;

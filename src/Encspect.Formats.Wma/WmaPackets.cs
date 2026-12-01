@@ -552,6 +552,7 @@ internal sealed class WmaPacketReader
     {
         IStreamParameters p = _p;
         int position = payloadStart;
+        bool isCrossingInvalid = false;
         if (isDropped)
         {
             DropSaved();
@@ -579,7 +580,8 @@ internal sealed class WmaPacketReader
                 var joined = new Bits(buffer, total);
                 int declared = total > p.CountWidth ? (int)joined.Peek(p.CountWidth) : 0;
                 int extent = declared > 0 && declared < total ? declared : total;
-                ReadOne(joined, 0, extent, declared, extent < total ? Slice(parts, 0, extent) : parts);
+                // Microsoft's decoder drops the whole media object after an invalid frame that goes on in it, where FFmpeg reads the frames that start in it.
+                isCrossingInvalid = !ReadOne(joined, 0, extent, declared, extent < total ? Slice(parts, 0, extent) : parts).IsValid;
             }
 
             ClearSaved();
@@ -588,8 +590,15 @@ internal sealed class WmaPacketReader
 
         bool isTrailerOne = false;
         bool isError = false;
+        if (isCrossingInvalid)
+        {
+            isError = true;
+            MarkLoss();
+            CountFramesAfterInvalid(bits, position, end);
+        }
+
         int read = 0;
-        while (true)
+        while (!isError)
         {
             if (++read % 1024 == 0)
             {

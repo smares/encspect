@@ -207,6 +207,13 @@ internal sealed class StdStream
                 _failedSuperframes.Add(index);
             }
 
+            if (packet.FollowsGap && p.UsesBitReservoir && reservoir.Bytes > 0)
+            {
+                // Media objects the file does not hold lie before this one: the frame in progress cannot be finished, and the superframe starts with no frame in progress.
+                LoseUnread(1);
+                reservoir.Bytes = 0;
+            }
+
             var record = new SuperframeRecord { Length = Math.Min(packet.Length, align), RangesRef = uint.MaxValue, DataRef = uint.MaxValue, BitOffset = -1, FirstFrame = Frames.Count, EndBit = -1 };
             SetRanges(ref record, packet, record.Length);
 
