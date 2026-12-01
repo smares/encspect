@@ -456,7 +456,7 @@ What FFmpeg does with each broken rule. "Frame invalid" means FFmpeg stops decod
 | Codec data shorter than 18 bytes, sample size other than 16 and 24, more than 8 channels, M above 32, block alignment 0 (above 2^21 cannot occur in ASF) | stream not decoded | stream not readable; the frames cannot be walked |
 | Sequence number not the previous plus 1 | loss | finding; without the length prefix, every frame that starts in the packet before the gap is lost |
 | Spliced bit set | asks for a sample, goes on | finding (unsupported, not damage) |
-| Packet shorter than its header | loss ("Overread") | packet unreadable, `wma.packet-overread` |
+| Packet shorter than its header | loss ("Overread") | media object shorter than the block alignment: `wma.packet-short`, no input (Microsoft's decoder: no input; FFmpeg: a loss) |
 | Tile header: no channel takes part, more than 32 subframes, a channel's sum above F | frame invalid, loss | frame invalid; resynchronize |
 | End trim of F or more | frame rejected without a loss; FFmpeg then reads on from inside it as if a frame started there | frame invalid |
 | Length prefix disagrees with the frame | loss ("would have to skip") | frame invalid |

@@ -241,6 +241,7 @@ This settles the WMA Professional row of "What each decoder withholds after a ga
 - **Scale factors:** every channel's first subframe in a frame that codes coefficients sends a new set, so no set crosses frames, except in the case of [Scale factors kept from an earlier frame](#scale-factors-kept-from-an-earlier-frame). Where that case occurs in a frame after a gap before the channel sends a set, the set may come from before the gap; the decoder withholds that subframe's window of 2L positions.
 - **Nothing else crosses frames:** quantization steps, channel groups and matrices are per subframe, and the format has no noise generator.
 - **A frame the decoder cannot decode** (a group of more than six channels with a default matrix) is treated like a lost frame.
+- **Microsoft's decoder after a loss** (runs 46742264741 and 46756034959, [asf-wma.md](../formats/asf-wma.md#damaged-input-and-microsofts-decoder)): the frame that crosses into a packet after a gap is dropped and one wrong sequence number is two gaps, as FFmpeg's rules say; an invalid frame that goes on in a packet drops the whole packet (FFmpeg reads the frames that start in it); a short media object is no input; and the part of the last overlap that no subframe changes any more, (F - the longest last subframe)/2, is output before a gap as at the end of the stream. The output equals the decoder's to 6 x 10^-7 on the lost, short and overwritten files; after the second gap of a changed sequence number it withholds 960 samples more.
 
 ## Noise filling and other tools
 
