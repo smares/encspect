@@ -1,0 +1,520 @@
+# Fixtures in `ogg`
+
+Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. A new fixture needs a `description` in its manifest, and this file is regenerated (`python3 scripts/fixtures/make_fixture_readmes.py`).
+
+Ogg, Speex, Vorbis, Opus.
+
+Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_ogg_fixtures.py`, `make_vorbis_opus_fixtures.py`, `make_external_ogg_fixtures.py`, `make_external_vorbis_opus_fixtures.py`.
+
+- Fixtures: 164.
+- With a manifest: 164, of which without a description: 164.
+- Without a manifest: 0.
+
+Subfolders: [`damaged-units`](damaged-units/README.md), [`fuzz`](fuzz/README.md), [`sample-kit`](sample-kit/README.md).
+
+Back to the [index of the folders](../README.md).
+
+## Written by an encoder (78)
+
+- [`external-aotuv-b5.7-q5.ogg`](external-aotuv-b5.7-q5.ogg): Ogg; encoder: oggenc from vorbis-tools 1.4.2 with aoTuV b5.7's libvorbis (aotuv_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-aotuv-b5.7-q5.expected.json), [report](external-aotuv-b5.7-q5.report.json), [decode golden](external-aotuv-b5.7-q5.decode.json).
+- [`external-aotuv-b6.03-2020-managed.ogg`](external-aotuv-b6.03-2020-managed.ogg): Ogg; encoder: oggenc from vorbis-tools 1.4.2 with aoTuV b6.03 (2020)'s libvorbis (aotuv_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-aotuv-b6.03-2020-managed.expected.json), [report](external-aotuv-b6.03-2020-managed.report.json), [decode golden](external-aotuv-b6.03-2020-managed.decode.json).
+- [`external-aotuv-b6.03-2020-q3.ogg`](external-aotuv-b6.03-2020-q3.ogg): Ogg; encoder: oggenc from vorbis-tools 1.4.2 with aoTuV b6.03 (2020)'s libvorbis (aotuv_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-aotuv-b6.03-2020-q3.expected.json), [report](external-aotuv-b6.03-2020-q3.report.json), [decode golden](external-aotuv-b6.03-2020-q3.decode.json).
+- [`external-aotuv-b6.03-q5.ogg`](external-aotuv-b6.03-q5.ogg): Ogg; encoder: oggenc from vorbis-tools 1.4.2 with aoTuV b6.03's libvorbis (aotuv_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-aotuv-b6.03-q5.expected.json), [report](external-aotuv-b6.03-q5.report.json), [decode golden](external-aotuv-b6.03-q5.decode.json).
+- [`external-chained.spx`](external-chained.spx): Ogg Speex; encoder: cat.
+  - No description yet.
+  - Alongside: [manifest](external-chained.expected.json), [report](external-chained.report.json), [decode golden](external-chained.decode.json).
+- [`external-ffmpeg-libopus.opus`](external-ffmpeg-libopus.opus): Ogg Opus; encoder: ffmpeg 6.1.1-3ubuntu5.
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-libopus.expected.json), [report](external-ffmpeg-libopus.report.json), [decode golden](external-ffmpeg-libopus.decode.json).
+- [`external-ffmpeg-libopus-ambisonics.opus`](external-ffmpeg-libopus-ambisonics.opus): Ogg Opus; encoder: ffmpeg 6.1.1-3ubuntu5.
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-libopus-ambisonics.expected.json), [report](external-ffmpeg-libopus-ambisonics.report.json), [decode golden](external-ffmpeg-libopus-ambisonics.decode.json).
+- [`external-ffmpeg-libopus-bitexact.opus`](external-ffmpeg-libopus-bitexact.opus): Ogg Opus; encoder: ffmpeg 6.1.1-3ubuntu5.
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-libopus-bitexact.expected.json), [report](external-ffmpeg-libopus-bitexact.report.json), [decode golden](external-ffmpeg-libopus-bitexact.decode.json).
+- [`external-ffmpeg-libspeex-bitexact.spx`](external-ffmpeg-libspeex-bitexact.spx): Ogg Speex; encoder: ffmpeg 6.1.1-3ubuntu5.
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-libspeex-bitexact.expected.json), [report](external-ffmpeg-libspeex-bitexact.report.json), [decode golden](external-ffmpeg-libspeex-bitexact.decode.json).
+- [`external-ffmpeg-libspeex-frames.spx`](external-ffmpeg-libspeex-frames.spx): Ogg Speex; encoder: ffmpeg 6.1.1-3ubuntu5.
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-libspeex-frames.expected.json), [report](external-ffmpeg-libspeex-frames.report.json), [decode golden](external-ffmpeg-libspeex-frames.decode.json).
+- [`external-ffmpeg-libspeex-nb-vbr.spx`](external-ffmpeg-libspeex-nb-vbr.spx): Ogg Speex; encoder: ffmpeg 6.1.1-3ubuntu5.
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-libspeex-nb-vbr.expected.json), [report](external-ffmpeg-libspeex-nb-vbr.report.json), [decode golden](external-ffmpeg-libspeex-nb-vbr.decode.json).
+- [`external-ffmpeg-libspeex-uwb-abr.spx`](external-ffmpeg-libspeex-uwb-abr.spx): Ogg Speex; encoder: ffmpeg 6.1.1-3ubuntu5.
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-libspeex-uwb-abr.expected.json), [report](external-ffmpeg-libspeex-uwb-abr.report.json), [decode golden](external-ffmpeg-libspeex-uwb-abr.decode.json).
+- [`external-ffmpeg-libspeex-wb.spx`](external-ffmpeg-libspeex-wb.spx): Ogg Speex; encoder: ffmpeg 6.1.1-3ubuntu5.
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-libspeex-wb.expected.json), [report](external-ffmpeg-libspeex-wb.report.json), [decode golden](external-ffmpeg-libspeex-wb.decode.json).
+- [`external-ffmpeg-libvorbis.ogg`](external-ffmpeg-libvorbis.ogg): Ogg; encoder: ffmpeg 6.1.1-3ubuntu5.
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-libvorbis.expected.json), [report](external-ffmpeg-libvorbis.report.json), [decode golden](external-ffmpeg-libvorbis.decode.json).
+- [`external-ffmpeg-libvorbis-bitexact.ogg`](external-ffmpeg-libvorbis-bitexact.ogg): Ogg; encoder: ffmpeg 6.1.1-3ubuntu5.
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-libvorbis-bitexact.expected.json), [report](external-ffmpeg-libvorbis-bitexact.report.json), [decode golden](external-ffmpeg-libvorbis-bitexact.decode.json).
+- [`external-ffmpeg-opus.opus`](external-ffmpeg-opus.opus): Ogg Opus; encoder: ffmpeg 6.1.1-3ubuntu5.
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-opus.expected.json), [report](external-ffmpeg-opus.report.json), [decode golden](external-ffmpeg-opus.decode.json), [measurements](external-ffmpeg-opus.measure.json).
+- [`external-ffmpeg-remux.spx`](external-ffmpeg-remux.spx): Ogg Speex; encoder: ffmpeg 6.1.1-3ubuntu5.
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-remux.expected.json), [report](external-ffmpeg-remux.report.json), [decode golden](external-ffmpeg-remux.decode.json).
+- [`external-ffmpeg-vorbis.ogg`](external-ffmpeg-vorbis.ogg): Ogg; encoder: ffmpeg 6.1.1-3ubuntu5.
+  - No description yet.
+  - Alongside: [manifest](external-ffmpeg-vorbis.expected.json), [report](external-ffmpeg-vorbis.report.json), [decode golden](external-ffmpeg-vorbis.decode.json).
+- [`external-libopus-ambisonics-o1.opus`](external-libopus-ambisonics-o1.opus): Ogg Opus; encoder: opus_enc.c (opus_tool.py) with libopus 1.5.2.
+  - No description yet.
+  - Alongside: [manifest](external-libopus-ambisonics-o1.expected.json), [report](external-libopus-ambisonics-o1.report.json), [decode golden](external-libopus-ambisonics-o1.decode.json).
+- [`external-libopus-ambisonics-o1-stereo.opus`](external-libopus-ambisonics-o1-stereo.opus): Ogg Opus; encoder: opus_enc.c (opus_tool.py) with libopus 1.5.2.
+  - No description yet.
+  - Alongside: [manifest](external-libopus-ambisonics-o1-stereo.expected.json), [report](external-libopus-ambisonics-o1-stereo.report.json), [decode golden](external-libopus-ambisonics-o1-stereo.decode.json).
+- [`external-libopus-ambisonics-o2.opus`](external-libopus-ambisonics-o2.opus): Ogg Opus; encoder: opus_enc.c (opus_tool.py) with libopus 1.5.2.
+  - No description yet.
+  - Alongside: [manifest](external-libopus-ambisonics-o2.expected.json), [report](external-libopus-ambisonics-o2.report.json), [decode golden](external-libopus-ambisonics-o2.decode.json).
+- [`external-libopus-ambisonics-o2-stereo.opus`](external-libopus-ambisonics-o2-stereo.opus): Ogg Opus; encoder: opus_enc.c (opus_tool.py) with libopus 1.5.2.
+  - No description yet.
+  - Alongside: [manifest](external-libopus-ambisonics-o2-stereo.expected.json), [report](external-libopus-ambisonics-o2-stereo.report.json), [decode golden](external-libopus-ambisonics-o2-stereo.decode.json).
+- [`external-libopus-ambisonics-o3.opus`](external-libopus-ambisonics-o3.opus): Ogg Opus; encoder: opus_enc.c (opus_tool.py) with libopus 1.5.2.
+  - No description yet.
+  - Alongside: [manifest](external-libopus-ambisonics-o3.expected.json), [report](external-libopus-ambisonics-o3.report.json), [decode golden](external-libopus-ambisonics-o3.decode.json).
+- [`external-libopus-ambisonics-o3-stereo.opus`](external-libopus-ambisonics-o3-stereo.opus): Ogg Opus; encoder: opus_enc.c (opus_tool.py) with libopus 1.5.2.
+  - No description yet.
+  - Alongside: [manifest](external-libopus-ambisonics-o3-stereo.expected.json), [report](external-libopus-ambisonics-o3-stereo.report.json), [decode golden](external-libopus-ambisonics-o3-stereo.decode.json).
+- [`external-libopus-mono-silk-60ms-fec.opus`](external-libopus-mono-silk-60ms-fec.opus): Ogg Opus; encoder: opus_enc.c (opus_tool.py) with libopus 1.5.2.
+  - No description yet.
+  - Alongside: [manifest](external-libopus-mono-silk-60ms-fec.expected.json), [report](external-libopus-mono-silk-60ms-fec.report.json), [decode golden](external-libopus-mono-silk-60ms-fec.decode.json).
+- [`external-libopus-stereo-celt-lowdelay.opus`](external-libopus-stereo-celt-lowdelay.opus): Ogg Opus; encoder: opus_enc.c (opus_tool.py) with libopus 1.5.2.
+  - No description yet.
+  - Alongside: [manifest](external-libopus-stereo-celt-lowdelay.expected.json), [report](external-libopus-stereo-celt-lowdelay.report.json), [decode golden](external-libopus-stereo-celt-lowdelay.decode.json).
+- [`external-libopus-stereo-hybrid-20ms.opus`](external-libopus-stereo-hybrid-20ms.opus): Ogg Opus; encoder: opus_enc.c (opus_tool.py) with libopus 1.5.2.
+  - No description yet.
+  - Alongside: [manifest](external-libopus-stereo-hybrid-20ms.expected.json), [report](external-libopus-stereo-hybrid-20ms.report.json), [decode golden](external-libopus-stereo-hybrid-20ms.decode.json), [measurements](external-libopus-stereo-hybrid-20ms.measure.json).
+- [`external-libopus-stereo-silk-20ms-fec.opus`](external-libopus-stereo-silk-20ms-fec.opus): Ogg Opus; encoder: opus_enc.c (opus_tool.py) with libopus 1.5.2.
+  - No description yet.
+  - Alongside: [manifest](external-libopus-stereo-silk-20ms-fec.expected.json), [report](external-libopus-stereo-silk-20ms-fec.report.json), [decode golden](external-libopus-stereo-silk-20ms-fec.decode.json).
+- [`external-libopus-stereo-silk-40ms-fec.opus`](external-libopus-stereo-silk-40ms-fec.opus): Ogg Opus; encoder: opus_enc.c (opus_tool.py) with libopus 1.5.2.
+  - No description yet.
+  - Alongside: [manifest](external-libopus-stereo-silk-40ms-fec.expected.json), [report](external-libopus-stereo-silk-40ms-fec.report.json), [decode golden](external-libopus-stereo-silk-40ms-fec.decode.json).
+- [`external-libopus-stereo-silk-60ms-fec.opus`](external-libopus-stereo-silk-60ms-fec.opus): Ogg Opus; encoder: opus_enc.c (opus_tool.py) with libopus 1.5.2.
+  - No description yet.
+  - Alongside: [manifest](external-libopus-stereo-silk-60ms-fec.expected.json), [report](external-libopus-stereo-silk-60ms-fec.report.json), [decode golden](external-libopus-stereo-silk-60ms-fec.decode.json).
+- [`external-libvorbis-1.0-managed.ogg`](external-libvorbis-1.0-managed.ogg): Ogg; encoder: oggenc from vorbis-tools 1.4.2 with libvorbis 1.0 (xiph_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-libvorbis-1.0-managed.expected.json), [report](external-libvorbis-1.0-managed.report.json), [decode golden](external-libvorbis-1.0-managed.decode.json).
+- [`external-libvorbis-1.0-q5.ogg`](external-libvorbis-1.0-q5.ogg): Ogg; encoder: oggenc from vorbis-tools 1.4.2 with libvorbis 1.0 (xiph_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-libvorbis-1.0-q5.expected.json), [report](external-libvorbis-1.0-q5.report.json), [decode golden](external-libvorbis-1.0-q5.decode.json).
+- [`external-libvorbis-1.0.1-q10.ogg`](external-libvorbis-1.0.1-q10.ogg): Ogg; encoder: oggenc from vorbis-tools 1.4.2 with libvorbis 1.0.1 (xiph_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-libvorbis-1.0.1-q10.expected.json), [report](external-libvorbis-1.0.1-q10.report.json), [decode golden](external-libvorbis-1.0.1-q10.decode.json).
+- [`external-libvorbis-1.0.1-q5.ogg`](external-libvorbis-1.0.1-q5.ogg): Ogg; encoder: oggenc from vorbis-tools 1.4.2 with libvorbis 1.0.1 (xiph_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-libvorbis-1.0.1-q5.expected.json), [report](external-libvorbis-1.0.1-q5.report.json), [decode golden](external-libvorbis-1.0.1-q5.decode.json).
+- [`external-libvorbis-1.1.0-mono.ogg`](external-libvorbis-1.1.0-mono.ogg): Ogg; encoder: oggenc from vorbis-tools 1.4.2 with libvorbis 1.1.0 (xiph_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-libvorbis-1.1.0-mono.expected.json), [report](external-libvorbis-1.1.0-mono.report.json), [decode golden](external-libvorbis-1.1.0-mono.decode.json).
+- [`external-libvorbis-1.1.0-q5.ogg`](external-libvorbis-1.1.0-q5.ogg): Ogg; encoder: oggenc from vorbis-tools 1.4.2 with libvorbis 1.1.0 (xiph_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-libvorbis-1.1.0-q5.expected.json), [report](external-libvorbis-1.1.0-q5.report.json), [decode golden](external-libvorbis-1.1.0-q5.decode.json).
+- [`external-libvorbis-1.1.2-q-1.ogg`](external-libvorbis-1.1.2-q-1.ogg): Ogg; encoder: oggenc from vorbis-tools 1.4.2 with libvorbis 1.1.2 (xiph_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-libvorbis-1.1.2-q-1.expected.json), [report](external-libvorbis-1.1.2-q-1.report.json), [decode golden](external-libvorbis-1.1.2-q-1.decode.json).
+- [`external-libvorbis-1.2.0-managed.ogg`](external-libvorbis-1.2.0-managed.ogg): Ogg; encoder: oggenc from vorbis-tools 1.4.2 with libvorbis 1.2.0 (xiph_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-libvorbis-1.2.0-managed.expected.json), [report](external-libvorbis-1.2.0-managed.report.json), [decode golden](external-libvorbis-1.2.0-managed.decode.json).
+- [`external-libvorbis-1.2.0-q5.ogg`](external-libvorbis-1.2.0-q5.ogg): Ogg; encoder: oggenc from vorbis-tools 1.4.2 with libvorbis 1.2.0 (xiph_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-libvorbis-1.2.0-q5.expected.json), [report](external-libvorbis-1.2.0-q5.report.json), [decode golden](external-libvorbis-1.2.0-q5.decode.json).
+- [`external-libvorbis-1.2.2-q10.ogg`](external-libvorbis-1.2.2-q10.ogg): Ogg; encoder: oggenc from vorbis-tools 1.4.2 with libvorbis 1.2.2 (xiph_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-libvorbis-1.2.2-q10.expected.json), [report](external-libvorbis-1.2.2-q10.report.json), [decode golden](external-libvorbis-1.2.2-q10.decode.json).
+- [`external-libvorbis-1.2.3-51.ogg`](external-libvorbis-1.2.3-51.ogg): Ogg; encoder: oggenc from vorbis-tools 1.4.2 with libvorbis 1.2.3 (xiph_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-libvorbis-1.2.3-51.expected.json), [report](external-libvorbis-1.2.3-51.report.json), [decode golden](external-libvorbis-1.2.3-51.decode.json).
+- [`external-libvorbis-1.2.3-q5.ogg`](external-libvorbis-1.2.3-q5.ogg): Ogg; encoder: oggenc from vorbis-tools 1.4.2 with libvorbis 1.2.3 (xiph_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-libvorbis-1.2.3-q5.expected.json), [report](external-libvorbis-1.2.3-q5.report.json), [decode golden](external-libvorbis-1.2.3-q5.decode.json).
+- [`external-oggenc-51.ogg`](external-oggenc-51.ogg): Ogg; encoder: oggenc from vorbis-tools 1.4.2.
+  - No description yet.
+  - Alongside: [manifest](external-oggenc-51.expected.json), [report](external-oggenc-51.report.json), [decode golden](external-oggenc-51.decode.json).
+- [`external-oggenc-managed.ogg`](external-oggenc-managed.ogg): Ogg; encoder: oggenc from vorbis-tools 1.4.2.
+  - No description yet.
+  - Alongside: [manifest](external-oggenc-managed.expected.json), [report](external-oggenc-managed.report.json), [decode golden](external-oggenc-managed.decode.json).
+- [`external-oggenc-mono.ogg`](external-oggenc-mono.ogg): Ogg; encoder: oggenc from vorbis-tools 1.4.2.
+  - No description yet.
+  - Alongside: [manifest](external-oggenc-mono.expected.json), [report](external-oggenc-mono.report.json), [decode golden](external-oggenc-mono.decode.json).
+- [`external-oggenc-q0.ogg`](external-oggenc-q0.ogg): Ogg; encoder: oggenc from vorbis-tools 1.4.2.
+  - No description yet.
+  - Alongside: [manifest](external-oggenc-q0.expected.json), [report](external-oggenc-q0.report.json), [decode golden](external-oggenc-q0.decode.json).
+- [`external-oggenc-q10.ogg`](external-oggenc-q10.ogg): Ogg; encoder: oggenc from vorbis-tools 1.4.2.
+  - No description yet.
+  - Alongside: [manifest](external-oggenc-q10.expected.json), [report](external-oggenc-q10.report.json), [decode golden](external-oggenc-q10.decode.json).
+- [`external-oggenc-q5.ogg`](external-oggenc-q5.ogg): Ogg; encoder: oggenc from vorbis-tools 1.4.2.
+  - No description yet.
+  - Alongside: [manifest](external-oggenc-q5.expected.json), [report](external-oggenc-q5.report.json), [decode golden](external-oggenc-q5.decode.json).
+- [`external-oggenc2-aotuv-rarewares.ogg`](external-oggenc2-aotuv-rarewares.ogg): Ogg; encoder: oggenc2.88-1.3.7-aoTuVb6.03-generic.zip (Rarewares) under Wine.
+  - No description yet.
+  - Alongside: [manifest](external-oggenc2-aotuv-rarewares.expected.json), [report](external-oggenc2-aotuv-rarewares.report.json), [decode golden](external-oggenc2-aotuv-rarewares.decode.json).
+- [`external-oggenc2-lancer-sse2.ogg`](external-oggenc2-lancer-sse2.ogg): Ogg; encoder: oggenc2.88-1.3.7-aoTuVb6.03-LancerSSE2-20240514.zip (Rarewares) under Wine.
+  - No description yet.
+  - Alongside: [manifest](external-oggenc2-lancer-sse2.expected.json), [report](external-oggenc2-lancer-sse2.report.json), [decode golden](external-oggenc2-lancer-sse2.decode.json).
+- [`external-opusenc-16-harmonic.opus`](external-opusenc-16-harmonic.opus): Ogg Opus; encoder: opusenc opus-tools 0.2 (using libopus 1.4).
+  - No description yet.
+  - Alongside: [manifest](external-opusenc-16-harmonic.expected.json), [report](external-opusenc-16-harmonic.report.json), [decode golden](external-opusenc-16-harmonic.decode.json).
+- [`external-opusenc-16-pink-side-12-db.opus`](external-opusenc-16-pink-side-12-db.opus): Ogg Opus; encoder: opusenc opus-tools 0.2 (using libopus 1.4).
+  - No description yet.
+  - Alongside: [manifest](external-opusenc-16-pink-side-12-db.expected.json), [report](external-opusenc-16-pink-side-12-db.report.json), [decode golden](external-opusenc-16-pink-side-12-db.decode.json).
+- [`external-opusenc-24-mono.opus`](external-opusenc-24-mono.opus): Ogg Opus; encoder: opusenc opus-tools 0.2 (using libopus 1.4).
+  - No description yet.
+  - Alongside: [manifest](external-opusenc-24-mono.expected.json), [report](external-opusenc-24-mono.report.json), [decode golden](external-opusenc-24-mono.decode.json).
+- [`external-opusenc-24-pink-equal.opus`](external-opusenc-24-pink-equal.opus): Ogg Opus; encoder: opusenc opus-tools 0.2 (using libopus 1.4).
+  - No description yet.
+  - Alongside: [manifest](external-opusenc-24-pink-equal.expected.json), [report](external-opusenc-24-pink-equal.report.json), [decode golden](external-opusenc-24-pink-equal.decode.json), [measurements](external-opusenc-24-pink-equal.measure.json).
+- [`external-opusenc-24-pink-side-12-db.opus`](external-opusenc-24-pink-side-12-db.opus): Ogg Opus; encoder: opusenc opus-tools 0.2 (using libopus 1.4).
+  - No description yet.
+  - Alongside: [manifest](external-opusenc-24-pink-side-12-db.expected.json), [report](external-opusenc-24-pink-side-12-db.report.json), [decode golden](external-opusenc-24-pink-side-12-db.decode.json), [measurements](external-opusenc-24-pink-side-12-db.measure.json).
+- [`external-opusenc-32-harmonic.opus`](external-opusenc-32-harmonic.opus): Ogg Opus; encoder: opusenc opus-tools 0.2 (using libopus 1.4).
+  - No description yet.
+  - Alongside: [manifest](external-opusenc-32-harmonic.expected.json), [report](external-opusenc-32-harmonic.report.json), [decode golden](external-opusenc-32-harmonic.decode.json).
+- [`external-opusenc-32-pink-side-12-db.opus`](external-opusenc-32-pink-side-12-db.opus): Ogg Opus; encoder: opusenc opus-tools 0.2 (using libopus 1.4).
+  - No description yet.
+  - Alongside: [manifest](external-opusenc-32-pink-side-12-db.expected.json), [report](external-opusenc-32-pink-side-12-db.report.json), [decode golden](external-opusenc-32-pink-side-12-db.decode.json).
+- [`external-opusenc-51.opus`](external-opusenc-51.opus): Ogg Opus; encoder: opusenc opus-tools 0.2 (using libopus 1.4).
+  - No description yet.
+  - Alongside: [manifest](external-opusenc-51.expected.json), [report](external-opusenc-51.report.json), [decode golden](external-opusenc-51.decode.json).
+- [`external-opusenc-96.opus`](external-opusenc-96.opus): Ogg Opus; encoder: opusenc opus-tools 0.2 (using libopus 1.4).
+  - No description yet.
+  - Alongside: [manifest](external-opusenc-96.expected.json), [report](external-opusenc-96.report.json), [decode golden](external-opusenc-96.decode.json).
+- [`external-opusenc-cvbr.opus`](external-opusenc-cvbr.opus): Ogg Opus; encoder: opusenc opus-tools 0.2 (using libopus 1.4).
+  - No description yet.
+  - Alongside: [manifest](external-opusenc-cvbr.expected.json), [report](external-opusenc-cvbr.report.json), [decode golden](external-opusenc-cvbr.decode.json), [measurements](external-opusenc-cvbr.measure.json).
+- [`external-opusenc-hard-cbr.opus`](external-opusenc-hard-cbr.opus): Ogg Opus; encoder: opusenc opus-tools 0.2 (using libopus 1.4).
+  - No description yet.
+  - Alongside: [manifest](external-opusenc-hard-cbr.expected.json), [report](external-opusenc-hard-cbr.report.json), [decode golden](external-opusenc-hard-cbr.decode.json), [measurements](external-opusenc-hard-cbr.measure.json).
+- [`external-opusenc-music-5ms.opus`](external-opusenc-music-5ms.opus): Ogg Opus; encoder: opusenc opus-tools 0.2 (using libopus 1.4).
+  - No description yet.
+  - Alongside: [manifest](external-opusenc-music-5ms.expected.json), [report](external-opusenc-music-5ms.report.json), [decode golden](external-opusenc-music-5ms.decode.json), [measurements](external-opusenc-music-5ms.measure.json).
+- [`external-opusenc-speech.opus`](external-opusenc-speech.opus): Ogg Opus; encoder: opusenc opus-tools 0.2 (using libopus 1.4).
+  - No description yet.
+  - Alongside: [manifest](external-opusenc-speech.expected.json), [report](external-opusenc-speech.report.json), [decode golden](external-opusenc-speech.decode.json).
+- [`external-speexenc-nb.spx`](external-speexenc-nb.spx): Ogg Speex; encoder: speexenc 1.2.1.
+  - No description yet.
+  - Alongside: [manifest](external-speexenc-nb.expected.json), [report](external-speexenc-nb.report.json), [decode golden](external-speexenc-nb.decode.json), [measurements](external-speexenc-nb.measure.json).
+- [`external-speexenc-nb-cbr-bitrate.spx`](external-speexenc-nb-cbr-bitrate.spx): Ogg Speex; encoder: speexenc 1.2.1.
+  - No description yet.
+  - Alongside: [manifest](external-speexenc-nb-cbr-bitrate.expected.json), [report](external-speexenc-nb-cbr-bitrate.report.json), [decode golden](external-speexenc-nb-cbr-bitrate.decode.json).
+- [`external-speexenc-nb-q2.spx`](external-speexenc-nb-q2.spx): Ogg Speex; encoder: speexenc 1.2.1.
+  - No description yet.
+  - Alongside: [manifest](external-speexenc-nb-q2.expected.json), [report](external-speexenc-nb-q2.report.json), [decode golden](external-speexenc-nb-q2.decode.json).
+- [`external-speexenc-nb-vbr-dtx.spx`](external-speexenc-nb-vbr-dtx.spx): Ogg Speex; encoder: speexenc 1.2.1.
+  - No description yet.
+  - Alongside: [manifest](external-speexenc-nb-vbr-dtx.expected.json), [report](external-speexenc-nb-vbr-dtx.report.json), [decode golden](external-speexenc-nb-vbr-dtx.decode.json), [measurements](external-speexenc-nb-vbr-dtx.measure.json).
+- [`external-speexenc-uwb.spx`](external-speexenc-uwb.spx): Ogg Speex; encoder: speexenc 1.2.1.
+  - No description yet.
+  - Alongside: [manifest](external-speexenc-uwb.expected.json), [report](external-speexenc-uwb.report.json), [decode golden](external-speexenc-uwb.decode.json), [measurements](external-speexenc-uwb.measure.json).
+- [`external-speexenc-uwb-vbr-q10.spx`](external-speexenc-uwb-vbr-q10.spx): Ogg Speex; encoder: speexenc 1.2.1.
+  - No description yet.
+  - Alongside: [manifest](external-speexenc-uwb-vbr-q10.expected.json), [report](external-speexenc-uwb-vbr-q10.report.json), [decode golden](external-speexenc-uwb-vbr-q10.decode.json).
+- [`external-speexenc-wb.spx`](external-speexenc-wb.spx): Ogg Speex; encoder: speexenc 1.2.1.
+  - No description yet.
+  - Alongside: [manifest](external-speexenc-wb.expected.json), [report](external-speexenc-wb.report.json), [decode golden](external-speexenc-wb.decode.json), [measurements](external-speexenc-wb.measure.json).
+- [`external-speexenc-wb-abr.spx`](external-speexenc-wb-abr.spx): Ogg Speex; encoder: speexenc 1.2.1.
+  - No description yet.
+  - Alongside: [manifest](external-speexenc-wb-abr.expected.json), [report](external-speexenc-wb-abr.report.json), [decode golden](external-speexenc-wb-abr.decode.json).
+- [`external-speexenc-wb-comments.spx`](external-speexenc-wb-comments.spx): Ogg Speex; encoder: speexenc 1.2.1.
+  - No description yet.
+  - Alongside: [manifest](external-speexenc-wb-comments.expected.json), [report](external-speexenc-wb-comments.report.json), [decode golden](external-speexenc-wb-comments.decode.json).
+- [`external-speexenc-wb-nframes.spx`](external-speexenc-wb-nframes.spx): Ogg Speex; encoder: speexenc 1.2.1.
+  - No description yet.
+  - Alongside: [manifest](external-speexenc-wb-nframes.expected.json), [report](external-speexenc-wb-nframes.report.json), [decode golden](external-speexenc-wb-nframes.decode.json).
+- [`external-speexenc-wb-q4.spx`](external-speexenc-wb-q4.spx): Ogg Speex; encoder: speexenc 1.2.1.
+  - No description yet.
+  - Alongside: [manifest](external-speexenc-wb-q4.expected.json), [report](external-speexenc-wb-q4.report.json), [decode golden](external-speexenc-wb-q4.decode.json).
+- [`external-speexenc-wb-skeleton.spx`](external-speexenc-wb-skeleton.spx): Ogg Speex; encoder: speexenc 1.2.1.
+  - No description yet.
+  - Alongside: [manifest](external-speexenc-wb-skeleton.expected.json), [report](external-speexenc-wb-skeleton.report.json), [decode golden](external-speexenc-wb-skeleton.decode.json).
+- [`external-speexenc-wb-stereo.spx`](external-speexenc-wb-stereo.spx): Ogg Speex; encoder: speexenc 1.2.1.
+  - No description yet.
+  - Alongside: [manifest](external-speexenc-wb-stereo.expected.json), [report](external-speexenc-wb-stereo.report.json), [decode golden](external-speexenc-wb-stereo.decode.json), [measurements](external-speexenc-wb-stereo.measure.json).
+- [`external-speexenc-wb-vad-dtx.spx`](external-speexenc-wb-vad-dtx.spx): Ogg Speex; encoder: speexenc 1.2.1.
+  - No description yet.
+  - Alongside: [manifest](external-speexenc-wb-vad-dtx.expected.json), [report](external-speexenc-wb-vad-dtx.report.json), [decode golden](external-speexenc-wb-vad-dtx.decode.json), [measurements](external-speexenc-wb-vad-dtx.measure.json).
+- [`external-speexenc-wb-vbr.spx`](external-speexenc-wb-vbr.spx): Ogg Speex; encoder: speexenc 1.2.1.
+  - No description yet.
+  - Alongside: [manifest](external-speexenc-wb-vbr.expected.json), [report](external-speexenc-wb-vbr.report.json), [decode golden](external-speexenc-wb-vbr.decode.json).
+
+## Origin not recorded (86)
+
+- [`bad-crc.spx`](bad-crc.spx): Ogg Speex; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](bad-crc.expected.json), [report](bad-crc.report.json), [decode golden](bad-crc.decode.json), [measurements](bad-crc.measure.json).
+- [`bos-missing.spx`](bos-missing.spx): Ogg Speex; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](bos-missing.expected.json), [report](bos-missing.report.json).
+- [`chained.ogg`](chained.ogg): Ogg; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](chained.expected.json), [report](chained.report.json), [decode golden](chained.decode.json).
+- [`chained-same-serial.ogg`](chained-same-serial.ogg): Ogg; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](chained-same-serial.expected.json), [report](chained-same-serial.report.json), [decode golden](chained-same-serial.decode.json).
+- [`comment-edge-cases.spx`](comment-edge-cases.spx): Ogg Speex; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](comment-edge-cases.expected.json), [report](comment-edge-cases.report.json), [decode golden](comment-edge-cases.decode.json).
+- [`comment-empty.spx`](comment-empty.spx): Ogg Speex; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](comment-empty.expected.json), [report](comment-empty.report.json), [decode golden](comment-empty.decode.json).
+- [`comment-invalid.spx`](comment-invalid.spx): Ogg Speex; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](comment-invalid.expected.json), [report](comment-invalid.report.json), [decode golden](comment-invalid.decode.json).
+- [`comment-many.spx`](comment-many.spx): Ogg Speex; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](comment-many.expected.json), [report](comment-many.report.json), [decode golden](comment-many.decode.json).
+- [`continuation-errors.spx`](continuation-errors.spx): Ogg Speex; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](continuation-errors.expected.json), [report](continuation-errors.report.json), [decode golden](continuation-errors.decode.json).
+- [`deep-nesting.ogg`](deep-nesting.ogg): Ogg; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](deep-nesting.expected.json), [report](deep-nesting.report.json), [decode golden](deep-nesting.decode.json).
+- [`encoder-other-format.spx`](encoder-other-format.spx): Ogg Speex; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](encoder-other-format.expected.json), [report](encoder-other-format.report.json), [decode golden](encoder-other-format.decode.json).
+- [`encoder-other-format-no-vendor.spx`](encoder-other-format-no-vendor.spx): Ogg Speex; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](encoder-other-format-no-vendor.expected.json), [report](encoder-other-format-no-vendor.report.json), [decode golden](encoder-other-format-no-vendor.decode.json).
+- [`eos-inside-packet.spx`](eos-inside-packet.spx): Ogg Speex; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](eos-inside-packet.expected.json), [report](eos-inside-packet.report.json), [decode golden](eos-inside-packet.decode.json).
+- [`frames-corrupt.spx`](frames-corrupt.spx): Ogg Speex; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](frames-corrupt.expected.json), [report](frames-corrupt.report.json), [decode golden](frames-corrupt.decode.json).
+- [`garbage-between-pages.spx`](garbage-between-pages.spx): Ogg Speex; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](garbage-between-pages.expected.json), [report](garbage-between-pages.report.json), [decode golden](garbage-between-pages.decode.json).
+- [`granule-errors.spx`](granule-errors.spx): Ogg Speex; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](granule-errors.expected.json), [report](granule-errors.report.json), [decode golden](granule-errors.decode.json).
+- [`header-bad-mode.spx`](header-bad-mode.spx): Ogg Speex; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](header-bad-mode.expected.json), [report](header-bad-mode.report.json), [decode golden](header-bad-mode.decode.json).
+- [`header-invalid.spx`](header-invalid.spx): Ogg Speex; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](header-invalid.expected.json), [report](header-invalid.report.json), [decode golden](header-invalid.decode.json).
+- [`header-short.spx`](header-short.spx): Ogg Speex; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](header-short.expected.json), [report](header-short.report.json).
+- [`huge-lacing.spx`](huge-lacing.spx): Ogg Speex; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](huge-lacing.expected.json), [report](huge-lacing.report.json), [decode golden](huge-lacing.decode.json).
+- [`lacing-255.ogg`](lacing-255.ogg): Ogg; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](lacing-255.expected.json), [report](lacing-255.report.json), [decode golden](lacing-255.decode.json).
+- [`missing-eos.spx`](missing-eos.spx): Ogg Speex; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](missing-eos.expected.json), [report](missing-eos.report.json), [decode golden](missing-eos.decode.json).
+- [`multiplexed.ogg`](multiplexed.ogg): Ogg; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](multiplexed.expected.json), [report](multiplexed.report.json), [decode golden](multiplexed.decode.json).
+- [`oggs-in-mp3.mp3`](oggs-in-mp3.mp3): MPEG audio; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](oggs-in-mp3.expected.json), [report](oggs-in-mp3.report.json).
+- [`opus-ambisonics-family-2.opus`](opus-ambisonics-family-2.opus): Ogg Opus; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](opus-ambisonics-family-2.expected.json), [report](opus-ambisonics-family-2.report.json), [decode golden](opus-ambisonics-family-2.decode.json).
+- [`opus-ambisonics-family-3.opus`](opus-ambisonics-family-3.opus): Ogg Opus; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](opus-ambisonics-family-3.expected.json), [report](opus-ambisonics-family-3.report.json), [decode golden](opus-ambisonics-family-3.decode.json).
+- [`opus-ambisonics-family-3-dense.opus`](opus-ambisonics-family-3-dense.opus): Ogg Opus; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](opus-ambisonics-family-3-dense.expected.json), [report](opus-ambisonics-family-3-dense.report.json), [decode golden](opus-ambisonics-family-3-dense.decode.json).
+- [`opus-ambisonics-family-3-fewer-decoded.opus`](opus-ambisonics-family-3-fewer-decoded.opus): Ogg Opus; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](opus-ambisonics-family-3-fewer-decoded.expected.json), [report](opus-ambisonics-family-3-fewer-decoded.report.json), [decode golden](opus-ambisonics-family-3-fewer-decoded.decode.json).
+- [`opus-ambisonics-family-3-more-decoded.opus`](opus-ambisonics-family-3-more-decoded.opus): Ogg Opus; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](opus-ambisonics-family-3-more-decoded.expected.json), [report](opus-ambisonics-family-3-more-decoded.report.json), [decode golden](opus-ambisonics-family-3-more-decoded.decode.json).
+- [`opus-cut-last-packet.opus`](opus-cut-last-packet.opus): Ogg Opus; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](opus-cut-last-packet.expected.json), [report](opus-cut-last-packet.report.json), [decode golden](opus-cut-last-packet.decode.json).
+- [`opus-encoder-fields.opus`](opus-encoder-fields.opus): Ogg Opus; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](opus-encoder-fields.expected.json), [report](opus-encoder-fields.report.json), [decode golden](opus-encoder-fields.decode.json).
+- [`opus-encoder-other-format.opus`](opus-encoder-other-format.opus): Ogg Opus; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](opus-encoder-other-format.expected.json), [report](opus-encoder-other-format.report.json), [decode golden](opus-encoder-other-format.decode.json).
+- [`opus-encoder-vendor-wins.opus`](opus-encoder-vendor-wins.opus): Ogg Opus; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](opus-encoder-vendor-wins.expected.json), [report](opus-encoder-vendor-wins.report.json), [decode golden](opus-encoder-vendor-wins.decode.json).
+- [`opus-family-255.opus`](opus-family-255.opus): Ogg Opus; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](opus-family-255.expected.json), [report](opus-family-255.report.json), [decode golden](opus-family-255.decode.json).
+- [`opus-granule-edges.opus`](opus-granule-edges.opus): Ogg Opus; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](opus-granule-edges.expected.json), [report](opus-granule-edges.report.json), [decode golden](opus-granule-edges.decode.json).
+- [`opus-head-invalid.opus`](opus-head-invalid.opus): Ogg Opus; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](opus-head-invalid.expected.json), [report](opus-head-invalid.report.json), [decode golden](opus-head-invalid.decode.json).
+- [`opus-multistream-51.opus`](opus-multistream-51.opus): Ogg Opus; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](opus-multistream-51.expected.json), [report](opus-multistream-51.report.json), [decode golden](opus-multistream-51.decode.json).
+- [`opus-packets-corrupt.opus`](opus-packets-corrupt.opus): Ogg Opus; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](opus-packets-corrupt.expected.json), [report](opus-packets-corrupt.report.json), [decode golden](opus-packets-corrupt.decode.json).
+- [`opus-stereo-cbr.opus`](opus-stereo-cbr.opus): Ogg Opus; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](opus-stereo-cbr.expected.json), [report](opus-stereo-cbr.report.json), [decode golden](opus-stereo-cbr.decode.json).
+- [`opus-tags-variants.opus`](opus-tags-variants.opus): Ogg Opus; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](opus-tags-variants.expected.json), [report](opus-tags-variants.report.json), [decode golden](opus-tags-variants.decode.json).
+- [`opus-toc-configs.opus`](opus-toc-configs.opus): Ogg Opus; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](opus-toc-configs.expected.json), [report](opus-toc-configs.report.json), [decode golden](opus-toc-configs.decode.json).
+- [`opus-writer-claims-differ.opus`](opus-writer-claims-differ.opus): Ogg Opus; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](opus-writer-claims-differ.expected.json), [report](opus-writer-claims-differ.report.json), [decode golden](opus-writer-claims-differ.decode.json).
+- [`packet-spanning-pages.spx`](packet-spanning-pages.spx): Ogg Speex; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](packet-spanning-pages.expected.json), [report](packet-spanning-pages.report.json), [decode golden](packet-spanning-pages.decode.json).
+- [`sequence-gap.spx`](sequence-gap.spx): Ogg Speex; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sequence-gap.expected.json), [report](sequence-gap.report.json), [decode golden](sequence-gap.decode.json), [measurements](sequence-gap.measure.json).
+- [`speex-ignored-bits.spx`](speex-ignored-bits.spx): Ogg Speex; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](speex-ignored-bits.expected.json), [report](speex-ignored-bits.report.json), [decode golden](speex-ignored-bits.decode.json).
+- [`speex-narrowband.spx`](speex-narrowband.spx): Ogg Speex; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](speex-narrowband.expected.json), [report](speex-narrowband.report.json), [decode golden](speex-narrowband.decode.json).
+- [`speex-stereo-nframes.spx`](speex-stereo-nframes.spx): Ogg Speex; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](speex-stereo-nframes.expected.json), [report](speex-stereo-nframes.report.json), [decode golden](speex-stereo-nframes.decode.json).
+- [`speex-ultra-wideband.spx`](speex-ultra-wideband.spx): Ogg Speex; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](speex-ultra-wideband.expected.json), [report](speex-ultra-wideband.report.json), [decode golden](speex-ultra-wideband.decode.json).
+- [`speex-wideband.spx`](speex-wideband.spx): Ogg Speex; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](speex-wideband.expected.json), [report](speex-wideband.report.json), [decode golden](speex-wideband.decode.json).
+- [`speex-wideband-layer-skip.spx`](speex-wideband-layer-skip.spx): Ogg Speex; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](speex-wideband-layer-skip.expected.json), [report](speex-wideband-layer-skip.report.json), [decode golden](speex-wideband-layer-skip.decode.json).
+- [`tag-signature-in-last-page.spx`](tag-signature-in-last-page.spx): Ogg Speex; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](tag-signature-in-last-page.expected.json), [report](tag-signature-in-last-page.report.json), [decode golden](tag-signature-in-last-page.decode.json).
+- [`tags-around.spx`](tags-around.spx): Ogg Speex; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](tags-around.expected.json), [report](tags-around.report.json), [decode golden](tags-around.decode.json).
+- [`truncated-page.spx`](truncated-page.spx): Ogg Speex; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](truncated-page.expected.json), [report](truncated-page.report.json), [decode golden](truncated-page.decode.json).
+- [`truncated-page-empty-packet.spx`](truncated-page-empty-packet.spx): Ogg Speex; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](truncated-page-empty-packet.expected.json), [report](truncated-page-empty-packet.report.json), [decode golden](truncated-page-empty-packet.decode.json).
+- [`unknown-codec.ogg`](unknown-codec.ogg): Ogg; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](unknown-codec.expected.json), [report](unknown-codec.report.json), [decode golden](unknown-codec.decode.json).
+- [`vorbis-cut-last-packet.ogg`](vorbis-cut-last-packet.ogg): Ogg; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](vorbis-cut-last-packet.expected.json), [report](vorbis-cut-last-packet.report.json), [decode golden](vorbis-cut-last-packet.decode.json).
+- [`vorbis-empty-carrier.ogg`](vorbis-empty-carrier.ogg): Ogg; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](vorbis-empty-carrier.expected.json), [report](vorbis-empty-carrier.report.json), [decode golden](vorbis-empty-carrier.decode.json).
+- [`vorbis-encoder-fields.ogg`](vorbis-encoder-fields.ogg): Ogg; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](vorbis-encoder-fields.expected.json), [report](vorbis-encoder-fields.report.json), [decode golden](vorbis-encoder-fields.decode.json).
+- [`vorbis-encoder-other-format.ogg`](vorbis-encoder-other-format.ogg): Ogg; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](vorbis-encoder-other-format.expected.json), [report](vorbis-encoder-other-format.report.json), [decode golden](vorbis-encoder-other-format.decode.json).
+- [`vorbis-encoder-vendor-wins.ogg`](vorbis-encoder-vendor-wins.ogg): Ogg; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](vorbis-encoder-vendor-wins.expected.json), [report](vorbis-encoder-vendor-wins.report.json), [decode golden](vorbis-encoder-vendor-wins.decode.json).
+- [`vorbis-end-page-repeated.ogg`](vorbis-end-page-repeated.ogg): Ogg; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](vorbis-end-page-repeated.expected.json), [report](vorbis-end-page-repeated.report.json), [decode golden](vorbis-end-page-repeated.decode.json).
+- [`vorbis-end-trimming-large.ogg`](vorbis-end-trimming-large.ogg): Ogg; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](vorbis-end-trimming-large.expected.json), [report](vorbis-end-trimming-large.report.json), [decode golden](vorbis-end-trimming-large.decode.json).
+- [`vorbis-eos-mid-then-more.ogg`](vorbis-eos-mid-then-more.ogg): Ogg; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](vorbis-eos-mid-then-more.expected.json), [report](vorbis-eos-mid-then-more.report.json), [decode golden](vorbis-eos-mid-then-more.decode.json).
+- [`vorbis-eos-then-eos.ogg`](vorbis-eos-then-eos.ogg): Ogg; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](vorbis-eos-then-eos.expected.json), [report](vorbis-eos-then-eos.report.json), [decode golden](vorbis-eos-then-eos.decode.json).
+- [`vorbis-first-extreme.ogg`](vorbis-first-extreme.ogg): Ogg; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](vorbis-first-extreme.expected.json), [report](vorbis-first-extreme.report.json), [decode golden](vorbis-first-extreme.decode.json).
+- [`vorbis-granule-errors.ogg`](vorbis-granule-errors.ogg): Ogg; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](vorbis-granule-errors.expected.json), [report](vorbis-granule-errors.report.json), [decode golden](vorbis-granule-errors.decode.json).
+- [`vorbis-granule-extreme.ogg`](vorbis-granule-extreme.ogg): Ogg; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](vorbis-granule-extreme.expected.json), [report](vorbis-granule-extreme.report.json), [decode golden](vorbis-granule-extreme.decode.json).
+- [`vorbis-granule-midstream.ogg`](vorbis-granule-midstream.ogg): Ogg; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](vorbis-granule-midstream.expected.json), [report](vorbis-granule-midstream.report.json), [decode golden](vorbis-granule-midstream.decode.json).
+- [`vorbis-header-layout.ogg`](vorbis-header-layout.ogg): Ogg; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](vorbis-header-layout.expected.json), [report](vorbis-header-layout.report.json), [decode golden](vorbis-header-layout.decode.json).
+- [`vorbis-ident-invalid.ogg`](vorbis-ident-invalid.ogg): Ogg; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](vorbis-ident-invalid.expected.json), [report](vorbis-ident-invalid.report.json), [decode golden](vorbis-ident-invalid.decode.json).
+- [`vorbis-minimal-mono.ogg`](vorbis-minimal-mono.ogg): Ogg; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](vorbis-minimal-mono.expected.json), [report](vorbis-minimal-mono.report.json), [decode golden](vorbis-minimal-mono.decode.json).
+- [`vorbis-packet-errors.ogg`](vorbis-packet-errors.ogg): Ogg; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](vorbis-packet-errors.expected.json), [report](vorbis-packet-errors.report.json), [decode golden](vorbis-packet-errors.decode.json).
+- [`vorbis-packet-repeated.ogg`](vorbis-packet-repeated.ogg): Ogg; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](vorbis-packet-repeated.expected.json), [report](vorbis-packet-repeated.report.json), [decode golden](vorbis-packet-repeated.decode.json).
+- [`vorbis-setup-invalid.ogg`](vorbis-setup-invalid.ogg): Ogg; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](vorbis-setup-invalid.expected.json), [report](vorbis-setup-invalid.report.json), [decode golden](vorbis-setup-invalid.decode.json).
+- [`vorbis-setup-rich.ogg`](vorbis-setup-rich.ogg): Ogg; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](vorbis-setup-rich.expected.json), [report](vorbis-setup-rich.report.json), [decode golden](vorbis-setup-rich.decode.json).
+- [`vorbis-setup-truncated.ogg`](vorbis-setup-truncated.ogg): Ogg; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](vorbis-setup-truncated.expected.json), [report](vorbis-setup-truncated.report.json), [decode golden](vorbis-setup-truncated.decode.json).
+- [`vorbis-short-start-trim.ogg`](vorbis-short-start-trim.ogg): Ogg; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](vorbis-short-start-trim.expected.json), [report](vorbis-short-start-trim.report.json), [decode golden](vorbis-short-start-trim.decode.json).
+- [`vorbis-skip-before-first.ogg`](vorbis-skip-before-first.ogg): Ogg; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](vorbis-skip-before-first.expected.json), [report](vorbis-skip-before-first.report.json), [decode golden](vorbis-skip-before-first.decode.json).
+- [`vorbis-skip-then-small.ogg`](vorbis-skip-then-small.ogg): Ogg; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](vorbis-skip-then-small.expected.json), [report](vorbis-skip-then-small.report.json), [decode golden](vorbis-skip-then-small.decode.json).
+- [`vorbis-start-offset.ogg`](vorbis-start-offset.ogg): Ogg; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](vorbis-start-offset.expected.json), [report](vorbis-start-offset.report.json), [decode golden](vorbis-start-offset.decode.json).
+- [`vorbis-start-trimming.ogg`](vorbis-start-trimming.ogg): Ogg; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](vorbis-start-trimming.expected.json), [report](vorbis-start-trimming.report.json), [decode golden](vorbis-start-trimming.decode.json).
+- [`vorbis-stereo-coupled.ogg`](vorbis-stereo-coupled.ogg): Ogg; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](vorbis-stereo-coupled.expected.json), [report](vorbis-stereo-coupled.report.json), [decode golden](vorbis-stereo-coupled.decode.json).
+- [`vorbis-surround-51.ogg`](vorbis-surround-51.ogg): Ogg; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](vorbis-surround-51.expected.json), [report](vorbis-surround-51.report.json), [decode golden](vorbis-surround-51.decode.json).
+- [`vorbis-vendor-variants.ogg`](vorbis-vendor-variants.ogg): Ogg; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](vorbis-vendor-variants.expected.json), [report](vorbis-vendor-variants.report.json), [decode golden](vorbis-vendor-variants.decode.json).
+- [`vorbis-writer-claims-differ.ogg`](vorbis-writer-claims-differ.ogg): Ogg; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](vorbis-writer-claims-differ.expected.json), [report](vorbis-writer-claims-differ.report.json), [decode golden](vorbis-writer-claims-differ.decode.json).
+- [`writer-claims-differ.spx`](writer-claims-differ.spx): Ogg Speex; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](writer-claims-differ.expected.json), [report](writer-claims-differ.report.json), [decode golden](writer-claims-differ.decode.json).
+
+## Other files
+
+JSON files that belong to no fixture of this folder:
+
+- [`golden-changes.json`](golden-changes.json)
+- [`official-decoders.json`](official-decoders.json)

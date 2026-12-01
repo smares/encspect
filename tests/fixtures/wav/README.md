@@ -1,0 +1,803 @@
+# Fixtures in `wav`
+
+Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. A new fixture needs a `description` in its manifest, and this file is regenerated (`python3 scripts/fixtures/make_fixture_readmes.py`).
+
+WAV, Wave64 and AIFF.
+
+Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_wav_fixtures.py`, `make_aiff_fixtures.py`, `make_external_wav_fixtures.py`, `make_external_aiff_fixtures.py`, `import_lossywav_fixtures.py`.
+
+- Fixtures: 259.
+- With a manifest: 259, of which without a description: 259.
+- Without a manifest: 0.
+
+Back to the [index of the folders](../README.md).
+
+## Hand-built (206)
+
+- [`built-adm-in-bxml-without-chna.wav`](built-adm-in-bxml-without-chna.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-adm-in-bxml-without-chna.expected.json), [report](built-adm-in-bxml-without-chna.report.json), [decode golden](built-adm-in-bxml-without-chna.decode.json).
+- [`built-adm-without-chna.wav`](built-adm-without-chna.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-adm-without-chna.expected.json), [report](built-adm-without-chna.report.json), [decode golden](built-adm-without-chna.decode.json).
+- [`built-alaw-16-bits.wav`](built-alaw-16-bits.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-alaw-16-bits.expected.json), [report](built-alaw-16-bits.report.json).
+- [`built-alaw-all-codes.wav`](built-alaw-all-codes.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-alaw-all-codes.expected.json), [report](built-alaw-all-codes.report.json), [decode golden](built-alaw-all-codes.decode.json).
+- [`built-average-bytes-mismatch.wav`](built-average-bytes-mismatch.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-average-bytes-mismatch.expected.json), [report](built-average-bytes-mismatch.report.json), [decode golden](built-average-bytes-mismatch.decode.json).
+- [`built-axml-without-adm.wav`](built-axml-without-adm.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-axml-without-adm.expected.json), [report](built-axml-without-adm.report.json), [decode golden](built-axml-without-adm.decode.json).
+- [`built-bext-reserved-not-zero.wav`](built-bext-reserved-not-zero.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-bext-reserved-not-zero.expected.json), [report](built-bext-reserved-not-zero.report.json), [decode golden](built-bext-reserved-not-zero.decode.json).
+- [`built-bext-v0.wav`](built-bext-v0.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-bext-v0.expected.json), [report](built-bext-v0.report.json), [decode golden](built-bext-v0.decode.json).
+- [`built-bext-v0-reserved-not-zero.wav`](built-bext-v0-reserved-not-zero.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-bext-v0-reserved-not-zero.expected.json), [report](built-bext-v0-reserved-not-zero.report.json), [decode golden](built-bext-v0-reserved-not-zero.decode.json).
+- [`built-bext-v1-loudness-area-not-zero.wav`](built-bext-v1-loudness-area-not-zero.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-bext-v1-loudness-area-not-zero.expected.json), [report](built-bext-v1-loudness-area-not-zero.report.json), [decode golden](built-bext-v1-loudness-area-not-zero.decode.json).
+- [`built-bext-v1-umid.wav`](built-bext-v1-umid.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-bext-v1-umid.expected.json), [report](built-bext-v1-umid.report.json), [decode golden](built-bext-v1-umid.decode.json).
+- [`built-bext-v2-loudness.wav`](built-bext-v2-loudness.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-bext-v2-loudness.expected.json), [report](built-bext-v2-loudness.report.json), [decode golden](built-bext-v2-loudness.decode.json).
+- [`built-bext-v2-out-of-range.wav`](built-bext-v2-out-of-range.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-bext-v2-out-of-range.expected.json), [report](built-bext-v2-out-of-range.report.json), [decode golden](built-bext-v2-out-of-range.decode.json).
+- [`built-bext-version-unknown.wav`](built-bext-version-unknown.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-bext-version-unknown.expected.json), [report](built-bext-version-unknown.report.json), [decode golden](built-bext-version-unknown.decode.json).
+- [`built-block-align-mismatch.wav`](built-block-align-mismatch.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-block-align-mismatch.expected.json), [report](built-block-align-mismatch.report.json).
+- [`built-bw64.wav`](built-bw64.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-bw64.expected.json), [report](built-bw64.report.json), [decode golden](built-bw64.decode.json).
+- [`built-bw64-ds64-not-first.wav`](built-bw64-ds64-not-first.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-bw64-ds64-not-first.expected.json), [report](built-bw64-ds64-not-first.report.json), [decode golden](built-bw64-ds64-not-first.decode.json).
+- [`built-bw64-dummy-not-zero.wav`](built-bw64-dummy-not-zero.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-bw64-dummy-not-zero.expected.json), [report](built-bw64-dummy-not-zero.report.json), [decode golden](built-bw64-dummy-not-zero.decode.json).
+- [`built-bw64-explicit-sizes.wav`](built-bw64-explicit-sizes.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-bw64-explicit-sizes.expected.json), [report](built-bw64-explicit-sizes.report.json), [decode golden](built-bw64-explicit-sizes.decode.json).
+- [`built-bw64-format-extra-data.wav`](built-bw64-format-extra-data.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-bw64-format-extra-data.expected.json), [report](built-bw64-format-extra-data.report.json), [decode golden](built-bw64-format-extra-data.decode.json).
+- [`built-bw64-size-not-placeholder.wav`](built-bw64-size-not-placeholder.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-bw64-size-not-placeholder.expected.json), [report](built-bw64-size-not-placeholder.report.json), [decode golden](built-bw64-size-not-placeholder.decode.json).
+- [`built-bw64-table.wav`](built-bw64-table.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-bw64-table.expected.json), [report](built-bw64-table.report.json), [decode golden](built-bw64-table.decode.json).
+- [`built-bw64-unused-chna-entries.wav`](built-bw64-unused-chna-entries.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-bw64-unused-chna-entries.expected.json), [report](built-bw64-unused-chna-entries.report.json), [decode golden](built-bw64-unused-chna-entries.decode.json).
+- [`built-bw64-without-ds64.wav`](built-bw64-without-ds64.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-bw64-without-ds64.expected.json), [report](built-bw64-without-ds64.report.json), [decode golden](built-bw64-without-ds64.decode.json).
+- [`built-bw64-xml-chunks.wav`](built-bw64-xml-chunks.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-bw64-xml-chunks.expected.json), [report](built-bw64-xml-chunks.report.json), [decode golden](built-bw64-xml-chunks.decode.json).
+- [`built-chna.wav`](built-chna.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-chna.expected.json), [report](built-chna.report.json), [decode golden](built-chna.decode.json).
+- [`built-chna-id-format.wav`](built-chna-id-format.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-chna-id-format.expected.json), [report](built-chna-id-format.report.json), [decode golden](built-chna-id-format.decode.json).
+- [`built-chna-size.wav`](built-chna-size.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-chna-size.expected.json), [report](built-chna-size.report.json), [decode golden](built-chna-size.decode.json).
+- [`built-chna-track-count-mismatch.wav`](built-chna-track-count-mismatch.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-chna-track-count-mismatch.expected.json), [report](built-chna-track-count-mismatch.report.json), [decode golden](built-chna-track-count-mismatch.decode.json).
+- [`built-chna-track-index-out-of-range.wav`](built-chna-track-index-out-of-range.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-chna-track-index-out-of-range.expected.json), [report](built-chna-track-index-out-of-range.report.json), [decode golden](built-chna-track-index-out-of-range.decode.json).
+- [`built-chna-uid-count-mismatch.wav`](built-chna-uid-count-mismatch.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-chna-uid-count-mismatch.expected.json), [report](built-chna-uid-count-mismatch.report.json), [decode golden](built-chna-uid-count-mismatch.decode.json).
+- [`built-chna-unused-entry-not-zero.wav`](built-chna-unused-entry-not-zero.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-chna-unused-entry-not-zero.expected.json), [report](built-chna-unused-entry-not-zero.report.json), [decode golden](built-chna-unused-entry-not-zero.decode.json).
+- [`built-chunk-id-invalid.wav`](built-chunk-id-invalid.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-chunk-id-invalid.expected.json), [report](built-chunk-id-invalid.report.json).
+- [`built-chunk-limit.wav`](built-chunk-limit.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-chunk-limit.expected.json), [report](built-chunk-limit.report.json).
+- [`built-cset.wav`](built-cset.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-cset.expected.json), [report](built-cset.report.json), [decode golden](built-cset.decode.json).
+- [`built-cue-count-mismatch.wav`](built-cue-count-mismatch.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-cue-count-mismatch.expected.json), [report](built-cue-count-mismatch.report.json), [decode golden](built-cue-count-mismatch.decode.json).
+- [`built-cue-labels.wav`](built-cue-labels.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-cue-labels.expected.json), [report](built-cue-labels.report.json), [decode golden](built-cue-labels.decode.json).
+- [`built-cue-name-repeated.wav`](built-cue-name-repeated.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-cue-name-repeated.expected.json), [report](built-cue-name-repeated.report.json), [decode golden](built-cue-name-repeated.decode.json).
+- [`built-data-after-riff.wav`](built-data-after-riff.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-data-after-riff.expected.json), [report](built-data-after-riff.report.json), [decode golden](built-data-after-riff.decode.json).
+- [`built-data-before-format.wav`](built-data-before-format.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-data-before-format.expected.json), [report](built-data-before-format.report.json), [decode golden](built-data-before-format.decode.json).
+- [`built-data-repeated.wav`](built-data-repeated.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-data-repeated.expected.json), [report](built-data-repeated.report.json), [decode golden](built-data-repeated.decode.json).
+- [`built-data-size-ffffffff.wav`](built-data-size-ffffffff.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-data-size-ffffffff.expected.json), [report](built-data-size-ffffffff.report.json), [decode golden](built-data-size-ffffffff.decode.json).
+- [`built-data-size-zero.wav`](built-data-size-zero.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-data-size-zero.expected.json), [report](built-data-size-zero.report.json), [decode golden](built-data-size-zero.decode.json).
+- [`built-dts-format-tag-0008.wav`](built-dts-format-tag-0008.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-dts-format-tag-0008.expected.json), [report](built-dts-format-tag-0008.report.json).
+- [`built-dts-in-pcm-14le.wav`](built-dts-in-pcm-14le.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-dts-in-pcm-14le.expected.json), [report](built-dts-in-pcm-14le.report.json).
+- [`built-dts-in-pcm-16be.wav`](built-dts-in-pcm-16be.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-dts-in-pcm-16be.expected.json), [report](built-dts-in-pcm-16be.report.json).
+- [`built-dts-in-pcm-after-silence.wav`](built-dts-in-pcm-after-silence.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-dts-in-pcm-after-silence.expected.json), [report](built-dts-in-pcm-after-silence.report.json).
+- [`built-empty-data.wav`](built-empty-data.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-empty-data.expected.json), [report](built-empty-data.report.json), [decode golden](built-empty-data.decode.json).
+- [`built-extensible-5-1.wav`](built-extensible-5-1.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-extensible-5-1.expected.json), [report](built-extensible-5-1.report.json), [decode golden](built-extensible-5-1.decode.json).
+- [`built-extensible-7-1.wav`](built-extensible-7-1.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-extensible-7-1.expected.json), [report](built-extensible-7-1.report.json), [decode golden](built-extensible-7-1.decode.json).
+- [`built-extensible-ac3-core-dependent.wav`](built-extensible-ac3-core-dependent.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-extensible-ac3-core-dependent.expected.json), [report](built-extensible-ac3-core-dependent.report.json), [decode golden](built-extensible-ac3-core-dependent.decode.json).
+- [`built-extensible-container-bits.wav`](built-extensible-container-bits.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-extensible-container-bits.expected.json), [report](built-extensible-container-bits.report.json), [decode golden](built-extensible-container-bits.decode.json).
+- [`built-extensible-dolby-ac3.wav`](built-extensible-dolby-ac3.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-extensible-dolby-ac3.expected.json), [report](built-extensible-dolby-ac3.report.json), [decode golden](built-extensible-dolby-ac3.decode.json).
+- [`built-extensible-dolby-digital-plus.wav`](built-extensible-dolby-digital-plus.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-extensible-dolby-digital-plus.expected.json), [report](built-extensible-dolby-digital-plus.report.json), [decode golden](built-extensible-dolby-digital-plus.decode.json).
+- [`built-extensible-ebu-mask.wav`](built-extensible-ebu-mask.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-extensible-ebu-mask.expected.json), [report](built-extensible-ebu-mask.report.json), [decode golden](built-extensible-ebu-mask.decode.json).
+- [`built-extensible-float.wav`](built-extensible-float.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-extensible-float.expected.json), [report](built-extensible-float.report.json), [decode golden](built-extensible-float.decode.json).
+- [`built-extensible-incomplete.wav`](built-extensible-incomplete.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-extensible-incomplete.expected.json), [report](built-extensible-incomplete.report.json).
+- [`built-extensible-mask-fewer.wav`](built-extensible-mask-fewer.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-extensible-mask-fewer.expected.json), [report](built-extensible-mask-fewer.report.json), [decode golden](built-extensible-mask-fewer.decode.json).
+- [`built-extensible-mask-mismatch.wav`](built-extensible-mask-mismatch.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-extensible-mask-mismatch.expected.json), [report](built-extensible-mask-mismatch.report.json), [decode golden](built-extensible-mask-mismatch.decode.json).
+- [`built-extensible-mask-zero.wav`](built-extensible-mask-zero.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-extensible-mask-zero.expected.json), [report](built-extensible-mask-zero.report.json), [decode golden](built-extensible-mask-zero.decode.json).
+- [`built-extensible-mpeg2-audio.wav`](built-extensible-mpeg2-audio.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-extensible-mpeg2-audio.expected.json), [report](built-extensible-mpeg2-audio.report.json).
+- [`built-extensible-samples-per-block.wav`](built-extensible-samples-per-block.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-extensible-samples-per-block.expected.json), [report](built-extensible-samples-per-block.report.json).
+- [`built-extensible-unknown-sub-format.wav`](built-extensible-unknown-sub-format.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-extensible-unknown-sub-format.expected.json), [report](built-extensible-unknown-sub-format.report.json).
+- [`built-extensible-valid-bits-exceed.wav`](built-extensible-valid-bits-exceed.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-extensible-valid-bits-exceed.expected.json), [report](built-extensible-valid-bits-exceed.report.json), [decode golden](built-extensible-valid-bits-exceed.decode.json).
+- [`built-fact-mismatch.wav`](built-fact-mismatch.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-fact-mismatch.expected.json), [report](built-fact-mismatch.report.json), [decode golden](built-fact-mismatch.decode.json).
+- [`built-fact-missing-compressed.wav`](built-fact-missing-compressed.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-fact-missing-compressed.expected.json), [report](built-fact-missing-compressed.report.json).
+- [`built-fact-pcm.wav`](built-fact-pcm.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-fact-pcm.expected.json), [report](built-fact-pcm.report.json), [decode golden](built-fact-pcm.decode.json).
+- [`built-float-16-bits.wav`](built-float-16-bits.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-float-16-bits.expected.json), [report](built-float-16-bits.report.json).
+- [`built-format-14-bytes-alaw.wav`](built-format-14-bytes-alaw.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-format-14-bytes-alaw.expected.json), [report](built-format-14-bytes-alaw.report.json).
+- [`built-format-14-bytes-pcm.wav`](built-format-14-bytes-pcm.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-format-14-bytes-pcm.expected.json), [report](built-format-14-bytes-pcm.report.json).
+- [`built-format-extra-size.wav`](built-format-extra-size.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-format-extra-size.expected.json), [report](built-format-extra-size.report.json).
+- [`built-format-repeated.wav`](built-format-repeated.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-format-repeated.expected.json), [report](built-format-repeated.report.json), [decode golden](built-format-repeated.decode.json).
+- [`built-format-too-short.wav`](built-format-too-short.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-format-too-short.expected.json), [report](built-format-too-short.report.json).
+- [`built-gsm-610.wav`](built-gsm-610.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-gsm-610.expected.json), [report](built-gsm-610.report.json).
+- [`built-header-only.wav`](built-header-only.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-header-only.expected.json), [report](built-header-only.report.json).
+- [`built-id3-chunk.wav`](built-id3-chunk.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-id3-chunk.expected.json), [report](built-id3-chunk.report.json), [decode golden](built-id3-chunk.decode.json).
+- [`built-id3-chunk-invalid.wav`](built-id3-chunk-invalid.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-id3-chunk-invalid.expected.json), [report](built-id3-chunk-invalid.report.json), [decode golden](built-id3-chunk-invalid.decode.json).
+- [`built-id3-chunk-uppercase-padded.wav`](built-id3-chunk-uppercase-padded.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-id3-chunk-uppercase-padded.expected.json), [report](built-id3-chunk-uppercase-padded.report.json), [decode golden](built-id3-chunk-uppercase-padded.decode.json).
+- [`built-id3v1-after-riff.wav`](built-id3v1-after-riff.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-id3v1-after-riff.expected.json), [report](built-id3v1-after-riff.report.json), [decode golden](built-id3v1-after-riff.decode.json).
+- [`built-id3v1-inside-data.wav`](built-id3v1-inside-data.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-id3v1-inside-data.expected.json), [report](built-id3v1-inside-data.report.json), [decode golden](built-id3v1-inside-data.decode.json).
+- [`built-iec61937-aac.wav`](built-iec61937-aac.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-iec61937-aac.expected.json), [report](built-iec61937-aac.report.json).
+- [`built-iec61937-ac3.wav`](built-iec61937-ac3.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-iec61937-ac3.expected.json), [report](built-iec61937-ac3.report.json), [decode golden](built-iec61937-ac3.decode.json).
+- [`built-iec61937-ac3-after-silence.wav`](built-iec61937-ac3-after-silence.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-iec61937-ac3-after-silence.expected.json), [report](built-iec61937-ac3-after-silence.report.json), [decode golden](built-iec61937-ac3-after-silence.decode.json).
+- [`built-iec61937-ac3-fmt-tag-0092.wav`](built-iec61937-ac3-fmt-tag-0092.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-iec61937-ac3-fmt-tag-0092.expected.json), [report](built-iec61937-ac3-fmt-tag-0092.report.json), [decode golden](built-iec61937-ac3-fmt-tag-0092.decode.json).
+- [`built-iec61937-ac3-fmt-tag-0240.wav`](built-iec61937-ac3-fmt-tag-0240.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-iec61937-ac3-fmt-tag-0240.expected.json), [report](built-iec61937-ac3-fmt-tag-0240.report.json), [decode golden](built-iec61937-ac3-fmt-tag-0240.decode.json).
+- [`built-iec61937-ac3-fmt-tag-0241.wav`](built-iec61937-ac3-fmt-tag-0241.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-iec61937-ac3-fmt-tag-0241.expected.json), [report](built-iec61937-ac3-fmt-tag-0241.report.json), [decode golden](built-iec61937-ac3-fmt-tag-0241.decode.json).
+- [`built-iec61937-ac3-leading-pause-bursts.wav`](built-iec61937-ac3-leading-pause-bursts.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-iec61937-ac3-leading-pause-bursts.expected.json), [report](built-iec61937-ac3-leading-pause-bursts.report.json), [decode golden](built-iec61937-ac3-leading-pause-bursts.decode.json).
+- [`built-iec61937-ac3-pause-bursts.wav`](built-iec61937-ac3-pause-bursts.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-iec61937-ac3-pause-bursts.expected.json), [report](built-iec61937-ac3-pause-bursts.report.json), [decode golden](built-iec61937-ac3-pause-bursts.decode.json).
+- [`built-iec61937-ac3-pause-gap.wav`](built-iec61937-ac3-pause-gap.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-iec61937-ac3-pause-gap.expected.json), [report](built-iec61937-ac3-pause-gap.report.json), [decode golden](built-iec61937-ac3-pause-gap.decode.json).
+- [`built-iec61937-ac3-silence-between.wav`](built-iec61937-ac3-silence-between.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-iec61937-ac3-silence-between.expected.json), [report](built-iec61937-ac3-silence-between.report.json), [decode golden](built-iec61937-ac3-silence-between.decode.json).
+- [`built-iec61937-ac3-three-bursts.wav`](built-iec61937-ac3-three-bursts.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-iec61937-ac3-three-bursts.expected.json), [report](built-iec61937-ac3-three-bursts.report.json), [decode golden](built-iec61937-ac3-three-bursts.decode.json).
+- [`built-iec61937-atrac.wav`](built-iec61937-atrac.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-iec61937-atrac.expected.json), [report](built-iec61937-atrac.report.json).
+- [`built-iec61937-atrac-x-low-latency.wav`](built-iec61937-atrac-x-low-latency.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-iec61937-atrac-x-low-latency.expected.json), [report](built-iec61937-atrac-x-low-latency.report.json).
+- [`built-iec61937-burst-missing.wav`](built-iec61937-burst-missing.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-iec61937-burst-missing.expected.json), [report](built-iec61937-burst-missing.report.json), [decode golden](built-iec61937-burst-missing.decode.json).
+- [`built-iec61937-burst-spacing.wav`](built-iec61937-burst-spacing.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-iec61937-burst-spacing.expected.json), [report](built-iec61937-burst-spacing.report.json), [decode golden](built-iec61937-burst-spacing.decode.json).
+- [`built-iec61937-cut-in-payload.wav`](built-iec61937-cut-in-payload.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-iec61937-cut-in-payload.expected.json), [report](built-iec61937-cut-in-payload.report.json), [decode golden](built-iec61937-cut-in-payload.decode.json).
+- [`built-iec61937-cut-odd-payload.wav`](built-iec61937-cut-odd-payload.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-iec61937-cut-odd-payload.expected.json), [report](built-iec61937-cut-odd-payload.report.json), [decode golden](built-iec61937-cut-odd-payload.decode.json).
+- [`built-iec61937-data-after-bursts.wav`](built-iec61937-data-after-bursts.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-iec61937-data-after-bursts.expected.json), [report](built-iec61937-data-after-bursts.report.json), [decode golden](built-iec61937-data-after-bursts.decode.json).
+- [`built-iec61937-dts-fmt-tag-0008.wav`](built-iec61937-dts-fmt-tag-0008.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-iec61937-dts-fmt-tag-0008.expected.json), [report](built-iec61937-dts-fmt-tag-0008.report.json).
+- [`built-iec61937-dts-type-i.wav`](built-iec61937-dts-type-i.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-iec61937-dts-type-i.expected.json), [report](built-iec61937-dts-type-i.report.json).
+- [`built-iec61937-eac3.wav`](built-iec61937-eac3.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-iec61937-eac3.expected.json), [report](built-iec61937-eac3.report.json), [decode golden](built-iec61937-eac3.decode.json).
+- [`built-iec61937-eac3-at-the-content-rate.wav`](built-iec61937-eac3-at-the-content-rate.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-iec61937-eac3-at-the-content-rate.expected.json), [report](built-iec61937-eac3-at-the-content-rate.report.json), [decode golden](built-iec61937-eac3-at-the-content-rate.decode.json).
+- [`built-iec61937-error-flag.wav`](built-iec61937-error-flag.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-iec61937-error-flag.expected.json), [report](built-iec61937-error-flag.report.json), [decode golden](built-iec61937-error-flag.decode.json).
+- [`built-iec61937-in-24-bits.wav`](built-iec61937-in-24-bits.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-iec61937-in-24-bits.expected.json), [report](built-iec61937-in-24-bits.report.json), [decode golden](built-iec61937-in-24-bits.decode.json).
+- [`built-iec61937-in-mono.wav`](built-iec61937-in-mono.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-iec61937-in-mono.expected.json), [report](built-iec61937-in-mono.report.json), [decode golden](built-iec61937-in-mono.decode.json).
+- [`built-iec61937-in-rifx.wav`](built-iec61937-in-rifx.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-iec61937-in-rifx.expected.json), [report](built-iec61937-in-rifx.report.json), [decode golden](built-iec61937-in-rifx.decode.json).
+- [`built-iec61937-length-invalid.wav`](built-iec61937-length-invalid.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-iec61937-length-invalid.expected.json), [report](built-iec61937-length-invalid.report.json), [decode golden](built-iec61937-length-invalid.decode.json).
+- [`built-iec61937-length-zero.wav`](built-iec61937-length-zero.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-iec61937-length-zero.expected.json), [report](built-iec61937-length-zero.report.json), [decode golden](built-iec61937-length-zero.decode.json).
+- [`built-iec61937-mp3-odd-data-offset.wav`](built-iec61937-mp3-odd-data-offset.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-iec61937-mp3-odd-data-offset.expected.json), [report](built-iec61937-mp3-odd-data-offset.report.json), [decode golden](built-iec61937-mp3-odd-data-offset.decode.json).
+- [`built-iec61937-other-bitstream.wav`](built-iec61937-other-bitstream.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-iec61937-other-bitstream.expected.json), [report](built-iec61937-other-bitstream.report.json), [decode golden](built-iec61937-other-bitstream.decode.json).
+- [`built-iec61937-payload-too-long-at-start.wav`](built-iec61937-payload-too-long-at-start.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-iec61937-payload-too-long-at-start.expected.json), [report](built-iec61937-payload-too-long-at-start.report.json), [decode golden](built-iec61937-payload-too-long-at-start.decode.json).
+- [`built-iec61937-rate-mismatch.wav`](built-iec61937-rate-mismatch.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-iec61937-rate-mismatch.expected.json), [report](built-iec61937-rate-mismatch.report.json), [decode golden](built-iec61937-rate-mismatch.decode.json).
+- [`built-iec61937-sync-word-alone.wav`](built-iec61937-sync-word-alone.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-iec61937-sync-word-alone.expected.json), [report](built-iec61937-sync-word-alone.report.json), [decode golden](built-iec61937-sync-word-alone.decode.json).
+- [`built-iec61937-two-bursts.wav`](built-iec61937-two-bursts.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-iec61937-two-bursts.expected.json), [report](built-iec61937-two-bursts.report.json), [decode golden](built-iec61937-two-bursts.decode.json).
+- [`built-iec61937-type-changed.wav`](built-iec61937-type-changed.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-iec61937-type-changed.expected.json), [report](built-iec61937-type-changed.report.json), [decode golden](built-iec61937-type-changed.decode.json).
+- [`built-iec61937-unknown-data-type.wav`](built-iec61937-unknown-data-type.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-iec61937-unknown-data-type.expected.json), [report](built-iec61937-unknown-data-type.report.json), [decode golden](built-iec61937-unknown-data-type.decode.json).
+- [`built-ima-adpcm.wav`](built-ima-adpcm.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-ima-adpcm.expected.json), [report](built-ima-adpcm.report.json).
+- [`built-info-list.wav`](built-info-list.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-info-list.expected.json), [report](built-info-list.report.json), [decode golden](built-info-list.decode.json).
+- [`built-info-lists-nested.wav`](built-info-lists-nested.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-info-lists-nested.expected.json), [report](built-info-lists-nested.report.json), [decode golden](built-info-lists-nested.decode.json).
+- [`built-junk-before-format.wav`](built-junk-before-format.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-junk-before-format.expected.json), [report](built-junk-before-format.report.json), [decode golden](built-junk-before-format.decode.json).
+- [`built-label-without-cue.wav`](built-label-without-cue.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-label-without-cue.expected.json), [report](built-label-without-cue.report.json), [decode golden](built-label-without-cue.decode.json).
+- [`built-leading-id3v2.wav`](built-leading-id3v2.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-leading-id3v2.expected.json), [report](built-leading-id3v2.report.json), [decode golden](built-leading-id3v2.decode.json).
+- [`built-list-extra-bytes.wav`](built-list-extra-bytes.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-list-extra-bytes.expected.json), [report](built-list-extra-bytes.report.json), [decode golden](built-list-extra-bytes.decode.json).
+- [`built-list-nesting.wav`](built-list-nesting.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-list-nesting.expected.json), [report](built-list-nesting.report.json), [decode golden](built-list-nesting.decode.json).
+- [`built-minimal-pcm.wav`](built-minimal-pcm.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-minimal-pcm.expected.json), [report](built-minimal-pcm.report.json), [decode golden](built-minimal-pcm.decode.json).
+- [`built-ms-adpcm.wav`](built-ms-adpcm.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-ms-adpcm.expected.json), [report](built-ms-adpcm.report.json).
+- [`built-mulaw-all-codes.wav`](built-mulaw-all-codes.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-mulaw-all-codes.expected.json), [report](built-mulaw-all-codes.report.json), [decode golden](built-mulaw-all-codes.decode.json).
+- [`built-no-data.wav`](built-no-data.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-no-data.expected.json), [report](built-no-data.report.json).
+- [`built-no-format.wav`](built-no-format.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-no-format.expected.json), [report](built-no-format.report.json).
+- [`built-odd-chunk-padded.wav`](built-odd-chunk-padded.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-odd-chunk-padded.expected.json), [report](built-odd-chunk-padded.report.json), [decode golden](built-odd-chunk-padded.decode.json).
+- [`built-pad-byte-missing-end.wav`](built-pad-byte-missing-end.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-pad-byte-missing-end.expected.json), [report](built-pad-byte-missing-end.report.json), [decode golden](built-pad-byte-missing-end.decode.json).
+- [`built-pad-byte-missing-middle.wav`](built-pad-byte-missing-middle.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-pad-byte-missing-middle.expected.json), [report](built-pad-byte-missing-middle.report.json), [decode golden](built-pad-byte-missing-middle.decode.json).
+- [`built-pad-byte-not-zero.wav`](built-pad-byte-not-zero.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-pad-byte-not-zero.expected.json), [report](built-pad-byte-not-zero.report.json), [decode golden](built-pad-byte-not-zero.decode.json).
+- [`built-partial-sample-frame.wav`](built-partial-sample-frame.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-partial-sample-frame.expected.json), [report](built-partial-sample-frame.report.json), [decode golden](built-partial-sample-frame.decode.json).
+- [`built-pcm-12-bit.wav`](built-pcm-12-bit.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-pcm-12-bit.expected.json), [report](built-pcm-12-bit.report.json), [decode golden](built-pcm-12-bit.decode.json).
+- [`built-pcm-20-bit-in-24.wav`](built-pcm-20-bit-in-24.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-pcm-20-bit-in-24.expected.json), [report](built-pcm-20-bit-in-24.report.json), [decode golden](built-pcm-20-bit-in-24.decode.json).
+- [`built-pcm-24-bit-extensible-in-32.wav`](built-pcm-24-bit-extensible-in-32.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-pcm-24-bit-extensible-in-32.expected.json), [report](built-pcm-24-bit-extensible-in-32.report.json), [decode golden](built-pcm-24-bit-extensible-in-32.decode.json).
+- [`built-pcm-4-bit.wav`](built-pcm-4-bit.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-pcm-4-bit.expected.json), [report](built-pcm-4-bit.report.json), [decode golden](built-pcm-4-bit.decode.json).
+- [`built-pcm-40-bit.wav`](built-pcm-40-bit.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-pcm-40-bit.expected.json), [report](built-pcm-40-bit.report.json), [decode golden](built-pcm-40-bit.decode.json).
+- [`built-pcm-8-bit-mono.wav`](built-pcm-8-bit-mono.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-pcm-8-bit-mono.expected.json), [report](built-pcm-8-bit-mono.report.json), [decode golden](built-pcm-8-bit-mono.decode.json).
+- [`built-pcm-with-dts-sync-word.wav`](built-pcm-with-dts-sync-word.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-pcm-with-dts-sync-word.expected.json), [report](built-pcm-with-dts-sync-word.report.json), [decode golden](built-pcm-with-dts-sync-word.decode.json).
+- [`built-playlist-count-mismatch.wav`](built-playlist-count-mismatch.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-playlist-count-mismatch.expected.json), [report](built-playlist-count-mismatch.report.json), [decode golden](built-playlist-count-mismatch.decode.json).
+- [`built-rf64.wav`](built-rf64.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-rf64.expected.json), [report](built-rf64.report.json), [decode golden](built-rf64.decode.json).
+- [`built-rf64-chunk-size-unresolved.wav`](built-rf64-chunk-size-unresolved.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-rf64-chunk-size-unresolved.expected.json), [report](built-rf64-chunk-size-unresolved.report.json).
+- [`built-rf64-data-size-mismatch.wav`](built-rf64-data-size-mismatch.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-rf64-data-size-mismatch.expected.json), [report](built-rf64-data-size-mismatch.report.json), [decode golden](built-rf64-data-size-mismatch.decode.json).
+- [`built-rf64-ds64-not-first.wav`](built-rf64-ds64-not-first.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-rf64-ds64-not-first.expected.json), [report](built-rf64-ds64-not-first.report.json), [decode golden](built-rf64-ds64-not-first.decode.json).
+- [`built-rf64-ds64-too-short.wav`](built-rf64-ds64-too-short.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-rf64-ds64-too-short.expected.json), [report](built-rf64-ds64-too-short.report.json), [decode golden](built-rf64-ds64-too-short.decode.json).
+- [`built-rf64-ds64-truncated.wav`](built-rf64-ds64-truncated.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-rf64-ds64-truncated.expected.json), [report](built-rf64-ds64-truncated.report.json), [decode golden](built-rf64-ds64-truncated.decode.json).
+- [`built-rf64-riff-size-mismatch.wav`](built-rf64-riff-size-mismatch.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-rf64-riff-size-mismatch.expected.json), [report](built-rf64-riff-size-mismatch.report.json), [decode golden](built-rf64-riff-size-mismatch.decode.json).
+- [`built-rf64-table.wav`](built-rf64-table.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-rf64-table.expected.json), [report](built-rf64-table.report.json), [decode golden](built-rf64-table.decode.json).
+- [`built-rf64-table-invalid-ids.wav`](built-rf64-table-invalid-ids.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-rf64-table-invalid-ids.expected.json), [report](built-rf64-table-invalid-ids.report.json), [decode golden](built-rf64-table-invalid-ids.decode.json).
+- [`built-rf64-table-length.wav`](built-rf64-table-length.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-rf64-table-length.expected.json), [report](built-rf64-table-length.report.json), [decode golden](built-rf64-table-length.decode.json).
+- [`built-rf64-without-ds64.wav`](built-rf64-without-ds64.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-rf64-without-ds64.expected.json), [report](built-rf64-without-ds64.report.json), [decode golden](built-rf64-without-ds64.decode.json).
+- [`built-riff-size-ffffffff.wav`](built-riff-size-ffffffff.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-riff-size-ffffffff.expected.json), [report](built-riff-size-ffffffff.report.json), [decode golden](built-riff-size-ffffffff.decode.json).
+- [`built-riff-size-past-chunks.wav`](built-riff-size-past-chunks.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-riff-size-past-chunks.expected.json), [report](built-riff-size-past-chunks.report.json), [decode golden](built-riff-size-past-chunks.decode.json).
+- [`built-riff-size-too-small.wav`](built-riff-size-too-small.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-riff-size-too-small.expected.json), [report](built-riff-size-too-small.report.json), [decode golden](built-riff-size-too-small.decode.json).
+- [`built-riff-size-zero.wav`](built-riff-size-zero.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-riff-size-zero.expected.json), [report](built-riff-size-zero.report.json), [decode golden](built-riff-size-zero.decode.json).
+- [`built-riffx-pcm-16.wav`](built-riffx-pcm-16.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-riffx-pcm-16.expected.json), [report](built-riffx-pcm-16.report.json), [decode golden](built-riffx-pcm-16.decode.json).
+- [`built-smpl-inst.wav`](built-smpl-inst.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-smpl-inst.expected.json), [report](built-smpl-inst.report.json), [decode golden](built-smpl-inst.decode.json).
+- [`built-smpl-size-mismatch.wav`](built-smpl-size-mismatch.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-smpl-size-mismatch.expected.json), [report](built-smpl-size-mismatch.report.json), [decode golden](built-smpl-size-mismatch.decode.json).
+- [`built-trailing-bytes.wav`](built-trailing-bytes.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-trailing-bytes.expected.json), [report](built-trailing-bytes.report.json), [decode golden](built-trailing-bytes.decode.json).
+- [`built-truncated-data.wav`](built-truncated-data.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-truncated-data.expected.json), [report](built-truncated-data.report.json), [decode golden](built-truncated-data.decode.json).
+- [`built-truncated-in-format.wav`](built-truncated-in-format.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-truncated-in-format.expected.json), [report](built-truncated-in-format.report.json).
+- [`built-truncated-pad-byte.wav`](built-truncated-pad-byte.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-truncated-pad-byte.expected.json), [report](built-truncated-pad-byte.report.json), [decode golden](built-truncated-pad-byte.decode.json).
+- [`built-unknown-chunks.wav`](built-unknown-chunks.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-unknown-chunks.expected.json), [report](built-unknown-chunks.report.json), [decode golden](built-unknown-chunks.decode.json).
+- [`built-unlisted-format-tag.wav`](built-unlisted-format-tag.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-unlisted-format-tag.expected.json), [report](built-unlisted-format-tag.report.json).
+- [`built-w64-ac3.w64`](built-w64-ac3.w64): Wave64; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-w64-ac3.expected.json), [report](built-w64-ac3.report.json), [decode golden](built-w64-ac3.decode.json).
+- [`built-w64-chunk-limit.w64`](built-w64-chunk-limit.w64): Wave64; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-w64-chunk-limit.expected.json), [report](built-w64-chunk-limit.report.json).
+- [`built-w64-chunk-size-invalid.w64`](built-w64-chunk-size-invalid.w64): Wave64; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-w64-chunk-size-invalid.expected.json), [report](built-w64-chunk-size-invalid.report.json).
+- [`built-w64-data-after-riff.w64`](built-w64-data-after-riff.w64): Wave64; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-w64-data-after-riff.expected.json), [report](built-w64-data-after-riff.report.json), [decode golden](built-w64-data-after-riff.decode.json).
+- [`built-w64-data-before-format.w64`](built-w64-data-before-format.w64): Wave64; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-w64-data-before-format.expected.json), [report](built-w64-data-before-format.report.json), [decode golden](built-w64-data-before-format.decode.json).
+- [`built-w64-data-repeated.w64`](built-w64-data-repeated.w64): Wave64; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-w64-data-repeated.expected.json), [report](built-w64-data-repeated.report.json), [decode golden](built-w64-data-repeated.decode.json).
+- [`built-w64-dts-in-pcm-14le.w64`](built-w64-dts-in-pcm-14le.w64): Wave64; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-w64-dts-in-pcm-14le.expected.json), [report](built-w64-dts-in-pcm-14le.report.json).
+- [`built-w64-extensible-5-1.w64`](built-w64-extensible-5-1.w64): Wave64; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-w64-extensible-5-1.expected.json), [report](built-w64-extensible-5-1.report.json), [decode golden](built-w64-extensible-5-1.decode.json).
+- [`built-w64-fact-ima-adpcm.w64`](built-w64-fact-ima-adpcm.w64): Wave64; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-w64-fact-ima-adpcm.expected.json), [report](built-w64-fact-ima-adpcm.report.json).
+- [`built-w64-fact-mismatch.w64`](built-w64-fact-mismatch.w64): Wave64; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-w64-fact-mismatch.expected.json), [report](built-w64-fact-mismatch.report.json), [decode golden](built-w64-fact-mismatch.decode.json).
+- [`built-w64-float.w64`](built-w64-float.w64): Wave64; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-w64-float.expected.json), [report](built-w64-float.report.json), [decode golden](built-w64-float.decode.json).
+- [`built-w64-format-repeated.w64`](built-w64-format-repeated.w64): Wave64; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-w64-format-repeated.expected.json), [report](built-w64-format-repeated.report.json), [decode golden](built-w64-format-repeated.decode.json).
+- [`built-w64-format-too-short.w64`](built-w64-format-too-short.w64): Wave64; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-w64-format-too-short.expected.json), [report](built-w64-format-too-short.report.json).
+- [`built-w64-header-only.w64`](built-w64-header-only.w64): Wave64; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-w64-header-only.expected.json), [report](built-w64-header-only.report.json).
+- [`built-w64-id3v1-after-riff.w64`](built-w64-id3v1-after-riff.w64): Wave64; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-w64-id3v1-after-riff.expected.json), [report](built-w64-id3v1-after-riff.report.json), [decode golden](built-w64-id3v1-after-riff.decode.json).
+- [`built-w64-iec61937-ac3.w64`](built-w64-iec61937-ac3.w64): Wave64; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-w64-iec61937-ac3.expected.json), [report](built-w64-iec61937-ac3.report.json), [decode golden](built-w64-iec61937-ac3.decode.json).
+- [`built-w64-minimal.w64`](built-w64-minimal.w64): Wave64; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-w64-minimal.expected.json), [report](built-w64-minimal.report.json), [decode golden](built-w64-minimal.decode.json).
+- [`built-w64-mp2.w64`](built-w64-mp2.w64): Wave64; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-w64-mp2.expected.json), [report](built-w64-mp2.report.json).
+- [`built-w64-no-data.w64`](built-w64-no-data.w64): Wave64; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-w64-no-data.expected.json), [report](built-w64-no-data.report.json).
+- [`built-w64-no-format.w64`](built-w64-no-format.w64): Wave64; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-w64-no-format.expected.json), [report](built-w64-no-format.report.json).
+- [`built-w64-pad-missing-at-end.w64`](built-w64-pad-missing-at-end.w64): Wave64; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-w64-pad-missing-at-end.expected.json), [report](built-w64-pad-missing-at-end.report.json), [decode golden](built-w64-pad-missing-at-end.decode.json).
+- [`built-w64-pad-not-zero.w64`](built-w64-pad-not-zero.w64): Wave64; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-w64-pad-not-zero.expected.json), [report](built-w64-pad-not-zero.report.json), [decode golden](built-w64-pad-not-zero.decode.json).
+- [`built-w64-partial-sample-frame.w64`](built-w64-partial-sample-frame.w64): Wave64; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-w64-partial-sample-frame.expected.json), [report](built-w64-partial-sample-frame.report.json), [decode golden](built-w64-partial-sample-frame.decode.json).
+- [`built-w64-pcm-8-bit-mono-odd.w64`](built-w64-pcm-8-bit-mono-odd.w64): Wave64; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-w64-pcm-8-bit-mono-odd.expected.json), [report](built-w64-pcm-8-bit-mono-odd.report.json), [decode golden](built-w64-pcm-8-bit-mono-odd.decode.json).
+- [`built-w64-riff-size-ffff.w64`](built-w64-riff-size-ffff.w64): Wave64; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-w64-riff-size-ffff.expected.json), [report](built-w64-riff-size-ffff.report.json), [decode golden](built-w64-riff-size-ffff.decode.json).
+- [`built-w64-riff-size-past-chunks.w64`](built-w64-riff-size-past-chunks.w64): Wave64; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-w64-riff-size-past-chunks.expected.json), [report](built-w64-riff-size-past-chunks.report.json), [decode golden](built-w64-riff-size-past-chunks.decode.json).
+- [`built-w64-riff-size-too-small.w64`](built-w64-riff-size-too-small.w64): Wave64; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-w64-riff-size-too-small.expected.json), [report](built-w64-riff-size-too-small.report.json), [decode golden](built-w64-riff-size-too-small.decode.json).
+- [`built-w64-riff-size-zero.w64`](built-w64-riff-size-zero.w64): Wave64; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-w64-riff-size-zero.expected.json), [report](built-w64-riff-size-zero.report.json), [decode golden](built-w64-riff-size-zero.decode.json).
+- [`built-w64-trailing-bytes.w64`](built-w64-trailing-bytes.w64): Wave64; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-w64-trailing-bytes.expected.json), [report](built-w64-trailing-bytes.report.json), [decode golden](built-w64-trailing-bytes.decode.json).
+- [`built-w64-truncated-data.w64`](built-w64-truncated-data.w64): Wave64; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-w64-truncated-data.expected.json), [report](built-w64-truncated-data.report.json), [decode golden](built-w64-truncated-data.decode.json).
+- [`built-w64-truncated-in-format.w64`](built-w64-truncated-in-format.w64): Wave64; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-w64-truncated-in-format.expected.json), [report](built-w64-truncated-in-format.report.json).
+- [`built-w64-truncated-padding.w64`](built-w64-truncated-padding.w64): Wave64; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-w64-truncated-padding.expected.json), [report](built-w64-truncated-padding.report.json), [decode golden](built-w64-truncated-padding.decode.json).
+- [`built-w64-unknown-chunks.w64`](built-w64-unknown-chunks.w64): Wave64; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-w64-unknown-chunks.expected.json), [report](built-w64-unknown-chunks.report.json), [decode golden](built-w64-unknown-chunks.decode.json).
+- [`built-wavl-list.wav`](built-wavl-list.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-wavl-list.expected.json), [report](built-wavl-list.report.json).
+- [`built-wavl-list-without-fact.wav`](built-wavl-list-without-fact.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-wavl-list-without-fact.expected.json), [report](built-wavl-list-without-fact.report.json).
+- [`built-xml-chunk-repeated.wav`](built-xml-chunk-repeated.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-xml-chunk-repeated.expected.json), [report](built-xml-chunk-repeated.report.json), [decode golden](built-xml-chunk-repeated.decode.json).
+- [`built-xml-chunks.wav`](built-xml-chunks.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-xml-chunks.expected.json), [report](built-xml-chunks.report.json), [decode golden](built-xml-chunks.decode.json).
+- [`built-zero-bits.wav`](built-zero-bits.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-zero-bits.expected.json), [report](built-zero-bits.report.json).
+- [`built-zero-channels.wav`](built-zero-channels.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-zero-channels.expected.json), [report](built-zero-channels.report.json).
+- [`built-zero-sample-rate.wav`](built-zero-sample-rate.wav): WAV; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-zero-sample-rate.expected.json), [report](built-zero-sample-rate.report.json).
+
+## Written by an encoder (53)
+
+- [`external-ac3-in-wav.wav`](external-ac3-in-wav.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-ac3-in-wav.expected.json), [report](external-ac3-in-wav.report.json), [decode golden](external-ac3-in-wav.decode.json).
+- [`external-adpcm-ima.wav`](external-adpcm-ima.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-adpcm-ima.expected.json), [report](external-adpcm-ima.report.json).
+- [`external-adpcm-ms.wav`](external-adpcm-ms.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-adpcm-ms.expected.json), [report](external-adpcm-ms.report.json).
+- [`external-alaw-mono-8000.wav`](external-alaw-mono-8000.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-alaw-mono-8000.expected.json), [report](external-alaw-mono-8000.report.json), [decode golden](external-alaw-mono-8000.decode.json).
+- [`external-dts-in-wav.wav`](external-dts-in-wav.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-dts-in-wav.expected.json), [report](external-dts-in-wav.report.json).
+- [`external-eac3-in-wav.wav`](external-eac3-in-wav.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-eac3-in-wav.expected.json), [report](external-eac3-in-wav.report.json), [decode golden](external-eac3-in-wav.decode.json).
+- [`external-gsm-ms.wav`](external-gsm-ms.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-gsm-ms.expected.json), [report](external-gsm-ms.report.json).
+- [`external-iec61937-aac-stereo-128k.wav`](external-iec61937-aac-stereo-128k.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-iec61937-aac-stereo-128k.expected.json), [report](external-iec61937-aac-stereo-128k.report.json).
+- [`external-iec61937-ac3-5.1-448k.wav`](external-iec61937-ac3-5.1-448k.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-iec61937-ac3-5.1-448k.expected.json), [report](external-iec61937-ac3-5.1-448k.report.json), [decode golden](external-iec61937-ac3-5.1-448k.decode.json).
+- [`external-iec61937-ac3-stereo-192k.wav`](external-iec61937-ac3-stereo-192k.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-iec61937-ac3-stereo-192k.expected.json), [report](external-iec61937-ac3-stereo-192k.report.json), [decode golden](external-iec61937-ac3-stereo-192k.decode.json).
+- [`external-iec61937-dts-stereo-768k.wav`](external-iec61937-dts-stereo-768k.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-iec61937-dts-stereo-768k.expected.json), [report](external-iec61937-dts-stereo-768k.report.json).
+- [`external-iec61937-eac3-stereo-192k.wav`](external-iec61937-eac3-stereo-192k.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-iec61937-eac3-stereo-192k.expected.json), [report](external-iec61937-eac3-stereo-192k.report.json), [decode golden](external-iec61937-eac3-stereo-192k.decode.json).
+- [`external-iec61937-mp2-lsf-24000.wav`](external-iec61937-mp2-lsf-24000.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-iec61937-mp2-lsf-24000.expected.json), [report](external-iec61937-mp2-lsf-24000.report.json), [decode golden](external-iec61937-mp2-lsf-24000.decode.json).
+- [`external-iec61937-mp2-stereo-192k.wav`](external-iec61937-mp2-stereo-192k.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-iec61937-mp2-stereo-192k.expected.json), [report](external-iec61937-mp2-stereo-192k.report.json), [decode golden](external-iec61937-mp2-stereo-192k.decode.json).
+- [`external-iec61937-mp3-stereo-128k.wav`](external-iec61937-mp3-stereo-128k.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-iec61937-mp3-stereo-128k.expected.json), [report](external-iec61937-mp3-stereo-128k.report.json), [decode golden](external-iec61937-mp3-stereo-128k.decode.json).
+- [`external-mp2-in-wav.wav`](external-mp2-in-wav.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-mp2-in-wav.expected.json), [report](external-mp2-in-wav.report.json).
+- [`external-mp3-in-wav-mono.wav`](external-mp3-in-wav-mono.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-mp3-in-wav-mono.expected.json), [report](external-mp3-in-wav-mono.report.json).
+- [`external-mp3-in-wav-stereo.wav`](external-mp3-in-wav-stereo.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-mp3-in-wav-stereo.expected.json), [report](external-mp3-in-wav-stereo.report.json).
+- [`external-mulaw-mono-8000.wav`](external-mulaw-mono-8000.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-mulaw-mono-8000.expected.json), [report](external-mulaw-mono-8000.report.json), [decode golden](external-mulaw-mono-8000.decode.json).
+- [`external-pcm-f32-stereo-44100.wav`](external-pcm-f32-stereo-44100.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-pcm-f32-stereo-44100.expected.json), [report](external-pcm-f32-stereo-44100.report.json), [decode golden](external-pcm-f32-stereo-44100.decode.json).
+- [`external-pcm-f64-mono-48000.wav`](external-pcm-f64-mono-48000.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-pcm-f64-mono-48000.expected.json), [report](external-pcm-f64-mono-48000.report.json), [decode golden](external-pcm-f64-mono-48000.decode.json).
+- [`external-pcm-s16-3ch-48000.wav`](external-pcm-s16-3ch-48000.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-pcm-s16-3ch-48000.expected.json), [report](external-pcm-s16-3ch-48000.report.json), [decode golden](external-pcm-s16-3ch-48000.decode.json).
+- [`external-pcm-s16-5.1-48000.wav`](external-pcm-s16-5.1-48000.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-pcm-s16-5.1-48000.expected.json), [report](external-pcm-s16-5.1-48000.report.json), [decode golden](external-pcm-s16-5.1-48000.decode.json).
+- [`external-pcm-s16-mono-22050.wav`](external-pcm-s16-mono-22050.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-pcm-s16-mono-22050.expected.json), [report](external-pcm-s16-mono-22050.report.json), [decode golden](external-pcm-s16-mono-22050.decode.json).
+- [`external-pcm-s16-quad-48000.wav`](external-pcm-s16-quad-48000.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-pcm-s16-quad-48000.expected.json), [report](external-pcm-s16-quad-48000.report.json), [decode golden](external-pcm-s16-quad-48000.decode.json).
+- [`external-pcm-s16-stereo-192000.wav`](external-pcm-s16-stereo-192000.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-pcm-s16-stereo-192000.expected.json), [report](external-pcm-s16-stereo-192000.report.json), [decode golden](external-pcm-s16-stereo-192000.decode.json).
+- [`external-pcm-s16-stereo-44100.wav`](external-pcm-s16-stereo-44100.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-pcm-s16-stereo-44100.expected.json), [report](external-pcm-s16-stereo-44100.report.json), [decode golden](external-pcm-s16-stereo-44100.decode.json).
+- [`external-pcm-s16-stereo-bwf.wav`](external-pcm-s16-stereo-bwf.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-pcm-s16-stereo-bwf.expected.json), [report](external-pcm-s16-stereo-bwf.report.json), [decode golden](external-pcm-s16-stereo-bwf.decode.json).
+- [`external-pcm-s16-stereo-info.wav`](external-pcm-s16-stereo-info.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-pcm-s16-stereo-info.expected.json), [report](external-pcm-s16-stereo-info.report.json), [decode golden](external-pcm-s16-stereo-info.decode.json).
+- [`external-pcm-s16-stereo-peak.wav`](external-pcm-s16-stereo-peak.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-pcm-s16-stereo-peak.expected.json), [report](external-pcm-s16-stereo-peak.report.json), [decode golden](external-pcm-s16-stereo-peak.decode.json).
+- [`external-pcm-s16-stereo-pipe.wav`](external-pcm-s16-stereo-pipe.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-pcm-s16-stereo-pipe.expected.json), [report](external-pcm-s16-stereo-pipe.report.json), [decode golden](external-pcm-s16-stereo-pipe.decode.json).
+- [`external-pcm-s16-stereo-rf64-auto.wav`](external-pcm-s16-stereo-rf64-auto.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-pcm-s16-stereo-rf64-auto.expected.json), [report](external-pcm-s16-stereo-rf64-auto.report.json), [decode golden](external-pcm-s16-stereo-rf64-auto.decode.json).
+- [`external-pcm-s16-stereo-rf64-bwf.wav`](external-pcm-s16-stereo-rf64-bwf.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-pcm-s16-stereo-rf64-bwf.expected.json), [report](external-pcm-s16-stereo-rf64-bwf.report.json), [decode golden](external-pcm-s16-stereo-rf64-bwf.decode.json).
+- [`external-pcm-s24-7.1-96000.wav`](external-pcm-s24-7.1-96000.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-pcm-s24-7.1-96000.expected.json), [report](external-pcm-s24-7.1-96000.report.json), [decode golden](external-pcm-s24-7.1-96000.decode.json).
+- [`external-pcm-s24-stereo-48000.wav`](external-pcm-s24-stereo-48000.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-pcm-s24-stereo-48000.expected.json), [report](external-pcm-s24-stereo-48000.report.json), [decode golden](external-pcm-s24-stereo-48000.decode.json).
+- [`external-pcm-s24-stereo-rf64.wav`](external-pcm-s24-stereo-rf64.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-pcm-s24-stereo-rf64.expected.json), [report](external-pcm-s24-stereo-rf64.report.json), [decode golden](external-pcm-s24-stereo-rf64.decode.json).
+- [`external-pcm-s32-stereo-96000.wav`](external-pcm-s32-stereo-96000.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-pcm-s32-stereo-96000.expected.json), [report](external-pcm-s32-stereo-96000.report.json), [decode golden](external-pcm-s32-stereo-96000.decode.json).
+- [`external-pcm-u8-mono-8000.wav`](external-pcm-u8-mono-8000.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-pcm-u8-mono-8000.expected.json), [report](external-pcm-u8-mono-8000.report.json), [decode golden](external-pcm-u8-mono-8000.decode.json).
+- [`external-w64-ac3.w64`](external-w64-ac3.w64): Wave64; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-w64-ac3.expected.json), [report](external-w64-ac3.report.json), [decode golden](external-w64-ac3.decode.json).
+- [`external-w64-adpcm-ima.w64`](external-w64-adpcm-ima.w64): Wave64; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-w64-adpcm-ima.expected.json), [report](external-w64-adpcm-ima.report.json).
+- [`external-w64-alaw-mono-8000.w64`](external-w64-alaw-mono-8000.w64): Wave64; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-w64-alaw-mono-8000.expected.json), [report](external-w64-alaw-mono-8000.report.json), [decode golden](external-w64-alaw-mono-8000.decode.json).
+- [`external-w64-mp2.w64`](external-w64-mp2.w64): Wave64; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-w64-mp2.expected.json), [report](external-w64-mp2.report.json).
+- [`external-w64-pcm-f32-stereo-48000.w64`](external-w64-pcm-f32-stereo-48000.w64): Wave64; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-w64-pcm-f32-stereo-48000.expected.json), [report](external-w64-pcm-f32-stereo-48000.report.json), [decode golden](external-w64-pcm-f32-stereo-48000.decode.json).
+- [`external-w64-pcm-s16-stereo-44100.w64`](external-w64-pcm-s16-stereo-44100.w64): Wave64; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-w64-pcm-s16-stereo-44100.expected.json), [report](external-w64-pcm-s16-stereo-44100.report.json), [decode golden](external-w64-pcm-s16-stereo-44100.decode.json).
+- [`external-w64-pcm-s24-5.1-48000.w64`](external-w64-pcm-s24-5.1-48000.w64): Wave64; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-w64-pcm-s24-5.1-48000.expected.json), [report](external-w64-pcm-s24-5.1-48000.report.json), [decode golden](external-w64-pcm-s24-5.1-48000.decode.json).
+- [`external-w64-pcm-s32-stereo-96000.w64`](external-w64-pcm-s32-stereo-96000.w64): Wave64; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-w64-pcm-s32-stereo-96000.expected.json), [report](external-w64-pcm-s32-stereo-96000.report.json), [decode golden](external-w64-pcm-s32-stereo-96000.decode.json).
+- [`external-w64-pcm-u8-mono-8000.w64`](external-w64-pcm-u8-mono-8000.w64): Wave64; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-w64-pcm-u8-mono-8000.expected.json), [report](external-w64-pcm-u8-mono-8000.report.json), [decode golden](external-w64-pcm-u8-mono-8000.decode.json).
+- [`external-wmav1-in-wav.wav`](external-wmav1-in-wav.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-wmav1-in-wav.expected.json), [report](external-wmav1-in-wav.report.json).
+- [`external-wmav2-in-wav.wav`](external-wmav2-in-wav.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-wmav2-in-wav.expected.json), [report](external-wmav2-in-wav.report.json).
+- [`lossywav-standard.wav`](lossywav-standard.wav): WAV; encoder: lossyWAV 1.4.2, POSIX port https://github.com/MoSal/lossywav-for-posix.git c3a22be0e1d8d516e3aa1761b6822ec68c06f920.
+  - No description yet.
+  - Alongside: [manifest](lossywav-standard.expected.json), [report](lossywav-standard.report.json), [decode golden](lossywav-standard.decode.json), [provenance](lossywav-standard.provenance.json).
+- [`lossywav-standard-chunks.wav`](lossywav-standard-chunks.wav): WAV; encoder: lossyWAV 1.4.2, POSIX port https://github.com/MoSal/lossywav-for-posix.git c3a22be0e1d8d516e3aa1761b6822ec68c06f920.
+  - No description yet.
+  - Alongside: [manifest](lossywav-standard-chunks.expected.json), [report](lossywav-standard-chunks.report.json), [decode golden](lossywav-standard-chunks.decode.json), [provenance](lossywav-standard-chunks.provenance.json).
+- [`lossywav-standard.lwcdf.wav`](lossywav-standard.lwcdf.wav): WAV; encoder: lossyWAV 1.4.2, POSIX port https://github.com/MoSal/lossywav-for-posix.git c3a22be0e1d8d516e3aa1761b6822ec68c06f920.
+  - No description yet.
+  - Alongside: [manifest](lossywav-standard.lwcdf.expected.json), [report](lossywav-standard.lwcdf.report.json), [decode golden](lossywav-standard.lwcdf.decode.json), [provenance](lossywav-standard.lwcdf.provenance.json).
+- [`lossywav-stdout.wav`](lossywav-stdout.wav): WAV; encoder: lossyWAV 1.4.2, POSIX port https://github.com/MoSal/lossywav-for-posix.git c3a22be0e1d8d516e3aa1761b6822ec68c06f920.
+  - No description yet.
+  - Alongside: [manifest](lossywav-stdout.expected.json), [report](lossywav-stdout.report.json), [decode golden](lossywav-stdout.decode.json), [provenance](lossywav-stdout.provenance.json).
+
+## Other files
+
+JSON files that belong to no fixture of this folder:
+
+- [`golden-changes.json`](golden-changes.json)
+- [`lossywav-probes.json`](lossywav-probes.json)

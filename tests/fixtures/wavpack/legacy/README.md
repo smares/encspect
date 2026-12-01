@@ -1,0 +1,493 @@
+# Fixtures in `wavpack/legacy`
+
+Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. A new fixture needs a `description` in its manifest, and this file is regenerated (`python3 scripts/fixtures/make_fixture_readmes.py`).
+
+WavPack 1 to 3 (and 4.31).
+
+Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_external_wavpack_legacy_fixtures.py`, `make_wavpack_legacy_fixtures.py`.
+
+- Fixtures: 159.
+- With a manifest: 155, of which without a description: 155.
+- Without a manifest: 4.
+
+Parent folder: [`wavpack`](../README.md).
+
+Back to the [index of the folders](../../README.md).
+
+## Hand-built (38)
+
+- [`built-legacy-ape-and-id3v1.wv`](built-legacy-ape-and-id3v1.wv): WavPack; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-legacy-ape-and-id3v1.expected.json), [report](built-legacy-ape-and-id3v1.report.json), [decode golden](built-legacy-ape-and-id3v1.decode.json).
+- [`built-legacy-bit-flipped.wv`](built-legacy-bit-flipped.wv): WavPack; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-legacy-bit-flipped.expected.json), [report](built-legacy-bit-flipped.report.json), [decode golden](built-legacy-bit-flipped.decode.json).
+- [`built-legacy-bitstream-cut.wv`](built-legacy-bitstream-cut.wv): WavPack; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-legacy-bitstream-cut.expected.json), [report](built-legacy-bitstream-cut.report.json), [decode golden](built-legacy-bitstream-cut.decode.json).
+- [`built-legacy-channels-mismatch.wv`](built-legacy-channels-mismatch.wv): WavPack; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-legacy-channels-mismatch.expected.json), [report](built-legacy-channels-mismatch.report.json), [decode golden](built-legacy-channels-mismatch.decode.json).
+- [`built-legacy-crc-changed.wv`](built-legacy-crc-changed.wv): WavPack; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-legacy-crc-changed.expected.json), [report](built-legacy-crc-changed.report.json), [decode golden](built-legacy-crc-changed.decode.json).
+- [`built-legacy-flags-bits-cross-channel.wv`](built-legacy-flags-bits-cross-channel.wv): WavPack; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-legacy-flags-bits-cross-channel.expected.json), [report](built-legacy-flags-bits-cross-channel.report.json), [decode golden](built-legacy-flags-bits-cross-channel.decode.json).
+- [`built-legacy-flags-hybrid-fast.wv`](built-legacy-flags-hybrid-fast.wv): WavPack; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-legacy-flags-hybrid-fast.expected.json), [report](built-legacy-flags-hybrid-fast.report.json), [decode golden](built-legacy-flags-hybrid-fast.decode.json).
+- [`built-legacy-flags-not-stored.wv`](built-legacy-flags-not-stored.wv): WavPack; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-legacy-flags-not-stored.expected.json), [report](built-legacy-flags-not-stored.report.json), [decode golden](built-legacy-flags-not-stored.decode.json).
+- [`built-legacy-header-cut-v1.wv`](built-legacy-header-cut-v1.wv): WavPack; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-legacy-header-cut-v1.expected.json), [report](built-legacy-header-cut-v1.report.json), [decode golden](built-legacy-header-cut-v1.decode.json).
+- [`built-legacy-header-cut-v2.wv`](built-legacy-header-cut-v2.wv): WavPack; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-legacy-header-cut-v2.expected.json), [report](built-legacy-header-cut-v2.report.json), [decode golden](built-legacy-header-cut-v2.decode.json).
+- [`built-legacy-header-cut-v3.wv`](built-legacy-header-cut-v3.wv): WavPack; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-legacy-header-cut-v3.expected.json), [report](built-legacy-header-cut-v3.report.json), [decode golden](built-legacy-header-cut-v3.decode.json).
+- [`built-legacy-header-only-v3.wv`](built-legacy-header-only-v3.wv): WavPack; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-legacy-header-only-v3.expected.json), [report](built-legacy-header-only-v3.report.json), [decode golden](built-legacy-header-only-v3.decode.json).
+- [`built-legacy-header-size-0.wv`](built-legacy-header-size-0.wv): WavPack; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-legacy-header-size-0.expected.json), [report](built-legacy-header-size-0.report.json), [decode golden](built-legacy-header-size-0.decode.json).
+- [`built-legacy-id3v2-leading.wv`](built-legacy-id3v2-leading.wv): WavPack; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-legacy-id3v2-leading.expected.json), [report](built-legacy-id3v2-leading.report.json), [decode golden](built-legacy-id3v2-leading.decode.json).
+- [`built-legacy-lossywav-fact-unrecognized.wv`](built-legacy-lossywav-fact-unrecognized.wv): WavPack; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-legacy-lossywav-fact-unrecognized.expected.json), [report](built-legacy-lossywav-fact-unrecognized.report.json), [decode golden](built-legacy-lossywav-fact-unrecognized.decode.json).
+- [`built-legacy-marker-without-chunks.wv`](built-legacy-marker-without-chunks.wv): WavPack; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-legacy-marker-without-chunks.expected.json), [report](built-legacy-marker-without-chunks.report.json), [decode golden](built-legacy-marker-without-chunks.decode.json).
+- [`built-legacy-pair-bit-flipped.wv`](built-legacy-pair-bit-flipped.wv): WavPack; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-legacy-pair-bit-flipped.expected.json), [report](built-legacy-pair-bit-flipped.report.json), [decode golden](built-legacy-pair-bit-flipped.decode.json).
+- [`built-legacy-pair-cut.wv`](built-legacy-pair-cut.wv): WavPack; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-legacy-pair-cut.expected.json), [report](built-legacy-pair-cut.report.json), [decode golden](built-legacy-pair-cut.decode.json).
+- [`built-legacy-pair-empty.wv`](built-legacy-pair-empty.wv): WavPack; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-legacy-pair-empty.expected.json), [report](built-legacy-pair-empty.report.json), [decode golden](built-legacy-pair-empty.decode.json).
+- [`built-legacy-pair-other-stream.wv`](built-legacy-pair-other-stream.wv): WavPack; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-legacy-pair-other-stream.expected.json), [report](built-legacy-pair-other-stream.report.json), [decode golden](built-legacy-pair-other-stream.decode.json).
+- [`built-legacy-pair-trailing-bytes.wv`](built-legacy-pair-trailing-bytes.wv): WavPack; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-legacy-pair-trailing-bytes.expected.json), [report](built-legacy-pair-trailing-bytes.report.json), [decode golden](built-legacy-pair-trailing-bytes.decode.json).
+- [`built-legacy-raw-extra-bytes-4.wv`](built-legacy-raw-extra-bytes-4.wv): WavPack; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-legacy-raw-extra-bytes-4.expected.json), [report](built-legacy-raw-extra-bytes-4.report.json), [decode golden](built-legacy-raw-extra-bytes-4.decode.json).
+- [`built-legacy-raw-version-1.wv`](built-legacy-raw-version-1.wv): WavPack; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-legacy-raw-version-1.expected.json), [report](built-legacy-raw-version-1.report.json), [decode golden](built-legacy-raw-version-1.decode.json).
+- [`built-legacy-total-samples-more.wv`](built-legacy-total-samples-more.wv): WavPack; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-legacy-total-samples-more.expected.json), [report](built-legacy-total-samples-more.report.json), [decode golden](built-legacy-total-samples-more.decode.json).
+- [`built-legacy-total-samples-zero.wv`](built-legacy-total-samples-zero.wv): WavPack; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-legacy-total-samples-zero.expected.json), [report](built-legacy-total-samples-zero.report.json), [decode golden](built-legacy-total-samples-zero.decode.json).
+- [`built-legacy-trailer-and-tags.wv`](built-legacy-trailer-and-tags.wv): WavPack; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-legacy-trailer-and-tags.expected.json), [report](built-legacy-trailer-and-tags.report.json), [decode golden](built-legacy-trailer-and-tags.decode.json).
+- [`built-legacy-trailer-many-chunks.wv`](built-legacy-trailer-many-chunks.wv): WavPack; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-legacy-trailer-many-chunks.expected.json), [report](built-legacy-trailer-many-chunks.report.json), [decode golden](built-legacy-trailer-many-chunks.decode.json).
+- [`built-legacy-trailer-odd-chunk.wv`](built-legacy-trailer-odd-chunk.wv): WavPack; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-legacy-trailer-odd-chunk.expected.json), [report](built-legacy-trailer-odd-chunk.report.json), [decode golden](built-legacy-trailer-odd-chunk.decode.json).
+- [`built-legacy-version-0.wv`](built-legacy-version-0.wv): WavPack; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-legacy-version-0.expected.json), [report](built-legacy-version-0.report.json), [decode golden](built-legacy-version-0.decode.json).
+- [`built-legacy-version-4.wv`](built-legacy-version-4.wv): WavPack; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-legacy-version-4.expected.json), [report](built-legacy-version-4.report.json), [decode golden](built-legacy-version-4.decode.json).
+- [`built-legacy-wav-3-channels.wv`](built-legacy-wav-3-channels.wv): WavPack; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-legacy-wav-3-channels.expected.json), [report](built-legacy-wav-3-channels.report.json), [decode golden](built-legacy-wav-3-channels.decode.json).
+- [`built-legacy-wav-8-bit.wv`](built-legacy-wav-8-bit.wv): WavPack; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-legacy-wav-8-bit.expected.json), [report](built-legacy-wav-8-bit.report.json), [decode golden](built-legacy-wav-8-bit.decode.json).
+- [`built-legacy-wav-block-align.wv`](built-legacy-wav-block-align.wv): WavPack; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-legacy-wav-block-align.expected.json), [report](built-legacy-wav-block-align.report.json), [decode golden](built-legacy-wav-block-align.decode.json).
+- [`built-legacy-wav-chunks-many.wv`](built-legacy-wav-chunks-many.wv): WavPack; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-legacy-wav-chunks-many.expected.json), [report](built-legacy-wav-chunks-many.report.json), [decode golden](built-legacy-wav-chunks-many.decode.json).
+- [`built-legacy-wav-format-short.wv`](built-legacy-wav-format-short.wv): WavPack; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-legacy-wav-format-short.expected.json), [report](built-legacy-wav-format-short.report.json), [decode golden](built-legacy-wav-format-short.decode.json).
+- [`built-legacy-wav-format-tag-float.wv`](built-legacy-wav-format-tag-float.wv): WavPack; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-legacy-wav-format-tag-float.expected.json), [report](built-legacy-wav-format-tag-float.report.json), [decode golden](built-legacy-wav-format-tag-float.decode.json).
+- [`built-legacy-wav-no-format.wv`](built-legacy-wav-no-format.wv): WavPack; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-legacy-wav-no-format.expected.json), [report](built-legacy-wav-no-format.report.json), [decode golden](built-legacy-wav-no-format.decode.json).
+- [`built-legacy-wav-sample-rate-0.wv`](built-legacy-wav-sample-rate-0.wv): WavPack; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-legacy-wav-sample-rate-0.expected.json), [report](built-legacy-wav-sample-rate-0.report.json), [decode golden](built-legacy-wav-sample-rate-0.decode.json).
+
+## Written by an encoder (117)
+
+- [`external-wv100-chunks.wv`](external-wv100-chunks.wv): WavPack; encoder: WavPack 1.0 for DOS (ReallyRareWares: WAVPACK1.ZIP), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv100-chunks.expected.json), [report](external-wv100-chunks.report.json), [decode golden](external-wv100-chunks.decode.json).
+- [`external-wv100-mono-16.wv`](external-wv100-mono-16.wv): WavPack; encoder: WavPack 1.0 for DOS (ReallyRareWares: WAVPACK1.ZIP), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv100-mono-16.expected.json), [report](external-wv100-mono-16.report.json), [decode golden](external-wv100-mono-16.decode.json).
+- [`external-wv100-stereo-16.wv`](external-wv100-stereo-16.wv): WavPack; encoder: WavPack 1.0 for DOS (ReallyRareWares: WAVPACK1.ZIP), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv100-stereo-16.expected.json), [report](external-wv100-stereo-16.report.json), [decode golden](external-wv100-stereo-16.decode.json).
+- [`external-wv200-chunks.wv`](external-wv200-chunks.wv): WavPack; encoder: WavPack 2.0 for DOS (ReallyRareWares: WAVPACK2.ZIP), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv200-chunks.expected.json), [report](external-wv200-chunks.report.json), [decode golden](external-wv200-chunks.decode.json).
+- [`external-wv200-lossy-mono-b6.wv`](external-wv200-lossy-mono-b6.wv): WavPack; encoder: WavPack 2.0 for DOS (ReallyRareWares: WAVPACK2.ZIP), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv200-lossy-mono-b6.expected.json), [report](external-wv200-lossy-mono-b6.report.json), [decode golden](external-wv200-lossy-mono-b6.decode.json).
+- [`external-wv200-lossy-stereo-b15.wv`](external-wv200-lossy-stereo-b15.wv): WavPack; encoder: WavPack 2.0 for DOS (ReallyRareWares: WAVPACK2.ZIP), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv200-lossy-stereo-b15.expected.json), [report](external-wv200-lossy-stereo-b15.report.json), [decode golden](external-wv200-lossy-stereo-b15.decode.json).
+- [`external-wv200-lossy-stereo-b4.wv`](external-wv200-lossy-stereo-b4.wv): WavPack; encoder: WavPack 2.0 for DOS (ReallyRareWares: WAVPACK2.ZIP), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv200-lossy-stereo-b4.expected.json), [report](external-wv200-lossy-stereo-b4.report.json), [decode golden](external-wv200-lossy-stereo-b4.decode.json).
+- [`external-wv200-lossy-stereo-b8.wv`](external-wv200-lossy-stereo-b8.wv): WavPack; encoder: WavPack 2.0 for DOS (ReallyRareWares: WAVPACK2.ZIP), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv200-lossy-stereo-b8.expected.json), [report](external-wv200-lossy-stereo-b8.report.json), [decode golden](external-wv200-lossy-stereo-b8.decode.json).
+- [`external-wv200-mono-16.wv`](external-wv200-mono-16.wv): WavPack; encoder: WavPack 2.0 for DOS (ReallyRareWares: WAVPACK2.ZIP), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv200-mono-16.expected.json), [report](external-wv200-mono-16.report.json), [decode golden](external-wv200-mono-16.decode.json).
+- [`external-wv200-stereo-16.wv`](external-wv200-stereo-16.wv): WavPack; encoder: WavPack 2.0 for DOS (ReallyRareWares: WAVPACK2.ZIP), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv200-stereo-16.expected.json), [report](external-wv200-stereo-16.report.json), [decode golden](external-wv200-stereo-16.decode.json).
+- [`external-wv300-chunks.wv`](external-wv300-chunks.wv): WavPack; encoder: WavPack 3.0 for DOS (ReallyRareWares: WAVPACK3.ZIP), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv300-chunks.expected.json), [report](external-wv300-chunks.report.json), [decode golden](external-wv300-chunks.decode.json).
+- [`external-wv300-fast.wv`](external-wv300-fast.wv): WavPack; encoder: WavPack 3.0 for DOS (ReallyRareWares: WAVPACK3.ZIP), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv300-fast.expected.json), [report](external-wv300-fast.report.json), [decode golden](external-wv300-fast.decode.json).
+- [`external-wv300-lossy-b6.wv`](external-wv300-lossy-b6.wv): WavPack; encoder: WavPack 3.0 for DOS (ReallyRareWares: WAVPACK3.ZIP), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv300-lossy-b6.expected.json), [report](external-wv300-lossy-b6.report.json), [decode golden](external-wv300-lossy-b6.decode.json).
+- [`external-wv300-lossy-b6-fast.wv`](external-wv300-lossy-b6-fast.wv): WavPack; encoder: WavPack 3.0 for DOS (ReallyRareWares: WAVPACK3.ZIP), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv300-lossy-b6-fast.expected.json), [report](external-wv300-lossy-b6-fast.report.json), [decode golden](external-wv300-lossy-b6-fast.decode.json).
+- [`external-wv300-lossy-mono-b6.wv`](external-wv300-lossy-mono-b6.wv): WavPack; encoder: WavPack 3.0 for DOS (ReallyRareWares: WAVPACK3.ZIP), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv300-lossy-mono-b6.expected.json), [report](external-wv300-lossy-mono-b6.report.json), [decode golden](external-wv300-lossy-mono-b6.decode.json).
+- [`external-wv300-mono-16.wv`](external-wv300-mono-16.wv): WavPack; encoder: WavPack 3.0 for DOS (ReallyRareWares: WAVPACK3.ZIP), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv300-mono-16.expected.json), [report](external-wv300-mono-16.report.json), [decode golden](external-wv300-mono-16.decode.json).
+- [`external-wv300-raw-mono.wv`](external-wv300-raw-mono.wv): WavPack; encoder: WavPack 3.0 for DOS (ReallyRareWares: WAVPACK3.ZIP), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv300-raw-mono.expected.json), [report](external-wv300-raw-mono.report.json), [decode golden](external-wv300-raw-mono.decode.json).
+- [`external-wv300-raw-stereo.wv`](external-wv300-raw-stereo.wv): WavPack; encoder: WavPack 3.0 for DOS (ReallyRareWares: WAVPACK3.ZIP), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv300-raw-stereo.expected.json), [report](external-wv300-raw-stereo.report.json), [decode golden](external-wv300-raw-stereo.decode.json).
+- [`external-wv300-stereo-16.wv`](external-wv300-stereo-16.wv): WavPack; encoder: WavPack 3.0 for DOS (ReallyRareWares: WAVPACK3.ZIP), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv300-stereo-16.expected.json), [report](external-wv300-stereo-16.report.json), [decode golden](external-wv300-stereo-16.decode.json).
+- [`external-wv320-chunks.wv`](external-wv320-chunks.wv): WavPack; encoder: WavPack 3.2 for DOS (ReallyRareWares: wavpck32.zip), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv320-chunks.expected.json), [report](external-wv320-chunks.report.json), [decode golden](external-wv320-chunks.decode.json).
+- [`external-wv320-fast.wv`](external-wv320-fast.wv): WavPack; encoder: WavPack 3.2 for DOS (ReallyRareWares: wavpck32.zip), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv320-fast.expected.json), [report](external-wv320-fast.report.json), [decode golden](external-wv320-fast.decode.json).
+- [`external-wv320-lossy-b6.wv`](external-wv320-lossy-b6.wv): WavPack; encoder: WavPack 3.2 for DOS (ReallyRareWares: wavpck32.zip), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv320-lossy-b6.expected.json), [report](external-wv320-lossy-b6.report.json), [decode golden](external-wv320-lossy-b6.decode.json).
+- [`external-wv320-lossy-b6-fast.wv`](external-wv320-lossy-b6-fast.wv): WavPack; encoder: WavPack 3.2 for DOS (ReallyRareWares: wavpck32.zip), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv320-lossy-b6-fast.expected.json), [report](external-wv320-lossy-b6-fast.report.json), [decode golden](external-wv320-lossy-b6-fast.decode.json).
+- [`external-wv320-lossy-mono-b6.wv`](external-wv320-lossy-mono-b6.wv): WavPack; encoder: WavPack 3.2 for DOS (ReallyRareWares: wavpck32.zip), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv320-lossy-mono-b6.expected.json), [report](external-wv320-lossy-mono-b6.report.json), [decode golden](external-wv320-lossy-mono-b6.decode.json).
+- [`external-wv320-mono-16.wv`](external-wv320-mono-16.wv): WavPack; encoder: WavPack 3.2 for DOS (ReallyRareWares: wavpck32.zip), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv320-mono-16.expected.json), [report](external-wv320-mono-16.report.json), [decode golden](external-wv320-mono-16.decode.json).
+- [`external-wv320-raw-mono.wv`](external-wv320-raw-mono.wv): WavPack; encoder: WavPack 3.2 for DOS (ReallyRareWares: wavpck32.zip), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv320-raw-mono.expected.json), [report](external-wv320-raw-mono.report.json), [decode golden](external-wv320-raw-mono.decode.json).
+- [`external-wv320-raw-stereo.wv`](external-wv320-raw-stereo.wv): WavPack; encoder: WavPack 3.2 for DOS (ReallyRareWares: wavpck32.zip), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv320-raw-stereo.expected.json), [report](external-wv320-raw-stereo.report.json), [decode golden](external-wv320-raw-stereo.decode.json).
+- [`external-wv320-stereo-16.wv`](external-wv320-stereo-16.wv): WavPack; encoder: WavPack 3.2 for DOS (ReallyRareWares: wavpck32.zip), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv320-stereo-16.expected.json), [report](external-wv320-stereo-16.report.json), [decode golden](external-wv320-stereo-16.decode.json).
+- [`external-wv340-chunks.wv`](external-wv340-chunks.wv): WavPack; encoder: WavPack 3.4 for DOS (ReallyRareWares: wavpck34.zip), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv340-chunks.expected.json), [report](external-wv340-chunks.report.json), [decode golden](external-wv340-chunks.decode.json).
+- [`external-wv340-fast.wv`](external-wv340-fast.wv): WavPack; encoder: WavPack 3.4 for DOS (ReallyRareWares: wavpck34.zip), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv340-fast.expected.json), [report](external-wv340-fast.report.json), [decode golden](external-wv340-fast.decode.json).
+- [`external-wv340-high.wv`](external-wv340-high.wv): WavPack; encoder: WavPack 3.4 for DOS (ReallyRareWares: wavpck34.zip), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv340-high.expected.json), [report](external-wv340-high.report.json), [decode golden](external-wv340-high.decode.json).
+- [`external-wv340-hybrid-320.wv`](external-wv340-hybrid-320.wv): WavPack; encoder: WavPack 3.4 for DOS (ReallyRareWares: wavpck34.zip), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv340-hybrid-320.expected.json), [report](external-wv340-hybrid-320.report.json), [decode golden](external-wv340-hybrid-320.decode.json).
+- [`external-wv340-hybrid-320-24.wv`](external-wv340-hybrid-320-24.wv): WavPack; encoder: WavPack 3.4 for DOS (ReallyRareWares: wavpck34.zip), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv340-hybrid-320-24.expected.json), [report](external-wv340-hybrid-320-24.report.json), [decode golden](external-wv340-hybrid-320-24.decode.json).
+- [`external-wv340-hybrid-320-24-correction.wv`](external-wv340-hybrid-320-24-correction.wv): WavPack; encoder: WavPack 3.4 for DOS (ReallyRareWares: wavpck34.zip), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv340-hybrid-320-24-correction.expected.json), [report](external-wv340-hybrid-320-24-correction.report.json), [decode golden](external-wv340-hybrid-320-24-correction.decode.json).
+- [`external-wv340-hybrid-320-24-correction-wvc.wvc`](external-wv340-hybrid-320-24-correction-wvc.wvc): WavPack correction file; encoder: WavPack 3.4 for DOS (ReallyRareWares: wavpck34.zip), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv340-hybrid-320-24-correction-wvc.expected.json), [report](external-wv340-hybrid-320-24-correction-wvc.report.json), [decode golden](external-wv340-hybrid-320-24-correction-wvc.decode.json).
+- [`external-wv340-hybrid-320-96k.wv`](external-wv340-hybrid-320-96k.wv): WavPack; encoder: WavPack 3.4 for DOS (ReallyRareWares: wavpck34.zip), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv340-hybrid-320-96k.expected.json), [report](external-wv340-hybrid-320-96k.report.json), [decode golden](external-wv340-hybrid-320-96k.decode.json).
+- [`external-wv340-hybrid-320-96k-correction.wv`](external-wv340-hybrid-320-96k-correction.wv): WavPack; encoder: WavPack 3.4 for DOS (ReallyRareWares: wavpck34.zip), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv340-hybrid-320-96k-correction.expected.json), [report](external-wv340-hybrid-320-96k-correction.report.json), [decode golden](external-wv340-hybrid-320-96k-correction.decode.json).
+- [`external-wv340-hybrid-320-96k-correction-wvc.wvc`](external-wv340-hybrid-320-96k-correction-wvc.wvc): WavPack correction file; encoder: WavPack 3.4 for DOS (ReallyRareWares: wavpck34.zip), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv340-hybrid-320-96k-correction-wvc.expected.json), [report](external-wv340-hybrid-320-96k-correction-wvc.report.json), [decode golden](external-wv340-hybrid-320-96k-correction-wvc.decode.json).
+- [`external-wv340-hybrid-320-correction.wv`](external-wv340-hybrid-320-correction.wv): WavPack; encoder: WavPack 3.4 for DOS (ReallyRareWares: wavpck34.zip), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv340-hybrid-320-correction.expected.json), [report](external-wv340-hybrid-320-correction.report.json), [decode golden](external-wv340-hybrid-320-correction.decode.json).
+- [`external-wv340-hybrid-320-correction-wvc.wvc`](external-wv340-hybrid-320-correction-wvc.wvc): WavPack correction file; encoder: WavPack 3.4 for DOS (ReallyRareWares: wavpck34.zip), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv340-hybrid-320-correction-wvc.expected.json), [report](external-wv340-hybrid-320-correction-wvc.report.json), [decode golden](external-wv340-hybrid-320-correction-wvc.decode.json).
+- [`external-wv340-hybrid-320-fast.wv`](external-wv340-hybrid-320-fast.wv): WavPack; encoder: WavPack 3.4 for DOS (ReallyRareWares: wavpck34.zip), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv340-hybrid-320-fast.expected.json), [report](external-wv340-hybrid-320-fast.report.json), [decode golden](external-wv340-hybrid-320-fast.decode.json).
+- [`external-wv340-hybrid-320-high.wv`](external-wv340-hybrid-320-high.wv): WavPack; encoder: WavPack 3.4 for DOS (ReallyRareWares: wavpck34.zip), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv340-hybrid-320-high.expected.json), [report](external-wv340-hybrid-320-high.report.json), [decode golden](external-wv340-hybrid-320-high.decode.json).
+- [`external-wv340-hybrid-320-joint-stereo.wv`](external-wv340-hybrid-320-joint-stereo.wv): WavPack; encoder: WavPack 3.4 for DOS (ReallyRareWares: wavpck34.zip), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv340-hybrid-320-joint-stereo.expected.json), [report](external-wv340-hybrid-320-joint-stereo.report.json), [decode golden](external-wv340-hybrid-320-joint-stereo.decode.json).
+- [`external-wv340-hybrid-320-joint-stereo-correction.wv`](external-wv340-hybrid-320-joint-stereo-correction.wv): WavPack; encoder: WavPack 3.4 for DOS (ReallyRareWares: wavpck34.zip), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv340-hybrid-320-joint-stereo-correction.expected.json), [report](external-wv340-hybrid-320-joint-stereo-correction.report.json), [decode golden](external-wv340-hybrid-320-joint-stereo-correction.decode.json).
+- [`external-wv340-hybrid-320-joint-stereo-correction-wvc.wvc`](external-wv340-hybrid-320-joint-stereo-correction-wvc.wvc): WavPack correction file; encoder: WavPack 3.4 for DOS (ReallyRareWares: wavpck34.zip), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv340-hybrid-320-joint-stereo-correction-wvc.expected.json), [report](external-wv340-hybrid-320-joint-stereo-correction-wvc.report.json), [decode golden](external-wv340-hybrid-320-joint-stereo-correction-wvc.decode.json).
+- [`external-wv340-hybrid-320-left-right.wv`](external-wv340-hybrid-320-left-right.wv): WavPack; encoder: WavPack 3.4 for DOS (ReallyRareWares: wavpck34.zip), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv340-hybrid-320-left-right.expected.json), [report](external-wv340-hybrid-320-left-right.report.json), [decode golden](external-wv340-hybrid-320-left-right.decode.json).
+- [`external-wv340-hybrid-320-mono.wv`](external-wv340-hybrid-320-mono.wv): WavPack; encoder: WavPack 3.4 for DOS (ReallyRareWares: wavpck34.zip), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv340-hybrid-320-mono.expected.json), [report](external-wv340-hybrid-320-mono.report.json), [decode golden](external-wv340-hybrid-320-mono.decode.json).
+- [`external-wv340-hybrid-320-mono-correction.wv`](external-wv340-hybrid-320-mono-correction.wv): WavPack; encoder: WavPack 3.4 for DOS (ReallyRareWares: wavpck34.zip), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv340-hybrid-320-mono-correction.expected.json), [report](external-wv340-hybrid-320-mono-correction.report.json), [decode golden](external-wv340-hybrid-320-mono-correction.decode.json).
+- [`external-wv340-hybrid-320-mono-correction-wvc.wvc`](external-wv340-hybrid-320-mono-correction-wvc.wvc): WavPack correction file; encoder: WavPack 3.4 for DOS (ReallyRareWares: wavpck34.zip), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv340-hybrid-320-mono-correction-wvc.expected.json), [report](external-wv340-hybrid-320-mono-correction-wvc.report.json), [decode golden](external-wv340-hybrid-320-mono-correction-wvc.decode.json).
+- [`external-wv340-hybrid-320-no-shaping-96k.wv`](external-wv340-hybrid-320-no-shaping-96k.wv): WavPack; encoder: WavPack 3.4 for DOS (ReallyRareWares: wavpck34.zip), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv340-hybrid-320-no-shaping-96k.expected.json), [report](external-wv340-hybrid-320-no-shaping-96k.report.json), [decode golden](external-wv340-hybrid-320-no-shaping-96k.decode.json).
+- [`external-wv340-hybrid-320-shaping.wv`](external-wv340-hybrid-320-shaping.wv): WavPack; encoder: WavPack 3.4 for DOS (ReallyRareWares: wavpck34.zip), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv340-hybrid-320-shaping.expected.json), [report](external-wv340-hybrid-320-shaping.report.json), [decode golden](external-wv340-hybrid-320-shaping.decode.json).
+- [`external-wv340-hybrid-320-shaping-correction.wv`](external-wv340-hybrid-320-shaping-correction.wv): WavPack; encoder: WavPack 3.4 for DOS (ReallyRareWares: wavpck34.zip), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv340-hybrid-320-shaping-correction.expected.json), [report](external-wv340-hybrid-320-shaping-correction.report.json), [decode golden](external-wv340-hybrid-320-shaping-correction.decode.json).
+- [`external-wv340-hybrid-320-shaping-correction-wvc.wvc`](external-wv340-hybrid-320-shaping-correction-wvc.wvc): WavPack correction file; encoder: WavPack 3.4 for DOS (ReallyRareWares: wavpck34.zip), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv340-hybrid-320-shaping-correction-wvc.expected.json), [report](external-wv340-hybrid-320-shaping-correction-wvc.report.json), [decode golden](external-wv340-hybrid-320-shaping-correction-wvc.decode.json).
+- [`external-wv340-hybrid-320-very-fast.wv`](external-wv340-hybrid-320-very-fast.wv): WavPack; encoder: WavPack 3.4 for DOS (ReallyRareWares: wavpck34.zip), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv340-hybrid-320-very-fast.expected.json), [report](external-wv340-hybrid-320-very-fast.report.json), [decode golden](external-wv340-hybrid-320-very-fast.decode.json).
+- [`external-wv340-hybrid-6.wv`](external-wv340-hybrid-6.wv): WavPack; encoder: WavPack 3.4 for DOS (ReallyRareWares: wavpck34.zip), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv340-hybrid-6.expected.json), [report](external-wv340-hybrid-6.report.json), [decode golden](external-wv340-hybrid-6.decode.json).
+- [`external-wv340-hybrid-6-correction.wv`](external-wv340-hybrid-6-correction.wv): WavPack; encoder: WavPack 3.4 for DOS (ReallyRareWares: wavpck34.zip), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv340-hybrid-6-correction.expected.json), [report](external-wv340-hybrid-6-correction.report.json), [decode golden](external-wv340-hybrid-6-correction.decode.json).
+- [`external-wv340-hybrid-6-correction-wvc.wvc`](external-wv340-hybrid-6-correction-wvc.wvc): WavPack correction file; encoder: WavPack 3.4 for DOS (ReallyRareWares: wavpck34.zip), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv340-hybrid-6-correction-wvc.expected.json), [report](external-wv340-hybrid-6-correction-wvc.report.json), [decode golden](external-wv340-hybrid-6-correction-wvc.decode.json).
+- [`external-wv340-hybrid-6-mono.wv`](external-wv340-hybrid-6-mono.wv): WavPack; encoder: WavPack 3.4 for DOS (ReallyRareWares: wavpck34.zip), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv340-hybrid-6-mono.expected.json), [report](external-wv340-hybrid-6-mono.report.json), [decode golden](external-wv340-hybrid-6-mono.decode.json).
+- [`external-wv340-joint-stereo-off.wv`](external-wv340-joint-stereo-off.wv): WavPack; encoder: WavPack 3.4 for DOS (ReallyRareWares: wavpck34.zip), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv340-joint-stereo-off.expected.json), [report](external-wv340-joint-stereo-off.report.json), [decode golden](external-wv340-joint-stereo-off.decode.json).
+- [`external-wv340-joint-stereo-on.wv`](external-wv340-joint-stereo-on.wv): WavPack; encoder: WavPack 3.4 for DOS (ReallyRareWares: wavpck34.zip), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv340-joint-stereo-on.expected.json), [report](external-wv340-joint-stereo-on.report.json), [decode golden](external-wv340-joint-stereo-on.decode.json).
+- [`external-wv340-lossless-16-mono.wv`](external-wv340-lossless-16-mono.wv): WavPack; encoder: WavPack 3.4 for DOS (ReallyRareWares: wavpck34.zip), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv340-lossless-16-mono.expected.json), [report](external-wv340-lossless-16-mono.report.json), [decode golden](external-wv340-lossless-16-mono.decode.json).
+- [`external-wv340-lossless-16-stereo.wv`](external-wv340-lossless-16-stereo.wv): WavPack; encoder: WavPack 3.4 for DOS (ReallyRareWares: wavpck34.zip), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv340-lossless-16-stereo.expected.json), [report](external-wv340-lossless-16-stereo.report.json), [decode golden](external-wv340-lossless-16-stereo.decode.json).
+- [`external-wv340-lossless-18-stereo.wv`](external-wv340-lossless-18-stereo.wv): WavPack; encoder: WavPack 3.4 for DOS (ReallyRareWares: wavpck34.zip), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv340-lossless-18-stereo.expected.json), [report](external-wv340-lossless-18-stereo.report.json), [decode golden](external-wv340-lossless-18-stereo.decode.json).
+- [`external-wv340-lossless-20-stereo.wv`](external-wv340-lossless-20-stereo.wv): WavPack; encoder: WavPack 3.4 for DOS (ReallyRareWares: wavpck34.zip), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv340-lossless-20-stereo.expected.json), [report](external-wv340-lossless-20-stereo.report.json), [decode golden](external-wv340-lossless-20-stereo.decode.json).
+- [`external-wv340-lossless-24-stereo.wv`](external-wv340-lossless-24-stereo.wv): WavPack; encoder: WavPack 3.4 for DOS (ReallyRareWares: wavpck34.zip), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv340-lossless-24-stereo.expected.json), [report](external-wv340-lossless-24-stereo.report.json), [decode golden](external-wv340-lossless-24-stereo.decode.json).
+- [`external-wv340-lossywav.wv`](external-wv340-lossywav.wv): WavPack; encoder: WavPack 3.4 for DOS (ReallyRareWares: wavpck34.zip), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv340-lossywav.expected.json), [report](external-wv340-lossywav.report.json), [decode golden](external-wv340-lossywav.decode.json).
+- [`external-wv340-raw-mono.wv`](external-wv340-raw-mono.wv): WavPack; encoder: WavPack 3.4 for DOS (ReallyRareWares: wavpck34.zip), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv340-raw-mono.expected.json), [report](external-wv340-raw-mono.report.json), [decode golden](external-wv340-raw-mono.decode.json).
+- [`external-wv340-raw-stereo.wv`](external-wv340-raw-stereo.wv): WavPack; encoder: WavPack 3.4 for DOS (ReallyRareWares: wavpck34.zip), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv340-raw-stereo.expected.json), [report](external-wv340-raw-stereo.report.json), [decode golden](external-wv340-raw-stereo.decode.json).
+- [`external-wv340-raw-stereo-extra-1.wv`](external-wv340-raw-stereo-extra-1.wv): WavPack; encoder: WavPack 3.4 for DOS (ReallyRareWares: wavpck34.zip), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv340-raw-stereo-extra-1.expected.json), [report](external-wv340-raw-stereo-extra-1.report.json), [decode golden](external-wv340-raw-stereo-extra-1.decode.json).
+- [`external-wv340-raw-stereo-extra-2.wv`](external-wv340-raw-stereo-extra-2.wv): WavPack; encoder: WavPack 3.4 for DOS (ReallyRareWares: wavpck34.zip), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv340-raw-stereo-extra-2.expected.json), [report](external-wv340-raw-stereo-extra-2.report.json), [decode golden](external-wv340-raw-stereo-extra-2.decode.json).
+- [`external-wv340-raw-stereo-extra-3.wv`](external-wv340-raw-stereo-extra-3.wv): WavPack; encoder: WavPack 3.4 for DOS (ReallyRareWares: wavpck34.zip), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv340-raw-stereo-extra-3.expected.json), [report](external-wv340-raw-stereo-extra-3.report.json), [decode golden](external-wv340-raw-stereo-extra-3.decode.json).
+- [`external-wv340-standard-input.wv`](external-wv340-standard-input.wv): WavPack; encoder: WavPack 3.4 for DOS (ReallyRareWares: wavpck34.zip), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv340-standard-input.expected.json), [report](external-wv340-standard-input.report.json), [decode golden](external-wv340-standard-input.decode.json).
+- [`external-wv340-trailer-only.wv`](external-wv340-trailer-only.wv): WavPack; encoder: WavPack 3.4 for DOS (ReallyRareWares: wavpck34.zip), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv340-trailer-only.expected.json), [report](external-wv340-trailer-only.report.json), [decode golden](external-wv340-trailer-only.decode.json).
+- [`external-wv340-very-fast.wv`](external-wv340-very-fast.wv): WavPack; encoder: WavPack 3.4 for DOS (ReallyRareWares: wavpck34.zip), run under DOSBox 0.74-3.
+  - No description yet.
+  - Alongside: [manifest](external-wv340-very-fast.expected.json), [report](external-wv340-very-fast.report.json), [decode golden](external-wv340-very-fast.decode.json).
+- [`external-wv397-chunks.wv`](external-wv397-chunks.wv): WavPack; encoder: WavPack 3.97 for Win32 (ReallyRareWares: wavpack3.97.zip), run on Windows 10.
+  - No description yet.
+  - Alongside: [manifest](external-wv397-chunks.expected.json), [report](external-wv397-chunks.report.json), [decode golden](external-wv397-chunks.decode.json).
+- [`external-wv397-fast.wv`](external-wv397-fast.wv): WavPack; encoder: WavPack 3.97 for Win32 (ReallyRareWares: wavpack3.97.zip), run on Windows 10.
+  - No description yet.
+  - Alongside: [manifest](external-wv397-fast.expected.json), [report](external-wv397-fast.report.json), [decode golden](external-wv397-fast.decode.json).
+- [`external-wv397-high.wv`](external-wv397-high.wv): WavPack; encoder: WavPack 3.97 for Win32 (ReallyRareWares: wavpack3.97.zip), run on Windows 10.
+  - No description yet.
+  - Alongside: [manifest](external-wv397-high.expected.json), [report](external-wv397-high.report.json), [decode golden](external-wv397-high.decode.json).
+- [`external-wv397-hybrid-320.wv`](external-wv397-hybrid-320.wv): WavPack; encoder: WavPack 3.97 for Win32 (ReallyRareWares: wavpack3.97.zip), run on Windows 10.
+  - No description yet.
+  - Alongside: [manifest](external-wv397-hybrid-320.expected.json), [report](external-wv397-hybrid-320.report.json), [decode golden](external-wv397-hybrid-320.decode.json).
+- [`external-wv397-hybrid-320-24.wv`](external-wv397-hybrid-320-24.wv): WavPack; encoder: WavPack 3.97 for Win32 (ReallyRareWares: wavpack3.97.zip), run on Windows 10.
+  - No description yet.
+  - Alongside: [manifest](external-wv397-hybrid-320-24.expected.json), [report](external-wv397-hybrid-320-24.report.json), [decode golden](external-wv397-hybrid-320-24.decode.json).
+- [`external-wv397-hybrid-320-24-correction.wv`](external-wv397-hybrid-320-24-correction.wv): WavPack; encoder: WavPack 3.97 for Win32 (ReallyRareWares: wavpack3.97.zip), run on Windows 10.
+  - No description yet.
+  - Alongside: [manifest](external-wv397-hybrid-320-24-correction.expected.json), [report](external-wv397-hybrid-320-24-correction.report.json), [decode golden](external-wv397-hybrid-320-24-correction.decode.json).
+- [`external-wv397-hybrid-320-24-correction-wvc.wvc`](external-wv397-hybrid-320-24-correction-wvc.wvc): WavPack correction file; encoder: WavPack 3.97 for Win32 (ReallyRareWares: wavpack3.97.zip), run on Windows 10.
+  - No description yet.
+  - Alongside: [manifest](external-wv397-hybrid-320-24-correction-wvc.expected.json), [report](external-wv397-hybrid-320-24-correction-wvc.report.json), [decode golden](external-wv397-hybrid-320-24-correction-wvc.decode.json).
+- [`external-wv397-hybrid-320-96k.wv`](external-wv397-hybrid-320-96k.wv): WavPack; encoder: WavPack 3.97 for Win32 (ReallyRareWares: wavpack3.97.zip), run on Windows 10.
+  - No description yet.
+  - Alongside: [manifest](external-wv397-hybrid-320-96k.expected.json), [report](external-wv397-hybrid-320-96k.report.json), [decode golden](external-wv397-hybrid-320-96k.decode.json).
+- [`external-wv397-hybrid-320-correction.wv`](external-wv397-hybrid-320-correction.wv): WavPack; encoder: WavPack 3.97 for Win32 (ReallyRareWares: wavpack3.97.zip), run on Windows 10.
+  - No description yet.
+  - Alongside: [manifest](external-wv397-hybrid-320-correction.expected.json), [report](external-wv397-hybrid-320-correction.report.json), [decode golden](external-wv397-hybrid-320-correction.decode.json).
+- [`external-wv397-hybrid-320-correction-wvc.wvc`](external-wv397-hybrid-320-correction-wvc.wvc): WavPack correction file; encoder: WavPack 3.97 for Win32 (ReallyRareWares: wavpack3.97.zip), run on Windows 10.
+  - No description yet.
+  - Alongside: [manifest](external-wv397-hybrid-320-correction-wvc.expected.json), [report](external-wv397-hybrid-320-correction-wvc.report.json), [decode golden](external-wv397-hybrid-320-correction-wvc.decode.json).
+- [`external-wv397-hybrid-320-fast.wv`](external-wv397-hybrid-320-fast.wv): WavPack; encoder: WavPack 3.97 for Win32 (ReallyRareWares: wavpack3.97.zip), run on Windows 10.
+  - No description yet.
+  - Alongside: [manifest](external-wv397-hybrid-320-fast.expected.json), [report](external-wv397-hybrid-320-fast.report.json), [decode golden](external-wv397-hybrid-320-fast.decode.json).
+- [`external-wv397-hybrid-320-high.wv`](external-wv397-hybrid-320-high.wv): WavPack; encoder: WavPack 3.97 for Win32 (ReallyRareWares: wavpack3.97.zip), run on Windows 10.
+  - No description yet.
+  - Alongside: [manifest](external-wv397-hybrid-320-high.expected.json), [report](external-wv397-hybrid-320-high.report.json), [decode golden](external-wv397-hybrid-320-high.decode.json).
+- [`external-wv397-hybrid-320-joint-stereo.wv`](external-wv397-hybrid-320-joint-stereo.wv): WavPack; encoder: WavPack 3.97 for Win32 (ReallyRareWares: wavpack3.97.zip), run on Windows 10.
+  - No description yet.
+  - Alongside: [manifest](external-wv397-hybrid-320-joint-stereo.expected.json), [report](external-wv397-hybrid-320-joint-stereo.report.json), [decode golden](external-wv397-hybrid-320-joint-stereo.decode.json).
+- [`external-wv397-hybrid-320-left-right.wv`](external-wv397-hybrid-320-left-right.wv): WavPack; encoder: WavPack 3.97 for Win32 (ReallyRareWares: wavpack3.97.zip), run on Windows 10.
+  - No description yet.
+  - Alongside: [manifest](external-wv397-hybrid-320-left-right.expected.json), [report](external-wv397-hybrid-320-left-right.report.json), [decode golden](external-wv397-hybrid-320-left-right.decode.json).
+- [`external-wv397-hybrid-320-mono.wv`](external-wv397-hybrid-320-mono.wv): WavPack; encoder: WavPack 3.97 for Win32 (ReallyRareWares: wavpack3.97.zip), run on Windows 10.
+  - No description yet.
+  - Alongside: [manifest](external-wv397-hybrid-320-mono.expected.json), [report](external-wv397-hybrid-320-mono.report.json), [decode golden](external-wv397-hybrid-320-mono.decode.json).
+- [`external-wv397-hybrid-320-no-shaping-96k.wv`](external-wv397-hybrid-320-no-shaping-96k.wv): WavPack; encoder: WavPack 3.97 for Win32 (ReallyRareWares: wavpack3.97.zip), run on Windows 10.
+  - No description yet.
+  - Alongside: [manifest](external-wv397-hybrid-320-no-shaping-96k.expected.json), [report](external-wv397-hybrid-320-no-shaping-96k.report.json), [decode golden](external-wv397-hybrid-320-no-shaping-96k.decode.json).
+- [`external-wv397-hybrid-320-shaping.wv`](external-wv397-hybrid-320-shaping.wv): WavPack; encoder: WavPack 3.97 for Win32 (ReallyRareWares: wavpack3.97.zip), run on Windows 10.
+  - No description yet.
+  - Alongside: [manifest](external-wv397-hybrid-320-shaping.expected.json), [report](external-wv397-hybrid-320-shaping.report.json), [decode golden](external-wv397-hybrid-320-shaping.decode.json).
+- [`external-wv397-hybrid-320-very-fast.wv`](external-wv397-hybrid-320-very-fast.wv): WavPack; encoder: WavPack 3.97 for Win32 (ReallyRareWares: wavpack3.97.zip), run on Windows 10.
+  - No description yet.
+  - Alongside: [manifest](external-wv397-hybrid-320-very-fast.expected.json), [report](external-wv397-hybrid-320-very-fast.report.json), [decode golden](external-wv397-hybrid-320-very-fast.decode.json).
+- [`external-wv397-hybrid-6.wv`](external-wv397-hybrid-6.wv): WavPack; encoder: WavPack 3.97 for Win32 (ReallyRareWares: wavpack3.97.zip), run on Windows 10.
+  - No description yet.
+  - Alongside: [manifest](external-wv397-hybrid-6.expected.json), [report](external-wv397-hybrid-6.report.json), [decode golden](external-wv397-hybrid-6.decode.json).
+- [`external-wv397-hybrid-6-correction.wv`](external-wv397-hybrid-6-correction.wv): WavPack; encoder: WavPack 3.97 for Win32 (ReallyRareWares: wavpack3.97.zip), run on Windows 10.
+  - No description yet.
+  - Alongside: [manifest](external-wv397-hybrid-6-correction.expected.json), [report](external-wv397-hybrid-6-correction.report.json), [decode golden](external-wv397-hybrid-6-correction.decode.json).
+- [`external-wv397-hybrid-6-correction-wvc.wvc`](external-wv397-hybrid-6-correction-wvc.wvc): WavPack correction file; encoder: WavPack 3.97 for Win32 (ReallyRareWares: wavpack3.97.zip), run on Windows 10.
+  - No description yet.
+  - Alongside: [manifest](external-wv397-hybrid-6-correction-wvc.expected.json), [report](external-wv397-hybrid-6-correction-wvc.report.json), [decode golden](external-wv397-hybrid-6-correction-wvc.decode.json).
+- [`external-wv397-hybrid-6-mono.wv`](external-wv397-hybrid-6-mono.wv): WavPack; encoder: WavPack 3.97 for Win32 (ReallyRareWares: wavpack3.97.zip), run on Windows 10.
+  - No description yet.
+  - Alongside: [manifest](external-wv397-hybrid-6-mono.expected.json), [report](external-wv397-hybrid-6-mono.report.json), [decode golden](external-wv397-hybrid-6-mono.decode.json).
+- [`external-wv397-joint-stereo-off.wv`](external-wv397-joint-stereo-off.wv): WavPack; encoder: WavPack 3.97 for Win32 (ReallyRareWares: wavpack3.97.zip), run on Windows 10.
+  - No description yet.
+  - Alongside: [manifest](external-wv397-joint-stereo-off.expected.json), [report](external-wv397-joint-stereo-off.report.json), [decode golden](external-wv397-joint-stereo-off.decode.json).
+- [`external-wv397-joint-stereo-on.wv`](external-wv397-joint-stereo-on.wv): WavPack; encoder: WavPack 3.97 for Win32 (ReallyRareWares: wavpack3.97.zip), run on Windows 10.
+  - No description yet.
+  - Alongside: [manifest](external-wv397-joint-stereo-on.expected.json), [report](external-wv397-joint-stereo-on.report.json), [decode golden](external-wv397-joint-stereo-on.decode.json).
+- [`external-wv397-lossless-16-mono.wv`](external-wv397-lossless-16-mono.wv): WavPack; encoder: WavPack 3.97 for Win32 (ReallyRareWares: wavpack3.97.zip), run on Windows 10.
+  - No description yet.
+  - Alongside: [manifest](external-wv397-lossless-16-mono.expected.json), [report](external-wv397-lossless-16-mono.report.json), [decode golden](external-wv397-lossless-16-mono.decode.json).
+- [`external-wv397-lossless-16-stereo.wv`](external-wv397-lossless-16-stereo.wv): WavPack; encoder: WavPack 3.97 for Win32 (ReallyRareWares: wavpack3.97.zip), run on Windows 10.
+  - No description yet.
+  - Alongside: [manifest](external-wv397-lossless-16-stereo.expected.json), [report](external-wv397-lossless-16-stereo.report.json), [decode golden](external-wv397-lossless-16-stereo.decode.json).
+- [`external-wv397-lossless-18-stereo.wv`](external-wv397-lossless-18-stereo.wv): WavPack; encoder: WavPack 3.97 for Win32 (ReallyRareWares: wavpack3.97.zip), run on Windows 10.
+  - No description yet.
+  - Alongside: [manifest](external-wv397-lossless-18-stereo.expected.json), [report](external-wv397-lossless-18-stereo.report.json), [decode golden](external-wv397-lossless-18-stereo.decode.json).
+- [`external-wv397-lossless-20-stereo.wv`](external-wv397-lossless-20-stereo.wv): WavPack; encoder: WavPack 3.97 for Win32 (ReallyRareWares: wavpack3.97.zip), run on Windows 10.
+  - No description yet.
+  - Alongside: [manifest](external-wv397-lossless-20-stereo.expected.json), [report](external-wv397-lossless-20-stereo.report.json), [decode golden](external-wv397-lossless-20-stereo.decode.json).
+- [`external-wv397-lossless-24-stereo.wv`](external-wv397-lossless-24-stereo.wv): WavPack; encoder: WavPack 3.97 for Win32 (ReallyRareWares: wavpack3.97.zip), run on Windows 10.
+  - No description yet.
+  - Alongside: [manifest](external-wv397-lossless-24-stereo.expected.json), [report](external-wv397-lossless-24-stereo.report.json), [decode golden](external-wv397-lossless-24-stereo.decode.json).
+- [`external-wv397-lossless-24-stereo-long.wv`](external-wv397-lossless-24-stereo-long.wv): WavPack; encoder: WavPack 3.97 for Win32 (ReallyRareWares: wavpack3.97.zip), run on Windows 10.
+  - No description yet.
+  - Alongside: [manifest](external-wv397-lossless-24-stereo-long.expected.json), [report](external-wv397-lossless-24-stereo-long.report.json), [decode golden](external-wv397-lossless-24-stereo-long.decode.json).
+- [`external-wv397-lossywav.wv`](external-wv397-lossywav.wv): WavPack; encoder: WavPack 3.97 for Win32 (ReallyRareWares: wavpack3.97.zip), run on Windows 10.
+  - No description yet.
+  - Alongside: [manifest](external-wv397-lossywav.expected.json), [report](external-wv397-lossywav.report.json), [decode golden](external-wv397-lossywav.decode.json).
+- [`external-wv397-raw-mono.wv`](external-wv397-raw-mono.wv): WavPack; encoder: WavPack 3.97 for Win32 (ReallyRareWares: wavpack3.97.zip), run on Windows 10.
+  - No description yet.
+  - Alongside: [manifest](external-wv397-raw-mono.expected.json), [report](external-wv397-raw-mono.report.json), [decode golden](external-wv397-raw-mono.decode.json).
+- [`external-wv397-raw-mono-hybrid-320.wv`](external-wv397-raw-mono-hybrid-320.wv): WavPack; encoder: WavPack 3.97 for Win32 (ReallyRareWares: wavpack3.97.zip), run on Windows 10.
+  - No description yet.
+  - Alongside: [manifest](external-wv397-raw-mono-hybrid-320.expected.json), [report](external-wv397-raw-mono-hybrid-320.report.json), [decode golden](external-wv397-raw-mono-hybrid-320.decode.json).
+- [`external-wv397-raw-stereo.wv`](external-wv397-raw-stereo.wv): WavPack; encoder: WavPack 3.97 for Win32 (ReallyRareWares: wavpack3.97.zip), run on Windows 10.
+  - No description yet.
+  - Alongside: [manifest](external-wv397-raw-stereo.expected.json), [report](external-wv397-raw-stereo.report.json), [decode golden](external-wv397-raw-stereo.decode.json).
+- [`external-wv397-raw-stereo-extra-1.wv`](external-wv397-raw-stereo-extra-1.wv): WavPack; encoder: WavPack 3.97 for Win32 (ReallyRareWares: wavpack3.97.zip), run on Windows 10.
+  - No description yet.
+  - Alongside: [manifest](external-wv397-raw-stereo-extra-1.expected.json), [report](external-wv397-raw-stereo-extra-1.report.json), [decode golden](external-wv397-raw-stereo-extra-1.decode.json).
+- [`external-wv397-raw-stereo-extra-2.wv`](external-wv397-raw-stereo-extra-2.wv): WavPack; encoder: WavPack 3.97 for Win32 (ReallyRareWares: wavpack3.97.zip), run on Windows 10.
+  - No description yet.
+  - Alongside: [manifest](external-wv397-raw-stereo-extra-2.expected.json), [report](external-wv397-raw-stereo-extra-2.report.json), [decode golden](external-wv397-raw-stereo-extra-2.decode.json).
+- [`external-wv397-raw-stereo-extra-3.wv`](external-wv397-raw-stereo-extra-3.wv): WavPack; encoder: WavPack 3.97 for Win32 (ReallyRareWares: wavpack3.97.zip), run on Windows 10.
+  - No description yet.
+  - Alongside: [manifest](external-wv397-raw-stereo-extra-3.expected.json), [report](external-wv397-raw-stereo-extra-3.report.json), [decode golden](external-wv397-raw-stereo-extra-3.decode.json).
+- [`external-wv397-raw-stereo-hybrid-320.wv`](external-wv397-raw-stereo-hybrid-320.wv): WavPack; encoder: WavPack 3.97 for Win32 (ReallyRareWares: wavpack3.97.zip), run on Windows 10.
+  - No description yet.
+  - Alongside: [manifest](external-wv397-raw-stereo-hybrid-320.expected.json), [report](external-wv397-raw-stereo-hybrid-320.report.json), [decode golden](external-wv397-raw-stereo-hybrid-320.decode.json).
+- [`external-wv397-raw-stereo-hybrid-320-correction.wv`](external-wv397-raw-stereo-hybrid-320-correction.wv): WavPack; encoder: WavPack 3.97 for Win32 (ReallyRareWares: wavpack3.97.zip), run on Windows 10.
+  - No description yet.
+  - Alongside: [manifest](external-wv397-raw-stereo-hybrid-320-correction.expected.json), [report](external-wv397-raw-stereo-hybrid-320-correction.report.json), [decode golden](external-wv397-raw-stereo-hybrid-320-correction.decode.json).
+- [`external-wv397-raw-stereo-hybrid-320-correction-wvc.wvc`](external-wv397-raw-stereo-hybrid-320-correction-wvc.wvc): WavPack correction file; encoder: WavPack 3.97 for Win32 (ReallyRareWares: wavpack3.97.zip), run on Windows 10.
+  - No description yet.
+  - Alongside: [manifest](external-wv397-raw-stereo-hybrid-320-correction-wvc.expected.json), [report](external-wv397-raw-stereo-hybrid-320-correction-wvc.report.json), [decode golden](external-wv397-raw-stereo-hybrid-320-correction-wvc.decode.json).
+- [`external-wv397-standard-input.wv`](external-wv397-standard-input.wv): WavPack; encoder: WavPack 3.97 for Win32 (ReallyRareWares: wavpack3.97.zip), run on Windows 10.
+  - No description yet.
+  - Alongside: [manifest](external-wv397-standard-input.expected.json), [report](external-wv397-standard-input.report.json), [decode golden](external-wv397-standard-input.decode.json).
+- [`external-wv397-trailer-only.wv`](external-wv397-trailer-only.wv): WavPack; encoder: WavPack 3.97 for Win32 (ReallyRareWares: wavpack3.97.zip), run on Windows 10.
+  - No description yet.
+  - Alongside: [manifest](external-wv397-trailer-only.expected.json), [report](external-wv397-trailer-only.report.json), [decode golden](external-wv397-trailer-only.decode.json).
+- [`external-wv397-very-fast.wv`](external-wv397-very-fast.wv): WavPack; encoder: WavPack 3.97 for Win32 (ReallyRareWares: wavpack3.97.zip), run on Windows 10.
+  - No description yet.
+  - Alongside: [manifest](external-wv397-very-fast.expected.json), [report](external-wv397-very-fast.report.json), [decode golden](external-wv397-very-fast.decode.json).
+
+## Files without a manifest (4)
+
+- [`built-legacy-pair-bit-flipped-wvc.wvc`](built-legacy-pair-bit-flipped-wvc.wvc): WavPack correction file; no manifest.
+- [`built-legacy-pair-cut-wvc.wvc`](built-legacy-pair-cut-wvc.wvc): WavPack correction file; no manifest.
+- [`built-legacy-pair-empty-wvc.wvc`](built-legacy-pair-empty-wvc.wvc): WavPack correction file; no manifest.
+- [`built-legacy-pair-trailing-bytes-wvc.wvc`](built-legacy-pair-trailing-bytes-wvc.wvc): WavPack correction file; no manifest.

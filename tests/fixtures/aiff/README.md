@@ -1,0 +1,391 @@
+# Fixtures in `aiff`
+
+Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. A new fixture needs a `description` in its manifest, and this file is regenerated (`python3 scripts/fixtures/make_fixture_readmes.py`).
+
+WAV, Wave64 and AIFF.
+
+Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_wav_fixtures.py`, `make_aiff_fixtures.py`, `make_external_wav_fixtures.py`, `make_external_aiff_fixtures.py`, `import_lossywav_fixtures.py`.
+
+- Fixtures: 122.
+- With a manifest: 122, of which without a description: 122.
+- Without a manifest: 0.
+
+Back to the [index of the folders](../README.md).
+
+## Hand-built (101)
+
+- [`built-12-bit.aiff`](built-12-bit.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-12-bit.expected.json), [report](built-12-bit.report.json), [decode golden](built-12-bit.decode.json).
+- [`built-24-bit.aiff`](built-24-bit.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-24-bit.expected.json), [report](built-24-bit.report.json), [decode golden](built-24-bit.decode.json).
+- [`built-32-bit-surround-3ch.aiff`](built-32-bit-surround-3ch.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-32-bit-surround-3ch.expected.json), [report](built-32-bit-surround-3ch.report.json), [decode golden](built-32-bit-surround-3ch.decode.json).
+- [`built-8-bit-mono.aiff`](built-8-bit-mono.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-8-bit-mono.expected.json), [report](built-8-bit-mono.report.json), [decode golden](built-8-bit-mono.decode.json).
+- [`built-aifc-ace2.aifc`](built-aifc-ace2.aifc): AIFF-C; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-aifc-ace2.expected.json), [report](built-aifc-ace2.report.json).
+- [`built-aifc-ace8.aifc`](built-aifc-ace8.aifc): AIFF-C; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-aifc-ace8.expected.json), [report](built-aifc-ace8.report.json).
+- [`built-aifc-alaw.aifc`](built-aifc-alaw.aifc): AIFF-C; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-aifc-alaw.expected.json), [report](built-aifc-alaw.report.json), [decode golden](built-aifc-alaw.decode.json).
+- [`built-aifc-common-without-type.aifc`](built-aifc-common-without-type.aifc): AIFF-C; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-aifc-common-without-type.expected.json), [report](built-aifc-common-without-type.report.json), [decode golden](built-aifc-common-without-type.decode.json).
+- [`built-aifc-fl32.aifc`](built-aifc-fl32.aifc): AIFF-C; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-aifc-fl32.expected.json), [report](built-aifc-fl32.report.json), [decode golden](built-aifc-fl32.decode.json).
+- [`built-aifc-fl64.aifc`](built-aifc-fl64.aifc): AIFF-C; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-aifc-fl64.expected.json), [report](built-aifc-fl64.report.json), [decode golden](built-aifc-fl64.decode.json).
+- [`built-aifc-gsm.aifc`](built-aifc-gsm.aifc): AIFF-C; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-aifc-gsm.expected.json), [report](built-aifc-gsm.report.json).
+- [`built-aifc-ima4.aifc`](built-aifc-ima4.aifc): AIFF-C; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-aifc-ima4.expected.json), [report](built-aifc-ima4.report.json).
+- [`built-aifc-in24.aifc`](built-aifc-in24.aifc): AIFF-C; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-aifc-in24.expected.json), [report](built-aifc-in24.report.json), [decode golden](built-aifc-in24.decode.json).
+- [`built-aifc-in32.aifc`](built-aifc-in32.aifc): AIFF-C; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-aifc-in32.expected.json), [report](built-aifc-in32.report.json), [decode golden](built-aifc-in32.decode.json).
+- [`built-aifc-mac3.aifc`](built-aifc-mac3.aifc): AIFF-C; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-aifc-mac3.expected.json), [report](built-aifc-mac3.report.json).
+- [`built-aifc-mac3-short.aifc`](built-aifc-mac3-short.aifc): AIFF-C; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-aifc-mac3-short.expected.json), [report](built-aifc-mac3-short.report.json).
+- [`built-aifc-mac6.aifc`](built-aifc-mac6.aifc): AIFF-C; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-aifc-mac6.expected.json), [report](built-aifc-mac6.report.json).
+- [`built-aifc-none.aifc`](built-aifc-none.aifc): AIFF-C; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-aifc-none.expected.json), [report](built-aifc-none.report.json), [decode golden](built-aifc-none.decode.json).
+- [`built-aifc-raw.aifc`](built-aifc-raw.aifc): AIFF-C; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-aifc-raw.expected.json), [report](built-aifc-raw.report.json), [decode golden](built-aifc-raw.decode.json).
+- [`built-aifc-sowt.aifc`](built-aifc-sowt.aifc): AIFF-C; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-aifc-sowt.expected.json), [report](built-aifc-sowt.report.json), [decode golden](built-aifc-sowt.decode.json).
+- [`built-aifc-sowt-24-bit.aifc`](built-aifc-sowt-24-bit.aifc): AIFF-C; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-aifc-sowt-24-bit.expected.json), [report](built-aifc-sowt-24-bit.report.json), [decode golden](built-aifc-sowt-24-bit.decode.json).
+- [`built-aifc-sowt-32-bit.aifc`](built-aifc-sowt-32-bit.aifc): AIFF-C; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-aifc-sowt-32-bit.expected.json), [report](built-aifc-sowt-32-bit.report.json), [decode golden](built-aifc-sowt-32-bit.decode.json).
+- [`built-aifc-twos.aifc`](built-aifc-twos.aifc): AIFF-C; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-aifc-twos.expected.json), [report](built-aifc-twos.report.json), [decode golden](built-aifc-twos.decode.json).
+- [`built-aifc-ulaw.aifc`](built-aifc-ulaw.aifc): AIFF-C; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-aifc-ulaw.expected.json), [report](built-aifc-ulaw.report.json), [decode golden](built-aifc-ulaw.decode.json).
+- [`built-aifc-unknown-type.aifc`](built-aifc-unknown-type.aifc): AIFF-C; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-aifc-unknown-type.expected.json), [report](built-aifc-unknown-type.report.json).
+- [`built-aifc-version-unknown.aifc`](built-aifc-version-unknown.aifc): AIFF-C; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-aifc-version-unknown.expected.json), [report](built-aifc-version-unknown.report.json), [decode golden](built-aifc-version-unknown.decode.json).
+- [`built-aifc-without-version.aifc`](built-aifc-without-version.aifc): AIFF-C; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-aifc-without-version.expected.json), [report](built-aifc-without-version.report.json), [decode golden](built-aifc-without-version.decode.json).
+- [`built-application-chunks.aiff`](built-application-chunks.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-application-chunks.expected.json), [report](built-application-chunks.report.json), [decode golden](built-application-chunks.decode.json).
+- [`built-block-aligned.aiff`](built-block-aligned.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-block-aligned.expected.json), [report](built-block-aligned.report.json), [decode golden](built-block-aligned.decode.json).
+- [`built-chan-after-sound.aiff`](built-chan-after-sound.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-chan-after-sound.expected.json), [report](built-chan-after-sound.report.json), [decode golden](built-chan-after-sound.decode.json).
+- [`built-chan-channel-bitmap.aiff`](built-chan-channel-bitmap.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-chan-channel-bitmap.expected.json), [report](built-chan-channel-bitmap.report.json), [decode golden](built-chan-channel-bitmap.decode.json).
+- [`built-chan-channel-bitmap-sides.aiff`](built-chan-channel-bitmap-sides.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-chan-channel-bitmap-sides.expected.json), [report](built-chan-channel-bitmap-sides.report.json), [decode golden](built-chan-channel-bitmap-sides.decode.json).
+- [`built-chan-descriptions.aiff`](built-chan-descriptions.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-chan-descriptions.expected.json), [report](built-chan-descriptions.report.json), [decode golden](built-chan-descriptions.decode.json).
+- [`built-chan-descriptions-coordinates.aiff`](built-chan-descriptions-coordinates.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-chan-descriptions-coordinates.expected.json), [report](built-chan-descriptions-coordinates.report.json), [decode golden](built-chan-descriptions-coordinates.decode.json).
+- [`built-chan-descriptions-discrete.aiff`](built-chan-descriptions-discrete.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-chan-descriptions-discrete.expected.json), [report](built-chan-descriptions-discrete.report.json), [decode golden](built-chan-descriptions-discrete.decode.json).
+- [`built-chan-descriptions-exceed.aiff`](built-chan-descriptions-exceed.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-chan-descriptions-exceed.expected.json), [report](built-chan-descriptions-exceed.report.json), [decode golden](built-chan-descriptions-exceed.decode.json).
+- [`built-chan-descriptions-rear-labels.aiff`](built-chan-descriptions-rear-labels.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-chan-descriptions-rear-labels.expected.json), [report](built-chan-descriptions-rear-labels.report.json), [decode golden](built-chan-descriptions-rear-labels.decode.json).
+- [`built-chan-differs-bitmap.aiff`](built-chan-differs-bitmap.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-chan-differs-bitmap.expected.json), [report](built-chan-differs-bitmap.report.json), [decode golden](built-chan-differs-bitmap.decode.json).
+- [`built-chan-differs-descriptions.aiff`](built-chan-differs-descriptions.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-chan-differs-descriptions.expected.json), [report](built-chan-differs-descriptions.report.json), [decode golden](built-chan-differs-descriptions.decode.json).
+- [`built-chan-differs-tag.aiff`](built-chan-differs-tag.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-chan-differs-tag.expected.json), [report](built-chan-differs-tag.report.json), [decode golden](built-chan-differs-tag.decode.json).
+- [`built-chan-discrete-in-order.aiff`](built-chan-discrete-in-order.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-chan-discrete-in-order.expected.json), [report](built-chan-discrete-in-order.report.json), [decode golden](built-chan-discrete-in-order.decode.json).
+- [`built-chan-extra-data.aiff`](built-chan-extra-data.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-chan-extra-data.expected.json), [report](built-chan-extra-data.report.json), [decode golden](built-chan-extra-data.decode.json).
+- [`built-chan-layout-tag-5-1.aiff`](built-chan-layout-tag-5-1.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-chan-layout-tag-5-1.expected.json), [report](built-chan-layout-tag-5-1.report.json), [decode golden](built-chan-layout-tag-5-1.decode.json).
+- [`built-chan-layout-tag-7-1.aiff`](built-chan-layout-tag-7-1.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-chan-layout-tag-7-1.expected.json), [report](built-chan-layout-tag-7-1.report.json), [decode golden](built-chan-layout-tag-7-1.decode.json).
+- [`built-chan-layout-tag-aifc.aifc`](built-chan-layout-tag-aifc.aifc): AIFF-C; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-chan-layout-tag-aifc.expected.json), [report](built-chan-layout-tag-aifc.report.json), [decode golden](built-chan-layout-tag-aifc.decode.json).
+- [`built-chan-layout-tag-center-first.aiff`](built-chan-layout-tag-center-first.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-chan-layout-tag-center-first.expected.json), [report](built-chan-layout-tag-center-first.report.json), [decode golden](built-chan-layout-tag-center-first.decode.json).
+- [`built-chan-layout-tag-octagonal.aiff`](built-chan-layout-tag-octagonal.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-chan-layout-tag-octagonal.expected.json), [report](built-chan-layout-tag-octagonal.report.json), [decode golden](built-chan-layout-tag-octagonal.decode.json).
+- [`built-chan-layout-tag-quadraphonic.aiff`](built-chan-layout-tag-quadraphonic.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-chan-layout-tag-quadraphonic.expected.json), [report](built-chan-layout-tag-quadraphonic.report.json), [decode golden](built-chan-layout-tag-quadraphonic.decode.json).
+- [`built-chan-layout-tag-unknown.aiff`](built-chan-layout-tag-unknown.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-chan-layout-tag-unknown.expected.json), [report](built-chan-layout-tag-unknown.report.json), [decode golden](built-chan-layout-tag-unknown.decode.json).
+- [`built-chan-layout-tag-wave-6-1.aiff`](built-chan-layout-tag-wave-6-1.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-chan-layout-tag-wave-6-1.expected.json), [report](built-chan-layout-tag-wave-6-1.report.json), [decode golden](built-chan-layout-tag-wave-6-1.decode.json).
+- [`built-chan-repeated.aiff`](built-chan-repeated.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-chan-repeated.expected.json), [report](built-chan-repeated.report.json), [decode golden](built-chan-repeated.decode.json).
+- [`built-chan-too-short.aiff`](built-chan-too-short.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-chan-too-short.expected.json), [report](built-chan-too-short.report.json), [decode golden](built-chan-too-short.decode.json).
+- [`built-chunk-id-invalid.aiff`](built-chunk-id-invalid.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-chunk-id-invalid.expected.json), [report](built-chunk-id-invalid.report.json).
+- [`built-chunk-limit.aiff`](built-chunk-limit.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-chunk-limit.expected.json), [report](built-chunk-limit.report.json).
+- [`built-chunk-repeated.aiff`](built-chunk-repeated.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-chunk-repeated.expected.json), [report](built-chunk-repeated.report.json), [decode golden](built-chunk-repeated.decode.json).
+- [`built-chunk-too-short.aiff`](built-chunk-too-short.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-chunk-too-short.expected.json), [report](built-chunk-too-short.report.json).
+- [`built-comment-count-mismatch.aiff`](built-comment-count-mismatch.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-comment-count-mismatch.expected.json), [report](built-comment-count-mismatch.report.json), [decode golden](built-comment-count-mismatch.decode.json).
+- [`built-data-after-form.aiff`](built-data-after-form.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-data-after-form.expected.json), [report](built-data-after-form.report.json), [decode golden](built-data-after-form.decode.json).
+- [`built-form-size-ffffffff.aiff`](built-form-size-ffffffff.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-form-size-ffffffff.expected.json), [report](built-form-size-ffffffff.report.json), [decode golden](built-form-size-ffffffff.decode.json).
+- [`built-form-size-too-small.aiff`](built-form-size-too-small.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-form-size-too-small.expected.json), [report](built-form-size-too-small.report.json), [decode golden](built-form-size-too-small.decode.json).
+- [`built-form-size-zero.aiff`](built-form-size-zero.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-form-size-zero.expected.json), [report](built-form-size-zero.report.json), [decode golden](built-form-size-zero.decode.json).
+- [`built-header-only.aiff`](built-header-only.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-header-only.expected.json), [report](built-header-only.report.json).
+- [`built-id3-chunk.aiff`](built-id3-chunk.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-id3-chunk.expected.json), [report](built-id3-chunk.report.json), [decode golden](built-id3-chunk.decode.json).
+- [`built-id3-chunk-invalid.aiff`](built-id3-chunk-invalid.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-id3-chunk-invalid.expected.json), [report](built-id3-chunk-invalid.report.json), [decode golden](built-id3-chunk-invalid.decode.json).
+- [`built-id3-chunk-lowercase-padded.aiff`](built-id3-chunk-lowercase-padded.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-id3-chunk-lowercase-padded.expected.json), [report](built-id3-chunk-lowercase-padded.report.json), [decode golden](built-id3-chunk-lowercase-padded.decode.json).
+- [`built-id3v1-after-form.aiff`](built-id3v1-after-form.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-id3v1-after-form.expected.json), [report](built-id3v1-after-form.report.json), [decode golden](built-id3v1-after-form.decode.json).
+- [`built-id3v1-inside-sound.aiff`](built-id3v1-inside-sound.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-id3v1-inside-sound.expected.json), [report](built-id3v1-inside-sound.report.json), [decode golden](built-id3v1-inside-sound.decode.json).
+- [`built-leading-id3v2.aiff`](built-leading-id3v2.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-leading-id3v2.expected.json), [report](built-leading-id3v2.report.json), [decode golden](built-leading-id3v2.decode.json).
+- [`built-marker-count-mismatch.aiff`](built-marker-count-mismatch.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-marker-count-mismatch.expected.json), [report](built-marker-count-mismatch.report.json), [decode golden](built-marker-count-mismatch.decode.json).
+- [`built-marker-id-not-positive.aiff`](built-marker-id-not-positive.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-marker-id-not-positive.expected.json), [report](built-marker-id-not-positive.report.json), [decode golden](built-marker-id-not-positive.decode.json).
+- [`built-marker-id-repeated.aiff`](built-marker-id-repeated.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-marker-id-repeated.expected.json), [report](built-marker-id-repeated.report.json), [decode golden](built-marker-id-repeated.decode.json).
+- [`built-marker-missing.aiff`](built-marker-missing.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-marker-missing.expected.json), [report](built-marker-missing.report.json), [decode golden](built-marker-missing.decode.json).
+- [`built-markers-comments-instrument.aiff`](built-markers-comments-instrument.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-markers-comments-instrument.expected.json), [report](built-markers-comments-instrument.report.json), [decode golden](built-markers-comments-instrument.decode.json).
+- [`built-minimal.aiff`](built-minimal.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-minimal.expected.json), [report](built-minimal.report.json), [decode golden](built-minimal.decode.json).
+- [`built-no-common-chunk.aiff`](built-no-common-chunk.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-no-common-chunk.expected.json), [report](built-no-common-chunk.report.json).
+- [`built-no-frames.aiff`](built-no-frames.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-no-frames.expected.json), [report](built-no-frames.report.json).
+- [`built-no-sound-data.aiff`](built-no-sound-data.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-no-sound-data.expected.json), [report](built-no-sound-data.report.json).
+- [`built-pad-byte-missing-end.aiff`](built-pad-byte-missing-end.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-pad-byte-missing-end.expected.json), [report](built-pad-byte-missing-end.report.json), [decode golden](built-pad-byte-missing-end.decode.json).
+- [`built-pad-byte-missing-middle.aiff`](built-pad-byte-missing-middle.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-pad-byte-missing-middle.expected.json), [report](built-pad-byte-missing-middle.report.json), [decode golden](built-pad-byte-missing-middle.decode.json).
+- [`built-pad-byte-not-zero.aiff`](built-pad-byte-not-zero.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-pad-byte-not-zero.expected.json), [report](built-pad-byte-not-zero.report.json), [decode golden](built-pad-byte-not-zero.decode.json).
+- [`built-rate-11025.aiff`](built-rate-11025.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-rate-11025.expected.json), [report](built-rate-11025.report.json), [decode golden](built-rate-11025.decode.json).
+- [`built-rate-192000.aiff`](built-rate-192000.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-rate-192000.expected.json), [report](built-rate-192000.report.json), [decode golden](built-rate-192000.decode.json).
+- [`built-rate-22254-54.aiff`](built-rate-22254-54.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-rate-22254-54.expected.json), [report](built-rate-22254-54.report.json), [decode golden](built-rate-22254-54.decode.json).
+- [`built-sample-frames-zero.aiff`](built-sample-frames-zero.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-sample-frames-zero.expected.json), [report](built-sample-frames-zero.report.json), [decode golden](built-sample-frames-zero.decode.json).
+- [`built-sample-rate-below-one.aiff`](built-sample-rate-below-one.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-sample-rate-below-one.expected.json), [report](built-sample-rate-below-one.report.json), [decode golden](built-sample-rate-below-one.decode.json).
+- [`built-sample-rate-infinite.aiff`](built-sample-rate-infinite.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-sample-rate-infinite.expected.json), [report](built-sample-rate-infinite.report.json), [decode golden](built-sample-rate-infinite.decode.json).
+- [`built-sample-rate-negative.aiff`](built-sample-rate-negative.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-sample-rate-negative.expected.json), [report](built-sample-rate-negative.report.json), [decode golden](built-sample-rate-negative.decode.json).
+- [`built-sample-rate-zero.aiff`](built-sample-rate-zero.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-sample-rate-zero.expected.json), [report](built-sample-rate-zero.report.json), [decode golden](built-sample-rate-zero.decode.json).
+- [`built-sample-size-33.aiff`](built-sample-size-33.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-sample-size-33.expected.json), [report](built-sample-size-33.report.json), [decode golden](built-sample-size-33.decode.json).
+- [`built-sample-size-mismatch.aifc`](built-sample-size-mismatch.aifc): AIFF-C; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-sample-size-mismatch.expected.json), [report](built-sample-size-mismatch.report.json), [decode golden](built-sample-size-mismatch.decode.json).
+- [`built-sample-size-zero.aiff`](built-sample-size-zero.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-sample-size-zero.expected.json), [report](built-sample-size-zero.report.json).
+- [`built-sound-data-extra.aiff`](built-sound-data-extra.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-sound-data-extra.expected.json), [report](built-sound-data-extra.report.json), [decode golden](built-sound-data-extra.decode.json).
+- [`built-sound-data-short.aiff`](built-sound-data-short.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-sound-data-short.expected.json), [report](built-sound-data-short.report.json), [decode golden](built-sound-data-short.decode.json).
+- [`built-sound-offset.aiff`](built-sound-offset.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-sound-offset.expected.json), [report](built-sound-offset.report.json), [decode golden](built-sound-offset.decode.json).
+- [`built-sound-offset-past-end.aiff`](built-sound-offset-past-end.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-sound-offset-past-end.expected.json), [report](built-sound-offset-past-end.report.json), [decode golden](built-sound-offset-past-end.decode.json).
+- [`built-ssnd-size-ffffffff.aiff`](built-ssnd-size-ffffffff.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-ssnd-size-ffffffff.expected.json), [report](built-ssnd-size-ffffffff.report.json), [decode golden](built-ssnd-size-ffffffff.decode.json).
+- [`built-text-chunks.aiff`](built-text-chunks.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-text-chunks.expected.json), [report](built-text-chunks.report.json), [decode golden](built-text-chunks.decode.json).
+- [`built-trailing-bytes.aiff`](built-trailing-bytes.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-trailing-bytes.expected.json), [report](built-trailing-bytes.report.json), [decode golden](built-trailing-bytes.decode.json).
+- [`built-truncated.aiff`](built-truncated.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-truncated.expected.json), [report](built-truncated.report.json), [decode golden](built-truncated.decode.json).
+- [`built-unknown-chunks.aiff`](built-unknown-chunks.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-unknown-chunks.expected.json), [report](built-unknown-chunks.report.json), [decode golden](built-unknown-chunks.decode.json).
+- [`built-zero-channels.aiff`](built-zero-channels.aiff): AIFF; hand-built.
+  - No description yet.
+  - Alongside: [manifest](built-zero-channels.expected.json), [report](built-zero-channels.report.json).
+
+## Written by an encoder (21)
+
+- [`external-alaw-mono-8000.aifc`](external-alaw-mono-8000.aifc): AIFF-C; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-alaw-mono-8000.expected.json), [report](external-alaw-mono-8000.report.json), [decode golden](external-alaw-mono-8000.decode.json).
+- [`external-fl32-stereo-44100.aifc`](external-fl32-stereo-44100.aifc): AIFF-C; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-fl32-stereo-44100.expected.json), [report](external-fl32-stereo-44100.report.json), [decode golden](external-fl32-stereo-44100.decode.json).
+- [`external-fl64-mono-48000.aifc`](external-fl64-mono-48000.aifc): AIFF-C; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-fl64-mono-48000.expected.json), [report](external-fl64-mono-48000.report.json), [decode golden](external-fl64-mono-48000.decode.json).
+- [`external-ima4-stereo-44100.aifc`](external-ima4-stereo-44100.aifc): AIFF-C; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-ima4-stereo-44100.expected.json), [report](external-ima4-stereo-44100.report.json).
+- [`external-pcm-s16-3ch-48000.aiff`](external-pcm-s16-3ch-48000.aiff): AIFF; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-pcm-s16-3ch-48000.expected.json), [report](external-pcm-s16-3ch-48000.report.json), [decode golden](external-pcm-s16-3ch-48000.decode.json).
+- [`external-pcm-s16-5.1-48000.aiff`](external-pcm-s16-5.1-48000.aiff): AIFF; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-pcm-s16-5.1-48000.expected.json), [report](external-pcm-s16-5.1-48000.report.json), [decode golden](external-pcm-s16-5.1-48000.decode.json).
+- [`external-pcm-s16-6.1-48000.aiff`](external-pcm-s16-6.1-48000.aiff): AIFF; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-pcm-s16-6.1-48000.expected.json), [report](external-pcm-s16-6.1-48000.report.json), [decode golden](external-pcm-s16-6.1-48000.decode.json).
+- [`external-pcm-s16-hexagonal-48000.aiff`](external-pcm-s16-hexagonal-48000.aiff): AIFF; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-pcm-s16-hexagonal-48000.expected.json), [report](external-pcm-s16-hexagonal-48000.report.json), [decode golden](external-pcm-s16-hexagonal-48000.decode.json).
+- [`external-pcm-s16-mono-8000.aiff`](external-pcm-s16-mono-8000.aiff): AIFF; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-pcm-s16-mono-8000.expected.json), [report](external-pcm-s16-mono-8000.report.json), [decode golden](external-pcm-s16-mono-8000.decode.json).
+- [`external-pcm-s16-quad-48000.aiff`](external-pcm-s16-quad-48000.aiff): AIFF; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-pcm-s16-quad-48000.expected.json), [report](external-pcm-s16-quad-48000.report.json), [decode golden](external-pcm-s16-quad-48000.decode.json).
+- [`external-pcm-s16-stereo-44100.aiff`](external-pcm-s16-stereo-44100.aiff): AIFF; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-pcm-s16-stereo-44100.expected.json), [report](external-pcm-s16-stereo-44100.report.json), [decode golden](external-pcm-s16-stereo-44100.decode.json).
+- [`external-pcm-s16-stereo-96000.aiff`](external-pcm-s16-stereo-96000.aiff): AIFF; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-pcm-s16-stereo-96000.expected.json), [report](external-pcm-s16-stereo-96000.report.json), [decode golden](external-pcm-s16-stereo-96000.decode.json).
+- [`external-pcm-s16-stereo-id3-v3.aiff`](external-pcm-s16-stereo-id3-v3.aiff): AIFF; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-pcm-s16-stereo-id3-v3.expected.json), [report](external-pcm-s16-stereo-id3-v3.report.json), [decode golden](external-pcm-s16-stereo-id3-v3.decode.json).
+- [`external-pcm-s16-stereo-id3-v4.aiff`](external-pcm-s16-stereo-id3-v4.aiff): AIFF; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-pcm-s16-stereo-id3-v4.expected.json), [report](external-pcm-s16-stereo-id3-v4.report.json), [decode golden](external-pcm-s16-stereo-id3-v4.decode.json).
+- [`external-pcm-s16-stereo-text.aiff`](external-pcm-s16-stereo-text.aiff): AIFF; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-pcm-s16-stereo-text.expected.json), [report](external-pcm-s16-stereo-text.report.json), [decode golden](external-pcm-s16-stereo-text.decode.json).
+- [`external-pcm-s24-7.1-96000.aiff`](external-pcm-s24-7.1-96000.aiff): AIFF; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-pcm-s24-7.1-96000.expected.json), [report](external-pcm-s24-7.1-96000.report.json), [decode golden](external-pcm-s24-7.1-96000.decode.json).
+- [`external-pcm-s24-stereo-48000.aiff`](external-pcm-s24-stereo-48000.aiff): AIFF; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-pcm-s24-stereo-48000.expected.json), [report](external-pcm-s24-stereo-48000.report.json), [decode golden](external-pcm-s24-stereo-48000.decode.json).
+- [`external-pcm-s32-stereo-96000.aiff`](external-pcm-s32-stereo-96000.aiff): AIFF; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-pcm-s32-stereo-96000.expected.json), [report](external-pcm-s32-stereo-96000.report.json), [decode golden](external-pcm-s32-stereo-96000.decode.json).
+- [`external-raw-u8-mono-22050.aifc`](external-raw-u8-mono-22050.aifc): AIFF-C; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-raw-u8-mono-22050.expected.json), [report](external-raw-u8-mono-22050.report.json), [decode golden](external-raw-u8-mono-22050.decode.json).
+- [`external-sowt-stereo-44100.aifc`](external-sowt-stereo-44100.aifc): AIFF-C; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-sowt-stereo-44100.expected.json), [report](external-sowt-stereo-44100.report.json), [decode golden](external-sowt-stereo-44100.decode.json).
+- [`external-ulaw-mono-8000.aifc`](external-ulaw-mono-8000.aifc): AIFF-C; encoder-written (name prefix), tool not recorded in the manifest.
+  - No description yet.
+  - Alongside: [manifest](external-ulaw-mono-8000.expected.json), [report](external-ulaw-mono-8000.report.json), [decode golden](external-ulaw-mono-8000.decode.json).
+
+## Other files
+
+JSON files that belong to no fixture of this folder:
+
+- [`golden-changes.json`](golden-changes.json)

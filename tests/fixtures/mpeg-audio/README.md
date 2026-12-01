@@ -1,0 +1,750 @@
+# Fixtures in `mpeg-audio`
+
+Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. A new fixture needs a `description` in its manifest, and this file is regenerated (`python3 scripts/fixtures/make_fixture_readmes.py`).
+
+MPEG audio.
+
+Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mpeg_fixtures.py`, `make_layer2_fixtures.py`, `make_layer3_fixtures.py`, `make_layer3_derived_fixtures.py`, `make_vbr_fixtures.py`, `make_stats_fixtures.py`, `make_external_mpeg_fixtures.py`.
+
+- Fixtures: 241.
+- With a manifest: 241, of which without a description: 0.
+- Without a manifest: 0.
+
+Subfolders: [`damaged-units`](damaged-units/README.md), [`layer2`](layer2/README.md), [`layer3`](layer3/README.md), [`music`](music/README.md), [`sample-kit`](sample-kit/README.md), [`stats`](stats/README.md), [`vbr`](vbr/README.md).
+
+Back to the [index of the folders](../README.md).
+
+## Written by an encoder (181)
+
+- [`external-8hz-48k.mp3`](external-8hz-48k.mp3): MPEG audio; encoder: `8hz-mp3 -b 160`.
+  - 8hz-mp3 -b 160 on 2 s of tones, noise with clicks and a chord, 48000 Hz, 2 channels.
+  - Alongside: [manifest](external-8hz-48k.expected.json), [report](external-8hz-48k.report.json), [decode golden](external-8hz-48k.decode.json).
+- [`external-8hz-cbr.mp3`](external-8hz-cbr.mp3): MPEG audio; encoder: `8hz-mp3 -b 128`.
+  - 8hz-mp3 -b 128 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-8hz-cbr.expected.json), [report](external-8hz-cbr.report.json), [decode golden](external-8hz-cbr.decode.json).
+- [`external-8hz-flags.mp3`](external-8hz-flags.mp3): MPEG audio; encoder: `8hz-mp3 -b 192 -c -o -crc`.
+  - 8hz-mp3 -b 192 -c -o -crc on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-8hz-flags.expected.json), [report](external-8hz-flags.report.json), [decode golden](external-8hz-flags.decode.json).
+- [`external-8hz-mono.mp3`](external-8hz-mono.mp3): MPEG audio; encoder: `8hz-mp3 -b 64`.
+  - 8hz-mp3 -b 64 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 1 channels.
+  - Alongside: [manifest](external-8hz-mono.expected.json), [report](external-8hz-mono.report.json), [decode golden](external-8hz-mono.decode.json).
+- [`external-blade-copy.mp3`](external-blade-copy.mp3): MPEG audio; encoder: `bladeenc -128 -copy`.
+  - bladeenc -128 -copy on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-blade-copy.expected.json), [report](external-blade-copy.report.json), [decode golden](external-blade-copy.decode.json).
+- [`external-blade-crc.mp3`](external-blade-crc.mp3): MPEG audio; encoder: `bladeenc -96 -crc`.
+  - bladeenc -96 -crc on 2 s of tones, noise with clicks and a chord, 32000 Hz, 2 channels.
+  - Alongside: [manifest](external-blade-crc.expected.json), [report](external-blade-crc.report.json), [decode golden](external-blade-crc.decode.json).
+- [`external-blade-flags.mp3`](external-blade-flags.mp3): MPEG audio; encoder: `bladeenc -320 -p -c -copy`.
+  - bladeenc -320 -p -c -copy on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-blade-flags.expected.json), [report](external-blade-flags.report.json), [decode golden](external-blade-flags.decode.json).
+- [`external-blade-mono.mp3`](external-blade-mono.mp3): MPEG audio; encoder: `bladeenc`.
+  - bladeenc on 2 s of tones, noise with clicks and a chord, 48000 Hz, 1 channels.
+  - Alongside: [manifest](external-blade-mono.expected.json), [report](external-blade-mono.report.json), [decode golden](external-blade-mono.decode.json).
+- [`external-blade-stereo.mp3`](external-blade-stereo.mp3): MPEG audio; encoder: `bladeenc -128`.
+  - bladeenc -128 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-blade-stereo.expected.json), [report](external-blade-stereo.report.json), [decode golden](external-blade-stereo.decode.json).
+- [`external-blade080-stereo.mp3`](external-blade080-stereo.mp3): MPEG audio; encoder: `bladeenc-0.80 -128`.
+  - bladeenc-0.80 -128 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-blade080-stereo.expected.json), [report](external-blade080-stereo.report.json), [decode golden](external-blade080-stereo.decode.json).
+- [`external-blade082-stereo.mp3`](external-blade082-stereo.mp3): MPEG audio; encoder: `bladeenc-0.82 -128`.
+  - bladeenc-0.82 -128 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-blade082-stereo.expected.json), [report](external-blade082-stereo.report.json), [decode golden](external-blade082-stereo.decode.json).
+- [`external-blade084-stereo.mp3`](external-blade084-stereo.mp3): MPEG audio; encoder: `bladeenc-0.84 -128`.
+  - bladeenc-0.84 -128 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-blade084-stereo.expected.json), [report](external-blade084-stereo.report.json), [decode golden](external-blade084-stereo.decode.json).
+- [`external-blade0920-stereo.mp3`](external-blade0920-stereo.mp3): MPEG audio; encoder: `bladeenc-0.92.0 -128`.
+  - bladeenc-0.92.0 -128 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-blade0920-stereo.expected.json), [report](external-blade0920-stereo.report.json), [decode golden](external-blade0920-stereo.decode.json).
+- [`external-blade0927-stereo.mp3`](external-blade0927-stereo.mp3): MPEG audio; encoder: `bladeenc-0.92.7 -128`.
+  - bladeenc-0.92.7 -128 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-blade0927-stereo.expected.json), [report](external-blade0927-stereo.report.json), [decode golden](external-blade0927-stereo.decode.json).
+- [`external-blade0936-stereo.mp3`](external-blade0936-stereo.mp3): MPEG audio; encoder: `bladeenc-0.93.6 -128`.
+  - bladeenc-0.93.6 -128 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-blade0936-stereo.expected.json), [report](external-blade0936-stereo.report.json), [decode golden](external-blade0936-stereo.decode.json).
+- [`external-ffmpeg-bitexact.mp3`](external-ffmpeg-bitexact.mp3): MPEG audio; encoder: `ffmpeg -v error -y -i {in} -fflags +bitexact -flags:a +bitexact -c:a libmp3lame -b:a 128k {out}`.
+  - ffmpeg -v error -y -i {in} -fflags +bitexact -flags:a +bitexact -c:a libmp3lame -b:a 128k {out} on 0.5 s of a 440/660 Hz tone, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-ffmpeg-bitexact.expected.json), [report](external-ffmpeg-bitexact.report.json), [decode golden](external-ffmpeg-bitexact.decode.json).
+- [`external-ffmpeg-cbr.mp3`](external-ffmpeg-cbr.mp3): MPEG audio; encoder: `ffmpeg -v error -y -i {in} -c:a libmp3lame -b:a 128k {out}`.
+  - ffmpeg -v error -y -i {in} -c:a libmp3lame -b:a 128k {out} on 0.5 s of a 440/660 Hz tone, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-ffmpeg-cbr.expected.json), [report](external-ffmpeg-cbr.report.json), [decode golden](external-ffmpeg-cbr.decode.json).
+- [`external-ffmpeg-mono.mp3`](external-ffmpeg-mono.mp3): MPEG audio; encoder: `ffmpeg -v error -y -i {in} -c:a libmp3lame -b:a 64k {out}`.
+  - ffmpeg -v error -y -i {in} -c:a libmp3lame -b:a 64k {out} on 0.5 s of a 440/660 Hz tone, 44100 Hz, 1 channels.
+  - Alongside: [manifest](external-ffmpeg-mono.expected.json), [report](external-ffmpeg-mono.report.json), [decode golden](external-ffmpeg-mono.decode.json).
+- [`external-ffmpeg-mp2.mp2`](external-ffmpeg-mp2.mp2): MPEG audio Layer II; encoder: `ffmpeg -v error -y -i {in} -c:a mp2 -b:a 192k {out}`.
+  - ffmpeg -v error -y -i {in} -c:a mp2 -b:a 192k {out} on 2 s of tones, noise with clicks and a chord, 48000 Hz, 2 channels.
+  - Alongside: [manifest](external-ffmpeg-mp2.expected.json), [report](external-ffmpeg-mp2.report.json), [decode golden](external-ffmpeg-mp2.decode.json).
+- [`external-ffmpeg-remux.mp3`](external-ffmpeg-remux.mp3): MPEG audio; encoder: `ffmpeg -v error -y -i {lame -V 2} -c copy {out}`.
+  - ffmpeg -v error -y -i {lame -V 2} -c copy {out} on 0.5 s of a 440/660 Hz tone, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-ffmpeg-remux.expected.json), [report](external-ffmpeg-remux.report.json), [decode golden](external-ffmpeg-remux.decode.json).
+- [`external-ffmpeg-remux-blade.mp3`](external-ffmpeg-remux-blade.mp3): MPEG audio; encoder: `ffmpeg -v error -y -i {fixture external-blade-stereo.mp3} -c copy {out}`.
+  - ffmpeg -v error -y -i {fixture external-blade-stereo.mp3} -c copy {out} on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-ffmpeg-remux-blade.expected.json), [report](external-ffmpeg-remux-blade.report.json), [decode golden](external-ffmpeg-remux-blade.decode.json).
+- [`external-ffmpeg-remux-lame-mono.mp3`](external-ffmpeg-remux-lame-mono.mp3): MPEG audio; encoder: `ffmpeg -v error -y -i {lame -m m -b 64} -fflags +bitexact -c copy {out}`.
+  - ffmpeg -v error -y -i {lame -m m -b 64} -fflags +bitexact -c copy {out} on 0.5 s of a 440/660 Hz tone, 44100 Hz, 1 channels.
+  - Alongside: [manifest](external-ffmpeg-remux-lame-mono.expected.json), [report](external-ffmpeg-remux-lame-mono.report.json), [decode golden](external-ffmpeg-remux-lame-mono.decode.json).
+- [`external-ffmpeg-shine.mp3`](external-ffmpeg-shine.mp3): MPEG audio; encoder: `ffmpeg -v error -y -i {in} -c:a libshine -b:a 128k {out}`.
+  - ffmpeg -v error -y -i {in} -c:a libshine -b:a 128k {out} on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-ffmpeg-shine.expected.json), [report](external-ffmpeg-shine.report.json), [decode golden](external-ffmpeg-shine.decode.json).
+- [`external-ffmpeg-vbr.mp3`](external-ffmpeg-vbr.mp3): MPEG audio; encoder: `ffmpeg -v error -y -i {in} -c:a libmp3lame -q:a 2 {out}`.
+  - ffmpeg -v error -y -i {in} -c:a libmp3lame -q:a 2 {out} on 0.5 s of a 440/660 Hz tone, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-ffmpeg-vbr.expected.json), [report](external-ffmpeg-vbr.report.json), [decode golden](external-ffmpeg-vbr.decode.json).
+- [`external-fhg-acm19-mono-16k.mp3`](external-fhg-acm19-mono-16k.mp3): MPEG audio; encoder: `acmenc-1.9 -b 24`.
+  - acmenc-1.9 -b 24 on 2 s of tones, noise with clicks and a chord, 16000 Hz, 1 channels.
+  - Alongside: [manifest](external-fhg-acm19-mono-16k.expected.json), [report](external-fhg-acm19-mono-16k.report.json), [decode golden](external-fhg-acm19-mono-16k.decode.json).
+- [`external-fhg-acm19-mpeg2.mp3`](external-fhg-acm19-mpeg2.mp3): MPEG audio; encoder: `acmenc-1.9 -b 56`.
+  - acmenc-1.9 -b 56 on 2 s of tones, noise with clicks and a chord, 22050 Hz, 2 channels.
+  - Alongside: [manifest](external-fhg-acm19-mpeg2.expected.json), [report](external-fhg-acm19-mpeg2.report.json), [decode golden](external-fhg-acm19-mpeg2.decode.json), [measurements](external-fhg-acm19-mpeg2.measure.json).
+- [`external-fhg-acm33-48k.mp3`](external-fhg-acm33-48k.mp3): MPEG audio; encoder: `acmenc-3.3 -b 160`.
+  - acmenc-3.3 -b 160 on 2 s of tones, noise with clicks and a chord, 48000 Hz, 2 channels.
+  - Alongside: [manifest](external-fhg-acm33-48k.expected.json), [report](external-fhg-acm33-48k.report.json), [decode golden](external-fhg-acm33-48k.decode.json).
+- [`external-fhg-acm33-cbr.mp3`](external-fhg-acm33-cbr.mp3): MPEG audio; encoder: `acmenc-3.3 -b 128`.
+  - acmenc-3.3 -b 128 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-fhg-acm33-cbr.expected.json), [report](external-fhg-acm33-cbr.report.json), [decode golden](external-fhg-acm33-cbr.decode.json).
+- [`external-fhg-acm34-cbr.mp3`](external-fhg-acm34-cbr.mp3): MPEG audio; encoder: `acmenc-3.4 -b 128`.
+  - acmenc-3.4 -b 128 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-fhg-acm34-cbr.expected.json), [report](external-fhg-acm34-cbr.report.json), [decode golden](external-fhg-acm34-cbr.decode.json).
+- [`external-fhg-acm34-mono.mp3`](external-fhg-acm34-mono.mp3): MPEG audio; encoder: `acmenc-3.4 -b 64`.
+  - acmenc-3.4 -b 64 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 1 channels.
+  - Alongside: [manifest](external-fhg-acm34-mono.expected.json), [report](external-fhg-acm34-mono.report.json), [decode golden](external-fhg-acm34-mono.decode.json).
+- [`external-fhg-acm34-mpeg2.mp3`](external-fhg-acm34-mpeg2.mp3): MPEG audio; encoder: `acmenc-3.4 -b 64`.
+  - acmenc-3.4 -b 64 on 2 s of tones, noise with clicks and a chord, 22050 Hz, 2 channels.
+  - Alongside: [manifest](external-fhg-acm34-mpeg2.expected.json), [report](external-fhg-acm34-mpeg2.report.json), [decode golden](external-fhg-acm34-mpeg2.decode.json), [measurements](external-fhg-acm34-mpeg2.measure.json).
+- [`external-fhg-acm34-vendor.mp3`](external-fhg-acm34-vendor.mp3): MPEG audio; encoder: `acmenc-3.4 -b 128 --tv FIIS3.4 --enc-delay 672`.
+  - acmenc-3.4 -b 128 --tv FIIS3.4 --enc-delay 672 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-fhg-acm34-vendor.expected.json), [report](external-fhg-acm34-vendor.report.json), [decode golden](external-fhg-acm34-vendor.decode.json).
+- [`external-fhg-mono-cbr.mp3`](external-fhg-mono-cbr.mp3): MPEG audio; encoder: `mp3sEncoder -br 64000`.
+  - mp3sEncoder -br 64000 on 0.5 s of a 440/660 Hz tone, 44100 Hz, 1 channels.
+  - Alongside: [manifest](external-fhg-mono-cbr.expected.json), [report](external-fhg-mono-cbr.report.json), [decode golden](external-fhg-mono-cbr.decode.json).
+- [`external-fhg-music-cbr.mp3`](external-fhg-music-cbr.mp3): MPEG audio; encoder: `mp3sEncoder -br 128000`.
+  - mp3sEncoder -br 128000 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-fhg-music-cbr.expected.json), [report](external-fhg-music-cbr.report.json), [decode golden](external-fhg-music-cbr.decode.json).
+- [`external-fhg-stereo-cbr.mp3`](external-fhg-stereo-cbr.mp3): MPEG audio; encoder: `mp3sEncoder -br 128000`.
+  - mp3sEncoder -br 128000 on 0.5 s of a 440/660 Hz tone, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-fhg-stereo-cbr.expected.json), [report](external-fhg-stereo-cbr.report.json), [decode golden](external-fhg-stereo-cbr.decode.json).
+- [`external-fhg-stereo-ofl.mp3`](external-fhg-stereo-ofl.mp3): MPEG audio; encoder: `mp3sEncoder -br 128000 -ofl`.
+  - mp3sEncoder -br 128000 -ofl on 0.5 s of a 440/660 Hz tone, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-fhg-stereo-ofl.expected.json), [report](external-fhg-stereo-ofl.report.json), [decode golden](external-fhg-stereo-ofl.decode.json).
+- [`external-fhg-stereo-vbr.mp3`](external-fhg-stereo-vbr.mp3): MPEG audio; encoder: `mp3sEncoder -br 0 -m 3 -vbri`.
+  - mp3sEncoder -br 0 -m 3 -vbri on 0.5 s of a 440/660 Hz tone, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-fhg-stereo-vbr.expected.json), [report](external-fhg-stereo-vbr.report.json), [decode golden](external-fhg-stereo-vbr.decode.json).
+- [`external-fhg-stereo-vbr-ofl.mp3`](external-fhg-stereo-vbr-ofl.mp3): MPEG audio; encoder: `mp3sEncoder -br 0 -m 3 -vbri -ofl`.
+  - mp3sEncoder -br 0 -m 3 -vbri -ofl on 0.5 s of a 440/660 Hz tone, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-fhg-stereo-vbr-ofl.expected.json), [report](external-fhg-stereo-vbr-ofl.report.json), [decode golden](external-fhg-stereo-vbr-ofl.decode.json).
+- [`external-fhg-surround-cbr.mp3`](external-fhg-surround-cbr.mp3): MPEG audio; encoder: `mp3sEncoder -br 192000`.
+  - mp3sEncoder -br 192000 on 0.5 s of a 5.1 tone of 440/660/550/60/330/880 Hz, 44100 Hz, 6 channels.
+  - Alongside: [manifest](external-fhg-surround-cbr.expected.json), [report](external-fhg-surround-cbr.report.json), [decode golden](external-fhg-surround-cbr.decode.json).
+- [`external-fhg-surround-ofl.mp3`](external-fhg-surround-ofl.mp3): MPEG audio; encoder: `mp3sEncoder -br 192000 -ofl`.
+  - mp3sEncoder -br 192000 -ofl on 0.5 s of a 5.1 tone of 440/660/550/60/330/880 Hz, 44100 Hz, 6 channels.
+  - Alongside: [manifest](external-fhg-surround-ofl.expected.json), [report](external-fhg-surround-ofl.report.json), [decode golden](external-fhg-surround-ofl.decode.json).
+- [`external-fhg-surround-vbr.mp3`](external-fhg-surround-vbr.mp3): MPEG audio; encoder: `mp3sEncoder -br 0 -m 2 -vbri`.
+  - mp3sEncoder -br 0 -m 2 -vbri on 0.5 s of a 5.1 tone of 440/660/550/60/330/880 Hz, 44100 Hz, 6 channels.
+  - Alongside: [manifest](external-fhg-surround-vbr.expected.json), [report](external-fhg-surround-vbr.report.json), [decode golden](external-fhg-surround-vbr.decode.json).
+- [`external-fhg-surround-vbr-ofl.mp3`](external-fhg-surround-vbr-ofl.mp3): MPEG audio; encoder: `mp3sEncoder -br 0 -m 2 -vbri -ofl`.
+  - mp3sEncoder -br 0 -m 2 -vbri -ofl on 0.5 s of a 5.1 tone of 440/660/550/60/330/880 Hz, 44100 Hz, 6 channels.
+  - Alongside: [manifest](external-fhg-surround-vbr-ofl.expected.json), [report](external-fhg-surround-vbr-ofl.report.json), [decode golden](external-fhg-surround-vbr-ofl.decode.json).
+- [`external-gogo-cbr.mp3`](external-gogo-cbr.mp3): MPEG audio; encoder: `gogo -b 128`.
+  - gogo -b 128 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-gogo-cbr.expected.json), [report](external-gogo-cbr.report.json), [decode golden](external-gogo-cbr.decode.json).
+- [`external-gogo-mpeg2-mono.mp3`](external-gogo-mpeg2-mono.mp3): MPEG audio; encoder: `gogo -b 64 -m m`.
+  - gogo -b 64 -m m on 2 s of tones, noise with clicks and a chord, 22050 Hz, 1 channels.
+  - Alongside: [manifest](external-gogo-mpeg2-mono.expected.json), [report](external-gogo-mpeg2-mono.report.json), [decode golden](external-gogo-mpeg2-mono.decode.json).
+- [`external-gogo-vbr.mp3`](external-gogo-vbr.mp3): MPEG audio; encoder: `gogo -v 2`.
+  - gogo -v 2 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-gogo-vbr.expected.json), [report](external-gogo-vbr.report.json), [decode golden](external-gogo-vbr.decode.json).
+- [`external-helix-a1-keep-gain-vbr.mp3`](external-helix-a1-keep-gain-vbr.mp3): MPEG audio; encoder: `hmp3-a1-keep-gain -V60`.
+  - hmp3-a1-keep-gain -V60 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-helix-a1-keep-gain-vbr.expected.json), [report](external-helix-a1-keep-gain-vbr.report.json), [decode golden](external-helix-a1-keep-gain-vbr.decode.json).
+- [`external-helix-a1-no-tag-vbr.mp3`](external-helix-a1-no-tag-vbr.mp3): MPEG audio; encoder: `hmp3-a1 -V60 -X0`.
+  - hmp3-a1 -V60 -X0 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-helix-a1-no-tag-vbr.expected.json), [report](external-helix-a1-no-tag-vbr.report.json), [decode golden](external-helix-a1-no-tag-vbr.decode.json).
+- [`external-helix-a1-vbr.mp3`](external-helix-a1-vbr.mp3): MPEG audio; encoder: `hmp3-a1 -V60`.
+  - hmp3-a1 -V60 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-helix-a1-vbr.expected.json), [report](external-helix-a1-vbr.report.json), [decode golden](external-helix-a1-vbr.decode.json).
+- [`external-helix-cbr.mp3`](external-helix-cbr.mp3): MPEG audio; encoder: `hmp3 -B64`.
+  - hmp3 -B64 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-helix-cbr.expected.json), [report](external-helix-cbr.report.json), [decode golden](external-helix-cbr.decode.json).
+- [`external-helix-no-tag.mp3`](external-helix-no-tag.mp3): MPEG audio; encoder: `hmp3 -B64 -X0`.
+  - hmp3 -B64 -X0 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-helix-no-tag.expected.json), [report](external-helix-no-tag.report.json), [decode golden](external-helix-no-tag.decode.json).
+- [`external-helix-no-tag-mono.mp3`](external-helix-no-tag-mono.mp3): MPEG audio; encoder: `hmp3 -B48 -X0`.
+  - hmp3 -B48 -X0 on 2 s of tones, noise with clicks and a chord, 32000 Hz, 1 channels.
+  - Alongside: [manifest](external-helix-no-tag-mono.expected.json), [report](external-helix-no-tag-mono.report.json), [decode golden](external-helix-no-tag-mono.decode.json).
+- [`external-helix-r11-cbr.mp3`](external-helix-r11-cbr.mp3): MPEG audio; encoder: `tomp3 -B64`.
+  - tomp3 -B64 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-helix-r11-cbr.expected.json), [report](external-helix-r11-cbr.report.json), [decode golden](external-helix-r11-cbr.decode.json).
+- [`external-helix-r11-mono.mp3`](external-helix-r11-mono.mp3): MPEG audio; encoder: `tomp3 -B48 -M3`.
+  - tomp3 -B48 -M3 on 2 s of tones, noise with clicks and a chord, 32000 Hz, 1 channels.
+  - Alongside: [manifest](external-helix-r11-mono.expected.json), [report](external-helix-r11-mono.report.json), [decode golden](external-helix-r11-mono.decode.json).
+- [`external-helix-r11-vbr.mp3`](external-helix-r11-vbr.mp3): MPEG audio; encoder: `tomp3 -V60`.
+  - tomp3 -V60 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-helix-r11-vbr.expected.json), [report](external-helix-r11-vbr.report.json), [decode golden](external-helix-r11-vbr.decode.json).
+- [`external-helix-vbr.mp3`](external-helix-vbr.mp3): MPEG audio; encoder: `hmp3 -V60`.
+  - hmp3 -V60 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-helix-vbr.expected.json), [report](external-helix-vbr.report.json), [decode golden](external-helix-vbr.decode.json).
+- [`external-lame-abr160.mp3`](external-lame-abr160.mp3): MPEG audio; encoder: `lame --quiet --abr 160`.
+  - lame --quiet --abr 160 on 0.5 s of a 440/660 Hz tone, 48000 Hz, 2 channels.
+  - Alongside: [manifest](external-lame-abr160.expected.json), [report](external-lame-abr160.report.json), [decode golden](external-lame-abr160.decode.json).
+- [`external-lame-cbr128-joint.mp3`](external-lame-cbr128-joint.mp3): MPEG audio; encoder: `lame --quiet -b 128 -m j`.
+  - lame --quiet -b 128 -m j on 0.5 s of a 440/660 Hz tone, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame-cbr128-joint.expected.json), [report](external-lame-cbr128-joint.report.json), [decode golden](external-lame-cbr128-joint.decode.json).
+- [`external-lame-cbr128-no-info.mp3`](external-lame-cbr128-no-info.mp3): MPEG audio; encoder: `lame --quiet -t -b 128 -m s`.
+  - lame --quiet -t -b 128 -m s on 0.5 s of a 440/660 Hz tone, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame-cbr128-no-info.expected.json), [report](external-lame-cbr128-no-info.report.json), [decode golden](external-lame-cbr128-no-info.decode.json).
+- [`external-lame-clicks.mp3`](external-lame-clicks.mp3): MPEG audio; encoder: `lame --quiet -t -b 128 -m s`.
+  - lame --quiet -t -b 128 -m s on 0.5 s of a quiet 440/660 Hz tone with a click every 50 ms, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame-clicks.expected.json), [report](external-lame-clicks.report.json), [decode golden](external-lame-clicks.decode.json).
+- [`external-lame-crc.mp3`](external-lame-crc.mp3): MPEG audio; encoder: `lame --quiet -t -p -b 160 -m s`.
+  - lame --quiet -t -p -b 160 -m s on 0.5 s of a 440/660 Hz tone, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame-crc.expected.json), [report](external-lame-crc.report.json), [decode golden](external-lame-crc.decode.json).
+- [`external-lame-crc-tag.mp3`](external-lame-crc-tag.mp3): MPEG audio; encoder: `lame --quiet -p -b 128 -m s`.
+  - lame --quiet -p -b 128 -m s on 0.5 s of a 440/660 Hz tone, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame-crc-tag.expected.json), [report](external-lame-crc-tag.report.json), [decode golden](external-lame-crc-tag.decode.json).
+- [`external-lame-dual.mp3`](external-lame-dual.mp3): MPEG audio; encoder: `lame --quiet -t -b 96 -m d`.
+  - lame --quiet -t -b 96 -m d on 0.5 s of a 440/660 Hz tone, 32000 Hz, 2 channels.
+  - Alongside: [manifest](external-lame-dual.expected.json), [report](external-lame-dual.report.json), [decode golden](external-lame-dual.decode.json).
+- [`external-lame-dual-music.mp3`](external-lame-dual-music.mp3): MPEG audio; encoder: `lame --quiet -t -b 128 -m d`.
+  - lame --quiet -t -b 128 -m d on 6 s of tones, noise with clicks and a chord, three times, different in each channel, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame-dual-music.expected.json), [report](external-lame-dual-music.report.json), [decode golden](external-lame-dual-music.decode.json).
+- [`external-lame-flags.mp3`](external-lame-flags.mp3): MPEG audio; encoder: `lame --quiet -t -b 64 -m m -c -o -e c`.
+  - lame --quiet -t -b 64 -m m -c -o -e c on 0.5 s of a 440/660 Hz tone, 44100 Hz, 1 channels.
+  - Alongside: [manifest](external-lame-flags.expected.json), [report](external-lame-flags.report.json), [decode golden](external-lame-flags.decode.json).
+- [`external-lame-forced-ms.mp3`](external-lame-forced-ms.mp3): MPEG audio; encoder: `lame --quiet -t -b 128 -m f`.
+  - lame --quiet -t -b 128 -m f on 0.5 s of a 440/660 Hz tone, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame-forced-ms.expected.json), [report](external-lame-forced-ms.report.json), [decode golden](external-lame-forced-ms.decode.json), [measurements](external-lame-forced-ms.measure.json).
+- [`external-lame-forced-ms-tag.mp3`](external-lame-forced-ms-tag.mp3): MPEG audio; encoder: `lame --quiet -b 192 -m f --noreplaygain`.
+  - lame --quiet -b 192 -m f --noreplaygain on 0.5 s of a 440/660 Hz tone, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame-forced-ms-tag.expected.json), [report](external-lame-forced-ms-tag.report.json), [decode golden](external-lame-forced-ms-tag.decode.json).
+- [`external-lame-free-format.mp3`](external-lame-free-format.mp3): MPEG audio; encoder: `lame --quiet -t --freeformat -b 400 -m s`.
+  - lame --quiet -t --freeformat -b 400 -m s on 0.5 s of a 440/660 Hz tone, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame-free-format.expected.json), [report](external-lame-free-format.report.json), [decode golden](external-lame-free-format.decode.json).
+- [`external-lame-free-format-640.mp3`](external-lame-free-format-640.mp3): MPEG audio; encoder: `lame --quiet -t --freeformat -b 640 -m s`.
+  - lame --quiet -t --freeformat -b 640 -m s on 0.5 s of a 440/660 Hz tone, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame-free-format-640.expected.json), [report](external-lame-free-format-640.report.json), [decode golden](external-lame-free-format-640.decode.json).
+- [`external-lame-free-format-tag.mp3`](external-lame-free-format-tag.mp3): MPEG audio; encoder: `lame --quiet --freeformat -b 400 -m s`.
+  - lame --quiet --freeformat -b 400 -m s on 0.5 s of a 440/660 Hz tone, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame-free-format-tag.expected.json), [report](external-lame-free-format-tag.report.json), [decode golden](external-lame-free-format-tag.decode.json).
+- [`external-lame-joint-music.mp3`](external-lame-joint-music.mp3): MPEG audio; encoder: `lame --quiet -t -b 128 -m j`.
+  - lame --quiet -t -b 128 -m j on 6 s of tones, noise with clicks and a chord, three times, different in each channel, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame-joint-music.expected.json), [report](external-lame-joint-music.report.json), [decode golden](external-lame-joint-music.decode.json), [measurements](external-lame-joint-music.measure.json).
+- [`external-lame-mpeg2-mono.mp3`](external-lame-mpeg2-mono.mp3): MPEG audio; encoder: `lame --quiet -t -b 32 -m m`.
+  - lame --quiet -t -b 32 -m m on 0.5 s of a 440/660 Hz tone, 22050 Hz, 1 channels.
+  - Alongside: [manifest](external-lame-mpeg2-mono.expected.json), [report](external-lame-mpeg2-mono.report.json), [decode golden](external-lame-mpeg2-mono.decode.json).
+- [`external-lame-mpeg2-vbr.mp3`](external-lame-mpeg2-vbr.mp3): MPEG audio; encoder: `lame --quiet -V 3`.
+  - lame --quiet -V 3 on 0.5 s of a 440/660 Hz tone, 22050 Hz, 2 channels.
+  - Alongside: [manifest](external-lame-mpeg2-vbr.expected.json), [report](external-lame-mpeg2-vbr.report.json), [decode golden](external-lame-mpeg2-vbr.decode.json).
+- [`external-lame-mpeg25-mono.mp3`](external-lame-mpeg25-mono.mp3): MPEG audio; encoder: `lame --quiet -t -b 16 -m m`.
+  - lame --quiet -t -b 16 -m m on 0.5 s of a 440/660 Hz tone, 8000 Hz, 1 channels.
+  - Alongside: [manifest](external-lame-mpeg25-mono.expected.json), [report](external-lame-mpeg25-mono.report.json), [decode golden](external-lame-mpeg25-mono.decode.json).
+- [`external-lame-mpeg25-vbr.mp3`](external-lame-mpeg25-vbr.mp3): MPEG audio; encoder: `lame --quiet -V 5 -m m`.
+  - lame --quiet -V 5 -m m on 0.5 s of a 440/660 Hz tone, 8000 Hz, 1 channels.
+  - Alongside: [manifest](external-lame-mpeg25-vbr.expected.json), [report](external-lame-mpeg25-vbr.report.json), [decode golden](external-lame-mpeg25-vbr.decode.json).
+- [`external-lame-no-info-tagged.mp3`](external-lame-no-info-tagged.mp3): MPEG audio; encoder: `lame --quiet -t --tt Encspect -b 128`.
+  - lame --quiet -t --tt Encspect -b 128 on 0.5 s of a 440/660 Hz tone, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame-no-info-tagged.expected.json), [report](external-lame-no-info-tagged.report.json), [decode golden](external-lame-no-info-tagged.decode.json).
+- [`external-lame-no-reservoir.mp3`](external-lame-no-reservoir.mp3): MPEG audio; encoder: `lame --quiet -t --nores -b 128 -m j`.
+  - lame --quiet -t --nores -b 128 -m j on 0.5 s of a 440/660 Hz tone, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame-no-reservoir.expected.json), [report](external-lame-no-reservoir.report.json), [decode golden](external-lame-no-reservoir.decode.json).
+- [`external-lame-nogap-first.mp3`](external-lame-nogap-first.mp3): MPEG audio; encoder: `lame --quiet --nogaptags -b 128 --nogap`.
+  - lame --quiet --nogaptags -b 128 --nogap on 0.5 s of a 440/660 Hz tone, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame-nogap-first.expected.json), [report](external-lame-nogap-first.report.json), [decode golden](external-lame-nogap-first.decode.json).
+- [`external-lame-nogap-second.mp3`](external-lame-nogap-second.mp3): MPEG audio; encoder: `lame --quiet --nogaptags -b 128 --nogap`.
+  - lame --quiet --nogaptags -b 128 --nogap on 0.5 s of a 440/660 Hz tone, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame-nogap-second.expected.json), [report](external-lame-nogap-second.report.json), [decode golden](external-lame-nogap-second.decode.json).
+- [`external-lame-resample.mp3`](external-lame-resample.mp3): MPEG audio; encoder: `lame --quiet -b 128 --resample 44.1`.
+  - lame --quiet -b 128 --resample 44.1 on 0.5 s of a 440/660 Hz tone, 48000 Hz, 2 channels.
+  - Alongside: [manifest](external-lame-resample.expected.json), [report](external-lame-resample.report.json), [decode golden](external-lame-resample.decode.json).
+- [`external-lame-stereo-music.mp3`](external-lame-stereo-music.mp3): MPEG audio; encoder: `lame --quiet -t -b 128 -m s`.
+  - lame --quiet -t -b 128 -m s on 6 s of tones, noise with clicks and a chord, three times, different in each channel, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame-stereo-music.expected.json), [report](external-lame-stereo-music.report.json), [decode golden](external-lame-stereo-music.decode.json), [measurements](external-lame-stereo-music.measure.json).
+- [`external-lame-tagged.mp3`](external-lame-tagged.mp3): MPEG audio; encoder: `lame --quiet --tt Encspect -b 128`.
+  - lame --quiet --tt Encspect -b 128 on 0.5 s of a 440/660 Hz tone, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame-tagged.expected.json), [report](external-lame-tagged.report.json), [decode golden](external-lame-tagged.decode.json).
+- [`external-lame-unwise.mp3`](external-lame-unwise.mp3): MPEG audio; encoder: `lame --quiet -b 128`.
+  - lame --quiet -b 128 on 0.5 s of a 440/660 Hz tone, 32000 Hz, 2 channels.
+  - Alongside: [manifest](external-lame-unwise.expected.json), [report](external-lame-unwise.report.json), [decode golden](external-lame-unwise.decode.json).
+- [`external-lame-v0-replaygain.mp3`](external-lame-v0-replaygain.mp3): MPEG audio; encoder: `lame --quiet -V 0 --replaygain-accurate`.
+  - lame --quiet -V 0 --replaygain-accurate on 0.5 s of a 440/660 Hz tone, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame-v0-replaygain.expected.json), [report](external-lame-v0-replaygain.report.json), [decode golden](external-lame-v0-replaygain.decode.json).
+- [`external-lame-vbr-old-mono.mp3`](external-lame-vbr-old-mono.mp3): MPEG audio; encoder: `lame --quiet --vbr-old -V 4 -m m`.
+  - lame --quiet --vbr-old -V 4 -m m on 0.5 s of a 440/660 Hz tone, 44100 Hz, 1 channels.
+  - Alongside: [manifest](external-lame-vbr-old-mono.expected.json), [report](external-lame-vbr-old-mono.report.json), [decode golden](external-lame-vbr-old-mono.decode.json).
+- [`external-lame-vbr-v2.mp3`](external-lame-vbr-v2.mp3): MPEG audio; encoder: `lame --quiet -V 2`.
+  - lame --quiet -V 2 on 0.5 s of a 440/660 Hz tone, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame-vbr-v2.expected.json), [report](external-lame-vbr-v2.report.json), [decode golden](external-lame-vbr-v2.decode.json).
+- [`external-lame3101-cbr.mp3`](external-lame3101-cbr.mp3): MPEG audio; encoder: `lame-3.101 --quiet -b 128`.
+  - lame-3.101 --quiet -b 128 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame3101-cbr.expected.json), [report](external-lame3101-cbr.report.json), [decode golden](external-lame3101-cbr.decode.json).
+- [`external-lame3101-vbr.mp3`](external-lame3101-vbr.mp3): MPEG audio; encoder: `lame-3.101 --quiet -V 2`.
+  - lame-3.101 --quiet -V 2 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame3101-vbr.expected.json), [report](external-lame3101-vbr.report.json), [decode golden](external-lame3101-vbr.decode.json).
+- [`external-lame320w-cbr.mp3`](external-lame320w-cbr.mp3): MPEG audio; encoder: `lame-win-3.20 -b 128`.
+  - lame-win-3.20 -b 128 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame320w-cbr.expected.json), [report](external-lame320w-cbr.report.json), [decode golden](external-lame320w-cbr.decode.json).
+- [`external-lame320w-vbr.mp3`](external-lame320w-vbr.mp3): MPEG audio; encoder: `lame-win-3.20 -v`.
+  - lame-win-3.20 -v on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame320w-vbr.expected.json), [report](external-lame320w-vbr.report.json), [decode golden](external-lame320w-vbr.decode.json).
+- [`external-lame334w-cbr.mp3`](external-lame334w-cbr.mp3): MPEG audio; encoder: `lame-win-3.34 -b 128`.
+  - lame-win-3.34 -b 128 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame334w-cbr.expected.json), [report](external-lame334w-cbr.report.json), [decode golden](external-lame334w-cbr.decode.json).
+- [`external-lame357w-cbr.mp3`](external-lame357w-cbr.mp3): MPEG audio; encoder: `lame-win-3.57 -b 128`.
+  - lame-win-3.57 -b 128 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame357w-cbr.expected.json), [report](external-lame357w-cbr.report.json), [decode golden](external-lame357w-cbr.decode.json).
+- [`external-lame357w-vbr.mp3`](external-lame357w-vbr.mp3): MPEG audio; encoder: `lame-win-3.57 -v`.
+  - lame-win-3.57 -v on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame357w-vbr.expected.json), [report](external-lame357w-vbr.report.json), [decode golden](external-lame357w-vbr.decode.json).
+- [`external-lame370w-cbr.mp3`](external-lame370w-cbr.mp3): MPEG audio; encoder: `lame-win-3.70 -b 128`.
+  - lame-win-3.70 -b 128 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame370w-cbr.expected.json), [report](external-lame370w-cbr.report.json), [decode golden](external-lame370w-cbr.decode.json).
+- [`external-lame370w-vbr.mp3`](external-lame370w-vbr.mp3): MPEG audio; encoder: `lame-win-3.70 -v`.
+  - lame-win-3.70 -v on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame370w-vbr.expected.json), [report](external-lame370w-vbr.report.json), [decode golden](external-lame370w-vbr.decode.json).
+- [`external-lame380w-cbr.mp3`](external-lame380w-cbr.mp3): MPEG audio; encoder: `lame-win-3.80 -b 128`.
+  - lame-win-3.80 -b 128 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame380w-cbr.expected.json), [report](external-lame380w-cbr.report.json), [decode golden](external-lame380w-cbr.decode.json).
+- [`external-lame380w-vbr.mp3`](external-lame380w-vbr.mp3): MPEG audio; encoder: `lame-win-3.80 -v`.
+  - lame-win-3.80 -v on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame380w-vbr.expected.json), [report](external-lame380w-vbr.report.json), [decode golden](external-lame380w-vbr.decode.json).
+- [`external-lame384w-vbr.mp3`](external-lame384w-vbr.mp3): MPEG audio; encoder: `lame-win-3.84 -v`.
+  - lame-win-3.84 -v on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame384w-vbr.expected.json), [report](external-lame384w-vbr.report.json), [decode golden](external-lame384w-vbr.decode.json).
+- [`external-lame387w-cbr.mp3`](external-lame387w-cbr.mp3): MPEG audio; encoder: `lame-win-3.87 -b 128`.
+  - lame-win-3.87 -b 128 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame387w-cbr.expected.json), [report](external-lame387w-cbr.report.json), [decode golden](external-lame387w-cbr.decode.json).
+- [`external-lame388w-r3mix.mp3`](external-lame388w-r3mix.mp3): MPEG audio; encoder: `lame-win-3.88 --r3mix`.
+  - lame-win-3.88 --r3mix on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame388w-r3mix.expected.json), [report](external-lame388w-r3mix.report.json), [decode golden](external-lame388w-r3mix.decode.json).
+- [`external-lame389w-cbr.mp3`](external-lame389w-cbr.mp3): MPEG audio; encoder: `lame-win-3.89 -b 128`.
+  - lame-win-3.89 -b 128 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame389w-cbr.expected.json), [report](external-lame389w-cbr.report.json), [decode golden](external-lame389w-cbr.decode.json).
+- [`external-lame389w-r3mix.mp3`](external-lame389w-r3mix.mp3): MPEG audio; encoder: `lame-win-3.89 --r3mix`.
+  - lame-win-3.89 --r3mix on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame389w-r3mix.expected.json), [report](external-lame389w-r3mix.report.json), [decode golden](external-lame389w-r3mix.decode.json).
+- [`external-lame389w-vbr.mp3`](external-lame389w-vbr.mp3): MPEG audio; encoder: `lame-win-3.89 -v`.
+  - lame-win-3.89 -v on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame389w-vbr.expected.json), [report](external-lame389w-vbr.report.json), [decode golden](external-lame389w-vbr.decode.json).
+- [`external-lame390-alt-abr.mp3`](external-lame390-alt-abr.mp3): MPEG audio; encoder: `lame-3.90.1 --quiet --alt-preset 128`.
+  - lame-3.90.1 --quiet --alt-preset 128 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame390-alt-abr.expected.json), [report](external-lame390-alt-abr.report.json), [decode golden](external-lame390-alt-abr.decode.json).
+- [`external-lame390-alt-cbr.mp3`](external-lame390-alt-cbr.mp3): MPEG audio; encoder: `lame-3.90.1 --quiet --alt-preset cbr 128`.
+  - lame-3.90.1 --quiet --alt-preset cbr 128 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame390-alt-cbr.expected.json), [report](external-lame390-alt-cbr.report.json), [decode golden](external-lame390-alt-cbr.decode.json).
+- [`external-lame390-alt-extreme.mp3`](external-lame390-alt-extreme.mp3): MPEG audio; encoder: `lame-3.90.1 --quiet --alt-preset extreme`.
+  - lame-3.90.1 --quiet --alt-preset extreme on 2 s of tones, noise with clicks and a chord, 48000 Hz, 2 channels.
+  - Alongside: [manifest](external-lame390-alt-extreme.expected.json), [report](external-lame390-alt-extreme.report.json), [decode golden](external-lame390-alt-extreme.decode.json).
+- [`external-lame390-alt-fast-extreme.mp3`](external-lame390-alt-fast-extreme.mp3): MPEG audio; encoder: `lame-3.90.1 --quiet --alt-preset fast extreme`.
+  - lame-3.90.1 --quiet --alt-preset fast extreme on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame390-alt-fast-extreme.expected.json), [report](external-lame390-alt-fast-extreme.report.json), [decode golden](external-lame390-alt-fast-extreme.decode.json).
+- [`external-lame390-alt-insane.mp3`](external-lame390-alt-insane.mp3): MPEG audio; encoder: `lame-3.90.1 --quiet --alt-preset insane`.
+  - lame-3.90.1 --quiet --alt-preset insane on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame390-alt-insane.expected.json), [report](external-lame390-alt-insane.report.json), [decode golden](external-lame390-alt-insane.decode.json).
+- [`external-lame390-alt-standard.mp3`](external-lame390-alt-standard.mp3): MPEG audio; encoder: `lame-3.90.1 --quiet --alt-preset standard`.
+  - lame-3.90.1 --quiet --alt-preset standard on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame390-alt-standard.expected.json), [report](external-lame390-alt-standard.report.json), [decode golden](external-lame390-alt-standard.decode.json).
+- [`external-lame390-preset-cd.mp3`](external-lame390-preset-cd.mp3): MPEG audio; encoder: `lame-3.90.1 --quiet --preset cd`.
+  - lame-3.90.1 --quiet --preset cd on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame390-preset-cd.expected.json), [report](external-lame390-preset-cd.report.json), [decode golden](external-lame390-preset-cd.decode.json).
+- [`external-lame390-preset-fm.mp3`](external-lame390-preset-fm.mp3): MPEG audio; encoder: `lame-3.90.1 --quiet --preset fm`.
+  - lame-3.90.1 --quiet --preset fm on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame390-preset-fm.expected.json), [report](external-lame390-preset-fm.report.json), [decode golden](external-lame390-preset-fm.decode.json).
+- [`external-lame390-preset-hifi.mp3`](external-lame390-preset-hifi.mp3): MPEG audio; encoder: `lame-3.90.1 --quiet --preset hifi`.
+  - lame-3.90.1 --quiet --preset hifi on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame390-preset-hifi.expected.json), [report](external-lame390-preset-hifi.report.json), [decode golden](external-lame390-preset-hifi.decode.json).
+- [`external-lame390-preset-mw-us.mp3`](external-lame390-preset-mw-us.mp3): MPEG audio; encoder: `lame-3.90.1 --quiet --preset mw-us`.
+  - lame-3.90.1 --quiet --preset mw-us on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame390-preset-mw-us.expected.json), [report](external-lame390-preset-mw-us.report.json), [decode golden](external-lame390-preset-mw-us.decode.json).
+- [`external-lame390-preset-radio.mp3`](external-lame390-preset-radio.mp3): MPEG audio; encoder: `lame-3.90.1 --quiet --preset radio`.
+  - lame-3.90.1 --quiet --preset radio on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame390-preset-radio.expected.json), [report](external-lame390-preset-radio.report.json), [decode golden](external-lame390-preset-radio.decode.json).
+- [`external-lame390-preset-studio.mp3`](external-lame390-preset-studio.mp3): MPEG audio; encoder: `lame-3.90.1 --quiet --preset studio`.
+  - lame-3.90.1 --quiet --preset studio on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame390-preset-studio.expected.json), [report](external-lame390-preset-studio.report.json), [decode golden](external-lame390-preset-studio.decode.json).
+- [`external-lame390-preset-tape.mp3`](external-lame390-preset-tape.mp3): MPEG audio; encoder: `lame-3.90.1 --quiet --preset tape`.
+  - lame-3.90.1 --quiet --preset tape on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame390-preset-tape.expected.json), [report](external-lame390-preset-tape.report.json), [decode golden](external-lame390-preset-tape.decode.json).
+- [`external-lame390-r3mix.mp3`](external-lame390-r3mix.mp3): MPEG audio; encoder: `lame-3.90.1 --quiet --r3mix`.
+  - lame-3.90.1 --quiet --r3mix on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame390-r3mix.expected.json), [report](external-lame390-r3mix.report.json), [decode golden](external-lame390-r3mix.decode.json).
+- [`external-lame3903-alt-extreme.mp3`](external-lame3903-alt-extreme.mp3): MPEG audio; encoder: `lame-win-3.90.3 --quiet --alt-preset extreme`.
+  - lame-win-3.90.3 --quiet --alt-preset extreme on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame3903-alt-extreme.expected.json), [report](external-lame3903-alt-extreme.report.json), [decode golden](external-lame3903-alt-extreme.decode.json).
+- [`external-lame3903-alt-insane.mp3`](external-lame3903-alt-insane.mp3): MPEG audio; encoder: `lame-win-3.90.3 --quiet --alt-preset insane`.
+  - lame-win-3.90.3 --quiet --alt-preset insane on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame3903-alt-insane.expected.json), [report](external-lame3903-alt-insane.report.json), [decode golden](external-lame3903-alt-insane.decode.json).
+- [`external-lame3903-alt-standard.mp3`](external-lame3903-alt-standard.mp3): MPEG audio; encoder: `lame-win-3.90.3 --quiet --alt-preset standard`.
+  - lame-win-3.90.3 --quiet --alt-preset standard on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame3903-alt-standard.expected.json), [report](external-lame3903-alt-standard.report.json), [decode golden](external-lame3903-alt-standard.decode.json).
+- [`external-lame391-cbr.mp3`](external-lame391-cbr.mp3): MPEG audio; encoder: `lame-3.91 --quiet -b 128`.
+  - lame-3.91 --quiet -b 128 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame391-cbr.expected.json), [report](external-lame391-cbr.report.json), [decode golden](external-lame391-cbr.decode.json).
+- [`external-lame391w-alt-extreme.mp3`](external-lame391w-alt-extreme.mp3): MPEG audio; encoder: `lame-win-3.91 --quiet --alt-preset extreme`.
+  - lame-win-3.91 --quiet --alt-preset extreme on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame391w-alt-extreme.expected.json), [report](external-lame391w-alt-extreme.report.json), [decode golden](external-lame391w-alt-extreme.decode.json).
+- [`external-lame391w-alt-fast-extreme.mp3`](external-lame391w-alt-fast-extreme.mp3): MPEG audio; encoder: `lame-win-3.91 --quiet --alt-preset fast extreme`.
+  - lame-win-3.91 --quiet --alt-preset fast extreme on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame391w-alt-fast-extreme.expected.json), [report](external-lame391w-alt-fast-extreme.report.json), [decode golden](external-lame391w-alt-fast-extreme.decode.json).
+- [`external-lame391w-preset-mw-us.mp3`](external-lame391w-preset-mw-us.mp3): MPEG audio; encoder: `lame-win-3.91 --quiet --preset mw-us`.
+  - lame-win-3.91 --quiet --preset mw-us on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame391w-preset-mw-us.expected.json), [report](external-lame391w-preset-mw-us.report.json), [decode golden](external-lame391w-preset-mw-us.decode.json).
+- [`external-lame391w-r3mix.mp3`](external-lame391w-r3mix.mp3): MPEG audio; encoder: `lame-win-3.91 --quiet --r3mix`.
+  - lame-win-3.91 --quiet --r3mix on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame391w-r3mix.expected.json), [report](external-lame391w-r3mix.report.json), [decode golden](external-lame391w-r3mix.decode.json).
+- [`external-lame392-alt-fast-standard.mp3`](external-lame392-alt-fast-standard.mp3): MPEG audio; encoder: `lame-3.92 --quiet --alt-preset fast standard`.
+  - lame-3.92 --quiet --alt-preset fast standard on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame392-alt-fast-standard.expected.json), [report](external-lame392-alt-fast-standard.report.json), [decode golden](external-lame392-alt-fast-standard.decode.json).
+- [`external-lame393-alt-standard.mp3`](external-lame393-alt-standard.mp3): MPEG audio; encoder: `lame-3.93.1 --quiet --alt-preset standard`.
+  - lame-3.93.1 --quiet --alt-preset standard on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame393-alt-standard.expected.json), [report](external-lame393-alt-standard.report.json), [decode golden](external-lame393-alt-standard.decode.json).
+- [`external-lame394b-no-info.mp3`](external-lame394b-no-info.mp3): MPEG audio; encoder: `lame-3.94b1 --quiet -t -b 128`.
+  - lame-3.94b1 --quiet -t -b 128 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame394b-no-info.expected.json), [report](external-lame394b-no-info.report.json), [decode golden](external-lame394b-no-info.decode.json).
+- [`external-lame394b-vbr.mp3`](external-lame394b-vbr.mp3): MPEG audio; encoder: `lame-3.94b1 --quiet -V 2`.
+  - lame-3.94b1 --quiet -V 2 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame394b-vbr.expected.json), [report](external-lame394b-vbr.report.json), [decode golden](external-lame394b-vbr.decode.json).
+- [`external-lame395-abr.mp3`](external-lame395-abr.mp3): MPEG audio; encoder: `lame-3.95.1 --quiet --abr 128`.
+  - lame-3.95.1 --quiet --abr 128 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame395-abr.expected.json), [report](external-lame395-abr.report.json), [decode golden](external-lame395-abr.decode.json).
+- [`external-lame395-cbr.mp3`](external-lame395-cbr.mp3): MPEG audio; encoder: `lame-3.95.1 --quiet -b 128`.
+  - lame-3.95.1 --quiet -b 128 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame395-cbr.expected.json), [report](external-lame395-cbr.report.json), [decode golden](external-lame395-cbr.decode.json).
+- [`external-lame395-preset-standard.mp3`](external-lame395-preset-standard.mp3): MPEG audio; encoder: `lame-3.95.1 --quiet --preset standard`.
+  - lame-3.95.1 --quiet --preset standard on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame395-preset-standard.expected.json), [report](external-lame395-preset-standard.report.json), [decode golden](external-lame395-preset-standard.decode.json).
+- [`external-lame396-abr.mp3`](external-lame396-abr.mp3): MPEG audio; encoder: `lame-3.96.1 --quiet --abr 128`.
+  - lame-3.96.1 --quiet --abr 128 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame396-abr.expected.json), [report](external-lame396-abr.report.json), [decode golden](external-lame396-abr.decode.json).
+- [`external-lame396-cbr.mp3`](external-lame396-cbr.mp3): MPEG audio; encoder: `lame-3.96.1 --quiet -b 128`.
+  - lame-3.96.1 --quiet -b 128 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame396-cbr.expected.json), [report](external-lame396-cbr.report.json), [decode golden](external-lame396-cbr.decode.json).
+- [`external-lame396-preset-standard.mp3`](external-lame396-preset-standard.mp3): MPEG audio; encoder: `lame-3.96.1 --quiet --preset standard`.
+  - lame-3.96.1 --quiet --preset standard on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame396-preset-standard.expected.json), [report](external-lame396-preset-standard.report.json), [decode golden](external-lame396-preset-standard.decode.json).
+- [`external-lame396-r3mix.mp3`](external-lame396-r3mix.mp3): MPEG audio; encoder: `lame-3.96.1 --quiet --r3mix`.
+  - lame-3.96.1 --quiet --r3mix on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame396-r3mix.expected.json), [report](external-lame396-r3mix.report.json), [decode golden](external-lame396-r3mix.decode.json).
+- [`external-lame397-abr.mp3`](external-lame397-abr.mp3): MPEG audio; encoder: `lame-3.97 --quiet --abr 128`.
+  - lame-3.97 --quiet --abr 128 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame397-abr.expected.json), [report](external-lame397-abr.report.json), [decode golden](external-lame397-abr.decode.json).
+- [`external-lame397-cbr.mp3`](external-lame397-cbr.mp3): MPEG audio; encoder: `lame-3.97 --quiet -b 128`.
+  - lame-3.97 --quiet -b 128 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame397-cbr.expected.json), [report](external-lame397-cbr.report.json), [decode golden](external-lame397-cbr.decode.json).
+- [`external-lame397-preset-standard.mp3`](external-lame397-preset-standard.mp3): MPEG audio; encoder: `lame-3.97 --quiet --preset standard`.
+  - lame-3.97 --quiet --preset standard on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame397-preset-standard.expected.json), [report](external-lame397-preset-standard.report.json), [decode golden](external-lame397-preset-standard.decode.json).
+- [`external-lame3984-abr.mp3`](external-lame3984-abr.mp3): MPEG audio; encoder: `lame-3.98.4 --quiet --abr 128`.
+  - lame-3.98.4 --quiet --abr 128 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame3984-abr.expected.json), [report](external-lame3984-abr.report.json), [decode golden](external-lame3984-abr.decode.json).
+- [`external-lame3984-cbr.mp3`](external-lame3984-cbr.mp3): MPEG audio; encoder: `lame-3.98.4 --quiet -b 128`.
+  - lame-3.98.4 --quiet -b 128 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame3984-cbr.expected.json), [report](external-lame3984-cbr.report.json), [decode golden](external-lame3984-cbr.decode.json).
+- [`external-lame3984-preset-standard.mp3`](external-lame3984-preset-standard.mp3): MPEG audio; encoder: `lame-3.98.4 --quiet --preset standard`.
+  - lame-3.98.4 --quiet --preset standard on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame3984-preset-standard.expected.json), [report](external-lame3984-preset-standard.report.json), [decode golden](external-lame3984-preset-standard.decode.json).
+- [`external-lame3984-r3mix.mp3`](external-lame3984-r3mix.mp3): MPEG audio; encoder: `lame-3.98.4 --quiet --r3mix`.
+  - lame-3.98.4 --quiet --r3mix on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame3984-r3mix.expected.json), [report](external-lame3984-r3mix.report.json), [decode golden](external-lame3984-r3mix.decode.json).
+- [`external-lame398b-cbr.mp3`](external-lame398b-cbr.mp3): MPEG audio; encoder: `lame-3.98b8 --quiet -b 128`.
+  - lame-3.98b8 --quiet -b 128 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame398b-cbr.expected.json), [report](external-lame398b-cbr.report.json), [decode golden](external-lame398b-cbr.decode.json).
+- [`external-lame398b-vbr.mp3`](external-lame398b-vbr.mp3): MPEG audio; encoder: `lame-3.98b8 --quiet -V 2`.
+  - lame-3.98b8 --quiet -V 2 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame398b-vbr.expected.json), [report](external-lame398b-vbr.report.json), [decode golden](external-lame398b-vbr.decode.json).
+- [`external-lame3995-cbr.mp3`](external-lame3995-cbr.mp3): MPEG audio; encoder: `lame-3.99.5 --quiet -b 128`.
+  - lame-3.99.5 --quiet -b 128 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame3995-cbr.expected.json), [report](external-lame3995-cbr.report.json), [decode golden](external-lame3995-cbr.decode.json).
+- [`external-lame3995-vbr.mp3`](external-lame3995-vbr.mp3): MPEG audio; encoder: `lame-3.99.5 --quiet -V 2`.
+  - lame-3.99.5 --quiet -V 2 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame3995-vbr.expected.json), [report](external-lame3995-vbr.report.json), [decode golden](external-lame3995-vbr.decode.json).
+- [`external-lame399a-cbr.mp3`](external-lame399a-cbr.mp3): MPEG audio; encoder: `lame-3.99a12 --quiet -b 128`.
+  - lame-3.99a12 --quiet -b 128 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame399a-cbr.expected.json), [report](external-lame399a-cbr.report.json), [decode golden](external-lame399a-cbr.decode.json).
+- [`external-lame399a-vbr.mp3`](external-lame399a-vbr.mp3): MPEG audio; encoder: `lame-3.99a12 --quiet -V 2`.
+  - lame-3.99a12 --quiet -V 2 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame399a-vbr.expected.json), [report](external-lame399a-vbr.report.json), [decode golden](external-lame399a-vbr.decode.json).
+- [`external-lame40-cbr.mp3`](external-lame40-cbr.mp3): MPEG audio; encoder: `lame-4.0 --quiet -b 128`.
+  - lame-4.0 --quiet -b 128 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame40-cbr.expected.json), [report](external-lame40-cbr.report.json), [decode golden](external-lame40-cbr.decode.json).
+- [`external-lame40-vbr.mp3`](external-lame40-vbr.mp3): MPEG audio; encoder: `lame-4.0 --quiet -V 2`.
+  - lame-4.0 --quiet -V 2 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame40-vbr.expected.json), [report](external-lame40-vbr.report.json), [decode golden](external-lame40-vbr.decode.json).
+- [`external-m3e-48k.mp3`](external-m3e-48k.mp3): MPEG audio; encoder: `m3ec -b 160`.
+  - m3ec -b 160 on 2 s of tones, noise with clicks and a chord, 48000 Hz, 2 channels.
+  - Alongside: [manifest](external-m3e-48k.expected.json), [report](external-m3e-48k.report.json), [decode golden](external-m3e-48k.decode.json).
+- [`external-m3e-cbr.mp3`](external-m3e-cbr.mp3): MPEG audio; encoder: `m3ec -b 128`.
+  - m3ec -b 128 on 0.5 s of a quiet 440/660 Hz tone with a click every 50 ms, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-m3e-cbr.expected.json), [report](external-m3e-cbr.report.json), [decode golden](external-m3e-cbr.decode.json).
+- [`external-m3e-mono.mp3`](external-m3e-mono.mp3): MPEG audio; encoder: `m3ec -b 64`.
+  - m3ec -b 64 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 1 channels.
+  - Alongside: [manifest](external-m3e-mono.expected.json), [report](external-m3e-mono.report.json), [decode golden](external-m3e-mono.decode.json).
+- [`external-m3e-vbr.mp3`](external-m3e-vbr.mp3): MPEG audio; encoder: `m3ec -v 1`.
+  - m3ec -v 1 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-m3e-vbr.expected.json), [report](external-m3e-vbr.report.json), [decode golden](external-m3e-vbr.decode.json).
+- [`external-m3e-vbr4.mp3`](external-m3e-vbr4.mp3): MPEG audio; encoder: `m3ec -v 4`.
+  - m3ec -v 4 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-m3e-vbr4.expected.json), [report](external-m3e-vbr4.report.json), [decode golden](external-m3e-vbr4.decode.json).
+- [`external-plugger-48k.mp3`](external-plugger-48k.mp3): MPEG audio; encoder: `plugger -b 160`.
+  - plugger -b 160 on 2 s of tones, noise with clicks and a chord, 48000 Hz, 2 channels.
+  - Alongside: [manifest](external-plugger-48k.expected.json), [report](external-plugger-48k.report.json), [decode golden](external-plugger-48k.decode.json).
+- [`external-plugger-cbr.mp3`](external-plugger-cbr.mp3): MPEG audio; encoder: `plugger -b 128`.
+  - plugger -b 128 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-plugger-cbr.expected.json), [report](external-plugger-cbr.report.json), [decode golden](external-plugger-cbr.decode.json).
+- [`external-plugger-flags.mp3`](external-plugger-flags.mp3): MPEG audio; encoder: `plugger -b 192 -c -y -o`.
+  - plugger -b 192 -c -y -o on 0.5 s of a 440/660 Hz tone, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-plugger-flags.expected.json), [report](external-plugger-flags.report.json), [decode golden](external-plugger-flags.decode.json).
+- [`external-plugger-mono.mp3`](external-plugger-mono.mp3): MPEG audio; encoder: `plugger -b 64 -dm`.
+  - plugger -b 64 -dm on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-plugger-mono.expected.json), [report](external-plugger-mono.report.json), [decode golden](external-plugger-mono.decode.json).
+- [`external-plugger-original.mp3`](external-plugger-original.mp3): MPEG audio; encoder: `plugger -b 128 -y -o`.
+  - plugger -b 128 -y -o on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-plugger-original.expected.json), [report](external-plugger-original.report.json), [decode golden](external-plugger-original.decode.json).
+- [`external-plugger-pro-cbr.mp3`](external-plugger-pro-cbr.mp3): MPEG audio; encoder: `plugger-pro -b 128`.
+  - plugger-pro -b 128 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-plugger-pro-cbr.expected.json), [report](external-plugger-pro-cbr.report.json), [decode golden](external-plugger-pro-cbr.decode.json).
+- [`external-shine-joint.mp3`](external-shine-joint.mp3): MPEG audio; encoder: `shineenc -q -j -b 160`.
+  - shineenc -q -j -b 160 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-shine-joint.expected.json), [report](external-shine-joint.report.json), [decode golden](external-shine-joint.decode.json), [measurements](external-shine-joint.measure.json).
+- [`external-shine-mono.mp3`](external-shine-mono.mp3): MPEG audio; encoder: `shineenc -q -b 64`.
+  - shineenc -q -b 64 on 2 s of tones, noise with clicks and a chord, 48000 Hz, 1 channels.
+  - Alongside: [manifest](external-shine-mono.expected.json), [report](external-shine-mono.report.json), [decode golden](external-shine-mono.decode.json).
+- [`external-shine-mpeg2.mp3`](external-shine-mpeg2.mp3): MPEG audio; encoder: `shineenc -q -b 64`.
+  - shineenc -q -b 64 on 2 s of tones, noise with clicks and a chord, 22050 Hz, 2 channels.
+  - Alongside: [manifest](external-shine-mpeg2.expected.json), [report](external-shine-mpeg2.report.json), [decode golden](external-shine-mpeg2.decode.json).
+- [`external-shine-music.mp3`](external-shine-music.mp3): MPEG audio; encoder: `shineenc -q -b 128`.
+  - shineenc -q -b 128 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-shine-music.expected.json), [report](external-shine-music.report.json), [decode golden](external-shine-music.decode.json).
+- [`external-shine-silence.mp3`](external-shine-silence.mp3): MPEG audio; encoder: `shineenc -q -b 128`.
+  - shineenc -q -b 128 on 0.5 s of silence, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-shine-silence.expected.json), [report](external-shine-silence.report.json), [decode golden](external-shine-silence.decode.json).
+- [`external-twolame-192-stereo.mp2`](external-twolame-192-stereo.mp2): MPEG audio Layer II; encoder: `twolame --quiet -b 192 -m s`.
+  - twolame --quiet -b 192 -m s on 0.5 s of a 440/660 Hz tone, 48000 Hz, 2 channels.
+  - Alongside: [manifest](external-twolame-192-stereo.expected.json), [report](external-twolame-192-stereo.report.json), [decode golden](external-twolame-192-stereo.decode.json).
+- [`external-twolame-crc-stereo.mp2`](external-twolame-crc-stereo.mp2): MPEG audio Layer II; encoder: `twolame --quiet -p -b 256 -m s`.
+  - twolame --quiet -p -b 256 -m s on 0.5 s of a 440/660 Hz tone, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-twolame-crc-stereo.expected.json), [report](external-twolame-crc-stereo.report.json), [decode golden](external-twolame-crc-stereo.decode.json).
+- [`external-twolame-dual-music.mp2`](external-twolame-dual-music.mp2): MPEG audio Layer II; encoder: `twolame --quiet -b 192 -m d`.
+  - twolame --quiet -b 192 -m d on 6 s of tones, noise with clicks and a chord, three times, different in each channel, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-twolame-dual-music.expected.json), [report](external-twolame-dual-music.report.json), [decode golden](external-twolame-dual-music.decode.json).
+- [`external-twolame-joint-pink-b128.mp2`](external-twolame-joint-pink-b128.mp2): MPEG audio Layer II; encoder: `twolame --quiet -b 128 -m j`.
+  - twolame --quiet -b 128 -m j on 2 s of stereo pink noise, a mid signal and a side signal as loud (uncorrelated channels), 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-twolame-joint-pink-b128.expected.json), [report](external-twolame-joint-pink-b128.report.json), [decode golden](external-twolame-joint-pink-b128.decode.json), [measurements](external-twolame-joint-pink-b128.measure.json).
+- [`external-twolame-joint-pink-b192.mp2`](external-twolame-joint-pink-b192.mp2): MPEG audio Layer II; encoder: `twolame --quiet -b 192 -m j`.
+  - twolame --quiet -b 192 -m j on 2 s of stereo pink noise, a mid signal and a side signal as loud (uncorrelated channels), 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-twolame-joint-pink-b192.expected.json), [report](external-twolame-joint-pink-b192.report.json), [decode golden](external-twolame-joint-pink-b192.decode.json), [measurements](external-twolame-joint-pink-b192.measure.json).
+- [`external-twolame-joint-pink-side-12-db-b128.mp2`](external-twolame-joint-pink-side-12-db-b128.mp2): MPEG audio Layer II; encoder: `twolame --quiet -b 128 -m j`.
+  - twolame --quiet -b 128 -m j on 2 s of stereo pink noise, a mid signal and a side signal 12 dB lower, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-twolame-joint-pink-side-12-db-b128.expected.json), [report](external-twolame-joint-pink-side-12-db-b128.report.json), [decode golden](external-twolame-joint-pink-side-12-db-b128.decode.json), [measurements](external-twolame-joint-pink-side-12-db-b128.measure.json).
+- [`external-twolame-joint-pink-side-12-db-b192.mp2`](external-twolame-joint-pink-side-12-db-b192.mp2): MPEG audio Layer II; encoder: `twolame --quiet -b 192 -m j`.
+  - twolame --quiet -b 192 -m j on 2 s of stereo pink noise, a mid signal and a side signal 12 dB lower, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-twolame-joint-pink-side-12-db-b192.expected.json), [report](external-twolame-joint-pink-side-12-db-b192.report.json), [decode golden](external-twolame-joint-pink-side-12-db-b192.decode.json), [measurements](external-twolame-joint-pink-side-12-db-b192.measure.json).
+- [`external-twolame-mpeg2-mono.mp2`](external-twolame-mpeg2-mono.mp2): MPEG audio Layer II; encoder: `twolame --quiet -b 64 -m m`.
+  - twolame --quiet -b 64 -m m on 0.5 s of a 440/660 Hz tone, 24000 Hz, 1 channels.
+  - Alongside: [manifest](external-twolame-mpeg2-mono.expected.json), [report](external-twolame-mpeg2-mono.report.json), [decode golden](external-twolame-mpeg2-mono.decode.json).
+- [`external-twolame-music.mp2`](external-twolame-music.mp2): MPEG audio Layer II; encoder: `twolame --quiet -b 192 -m s`.
+  - twolame --quiet -b 192 -m s on 2 s of tones, noise with clicks and a chord, 48000 Hz, 2 channels.
+  - Alongside: [manifest](external-twolame-music.expected.json), [report](external-twolame-music.report.json), [decode golden](external-twolame-music.decode.json).
+- [`external-xing-joint.mp3`](external-xing-joint.mp3): MPEG audio; encoder: `tompg -L3 -B64 -M1`.
+  - tompg -L3 -B64 -M1 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-xing-joint.expected.json), [report](external-xing-joint.report.json), [decode golden](external-xing-joint.decode.json), [measurements](external-xing-joint.measure.json).
+- [`external-xing-layer1.mp1`](external-xing-layer1.mp1): MPEG audio Layer I; encoder: `tompg -L1 -B192 -M0`.
+  - tompg -L1 -B192 -M0 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-xing-layer1.expected.json), [report](external-xing-layer1.report.json), [decode golden](external-xing-layer1.decode.json).
+- [`external-xing-layer2.mp2`](external-xing-layer2.mp2): MPEG audio Layer II; encoder: `tompg -L2 -B96 -M0`.
+  - tompg -L2 -B96 -M0 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-xing-layer2.expected.json), [report](external-xing-layer2.report.json), [decode golden](external-xing-layer2.decode.json).
+- [`external-xing-mono.mp3`](external-xing-mono.mp3): MPEG audio; encoder: `tompg -L3 -B56 -M3`.
+  - tompg -L3 -B56 -M3 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 1 channels.
+  - Alongside: [manifest](external-xing-mono.expected.json), [report](external-xing-mono.report.json), [decode golden](external-xing-mono.decode.json).
+- [`external-xing-mpeg2.mp3`](external-xing-mpeg2.mp3): MPEG audio; encoder: `tompg -L3 -B32 -M1`.
+  - tompg -L3 -B32 -M1 on 2 s of tones, noise with clicks and a chord, 22050 Hz, 2 channels.
+  - Alongside: [manifest](external-xing-mpeg2.expected.json), [report](external-xing-mpeg2.report.json), [decode golden](external-xing-mpeg2.decode.json), [measurements](external-xing-mpeg2.measure.json).
+- [`external-xing-stereo.mp3`](external-xing-stereo.mp3): MPEG audio; encoder: `tompg -L3 -B56 -M0`.
+  - tompg -L3 -B56 -M0 on 2 s of tones, noise with clicks and a chord, 48000 Hz, 2 channels.
+  - Alongside: [manifest](external-xing-stereo.expected.json), [report](external-xing-stereo.report.json), [decode golden](external-xing-stereo.decode.json).
+
+## Origin not recorded (60)
+
+- [`ape-encoder-lavc.mp3`](ape-encoder-lavc.mp3): MPEG audio; origin not recorded.
+  - APEv2 tag whose Encoder item holds ffmpeg's libavcodec encoder ID, which names the encoder in whichever field it stands, after frames that show no encoder's habits: the item alone names the encoder, with low confidence.
+  - Alongside: [manifest](ape-encoder-lavc.expected.json), [report](ape-encoder-lavc.report.json), [decode golden](ape-encoder-lavc.decode.json).
+- [`channel-mode-change.mp3`](channel-mode-change.mp3): MPEG audio; origin not recorded.
+  - Joint stereo frames followed by mono frames within one stream.
+  - Alongside: [manifest](channel-mode-change.expected.json), [report](channel-mode-change.report.json), [decode golden](channel-mode-change.decode.json).
+- [`concatenated-files.mp3`](concatenated-files.mp3): MPEG audio; origin not recorded.
+  - Two tagged files concatenated. The first file's ID3v1 tag and the second file's ID3v2 tag sit between the streams, away from any anchor, so they are a gap in the frames.
+  - Alongside: [manifest](concatenated-files.expected.json), [report](concatenated-files.report.json), [decode golden](concatenated-files.decode.json).
+- [`cut-frame-stream-change.mp3`](cut-frame-stream-change.mp3): MPEG audio; origin not recorded.
+  - Five frames at 44100 Hz, the first 200 bytes of a sixth, then ten frames at 48000 Hz: the cut frame ends where the new stream starts, so no frame is lost.
+  - Alongside: [manifest](cut-frame-stream-change.expected.json), [report](cut-frame-stream-change.report.json), [decode golden](cut-frame-stream-change.decode.json).
+- [`damaged-bitrate.mp3`](damaged-bitrate.mp3): MPEG audio; origin not recorded.
+  - Eight frames at 128 kbps; the fourth frame's bitrate index is damaged to 192 kbps, which would make it 627 bytes long. The fifth frame starts 418 bytes in, so the damaged frame ends there and no frame is lost.
+  - Alongside: [manifest](damaged-bitrate.expected.json), [report](damaged-bitrate.report.json), [decode golden](damaged-bitrate.decode.json).
+- [`false-chain-of-two.mp3`](false-chain-of-two.mp3): MPEG audio; origin not recorded.
+  - Junk with two valid headers at the right distance but no third frame after them: two frames are not a chain, so the real stream starts later.
+  - Alongside: [manifest](false-chain-of-two.expected.json), [report](false-chain-of-two.report.json), [decode golden](false-chain-of-two.decode.json).
+- [`false-sync-in-payload.mp3`](false-sync-in-payload.mp3): MPEG audio; origin not recorded.
+  - Frames whose payload holds bytes that look like a frame header. Frames are followed by their length, so the payload is never searched.
+  - Alongside: [manifest](false-sync-in-payload.expected.json), [report](false-sync-in-payload.report.json), [decode golden](false-sync-in-payload.decode.json).
+- [`free-format-length-change.mp3`](free-format-length-change.mp3): MPEG audio; origin not recorded.
+  - Five free-format MPEG-1 Layer III frames of 500 bytes, then five of 600 bytes: the same stream with another frame length, which ISO/IEC 11172-3 does not allow, reported.
+  - Alongside: [manifest](free-format-length-change.expected.json), [report](free-format-length-change.report.json), [decode golden](free-format-length-change.decode.json).
+- [`free-format-period-4.mp3`](free-format-period-4.mp3): MPEG audio; origin not recorded.
+  - The free-format header FF FB 00 00 repeated 1000 times. The next header is 4 bytes on, too close for a frame's header and side information, so there is no frame, as mpg123, libmad and ffmpeg find.
+  - Alongside: [manifest](free-format-period-4.expected.json), [report](free-format-period-4.report.json).
+- [`free-format-to-fixed.mp3`](free-format-to-fixed.mp3): MPEG audio; origin not recorded.
+  - Five free-format MPEG-1 Layer III frames of 500 bytes at 44100 Hz directly followed by five at 128 kbps: the same version, layer and rate, but a new stream, which the message names as free format.
+  - Alongside: [manifest](free-format-to-fixed.expected.json), [report](free-format-to-fixed.report.json), [decode golden](free-format-to-fixed.decode.json).
+- [`free-format-weak-chain.mp3`](free-format-weak-chain.mp3): MPEG audio; origin not recorded.
+  - 4,000 bytes of pseudo-random data without 0xFF, then six times the free-format MPEG-1 Layer I header FF FF 00 00 at 1,000 bytes' distance, as an installer's binary data can make: the frames hold what random data holds, so the chain is not credible and does not identify the file; the finding names it.
+  - Alongside: [manifest](free-format-weak-chain.expected.json), [report](free-format-weak-chain.report.json).
+- [`id3v22-tss-names-encoder.mp3`](id3v22-tss-names-encoder.mp3): MPEG audio; origin not recorded.
+  - ID3v2.2 tag whose TSS frame says "Xing MP3 Encoder 1.5" before frames that show no encoder's habits: the tag alone names the encoder, with low confidence.
+  - Alongside: [manifest](id3v22-tss-names-encoder.expected.json), [report](id3v22-tss-names-encoder.report.json), [decode golden](id3v22-tss-names-encoder.decode.json).
+- [`id3v24-tsse-ffmpeg.mp3`](id3v24-tsse-ffmpeg.mp3): MPEG audio; origin not recorded.
+  - ID3v2.4 tag whose TSSE frame holds ffmpeg's version, as ffmpeg's muxer writes it whatever encoded the stream, before frames that show no encoder's habits: no encoder is named.
+  - Alongside: [manifest](id3v24-tsse-ffmpeg.expected.json), [report](id3v24-tsse-ffmpeg.report.json), [decode golden](id3v24-tsse-ffmpeg.decode.json).
+- [`layer-change.mp3`](layer-change.mp3): MPEG audio; origin not recorded.
+  - Five MPEG-1 Layer III frames directly followed by five Layer II frames.
+  - Alongside: [manifest](layer-change.expected.json), [report](layer-change.report.json), [decode golden](layer-change.decode.json).
+- [`leading-junk.mp3`](leading-junk.mp3): MPEG audio; origin not recorded.
+  - 300 bytes of junk before the first frame. The junk holds one valid-looking header that no chain of frames follows, so it is not a frame.
+  - Alongside: [manifest](leading-junk.expected.json), [report](leading-junk.report.json), [decode golden](leading-junk.decode.json).
+- [`leading-zeros.mp3`](leading-zeros.mp3): MPEG audio; origin not recorded.
+  - ID3v2.3 tag, then 512 zero bytes, then the frames: the zeros are junk before the first frame.
+  - Alongside: [manifest](leading-zeros.expected.json), [report](leading-zeros.report.json), [decode golden](leading-zeros.decode.json).
+- [`lone-frame-after-junk.mp3`](lone-frame-after-junk.mp3): MPEG audio; origin not recorded.
+  - Junk, then a single MPEG-1 Layer III frame that ends exactly at the end of the file. There is no chain to follow, but its side information is valid, so it is a frame.
+  - Alongside: [manifest](lone-frame-after-junk.expected.json), [report](lone-frame-after-junk.report.json), [decode golden](lone-frame-after-junk.decode.json).
+- [`lone-frame-overflow.mp1`](lone-frame-overflow.mp1): MPEG audio Layer I; origin not recorded.
+  - Junk, then a single 32-byte MPEG-1 Layer I stereo frame at 32 kbps and 48000 Hz that ends exactly at the end of the file. Its bit allocation does not fit the frame, so it is no frame and no MPEG audio is recognized.
+  - Alongside: [manifest](lone-frame-overflow.expected.json), [report](lone-frame-overflow.report.json).
+- [`lone-frames-forbidden-allocation.mp1`](lone-frames-forbidden-allocation.mp1): MPEG audio Layer I; origin not recorded.
+  - Junk, then two MPEG-1 Layer I mono frames at 128 kbps and 44100 Hz that end exactly at the end of the file; the second uses the forbidden bit allocation 15. A chain that short only counts where every frame holds what its header promises, so no MPEG audio is recognized.
+  - Alongside: [manifest](lone-frames-forbidden-allocation.expected.json), [report](lone-frames-forbidden-allocation.report.json).
+- [`mpeg1-layer1-allocation-overflow.mp1`](mpeg1-layer1-allocation-overflow.mp1): MPEG audio Layer I; origin not recorded.
+  - MPEG-1 Layer I stereo at 48000 Hz and 32 kbps: 32-byte frames that cannot even hold the 256-bit bit allocation after the header, a combination that cannot be a valid frame. mpg123 and libmad reject every frame; the analyzer keeps them as frames and reports the overflow.
+  - Alongside: [manifest](mpeg1-layer1-allocation-overflow.expected.json), [report](mpeg1-layer1-allocation-overflow.report.json), [decode golden](mpeg1-layer1-allocation-overflow.decode.json).
+- [`mpeg1-layer1-audio-data.mp1`](mpeg1-layer1-audio-data.mp1): MPEG audio Layer I; origin not recorded.
+  - MPEG-1 Layer I joint stereo at 48000 Hz and 256 kbps (bound 8) with CRC, allocations below and above the bound, scalefactors, zero-coded samples and ancillary text; the third frame uses scalefactor index 63, which Table B.1 does not define.
+  - Alongside: [manifest](mpeg1-layer1-audio-data.expected.json), [report](mpeg1-layer1-audio-data.report.json), [decode golden](mpeg1-layer1-audio-data.decode.json).
+- [`mpeg1-layer1-crc.mp1`](mpeg1-layer1-crc.mp1): MPEG audio Layer I; origin not recorded.
+  - MPEG-1 Layer I joint stereo frames (bound 8) with CRC over the header and the bit allocation.
+  - Alongside: [manifest](mpeg1-layer1-crc.expected.json), [report](mpeg1-layer1-crc.report.json), [decode golden](mpeg1-layer1-crc.decode.json).
+- [`mpeg1-layer1-forbidden-allocation.mp1`](mpeg1-layer1-forbidden-allocation.mp1): MPEG audio Layer I; origin not recorded.
+  - MPEG-1 Layer I mono at 44100 Hz and 128 kbps with CRC whose subband 0 has the forbidden bit allocation 15 in every frame. libmad rejects these frames; mpg123 reads 16-bit samples, as the analyzer does.
+  - Alongside: [manifest](mpeg1-layer1-forbidden-allocation.expected.json), [report](mpeg1-layer1-forbidden-allocation.report.json), [decode golden](mpeg1-layer1-forbidden-allocation.decode.json).
+- [`mpeg1-layer1-free-format.mp1`](mpeg1-layer1-free-format.mp1): MPEG audio Layer I; origin not recorded.
+  - Free-format MPEG-1 Layer I stereo at 48000 Hz with 1000-byte frames and CRC: a Layer I chain of free-format frames identifies the file only when a frame holds the CRC its header and bit allocation give.
+  - Alongside: [manifest](mpeg1-layer1-free-format.expected.json), [report](mpeg1-layer1-free-format.report.json), [decode golden](mpeg1-layer1-free-format.decode.json).
+- [`mpeg1-layer1-free-format-padded.mp1`](mpeg1-layer1-free-format-padded.mp1): MPEG audio Layer I; origin not recorded.
+  - Free-format MPEG-1 Layer I at 44100 Hz with 1000-byte frames and CRC, some with the padding slot of 4 bytes (1004 bytes).
+  - Alongside: [manifest](mpeg1-layer1-free-format-padded.expected.json), [report](mpeg1-layer1-free-format-padded.report.json), [decode golden](mpeg1-layer1-free-format-padded.decode.json).
+- [`mpeg1-layer1-mode-extensions.mp1`](mpeg1-layer1-mode-extensions.mp1): MPEG audio Layer I; origin not recorded.
+  - Layer I joint stereo frames with each intensity stereo bound (bands 4, 8, 12 and 16 to 31).
+  - Alongside: [manifest](mpeg1-layer1-mode-extensions.expected.json), [report](mpeg1-layer1-mode-extensions.report.json), [decode golden](mpeg1-layer1-mode-extensions.decode.json).
+- [`mpeg1-layer1-overflow.mp1`](mpeg1-layer1-overflow.mp1): MPEG audio Layer I; origin not recorded.
+  - MPEG-1 Layer I mono at 44100 Hz and 128 kbps whose allocations need far more bits than the 136-byte frames hold.
+  - Alongside: [manifest](mpeg1-layer1-overflow.expected.json), [report](mpeg1-layer1-overflow.report.json), [decode golden](mpeg1-layer1-overflow.decode.json).
+- [`mpeg1-layer1-stereo.mp1`](mpeg1-layer1-stereo.mp1): MPEG audio Layer I; origin not recorded.
+  - Ten frames: MPEG-1 Layer I, 384 kbps, 44100 Hz, Stereo.
+  - Alongside: [manifest](mpeg1-layer1-stereo.expected.json), [report](mpeg1-layer1-stereo.report.json), [decode golden](mpeg1-layer1-stereo.decode.json).
+- [`mpeg1-layer2-mode-not-allowed.mp2`](mpeg1-layer2-mode-not-allowed.mp2): MPEG audio Layer II; origin not recorded.
+  - MPEG-1 Layer II at 32 kbps in stereo, a combination the standard allows only for single channel: frames are kept, reported once.
+  - Alongside: [manifest](mpeg1-layer2-mode-not-allowed.expected.json), [report](mpeg1-layer2-mode-not-allowed.report.json), [decode golden](mpeg1-layer2-mode-not-allowed.decode.json).
+- [`mpeg1-layer2-stereo.mp2`](mpeg1-layer2-stereo.mp2): MPEG audio Layer II; origin not recorded.
+  - Ten frames: MPEG-1 Layer II, 192 kbps, 48000 Hz, Stereo.
+  - Alongside: [manifest](mpeg1-layer2-stereo.expected.json), [report](mpeg1-layer2-stereo.report.json), [decode golden](mpeg1-layer2-stereo.decode.json).
+- [`mpeg1-layer3-crc.mp3`](mpeg1-layer3-crc.mp3): MPEG audio; origin not recorded.
+  - MPEG-1 Layer III stereo frames protected by CRC-16 over the header and the 32 bytes of side information.
+  - Alongside: [manifest](mpeg1-layer3-crc.expected.json), [report](mpeg1-layer3-crc.report.json), [decode golden](mpeg1-layer3-crc.decode.json).
+- [`mpeg1-layer3-crc-mismatch.mp3`](mpeg1-layer3-crc-mismatch.mp3): MPEG audio; origin not recorded.
+  - MPEG-1 Layer III frames with CRC; the third frame's CRC is wrong.
+  - Alongside: [manifest](mpeg1-layer3-crc-mismatch.expected.json), [report](mpeg1-layer3-crc-mismatch.report.json), [decode golden](mpeg1-layer3-crc-mismatch.decode.json), [measurements](mpeg1-layer3-crc-mismatch.measure.json).
+- [`mpeg1-layer3-dual.mp3`](mpeg1-layer3-dual.mp3): MPEG audio; origin not recorded.
+  - Ten frames: MPEG-1 Layer III, 192 kbps, 48000 Hz, Dual channel.
+  - Alongside: [manifest](mpeg1-layer3-dual.expected.json), [report](mpeg1-layer3-dual.report.json), [decode golden](mpeg1-layer3-dual.decode.json).
+- [`mpeg1-layer3-every-bitrate.mp3`](mpeg1-layer3-every-bitrate.mp3): MPEG audio; origin not recorded.
+  - One MPEG-1 Layer III frame for each of the 14 bitrate indexes, at 44100 Hz (a VBR stream).
+  - Alongside: [manifest](mpeg1-layer3-every-bitrate.expected.json), [report](mpeg1-layer3-every-bitrate.report.json), [decode golden](mpeg1-layer3-every-bitrate.decode.json).
+- [`mpeg1-layer3-free-format.mp3`](mpeg1-layer3-free-format.mp3): MPEG audio; origin not recorded.
+  - Free-format MPEG-1 Layer III at 48000 Hz with 1440-byte frames (480 kbps). ffmpeg does not read free format, so the cross-check counts the frames mpg123 decodes.
+  - Alongside: [manifest](mpeg1-layer3-free-format.expected.json), [report](mpeg1-layer3-free-format.report.json), [decode golden](mpeg1-layer3-free-format.decode.json).
+- [`mpeg1-layer3-header-flags.mp3`](mpeg1-layer3-header-flags.mp3): MPEG audio; origin not recorded.
+  - Frames with the private, copyright and original bits, each emphasis value that is defined, and every Layer III mode extension. ffmpeg only syncs once those bits stop changing, so the cross-check counts libmad's frames.
+  - Alongside: [manifest](mpeg1-layer3-header-flags.expected.json), [report](mpeg1-layer3-header-flags.report.json), [decode golden](mpeg1-layer3-header-flags.decode.json).
+- [`mpeg1-layer3-joint.mp3`](mpeg1-layer3-joint.mp3): MPEG audio; origin not recorded.
+  - Ten frames: MPEG-1 Layer III, 128 kbps, 44100 Hz, Joint stereo.
+  - Alongside: [manifest](mpeg1-layer3-joint.expected.json), [report](mpeg1-layer3-joint.report.json), [decode golden](mpeg1-layer3-joint.decode.json).
+- [`mpeg1-layer3-mono.mp3`](mpeg1-layer3-mono.mp3): MPEG audio; origin not recorded.
+  - Ten frames: MPEG-1 Layer III, 64 kbps, 32000 Hz, Mono.
+  - Alongside: [manifest](mpeg1-layer3-mono.expected.json), [report](mpeg1-layer3-mono.report.json), [decode golden](mpeg1-layer3-mono.decode.json).
+- [`mpeg1-layer3-reserved-emphasis.mp3`](mpeg1-layer3-reserved-emphasis.mp3): MPEG audio; origin not recorded.
+  - A stream whose third frame uses the reserved emphasis value: still a frame, reported.
+  - Alongside: [manifest](mpeg1-layer3-reserved-emphasis.expected.json), [report](mpeg1-layer3-reserved-emphasis.report.json), [decode golden](mpeg1-layer3-reserved-emphasis.decode.json).
+- [`mpeg2-layer1-stereo.mp1`](mpeg2-layer1-stereo.mp1): MPEG audio Layer I; origin not recorded.
+  - Ten frames: MPEG-2 Layer I, 128 kbps, 16000 Hz, Stereo.
+  - Alongside: [manifest](mpeg2-layer1-stereo.expected.json), [report](mpeg2-layer1-stereo.report.json), [decode golden](mpeg2-layer1-stereo.decode.json).
+- [`mpeg2-layer2-mono.mp2`](mpeg2-layer2-mono.mp2): MPEG audio Layer II; origin not recorded.
+  - Ten frames: MPEG-2 Layer II, 64 kbps, 24000 Hz, Mono.
+  - Alongside: [manifest](mpeg2-layer2-mono.expected.json), [report](mpeg2-layer2-mono.report.json), [decode golden](mpeg2-layer2-mono.decode.json).
+- [`mpeg2-layer3-crc-mono.mp3`](mpeg2-layer3-crc-mono.mp3): MPEG audio; origin not recorded.
+  - MPEG-2 Layer III mono frames with CRC over the header and 9 bytes of side information.
+  - Alongside: [manifest](mpeg2-layer3-crc-mono.expected.json), [report](mpeg2-layer3-crc-mono.report.json), [decode golden](mpeg2-layer3-crc-mono.decode.json).
+- [`mpeg2-layer3-free-format.mp3`](mpeg2-layer3-free-format.mp3): MPEG audio; origin not recorded.
+  - Free-format MPEG-2 Layer III at 22050 Hz with 480-byte frames, 576 samples each (about 147 kbps), some with the padding slot.
+  - Alongside: [manifest](mpeg2-layer3-free-format.expected.json), [report](mpeg2-layer3-free-format.report.json), [decode golden](mpeg2-layer3-free-format.decode.json).
+- [`mpeg2-layer3-stereo.mp3`](mpeg2-layer3-stereo.mp3): MPEG audio; origin not recorded.
+  - Ten frames: MPEG-2 Layer III, 64 kbps, 22050 Hz, Stereo.
+  - Alongside: [manifest](mpeg2-layer3-stereo.expected.json), [report](mpeg2-layer3-stereo.report.json), [decode golden](mpeg2-layer3-stereo.decode.json).
+- [`mpeg25-layer2-mono.mp2`](mpeg25-layer2-mono.mp2): MPEG audio Layer II; origin not recorded.
+  - MPEG-2.5 Layer II mono at 8000 Hz and 64 kbps. MPEG 2.5 is Fraunhofer's extension of Layer III only, so no standard defines these frames; decoders play them, and they are reported.
+  - Alongside: [manifest](mpeg25-layer2-mono.expected.json), [report](mpeg25-layer2-mono.report.json), [decode golden](mpeg25-layer2-mono.decode.json).
+- [`mpeg25-layer3-free-format.mp3`](mpeg25-layer3-free-format.mp3): MPEG audio; origin not recorded.
+  - Free-format MPEG-2.5 Layer III at 11025 Hz with 300-byte frames, 576 samples each (about 46 kbps), some with the padding slot.
+  - Alongside: [manifest](mpeg25-layer3-free-format.expected.json), [report](mpeg25-layer3-free-format.report.json), [decode golden](mpeg25-layer3-free-format.decode.json).
+- [`mpeg25-layer3-mono.mp3`](mpeg25-layer3-mono.mp3): MPEG audio; origin not recorded.
+  - Ten frames: MPEG-2.5 Layer III, 32 kbps, 8000 Hz, Mono.
+  - Alongside: [manifest](mpeg25-layer3-mono.expected.json), [report](mpeg25-layer3-mono.report.json), [decode golden](mpeg25-layer3-mono.decode.json).
+- [`mpeg25-layer3-stereo.mp3`](mpeg25-layer3-stereo.mp3): MPEG audio; origin not recorded.
+  - Ten frames: MPEG-2.5 Layer III, 64 kbps, 11025 Hz, Joint stereo.
+  - Alongside: [manifest](mpeg25-layer3-stereo.expected.json), [report](mpeg25-layer3-stereo.report.json), [decode golden](mpeg25-layer3-stereo.decode.json).
+- [`no-frames.mp3`](no-frames.mp3): MPEG audio; origin not recorded.
+  - Junk with three lone valid headers and no chain: no MPEG audio is recognized.
+  - Alongside: [manifest](no-frames.expected.json), [report](no-frames.report.json).
+- [`protected-weak-chain.mp3`](protected-weak-chain.mp3): MPEG audio; origin not recorded.
+  - 300 bytes of pseudo-random data without 0xFF, then six MPEG-1 Layer III frames with CRC none of which holds its CRC: a protected chain further in than the start of the data with no checksum that holds does not identify the file; the finding names it.
+  - Alongside: [manifest](protected-weak-chain.expected.json), [report](protected-weak-chain.report.json).
+- [`sample-rate-change.mp3`](sample-rate-change.mp3): MPEG audio; origin not recorded.
+  - Five frames at 44100 Hz directly followed by five at 48000 Hz: a new stream starts, no bytes are lost.
+  - Alongside: [manifest](sample-rate-change.expected.json), [report](sample-rate-change.report.json), [decode golden](sample-rate-change.decode.json).
+- [`seek-split-stream.mp3`](seek-split-stream.mp3): MPEG audio; origin not recorded.
+  - ID3v2.4 tag whose SEEK frame points at a second ID3v2.4 tag between frames; the stream continues after it, so there are two MPEG Audio regions. ffmpeg loses a frame resyncing after the tag, so the cross-check counts libmad's frames.
+  - Alongside: [manifest](seek-split-stream.expected.json), [report](seek-split-stream.report.json), [decode golden](seek-split-stream.decode.json).
+- [`stream-change-after-gap.mp3`](stream-change-after-gap.mp3): MPEG audio; origin not recorded.
+  - Five MPEG-1 Layer III frames at 44100 Hz, 37 bytes of junk, then five MPEG-2 Layer II mono frames at 24000 Hz: sync is lost, and the stream found again is a different one.
+  - Alongside: [manifest](stream-change-after-gap.expected.json), [report](stream-change-after-gap.report.json), [decode golden](stream-change-after-gap.decode.json).
+- [`streams-limited.mp3`](streams-limited.mp3): MPEG audio; origin not recorded.
+  - Sixty-six runs of three MPEG-1 Layer III frames at 32 kbit/s that alternate between 44100 and 48000 Hz: the first 64 runs are streams, the last 6 frames are in no stream.
+  - Alongside: [manifest](streams-limited.expected.json), [report](streams-limited.report.json), [decode golden](streams-limited.decode.json).
+- [`sync-inside-header.mp3`](sync-inside-header.mp3): MPEG audio; origin not recorded.
+  - Five stereo frames, then a mono frame whose header's last byte, $FF, starts a stream of stereo frames that begins three bytes in. The mono frame is not followed by a frame, but a frame cannot end inside its own header, so it keeps its full length, swallowing the first frame of that stream, and sync is found again three bytes after it. Its side information is the stream's header and side information, read three bytes off: main_data_begin 503, more than the reservoir before it holds.
+  - Alongside: [manifest](sync-inside-header.expected.json), [report](sync-inside-header.report.json), [decode golden](sync-inside-header.decode.json).
+- [`sync-lost.mp3`](sync-lost.mp3): MPEG audio; origin not recorded.
+  - Five frames, 37 bytes of garbage, five more frames: sync is lost and found again.
+  - Alongside: [manifest](sync-lost.expected.json), [report](sync-lost.report.json), [decode golden](sync-lost.decode.json).
+- [`tagged-stream.mp3`](tagged-stream.mp3): MPEG audio; origin not recorded.
+  - ID3v2.3 tag, eight frames, an APEv2 tag and an ID3v1 tag: the frames fill the data between the tags.
+  - Alongside: [manifest](tagged-stream.expected.json), [report](tagged-stream.report.json), [decode golden](tagged-stream.decode.json).
+- [`trailing-garbage.mp3`](trailing-garbage.mp3): MPEG audio; origin not recorded.
+  - Eight frames followed by 50 bytes that are neither a frame nor a tag.
+  - Alongside: [manifest](trailing-garbage.expected.json), [report](trailing-garbage.report.json), [decode golden](trailing-garbage.decode.json).
+- [`truncated-last-frame.mp3`](truncated-last-frame.mp3): MPEG audio; origin not recorded.
+  - Six frames; the file ends 100 bytes into the sixth.
+  - Alongside: [manifest](truncated-last-frame.expected.json), [report](truncated-last-frame.report.json), [decode golden](truncated-last-frame.decode.json).
+- [`two-frames.mp3`](two-frames.mp3): MPEG audio; origin not recorded.
+  - A file of exactly two frames: the chain is short but ends exactly at the end of the data.
+  - Alongside: [manifest](two-frames.expected.json), [report](two-frames.report.json), [decode golden](two-frames.decode.json).
+
+## Other files
+
+JSON files that belong to no fixture of this folder:
+
+- [`golden-changes.json`](golden-changes.json)

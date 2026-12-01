@@ -1,0 +1,329 @@
+# Fixtures in `musepack`
+
+Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. A new fixture needs a `description` in its manifest, and this file is regenerated (`python3 scripts/fixtures/make_fixture_readmes.py`).
+
+Musepack.
+
+Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_musepack_fixtures.py`, `make_external_musepack_fixtures.py`.
+
+- Fixtures: 100.
+- With a manifest: 100, of which without a description: 100.
+- Without a manifest: 0.
+
+Back to the [index of the folders](../README.md).
+
+## Written by an encoder (36)
+
+- [`external-mpc2sv8.mpc`](external-mpc2sv8.mpc): Musepack; encoder: mpc2sv8 (musepack-tools 0.1~r495).
+  - No description yet.
+  - Alongside: [manifest](external-mpc2sv8.expected.json), [report](external-mpc2sv8.report.json), [decode golden](external-mpc2sv8.decode.json).
+- [`external-mpcenc-apetag.mpc`](external-mpcenc-apetag.mpc): Musepack; encoder: (musepack-tools 0.1~r495).
+  - No description yet.
+  - Alongside: [manifest](external-mpcenc-apetag.expected.json), [report](external-mpcenc-apetag.report.json), [decode golden](external-mpcenc-apetag.decode.json).
+- [`external-mpcenc-braindead.mpc`](external-mpcenc-braindead.mpc): Musepack; encoder: (musepack-tools 0.1~r495).
+  - No description yet.
+  - Alongside: [manifest](external-mpcenc-braindead.expected.json), [report](external-mpcenc-braindead.report.json), [decode golden](external-mpcenc-braindead.decode.json).
+- [`external-mpcenc-chapters.mpc`](external-mpcenc-chapters.mpc): Musepack; encoder: (musepack-tools 0.1~r495).
+  - No description yet.
+  - Alongside: [manifest](external-mpcenc-chapters.expected.json), [report](external-mpcenc-chapters.report.json), [decode golden](external-mpcenc-chapters.decode.json).
+- [`external-mpcenc-insane-32k.mpc`](external-mpcenc-insane-32k.mpc): Musepack; encoder: (musepack-tools 0.1~r495).
+  - No description yet.
+  - Alongside: [manifest](external-mpcenc-insane-32k.expected.json), [report](external-mpcenc-insane-32k.report.json), [decode golden](external-mpcenc-insane-32k.decode.json).
+- [`external-mpcenc-no-ei-no-st.mpc`](external-mpcenc-no-ei-no-st.mpc): Musepack; encoder: (musepack-tools 0.1~r495).
+  - No description yet.
+  - Alongside: [manifest](external-mpcenc-no-ei-no-st.expected.json), [report](external-mpcenc-no-ei-no-st.report.json), [decode golden](external-mpcenc-no-ei-no-st.decode.json).
+- [`external-mpcenc-packets.mpc`](external-mpcenc-packets.mpc): Musepack; encoder: (musepack-tools 0.1~r495).
+  - No description yet.
+  - Alongside: [manifest](external-mpcenc-packets.expected.json), [report](external-mpcenc-packets.report.json), [decode golden](external-mpcenc-packets.decode.json).
+- [`external-mpcenc-pns.mpc`](external-mpcenc-pns.mpc): Musepack; encoder: (musepack-tools 0.1~r495).
+  - No description yet.
+  - Alongside: [manifest](external-mpcenc-pns.expected.json), [report](external-mpcenc-pns.report.json), [decode golden](external-mpcenc-pns.decode.json), [measurements](external-mpcenc-pns.measure.json).
+- [`external-mpcenc-radio-48k.mpc`](external-mpcenc-radio-48k.mpc): Musepack; encoder: (musepack-tools 0.1~r495).
+  - No description yet.
+  - Alongside: [manifest](external-mpcenc-radio-48k.expected.json), [report](external-mpcenc-radio-48k.report.json), [decode golden](external-mpcenc-radio-48k.decode.json).
+- [`external-mpcenc-replaygain.mpc`](external-mpcenc-replaygain.mpc): Musepack; encoder: (musepack-tools 0.1~r495).
+  - No description yet.
+  - Alongside: [manifest](external-mpcenc-replaygain.expected.json), [report](external-mpcenc-replaygain.report.json), [decode golden](external-mpcenc-replaygain.decode.json).
+- [`external-mpcenc-standard.mpc`](external-mpcenc-standard.mpc): Musepack; encoder: (musepack-tools 0.1~r495).
+  - No description yet.
+  - Alongside: [manifest](external-mpcenc-standard.expected.json), [report](external-mpcenc-standard.report.json), [decode golden](external-mpcenc-standard.decode.json), [measurements](external-mpcenc-standard.measure.json).
+- [`external-mpcenc-telephone-mono.mpc`](external-mpcenc-telephone-mono.mpc): Musepack; encoder: (musepack-tools 0.1~r495).
+  - No description yet.
+  - Alongside: [manifest](external-mpcenc-telephone-mono.expected.json), [report](external-mpcenc-telephone-mono.report.json), [decode golden](external-mpcenc-telephone-mono.decode.json), [measurements](external-mpcenc-telephone-mono.measure.json).
+- [`external-mpp-1.7.9c.mpc`](external-mpp-1.7.9c.mpc): Musepack; encoder: MP+ 1.7.9c (mppenc_1_7_9c.zip, Rarewares) under Wine.
+  - No description yet.
+  - Alongside: [manifest](external-mpp-1.7.9c.expected.json), [report](external-mpp-1.7.9c.report.json), [decode golden](external-mpp-1.7.9c.decode.json).
+- [`external-mppenc-0.90r.mpc`](external-mppenc-0.90r.mpc): Musepack; encoder: 0.90r (mppenc-windows-0.90s.zip, Rarewares) under Wine.
+  - No description yet.
+  - Alongside: [manifest](external-mppenc-0.90r.expected.json), [report](external-mppenc-0.90r.report.json), [decode golden](external-mppenc-0.90r.decode.json).
+- [`external-mppenc-1.04.mpc`](external-mppenc-1.04.mpc): Musepack; encoder: 1.04 (mppenc-windows-1.04.zip, Rarewares) under Wine.
+  - No description yet.
+  - Alongside: [manifest](external-mppenc-1.04.expected.json), [report](external-mppenc-1.04.report.json), [decode golden](external-mppenc-1.04.decode.json).
+- [`external-mppenc-1.06.mpc`](external-mppenc-1.06.mpc): Musepack; encoder: 1.06 (mppenc-windows-1.06.zip, Rarewares) under Wine.
+  - No description yet.
+  - Alongside: [manifest](external-mppenc-1.06.expected.json), [report](external-mppenc-1.06.report.json), [decode golden](external-mppenc-1.06.decode.json).
+- [`external-mppenc-1.06-alpha.mpc`](external-mppenc-1.06-alpha.mpc): Musepack; encoder: 1.06 alpha (mppenc-windows-1.05z3.zip, Rarewares) under Wine.
+  - No description yet.
+  - Alongside: [manifest](external-mppenc-1.06-alpha.expected.json), [report](external-mppenc-1.06-alpha.report.json), [decode golden](external-mppenc-1.06-alpha.decode.json).
+- [`external-mppenc-1.1.mpc`](external-mppenc-1.1.mpc): Musepack; encoder: 1.1 (mppenc-windows-1.1.zip, Rarewares) under Wine.
+  - No description yet.
+  - Alongside: [manifest](external-mppenc-1.1.expected.json), [report](external-mppenc-1.1.report.json), [decode golden](external-mppenc-1.1.decode.json).
+- [`external-mppenc-1.11a.mpc`](external-mppenc-1.11a.mpc): Musepack; encoder: 1.11a (mppenc-windows-1.11a.zip, Rarewares) under Wine.
+  - No description yet.
+  - Alongside: [manifest](external-mppenc-1.11a.expected.json), [report](external-mppenc-1.11a.report.json), [decode golden](external-mppenc-1.11a.decode.json).
+- [`external-mppenc-1.11b.mpc`](external-mppenc-1.11b.mpc): Musepack; encoder: 1.11b (mppenc-windows-1.11b.zip, Rarewares) under Wine.
+  - No description yet.
+  - Alongside: [manifest](external-mppenc-1.11b.expected.json), [report](external-mppenc-1.11b.report.json), [decode golden](external-mppenc-1.11b.decode.json).
+- [`external-mppenc-1.12.mpc`](external-mppenc-1.12.mpc): Musepack; encoder: 1.12 (mppenc-windows-1.12.zip, Rarewares) under Wine.
+  - No description yet.
+  - Alongside: [manifest](external-mppenc-1.12.expected.json), [report](external-mppenc-1.12.report.json), [decode golden](external-mppenc-1.12.decode.json).
+- [`external-mppenc-1.13g.mpc`](external-mppenc-1.13g.mpc): Musepack; encoder: 1.13g (mppenc-windows-1.13g.zip, Rarewares) under Wine.
+  - No description yet.
+  - Alongside: [manifest](external-mppenc-1.13g.expected.json), [report](external-mppenc-1.13g.report.json), [decode golden](external-mppenc-1.13g.decode.json).
+- [`external-mppenc-1.14.mpc`](external-mppenc-1.14.mpc): Musepack; encoder: 1.14 (mppenc-windows-1.14.zip, Rarewares) under Wine.
+  - No description yet.
+  - Alongside: [manifest](external-mppenc-1.14.expected.json), [report](external-mppenc-1.14.report.json), [decode golden](external-mppenc-1.14.decode.json).
+- [`external-mppenc-1.15r.mpc`](external-mppenc-1.15r.mpc): Musepack; encoder: 1.15r (mppenc-windows-1.15r.zip, Rarewares) under Wine.
+  - No description yet.
+  - Alongside: [manifest](external-mppenc-1.15r.expected.json), [report](external-mppenc-1.15r.report.json), [decode golden](external-mppenc-1.15r.decode.json).
+- [`external-mppenc-1.15u.mpc`](external-mppenc-1.15u.mpc): Musepack; encoder: 1.15u (mppenc-windows-1.15u.zip, Rarewares) under Wine.
+  - No description yet.
+  - Alongside: [manifest](external-mppenc-1.15u.expected.json), [report](external-mppenc-1.15u.report.json), [decode golden](external-mppenc-1.15u.decode.json).
+- [`external-mppenc-braindead-48k.mpc`](external-mppenc-braindead-48k.mpc): Musepack; encoder: mppenc 1.16 (musepack_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-mppenc-braindead-48k.expected.json), [report](external-mppenc-braindead-48k.report.json), [decode golden](external-mppenc-braindead-48k.decode.json).
+- [`external-mppenc-extra-frame.mpc`](external-mppenc-extra-frame.mpc): Musepack; encoder: mppenc 1.16 (musepack_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-mppenc-extra-frame.expected.json), [report](external-mppenc-extra-frame.report.json), [decode golden](external-mppenc-extra-frame.decode.json).
+- [`external-mppenc-pns.mpc`](external-mppenc-pns.mpc): Musepack; encoder: mppenc 1.16 (musepack_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-mppenc-pns.expected.json), [report](external-mppenc-pns.report.json), [decode golden](external-mppenc-pns.decode.json).
+- [`external-mppenc-standard.mpc`](external-mppenc-standard.mpc): Musepack; encoder: mppenc 1.16 (musepack_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-mppenc-standard.expected.json), [report](external-mppenc-standard.report.json), [decode golden](external-mppenc-standard.decode.json), [measurements](external-mppenc-standard.measure.json).
+- [`external-mppenc-telephone-mono.mpc`](external-mppenc-telephone-mono.mpc): Musepack; encoder: mppenc 1.16 (musepack_tool.py).
+  - No description yet.
+  - Alongside: [manifest](external-mppenc-telephone-mono.expected.json), [report](external-mppenc-telephone-mono.report.json), [decode golden](external-mppenc-telephone-mono.decode.json).
+- [`external-mppsv4-intensity-128.mpc`](external-mppsv4-intensity-128.mpc): Musepack; encoder: the SV4 encoder (mppsv4.zip, Rarewares) under Wine.
+  - No description yet.
+  - Alongside: [manifest](external-mppsv4-intensity-128.expected.json), [report](external-mppsv4-intensity-128.report.json), [decode golden](external-mppsv4-intensity-128.decode.json).
+- [`external-mppsv4-superframes.mpc`](external-mppsv4-superframes.mpc): Musepack; encoder: the SV4 encoder (mppsv4.zip, Rarewares) under Wine.
+  - No description yet.
+  - Alongside: [manifest](external-mppsv4-superframes.expected.json), [report](external-mppsv4-superframes.report.json), [decode golden](external-mppsv4-superframes.decode.json).
+- [`external-mppsv4-vbr.mpc`](external-mppsv4-vbr.mpc): Musepack; encoder: the SV4 encoder (mppsv4.zip, Rarewares) under Wine.
+  - No description yet.
+  - Alongside: [manifest](external-mppsv4-vbr.expected.json), [report](external-mppsv4-vbr.report.json), [decode golden](external-mppsv4-vbr.decode.json).
+- [`external-mppsv5-intensity-128.mpc`](external-mppsv5-intensity-128.mpc): Musepack; encoder: the SV5 encoder (mppsv5.zip, Rarewares) under Wine.
+  - No description yet.
+  - Alongside: [manifest](external-mppsv5-intensity-128.expected.json), [report](external-mppsv5-intensity-128.report.json), [decode golden](external-mppsv5-intensity-128.decode.json).
+- [`external-mppsv5-left-right-vbr.mpc`](external-mppsv5-left-right-vbr.mpc): Musepack; encoder: the SV5 encoder (mppsv5.zip, Rarewares) under Wine.
+  - No description yet.
+  - Alongside: [manifest](external-mppsv5-left-right-vbr.expected.json), [report](external-mppsv5-left-right-vbr.report.json), [decode golden](external-mppsv5-left-right-vbr.decode.json).
+- [`external-mppsv5-vbr.mpc`](external-mppsv5-vbr.mpc): Musepack; encoder: the SV5 encoder (mppsv5.zip, Rarewares) under Wine.
+  - No description yet.
+  - Alongside: [manifest](external-mppsv5-vbr.expected.json), [report](external-mppsv5-vbr.report.json), [decode golden](external-mppsv5-vbr.decode.json), [measurements](external-mppsv5-vbr.measure.json).
+
+## Derived from other files (2)
+
+- [`derived-mppsv5-left-right-vbr-as-sv6.mpc`](derived-mppsv5-left-right-vbr-as-sv6.mpc): Musepack; derived from another file.
+  - No description yet.
+  - Alongside: [manifest](derived-mppsv5-left-right-vbr-as-sv6.expected.json), [report](derived-mppsv5-left-right-vbr-as-sv6.report.json), [decode golden](derived-mppsv5-left-right-vbr-as-sv6.decode.json).
+- [`derived-mppsv5-vbr-as-sv6.mpc`](derived-mppsv5-vbr-as-sv6.mpc): Musepack; derived from another file.
+  - No description yet.
+  - Alongside: [manifest](derived-mppsv5-vbr-as-sv6.expected.json), [report](derived-mppsv5-vbr-as-sv6.report.json), [decode golden](derived-mppsv5-vbr-as-sv6.decode.json), [measurements](derived-mppsv5-vbr-as-sv6.measure.json).
+
+## Origin not recorded (62)
+
+- [`sv5-band-overrun.mpc`](sv5-band-overrun.mpc): Musepack; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sv5-band-overrun.expected.json), [report](sv5-band-overrun.report.json), [decode golden](sv5-band-overrun.decode.json).
+- [`sv5-seek-tag.mpc`](sv5-seek-tag.mpc): Musepack; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sv5-seek-tag.expected.json), [report](sv5-seek-tag.report.json), [decode golden](sv5-seek-tag.decode.json).
+- [`sv6-band-overrun.mpc`](sv6-band-overrun.mpc): Musepack; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sv6-band-overrun.expected.json), [report](sv6-band-overrun.report.json), [decode golden](sv6-band-overrun.decode.json).
+- [`sv6-constant-bitrate.mpc`](sv6-constant-bitrate.mpc): Musepack; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sv6-constant-bitrate.expected.json), [report](sv6-constant-bitrate.report.json), [decode golden](sv6-constant-bitrate.decode.json).
+- [`sv6-last-frame-samples-invalid.mpc`](sv6-last-frame-samples-invalid.mpc): Musepack; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sv6-last-frame-samples-invalid.expected.json), [report](sv6-last-frame-samples-invalid.report.json), [decode golden](sv6-last-frame-samples-invalid.decode.json).
+- [`sv6-padding-word.mpc`](sv6-padding-word.mpc): Musepack; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sv6-padding-word.expected.json), [report](sv6-padding-word.report.json), [decode golden](sv6-padding-word.decode.json).
+- [`sv6-seek-tag.mpc`](sv6-seek-tag.mpc): Musepack; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sv6-seek-tag.expected.json), [report](sv6-seek-tag.report.json), [decode golden](sv6-seek-tag.decode.json).
+- [`sv7-claim-buschmann.mpc`](sv7-claim-buschmann.mpc): Musepack; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sv7-claim-buschmann.expected.json), [report](sv7-claim-buschmann.report.json), [decode golden](sv7-claim-buschmann.decode.json).
+- [`sv7-claim-klemm.mpc`](sv7-claim-klemm.mpc): Musepack; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sv7-claim-klemm.expected.json), [report](sv7-claim-klemm.report.json), [decode golden](sv7-claim-klemm.decode.json).
+- [`sv7-claim-mppenc.mpc`](sv7-claim-mppenc.mpc): Musepack; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sv7-claim-mppenc.expected.json), [report](sv7-claim-mppenc.report.json), [decode golden](sv7-claim-mppenc.decode.json).
+- [`sv7-damaged-length.mpc`](sv7-damaged-length.mpc): Musepack; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sv7-damaged-length.expected.json), [report](sv7-damaged-length.report.json), [decode golden](sv7-damaged-length.decode.json).
+- [`sv7-data-after-tag.mpc`](sv7-data-after-tag.mpc): Musepack; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sv7-data-after-tag.expected.json), [report](sv7-data-after-tag.report.json), [decode golden](sv7-data-after-tag.decode.json).
+- [`sv7-encoder-above-116.mpc`](sv7-encoder-above-116.mpc): Musepack; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sv7-encoder-above-116.expected.json), [report](sv7-encoder-above-116.report.json), [decode golden](sv7-encoder-above-116.decode.json).
+- [`sv7-encoder-claim.mpc`](sv7-encoder-claim.mpc): Musepack; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sv7-encoder-claim.expected.json), [report](sv7-encoder-claim.report.json), [decode golden](sv7-encoder-claim.decode.json).
+- [`sv7-gapless-frame-missing-ape.mpc`](sv7-gapless-frame-missing-ape.mpc): Musepack; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sv7-gapless-frame-missing-ape.expected.json), [report](sv7-gapless-frame-missing-ape.report.json), [decode golden](sv7-gapless-frame-missing-ape.decode.json).
+- [`sv7-header-fields.mpc`](sv7-header-fields.mpc): Musepack; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sv7-header-fields.expected.json), [report](sv7-header-fields.report.json), [decode golden](sv7-header-fields.decode.json).
+- [`sv7-header-truncated.mpc`](sv7-header-truncated.mpc): Musepack; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sv7-header-truncated.expected.json), [report](sv7-header-truncated.report.json).
+- [`sv7-last-frame-samples-differ.mpc`](sv7-last-frame-samples-differ.mpc): Musepack; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sv7-last-frame-samples-differ.expected.json), [report](sv7-last-frame-samples-differ.report.json), [decode golden](sv7-last-frame-samples-differ.decode.json).
+- [`sv7-last-frame-samples-invalid.mpc`](sv7-last-frame-samples-invalid.mpc): Musepack; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sv7-last-frame-samples-invalid.expected.json), [report](sv7-last-frame-samples-invalid.report.json), [decode golden](sv7-last-frame-samples-invalid.decode.json).
+- [`sv7-no-frames.mpc`](sv7-no-frames.mpc): Musepack; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sv7-no-frames.expected.json), [report](sv7-no-frames.report.json), [decode golden](sv7-no-frames.decode.json).
+- [`sv7-resolution-invalid.mpc`](sv7-resolution-invalid.mpc): Musepack; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sv7-resolution-invalid.expected.json), [report](sv7-resolution-invalid.report.json), [decode golden](sv7-resolution-invalid.decode.json).
+- [`sv7-tag-inside.mpc`](sv7-tag-inside.mpc): Musepack; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sv7-tag-inside.expected.json), [report](sv7-tag-inside.report.json), [decode golden](sv7-tag-inside.decode.json).
+- [`sv7-tags.mpc`](sv7-tags.mpc): Musepack; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sv7-tags.expected.json), [report](sv7-tags.report.json), [decode golden](sv7-tags.decode.json).
+- [`sv7-trailing-data.mpc`](sv7-trailing-data.mpc): Musepack; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sv7-trailing-data.expected.json), [report](sv7-trailing-data.report.json), [decode golden](sv7-trailing-data.decode.json).
+- [`sv7-truncated.mpc`](sv7-truncated.mpc): Musepack; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sv7-truncated.expected.json), [report](sv7-truncated.report.json), [decode golden](sv7-truncated.decode.json).
+- [`sv7-version-unknown.mpc`](sv7-version-unknown.mpc): Musepack; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sv7-version-unknown.expected.json), [report](sv7-version-unknown.report.json), [decode golden](sv7-version-unknown.decode.json).
+- [`sv8-after-audio.mpc`](sv8-after-audio.mpc): Musepack; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sv8-after-audio.expected.json), [report](sv8-after-audio.report.json), [decode golden](sv8-after-audio.decode.json).
+- [`sv8-audio-before-header.mpc`](sv8-audio-before-header.mpc): Musepack; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sv8-audio-before-header.expected.json), [report](sv8-audio-before-header.report.json), [decode golden](sv8-audio-before-header.decode.json).
+- [`sv8-audio-packets-extra.mpc`](sv8-audio-packets-extra.mpc): Musepack; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sv8-audio-packets-extra.expected.json), [report](sv8-audio-packets-extra.report.json), [decode golden](sv8-audio-packets-extra.decode.json).
+- [`sv8-bad-crc.mpc`](sv8-bad-crc.mpc): Musepack; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sv8-bad-crc.expected.json), [report](sv8-bad-crc.report.json), [decode golden](sv8-bad-crc.decode.json).
+- [`sv8-channels-unsupported.mpc`](sv8-channels-unsupported.mpc): Musepack; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sv8-channels-unsupported.expected.json), [report](sv8-channels-unsupported.report.json), [decode golden](sv8-channels-unsupported.decode.json).
+- [`sv8-chapter-items-cut.mpc`](sv8-chapter-items-cut.mpc): Musepack; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sv8-chapter-items-cut.expected.json), [report](sv8-chapter-items-cut.report.json), [decode golden](sv8-chapter-items-cut.decode.json).
+- [`sv8-chapter-tag-cut.mpc`](sv8-chapter-tag-cut.mpc): Musepack; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sv8-chapter-tag-cut.expected.json), [report](sv8-chapter-tag-cut.report.json), [decode golden](sv8-chapter-tag-cut.decode.json).
+- [`sv8-chapter-truncated.mpc`](sv8-chapter-truncated.mpc): Musepack; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sv8-chapter-truncated.expected.json), [report](sv8-chapter-truncated.report.json), [decode golden](sv8-chapter-truncated.decode.json).
+- [`sv8-data-after-end.mpc`](sv8-data-after-end.mpc): Musepack; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sv8-data-after-end.expected.json), [report](sv8-data-after-end.report.json), [decode golden](sv8-data-after-end.decode.json).
+- [`sv8-end-size.mpc`](sv8-end-size.mpc): Musepack; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sv8-end-size.expected.json), [report](sv8-end-size.report.json), [decode golden](sv8-end-size.decode.json).
+- [`sv8-header-crc-zero.mpc`](sv8-header-crc-zero.mpc): Musepack; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sv8-header-crc-zero.expected.json), [report](sv8-header-crc-zero.report.json), [decode golden](sv8-header-crc-zero.decode.json).
+- [`sv8-header-cut-after-crc.mpc`](sv8-header-cut-after-crc.mpc): Musepack; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sv8-header-cut-after-crc.expected.json), [report](sv8-header-cut-after-crc.report.json), [decode golden](sv8-header-cut-after-crc.decode.json).
+- [`sv8-header-cut-before-coding.mpc`](sv8-header-cut-before-coding.mpc): Musepack; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sv8-header-cut-before-coding.expected.json), [report](sv8-header-cut-before-coding.report.json), [decode golden](sv8-header-cut-before-coding.decode.json).
+- [`sv8-header-missing.mpc`](sv8-header-missing.mpc): Musepack; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sv8-header-missing.expected.json), [report](sv8-header-missing.report.json), [decode golden](sv8-header-missing.decode.json).
+- [`sv8-invalid-key.mpc`](sv8-invalid-key.mpc): Musepack; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sv8-invalid-key.expected.json), [report](sv8-invalid-key.report.json), [decode golden](sv8-invalid-key.decode.json).
+- [`sv8-invalid-key-in-run.mpc`](sv8-invalid-key-in-run.mpc): Musepack; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sv8-invalid-key-in-run.expected.json), [report](sv8-invalid-key-in-run.report.json), [decode golden](sv8-invalid-key-in-run.decode.json).
+- [`sv8-many-unknown-first.mpc`](sv8-many-unknown-first.mpc): Musepack; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sv8-many-unknown-first.expected.json), [report](sv8-many-unknown-first.report.json), [decode golden](sv8-many-unknown-first.decode.json).
+- [`sv8-max-band-32.mpc`](sv8-max-band-32.mpc): Musepack; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sv8-max-band-32.expected.json), [report](sv8-max-band-32.report.json), [decode golden](sv8-max-band-32.decode.json).
+- [`sv8-no-end.mpc`](sv8-no-end.mpc): Musepack; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sv8-no-end.expected.json), [report](sv8-no-end.report.json), [decode golden](sv8-no-end.decode.json).
+- [`sv8-no-replaygain.mpc`](sv8-no-replaygain.mpc): Musepack; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sv8-no-replaygain.expected.json), [report](sv8-no-replaygain.report.json), [decode golden](sv8-no-replaygain.decode.json).
+- [`sv8-packet-damaged.mpc`](sv8-packet-damaged.mpc): Musepack; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sv8-packet-damaged.expected.json), [report](sv8-packet-damaged.report.json), [decode golden](sv8-packet-damaged.decode.json), [measurements](sv8-packet-damaged.measure.json).
+- [`sv8-packet-size-invalid.mpc`](sv8-packet-size-invalid.mpc): Musepack; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sv8-packet-size-invalid.expected.json), [report](sv8-packet-size-invalid.report.json), [decode golden](sv8-packet-size-invalid.decode.json).
+- [`sv8-rate-reserved.mpc`](sv8-rate-reserved.mpc): Musepack; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sv8-rate-reserved.expected.json), [report](sv8-rate-reserved.report.json), [decode golden](sv8-rate-reserved.decode.json).
+- [`sv8-replaygain-truncated.mpc`](sv8-replaygain-truncated.mpc): Musepack; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sv8-replaygain-truncated.expected.json), [report](sv8-replaygain-truncated.report.json), [decode golden](sv8-replaygain-truncated.decode.json).
+- [`sv8-replaygain-version.mpc`](sv8-replaygain-version.mpc): Musepack; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sv8-replaygain-version.expected.json), [report](sv8-replaygain-version.report.json), [decode golden](sv8-replaygain-version.decode.json).
+- [`sv8-sample-count-huge.mpc`](sv8-sample-count-huge.mpc): Musepack; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sv8-sample-count-huge.expected.json), [report](sv8-sample-count-huge.report.json), [decode golden](sv8-sample-count-huge.decode.json).
+- [`sv8-sample-count-large.mpc`](sv8-sample-count-large.mpc): Musepack; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sv8-sample-count-large.expected.json), [report](sv8-sample-count-large.report.json), [decode golden](sv8-sample-count-large.decode.json).
+- [`sv8-sample-count-unknown.mpc`](sv8-sample-count-unknown.mpc): Musepack; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sv8-sample-count-unknown.expected.json), [report](sv8-sample-count-unknown.report.json), [decode golden](sv8-sample-count-unknown.decode.json).
+- [`sv8-samples-beyond-packets.mpc`](sv8-samples-beyond-packets.mpc): Musepack; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sv8-samples-beyond-packets.expected.json), [report](sv8-samples-beyond-packets.report.json), [decode golden](sv8-samples-beyond-packets.decode.json).
+- [`sv8-seek-mismatch.mpc`](sv8-seek-mismatch.mpc): Musepack; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sv8-seek-mismatch.expected.json), [report](sv8-seek-mismatch.report.json), [decode golden](sv8-seek-mismatch.decode.json).
+- [`sv8-seek-table-short.mpc`](sv8-seek-table-short.mpc): Musepack; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sv8-seek-table-short.expected.json), [report](sv8-seek-table-short.report.json), [decode golden](sv8-seek-table-short.decode.json).
+- [`sv8-seek-table-truncated.mpc`](sv8-seek-table-truncated.mpc): Musepack; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sv8-seek-table-truncated.expected.json), [report](sv8-seek-table-truncated.report.json), [decode golden](sv8-seek-table-truncated.decode.json).
+- [`sv8-tag-inside.mpc`](sv8-tag-inside.mpc): Musepack; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sv8-tag-inside.expected.json), [report](sv8-tag-inside.report.json), [decode golden](sv8-tag-inside.decode.json).
+- [`sv8-tags.mpc`](sv8-tags.mpc): Musepack; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sv8-tags.expected.json), [report](sv8-tags.report.json), [decode golden](sv8-tags.decode.json).
+- [`sv8-truncated.mpc`](sv8-truncated.mpc): Musepack; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sv8-truncated.expected.json), [report](sv8-truncated.report.json), [decode golden](sv8-truncated.decode.json).
+- [`sv8-unknown-key.mpc`](sv8-unknown-key.mpc): Musepack; origin not recorded.
+  - No description yet.
+  - Alongside: [manifest](sv8-unknown-key.expected.json), [report](sv8-unknown-key.report.json), [decode golden](sv8-unknown-key.decode.json).
+
+## Other files
+
+JSON files that belong to no fixture of this folder:
+
+- [`golden-changes.json`](golden-changes.json)
+- [`sv7-encoders.json`](sv7-encoders.json)
