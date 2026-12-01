@@ -122,7 +122,7 @@ internal sealed class MappingModel
 
 internal sealed class SetupModel
 {
-    private const long EntryBudget = 1L << 22;
+    private const long EntryBudget = 1L << 23;
 
     // The entries a setup header may state per byte it takes (and 4,096 besides): an ordered codebook states millions of entries in a few bytes, which libvorbis accepts and which
     // would cost the analyzer more than the file's size allows (docs/design/lossy-decoders.md, "As built: Vorbis").
@@ -148,7 +148,7 @@ internal sealed class SetupModel
     public int ModeBits => Codebook.ILog(ModeIsLong.Length - 1);
 
     // Reads the setup header packet (type 5, "vorbis", and the bits) for a stream of that many channels, or returns null where libvorbis refuses it. A
-    // setup of more than 4 Mi codebook entries in all is refused too, to bound the memory a stream can ask for (libvorbis accepts up to 8 Mi in each of 256 books).
+    // setup of more than 8 Mi codebook entries in all is refused too, to bound the memory a stream can ask for (libvorbis accepts up to 8 Mi in each of 256 books).
     // The parser hands the model to its decoder through DecodeSetup.Shared, so that the header is read once per stream. The decoder reads only what BuildTables leaves
     // alone (lengths, entries, lookups): the parser's walk is the one that builds a codebook's tables, on the same thread.
     public static SetupModel? Read(ReadOnlySpan<byte> packet, int channels, CancellationToken cancellationToken) => Read(packet, channels, cancellationToken, out _);
