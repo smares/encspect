@@ -989,7 +989,7 @@ def reservoir_iso_buffer():
         "MPEG-1 Layer III stereo at 48000 Hz, where a frame at 320 kbps, the highest bitrate, is 960 bytes long: the "
         "decoder buffer ISO/IEC 11172-3 sets. Frames at 256 kbps (768 bytes) may reach back 192 bytes; the second "
         "frame does, the third reaches back 250, and a 320 kbps frame reaches back 10 where ISO allows none. Encspect's "
-        "LAME test files show such frames in VBR and ABR streams of releases from 3.20 to 4.0, and decoders accept them.",
+        "LAME test files show such frames, in CBR streams too, in releases from 3.20 to 4.0, and decoders accept them.",
     )
     specs = [(256, 100, 0), (256, 300, 192), (256, 300, 250), (320, 100, 10), (256, 100, 0)]
     frames = [Layer3Frame(bitrate=bitrate, rate=48000, mode="Joint stereo", main_data_begin=begin,
