@@ -16,6 +16,14 @@ public class Mp4SyncSampleTests
         return [.. seen];
     }
 
+    private static int?[] Rolls(byte[] file)
+    {
+        var seen = new List<int?>();
+        var codec = new ActionCodec("aac", context => seen.AddRange(context.Packets!.Select(p => p.RollDistance)));
+        new Analyzer(DefaultParsers.Tags, [new Mp4Parser()], [codec]).Analyze("rolls.mp4", new MemoryStream(file));
+        return [.. seen];
+    }
+
     private static byte[] Read(string folder, string name) => File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, folder, name));
 
     [Fact]
@@ -63,5 +71,14 @@ public class Mp4SyncSampleTests
         Assert.True(marked.AsCut().IsSyncSample);
         Assert.True(marked.AsChecksumFailed().IsSyncSample);
         Assert.Null(marked.Slice(0, 2).IsSyncSample);
+    }
+
+    // The audio pre-roll group (sgpd and sbgp of type prol) gives a sample its roll distance, 0 where it lies in none of the runs; a track without the group states nothing.
+    [Fact]
+    public void ThePreRollGroupOfTheSampleTableGivesTheRollDistances()
+    {
+        Assert.Equal<int?>([-1, 0, -2, 0], Rolls(Read("mp4", "usac-roll-distance.m4a")));
+        Assert.Equal<int?>([-1, 0, -1, 0], Rolls(Read("mp4", "usac-roll-distance-differs.m4a")));
+        Assert.All(Rolls(Read("mp4", "xhe-aac-config.m4a")), r => Assert.Null(r));
     }
 }

@@ -115,10 +115,6 @@ internal sealed class BlockLog
         if (result.Ok)
         {
             position = Store.AddSkeleton(data, start, result.End, reader.Cuts);
-            if (!ReferenceEquals(reader.Setup, setup))
-            {
-                Store.SetSetup(position, reader.Setup);
-            }
         }
         else if (!report)
         {
@@ -139,6 +135,11 @@ internal sealed class BlockLog
             findings.Add(Severity.Warning, error.Code, node, count => count == 1
                 ? $"The {element} at 0x{offset:X} {message}{rest}."
                 : $"{count} {unitName}s are not read to their end; in the first, the {element} at 0x{offset:X} {message}.");
+        }
+
+        if (!ReferenceEquals(reader.Setup, setup) && position >= 0)
+        {
+            Store.SetSetup(position, reader.Setup);
         }
 
         foreach (SoftFinding soft in report ? reader.SoftFindings : [])
