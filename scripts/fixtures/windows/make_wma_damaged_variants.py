@@ -41,6 +41,52 @@ def cut_lossless(raw):
     return raw[:start + 6000]
 
 
+def packets(raw):
+    return asf_model.parse(raw)["packets"]
+
+
+def lose_packet(raw, index):
+    """The packet of the media object index removed: the later objects keep their numbers, so the objects' numbers (and a Professional
+    or Lossless stream's sequence numbers) skip one."""
+    start, size = packets(raw)[index][:2]
+    return raw[:start] + raw[start + size:]
+
+
+def shorten_object(raw, index, count):
+    """The last count bytes of the media object's payload become padding: the packet keeps its size, the object arrives short and the
+    next object's first payload cuts it off (the Source Reader and the decoder get it flagged incomplete). A padding length of one byte
+    becomes two (one byte of the packet's own padding makes room)."""
+    start, size = packets(raw)[index][:2]
+    out = bytearray(raw)
+    assert out[start] == 0x82 and out[start + 3] & 0x67 == 0
+    width = (0, 1, 2, 4)[(out[start + 3] >> 3) & 3]
+    assert width in (1, 2)
+    padding = int.from_bytes(out[start + 5:start + 5 + width], "little")
+    if width == 1:
+        assert padding >= 1
+        out[start + 3] = (out[start + 3] & ~0x18) | 0x10
+        end = start + size - 1
+        del out[end]
+        out[start + 5:start + 6] = (padding - 1 + count).to_bytes(2, "little")
+    else:
+        out[start + 5:start + 7] = (padding + count).to_bytes(2, "little")
+    return bytes(out)
+
+
+def overwrite(raw, index, offset, count, value=0xFF):
+    start = objects(raw)[index][4][0][0]
+    out = bytearray(raw)
+    out[start + offset:start + offset + count] = bytes([value]) * count
+    return bytes(out)
+
+
+def set_sequence(raw, index, delta):
+    start = objects(raw)[index][4][0][0]
+    out = bytearray(raw)
+    out[start] = (out[start] & 0x0F) | (((out[start] >> 4) + delta) & 15) << 4
+    return bytes(out)
+
+
 def damage_standard(raw):
     start = objects(raw)[4][4][0][0]
     out = bytearray(raw)
@@ -67,6 +113,27 @@ VARIANTS = [
 ]
 
 
+PRO = "external-windows-wma10pro-cbr-stereo-44k-128.wma"
+
+# Exploration set for Microsoft's decoder: every kind at two objects of each base ("probes", not committed as fixtures).
+PROBE_BASES = {"std": (STANDARD, 9), "pro": (PRO, 10), "lossless": (LOSSLESS, 15)}
+
+
+def probes():
+    out = []
+    for key, (source, count) in PROBE_BASES.items():
+        for j in (2, count - 3):
+            out.append((f"probe-{key}-lost-{j}", source, lambda raw, j=j: lose_packet(raw, j)))
+            out.append((f"probe-{key}-lost2-{j}", source, lambda raw, j=j: lose_packet(lose_packet(raw, j), j)))
+            for n in (1000, 3000):
+                out.append((f"probe-{key}-short-{j}-{n}", source, lambda raw, j=j, n=n: shorten_object(raw, j, n)))
+            for b, n in ((20, 4), (1000, 300), (3000, 40)):
+                out.append((f"probe-{key}-corrupt-{j}-{b}", source, lambda raw, j=j, b=b, n=n: overwrite(raw, j, b, n)))
+            if key != "std":
+                out.append((f"probe-{key}-seq-{j}", source, lambda raw, j=j: set_sequence(raw, j, 5)))
+    return out
+
+
 def provenance(name, source, description, data, source_provenance):
     return {
         "description": description + " Not an encoder's output and never decoded by Windows.",
@@ -84,9 +151,17 @@ def provenance(name, source, description, data, source_provenance):
 
 
 def main():
-    if len(sys.argv) != 2:
+    if len(sys.argv) not in (2, 4):
         print(__doc__)
         return 2
+    if sys.argv[1] == "--probes":
+        folder = pathlib.Path(sys.argv[2])
+        target = pathlib.Path(sys.argv[3])
+        target.mkdir(parents=True, exist_ok=True)
+        for name, source, build in probes():
+            (target / (name + ".asf")).write_bytes(build((folder / source).read_bytes()))
+        print(len(probes()), "probes")
+        return 0
     folder = pathlib.Path(sys.argv[1])
     for name, source, build, description in VARIANTS:
         data = build((folder / source).read_bytes())
