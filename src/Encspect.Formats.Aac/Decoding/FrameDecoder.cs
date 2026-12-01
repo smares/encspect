@@ -52,7 +52,7 @@ internal sealed class FrameDecoder : IFrameDecoder
     // reset of an eight-short block 1; long-term prediction the prediction, the window and the forward transform for each output sample of a channel that uses it, and the history
     // 1 for each output sample of every block of the stream (docs/design/aac-main-ltp-er.md, "Cost and memory", measured with DecoderWorkTests).
     private const int PredictionUnits = 10;
-    private const int LtpUnits = 26;
+    private const int LtpUnits = 34;
     private const int LtpHistoryUnits = 1;
 
     private readonly DecodeContext _context;
@@ -625,7 +625,7 @@ internal sealed class FrameDecoder : IFrameDecoder
 
             units += (long)DequantizeUnits * coded;
             units += (long)(isShort ? ShortTransformUnits : LongTransformUnits) * _lines;
-            if (_isEld)
+            if (_isEld || _isLowDelay)
             {
                 units += (long)EldWindowUnits * _lines;
             }
