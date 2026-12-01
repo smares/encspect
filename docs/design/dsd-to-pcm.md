@@ -1,6 +1,6 @@
 # DSD to PCM: a conversion for the measurements
 
-Status: draft for the lead's decisions, 2026-12-01, revised after an independent review the same day (two blocking findings, fourteen others, all taken in). Nothing of it is built. The item "DSD to PCM" of the [plan](../plan.md) (item 9, "Decoding limits that need no new source"), designed first as [wavpack.md](../formats/wavpack.md#not-covered) asks. Claims about the code were checked at 58d983d05 (main).
+Status: decisions 1 to 7 approved by the project lead on 2026-12-01 as recommended, after an independent review the same day (two blocking findings, fourteen others, all taken in); decision 8 awaits the lead. Nothing of it is built. The item "DSD to PCM" of the [plan](../plan.md) (item 9, "Decoding limits that need no new source"), designed first as [wavpack.md](../formats/wavpack.md#not-covered) asks. Claims about the code were checked at 58d983d05 (main).
 
 - **Users:** WavPack DSD now; the DSF and DSDIFF parsers later ([planned.md](../formats/planned.md#5-dsf-and-dsdiff), item 5, with DST-compressed DSDIFF named and measured); HXLC's DSD mode (its plan item 19, in a change not yet on main).
 - **What it is for:** the measurements of [spectral-analysis.md](spectral-analysis.md) read PCM; today a DSD stream gets "not measured: the stream decodes to DSD". This conversion gives them PCM. It is never playback or an export.
