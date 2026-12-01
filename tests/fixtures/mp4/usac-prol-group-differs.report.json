@@ -3323,7 +3323,7 @@
       {
         "severity": "Warning",
         "code": "aac.usac-preroll-group-differs",
-        "message": "The access unit at 0x2D0 is dependent (usacIndependencyFlag 0) and its sample is in the audio pre-roll group of roll distance 1.",
+        "message": "The access unit at 0x2D0 is dependent (usacIndependencyFlag 0) and its sample is in the audio pre-roll group of roll distance 1, which holds samples a decoder can start at.",
         "offset": 720,
         "length": 3,
         "path": [
