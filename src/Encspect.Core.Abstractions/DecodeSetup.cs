@@ -29,6 +29,9 @@ public sealed record DecodeSetup
     // How the samples of a PCM data chunk are laid out (WAV, Wave64, AIFF), for the decoder "pcm"; null for every other coding.
     public PcmCoding? Pcm { get; init; }
 
+    // How the blocks of an ADPCM or GSM 6.10 data chunk are laid out (WAV, AIFF-C), for the decoders "adpcm" and "gsm610"; null for every other coding.
+    public BlockCoding? Block { get; init; }
+
     // True where the stream decodes to DSD, for which the decoder declares no PCM output; the measurements then say so, also when the
     // decoding stopped before the first block.
     public bool IsDsd { get; init; }

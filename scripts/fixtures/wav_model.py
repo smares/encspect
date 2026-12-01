@@ -16,6 +16,7 @@ import math
 import struct
 import uuid
 
+import adpcm_model
 import pcm_model
 
 SPEAKERS = [
@@ -220,6 +221,7 @@ def parse_fmt(data, chunk, big):
     fmt["coding"] = fmt["tag"]
     if length >= 18:
         fmt["cb"] = u16(data, at + 16, big)
+        fmt["extra"] = data[at + 18:at + 18 + min(fmt["cb"], max(0, length - 18))]
         if fmt["tag"] == 0xFFFE and fmt["cb"] >= 22 and length >= 40:
             fmt["valid"] = u16(data, at + 18, big)
             fmt["mask"] = u32(data, at + 20, big)
@@ -487,6 +489,7 @@ def manifest(data, extra_codec=None, base=0, carried=None):
         samples = riff.get("fact", 0)
         bits = None
         codec = extra_codec
+        pcm = block_decoding(riff, fmt, chunk, data, base, wavl_bytes, silent)
     duration = samples / fmt["rate"]
     result["stream"] = {
         "codec": codec,
@@ -522,6 +525,30 @@ def pcm_decoding(riff, fmt, chunk, data, base, wavl_bytes, silent):
         return None
     start = base + chunk["offset"] + (24 if riff["magic"] == "Wave64" else 8)
     return pcm_model.decode(kind, width, channels, riff["big"], data[start:start + chunk["length"]])
+
+
+def block_decoding(riff, fmt, chunk, data, base, wavl_bytes, silent):
+    """What the decoders "adpcm" and "gsm610" output for the first data chunk (adpcm_model.decode), or None where no session is started: another coding, RIFX, samples
+    spread over a wavl list, the extensible format, a width other than 4 bits for ADPCM, no extra fields or a block alignment that is not a whole number of the coding's groups."""
+    tag, channels, align, bits = fmt["tag"], fmt["channels"], fmt["align"], fmt["bits"]
+    extra = fmt.get("extra")
+    if chunk.get("in_wavl") or wavl_bytes or silent or riff["big"] or extra is None or len(extra) < 2 or fmt["coding"] != tag:
+        return None
+    coefficients = ()
+    if tag == 2 and bits == 4 and channels in (1, 2) and align >= 7 * channels and len(extra) >= 4:
+        listed = struct.unpack_from("<H", extra, 2)[0]
+        coefficients = [struct.unpack_from("<hh", extra, 4 + 4 * i) for i in range(min(listed, 256, (len(extra) - 4) // 4))]
+        if not coefficients:
+            return None
+        kind = "ms"
+    elif tag == 0x11 and bits == 4 and 1 <= channels <= 255 and align > 4 * channels and (align - 4 * channels) % (4 * channels) == 0:
+        kind = "ima-wav"
+    elif tag == 0x31 and channels == 1 and align == 65:
+        kind = "gsm-wav49"
+    else:
+        return None
+    start = base + chunk["offset"] + (24 if riff["magic"] == "Wave64" else 8)
+    return adpcm_model.decode(kind, channels, align, data[start:start + chunk["length"]], coefficients)
 
 
 def tree(chunks):

@@ -59,6 +59,7 @@ internal static class FormatChunk
         uint? mask = null;
         Guid? sub = null;
         Node? data = null;
+        BlockExtra? block = null;
         if (f.Remaining >= 2)
         {
             long cbAt = f.Position;
@@ -113,7 +114,7 @@ internal static class FormatChunk
             }
             else if (extra > 0)
             {
-                data = ReadExtra(f, tag, extra);
+                data = ReadExtra(f, tag, extra, out block);
             }
 
             if (f.Position < extraEnd)
@@ -132,38 +133,50 @@ internal static class FormatChunk
             f.Bytes("Extra Data", f.Remaining, Explain.ExtraData);
         }
 
-        return new WaveFormat(tag, channels, rate, average, align, bits, extra, (int)length) { ValidBits = valid, ChannelMask = mask, SubFormat = sub, CodecData = data };
+        return new WaveFormat(tag, channels, rate, average, align, bits, extra, (int)length) { ValidBits = valid, ChannelMask = mask, SubFormat = sub, CodecData = data, Block = block };
     }
 
     // The figures after cbSize that the specifications give for a format tag (RIFFNEW.pdf, the WAVE type of each; mmreg.h for MPEGLAYER3WAVEFORMAT).
-    private static Node? ReadExtra(Fields f, int tag, int extra)
+    private static Node? ReadExtra(Fields f, int tag, int extra, out BlockExtra? block)
     {
+        block = null;
         long start = f.Position;
         long end = start + extra;
         switch (tag)
         {
             case FormatTags.MicrosoftAdpcm when extra >= 4:
-                f.Word("Samples Per Block", Explain.SamplesPerBlock, "samples", Topics.WaveCompressed);
+                int perBlock = f.Word("Samples Per Block", Explain.SamplesPerBlock, "samples", Topics.WaveCompressed);
                 int count = f.Word("Coefficient Sets", Explain.CoefficientSets, "sets", Topics.WaveCompressed);
+                var pairs = new List<(int, int)>();
                 long setsLength = Math.Min((long)count * 4, end - f.Position);
                 Node sets = f.Node.Add(new Node("Coefficients", f.Position, setsLength, NodeValue.Integer(count, "sets", "set")) { Description = Explain.Coefficients, Topic = Topics.WaveCompressed });
                 for (int i = 0; i < setsLength / 4; i++)
                 {
                     if (i >= 64)
                     {
-                        f.Reader.Skip(4);
+                        if (i < BlockCoding.MaxCoefficientPairs)
+                        {
+                            pairs.Add((unchecked((short)f.ReadWord()), unchecked((short)f.ReadWord())));
+                        }
+                        else
+                        {
+                            f.Reader.Skip(4);
+                        }
+
                         continue;
                     }
 
                     long at = f.Position;
                     short first = unchecked((short)f.ReadWord());
                     short second = unchecked((short)f.ReadWord());
+                    pairs.Add((first, second));
                     sets.Add($"Coefficient Set {i}", at, 4, $"{first}, {second}", Explain.CoefficientSet, Topics.WaveCompressed);
                 }
 
+                block = new BlockExtra(perBlock, pairs, count);
                 return null;
             case FormatTags.ImaAdpcm or FormatTags.Gsm610 when extra >= 2:
-                f.Word("Samples Per Block", Explain.SamplesPerBlock, "samples", Topics.WaveCompressed);
+                block = new BlockExtra(f.Word("Samples Per Block", Explain.SamplesPerBlock, "samples", Topics.WaveCompressed), [], 0);
                 return null;
             case FormatTags.Mpeg when extra >= 22:
                 f.Word("Layer", Explain.MpegLayer, v => NodeValue.Text(MpegLayers(v)), Topics.WaveCompressed);

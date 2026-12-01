@@ -3,6 +3,9 @@ using Encspect.Core;
 namespace Encspect.Formats.Wav;
 
 // The WAVEFORMATEX of the fmt chunk as far as it was read, and what the stream's figures are taken from.
+// What the format chunk's extra fields give a block decoder; ListedPairs is the count the chunk states, of which Pairs holds those it has bytes for.
+internal sealed record BlockExtra(int SamplesPerBlock, IReadOnlyList<(int First, int Second)> Pairs, int ListedPairs);
+
 internal sealed record WaveFormat(int Tag, int Channels, long SampleRate, long BytesPerSecond, int BlockAlign, int Bits, int ExtraSize, int FormatSize)
 {
     // WAVEFORMATEXTENSIBLE's valid bits per sample (or samples per block for some compressed codings), channel mask and sub-format.
@@ -11,6 +14,10 @@ internal sealed record WaveFormat(int Tag, int Channels, long SampleRate, long B
     public uint? ChannelMask { get; init; }
 
     public Guid? SubFormat { get; init; }
+
+    // The wSamplesPerBlock of Microsoft ADPCM, IMA ADPCM and GSM 6.10 and Microsoft ADPCM's coefficient pairs (all it lists, up to BlockCoding.MaxCoefficientPairs), where the
+    // format chunk holds them.
+    public BlockExtra? Block { get; init; }
 
     // The codec-specific bytes after the structure, where the format has any, and the node that holds them.
     public Node? CodecData { get; init; }

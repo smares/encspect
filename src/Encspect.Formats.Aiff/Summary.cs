@@ -191,7 +191,7 @@ internal static class Summary
         }
 
         node.Add(statistics);
-        StreamVerification? verification = DecodePcm(s, common, type, frames, frameBytes, layout);
+        StreamVerification? verification = DecodePcm(s, common, type, frames, frameBytes, layout) ?? DecodeBlocks(s, common, type);
         context.AddStream(new StreamInfo
         {
             Nodes = [node],
@@ -257,6 +257,54 @@ internal static class Summary
             {
                 PcmFeed.Run(session, s.Reader.Slice(start, available), start, frames, frameBytes.Value, sound.Node);
             }
+        }
+
+        return session.Finish([]);
+    }
+
+    // The packed codings that have a decoder: "ima4", packets of 34 bytes for each channel that hold 64 samples (QuickTime File Format, IMA 4:1), and "GSM ", frames of 33 bytes that
+    // hold 160 samples, of one channel. Every whole packet or frame of the sound data is decoded, whatever the Common Chunk's count says: for "GSM " no source read says what that
+    // counts, so the decoder reads the data as far as it goes.
+    private static StreamVerification? DecodeBlocks(State s, CommonChunk common, AifcType? type)
+    {
+        if (type is null || s.Sound is not { } sound || common.Channels < 1)
+        {
+            return null;
+        }
+
+        int channels = common.Channels;
+        int rate = common.IsRateValid ? (int)Math.Min(Math.Round(common.SampleRate), int.MaxValue) : 0;
+        BlockCoding? coding = type.Id switch
+        {
+            "ima4" => new BlockCoding { Kind = BlockKind.ImaQuickTime, Channels = channels, SampleRate = rate, BlockBytes = 34 * channels, SamplesPerBlock = 64 },
+            "GSM " when channels == 1 => new BlockCoding { Kind = BlockKind.Gsm610, Channels = 1, SampleRate = rate, BlockBytes = 33, SamplesPerBlock = 160 },
+            _ => null,
+        };
+        if (coding is null)
+        {
+            return null;
+        }
+
+        long start = sound.Start + 8 + sound.Offset;
+        long available = Math.Min(sound.Length - 8 - sound.Offset, s.Reader.End - start);
+        if (available < coding.BlockBytes)
+        {
+            return null;
+        }
+
+        available -= available % coding.BlockBytes;
+        IDecodeSession session = s.Context.StartDecoding(coding.CodecId, new DecodeSetup
+        {
+            Stream = sound.Node,
+            Channels = channels,
+            BitsPerSample = 16,
+            Samples = coding.SamplesIn(available),
+            Block = coding,
+            IsLossy = true,
+        });
+        if (session.IsDecoding)
+        {
+            BlockFeed.Run(session, s.Reader.Slice(start, available), start, available, coding, sound.Node);
         }
 
         return session.Finish([]);
