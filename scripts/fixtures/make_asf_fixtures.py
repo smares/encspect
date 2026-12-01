@@ -584,6 +584,38 @@ damaged_fixture("derived-windows-wma92-stereo-44k-128-damaged",
 damaged_fixture("derived-windows-wma92lossless-stereo-44k-16-damaged",
                 [finding("wma.packet-sequence", "do not follow the packet before"), finding("wma.frame-invalid", "tile header lays out subframes")],
                 "a sequence number is changed on purpose.")
+damaged_fixture("derived-windows-wma92-stereo-44k-128-object-lost",
+                [finding("asf.object-missing", "skips ahead"), finding("wma.reservoir-at-end", "bits after its last frame"), finding("wma.frame-filler", "followed by bits that are not zero")],
+                "a media object is missing from the file.")
+damaged_fixture("derived-windows-wma92-stereo-44k-128-object-short",
+                [finding("wma.reservoir-at-end", "bits after its last frame"), finding("asf.object-incomplete", "handed to the codec's parser"), finding("wma.frame-stuffing", "followed by zero bits"),
+                 finding("wma.superframe-short", "fewer bytes than the block alignment"), finding("wma.frame-filler", "followed by bits that are not zero")],
+                "a media object arrives short.")
+damaged_fixture("derived-windows-wma92-stereo-44k-128-header-damaged",
+                [finding("wma.reservoir-at-end", "bits after its last frame"), finding("wma.frame-invalid", "coefficients run past the end"), finding("wma.frame-filler", "followed by bits that are not zero")],
+                "bytes of a media object are overwritten on purpose.")
+damaged_fixture("derived-windows-wma10pro-stereo-44k-128-object-lost",
+                [finding("asf.object-missing", "skips ahead"), finding("wma.packet-sequence", "does not follow the packet before")],
+                "a media object is missing from the file.")
+damaged_fixture("derived-windows-wma10pro-stereo-44k-128-object-short",
+                [finding("asf.object-incomplete", "handed to the codec's parser"), finding("wma.packet-short", "fewer bytes than the block alignment")],
+                "a media object arrives short.")
+damaged_fixture("derived-windows-wma10pro-stereo-44k-128-sequence-changed",
+                [finding("wma.packet-sequence", "do not follow the packet before")],
+                "a sequence number is changed on purpose.")
+damaged_fixture("derived-windows-wma10pro-stereo-44k-128-header-damaged",
+                [finding("wma.frame-invalid", "length prefix is not where its data ends")],
+                "bytes of a media object are overwritten on purpose.")
+damaged_fixture("derived-windows-wma92lossless-stereo-44k-16-object-lost",
+                [finding("asf.object-missing", "skips ahead"), finding("asf.index-offset", "point past the data packets"), finding("wma.packet-sequence", "does not follow the packet before"),
+                 finding("wma.frame-invalid", "needs more bits than it has")],
+                "a media object is missing from the file.")
+damaged_fixture("derived-windows-wma92lossless-stereo-44k-16-object-short",
+                [finding("asf.object-incomplete", "handed to the codec's parser"), finding("wma.packet-short", "fewer bytes than the block alignment"), finding("wma.frame-invalid", "needs more bits than it has")],
+                "a media object arrives short.")
+damaged_fixture("derived-windows-wma92lossless-stereo-44k-16-frame-damaged",
+                [finding("wma.frame-invalid", "tile header lays out subframes")],
+                "bytes of a media object are overwritten on purpose.")
 
 
 for variant, fixture_name in noise.NAMES.items():

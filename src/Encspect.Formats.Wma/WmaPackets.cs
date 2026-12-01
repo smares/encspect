@@ -125,16 +125,17 @@ internal sealed class WmaPacketReader
         return (LosslessFault)fault switch
         {
             LosslessFault.TrimTooLarge => "a decoder rejects it without a loss and reads on from the bit where its trim ended, as if a frame started there, except in the flush after the last packet, where the reading ends",
-            LosslessFault.NeedsMoreBits => "a decoder does not detect it: it reads what lies past the bits it kept, outputs the frame whole and reads no more frames from them",
+            LosslessFault.NeedsMoreBits => "FFmpeg's decoder does not detect it: it reads what lies past the bits it kept, outputs the frame whole and reads no more frames from them, where Microsoft's decoder does not output it",
             _ => "a decoder drops the rest of its run and, where it is not the first frame of the run, the start of the packet that arrived with it",
         };
     }
 
-    private string Crossing => _isLossless && !_p.HasLengthPrefix
-        ? "the frames that start in the packet before it"
-        : "the frame that crosses into it";
+    private static string Crossing => "the frame that crosses into it";
 
     private static string DecoderFile => "FFmpeg's decoder";
+
+    // The decoders whose rejection of a short media object the Windows runs show (docs/formats/asf-wma.md, "Damaged input").
+    private const string ShortRejectedBy = "Microsoft's decoder does, and FFmpeg's Professional decoder; its Lossless decoder reads the bytes it has";
 
     // Set by the node builders, so a finding can point at the node of its first case once the nodes exist.
     public Func<int, Node> PacketNode { get; set; } = _ => throw new InvalidOperationException();
@@ -340,8 +341,8 @@ internal sealed class WmaPacketReader
             Data.Packets.Add(record);
             _findings.Add(Severity.Warning, "wma.packet-short", () => PacketNode(index), count =>
                 count == 1
-                    ? $"A unit of the stream's data holds fewer bytes than the block alignment of {p.BlockAlignment}, which a decoder rejects ({DecoderFile}); the first is at 0x{WmaText.Hex(firstOffset)}."
-                    : $"{count} units of the stream's data hold fewer bytes than the block alignment of {p.BlockAlignment}, which a decoder rejects ({DecoderFile}); the first is at 0x{WmaText.Hex(firstOffset)}.");
+                    ? $"A unit of the stream's data holds fewer bytes than the block alignment of {p.BlockAlignment}, which a decoder rejects ({ShortRejectedBy}); the first is at 0x{WmaText.Hex(firstOffset)}."
+                    : $"{count} units of the stream's data hold fewer bytes than the block alignment of {p.BlockAlignment}, which a decoder rejects ({ShortRejectedBy}); the first is at 0x{WmaText.Hex(firstOffset)}.");
             if (_isLossless)
             {
                 FlushRunAtLoss();

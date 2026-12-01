@@ -3,8 +3,8 @@
 
     python3 make_wma_damaged_variants.py <fixtures folder>
 
-Four files, each a committed Windows file with bytes of its Data Object changed, nothing else (the File Properties object, the counts and
-the stated sizes stay the source's, so the findings that follow are the container's):
+Each file is a committed Windows file with bytes of its Data Object changed, nothing else (the File Properties object, the counts and
+the stated sizes stay the source's, so the findings that follow are the container's). The first four:
 
 - derived-windows-wma92-stereo-44k-128-object-cut.asf: external-windows-wma92-cbr-stereo-44k-128.wma cut 2,500 bytes into its last media object.
 - derived-windows-wma92lossless-stereo-44k-16-object-cut.asf: external-windows-wma92lossless-stereo-44k-16.wma cut 6,000 bytes into its last media object.
@@ -12,7 +12,11 @@ the stated sizes stay the source's, so the findings that follow are the containe
 - derived-windows-wma92lossless-stereo-44k-16-damaged.asf: the same Lossless file with the sequence number of its seventh media object changed, so that a
   packet seems to be lost.
 
-Not encoders' output and never decoded by Windows. The bytes are deterministic.
+and the cases that Microsoft's decoder was run on (docs/development.md, "Damaged input"): a media object lost (its packet removed, the later
+objects keep their numbers), a media object short (its last bytes made padding, so the next object cuts it off), a changed sequence number and
+frames damaged (bytes overwritten with 0xFF where a frame's header or its first bits lie), for a standard, a Professional and a Lossless
+file. Not encoders' output. The bytes are deterministic. `--probes <fixtures> <folder>` writes the larger exploration set that the
+Windows run used to find the rules (not committed).
 """
 
 import hashlib
@@ -25,6 +29,7 @@ import asf_model  # noqa: E402
 
 STANDARD = "external-windows-wma92-cbr-stereo-44k-128.wma"
 LOSSLESS = "external-windows-wma92lossless-stereo-44k-16.wma"
+PRO = "external-windows-wma10pro-cbr-stereo-44k-128.wma"
 
 
 def objects(raw):
@@ -46,10 +51,21 @@ def packets(raw):
 
 
 def lose_packet(raw, index):
-    """The packet of the media object index removed: the later objects keep their numbers, so the objects' numbers (and a Professional
-    or Lossless stream's sequence numbers) skip one."""
-    start, size = packets(raw)[index][:2]
-    return raw[:start] + raw[start + size:]
+    """The packet of the media object index removed, and the stated sizes and counts made right (the file size, the Data Object's size and
+    the packet counts): the later objects keep their numbers, so the objects' numbers (and a Professional or Lossless stream's sequence
+    numbers) skip one, and nothing else about the file is damaged."""
+    model = asf_model.parse(raw)
+    start, size = model["packets"][index][:2]
+    data = bytearray(raw[:start] + raw[start + size:])
+    properties = next(o for o in model["header_objects"] if o[0] == "File Properties Object")[1]
+    data_object = next(o for o in model["objects"] if o[0] == "Data Object")[1]
+    packets = int.from_bytes(data[properties + 56:properties + 64], "little") - 1
+    data[properties + 56:properties + 64] = packets.to_bytes(8, "little")
+    data[properties + 40:properties + 48] = len(data).to_bytes(8, "little")
+    object_size = int.from_bytes(data[data_object + 16:data_object + 24], "little") - size
+    data[data_object + 16:data_object + 24] = object_size.to_bytes(8, "little")
+    data[data_object + 40:data_object + 48] = packets.to_bytes(8, "little")
+    return bytes(data)
 
 
 def shorten_object(raw, index, count):
@@ -110,10 +126,28 @@ VARIANTS = [
      "external-windows-wma92-cbr-stereo-44k-128.wma with 300 bytes of its fifth media object overwritten with 0xFF from byte 1,000 on."),
     ("derived-windows-wma92lossless-stereo-44k-16-damaged", LOSSLESS, damage_lossless,
      "external-windows-wma92lossless-stereo-44k-16.wma with the sequence number of its seventh media object changed, so that a packet seems to be lost."),
+    ("derived-windows-wma92-stereo-44k-128-object-lost", STANDARD, lambda raw: lose_packet(raw, 2),
+     "external-windows-wma92-cbr-stereo-44k-128.wma without the packet of its third media object: the later objects keep their numbers."),
+    ("derived-windows-wma92-stereo-44k-128-object-short", STANDARD, lambda raw: shorten_object(raw, 6, 1000),
+     "external-windows-wma92-cbr-stereo-44k-128.wma with the last 1,000 bytes of its seventh media object made padding: the next object cuts it off."),
+    ("derived-windows-wma92-stereo-44k-128-header-damaged", STANDARD, lambda raw: overwrite(raw, 2, 20, 4),
+     "external-windows-wma92-cbr-stereo-44k-128.wma with 4 bytes of its third media object overwritten with 0xFF from byte 20 on: the frame that goes on from the object before."),
+    ("derived-windows-wma10pro-stereo-44k-128-object-lost", PRO, lambda raw: lose_packet(raw, 2),
+     "external-windows-wma10pro-cbr-stereo-44k-128.wma without the packet of its third media object: the later objects keep their numbers and the sequence numbers skip one."),
+    ("derived-windows-wma10pro-stereo-44k-128-object-short", PRO, lambda raw: shorten_object(raw, 7, 1000),
+     "external-windows-wma10pro-cbr-stereo-44k-128.wma with the last 1,000 bytes of its eighth media object made padding: the next object cuts it off."),
+    ("derived-windows-wma10pro-stereo-44k-128-sequence-changed", PRO, lambda raw: set_sequence(raw, 7, 5),
+     "external-windows-wma10pro-cbr-stereo-44k-128.wma with the sequence number of its eighth media object changed, so that a packet seems to be lost."),
+    ("derived-windows-wma10pro-stereo-44k-128-header-damaged", PRO, lambda raw: overwrite(raw, 2, 20, 4),
+     "external-windows-wma10pro-cbr-stereo-44k-128.wma with 4 bytes of its third media object overwritten with 0xFF from byte 20 on: the frame that goes on from the object before."),
+    ("derived-windows-wma92lossless-stereo-44k-16-object-lost", LOSSLESS, lambda raw: lose_packet(raw, 2),
+     "external-windows-wma92lossless-stereo-44k-16.wma without the packet of its third media object: the later objects keep their numbers and the sequence numbers skip one."),
+    ("derived-windows-wma92lossless-stereo-44k-16-object-short", LOSSLESS, lambda raw: shorten_object(raw, 12, 1000),
+     "external-windows-wma92lossless-stereo-44k-16.wma with the last 1,000 bytes of its thirteenth media object made padding: the next object cuts it off."),
+    ("derived-windows-wma92lossless-stereo-44k-16-frame-damaged", LOSSLESS, lambda raw: overwrite(raw, 2, 1000, 300),
+     "external-windows-wma92lossless-stereo-44k-16.wma with 300 bytes of its third media object overwritten with 0xFF from byte 1,000 on: a frame that decodes to values past the sample size."),
 ]
 
-
-PRO = "external-windows-wma10pro-cbr-stereo-44k-128.wma"
 
 # Exploration set for Microsoft's decoder: every kind at two objects of each base ("probes", not committed as fixtures).
 PROBE_BASES = {"std": (STANDARD, 9), "pro": (PRO, 10), "lossless": (LOSSLESS, 15)}
