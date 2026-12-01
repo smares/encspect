@@ -1,0 +1,54 @@
+{
+ "length": 232,
+ "container": {
+  "id": "FORM",
+  "form": "AIFC",
+  "size": 224,
+  "end": 232
+ },
+ "chunks": [
+  {
+   "id": "FVER",
+   "offset": 12,
+   "end": 24,
+   "size": 4,
+   "length": 4
+  },
+  {
+   "id": "COMM",
+   "offset": 24,
+   "end": 62,
+   "size": 30,
+   "length": 30
+  },
+  {
+   "id": "SSND",
+   "offset": 62,
+   "end": 232,
+   "size": 162,
+   "length": 162
+  }
+ ],
+ "stream": {
+  "codec": "IMA ADPCM",
+  "sample_rate": 22050,
+  "channels": 3,
+  "bits": null,
+  "samples": 64,
+  "duration": 0.0029024943310657597,
+  "layout": [
+   "front left",
+   "front right",
+   "front center"
+  ],
+  "average_bitrate": 424.4625,
+  "type": "ima4",
+  "pcm": {
+   "samples": 64,
+   "md5": "5ed0d7036100e523a69dae41c307d83d",
+   "bits": 16,
+   "format": "integer"
+  }
+ },
+ "findings": []
+}

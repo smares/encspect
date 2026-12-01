@@ -180,6 +180,46 @@ ms_extra = struct.pack("<HH", 500, 7) + b"".join(struct.pack("<hh", *c) for c in
 fixture("built-ms-adpcm", riff([chunk("fmt ", fmt_body(2, 2, 22050, 4, 1024, 22050 * 1024 // 500, ms_extra)), chunk("fact", struct.pack("<I", 1000)), chunk("data", b"\0" * 1024)]), ["wav.coding-not-analyzed"], codec="Microsoft ADPCM")
 fixture("built-ima-adpcm", riff([chunk("fmt ", fmt_body(0x11, 1, 11025, 4, 256, 5612, struct.pack("<H", 505))), chunk("fact", struct.pack("<I", 505)), chunk("data", b"\0" * 256)]), ["wav.coding-not-analyzed"], codec="IMA ADPCM")
 fixture("built-gsm-610", riff([chunk("fmt ", fmt_body(0x31, 1, 8000, 0, 65, 1625, struct.pack("<H", 320))), chunk("fact", struct.pack("<I", 640)), chunk("data", b"\0" * 130)]), ["wav.coding-not-analyzed"], codec="GSM 6.10")
+# Blocks for the decoders of the ADPCM codings and GSM 6.10: seeded random codes behind headers that cover the extremes of their fields (docs/formats/wav.md, "ADPCM and GSM 6.10").
+def random_ms_blocks(seed, channels, align, count, cut=0):
+    import random
+    rng = random.Random(seed)
+    out = b""
+    for _ in range(count):
+        block = bytes(rng.randrange(7) for _ in range(channels))
+        block += b"".join(struct.pack("<h", rng.choice((16, 17, 300, 4000, 32767, -5, rng.randrange(-32768, 32768)))) for _ in range(channels))
+        block += b"".join(struct.pack("<h", rng.choice((0, 32767, -32768, rng.randrange(-32768, 32768)))) for _ in range(2 * channels))
+        out += block + bytes(rng.randrange(256) for _ in range(align - len(block)))
+    return out[:len(out) - cut] if cut else out
+
+
+def random_ima_blocks(seed, channels, align, count, cut=0, indexes=(0, 88, 40)):
+    import random
+    rng = random.Random(seed)
+    out = b""
+    for _ in range(count):
+        block = b"".join(struct.pack("<hBB", rng.choice((0, 32767, -32768, rng.randrange(-32768, 32768))), rng.choice((*indexes, rng.randrange(89))), 0) for _ in range(channels))
+        out += block + bytes(rng.randrange(256) for _ in range(align - len(block)))
+    return out[:len(out) - cut] if cut else out
+
+
+def random_gsm_blocks(seed, count, cut=0):
+    import random
+    rng = random.Random(seed)
+    out = bytes(rng.randrange(256) for _ in range(65 * count))
+    return out[:len(out) - cut] if cut else out
+
+
+fixture("built-ms-adpcm-random-stereo", riff([chunk("fmt ", fmt_body(2, 2, 22050, 4, 512, 22050 * 512 // 500, ms_extra)), chunk("fact", struct.pack("<I", 1012)), chunk("data", random_ms_blocks(1, 2, 512, 4))]), ["wav.coding-not-analyzed"], codec="Microsoft ADPCM")
+fixture("built-ms-adpcm-random-mono-cut-block", riff([chunk("fmt ", fmt_body(2, 1, 11025, 4, 256, 11025 * 256 // 500, struct.pack("<HH", 500, 7) + b"".join(struct.pack("<hh", *c) for c in ms_coefficients))), chunk("fact", struct.pack("<I", 2000)), chunk("data", random_ms_blocks(2, 1, 256, 4, cut=101))]), ["wav.coding-not-analyzed"], codec="Microsoft ADPCM")
+fixture("built-ms-adpcm-coefficient-sets", riff([chunk("fmt ", fmt_body(2, 2, 8000, 4, 256, 8000 * 256 // 500, struct.pack("<HH", 500, 9) + b"".join(struct.pack("<hh", *c) for c in [*ms_coefficients, (32767, -32768), (-32768, 32767)]))), chunk("fact", struct.pack("<I", 500)), chunk("data", random_ms_blocks(3, 2, 256, 2))]), ["wav.coding-not-analyzed"], codec="Microsoft ADPCM")
+fixture("built-ima-adpcm-random-stereo", riff([chunk("fmt ", fmt_body(0x11, 2, 22050, 4, 512, 22050 * 512 // 505, struct.pack("<H", 1017))), chunk("fact", struct.pack("<I", 4068)), chunk("data", random_ima_blocks(4, 2, 512, 4))]), ["wav.coding-not-analyzed"], codec="IMA ADPCM")
+fixture("built-ima-adpcm-random-mono-cut-block", riff([chunk("fmt ", fmt_body(0x11, 1, 11025, 4, 256, 5612, struct.pack("<H", 505))), chunk("fact", struct.pack("<I", 1500)), chunk("data", random_ima_blocks(5, 1, 256, 3, cut=70))]), ["wav.coding-not-analyzed"], codec="IMA ADPCM")
+fixture("built-ima-adpcm-step-index-past-88", riff([chunk("fmt ", fmt_body(0x11, 1, 8000, 4, 128, 4000, struct.pack("<H", 249))), chunk("fact", struct.pack("<I", 498)), chunk("data", random_ima_blocks(6, 1, 128, 2, indexes=(89, 200, 255)))]), ["wav.coding-not-analyzed"], codec="IMA ADPCM")
+fixture("built-ima-adpcm-three-channels", riff([chunk("fmt ", fmt_body(0x11, 3, 8000, 4, 384, 8000 * 384 // 125, struct.pack("<H", 125))), chunk("fact", struct.pack("<I", 250)), chunk("data", random_ima_blocks(7, 3, 384, 2))]), ["wav.coding-not-analyzed"], codec="IMA ADPCM")
+fixture("built-gsm-610-random", riff([chunk("fmt ", fmt_body(0x31, 1, 8000, 0, 65, 1625, struct.pack("<H", 320))), chunk("fact", struct.pack("<I", 1920)), chunk("data", random_gsm_blocks(8, 6))]), ["wav.coding-not-analyzed"], codec="GSM 6.10")
+fixture("built-gsm-610-random-cut-block", riff([chunk("fmt ", fmt_body(0x31, 1, 8000, 0, 65, 1625, struct.pack("<H", 320))), chunk("fact", struct.pack("<I", 1000)), chunk("data", random_gsm_blocks(9, 3, cut=20))]), ["wav.coding-not-analyzed"], codec="GSM 6.10")
+
 fixture("built-unlisted-format-tag", riff([chunk("fmt ", fmt_body(0x7777, 1, 8000, 8, 1, 8000, b"\1\2\3")), chunk("fact", struct.pack("<I", 100)), chunk("data", b"\0" * 100)]), ["wav.coding-unknown"], codec="Other")
 fixture("built-fact-missing-compressed", riff([chunk("fmt ", fmt_body(0x11, 1, 11025, 4, 256, 5612, struct.pack("<H", 505))), chunk("data", b"\0" * 256)]), ["wav.fact-missing", "wav.coding-not-analyzed"], codec="IMA ADPCM")
 

@@ -112,6 +112,32 @@ fixture("built-aifc-alaw", aifc([chunk("COMM", comm(1, 80, 16, 8000, "alaw", "AL
 fixture("built-aifc-ulaw", aifc([chunk("COMM", comm(1, 80, 16, 8000, "ulaw", "ULaw 2:1")), chunk("SSND", ssnd(b"\xff" * 80))]), extension="aifc")
 fixture("built-aifc-ima4", aifc([chunk("COMM", comm(2, 4, 16, 22050, "ima4", "IMA 4:1")), chunk("SSND", ssnd(b"\0" * 272))]), extension="aifc")
 fixture("built-aifc-gsm", aifc([chunk("COMM", comm(2, 128, 16, 22050, "GSM ", "GSM")), chunk("SSND", ssnd(b"\0" * 68))]), ["aiff.length-unknown"], extension="aifc")
+# The decoders of "ima4" and "GSM ": seeded random packets with headers over the range of their fields, a packet or frame cut at the end of the data, and a GSM frame without the magic nibble.
+def random_ima4(seed, channels, packets):
+    import random
+    rng = random.Random(seed)
+    out = b""
+    for _ in range(packets * channels):
+        out += struct.pack(">H", rng.choice((0, 0xFF80 | 88, 0x8000 | 88, rng.randrange(65536) & 0xFFFF)) & 0xFFFF if rng.random() < 0.6 else (rng.randrange(512) << 7) | rng.randrange(89)) + bytes(rng.randrange(256) for _ in range(32))
+    return out
+
+
+def random_gsm_frames(seed, frames, bad=()):
+    import random
+    rng = random.Random(seed)
+    out = b""
+    for i in range(frames):
+        frame = bytearray(rng.randrange(256) for _ in range(33))
+        frame[0] = (frame[0] & 0x0F) | (0x00 if i in bad else 0xD0)
+        out += bytes(frame)
+    return out
+
+
+fixture("built-aifc-ima4-random-mono", aifc([chunk("COMM", comm(1, 3, 16, 22050, "ima4", "IMA 4:1")), chunk("SSND", ssnd(random_ima4(1, 1, 3)))]), extension="aifc")
+fixture("built-aifc-ima4-random-stereo", aifc([chunk("COMM", comm(2, 4, 16, 44100, "ima4", "IMA 4:1")), chunk("SSND", ssnd(random_ima4(2, 2, 4)))]), extension="aifc")
+fixture("built-aifc-ima4-random-three-channels-cut-packet", aifc([chunk("COMM", comm(3, 2, 16, 22050, "ima4", "IMA 4:1")), chunk("SSND", ssnd(random_ima4(3, 3, 2)[:-50]))]), [], extension="aifc")
+fixture("built-aifc-gsm-random-mono", aifc([chunk("COMM", comm(1, 6, 16, 8000, "GSM ", "GSM")), chunk("SSND", ssnd(random_gsm_frames(4, 6)))]), ["aiff.length-unknown"], extension="aifc")
+fixture("built-aifc-gsm-bad-magic", aifc([chunk("COMM", comm(1, 5, 16, 8000, "GSM ", "GSM")), chunk("SSND", ssnd(random_gsm_frames(5, 5, bad=(2,)) + bytes(20)))]), ["aiff.length-unknown"], extension="aifc")
 # The compressed sample frames of appendix C of the AIFF-C draft: bytes of one channel's frame (MACE 3:1 2, MACE 6:1 1, ACE 2:1 1, ACE 8:3 3), 20 frames of two channels.
 for kind, name, size in (("MAC3", "MACE 3-to-1", 2), ("MAC6", "MACE 6-to-1", 1), ("ACE2", "ACE 2-to-1", 1), ("ACE8", "ACE 8-to-3", 3)):
     fixture(f"built-aifc-{kind.strip().lower()}", aifc([chunk("COMM", comm(2, 20, 16, 22050, kind, name)), chunk("SSND", ssnd(b"\0" * (20 * 2 * size)))]), extension="aifc")

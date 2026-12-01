@@ -1,0 +1,55 @@
+{
+ "length": 2108,
+ "container": {
+  "id": "RIFF",
+  "size": 2100,
+  "end": 2108
+ },
+ "chunks": [
+  {
+   "id": "fmt ",
+   "offset": 12,
+   "end": 40,
+   "size": 20,
+   "length": 20
+  },
+  {
+   "id": "fact",
+   "offset": 40,
+   "end": 52,
+   "size": 4,
+   "length": 4
+  },
+  {
+   "id": "data",
+   "offset": 52,
+   "end": 2108,
+   "size": 2048,
+   "length": 2048
+  }
+ ],
+ "stream": {
+  "codec": "IMA ADPCM",
+  "sample_rate": 22050,
+  "channels": 2,
+  "bits": null,
+  "samples": 4068,
+  "duration": 0.18448979591836734,
+  "layout": [
+   "front left",
+   "front right"
+  ],
+  "average_bitrate": 88.80707964601771,
+  "pcm": {
+   "samples": 2020,
+   "md5": "e05032fdcc75a97f628a62ff962ac0a7",
+   "bits": 16,
+   "format": "integer"
+  }
+ },
+ "findings": [
+  {
+   "code": "wav.coding-not-analyzed"
+  }
+ ]
+}
