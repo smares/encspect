@@ -188,8 +188,13 @@ internal sealed class StdStream
         var reservoir = new Reservoir();
 
         long count = 0;
-        foreach ((MappedBytes packet, int trailing) in Superframed(packets, align))
+        using IEnumerator<(MappedBytes Piece, int Trailing)> items = Superframed(packets, align).GetEnumerator();
+        bool hasItem = items.MoveNext();
+        while (hasItem)
         {
+            (MappedBytes packet, int trailing) = items.Current;
+            hasItem = items.MoveNext();
+            bool isLastSuperframe = !hasItem;
             if (count % 1024 == 0)
             {
                 cancellationToken.ThrowIfCancellationRequested();
@@ -223,8 +228,16 @@ internal sealed class StdStream
                 if (packet.Length >= 1)
                 {
                     // A short object, cut or whole, whose first byte is there declares frames by it: those that start in it and, with the bit
-                    // reservoir, the one in progress that it would finish. Not read, they are lost.
-                    LoseUnread(p.UsesBitReservoir ? (packet.Span[0] & 15) + (reservoir.Bytes > 0 ? 1 : 0) : 1);
+                    // reservoir, the one in progress that it would finish. Not read, they are lost, except that Microsoft's decoder decodes the frame in
+                    // progress when the short object is the last input (it drains what it holds): where that frame is whole in the bits kept, it is read.
+                    bool isPendingRead = false;
+                    if (p.UsesBitReservoir && isLastSuperframe && reservoir.Bytes > 0 && Superframes[reservoir.First].State == SuperframeState.Read)
+                    {
+                        ReadAnnouncedLast(reservoir, state);
+                        isPendingRead = HasAnnouncedLast;
+                    }
+
+                    LoseUnread(p.UsesBitReservoir ? (packet.Span[0] & 15) + (reservoir.Bytes > 0 && !isPendingRead ? 1 : 0) : 1);
                 }
 
                 reservoir.Bytes = 0;
@@ -284,8 +297,12 @@ internal sealed class StdStream
 
         FinalReservoirBytes = reservoir.Bytes;
         FinalReservoirStartBit = reservoir.StartBit;
-        FinalBlockSize = state.Current;
-        FinalNextBlockSize = state.Next;
+        if (!HasAnnouncedLast)
+        {
+            FinalBlockSize = state.Current;
+            FinalNextBlockSize = state.Next;
+        }
+
         if (p.UsesBitReservoir && reservoir.Bytes > 0 && Superframes.Count > 0 && Superframes[reservoir.First].State == SuperframeState.Read)
         {
             ReadAnnouncedLast(reservoir, state);
