@@ -474,6 +474,12 @@ internal sealed class PsDecoder
                 }
             }
 
+            // A last border past the frame (a 960-line frame has 30 slots, the field holds up to 31) ends at the frame's last slot; the others are held below it.
+            if (_border[_envelopes] > _slots)
+            {
+                _border[_envelopes] = _slots;
+            }
+
             for (int e = 1; e < _envelopes; e++)
             {
                 int threshold = _slots - (_envelopes - e);

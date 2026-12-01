@@ -76,7 +76,7 @@ internal static class SbrRecord
     public const int PsMixingB = 14;
     public const int PsEnableIpdopd = 15;
 
-    // Bits of what is wrong with the phase data (Sbr.PsOverrun, Sbr.PsPhaseWithoutIntensity).
+    // Bits of what is wrong with the phase data (Sbr.PsOverrun, Sbr.PsPhaseWithoutIntensity, Sbr.PsBorderPastFrame).
     public const int PsIssues = 28;
     public const int PsIidTime = 16;
     public const int PsIccTime = 22;
