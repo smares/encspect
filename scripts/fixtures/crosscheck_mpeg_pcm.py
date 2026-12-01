@@ -136,8 +136,9 @@ EXPLAINED = {
                    "the second channel's first granule from the previous values and reads 6 bits of them instead of 41, so its Huffman data start 35 bits earlier than the specification places them"
     },
     "reservoir-across-gap.mp3": {
-        "ffmpeg": "after the 40 bytes of junk (less than a frame) the analyzer withholds 1,056 samples and decodes the frames whose main data reach back across the junk, as minimp3 does; "
-                  "FFmpeg's output differs from theirs in positions that both output (largest 11.4 of full scale, RMS 0.97 against the analyzer); the cause is not established"
+        "ffmpeg": "after the 40 bytes of junk (less than a frame) the analyzer withholds 1,056 samples and decodes the frames whose main data reach back across the junk from the bytes before it; "
+                  "minimp3 lists no frame before the junk (its first sync search does not take the four frames before it) and starts after it with an empty reservoir, outputting nothing for the two frames that reach back, and libmad (madplay 0.15.2b: \"lost synchronization\") skips those two frames too, so both agree with the analyzer exactly from the next one on; "
+                  "FFmpeg keeps the reservoir and outputs those frames, and differs from the analyzer in positions that both output (largest 11.4 of full scale, positions 5,824 to 7,356); the cause is not established"
     },
 }
 
@@ -184,7 +185,7 @@ MULTIPLE_STREAMS = (
 
 # The files that decode no stream (no chain of frames, so nothing is decoded and there is nothing to compare). A listed file that decodes one, and an unlisted file that decodes none, fails the run.
 NO_STREAM = (
-    "no-frames.mp3", "free-format-period-4.mp3", "free-format-weak-chain.mp3", "protected-weak-chain.mp3", "lone-frame-overflow.mp1", "lone-frames-forbidden-allocation.mp1",
+    "no-frames.mp3", "zero-bytes-after-every-frame.mp3", "free-format-period-4.mp3", "free-format-weak-chain.mp3", "protected-weak-chain.mp3", "lone-frame-overflow.mp1", "lone-frames-forbidden-allocation.mp1",
     "lone-frame-invalid-side-info.mp3", "scalefactor-overflow.mp2", "mpeg1-layer1-allocation-overflow.mp1", "mpeg1-layer1-overflow.mp1",
 )
 
