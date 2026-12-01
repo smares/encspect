@@ -90,7 +90,9 @@ public class WmaLosslessDecoderTests
         Assert.All(wide.Runs.SelectMany(r => r.Values), v => Assert.InRange(v, -(1 << 23), (1 << 23) - 1));
     }
 
-    // After the gap the decoder withholds whole frames up to the next seekable subframe; from there the output equals the undamaged file's (frame 39 of it here).
+    // The frames the packets before the gap finished are written (frames 0 to 16 of the undamaged file); the packet with the changed sequence number holds a seekable frame, so
+    // from it the output equals the undamaged file's (frames 18 and 19), the frames after it are withheld up to the next seekable packet, and from there the output equals
+    // the undamaged file's again (frame 30 on). Microsoft's decoder writes exactly these frames (development.md, "WMA Lossless decoding").
     [Fact]
     public void AfterAGapTheFramesUpToTheNextSeekableSubframeAreWithheld()
     {
@@ -99,10 +101,11 @@ public class WmaLosslessDecoderTests
         StreamInfo stream = Assert.Single(report.Streams);
 
         List<(long First, int[] Samples)> stretches = sink.Stretches();
-        Assert.Equal(2, stretches.Count);
+        Assert.Equal(3, stretches.Count);
         int[] undamaged = whole.Stretches()[0].Samples;
-        Assert.Equal(undamaged.Take(30_720), stretches[0].Samples);
-        Assert.Equal(undamaged.Skip(39 * 2048).Take(8_328), stretches[1].Samples);
+        Assert.Equal(undamaged.Take(17 * 2048), stretches[0].Samples);
+        Assert.Equal(undamaged.Skip(18 * 2048).Take(2 * 2048), stretches[1].Samples);
+        Assert.Equal(undamaged.Skip(30 * 2048), stretches[2].Samples);
         Assert.True(stream.Measurements!.WithheldSamples > 0);
         Assert.Equal(stream.Measurements.WithheldSamples, stream.Measurements.WithheldByReason[WithholdReason.AfterGap]);
         Assert.DoesNotContain(report.Findings, f => f.Code is "decode.failed" or "parse.failed" or "measure.failed");

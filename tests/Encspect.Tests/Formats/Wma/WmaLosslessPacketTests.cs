@@ -18,18 +18,17 @@ public class WmaLosslessPacketTests
         return stream.RunLossless();
     }
 
-    // The last media object of the 16-bit stereo fixture, cut 6,000 bytes in. A decoder has no minimum packet size and reads the bytes it has: ffmpeg
-    // outputs 43 frames and 88,064 samples, where leaving the object out gives 42 frames and 86,016.
+    // The last media object of the 16-bit stereo fixture, cut 6,000 bytes in. Microsoft's decoder takes it as no input and outputs 41 frames (83,968 samples); ffmpeg has no
+    // minimum packet size, reads the bytes it has and outputs 43 frames and 88,064 samples. Here the frame the object finishes is lost and the object adds none.
     [Fact]
     public void ACutLastPacketIsReadAsFarAsItGoes()
     {
         CodecContext context = Run(s => s.Objects[^1] = s.Objects[^1][..6000]);
-        Assert.Equal((88_064L, 2_048L), (context.Streams[0].Samples, context.Streams[0].LostSamples));
-        Assert.Equal("43", WmaStream.Statistic(WmaStream.StreamNode(context), "Frames"));
+        Assert.Equal((86_016L, 2_048L), (context.Streams[0].Samples, context.Streams[0].LostSamples));
+        Assert.Equal("42", WmaStream.Statistic(WmaStream.StreamNode(context), "Frames"));
         Finding shortPacket = Assert.Single(context.Findings, f => f.Code == "wma.packet-short");
-        Assert.Equal(Severity.Info, shortPacket.Severity);
-        Assert.DoesNotContain("rejects", shortPacket.Message, StringComparison.Ordinal);
-        Assert.DoesNotContain(context.Findings, f => f.Code == "wma.packet-overread");
+        Assert.Equal(Severity.Warning, shortPacket.Severity);
+        Assert.Contains("Microsoft's decoder does", shortPacket.Message, StringComparison.Ordinal);
         Assert.Contains(context.Findings, f => f.Code == "wma.frame-invalid" && f.Message.Contains("it needs more bits than it has", StringComparison.Ordinal));
     }
 
@@ -58,48 +57,20 @@ public class WmaLosslessPacketTests
         Assert.DoesNotContain(report.Findings, f => f.Code is "parse.failed" or "decode.failed");
     }
 
-    // A media object with fewer bits than the packet header is read past its end, which counts as a loss: the frames of the packet before it, read
-    // when it arrives, are still read, and the packet after it follows the loss.
-    [Fact]
-    public void AMediaObjectShorterThanItsHeaderIsAnOverread()
-    {
-        CodecContext context = Run(s => s.Objects[5] = s.Objects[5][..2]);
-        Finding finding = Assert.Single(context.Findings, f => f.Code == "wma.packet-overread");
-        Assert.Equal(Severity.Warning, finding.Severity);
-        Assert.Contains("fewer bits than the 23", finding.Message, StringComparison.Ordinal);
-        Assert.DoesNotContain(context.Findings, f => f.Code is "parse.failed" or "decode.failed");
-    }
-
-    // Block alignment 1: every media object is shorter than its header (10 bits).
-    [Fact]
-    public void ObjectsOfOneByteGiveAnOverreadFinding()
-    {
-        List<byte[]> objects = [.. Enumerable.Range(0, 20).Select(i => new byte[] { (byte)(i << 4) })];
-        CodecContext context = LosslessBuilder.Run(objects, 2, 1);
-        Finding finding = Assert.Single(context.Findings, f => f.Code == "wma.packet-overread");
-        Assert.Equal(20, finding.Count);
-    }
-
-    // Packet 2 of the 5.1 fixture states sequence number 3: the frames that start in packet 1 are dropped, and the bits that finish the frame
-    // before in packet 3 are the end of a frame whose start was lost. A decoder reads them as a frame and outputs the same samples (ffmpeg: 5,568);
-    // Encspect lists them as no frame.
+    // Packet 2 of the 5.1 fixture states sequence number 3: the frame that goes on from packet 1 into it is lost, and the bits that finish the frame
+    // before in packet 3 are the end of a frame whose start was lost. A decoder reads them as a frame; Encspect lists them as no frame.
     [Fact]
     public void TheBitsThatFinishALostFrameAreNoFrame()
     {
         CodecContext context = Run(s => s.Objects[2][0] = (byte)((s.Objects[2][0] & 0x0F) | 0x30), WmaStream.LosslessFive);
-        // The frames of the run after the gap start where the packets point and cannot be used (the decoder waits for a seekable subframe): they are
-        // declared samples and lost, and the decoder's 5,568 is the samples less the lost ones. The bits that finish the lost frame count nothing.
+        // The frames the packets before the gap finished are decoded (Microsoft's decoder does so, ffmpeg drops them with the run): only the frame that goes on
+        // across each of the two gaps is declared and lost. The bits that finish a lost frame count nothing.
         StreamInfo stream = context.Streams[0];
-        Assert.Equal(5_568, stream.Samples - stream.LostSamples);
-        Assert.Equal(18_432L, stream.LostSamples);
-        Node frames = WmaStream.Child(WmaStream.StreamNode(context), "Frames");
-        // The first frame listed is the first that starts after the gap, which cannot be read before a seekable subframe has come; the five bits
-        // before it are not shown as an invalid frame whose tile header lays out subframes the stream cannot have.
-        Assert.StartsWith("invalid", frames.Children[0].Value!.ToString(), StringComparison.Ordinal);
+        Assert.Equal((19_904L, 4_096L), (stream.Samples - stream.LostSamples, stream.LostSamples));
+        // The bits that finish a lost frame are not shown as an invalid frame whose tile header lays out subframes the stream cannot have.
         Assert.DoesNotContain(context.Findings, f => f.Message.Contains("tile header", StringComparison.Ordinal));
-        Assert.Contains(context.Findings, f => f.Code == "wma.frame-invalid" && f.Message.Contains("seekable subframe that has not come", StringComparison.Ordinal));
         Finding gap = Assert.Single(context.Findings, f => f.Code == "wma.packet-sequence");
-        Assert.Contains("frames that start in the packet before it", gap.Message, StringComparison.Ordinal);
+        Assert.Contains("the frame that crosses into it", gap.Message, StringComparison.Ordinal);
     }
 
     // The subframes the bits of a lost frame hold are no value of any frame's "Subframe Sizes": the series holds one value for each subframe the
@@ -356,7 +327,8 @@ public class WmaLosslessPacketTests
         System.Buffers.Binary.BinaryPrimitives.WriteUInt64LittleEndian(file.AsSpan(at + 16), (ulong)(50 + ((count - 1) * size) + 23 + 6000));
         Report report = Analyzer.CreateDefault().Analyze("stated.wma", new MemoryStream(file));
         StreamInfo stream = Assert.Single(report.Streams);
-        Assert.Equal((88_064L, 2_048L), (stream.Samples, stream.LostSamples));
+        // The cut object declares one more frame whose start is in its bytes: it is lost with the one the object finishes.
+        Assert.Equal((88_064L, 4_096L), (stream.Samples, stream.LostSamples));
         Assert.Contains(report.Findings, f => f.Code == "asf.object-incomplete");
     }
 

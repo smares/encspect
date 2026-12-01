@@ -492,7 +492,7 @@ def fragments_in_two_streams_file():
 fixture("fragments-in-two-streams", "Two Windows Media Audio streams, each with fragments of a media object that never began (one in stream 1, two in stream 2): the findings count them per stream and name their own stream.",
         fragments_in_two_streams_file,
         [finding("asf.fragment-order", "A fragment of a media object of stream 1 does not"), finding("asf.fragment-order", "2 fragments of media objects of stream 2"),
-         finding("wma.frame-invalid", "coefficients run past the end of the block"), finding("wma.bit-offset", "bit offset past its end")],
+         finding("wma.bit-offset", "bit offset past its end")],
         {"ffprobe": False, "reason": "the media objects are not Windows Media Audio superframes."})
 
 
@@ -582,7 +582,7 @@ damaged_fixture("derived-windows-wma92-stereo-44k-128-damaged",
                  finding("wma.frame-filler", "followed by bits that are not zero")],
                 "bytes of a media object are overwritten on purpose.")
 damaged_fixture("derived-windows-wma92lossless-stereo-44k-16-damaged",
-                [finding("wma.packet-sequence", "do not follow the packet before"), finding("wma.frame-invalid", "tile header lays out subframes")],
+                [finding("wma.packet-sequence", "do not follow the packet before"), finding("wma.frame-invalid", "needs more bits than it has")],
                 "a sequence number is changed on purpose.")
 damaged_fixture("derived-windows-wma92-stereo-44k-128-object-lost",
                 [finding("asf.object-missing", "skips ahead"), finding("wma.reservoir-at-end", "bits after its last frame"), finding("wma.frame-filler", "followed by bits that are not zero")],
@@ -896,7 +896,7 @@ fixture("packet-issues", "Packets with a padding length past the packet, no payl
         packets_with_issues,
         [finding("asf.padding-length", "more padding"), finding("asf.no-payloads", "no payloads"), finding("asf.replicated-length", "2 to 7"), finding("asf.payload-stream-zero", "stream 0"),
          finding("asf.packet-length", "differs from the packet size"), finding("asf.ecc-length-type", "reserves"), finding("asf.padding-mismatch", "padding length"),
-         finding("asf.stream-number-type", "stream number length type"), finding("asf.payload-unknown-stream", "stream 0")],
+         finding("asf.stream-number-type", "stream number length type"), finding("asf.payload-unknown-stream", "stream 0"), finding("asf.object-missing", "skip ahead")],
         {"ffprobe": False, "reason": "the packets are damaged on purpose."})
 
 

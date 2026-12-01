@@ -6006,7 +6006,7 @@
                 {
                   "name": "Windows Media Audio Lossless",
                   "kind": "Stream",
-                  "value": "42 frames",
+                  "value": "41 frames",
                   "offset": 4991,
                   "length": 193761,
                   "children": [
@@ -6039,7 +6039,7 @@
                     {
                       "name": "Statistics",
                       "kind": "Statistics",
-                      "value": "43 frames, 1.997 s",
+                      "value": "42 frames, 1.997 s",
                       "offset": 4991,
                       "length": 193761,
                       "children": [
@@ -6051,7 +6051,7 @@
                         },
                         {
                           "name": "Frames",
-                          "value": 43,
+                          "value": 42,
                           "offset": 4991,
                           "length": 193761
                         },
@@ -6084,7 +6084,7 @@
                         },
                         {
                           "name": "Lost Samples",
-                          "value": 2048,
+                          "value": 4096,
                           "unit": "samples",
                           "offset": 4991,
                           "length": 193761
@@ -6165,13 +6165,13 @@
                           "children": [
                             {
                               "name": "768 to 799 kbps",
-                              "value": "37 frames (88.1%)",
+                              "value": "36 frames (87.8%)",
                               "offset": 4991,
                               "length": 193761
                             },
                             {
                               "name": "800 to 831 kbps",
-                              "value": "5 frames (11.9%)",
+                              "value": "5 frames (12.2%)",
                               "offset": 4991,
                               "length": 193761
                             }
@@ -6207,7 +6207,7 @@
                         },
                         {
                           "name": "Frames Spanning Packets",
-                          "value": 14,
+                          "value": 13,
                           "offset": 4991,
                           "length": 193761
                         },
@@ -6231,7 +6231,7 @@
                         },
                         {
                           "name": "Subframes",
-                          "value": 43,
+                          "value": 42,
                           "offset": 4991,
                           "length": 193761
                         },
@@ -6244,7 +6244,7 @@
                           "children": [
                             {
                               "name": "2048 samples",
-                              "value": "43 subframes (100.0%)",
+                              "value": "42 subframes (100.0%)",
                               "offset": 4991,
                               "length": 193761
                             }
@@ -6252,7 +6252,7 @@
                         },
                         {
                           "name": "Seekable Subframes",
-                          "value": "5 subframes (11.6%)",
+                          "value": "5 subframes (11.9%)",
                           "offset": 4991,
                           "length": 193761
                         },
@@ -6264,7 +6264,7 @@
                         },
                         {
                           "name": "Coded Channel Subframes",
-                          "value": "86 channel subframes (100.0%)",
+                          "value": "84 channel subframes (100.0%)",
                           "offset": 4991,
                           "length": 193761
                         },
@@ -7359,8 +7359,8 @@
                               "bitLength": 36938
                             },
                             {
-                              "name": "Frame Start",
-                              "value": "1 subframe",
+                              "name": "Frame Data",
+                              "value": "invalid",
                               "offset": 192485,
                               "length": 236,
                               "bitOffset": 6,
@@ -7371,13 +7371,13 @@
                         {
                           "name": "Packet",
                           "kind": "Frame",
-                          "value": "1 frame",
+                          "value": "not read",
                           "offset": 192752,
                           "length": 6000,
                           "children": [
                             {
                               "name": "Packet Sequence Number",
-                              "value": 14,
+                              "value": 0,
                               "offset": 192752,
                               "length": 1,
                               "bitOffset": 0,
@@ -7401,29 +7401,12 @@
                             },
                             {
                               "name": "Bits of Previous Frame",
-                              "value": 34740,
+                              "value": 0,
                               "unit": "bits",
                               "offset": 192752,
                               "length": 3,
                               "bitOffset": 6,
                               "bitLength": 17
-                            },
-                            {
-                              "name": "Frame End",
-                              "value": 34740,
-                              "unit": "bits",
-                              "offset": 192754,
-                              "length": 4344,
-                              "bitOffset": 7,
-                              "bitLength": 34740
-                            },
-                            {
-                              "name": "Frame Data",
-                              "value": "invalid",
-                              "offset": 197097,
-                              "length": 1655,
-                              "bitOffset": 3,
-                              "bitLength": 13237
                             }
                           ]
                         }
@@ -7431,7 +7414,7 @@
                     },
                     {
                       "name": "Frames",
-                      "value": "43 frames",
+                      "value": "42 frames",
                       "offset": 4991,
                       "length": 193761,
                       "children": [
@@ -13036,19 +13019,9 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 36622 bits",
+                          "value": "invalid: it needs more bits than it has",
                           "offset": 192485,
-                          "length": 4613,
-                          "ranges": [
-                            {
-                              "offset": 192485,
-                              "length": 236
-                            },
-                            {
-                              "offset": 192754,
-                              "length": 4344
-                            }
-                          ],
+                          "length": 236,
                           "children": [
                             {
                               "name": "Tile Header",
@@ -13090,19 +13063,9 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2048 samples at 0, channels 1 2, invalid",
                               "offset": 192487,
-                              "length": 4611,
-                              "ranges": [
-                                {
-                                  "offset": 192487,
-                                  "length": 234
-                                },
-                                {
-                                  "offset": 192754,
-                                  "length": 4344
-                                }
-                              ],
+                              "length": 234,
                               "children": [
                                 {
                                   "name": "Is Seekable Subframe",
@@ -13149,142 +13112,14 @@
                                   "name": "Residuals (channel 1)",
                                   "value": "2048 residuals, 0 escapes",
                                   "offset": 192488,
-                                  "length": 2198,
-                                  "ranges": [
-                                    {
-                                      "offset": 192488,
-                                      "length": 233
-                                    },
-                                    {
-                                      "offset": 192754,
-                                      "length": 1932
-                                    }
-                                  ]
+                                  "length": 233,
+                                  "bitOffset": 4,
+                                  "bitLength": 1860
                                 },
                                 {
                                   "name": "Residuals (channel 2)",
                                   "value": "2048 residuals, 0 escapes",
-                                  "offset": 194685,
-                                  "length": 2413,
-                                  "bitOffset": 4,
-                                  "bitLength": 19294
-                                }
-                              ]
-                            },
-                            {
-                              "name": "Has More Frames",
-                              "value": false,
-                              "offset": 197097,
-                              "length": 1,
-                              "bitOffset": 2,
-                              "bitLength": 1
-                            }
-                          ]
-                        },
-                        {
-                          "name": "Frame",
-                          "kind": "Frame",
-                          "value": "invalid: it needs more bits than it has",
-                          "offset": 197097,
-                          "length": 1655,
-                          "children": [
-                            {
-                              "name": "Tile Header",
-                              "value": "1 subframe",
-                              "offset": 197097,
-                              "length": 2,
-                              "bitOffset": 3,
-                              "bitLength": 7,
-                              "children": [
-                                {
-                                  "name": "Channel 1 Subframes",
-                                  "value": "2048",
-                                  "offset": 197097,
-                                  "length": 2
-                                },
-                                {
-                                  "name": "Channel 2 Subframes",
-                                  "value": "2048",
-                                  "offset": 197097,
-                                  "length": 2
-                                }
-                              ]
-                            },
-                            {
-                              "name": "Dynamic Range Gain",
-                              "value": 0,
-                              "offset": 197098,
-                              "length": 2,
-                              "bitOffset": 2,
-                              "bitLength": 8
-                            },
-                            {
-                              "name": "Trim",
-                              "value": "none",
-                              "offset": 197099,
-                              "length": 1,
-                              "bitOffset": 2,
-                              "bitLength": 1
-                            },
-                            {
-                              "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2, invalid",
-                              "offset": 197099,
-                              "length": 1653,
-                              "children": [
-                                {
-                                  "name": "Is Seekable Subframe",
-                                  "value": false,
-                                  "offset": 197099,
-                                  "length": 1,
-                                  "bitOffset": 3,
-                                  "bitLength": 1
-                                },
-                                {
-                                  "name": "Is Raw PCM Subframe",
-                                  "value": false,
-                                  "offset": 197099,
-                                  "length": 1,
-                                  "bitOffset": 4,
-                                  "bitLength": 1
-                                },
-                                {
-                                  "name": "Coded Channels",
-                                  "value": "yes, yes",
-                                  "offset": 197099,
-                                  "length": 1,
-                                  "bitOffset": 5,
-                                  "bitLength": 2
-                                },
-                                {
-                                  "name": "LPC Filter",
-                                  "value": "none",
-                                  "offset": 197099,
-                                  "length": 1,
-                                  "bitOffset": 7,
-                                  "bitLength": 1
-                                },
-                                {
-                                  "name": "Zero Low Bits",
-                                  "value": 0,
-                                  "unit": "bits",
-                                  "offset": 197100,
-                                  "length": 1,
-                                  "bitOffset": 0,
-                                  "bitLength": 1
-                                },
-                                {
-                                  "name": "Residuals (channel 1)",
-                                  "value": "2048 residuals, 0 escapes",
-                                  "offset": 197100,
-                                  "length": 1652,
-                                  "bitOffset": 1,
-                                  "bitLength": 13215
-                                },
-                                {
-                                  "name": "Residuals (channel 2)",
-                                  "value": "2048 residuals, 0 escapes",
-                                  "offset": 198752,
+                                  "offset": 192721,
                                   "length": 0
                                 }
                               ]
@@ -13320,7 +13155,7 @@
         ],
         "channelLayoutName": "stereo",
         "samples": 88064,
-        "lostSamples": 2048,
+        "lostSamples": 4096,
         "duration": 1.9969160997732427,
         "averageBitrate": 750.1567042151162,
         "isVbr": true,
@@ -13376,8 +13211,7 @@
               178656,
               183201,
               187868,
-              192485,
-              197097
+              192485
             ],
             "values": [
               807.344384765625,
@@ -13421,7 +13255,6 @@
               777.068701171875,
               803.963671875,
               795.39345703125,
-              788.58896484375,
               0
             ]
           },
@@ -13437,7 +13270,7 @@
             ],
             "values": [
               787.3,
-              783.9
+              783.6
             ]
           },
           {
@@ -13488,8 +13321,7 @@
               178656,
               183201,
               187868,
-              192485,
-              197097
+              192485
             ],
             "values": [
               57.2,
@@ -13533,7 +13365,6 @@
               55.1,
               57,
               56.4,
-              55.9,
               0
             ]
           },
@@ -13598,11 +13429,9 @@
               174140,
               178656,
               183201,
-              187868,
-              192485
+              187868
             ],
             "values": [
-              0,
               0,
               0,
               0,
@@ -13703,7 +13532,7 @@
               ],
               [
                 null,
-                3
+                2
               ]
             ]
           },
@@ -13714,7 +13543,7 @@
             "categories": [
               {
                 "name": "2048 samples",
-                "count": 43
+                "count": 42
               },
               {
                 "name": "1024 samples",
@@ -13733,18 +13562,18 @@
                 "count": 0
               }
             ],
-            "total": 43,
+            "total": 42,
             "xSeries": "Bitrate",
             "valueCounts": [
               [
                 1,
-                43
+                42
               ]
             ],
             "runs": [
               [
                 0,
-                43
+                42
               ]
             ]
           }
@@ -13806,6 +13635,21 @@
       },
       {
         "severity": "Warning",
+        "code": "wma.frame-invalid",
+        "message": "A frame is invalid: it needs more bits than it has; FFmpeg's decoder does not detect it: it reads what lies past the bits it kept, outputs the frame whole and reads no more frames from them, where Microsoft's decoder does not output it. The first is at 0x2EFE5.",
+        "offset": 192485,
+        "length": 236,
+        "path": [
+          0,
+          1,
+          7,
+          3,
+          41
+        ],
+        "count": 1
+      },
+      {
+        "severity": "Warning",
         "code": "asf.packet-truncated",
         "message": "The packet at 0x2F0D5 ends before its header or a payload does: the file is cut short or the packet is damaged.",
         "offset": 192725,
@@ -13819,9 +13663,9 @@
         "count": 1
       },
       {
-        "severity": "Info",
+        "severity": "Warning",
         "code": "wma.packet-short",
-        "message": "A unit of the stream's data holds fewer bytes than the block alignment of 13375; a decoder reads the bytes it has as a packet (FFmpeg's decoder). The first is at 0x2F0F0.",
+        "message": "A unit of the stream's data holds fewer bytes than the block alignment of 13375, which a decoder rejects (Microsoft's decoder does, and FFmpeg's Professional decoder; its Lossless decoder reads the bytes it has); the first is at 0x2F0F0.",
         "offset": 192752,
         "length": 6000,
         "path": [
@@ -13830,21 +13674,6 @@
           7,
           2,
           14
-        ],
-        "count": 1
-      },
-      {
-        "severity": "Warning",
-        "code": "wma.frame-invalid",
-        "message": "A frame is invalid: it needs more bits than it has; a decoder does not detect it: it reads what lies past the bits it kept, outputs the frame whole and reads no more frames from them. The first is at 0x301E9.",
-        "offset": 197097,
-        "length": 1655,
-        "path": [
-          0,
-          1,
-          7,
-          3,
-          42
         ],
         "count": 1
       }

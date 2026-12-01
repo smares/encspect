@@ -134,8 +134,8 @@ internal sealed class WmaPacketReader
 
     private static string DecoderFile => "FFmpeg's decoder";
 
-    // The decoders whose rejection of a short media object the Windows runs show (docs/formats/asf-wma.md, "Damaged input").
-    private const string ShortRejectedBy = "Microsoft's decoder does, and FFmpeg's Professional decoder; its Lossless decoder reads the bytes it has";
+    // The decoders that refuse a media object shorter than the block alignment (the Windows runs, docs/formats/asf-wma.md, "Damaged input").
+    private string ShortRejectedBy => _isLossless ? "Microsoft's decoder does; FFmpeg's reads the bytes it has" : "FFmpeg's and Microsoft's decoders";
 
     // Set by the node builders, so a finding can point at the node of its first case once the nodes exist.
     public Func<int, Node> PacketNode { get; set; } = _ => throw new InvalidOperationException();
@@ -302,7 +302,12 @@ internal sealed class WmaPacketReader
     {
         if (_savedBits > 0)
         {
-            DecodeRun(true, false, false);
+            // Zero bits are the padding after the last frame of a packet, not a frame.
+            if (!IsZero(new Bits(_savedBuffer, _savedBits), _savedBits))
+            {
+                DecodeRun(true, false, false);
+            }
+
             ClearSaved();
         }
     }
@@ -366,28 +371,6 @@ internal sealed class WmaPacketReader
                 count == 1
                     ? $"A media object holds more bytes than the block alignment of {p.BlockAlignment}; a decoder reads them as further packets of {p.BlockAlignment} bytes, which this parser does not."
                     : $"{count} media objects hold more bytes than the block alignment of {p.BlockAlignment}; a decoder reads them as further packets of {p.BlockAlignment} bytes, which this parser does not.");
-        }
-
-        if (_isLossless && packetBits < p.HeaderBits)
-        {
-            long overreadOffset = packet.FileStart;
-            record.Kind = PacketKind.Short;
-            Data.Packets.Add(record);
-            // The run it does not touch stays held where its count reads as 0; a count above 0 saves a negative length, which empties the buffer.
-            packet.Span[..length].CopyTo(_packetBuffer);
-            Array.Clear(_packetBuffer, length, _packetBuffer.Length - length);
-            var header = new Bits(_packetBuffer, p.HeaderBits) { Position = 6 };
-            if (header.Read(p.CountWidth) > 0)
-            {
-                ClearSaved();
-            }
-
-            _findings.Add(Severity.Warning, "wma.packet-overread", () => PacketNode(index), count =>
-                count == 1
-                    ? $"A unit of the stream's data holds fewer bits than the {p.HeaderBits} of a packet's header; a decoder reads past its end and counts a loss ({DecoderFile}). It is at 0x{WmaText.Hex(overreadOffset)}."
-                    : $"{count} units of the stream's data hold fewer bits than the {p.HeaderBits} of a packet's header; a decoder reads past their ends and counts a loss ({DecoderFile}). The first is at 0x{WmaText.Hex(overreadOffset)}.");
-            MarkLoss();
-            return;
         }
 
         if (length == p.BlockAlignment)

@@ -229,7 +229,7 @@ internal sealed class StdFrameDecoder : IFrameDecoder
 
         if (index >= (_p.UsesBitReservoir ? 2 : 1))
         {
-            written = Emit(frame.FirstSample, _frame);
+            written += Emit(frame.FirstSample, _frame);
         }
 
         Array.Copy(_marks, _frame, _marks, 0, _frame);
