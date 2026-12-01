@@ -7,8 +7,6 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. Every fol
 - Files with no manifest (the fuzzer's finds, files a script changed) are listed by name.
 - How the folders are made: "Fixtures and cross-checks" in [docs/development.md](../../docs/development.md).
 
-Fixtures: 4016 in 44 folders; with a manifest: 3859; without a description: 1474.
-
 ## Folders
 
 - [`aac`](aac/README.md): 57 fixtures. MP4 and AAC.

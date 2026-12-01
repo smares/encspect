@@ -320,67 +320,67 @@ Back to the [index of the folders](../README.md).
 
 ## Written by an encoder (21)
 
-- [`external-alaw-mono-8000.aifc`](external-alaw-mono-8000.aifc): AIFF-C; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-alaw-mono-8000.aifc`](external-alaw-mono-8000.aifc): AIFF-C; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-alaw-mono-8000.expected.json), [report](external-alaw-mono-8000.report.json), [decode golden](external-alaw-mono-8000.decode.json).
-- [`external-fl32-stereo-44100.aifc`](external-fl32-stereo-44100.aifc): AIFF-C; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-fl32-stereo-44100.aifc`](external-fl32-stereo-44100.aifc): AIFF-C; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-fl32-stereo-44100.expected.json), [report](external-fl32-stereo-44100.report.json), [decode golden](external-fl32-stereo-44100.decode.json).
-- [`external-fl64-mono-48000.aifc`](external-fl64-mono-48000.aifc): AIFF-C; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-fl64-mono-48000.aifc`](external-fl64-mono-48000.aifc): AIFF-C; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-fl64-mono-48000.expected.json), [report](external-fl64-mono-48000.report.json), [decode golden](external-fl64-mono-48000.decode.json).
-- [`external-ima4-stereo-44100.aifc`](external-ima4-stereo-44100.aifc): AIFF-C; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-ima4-stereo-44100.aifc`](external-ima4-stereo-44100.aifc): AIFF-C; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-ima4-stereo-44100.expected.json), [report](external-ima4-stereo-44100.report.json).
-- [`external-pcm-s16-3ch-48000.aiff`](external-pcm-s16-3ch-48000.aiff): AIFF; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-pcm-s16-3ch-48000.aiff`](external-pcm-s16-3ch-48000.aiff): AIFF; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-pcm-s16-3ch-48000.expected.json), [report](external-pcm-s16-3ch-48000.report.json), [decode golden](external-pcm-s16-3ch-48000.decode.json).
-- [`external-pcm-s16-5.1-48000.aiff`](external-pcm-s16-5.1-48000.aiff): AIFF; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-pcm-s16-5.1-48000.aiff`](external-pcm-s16-5.1-48000.aiff): AIFF; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-pcm-s16-5.1-48000.expected.json), [report](external-pcm-s16-5.1-48000.report.json), [decode golden](external-pcm-s16-5.1-48000.decode.json).
-- [`external-pcm-s16-6.1-48000.aiff`](external-pcm-s16-6.1-48000.aiff): AIFF; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-pcm-s16-6.1-48000.aiff`](external-pcm-s16-6.1-48000.aiff): AIFF; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-pcm-s16-6.1-48000.expected.json), [report](external-pcm-s16-6.1-48000.report.json), [decode golden](external-pcm-s16-6.1-48000.decode.json).
-- [`external-pcm-s16-hexagonal-48000.aiff`](external-pcm-s16-hexagonal-48000.aiff): AIFF; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-pcm-s16-hexagonal-48000.aiff`](external-pcm-s16-hexagonal-48000.aiff): AIFF; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-pcm-s16-hexagonal-48000.expected.json), [report](external-pcm-s16-hexagonal-48000.report.json), [decode golden](external-pcm-s16-hexagonal-48000.decode.json).
-- [`external-pcm-s16-mono-8000.aiff`](external-pcm-s16-mono-8000.aiff): AIFF; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-pcm-s16-mono-8000.aiff`](external-pcm-s16-mono-8000.aiff): AIFF; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-pcm-s16-mono-8000.expected.json), [report](external-pcm-s16-mono-8000.report.json), [decode golden](external-pcm-s16-mono-8000.decode.json).
-- [`external-pcm-s16-quad-48000.aiff`](external-pcm-s16-quad-48000.aiff): AIFF; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-pcm-s16-quad-48000.aiff`](external-pcm-s16-quad-48000.aiff): AIFF; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-pcm-s16-quad-48000.expected.json), [report](external-pcm-s16-quad-48000.report.json), [decode golden](external-pcm-s16-quad-48000.decode.json).
-- [`external-pcm-s16-stereo-44100.aiff`](external-pcm-s16-stereo-44100.aiff): AIFF; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-pcm-s16-stereo-44100.aiff`](external-pcm-s16-stereo-44100.aiff): AIFF; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-pcm-s16-stereo-44100.expected.json), [report](external-pcm-s16-stereo-44100.report.json), [decode golden](external-pcm-s16-stereo-44100.decode.json).
-- [`external-pcm-s16-stereo-96000.aiff`](external-pcm-s16-stereo-96000.aiff): AIFF; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-pcm-s16-stereo-96000.aiff`](external-pcm-s16-stereo-96000.aiff): AIFF; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-pcm-s16-stereo-96000.expected.json), [report](external-pcm-s16-stereo-96000.report.json), [decode golden](external-pcm-s16-stereo-96000.decode.json).
-- [`external-pcm-s16-stereo-id3-v3.aiff`](external-pcm-s16-stereo-id3-v3.aiff): AIFF; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-pcm-s16-stereo-id3-v3.aiff`](external-pcm-s16-stereo-id3-v3.aiff): AIFF; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-pcm-s16-stereo-id3-v3.expected.json), [report](external-pcm-s16-stereo-id3-v3.report.json), [decode golden](external-pcm-s16-stereo-id3-v3.decode.json).
-- [`external-pcm-s16-stereo-id3-v4.aiff`](external-pcm-s16-stereo-id3-v4.aiff): AIFF; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-pcm-s16-stereo-id3-v4.aiff`](external-pcm-s16-stereo-id3-v4.aiff): AIFF; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-pcm-s16-stereo-id3-v4.expected.json), [report](external-pcm-s16-stereo-id3-v4.report.json), [decode golden](external-pcm-s16-stereo-id3-v4.decode.json).
-- [`external-pcm-s16-stereo-text.aiff`](external-pcm-s16-stereo-text.aiff): AIFF; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-pcm-s16-stereo-text.aiff`](external-pcm-s16-stereo-text.aiff): AIFF; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-pcm-s16-stereo-text.expected.json), [report](external-pcm-s16-stereo-text.report.json), [decode golden](external-pcm-s16-stereo-text.decode.json).
-- [`external-pcm-s24-7.1-96000.aiff`](external-pcm-s24-7.1-96000.aiff): AIFF; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-pcm-s24-7.1-96000.aiff`](external-pcm-s24-7.1-96000.aiff): AIFF; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-pcm-s24-7.1-96000.expected.json), [report](external-pcm-s24-7.1-96000.report.json), [decode golden](external-pcm-s24-7.1-96000.decode.json).
-- [`external-pcm-s24-stereo-48000.aiff`](external-pcm-s24-stereo-48000.aiff): AIFF; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-pcm-s24-stereo-48000.aiff`](external-pcm-s24-stereo-48000.aiff): AIFF; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-pcm-s24-stereo-48000.expected.json), [report](external-pcm-s24-stereo-48000.report.json), [decode golden](external-pcm-s24-stereo-48000.decode.json).
-- [`external-pcm-s32-stereo-96000.aiff`](external-pcm-s32-stereo-96000.aiff): AIFF; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-pcm-s32-stereo-96000.aiff`](external-pcm-s32-stereo-96000.aiff): AIFF; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-pcm-s32-stereo-96000.expected.json), [report](external-pcm-s32-stereo-96000.report.json), [decode golden](external-pcm-s32-stereo-96000.decode.json).
-- [`external-raw-u8-mono-22050.aifc`](external-raw-u8-mono-22050.aifc): AIFF-C; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-raw-u8-mono-22050.aifc`](external-raw-u8-mono-22050.aifc): AIFF-C; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-raw-u8-mono-22050.expected.json), [report](external-raw-u8-mono-22050.report.json), [decode golden](external-raw-u8-mono-22050.decode.json).
-- [`external-sowt-stereo-44100.aifc`](external-sowt-stereo-44100.aifc): AIFF-C; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-sowt-stereo-44100.aifc`](external-sowt-stereo-44100.aifc): AIFF-C; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-sowt-stereo-44100.expected.json), [report](external-sowt-stereo-44100.report.json), [decode golden](external-sowt-stereo-44100.decode.json).
-- [`external-ulaw-mono-8000.aifc`](external-ulaw-mono-8000.aifc): AIFF-C; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-ulaw-mono-8000.aifc`](external-ulaw-mono-8000.aifc): AIFF-C; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-ulaw-mono-8000.expected.json), [report](external-ulaw-mono-8000.report.json), [decode golden](external-ulaw-mono-8000.decode.json).
 

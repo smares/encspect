@@ -142,7 +142,7 @@ Later milestones, in this order.
 - **What:** `.hxlc`, a lossless codec by GladosAudio, announced on Hydrogenaudio on 2026-11-04: integer PCM up to 32 channels, a layered mode that stores hi-res audio as a 44.1 or 48 kHz base layer plus lossless upper bands, and DSD from DSF and DSDIFF.
 - **Specification:** the author's bitstream description, `FORMAT.md`, shipped with each release.
 - **Why late:** the format changed from version 1 to version 6 within four weeks (releases 1.0 to 1.4.0), and the author has not yet stated it frozen; it starts once the author does.
-- **Licenses:** releases 1.0 to 1.3.1 came with MIT source; from 1.4.0 the decoder library is LGPL v3 and the encoder and programs are GPL v3, which is not read. Format versions 1 to 5 may follow the MIT source of 1.3.1, with its notice; version 6, which 1.4.0 writes for almost every PCM file, is written from `FORMAT.md`, or through a clean-room split where that is not enough, by someone who has not read the 1.4.0 source.
+- **Licenses:** releases 1.0 to 1.3.1 came with MIT source; from 1.4.0 the decoder library is LGPL v3 and the encoder and programs are GPL v3; the 1.4.0 source is not read. Format versions 1 to 5 may follow the MIT source of 1.3.1, with its notice; version 6, which 1.4.0 writes for almost every PCM file, is written from `FORMAT.md`, or through a clean-room split where that is not enough, by someone who has not read the 1.4.0 source.
 - **Reuse:** its DSD part uses the DSD-to-PCM conversion that DSF and DSDIFF need.
 - **Fixtures:** files written by the release's own encoder from Encspect's signals.
 

@@ -123,16 +123,19 @@ Back to the [index of the folders](../README.md).
   - No description yet.
   - Alongside: [manifest](external-mppsv5-vbr.expected.json), [report](external-mppsv5-vbr.report.json), [decode golden](external-mppsv5-vbr.decode.json), [measurements](external-mppsv5-vbr.measure.json).
 
-## Derived from other files (2)
+## Derived from other files (3)
 
-- [`derived-mppsv5-left-right-vbr-as-sv6.mpc`](derived-mppsv5-left-right-vbr-as-sv6.mpc): Musepack; derived from another file.
+- [`derived-mppsv5-left-right-vbr-as-sv6.mpc`](derived-mppsv5-left-right-vbr-as-sv6.mpc): Musepack; derived from `external-mppsv5-left-right-vbr.mpc`. Not an encoder's output: no SV6 encoder was found. The SV5 encoder's stream relabeled as version 6, its frame count lowered and 11 bits written after the new last frame..
   - No description yet.
   - Alongside: [manifest](derived-mppsv5-left-right-vbr-as-sv6.expected.json), [report](derived-mppsv5-left-right-vbr-as-sv6.report.json), [decode golden](derived-mppsv5-left-right-vbr-as-sv6.decode.json).
-- [`derived-mppsv5-vbr-as-sv6.mpc`](derived-mppsv5-vbr-as-sv6.mpc): Musepack; derived from another file.
+- [`derived-mppsv5-vbr-as-sv6.mpc`](derived-mppsv5-vbr-as-sv6.mpc): Musepack; derived from `external-mppsv5-vbr.mpc`. Not an encoder's output: no SV6 encoder was found. The SV5 encoder's stream relabeled as version 6, its frame count lowered and 11 bits written after the new last frame..
   - No description yet.
   - Alongside: [manifest](derived-mppsv5-vbr-as-sv6.expected.json), [report](derived-mppsv5-vbr-as-sv6.report.json), [decode golden](derived-mppsv5-vbr-as-sv6.decode.json), [measurements](derived-mppsv5-vbr-as-sv6.measure.json).
+- [`sv6-padding-word.mpc`](sv6-padding-word.mpc): Musepack; derived from `external-mppsv5-vbr.mpc`. Not an encoder's output: no SV6 encoder was found. The SV5 encoder's stream relabeled as version 6, its frame count lowered and 11 bits written after the new last frame..
+  - No description yet.
+  - Alongside: [manifest](sv6-padding-word.expected.json), [report](sv6-padding-word.report.json), [decode golden](sv6-padding-word.decode.json).
 
-## Origin not recorded (62)
+## Origin not recorded (61)
 
 - [`sv5-band-overrun.mpc`](sv5-band-overrun.mpc): Musepack; origin not recorded.
   - No description yet.
@@ -149,9 +152,6 @@ Back to the [index of the folders](../README.md).
 - [`sv6-last-frame-samples-invalid.mpc`](sv6-last-frame-samples-invalid.mpc): Musepack; origin not recorded.
   - No description yet.
   - Alongside: [manifest](sv6-last-frame-samples-invalid.expected.json), [report](sv6-last-frame-samples-invalid.report.json), [decode golden](sv6-last-frame-samples-invalid.decode.json).
-- [`sv6-padding-word.mpc`](sv6-padding-word.mpc): Musepack; origin not recorded.
-  - No description yet.
-  - Alongside: [manifest](sv6-padding-word.expected.json), [report](sv6-padding-word.report.json), [decode golden](sv6-padding-word.decode.json).
 - [`sv6-seek-tag.mpc`](sv6-seek-tag.mpc): Musepack; origin not recorded.
   - No description yet.
   - Alongside: [manifest](sv6-seek-tag.expected.json), [report](sv6-seek-tag.report.json), [decode golden](sv6-seek-tag.decode.json).

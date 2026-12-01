@@ -7,15 +7,17 @@ format each is, where it comes from and what the manifest's "description" says i
                                                                  fixture that is not on the list below has no description
 
 A fixture is the media file or files that share a name (`x.flac`, `x.wav`) in a folder. Its manifest is `x.expected.json`; the
-other files that start with its name (`.report.json`, `.decode.json`, `.measure.json`, `.provenance.json`) are its goldens and
+other files that start with its name (`.report.json`, `.decode.json`, `.measure.json`, `.provenance.json`, also `x.flac.provenance.json`) are its goldens and
 records and are linked from its entry. Everything is read from the manifests, the name prefixes (`built-`, `external-`, `derived-`,
 `apple-`), the encoder a manifest names and the scripts' own docstrings and the table of docs/development.md; nothing is guessed:
 a fixture that none of these says anything about is listed as "origin not recorded".
 
 scripts/fixtures/fixtures_without_description.json lists the fixtures (folder and name, no extension) that had no description when
-the READMEs were introduced (2026-12-01). It may only shrink: a fixture that is not on it needs a description, and an entry whose
-fixture now has one, or is gone, is removed (this script does it when it writes). `--create-missing-list` writes the list once.
-Files with no manifest (the fuzzer's finds, files whose checksum a script changed) are listed by name and are not held to this.
+the READMEs were introduced (2026-12-01), and fixtures_without_manifest.json the media files outside the exempt folders (fuzz,
+ogg/fuzz, */damaged-units) that had no manifest. They may only shrink: a fixture that is not on one needs what it lacks, an entry
+whose fixture is fixed or gone is removed (this script does it when it writes), and `--base REV` fails on an entry the commit REV
+does not have, which is how CI holds them. `--create-missing-list` writes a list that does not exist yet, once. `--from-git` reads the file names
+from git, so a sparse checkout of the manifests, provenance records and READMEs is enough.
 """
 
 import argparse
@@ -24,6 +26,7 @@ import json
 import os
 import pathlib
 import re
+import subprocess
 import sys
 import urllib.parse
 
@@ -31,6 +34,10 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 FIXTURES = ROOT / "tests" / "fixtures"
 SCRIPTS = ROOT / "scripts" / "fixtures"
 MISSING_LIST = SCRIPTS / "fixtures_without_description.json"
+NO_MANIFEST_LIST = SCRIPTS / "fixtures_without_manifest.json"
+# Folders whose files need no manifest: the fuzzer's finds and the files with one stored checksum changed.
+NO_MANIFEST_FOLDERS = ("fuzz", "ogg/fuzz")
+NO_MANIFEST_SUFFIX = "/damaged-units"
 THIS_SCRIPT = "scripts/fixtures/make_fixture_readmes.py"
 
 SIDECARS = (".expected.json", ".report.json", ".decode.json", ".measure.json", ".provenance.json")
@@ -67,18 +74,36 @@ def rel(path):
 
 
 def load_json(path):
-    with open(path, encoding="utf-8") as handle:
-        return json.load(handle)
+    try:
+        with open(path, encoding="utf-8") as handle:
+            value = json.load(handle)
+    except (OSError, ValueError) as error:
+        sys.exit("%s: cannot be read as JSON (%s)" % (path.relative_to(ROOT).as_posix(), error))
+    if not isinstance(value, dict):
+        sys.exit("%s: is not a JSON object" % path.relative_to(ROOT).as_posix())
+    return value
 
 
-def scan():
-    """The folders of tests/fixtures that hold media files: {folder: {stem: {"media": [...], "sidecars": {suffix: name}}}},
-    and the JSON files no fixture owns."""
+def list_files(from_git):
+    """The files of tests/fixtures as paths relative to it: from git (tracked files, so a sparse checkout without the
+    media files works) or from the disk."""
+    if from_git:
+        result = subprocess.run(["git", "ls-files", "-z", "--", "tests/fixtures"], cwd=ROOT, capture_output=True, check=True)
+        names = [n.decode("utf-8")[len("tests/fixtures/"):] for n in result.stdout.split(b"\0") if n]
+    else:
+        names = [rel(pathlib.Path(d) / f) for d, _, files in os.walk(FIXTURES) for f in files]
+    return sorted(n for n in names if not n.rsplit("/", 1)[-1].startswith("."))
+
+
+def scan(paths):
+    """The folders of tests/fixtures that hold media files: {folder: {"fixtures": {stem: {"media": [...], "sidecars":
+    {suffix: name}}}, "other": [json files no fixture owns]}}."""
+    by_folder = {}
+    for path in paths:
+        folder, _, name = path.rpartition("/")
+        by_folder.setdefault(folder, []).append(name)
     folders = {}
-    for directory, subdirs, files in os.walk(FIXTURES):
-        subdirs.sort()
-        folder = pathlib.Path(directory)
-        name = rel(folder) if folder != FIXTURES else ""
+    for name, files in sorted(by_folder.items()):
         media = sorted(f for f in files if not f.endswith(".json") and f != "README.md")
         json_files = sorted(f for f in files if f.endswith(".json"))
         if not media:
@@ -92,6 +117,10 @@ def scan():
                 if stem + suffix in json_files:
                     entry["sidecars"][suffix] = stem + suffix
                     owned.add(stem + suffix)
+            for f in entry["media"]:
+                if f + ".provenance.json" in json_files and ".provenance.json" not in entry["sidecars"]:
+                    entry["sidecars"][".provenance.json"] = f + ".provenance.json"
+                    owned.add(f + ".provenance.json")
         folders[name] = {"fixtures": fixtures, "other": [f for f in json_files if f not in owned]}
     return folders
 
@@ -213,15 +242,27 @@ def provenance_text(record):
 def origin(stem, manifest, provenance):
     """(group, text): where the fixture comes from, as the manifest and the name say."""
     name = stem.split("/")[-1]
-    encoder = manifest.get("encoder") if manifest else None
+    encoder = manifest.get("encoder")
     built = encoder.get("built") if isinstance(encoder, dict) else None
+    derived = manifest.get("derived") if isinstance(manifest.get("derived"), dict) else None
     tool = encoder_text(encoder) if built is None else None
+    if tool is None and isinstance(manifest.get("tool"), str) and manifest["tool"].strip():
+        tool = clip(manifest["tool"].splitlines()[0])
     if tool is None and provenance:
         tool = provenance_text(provenance)
     if built is not None or name.startswith("built-"):
         return "built", "hand-built" + (": " + clip(built) if isinstance(built, str) else (" (%s)" % tool if tool else ""))
-    if name.startswith("derived-"):
-        return "derived", "derived from another file" + (", encoder: " + tool if tool else "")
+    if derived is not None or name.startswith("derived-"):
+        text = "derived"
+        if derived and isinstance(derived.get("from"), str):
+            text += " from `%s`" % derived["from"]
+        if derived and isinstance(derived.get("tool"), str):
+            text += " by `%s`" % derived["tool"]
+        if derived and isinstance(derived.get("note"), str):
+            text += ". " + clip(derived["note"]).rstrip(".") + "."
+        elif tool:
+            text += "; encoder: " + tool
+        return "derived", text
     if tool or name.startswith(("external-", "apple-")):
         return "encoder", "encoder: " + tool if tool else "encoder-written (name prefix), tool not recorded in the manifest"
     return "unrecorded", "origin not recorded"
@@ -237,7 +278,8 @@ GROUP_TITLES = [
 
 
 def link(name):
-    return "[`%s`](%s)" % (name, urllib.parse.quote(name))
+    label = name if "`" in name else "`%s`" % name
+    return "[%s](%s)" % (label, urllib.parse.quote(name))
 
 
 def entry_lines(stem, entry, data, folder_note):
@@ -261,13 +303,18 @@ def entry_lines(stem, entry, data, folder_note):
     return lines
 
 
-def build():
-    folders = scan()
+def exempt_from_manifest(folder):
+    return folder in NO_MANIFEST_FOLDERS or folder.endswith(NO_MANIFEST_SUFFIX)
+
+
+def build(paths):
+    folders = scan(paths)
     table = development_table()
     discovered = docstring_folders(list(folders))
     outputs = {}
     summary = {}
     missing = []
+    unmanifested = []
     for folder in sorted(folders):
         info = folders[folder]
         label, scripts, line = folder_facts(folder, table, discovered)
@@ -279,6 +326,8 @@ def build():
             provenance = load_json(FIXTURES / folder / entry["sidecars"][".provenance.json"]) if ".provenance.json" in entry["sidecars"] else None
             if manifest is None:
                 group, text = "nomanifest", "no manifest"
+                if not exempt_from_manifest(folder):
+                    unmanifested.append("%s/%s" % (folder, stem))
                 if provenance and provenance_text(provenance):
                     text = "encoder: " + provenance_text(provenance)
             else:
@@ -322,9 +371,7 @@ def build():
              "- The fixtures that had none on 2026-12-01 are in `scripts/fixtures/fixtures_without_description.json`, which only shrinks.",
              "- Files with no manifest (the fuzzer's finds, files a script changed) are listed by name.",
              "- How the folders are made: \"Fixtures and cross-checks\" in [docs/development.md](../../docs/development.md).", ""]
-    totals = [sum(s[i] for s in summary.values()) for i in range(3)]
-    index += ["Fixtures: %d in %d folders; with a manifest: %d; without a description: %d." % (totals[0], len(summary), totals[1], totals[2]), "",
-              "## Folders", ""]
+    index += ["## Folders", ""]
     for folder in sorted(summary):
         total, with_manifest, no_description, line = summary[folder]
         text = "- [`%s`](%s/README.md): %d fixture%s" % (folder, folder, total, "" if total == 1 else "s")
@@ -332,54 +379,78 @@ def build():
             text += ", %d without a description" % no_description
         index.append(text + ("." if not line else ". " + line))
     outputs[FIXTURES / "README.md"] = "\n".join(index) + "\n"
-    return outputs, sorted(missing), summary
+    return outputs, sorted(missing), sorted(unmanifested), summary
 
 
-def current_readmes():
-    return {p for p in FIXTURES.rglob("README.md")}
+def read_list(path):
+    return load_json_list(path) if path.exists() else None
 
 
-def read_list():
-    if not MISSING_LIST.exists():
+def load_json_list(path):
+    try:
+        value = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        sys.exit("%s: cannot be read as JSON (%s)" % (path.relative_to(ROOT).as_posix(), error))
+    if not isinstance(value, list):
+        sys.exit("%s: is not a JSON list" % path.relative_to(ROOT).as_posix())
+    return value
+
+
+def base_list(rev, path):
+    """The list as it is in the commit `rev`, or None when the commit has none (the list is new)."""
+    name = path.relative_to(ROOT).as_posix()
+    result = subprocess.run(["git", "show", "%s:%s" % (rev, name)], cwd=ROOT, capture_output=True, text=True)
+    if result.returncode != 0:
+        exists = subprocess.run(["git", "rev-parse", "--verify", "-q", rev], cwd=ROOT, capture_output=True)
+        if exists.returncode != 0:
+            sys.exit("--base %s is not a commit here (a checkout of depth 1 has no parent)." % rev)
         return None
-    return load_json(MISSING_LIST)
+    return json.loads(result.stdout)
 
 
-def write_list(entries):
-    MISSING_LIST.write_text(json.dumps(sorted(entries), indent=1) + "\n", encoding="utf-8")
+def write_list(path, entries):
+    path.write_text(json.dumps(sorted(entries), indent=1) + "\n", encoding="utf-8")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--check", action="store_true", help="fail when a README differs or a new fixture has no description")
-    parser.add_argument("--create-missing-list", action="store_true", help="write fixtures_without_description.json from today's state")
+    parser.add_argument("--base", metavar="REV", help="with --check: also fail on a list entry the commit REV (the merge base) does not have")
+    parser.add_argument("--from-git", action="store_true", help="take the file names from git ls-files (a sparse checkout without the media files)")
+    parser.add_argument("--create-missing-list", action="store_true", help="write the two lists from today's state, once")
     args = parser.parse_args()
 
-    outputs, missing, summary = build()
-    listed = read_list()
-    if args.create_missing_list:
-        if listed is not None:
-            sys.exit("%s exists; the list only shrinks, so it is not written again." % MISSING_LIST.relative_to(ROOT))
-        write_list(missing)
-        listed = missing
-
+    paths = list_files(args.from_git)
+    outputs, missing, unmanifested, summary = build(paths)
+    lists = [(MISSING_LIST, missing, "has no description: add one to its manifest"),
+             (NO_MANIFEST_LIST, unmanifested, "has no manifest: add one (only the folders %s and */damaged-units are exempt)" % ", ".join(NO_MANIFEST_FOLDERS))]
     problems = []
-    if listed is None:
-        problems.append("%s is missing (--create-missing-list writes it once)." % MISSING_LIST.relative_to(ROOT))
-        listed = []
-    new = sorted(set(missing) - set(listed))
-    stale = sorted(set(listed) - set(missing))
-    for fixture in new:
-        problems.append("%s has no description: add one to its manifest (the fixtures without one are frozen in %s)." % (fixture, MISSING_LIST.name))
-    if stale and args.check:
-        for fixture in stale:
-            problems.append("%s is on the list but has a description now or is gone: remove it from %s." % (fixture, MISSING_LIST.name))
+    for path, found, advice in lists:
+        listed = read_list(path)
+        if args.create_missing_list and listed is None:
+            write_list(path, found)
+            listed = found
+        if listed is None:
+            problems.append("%s is missing (--create-missing-list writes it once)." % path.relative_to(ROOT))
+            listed = []
+        for fixture in sorted(set(found) - set(listed)):
+            problems.append("%s %s (the ones that lacked it on 2026-12-01 are frozen in %s)." % (fixture, advice, path.name))
+        stale = sorted(set(listed) - set(found))
+        if args.check:
+            problems += ["%s is on %s but is fixed or gone: remove it from the list." % (f, path.name) for f in stale]
+        elif stale:
+            write_list(path, [f for f in listed if f in set(found)])
+        if args.base:
+            before = base_list(args.base, path)
+            if before is not None:
+                problems += ["%s was added to %s: the list only shrinks." % (f, path.name) for f in sorted(set(listed) - set(before))]
 
+    existing = {FIXTURES / n for n in paths if n.rsplit("/", 1)[-1] == "README.md"}
     if args.check:
         for path, text in outputs.items():
             if not path.exists() or path.read_text(encoding="utf-8") != text:
                 problems.append("%s is not what %s writes." % (path.relative_to(ROOT).as_posix(), THIS_SCRIPT))
-        for path in sorted(current_readmes() - set(outputs)):
+        for path in sorted(existing - set(outputs)):
             problems.append("%s should not exist (its folder holds no fixtures)." % path.relative_to(ROOT).as_posix())
         if problems:
             print("\n".join(problems[:50]))
@@ -387,22 +458,23 @@ def main():
                 print("... and %d more" % (len(problems) - 50))
             print("Run: python3 %s" % THIS_SCRIPT)
             return 1
-        print("%d READMEs are current; %d fixtures have no description yet (all on the list)." % (len(outputs), len(missing)))
+        print("%d READMEs are current; %d fixtures have no description yet and %d no manifest (all on the lists)." % (len(outputs), len(missing), len(unmanifested)))
         return 0
 
-    if new:
+    if problems:
         print("\n".join(problems))
         return 1
-    if stale:
-        write_list([f for f in listed if f in set(missing)])
     for path, text in outputs.items():
         if not path.exists() or path.read_text(encoding="utf-8") != text:
             path.write_text(text, encoding="utf-8", newline="\n")
-    for path in current_readmes() - set(outputs):
+    for path in existing - set(outputs):
         path.unlink()
     print("%d READMEs written; %d fixtures, %d without a description." % (len(outputs), sum(s[0] for s in summary.values()), len(missing)))
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except BrokenPipeError:
+        sys.exit(1)

@@ -23,6 +23,10 @@ class ChangesTests(unittest.TestCase):
     def test_docs_only_runs_nothing(self):
         self.assertEqual(run("docs/cli.md", "docs/formats/mp4.md", "docs/gui.md"), set())
 
+    def test_fixture_readmes_run_nothing_but_the_docs_check(self):
+        self.assertEqual(run("tests/fixtures/README.md", "tests/fixtures/mp4/README.md", "tests/fixtures/mpeg-audio/layer2/README.md"), set())
+        self.assertIn("fixtures", run("tests/fixtures/mp4/README.md", "tests/fixtures/mp4/external-x.expected.json"))
+
     def test_topic_article_runs_only_the_build_and_the_unit_tests(self):
         self.assertEqual(run("src/Encspect.Host/Topics/lame-tag.md"), {"build-test", "unit-tests"})
         self.assertEqual(run("src/Encspect.Host/Topics/lame-tag.md", "src/Encspect.Host/Analyzer.cs"), set(changes.ALL_JOBS))

@@ -16,7 +16,7 @@ Back to the [index of the folders](../../README.md).
 
 ## Derived from other files (1)
 
-- [`derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length.mp3`](derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length.mp3): MPEG audio; derived from another file, encoder: Nero Burning ROM 2026 (28.0.1.7), mp3PRO output (the source file's encoder).
+- [`derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length.mp3`](derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length.mp3): MPEG audio; derived from `sample-kit/external-nero-rom-mp3pro-cbr64.mp3`. Not an encoder's output: the source file with one field of its side information changed..
   - Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) with the part2_3_length of the second channel of frame 300 raised by 96 bits: its ancillary data become count1 quadruples, and the last one that fits has its code word inside part2_3_length and 2 of its 3 sign bits beyond it.
   - Alongside: [manifest](derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length.expected.json), [report](derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length.report.json), [decode golden](derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length.decode.json).
 

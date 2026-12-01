@@ -61,13 +61,13 @@ Back to the [index of the folders](../README.md).
 
 ## Derived from other files (3)
 
-- [`derived-ffmpeg-eac3-mono-48k-spx-delta.eac3`](derived-ffmpeg-eac3-mono-48k-spx-delta.eac3): E-AC-3; derived from another file, encoder: ffmpeg version 6.1.1-3ubuntu5.
+- [`derived-ffmpeg-eac3-mono-48k-spx-delta.eac3`](derived-ffmpeg-eac3-mono-48k-spx-delta.eac3): E-AC-3; derived; encoder: ffmpeg version 6.1.1-3ubuntu5.
   - ffmpeg's mono E-AC-3 with spectral extension from sub-band 4 to 9 and delta bit allocation in block 4.
   - Alongside: [manifest](derived-ffmpeg-eac3-mono-48k-spx-delta.expected.json), [report](derived-ffmpeg-eac3-mono-48k-spx-delta.report.json), [decode golden](derived-ffmpeg-eac3-mono-48k-spx-delta.decode.json).
-- [`derived-ffmpeg-stereo-192k-delta.ac3`](derived-ffmpeg-stereo-192k-delta.ac3): AC-3; derived from another file, encoder: ffmpeg version 6.1.1-3ubuntu5.
+- [`derived-ffmpeg-stereo-192k-delta.ac3`](derived-ffmpeg-stereo-192k-delta.ac3): AC-3; derived; encoder: ffmpeg version 6.1.1-3ubuntu5.
   - ffmpeg's 2/0 AC-3 with delta bit allocation in block 5: two segments for the coupling channel, three for each channel.
   - Alongside: [manifest](derived-ffmpeg-stereo-192k-delta.expected.json), [report](derived-ffmpeg-stereo-192k-delta.report.json), [decode golden](derived-ffmpeg-stereo-192k-delta.decode.json).
-- [`derived-ffmpeg-stereo-192k-delta-block0.ac3`](derived-ffmpeg-stereo-192k-delta-block0.ac3): AC-3; derived from another file, encoder: ffmpeg version 6.1.1-3ubuntu5.
+- [`derived-ffmpeg-stereo-192k-delta-block0.ac3`](derived-ffmpeg-stereo-192k-delta-block0.ac3): AC-3; derived; encoder: ffmpeg version 6.1.1-3ubuntu5.
   - ffmpeg's 2/0 AC-3 with delta bit allocation in block 0, which the five blocks after it reuse: two segments for the coupling channel, three for each channel.
   - Alongside: [manifest](derived-ffmpeg-stereo-192k-delta-block0.expected.json), [report](derived-ffmpeg-stereo-192k-delta-block0.report.json), [decode golden](derived-ffmpeg-stereo-192k-delta-block0.decode.json).
 

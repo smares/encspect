@@ -635,163 +635,163 @@ Back to the [index of the folders](../README.md).
 
 ## Written by an encoder (53)
 
-- [`external-ac3-in-wav.wav`](external-ac3-in-wav.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-ac3-in-wav.wav`](external-ac3-in-wav.wav): WAV; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-ac3-in-wav.expected.json), [report](external-ac3-in-wav.report.json), [decode golden](external-ac3-in-wav.decode.json).
-- [`external-adpcm-ima.wav`](external-adpcm-ima.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-adpcm-ima.wav`](external-adpcm-ima.wav): WAV; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-adpcm-ima.expected.json), [report](external-adpcm-ima.report.json).
-- [`external-adpcm-ms.wav`](external-adpcm-ms.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-adpcm-ms.wav`](external-adpcm-ms.wav): WAV; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-adpcm-ms.expected.json), [report](external-adpcm-ms.report.json).
-- [`external-alaw-mono-8000.wav`](external-alaw-mono-8000.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-alaw-mono-8000.wav`](external-alaw-mono-8000.wav): WAV; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-alaw-mono-8000.expected.json), [report](external-alaw-mono-8000.report.json), [decode golden](external-alaw-mono-8000.decode.json).
-- [`external-dts-in-wav.wav`](external-dts-in-wav.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-dts-in-wav.wav`](external-dts-in-wav.wav): WAV; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-dts-in-wav.expected.json), [report](external-dts-in-wav.report.json).
-- [`external-eac3-in-wav.wav`](external-eac3-in-wav.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-eac3-in-wav.wav`](external-eac3-in-wav.wav): WAV; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-eac3-in-wav.expected.json), [report](external-eac3-in-wav.report.json), [decode golden](external-eac3-in-wav.decode.json).
-- [`external-gsm-ms.wav`](external-gsm-ms.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-gsm-ms.wav`](external-gsm-ms.wav): WAV; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-gsm-ms.expected.json), [report](external-gsm-ms.report.json).
-- [`external-iec61937-aac-stereo-128k.wav`](external-iec61937-aac-stereo-128k.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-iec61937-aac-stereo-128k.wav`](external-iec61937-aac-stereo-128k.wav): WAV; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-iec61937-aac-stereo-128k.expected.json), [report](external-iec61937-aac-stereo-128k.report.json).
-- [`external-iec61937-ac3-5.1-448k.wav`](external-iec61937-ac3-5.1-448k.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-iec61937-ac3-5.1-448k.wav`](external-iec61937-ac3-5.1-448k.wav): WAV; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-iec61937-ac3-5.1-448k.expected.json), [report](external-iec61937-ac3-5.1-448k.report.json), [decode golden](external-iec61937-ac3-5.1-448k.decode.json).
-- [`external-iec61937-ac3-stereo-192k.wav`](external-iec61937-ac3-stereo-192k.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-iec61937-ac3-stereo-192k.wav`](external-iec61937-ac3-stereo-192k.wav): WAV; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-iec61937-ac3-stereo-192k.expected.json), [report](external-iec61937-ac3-stereo-192k.report.json), [decode golden](external-iec61937-ac3-stereo-192k.decode.json).
-- [`external-iec61937-dts-stereo-768k.wav`](external-iec61937-dts-stereo-768k.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-iec61937-dts-stereo-768k.wav`](external-iec61937-dts-stereo-768k.wav): WAV; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-iec61937-dts-stereo-768k.expected.json), [report](external-iec61937-dts-stereo-768k.report.json).
-- [`external-iec61937-eac3-stereo-192k.wav`](external-iec61937-eac3-stereo-192k.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-iec61937-eac3-stereo-192k.wav`](external-iec61937-eac3-stereo-192k.wav): WAV; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-iec61937-eac3-stereo-192k.expected.json), [report](external-iec61937-eac3-stereo-192k.report.json), [decode golden](external-iec61937-eac3-stereo-192k.decode.json).
-- [`external-iec61937-mp2-lsf-24000.wav`](external-iec61937-mp2-lsf-24000.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-iec61937-mp2-lsf-24000.wav`](external-iec61937-mp2-lsf-24000.wav): WAV; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-iec61937-mp2-lsf-24000.expected.json), [report](external-iec61937-mp2-lsf-24000.report.json), [decode golden](external-iec61937-mp2-lsf-24000.decode.json).
-- [`external-iec61937-mp2-stereo-192k.wav`](external-iec61937-mp2-stereo-192k.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-iec61937-mp2-stereo-192k.wav`](external-iec61937-mp2-stereo-192k.wav): WAV; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-iec61937-mp2-stereo-192k.expected.json), [report](external-iec61937-mp2-stereo-192k.report.json), [decode golden](external-iec61937-mp2-stereo-192k.decode.json).
-- [`external-iec61937-mp3-stereo-128k.wav`](external-iec61937-mp3-stereo-128k.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-iec61937-mp3-stereo-128k.wav`](external-iec61937-mp3-stereo-128k.wav): WAV; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-iec61937-mp3-stereo-128k.expected.json), [report](external-iec61937-mp3-stereo-128k.report.json), [decode golden](external-iec61937-mp3-stereo-128k.decode.json).
-- [`external-mp2-in-wav.wav`](external-mp2-in-wav.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-mp2-in-wav.wav`](external-mp2-in-wav.wav): WAV; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-mp2-in-wav.expected.json), [report](external-mp2-in-wav.report.json).
-- [`external-mp3-in-wav-mono.wav`](external-mp3-in-wav-mono.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-mp3-in-wav-mono.wav`](external-mp3-in-wav-mono.wav): WAV; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-mp3-in-wav-mono.expected.json), [report](external-mp3-in-wav-mono.report.json).
-- [`external-mp3-in-wav-stereo.wav`](external-mp3-in-wav-stereo.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-mp3-in-wav-stereo.wav`](external-mp3-in-wav-stereo.wav): WAV; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-mp3-in-wav-stereo.expected.json), [report](external-mp3-in-wav-stereo.report.json).
-- [`external-mulaw-mono-8000.wav`](external-mulaw-mono-8000.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-mulaw-mono-8000.wav`](external-mulaw-mono-8000.wav): WAV; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-mulaw-mono-8000.expected.json), [report](external-mulaw-mono-8000.report.json), [decode golden](external-mulaw-mono-8000.decode.json).
-- [`external-pcm-f32-stereo-44100.wav`](external-pcm-f32-stereo-44100.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-pcm-f32-stereo-44100.wav`](external-pcm-f32-stereo-44100.wav): WAV; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-pcm-f32-stereo-44100.expected.json), [report](external-pcm-f32-stereo-44100.report.json), [decode golden](external-pcm-f32-stereo-44100.decode.json).
-- [`external-pcm-f64-mono-48000.wav`](external-pcm-f64-mono-48000.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-pcm-f64-mono-48000.wav`](external-pcm-f64-mono-48000.wav): WAV; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-pcm-f64-mono-48000.expected.json), [report](external-pcm-f64-mono-48000.report.json), [decode golden](external-pcm-f64-mono-48000.decode.json).
-- [`external-pcm-s16-3ch-48000.wav`](external-pcm-s16-3ch-48000.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-pcm-s16-3ch-48000.wav`](external-pcm-s16-3ch-48000.wav): WAV; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-pcm-s16-3ch-48000.expected.json), [report](external-pcm-s16-3ch-48000.report.json), [decode golden](external-pcm-s16-3ch-48000.decode.json).
-- [`external-pcm-s16-5.1-48000.wav`](external-pcm-s16-5.1-48000.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-pcm-s16-5.1-48000.wav`](external-pcm-s16-5.1-48000.wav): WAV; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-pcm-s16-5.1-48000.expected.json), [report](external-pcm-s16-5.1-48000.report.json), [decode golden](external-pcm-s16-5.1-48000.decode.json).
-- [`external-pcm-s16-mono-22050.wav`](external-pcm-s16-mono-22050.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-pcm-s16-mono-22050.wav`](external-pcm-s16-mono-22050.wav): WAV; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-pcm-s16-mono-22050.expected.json), [report](external-pcm-s16-mono-22050.report.json), [decode golden](external-pcm-s16-mono-22050.decode.json).
-- [`external-pcm-s16-quad-48000.wav`](external-pcm-s16-quad-48000.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-pcm-s16-quad-48000.wav`](external-pcm-s16-quad-48000.wav): WAV; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-pcm-s16-quad-48000.expected.json), [report](external-pcm-s16-quad-48000.report.json), [decode golden](external-pcm-s16-quad-48000.decode.json).
-- [`external-pcm-s16-stereo-192000.wav`](external-pcm-s16-stereo-192000.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-pcm-s16-stereo-192000.wav`](external-pcm-s16-stereo-192000.wav): WAV; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-pcm-s16-stereo-192000.expected.json), [report](external-pcm-s16-stereo-192000.report.json), [decode golden](external-pcm-s16-stereo-192000.decode.json).
-- [`external-pcm-s16-stereo-44100.wav`](external-pcm-s16-stereo-44100.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-pcm-s16-stereo-44100.wav`](external-pcm-s16-stereo-44100.wav): WAV; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-pcm-s16-stereo-44100.expected.json), [report](external-pcm-s16-stereo-44100.report.json), [decode golden](external-pcm-s16-stereo-44100.decode.json).
-- [`external-pcm-s16-stereo-bwf.wav`](external-pcm-s16-stereo-bwf.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-pcm-s16-stereo-bwf.wav`](external-pcm-s16-stereo-bwf.wav): WAV; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-pcm-s16-stereo-bwf.expected.json), [report](external-pcm-s16-stereo-bwf.report.json), [decode golden](external-pcm-s16-stereo-bwf.decode.json).
-- [`external-pcm-s16-stereo-info.wav`](external-pcm-s16-stereo-info.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-pcm-s16-stereo-info.wav`](external-pcm-s16-stereo-info.wav): WAV; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-pcm-s16-stereo-info.expected.json), [report](external-pcm-s16-stereo-info.report.json), [decode golden](external-pcm-s16-stereo-info.decode.json).
-- [`external-pcm-s16-stereo-peak.wav`](external-pcm-s16-stereo-peak.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-pcm-s16-stereo-peak.wav`](external-pcm-s16-stereo-peak.wav): WAV; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-pcm-s16-stereo-peak.expected.json), [report](external-pcm-s16-stereo-peak.report.json), [decode golden](external-pcm-s16-stereo-peak.decode.json).
-- [`external-pcm-s16-stereo-pipe.wav`](external-pcm-s16-stereo-pipe.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-pcm-s16-stereo-pipe.wav`](external-pcm-s16-stereo-pipe.wav): WAV; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-pcm-s16-stereo-pipe.expected.json), [report](external-pcm-s16-stereo-pipe.report.json), [decode golden](external-pcm-s16-stereo-pipe.decode.json).
-- [`external-pcm-s16-stereo-rf64-auto.wav`](external-pcm-s16-stereo-rf64-auto.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-pcm-s16-stereo-rf64-auto.wav`](external-pcm-s16-stereo-rf64-auto.wav): WAV; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-pcm-s16-stereo-rf64-auto.expected.json), [report](external-pcm-s16-stereo-rf64-auto.report.json), [decode golden](external-pcm-s16-stereo-rf64-auto.decode.json).
-- [`external-pcm-s16-stereo-rf64-bwf.wav`](external-pcm-s16-stereo-rf64-bwf.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-pcm-s16-stereo-rf64-bwf.wav`](external-pcm-s16-stereo-rf64-bwf.wav): WAV; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-pcm-s16-stereo-rf64-bwf.expected.json), [report](external-pcm-s16-stereo-rf64-bwf.report.json), [decode golden](external-pcm-s16-stereo-rf64-bwf.decode.json).
-- [`external-pcm-s24-7.1-96000.wav`](external-pcm-s24-7.1-96000.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-pcm-s24-7.1-96000.wav`](external-pcm-s24-7.1-96000.wav): WAV; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-pcm-s24-7.1-96000.expected.json), [report](external-pcm-s24-7.1-96000.report.json), [decode golden](external-pcm-s24-7.1-96000.decode.json).
-- [`external-pcm-s24-stereo-48000.wav`](external-pcm-s24-stereo-48000.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-pcm-s24-stereo-48000.wav`](external-pcm-s24-stereo-48000.wav): WAV; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-pcm-s24-stereo-48000.expected.json), [report](external-pcm-s24-stereo-48000.report.json), [decode golden](external-pcm-s24-stereo-48000.decode.json).
-- [`external-pcm-s24-stereo-rf64.wav`](external-pcm-s24-stereo-rf64.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-pcm-s24-stereo-rf64.wav`](external-pcm-s24-stereo-rf64.wav): WAV; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-pcm-s24-stereo-rf64.expected.json), [report](external-pcm-s24-stereo-rf64.report.json), [decode golden](external-pcm-s24-stereo-rf64.decode.json).
-- [`external-pcm-s32-stereo-96000.wav`](external-pcm-s32-stereo-96000.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-pcm-s32-stereo-96000.wav`](external-pcm-s32-stereo-96000.wav): WAV; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-pcm-s32-stereo-96000.expected.json), [report](external-pcm-s32-stereo-96000.report.json), [decode golden](external-pcm-s32-stereo-96000.decode.json).
-- [`external-pcm-u8-mono-8000.wav`](external-pcm-u8-mono-8000.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-pcm-u8-mono-8000.wav`](external-pcm-u8-mono-8000.wav): WAV; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-pcm-u8-mono-8000.expected.json), [report](external-pcm-u8-mono-8000.report.json), [decode golden](external-pcm-u8-mono-8000.decode.json).
-- [`external-w64-ac3.w64`](external-w64-ac3.w64): Wave64; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-w64-ac3.w64`](external-w64-ac3.w64): Wave64; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-w64-ac3.expected.json), [report](external-w64-ac3.report.json), [decode golden](external-w64-ac3.decode.json).
-- [`external-w64-adpcm-ima.w64`](external-w64-adpcm-ima.w64): Wave64; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-w64-adpcm-ima.w64`](external-w64-adpcm-ima.w64): Wave64; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-w64-adpcm-ima.expected.json), [report](external-w64-adpcm-ima.report.json).
-- [`external-w64-alaw-mono-8000.w64`](external-w64-alaw-mono-8000.w64): Wave64; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-w64-alaw-mono-8000.w64`](external-w64-alaw-mono-8000.w64): Wave64; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-w64-alaw-mono-8000.expected.json), [report](external-w64-alaw-mono-8000.report.json), [decode golden](external-w64-alaw-mono-8000.decode.json).
-- [`external-w64-mp2.w64`](external-w64-mp2.w64): Wave64; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-w64-mp2.w64`](external-w64-mp2.w64): Wave64; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-w64-mp2.expected.json), [report](external-w64-mp2.report.json).
-- [`external-w64-pcm-f32-stereo-48000.w64`](external-w64-pcm-f32-stereo-48000.w64): Wave64; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-w64-pcm-f32-stereo-48000.w64`](external-w64-pcm-f32-stereo-48000.w64): Wave64; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-w64-pcm-f32-stereo-48000.expected.json), [report](external-w64-pcm-f32-stereo-48000.report.json), [decode golden](external-w64-pcm-f32-stereo-48000.decode.json).
-- [`external-w64-pcm-s16-stereo-44100.w64`](external-w64-pcm-s16-stereo-44100.w64): Wave64; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-w64-pcm-s16-stereo-44100.w64`](external-w64-pcm-s16-stereo-44100.w64): Wave64; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-w64-pcm-s16-stereo-44100.expected.json), [report](external-w64-pcm-s16-stereo-44100.report.json), [decode golden](external-w64-pcm-s16-stereo-44100.decode.json).
-- [`external-w64-pcm-s24-5.1-48000.w64`](external-w64-pcm-s24-5.1-48000.w64): Wave64; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-w64-pcm-s24-5.1-48000.w64`](external-w64-pcm-s24-5.1-48000.w64): Wave64; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-w64-pcm-s24-5.1-48000.expected.json), [report](external-w64-pcm-s24-5.1-48000.report.json), [decode golden](external-w64-pcm-s24-5.1-48000.decode.json).
-- [`external-w64-pcm-s32-stereo-96000.w64`](external-w64-pcm-s32-stereo-96000.w64): Wave64; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-w64-pcm-s32-stereo-96000.w64`](external-w64-pcm-s32-stereo-96000.w64): Wave64; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-w64-pcm-s32-stereo-96000.expected.json), [report](external-w64-pcm-s32-stereo-96000.report.json), [decode golden](external-w64-pcm-s32-stereo-96000.decode.json).
-- [`external-w64-pcm-u8-mono-8000.w64`](external-w64-pcm-u8-mono-8000.w64): Wave64; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-w64-pcm-u8-mono-8000.w64`](external-w64-pcm-u8-mono-8000.w64): Wave64; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-w64-pcm-u8-mono-8000.expected.json), [report](external-w64-pcm-u8-mono-8000.report.json), [decode golden](external-w64-pcm-u8-mono-8000.decode.json).
-- [`external-wmav1-in-wav.wav`](external-wmav1-in-wav.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-wmav1-in-wav.wav`](external-wmav1-in-wav.wav): WAV; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-wmav1-in-wav.expected.json), [report](external-wmav1-in-wav.report.json).
-- [`external-wmav2-in-wav.wav`](external-wmav2-in-wav.wav): WAV; encoder-written (name prefix), tool not recorded in the manifest.
+- [`external-wmav2-in-wav.wav`](external-wmav2-in-wav.wav): WAV; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-wmav2-in-wav.expected.json), [report](external-wmav2-in-wav.report.json).
-- [`lossywav-standard.wav`](lossywav-standard.wav): WAV; encoder: lossyWAV 1.4.2, POSIX port https://github.com/MoSal/lossywav-for-posix.git c3a22be0e1d8d516e3aa1761b6822ec68c06f920.
+- [`lossywav-standard.wav`](lossywav-standard.wav): WAV; encoder: lossyWAV 1.4.2 (POSIX port).
   - No description yet.
   - Alongside: [manifest](lossywav-standard.expected.json), [report](lossywav-standard.report.json), [decode golden](lossywav-standard.decode.json), [provenance](lossywav-standard.provenance.json).
-- [`lossywav-standard-chunks.wav`](lossywav-standard-chunks.wav): WAV; encoder: lossyWAV 1.4.2, POSIX port https://github.com/MoSal/lossywav-for-posix.git c3a22be0e1d8d516e3aa1761b6822ec68c06f920.
+- [`lossywav-standard-chunks.wav`](lossywav-standard-chunks.wav): WAV; encoder: lossyWAV 1.4.2 (POSIX port).
   - No description yet.
   - Alongside: [manifest](lossywav-standard-chunks.expected.json), [report](lossywav-standard-chunks.report.json), [decode golden](lossywav-standard-chunks.decode.json), [provenance](lossywav-standard-chunks.provenance.json).
-- [`lossywav-standard.lwcdf.wav`](lossywav-standard.lwcdf.wav): WAV; encoder: lossyWAV 1.4.2, POSIX port https://github.com/MoSal/lossywav-for-posix.git c3a22be0e1d8d516e3aa1761b6822ec68c06f920.
+- [`lossywav-standard.lwcdf.wav`](lossywav-standard.lwcdf.wav): WAV; encoder: lossyWAV 1.4.2 (POSIX port).
   - No description yet.
   - Alongside: [manifest](lossywav-standard.lwcdf.expected.json), [report](lossywav-standard.lwcdf.report.json), [decode golden](lossywav-standard.lwcdf.decode.json), [provenance](lossywav-standard.lwcdf.provenance.json).
-- [`lossywav-stdout.wav`](lossywav-stdout.wav): WAV; encoder: lossyWAV 1.4.2, POSIX port https://github.com/MoSal/lossywav-for-posix.git c3a22be0e1d8d516e3aa1761b6822ec68c06f920.
+- [`lossywav-stdout.wav`](lossywav-stdout.wav): WAV; encoder: lossyWAV 1.4.2 (POSIX port).
   - No description yet.
   - Alongside: [manifest](lossywav-stdout.expected.json), [report](lossywav-stdout.report.json), [decode golden](lossywav-stdout.decode.json), [provenance](lossywav-stdout.provenance.json).
 

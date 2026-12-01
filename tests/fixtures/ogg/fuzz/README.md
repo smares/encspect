@@ -4,7 +4,7 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. A new fix
 
 Inputs the fuzzer once failed on in Ogg streams, kept as regression inputs. No manifests.
 
-Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_ogg_fixtures.py`, `make_vorbis_opus_fixtures.py`, `make_external_ogg_fixtures.py`, `make_external_vorbis_opus_fixtures.py`.
+Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_fixture_readmes.py`.
 
 - Fixtures: 3.
 - With a manifest: 0, of which without a description: 0.
