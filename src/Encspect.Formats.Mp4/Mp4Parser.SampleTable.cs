@@ -542,15 +542,30 @@ public sealed partial class Mp4Parser
     }
 
     // 8.6.2: the samples a decoder can start at; without this box every sample is one.
-    private static void SyncSamples(Node node, BoxFields f)
+    private static void SyncSamples(State state, Node node, BoxFields f)
     {
         FullBox(node, f);
         uint count = f.U32(node, "Entries", Explain.SyncSampleEntries);
         node.Value = NodeValue.Integer(count, "sync samples", "sync sample");
         long start = f.Position;
-        for (uint i = 0; i < count && i < MaxListedEntries && f.Remaining >= 4; i++)
+
+        // The numbers are kept for the codec parser's comparison with the units' own flags, as many as the box holds room for.
+        var numbers = new uint[Math.Min(count, f.Remaining / 4)];
+        for (uint i = 0; i < count && f.Remaining >= 4; i++)
         {
-            f.U32(node, "Sample Number", Explain.SyncSampleNumber);
+            if (i < MaxListedEntries)
+            {
+                numbers[i] = f.U32(node, "Sample Number", Explain.SyncSampleNumber);
+            }
+            else
+            {
+                numbers[i] = (uint)f.Take(4);
+            }
+        }
+
+        if (state.Track is { SyncSamples: null } track)
+        {
+            track.SyncSamples = numbers;
         }
 
         MoreEntries(node, count, start + (MaxListedEntries * 4L), Math.Min(f.End, start + (count * 4L)));

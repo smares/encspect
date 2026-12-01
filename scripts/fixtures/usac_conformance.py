@@ -1,0 +1,190 @@
+#!/usr/bin/env python3
+"""The ISO/IEC 23003-3:2019 conformance sequences (ISO's maintenance portal, one ZIP of 3.48 GB with 906 streams and 892 reference waveforms) by member: the subset
+tests/conformance/usac-conformance.json pins (docs/design/usac.md, "Downloaded, never committed"), fetched one member at a time by byte range, so that nothing but the member
+is read and nothing is kept. ISO's licence for the portal's electronic inserts allows their use for the purposes of the standard, unchanged; the files are never committed.
+
+    usac_conformance.py list                       the subset the rules below choose from the ZIP's member list, with the sizes
+    usac_conformance.py manifest                   fetches each stream of the subset, once, and writes tests/conformance/usac-conformance.json (pins by SHA-256)
+    usac_conformance.py structure [--cli PATH] [--only PREFIX] [--seconds N]
+                                                   fetches each pinned stream, checks its SHA-256, analyzes it with the encspect CLI and checks the findings against the
+                                                   manifest (none, or the ones it lists); the stream is deleted before the next is fetched
+
+The subset (decision 10 of the design): the FD core (Fd_) one stream per test case, the 48 kHz stream where the case has one; the LPD core (Lpd_), the combined core (Cct_),
+eSBR (eSbr_) and the extensions (Ext_) all of them; MPEG Surround 2-1-2 (Mps_) one stream per test condition (the channel configuration, frame size and the tool's name with its numbers
+left out). The references of the comparison (referencesWav/<stream>.wav, 24 bits) are pinned by the CRC-32 the ZIP's directory states, and are read by the decoder's cross-check.
+"""
+import argparse
+import collections
+import hashlib
+import json
+import pathlib
+import re
+import struct
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.request
+import zlib
+
+HERE = pathlib.Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+MANIFEST = ROOT / "tests" / "conformance" / "usac-conformance.json"
+URL = "https://standards.iso.org/iso-iec/23003/-3/ed-2/en/ISO_IEC_23003-3_2019(E)_Conformance_Sequences.zip"
+SUFFIX = re.compile(r"_0x[0-9a-f]{2}\.mp4$")
+TOOLS = ("Fd", "Lpd", "Cct", "eSbr", "Mps", "Ext")
+
+
+def request(first, last, retries=4):
+    for attempt in range(retries):
+        try:
+            req = urllib.request.Request(URL, headers={"Range": f"bytes={first}-{last}"})
+            with urllib.request.urlopen(req, timeout=180) as response:
+                return response.read()
+        except OSError:
+            if attempt == retries - 1:
+                raise
+            time.sleep(2 * (attempt + 1))
+
+
+def length():
+    req = urllib.request.Request(URL, method="HEAD")
+    with urllib.request.urlopen(req, timeout=60) as response:
+        return int(response.headers["Content-Length"])
+
+
+def members():
+    """Name -> (compressed size, size, method, offset of the local header, CRC-32) from the ZIP's central directory (read by range, 215 KB)."""
+    size = length()
+    tail = request(size - 70000, size - 1)
+    end = tail.rfind(b"PK\x05\x06")
+    entries, directory_size, directory_offset = struct.unpack("<HII", tail[end + 10:end + 20][0:2] + tail[end + 12:end + 20])
+    directory = request(directory_offset, directory_offset + directory_size - 1)
+    found = {}
+    at = 0
+    while at < len(directory):
+        (_, _, _, method, _, _, crc, compressed, plain, name_length, extra_length, comment_length, _, _, _, offset) = struct.unpack("<HHHHHHIIIHHHHHII", directory[at + 4:at + 46])
+        name = directory[at + 46:at + 46 + name_length].decode("utf-8")
+        found[name] = (compressed, plain, method, offset, crc)
+        at += 46 + name_length + extra_length + comment_length
+    assert len(found) == entries
+    return found
+
+
+def subset(found):
+    """The stream names of the subset, in order."""
+    streams = sorted(n.split("/", 1)[1] for n in found if n.startswith("compressedMp4/") and n.endswith(".mp4"))
+    groups = collections.defaultdict(list)
+    for name in streams:
+        parts = SUFFIX.sub("", name).split("_")
+        tool = parts[0]
+        if tool in ("Lpd", "Cct", "eSbr", "Ext"):
+            key = (name,)
+        elif tool == "Fd":
+            key = (SUFFIX.sub("", name),)
+        elif tool == "Mps":
+            key = (parts[1], parts[2], parts[3]) + tuple(re.sub(r"\d+", "N", p) for p in parts[4:])
+        else:
+            continue
+        groups[(tool,) + key].append(name)
+    return [sorted(names, key=lambda n: (0 if "_0x03" in n else 1, n))[0] for _, names in sorted(groups.items())]
+
+
+def fetch(found, member):
+    """The bytes of a member, by range: its local header, then its deflated data, checked against the directory's CRC-32."""
+    compressed, plain, method, offset, crc = found[member]
+    header = request(offset, offset + 29)
+    name_length, extra_length = struct.unpack("<HH", header[26:30])
+    start = offset + 30 + name_length + extra_length
+    data = request(start, start + compressed - 1) if compressed else b""
+    if method == 8:
+        data = zlib.decompressobj(-15).decompress(data)
+    assert method in (0, 8) and len(data) == plain and zlib.crc32(data) == crc, member
+    return data
+
+
+def list_command(found):
+    names = subset(found)
+    total = collections.Counter()
+    for name in names:
+        total[name.split("_")[0]] += found["compressedMp4/" + name][1]
+    for tool in TOOLS:
+        count = sum(1 for n in names if n.split("_")[0] == tool)
+        print(f"{tool:5} {count:4} streams {total[tool] / 1e6:7.1f} MB")
+    print(f"total {len(names):4} streams {sum(total.values()) / 1e6:7.1f} MB")
+    return names
+
+
+def manifest_command(found):
+    entries = []
+    for name in subset(found):
+        data = fetch(found, "compressedMp4/" + name)
+        reference = "referencesWav/" + SUFFIX.sub(lambda m: m.group(0)[:-4] + ".wav", name)
+        entry = {"file": name, "member": "compressedMp4/" + name, "size": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+        if reference in found:
+            entry["reference"] = {"member": reference, "size": found[reference][1], "crc32": f"{found[reference][4]:08x}"}
+        entries.append(entry)
+        print(name, len(data))
+    document = {
+        "description": "The subset of the ISO/IEC 23003-3:2019 conformance sequences that the structure check and the decoders' comparisons use (usac_conformance.py states the rules): one MP4 stream of each case, fetched "
+                       "by byte range from one member of the portal's ZIP, pinned by SHA-256, never committed. Each reference waveform (24-bit WAV) is pinned by the CRC-32 the ZIP's directory gives. "
+                       "A stream whose analysis has findings lists them under \"findings\" (code and a part of the message); a stream with none is read to the end of every access unit.",
+        "source": URL,
+        "streams": entries,
+    }
+    MANIFEST.write_text(json.dumps(document, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def structure_command(found, cli, only, seconds):
+    document = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    started = time.monotonic()
+    problems = []
+    checked = 0
+    for entry in document["streams"]:
+        if only and not entry["file"].startswith(only):
+            continue
+        if seconds and time.monotonic() - started > seconds:
+            print("time is up: the rest is not checked")
+            break
+        data = fetch(found, entry["member"])
+        if hashlib.sha256(data).hexdigest() != entry["sha256"]:
+            problems.append(f"{entry['file']}: SHA-256 differs from the manifest")
+            continue
+        with tempfile.TemporaryDirectory() as directory:
+            path = pathlib.Path(directory) / entry["file"]
+            path.write_bytes(data)
+            done = subprocess.run([cli, "--json", str(path)], capture_output=True, text=True)
+            report = json.loads(done.stdout)
+            report = report[0] if isinstance(report, list) else report
+        got = sorted((f["code"], f["message"]) for f in report.get("findings", []))
+        want = entry.get("findings", [])
+        unexpected = [c for c, m in got if not any(c == w[0] and w[1] in m for w in want)]
+        missing = [w for w in want if not any(c == w[0] and w[1] in m for c, m in got)]
+        if unexpected or missing:
+            problems.append(f"{entry['file']}: unexpected {unexpected}, missing {missing}")
+        checked += 1
+        print(f"{entry['file']}: {'ok' if not (unexpected or missing) else 'differs'}")
+    print(f"{checked} streams checked, {len(problems)} problems")
+    for line in problems:
+        print(line)
+    return 1 if problems else 0
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("command", choices=["list", "manifest", "structure"])
+    parser.add_argument("--cli", default=str(ROOT / "src/Encspect.Cli/bin/Release/net10.0/encspect"))
+    parser.add_argument("--only", default="")
+    parser.add_argument("--seconds", type=float, default=0)
+    args = parser.parse_args()
+    found = members()
+    if args.command == "list":
+        list_command(found)
+    elif args.command == "manifest":
+        manifest_command(found)
+    else:
+        sys.exit(structure_command(found, args.cli, args.only, args.seconds))
+
+
+if __name__ == "__main__":
+    main()

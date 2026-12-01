@@ -423,6 +423,21 @@ public sealed class AacCodecParser : ICodecParser
 
         public (string Text, int Index)? Signature { get; private set; }
 
+        // A sample the container marks as one a decoder can start at (MappedBytes.IsSyncSample) must stand alone: usacIndependencyFlag 1 (ISO/IEC 23003-3 5.5.1).
+        private void CheckSyncSample(MappedBytes packet, IReadOnlyList<ByteRange> ranges, byte independent)
+        {
+            if (packet.IsSyncSample != true || independent != 0)
+            {
+                return;
+            }
+
+            Node unit = UnitNodeAt(packet, ranges);
+            long offset = unit.Offset;
+            _findings.Add(Severity.Warning, "aac.usac-sync-sample-dependent", unit, n => n == 1
+                ? $"The access unit at 0x{offset:X} is marked as a sync sample by the container but its usacIndependencyFlag is 0, so a decoder that starts there lacks the context it needs."
+                : $"{n} access units are marked as sync samples by the container but have usacIndependencyFlag 0, first the one at 0x{offset:X}, so a decoder that starts there lacks the context it needs.");
+        }
+
         public void Add(MappedBytes packet)
         {
             int index = Units.Count;
@@ -459,6 +474,7 @@ public sealed class AacCodecParser : ICodecParser
                 {
                     tag = (byte)(packet.Span[0] >> 7);
                     Independent += tag;
+                    CheckSyncSample(packet, ranges, tag);
                 }
             }
             else if (_config is not null && AacTables.IsErrorResilient(_config.ObjectType) && Blocks is null)
@@ -475,6 +491,7 @@ public sealed class AacCodecParser : ICodecParser
                     {
                         tag = (byte)(packet.Span[0] >> 7);
                         Independent += tag;
+                        CheckSyncSample(packet, ranges, tag);
                     }
                 }
 

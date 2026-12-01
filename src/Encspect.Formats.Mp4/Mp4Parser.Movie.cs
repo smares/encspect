@@ -135,7 +135,7 @@ public sealed partial class Mp4Parser
                 ChunkOffsets(state, node, f, header.Type == "co64" ? 8 : 4);
                 return true;
             case "stss":
-                SyncSamples(node, f);
+                SyncSamples(state, node, f);
                 return true;
             case "sgpd":
                 SampleGroupDescription(state, node, f);

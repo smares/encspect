@@ -194,6 +194,9 @@ public sealed partial class Mp4Parser
 
         public long[]? ChunkOffsets { get; set; }
 
+        // The sample numbers of the stss box (from 1, as stored), where the track has one.
+        public uint[]? SyncSamples { get; set; }
+
         public Node? ChunkOffsetNode { get; set; }
 
         public List<Edit>? Edits { get; set; }
@@ -314,9 +317,9 @@ public sealed partial class Mp4Parser
 
     private readonly record struct Edit(ulong SegmentDuration, long MediaTime, double Rate);
 
-    private readonly record struct FragmentSample(long Offset, int Size);
+    private readonly record struct FragmentSample(long Offset, int Size, bool? IsSync = null);
 
-    private sealed record FragmentRun(long? DataOffset, uint Count, List<uint>? Sizes, List<uint>? Durations, Node Node);
+    private sealed record FragmentRun(long? DataOffset, uint Count, List<uint>? Sizes, List<uint>? Durations, Node Node, List<uint>? Flags = null, uint? FirstFlags = null);
 
     private sealed record TrackDefaults(uint Description, uint Duration, uint Size, uint Flags);
 
@@ -349,6 +352,8 @@ public sealed partial class Mp4Parser
         public uint? DefaultSize { get; set; }
 
         public uint? DefaultDuration { get; set; }
+
+        public uint? DefaultFlags { get; set; }
 
         // Each run's data offset, sample count, and the samples' sizes and durations where the run states them.
         public List<FragmentRun> Runs { get; } = [];

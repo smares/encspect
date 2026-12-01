@@ -1,0 +1,67 @@
+using Encspect.Core;
+using Encspect.Formats.Mp4;
+using Encspect.Host;
+
+namespace Encspect.Tests.Formats.Mp4;
+
+// The sync samples of a track reach the codec parser as MappedBytes.IsSyncSample: from the stss box, and in a fragmented file from the sample flags (trex, tfhd and trun);
+// null where the container says nothing. The AAC parser's side is the finding of usac-sync-sample-dependent.
+public class Mp4SyncSampleTests
+{
+    private static bool?[] Flags(byte[] file)
+    {
+        var seen = new List<bool?>();
+        var codec = new ActionCodec("aac", context => seen.AddRange(context.Packets!.Select(p => p.IsSyncSample)));
+        new Analyzer(DefaultParsers.Tags, [new Mp4Parser()], [codec]).Analyze("flags.mp4", new MemoryStream(file));
+        return [.. seen];
+    }
+
+    private static byte[] Read(string folder, string name) => File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, folder, name));
+
+    [Fact]
+    public void TheSamplesOfAnStssBoxAreSyncSamplesAndTheOthersAreNot()
+    {
+        bool?[] flags = Flags(Read("mp4", "usac-sync-samples.m4a"));
+
+        Assert.Equal<bool?>([true, false, false, true, false, false, true], flags);
+    }
+
+    [Fact]
+    public void ATrackWithoutAnStssBoxStatesNothing()
+    {
+        bool?[] flags = Flags(Read("mp4", "xhe-aac-config.m4a"));
+
+        Assert.NotEmpty(flags);
+        Assert.All(flags, f => Assert.Null(f));
+    }
+
+    [Fact]
+    public void TheDefaultSampleFlagsOfATrexBoxStateWhetherTheFragmentsSamplesAreSyncSamples()
+    {
+        byte[] file = Read("mp4", "fragmented.mp4");
+
+        Assert.All(Flags(file), f => Assert.True(f));
+
+        // trex: version and flags, track ID, description index, duration, size, then the default sample flags; bit 16 is sample_is_non_sync_sample (ISO/IEC 14496-12 8.8.3.1).
+        int trex = file.AsSpan().IndexOf("trex"u8);
+        Assert.True(trex > 0);
+        int flagsAt = trex + 4 + 4 + 4 + 4 + 4 + 4;
+        file[flagsAt + 1] = 0x01;
+
+        Assert.All(Flags(file), f => Assert.False(f));
+    }
+
+    [Fact]
+    public void AnUnsetFlagIsNullAndSurvivesTheCopiesOfAPacket()
+    {
+        MappedBytes packet = MappedBytes.Opaque(new byte[] { 1, 2 }, 0, 2);
+
+        Assert.Null(packet.IsSyncSample);
+        Assert.Null(packet.AsCut().IsSyncSample);
+
+        MappedBytes marked = MappedBytes.Read(new ByteReader(new MemoryStream([1, 2, 3]), CancellationToken.None), [new ByteRange(0, 3)], isSyncSample: true);
+        Assert.True(marked.AsCut().IsSyncSample);
+        Assert.True(marked.AsChecksumFailed().IsSyncSample);
+        Assert.Null(marked.Slice(0, 2).IsSyncSample);
+    }
+}

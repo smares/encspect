@@ -1,0 +1,292 @@
+"""Hand-built USAC fixtures (docs/design/usac.md, "Hand-built, committed"): MP4 files of xHE-AAC whose access units break the syntax of a tool in the way each
+aac.usac-* finding names, so that every code the walk raises has a committed input. The units are bits written here: a unit's header and the damaged field are exact,
+and where a tool's values would have to be arithmetic-coded (a spectrum that escapes beyond the largest value, SBR and MPEG Surround data), the bytes after the header
+come from a seeded generator whose seed `python3 aac_usac_fixtures.py --search <case>` finds (it runs the CLI named by ENCSPECT_CLI on candidates until the case's finding
+appears); the seeds found are the SEEDS table, so the files regenerate byte for byte. make_mp4_fixtures.py writes them with the others.
+
+    ENCSPECT_CLI=src/Encspect.Cli/bin/Release/net10.0/encspect python3 scripts/fixtures/aac_usac_fixtures.py --search <case> [first seed] [last seed]
+"""
+
+import json
+import os
+import random
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+from aac_block_fixtures import mp4_only, stream
+from mp4_boxes import Bits, fullbox, rate_index, u32
+
+RATE = 44100
+ASC_PATH = "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig"
+CHECK = {"ffprobe": False, "mp4box": True, "mp4box_samples": True, "faad": None,
+         "skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
+                  "faad": "faad2 2.11 does not read USAC configurations (it fails to open the file)."}}
+
+# Seeds found by --search: the case and the seed of the generator that fills the bytes after its header.
+SEEDS = {"usac-spectral-value-invalid": 2, "usac-fac-invalid": 0, "usac-sbr-data-invalid": 3, "usac-mps-data-invalid": 1}
+
+
+# Mps212Config with residual coding (stereoConfigIndex 2): bsFreqRes 2, bsFixedGainDMX 0, bsTempShapeConfig 2, bsDecorrConfig 0, bsHighRateMode 1, bsPhaseCoding 0,
+# bsOttBandsPhasePresent 1 with bsOttBandsPhase 7, bsResidualBands 5, bsPseudoLr 1, bsEnvQuantMode 0.
+MPS212 = [(2, 3), (0, 3), (2, 2), (0, 2), (1, 1), (0, 1), (1, 1), (7, 5), (5, 5), (1, 1), (0, 1)]
+
+
+def escaped(bits, value, first, second, third):
+    """escapedValue (ISO/IEC 23003-3 5.2, Table 15)."""
+    if value < (1 << first) - 1:
+        bits.put(value, first)
+        return
+    bits.put((1 << first) - 1, first)
+    value -= (1 << first) - 1
+    if value < (1 << second) - 1:
+        bits.put(value, second)
+        return
+    bits.put((1 << second) - 1, second)
+    bits.put(value - ((1 << second) - 1), third)
+
+
+def config(elements, ccfl=1, channels=1, rate=RATE, asc=True):
+    """A UsacConfig of 44.1 kHz in an AudioSpecificConfig. coreSbrFrameLengthIndex 1 is 1,024 lines without SBR, 3 is 2:1 SBR. An element is ("SCE", noise filling),
+    ("CPE", noise filling), ("EXT", type) or ("SBR-SCE" / "SBR-CPE", noise filling) with the default header of start 5, stop 9."""
+    bits = Bits()
+    if asc:
+        bits.put(31, 5).put(42 - 32, 6).put(rate_index(rate), 4).put(channels if channels < 8 else 0, 4)
+    bits.put(rate_index(rate), 5).put(ccfl, 3).put(channels, 5)
+    escaped(bits, len(elements) - 1, 4, 8, 16)
+    for kind, option in elements:
+        sbr = kind.startswith("SBR-")
+        kind = kind.removeprefix("SBR-")
+        if kind in ("SCE", "CPE", "LFE"):
+            bits.put({"SCE": 0, "CPE": 1, "LFE": 2}[kind], 2)
+            if kind != "LFE":
+                stereo = option.get("stereo", 0) if isinstance(option, dict) else 0
+                bits.put(1 if (isinstance(option, dict) and option.get("tw")) else 0, 1).put(1 if (option.get("nf") if isinstance(option, dict) else option) else 0, 1)
+                if ccfl in (2, 3, 4):
+                    bits.put(0, 1).put(0, 1).put(0, 1).put(5, 4).put(9, 4).put(0, 1).put(0, 1)
+                if kind == "CPE" and ccfl in (2, 3, 4):
+                    bits.put(stereo, 2)
+                    if stereo:
+                        for value, width in MPS212:
+                            bits.put(value, width)
+            else:
+                bits.put(0, 1)
+        else:
+            bits.put(3, 2)
+            kind_, default, fragmented = (option["type"], option.get("default"), option.get("fragmented")) if isinstance(option, dict) else (option, None, False)
+            escaped(bits, kind_, 4, 8, 16)
+            escaped(bits, 0, 4, 8, 16)
+            bits.put(1 if default else 0, 1)
+            if default:
+                escaped(bits, default - 1, 8, 16, 0)
+            bits.put(1 if fragmented else 0, 1)
+    bits.put(0, 1)
+    return bits.align().bytes()
+
+
+def unit(spec, length=None):
+    """Bytes from (value, width) pairs, zero-padded to length."""
+    bits = Bits()
+    for value, width in spec:
+        bits.put(value, width)
+    data = bits.align().bytes()
+    return data + bytes(max(0, (length or 0) - len(data)))
+
+
+SILENT_SCE = 16
+TW_ZEROS = 13
+SIX_ZEROS = 112
+PLAIN_ZEROS = 20
+FILL_ZEROS = 20
+
+
+def preroll_unit(inner_config, units):
+    """An access unit whose first element is an audio pre-roll extension element (Table 33): the configuration, crossfade off, the units as (stated length or None, bytes),
+    then a mono channel element of silence."""
+    payload = Bits()
+    escaped(payload, len(inner_config), 4, 4, 8)
+    for byte in inner_config:
+        payload.put(byte, 8)
+    payload.put(0, 1).put(0, 1)
+    escaped(payload, len(units), 2, 4, 0)
+    for stated, data in units:
+        escaped(payload, len(data) if stated is None else stated, 16, 16, 0)
+        for byte in data:
+            payload.put(byte, 8)
+    body = payload.align().bytes()
+    bits = Bits()
+    bits.put(1, 1).put(1, 1).put(0, 1).put(len(body), 8)
+    for byte in body:
+        bits.put(byte, 8)
+    bits.put(0, SILENT_SCE)
+    return bits.align().bytes()
+
+
+def bits_unit(spec, zeros):
+    """Bytes of (value, width) pairs followed by zeros zero bits."""
+    bits = Bits()
+    for value, width in spec:
+        bits.put(value, width)
+    bits.put(0, zeros)
+    return bits.align().bytes()
+
+
+def noise(seed, length, prefix=b"", ones=0.5):
+    rng = random.Random(seed)
+    return prefix + bytes(sum((1 << b) for b in range(8) if rng.random() < ones) for _ in range(length))
+
+
+def fixture(name, description, cfg, units, finding, channels=1, frame=1024, fields=None, lost=0):
+    """The MP4 fixture of units under cfg and its manifest; finding is the (code, text of its message) the walk reports, or a list of them."""
+    findings = [finding] if isinstance(finding, tuple) else list(finding)
+    return mp4_only(name, description, cfg, RATE, channels, units, [frame] * len(units),
+                    [stream("xHE-AAC (USAC)", RATE, channels, {1: "Mono", 2: "Stereo", 6: "5.1"}[channels], len(units) * frame, vbr=True, lost_samples=lost * frame)],
+                    fields or {}, [list(f) for f in findings], CHECK)
+
+
+def filled(head, zeros, seed, length, ones=0.5):
+    """Units of head (value, width) pairs, zeros zero bits and then bits from the generator of seed, length bytes in all."""
+    bits = Bits()
+    for value, width in head:
+        bits.put(value, width)
+    bits.put(0, zeros)
+    rng = random.Random(seed)
+    total = length * 8 - sum(w for _, w in head) - zeros
+    for _ in range(total):
+        bits.put(1 if rng.random() < ones else 0, 1)
+    return bits.align().bytes()
+
+
+def seeded(name, seed):
+    """The three units of a seeded case: (config, head, zeros, length, ones) with the seed's bits after the head, each unit from the next seed."""
+    config_, head, zeros, length, ones, channels = SEEDED[name]
+    return config_, [filled(head, zeros, seed, length, ones)] * 3, channels
+
+
+# name: (config, head bits, zero bits after them, unit length in bytes, share of ones, channels). Mono: indep, core_mode, global_gain, ics_info with max_sfb 20 (spectral values),
+# or LPD with acelp_core_mode 0, lpd_mode 0 and the facs; SBR: the default header bit set at bit 27 (mono) or 47 (pair with MPEG Surround).
+SEEDED = {
+    "usac-spectral-value-invalid": (config([("SCE", False)]), [(1, 1), (0, 1), (60, 8), (0, 2), (0, 1), (12, 6)], 0, 60, 0.15, 1),
+    "usac-fac-invalid": (config([("SCE", False)]), [(1, 1), (1, 1), (0, 3), (0, 5), (0, 1), (1, 1), (1, 1), ((1 << 70) - 1, 70)], 0, 40, 0.5, 1),
+    "usac-sbr-data-invalid": (config([("SBR-SCE", False)], ccfl=3), [(1, 1), (0, 26), (1, 1)], 0, 40, 0.5, 1),
+    "usac-mps-data-invalid": (config([("CPE", {"nf": False, "stereo": 2})], ccfl=3, channels=2), [(1, 1), (0, 46), (1, 1)], 0, 40, 0.5, 2),
+}
+
+SEED_DESCRIPTIONS = {
+    "usac-spectral-value-invalid": ("xHE-AAC whose arithmetic-coded spectrum escapes beyond the largest value decoders take.", "codes a spectral value beyond what decoders take", 1024),
+    "usac-fac-invalid": ("xHE-AAC whose linear prediction frame's forward aliasing cancellation data codes a quantizer beyond what the syntax allows.", "has a forward aliasing cancellation quantizer beyond what the syntax allows", 1024),
+    "usac-sbr-data-invalid": ("xHE-AAC whose eSBR data states what the standard does not allow.", "holds SBR data with", 2048),
+    "usac-mps-data-invalid": ("xHE-AAC whose MPEG Surround 2-1-2 data states what the standard does not allow.", "holds MPEG Surround data with", 2048),
+}
+
+
+def cases():
+    """Case name: (description, config, units, findings, channels, frame)."""
+    out = {}
+    mono = config([("SCE", False)])
+    out["usac-max-sfb-invalid"] = ("xHE-AAC whose first window states max_sfb 63, more scalefactor bands than a long window of 1,024 lines at 44.1 kHz has.", mono,
+                                   [unit([(1, 1), (0, 1), (0, 8), (0, 2), (0, 1), (63, 6)], 12)] * 3,
+                                   ("aac.usac-max-sfb-invalid", "has more scalefactor bands than its window has"), 1, 1024)
+    out["usac-lpd-mode-reserved"] = ("xHE-AAC whose linear prediction domain frame states lpd_mode 31, which the standard reserves.", mono,
+                                     [unit([(1, 1), (1, 1), (0, 3), (31, 5)], 12)] * 3,
+                                     ("aac.usac-lpd-mode-reserved", "has a reserved lpd_mode"), 1, 1024)
+    ext_first = config([("EXT", 0), ("SCE", False)])
+    out["usac-extension-past-end"] = ("xHE-AAC whose fill extension element states a payload of 200 bytes in an access unit of 12.", ext_first,
+                                      [unit([(1, 1), (1, 1), (0, 1), (200, 8)], 12)] * 3,
+                                      ("aac.usac-extension-past-end", "holds a payload longer than the bytes left in its access unit"), 1, 1024)
+    # An audio pre-roll element first, then a mono channel element, whose silent unit is a few zero bits.
+    pre = config([("EXT", 3), ("SCE", False)])
+    inner = config([("EXT", 3), ("SCE", False)], asc=False)
+    silent = bytes([0x80]) + bytes(8)
+    out["usac-preroll-config-differs"] = ("xHE-AAC whose audio pre-roll element carries a UsacConfig of other settings than the stream's (noise filling).", pre,
+                                          [preroll_unit(config([("EXT", 3), ("SCE", True)], asc=False), []) for _ in range(3)],
+                                          ("aac.usac-preroll-config-differs", "whose UsacConfig differs from the stream's"), 1, 1024)
+    out["usac-preroll-config-invalid"] = ("xHE-AAC whose audio pre-roll element carries a configuration that is no UsacConfig.", pre,
+                                          [preroll_unit(b"\xff\xff", []) for _ in range(3)],
+                                          ("aac.usac-preroll-config-invalid", "whose UsacConfig cannot be read"), 1, 1024)
+    out["usac-preroll-invalid"] = ("xHE-AAC whose audio pre-roll element states a pre-roll access unit of 100 bytes in a payload of a few.", pre,
+                                   [preroll_unit(inner, [(100, silent)]) for _ in range(3)],
+                                   ("aac.usac-preroll-invalid", "has a pre-roll access unit longer than its payload"), 1, 1024)
+    out["usac-preroll-unit-invalid"] = ("xHE-AAC whose audio pre-roll element holds an access unit that ends before its channel element does.", pre,
+                                        [preroll_unit(inner, [(None, bytes([0x80]))]) for _ in range(3)],
+                                        ("aac.usac-preroll-unit-invalid", "whose access unit breaks the syntax"), 1, 1024)
+    tw = config([("SCE", {"tw": True})])
+    out["usac-time-warped-mdct"] = ("xHE-AAC with time-warped MDCT: the time warping data of a channel stream is read, not applied.", tw,
+                                    [bits_unit([(1, 1), (0, 1), (0, 8), (0, 9), (1, 1), (0x2A5A5A5A5A5A, 48)], TW_ZEROS)] * 3, [], 1, 1024)
+    out["usac-starts-dependent"] = ("xHE-AAC whose first access unit is dependent, as in a file cut from a longer stream: the arithmetic coder's context is missing.", mono,
+                                    [bits_unit([(0, 1)], 22), bits_unit([(1, 1)], 22), bits_unit([(0, 1)], 22)],
+                                    ("aac.usac-dependent-without-context", "is not independent but follows no unit"), 1, 1024)
+    out["usac-three-channel-elements"] = ("xHE-AAC of 5.1: a single channel element, two channel pair elements and a low frequency element, each in the order of the configuration.",
+                                          config([("SCE", False), ("CPE", False), ("CPE", False), ("LFE", False)], channels=6),
+                                          [bits_unit([(1, 1)], SIX_ZEROS)] * 3, [], 6, 1024)
+    out["usac-preroll-mid-stream"] = ("xHE-AAC whose first and last access units carry an audio pre-roll element with the stream's own configuration and one access unit, "
+                                      "and whose middle unit carries none.", pre,
+                                      [preroll_unit(inner, [(None, silent)]), bits_unit([(1, 1), (0, 1)], PLAIN_ZEROS), preroll_unit(inner, [(None, silent)])], [], 1, 1024)
+    fill = config([("EXT", {"type": 0, "default": 3, "fragmented": True}), ("EXT", 0), ("SCE", False)])
+    out["usac-extension-lengths"] = ("xHE-AAC with two fill extension elements: the first of a default length of 3 bytes with payload fragmentation (a whole payload), the second of "
+                                     "an escaped length of 300 bytes.", fill,
+                                     [bits_unit([(1, 1), (1, 1), (1, 1), (3, 2), (0, 24), (1, 1), (0, 1), (255, 8), (47, 16), (0, 2400)], FILL_ZEROS),
+                                      bits_unit([(1, 1), (0, 1), (0, 1)], FILL_ZEROS)] * 2, [], 1, 1024)
+    out["usac-units-not-read"] = ("xHE-AAC whose UsacConfig lists 33 channel pair elements, 66 channel streams, more than the walk reads (64).",
+                                  config([("CPE", False)] * 33, channels=2), [bytes([0x80]) + bytes(40)] * 3,
+                                  ("aac.usac-units-not-read", "read only up to their usacIndependencyFlag"), 2, 1024)
+    return out
+
+
+def sync_fixtures():
+    """Silent mono units, every third an independent one, with an stss box (ISO/IEC 14496-12 8.6.2): one that lists the independent units only, and one that also lists a dependent unit."""
+    cfg = config([("SCE", False)])
+    units = [bytes([0x80, 0, 0]) if i % 3 == 0 else bytes(3) for i in range(7)]
+    out = []
+    for name, description, listed, finding in [
+        ("usac-sync-samples", "xHE-AAC whose stss box lists exactly the access units that start with usacIndependencyFlag 1.", [1, 4, 7], []),
+        ("usac-sync-sample-dependent", "xHE-AAC whose stss box lists a sample 5 as a sync sample, an access unit that starts with usacIndependencyFlag 0.", [1, 4, 5, 7],
+         [("aac.usac-sync-sample-dependent", "marked as a sync sample by the container but its usacIndependencyFlag is 0")]),
+    ]:
+        stss = fullbox("stss", 0, 0, u32(len(listed)) + b"".join(u32(n) for n in listed))
+        out.append(("mp4",) + mp4_only(name, description, cfg, RATE, 1, units, [1024] * len(units),
+                                       [stream("xHE-AAC (USAC)", RATE, 1, "Mono", len(units) * 1024, vbr=True)], {}, [list(f) for f in finding], CHECK, extra=[stss]))
+    return out
+
+
+def fixtures():
+    """(directory, name, data, manifest) of every fixture."""
+    out = sync_fixtures()
+    for name, seed in SEEDS.items():
+        description, text, frame = SEED_DESCRIPTIONS[name]
+        cfg, units, channels = seeded(name, seed)
+        code = name.replace("usac-", "aac.usac-")
+        out.append(("mp4",) + fixture(name, description, cfg, units, (code, text), channels, frame, lost=3))
+    for name, (description, cfg, units, finding, channels, frame) in cases().items():
+        lost = {"usac-starts-dependent": 1, "usac-max-sfb-invalid": 3, "usac-lpd-mode-reserved": 3, "usac-extension-past-end": 3, "usac-preroll-invalid": 3}.get(name, 0)
+        out.append(("mp4",) + fixture(name, description, cfg, units, finding, channels, frame, lost=lost))
+    return out
+
+
+def analyze(data):
+    """The aac.* finding codes and messages of the CLI's report of an MP4 file."""
+    with tempfile.TemporaryDirectory() as directory:
+        path = Path(directory) / "x.m4a"
+        path.write_bytes(data)
+        done = subprocess.run([os.environ["ENCSPECT_CLI"], "--json", str(path)], capture_output=True, text=True)
+    report = json.loads(done.stdout)
+    report = report[0] if isinstance(report, list) else report
+    return [(f["code"], f["message"]) for f in report.get("findings", []) if f["code"].startswith(("aac.", "parse."))]
+
+
+if __name__ == "__main__":
+    if sys.argv[1:2] == ["--probe"]:
+        for _, name, data, _ in fixtures():
+            print(name, [c for c, _ in analyze(data)])
+
+    if sys.argv[1:2] == ["--search"]:
+        name = sys.argv[2]
+        first, last = (int(sys.argv[3]) if len(sys.argv) > 3 else 0), (int(sys.argv[4]) if len(sys.argv) > 4 else 2000)
+        code = name.replace("usac-", "aac.usac-")
+        for seed in range(first, last):
+            cfg, units, channels = seeded(name, seed * 3)
+            data = mp4_only(name, "", cfg, RATE, channels, units, [1024] * 3, [stream("xHE-AAC (USAC)", RATE, channels, "Mono", 3)], {}, [], CHECK)[1]
+            if code in [c for c, _ in analyze(data)]:
+                print(name, "seed", seed * 3, [c for c, _ in analyze(data)])
+                break
