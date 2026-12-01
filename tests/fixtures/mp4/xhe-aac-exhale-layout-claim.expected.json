@@ -1,6 +1,6 @@
 {
  "description": "exhale's layout of the UsacConfig with a tool atom that names other software: the stream's evidence names exhale as the encoder and the tool atom names the writer, two facts that do not conflict.",
- "length": 2169,
+ "length": 1074,
  "format": "MP4",
  "boxes": [
   [
@@ -141,7 +141,7 @@
   [
    "mdat",
    826,
-   1343
+   248
   ]
  ],
  "streams": [
@@ -169,123 +169,123 @@
  "units": [
   [
    834,
-   21
+   8
   ],
   [
-   855,
-   34
+   842,
+   8
   ],
   [
-   889,
-   47
+   850,
+   8
   ],
   [
-   936,
-   60
+   858,
+   8
   ],
   [
-   996,
-   23
+   866,
+   8
   ],
   [
-   1019,
-   36
+   874,
+   8
   ],
   [
-   1055,
-   49
+   882,
+   8
   ],
   [
-   1104,
-   62
+   890,
+   8
   ],
   [
-   1166,
-   25
+   898,
+   8
   ],
   [
-   1191,
-   38
+   906,
+   8
   ],
   [
-   1229,
-   51
+   914,
+   8
   ],
   [
-   1280,
-   64
+   922,
+   8
   ],
   [
-   1344,
-   27
+   930,
+   8
   ],
   [
-   1371,
-   40
+   938,
+   8
   ],
   [
-   1411,
-   53
+   946,
+   8
   ],
   [
-   1464,
-   66
+   954,
+   8
   ],
   [
-   1530,
-   29
+   962,
+   8
   ],
   [
-   1559,
-   42
+   970,
+   8
   ],
   [
-   1601,
-   55
+   978,
+   8
   ],
   [
-   1656,
-   68
+   986,
+   8
   ],
   [
-   1724,
-   31
+   994,
+   8
   ],
   [
-   1755,
-   44
+   1002,
+   8
   ],
   [
-   1799,
-   57
+   1010,
+   8
   ],
   [
-   1856,
-   70
+   1018,
+   8
   ],
   [
-   1926,
-   33
+   1026,
+   8
   ],
   [
-   1959,
-   46
+   1034,
+   8
   ],
   [
-   2005,
-   59
+   1042,
+   8
   ],
   [
-   2064,
-   22
+   1050,
+   8
   ],
   [
-   2086,
-   35
+   1058,
+   8
   ],
   [
-   2121,
-   48
+   1066,
+   8
   ]
  ],
  "fields": {
@@ -294,12 +294,7 @@
   "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/UsacConfig/UsacDecoderConfig/Element[1]": "CPE",
   "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/UsacConfig/UsacConfigExtension/Extension Type": "2 (loudness info)"
  },
- "findings": [
-  [
-   "aac.usac-frames-not-analyzed",
-   "usacIndependencyFlag"
-  ]
- ],
+ "findings": [],
  "crosscheck": {
   "ffprobe": false,
   "mp4box": true,

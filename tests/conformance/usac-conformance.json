@@ -1,0 +1,3023 @@
+{
+ "description": "The subset of the ISO/IEC 23003-3:2019 conformance sequences that the structure check and the decoders' comparisons use (usac_conformance.py states the rules): one MP4 stream of each case, fetched by byte range from one member of the portal's ZIP, pinned by SHA-256, never committed. Each reference waveform (24-bit WAV) is pinned by the CRC-32 the ZIP's directory gives. A stream whose analysis has findings lists them under \"findings\" (code and a part of the message); a stream with none is read to the end of every access unit.",
+ "source": "https://standards.iso.org/iso-iec/23003/-3/ed-2/en/ISO_IEC_23003-3_2019(E)_Conformance_Sequences.zip",
+ "streams": [
+  {
+   "file": "Cct_1_c0_CAc_0x08.mp4",
+   "member": "compressedMp4/Cct_1_c0_CAc_0x08.mp4",
+   "size": 64190,
+   "sha256": "79ff9fe06ee8c6b289d6ede650b776475a8dd6f490c1749963a4d764aee73d27",
+   "reference": {
+    "member": "referencesWav/Cct_1_c0_CAc_0x08.wav",
+    "size": 720166,
+    "crc32": "7716e298"
+   }
+  },
+  {
+   "file": "Cct_1_c0_Cbf_0x08.mp4",
+   "member": "compressedMp4/Cct_1_c0_Cbf_0x08.mp4",
+   "size": 124011,
+   "sha256": "12d3e1f1233749b40e1ceb96258febcdedb933f6c8c9b3503811528ab35f90a8",
+   "reference": {
+    "member": "referencesWav/Cct_1_c0_Cbf_0x08.wav",
+    "size": 1440044,
+    "crc32": "dcc64ad0"
+   }
+  },
+  {
+   "file": "Cct_1_c0_Cbf_0x16.mp4",
+   "member": "compressedMp4/Cct_1_c0_Cbf_0x16.mp4",
+   "size": 124534,
+   "sha256": "8d6b79a645c00e306604eda47d6d162cb550662ba92cc05292131dd2c5439676",
+   "reference": {
+    "member": "referencesWav/Cct_1_c0_Cbf_0x16.wav",
+    "size": 1800044,
+    "crc32": "fd073125"
+   }
+  },
+  {
+   "file": "Cct_1_c0_Cbf_0x19.mp4",
+   "member": "compressedMp4/Cct_1_c0_Cbf_0x19.mp4",
+   "size": 123702,
+   "sha256": "21addab0d34d77403f4f373875e71ad707f9fe468ef266d4fbf2f5d73f551860",
+   "reference": {
+    "member": "referencesWav/Cct_1_c0_Cbf_0x19.wav",
+    "size": 1296044,
+    "crc32": "e38f1059"
+   }
+  },
+  {
+   "file": "Cct_1_c0_Cbf_0x1a.mp4",
+   "member": "compressedMp4/Cct_1_c0_Cbf_0x1a.mp4",
+   "size": 63259,
+   "sha256": "b76fee23ce3dba9c6a359349e4c5f41a0d790553ab2135d5af2f5dac0b533133",
+   "reference": {
+    "member": "referencesWav/Cct_1_c0_Cbf_0x1a.wav",
+    "size": 1152044,
+    "crc32": "62984d4d"
+   }
+  },
+  {
+   "file": "Cct_1_c0_Cbf_0x1b.mp4",
+   "member": "compressedMp4/Cct_1_c0_Cbf_0x1b.mp4",
+   "size": 62837,
+   "sha256": "b2c45dc29e9beaae81950266a776efc0067aabec917120be18af717bef20831f",
+   "reference": {
+    "member": "referencesWav/Cct_1_c0_Cbf_0x1b.wav",
+    "size": 864044,
+    "crc32": "66928f2b"
+   }
+  },
+  {
+   "file": "Cct_1_c0_Cnf_0x08.mp4",
+   "member": "compressedMp4/Cct_1_c0_Cnf_0x08.mp4",
+   "size": 98671,
+   "sha256": "4b040fe5cda8601dbff4d6cc897e41c4dd5356c0ee3484e4864c7a6bc704de48",
+   "reference": {
+    "member": "referencesWav/Cct_1_c0_Cnf_0x08.wav",
+    "size": 1144712,
+    "crc32": "71e5db45"
+   }
+  },
+  {
+   "file": "Cct_1_c0_Cnf_0x16.mp4",
+   "member": "compressedMp4/Cct_1_c0_Cnf_0x16.mp4",
+   "size": 79618,
+   "sha256": "054f3acef0d00d6130499a87a97b21e2f9da185f9086f3e1ae40a78cf56484e6",
+   "reference": {
+    "member": "referencesWav/Cct_1_c0_Cnf_0x16.wav",
+    "size": 1144712,
+    "crc32": "fa11c8bc"
+   }
+  },
+  {
+   "file": "Cct_1_c0_Cnf_0x19.mp4",
+   "member": "compressedMp4/Cct_1_c0_Cnf_0x19.mp4",
+   "size": 109372,
+   "sha256": "218b749758d3dd463c38ddb64f3bde8f9e1acf80685fc7858bdfd7e7f59188e2",
+   "reference": {
+    "member": "referencesWav/Cct_1_c0_Cnf_0x19.wav",
+    "size": 1144709,
+    "crc32": "2e5ca2b8"
+   }
+  },
+  {
+   "file": "Cct_1_c0_Cnf_0x1a.mp4",
+   "member": "compressedMp4/Cct_1_c0_Cnf_0x1a.mp4",
+   "size": 62747,
+   "sha256": "788a28bb6442655aecb678dd25446feea3e6b0dc4fe307257a23c2983013382e",
+   "reference": {
+    "member": "referencesWav/Cct_1_c0_Cnf_0x1a.wav",
+    "size": 1144712,
+    "crc32": "85a502f4"
+   }
+  },
+  {
+   "file": "Cct_1_c0_Cnf_0x1b.mp4",
+   "member": "compressedMp4/Cct_1_c0_Cnf_0x1b.mp4",
+   "size": 82705,
+   "sha256": "692006f3e3cf5c985ff437c4a52754bd139b95e56f1ca7ace2b1b239e370b063",
+   "reference": {
+    "member": "referencesWav/Cct_1_c0_Cnf_0x1b.wav",
+    "size": 1144831,
+    "crc32": "d63c1013"
+   }
+  },
+  {
+   "file": "Cct_1_c0_FltCnf_0x08.mp4",
+   "member": "compressedMp4/Cct_1_c0_FltCnf_0x08.mp4",
+   "size": 159740,
+   "sha256": "f172c3afef431a72a87136db98212649ec48c0c8a9dcd6f7665d69e3e76de1ec",
+   "reference": {
+    "member": "referencesWav/Cct_1_c0_FltCnf_0x08.wav",
+    "size": 1861382,
+    "crc32": "d613cde2"
+   }
+  },
+  {
+   "file": "Cct_1_c0_FltCnf_0x16.mp4",
+   "member": "compressedMp4/Cct_1_c0_FltCnf_0x16.mp4",
+   "size": 128527,
+   "sha256": "709513e57f7fa0bac413e87783f1b27fce5ece1fac17479f2f3bd54347fd17f2",
+   "reference": {
+    "member": "referencesWav/Cct_1_c0_FltCnf_0x16.wav",
+    "size": 1859078,
+    "crc32": "a6fc5336"
+   }
+  },
+  {
+   "file": "Cct_1_c0_FltCnf_0x19.mp4",
+   "member": "compressedMp4/Cct_1_c0_FltCnf_0x19.mp4",
+   "size": 176803,
+   "sha256": "401541ee89e07d2aad3cbce706f0edbef7574fe90946fc8930a01c6f9bfc4b0d",
+   "reference": {
+    "member": "referencesWav/Cct_1_c0_FltCnf_0x19.wav",
+    "size": 1859075,
+    "crc32": "f6d5dcc4"
+   }
+  },
+  {
+   "file": "Cct_1_c0_FltCnf_0x1a.mp4",
+   "member": "compressedMp4/Cct_1_c0_FltCnf_0x1a.mp4",
+   "size": 101448,
+   "sha256": "cf0deb40f75c7e85b8ce750095129398517788984f1a9b695178fd1c512a2b13",
+   "reference": {
+    "member": "referencesWav/Cct_1_c0_FltCnf_0x1a.wav",
+    "size": 1861382,
+    "crc32": "48f1aad1"
+   }
+  },
+  {
+   "file": "Cct_1_c0_FltCnf_0x1b.mp4",
+   "member": "compressedMp4/Cct_1_c0_FltCnf_0x1b.mp4",
+   "size": 133657,
+   "sha256": "a81adc2bf0e596d340a97342c10ee806cdea47ceadd8a08e060c82d05b9b16a2",
+   "reference": {
+    "member": "referencesWav/Cct_1_c0_FltCnf_0x1b.wav",
+    "size": 1859075,
+    "crc32": "5f201d37"
+   }
+  },
+  {
+   "file": "Cct_1_c0_Flt_0x08.mp4",
+   "member": "compressedMp4/Cct_1_c0_Flt_0x08.mp4",
+   "size": 124011,
+   "sha256": "1e4c84bca2cda799644f160d0a359abea5f76ddee618664befb996ce9e1562d8",
+   "reference": {
+    "member": "referencesWav/Cct_1_c0_Flt_0x08.wav",
+    "size": 1440044,
+    "crc32": "8f327fe9"
+   }
+  },
+  {
+   "file": "Cct_1_c0_Flt_0x16.mp4",
+   "member": "compressedMp4/Cct_1_c0_Flt_0x16.mp4",
+   "size": 124534,
+   "sha256": "31cb822a9dcb2665d5a0eed6c96471670b2f017c5d42f8c1954746956770cfc3",
+   "reference": {
+    "member": "referencesWav/Cct_1_c0_Flt_0x16.wav",
+    "size": 1800044,
+    "crc32": "b0ca4722"
+   }
+  },
+  {
+   "file": "Cct_1_c0_Flt_0x19.mp4",
+   "member": "compressedMp4/Cct_1_c0_Flt_0x19.mp4",
+   "size": 123702,
+   "sha256": "3f3d1c9cb1791f5b62676045529fbe5a799e8abd5ddfcd14d0c4356aea58c2b4",
+   "reference": {
+    "member": "referencesWav/Cct_1_c0_Flt_0x19.wav",
+    "size": 1296044,
+    "crc32": "ea83cce4"
+   }
+  },
+  {
+   "file": "Cct_1_c0_Flt_0x1a.mp4",
+   "member": "compressedMp4/Cct_1_c0_Flt_0x1a.mp4",
+   "size": 63259,
+   "sha256": "5ac1c8b666f81c9d50739ec99d612bc0802545d7495b862cfa0237ee9c8e960b",
+   "reference": {
+    "member": "referencesWav/Cct_1_c0_Flt_0x1a.wav",
+    "size": 1152044,
+    "crc32": "26ee80cb"
+   }
+  },
+  {
+   "file": "Cct_1_c0_Flt_0x1b.mp4",
+   "member": "compressedMp4/Cct_1_c0_Flt_0x1b.mp4",
+   "size": 62837,
+   "sha256": "ae23c2bef44c1d25eda1681e993e8d40eb10b9b8ffa3eca1742bde3727205470",
+   "reference": {
+    "member": "referencesWav/Cct_1_c0_Flt_0x1b.wav",
+    "size": 864044,
+    "crc32": "198e8691"
+   }
+  },
+  {
+   "file": "Cct_1_c1_CAc_0x08.mp4",
+   "member": "compressedMp4/Cct_1_c1_CAc_0x08.mp4",
+   "size": 63694,
+   "sha256": "f5ebe89b0251ce49f9b983e71dfbe40ab0bae47059bee02f348ad2cf3735645c",
+   "reference": {
+    "member": "referencesWav/Cct_1_c1_CAc_0x08.wav",
+    "size": 720176,
+    "crc32": "3ce22439"
+   }
+  },
+  {
+   "file": "Cct_1_c1_Cbf_0x08.mp4",
+   "member": "compressedMp4/Cct_1_c1_Cbf_0x08.mp4",
+   "size": 123334,
+   "sha256": "bff0c3eb84715d7c762bfc00c0a563d690670d094922b6b468c0e662afbdb9ba",
+   "reference": {
+    "member": "referencesWav/Cct_1_c1_Cbf_0x08.wav",
+    "size": 1440044,
+    "crc32": "fe9ed84f"
+   }
+  },
+  {
+   "file": "Cct_1_c1_Cbf_0x16.mp4",
+   "member": "compressedMp4/Cct_1_c1_Cbf_0x16.mp4",
+   "size": 123892,
+   "sha256": "33254c7a8c2b15778bae05a560d1270608fb9d4ffb91f7c05774695bd3c58259",
+   "reference": {
+    "member": "referencesWav/Cct_1_c1_Cbf_0x16.wav",
+    "size": 1800044,
+    "crc32": "47c3a3b9"
+   }
+  },
+  {
+   "file": "Cct_1_c1_Cbf_0x19.mp4",
+   "member": "compressedMp4/Cct_1_c1_Cbf_0x19.mp4",
+   "size": 123449,
+   "sha256": "28309c549f06c83763cafaf41ec68c2fe51aa1e2b93bbe54741c11864d301341",
+   "reference": {
+    "member": "referencesWav/Cct_1_c1_Cbf_0x19.wav",
+    "size": 1296044,
+    "crc32": "01c299cc"
+   }
+  },
+  {
+   "file": "Cct_1_c1_Cbf_0x1a.mp4",
+   "member": "compressedMp4/Cct_1_c1_Cbf_0x1a.mp4",
+   "size": 62837,
+   "sha256": "5153c9a8d3f5a2eebe3d02c495ea4dcaf1900e47daab28f8c9d4d9c266bdf0aa",
+   "reference": {
+    "member": "referencesWav/Cct_1_c1_Cbf_0x1a.wav",
+    "size": 1152044,
+    "crc32": "b41348f4"
+   }
+  },
+  {
+   "file": "Cct_1_c1_Cbf_0x1b.mp4",
+   "member": "compressedMp4/Cct_1_c1_Cbf_0x1b.mp4",
+   "size": 62535,
+   "sha256": "f05a523859990ee3b596c55cb56fb007d09ab915fb493d1cc8d238050089d6f3",
+   "reference": {
+    "member": "referencesWav/Cct_1_c1_Cbf_0x1b.wav",
+    "size": 864044,
+    "crc32": "2271a036"
+   }
+  },
+  {
+   "file": "Cct_1_c1_Cnf_0x08.mp4",
+   "member": "compressedMp4/Cct_1_c1_Cnf_0x08.mp4",
+   "size": 130685,
+   "sha256": "b9f77544ab47b9a4dffc244c6455060bc72ff964f2849ec14caafb0a7928c665",
+   "reference": {
+    "member": "referencesWav/Cct_1_c1_Cnf_0x08.wav",
+    "size": 1526434,
+    "crc32": "7df46a68"
+   }
+  },
+  {
+   "file": "Cct_1_c1_Cnf_0x16.mp4",
+   "member": "compressedMp4/Cct_1_c1_Cnf_0x16.mp4",
+   "size": 105060,
+   "sha256": "753e98bcb2b8a8f29a59586ae0af93421ebff035040bd1477db0285067c6a925",
+   "reference": {
+    "member": "referencesWav/Cct_1_c1_Cnf_0x16.wav",
+    "size": 1526309,
+    "crc32": "38abca2f"
+   }
+  },
+  {
+   "file": "Cct_1_c1_Cnf_0x19.mp4",
+   "member": "compressedMp4/Cct_1_c1_Cnf_0x19.mp4",
+   "size": 145091,
+   "sha256": "b89daa726dd63877099387b3cb811618086cb663655c6e6e797b7d689a07bc2b",
+   "reference": {
+    "member": "referencesWav/Cct_1_c1_Cnf_0x19.wav",
+    "size": 1529503,
+    "crc32": "dc41b841"
+   }
+  },
+  {
+   "file": "Cct_1_c1_Cnf_0x1a.mp4",
+   "member": "compressedMp4/Cct_1_c1_Cnf_0x1a.mp4",
+   "size": 82705,
+   "sha256": "ca77eb691328cc72888657ecb45d63d21a4b0e3adabc4cd70e708cfec0f77d9c",
+   "reference": {
+    "member": "referencesWav/Cct_1_c1_Cnf_0x1a.wav",
+    "size": 1526434,
+    "crc32": "662406e7"
+   }
+  },
+  {
+   "file": "Cct_1_c1_Cnf_0x1b.mp4",
+   "member": "compressedMp4/Cct_1_c1_Cnf_0x1b.mp4",
+   "size": 109331,
+   "sha256": "38c309e8931051ca3db2ed93fa7209971e7eb49aca4ec85f1b0629d4c4b08bf8",
+   "reference": {
+    "member": "referencesWav/Cct_1_c1_Cnf_0x1b.wav",
+    "size": 1526434,
+    "crc32": "41e452fe"
+   }
+  },
+  {
+   "file": "Cct_1_c1_FltCnf_0x08.mp4",
+   "member": "compressedMp4/Cct_1_c1_FltCnf_0x08.mp4",
+   "size": 211329,
+   "sha256": "724ad1c07b6a1e7cec96a9207eb71cd3e7186462c5b31e3c978670b6c8d78b5e",
+   "reference": {
+    "member": "referencesWav/Cct_1_c1_FltCnf_0x08.wav",
+    "size": 2478758,
+    "crc32": "d9981130"
+   }
+  },
+  {
+   "file": "Cct_1_c1_FltCnf_0x16.mp4",
+   "member": "compressedMp4/Cct_1_c1_FltCnf_0x16.mp4",
+   "size": 170220,
+   "sha256": "eff65d57101457bfd61ce55f47d6ef7fbfb806aa0e856ade0073a1d0aa6ab8ce",
+   "reference": {
+    "member": "referencesWav/Cct_1_c1_FltCnf_0x16.wav",
+    "size": 2481827,
+    "crc32": "a3d4b435"
+   }
+  },
+  {
+   "file": "Cct_1_c1_FltCnf_0x19.mp4",
+   "member": "compressedMp4/Cct_1_c1_FltCnf_0x19.mp4",
+   "size": 234620,
+   "sha256": "f9e56d5ad54a3b2d3f4db1e6890f4e1752bf2bdd1ab731da32858d8ab77aa922",
+   "reference": {
+    "member": "referencesWav/Cct_1_c1_FltCnf_0x19.wav",
+    "size": 2481827,
+    "crc32": "293f0f3b"
+   }
+  },
+  {
+   "file": "Cct_1_c1_FltCnf_0x1a.mp4",
+   "member": "compressedMp4/Cct_1_c1_FltCnf_0x1a.mp4",
+   "size": 133657,
+   "sha256": "cf63d3614d048f17123389095fa7e0c213d20d560c869f2fe3c80501448a4a87",
+   "reference": {
+    "member": "referencesWav/Cct_1_c1_FltCnf_0x1a.wav",
+    "size": 2478758,
+    "crc32": "ef3b14b2"
+   }
+  },
+  {
+   "file": "Cct_1_c1_FltCnf_0x1b.mp4",
+   "member": "compressedMp4/Cct_1_c1_FltCnf_0x1b.mp4",
+   "size": 176803,
+   "sha256": "4440a65881af019cbbc08b01aec0799bd10059f728ddc59fb89fce7d15a92e58",
+   "reference": {
+    "member": "referencesWav/Cct_1_c1_FltCnf_0x1b.wav",
+    "size": 2478758,
+    "crc32": "b3000035"
+   }
+  },
+  {
+   "file": "Cct_1_c1_Flt_0x08.mp4",
+   "member": "compressedMp4/Cct_1_c1_Flt_0x08.mp4",
+   "size": 123334,
+   "sha256": "2e560f3d8f43b6ee8b09c0105999722293f5f03001a9e3b25e7d97d4f1bc0e49",
+   "reference": {
+    "member": "referencesWav/Cct_1_c1_Flt_0x08.wav",
+    "size": 1440044,
+    "crc32": "d428f67d"
+   }
+  },
+  {
+   "file": "Cct_1_c1_Flt_0x16.mp4",
+   "member": "compressedMp4/Cct_1_c1_Flt_0x16.mp4",
+   "size": 123892,
+   "sha256": "bf99be61cb7ddcf944e80722acff2a3d7916de3e20c376e66753c8119b97b420",
+   "reference": {
+    "member": "referencesWav/Cct_1_c1_Flt_0x16.wav",
+    "size": 1800044,
+    "crc32": "bd94328c"
+   }
+  },
+  {
+   "file": "Cct_1_c1_Flt_0x19.mp4",
+   "member": "compressedMp4/Cct_1_c1_Flt_0x19.mp4",
+   "size": 123449,
+   "sha256": "ab3e9676d8d96466064285e004992f331448bc4a888adbf7087cae9a49803c3a",
+   "reference": {
+    "member": "referencesWav/Cct_1_c1_Flt_0x19.wav",
+    "size": 1296044,
+    "crc32": "4d39c322"
+   }
+  },
+  {
+   "file": "Cct_1_c1_Flt_0x1a.mp4",
+   "member": "compressedMp4/Cct_1_c1_Flt_0x1a.mp4",
+   "size": 62837,
+   "sha256": "82e446990f7458108d9d35a0c2437aa3b3ec36888c0baafa2031d72b60fdf905",
+   "reference": {
+    "member": "referencesWav/Cct_1_c1_Flt_0x1a.wav",
+    "size": 1152044,
+    "crc32": "908e98dd"
+   }
+  },
+  {
+   "file": "Cct_1_c1_Flt_0x1b.mp4",
+   "member": "compressedMp4/Cct_1_c1_Flt_0x1b.mp4",
+   "size": 62535,
+   "sha256": "f8a47bcdc384beacf53d6bc3588389da943efbf69a2eec4faf30e5f3c2009b67",
+   "reference": {
+    "member": "referencesWav/Cct_1_c1_Flt_0x1b.wav",
+    "size": 864044,
+    "crc32": "0cc680c7"
+   }
+  },
+  {
+   "file": "Cct_2_c0_Cbf_0x08.mp4",
+   "member": "compressedMp4/Cct_2_c0_Cbf_0x08.mp4",
+   "size": 244589,
+   "sha256": "64e03f48bfc54684df580d1997314ecbdae5d1511e0e8ec860e3225a311e3f8b",
+   "reference": {
+    "member": "referencesWav/Cct_2_c0_Cbf_0x08.wav",
+    "size": 2880050,
+    "crc32": "27f718d5"
+   }
+  },
+  {
+   "file": "Cct_2_c0_Cbf_0x16.mp4",
+   "member": "compressedMp4/Cct_2_c0_Cbf_0x16.mp4",
+   "size": 244959,
+   "sha256": "38c1170a17e6e29addf07137640e868892aa7d65330c6298a1a918cbeb506c1b",
+   "reference": {
+    "member": "referencesWav/Cct_2_c0_Cbf_0x16.wav",
+    "size": 3600050,
+    "crc32": "8d55f218"
+   }
+  },
+  {
+   "file": "Cct_2_c0_Cbf_0x19.mp4",
+   "member": "compressedMp4/Cct_2_c0_Cbf_0x19.mp4",
+   "size": 124879,
+   "sha256": "718cc7ae203d5304e862e88b31a276f05d2838721c4750e32b7803539b3b27b8",
+   "reference": {
+    "member": "referencesWav/Cct_2_c0_Cbf_0x19.wav",
+    "size": 2592050,
+    "crc32": "afdd20cc"
+   }
+  },
+  {
+   "file": "Cct_2_c0_Cbf_0x1a.mp4",
+   "member": "compressedMp4/Cct_2_c0_Cbf_0x1a.mp4",
+   "size": 123689,
+   "sha256": "258715e3691efb3478b466f5fabf2f96c8684eb4afa3ef8bab08f413d465981e",
+   "reference": {
+    "member": "referencesWav/Cct_2_c0_Cbf_0x1a.wav",
+    "size": 2304050,
+    "crc32": "c1c61697"
+   }
+  },
+  {
+   "file": "Cct_2_c0_Cbf_0x1b.mp4",
+   "member": "compressedMp4/Cct_2_c0_Cbf_0x1b.mp4",
+   "size": 123317,
+   "sha256": "a4af7eaa54614c09e0e0f0fc04395a84127aa3bcce8bb31e967ef8763a941faf",
+   "reference": {
+    "member": "referencesWav/Cct_2_c0_Cbf_0x1b.wav",
+    "size": 1728050,
+    "crc32": "b25ba25a"
+   }
+  },
+  {
+   "file": "Cct_2_c0_Cnf_0x08.mp4",
+   "member": "compressedMp4/Cct_2_c0_Cnf_0x08.mp4",
+   "size": 194480,
+   "sha256": "e2e55a63e6a172ce1a0aadc703a8abfa82265e68b72cf491c5dc0a046cd8a67c",
+   "reference": {
+    "member": "referencesWav/Cct_2_c0_Cnf_0x08.wav",
+    "size": 2289380,
+    "crc32": "47950cee"
+   }
+  },
+  {
+   "file": "Cct_2_c0_Cnf_0x16.mp4",
+   "member": "compressedMp4/Cct_2_c0_Cnf_0x16.mp4",
+   "size": 156230,
+   "sha256": "12cf5ba10a961ec802bee5f6ab06b4495ae8eb1b6465c5d6cce523c97ed9bd7b",
+   "reference": {
+    "member": "referencesWav/Cct_2_c0_Cnf_0x16.wav",
+    "size": 2289380,
+    "crc32": "9d026213"
+   }
+  },
+  {
+   "file": "Cct_2_c0_Cnf_0x19.mp4",
+   "member": "compressedMp4/Cct_2_c0_Cnf_0x19.mp4",
+   "size": 109846,
+   "sha256": "a72ff7c3f9f2b135484ec3dfc89f4c50e667bf398c6399cb3241053608c51011",
+   "reference": {
+    "member": "referencesWav/Cct_2_c0_Cnf_0x19.wav",
+    "size": 2289374,
+    "crc32": "9a3efb79"
+   }
+  },
+  {
+   "file": "Cct_2_c0_Cnf_0x1a.mp4",
+   "member": "compressedMp4/Cct_2_c0_Cnf_0x1a.mp4",
+   "size": 122839,
+   "sha256": "736b0f54c6b806a660b5a50fd33bd5e2ad38770277cf3ab5ac8a8f8fec6938a7",
+   "reference": {
+    "member": "referencesWav/Cct_2_c0_Cnf_0x1a.wav",
+    "size": 2289380,
+    "crc32": "67fe6518"
+   }
+  },
+  {
+   "file": "Cct_2_c0_Cnf_0x1b.mp4",
+   "member": "compressedMp4/Cct_2_c0_Cnf_0x1b.mp4",
+   "size": 162545,
+   "sha256": "b7fce997847234379d1f844d3494e45687e7f7f22ad48e7888c60e85d0ffe349",
+   "reference": {
+    "member": "referencesWav/Cct_2_c0_Cnf_0x1b.wav",
+    "size": 2289374,
+    "crc32": "1048a028"
+   }
+  },
+  {
+   "file": "Cct_2_c0_Flta_0x08.mp4",
+   "member": "compressedMp4/Cct_2_c0_Flta_0x08.mp4",
+   "size": 244589,
+   "sha256": "8a7f575906432dcea04ec69ae379aa25b253fb01263ae4b25a3a7aa34419b97c",
+   "reference": {
+    "member": "referencesWav/Cct_2_c0_Flta_0x08.wav",
+    "size": 2880050,
+    "crc32": "004f68ba"
+   }
+  },
+  {
+   "file": "Cct_2_c0_Flta_0x19.mp4",
+   "member": "compressedMp4/Cct_2_c0_Flta_0x19.mp4",
+   "size": 124187,
+   "sha256": "80620611cdb8f9c09a076ce5cbe449baaf4f54d735516660036e6f7968e5612d",
+   "reference": {
+    "member": "referencesWav/Cct_2_c0_Flta_0x19.wav",
+    "size": 2592050,
+    "crc32": "e7bdaa84"
+   }
+  },
+  {
+   "file": "Cct_2_c0_Flta_0x1a.mp4",
+   "member": "compressedMp4/Cct_2_c0_Flta_0x1a.mp4",
+   "size": 123621,
+   "sha256": "8d7abdfb81c6f7d6282b67a2eb720a427428fc61c82da98de0aa52d1151f456b",
+   "reference": {
+    "member": "referencesWav/Cct_2_c0_Flta_0x1a.wav",
+    "size": 2304050,
+    "crc32": "c4451a30"
+   }
+  },
+  {
+   "file": "Cct_2_c0_Flta_0x1b.mp4",
+   "member": "compressedMp4/Cct_2_c0_Flta_0x1b.mp4",
+   "size": 123556,
+   "sha256": "2108a7a9f11d4d5e3422dd184ce218fd637c10e9d4d182f5e6f396fc447a7d2b",
+   "reference": {
+    "member": "referencesWav/Cct_2_c0_Flta_0x1b.wav",
+    "size": 1728050,
+    "crc32": "f2b75be2"
+   }
+  },
+  {
+   "file": "Cct_2_c0_FltsCnf_0x08.mp4",
+   "member": "compressedMp4/Cct_2_c0_FltsCnf_0x08.mp4",
+   "size": 315262,
+   "sha256": "47095c5de752b5e084397e26b529e6865c5c28817d504d69480175a58cb2baeb",
+   "reference": {
+    "member": "referencesWav/Cct_2_c0_FltsCnf_0x08.wav",
+    "size": 3722468,
+    "crc32": "7c435f5a"
+   }
+  },
+  {
+   "file": "Cct_2_c0_FltsCnf_0x16.mp4",
+   "member": "compressedMp4/Cct_2_c0_FltsCnf_0x16.mp4",
+   "size": 252748,
+   "sha256": "a9728a356802daab44d1e00a6055e54809756b017e974a1bbe53ee8de87b4ee7",
+   "reference": {
+    "member": "referencesWav/Cct_2_c0_FltsCnf_0x16.wav",
+    "size": 3717860,
+    "crc32": "96e84859"
+   }
+  },
+  {
+   "file": "Cct_2_c0_FltsCnf_0x19.mp4",
+   "member": "compressedMp4/Cct_2_c0_FltsCnf_0x19.mp4",
+   "size": 177959,
+   "sha256": "9ea21b2bef0284dd83c53d1f3b0961ffb3df41493a3ea34ddc9770f771e9630a",
+   "reference": {
+    "member": "referencesWav/Cct_2_c0_FltsCnf_0x19.wav",
+    "size": 3717854,
+    "crc32": "85eb738b"
+   }
+  },
+  {
+   "file": "Cct_2_c0_FltsCnf_0x1a.mp4",
+   "member": "compressedMp4/Cct_2_c0_FltsCnf_0x1a.mp4",
+   "size": 199249,
+   "sha256": "2a4375efbaaee90166f238ef114763c522ea0bfe8d6884b7cc2985c7589514f2",
+   "reference": {
+    "member": "referencesWav/Cct_2_c0_FltsCnf_0x1a.wav",
+    "size": 3722468,
+    "crc32": "c0b5519a"
+   }
+  },
+  {
+   "file": "Cct_2_c0_FltsCnf_0x1b.mp4",
+   "member": "compressedMp4/Cct_2_c0_FltsCnf_0x1b.mp4",
+   "size": 263097,
+   "sha256": "b68bcfce3b247cb00b51cede69a2f13e3307e566e2d2f1f1592b361dbf3a9b5a",
+   "reference": {
+    "member": "referencesWav/Cct_2_c0_FltsCnf_0x1b.wav",
+    "size": 3717980,
+    "crc32": "37ce5597"
+   }
+  },
+  {
+   "file": "Cct_2_c0_Flts_0x08.mp4",
+   "member": "compressedMp4/Cct_2_c0_Flts_0x08.mp4",
+   "size": 244589,
+   "sha256": "c7789f0b4a439cbf17828e2807c7ba2460a948461f93e1c7f30af6803ed6f7ad",
+   "reference": {
+    "member": "referencesWav/Cct_2_c0_Flts_0x08.wav",
+    "size": 2880050,
+    "crc32": "64ed2157"
+   }
+  },
+  {
+   "file": "Cct_2_c0_Flts_0x16.mp4",
+   "member": "compressedMp4/Cct_2_c0_Flts_0x16.mp4",
+   "size": 244959,
+   "sha256": "c6154fa9c6502c60259e240cc671e55310d2088d48cbb7364e87b907b9f26abc",
+   "reference": {
+    "member": "referencesWav/Cct_2_c0_Flts_0x16.wav",
+    "size": 3600050,
+    "crc32": "768c1afc"
+   }
+  },
+  {
+   "file": "Cct_2_c0_Flts_0x19.mp4",
+   "member": "compressedMp4/Cct_2_c0_Flts_0x19.mp4",
+   "size": 124879,
+   "sha256": "bc6d170c4131879ee85514f5ccf029453b584725d024b41bd1cfb88d99e31d79",
+   "reference": {
+    "member": "referencesWav/Cct_2_c0_Flts_0x19.wav",
+    "size": 2592050,
+    "crc32": "4e9b7a7c"
+   }
+  },
+  {
+   "file": "Cct_2_c0_Flts_0x1a.mp4",
+   "member": "compressedMp4/Cct_2_c0_Flts_0x1a.mp4",
+   "size": 123689,
+   "sha256": "bd79dc34fad7a89f29bceb176b02a29889683b5dd305bef21169ceac114535f2",
+   "reference": {
+    "member": "referencesWav/Cct_2_c0_Flts_0x1a.wav",
+    "size": 2304050,
+    "crc32": "d33b70ec"
+   }
+  },
+  {
+   "file": "Cct_2_c0_Flts_0x1b.mp4",
+   "member": "compressedMp4/Cct_2_c0_Flts_0x1b.mp4",
+   "size": 123317,
+   "sha256": "3b364c6f2d33699f0ddc49c8d24d6a9a157bd392fbb3eb8a45fec00acef85f09",
+   "reference": {
+    "member": "referencesWav/Cct_2_c0_Flts_0x1b.wav",
+    "size": 1728050,
+    "crc32": "3cbc2f77"
+   }
+  },
+  {
+   "file": "Cct_2_c1_Cbf_0x08.mp4",
+   "member": "compressedMp4/Cct_2_c1_Cbf_0x08.mp4",
+   "size": 243910,
+   "sha256": "5be2e3a6db082285555d92a7e4250073d1177fa77c5bdf3fef4a4c6d370fdacf",
+   "reference": {
+    "member": "referencesWav/Cct_2_c1_Cbf_0x08.wav",
+    "size": 2880050,
+    "crc32": "2dd59ecc"
+   }
+  },
+  {
+   "file": "Cct_2_c1_Cbf_0x16.mp4",
+   "member": "compressedMp4/Cct_2_c1_Cbf_0x16.mp4",
+   "size": 244519,
+   "sha256": "f15512fb3fa939fc09036db69e4189750dfc8db024413b58cc1f5f1f9ee46500",
+   "reference": {
+    "member": "referencesWav/Cct_2_c1_Cbf_0x16.wav",
+    "size": 3600050,
+    "crc32": "e9302ae2"
+   }
+  },
+  {
+   "file": "Cct_2_c1_Cbf_0x19.mp4",
+   "member": "compressedMp4/Cct_2_c1_Cbf_0x19.mp4",
+   "size": 123896,
+   "sha256": "70b9b41cfdfd92eb4b109e895daa73df48e31a4021986549dee82f38dec67e96",
+   "reference": {
+    "member": "referencesWav/Cct_2_c1_Cbf_0x19.wav",
+    "size": 2592050,
+    "crc32": "8451d84a"
+   }
+  },
+  {
+   "file": "Cct_2_c1_Cbf_0x1a.mp4",
+   "member": "compressedMp4/Cct_2_c1_Cbf_0x1a.mp4",
+   "size": 123372,
+   "sha256": "b2d758df171a03a037b4084139d2c943eb245ffbd45cfc068118074b86c3af76",
+   "reference": {
+    "member": "referencesWav/Cct_2_c1_Cbf_0x1a.wav",
+    "size": 2304050,
+    "crc32": "2ff0c364"
+   }
+  },
+  {
+   "file": "Cct_2_c1_Cbf_0x1b.mp4",
+   "member": "compressedMp4/Cct_2_c1_Cbf_0x1b.mp4",
+   "size": 123122,
+   "sha256": "54a65dbf35cd5dc5071de888c5b2eb5eb0b8d5238cd4c470b5666b6c5cff7754",
+   "reference": {
+    "member": "referencesWav/Cct_2_c1_Cbf_0x1b.wav",
+    "size": 1728050,
+    "crc32": "25cae994"
+   }
+  },
+  {
+   "file": "Cct_2_c1_Cnf_0x08.mp4",
+   "member": "compressedMp4/Cct_2_c1_Cnf_0x08.mp4",
+   "size": 258350,
+   "sha256": "f66352ca236932789cbfaee6d7452f217734c13629bcf975451ddd2215442562",
+   "reference": {
+    "member": "referencesWav/Cct_2_c1_Cnf_0x08.wav",
+    "size": 3052580,
+    "crc32": "4d7916c1"
+   }
+  },
+  {
+   "file": "Cct_2_c1_Cnf_0x16.mp4",
+   "member": "compressedMp4/Cct_2_c1_Cnf_0x16.mp4",
+   "size": 207272,
+   "sha256": "d1e472b8487a9388b93fb71dabc368d2d8776f0caaa6fb58e9d66c23f35c02a0",
+   "reference": {
+    "member": "referencesWav/Cct_2_c1_Cnf_0x16.wav",
+    "size": 3052574,
+    "crc32": "cfe144cd"
+   }
+  },
+  {
+   "file": "Cct_2_c1_Cnf_0x19.mp4",
+   "member": "compressedMp4/Cct_2_c1_Cnf_0x19.mp4",
+   "size": 145210,
+   "sha256": "5451a95159ddcd7bba8770a0757037ebd7af9ee487fe0542d1e197e5f6218258",
+   "reference": {
+    "member": "referencesWav/Cct_2_c1_Cnf_0x19.wav",
+    "size": 3058718,
+    "crc32": "3b122fcd"
+   }
+  },
+  {
+   "file": "Cct_2_c1_Cnf_0x1a.mp4",
+   "member": "compressedMp4/Cct_2_c1_Cnf_0x1a.mp4",
+   "size": 162545,
+   "sha256": "f522045bdb3a5adbf732d6f9c6659c6672fe4f8b5c7c5c27825d9cdceb35a37a",
+   "reference": {
+    "member": "referencesWav/Cct_2_c1_Cnf_0x1a.wav",
+    "size": 3052580,
+    "crc32": "bc25be43"
+   }
+  },
+  {
+   "file": "Cct_2_c1_Cnf_0x1b.mp4",
+   "member": "compressedMp4/Cct_2_c1_Cnf_0x1b.mp4",
+   "size": 215771,
+   "sha256": "7f0b67f1a39cf90530b7c6701c7bdfdde85b0d9d3bbef9f6bdefad77dcfe252c",
+   "reference": {
+    "member": "referencesWav/Cct_2_c1_Cnf_0x1b.wav",
+    "size": 3052580,
+    "crc32": "20dacd01"
+   }
+  },
+  {
+   "file": "Cct_2_c1_Flta_0x08.mp4",
+   "member": "compressedMp4/Cct_2_c1_Flta_0x08.mp4",
+   "size": 243910,
+   "sha256": "1f40779c03773790509baf991033ae434ce80c5e9acd5160e7e66cff0139c30a",
+   "reference": {
+    "member": "referencesWav/Cct_2_c1_Flta_0x08.wav",
+    "size": 2880050,
+    "crc32": "43c5e47a"
+   }
+  },
+  {
+   "file": "Cct_2_c1_Flta_0x16.mp4",
+   "member": "compressedMp4/Cct_2_c1_Flta_0x16.mp4",
+   "size": 244519,
+   "sha256": "35b0e61a5368fe0464f562b2cac313ec7c626c3d148892768834aa25a83a38e3",
+   "reference": {
+    "member": "referencesWav/Cct_2_c1_Flta_0x16.wav",
+    "size": 3600050,
+    "crc32": "98524bda"
+   }
+  },
+  {
+   "file": "Cct_2_c1_Flta_0x19.mp4",
+   "member": "compressedMp4/Cct_2_c1_Flta_0x19.mp4",
+   "size": 123449,
+   "sha256": "ccbd775ee8694ed24a36b8f86f896369f2d47f60530b1ad32dfe179bec462d44",
+   "reference": {
+    "member": "referencesWav/Cct_2_c1_Flta_0x19.wav",
+    "size": 2592050,
+    "crc32": "373800e7"
+   }
+  },
+  {
+   "file": "Cct_2_c1_Flta_0x1a.mp4",
+   "member": "compressedMp4/Cct_2_c1_Flta_0x1a.mp4",
+   "size": 123392,
+   "sha256": "3db2d33f27f2f01f8031f5e66db3584d9beaa18214a0c65221b4cb543d31a4a5",
+   "reference": {
+    "member": "referencesWav/Cct_2_c1_Flta_0x1a.wav",
+    "size": 2304050,
+    "crc32": "98e1f4d3"
+   }
+  },
+  {
+   "file": "Cct_2_c1_Flta_0x1b.mp4",
+   "member": "compressedMp4/Cct_2_c1_Flta_0x1b.mp4",
+   "size": 123196,
+   "sha256": "292096c10d8724e1fc06b0c38d6e97e82b3d73e68b6341854f94e6e39677f934",
+   "reference": {
+    "member": "referencesWav/Cct_2_c1_Flta_0x1b.wav",
+    "size": 1728050,
+    "crc32": "81fc9262"
+   }
+  },
+  {
+   "file": "Cct_2_c1_FltsCnf_0x08.mp4",
+   "member": "compressedMp4/Cct_2_c1_FltsCnf_0x08.mp4",
+   "size": 418437,
+   "sha256": "e3d737550c3518a128b5e543219249ccabdd324a89f3882fe1d657cb5282330f",
+   "reference": {
+    "member": "referencesWav/Cct_2_c1_FltsCnf_0x08.wav",
+    "size": 4957220,
+    "crc32": "5097178c"
+   }
+  },
+  {
+   "file": "Cct_2_c1_FltsCnf_0x16.mp4",
+   "member": "compressedMp4/Cct_2_c1_FltsCnf_0x16.mp4",
+   "size": 336236,
+   "sha256": "7e5aeb0d492b4336c2742e759def00fa27c71670891872d4c41d9e1f7ea7e526",
+   "reference": {
+    "member": "referencesWav/Cct_2_c1_FltsCnf_0x16.wav",
+    "size": 4963358,
+    "crc32": "564779c1"
+   }
+  },
+  {
+   "file": "Cct_2_c1_FltsCnf_0x19.mp4",
+   "member": "compressedMp4/Cct_2_c1_FltsCnf_0x19.mp4",
+   "size": 235423,
+   "sha256": "d4930f236dfbe9bfff51e52dd12003bab124f2b19b6cd97ba1dc091b70207242",
+   "reference": {
+    "member": "referencesWav/Cct_2_c1_FltsCnf_0x19.wav",
+    "size": 4963358,
+    "crc32": "60ffa806"
+   }
+  },
+  {
+   "file": "Cct_2_c1_FltsCnf_0x1a.mp4",
+   "member": "compressedMp4/Cct_2_c1_FltsCnf_0x1a.mp4",
+   "size": 263124,
+   "sha256": "4e1253dfdbd15964f023cc11a1f518ece52b510881967145399bbf17cbb24172",
+   "reference": {
+    "member": "referencesWav/Cct_2_c1_FltsCnf_0x1a.wav",
+    "size": 4957346,
+    "crc32": "87a3eb37"
+   }
+  },
+  {
+   "file": "Cct_2_c1_FltsCnf_0x1b.mp4",
+   "member": "compressedMp4/Cct_2_c1_FltsCnf_0x1b.mp4",
+   "size": 349390,
+   "sha256": "ba6db1dedaeb1449c93076631b09b317ab83792bc9ee05e967d7926491016985",
+   "reference": {
+    "member": "referencesWav/Cct_2_c1_FltsCnf_0x1b.wav",
+    "size": 4957346,
+    "crc32": "c2d74d4e"
+   }
+  },
+  {
+   "file": "Cct_2_c1_Flts_0x08.mp4",
+   "member": "compressedMp4/Cct_2_c1_Flts_0x08.mp4",
+   "size": 243910,
+   "sha256": "20d1baf15792a1e9503d5f45c8f8b07c9768d5f4a12313cb0c7d80a0cbdbc214",
+   "reference": {
+    "member": "referencesWav/Cct_2_c1_Flts_0x08.wav",
+    "size": 2880050,
+    "crc32": "b9abb306"
+   }
+  },
+  {
+   "file": "Cct_2_c1_Flts_0x16.mp4",
+   "member": "compressedMp4/Cct_2_c1_Flts_0x16.mp4",
+   "size": 244519,
+   "sha256": "b2d2a4b7978d52b7012ce1bb0da895298ffc8bdca9bbe3d5db36fcc8b3d99ce4",
+   "reference": {
+    "member": "referencesWav/Cct_2_c1_Flts_0x16.wav",
+    "size": 3600050,
+    "crc32": "a7029889"
+   }
+  },
+  {
+   "file": "Cct_2_c1_Flts_0x19.mp4",
+   "member": "compressedMp4/Cct_2_c1_Flts_0x19.mp4",
+   "size": 123896,
+   "sha256": "47b90571dcedac89e091c0d8b750e8975bebe7065908bc70731824d27e08928c",
+   "reference": {
+    "member": "referencesWav/Cct_2_c1_Flts_0x19.wav",
+    "size": 2592050,
+    "crc32": "3bee11ca"
+   }
+  },
+  {
+   "file": "Cct_2_c1_Flts_0x1a.mp4",
+   "member": "compressedMp4/Cct_2_c1_Flts_0x1a.mp4",
+   "size": 123372,
+   "sha256": "6fb13a99b3b9228d6d293a33162a757bc2664d37e6b8b50f6ceb963a9c9dfd08",
+   "reference": {
+    "member": "referencesWav/Cct_2_c1_Flts_0x1a.wav",
+    "size": 2304050,
+    "crc32": "8cd90408"
+   }
+  },
+  {
+   "file": "Cct_2_c1_Flts_0x1b.mp4",
+   "member": "compressedMp4/Cct_2_c1_Flts_0x1b.mp4",
+   "size": 123122,
+   "sha256": "08cf5568acd8b27b72ecec858a2ef8390be3f6f45bcd425a5bdc083b09bae549",
+   "reference": {
+    "member": "referencesWav/Cct_2_c1_Flts_0x1b.wav",
+    "size": 1728050,
+    "crc32": "f85ab63d"
+   }
+  },
+  {
+   "file": "Ext_1_c1_I-foo-0_0x03.mp4",
+   "member": "compressedMp4/Ext_1_c1_I-foo-0_0x03.mp4",
+   "size": 124930,
+   "sha256": "4260e2d0599eaf6bf88242fb20e07252dfa27167d46bd26968f0ae0911c6aba8",
+   "reference": {
+    "member": "referencesWav/Ext_1_c1_I-foo-0_0x03.wav",
+    "size": 2160170,
+    "crc32": "fbb1fc94"
+   }
+  },
+  {
+   "file": "Ext_1_c1_I-foo-24_0x03.mp4",
+   "member": "compressedMp4/Ext_1_c1_I-foo-24_0x03.mp4",
+   "size": 125371,
+   "sha256": "be32d8058f0e98a1984c3b57fdd2702fc6f9cce6552fc0f423682e973ba95caf",
+   "reference": {
+    "member": "referencesWav/Ext_1_c1_I-foo-24_0x03.wav",
+    "size": 2160172,
+    "crc32": "0227cd02"
+   }
+  },
+  {
+   "file": "Ext_1_c3_I-foo-0_0x03.mp4",
+   "member": "compressedMp4/Ext_1_c3_I-foo-0_0x03.mp4",
+   "size": 32950,
+   "sha256": "e556eaaf577f40e4b1259d56c159cedbd03970cc88c1dafdc43e61f5ee4be289",
+   "reference": {
+    "member": "referencesWav/Ext_1_c3_I-foo-0_0x03.wav",
+    "size": 2160170,
+    "crc32": "76f631db"
+   }
+  },
+  {
+   "file": "Ext_2_c1_I-foo-0LnDrc1_0x03.mp4",
+   "member": "compressedMp4/Ext_2_c1_I-foo-0LnDrc1_0x03.mp4",
+   "size": 34131,
+   "sha256": "7d5188c85fe5cfb0ceff7c510d3acfbf0040c8005ac553dbd66f36463242d120"
+  },
+  {
+   "file": "Ext_2_c1_I-foo-0LnDrc2_0x03.mp4",
+   "member": "compressedMp4/Ext_2_c1_I-foo-0LnDrc2_0x03.mp4",
+   "size": 34022,
+   "sha256": "b915f2e6f8c6a89f0f96807712093da2bbd087570d9bad94923f842ef160cde7"
+  },
+  {
+   "file": "Ext_2_c1_I-foo-0Ln_0x03.mp4",
+   "member": "compressedMp4/Ext_2_c1_I-foo-0Ln_0x03.mp4",
+   "size": 33919,
+   "sha256": "c3d98dfe444ba1c81cc30577dfeaa26e16e345c1e161c320029d677f36c462e9"
+  },
+  {
+   "file": "Ext_2_c1_LnDrc1_0x03.mp4",
+   "member": "compressedMp4/Ext_2_c1_LnDrc1_0x03.mp4",
+   "size": 34351,
+   "sha256": "74da1d7d8539c137653b27efca26b35635b26ee81c4eb2f005cd3ad6d9e8fe82"
+  },
+  {
+   "file": "Ext_2_c1_LnDrc2_0x03.mp4",
+   "member": "compressedMp4/Ext_2_c1_LnDrc2_0x03.mp4",
+   "size": 34286,
+   "sha256": "95b771db4177b826fc3162d17c6d0cf6fdd7e84a5d4cd8353ae79f1c46cc8171"
+  },
+  {
+   "file": "Ext_2_c1_Ln_0x03.mp4",
+   "member": "compressedMp4/Ext_2_c1_Ln_0x03.mp4",
+   "size": 33894,
+   "sha256": "8a13b86cc7049205382bd85cce8b52451ea0d32a8dd9ecb8d4276c4a7b9bafeb"
+  },
+  {
+   "file": "Fd_1_c0_0x01.mp4",
+   "member": "compressedMp4/Fd_1_c0_0x01.mp4",
+   "size": 91155,
+   "sha256": "59de1f932b73b6010988bae25cf863342f66ad9a702eaff8d1c33c2763500799",
+   "reference": {
+    "member": "referencesWav/Fd_1_c0_0x01.wav",
+    "size": 5292044,
+    "crc32": "922a1c24"
+   }
+  },
+  {
+   "file": "Fd_1_c0_Ac_0x03.mp4",
+   "member": "compressedMp4/Fd_1_c0_Ac_0x03.mp4",
+   "size": 252898,
+   "sha256": "91123737210634c933a79ebfd75db4f35c304a4be3d52a20d4d833874dc9f165",
+   "reference": {
+    "member": "referencesWav/Fd_1_c0_Ac_0x03.wav",
+    "size": 4320044,
+    "crc32": "7c6ae41d"
+   }
+  },
+  {
+   "file": "Fd_1_c0_Ex_0x03.mp4",
+   "member": "compressedMp4/Fd_1_c0_Ex_0x03.mp4",
+   "size": 125530,
+   "sha256": "32fa0c5b740b81823b5f3e06a7a68fa107dae8b2700e666de32bf2d03c5b5c00",
+   "reference": {
+    "member": "referencesWav/Fd_1_c0_Ex_0x03.wav",
+    "size": 2160164,
+    "crc32": "fa39ae93"
+   }
+  },
+  {
+   "file": "Fd_1_c0_Nf_0x01.mp4",
+   "member": "compressedMp4/Fd_1_c0_Nf_0x01.mp4",
+   "size": 136433,
+   "sha256": "94df2e1ef6dde97a625ba19b2b139b320400d3509ec47e6a8cdd2080dbb775ea",
+   "reference": {
+    "member": "referencesWav/Fd_1_c0_Nf_0x01.wav",
+    "size": 7938044,
+    "crc32": "7fa84419"
+   }
+  },
+  {
+   "file": "Fd_1_c0_NfSfb_0x01.mp4",
+   "member": "compressedMp4/Fd_1_c0_NfSfb_0x01.mp4",
+   "size": 135749,
+   "sha256": "dbdf97ed83a6bad6e34f7cace39de828de7f74a9ba6040bbaa42072f0a1fe5d0",
+   "reference": {
+    "member": "referencesWav/Fd_1_c0_NfSfb_0x01.wav",
+    "size": 7938044,
+    "crc32": "925e34d3"
+   }
+  },
+  {
+   "file": "Fd_1_c0_Nmf_0x01.mp4",
+   "member": "compressedMp4/Fd_1_c0_Nmf_0x01.mp4",
+   "size": 136345,
+   "sha256": "8673c2479e60ec7375930b1d5597b8bdcaf2ef5f98df8a1a89328f4ff4430f18"
+  },
+  {
+   "file": "Fd_1_c0_Sfb_0x01.mp4",
+   "member": "compressedMp4/Fd_1_c0_Sfb_0x01.mp4",
+   "size": 135714,
+   "sha256": "ef42e0e447379fc36c311b4d164153e652f852ca34a3f1dcd1a4d206a6bd1117",
+   "reference": {
+    "member": "referencesWav/Fd_1_c0_Sfb_0x01.wav",
+    "size": 7938044,
+    "crc32": "31fa87a8"
+   }
+  },
+  {
+   "file": "Fd_1_c0_Tns_0x01.mp4",
+   "member": "compressedMp4/Fd_1_c0_Tns_0x01.mp4",
+   "size": 136421,
+   "sha256": "ddda53023d46773ea1881bf7834577744411eb60b260afb144e2327fbfc9dbc7",
+   "reference": {
+    "member": "referencesWav/Fd_1_c0_Tns_0x01.wav",
+    "size": 7938044,
+    "crc32": "5d9fb3c3"
+   }
+  },
+  {
+   "file": "Fd_1_c0_TnsSfb_0x01.mp4",
+   "member": "compressedMp4/Fd_1_c0_TnsSfb_0x01.mp4",
+   "size": 255797,
+   "sha256": "301c2f2b764716147098cc36da9579e2485cb4e7d71186b9b7139bc7752fe621",
+   "reference": {
+    "member": "referencesWav/Fd_1_c0_TnsSfb_0x01.wav",
+    "size": 7938044,
+    "crc32": "ba5c8ed2"
+   }
+  },
+  {
+   "file": "Fd_1_c0_Win_0x01.mp4",
+   "member": "compressedMp4/Fd_1_c0_Win_0x01.mp4",
+   "size": 136401,
+   "sha256": "74414b40b9cb84343f6c157f7b7d24c93a8411ee85c1499025dc687d1743758a",
+   "reference": {
+    "member": "referencesWav/Fd_1_c0_Win_0x01.wav",
+    "size": 7938044,
+    "crc32": "690bb31c"
+   }
+  },
+  {
+   "file": "Fd_1_c0_WinNf_0x01.mp4",
+   "member": "compressedMp4/Fd_1_c0_WinNf_0x01.mp4",
+   "size": 136431,
+   "sha256": "853e3832b73b6418fe6a8140934e57b78bd9f1ba7469ed1ad4957c0b156a21ee",
+   "reference": {
+    "member": "referencesWav/Fd_1_c0_WinNf_0x01.wav",
+    "size": 7938044,
+    "crc32": "7cc52dd0"
+   }
+  },
+  {
+   "file": "Fd_1_c0_WinNfSfb_0x01.mp4",
+   "member": "compressedMp4/Fd_1_c0_WinNfSfb_0x01.mp4",
+   "size": 135917,
+   "sha256": "3af0e26fedb89e6ec93e7443abb910d3b94ac31197a2a2068911af71c68f80d4",
+   "reference": {
+    "member": "referencesWav/Fd_1_c0_WinNfSfb_0x01.wav",
+    "size": 7938044,
+    "crc32": "4c994b53"
+   }
+  },
+  {
+   "file": "Fd_1_c0_WinSfb_0x01.mp4",
+   "member": "compressedMp4/Fd_1_c0_WinSfb_0x01.mp4",
+   "size": 135703,
+   "sha256": "053099cb26021fa8d52afe8a895e0ba1cacdc4b40feec771a4ede97b49f7e112",
+   "reference": {
+    "member": "referencesWav/Fd_1_c0_WinSfb_0x01.wav",
+    "size": 7938044,
+    "crc32": "34fecaa0"
+   }
+  },
+  {
+   "file": "Fd_1_c0_WinTns_0x01.mp4",
+   "member": "compressedMp4/Fd_1_c0_WinTns_0x01.mp4",
+   "size": 225825,
+   "sha256": "66af0b5287f8a53850bbea718b57bd3075e0e228d4d3f7a1b63fe23aa8d543b0",
+   "reference": {
+    "member": "referencesWav/Fd_1_c0_WinTns_0x01.wav",
+    "size": 7938044,
+    "crc32": "3b70a22d"
+   }
+  },
+  {
+   "file": "Fd_1_c0_WinTnsSfb_0x01.mp4",
+   "member": "compressedMp4/Fd_1_c0_WinTnsSfb_0x01.mp4",
+   "size": 135703,
+   "sha256": "6bbe15daa7e1a8c066b5490986fe52cde01716754b071a66a0c63996f80c20d3",
+   "reference": {
+    "member": "referencesWav/Fd_1_c0_WinTnsSfb_0x01.wav",
+    "size": 7938044,
+    "crc32": "c9a5e33a"
+   }
+  },
+  {
+   "file": "Fd_1_c1_0x03.mp4",
+   "member": "compressedMp4/Fd_1_c1_0x03.mp4",
+   "size": 84991,
+   "sha256": "ccf48a4a55648bd8dc7e8655ffc0772ad86cb442b087b8e055ff78604153c7ec",
+   "reference": {
+    "member": "referencesWav/Fd_1_c1_0x03.wav",
+    "size": 2880044,
+    "crc32": "697eed17"
+   }
+  },
+  {
+   "file": "Fd_1_c1_46008.mp4",
+   "member": "compressedMp4/Fd_1_c1_46008.mp4",
+   "size": 84826,
+   "sha256": "95deff3f32540747c5fb672cf2e153471d7df2d7c550d3b742f2931067e6aece"
+  },
+  {
+   "file": "Fd_1_c1_55425.mp4",
+   "member": "compressedMp4/Fd_1_c1_55425.mp4",
+   "size": 85595,
+   "sha256": "f47a238cb62b010b2b3c430c4dae9312a79d5078eea68e6f431b8cd9d73f5b54"
+  },
+  {
+   "file": "Fd_1_c1_Ac_0x03.mp4",
+   "member": "compressedMp4/Fd_1_c1_Ac_0x03.mp4",
+   "size": 250035,
+   "sha256": "d751d406a8791939f4f8cce917cc286a91c45f06eb1699457e76b4b98488bc46",
+   "reference": {
+    "member": "referencesWav/Fd_1_c1_Ac_0x03.wav",
+    "size": 4320044,
+    "crc32": "91a6e0bb"
+   }
+  },
+  {
+   "file": "Fd_1_c1_Ex_0x03.mp4",
+   "member": "compressedMp4/Fd_1_c1_Ex_0x03.mp4",
+   "size": 124444,
+   "sha256": "94a15a2e6500d79dff67155e0a97d0c0155a343a854a2fc12faf7a93b9c3cc1e",
+   "reference": {
+    "member": "referencesWav/Fd_1_c1_Ex_0x03.wav",
+    "size": 2160164,
+    "crc32": "14a7f97d"
+   }
+  },
+  {
+   "file": "Fd_1_c1_Nf_0x01.mp4",
+   "member": "compressedMp4/Fd_1_c1_Nf_0x01.mp4",
+   "size": 132717,
+   "sha256": "894c64d509619222682de81faef47d51de1f0dc2be6c820c2cd41191469a61b7",
+   "reference": {
+    "member": "referencesWav/Fd_1_c1_Nf_0x01.wav",
+    "size": 7938044,
+    "crc32": "e42f6758"
+   }
+  },
+  {
+   "file": "Fd_1_c1_NfSfb_0x01.mp4",
+   "member": "compressedMp4/Fd_1_c1_NfSfb_0x01.mp4",
+   "size": 132034,
+   "sha256": "09c3236636a5033984c498d68630dd82e0f208a6b9930d067427462f14df02b5",
+   "reference": {
+    "member": "referencesWav/Fd_1_c1_NfSfb_0x01.wav",
+    "size": 7938044,
+    "crc32": "6f18f0dd"
+   }
+  },
+  {
+   "file": "Fd_1_c1_Nmf_0x01.mp4",
+   "member": "compressedMp4/Fd_1_c1_Nmf_0x01.mp4",
+   "size": 132404,
+   "sha256": "cc8cfad2c29b09c748d7113652cff170a8867c79ec0ffde6d604ea7781a0da50"
+  },
+  {
+   "file": "Fd_1_c1_Sfb_0x01.mp4",
+   "member": "compressedMp4/Fd_1_c1_Sfb_0x01.mp4",
+   "size": 132034,
+   "sha256": "3be09c9ab0835cd7db541ae616ee30a63c0349d446b5e856f4d68f3c296bf74e",
+   "reference": {
+    "member": "referencesWav/Fd_1_c1_Sfb_0x01.wav",
+    "size": 7938044,
+    "crc32": "c5bb8eb2"
+   }
+  },
+  {
+   "file": "Fd_1_c1_Tns_0x01.mp4",
+   "member": "compressedMp4/Fd_1_c1_Tns_0x01.mp4",
+   "size": 132349,
+   "sha256": "ca37369d93414aaf1e752c354e894583a08f4b73b01bb85ef4c30f427a49a3af",
+   "reference": {
+    "member": "referencesWav/Fd_1_c1_Tns_0x01.wav",
+    "size": 7938044,
+    "crc32": "80a1a48a"
+   }
+  },
+  {
+   "file": "Fd_1_c1_TnsSfb_0x01.mp4",
+   "member": "compressedMp4/Fd_1_c1_TnsSfb_0x01.mp4",
+   "size": 252174,
+   "sha256": "869c326da685cdf518f55946d596da916e193267f3b3f86f78edfc0714007403",
+   "reference": {
+    "member": "referencesWav/Fd_1_c1_TnsSfb_0x01.wav",
+    "size": 7938044,
+    "crc32": "cef59d49"
+   }
+  },
+  {
+   "file": "Fd_1_c1_Win_0x01.mp4",
+   "member": "compressedMp4/Fd_1_c1_Win_0x01.mp4",
+   "size": 132623,
+   "sha256": "416174bad087d2fa96ede64028a2ce22e9662a85524abb5e39e1a82d3ef88741",
+   "reference": {
+    "member": "referencesWav/Fd_1_c1_Win_0x01.wav",
+    "size": 7938044,
+    "crc32": "971314bd"
+   }
+  },
+  {
+   "file": "Fd_1_c1_WinNf_0x01.mp4",
+   "member": "compressedMp4/Fd_1_c1_WinNf_0x01.mp4",
+   "size": 132709,
+   "sha256": "0c715275f34bcc668da73addf103b7bd3e0401a54326846df78e30008686cb8d",
+   "reference": {
+    "member": "referencesWav/Fd_1_c1_WinNf_0x01.wav",
+    "size": 7938044,
+    "crc32": "adb7e631"
+   }
+  },
+  {
+   "file": "Fd_1_c1_WinNfSfb_0x01.mp4",
+   "member": "compressedMp4/Fd_1_c1_WinNfSfb_0x01.mp4",
+   "size": 132075,
+   "sha256": "5af80f04f6f74d63ff4d99da7d6d8c3fa048b5d75792253d394b4dc7e9f33fc0",
+   "reference": {
+    "member": "referencesWav/Fd_1_c1_WinNfSfb_0x01.wav",
+    "size": 7938044,
+    "crc32": "c465e804"
+   }
+  },
+  {
+   "file": "Fd_1_c1_WinSfb_0x01.mp4",
+   "member": "compressedMp4/Fd_1_c1_WinSfb_0x01.mp4",
+   "size": 132039,
+   "sha256": "fcfefb18a191bca42a55f2734db77cea872af2aef16363175187ca5f056e6cc3",
+   "reference": {
+    "member": "referencesWav/Fd_1_c1_WinSfb_0x01.wav",
+    "size": 7938044,
+    "crc32": "66e8a5e7"
+   }
+  },
+  {
+   "file": "Fd_1_c1_WinTns_0x01.mp4",
+   "member": "compressedMp4/Fd_1_c1_WinTns_0x01.mp4",
+   "size": 222139,
+   "sha256": "fe28ec38daa15a8824480326edfdbee3a82b28194b0ea2d8b1c790179164318f",
+   "reference": {
+    "member": "referencesWav/Fd_1_c1_WinTns_0x01.wav",
+    "size": 7938044,
+    "crc32": "a9d6b574"
+   }
+  },
+  {
+   "file": "Fd_1_c1_WinTnsSfb_0x01.mp4",
+   "member": "compressedMp4/Fd_1_c1_WinTnsSfb_0x01.mp4",
+   "size": 132034,
+   "sha256": "0626d7d0121d82d0d7ff6e7d9cb5a40f5088b96494c2a3fa94af9d4a07fe9441",
+   "reference": {
+    "member": "referencesWav/Fd_1_c1_WinTnsSfb_0x01.wav",
+    "size": 7938044,
+    "crc32": "180894e1"
+   }
+  },
+  {
+   "file": "Fd_2_c0_0x01.mp4",
+   "member": "compressedMp4/Fd_2_c0_0x01.mp4",
+   "size": 171687,
+   "sha256": "0c8fe87ebe6c88f88798d0b6dc10c06e9d6848c7ce9a26ee40d3a395e8aa3908",
+   "reference": {
+    "member": "referencesWav/Fd_2_c0_0x01.wav",
+    "size": 10584044,
+    "crc32": "2e740a01"
+   }
+  },
+  {
+   "file": "Fd_2_c0_Cp_0x01.mp4",
+   "member": "compressedMp4/Fd_2_c0_Cp_0x01.mp4",
+   "size": 376329,
+   "sha256": "35e82b8eb53b2701fc760ef273d868e0c39cbb3e5ea097f1228504f6e8ba77bc",
+   "reference": {
+    "member": "referencesWav/Fd_2_c0_Cp_0x01.wav",
+    "size": 15876056,
+    "crc32": "8a4e86ca"
+   }
+  },
+  {
+   "file": "Fd_2_c0_Ms_0x01.mp4",
+   "member": "compressedMp4/Fd_2_c0_Ms_0x01.mp4",
+   "size": 376313,
+   "sha256": "871afff5ded1f9a3e168f444593d1184a6125c132d66ee5cb54550f204c2da10",
+   "reference": {
+    "member": "referencesWav/Fd_2_c0_Ms_0x01.wav",
+    "size": 15876056,
+    "crc32": "23dfabb2"
+   }
+  },
+  {
+   "file": "Fd_2_c0_Nf_0x01.mp4",
+   "member": "compressedMp4/Fd_2_c0_Nf_0x01.mp4",
+   "size": 361774,
+   "sha256": "ceb7d8841ece29f6c6dbd8558a64ad8e09f469a06bde023959df49e1bfd2f4cf",
+   "reference": {
+    "member": "referencesWav/Fd_2_c0_Nf_0x01.wav",
+    "size": 15876056,
+    "crc32": "46dded76"
+   }
+  },
+  {
+   "file": "Fd_2_c0_NfSfb_0x01.mp4",
+   "member": "compressedMp4/Fd_2_c0_NfSfb_0x01.mp4",
+   "size": 360879,
+   "sha256": "04c01e5103178b207120dd8baf521ce4eb3a13de84678f2a5444dd324301df10",
+   "reference": {
+    "member": "referencesWav/Fd_2_c0_NfSfb_0x01.wav",
+    "size": 15876056,
+    "crc32": "04add1dd"
+   }
+  },
+  {
+   "file": "Fd_2_c0_Nmf_0x01.mp4",
+   "member": "compressedMp4/Fd_2_c0_Nmf_0x01.mp4",
+   "size": 256811,
+   "sha256": "e6849a281916a570f889e3b86b583aa0e469f50da3003f2ce4f066764a74909b"
+  },
+  {
+   "file": "Fd_2_c0_Sfb_0x01.mp4",
+   "member": "compressedMp4/Fd_2_c0_Sfb_0x01.mp4",
+   "size": 255797,
+   "sha256": "16c99d0e540db2dae31bc622cd9880418de9e77f87ec1e00b1b4270ecc44947a",
+   "reference": {
+    "member": "referencesWav/Fd_2_c0_Sfb_0x01.wav",
+    "size": 15876056,
+    "crc32": "bf3188fd"
+   }
+  },
+  {
+   "file": "Fd_2_c0_SfbCp_0x01.mp4",
+   "member": "compressedMp4/Fd_2_c0_SfbCp_0x01.mp4",
+   "size": 375890,
+   "sha256": "c05fde0a7e5414fbbd66e3d527fc916e79d31a4760bc502b4d4c972e1603e4e6",
+   "reference": {
+    "member": "referencesWav/Fd_2_c0_SfbCp_0x01.wav",
+    "size": 15876056,
+    "crc32": "56c9b93e"
+   }
+  },
+  {
+   "file": "Fd_2_c0_SfbMs_0x01.mp4",
+   "member": "compressedMp4/Fd_2_c0_SfbMs_0x01.mp4",
+   "size": 375890,
+   "sha256": "6318c2ae0fe263572aad8307b35b051cc6de114aa4e884576dde3d5f0569824b",
+   "reference": {
+    "member": "referencesWav/Fd_2_c0_SfbMs_0x01.wav",
+    "size": 15876056,
+    "crc32": "7ab65445"
+   }
+  },
+  {
+   "file": "Fd_2_c0_Tns_0x01.mp4",
+   "member": "compressedMp4/Fd_2_c0_Tns_0x01.mp4",
+   "size": 256889,
+   "sha256": "369cbbd4ef3ca05b03f558c8b314a9300101d72f40a7573d55c64d910171d91c",
+   "reference": {
+    "member": "referencesWav/Fd_2_c0_Tns_0x01.wav",
+    "size": 15876056,
+    "crc32": "915de0d5"
+   }
+  },
+  {
+   "file": "Fd_2_c0_TnsCp_0x01.mp4",
+   "member": "compressedMp4/Fd_2_c0_TnsCp_0x01.mp4",
+   "size": 376369,
+   "sha256": "178a17ae7c6ad12706cf7eb3e6b70b8e48a76162366e73a6d1305795bc2cf778",
+   "reference": {
+    "member": "referencesWav/Fd_2_c0_TnsCp_0x01.wav",
+    "size": 15876056,
+    "crc32": "cf1e31b4"
+   }
+  },
+  {
+   "file": "Fd_2_c0_TnsMs_0x01.mp4",
+   "member": "compressedMp4/Fd_2_c0_TnsMs_0x01.mp4",
+   "size": 256952,
+   "sha256": "adfa95ad196b0552b7a89ed8c306d14e89f4b08d9f4ef2decd41e88071711649",
+   "reference": {
+    "member": "referencesWav/Fd_2_c0_TnsMs_0x01.wav",
+    "size": 15876056,
+    "crc32": "e1e9bdad"
+   }
+  },
+  {
+   "file": "Fd_2_c0_TnsSfb_0x01.mp4",
+   "member": "compressedMp4/Fd_2_c0_TnsSfb_0x01.mp4",
+   "size": 375890,
+   "sha256": "7745aa8cfc3fa1ce0aac27cb99f334a31ee107c622b375f9d3c23860afaa4a7e",
+   "reference": {
+    "member": "referencesWav/Fd_2_c0_TnsSfb_0x01.wav",
+    "size": 15876056,
+    "crc32": "a5b2c4df"
+   }
+  },
+  {
+   "file": "Fd_2_c0_TnsSfbCp_0x01.mp4",
+   "member": "compressedMp4/Fd_2_c0_TnsSfbCp_0x01.mp4",
+   "size": 375890,
+   "sha256": "5f7d5f17008eecb4baf65dc162b09b4781322f9a1efed908447e6407cb8beec5",
+   "reference": {
+    "member": "referencesWav/Fd_2_c0_TnsSfbCp_0x01.wav",
+    "size": 15876056,
+    "crc32": "db899e69"
+   }
+  },
+  {
+   "file": "Fd_2_c0_TnsSfbMs_0x01.mp4",
+   "member": "compressedMp4/Fd_2_c0_TnsSfbMs_0x01.mp4",
+   "size": 255797,
+   "sha256": "1e834823964ff14e91ea92de8ab0d0b15329df6fda296905273b7f0105e27602",
+   "reference": {
+    "member": "referencesWav/Fd_2_c0_TnsSfbMs_0x01.wav",
+    "size": 15876056,
+    "crc32": "26116e7e"
+   }
+  },
+  {
+   "file": "Fd_2_c0_Win_0x01.mp4",
+   "member": "compressedMp4/Fd_2_c0_Win_0x01.mp4",
+   "size": 257145,
+   "sha256": "0fba45be9a76bc76b023cb253d05d9b9d7ee7b3145ca257aefcb63f7b7b608a8",
+   "reference": {
+    "member": "referencesWav/Fd_2_c0_Win_0x01.wav",
+    "size": 15876056,
+    "crc32": "1a3592a2"
+   }
+  },
+  {
+   "file": "Fd_2_c0_WinCp_0x01.mp4",
+   "member": "compressedMp4/Fd_2_c0_WinCp_0x01.mp4",
+   "size": 376475,
+   "sha256": "2c4294dde406f0c93f588564fbd3bee20efe93b757da18d78b5f34313026ec9b",
+   "reference": {
+    "member": "referencesWav/Fd_2_c0_WinCp_0x01.wav",
+    "size": 15876056,
+    "crc32": "b68d5c87"
+   }
+  },
+  {
+   "file": "Fd_2_c0_WinMs_0x01.mp4",
+   "member": "compressedMp4/Fd_2_c0_WinMs_0x01.mp4",
+   "size": 376367,
+   "sha256": "1343136ab73fa773d8b05307eee70ede23171faf7e44f1641c71f079459ce5be",
+   "reference": {
+    "member": "referencesWav/Fd_2_c0_WinMs_0x01.wav",
+    "size": 15876056,
+    "crc32": "d7d92bd7"
+   }
+  },
+  {
+   "file": "Fd_2_c0_WinNf_0x01.mp4",
+   "member": "compressedMp4/Fd_2_c0_WinNf_0x01.mp4",
+   "size": 362264,
+   "sha256": "0552b8deb5a760c62fee062cf49b5280cde5d232897da0fc738c6813615bef46",
+   "reference": {
+    "member": "referencesWav/Fd_2_c0_WinNf_0x01.wav",
+    "size": 15876056,
+    "crc32": "db712b42"
+   }
+  },
+  {
+   "file": "Fd_2_c0_WinNfSfb_0x01.mp4",
+   "member": "compressedMp4/Fd_2_c0_WinNfSfb_0x01.mp4",
+   "size": 256563,
+   "sha256": "0289a86b124da7f844ea813e479e019d1d7d794bd04e899d6c9e3eb95ebc5287",
+   "reference": {
+    "member": "referencesWav/Fd_2_c0_WinNfSfb_0x01.wav",
+    "size": 15876056,
+    "crc32": "80dac8a0"
+   }
+  },
+  {
+   "file": "Fd_2_c0_WinSfb_0x01.mp4",
+   "member": "compressedMp4/Fd_2_c0_WinSfb_0x01.mp4",
+   "size": 255797,
+   "sha256": "8ef5c439f6c831a88aceef35a6b8782fcb2b70bc80d2b52c600ff2723c88798a",
+   "reference": {
+    "member": "referencesWav/Fd_2_c0_WinSfb_0x01.wav",
+    "size": 15876056,
+    "crc32": "cb440622"
+   }
+  },
+  {
+   "file": "Fd_2_c0_WinSfbCp_0x01.mp4",
+   "member": "compressedMp4/Fd_2_c0_WinSfbCp_0x01.mp4",
+   "size": 375890,
+   "sha256": "88722057452b54e0693de881cae1e33efc3acf62d484f81d0dedf474f767931a",
+   "reference": {
+    "member": "referencesWav/Fd_2_c0_WinSfbCp_0x01.wav",
+    "size": 15876056,
+    "crc32": "d30ee45f"
+   }
+  },
+  {
+   "file": "Fd_2_c0_WinSfbMs_0x01.mp4",
+   "member": "compressedMp4/Fd_2_c0_WinSfbMs_0x01.mp4",
+   "size": 375890,
+   "sha256": "a113a67644bcfd83af30d96c9be63e7f0fbd67556f2c7725edc93771ccdf9194",
+   "reference": {
+    "member": "referencesWav/Fd_2_c0_WinSfbMs_0x01.wav",
+    "size": 15876056,
+    "crc32": "0f7d3cb2"
+   }
+  },
+  {
+   "file": "Fd_2_c0_WinTns_0x01.mp4",
+   "member": "compressedMp4/Fd_2_c0_WinTns_0x01.mp4",
+   "size": 495984,
+   "sha256": "d68deb6a4cea4e10e6da55a9a6ac09f6d46df7c7dd5d9628debe7325e4e166e4",
+   "reference": {
+    "member": "referencesWav/Fd_2_c0_WinTns_0x01.wav",
+    "size": 15876056,
+    "crc32": "8b411ac8"
+   }
+  },
+  {
+   "file": "Fd_2_c0_WinTnsCp_0x01.mp4",
+   "member": "compressedMp4/Fd_2_c0_WinTnsCp_0x01.mp4",
+   "size": 375890,
+   "sha256": "12b814a19da335db7272f040dd6b12ff4eb37022cd6c90c3583e39c3592b15dc",
+   "reference": {
+    "member": "referencesWav/Fd_2_c0_WinTnsCp_0x01.wav",
+    "size": 15876056,
+    "crc32": "1c0f97ba"
+   }
+  },
+  {
+   "file": "Fd_2_c0_WinTnsMs_0x01.mp4",
+   "member": "compressedMp4/Fd_2_c0_WinTnsMs_0x01.mp4",
+   "size": 376161,
+   "sha256": "b1d8333a493087b9f086058eb267ea0b97d5309a7a33ca9b3df96b24ad90a449",
+   "reference": {
+    "member": "referencesWav/Fd_2_c0_WinTnsMs_0x01.wav",
+    "size": 15876056,
+    "crc32": "d2509439"
+   }
+  },
+  {
+   "file": "Fd_2_c0_WinTnsSfb_0x01.mp4",
+   "member": "compressedMp4/Fd_2_c0_WinTnsSfb_0x01.mp4",
+   "size": 255797,
+   "sha256": "2757081f50ad011036eea098eeeafab60cdebf9a7ebcf28508d91e6fa28f03a5",
+   "reference": {
+    "member": "referencesWav/Fd_2_c0_WinTnsSfb_0x01.wav",
+    "size": 15876056,
+    "crc32": "14a3235f"
+   }
+  },
+  {
+   "file": "Fd_2_c1_0x03.mp4",
+   "member": "compressedMp4/Fd_2_c1_0x03.mp4",
+   "size": 165204,
+   "sha256": "d9b33c6a13f6c4a54c58811e7a46cea14c89d94660f57a1cefb9760f8ecb95ed",
+   "reference": {
+    "member": "referencesWav/Fd_2_c1_0x03.wav",
+    "size": 5760044,
+    "crc32": "b3e3a3c8"
+   }
+  },
+  {
+   "file": "Fd_2_c1_46008.mp4",
+   "member": "compressedMp4/Fd_2_c1_46008.mp4",
+   "size": 165040,
+   "sha256": "bef19f3ce06c2a2e5d996e3d9fd854ecde7b2223eca85555939964de82f6683b"
+  },
+  {
+   "file": "Fd_2_c1_55425.mp4",
+   "member": "compressedMp4/Fd_2_c1_55425.mp4",
+   "size": 165778,
+   "sha256": "4f561a4a0922b6c450f1990268c1741349fec320b7bb33c0b0c0016ce0ae21e0"
+  },
+  {
+   "file": "Fd_2_c1_Cp_0x01.mp4",
+   "member": "compressedMp4/Fd_2_c1_Cp_0x01.mp4",
+   "size": 372612,
+   "sha256": "4b7f7bf240fc658eff2b7f275f6fdcea23cf6286b9d055eb54f12ca439e8515f",
+   "reference": {
+    "member": "referencesWav/Fd_2_c1_Cp_0x01.wav",
+    "size": 15876056,
+    "crc32": "5b79bc1b"
+   }
+  },
+  {
+   "file": "Fd_2_c1_Ms_0x01.mp4",
+   "member": "compressedMp4/Fd_2_c1_Ms_0x01.mp4",
+   "size": 372462,
+   "sha256": "8a5869362d2c2548d9fe4ed7b1d6e6601f8d6ac1d177a90144991b6938a63ed2",
+   "reference": {
+    "member": "referencesWav/Fd_2_c1_Ms_0x01.wav",
+    "size": 15876056,
+    "crc32": "a39c1f5a"
+   }
+  },
+  {
+   "file": "Fd_2_c1_Nf_0x01.mp4",
+   "member": "compressedMp4/Fd_2_c1_Nf_0x01.mp4",
+   "size": 357595,
+   "sha256": "a1f4f45645bf989436e72100a59de51eb84747b99f37e1eba864472dae17f73f",
+   "reference": {
+    "member": "referencesWav/Fd_2_c1_Nf_0x01.wav",
+    "size": 15876056,
+    "crc32": "01696fea"
+   }
+  },
+  {
+   "file": "Fd_2_c1_NfSfb_0x01.mp4",
+   "member": "compressedMp4/Fd_2_c1_NfSfb_0x01.mp4",
+   "size": 357296,
+   "sha256": "3723341ad7582219aceeb0e3fc53c0a6116ed4603aacc583933b59125d9118f3",
+   "reference": {
+    "member": "referencesWav/Fd_2_c1_NfSfb_0x01.wav",
+    "size": 15876056,
+    "crc32": "26b28ada"
+   }
+  },
+  {
+   "file": "Fd_2_c1_Nmf_0x01.mp4",
+   "member": "compressedMp4/Fd_2_c1_Nmf_0x01.mp4",
+   "size": 252739,
+   "sha256": "dac4b4ae353a367ecf86083867fe63b1ec7e7caafd3cdb12ef8cfda246e19e58"
+  },
+  {
+   "file": "Fd_2_c1_Sfb_0x01.mp4",
+   "member": "compressedMp4/Fd_2_c1_Sfb_0x01.mp4",
+   "size": 252174,
+   "sha256": "7d31bf06f7a77994bc0266ea05fd91c9d8eb182b8e44dbfff35cb1a4d0619b22",
+   "reference": {
+    "member": "referencesWav/Fd_2_c1_Sfb_0x01.wav",
+    "size": 15876056,
+    "crc32": "846706ec"
+   }
+  },
+  {
+   "file": "Fd_2_c1_SfbCp_0x01.mp4",
+   "member": "compressedMp4/Fd_2_c1_SfbCp_0x01.mp4",
+   "size": 372314,
+   "sha256": "629bdfa331552ecc51e68dbd40bc14a4c3bb49629bf9c39400849200259f3150",
+   "reference": {
+    "member": "referencesWav/Fd_2_c1_SfbCp_0x01.wav",
+    "size": 15876056,
+    "crc32": "11c45ec8"
+   }
+  },
+  {
+   "file": "Fd_2_c1_SfbMs_0x01.mp4",
+   "member": "compressedMp4/Fd_2_c1_SfbMs_0x01.mp4",
+   "size": 372314,
+   "sha256": "f918eaa68ac652dbb605d9b3beeaf2826f16ab2920ba07d62aa0edac4a0d3759",
+   "reference": {
+    "member": "referencesWav/Fd_2_c1_SfbMs_0x01.wav",
+    "size": 15876056,
+    "crc32": "104e9916"
+   }
+  },
+  {
+   "file": "Fd_2_c1_Tns_0x01.mp4",
+   "member": "compressedMp4/Fd_2_c1_Tns_0x01.mp4",
+   "size": 252174,
+   "sha256": "60ac4d524d75dc1adeb6a04dccfc3e75671692e4b9a5ed82903fe3bfbe43aae6",
+   "reference": {
+    "member": "referencesWav/Fd_2_c1_Tns_0x01.wav",
+    "size": 15876056,
+    "crc32": "3baa3009"
+   }
+  },
+  {
+   "file": "Fd_2_c1_TnsCp_0x01.mp4",
+   "member": "compressedMp4/Fd_2_c1_TnsCp_0x01.mp4",
+   "size": 372314,
+   "sha256": "33701b20e554321d789110a86272ff84fde730b3bc7521948843e14bce0d9fc9",
+   "reference": {
+    "member": "referencesWav/Fd_2_c1_TnsCp_0x01.wav",
+    "size": 15876056,
+    "crc32": "9ba0aeb7"
+   }
+  },
+  {
+   "file": "Fd_2_c1_TnsMs_0x01.mp4",
+   "member": "compressedMp4/Fd_2_c1_TnsMs_0x01.mp4",
+   "size": 252720,
+   "sha256": "9f728c7505fcdcda6a28839d5a3645e7e14e714d53579b124480fb8642fc77be",
+   "reference": {
+    "member": "referencesWav/Fd_2_c1_TnsMs_0x01.wav",
+    "size": 15876056,
+    "crc32": "197bf884"
+   }
+  },
+  {
+   "file": "Fd_2_c1_TnsSfb_0x01.mp4",
+   "member": "compressedMp4/Fd_2_c1_TnsSfb_0x01.mp4",
+   "size": 372314,
+   "sha256": "ce68d800aebc4e621f93f8ad77d9bb6d52aada5d3602961d1d58edb7595f903b",
+   "reference": {
+    "member": "referencesWav/Fd_2_c1_TnsSfb_0x01.wav",
+    "size": 15876056,
+    "crc32": "5f100e0a"
+   }
+  },
+  {
+   "file": "Fd_2_c1_TnsSfbCp_0x01.mp4",
+   "member": "compressedMp4/Fd_2_c1_TnsSfbCp_0x01.mp4",
+   "size": 372314,
+   "sha256": "7cc98a3f705edd06c2ec7829512208b26c20f7580609fd0e107de15cf52152af",
+   "reference": {
+    "member": "referencesWav/Fd_2_c1_TnsSfbCp_0x01.wav",
+    "size": 15876056,
+    "crc32": "49c975c8"
+   }
+  },
+  {
+   "file": "Fd_2_c1_TnsSfbMs_0x01.mp4",
+   "member": "compressedMp4/Fd_2_c1_TnsSfbMs_0x01.mp4",
+   "size": 252174,
+   "sha256": "1c8f290b06a001ddfd0dab7e69aa25c779b95f963bc5ed212f5a6d12c057c6ac",
+   "reference": {
+    "member": "referencesWav/Fd_2_c1_TnsSfbMs_0x01.wav",
+    "size": 15876056,
+    "crc32": "156d0a56"
+   }
+  },
+  {
+   "file": "Fd_2_c1_Win_0x01.mp4",
+   "member": "compressedMp4/Fd_2_c1_Win_0x01.mp4",
+   "size": 253423,
+   "sha256": "a2de287310790edef60c84a4a0e5f2cc46d5ac4355f767f9c0be3ae0ded161a1",
+   "reference": {
+    "member": "referencesWav/Fd_2_c1_Win_0x01.wav",
+    "size": 15876056,
+    "crc32": "52cfa089"
+   }
+  },
+  {
+   "file": "Fd_2_c1_WinCp_0x01.mp4",
+   "member": "compressedMp4/Fd_2_c1_WinCp_0x01.mp4",
+   "size": 372613,
+   "sha256": "4c3b2dc4f98af32424968c9f3486cecc3228946ede1c629687bf6ab81227f898",
+   "reference": {
+    "member": "referencesWav/Fd_2_c1_WinCp_0x01.wav",
+    "size": 15876056,
+    "crc32": "dd33cc19"
+   }
+  },
+  {
+   "file": "Fd_2_c1_WinMs_0x01.mp4",
+   "member": "compressedMp4/Fd_2_c1_WinMs_0x01.mp4",
+   "size": 372553,
+   "sha256": "11fb9521b773e97284fe33908846de2bda5fd646733b903889abc1d0dff27ae4",
+   "reference": {
+    "member": "referencesWav/Fd_2_c1_WinMs_0x01.wav",
+    "size": 15876056,
+    "crc32": "bc21a807"
+   }
+  },
+  {
+   "file": "Fd_2_c1_WinNf_0x01.mp4",
+   "member": "compressedMp4/Fd_2_c1_WinNf_0x01.mp4",
+   "size": 358515,
+   "sha256": "2737d536eeca6c54295d508de96b2906544edc9213373b21ae6b90a3835cae0b",
+   "reference": {
+    "member": "referencesWav/Fd_2_c1_WinNf_0x01.wav",
+    "size": 15876056,
+    "crc32": "3f48512e"
+   }
+  },
+  {
+   "file": "Fd_2_c1_WinNfSfb_0x01.mp4",
+   "member": "compressedMp4/Fd_2_c1_WinNfSfb_0x01.mp4",
+   "size": 252174,
+   "sha256": "99c75de50c30750bb947b4cc5b1d98d3d2416b089a2b6709a515b021fe426e4e",
+   "reference": {
+    "member": "referencesWav/Fd_2_c1_WinNfSfb_0x01.wav",
+    "size": 15876056,
+    "crc32": "240189ad"
+   }
+  },
+  {
+   "file": "Fd_2_c1_WinSfb_0x01.mp4",
+   "member": "compressedMp4/Fd_2_c1_WinSfb_0x01.mp4",
+   "size": 252174,
+   "sha256": "870c075ced0b566ff451e647aabb55fba30fb6165d970cf120dcd5b0d8a9752a",
+   "reference": {
+    "member": "referencesWav/Fd_2_c1_WinSfb_0x01.wav",
+    "size": 15876056,
+    "crc32": "93bef03f"
+   }
+  },
+  {
+   "file": "Fd_2_c1_WinSfbCp_0x01.mp4",
+   "member": "compressedMp4/Fd_2_c1_WinSfbCp_0x01.mp4",
+   "size": 372314,
+   "sha256": "dde7be2c135ae255c787033b5e8c8c79e31392bb38b5ca058ed9b2980f3ab190",
+   "reference": {
+    "member": "referencesWav/Fd_2_c1_WinSfbCp_0x01.wav",
+    "size": 15876056,
+    "crc32": "d0cf48a0"
+   }
+  },
+  {
+   "file": "Fd_2_c1_WinSfbMs_0x01.mp4",
+   "member": "compressedMp4/Fd_2_c1_WinSfbMs_0x01.mp4",
+   "size": 372314,
+   "sha256": "ccd3ab2646ccc0144d4f7de8ff90f5ffdf78aa1e6f154fb9cca018b2eb0fcff7",
+   "reference": {
+    "member": "referencesWav/Fd_2_c1_WinSfbMs_0x01.wav",
+    "size": 15876056,
+    "crc32": "4048446a"
+   }
+  },
+  {
+   "file": "Fd_2_c1_WinTns_0x01.mp4",
+   "member": "compressedMp4/Fd_2_c1_WinTns_0x01.mp4",
+   "size": 492454,
+   "sha256": "8721c2deec90cc8103cd7fc389bcbcdf7b13f1046778f226c3f08eb9e52b5ce0",
+   "reference": {
+    "member": "referencesWav/Fd_2_c1_WinTns_0x01.wav",
+    "size": 15876056,
+    "crc32": "caaab46d"
+   }
+  },
+  {
+   "file": "Fd_2_c1_WinTnsCp_0x01.mp4",
+   "member": "compressedMp4/Fd_2_c1_WinTnsCp_0x01.mp4",
+   "size": 372314,
+   "sha256": "e6f643c71d64821912c4638266aa11c63256514abb8e44845070346265f1fc3b",
+   "reference": {
+    "member": "referencesWav/Fd_2_c1_WinTnsCp_0x01.wav",
+    "size": 15876056,
+    "crc32": "434a181c"
+   }
+  },
+  {
+   "file": "Fd_2_c1_WinTnsMs_0x01.mp4",
+   "member": "compressedMp4/Fd_2_c1_WinTnsMs_0x01.mp4",
+   "size": 372515,
+   "sha256": "305317c5786e0e5f9c4edc6866ced2d0a0eac25af222cfe9199c4caf859fdebb",
+   "reference": {
+    "member": "referencesWav/Fd_2_c1_WinTnsMs_0x01.wav",
+    "size": 15876056,
+    "crc32": "1c4b99f3"
+   }
+  },
+  {
+   "file": "Fd_2_c1_WinTnsSfb_0x01.mp4",
+   "member": "compressedMp4/Fd_2_c1_WinTnsSfb_0x01.mp4",
+   "size": 252174,
+   "sha256": "974b109083b9126e6feddc2d7d73b225a548e4145dff9c940ee107adae0724f7",
+   "reference": {
+    "member": "referencesWav/Fd_2_c1_WinTnsSfb_0x01.wav",
+    "size": 15876056,
+    "crc32": "7880ed0f"
+   }
+  },
+  {
+   "file": "Lpd_1_c0_Ace_0x1b.mp4",
+   "member": "compressedMp4/Lpd_1_c0_Ace_0x1b.mp4",
+   "size": 148165,
+   "sha256": "dbeb0d718f6410fb1f467326804c58788fdebeebe78d86f418711976e072d009",
+   "reference": {
+    "member": "referencesWav/Lpd_1_c0_Ace_0x1b.wav",
+    "size": 1838249,
+    "crc32": "566842c0"
+   }
+  },
+  {
+   "file": "Lpd_1_c0_Avq_0x1b.mp4",
+   "member": "compressedMp4/Lpd_1_c0_Avq_0x1b.mp4",
+   "size": 132333,
+   "sha256": "9b0c0597edb3cf094ae2cb162d1ca40bd689b5c20ef6f6504dd6cfd1a7442137",
+   "reference": {
+    "member": "referencesWav/Lpd_1_c0_Avq_0x1b.wav",
+    "size": 1639541,
+    "crc32": "1a2f62be"
+   }
+  },
+  {
+   "file": "Lpd_1_c0_Bpf_0x1b.mp4",
+   "member": "compressedMp4/Lpd_1_c0_Bpf_0x1b.mp4",
+   "size": 132333,
+   "sha256": "3c7f9224111e342b342d1c64dfe33183226ca940cf758db6a7a9160e4362bf7f",
+   "reference": {
+    "member": "referencesWav/Lpd_1_c0_Bpf_0x1b.wav",
+    "size": 1639541,
+    "crc32": "d366c3eb"
+   }
+  },
+  {
+   "file": "Lpd_1_c0_Lpc_0x1b.mp4",
+   "member": "compressedMp4/Lpd_1_c0_Lpc_0x1b.mp4",
+   "size": 84029,
+   "sha256": "7681014101c9dfb47b6e23de7d4e8acb670c737d7d8628482c691c5f2355313e",
+   "reference": {
+    "member": "referencesWav/Lpd_1_c0_Lpc_0x1b.wav",
+    "size": 1035302,
+    "crc32": "ebe767e3"
+   }
+  },
+  {
+   "file": "Lpd_1_c0_Lpd_0x1b.mp4",
+   "member": "compressedMp4/Lpd_1_c0_Lpd_0x1b.mp4",
+   "size": 132333,
+   "sha256": "335961326444668dcc8a62d31d7eebfc5fb0eb1bf69aa10e91cfea12112cd098",
+   "reference": {
+    "member": "referencesWav/Lpd_1_c0_Lpd_0x1b.wav",
+    "size": 1639541,
+    "crc32": "1507388d"
+   }
+  },
+  {
+   "file": "Lpd_1_c0_Tcx_0x1b.mp4",
+   "member": "compressedMp4/Lpd_1_c0_Tcx_0x1b.mp4",
+   "size": 155909,
+   "sha256": "265859c7d52bedf925a5051f0734ffb49d42064902d5f2c6f1169884194b656f",
+   "reference": {
+    "member": "referencesWav/Lpd_1_c0_Tcx_0x1b.wav",
+    "size": 1935017,
+    "crc32": "b59f3ca7"
+   }
+  },
+  {
+   "file": "Lpd_1_c1_Ace_0x1a.mp4",
+   "member": "compressedMp4/Lpd_1_c1_Ace_0x1a.mp4",
+   "size": 148165,
+   "sha256": "09dff7ce606757200bd67af136e02f877d11818dc9d1b0adcdcd5f3e9f9842a3",
+   "reference": {
+    "member": "referencesWav/Lpd_1_c1_Ace_0x1a.wav",
+    "size": 2450984,
+    "crc32": "3aa0e567"
+   }
+  },
+  {
+   "file": "Lpd_1_c1_Avq_0x1a.mp4",
+   "member": "compressedMp4/Lpd_1_c1_Avq_0x1a.mp4",
+   "size": 132333,
+   "sha256": "fe4870e962318df07d852cbb7b3d0c5aa183e55c4c5696da72836ff1a6565130",
+   "reference": {
+    "member": "referencesWav/Lpd_1_c1_Avq_0x1a.wav",
+    "size": 2186039,
+    "crc32": "713a3edc"
+   }
+  },
+  {
+   "file": "Lpd_1_c1_Bpf_0x06.mp4",
+   "member": "compressedMp4/Lpd_1_c1_Bpf_0x06.mp4",
+   "size": 202325,
+   "sha256": "2e2edd9945ec6d632b623e20e9460d01d31f18b904fd1a981eccbabdce477d5b",
+   "reference": {
+    "member": "referencesWav/Lpd_1_c1_Bpf_0x06.wav",
+    "size": 6148154,
+    "crc32": "5faf8836"
+   }
+  },
+  {
+   "file": "Lpd_1_c1_Bpf_0x1a.mp4",
+   "member": "compressedMp4/Lpd_1_c1_Bpf_0x1a.mp4",
+   "size": 197949,
+   "sha256": "84a123c529682f0a2b2f66dd2f9f0a7dd351c8050b141d11439b70ff1dbbe43a",
+   "reference": {
+    "member": "referencesWav/Lpd_1_c1_Bpf_0x1a.wav",
+    "size": 3279038,
+    "crc32": "a7aee2d7"
+   }
+  },
+  {
+   "file": "Lpd_1_c1_Bpf_6000.mp4",
+   "member": "compressedMp4/Lpd_1_c1_Bpf_6000.mp4",
+   "size": 196052,
+   "sha256": "d29109d4009807cc4d812ec9396eaf169fa095935585477adbbc11d4d5bf3e5f"
+  },
+  {
+   "file": "Lpd_1_c1_Lpc_0x1a.mp4",
+   "member": "compressedMp4/Lpd_1_c1_Lpc_0x1a.mp4",
+   "size": 84029,
+   "sha256": "3a2ef8ddda42d38d19e51c945582ff2ad44fc72b6f41b8bd2e821bdf8eeb48e7",
+   "reference": {
+    "member": "referencesWav/Lpd_1_c1_Lpc_0x1a.wav",
+    "size": 1380389,
+    "crc32": "12f7b927"
+   }
+  },
+  {
+   "file": "Lpd_1_c1_Lpd_0x1a.mp4",
+   "member": "compressedMp4/Lpd_1_c1_Lpd_0x1a.mp4",
+   "size": 132333,
+   "sha256": "a4cd264a90f19847db1e395fc2d43e5799f785319450288e5c81b8bdee70cf5d",
+   "reference": {
+    "member": "referencesWav/Lpd_1_c1_Lpd_0x1a.wav",
+    "size": 2186039,
+    "crc32": "3e5eaac2"
+   }
+  },
+  {
+   "file": "Lpd_1_c1_Tcx_0x1a.mp4",
+   "member": "compressedMp4/Lpd_1_c1_Tcx_0x1a.mp4",
+   "size": 155909,
+   "sha256": "b4f9c91d5e17b75017f61e767a93b6fa1484d728bf44020d000a3936fc9364a4",
+   "reference": {
+    "member": "referencesWav/Lpd_1_c1_Tcx_0x1a.wav",
+    "size": 2580008,
+    "crc32": "64b05a7b"
+   }
+  },
+  {
+   "file": "Lpd_2_c0_Ace_0x1b.mp4",
+   "member": "compressedMp4/Lpd_2_c0_Ace_0x1b.mp4",
+   "size": 292165,
+   "sha256": "cee7d87d8be071d29f4d4012aa36bd61c33624e88a565fab9cf0fac3a75b8f47",
+   "reference": {
+    "member": "referencesWav/Lpd_2_c0_Ace_0x1b.wav",
+    "size": 3676454,
+    "crc32": "d6474de2"
+   }
+  },
+  {
+   "file": "Lpd_2_c0_Avq_0x1b.mp4",
+   "member": "compressedMp4/Lpd_2_c0_Avq_0x1b.mp4",
+   "size": 260853,
+   "sha256": "2818c0e8559a042de19eedaee6e0effdc71f9702dd98b38aa110b681397f0ae9",
+   "reference": {
+    "member": "referencesWav/Lpd_2_c0_Avq_0x1b.wav",
+    "size": 3279038,
+    "crc32": "24066ba8"
+   }
+  },
+  {
+   "file": "Lpd_2_c0_Bpfa_0x1b.mp4",
+   "member": "compressedMp4/Lpd_2_c0_Bpfa_0x1b.mp4",
+   "size": 390549,
+   "sha256": "90a53001180377ca20c59c59ab74e7517f2d2c77307f567c13fc8705b671f5c6",
+   "reference": {
+    "member": "referencesWav/Lpd_2_c0_Bpfa_0x1b.wav",
+    "size": 4918538,
+    "crc32": "f7a34075"
+   }
+  },
+  {
+   "file": "Lpd_2_c0_Bpfs_0x1b.mp4",
+   "member": "compressedMp4/Lpd_2_c0_Bpfs_0x1b.mp4",
+   "size": 390549,
+   "sha256": "f7d41ae44bb348393d535acae09d7eb88237bbdb215918cbcb75d7961a948752",
+   "reference": {
+    "member": "referencesWav/Lpd_2_c0_Bpfs_0x1b.wav",
+    "size": 4918538,
+    "crc32": "8a24f3c1"
+   }
+  },
+  {
+   "file": "Lpd_2_c0_Lpc_0x1b.mp4",
+   "member": "compressedMp4/Lpd_2_c0_Lpc_0x1b.mp4",
+   "size": 165389,
+   "sha256": "cffb17867e4f70dbeb0998c0a50aa198e4cc28513e1383e754e88e32539059d7",
+   "reference": {
+    "member": "referencesWav/Lpd_2_c0_Lpc_0x1b.wav",
+    "size": 2070560,
+    "crc32": "6db11c17"
+   }
+  },
+  {
+   "file": "Lpd_2_c0_Lpd_0x1b.mp4",
+   "member": "compressedMp4/Lpd_2_c0_Lpd_0x1b.mp4",
+   "size": 260853,
+   "sha256": "4083763722f4aaf6799c1b774b50b536b917c4a672bc46ee5ae0d1c2dee4d028",
+   "reference": {
+    "member": "referencesWav/Lpd_2_c0_Lpd_0x1b.wav",
+    "size": 3279038,
+    "crc32": "d7a93df0"
+   }
+  },
+  {
+   "file": "Lpd_2_c0_Tcx_0x1b.mp4",
+   "member": "compressedMp4/Lpd_2_c0_Tcx_0x1b.mp4",
+   "size": 307469,
+   "sha256": "cddcae5e298a8fd18693aa68eee730aed944b609b0df8569e306264d6b9c3cb6",
+   "reference": {
+    "member": "referencesWav/Lpd_2_c0_Tcx_0x1b.wav",
+    "size": 3869990,
+    "crc32": "2225ee6a"
+   }
+  },
+  {
+   "file": "Lpd_2_c1_Ace_0x1a.mp4",
+   "member": "compressedMp4/Lpd_2_c1_Ace_0x1a.mp4",
+   "size": 292165,
+   "sha256": "0786d8797500e356b3d213f9b3871af93fe3df51c47c13add08009034db22b25",
+   "reference": {
+    "member": "referencesWav/Lpd_2_c1_Ace_0x1a.wav",
+    "size": 4901924,
+    "crc32": "345a226c"
+   }
+  },
+  {
+   "file": "Lpd_2_c1_Avq_0x1a.mp4",
+   "member": "compressedMp4/Lpd_2_c1_Avq_0x1a.mp4",
+   "size": 260853,
+   "sha256": "319f28bfb02415b56ed15689bc19caf9ed8873b674c121532e180b2408da0787",
+   "reference": {
+    "member": "referencesWav/Lpd_2_c1_Avq_0x1a.wav",
+    "size": 4372034,
+    "crc32": "6b886b46"
+   }
+  },
+  {
+   "file": "Lpd_2_c1_Bpfa_0x06.mp4",
+   "member": "compressedMp4/Lpd_2_c1_Bpfa_0x06.mp4",
+   "size": 395158,
+   "sha256": "7a20de4f042c66d0406c5e6a6f4645d200062f40b0cf63b712f95f0cceafb360",
+   "reference": {
+    "member": "referencesWav/Lpd_2_c1_Bpfa_0x06.wav",
+    "size": 12296264,
+    "crc32": "7d5c19cb"
+   }
+  },
+  {
+   "file": "Lpd_2_c1_Bpfa_0x1a.mp4",
+   "member": "compressedMp4/Lpd_2_c1_Bpfa_0x1a.mp4",
+   "size": 390549,
+   "sha256": "84372e4ea21b560137f85fca87fbace2b4bc821f03d5beccbe35b796d6d0d897",
+   "reference": {
+    "member": "referencesWav/Lpd_2_c1_Bpfa_0x1a.wav",
+    "size": 6558032,
+    "crc32": "140684cf"
+   }
+  },
+  {
+   "file": "Lpd_2_c1_Bpfa_6000.mp4",
+   "member": "compressedMp4/Lpd_2_c1_Bpfa_6000.mp4",
+   "size": 389204,
+   "sha256": "0d6c97dc17f2410d97bbd3bd1e742fa48a94016e286d60bb9382bd8af62f9ab7"
+  },
+  {
+   "file": "Lpd_2_c1_Bpfs_0x06.mp4",
+   "member": "compressedMp4/Lpd_2_c1_Bpfs_0x06.mp4",
+   "size": 395338,
+   "sha256": "aa98bafdb8422523cfe52dbd880bcf51dfc75b7749aca1877d4a64c04e631efe",
+   "reference": {
+    "member": "referencesWav/Lpd_2_c1_Bpfs_0x06.wav",
+    "size": 12296264,
+    "crc32": "63a9ac30"
+   }
+  },
+  {
+   "file": "Lpd_2_c1_Bpfs_0x1a.mp4",
+   "member": "compressedMp4/Lpd_2_c1_Bpfs_0x1a.mp4",
+   "size": 390549,
+   "sha256": "4f8ab9628afe2c9c64922bcf2aad6d452f92e2a7db1ecfddc6ca3f9a6f09feca",
+   "reference": {
+    "member": "referencesWav/Lpd_2_c1_Bpfs_0x1a.wav",
+    "size": 6558032,
+    "crc32": "f14c6f3b"
+   }
+  },
+  {
+   "file": "Lpd_2_c1_Bpfs_6000.mp4",
+   "member": "compressedMp4/Lpd_2_c1_Bpfs_6000.mp4",
+   "size": 389204,
+   "sha256": "d00bc3a1280dc1b5e326fa02933c96cffd639c33b0b7a2ea2ab1060b170502cf"
+  },
+  {
+   "file": "Lpd_2_c1_Lpc_0x1a.mp4",
+   "member": "compressedMp4/Lpd_2_c1_Lpc_0x1a.mp4",
+   "size": 165389,
+   "sha256": "692717bc781e4e2e7730d85f4f7754eec127b930bae040146b380c07941385f8",
+   "reference": {
+    "member": "referencesWav/Lpd_2_c1_Lpc_0x1a.wav",
+    "size": 2760734,
+    "crc32": "204929a2"
+   }
+  },
+  {
+   "file": "Lpd_2_c1_Lpd_0x1a.mp4",
+   "member": "compressedMp4/Lpd_2_c1_Lpd_0x1a.mp4",
+   "size": 260853,
+   "sha256": "dc155f94b49c3e512a6db4ce213dbe6a9ca54a5705627421253c125eafbaaccc",
+   "reference": {
+    "member": "referencesWav/Lpd_2_c1_Lpd_0x1a.wav",
+    "size": 4372034,
+    "crc32": "c0389afe"
+   }
+  },
+  {
+   "file": "Lpd_2_c1_Tcx_0x1a.mp4",
+   "member": "compressedMp4/Lpd_2_c1_Tcx_0x1a.mp4",
+   "size": 307469,
+   "sha256": "eff608d515ac36970781da6c1f000178f75a1c91cb28a9afa6889dad6bc694d8",
+   "reference": {
+    "member": "referencesWav/Lpd_2_c1_Tcx_0x1a.wav",
+    "size": 5159972,
+    "crc32": "54a1625b"
+   }
+  },
+  {
+   "file": "Mps_2_c2_fr1_Sc1_Dc1_0x03.mp4",
+   "member": "compressedMp4/Mps_2_c2_fr1_Sc1_Dc1_0x03.mp4",
+   "size": 94053,
+   "sha256": "a4dff74984984c69ed673aba95dbec0336ea581dc3d3d10ce9e906b9ebd93ec5",
+   "reference": {
+    "member": "referencesWav/Mps_2_c2_fr1_Sc1_Dc1_0x03.wav",
+    "size": 3252782,
+    "crc32": "eac7c80a"
+   }
+  },
+  {
+   "file": "Mps_2_c2_fr1_Sc2_Dm0_0x03.mp4",
+   "member": "compressedMp4/Mps_2_c2_fr1_Sc2_Dm0_0x03.mp4",
+   "size": 94948,
+   "sha256": "30d0559573b2c3211ae19e7c344ae446c8cbb7b04572d9e58c1297b7dabee36c",
+   "reference": {
+    "member": "referencesWav/Mps_2_c2_fr1_Sc2_Dm0_0x03.wav",
+    "size": 3252782,
+    "crc32": "9c907d14"
+   }
+  },
+  {
+   "file": "Mps_2_c2_fr1_Sc1_Pc_0x03.mp4",
+   "member": "compressedMp4/Mps_2_c2_fr1_Sc1_Pc_0x03.mp4",
+   "size": 94054,
+   "sha256": "22237a0dfa0df92344866bd62ff521ca09dcd05eb0d14379b929299cc525cfc9",
+   "reference": {
+    "member": "referencesWav/Mps_2_c2_fr1_Sc1_Pc_0x03.wav",
+    "size": 3252912,
+    "crc32": "3b9cc73f"
+   }
+  },
+  {
+   "file": "Mps_2_c2_fr1_Sc1_PcBp00_0x03.mp4",
+   "member": "compressedMp4/Mps_2_c2_fr1_Sc1_PcBp00_0x03.mp4",
+   "size": 94054,
+   "sha256": "d649cbb98f6e93fef992d22dd80d0f5aaea5b636bcdbd62ad95d4dcdd60101cb",
+   "reference": {
+    "member": "referencesWav/Mps_2_c2_fr1_Sc1_PcBp00_0x03.wav",
+    "size": 3252916,
+    "crc32": "3df0d169"
+   }
+  },
+  {
+   "file": "Mps_2_c2_fr1_Sc2_Rb00_0x03.mp4",
+   "member": "compressedMp4/Mps_2_c2_fr1_Sc2_Rb00_0x03.mp4",
+   "size": 94936,
+   "sha256": "5ba0e4ca33231404f118b4f1fbf897ff23529830de62c7e277d88a5b97562285",
+   "reference": {
+    "member": "referencesWav/Mps_2_c2_fr1_Sc2_Rb00_0x03.wav",
+    "size": 3252782,
+    "crc32": "594f2124"
+   }
+  },
+  {
+   "file": "Mps_2_c3_fr1_Sc1_0x03.mp4",
+   "member": "compressedMp4/Mps_2_c3_fr1_Sc1_0x03.mp4",
+   "size": 59395,
+   "sha256": "0e5e1fc9eb19242c168730f7164eca7667b8c4efba06a1a46cda5905ce187197",
+   "reference": {
+    "member": "referencesWav/Mps_2_c3_fr1_Sc1_0x03.wav",
+    "size": 4320170,
+    "crc32": "0e8b62a6"
+   }
+  },
+  {
+   "file": "Mps_2_c3_fr1_Sc1_Pc_0x11.mp4",
+   "member": "compressedMp4/Mps_2_c3_fr1_Sc1_Pc_0x11.mp4",
+   "size": 124734,
+   "sha256": "8b4f3c2cbd81046f967de9386ba8700133173d00b1508d085afc21df4ca3252a",
+   "reference": {
+    "member": "referencesWav/Mps_2_c3_fr1_Sc1_Pc_0x11.wav",
+    "size": 7200878,
+    "crc32": "cc1265c7"
+   }
+  },
+  {
+   "file": "Mps_2_c3_fr1_Sc1_PcBp00_0x11.mp4",
+   "member": "compressedMp4/Mps_2_c3_fr1_Sc1_PcBp00_0x11.mp4",
+   "size": 124734,
+   "sha256": "8b4f3c2cbd81046f967de9386ba8700133173d00b1508d085afc21df4ca3252a",
+   "reference": {
+    "member": "referencesWav/Mps_2_c3_fr1_Sc1_PcBp00_0x11.wav",
+    "size": 7200878,
+    "crc32": "61d00e6e"
+   }
+  },
+  {
+   "file": "Mps_2_c3_fr1_Sc2_Plr_0x03.mp4",
+   "member": "compressedMp4/Mps_2_c3_fr1_Sc2_Plr_0x03.mp4",
+   "size": 245808,
+   "sha256": "bfe57e3807a0d34366a843670a66955f9a0f1e1daaebc872c9adcaba0ec04452",
+   "reference": {
+    "member": "referencesWav/Mps_2_c3_fr1_Sc2_Plr_0x03.wav",
+    "size": 8640050,
+    "crc32": "36916b77"
+   }
+  },
+  {
+   "file": "Mps_2_c3_fr1_Sc1_Rm_0x03.mp4",
+   "member": "compressedMp4/Mps_2_c3_fr1_Sc1_Rm_0x03.mp4",
+   "size": 59395,
+   "sha256": "82bd6063dab317f9de5c3a5e98aacd3f28c75aa7fa74da796e90b54b6023a99f",
+   "reference": {
+    "member": "referencesWav/Mps_2_c3_fr1_Sc1_Rm_0x03.wav",
+    "size": 4320174,
+    "crc32": "053964ff"
+   }
+  },
+  {
+   "file": "Mps_2_c3_fr1_Sc1_RmPc_0x03.mp4",
+   "member": "compressedMp4/Mps_2_c3_fr1_Sc1_RmPc_0x03.mp4",
+   "size": 63203,
+   "sha256": "116c4674de4cb8a525c4d64ab800965e32d58862d89ac58c575494d4d0cae097",
+   "reference": {
+    "member": "referencesWav/Mps_2_c3_fr1_Sc1_RmPc_0x03.wav",
+    "size": 4320176,
+    "crc32": "5b182ed4"
+   }
+  },
+  {
+   "file": "Mps_2_c3_fr1_Sc2_RmPcPlr_0x03.mp4",
+   "member": "compressedMp4/Mps_2_c3_fr1_Sc2_RmPcPlr_0x03.mp4",
+   "size": 245808,
+   "sha256": "6e2f61f9760923a1343e16f085d4909835eadf3290a030e253fc7e1d5edba8d5",
+   "reference": {
+    "member": "referencesWav/Mps_2_c3_fr1_Sc2_RmPcPlr_0x03.wav",
+    "size": 8640050,
+    "crc32": "36916b77"
+   }
+  },
+  {
+   "file": "Mps_2_c3_fr1_Sc1_Smg_0x03.mp4",
+   "member": "compressedMp4/Mps_2_c3_fr1_Sc1_Smg_0x03.mp4",
+   "size": 63203,
+   "sha256": "fc5dce78ba78dfef9071fc4806873d3e300aa7abf1ec63cdb9ec4e0978fd8115",
+   "reference": {
+    "member": "referencesWav/Mps_2_c3_fr1_Sc1_Smg_0x03.wav",
+    "size": 4320184,
+    "crc32": "2017dd94"
+   }
+  },
+  {
+   "file": "Mps_2_c3_fr1_Sc1_Tsd_0x03.mp4",
+   "member": "compressedMp4/Mps_2_c3_fr1_Sc1_Tsd_0x03.mp4",
+   "size": 59449,
+   "sha256": "0bcf7e17a372e967f2ef07395c3598e7465a0f5d9c94894840fe761a86a68b17",
+   "reference": {
+    "member": "referencesWav/Mps_2_c3_fr1_Sc1_Tsd_0x03.wav",
+    "size": 4320174,
+    "crc32": "ebd362f8"
+   }
+  },
+  {
+   "file": "Mps_2_c3_fr1_Sc1_TsdRmPc_0x03.mp4",
+   "member": "compressedMp4/Mps_2_c3_fr1_Sc1_TsdRmPc_0x03.mp4",
+   "size": 63257,
+   "sha256": "818a7708c81a3886022df5eb2b8eccee346190ab31ceee0d920dc52383bd2429",
+   "reference": {
+    "member": "referencesWav/Mps_2_c3_fr1_Sc1_TsdRmPc_0x03.wav",
+    "size": 4320178,
+    "crc32": "a22336d3"
+   }
+  },
+  {
+   "file": "Mps_2_c3_fr1_Sc1_Tse1_0x03.mp4",
+   "member": "compressedMp4/Mps_2_c3_fr1_Sc1_Tse1_0x03.mp4",
+   "size": 63203,
+   "sha256": "ffcfd9184b5ec35d0288a1fa66b7ccaf700b7a9cc3ace4430dd4f807cb6f12d5",
+   "reference": {
+    "member": "referencesWav/Mps_2_c3_fr1_Sc1_Tse1_0x03.wav",
+    "size": 4320184,
+    "crc32": "944ed9c2"
+   }
+  },
+  {
+   "file": "Mps_2_c3_fr2_Sc1_0x03.mp4",
+   "member": "compressedMp4/Mps_2_c3_fr2_Sc1_0x03.mp4",
+   "size": 59435,
+   "sha256": "4621501a934ca8b7e2829bed566cb22fbbd005cdabbe7df49114803a48747b73",
+   "reference": {
+    "member": "referencesWav/Mps_2_c3_fr2_Sc1_0x03.wav",
+    "size": 4320170,
+    "crc32": "7ceacd71"
+   }
+  },
+  {
+   "file": "Mps_2_c3_fr3_Sc1_0x03.mp4",
+   "member": "compressedMp4/Mps_2_c3_fr3_Sc1_0x03.mp4",
+   "size": 59468,
+   "sha256": "009a9ba2106019f56c773d7331e396c10bb36ac9fbda1e14b04ae7f6ce48b8b7",
+   "reference": {
+    "member": "referencesWav/Mps_2_c3_fr3_Sc1_0x03.wav",
+    "size": 4320170,
+    "crc32": "5b82b24d"
+   }
+  },
+  {
+   "file": "Mps_2_c3_fr4_Sc1_0x03.mp4",
+   "member": "compressedMp4/Mps_2_c3_fr4_Sc1_0x03.mp4",
+   "size": 59484,
+   "sha256": "0fa7a0fa2bc019d75bac9f77e088e91766dba0dcb59f87d561547998034ad5a8",
+   "reference": {
+    "member": "referencesWav/Mps_2_c3_fr4_Sc1_0x03.wav",
+    "size": 4320170,
+    "crc32": "1aa81201"
+   }
+  },
+  {
+   "file": "Mps_2_c3_fr5_Sc1_0x03.mp4",
+   "member": "compressedMp4/Mps_2_c3_fr5_Sc1_0x03.mp4",
+   "size": 59497,
+   "sha256": "bff2c9fcfcedafafd13ad5fc1416ce6f849fd508bcdeec7e3203edc87ab2a946",
+   "reference": {
+    "member": "referencesWav/Mps_2_c3_fr5_Sc1_0x03.wav",
+    "size": 4320170,
+    "crc32": "8dcaeb02"
+   }
+  },
+  {
+   "file": "Mps_2_c3_fr6_Sc1_0x03.mp4",
+   "member": "compressedMp4/Mps_2_c3_fr6_Sc1_0x03.mp4",
+   "size": 59510,
+   "sha256": "3096ff08c842d4ac0086624ff5744a78b438a85ef446881e36c961f4d0de9c55",
+   "reference": {
+    "member": "referencesWav/Mps_2_c3_fr6_Sc1_0x03.wav",
+    "size": 4320170,
+    "crc32": "4d944328"
+   }
+  },
+  {
+   "file": "Mps_2_c3_fr7_Sc1_0x03.mp4",
+   "member": "compressedMp4/Mps_2_c3_fr7_Sc1_0x03.mp4",
+   "size": 59508,
+   "sha256": "486018672cc3100bd0fdddc6ba84163f1cbd8cccf36096d7893381200bc30a55",
+   "reference": {
+    "member": "referencesWav/Mps_2_c3_fr7_Sc1_0x03.wav",
+    "size": 4320170,
+    "crc32": "2826fb38"
+   }
+  },
+  {
+   "file": "Mps_2_c4_fr1_Sc1_Tsd_0x11.mp4",
+   "member": "compressedMp4/Mps_2_c4_fr1_Sc1_Tsd_0x11.mp4",
+   "size": 124069,
+   "sha256": "776c86e30e6e9cc7f98560eff05437ccce2342cf9d9f2576fbfd3f9987f7248d",
+   "reference": {
+    "member": "referencesWav/Mps_2_c4_fr1_Sc1_Tsd_0x11.wav",
+    "size": 7200050,
+    "crc32": "ff584f6e"
+   }
+  },
+  {
+   "file": "eSbr_1_c2_Htq_0x03.mp4",
+   "member": "compressedMp4/eSbr_1_c2_Htq_0x03.mp4",
+   "size": 141065,
+   "sha256": "c2dcce23c566bc695ba7d6a0bd8179c21b408109dbd4c6f60a83e41478a9bdbc",
+   "reference": {
+    "member": "referencesWav/eSbr_1_c2_Htq_0x03.wav",
+    "size": 2466404,
+    "crc32": "fae220c2"
+   }
+  },
+  {
+   "file": "eSbr_1_c2_TttXo_0x03.mp4",
+   "member": "compressedMp4/eSbr_1_c2_TttXo_0x03.mp4",
+   "size": 22349,
+   "sha256": "d4ce53b85eca9768b77aed8e065e4db3cb6d403cd3b08369fd5070c616ae83e9",
+   "reference": {
+    "member": "referencesWav/eSbr_1_c2_TttXo_0x03.wav",
+    "size": 1440044,
+    "crc32": "9896d85c"
+   }
+  },
+  {
+   "file": "eSbr_1_c2_Ttt_0x03.mp4",
+   "member": "compressedMp4/eSbr_1_c2_Ttt_0x03.mp4",
+   "size": 110298,
+   "sha256": "682722c2aa43bec88f25dc29b2e8c93f5e695b99bec6f713d82494891c87cfb5",
+   "reference": {
+    "member": "referencesWav/eSbr_1_c2_Ttt_0x03.wav",
+    "size": 1922987,
+    "crc32": "cf7517b8"
+   }
+  },
+  {
+   "file": "eSbr_1_c2_Xp_0x03.mp4",
+   "member": "compressedMp4/eSbr_1_c2_Xp_0x03.mp4",
+   "size": 110290,
+   "sha256": "160a0f59f6f48a63d463c1dd9f252644b8a4ad026aee65bf1f9c57bb7b449e46",
+   "reference": {
+    "member": "referencesWav/eSbr_1_c2_Xp_0x03.wav",
+    "size": 1924540,
+    "crc32": "c1589db5"
+   }
+  },
+  {
+   "file": "eSbr_1_c3_Ast_0x03.mp4",
+   "member": "compressedMp4/eSbr_1_c3_Ast_0x03.mp4",
+   "size": 140719,
+   "sha256": "a423da29ce62b327398a0a32567afe59deff0ba05fdda5237cd5e8bd348c5267",
+   "reference": {
+    "member": "referencesWav/eSbr_1_c3_Ast_0x03.wav",
+    "size": 2466404,
+    "crc32": "279a3810"
+   }
+  },
+  {
+   "file": "eSbr_1_c3_Cm_0x03.mp4",
+   "member": "compressedMp4/eSbr_1_c3_Cm_0x03.mp4",
+   "size": 110298,
+   "sha256": "4b8447d6c2e335db0cc98f6fd75268890b2de7fd56d3bd6832b38fe79cbd5303",
+   "reference": {
+    "member": "referencesWav/eSbr_1_c3_Cm_0x03.wav",
+    "size": 1922987,
+    "crc32": "a7e62efc"
+   }
+  },
+  {
+   "file": "eSbr_1_c3_Eaa_0x03.mp4",
+   "member": "compressedMp4/eSbr_1_c3_Eaa_0x03.mp4",
+   "size": 123782,
+   "sha256": "334c80de4866d93bc765772669893db38db8c1148dfded89344ceb4972ceffa9",
+   "reference": {
+    "member": "referencesWav/eSbr_1_c3_Eaa_0x03.wav",
+    "size": 2160044,
+    "crc32": "4655fffc"
+   }
+  },
+  {
+   "file": "eSbr_1_c3_Est_0x03.mp4",
+   "member": "compressedMp4/eSbr_1_c3_Est_0x03.mp4",
+   "size": 16709,
+   "sha256": "11ff6abda13ee4c06efa55646eb21760802a88dc0749267e8e9be5528a4f4719",
+   "reference": {
+    "member": "referencesWav/eSbr_1_c3_Est_0x03.wav",
+    "size": 703272,
+    "crc32": "01f5a69c"
+   }
+  },
+  {
+   "file": "eSbr_1_c3_Est_0x15.mp4",
+   "member": "compressedMp4/eSbr_1_c3_Est_0x15.mp4",
+   "size": 29688,
+   "sha256": "ac2d2b7dc98a3b7802d1254c063cd1bfa98cb13bbfa4119ca32aa45b7d70888a",
+   "reference": {
+    "member": "referencesWav/eSbr_1_c3_Est_0x15.wav",
+    "size": 703272,
+    "crc32": "505d880d"
+   }
+  },
+  {
+   "file": "eSbr_1_c3_Hgt_0x03.mp4",
+   "member": "compressedMp4/eSbr_1_c3_Hgt_0x03.mp4",
+   "size": 218118,
+   "sha256": "aa7df79266d152525897aa51623310d6c2b0590ee7f285e9eb2cc22f8bf8c028",
+   "reference": {
+    "member": "referencesWav/eSbr_1_c3_Hgt_0x03.wav",
+    "size": 3845930,
+    "crc32": "3b273778"
+   }
+  },
+  {
+   "file": "eSbr_1_c3_Htq_0x03.mp4",
+   "member": "compressedMp4/eSbr_1_c3_Htq_0x03.mp4",
+   "size": 141065,
+   "sha256": "b8d53cec26f787792d0a3ac2ab5447455a83bb7d792a1add5483fa0b105b3772",
+   "reference": {
+    "member": "referencesWav/eSbr_1_c3_Htq_0x03.wav",
+    "size": 2466404,
+    "crc32": "245b8afe"
+   }
+  },
+  {
+   "file": "eSbr_1_c3_Ift_0x03.mp4",
+   "member": "compressedMp4/eSbr_1_c3_Ift_0x03.mp4",
+   "size": 69501,
+   "sha256": "5f4b594c517f058dff5cc2a39a6ca3e7f1ea61ca4ee8339cfd0212d6c018aed3",
+   "reference": {
+    "member": "referencesWav/eSbr_1_c3_Ift_0x03.wav",
+    "size": 1203194,
+    "crc32": "a44bc718"
+   }
+  },
+  {
+   "file": "eSbr_1_c3_Pvc_0x03.mp4",
+   "member": "compressedMp4/eSbr_1_c3_Pvc_0x03.mp4",
+   "size": 18048,
+   "sha256": "454f8f34dca13726f3532513021f8e45e68f0d1d26bb54bec8617612309ed7cc",
+   "reference": {
+    "member": "referencesWav/eSbr_1_c3_Pvc_0x03.wav",
+    "size": 764712,
+    "crc32": "eda848c0"
+   }
+  },
+  {
+   "file": "eSbr_1_c3_Pvc_0x15.mp4",
+   "member": "compressedMp4/eSbr_1_c3_Pvc_0x15.mp4",
+   "size": 32165,
+   "sha256": "c0f181552a23426d53e53f2927f433ecbc05432fe774d89ec978cfb122e918c7",
+   "reference": {
+    "member": "referencesWav/eSbr_1_c3_Pvc_0x15.wav",
+    "size": 764712,
+    "crc32": "291b8eb3"
+   }
+  },
+  {
+   "file": "eSbr_1_c3_Qma_0x03.mp4",
+   "member": "compressedMp4/eSbr_1_c3_Qma_0x03.mp4",
+   "size": 123782,
+   "sha256": "0ab166d37890a558bfd6f884df522fafa06bc6887e197409ff56372b8190c259",
+   "reference": {
+    "member": "referencesWav/eSbr_1_c3_Qma_0x03.wav",
+    "size": 2160044,
+    "crc32": "5639d2e9"
+   }
+  },
+  {
+   "file": "eSbr_1_c3_Tes_0x03.mp4",
+   "member": "compressedMp4/eSbr_1_c3_Tes_0x03.mp4",
+   "size": 123230,
+   "sha256": "f7703486e4cc8c03360994f9e80366a7865a846bde30a6d14d19c6b4db825253",
+   "reference": {
+    "member": "referencesWav/eSbr_1_c3_Tes_0x03.wav",
+    "size": 2160168,
+    "crc32": "df085a13"
+   }
+  },
+  {
+   "file": "eSbr_1_c3_Tes_0x15.mp4",
+   "member": "compressedMp4/eSbr_1_c3_Tes_0x15.mp4",
+   "size": 75490,
+   "sha256": "4b807013e9333d0a81956fde07836272f2bae2328d403788d75e10f841cb2e22",
+   "reference": {
+    "member": "referencesWav/eSbr_1_c3_Tes_0x15.wav",
+    "size": 1864364,
+    "crc32": "63b8d31d"
+   }
+  },
+  {
+   "file": "eSbr_1_c3_TttXo_0x03.mp4",
+   "member": "compressedMp4/eSbr_1_c3_TttXo_0x03.mp4",
+   "size": 22352,
+   "sha256": "75808691e36b3529d1f2abb4b4dc30e62fc36af0ebea645466e1e3c0b68ffb39",
+   "reference": {
+    "member": "referencesWav/eSbr_1_c3_TttXo_0x03.wav",
+    "size": 1440044,
+    "crc32": "eba3c836"
+   }
+  },
+  {
+   "file": "eSbr_1_c3_Ttt_0x03.mp4",
+   "member": "compressedMp4/eSbr_1_c3_Ttt_0x03.mp4",
+   "size": 110298,
+   "sha256": "e29d3cf5e742e17be9d222c0668080d344b9a3c3a65f931676ed1beaaca1914c",
+   "reference": {
+    "member": "referencesWav/eSbr_1_c3_Ttt_0x03.wav",
+    "size": 1922987,
+    "crc32": "86add65c"
+   }
+  },
+  {
+   "file": "eSbr_1_c3_Xo_0x05.mp4",
+   "member": "compressedMp4/eSbr_1_c3_Xo_0x05.mp4",
+   "size": 123604,
+   "sha256": "db2565b5e09cb52c95b690bcfc347a493639cfc64975c68461223b0d6cacb158",
+   "reference": {
+    "member": "referencesWav/eSbr_1_c3_Xo_0x05.wav",
+    "size": 1440044,
+    "crc32": "b3129744"
+   }
+  },
+  {
+   "file": "eSbr_1_c3_Xp_0x03.mp4",
+   "member": "compressedMp4/eSbr_1_c3_Xp_0x03.mp4",
+   "size": 110290,
+   "sha256": "9893aaf885af1c62fea013abebbff7bede5e65868d4ad8ea0e06b6e1eab6dec1",
+   "reference": {
+    "member": "referencesWav/eSbr_1_c3_Xp_0x03.wav",
+    "size": 1924540,
+    "crc32": "72a9d4b8"
+   }
+  },
+  {
+   "file": "eSbr_1_c4_Est_0x12.mp4",
+   "member": "compressedMp4/eSbr_1_c4_Est_0x12.mp4",
+   "size": 38661,
+   "sha256": "9eace539c2c4d9c446e8d1709c36c07d19d79d8ea0c00d031c8379afc06d4571",
+   "reference": {
+    "member": "referencesWav/eSbr_1_c4_Est_0x12.wav",
+    "size": 1406376,
+    "crc32": "b50dcfb6"
+   }
+  },
+  {
+   "file": "eSbr_1_c4_Htq_0x00.mp4",
+   "member": "compressedMp4/eSbr_1_c4_Htq_0x00.mp4",
+   "size": 106421,
+   "sha256": "f8ec4a44180c5e70c97a73fd24052ce49459f20052a77e4382d141c293f89a5d",
+   "reference": {
+    "member": "referencesWav/eSbr_1_c4_Htq_0x00.wav",
+    "size": 4932764,
+    "crc32": "c1be20b5"
+   }
+  },
+  {
+   "file": "eSbr_1_c4_Htq_0x03.mp4",
+   "member": "compressedMp4/eSbr_1_c4_Htq_0x03.mp4",
+   "size": 123693,
+   "sha256": "fff9accd000ddd03c399fc0fb55d8e92d28f1d2e64f4a31c27b7bccef4933add",
+   "reference": {
+    "member": "referencesWav/eSbr_1_c4_Htq_0x03.wav",
+    "size": 2160168,
+    "crc32": "8ccfd0ae"
+   }
+  },
+  {
+   "file": "eSbr_1_c4_Pvc_0x12.mp4",
+   "member": "compressedMp4/eSbr_1_c4_Pvc_0x12.mp4",
+   "size": 41930,
+   "sha256": "a492766071840d1eb2d9376ce2ea46cbb73f0250145c67e19a920009cbe06dc0",
+   "reference": {
+    "member": "referencesWav/eSbr_1_c4_Pvc_0x12.wav",
+    "size": 1529256,
+    "crc32": "5dba007f"
+   }
+  },
+  {
+   "file": "eSbr_1_c4_TttXo_0x03.mp4",
+   "member": "compressedMp4/eSbr_1_c4_TttXo_0x03.mp4",
+   "size": 94176,
+   "sha256": "ba48e6b49d88c85d7b44b896cc3aa205fdbe3e566c639f321b7611121b773a68",
+   "reference": {
+    "member": "referencesWav/eSbr_1_c4_TttXo_0x03.wav",
+    "size": 1440044,
+    "crc32": "3722ed56"
+   }
+  },
+  {
+   "file": "eSbr_1_c4_Ttt_0x00.mp4",
+   "member": "compressedMp4/eSbr_1_c4_Ttt_0x00.mp4",
+   "size": 83249,
+   "sha256": "73341da0cbc4d411f8e34728583f020aabc1feb1125c919be7cb7e821ecc6eb7",
+   "reference": {
+    "member": "referencesWav/eSbr_1_c4_Ttt_0x00.wav",
+    "size": 3845930,
+    "crc32": "e6ebe939"
+   }
+  },
+  {
+   "file": "eSbr_1_c4_Ttt_0x03.mp4",
+   "member": "compressedMp4/eSbr_1_c4_Ttt_0x03.mp4",
+   "size": 83848,
+   "sha256": "1e31f683518f3d6eba8296f100bc62b953585e132853fc6075b8feb534757c5b",
+   "reference": {
+    "member": "referencesWav/eSbr_1_c4_Ttt_0x03.wav",
+    "size": 1933854,
+    "crc32": "887fb757"
+   }
+  },
+  {
+   "file": "eSbr_1_c4_Xp_0x03.mp4",
+   "member": "compressedMp4/eSbr_1_c4_Xp_0x03.mp4",
+   "size": 83848,
+   "sha256": "b70fa2ce0443592ef20f0613061f7924fb47bda346524af1332e4e6d9c43e8f6",
+   "reference": {
+    "member": "referencesWav/eSbr_1_c4_Xp_0x03.wav",
+    "size": 1933852,
+    "crc32": "e3adb525"
+   }
+  },
+  {
+   "file": "eSbr_2_c2_Mps1_0x03.mp4",
+   "member": "compressedMp4/eSbr_2_c2_Mps1_0x03.mp4",
+   "size": 59395,
+   "sha256": "c3498602db106dd04241be95ba7ba08a447725ef73763c29f3e5645b40c44b13",
+   "reference": {
+    "member": "referencesWav/eSbr_2_c2_Mps1_0x03.wav",
+    "size": 4320178,
+    "crc32": "821bd3cc"
+   }
+  },
+  {
+   "file": "eSbr_2_c2_Mps2_0x03.mp4",
+   "member": "compressedMp4/eSbr_2_c2_Mps2_0x03.mp4",
+   "size": 93668,
+   "sha256": "395c318fa79dc51a8175852b90d501d311f06c28d549720dc1953a8c5c791c9f",
+   "reference": {
+    "member": "referencesWav/eSbr_2_c2_Mps2_0x03.wav",
+    "size": 4320178,
+    "crc32": "954acb48"
+   }
+  },
+  {
+   "file": "eSbr_2_c2_Mps3_0x03.mp4",
+   "member": "compressedMp4/eSbr_2_c2_Mps3_0x03.mp4",
+   "size": 93668,
+   "sha256": "c1aacfe73c5b6d088e10167ffa9e677dfa6d1c365447d1e2ea3509d1bce47fd2",
+   "reference": {
+    "member": "referencesWav/eSbr_2_c2_Mps3_0x03.wav",
+    "size": 4320178,
+    "crc32": "5603715e"
+   }
+  },
+  {
+   "file": "eSbr_2_c3_CmMps0_0x03.mp4",
+   "member": "compressedMp4/eSbr_2_c3_CmMps0_0x03.mp4",
+   "size": 93721,
+   "sha256": "83c6c5b566f22238760d6b925d83dcf979b8935fc05d27e71e0b398749765c0e",
+   "reference": {
+    "member": "referencesWav/eSbr_2_c3_CmMps0_0x03.wav",
+    "size": 3252782,
+    "crc32": "43d38310"
+   }
+  },
+  {
+   "file": "eSbr_2_c3_Mps1_0x03.mp4",
+   "member": "compressedMp4/eSbr_2_c3_Mps1_0x03.mp4",
+   "size": 59395,
+   "sha256": "e12c5dd57f932b25268df79e02ffbfc052b45aaa8e21cd285324bfc1df3b4280",
+   "reference": {
+    "member": "referencesWav/eSbr_2_c3_Mps1_0x03.wav",
+    "size": 4320178,
+    "crc32": "59987b02"
+   }
+  },
+  {
+   "file": "eSbr_2_c3_Mps2_0x03.mp4",
+   "member": "compressedMp4/eSbr_2_c3_Mps2_0x03.mp4",
+   "size": 93668,
+   "sha256": "1b82ebc1430ae4f1733a9aeaf8799ae798ef37b6e6a8335405d3ed5c6cc3de1e",
+   "reference": {
+    "member": "referencesWav/eSbr_2_c3_Mps2_0x03.wav",
+    "size": 4320178,
+    "crc32": "7982083b"
+   }
+  },
+  {
+   "file": "eSbr_2_c3_Mps3_0x03.mp4",
+   "member": "compressedMp4/eSbr_2_c3_Mps3_0x03.mp4",
+   "size": 93668,
+   "sha256": "898632075602ea6c46e6d7deb0a24886556d308f699c0004a5790252e9c95a67",
+   "reference": {
+    "member": "referencesWav/eSbr_2_c3_Mps3_0x03.wav",
+    "size": 4320178,
+    "crc32": "fbeac57d"
+   }
+  },
+  {
+   "file": "eSbr_2_c4_Mps1_0x03.mp4",
+   "member": "compressedMp4/eSbr_2_c4_Mps1_0x03.mp4",
+   "size": 59428,
+   "sha256": "3a61bc00e32fa3768fb6677aa4b2baa6f3f142b77233df13c74a83305bc8046e",
+   "reference": {
+    "member": "referencesWav/eSbr_2_c4_Mps1_0x03.wav",
+    "size": 4320178,
+    "crc32": "3de333ac"
+   }
+  },
+  {
+   "file": "eSbr_2_c4_Mps2_0x03.mp4",
+   "member": "compressedMp4/eSbr_2_c4_Mps2_0x03.mp4",
+   "size": 94180,
+   "sha256": "e6d2b841aa419319e510b779c479e64f9c43e22ac81264c1ae729af460ae7fa7",
+   "reference": {
+    "member": "referencesWav/eSbr_2_c4_Mps2_0x03.wav",
+    "size": 4320178,
+    "crc32": "cacf75eb"
+   }
+  },
+  {
+   "file": "eSbr_2_c4_Mps3_0x03.mp4",
+   "member": "compressedMp4/eSbr_2_c4_Mps3_0x03.mp4",
+   "size": 93664,
+   "sha256": "10fff027c01e4e1cf30ff4831389d9ac8de3c438d65b3133228ae0c11c9e5d4f",
+   "reference": {
+    "member": "referencesWav/eSbr_2_c4_Mps3_0x03.wav",
+    "size": 4320178,
+    "crc32": "3e8856b3"
+   }
+  }
+ ]
+}

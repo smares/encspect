@@ -92,7 +92,7 @@ public sealed class AacCodecParser : ICodecParser
             index++;
         }
 
-        if (config is not null && log.Blocks is { } blocks)
+        if (config is not null && log.Blocks is { } blocks && !config.IsUsac)
         {
             config = config with { SbrFound = blocks.Tally.IsSbrEvident, PsFound = blocks.Tally.IsPsEvident };
             blocks.ReportSignaling(config, configNode ?? parent, where);
@@ -173,10 +173,10 @@ public sealed class AacCodecParser : ICodecParser
                 configNode ?? parent);
         }
 
-        if (config is { IsUsac: true })
+        if (config is { IsUsac: true } && log.Blocks is null)
         {
-            findings.AddNow(Severity.Info, "aac.usac-frames-not-analyzed",
-                "USAC access units are read only up to their usacIndependencyFlag; their coding is not analyzed yet.", configNode ?? parent);
+            findings.AddNow(Severity.Info, "aac.usac-units-not-read",
+                "The access units of this USAC stream are read only up to their usacIndependencyFlag: its configuration gives no core frame length, rate or element list that their syntax can be read with.", configNode ?? parent);
         }
 
         if (log.Empty > 0)
@@ -232,7 +232,7 @@ public sealed class AacCodecParser : ICodecParser
             nodes = CodingStatistics.Add(statistics, read, (name, value, description, topic) => Cover(name, value, description, topic: topic));
         }
 
-        if (config is { IsUsac: true })
+        if (config is { IsUsac: true } && log.Blocks is null)
         {
             statistics.Add(Cover("Independent Access Units", NodeValue.Integer(log.Independent, "access units", "access unit"), Explain.IndependentUnits, topic: Topics.Usac));
         }
@@ -287,7 +287,7 @@ public sealed class AacCodecParser : ICodecParser
         string summary;
         if ((unit.Flags & IsRead) != 0)
         {
-            summary = $"{Counts.Of(unit.Length, "byte", "bytes")}, {BlockLog.ElementList(unit.Elements)}";
+            summary = $"{Counts.Of(unit.Length, "byte", "bytes")}, {BlockLog.ElementList(unit.Elements, (unit.Flags & IsUsac) != 0)}{((unit.Flags & IsUsac) != 0 ? (unit.Tag != 0 ? ", independent" : ", dependent") : string.Empty)}";
         }
         else if ((unit.Flags & IsUsac) != 0)
         {
@@ -315,7 +315,7 @@ public sealed class AacCodecParser : ICodecParser
     private static List<Node> UnitChildren(UnitRecords log, int index, Unit unit, IReadOnlyList<ByteRange>? ranges)
     {
         var bytes = new UnitBytes(unit.Offset, unit.Length, ranges);
-        if ((unit.Flags & IsUsac) != 0)
+        if ((unit.Flags & IsUsac) != 0 && (unit.Flags & IsRead) == 0)
         {
             return unit.Length > 0 ? [bytes.Bits("IsIndependent", 0, 1, NodeValue.Boolean(unit.Tag != 0), Explain.IsIndependent)] : [];
         }
@@ -423,6 +423,37 @@ public sealed class AacCodecParser : ICodecParser
 
         public (string Text, int Index)? Signature { get; private set; }
 
+        // A sample the container puts in an audio pre-roll group (MappedBytes.RollDistance, ISO/IEC 14496-12 10.3) is one a decoder can start at, and a unit of that kind states
+        // usacIndependencyFlag 1. The group need not hold every independent unit: ISO/IEC 23003-3's conformance streams leave out those that carry their own audio pre-roll element.
+        private void CheckPreRollGroup(MappedBytes packet, IReadOnlyList<ByteRange> ranges, byte independent)
+        {
+            if (packet.RollDistance is not { } distance || distance == 0 || independent != 0)
+            {
+                return;
+            }
+
+            Node unit = UnitNodeAt(packet, ranges);
+            long offset = unit.Offset;
+            _findings.Add(Severity.Warning, "aac.usac-preroll-group-differs", unit, n => n == 1
+                ? $"The access unit at 0x{offset:X} is dependent (usacIndependencyFlag 0) and its sample is in the audio pre-roll group of roll distance {distance}, which holds samples a decoder can start at."
+                : $"{n} access units are dependent (usacIndependencyFlag 0) and their samples are in the audio pre-roll group, which holds samples a decoder can start at; the first is the one at 0x{offset:X}.");
+        }
+
+        // A sample the container marks as one a decoder can start at (MappedBytes.IsSyncSample) must stand alone: usacIndependencyFlag 1 (ISO/IEC 23003-3 5.5.1).
+        private void CheckSyncSample(MappedBytes packet, IReadOnlyList<ByteRange> ranges, byte independent)
+        {
+            if (packet.IsSyncSample != true || independent != 0)
+            {
+                return;
+            }
+
+            Node unit = UnitNodeAt(packet, ranges);
+            long offset = unit.Offset;
+            _findings.Add(Severity.Warning, "aac.usac-sync-sample-dependent", unit, n => n == 1
+                ? $"The access unit at 0x{offset:X} is marked as a sync sample by the container but its usacIndependencyFlag is 0, so a decoder that starts there lacks the context it needs."
+                : $"{n} access units are marked as sync samples by the container but have usacIndependencyFlag 0, first the one at 0x{offset:X}, so a decoder that starts there lacks the context it needs.");
+        }
+
         public void Add(MappedBytes packet)
         {
             int index = Units.Count;
@@ -439,6 +470,12 @@ public sealed class AacCodecParser : ICodecParser
                 Empty++;
             }
 
+            // Packets the container lost before this one (MappedBytes.FollowsGap), or a packet it cut, leave what the next unit depends on out of reach.
+            if (packet.FollowsGap)
+            {
+                Blocks?.Gap();
+            }
+
             // The container says the packet is cut by the data (MappedBytes.IsCut), and the reading says its syntax breaks.
             bool isLost = packet.IsCut && packet.Length > 0;
             int elements = -1;
@@ -449,16 +486,19 @@ public sealed class AacCodecParser : ICodecParser
                 // A packet the container cut: its bytes are no access unit's, so it is neither read nor counted in the unit figures; its declared samples are
                 // counted and lost.
                 flags |= IsCutPacket;
+                Blocks?.Gap();
                 Blocks?.Skip();
                 Blocks?.Feed?.Lost(packet, "Access Unit", null);
             }
-            else if (_config is { IsUsac: true })
+            else if (_config is { IsUsac: true } && Blocks is null)
             {
                 flags |= IsUsac;
                 if (packet.Length > 0)
                 {
                     tag = (byte)(packet.Span[0] >> 7);
                     Independent += tag;
+                    CheckSyncSample(packet, ranges, tag);
+                    CheckPreRollGroup(packet, ranges, tag);
                 }
             }
             else if (_config is not null && AacTables.IsErrorResilient(_config.ObjectType) && Blocks is null)
@@ -468,6 +508,18 @@ public sealed class AacCodecParser : ICodecParser
             else if (Blocks is not null)
             {
                 flags |= IsRead;
+                if (_config is { IsUsac: true })
+                {
+                    flags |= IsUsac;
+                    if (packet.Length > 0)
+                    {
+                        tag = (byte)(packet.Span[0] >> 7);
+                        Independent += tag;
+                        CheckSyncSample(packet, ranges, tag);
+                        CheckPreRollGroup(packet, ranges, tag);
+                    }
+                }
+
                 var where = new UnitBytes(packet.FileStart, packet.Length, ranges.Count > 1 ? ranges : null);
                 (skeleton, BlockResult result) = Blocks.Read(packet.Span, 0, packet.Length * 8, where, () => UnitNodeAt(packet, ranges), report: !packet.IsCut);
                 if (Blocks.Feed is { } feed && packet.Length > 0)
@@ -483,12 +535,16 @@ public sealed class AacCodecParser : ICodecParser
                 }
 
                 isLost |= !result.Ok && packet.Length > 0;
+
                 Blocks.EndUnit();
                 elements = result.Elements;
-                Blocks.AddEvidence(result, Blocks.Count - 1);
-                int first = BlockLog.FirstElement(elements);
-                ElementCounts[(elements >> 24) == 0 && !result.Ok ? 8 : first]++;
-                HasElements = true;
+                if (_config is not { IsUsac: true })
+                {
+                    Blocks.AddEvidence(result, Blocks.Count - 1);
+                    int first = BlockLog.FirstElement(elements);
+                    ElementCounts[(elements >> 24) == 0 && !result.Ok ? 8 : first]++;
+                    HasElements = true;
+                }
                 if (result.Ok)
                 {
                     if (result.End < packet.Length * 8)
@@ -498,9 +554,10 @@ public sealed class AacCodecParser : ICodecParser
                         Node trailing = TrailingNode(where, result.End, packet.Length);
                         long offset = unit.Offset;
                         int count = packet.Length - (result.End / 8);
+                        string after = _config is { IsUsac: true } ? "the last element of their unit" : "the END element of their raw data block";
                         _findings.Add(Severity.Warning, "aac.unit-trailing-bytes", trailing, n => n == 1
-                            ? $"The access unit at 0x{offset:X} holds {Counts.Of(count, "byte", "bytes")} after the END element of its raw data block."
-                            : $"{n} access units hold bytes after the END element of their raw data block, first the one at 0x{offset:X}.");
+                            ? $"The access unit at 0x{offset:X} holds {Counts.Of(count, "byte", "bytes")} after {after.Replace("their", "its")}."
+                            : $"{n} access units hold bytes after {after}, first the one at 0x{offset:X}.");
                     }
                 }
             }

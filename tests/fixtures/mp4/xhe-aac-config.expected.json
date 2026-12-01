@@ -1,6 +1,6 @@
 {
  "description": "xHE-AAC: audio object type 42 with a UsacConfig of one channel pair element with 2:1 SBR; each access unit starts with usacIndependencyFlag.",
- "length": 2064,
+ "length": 1299,
  "format": "MP4",
  "boxes": [
   [
@@ -111,7 +111,7 @@
   [
    "mdat",
    721,
-   1343
+   578
   ]
  ],
  "streams": [
@@ -131,123 +131,123 @@
  "units": [
   [
    729,
-   21
+   19
   ],
   [
-   750,
-   34
+   748,
+   19
   ],
   [
-   784,
-   47
+   767,
+   19
   ],
   [
-   831,
-   60
+   786,
+   19
   ],
   [
-   891,
-   23
+   805,
+   19
   ],
   [
-   914,
-   36
+   824,
+   19
   ],
   [
-   950,
-   49
+   843,
+   19
   ],
   [
-   999,
-   62
+   862,
+   19
   ],
   [
-   1061,
-   25
+   881,
+   19
   ],
   [
-   1086,
-   38
+   900,
+   19
   ],
   [
-   1124,
-   51
+   919,
+   19
   ],
   [
-   1175,
-   64
+   938,
+   19
   ],
   [
-   1239,
-   27
+   957,
+   19
   ],
   [
-   1266,
-   40
+   976,
+   19
   ],
   [
-   1306,
-   53
+   995,
+   19
   ],
   [
-   1359,
-   66
+   1014,
+   19
   ],
   [
-   1425,
-   29
+   1033,
+   19
   ],
   [
-   1454,
-   42
+   1052,
+   19
   ],
   [
-   1496,
-   55
+   1071,
+   19
   ],
   [
-   1551,
-   68
+   1090,
+   19
   ],
   [
-   1619,
-   31
+   1109,
+   19
   ],
   [
-   1650,
-   44
+   1128,
+   19
   ],
   [
-   1694,
-   57
+   1147,
+   19
   ],
   [
-   1751,
-   70
+   1166,
+   19
   ],
   [
-   1821,
-   33
+   1185,
+   19
   ],
   [
-   1854,
-   46
+   1204,
+   19
   ],
   [
-   1900,
-   59
+   1223,
+   19
   ],
   [
-   1959,
-   22
+   1242,
+   19
   ],
   [
-   1981,
-   35
+   1261,
+   19
   ],
   [
-   2016,
-   48
+   1280,
+   19
   ]
  ],
  "fields": {
@@ -256,12 +256,7 @@
   "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/UsacConfig/UsacDecoderConfig": "1 element",
   "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/UsacConfig/UsacDecoderConfig/Element": "CPE"
  },
- "findings": [
-  [
-   "aac.usac-frames-not-analyzed",
-   "usacIndependencyFlag"
-  ]
- ],
+ "findings": [],
  "crosscheck": {
   "ffprobe": false,
   "mp4box": true,

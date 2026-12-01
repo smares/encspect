@@ -10,6 +10,11 @@ internal sealed record SbrHeader
 {
     public int AmpRes { get; init; }
 
+    // USAC's sbr_info (ISO/IEC 23003-3): bs_pvc_mode (0 for none, 1 and 2 predict the envelope from the low band, 3 with a fixed predictor) and bs_sbr_preprocessing.
+    public int PvcMode { get; init; }
+
+    public bool Preprocessing { get; init; }
+
     // The time slots of a frame where the header belongs to low delay SBR (16 for frames of 512 samples, 15 for 480; ISO/IEC 14496-3 4.6.19.2.3), else 0: the frame's grid is sbr_ld_grid then.
     public int TimeSlots { get; init; }
 
@@ -68,33 +73,62 @@ internal static partial class Sbr
     private const int QmfBands = 64;
 
     // The frequency band tables of ISO/IEC 14496-3 4.6.18.3 for a header and the SBR output rate.
-    public static (SbrBands? Bands, string? Error) Derive(SbrHeader header, int rate)
+    public static (SbrBands? Bands, string? Error) Derive(SbrHeader header, int rate, bool esbr = false, bool fourToOne = false)
     {
-        (SbrTables? tables, string? error) = Tables(header, rate);
+        (SbrTables? tables, string? error) = Tables(header, rate, esbr, fourToOne);
         return tables is null ? (null, error) : (new SbrBands(tables.Kx, tables.K2, tables.High.Length - 1, tables.Low.Length - 1, tables.Noise.Length - 1), null);
     }
 
     // The same tables with their band edges, which the decoder's reconstruction needs.
-    public static (SbrTables? Tables, string? Error) Tables(SbrHeader header, int rate)
+    // With esbr the tables are those of USAC's enhanced SBR (ISO/IEC 23003-3 7.5; libxaac's ixheaacd_calc_k0_k2_bands and ixheaacd_calc_master_frq_bnd_tbl): the rate maps to one of ten
+    // classes (a class at 40,000 Hz is new), and at a ratio of 4:1 (fourToOne) it is halved, the QMF has half the bands and the master table is held to narrower bands.
+    public static (SbrTables? Tables, string? Error) Tables(SbrHeader header, int rate, bool esbr = false, bool fourToOne = false)
     {
-        int row = rate switch
+        int row;
+        int mapped = rate;
+        int stopRate = rate;
+        if (esbr)
         {
-            16000 => 0,
-            22050 => 1,
-            24000 => 2,
-            32000 => 3,
-            44100 or 48000 or 64000 => 4,
-            88200 or 96000 or 128000 or 176400 or 192000 => 5,
-            _ => -1,
-        };
+            int fs = fourToOne ? rate / 2 : rate;
+            stopRate = fs;
+            mapped = fs switch
+            {
+                < 18783 => 16000,
+                < 23004 => 22050,
+                < 27713 => 24000,
+                < 35777 => 32000,
+                < 42000 => 40000,
+                < 46009 => 44100,
+                < 55426 => 48000,
+                < 75132 => 64000,
+                < 92017 => 88200,
+                _ => 96000,
+            };
+            row = mapped switch { 16000 => 0, 22050 => 1, 24000 => 2, 32000 => 3, 40000 => 6, 44100 or 48000 or 64000 => 4, _ => 5 };
+        }
+        else
+        {
+            row = rate switch
+            {
+                16000 => 0,
+                22050 => 1,
+                24000 => 2,
+                32000 => 3,
+                44100 or 48000 or 64000 => 4,
+                88200 or 96000 or 128000 or 176400 or 192000 => 5,
+                _ => -1,
+            };
+        }
+
         if (row < 0)
         {
             return (null, string.Create(CultureInfo.InvariantCulture, $"SBR has no frequency tables for an output rate of {rate} Hz"));
         }
 
-        int baseFrequency = rate < 32000 ? 3000 : rate < 64000 ? 4000 : 5000;
-        int startMin = Nearest(baseFrequency * 128.0 / rate);
-        int stopMin = Nearest(baseFrequency * 256.0 / rate);
+        int baseFrequency = mapped < 32000 ? 3000 : mapped < 64000 ? 4000 : 5000;
+        int startMin = Nearest(baseFrequency * (fourToOne ? 64.0 : 128.0) / mapped);
+        int stopBase = stopRate < 32000 ? 3000 : stopRate < 64000 ? 4000 : 5000;
+        int stopMin = Nearest(stopBase * (fourToOne ? 128.0 : 256.0) / stopRate);
         int k0 = startMin + HuffmanData.SbrOffset[row][header.StartFrequency];
         int k2;
         if (header.StopFrequency <= 13)
@@ -113,7 +147,7 @@ internal static partial class Sbr
         }
 
         k2 = Math.Min(k2, QmfBands);
-        int limit = rate <= 32000 ? 48 : rate == 44100 ? 35 : 32;
+        int limit = esbr ? (fourToOne ? 56 : rate == 44100 ? 35 : rate >= 48000 ? 32 : 48) : rate <= 32000 ? 48 : rate == 44100 ? 35 : 32;
         if (k2 - k0 > limit)
         {
             return (null, string.Create(CultureInfo.InvariantCulture, $"the SBR range spans {k2 - k0} QMF bands, more than the {limit} allowed at {rate} Hz"));
@@ -132,7 +166,7 @@ internal static partial class Sbr
         }
         else
         {
-            (master, error) = LogarithmicMaster(k0, k2, header.FrequencyScale, header.AlterScale != 0);
+            (master, error) = LogarithmicMaster(k0, k2, header.FrequencyScale, header.AlterScale != 0, fourToOne);
         }
 
         if (error is not null)
@@ -146,6 +180,17 @@ internal static partial class Sbr
             return (null, string.Create(CultureInfo.InvariantCulture, $"bs_xover_band {header.XoverBand} lies beyond the {Counts.Of(bandCount, "band", "bands")} of the master frequency table"));
         }
 
+        if (fourToOne)
+        {
+            for (int k = 1; k < bandCount; k++)
+            {
+                if (master[k] - master[k - 1] > k0 - 2)
+                {
+                    return (null, "the SBR master frequency table has a band wider than the 4:1 ratio allows");
+                }
+            }
+        }
+
         int kx = master[header.XoverBand];
         int end = master[bandCount];
         if (end > QmfBands)
@@ -153,7 +198,7 @@ internal static partial class Sbr
             return (null, string.Create(CultureInfo.InvariantCulture, $"the SBR range ends at QMF band {end}, beyond 64"));
         }
 
-        if (kx > 32)
+        if (kx > (fourToOne ? 16 : 32))
         {
             return (null, string.Create(CultureInfo.InvariantCulture, $"the SBR range starts at QMF band {kx}, beyond 32"));
         }
@@ -325,9 +370,14 @@ internal static partial class Sbr
         return (Boundaries(k0, widths, []), null);
     }
 
-    private static (int[] Master, string? Error) LogarithmicMaster(int k0, int k2, int scale, bool warped)
+    private static (int[] Master, string? Error) LogarithmicMaster(int k0, int k2, int scale, bool warped, bool fourToOne = false)
     {
         int bandsPerOctave = scale == 1 ? 12 : scale == 2 ? 10 : 8;
+        if (fourToOne && k0 < bandsPerOctave)
+        {
+            bandsPerOctave = k0 - (k0 & 1);
+        }
+
         bool twoRegions = (double)k2 / k0 > 2.2449;
         int k1 = twoRegions ? 2 * k0 : k2;
         int firstCount = 2 * Nearest(bandsPerOctave / 2.0 * DetMath.Log2((double)k1 / k0));

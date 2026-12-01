@@ -1085,10 +1085,10 @@ def corrupt():
 
 # --- Gate 2 fixtures: low-delay SBR headers, parametric stereo, signatures per stream, SBR evidence, missing blocks, prediction bands, rates ----
 
-def mp4_only(name, description, config, rate, channels, samples, durations, streams, fields, findings, crosscheck, chunk=10, timescale=None):
+def mp4_only(name, description, config, rate, channels, samples, durations, streams, fields, findings, crosscheck, chunk=10, timescale=None, extra=()):
     """An MP4 fixture of one AAC track whose access units are the given bytes, with the manifest written from the arguments."""
     from make_mp4_fixtures import aac_entry, boxes_of, unit_list
-    track = Track(1, samples, rate, channels, aac_entry(config, rate, channels), durations=durations, chunk=chunk, timescale=timescale)
+    track = Track(1, samples, rate, channels, aac_entry(config, rate, channels), durations=durations, chunk=chunk, timescale=timescale, extra=extra)
     data, records, offsets = movie([track])
     return name, data, {"description": description, "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)), "streams": streams,
                         "units": unit_list(offsets[0], samples, chunk), "fields": fields, "findings": [list(f) for f in findings], "crosscheck": crosscheck}
@@ -1476,10 +1476,10 @@ def rate_fixtures():
     config = bits.align().bytes()
     out.append(("mp4",) + mp4_only(
         "usac-reserved-rate", "xHE-AAC whose UsacConfig states usacSamplingFrequencyIndex 13, which ISO/IEC 23003-3 reserves: the sample rate is unknown.",
-        config, 48000, 1, [bytes([0x80, 0, 0, 0])] * 10, [1024] * 10,
+        config, 48000, 1, [bytes([0x80, 0, 0x01])] * 10, [1024] * 10,
         [{**stream("xHE-AAC (USAC)", 0, 1, "Mono", 10 * 1024, vbr=True)}],
         {asc_path + "/UsacConfig/Sample Rate": "13 (reserved)"},
-        [["aac.reserved-sample-rate", "usacSamplingFrequencyIndex 13 is reserved"], ["aac.usac-frames-not-analyzed", "usacIndependencyFlag"]],
+        [["aac.reserved-sample-rate", "usacSamplingFrequencyIndex 13 is reserved"]],
         {"ffprobe": False, "mp4box": True, "mp4box_samples": True, "faad": None,
          "skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                   "faad": "faad2 2.11 does not read USAC configurations (it fails to open the file)."}}))
@@ -1907,5 +1907,7 @@ def fixtures():
     out += aac_eld_fixtures.fixtures()
     import aac_960_fixtures
     out += aac_960_fixtures.fixtures()
+    import aac_usac_fixtures
+    out += aac_usac_fixtures.fixtures()
     out += eld_ld_sbr() + parametric_stereo_cores() + signature_streams() + streams_limited() + sbr_evidence() + blocks_missing() + prediction_bands() + rate_fixtures()
     return out

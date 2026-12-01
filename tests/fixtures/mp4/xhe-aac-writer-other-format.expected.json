@@ -1,6 +1,6 @@
 {
  "description": "exhale's layout of the UsacConfig with a tool atom that names FAAC 1.30: the stream's evidence names exhale as the encoder, and FAAC, which writes AAC and not xHE-AAC, as the writer, which is a finding of its own.",
- "length": 2168,
+ "length": 1073,
  "format": "MP4",
  "boxes": [
   [
@@ -141,7 +141,7 @@
   [
    "mdat",
    825,
-   1343
+   248
   ]
  ],
  "streams": [
@@ -169,123 +169,123 @@
  "units": [
   [
    833,
-   21
+   8
   ],
   [
-   854,
-   34
+   841,
+   8
   ],
   [
-   888,
-   47
+   849,
+   8
   ],
   [
-   935,
-   60
+   857,
+   8
   ],
   [
-   995,
-   23
+   865,
+   8
   ],
   [
-   1018,
-   36
+   873,
+   8
   ],
   [
-   1054,
-   49
+   881,
+   8
   ],
   [
-   1103,
-   62
+   889,
+   8
   ],
   [
-   1165,
-   25
+   897,
+   8
   ],
   [
-   1190,
-   38
+   905,
+   8
   ],
   [
-   1228,
-   51
+   913,
+   8
   ],
   [
-   1279,
-   64
+   921,
+   8
   ],
   [
-   1343,
-   27
+   929,
+   8
   ],
   [
-   1370,
-   40
+   937,
+   8
   ],
   [
-   1410,
-   53
+   945,
+   8
   ],
   [
-   1463,
-   66
+   953,
+   8
   ],
   [
-   1529,
-   29
+   961,
+   8
   ],
   [
-   1558,
-   42
+   969,
+   8
   ],
   [
-   1600,
-   55
+   977,
+   8
   ],
   [
-   1655,
-   68
+   985,
+   8
   ],
   [
-   1723,
-   31
+   993,
+   8
   ],
   [
-   1754,
-   44
+   1001,
+   8
   ],
   [
-   1798,
-   57
+   1009,
+   8
   ],
   [
-   1855,
-   70
+   1017,
+   8
   ],
   [
-   1925,
-   33
+   1025,
+   8
   ],
   [
-   1958,
-   46
+   1033,
+   8
   ],
   [
-   2004,
-   59
+   1041,
+   8
   ],
   [
-   2063,
-   22
+   1049,
+   8
   ],
   [
-   2085,
-   35
+   1057,
+   8
   ],
   [
-   2120,
-   48
+   1065,
+   8
   ]
  ],
  "fields": {
@@ -295,10 +295,6 @@
   "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/UsacConfig/UsacConfigExtension/Extension Type": "2 (loudness info)"
  },
  "findings": [
-  [
-   "aac.usac-frames-not-analyzed",
-   "usacIndependencyFlag"
-  ],
   [
    "aac.writer-other-format",
    "which writes AAC, not xHE-AAC (USAC)"

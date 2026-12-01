@@ -112,6 +112,8 @@ public sealed class MappedBytes
         FollowsGap = other.FollowsGap;
         IsCut = isCut;
         FailsChecksum = failsChecksum;
+        IsSyncSample = other.IsSyncSample;
+        RollDistance = other.RollDistance;
     }
 
     private MappedBytes(ReadOnlyMemory<byte> data, long fileStart, long fileEnd)
@@ -149,6 +151,19 @@ public sealed class MappedBytes
     // above and this one describe a packet and are not carried by Slice.
     public bool IsCut { get; init; }
 
+    // For a packet a container hands to a codec parser: whether the container marks it as a sync sample, a point a decoder can start at without the packets before it
+    // (an MP4 sample listed in the stss box or without the non-sync flag in a track fragment; no other container sets it yet). Null where the container says nothing: a track
+    // without an stss box states no sync samples, and the standard's default there (every sample is one) is not a statement about the codec's data. A codec whose units say
+    // themselves whether they stand alone (USAC's usacIndependencyFlag) compares the two and reports a sync sample that does not. Like IsCut it describes a packet and is
+    // not carried by Slice.
+    public bool? IsSyncSample { get; init; }
+
+    // For a packet a container hands to a codec parser: the roll distance the container gives its sample, the number of samples a decoder decodes beside it to have the state it needs
+    // (an MP4 sample's roll_distance in the audio pre-roll group `prol`, ISO/IEC 14496-12 10.3; 0 for a sample of a track that has such a group and lies in none of its runs). Null where
+    // the container says nothing: a track with no such group states no roll distances. A codec whose units say themselves whether they stand alone (USAC's usacIndependencyFlag) compares
+    // the two and reports a sample in the group whose unit does not, or the other way round. Like IsCut it describes a packet and is not carried by Slice.
+    public int? RollDistance { get; init; }
+
     // For a packet a container hands to a codec parser: a byte of the packet lies on an Ogg page whose CRC fails, or inside a Matroska element whose CRC-32 fails (a
     // Cluster, or the Segment), so the container's own check fails over it; a check that covers several packets marks every one. The codec parser passes it on as
     // CodedFrame.FailsChecksum, which keeps the unit's output out of the measurements (docs/design/damaged-units.md, decision 2). It is not a finding of the codec's:
@@ -182,7 +197,7 @@ public sealed class MappedBytes
     public MappedBytes AsChecksumFailed() => FailsChecksum ? this : new MappedBytes(this, IsCut, true);
 
     // Reads the ranges, in file order, into one buffer: a packet put together from its pages.
-    public static MappedBytes Read(ByteReader reader, IReadOnlyList<ByteRange> ranges, bool isCut = false)
+    public static MappedBytes Read(ByteReader reader, IReadOnlyList<ByteRange> ranges, bool isCut = false, bool? isSyncSample = null, bool followsGap = false, int? rollDistance = null)
     {
         ArgumentNullException.ThrowIfNull(reader);
         ArgumentNullException.ThrowIfNull(ranges);
@@ -217,7 +232,7 @@ public sealed class MappedBytes
             at += (int)range.Length;
         }
 
-        return new MappedBytes(data, ranges, ranges.Count > 0 ? ranges[^1].End : reader.Start) { IsCut = isCut };
+        return new MappedBytes(data, ranges, ranges.Count > 0 ? ranges[^1].End : reader.Start) { IsCut = isCut, IsSyncSample = isSyncSample, FollowsGap = followsGap, RollDistance = rollDistance };
     }
 
     // The file offset of the byte at index; Length maps to FileEnd.

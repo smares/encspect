@@ -1,6 +1,6 @@
 {
  "description": "xHE-AAC whose UsacConfig states usacSamplingFrequencyIndex 13, which ISO/IEC 23003-3 reserves: the sample rate is unknown.",
- "length": 684,
+ "length": 674,
  "format": "MP4",
  "boxes": [
   [
@@ -111,7 +111,7 @@
   [
    "mdat",
    636,
-   48
+   38
   ]
  ],
  "streams": [
@@ -130,43 +130,43 @@
  "units": [
   [
    644,
-   4
+   3
   ],
   [
-   648,
-   4
+   647,
+   3
   ],
   [
-   652,
-   4
+   650,
+   3
+  ],
+  [
+   653,
+   3
   ],
   [
    656,
-   4
+   3
   ],
   [
-   660,
-   4
+   659,
+   3
   ],
   [
-   664,
-   4
+   662,
+   3
+  ],
+  [
+   665,
+   3
   ],
   [
    668,
-   4
+   3
   ],
   [
-   672,
-   4
-  ],
-  [
-   676,
-   4
-  ],
-  [
-   680,
-   4
+   671,
+   3
   ]
  ],
  "fields": {
@@ -176,10 +176,6 @@
   [
    "aac.reserved-sample-rate",
    "usacSamplingFrequencyIndex 13 is reserved"
-  ],
-  [
-   "aac.usac-frames-not-analyzed",
-   "usacIndependencyFlag"
   ]
  ],
  "crosscheck": {

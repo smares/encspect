@@ -9,13 +9,18 @@ namespace Encspect.Formats.Aac;
 // and data stream elements. Shares are rounded half to even, to tenths of a percent. The nodes that
 // the coding series are anchored to (Block Usage, Block Sizes, Stereo Coding and Coded
 // Bandwidth) are returned.
-internal static class CodingStatistics
+internal static partial class CodingStatistics
 {
     private static readonly string[] MidSideMasks = ["None (0)", "Per Band (1)", "All Bands (2)", "Reserved (3)"];
 
     // cover makes a node over the stream's bytes with a value, description and topic.
     public static CodingNodes Add(Node statistics, BlockLog log, Func<string, NodeValue?, string, string?, Node> cover)
     {
+        if (log.Setup.IsUsac)
+        {
+            return AddUsac(statistics, log, cover);
+        }
+
         CodingTally tally = log.Tally;
         StreamSetup setup = log.Setup;
         Node? windows = null;
@@ -126,11 +131,12 @@ internal static class CodingStatistics
             }
 
             stereo = statistics.Add(cover("Stereo Coding", NodeValue.Integer(tally.Pairs, "channel pairs", "channel pair"), Explain.StatStereoCoding, Topics.MidSide));
-            for (int code = 0; code < CodingCategories.StereoCodings.Length; code++)
+            Category[] Codings = log.Setup.IsUsac ? CodingCategories.UsacStereoCodings : CodingCategories.StereoCodings;
+            for (int code = 0; code < Codings.Length; code++)
             {
                 if (tally.StereoCodings[code] > 0)
                 {
-                    stereo.Add(cover(CodingCategories.StereoCodings[code].Name, Share(tally.StereoCodings[code], tally.Pairs, "channel pair"), CodingCategories.StereoCodings[code].Description, null));
+                    stereo.Add(cover(Codings[code].Name, Share(tally.StereoCodings[code], tally.Pairs, "channel pair"), Codings[code].Description, null));
                 }
             }
         }

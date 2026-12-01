@@ -17,9 +17,9 @@ internal sealed partial class BlockReader
     private const int MaxGroups = 8;
     private const int MaxBands = 64;
 
-    private readonly StreamSetup _setup;
-    private readonly CodingTally? _tally;
-    private readonly CodingRecorder? _recorder;
+    private StreamSetup _setup;
+    private CodingTally? _tally;
+    private CodingRecorder? _recorder;
     private readonly Dictionary<int, SbrHeader> _sbr = [];
 
     // The key of the SBR header an ELD stream's extension payload holds: above every (id << 4) | index of the low delay SBR data.
@@ -72,6 +72,9 @@ internal sealed partial class BlockReader
             _groupActivity = new int[BlockRecord.MaxSlots * 30];
         }
     }
+
+    // The setup the stream is read with now: the configuration's, or that of the audio pre-roll element the last block switched to.
+    public StreamSetup Setup => _setup;
 
     // What the last block's skeleton leaves out, in order.
     public IReadOnlyList<BlockCut> Cuts => _cuts;
@@ -140,6 +143,11 @@ internal sealed partial class BlockReader
         _hasSbrCrcFailure = false;
         _hasPs = false;
         _hasCoupling = false;
+        if (_setup.IsUsac)
+        {
+            return RunUsac(ref bits, root);
+        }
+
         int sce = 0;
         int cpe = 0;
         int lfe = 0;
@@ -671,6 +679,8 @@ internal sealed partial class BlockReader
     {
         Array.Fill(_previousSequence, -1);
         Array.Fill(_ltpPreviousLag, -1);
+        _usacFirstUnit = true;
+        _usacState = null;
     }
 
     // Whether a window of sequence next follows one of sequence previous as 4.6.11.3.1 lists the meaningful transitions: the right slope of the one (long for only long and long stop,
