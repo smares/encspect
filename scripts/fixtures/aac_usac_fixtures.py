@@ -225,9 +225,11 @@ def cases():
                                       [preroll_unit(inner, [(None, silent)]), bits_unit([(1, 1), (0, 1)], PLAIN_ZEROS), preroll_unit(inner, [(None, silent)])], [], 1, 1024)
     fill = config([("EXT", {"type": 0, "default": 3, "fragmented": True}), ("EXT", 0), ("SCE", False)])
     out["usac-extension-lengths"] = ("xHE-AAC with two fill extension elements: the first of a default length of 3 bytes with payload fragmentation (a whole payload), the second of "
-                                     "an escaped length of 300 bytes.", fill,
+                                     "an escaped length of 300 bytes, and in the last two units of 253 and 254 bytes, whose escape adds 0 and 1 to 255 and takes 2 off (ISO/IEC 23003-3 Table 31).", fill,
                                      [bits_unit([(1, 1), (1, 1), (1, 1), (3, 2), (0, 24), (1, 1), (0, 1), (255, 8), (47, 16), (0, 2400)], FILL_ZEROS),
-                                      bits_unit([(1, 1), (0, 1), (0, 1)], FILL_ZEROS)] * 2, [], 1, 1024)
+                                      bits_unit([(1, 1), (0, 1), (0, 1)], FILL_ZEROS),
+                                      bits_unit([(1, 1), (1, 1), (1, 1), (3, 2), (0, 24), (1, 1), (0, 1), (255, 8), (0, 16), (0, 253 * 8)], FILL_ZEROS),
+                                      bits_unit([(1, 1), (1, 1), (1, 1), (3, 2), (0, 24), (1, 1), (0, 1), (255, 8), (1, 16), (0, 254 * 8)], FILL_ZEROS)] * 2, [], 1, 1024)
     out["usac-units-not-read"] = ("xHE-AAC whose UsacConfig lists 33 channel pair elements, 66 channel streams, more than the walk reads (64).",
                                   config([("CPE", False)] * 33, channels=2), [bytes([0x80]) + bytes(40)] * 3,
                                   ("aac.usac-units-not-read", "read only up to their usacIndependencyFlag"), 2, 1024)

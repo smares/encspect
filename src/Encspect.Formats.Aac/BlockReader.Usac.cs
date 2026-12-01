@@ -898,7 +898,7 @@ internal sealed partial class BlockReader
                     length = bits.Read(8);
                     if (length == 255)
                     {
-                        length += bits.Read(16) - 2;
+                        length += (long)bits.Read(16) - 2;
                     }
 
                     Field(n, "Payload Length", at, bits.Original, NodeValue.Integer(length, "bytes", "byte"), Explain.UsacExtLength);

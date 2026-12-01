@@ -1,6 +1,6 @@
 {
- "description": "xHE-AAC with two fill extension elements: the first of a default length of 3 bytes with payload fragmentation (a whole payload), the second of an escaped length of 300 bytes.",
- "length": 1250,
+ "description": "xHE-AAC with two fill extension elements: the first of a default length of 3 bytes with payload fragmentation (a whole payload), the second of an escaped length of 300 bytes, and in the last two units of 253 and 254 bytes, whose escape adds 0 and 1 to 255 and takes 2 off (ISO/IEC 23003-3 Table 31).",
+ "length": 2320,
  "format": "MP4",
  "boxes": [
   [
@@ -11,7 +11,7 @@
   [
    "moov",
    28,
-   588
+   604
   ],
   [
    "moov/mvhd",
@@ -21,7 +21,7 @@
   [
    "moov/trak",
    144,
-   472
+   488
   ],
   [
    "moov/trak/tkhd",
@@ -31,7 +31,7 @@
   [
    "moov/trak/mdia",
    244,
-   372
+   388
   ],
   [
    "moov/trak/mdia/mdhd",
@@ -46,7 +46,7 @@
   [
    "moov/trak/mdia/minf",
    329,
-   287
+   303
   ],
   [
    "moov/trak/mdia/minf/smhd",
@@ -71,7 +71,7 @@
   [
    "moov/trak/mdia/minf/stbl",
    389,
-   227
+   243
   ],
   [
    "moov/trak/mdia/minf/stbl/stsd",
@@ -101,17 +101,17 @@
   [
    "moov/trak/mdia/minf/stbl/stsz",
    560,
-   36
+   52
   ],
   [
    "moov/trak/mdia/minf/stbl/stco",
-   596,
+   612,
    20
   ],
   [
    "mdat",
-   616,
-   634
+   632,
+   1688
   ]
  ],
  "streams": [
@@ -123,27 +123,43 @@
    "channel_layout": [
     "front center"
    ],
-   "samples": 4096,
+   "samples": 8192,
    "is_vbr": true,
    "lost_samples": 0
   }
  ],
  "units": [
   [
-   624,
+   640,
    310
   ],
   [
-   934,
+   950,
    3
   ],
   [
-   937,
+   953,
+   263
+  ],
+  [
+   1216,
+   264
+  ],
+  [
+   1480,
    310
   ],
   [
-   1247,
+   1790,
    3
+  ],
+  [
+   1793,
+   263
+  ],
+  [
+   2056,
+   264
   ]
  ],
  "fields": {},
