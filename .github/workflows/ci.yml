@@ -915,8 +915,9 @@ jobs:
       - name: Build the PCM dump tool
         run: dotnet build --configuration Release tests/Encspect.PcmDump
 
-      # The ISO/IEC 23003-3:2019 conformance streams the manifest pins (tests/conformance/usac-conformance.json), 282 of them, 51 MB: each is fetched by byte range from
-      # ISO's ZIP, one at a time, checked against its SHA-256 and read by the analyzer to the end of every access unit, and deleted. Nothing is kept or cached.
+      # The ISO/IEC 23003-3:2019 conformance streams the manifest pins (tests/conformance/usac-conformance.json), 282 of them, 51 MB: each is taken from the
+      # downloads cache (addressed by its SHA-256, restored and saved with the job's other pinned downloads) or fetched by byte range from ISO's ZIP, one at a time, checked against
+      # its SHA-256 and read by the analyzer to the end of every access unit.
       - name: Check the structure of the USAC conformance streams
         run: |
           dotnet build --configuration Release src/Encspect.Cli

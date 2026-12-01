@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The ISO/IEC 23003-3:2019 conformance sequences (ISO's maintenance portal, one ZIP of 3.48 GB with 906 streams and 892 reference waveforms) by member: the subset
 tests/conformance/usac-conformance.json pins (docs/design/usac.md, "Downloaded, never committed"), fetched one member at a time by byte range, so that nothing but the member
-is read and nothing is kept. ISO's licence for the portal's electronic inserts allows their use for the purposes of the standard, unchanged; the files are never committed.
+is read; a stream is kept only in the download cache (ENCSPECT_DOWNLOAD_CACHE), by its SHA-256. ISO's licence for the portal's electronic inserts allows their use for the purposes of the standard, unchanged; the files are never committed.
 
     usac_conformance.py list                       the subset the rules below choose from the ZIP's member list, with the sizes
     usac_conformance.py manifest                   fetches each stream of the subset, once, and writes tests/conformance/usac-conformance.json (pins by SHA-256)
@@ -28,6 +28,10 @@ import urllib.request
 import zlib
 
 HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+
+import downloads  # noqa: E402
+
 ROOT = HERE.parents[1]
 MANIFEST = ROOT / "tests" / "conformance" / "usac-conformance.json"
 URL = "https://standards.iso.org/iso-iec/23003/-3/ed-2/en/ISO_IEC_23003-3_2019(E)_Conformance_Sequences.zip"
@@ -143,6 +147,23 @@ FRAGMENTS = {
 }
 
 
+def stream_bytes(found, entry):
+    """A stream of the manifest, checked against its SHA-256: from the download cache (ENCSPECT_DOWNLOAD_CACHE, which CI keeps between runs by the manifest's hash) or, where it is not
+    there, by range from ISO's ZIP, whose directory is read at the first stream that needs it (found is a list that holds it once read). A stream fetched is kept in the cache."""
+    cached = downloads.cached(entry["sha256"])
+    if cached is not None:
+        return cached.read_bytes()
+    if not found:
+        found.append(members())
+    data = fetch(found[0], entry["member"])
+    if hashlib.sha256(data).hexdigest() == entry["sha256"]:
+        with tempfile.TemporaryDirectory() as directory:
+            path = pathlib.Path(directory) / "stream"
+            path.write_bytes(data)
+            downloads.remember(path, entry["sha256"])
+    return data
+
+
 def structure_command(found, cli, only, seconds, record=False):
     document = json.loads(MANIFEST.read_text(encoding="utf-8"))
     started = time.monotonic()
@@ -154,7 +175,7 @@ def structure_command(found, cli, only, seconds, record=False):
         if seconds and time.monotonic() - started > seconds:
             print("time is up: the rest is not checked")
             break
-        data = fetch(found, entry["member"])
+        data = stream_bytes(found, entry)
         if hashlib.sha256(data).hexdigest() != entry["sha256"]:
             problems.append(f"{entry['file']}: SHA-256 differs from the manifest")
             continue
@@ -192,13 +213,12 @@ def main():
     parser.add_argument("--seconds", type=float, default=0)
     parser.add_argument("--record", action="store_true", help="write the findings the analysis gives into the manifest (for a stream whose findings are explained)")
     args = parser.parse_args()
-    found = members()
     if args.command == "list":
-        list_command(found)
+        list_command(members())
     elif args.command == "manifest":
-        manifest_command(found)
+        manifest_command(members())
     else:
-        sys.exit(structure_command(found, args.cli, args.only, args.seconds, args.record))
+        sys.exit(structure_command([], args.cli, args.only, args.seconds, args.record))
 
 
 if __name__ == "__main__":
