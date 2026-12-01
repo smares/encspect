@@ -7,7 +7,8 @@
 - SWB_LONG, SWB_SHORT (1024 and 128 lines) and SWB_LONG_960, SWB_SHORT_120: the scalefactor band offsets per sampling frequency index
   (Tables 4.129 to 4.147), with NUM_SWB_* the band counts; PRED_SFB_MAX the bands AAC Main predicts.
 - SBR_HUFFMAN: the SBR envelope and noise floor codebooks of Annex 4.A, indexed by the value plus the codebook's largest absolute value.
-- SBR_OFFSET: the start frequency offsets of 4.6.18.3.2.1 per output sample rate group (16, 22.05, 24, 32, 44.1 to 64, above 64 kHz).
+- SBR_OFFSET: the start frequency offsets of 4.6.18.3.2.1 per output sample rate group (16, 22.05, 24, 32, 44.1 to 64, above 64 kHz), and a
+  seventh row for the 40 kHz group of USAC's enhanced SBR, which 14496-3 does not have (libxaac's ixheaacd_calc_start_band, Apache 2.0).
 
 Format data (the codewords, lengths and offsets the specification's tables define), first transcribed through FFmpeg 6.1.1's
 libavcodec/aactab.c and aacsbrdata.h, and now compared with ISO/IEC 14496-3:2009 itself by check_aac_tables.py --spec (every codebook
@@ -497,4 +498,5 @@ SBR_OFFSET = [
     [-6, -4, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 9, 11, 13, 16],
     [-4, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 9, 11, 13, 16, 20],
     [-2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 9, 11, 13, 16, 20, 24],
+    [-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 13, 15, 17, 19],
 ]
