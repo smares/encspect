@@ -61,7 +61,7 @@ The code is checked by tests and review agents rather than line by line by a per
 | No FFmpeg fallback | FFmpeg is a cross-check tool, never a decoder | Keeps the no-bundled-decoders rule |
 | Gaps, not concealment | A unit a decoder cannot decode is a gap, never concealed audio; the output that depends on its lost state is withheld, counted apart from lost and trimmed samples | Measurements cover only what the file holds ([lossy-decoders.md](design/lossy-decoders.md#gaps-withheld-output-and-priming), [official-decoder-crosschecks.md](design/official-decoder-crosschecks.md)) |
 | Routes | Containers route only the codec and container combinations that writers in the wild produce; any other combination is named at container level with `codec-not-analyzed` | Routing what nobody writes costs code and fixtures for no file ([formats/README.md](formats/README.md#codecs-in-containers)) |
-| Patents | No format waits for advice; the HE-AAC and E-AC-3 decoders ship in the release binaries, and the USAC and WMA Professional decoders will once they are built | The decoders exist for analysis only, and users are responsible for the laws where they live |
+| Patents | No format waits for advice; the HE-AAC, E-AC-3 and WMA Professional decoders ship in the release binaries, and the USAC decoder will once it is built | The decoders exist for analysis only, and users are responsible for the laws where they live |
 | Releases | Each milestone ends with a gate and a tagged GitHub pre-release | A release marks what a user can newly do ([development.md](development.md#releases)) |
 
 ### Working rules
