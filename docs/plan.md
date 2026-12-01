@@ -144,7 +144,7 @@ The most common formats without a free specification are decoded, from permissiv
 
 9. **Decoding limits that need no new source:** each part with its fixtures.
    - **Opus mapping family 3:** Done (#419). Decoding through the Ambisonics demixing matrix ([as built](design/lossy-decoders.md#as-built-opus)).
-   - **The Vorbis codebook limit:** Planned. Raised toward libvorbis's only if a real file needs it ([vorbis.md](formats/vorbis.md#not-covered)).
+   - **The Vorbis codebook limit:** Done. A setup may state 8 Mi codebook entries in all (4 Mi before), checked with a crafted book of 6,291,456 entries that libvorbis 1.3.7 and the analyzer decode to the same samples; libvorbis needs a stack of over 48 MiB for it, FFmpeg refuses it, and no file in the wild is known to need more ([vorbis.md](formats/vorbis.md#not-covered)).
    - **ADPCM and GSM 6.10 in WAV and AIFF:** Planned. Decoders from the published descriptions, with files FFmpeg writes ([wav.md](formats/wav.md#what-is-not-covered)).
    - **DSD to PCM:** Planned. A conversion for WavPack DSD that the DSF and DSDIFF items reuse, designed first ([wavpack.md](formats/wavpack.md#not-covered)).
 10. **Finding coverage and the test gaps of the 0.4 gate:** Planned. An input for each code not yet covered, the cross-checks' remaining skips as pinned lists, and withheld and gap counts in the lossy decode goldens ([development.md](development.md#fixtures-and-cross-checks)).
