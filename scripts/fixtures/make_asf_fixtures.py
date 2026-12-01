@@ -607,7 +607,7 @@ damaged_fixture("derived-windows-wma10pro-stereo-44k-128-header-damaged",
                 [finding("wma.frame-invalid", "length prefix is not where its data ends")],
                 "bytes of a media object are overwritten on purpose.")
 damaged_fixture("derived-windows-wma92lossless-stereo-44k-16-object-lost",
-                [finding("asf.object-missing", "skips ahead"), finding("asf.index-offset", "point past the data packets"), finding("wma.packet-sequence", "does not follow the packet before"),
+                [finding("asf.object-missing", "skips ahead"), finding("asf.index-offset", "past the data packets"), finding("wma.packet-sequence", "does not follow the packet before"),
                  finding("wma.frame-invalid", "needs more bits than it has")],
                 "a media object is missing from the file.")
 damaged_fixture("derived-windows-wma92lossless-stereo-44k-16-object-short",

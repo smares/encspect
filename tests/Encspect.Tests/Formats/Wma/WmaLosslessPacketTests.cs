@@ -57,14 +57,15 @@ public class WmaLosslessPacketTests
         Assert.DoesNotContain(report.Findings, f => f.Code is "parse.failed" or "decode.failed");
     }
 
-    // Packet 2 of the 5.1 fixture states sequence number 3: the frame that goes on from packet 1 into it is lost, and the bits that finish the frame
-    // before in packet 3 are the end of a frame whose start was lost. A decoder reads them as a frame; Encspect lists them as no frame.
+    // Packet 2 of the 5.1 fixture states sequence number 3: the frame that goes on from packet 1 is lost, and the bits that finish the frame
+    // before in packet 3 are the end of a frame whose start was lost. A decoder reads them as a frame and outputs the same samples (ffmpeg: 5,568);
+    // Encspect lists them as no frame.
     [Fact]
     public void TheBitsThatFinishALostFrameAreNoFrame()
     {
         CodecContext context = Run(s => s.Objects[2][0] = (byte)((s.Objects[2][0] & 0x0F) | 0x30), WmaStream.LosslessFive);
-        // The frames the packets before the gap finished are decoded (Microsoft's decoder does so, ffmpeg drops them with the run): only the frame that goes on
-        // across each of the two gaps is declared and lost. The bits that finish a lost frame count nothing.
+        // The frames of the run after the gap start where the packets point and cannot be used (the decoder waits for a seekable subframe): they are
+        // declared samples and lost, and the decoder's 5,568 is the samples less the lost ones. The bits that finish the lost frame count nothing.
         StreamInfo stream = context.Streams[0];
         Assert.Equal((19_904L, 4_096L), (stream.Samples - stream.LostSamples, stream.LostSamples));
         // The bits that finish a lost frame are not shown as an invalid frame whose tile header lays out subframes the stream cannot have.

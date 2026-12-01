@@ -80,7 +80,7 @@ public class WmaLosslessTests
     // Changing the sequence number of packet 5 loses 6 frames (12,288 samples) in ffmpeg 6.1.1 (the description's black-box check): the frames that
     // start in packet 4, dropped when packet 5 shows the gap, and those that start in packet 5, dropped when packet 6 does not follow either.
     // Microsoft's decoder has decoded the frames the packets before a gap finished, so it loses only the frame that goes on across each of the two gaps
-    // (the Windows run, development.md, "WMA Lossless decoding"), and so does the reader.
+    // (the Windows run, development.md, "Damaged input"), and so does the reader; the decoder then withholds the frames up to the next seekable subframe.
     [Fact]
     public void AWrongSequenceNumberCostsTheFrameThatGoesOnAcrossEachGap()
     {
