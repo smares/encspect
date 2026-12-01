@@ -111,6 +111,7 @@ The most common formats without a free specification are decoded, from permissiv
    - **The decoder:** Done (#417, #426, #427). SBR, parametric stereo with its phase differences, and AAC LC's figures from the stored values ([as built](design/lossy-decoders.md#as-built-he-aac)).
    - **Replicated bands:** Done (#432). A spectrum figure for upper bands that repeat a lower band ([as built: step 9](design/spectral-analysis.md#as-built-step-9)).
    - **Phases of the lowest sub subbands:** Planned. An analytic test with single-line tones pins the conjugated sub subbands where FFmpeg differs ([aac.md](formats/aac.md#decoding)).
+   - **The phase difference heat map:** Planned. Decided by the lead on 2026-12-01: the IPD and OPD indices of each parameter band over time, as the heat map the replicated-bands view (#432) can now draw, with the share of each index over the stream ([coding-graphs.md](design/coding-graphs.md#aac)).
    - **FDK AAC on the phase fixtures:** Planned. FDK AAC's PCM as a third opinion on the hand-built phase fixtures ([development.md](development.md#aac-decoding-by-fdk-aac)).
 3. **AAC Main, LTP and ER AAC:** in four pull requests ([aac-main-ltp-er.md](design/aac-main-ltp-er.md)).
    - **Main and LTP:** Done (#433). The decoders of AAC Main's prediction and of LTP, checked against the ISO/IEC 14496-26 reference waveforms ([as built](design/lossy-decoders.md#as-built-aac-main-and-ltp)).
@@ -160,6 +161,7 @@ The most common formats without a free specification are decoded, from permissiv
 16. **Zero bytes between MPEG frames:** Done (#448). They stay junk like any other bytes and break the chain, decided by the lead (2026-12-01) ([mpeg-audio.md](formats/mpeg-audio.md#frames-and-sync)); the descriptions of `reservoir-across-gap` (what FFmpeg, minimp3 and libmad do) and of `reservoir-iso-buffer` (LAME 3.20 to 4.0) are corrected.
 17. **Cross-check alignment of minimp3 after skipped leading frames:** Planned. `crosscheck_mpeg_pcm.py` counts the positions of minimp3's output from its first listed frame, so where minimp3 skips frames before the analyzer's first (`reservoir-across-gap`), the two outputs are shifted and two such files pass only because their frames repeat; the frame offsets of the analyzer's decoded frames (`tests/Encspect.PcmDump` manifest) let the script align both by offset.
 18. **A README for every fixture folder:** Done (#449). `make_fixture_readmes.py` writes an index README for `tests/fixtures` and a README in each folder that holds fixtures (its files, their formats and origins, the manifests' descriptions), and CI checks them; a new fixture needs a description ([development.md](development.md#fixture-readmes)).
+19. **Speex coding graphs:** Planned. Decided by the lead on 2026-12-01: the balance and energy ratio over time, the line spectral pair indexes, and the pitch and innovation gains with the gain corrections, the rows the plan lost when it was shortened (#434) ([coding-graphs.md](design/coding-graphs.md#speex)).
 
 ### After 0.5
 

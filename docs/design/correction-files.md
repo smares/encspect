@@ -1,6 +1,6 @@
 # Correction files
 
-Status: draft for the lead, 2026-11-18. Milestone 0.4, item 3 of the [plan](../plan.md#04-free-decoders-and-routes-complete), "The correction file": the `.wvc` of a WavPack hybrid `.wv` and the `.ofc` of an OptimFROG DualStream `.ofs`, found beside the input by the host, checked against their main file, and reported in the same words for both formats. Claims about the code were checked at d7781f99f (main) and, for WavPack 1 to 3, on the branches `feat/wavpack-legacy-parser` and `feat/wavpack-legacy-decoder`; libwavpack is 5.6.0 as `wavpack_tool.py` pins it. The decisions are collected under [Decisions for the lead](#decisions-for-the-lead).
+Status: approved by the project lead on 2026-11-19 (#341), built in 0.4 (#348, #361, #368). Milestone 0.4, item 3 of the [plan](../plan.md#04-free-decoders-and-routes-complete), "The correction file": the `.wvc` of a WavPack hybrid `.wv` and the `.ofc` of an OptimFROG DualStream `.ofs`, found beside the input by the host, checked against their main file, and reported in the same words for both formats. Claims about the code were checked at d7781f99f (main) and, for WavPack 1 to 3, on the branches `feat/wavpack-legacy-parser` and `feat/wavpack-legacy-decoder`; libwavpack is 5.6.0 as `wavpack_tool.py` pins it. The decisions are collected under [Decisions for the lead](#decisions-for-the-lead).
 
 ## Scope
 
