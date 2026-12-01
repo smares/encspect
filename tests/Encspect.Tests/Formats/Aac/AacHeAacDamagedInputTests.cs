@@ -34,6 +34,16 @@ public class AacHeAacDamagedInputTests
         Assert.Equal(DecodeStatus.Decoded, report.Streams.Single().Verification!.Decoding);
     }
 
+    // The fuzzer's input of seed 256416132, iteration 147055, cut down: a 960-sample frame has 30 QMF slots, and the last border of a parametric stereo envelope (bs_ps_border_position + 1, 5 bits)
+    // was 32. The border indexed the mixing past the 30 slots (an IndexOutOfRangeException); it is held to the frame's end as the borders before it are.
+    [Fact]
+    public void AParametricStereoBorderPastTheLastSlotIsHeldToTheFrame()
+    {
+        Report report = Decode("aac-ps-border-past-the-last-slot.bin");
+
+        Assert.DoesNotContain(report.Findings, f => f.Code is "parse.failed" or "decode.failed");
+    }
+
     // Bits flipped in the parametric stereo extension's IPD and OPD, its size and its coded values: whatever they come to, the stream is analyzed and decoded without an unhandled exception.
     [Fact]
     public void DamagedPhaseDifferencesNeverFailTheAnalysisOrTheDecoder()
