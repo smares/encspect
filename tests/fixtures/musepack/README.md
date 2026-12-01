@@ -125,13 +125,13 @@ Back to the [index of the folders](../README.md).
 
 ## Derived from other files (3)
 
-- [`derived-mppsv5-left-right-vbr-as-sv6.mpc`](derived-mppsv5-left-right-vbr-as-sv6.mpc): Musepack; derived from `external-mppsv5-left-right-vbr.mpc`. Not an encoder's output: no SV6 encoder was found. The SV5 encoder's stream relabeled as version 6, its frame count lowered and 11 bits written after the new last frame..
+- [`derived-mppsv5-left-right-vbr-as-sv6.mpc`](derived-mppsv5-left-right-vbr-as-sv6.mpc): Musepack; derived from `external-mppsv5-left-right-vbr.mpc`. Not an encoder's output: no SV6 encoder was found. The SV5 encoder's stream relabeled as version 6, its frame count lowered and 11 bits written after the new last frame.
   - No description yet.
   - Alongside: [manifest](derived-mppsv5-left-right-vbr-as-sv6.expected.json), [report](derived-mppsv5-left-right-vbr-as-sv6.report.json), [decode golden](derived-mppsv5-left-right-vbr-as-sv6.decode.json).
-- [`derived-mppsv5-vbr-as-sv6.mpc`](derived-mppsv5-vbr-as-sv6.mpc): Musepack; derived from `external-mppsv5-vbr.mpc`. Not an encoder's output: no SV6 encoder was found. The SV5 encoder's stream relabeled as version 6, its frame count lowered and 11 bits written after the new last frame..
+- [`derived-mppsv5-vbr-as-sv6.mpc`](derived-mppsv5-vbr-as-sv6.mpc): Musepack; derived from `external-mppsv5-vbr.mpc`. Not an encoder's output: no SV6 encoder was found. The SV5 encoder's stream relabeled as version 6, its frame count lowered and 11 bits written after the new last frame.
   - No description yet.
   - Alongside: [manifest](derived-mppsv5-vbr-as-sv6.expected.json), [report](derived-mppsv5-vbr-as-sv6.report.json), [decode golden](derived-mppsv5-vbr-as-sv6.decode.json), [measurements](derived-mppsv5-vbr-as-sv6.measure.json).
-- [`sv6-padding-word.mpc`](sv6-padding-word.mpc): Musepack; derived from `external-mppsv5-vbr.mpc`. Not an encoder's output: no SV6 encoder was found. The SV5 encoder's stream relabeled as version 6, its frame count lowered and 11 bits written after the new last frame..
+- [`sv6-padding-word.mpc`](sv6-padding-word.mpc): Musepack; derived from `external-mppsv5-vbr.mpc`. Not an encoder's output: no SV6 encoder was found. The SV5 encoder's stream relabeled as version 6, its frame count lowered and 11 bits written after the new last frame.
   - No description yet.
   - Alongside: [manifest](sv6-padding-word.expected.json), [report](sv6-padding-word.report.json), [decode golden](sv6-padding-word.decode.json).
 

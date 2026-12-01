@@ -16,118 +16,118 @@ Back to the [index of the folders](../../README.md).
 
 ## Hand-built (38)
 
-- [`built-legacy-ape-and-id3v1.wv`](built-legacy-ape-and-id3v1.wv): WavPack; hand-built.
+- [`built-legacy-ape-and-id3v1.wv`](built-legacy-ape-and-id3v1.wv): WavPack; hand-built from `external-wv340-lossless-16-stereo.wv`.
   - No description yet.
   - Alongside: [manifest](built-legacy-ape-and-id3v1.expected.json), [report](built-legacy-ape-and-id3v1.report.json), [decode golden](built-legacy-ape-and-id3v1.decode.json).
-- [`built-legacy-bit-flipped.wv`](built-legacy-bit-flipped.wv): WavPack; hand-built.
+- [`built-legacy-bit-flipped.wv`](built-legacy-bit-flipped.wv): WavPack; hand-built from `external-wv340-lossless-16-stereo.wv`.
   - No description yet.
   - Alongside: [manifest](built-legacy-bit-flipped.expected.json), [report](built-legacy-bit-flipped.report.json), [decode golden](built-legacy-bit-flipped.decode.json).
-- [`built-legacy-bitstream-cut.wv`](built-legacy-bitstream-cut.wv): WavPack; hand-built.
+- [`built-legacy-bitstream-cut.wv`](built-legacy-bitstream-cut.wv): WavPack; hand-built from `external-wv340-lossless-16-stereo.wv`.
   - No description yet.
   - Alongside: [manifest](built-legacy-bitstream-cut.expected.json), [report](built-legacy-bitstream-cut.report.json), [decode golden](built-legacy-bitstream-cut.decode.json).
-- [`built-legacy-channels-mismatch.wv`](built-legacy-channels-mismatch.wv): WavPack; hand-built.
+- [`built-legacy-channels-mismatch.wv`](built-legacy-channels-mismatch.wv): WavPack; hand-built from `external-wv340-lossless-16-stereo.wv`.
   - No description yet.
   - Alongside: [manifest](built-legacy-channels-mismatch.expected.json), [report](built-legacy-channels-mismatch.report.json), [decode golden](built-legacy-channels-mismatch.decode.json).
-- [`built-legacy-crc-changed.wv`](built-legacy-crc-changed.wv): WavPack; hand-built.
+- [`built-legacy-crc-changed.wv`](built-legacy-crc-changed.wv): WavPack; hand-built from `external-wv340-lossless-16-stereo.wv`.
   - No description yet.
   - Alongside: [manifest](built-legacy-crc-changed.expected.json), [report](built-legacy-crc-changed.report.json), [decode golden](built-legacy-crc-changed.decode.json).
-- [`built-legacy-flags-bits-cross-channel.wv`](built-legacy-flags-bits-cross-channel.wv): WavPack; hand-built.
+- [`built-legacy-flags-bits-cross-channel.wv`](built-legacy-flags-bits-cross-channel.wv): WavPack; hand-built from `external-wv340-hybrid-320.wv`.
   - No description yet.
   - Alongside: [manifest](built-legacy-flags-bits-cross-channel.expected.json), [report](built-legacy-flags-bits-cross-channel.report.json), [decode golden](built-legacy-flags-bits-cross-channel.decode.json).
-- [`built-legacy-flags-hybrid-fast.wv`](built-legacy-flags-hybrid-fast.wv): WavPack; hand-built.
+- [`built-legacy-flags-hybrid-fast.wv`](built-legacy-flags-hybrid-fast.wv): WavPack; hand-built from `external-wv340-hybrid-320.wv`.
   - No description yet.
   - Alongside: [manifest](built-legacy-flags-hybrid-fast.expected.json), [report](built-legacy-flags-hybrid-fast.report.json), [decode golden](built-legacy-flags-hybrid-fast.decode.json).
-- [`built-legacy-flags-not-stored.wv`](built-legacy-flags-not-stored.wv): WavPack; hand-built.
+- [`built-legacy-flags-not-stored.wv`](built-legacy-flags-not-stored.wv): WavPack; hand-built from `external-wv340-lossless-16-stereo.wv`.
   - No description yet.
   - Alongside: [manifest](built-legacy-flags-not-stored.expected.json), [report](built-legacy-flags-not-stored.report.json), [decode golden](built-legacy-flags-not-stored.decode.json).
-- [`built-legacy-header-cut-v1.wv`](built-legacy-header-cut-v1.wv): WavPack; hand-built.
+- [`built-legacy-header-cut-v1.wv`](built-legacy-header-cut-v1.wv): WavPack; hand-built from `external-wv100-stereo-16.wv`.
   - No description yet.
   - Alongside: [manifest](built-legacy-header-cut-v1.expected.json), [report](built-legacy-header-cut-v1.report.json), [decode golden](built-legacy-header-cut-v1.decode.json).
-- [`built-legacy-header-cut-v2.wv`](built-legacy-header-cut-v2.wv): WavPack; hand-built.
+- [`built-legacy-header-cut-v2.wv`](built-legacy-header-cut-v2.wv): WavPack; hand-built from `external-wv200-stereo-16.wv`.
   - No description yet.
   - Alongside: [manifest](built-legacy-header-cut-v2.expected.json), [report](built-legacy-header-cut-v2.report.json), [decode golden](built-legacy-header-cut-v2.decode.json).
-- [`built-legacy-header-cut-v3.wv`](built-legacy-header-cut-v3.wv): WavPack; hand-built.
+- [`built-legacy-header-cut-v3.wv`](built-legacy-header-cut-v3.wv): WavPack; hand-built from `external-wv340-lossless-16-stereo.wv`.
   - No description yet.
   - Alongside: [manifest](built-legacy-header-cut-v3.expected.json), [report](built-legacy-header-cut-v3.report.json), [decode golden](built-legacy-header-cut-v3.decode.json).
-- [`built-legacy-header-only-v3.wv`](built-legacy-header-only-v3.wv): WavPack; hand-built.
+- [`built-legacy-header-only-v3.wv`](built-legacy-header-only-v3.wv): WavPack; hand-built from `external-wv340-lossless-16-stereo.wv`.
   - No description yet.
   - Alongside: [manifest](built-legacy-header-only-v3.expected.json), [report](built-legacy-header-only-v3.report.json), [decode golden](built-legacy-header-only-v3.decode.json).
-- [`built-legacy-header-size-0.wv`](built-legacy-header-size-0.wv): WavPack; hand-built.
+- [`built-legacy-header-size-0.wv`](built-legacy-header-size-0.wv): WavPack; hand-built from `external-wv340-lossless-16-stereo.wv`.
   - No description yet.
   - Alongside: [manifest](built-legacy-header-size-0.expected.json), [report](built-legacy-header-size-0.report.json), [decode golden](built-legacy-header-size-0.decode.json).
-- [`built-legacy-id3v2-leading.wv`](built-legacy-id3v2-leading.wv): WavPack; hand-built.
+- [`built-legacy-id3v2-leading.wv`](built-legacy-id3v2-leading.wv): WavPack; hand-built from `external-wv340-lossless-16-stereo.wv`.
   - No description yet.
   - Alongside: [manifest](built-legacy-id3v2-leading.expected.json), [report](built-legacy-id3v2-leading.report.json), [decode golden](built-legacy-id3v2-leading.decode.json).
-- [`built-legacy-lossywav-fact-unrecognized.wv`](built-legacy-lossywav-fact-unrecognized.wv): WavPack; hand-built.
+- [`built-legacy-lossywav-fact-unrecognized.wv`](built-legacy-lossywav-fact-unrecognized.wv): WavPack; hand-built from `external-wv340-lossywav.wv`.
   - No description yet.
   - Alongside: [manifest](built-legacy-lossywav-fact-unrecognized.expected.json), [report](built-legacy-lossywav-fact-unrecognized.report.json), [decode golden](built-legacy-lossywav-fact-unrecognized.decode.json).
-- [`built-legacy-marker-without-chunks.wv`](built-legacy-marker-without-chunks.wv): WavPack; hand-built.
+- [`built-legacy-marker-without-chunks.wv`](built-legacy-marker-without-chunks.wv): WavPack; hand-built from `external-wv340-lossless-16-stereo.wv`.
   - No description yet.
   - Alongside: [manifest](built-legacy-marker-without-chunks.expected.json), [report](built-legacy-marker-without-chunks.report.json), [decode golden](built-legacy-marker-without-chunks.decode.json).
-- [`built-legacy-pair-bit-flipped.wv`](built-legacy-pair-bit-flipped.wv): WavPack; hand-built.
+- [`built-legacy-pair-bit-flipped.wv`](built-legacy-pair-bit-flipped.wv): WavPack; hand-built from `external-wv397-hybrid-320-correction.wv`.
   - No description yet.
   - Alongside: [manifest](built-legacy-pair-bit-flipped.expected.json), [report](built-legacy-pair-bit-flipped.report.json), [decode golden](built-legacy-pair-bit-flipped.decode.json).
-- [`built-legacy-pair-cut.wv`](built-legacy-pair-cut.wv): WavPack; hand-built.
+- [`built-legacy-pair-cut.wv`](built-legacy-pair-cut.wv): WavPack; hand-built from `external-wv397-hybrid-320-correction.wv`.
   - No description yet.
   - Alongside: [manifest](built-legacy-pair-cut.expected.json), [report](built-legacy-pair-cut.report.json), [decode golden](built-legacy-pair-cut.decode.json).
-- [`built-legacy-pair-empty.wv`](built-legacy-pair-empty.wv): WavPack; hand-built.
+- [`built-legacy-pair-empty.wv`](built-legacy-pair-empty.wv): WavPack; hand-built from `external-wv397-hybrid-320-correction.wv`.
   - No description yet.
   - Alongside: [manifest](built-legacy-pair-empty.expected.json), [report](built-legacy-pair-empty.report.json), [decode golden](built-legacy-pair-empty.decode.json).
-- [`built-legacy-pair-other-stream.wv`](built-legacy-pair-other-stream.wv): WavPack; hand-built.
+- [`built-legacy-pair-other-stream.wv`](built-legacy-pair-other-stream.wv): WavPack; hand-built from `external-wv397-hybrid-320-correction.wv`.
   - No description yet.
   - Alongside: [manifest](built-legacy-pair-other-stream.expected.json), [report](built-legacy-pair-other-stream.report.json), [decode golden](built-legacy-pair-other-stream.decode.json).
-- [`built-legacy-pair-trailing-bytes.wv`](built-legacy-pair-trailing-bytes.wv): WavPack; hand-built.
+- [`built-legacy-pair-trailing-bytes.wv`](built-legacy-pair-trailing-bytes.wv): WavPack; hand-built from `external-wv397-hybrid-320-correction.wv`.
   - No description yet.
   - Alongside: [manifest](built-legacy-pair-trailing-bytes.expected.json), [report](built-legacy-pair-trailing-bytes.report.json), [decode golden](built-legacy-pair-trailing-bytes.decode.json).
-- [`built-legacy-raw-extra-bytes-4.wv`](built-legacy-raw-extra-bytes-4.wv): WavPack; hand-built.
+- [`built-legacy-raw-extra-bytes-4.wv`](built-legacy-raw-extra-bytes-4.wv): WavPack; hand-built from `external-wv340-raw-stereo.wv`.
   - No description yet.
   - Alongside: [manifest](built-legacy-raw-extra-bytes-4.expected.json), [report](built-legacy-raw-extra-bytes-4.report.json), [decode golden](built-legacy-raw-extra-bytes-4.decode.json).
-- [`built-legacy-raw-version-1.wv`](built-legacy-raw-version-1.wv): WavPack; hand-built.
+- [`built-legacy-raw-version-1.wv`](built-legacy-raw-version-1.wv): WavPack; hand-built from `external-wv340-raw-stereo.wv`.
   - No description yet.
   - Alongside: [manifest](built-legacy-raw-version-1.expected.json), [report](built-legacy-raw-version-1.report.json), [decode golden](built-legacy-raw-version-1.decode.json).
-- [`built-legacy-total-samples-more.wv`](built-legacy-total-samples-more.wv): WavPack; hand-built.
+- [`built-legacy-total-samples-more.wv`](built-legacy-total-samples-more.wv): WavPack; hand-built from `external-wv340-lossless-16-stereo.wv`.
   - No description yet.
   - Alongside: [manifest](built-legacy-total-samples-more.expected.json), [report](built-legacy-total-samples-more.report.json), [decode golden](built-legacy-total-samples-more.decode.json).
-- [`built-legacy-total-samples-zero.wv`](built-legacy-total-samples-zero.wv): WavPack; hand-built.
+- [`built-legacy-total-samples-zero.wv`](built-legacy-total-samples-zero.wv): WavPack; hand-built from `external-wv340-lossless-16-stereo.wv`.
   - No description yet.
   - Alongside: [manifest](built-legacy-total-samples-zero.expected.json), [report](built-legacy-total-samples-zero.report.json), [decode golden](built-legacy-total-samples-zero.decode.json).
-- [`built-legacy-trailer-and-tags.wv`](built-legacy-trailer-and-tags.wv): WavPack; hand-built.
+- [`built-legacy-trailer-and-tags.wv`](built-legacy-trailer-and-tags.wv): WavPack; hand-built from `external-wv340-chunks.wv`.
   - No description yet.
   - Alongside: [manifest](built-legacy-trailer-and-tags.expected.json), [report](built-legacy-trailer-and-tags.report.json), [decode golden](built-legacy-trailer-and-tags.decode.json).
-- [`built-legacy-trailer-many-chunks.wv`](built-legacy-trailer-many-chunks.wv): WavPack; hand-built.
+- [`built-legacy-trailer-many-chunks.wv`](built-legacy-trailer-many-chunks.wv): WavPack; hand-built from `external-wv340-lossless-16-stereo.wv`.
   - No description yet.
   - Alongside: [manifest](built-legacy-trailer-many-chunks.expected.json), [report](built-legacy-trailer-many-chunks.report.json), [decode golden](built-legacy-trailer-many-chunks.decode.json).
-- [`built-legacy-trailer-odd-chunk.wv`](built-legacy-trailer-odd-chunk.wv): WavPack; hand-built.
+- [`built-legacy-trailer-odd-chunk.wv`](built-legacy-trailer-odd-chunk.wv): WavPack; hand-built from `external-wv340-lossless-16-stereo.wv`.
   - No description yet.
   - Alongside: [manifest](built-legacy-trailer-odd-chunk.expected.json), [report](built-legacy-trailer-odd-chunk.report.json), [decode golden](built-legacy-trailer-odd-chunk.decode.json).
-- [`built-legacy-version-0.wv`](built-legacy-version-0.wv): WavPack; hand-built.
+- [`built-legacy-version-0.wv`](built-legacy-version-0.wv): WavPack; hand-built from `external-wv340-lossless-16-stereo.wv`.
   - No description yet.
   - Alongside: [manifest](built-legacy-version-0.expected.json), [report](built-legacy-version-0.report.json), [decode golden](built-legacy-version-0.decode.json).
-- [`built-legacy-version-4.wv`](built-legacy-version-4.wv): WavPack; hand-built.
+- [`built-legacy-version-4.wv`](built-legacy-version-4.wv): WavPack; hand-built from `external-wv340-lossless-16-stereo.wv`.
   - No description yet.
   - Alongside: [manifest](built-legacy-version-4.expected.json), [report](built-legacy-version-4.report.json), [decode golden](built-legacy-version-4.decode.json).
-- [`built-legacy-wav-3-channels.wv`](built-legacy-wav-3-channels.wv): WavPack; hand-built.
+- [`built-legacy-wav-3-channels.wv`](built-legacy-wav-3-channels.wv): WavPack; hand-built from `external-wv340-lossless-16-stereo.wv`.
   - No description yet.
   - Alongside: [manifest](built-legacy-wav-3-channels.expected.json), [report](built-legacy-wav-3-channels.report.json), [decode golden](built-legacy-wav-3-channels.decode.json).
-- [`built-legacy-wav-8-bit.wv`](built-legacy-wav-8-bit.wv): WavPack; hand-built.
+- [`built-legacy-wav-8-bit.wv`](built-legacy-wav-8-bit.wv): WavPack; hand-built from `external-wv340-lossless-16-stereo.wv`.
   - No description yet.
   - Alongside: [manifest](built-legacy-wav-8-bit.expected.json), [report](built-legacy-wav-8-bit.report.json), [decode golden](built-legacy-wav-8-bit.decode.json).
-- [`built-legacy-wav-block-align.wv`](built-legacy-wav-block-align.wv): WavPack; hand-built.
+- [`built-legacy-wav-block-align.wv`](built-legacy-wav-block-align.wv): WavPack; hand-built from `external-wv340-lossless-16-stereo.wv`.
   - No description yet.
   - Alongside: [manifest](built-legacy-wav-block-align.expected.json), [report](built-legacy-wav-block-align.report.json), [decode golden](built-legacy-wav-block-align.decode.json).
-- [`built-legacy-wav-chunks-many.wv`](built-legacy-wav-chunks-many.wv): WavPack; hand-built.
+- [`built-legacy-wav-chunks-many.wv`](built-legacy-wav-chunks-many.wv): WavPack; hand-built from `external-wv340-lossless-16-stereo.wv`.
   - No description yet.
   - Alongside: [manifest](built-legacy-wav-chunks-many.expected.json), [report](built-legacy-wav-chunks-many.report.json), [decode golden](built-legacy-wav-chunks-many.decode.json).
-- [`built-legacy-wav-format-short.wv`](built-legacy-wav-format-short.wv): WavPack; hand-built.
+- [`built-legacy-wav-format-short.wv`](built-legacy-wav-format-short.wv): WavPack; hand-built from `external-wv340-lossless-16-stereo.wv`.
   - No description yet.
   - Alongside: [manifest](built-legacy-wav-format-short.expected.json), [report](built-legacy-wav-format-short.report.json), [decode golden](built-legacy-wav-format-short.decode.json).
-- [`built-legacy-wav-format-tag-float.wv`](built-legacy-wav-format-tag-float.wv): WavPack; hand-built.
+- [`built-legacy-wav-format-tag-float.wv`](built-legacy-wav-format-tag-float.wv): WavPack; hand-built from `external-wv340-lossless-16-stereo.wv`.
   - No description yet.
   - Alongside: [manifest](built-legacy-wav-format-tag-float.expected.json), [report](built-legacy-wav-format-tag-float.report.json), [decode golden](built-legacy-wav-format-tag-float.decode.json).
-- [`built-legacy-wav-no-format.wv`](built-legacy-wav-no-format.wv): WavPack; hand-built.
+- [`built-legacy-wav-no-format.wv`](built-legacy-wav-no-format.wv): WavPack; hand-built from `external-wv340-lossless-16-stereo.wv`.
   - No description yet.
   - Alongside: [manifest](built-legacy-wav-no-format.expected.json), [report](built-legacy-wav-no-format.report.json), [decode golden](built-legacy-wav-no-format.decode.json).
-- [`built-legacy-wav-sample-rate-0.wv`](built-legacy-wav-sample-rate-0.wv): WavPack; hand-built.
+- [`built-legacy-wav-sample-rate-0.wv`](built-legacy-wav-sample-rate-0.wv): WavPack; hand-built from `external-wv340-lossless-16-stereo.wv`.
   - No description yet.
   - Alongside: [manifest](built-legacy-wav-sample-rate-0.expected.json), [report](built-legacy-wav-sample-rate-0.report.json), [decode golden](built-legacy-wav-sample-rate-0.decode.json).
 

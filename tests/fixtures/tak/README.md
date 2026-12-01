@@ -14,43 +14,43 @@ Back to the [index of the folders](../README.md).
 
 ## Hand-built (13)
 
-- [`built-crc-encoder-info.tak`](built-crc-encoder-info.tak): TAK; hand-built.
+- [`built-crc-encoder-info.tak`](built-crc-encoder-info.tak): TAK; hand-built from `external-preset-p2.tak` by `scripts/fixtures/make_tak_fixtures.py`: the CRC-24 of the encoder info changed.
   - No description yet.
   - Alongside: [manifest](built-crc-encoder-info.expected.json), [report](built-crc-encoder-info.report.json), [decode golden](built-crc-encoder-info.decode.json), [provenance](built-crc-encoder-info.tak.provenance.json).
-- [`built-crc-last-frame-info.tak`](built-crc-last-frame-info.tak): TAK; hand-built.
+- [`built-crc-last-frame-info.tak`](built-crc-last-frame-info.tak): TAK; hand-built from `external-preset-p2.tak` by `scripts/fixtures/make_tak_fixtures.py`: the CRC-24 of the last frame info changed, so there is no declared end.
   - No description yet.
   - Alongside: [manifest](built-crc-last-frame-info.expected.json), [report](built-crc-last-frame-info.report.json), [decode golden](built-crc-last-frame-info.decode.json), [provenance](built-crc-last-frame-info.tak.provenance.json).
-- [`built-crc-stream-info.tak`](built-crc-stream-info.tak): TAK; hand-built.
+- [`built-crc-stream-info.tak`](built-crc-stream-info.tak): TAK; hand-built from `external-preset-p2.tak` by `scripts/fixtures/make_tak_fixtures.py`: the CRC-24 of the stream info changed.
   - No description yet.
   - Alongside: [manifest](built-crc-stream-info.expected.json), [report](built-crc-stream-info.report.json), [decode golden](built-crc-stream-info.decode.json), [provenance](built-crc-stream-info.tak.provenance.json).
-- [`built-cut-audio.tak`](built-cut-audio.tak): TAK; hand-built.
+- [`built-cut-audio.tak`](built-cut-audio.tak): TAK; hand-built from `external-preset-p2.tak` by `scripts/fixtures/make_tak_fixtures.py`: the last 1000 bytes of the audio are missing.
   - No description yet.
   - Alongside: [manifest](built-cut-audio.expected.json), [report](built-cut-audio.report.json), [decode golden](built-cut-audio.decode.json), [provenance](built-cut-audio.tak.provenance.json).
-- [`built-cut-metadata.tak`](built-cut-metadata.tak): TAK; hand-built.
+- [`built-cut-metadata.tak`](built-cut-metadata.tak): TAK; hand-built from `external-preset-p2.tak` by `scripts/fixtures/make_tak_fixtures.py`: the data ends 30 bytes into the wave data object.
   - No description yet.
   - Alongside: [manifest](built-cut-metadata.expected.json), [report](built-cut-metadata.report.json), [decode golden](built-cut-metadata.decode.json), [provenance](built-cut-metadata.tak.provenance.json).
-- [`built-data-after-frames.tak`](built-data-after-frames.tak): TAK; hand-built.
+- [`built-data-after-frames.tak`](built-data-after-frames.tak): TAK; hand-built from `external-preset-p2.tak` by `scripts/fixtures/make_tak_fixtures.py`: 29 bytes after the last frame that are no tag.
   - No description yet.
   - Alongside: [manifest](built-data-after-frames.expected.json), [report](built-data-after-frames.report.json), [decode golden](built-data-after-frames.decode.json), [provenance](built-data-after-frames.tak.provenance.json).
-- [`built-end-missing.tak`](built-end-missing.tak): TAK; hand-built.
+- [`built-end-missing.tak`](built-end-missing.tak): TAK; hand-built from `external-preset-p2.tak` by `scripts/fixtures/make_tak_fixtures.py`: the End object is removed, so the first frame follows the last object.
   - No description yet.
   - Alongside: [manifest](built-end-missing.expected.json), [report](built-end-missing.report.json), [decode golden](built-end-missing.decode.json), [provenance](built-end-missing.tak.provenance.json).
-- [`built-id3v2-before.tak`](built-id3v2-before.tak): TAK; hand-built.
+- [`built-id3v2-before.tak`](built-id3v2-before.tak): TAK; hand-built from `external-preset-p2.tak` by `scripts/fixtures/make_tak_fixtures.py`: an ID3v2.3 tag before the stream ID.
   - No description yet.
   - Alongside: [manifest](built-id3v2-before.expected.json), [report](built-id3v2-before.report.json), [decode golden](built-id3v2-before.decode.json), [provenance](built-id3v2-before.tak.provenance.json).
-- [`built-no-last-frame-info.tak`](built-no-last-frame-info.tak): TAK; hand-built.
+- [`built-no-last-frame-info.tak`](built-no-last-frame-info.tak): TAK; hand-built from `external-preset-p2.tak` by `scripts/fixtures/make_tak_fixtures.py`: the last frame info is removed, so there is no declared end.
   - No description yet.
   - Alongside: [manifest](built-no-last-frame-info.expected.json), [report](built-no-last-frame-info.report.json), [decode golden](built-no-last-frame-info.decode.json), [provenance](built-no-last-frame-info.tak.provenance.json).
-- [`built-object-past-data.tak`](built-object-past-data.tak): TAK; hand-built.
+- [`built-object-past-data.tak`](built-object-past-data.tak): TAK; hand-built from `external-preset-p2.tak` by `scripts/fixtures/make_tak_fixtures.py`: the wave data object states 1,000,000 bytes.
   - No description yet.
   - Alongside: [manifest](built-object-past-data.expected.json), [report](built-object-past-data.report.json), [decode golden](built-object-past-data.decode.json), [provenance](built-object-past-data.tak.provenance.json).
-- [`built-stream-info-not-first.tak`](built-stream-info-not-first.tak): TAK; hand-built.
+- [`built-stream-info-not-first.tak`](built-stream-info-not-first.tak): TAK; hand-built from `external-preset-p2.tak` by `scripts/fixtures/make_tak_fixtures.py`: the wave data object comes before the stream info.
   - No description yet.
   - Alongside: [manifest](built-stream-info-not-first.expected.json), [report](built-stream-info-not-first.report.json), [decode golden](built-stream-info-not-first.decode.json), [provenance](built-stream-info-not-first.tak.provenance.json).
-- [`built-sync-like-object.tak`](built-sync-like-object.tak): TAK; hand-built.
+- [`built-sync-like-object.tak`](built-sync-like-object.tak): TAK; hand-built from `external-preset-p2.tak` by `scripts/fixtures/make_tak_fixtures.py`: an object with ID 127 and the reserved bit set before the End object: its bytes begin FF A0 but are no frame header.
   - No description yet.
   - Alongside: [manifest](built-sync-like-object.expected.json), [report](built-sync-like-object.report.json), [decode golden](built-sync-like-object.decode.json), [provenance](built-sync-like-object.tak.provenance.json).
-- [`built-unknown-object.tak`](built-unknown-object.tak): TAK; hand-built.
+- [`built-unknown-object.tak`](built-unknown-object.tak): TAK; hand-built from `external-preset-p2.tak` by `scripts/fixtures/make_tak_fixtures.py`: an object with ID 20 before the End object.
   - No description yet.
   - Alongside: [manifest](built-unknown-object.expected.json), [report](built-unknown-object.report.json), [decode golden](built-unknown-object.decode.json), [provenance](built-unknown-object.tak.provenance.json).
 

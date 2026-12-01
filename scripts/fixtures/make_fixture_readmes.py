@@ -250,8 +250,21 @@ def origin(stem, manifest, provenance):
         tool = clip(manifest["tool"].splitlines()[0])
     if tool is None and provenance:
         tool = provenance_text(provenance)
-    if built is not None or name.startswith("built-"):
-        return "built", "hand-built" + (": " + clip(built) if isinstance(built, str) else (" (%s)" % tool if tool else ""))
+    record = manifest.get("built") if isinstance(manifest.get("built"), dict) else None
+    if built is not None or record is not None or name.startswith("built-"):
+        text = "hand-built"
+        if record:
+            if isinstance(record.get("from"), str):
+                text += " from `%s`" % record["from"]
+            if isinstance(record.get("script"), str):
+                text += " by `%s`" % record["script"]
+            if isinstance(record.get("change"), str):
+                text += ": " + clip(record["change"])
+        elif isinstance(built, str):
+            text += ": " + clip(built)
+        elif tool:
+            text += " (%s)" % tool
+        return "built", text
     if derived is not None or name.startswith("derived-"):
         text = "derived"
         if derived and isinstance(derived.get("from"), str):
@@ -290,7 +303,7 @@ def entry_lines(stem, entry, data, folder_note):
         if f not in formats:
             formats.append(f)
     manifest = data["manifest"]
-    lines = ["- %s: %s; %s." % (name_links, ", ".join(formats), data["origin"])]
+    lines = ["- %s: %s; %s." % (name_links, ", ".join(formats), data["origin"].rstrip("."))]
     if manifest is not None:
         description = manifest.get("description")
         lines.append("  - %s" % (escape(description) if isinstance(description, str) and description.strip() else "No description yet."))
@@ -443,7 +456,7 @@ def main():
         if args.base:
             before = base_list(args.base, path)
             if before is not None:
-                problems += ["%s was added to %s: the list only shrinks." % (f, path.name) for f in sorted(set(listed) - set(before))]
+                problems += ["%s was added to %s, which only shrinks: remove the entry and write the description (or the manifest) instead of listing it." % (f, path.name) for f in sorted(set(listed) - set(before))]
 
     existing = {FIXTURES / n for n in paths if n.rsplit("/", 1)[-1] == "README.md"}
     if args.check:
@@ -456,7 +469,8 @@ def main():
             print("\n".join(problems[:50]))
             if len(problems) > 50:
                 print("... and %d more" % (len(problems) - 50))
-            print("Run: python3 %s" % THIS_SCRIPT)
+            if any("is not what" in p or "should not exist" in p for p in problems):
+                print("Run: python3 %s" % THIS_SCRIPT)
             return 1
         print("%d READMEs are current; %d fixtures have no description yet and %d no manifest (all on the lists)." % (len(outputs), len(missing), len(unmanifested)))
         return 0

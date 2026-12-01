@@ -185,15 +185,16 @@ The details of the plan's items after 0.5 that are not formats and have no desig
 - **File-type icons in the file list,** from the system: the Windows shell's, macOS's workspace icons and the freedesktop icon theme on Linux.
 - **The Windows 11 look:** the Mica or acrylic window backdrop (Avalonia's transparency levels) and controls styled like WinUI's, and macOS's vibrancy where the platform offers it. Whether a managed theme library may be used for the controls is the lead's decision when the item starts.
 
-### Encoders that write mixed blocks
+### Open-source MPEG encoders, among them the first that write mixed blocks
 
-- **What:** encodes from MPEG audio encoders that write Layer III mixed blocks (ISO/IEC 11172-3 2.4.2.7, `mixed_block_flag`), which no encoder Encspect has run writes; its mixed-block fixtures are hand-built today.
+- **What:** encodes from open-source MPEG audio encoders, among them the first that write Layer III mixed blocks (ISO/IEC 11172-3 2.4.2.7, `mixed_block_flag`), which no encoder Encspect has run writes; its mixed-block fixtures are hand-built today.
 - **Encoders:**
-  - Uzura3 0.4a and Uzura1 (2002, Rarewares): open-source Fortran MP3 and MP1 encoders that build on Linux with gfortran; reported to write mixed blocks, which their encodes confirm or not when the item starts.
+  - Uzura3 0.4a (2002, Rarewares): an open-source Fortran MP3 encoder that builds on Linux with gfortran; reported to write mixed blocks, which its encodes confirm or not when the item starts.
+  - Uzura1 (2002, Rarewares), an open-source Fortran Layer I encoder: a further encoder, not for mixed blocks.
   - OxideAV's MP3 encoder (github.com/OxideAV/oxideav-mp3, Rust, MIT): its README says the start and stop granules around short blocks carry the mixed-block flag and that a forced-mixed mode exists at every rate, and that decoders differ on mixed blocks at the MPEG-2 and 2.5 rates. It has encoder examples, no command-line tool.
-  - mp2enc 0.10 (Rarewares), an open-source MP2 encoder.
+  - mp2enc 0.10 (Rarewares), an open-source Layer II encoder: a further encoder, not for mixed blocks.
 - **Checks:** the encodes cross-checked against FFmpeg, mpg123, libmad and minimp3 as the other encoders' are, with the differences explained; the encoders named where their traits allow it.
-- **Fixtures:** their licenses allow committing the output.
+- **Fixtures:** their licenses and whether their output may be committed are checked when the item starts.
 
 ### A shorter development page
 
