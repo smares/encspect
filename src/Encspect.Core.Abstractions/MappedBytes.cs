@@ -158,10 +158,10 @@ public sealed class MappedBytes
     // not carried by Slice.
     public bool? IsSyncSample { get; init; }
 
-    // For a packet a container hands to a codec parser: the roll distance the container gives its sample, the number of samples (packets) a decoder must decode before it to have the
-    // state it needs, as a negative number (an MP4 sample's roll_distance in the audio pre-roll group `prol`, ISO/IEC 14496-12 10.3; 0 for a sample of a track that has such a group and
-    // lies in none of it). Null where the container says nothing: a track with no such group states no roll distances. A codec whose units carry pre-roll units of their own (USAC's
-    // AudioPreRoll) compares the two and reports a sample whose distance is not the number of its pre-roll units. Like IsCut it describes a packet and is not carried by Slice.
+    // For a packet a container hands to a codec parser: the roll distance the container gives its sample, the number of samples a decoder decodes beside it to have the state it needs
+    // (an MP4 sample's roll_distance in the audio pre-roll group `prol`, ISO/IEC 14496-12 10.3; 0 for a sample of a track that has such a group and lies in none of its runs). Null where
+    // the container says nothing: a track with no such group states no roll distances. A codec whose units say themselves whether they stand alone (USAC's usacIndependencyFlag) compares
+    // the two and reports a sample in the group whose unit does not, or the other way round. Like IsCut it describes a packet and is not carried by Slice.
     public int? RollDistance { get; init; }
 
     // For a packet a container hands to a codec parser: a byte of the packet lies on an Ogg page whose CRC fails, or inside a Matroska element whose CRC-32 fails (a

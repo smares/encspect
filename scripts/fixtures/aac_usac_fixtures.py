@@ -17,7 +17,7 @@ import tempfile
 from pathlib import Path
 
 from aac_block_fixtures import mp4_only, stream
-from mp4_boxes import Bits, Track, fullbox, movie, rate_index, u32
+from mp4_boxes import Bits, Track, fullbox, movie, rate_index, sgpd_roll, u32
 
 RATE = 44100
 ASC_PATH = "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig"
@@ -285,22 +285,22 @@ def gap_fixtures():
 
 
 def roll_fixtures():
-    """Units of which the first carries one pre-roll access unit and the third two, with the audio pre-roll group of the sample table (ISO/IEC 14496-12 10.3: sgpd and sbgp of type prol, the
-    roll distances -1 and -2): the samples in the groups that say so, one in the group of the wrong distance, and one in no group."""
+    """Units of which the first and the third are independent and carry pre-roll access units, and the others are dependent, with the audio pre-roll group of the sample table (ISO/IEC 14496-12
+    10.3: sgpd and sbgp of type prol, one description of the roll distance 1, as ISO/IEC 23003-3's conformance streams have it for their independent units): the group holds the independent
+    units, a dependent one, or misses one."""
     inner = config([("EXT", 3), ("SCE", False)], asc=False)
     silent = bytes([0x80]) + bytes(8)
-    units = [preroll_unit(inner, [(None, silent)]), bits_unit([(1, 1), (0, 1)], PLAIN_ZEROS), preroll_unit(inner, [(None, silent), (None, silent)]), bits_unit([(1, 1), (0, 1)], PLAIN_ZEROS)]
+    units = [preroll_unit(inner, [(None, silent)]), bits_unit([(0, 1), (0, 1)], PLAIN_ZEROS), preroll_unit(inner, [(None, silent), (None, silent)]), bits_unit([(0, 1), (0, 1)], PLAIN_ZEROS)]
     cfg = config([("EXT", 3), ("SCE", False)])
     out = []
-    for name, description, third, findings in [
-        ("usac-roll-distance", "xHE-AAC whose first and third access units carry 1 and 2 pre-roll access units and are in the audio pre-roll groups of the roll distances -1 and -2, the others in none.", 2, []),
-        ("usac-roll-distance-differs", "xHE-AAC whose third access unit carries 2 pre-roll access units and is in the audio pre-roll group of the roll distance -1.", 1,
-         [("aac.usac-roll-distance-differs", "is in the audio pre-roll group of roll distance -1")]),
-        ("usac-roll-distance-missing", "xHE-AAC whose third access unit carries 2 pre-roll access units and is in no audio pre-roll group, where the first is in one.", 0,
-         [("aac.usac-roll-distance-differs", "is in no audio pre-roll group of its track")]),
+    for name, description, runs, findings in [
+        ("usac-prol-group", "xHE-AAC whose audio pre-roll group (roll distance 1) holds the first and third access units, which are the independent ones.", [(1, 1), (1, 0), (1, 1), (1, 0)], []),
+        ("usac-prol-group-differs", "xHE-AAC whose audio pre-roll group holds the second access unit, which is dependent, as well as the independent ones.", [(1, 1), (1, 1), (1, 1), (1, 0)],
+         [("aac.usac-preroll-group-differs", "is dependent (usacIndependencyFlag 0) and its sample is in the audio pre-roll group of roll distance 1")]),
+        ("usac-prol-group-missing", "xHE-AAC whose audio pre-roll group misses the third access unit, which is independent.", [(1, 1), (1, 0), (1, 0), (1, 0)],
+         [("aac.usac-preroll-group-differs", "is independent (usacIndependencyFlag 1) and its sample is in no audio pre-roll group of its track")]),
     ]:
-        sgpd = fullbox("sgpd", 1, 0, b"prol" + u32(2) + u32(2) + struct.pack(">hh", -1, -2))
-        runs = [(1, 1), (1, 0), (1, third), (1, 0)]
+        sgpd = sgpd_roll(1, b"prol")
         sbgp = fullbox("sbgp", 0, 0, b"prol" + u32(len(runs)) + b"".join(u32(c) + u32(i) for c, i in runs))
         out.append(("mp4",) + mp4_only(name, description, cfg, RATE, 1, units, [1024] * len(units),
                                        [stream("xHE-AAC (USAC)", RATE, 1, "Mono", len(units) * 1024, vbr=True)], {}, [list(f) for f in findings], CHECK, extra=[sgpd, sbgp]))

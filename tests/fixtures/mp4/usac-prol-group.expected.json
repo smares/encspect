@@ -1,6 +1,6 @@
 {
- "description": "xHE-AAC whose third access unit carries 2 pre-roll access units and is in the audio pre-roll group of the roll distance -1.",
- "length": 760,
+ "description": "xHE-AAC whose audio pre-roll group (roll distance 1) holds the first and third access units, which are the independent ones.",
+ "length": 758,
  "format": "MP4",
  "boxes": [
   [
@@ -11,7 +11,7 @@
   [
    "moov",
    28,
-   665
+   663
   ],
   [
    "moov/mvhd",
@@ -21,7 +21,7 @@
   [
    "moov/trak",
    144,
-   549
+   547
   ],
   [
    "moov/trak/tkhd",
@@ -31,7 +31,7 @@
   [
    "moov/trak/mdia",
    244,
-   449
+   447
   ],
   [
    "moov/trak/mdia/mdhd",
@@ -46,7 +46,7 @@
   [
    "moov/trak/mdia/minf",
    329,
-   364
+   362
   ],
   [
    "moov/trak/mdia/minf/smhd",
@@ -71,7 +71,7 @@
   [
    "moov/trak/mdia/minf/stbl",
    389,
-   304
+   302
   ],
   [
    "moov/trak/mdia/minf/stbl/stsd",
@@ -111,16 +111,16 @@
   [
    "moov/trak/mdia/minf/stbl/sgpd",
    613,
-   28
+   26
   ],
   [
    "moov/trak/mdia/minf/stbl/sbgp",
-   641,
+   639,
    52
   ],
   [
    "mdat",
-   693,
+   691,
    67
   ]
  ],
@@ -139,29 +139,24 @@
  ],
  "units": [
   [
-   701,
+   699,
    21
   ],
   [
-   722,
+   720,
    3
   ],
   [
-   725,
+   723,
    32
   ],
   [
-   757,
+   755,
    3
   ]
  ],
  "fields": {},
- "findings": [
-  [
-   "aac.usac-roll-distance-differs",
-   "is in the audio pre-roll group of roll distance -1"
-  ]
- ],
+ "findings": [],
  "crosscheck": {
   "ffprobe": false,
   "mp4box": true,

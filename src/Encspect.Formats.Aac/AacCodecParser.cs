@@ -423,22 +423,21 @@ public sealed class AacCodecParser : ICodecParser
 
         public (string Text, int Index)? Signature { get; private set; }
 
-        // A sample whose roll distance the container states (MappedBytes.RollDistance) is as far from what a decoder must decode before it as the unit says: the pre-roll access units
-        // its audio pre-roll element carries, each a sample's worth (ISO/IEC 14496-12 10.3).
-        private void CheckRollDistance(MappedBytes packet, IReadOnlyList<ByteRange> ranges, int preRollUnits)
+        // A sample the container puts in an audio pre-roll group (MappedBytes.RollDistance, ISO/IEC 14496-12 10.3) is one a decoder can start at, and a unit of that kind states
+        // usacIndependencyFlag 1: the two agree, as they do in ISO/IEC 23003-3's conformance streams, where the group holds the independent units and no others.
+        private void CheckPreRollGroup(MappedBytes packet, IReadOnlyList<ByteRange> ranges, byte independent)
         {
-            if (packet.RollDistance is not { } distance || distance == -preRollUnits)
+            if (packet.RollDistance is not { } distance || (distance != 0) == (independent != 0))
             {
                 return;
             }
 
             Node unit = UnitNodeAt(packet, ranges);
             long offset = unit.Offset;
-            string stated = distance == 0 ? "is in no audio pre-roll group of its track" : $"is in the audio pre-roll group of roll distance {distance}";
-            string carried = preRollUnits == 0 ? "carries no pre-roll access units" : $"carries {Counts.Of(preRollUnits, "pre-roll access unit", "pre-roll access units")}";
-            _findings.Add(Severity.Warning, "aac.usac-roll-distance-differs", unit, n => n == 1
-                ? $"The access unit at 0x{offset:X} {carried} and its sample {stated}, where the roll distance is minus the number of pre-roll access units."
-                : $"{n} access units carry another number of pre-roll access units than their samples' roll distances state, first the one at 0x{offset:X} ({carried}; its sample {stated}).");
+            string what = independent != 0 ? "is independent (usacIndependencyFlag 1) and its sample is in no audio pre-roll group of its track" : $"is dependent (usacIndependencyFlag 0) and its sample is in the audio pre-roll group of roll distance {distance}";
+            _findings.Add(Severity.Warning, "aac.usac-preroll-group-differs", unit, n => n == 1
+                ? $"The access unit at 0x{offset:X} {what}."
+                : $"{n} access units differ from their samples' audio pre-roll groups in being independent or not, first the one at 0x{offset:X}, which {what}.");
         }
 
         // A sample the container marks as one a decoder can start at (MappedBytes.IsSyncSample) must stand alone: usacIndependencyFlag 1 (ISO/IEC 23003-3 5.5.1).
@@ -500,6 +499,7 @@ public sealed class AacCodecParser : ICodecParser
                     tag = (byte)(packet.Span[0] >> 7);
                     Independent += tag;
                     CheckSyncSample(packet, ranges, tag);
+                    CheckPreRollGroup(packet, ranges, tag);
                 }
             }
             else if (_config is not null && AacTables.IsErrorResilient(_config.ObjectType) && Blocks is null)
@@ -517,6 +517,7 @@ public sealed class AacCodecParser : ICodecParser
                         tag = (byte)(packet.Span[0] >> 7);
                         Independent += tag;
                         CheckSyncSample(packet, ranges, tag);
+                    CheckPreRollGroup(packet, ranges, tag);
                     }
                 }
 
@@ -535,10 +536,6 @@ public sealed class AacCodecParser : ICodecParser
                 }
 
                 isLost |= !result.Ok && packet.Length > 0;
-                if (result.Ok)
-                {
-                    CheckRollDistance(packet, ranges, result.PreRollUnits);
-                }
 
                 Blocks.EndUnit();
                 elements = result.Elements;

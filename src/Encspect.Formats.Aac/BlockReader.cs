@@ -1924,7 +1924,7 @@ internal readonly record struct ElementSpan(int Id, int Start, int End, int Seco
 // eight 3-bit IDs below), whether it holds SBR data and the PS extension, and the error.
 // HasSbr: the block holds an SBR payload; HasSbrEvidence: any payload (1.6.5.2 item 1), whether or not
 // it can be read (BlockReader.TallySbr).
-internal readonly record struct BlockResult(bool Ok, int End, int Elements, bool HasSbr, bool HasPs, BlockError? Error, bool HasSbrEvidence = false, bool HasSbrCrcFailure = false, int PreRollUnits = 0);
+internal readonly record struct BlockResult(bool Ok, int End, int Elements, bool HasSbr, bool HasPs, BlockError? Error, bool HasSbrEvidence = false, bool HasSbrCrcFailure = false);
 
 // Something a block breaks that stops its reading, with the node it happened in where nodes were
 // built; ToEnd says the node runs to the end of the data.

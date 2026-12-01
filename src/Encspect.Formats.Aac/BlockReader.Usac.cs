@@ -22,8 +22,6 @@ internal sealed partial class BlockReader
     private byte[]? _prerollConfig;
     private bool _prerollSwitch;
 
-    // How many pre-roll access units the unit read last carries (its own audio pre-roll element's, not those inside it).
-    private int _unitPreRollUnits;
     private int _usacPairMask = -1;
 
     // Per channel stream of the stream: the arithmetic coder's context (it crosses access units and the two cores).
@@ -90,7 +88,6 @@ internal sealed partial class BlockReader
     private BlockResult RunUsac(ref AacBits bits, Node? root)
     {
         _prerollSwitch = false;
-        _unitPreRollUnits = 0;
         if (_setup.Usac!.Elements[0] is { Kind: "EXT", ExtensionType: 3 })
         {
             AacBits scan = bits;
@@ -134,7 +131,7 @@ internal sealed partial class BlockReader
         }
 
         _usacFirstUnit = false;
-        return new BlockResult(true, bits.Original, Packed(), _hasSbr, _hasPs, null, _hasSbrEvidence, _hasSbrCrcFailure, _unitPreRollUnits);
+        return new BlockResult(true, bits.Original, Packed(), _hasSbr, _hasPs, null, _hasSbrEvidence, _hasSbrCrcFailure);
     }
 
     // UsacFrame (Table 21): the flag and the elements, ending on a byte boundary counted from anchor. An access unit inside an audio pre-roll element is read the same way, with
