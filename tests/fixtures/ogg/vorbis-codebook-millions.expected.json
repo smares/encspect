@@ -376,6 +376,8 @@
  "findings": [],
  "crosscheck": {
   "valid": true,
-  "skip": {}
+  "skip": {
+   "ffprobe": "ffmpeg 6.1.1's native Vorbis decoder refuses this codebook of 6,291,456 entries (\"Codebook has too many entries\"), which libvorbis 1.3.7 decodes with a stack of more than 48 MiB (its decoding table is built with alloca); the cross-check raises the stack)"
+  }
  }
 }

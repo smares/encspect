@@ -8,6 +8,7 @@
 
 import json
 import pathlib
+import resource
 import subprocess
 import tempfile
 
@@ -57,9 +58,18 @@ def build_pcm():
     return binary
 
 
+def raise_stack():
+    """libvorbis 1.3.7 builds a book's decoding table with alloca (8 bytes an entry in use), so a book of a few million entries overflows the default 8 MiB stack; the child
+    gets 1 GiB where the hard limit allows."""
+    soft, hard = resource.getrlimit(resource.RLIMIT_STACK)
+    wanted = 1 << 30 if hard == resource.RLIM_INFINITY else min(hard, 1 << 30)
+    if soft != resource.RLIM_INFINITY and soft < wanted:
+        resource.setrlimit(resource.RLIMIT_STACK, (wanted, hard))
+
+
 def decode_pcm(binary, path, output):
     """Decodes path with libvorbis to the file output (interleaved float32) and returns (the packets, one dict each, and the stream's channels and rate)."""
-    result = subprocess.run([str(binary), str(path), str(output)], capture_output=True, text=True)
+    result = subprocess.run([str(binary), str(path), str(output)], capture_output=True, text=True, preexec_fn=raise_stack)
     if result.returncode != 0:
         return None
     lines = [json.loads(line) for line in result.stdout.splitlines()]

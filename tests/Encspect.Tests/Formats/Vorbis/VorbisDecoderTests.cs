@@ -207,6 +207,20 @@ public class VorbisDecoderTests
         Assert.DoesNotContain(large.Streams, s => s.Verification is not null);
     }
 
+    // A codebook of 6,291,456 entries (more than the 4 Mi the analyzer once took, fewer than the 2^23 libvorbis takes in one book) in a header that pays for it by the byte is walked
+    // and decoded; two such books pass the 8 Mi the analyzer takes in a setup and are reported as the setup that states too many.
+    [Fact]
+    public void A_codebook_past_4_Mi_entries_is_decoded_and_two_of_them_past_8_Mi_are_not()
+    {
+        Report accepted = Analyzer.CreateDefault().Analyze("books.ogg", new MemoryStream(File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "ogg", "vorbis-codebook-millions.ogg"))));
+        Report refused = Analyzer.CreateDefault().Analyze("books.ogg", new MemoryStream(File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "fuzz", "vorbis-setup-codebooks-past-the-entry-bound.bin"))));
+
+        Assert.DoesNotContain(accepted.Findings, f => f.Code is "vorbis.setup-too-large" or "decode.failed" or "parse.failed");
+        Assert.NotNull(Assert.Single(accepted.Streams).Verification);
+        Assert.Single(refused.Findings, f => f.Code == "vorbis.setup-too-large");
+        Assert.DoesNotContain(refused.Streams, s => s.Verification is not null);
+    }
+
     // A packet that names more partitions than its bits can pay for is read as ended where the budget runs out, so its walk costs what its bytes allow.
     [Fact]
     public void A_packet_with_partitions_without_books_is_walked_in_time_bounded_by_its_bytes()

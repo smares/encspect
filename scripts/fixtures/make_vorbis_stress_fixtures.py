@@ -6,7 +6,9 @@ FuzzRegressionTests analyzes within 20 s each and crosscheck_vorbis_pcm.py also 
 - vorbis-two-mappings-different-muxes.bin: two mappings that mux the two channels differently, with a residue of type 2 (the decoder took the first mapping's bundles);
 - vorbis-partitions-without-books-255-channels.bin: one class word naming 65,535 partitions in 255 channels and eight passes whose book reads nothing (the walk's cost was not
   bounded by the packet's bytes);
-- vorbis-setup-states-millions-of-entries-chained.bin: 64 chained streams whose 218-byte setup headers each state a codebook of 4,194,302 entries (the tables cost 0.37 s each).
+- vorbis-setup-states-millions-of-entries-chained.bin: 64 chained streams whose 218-byte setup headers each state a codebook of 4,194,302 entries (the tables cost 0.37 s each);
+- vorbis-setup-codebooks-past-the-entry-bound.bin: a setup header of 768 KiB whose two codebooks of 6,291,456 entries each (12,582,912 in all) pass the 8 Mi entries the analyzer
+  takes in a setup, though the header is large enough to pay for them by the byte (libvorbis accepts both books, with the stack its table building needs).
 
     make_vorbis_stress_fixtures.py [--check]
 """
@@ -128,11 +130,30 @@ def millions(links=64):
     return b"".join(pages(serial, packets, [0, 0, 0, 0, 128], [1, 2, 2]) for serial in range(7, 7 + links))
 
 
+def past_the_bound():
+    first, second = 1 << 21, 1 << 22
+    lengths = [22] * first + [23] * second
+    rng = random.Random(0x6D6A)
+
+    def books(w):
+        w.put(1, 8)
+        v.codebook(w, 1, lengths, ordered=True, lookup=(1, -1.0, 1.0, 1, 0, [rng.getrandbits(1) for _ in lengths]))
+        v.codebook(w, 1, lengths, ordered=True)
+
+    setup = v.vorbis_setup(1, books=books)
+    packets = [v.vorbis_identification(1, 44100, (8, 11), (0, 0, 0)), v.vorbis_comment_header(b"test", []), setup, bytes([0]), bytes([0])]
+    segments = [len(ogg_model.lacing_of(len(p))) for p in packets]
+    header = segments[1] + segments[2]
+    cuts = [segments[0]] + [255] * (header // 255) + ([header % 255] if header % 255 else [])
+    return pages(7, packets, [0, 0, 0, 0, 128], cuts + [2])
+
+
 FILES = {
     "vorbis-residue-book-without-dimensions.bin": dimensionless,
     "vorbis-two-mappings-different-muxes.bin": muxes,
     "vorbis-partitions-without-books-255-channels.bin": partitions,
     "vorbis-setup-states-millions-of-entries-chained.bin": millions,
+    "vorbis-setup-codebooks-past-the-entry-bound.bin": past_the_bound,
 }
 
 
