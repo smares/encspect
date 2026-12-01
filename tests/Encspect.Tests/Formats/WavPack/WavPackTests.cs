@@ -65,7 +65,7 @@ public class WavPackTests
         string wavpack = Path.Combine(Fixtures.FixtureDirectory, "wavpack");
         foreach (string path in Directory.EnumerateFiles(Fixtures.FixtureDirectory, "*", SearchOption.AllDirectories))
         {
-            if (path.StartsWith(wavpack, StringComparison.Ordinal) || path.EndsWith(".json", StringComparison.Ordinal) || Path.GetFileName(path).StartsWith("wavpack-", StringComparison.Ordinal))
+            if (path.StartsWith(wavpack, StringComparison.Ordinal) || path.EndsWith(".json", StringComparison.Ordinal) || Path.GetFileName(path) == "README.md" || Path.GetFileName(path).StartsWith("wavpack-", StringComparison.Ordinal))
             {
                 continue;
             }

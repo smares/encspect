@@ -87,7 +87,7 @@ internal static class Program
 
         // Every fixture but the manifests and reports (.json), so a format added later is fuzzed without a list to extend.
         byte[][] corpus = Directory.EnumerateFiles(fixtures, "*", SearchOption.AllDirectories)
-            .Where(f => !Path.GetExtension(f).Equals(".json", StringComparison.OrdinalIgnoreCase) && new FileInfo(f).Length <= MaxCorpusFileSize)
+            .Where(f => !Path.GetExtension(f).Equals(".json", StringComparison.OrdinalIgnoreCase) && Path.GetFileName(f) != "README.md" && new FileInfo(f).Length <= MaxCorpusFileSize)
             .Order(StringComparer.Ordinal)
             .Select(File.ReadAllBytes)
             .ToArray();
