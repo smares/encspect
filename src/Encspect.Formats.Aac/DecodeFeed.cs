@@ -302,7 +302,7 @@ internal sealed class DecodeFeed
         }
     }
 
-    private IDecodeSession Start(int channels, DecodeConfig config) => _context.StartDecoding(config.Usac is null ? CodecId : UsacCodecId, new DecodeSetup
+    private IDecodeSession Start(int channels, DecodeConfig config) => _context.StartDecoding(config.ObjectType == 42 ? UsacCodecId : CodecId, new DecodeSetup
     {
         Stream = _stream,
         Channels = Math.Clamp(channels, 1, 64),

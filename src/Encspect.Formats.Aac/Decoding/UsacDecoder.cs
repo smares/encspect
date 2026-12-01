@@ -19,7 +19,7 @@ public sealed class UsacDecoder : IDecoder
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        if (context.Setup.Shared is not DecodeConfig { Usac: { } usac } config)
+        if (context.Setup.Shared is not DecodeConfig config)
         {
             throw new InvalidDataException("The parser gave no configuration to decode xHE-AAC with");
         }
@@ -27,6 +27,11 @@ public sealed class UsacDecoder : IDecoder
         if (config.Refusal is { } refusal)
         {
             throw new InvalidDataException(refusal);
+        }
+
+        if (config.Usac is not { } usac)
+        {
+            throw new InvalidDataException("The configuration of the xHE-AAC stream is not one its access units can be decoded with");
         }
 
         return new UsacFrameDecoder(context, config, usac);
