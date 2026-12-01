@@ -40,12 +40,12 @@ public class DtsTests
                 // The DTS frames in the data chunk of a WAVE file are DTS to the DTS parser, which the WAV parser hands them to; the file is WAV to the host.
                 || (path.StartsWith(wav, StringComparison.Ordinal) && Path.GetFileName(path).Contains("dts", StringComparison.Ordinal)))
             {
-                if (path.StartsWith(matroska, StringComparison.Ordinal) && !path.EndsWith(".json", StringComparison.Ordinal))
+                if (path.StartsWith(matroska, StringComparison.Ordinal) && !path.EndsWith(".json", StringComparison.Ordinal) && Path.GetFileName(path) != "README.md")
                 {
                     Assert.Equal("Matroska", Encspect.Host.Analyzer.CreateDefault().AnalyzeFile(path).Root.Value?.ToString());
                 }
 
-                if (path.StartsWith(wav, StringComparison.Ordinal) && !path.EndsWith(".json", StringComparison.Ordinal))
+                if (path.StartsWith(wav, StringComparison.Ordinal) && !path.EndsWith(".json", StringComparison.Ordinal) && Path.GetFileName(path) != "README.md")
                 {
                     Assert.Equal(Path.GetFileName(path).Contains("w64", StringComparison.Ordinal) ? "Wave64" : "WAV", Encspect.Host.Analyzer.CreateDefault().AnalyzeFile(path).Root.Value?.ToString());
                 }
