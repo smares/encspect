@@ -115,7 +115,7 @@ def conformance_run(args, base, dump_command):
         pcm.unlink()
         for leftover in dump.glob("*"):
             leftover.unlink()
-    print(f"conformance: {compared} compared, {skipped} not decoded, {failed} failed")
+    print(f"conformance: {compared} compared, {skipped} not decoded or decoded in part, {failed} failed")
     return failed
 
 
