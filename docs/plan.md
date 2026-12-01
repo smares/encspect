@@ -152,7 +152,6 @@ The most common formats without a free specification are decoded, from permissiv
 15. **An audit of every citation of copyleft source:** Done (#428, #429). Each citation names a specification, a permissive source or a tool run as a black box, or follows a clean-room description ([mp4-protection-format.md](design/mp4-protection-format.md)).
 16. **Zero bytes between MPEG frames:** Done (#448). They stay junk like any other bytes and break the chain, decided by the lead (2026-12-01) ([mpeg-audio.md](formats/mpeg-audio.md#frames-and-sync)); the descriptions of `reservoir-across-gap` (what FFmpeg, minimp3 and libmad do) and of `reservoir-iso-buffer` (LAME 3.20 to 4.0) are corrected.
 
-
 ### After 0.5
 
 The formats of [planned.md](formats/planned.md#after-05-more-formats), as later milestones in this order: formats whose audio the existing parsers and decoders already read come first; among the rest, the better documented a format is, the sooner it comes.
