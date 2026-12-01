@@ -27,6 +27,8 @@ internal static partial class Explain
     public const string UsacNoiseOffset = "noise_offset: the shift applied to the noise filling's scalefactors.";
     public const string UsacFdChannelStream = "fd_channel_stream: a channel stream of the frequency domain core: its global gain, window, scalefactors, temporal noise shaping and arithmetic-coded spectrum.";
     public const string UsacScaleFactors = "scale_factor_data: for each band of each window group but the first, the difference from the band before it, a Huffman code of the scalefactor codebook; the first band takes the global gain.";
+    public const string UsacWindowSequence = "window_sequence: 0 one long window, 1 a long start window, 2 eight short windows, 3 a long stop window (ISO/IEC 23003-3 5.3.2). A long start window that follows a start, eight short or stop-start window is read by libxaac as a stop-start window and counts as a long start window here.";
+
     public const string UsacArithReset = "arith_reset_flag: whether the arithmetic coder forgets the context of the previous frame before this spectrum; a frame that is independent resets it without the flag.";
     public const string UsacSpectralData = "ac_spectral_data: the quantized spectral values, coded in pairs by the arithmetic coder under a context of the neighboring pairs, with escape codes for large values and a sign bit for each nonzero value.";
     public const string UsacFacPresent = "fac_data_present: whether forward aliasing cancellation data follows, which bridges the transition to or from the linear prediction domain core.";

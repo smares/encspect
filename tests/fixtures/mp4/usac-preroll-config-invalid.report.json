@@ -2596,17 +2596,14 @@
       {
         "severity": "Warning",
         "code": "aac.usac-preroll-config-invalid",
-        "message": "3 access units hold an audio pre-roll element whose UsacConfig cannot be read; the first at 0x26A.",
-        "offset": 618,
-        "length": 3,
+        "message": "3 access units hold an audio pre-roll element whose UsacConfig cannot be read; the first at 0x269.",
+        "offset": 617,
+        "length": 7,
         "path": [
           0,
           2,
           3,
           0,
-          1,
-          1,
-          3,
           1
         ],
         "count": 3

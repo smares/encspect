@@ -454,6 +454,12 @@ public sealed class AacCodecParser : ICodecParser
                 Empty++;
             }
 
+            // Packets the container lost before this one (MappedBytes.FollowsGap), or a packet it cut, leave what the next unit depends on out of reach.
+            if (packet.FollowsGap)
+            {
+                Blocks?.Gap();
+            }
+
             // The container says the packet is cut by the data (MappedBytes.IsCut), and the reading says its syntax breaks.
             bool isLost = packet.IsCut && packet.Length > 0;
             int elements = -1;
@@ -464,6 +470,7 @@ public sealed class AacCodecParser : ICodecParser
                 // A packet the container cut: its bytes are no access unit's, so it is neither read nor counted in the unit figures; its declared samples are
                 // counted and lost.
                 flags |= IsCutPacket;
+                Blocks?.Gap();
                 Blocks?.Skip();
                 Blocks?.Feed?.Lost(packet, "Access Unit", null);
             }

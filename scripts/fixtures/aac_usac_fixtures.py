@@ -16,7 +16,7 @@ import tempfile
 from pathlib import Path
 
 from aac_block_fixtures import mp4_only, stream
-from mp4_boxes import Bits, fullbox, rate_index, u32
+from mp4_boxes import Bits, Track, fullbox, movie, rate_index, u32
 
 RATE = 44100
 ASC_PATH = "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig"
@@ -95,6 +95,7 @@ def unit(spec, length=None):
 
 
 SILENT_SCE = 16
+LATE_ZEROS = 11
 TW_ZEROS = 13
 SIX_ZEROS = 112
 PLAIN_ZEROS = 20
@@ -229,6 +230,13 @@ def cases():
                                           "with it there, and the unit and those after it are read with noise filling.", pre,
                                           [preroll_unit(inner, []), bits_unit([(1, 1), (0, 1)], PLAIN_ZEROS), preroll_unit(nf, [], zeros=24), bits_unit([(1, 1), (0, 1)], PLAIN_ZEROS + 8)],
                                           ("aac.usac-preroll-config-differs", "whose UsacConfig differs from the one the stream is read with"), 1, 1024)
+    out["usac-sbr-envelope-borders"] = ("xHE-AAC whose eSBR frame is of class VARVAR with a lead border of 3 and three relative borders after it of 8 slots each: its envelopes start at 3, 11, 19 and 27 and end at 16, "
+                                        "borders that do not rise.", config([("SBR-SCE", False)], ccfl=3),
+                                        [bits_unit([(1, 1), (0, 26), (1, 1), (3, 2), (3, 2), (0, 2), (3, 2), (0, 2), (0x3F, 6), (0, 3), (0, 4)], 40)] * 3,
+                                        ("aac.usac-sbr-data-invalid", "envelope borders that do not rise"), 1, 2048)
+    late = config([("SCE", False), ("EXT", 3)])
+    out["usac-preroll-position"] = ("xHE-AAC whose audio pre-roll extension element comes after the channel element, where libxaac reads one only as the first element of the unit.", late,
+                                    [bits_unit([(1, 1), (0, LATE_ZEROS), (1, 1), (0, 1), (1, 8), (0, 8)], 0) for _ in range(3)], ("aac.usac-preroll-position", "is not the first element of the unit"), 1, 1024)
     fill = config([("EXT", {"type": 0, "default": 3, "fragmented": True}), ("EXT", 0), ("SCE", False)])
     out["usac-extension-lengths"] = ("xHE-AAC with two fill extension elements: the first of a default length of 3 bytes with payload fragmentation (a whole payload), the second of "
                                      "an escaped length of 300 bytes, and in the last two units of 253 and 254 bytes, whose escape adds 0 and 1 to 255 and takes 2 off (ISO/IEC 23003-3 Table 31).", fill,
@@ -242,6 +250,38 @@ def cases():
     return out
 
 
+def gap_fixtures():
+    """Silent mono units of which one lies outside the file (its chunk offset points beyond the end), so that the unit after it follows a gap (decision 2 of the design): a dependent one
+    cannot be read, an independent one can, and a dependent one whose first spectrum resets the arithmetic coder's context can too."""
+    from make_mp4_fixtures import aac_entry, boxes_of, unit_list
+    cfg = config([("SCE", False)])
+    independent = bytes([0x80, 0, 0])
+    dependent = bytes(3)
+    # indep, dep, (outside), X, dep: arith_reset_flag is the first bit after the 9 bits of ics_info, the 8 of global_gain, the core mode and the flag of tns_data_present.
+    reset = bits_unit([(0, 1), (0, 1), (0, 8), (0, 9), (0, 1), (1, 1)], 3)
+    out = []
+    for name, description, after, findings, lost in [
+        ("usac-gap-before-dependent", "xHE-AAC whose third access unit lies outside the file, so that the dependent unit after it follows a gap and has no arithmetic coder context to be read with.", dependent,
+         [("mp4.sample-outside-file", "lies outside the file"), ("aac.usac-dependent-without-context", "is not independent but follows no unit")], 2),
+        ("usac-gap-before-independent", "xHE-AAC whose third access unit lies outside the file, followed by an independent unit, which needs nothing before it.", independent,
+         [("mp4.sample-outside-file", "lies outside the file")], 0),
+        ("usac-gap-before-resetting-dependent", "xHE-AAC whose third access unit lies outside the file, followed by a dependent unit whose spectrum states arith_reset_flag: it is read.", reset,
+         [("mp4.sample-outside-file", "lies outside the file")], 0),
+    ]:
+        units = [independent, dependent, dependent, after, dependent]
+        track = Track(1, units, RATE, 1, aac_entry(cfg, RATE, 1), durations=[1024] * len(units), chunk=1)
+        data, records, offsets = movie([track])
+        stco = next(o for p, o, s in records if p.endswith("stco"))
+        data = data[:stco + 16 + 4 * 2] + u32(len(data) + 1000) + data[stco + 16 + 4 * 2 + 4:]
+        rows = unit_list(offsets[0], units, 1)
+        rows = rows[:2] + rows[3:]
+        out.append(("mp4", name, data, {
+            "description": description, "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)),
+            "streams": [stream("xHE-AAC (USAC)", RATE, 1, "Mono", len(rows) * 1024, vbr=True, lost_samples=lost * 1024)],
+            "units": rows, "fields": {}, "findings": [list(f) for f in findings], "crosscheck": CHECK}))
+    return out
+
+
 def sync_fixtures():
     """Silent mono units, every third an independent one, with an stss box (ISO/IEC 14496-12 8.6.2): one that lists the independent units only, and one that also lists a dependent unit."""
     cfg = config([("SCE", False)])
@@ -249,6 +289,8 @@ def sync_fixtures():
     out = []
     for name, description, listed, finding in [
         ("usac-sync-samples", "xHE-AAC whose stss box lists exactly the access units that start with usacIndependencyFlag 1.", [1, 4, 7], []),
+        ("usac-sync-samples-unordered", "xHE-AAC whose stss box lists the sync samples out of order (4, 1, 7): they are still the independent units.", [4, 1, 7],
+         [("mp4.sync-samples-unordered", "sample numbers that do not increase")]),
         ("usac-sync-sample-dependent", "xHE-AAC whose stss box lists a sample 5 as a sync sample, an access unit that starts with usacIndependencyFlag 0.", [1, 4, 5, 7],
          [("aac.usac-sync-sample-dependent", "marked as a sync sample by the container but its usacIndependencyFlag is 0")]),
     ]:
@@ -260,14 +302,14 @@ def sync_fixtures():
 
 def fixtures():
     """(directory, name, data, manifest) of every fixture."""
-    out = sync_fixtures()
+    out = sync_fixtures() + gap_fixtures()
     for name, seed in SEEDS.items():
         description, text, frame = SEED_DESCRIPTIONS[name]
         cfg, units, channels = seeded(name, seed)
         code = name.replace("usac-", "aac.usac-")
         out.append(("mp4",) + fixture(name, description, cfg, units, (code, text), channels, frame, lost=3))
     for name, (description, cfg, units, finding, channels, frame) in cases().items():
-        lost = {"usac-starts-dependent": 1, "usac-max-sfb-invalid": 3, "usac-lpd-mode-reserved": 3, "usac-extension-past-end": 3, "usac-preroll-invalid": 3}.get(name, 0)
+        lost = {"usac-starts-dependent": 1, "usac-sbr-envelope-borders": 3, "usac-max-sfb-invalid": 3, "usac-lpd-mode-reserved": 3, "usac-extension-past-end": 3, "usac-preroll-invalid": 3}.get(name, 0)
         out.append(("mp4",) + fixture(name, description, cfg, units, finding, channels, frame, lost=lost))
     return out
 

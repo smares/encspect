@@ -2644,17 +2644,14 @@
       {
         "severity": "Warning",
         "code": "aac.usac-preroll-config-differs",
-        "message": "The access unit at 0x26A holds an audio pre-roll element whose UsacConfig differs from the one the stream is read with.",
-        "offset": 618,
-        "length": 6,
+        "message": "The access unit at 0x269 holds an audio pre-roll element whose UsacConfig differs from the one the stream is read with.",
+        "offset": 617,
+        "length": 11,
         "path": [
           0,
           2,
           3,
           0,
-          1,
-          1,
-          3,
           1
         ],
         "count": 1

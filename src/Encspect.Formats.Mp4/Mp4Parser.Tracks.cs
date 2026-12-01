@@ -796,6 +796,7 @@ public sealed partial class Mp4Parser
 
         // The sample's number from 1, for the stss box; the samples of a table come first and the fragments' after them, which state their own flags.
         long number = 1;
+        bool isGap = false;
         uint[]? sync = track.SyncSamples is { } listed ? [.. listed.Order()] : null;
         foreach ((long Offset, long Size, long Count, bool? IsSync) entry in Samples(track, state.Reader.End, new SampleWalk(track.SampleBudget)))
         {
@@ -810,8 +811,14 @@ public sealed partial class Mp4Parser
             long present = Present(state, sample);
             if (present > 0)
             {
-                // A sample the file ends inside is handed with the bytes present, flagged as cut: the codec's own syntax cannot show it.
-                yield return MappedBytes.Read(state.Reader, [new ByteRange(sample.Offset, present)], isCut: present < sample.Size, isSyncSample: isSync);
+                // A sample the file ends inside is handed with the bytes present, flagged as cut: the codec's own syntax cannot show it. One after samples that lie outside the file
+                // follows a gap.
+                yield return MappedBytes.Read(state.Reader, [new ByteRange(sample.Offset, present)], isCut: present < sample.Size, isSyncSample: isSync, followsGap: isGap);
+                isGap = false;
+            }
+            else if (sample.Size > 0 || entry.Count > 1)
+            {
+                isGap = true;
             }
         }
     }

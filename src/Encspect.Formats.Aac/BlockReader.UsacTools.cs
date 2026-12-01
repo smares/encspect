@@ -103,6 +103,11 @@ internal sealed partial class BlockReader
 
             if (header.Bands is null && !bits.IsSkeleton)
             {
+                if (!changed && _tally is not null && _usacState!.Headers[elementIndex] is null)
+                {
+                    throw DependentWithoutContext();
+                }
+
                 throw new BlockError("aac.usac-sbr-header-invalid", $"holds an SBR header whose frequency tables cannot be built: {header.BandError ?? "no header was sent"} (start {header.StartFrequency}, stop {header.StopFrequency}, crossover {header.XoverBand}, scale {header.FrequencyScale}, noise bands {header.NoiseBands})", null);
             }
 
@@ -148,7 +153,7 @@ internal sealed partial class BlockReader
     private void UsacMps212Data(ref AacBits bits, Node? parent, UsacElementLayout layout, int elementIndex)
     {
         _ = elementIndex;
-        UsacMpsConfig config = layout.Mps ?? throw new BlockError("aac.usac-mps-config-missing", "holds MPEG Surround data that its configuration does not describe", null);
+        UsacMpsConfig config = layout.Mps ?? throw new System.Diagnostics.UnreachableException("A channel pair element with MPEG Surround data has no Mps212Config: the configuration reader builds one whenever stereoConfigIndex is above 0.");
         UsacSetup usac = _setup.Usac!;
         int start = bits.Original;
         int length;
@@ -277,6 +282,7 @@ internal sealed partial class BlockReader
                     }
                     else
                     {
+                        UsacContext(channel, firstTcx && arithReset);
                         UsacArithmetic.MapContext(state, lines, firstTcx && arithReset);
                         UsacArithmetic.Result result = UsacArithmetic.Decode(ref bits, state, lines / 2, lines / 2, []);
                         spectrumLength = bits.Original - spectrumStart;
@@ -623,6 +629,24 @@ internal sealed partial class BlockReader
         }
     }
 
+    // A channel stream's first spectrum after a gap needs the coder's context of the unit before it, unless the unit resets it.
+    private void UsacContext(int channel, bool reset)
+    {
+        bool[] stale = _usacState!.Stale;
+        if (channel < stale.Length && stale[channel])
+        {
+            if (!reset)
+            {
+                throw DependentWithoutContext();
+            }
+
+            stale[channel] = false;
+        }
+    }
+
+    private static BlockError DependentWithoutContext() =>
+        new("aac.usac-dependent-without-context", "is not independent but follows no unit that gives it the arithmetic coder's context", null, toEnd: true) { Element = "access unit" };
+
     // The audio pre-roll element that opens a unit, read ahead (libxaac ixheaacd_audio_preroll_parsing and the loop of ixheaacd_dec_main): its UsacConfig is compared with the last
     // pre-roll's, not with the stream's, and the first one and each that differs rebuilds the decoder with it. The unit is then read from its start with that configuration, the
     // pre-roll units first and the unit after them with the state they leave.
@@ -650,6 +674,13 @@ internal sealed partial class BlockReader
             return;
         }
 
+        // The element's own fragmentation bits lie before the payload (UsacExtensionElement).
+        if (length > 0 && _setup.Usac!.Elements[0].Fragmented)
+        {
+            bits.Skip(2);
+        }
+
+        int payloadEnd = bits.Original + (int)(length * 8);
         int configLength = 0;
         int value = (int)bits.Read(4);
         configLength = value;
@@ -663,7 +694,7 @@ internal sealed partial class BlockReader
             }
         }
 
-        if (configLength == 0 || configLength * 8 > bits.Remaining)
+        if (configLength == 0 || bits.Original + (configLength * 8) > payloadEnd)
         {
             return;
         }
@@ -691,7 +722,7 @@ internal sealed partial class BlockReader
         StreamSetup? next = differs ? _setup.WithUsacLayout(layout) : _setup;
         if (differs)
         {
-            Soft("aac.usac-preroll-config-differs", "an audio pre-roll element whose UsacConfig differs from the one the stream is read with", configStart, bits.Original, "Pre-Roll Configuration");
+            Soft("aac.usac-preroll-config-differs", "an audio pre-roll element whose UsacConfig differs from the one the stream is read with", configStart, bits.Original, null);
         }
 
         if (next is null)
@@ -733,7 +764,7 @@ internal sealed partial class BlockReader
             Field(n, "Pre-Roll Configuration", configStart, bits.Original, text, Explain.UsacPreRollConfig, Topics.PreRoll);
             if (layout is null)
             {
-                Soft("aac.usac-preroll-config-invalid", "an audio pre-roll element whose UsacConfig cannot be read", configStart, bits.Original, "Pre-Roll Configuration");
+                Soft("aac.usac-preroll-config-invalid", "an audio pre-roll element whose UsacConfig cannot be read", configStart, bits.Original, null);
             }
         }
 

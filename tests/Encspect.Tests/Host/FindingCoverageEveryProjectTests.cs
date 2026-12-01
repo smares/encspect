@@ -60,7 +60,6 @@ public partial class FindingCoverageTests
         ["aac.fill-payload-overrun"] = NoInputYet,
         ["aac.implicit-signaling-not-checked"] = NotCheckedNoInput,
         ["aac.object-type-not-analyzed"] = RouteNoInput,
-        ["aac.usac-mps-config-missing"] = "a guard that no input reaches: the configuration reader builds the Mps212Config of every channel pair element whose stereoConfigIndex is above 0, which is the only case that reads MPEG Surround data",
         ["aac.pce-without-channels"] = NoInputYet,
         ["aac.pulse-out-of-range"] = NoInputYet,
         ["aac.reserved-profile"] = NoInputYet,

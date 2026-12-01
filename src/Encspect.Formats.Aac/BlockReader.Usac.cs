@@ -30,6 +30,7 @@ internal sealed partial class BlockReader
         {
             Headers = new SbrHeader?[setup.Elements.Count];
             Arith = new UsacArithmetic.State[setup.ChannelStreams];
+            Stale = new bool[setup.ChannelStreams];
             for (int i = 0; i < Arith.Length; i++)
             {
                 Arith[i] = new UsacArithmetic.State();
@@ -37,6 +38,9 @@ internal sealed partial class BlockReader
         }
 
         public UsacArithmetic.State[] Arith { get; }
+
+        // The channel streams whose arithmetic coder's context a unit after a gap has not yet reset.
+        public bool[] Stale { get; }
 
         // The header of each element with SBR, which holds until the element sends another.
         public SbrHeader?[] Headers { get; }
@@ -147,10 +151,11 @@ internal sealed partial class BlockReader
         _recorder?.UsacUnit(_usacIndependent, false);
 
         // The coder's context and the SBR and MPEG Surround time-differential data come from the unit before; at the stream's start and after a gap there is none, so a dependent
-        // unit cannot be read (decision 2 of docs/design/usac.md).
+        // unit cannot be read (decision 2 of docs/design/usac.md), unless it resets every context it needs: each channel stream's first spectrum states arith_reset_flag, and a
+        // header comes with its SBR data. Where it does not, the unit ends at the field that needs the context (UsacContext, UsacSbrData).
         if (_tally is not null && !nested && _usacFirstUnit && !_usacIndependent)
         {
-            throw new BlockError("aac.usac-dependent-without-context", "is not independent but follows no unit that gives it the arithmetic coder's context", null, toEnd: true) { Element = "access unit" };
+            Array.Fill(_usacState!.Stale, true);
         }
 
         foreach (UsacElementLayout layout in usac.Elements)
@@ -525,7 +530,7 @@ internal sealed partial class BlockReader
         Node? n = Scratch();
         int start = bits.Original;
         ics.Sequence = (int)bits.Read(2);
-        Field(n, "Window Sequence", start, start + 2, CodingCategories.WindowSequenceNames[ics.Sequence], Explain.WindowSequence, Topics.Windows);
+        Field(n, "Window Sequence", start, start + 2, CodingCategories.WindowSequenceNames[ics.Sequence], Explain.UsacWindowSequence, Topics.Windows);
         int at = bits.Original;
         ics.Shape = bits.ReadBit() ? 1 : 0;
         Field(n, "Window Shape", at, at + 1, ics.Shape == 0 ? "sine" : "KBD", Explain.WindowShape, Topics.Windows);
@@ -703,6 +708,7 @@ internal sealed partial class BlockReader
         {
             int presentLength = ics.IsShort ? usac.CoreFrameLength / 8 : usac.CoreFrameLength;
             UsacArithmetic.State state = _usacState!.Arith[channel];
+            UsacContext(channel, reset);
             UsacArithmetic.MapContext(state, presentLength, reset);
             long nonZero = 0;
             long escapes = 0;
@@ -919,6 +925,11 @@ internal sealed partial class BlockReader
                 if (bits.Original + (length * 8) > bits.OriginalEnd)
                 {
                     throw new BlockError("aac.usac-extension-past-end", "holds a payload longer than the bytes left in its access unit", null);
+                }
+
+                if (layout.ExtensionType == 3 && elementIndex > 0)
+                {
+                    Soft("aac.usac-preroll-position", "an audio pre-roll element that is not the first element of the unit, where libxaac reads none", start, bits.Original, "EXT");
                 }
 
                 if (length > 0)

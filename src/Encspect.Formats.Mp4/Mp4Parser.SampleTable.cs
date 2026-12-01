@@ -568,6 +568,16 @@ public sealed partial class Mp4Parser
             track.SyncSamples = numbers;
         }
 
+        // 8.6.2 lists the sample numbers in increasing order; they are looked up as a set whatever their order.
+        for (int i = 1; i < numbers.Length; i++)
+        {
+            if (numbers[i] <= numbers[i - 1])
+            {
+                state.Findings.AddNow(Severity.Warning, "mp4.sync-samples-unordered", $"The stss box at 0x{node.Offset:X} lists sample numbers that do not increase (sample {numbers[i]} after {numbers[i - 1]}); ISO/IEC 14496-12 8.6.2 lists them in increasing order.", node);
+                break;
+            }
+        }
+
         MoreEntries(node, count, start + (MaxListedEntries * 4L), Math.Min(f.End, start + (count * 4L)));
     }
 

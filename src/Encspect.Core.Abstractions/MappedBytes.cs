@@ -151,7 +151,7 @@ public sealed class MappedBytes
     public bool IsCut { get; init; }
 
     // For a packet a container hands to a codec parser: whether the container marks it as a sync sample, a point a decoder can start at without the packets before it
-    // (an MP4 sample listed in the stss box or without the non-sync flag in a track fragment, a Matroska block of a keyframe). Null where the container says nothing: a track
+    // (an MP4 sample listed in the stss box or without the non-sync flag in a track fragment; no other container sets it yet). Null where the container says nothing: a track
     // without an stss box states no sync samples, and the standard's default there (every sample is one) is not a statement about the codec's data. A codec whose units say
     // themselves whether they stand alone (USAC's usacIndependencyFlag) compares the two and reports a sync sample that does not. Like IsCut it describes a packet and is
     // not carried by Slice.
@@ -190,7 +190,7 @@ public sealed class MappedBytes
     public MappedBytes AsChecksumFailed() => FailsChecksum ? this : new MappedBytes(this, IsCut, true);
 
     // Reads the ranges, in file order, into one buffer: a packet put together from its pages.
-    public static MappedBytes Read(ByteReader reader, IReadOnlyList<ByteRange> ranges, bool isCut = false, bool? isSyncSample = null)
+    public static MappedBytes Read(ByteReader reader, IReadOnlyList<ByteRange> ranges, bool isCut = false, bool? isSyncSample = null, bool followsGap = false)
     {
         ArgumentNullException.ThrowIfNull(reader);
         ArgumentNullException.ThrowIfNull(ranges);
@@ -225,7 +225,7 @@ public sealed class MappedBytes
             at += (int)range.Length;
         }
 
-        return new MappedBytes(data, ranges, ranges.Count > 0 ? ranges[^1].End : reader.Start) { IsCut = isCut, IsSyncSample = isSyncSample };
+        return new MappedBytes(data, ranges, ranges.Count > 0 ? ranges[^1].End : reader.Start) { IsCut = isCut, IsSyncSample = isSyncSample, FollowsGap = followsGap };
     }
 
     // The file offset of the byte at index; Length maps to FileEnd.

@@ -32,6 +32,10 @@ internal static partial class Sbr
 
     private static readonly int[] UsacPointerBits = [1, 2, 2, 3, 3, 3, 3];
 
+    // The time slots of an SBR frame and the slots of the frame before that an envelope may start in (SBR_TIME_SLOTS and SBR_OV_SLOTS of libxaac).
+    private const int TimeSlots = 16;
+    private const int OverlapSlots = 3;
+
     public static string? ReadUsac(ref AacBits bits, SbrHeader header, bool pair, bool harmonic, bool interTes, bool independent, scoped Span<int> figures)
     {
         SbrBands bands = header.Bands!.Value;
@@ -167,6 +171,12 @@ internal static partial class Sbr
         grid.AmpRes = ampRes;
         grid.FrameClass = (int)bits.Read(2);
         int count;
+        Span<int> borders = stackalloc int[10];
+        Span<int> rel = stackalloc int[8];
+        int noise1 = 0;
+        int noiseStart = 0;
+        int noiseEnd = 0;
+        int transientEnvelope = -1;
         switch (grid.FrameClass)
         {
             case 0:
@@ -181,10 +191,14 @@ internal static partial class Sbr
             case 1:
             case 2:
                 {
-                    bits.Skip(2);
+                    int variable = (int)bits.Read(2);
                     int relative = (int)bits.Read(2);
                     count = relative + 1;
-                    bits.Skip(2 * relative);
+                    for (int k = 0; k < relative; k++)
+                    {
+                        rel[k] = (int)bits.Read(2);
+                    }
+
                     int pointer = (int)bits.Read(UsacPointerBits[relative]);
                     if (pointer > count)
                     {
@@ -198,16 +212,52 @@ internal static partial class Sbr
                         grid.Resolutions |= (bits.ReadBit() ? 1 : 0) << (grid.FrameClass == 1 ? count - 1 - k : k);
                     }
 
+                    int transient = pointer == 0 ? -1 : count + 1 - pointer;
+                    if (grid.FrameClass == 1)
+                    {
+                        borders[0] = 0;
+                        int border = variable + TimeSlots;
+                        borders[count] = border;
+                        for (int k = relative; k > 0; k--)
+                        {
+                            border = Math.Max(0, border - ((rel[relative - k] << 1) + 2));
+                            borders[k] = border;
+                        }
+
+                        noise1 = pointer is 0 or 1 ? borders[relative] : borders[Math.Max(transient, 0)];
+                    }
+                    else
+                    {
+                        int border = variable;
+                        borders[0] = border;
+                        for (int k = 1; k <= relative; k++)
+                        {
+                            border = Math.Min(TimeSlots, border + ((rel[k - 1] << 1) + 2));
+                            borders[k] = border;
+                        }
+
+                        borders[count] = TimeSlots;
+                        noise1 = pointer == 0 ? borders[1] : pointer == 1 ? borders[relative] : borders[Math.Max(transient, 0)];
+                    }
+
+                    noiseStart = borders[0];
+                    noiseEnd = borders[count];
+                    transientEnvelope = transient;
                     break;
                 }
 
             default:
                 {
-                    bits.Skip(4);
-                    int leadBorders = (int)bits.Read(2);
+                    int lead = (int)bits.Read(2);
+                    int trail = (int)bits.Read(2);
                     int trailBorders = (int)bits.Read(2);
+                    int leadBorders = (int)bits.Read(2);
                     count = leadBorders + trailBorders + 1;
-                    bits.Skip(2 * (leadBorders + trailBorders));
+                    for (int k = 0; k < trailBorders + leadBorders; k++)
+                    {
+                        rel[k] = (int)bits.Read(2);
+                    }
+
                     int pointer = (int)bits.Read(UsacPointerBits[leadBorders + trailBorders]);
                     if (pointer > count)
                     {
@@ -220,12 +270,84 @@ internal static partial class Sbr
                         grid.Resolutions |= (bits.ReadBit() ? 1 : 0) << k;
                     }
 
+                    int border = lead;
+                    borders[0] = border;
+                    for (int k = 1; k <= trailBorders; k++)
+                    {
+                        border += (rel[k - 1] << 1) + 2;
+                        borders[k] = border;
+                    }
+
+                    border = trail + TimeSlots;
+                    borders[count] = border;
+                    for (int k = 0, i = count; k < leadBorders; k++)
+                    {
+                        border -= (rel[trailBorders + k] << 1) + 2;
+                        borders[--i] = border;
+                    }
+
+                    int transient = pointer == 0 ? -1 : count + 1 - pointer;
+                    noise1 = count == 1 ? 0 : pointer is 0 or 1 ? borders[count - 1] : borders[Math.Max(transient, 0)];
+                    noiseStart = lead;
+                    noiseEnd = trail + TimeSlots;
+                    transientEnvelope = transient;
                     break;
                 }
         }
 
         grid.Envelopes = count;
         grid.Noises = count > 1 ? 2 : 1;
+        if (grid.FrameClass != 0)
+        {
+            return ValidateBorders(borders, count, grid.Noises, noiseStart, noise1, noiseEnd, transientEnvelope);
+        }
+
+        return null;
+    }
+
+    // libxaac's ixheaacd_validate_frame_info for a frame of 16 time slots: the borders rise, the first is no later than the overlap and the last lies in 16 to 19, the transient envelope
+    // is one of the envelopes, and each border of a noise floor is the border of an envelope.
+    private static string? ValidateBorders(ReadOnlySpan<int> borders, int count, int noises, int noiseStart, int noise1, int noiseEnd, int transient)
+    {
+        if (count < 1 || count > 8 || transient > count)
+        {
+            return "envelope borders that are not valid";
+        }
+
+        int start = borders[0];
+        int end = borders[count];
+        if (start < 0 || start >= end || start > OverlapSlots || end < TimeSlots || end > TimeSlots + OverlapSlots)
+        {
+            return string.Create(CultureInfo.InvariantCulture, $"envelope borders from {start} to {end}, outside what a frame of {TimeSlots} time slots allows");
+        }
+
+        for (int i = 0; i < count; i++)
+        {
+            if (borders[i] > borders[i + 1])
+            {
+                return "envelope borders that do not rise";
+            }
+        }
+
+        if (noiseStart != start || noiseEnd != end)
+        {
+            return "noise floor borders that differ from the envelopes'";
+        }
+
+        if (noises == 2)
+        {
+            bool found = false;
+            for (int j = 0; j < count; j++)
+            {
+                found |= borders[j] == noise1;
+            }
+
+            if (!found)
+            {
+                return "a noise floor border that is no envelope border";
+            }
+        }
+
         return null;
     }
 
