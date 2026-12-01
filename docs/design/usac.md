@@ -5,7 +5,7 @@ Status: draft of 2026-11-30, every decision decided by the lead the same day ([D
 ## In short
 
 - **USAC is a second codec under the AAC codec ID:** arithmetic-coded spectra in the frequency domain core (FD), a linear prediction domain core (LPD: ACELP and TCX) with transitions between the two, enhanced SBR (eSBR: the harmonic transposer, PVC, inter-TES, ratios 2:1, 8:3 and 4:1), MPEG Surround 2-1-2, complex prediction stereo, AudioPreRoll and MPEG-D DRC with loudness information.
-- **Today the parser reads the UsacConfig and one bit of each access unit,** usacIndependencyFlag. Elements carry no lengths, so nothing past the first channel element can be found without walking every tool's syntax.
+- **Before the walk (#447) the parser read the UsacConfig and one bit of each access unit,** usacIndependencyFlag. Elements carry no lengths, so nothing past the first channel element can be found without walking every tool's syntax.
 - **Six pull requests** ([decision 1](#decisions)): the whole walk first (every element, every tool's syntax, the graphs), then the FD decoder, eSBR, LPD, MPEG Surround 2-1-2, and DRC and loudness as stated figures.
 - **Decoded:** every tool libxaac decodes, at any channel count the elements give. **Read, not decoded:** time-warped MDCT (libxaac refuses it, no conformance stream has it), the multichannel MPEG Surround and SAOC extension elements, and DRC gains and loudness normalization, which are stated figures, never applied (decision 9 of [lossy-decoders.md](lossy-decoders.md#decisions)).
 - **Sources:** libxaac (Apache 2.0, the commit `libxaac_tool.py` pins) for the structure. There is no copy of ISO/IEC 23003-3 or 23003-4; ISO's free 2019 conformance reference waveforms stand for the standard's output, and where they show libxaac differs, the decoder follows them ([The lead's standing rule](#the-leads-standing-rule-for-this-item)).
@@ -70,9 +70,9 @@ Given on 2026-11-30 and stated in the terms the lead fixed the same day (decisio
 - **LATM and LOAS:** the transport of broadcast xHE-AAC; not parsed ([planned.md, item 3](../formats/planned.md#3-aac-in-latm-and-loas), after 0.5).
 - **Raw:** USAC has no ADTS form; a bare stream of access units (libxaac's encoder writes one) has no framing the analyzer can detect, so it is out of scope.
 
-## What the parser reads today, and what the walk must add
+## What the parser read before the walk, and what the walk must add
 
-**Read today** ([aac.md](../formats/aac.md#what-is-read)):
+**Read before the walk** (as of this design; what the walk of #447 reads is in [aac.md](../formats/aac.md#what-is-read)):
 
 - UsacConfig: the rate, coreSbrFrameLengthIndex, the channel configuration or UsacChannelConfig, each element's core settings (tw_mdct, noiseFilling), its SBR defaults (harmonicSBR, bs_interTes, bs_pvc, the default header) and stereoConfigIndex with Mps212Config, each extension element's type, configuration length, default length and fragmentation, and the configuration extensions' types and lengths (`AudioSpecificConfig.UsacConfig`, `UsacLayout`).
 - Not read inside the configuration: uniDrcConfig and the other extension elements' configurations (skipped by length), loudnessInfoSet (skipped by length, peeked at for exhale's layout).
