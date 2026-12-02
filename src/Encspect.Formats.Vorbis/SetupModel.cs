@@ -148,7 +148,7 @@ internal sealed class SetupModel
     public int ModeBits => Codebook.ILog(ModeIsLong.Length - 1);
 
     // Reads the setup header packet (type 5, "vorbis", and the bits) for a stream of that many channels, or returns null where libvorbis refuses it. A
-    // setup of more than 8 Mi codebook entries in all is refused too, to bound the memory a stream can ask for (libvorbis accepts up to 8 Mi in each of 256 books).
+    // setup of more than 8 Mi codebook entries in all is refused too, to bound the memory a stream can ask for (libvorbis accepts ilog of dimensions plus ilog of entries up to 24 in each of 256 books: 2^23 - 1 entries for one dimension).
     // The parser hands the model to its decoder through DecodeSetup.Shared, so that the header is read once per stream. The decoder reads only what BuildTables leaves
     // alone (lengths, entries, lookups): the parser's walk is the one that builds a codebook's tables, on the same thread.
     public static SetupModel? Read(ReadOnlySpan<byte> packet, int channels, CancellationToken cancellationToken) => Read(packet, channels, cancellationToken, out _);
