@@ -308,7 +308,7 @@ Back to the [index of the folders](../README.md).
   - No description yet.
   - Alongside: [manifest](external-dsd-64-md5.expected.json), [report](external-dsd-64-md5.report.json), [decode golden](external-dsd-64-md5.decode.json), [measurements](external-dsd-64-md5.measure.json).
 - [`external-dsd-64-modulator-2s.wv`](external-dsd-64-modulator-2s.wv): WavPack; encoder: wavpack 5.6.0.
-  - Two seconds of stereo DSD64 from a fifth-order one-bit sigma-delta modulator of the project's own: a 1 kHz sine at -6 dB of full modulation (left) and two tones, 1 kHz and 7 kHz (right), a stretch of 0x55, the sine 40 dB quieter and noise limited to 20 kHz. The file the DSD to PCM conversion is measured on (docs/design/dsd-to-pcm.md).
+  - Two seconds of stereo DSD64 from a fifth-order one-bit sigma-delta modulator of the project's own: a 1 kHz sine at -6 dB of full modulation (left) and two tones, 1 kHz and 7 kHz (right), a stretch of 0x55, the sine 40 dB quieter and 39 tones from 500 Hz to 19.5 kHz at random phases. The file the DSD to PCM conversion is measured on (docs/design/dsd-to-pcm.md).
   - Alongside: [manifest](external-dsd-64-modulator-2s.expected.json).
 - [`external-dsd-64-mono.wv`](external-dsd-64-mono.wv): WavPack; encoder: wavpack 5.6.0.
   - No description yet.

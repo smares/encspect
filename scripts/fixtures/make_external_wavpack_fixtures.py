@@ -110,7 +110,7 @@ FIXTURES = {
     "dsd-64-high": (("dsf", 2822400, 2, 65536), ["-h", "--blocksize=8192"], ["wv"]),
     "dsd-64-mono": (("dsf", 2822400, 1, 32768), [], ["wv"]),
     "dsd-128": (("dsf", 5644800, 2, 32768), [], ["wv"]),
-    # 2 s of stereo DSD from a fifth-order one-bit modulator (wavpack_dsd_signal.py): the sine at -6 dB, two tones, a stretch of 0x55, the sine 40 dB quieter and noise limited to 20 kHz.
+    # 2 s of stereo DSD from a fifth-order one-bit modulator (wavpack_dsd_signal.py): the sine at -6 dB, two tones, a stretch of 0x55, the sine 40 dB quieter and 39 tones from 500 Hz to 19.5 kHz at random phases.
     "dsd-64-modulator-2s": (("dsd-modulator", 2822400, 2, 2), ["--blocksize=8192"], ["wv"]),
     "dsd-128-modulator-2s": (("dsd-modulator", 5644800, 2, 2), ["--blocksize=8192"], ["wv"]),
     "dsd-64-md5": (("dsf", 2822400, 2, 65536), ["-m", "--blocksize=8192"], ["wv"]),
@@ -210,7 +210,7 @@ NO_CORRECTION_FILE = {"hybrid-b4-correction-md5", "hybrid-b4-md5"}
 
 
 DESCRIPTIONS = {
-    "dsd-64-modulator-2s": "Two seconds of stereo DSD64 from a fifth-order one-bit sigma-delta modulator of the project's own: a 1 kHz sine at -6 dB of full modulation (left) and two tones, 1 kHz and 7 kHz (right), a stretch of 0x55, the sine 40 dB quieter and noise limited to 20 kHz. The file the DSD to PCM conversion is measured on (docs/design/dsd-to-pcm.md).",
+    "dsd-64-modulator-2s": "Two seconds of stereo DSD64 from a fifth-order one-bit sigma-delta modulator of the project's own: a 1 kHz sine at -6 dB of full modulation (left) and two tones, 1 kHz and 7 kHz (right), a stretch of 0x55, the sine 40 dB quieter and 39 tones from 500 Hz to 19.5 kHz at random phases. The file the DSD to PCM conversion is measured on (docs/design/dsd-to-pcm.md).",
     "dsd-128-modulator-2s": "The same two seconds at DSD128 (5,644,800 Hz): the conversion's total decimation is 32 and its output rate is the same 176.4 kHz.",
 }
 

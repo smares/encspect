@@ -17,5 +17,6 @@ Back to the [index of the folders](../../README.md).
 ## Files without a manifest (2)
 
 - [`dsd-modulator-block-crc-changed.wv`](dsd-modulator-block-crc-changed.wv): WavPack; no manifest.
+  - Alongside: [measurements](dsd-modulator-block-crc-changed.measure.json).
 - [`set-block-checksum-changed.wv`](set-block-checksum-changed.wv): WavPack; no manifest.
   - Alongside: [measurements](set-block-checksum-changed.measure.json).

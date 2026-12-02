@@ -5,7 +5,7 @@
 coefficients from scipy.signal.cheby2(5, 80, 0.015, "high") made monic, the same as the test modulator tests/Encspect.Tests/Support/DsdModulator.cs.
 
   2 s of stereo DSD at the rate given: a 1 kHz sine at -6 dB of full modulation (left) and two tones, 1 kHz and 7 kHz (right) up to 0.8 s;
-  a stretch of 0x55 (digital silence in DSD) to 1.1 s; the sine 40 dB quieter to 1.5 s; noise limited to 20 kHz after.
+  a stretch of 0x55 (digital silence in DSD) to 1.1 s; the sine 40 dB quieter to 1.5 s; 39 tones from 500 Hz to 19.5 kHz at random phases after.
 """
 
 import math
@@ -25,7 +25,7 @@ def modulate(rate, seconds, channels):
     count = int(rate * seconds) // 8 * 8
     state = 12345
     phases = []
-    for _ in range(40):
+    for _ in range(39):
         state = (state * 1103515245 + 12345) & 0x7FFFFFFF
         phases.append(2 * math.pi * (state / 0x7FFFFFFF))
 
@@ -38,7 +38,7 @@ def modulate(rate, seconds, channels):
             return 0.0
         if t < 1.5:
             return 0.005 * math.sin(2 * math.pi * 1000 * t)
-        return sum(0.02 * math.sin(2 * math.pi * (500 + 500 * k) * t + phases[k]) for k in range(40))
+        return sum(0.02 * math.sin(2 * math.pi * (500 + 500 * k) * t + phases[k]) for k in range(39))
 
     bits = []
     for c in range(channels):
