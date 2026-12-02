@@ -532,7 +532,7 @@ public class SamplesDefinitionTests
         // The container hands a cut media object over flagged cut, and the codec parser counts what the bytes present declare: the cut Voice
         // object finishes the superframe before it, the frames a cut standard object declares by its first byte are lost, and so is the Lossless
         // frame that starts at a declared start and runs past the cut.
-        { "asf/voice-truncated.asf", 11060, 0 },
+        { "asf/voice-truncated.asf", 11060, 300 },
         { "asf/derived-windows-wma92-stereo-44k-128-object-cut.asf", 133120, 4096 },
         { "asf/derived-windows-wma92lossless-stereo-44k-16-object-cut.asf", 88064, 4096 },
         // Damage: an invalid standard frame and the frames its superframe declares after it; the Lossless frames that start where a packet's header

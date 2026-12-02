@@ -616,6 +616,20 @@ damaged_fixture("derived-windows-wma92lossless-stereo-44k-16-object-short",
 damaged_fixture("derived-windows-wma92lossless-stereo-44k-16-header-damaged",
                 [finding("wma.frame-invalid", "needs more bits than it has")],
                 "bytes of a media object are overwritten on purpose.")
+
+def voice_damaged(name, findings, reason):
+    damaged_fixture(name, findings, reason)
+
+
+for rate, label in (("8k-5", "8k-5"), ("16k-16", "16k-16")):
+    base = f"derived-windows-wmavoice-mono-{label}-speech"
+    f = lambda code, text: finding(code, text)
+    voice_damaged(base + "-object-lost", [f("asf.object-missing", "skips ahead"), f("wma.voice-packet-sequence", "does not follow the packet before")], "a media object is missing from the file.")
+    voice_damaged(base + "-object-short", [f("asf.object-incomplete", "handed to the codec's parser"), f("wma.voice-packet-sequence", "does not follow the packet before")], "a media object arrives short.")
+    voice_damaged(base + "-object-cut", [f("asf.file-size", "but the file holds"), f("asf.object-truncated", "the file is cut short"), f("asf.object-incomplete", "handed to the codec's parser"),
+                                          f("asf.packet-truncated", "ends before its header or a payload does")], "the file is cut inside a media object.")
+    voice_damaged(base + "-damaged", [f("wma.voice-spillover-orphan", "spillover bits")], "bytes of a media object are overwritten on purpose.")
+
 damaged_fixture("derived-windows-wma92lossless-stereo-44k-16-frame-damaged",
                 [finding("wma.frame-invalid", "tile header lays out subframes")],
                 "bytes of a media object are overwritten on purpose.")
