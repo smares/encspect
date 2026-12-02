@@ -2366,8 +2366,8 @@ The lead approved the recommendation of each decision on 2026-11-27: S36(a) to S
 ## As built: Ultrasonic Band Power and converted DSD
 
 - **Ultrasonic Band Power** (`SpectrumFigures.UltrasonicBandPower`, [dsd-to-pcm.md](dsd-to-pcm.md#as-built), decision 6a), for every measured stream whose search reaches a band, in every format:
-  - the sum, over the rows of 20 to 40 kHz and of 40 to 80 kHz, of each row's mean power over the frames (the average spectrum the measurer already keeps), each row counted with the part of it inside the band; so it is a band power, not a mean per row, and does not depend on the width of a row;
-  - in tenths of a dB on the spectrum's scale (`DetMath.Tenths` of the sum), for the combined spectrum and for each measured channel, `NoLevel` where a band holds no power;
+  - the sum, over the rows of 20 to 40 kHz and of 40 to 80 kHz, of each row's mean power over the frames (the average spectrum the measurer already keeps) times the row's bins (`BinsPerRow`) over 1.5, each row counted with the part of it inside the band; so it is a band power, 0 dB being the power of a full-scale sine (a row is the mean of its bins, and the Hann window spreads a sine over three bins in the ratio 1 : 0.25 : 0.25), and does not depend on the size of the transform: the same signal reads the same at 96 and 192 kHz;
+  - in tenths of a dB (`DetMath.Tenths` of the sum), for the combined spectrum and for each measured channel, `NoLevel` where a band holds no power;
   - a band is given where the top of the search reaches its upper edge: the upper edge of the top row (row 506) for a stream that is not converted, so every stream of 88.2 kHz or more has the first band and every stream of 176.4 kHz or more both; the passband's edge for converted DSD;
   - the text line "Ultrasonic Band Power", the JSON object `ultrasonicBandPower`; the CSV has no column for it;
   - the article `ultrasonic-band-power`.

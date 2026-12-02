@@ -1766,6 +1766,18 @@ internal sealed class StreamMeasurer
             trailingWithheld = trailing > 0 ? Overlap(_pending, _received, trailingTo, withheld) : 0;
         }
 
+        // The two ends of a converted stream are filter edges, which are no gap of the stream: a gap there is output that is lost or withheld for another reason.
+        long[] leadingByReason = new long[WithholdReasons.Count];
+        long[] trailingByReason = new long[WithholdReasons.Count];
+        if (_conversion is not null && _hasCodedRange && _hasStarted && status is MeasurementStatus.Complete or MeasurementStatus.Incomplete)
+        {
+            Overlap(_leading, Math.Max(_codedStart, Math.Min(_trimStart, _firstReceived)), _firstReceived, leadingByReason);
+            Overlap(_pending, _received, Math.Min(_codedEnd, Math.Max(_trimEnd, _received)), trailingByReason);
+        }
+
+        long leadingEdges = leadingByReason[(int)WithholdReason.FilterEdge];
+        long trailingEdges = trailingByReason[(int)WithholdReason.FilterEdge];
+
         if (leading == 0)
         {
             // Spans withheld before the first block that overflowed the list lie in positions no figure counts without a leading region.
@@ -1792,7 +1804,7 @@ internal sealed class StreamMeasurer
             LeadingTrimmedSamples = _trimmedLeading + leadingTrimmedGap,
             InnerTrimmedSamples = _trimmedInner,
             TrailingTrimmedSamples = _trimmedTrailing + _pendingInner + trailingTrimmedGap,
-            Gaps = _hasStarted ? _gaps + (leading > 0 ? 1 : 0) + (trailing > 0 ? 1 : 0) : 0,
+            Gaps = _hasStarted ? _gaps + (leading > leadingEdges ? 1 : 0) + (trailing > trailingEdges ? 1 : 0) : 0,
             SampleRate = _format.SampleRate,
             ChannelLayout = _format.ChannelLayout is { } layout ? [.. layout.Take(_measured)] : null,
             Channels = _channels,
@@ -1959,7 +1971,9 @@ internal sealed class StreamMeasurer
                     }
                 }
 
-                double power = _frames == 0 ? 0 : sum / _frames;
+                // A row is the mean power of its bins: the sum over the bins of the band is BinsPerRow times the rows' sum, and a full-scale sine reads 1.5 in the bin it centers and its two
+                // neighbors (the Hann window), so dividing by 1.5 puts 0 dB at the power of a full-scale sine and the figure does not depend on the size of the transform.
+                double power = _frames == 0 ? 0 : sum * (_geometry.BinsPerRow / 1.5) / _frames;
                 int tenths = power <= 0 ? MeasurementLimits.NoLevel : DetMath.Tenths(power);
                 if (set < _measured)
                 {

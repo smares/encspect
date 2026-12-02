@@ -467,7 +467,7 @@ public static class MeasurementText
     public static string Percent(long micropercent) =>
         (micropercent / 1_000_000m).ToString("0.######", CultureInfo.InvariantCulture);
 
-    public const string UltrasonicBandPowerDescription = "The power of the average spectrum summed over the rows of 20 to 40 kHz and of 40 to 80 kHz, each row counted with the part of it inside the band, in decibels on the spectrum's own scale, for the combined spectrum and each channel. A band is given where the top of the search (for converted DSD, the edge of the passband) reaches its upper edge. It is a figure of the decoded audio, not a statement about where it came from.";
+    public const string UltrasonicBandPowerDescription = "The power of the average spectrum summed over the rows of 20 to 40 kHz and of 40 to 80 kHz, each row counted with the part of it inside the band, in decibels, 0 dB being the power of a full-scale sine, for the combined spectrum and each channel. A band is given where the top of the search (for converted DSD, the edge of the passband) reaches its upper edge. It is a figure of the decoded audio, not a statement about where it came from.";
 
     public const string UltrasonicBandPowerTopic = Topics.UltrasonicBandPower;
 

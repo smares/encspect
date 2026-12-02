@@ -59,6 +59,7 @@ public class WavPackDsdMeasurementTests
         Assert.Equal(110, m.WithheldByReason[WithholdReason.FilterEdge]);
         Assert.Equal((55, 55), (m.LeadingWithheldSamples, m.TrailingWithheldSamples));
         Assert.Equal(0, m.LostSamples);
+        Assert.Equal(0, m.Gaps);
         Assert.Equal(65536 / 2 - 110, m.Samples);
     }
 
