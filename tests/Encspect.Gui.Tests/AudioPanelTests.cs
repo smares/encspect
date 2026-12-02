@@ -102,6 +102,24 @@ public class AudioPanelTests
         window.Close();
     }
 
+    // WavPack's DSD is converted to PCM for the measurements: the panels show its waveform, spectrogram, spectrum and figures like any stream's, with no caption of a failure.
+    [AvaloniaFact]
+    public void After_decoding_a_dsd_stream_the_audio_panels_show_without_a_caption()
+    {
+        DetailWindow window = Open(Fixtures.WavPack("external-dsd-64.wv"));
+
+        Assert.Null(window.Model.Graphs.SelectedStream!.Caption);
+        Assert.Equal(["Waveform", "Spectrogram", "Spectrum", "Figures"], window.Model.Graphs.Choices.Where(c => c.Heading == "Audio").Select(c => c.Title));
+        foreach (string title in new[] { "Waveform", "Spectrogram", "Spectrum", "Figures" })
+        {
+            Choose(window, title);
+            Assert.Equal(title, window.Model.Graphs.Selected!.Title);
+            Assert.True(title == "Figures" || window.Graph.IsEffectivelyVisible, title);
+        }
+
+        window.Close();
+    }
+
     [AvaloniaFact]
     public void A_stream_the_analysis_does_not_decode_says_so_with_the_codec_and_never_that_no_decoder_exists()
     {
