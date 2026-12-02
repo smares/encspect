@@ -38,8 +38,8 @@ public sealed class Gsm610Decoder : IDecoder
         return new FrameDecoder(context, coding);
     }
 
-    // Per sample: the synthesis filters of 8 taps, the long-term prediction and the de-emphasis, which the tap unit counts (docs/design/decoders.md).
-    private const long WorkPerSample = 14;
+    // Per sample: the short-term synthesis filter of 8 taps, the long-term prediction, the de-emphasis and the saturating arithmetic of every step (set from DecoderWorkTests: 4 times the reference at 14).
+    private const long WorkPerSample = 64;
 
     // libgsm's table.c: the dequantization of the log-area ratios (B scaled by two, MIC and INVA, Table 4.1 and 4.2), the gain levels (Table 4.3b) and the mantissas (Table 4.6).
     private static readonly int[] LarB2 = [0, 0, 4096, -5120, 188, -3584, -682, -2288];

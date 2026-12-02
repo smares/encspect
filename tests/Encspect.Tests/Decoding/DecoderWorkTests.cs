@@ -802,7 +802,7 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
             var random = new Random(20261202);
             int align = kind switch { Kind.Ms => 2048, Kind.Ima => 2048, Kind.Ima4 => 34 * channels, Kind.Gsm => 65, _ => 33 };
             int perBlock = kind switch { Kind.Ms => 2 + ((align - (7 * channels)) * 2 / channels), Kind.Ima => 1 + ((align - (4 * channels)) * 2 / channels), Kind.Ima4 => 64, Kind.Gsm => 320, _ => 160 };
-            long charge = (DecodeWork.ForSample(2) + (kind is Kind.Gsm or Kind.GsmAifc ? 14 : 4)) * channels;
+            long charge = (DecodeWork.ForSample(2) + (kind is Kind.Gsm or Kind.GsmAifc ? 64 : 18)) * channels;
             long blocks = Math.Max(1, target / (charge * perBlock));
             var data = new byte[blocks * align];
             random.NextBytes(data);

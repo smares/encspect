@@ -61,8 +61,8 @@ public sealed class AdpcmDecoder : IDecoder
     // A block of 64 KiB as the format chunk's block alignment can state it holds fewer samples than this for every layout.
     private const int MaxSamplesPerBlock = 1 << 17;
 
-    // Per sample of each channel on top of DecodeWork.ForSample: the table lookups, the update of the predictor and the step.
-    private const long WorkPerSample = 4;
+    // Per sample of each channel on top of DecodeWork.ForSample: the table lookups, the update of the predictor and the step (set from DecoderWorkTests: the slowest case, "ima4", took 2.5 times the reference at 4).
+    private const long WorkPerSample = 18;
 
     // The IMA recommendation's step table (89 entries) and index adjustments (indexed by the low three bits of a code).
     internal static readonly int[] StepTable =
