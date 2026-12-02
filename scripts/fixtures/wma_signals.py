@@ -41,6 +41,10 @@ def samples(rate, channels, bits, seconds, kind):
             tone = math.sin(2 * math.pi * (330 + 55 * ch) * t)
             if kind == "quiet":
                 value = 0.1 * tone + 0.004 * noise
+            elif kind == "noise":
+                value = 0.9 * noise
+            elif kind == "silence":
+                value = 0.0
             elif kind == "clicks":
                 value = 0.1 * math.sin(2 * math.pi * (220 + 35 * ch) * t) + 0.004 * noise
                 since = (i + ch * 977) - click_at[ch]
