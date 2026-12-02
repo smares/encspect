@@ -1,0 +1,339 @@
+[
+  {
+    "schemaVersion": 1,
+    "tool": {
+      "name": "encspect",
+      "version": "(build)"
+    },
+    "source": "built-ms-adpcm-random-stereo.wav",
+    "root": {
+      "name": "File",
+      "value": "WAV",
+      "offset": 0,
+      "length": 2138,
+      "children": [
+        {
+          "name": "RIFF",
+          "value": "WAVE",
+          "offset": 0,
+          "length": 2138,
+          "children": [
+            {
+              "name": "Chunk ID",
+              "value": "RIFF",
+              "offset": 0,
+              "length": 4
+            },
+            {
+              "name": "Chunk Size",
+              "value": 2130,
+              "unit": "bytes",
+              "offset": 4,
+              "length": 4
+            },
+            {
+              "name": "Form Type",
+              "value": "WAVE",
+              "offset": 8,
+              "length": 4
+            },
+            {
+              "name": "Format Chunk",
+              "value": "Microsoft ADPCM, 2 channels, 22050 Hz, 4 bits",
+              "offset": 12,
+              "length": 58,
+              "children": [
+                {
+                  "name": "Chunk ID",
+                  "value": "fmt ",
+                  "offset": 12,
+                  "length": 4
+                },
+                {
+                  "name": "Chunk Size",
+                  "value": 50,
+                  "unit": "bytes",
+                  "offset": 16,
+                  "length": 4
+                },
+                {
+                  "name": "Format Tag",
+                  "value": "0x0002 (Microsoft ADPCM)",
+                  "offset": 20,
+                  "length": 2
+                },
+                {
+                  "name": "Channels",
+                  "value": 2,
+                  "unit": "channels",
+                  "offset": 22,
+                  "length": 2
+                },
+                {
+                  "name": "Samples Per Second",
+                  "value": 22050,
+                  "unit": "Hz",
+                  "offset": 24,
+                  "length": 4
+                },
+                {
+                  "name": "Average Bytes Per Second",
+                  "value": 22579,
+                  "unit": "bytes/s",
+                  "offset": 28,
+                  "length": 4
+                },
+                {
+                  "name": "Block Alignment",
+                  "value": 512,
+                  "unit": "bytes",
+                  "offset": 32,
+                  "length": 2
+                },
+                {
+                  "name": "Bits Per Sample",
+                  "value": 4,
+                  "unit": "bits",
+                  "offset": 34,
+                  "length": 2
+                },
+                {
+                  "name": "Codec Specific Data Size",
+                  "value": 32,
+                  "unit": "bytes",
+                  "offset": 36,
+                  "length": 2
+                },
+                {
+                  "name": "Samples Per Block",
+                  "value": 500,
+                  "unit": "samples",
+                  "offset": 38,
+                  "length": 2
+                },
+                {
+                  "name": "Coefficient Sets",
+                  "value": 7,
+                  "unit": "sets",
+                  "offset": 40,
+                  "length": 2
+                },
+                {
+                  "name": "Coefficients",
+                  "value": 7,
+                  "unit": "sets",
+                  "offset": 42,
+                  "length": 28,
+                  "children": [
+                    {
+                      "name": "Coefficient Set 0",
+                      "value": "256, 0",
+                      "offset": 42,
+                      "length": 4
+                    },
+                    {
+                      "name": "Coefficient Set 1",
+                      "value": "512, -256",
+                      "offset": 46,
+                      "length": 4
+                    },
+                    {
+                      "name": "Coefficient Set 2",
+                      "value": "0, 0",
+                      "offset": 50,
+                      "length": 4
+                    },
+                    {
+                      "name": "Coefficient Set 3",
+                      "value": "192, 64",
+                      "offset": 54,
+                      "length": 4
+                    },
+                    {
+                      "name": "Coefficient Set 4",
+                      "value": "240, 0",
+                      "offset": 58,
+                      "length": 4
+                    },
+                    {
+                      "name": "Coefficient Set 5",
+                      "value": "460, -208",
+                      "offset": 62,
+                      "length": 4
+                    },
+                    {
+                      "name": "Coefficient Set 6",
+                      "value": "392, -232",
+                      "offset": 66,
+                      "length": 4
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Fact Chunk",
+              "value": 1012,
+              "unit": "samples",
+              "offset": 70,
+              "length": 12,
+              "children": [
+                {
+                  "name": "Chunk ID",
+                  "value": "fact",
+                  "offset": 70,
+                  "length": 4
+                },
+                {
+                  "name": "Chunk Size",
+                  "value": 4,
+                  "unit": "bytes",
+                  "offset": 74,
+                  "length": 4
+                },
+                {
+                  "name": "Sample Length",
+                  "value": 1012,
+                  "unit": "samples",
+                  "offset": 78,
+                  "length": 4
+                }
+              ]
+            },
+            {
+              "name": "Data Chunk",
+              "kind": "Stream",
+              "value": 2048,
+              "unit": "bytes",
+              "offset": 82,
+              "length": 2056,
+              "children": [
+                {
+                  "name": "Chunk ID",
+                  "value": "data",
+                  "offset": 82,
+                  "length": 4
+                },
+                {
+                  "name": "Chunk Size",
+                  "value": 2048,
+                  "unit": "bytes",
+                  "offset": 86,
+                  "length": 4
+                },
+                {
+                  "name": "Statistics",
+                  "kind": "Statistics",
+                  "offset": 82,
+                  "length": 2056,
+                  "children": [
+                    {
+                      "name": "Codec",
+                      "value": "Microsoft ADPCM",
+                      "offset": 82,
+                      "length": 2056
+                    },
+                    {
+                      "name": "Samples",
+                      "value": 1012,
+                      "unit": "samples",
+                      "offset": 82,
+                      "length": 2056
+                    },
+                    {
+                      "name": "Duration",
+                      "value": 0.04589569160997732,
+                      "unit": "s",
+                      "offset": 82,
+                      "length": 2056
+                    },
+                    {
+                      "name": "Container Duration",
+                      "value": 0.04589569160997732,
+                      "unit": "s",
+                      "offset": 82,
+                      "length": 2056
+                    },
+                    {
+                      "name": "Container Samples",
+                      "value": 1012,
+                      "unit": "samples",
+                      "offset": 82,
+                      "length": 2056
+                    },
+                    {
+                      "name": "Sample Rate",
+                      "value": 22050,
+                      "unit": "Hz",
+                      "offset": 82,
+                      "length": 2056
+                    },
+                    {
+                      "name": "Channels",
+                      "value": 2,
+                      "unit": "channels",
+                      "offset": 82,
+                      "length": 2056
+                    },
+                    {
+                      "name": "Channel Layout",
+                      "value": "stereo (front left, front right)",
+                      "offset": 82,
+                      "length": 2056
+                    },
+                    {
+                      "name": "Average Bitrate",
+                      "value": 356.9833992094862,
+                      "unit": "kbps",
+                      "offset": 82,
+                      "length": 2056
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "streams": [
+      {
+        "nodes": [
+          [
+            0,
+            5
+          ]
+        ],
+        "codec": "Microsoft ADPCM",
+        "codingClass": "lossy",
+        "sampleRate": 22050,
+        "channels": 2,
+        "channelMode": "Stereo",
+        "channelLayout": [
+          "front left",
+          "front right"
+        ],
+        "channelLayoutName": "stereo",
+        "samples": 1012,
+        "duration": 0.04589569160997732,
+        "averageBitrate": 356.9833992094862,
+        "isVbr": false,
+        "series": []
+      }
+    ],
+    "findings": [
+      {
+        "severity": "Info",
+        "code": "wav.coding-not-analyzed",
+        "message": "The coding is Microsoft ADPCM, which the analyzer has no parser for; the audio is reported by the figures the file states.",
+        "offset": 82,
+        "length": 2056,
+        "path": [
+          0,
+          5
+        ],
+        "count": 1
+      }
+    ]
+  }
+]

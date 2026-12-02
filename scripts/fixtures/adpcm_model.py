@@ -21,6 +21,9 @@ STEPS = [
     7132, 7845, 8630, 9493, 10442, 11487, 12635, 13899, 15289, 16818, 18500, 20350, 22385, 24623, 27086, 29794, 32767,
 ]
 INDEX = [-1, -1, -1, -1, 2, 4, 6, 8]
+# No source states a limit for the delta a stream can drive up (an encoder keeps it near the step of the signal); the decoder saturates it, at the value that makes FFmpeg 6.1.1's
+# output on a run of codes 7 followed by alternating 1 and 15 equal for three run lengths (a bracket of 2,783,000 to 3,096,000 measured black-box; (2^31 - 1) // 768 is in it).
+MAX_DELTA = 2796202
 ADAPTATION = [230, 230, 230, 230, 307, 409, 512, 614, 768, 614, 512, 409, 307, 230, 230, 230]
 
 
@@ -71,7 +74,7 @@ def ms_block(block, channels, coefficients):
         total = s1[c] * c1[c] + s2[c] * c2[c]
         predicted = -(-total // 256) if total < 0 else total // 256   # C division, toward zero
         value = clamp16(predicted + (code - 16 if code >= 8 else code) * delta[c])
-        delta[c] = max(16, (ADAPTATION[code] * delta[c]) >> 8)
+        delta[c] = max(16, min(MAX_DELTA, (ADAPTATION[code] * delta[c]) >> 8))
         s2[c], s1[c] = s1[c], value
         return value
 

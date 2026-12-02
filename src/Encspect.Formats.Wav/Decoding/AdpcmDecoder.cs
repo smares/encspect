@@ -75,6 +75,10 @@ public sealed class AdpcmDecoder : IDecoder
     internal static readonly int[] IndexAdjustments = [-1, -1, -1, -1, 2, 4, 6, 8];
 
     // Microsoft ADPCM's adaptation table, indexed by the unsigned code.
+    // No source states a limit for the delta that a stream can drive up (an encoder keeps it near the step of the signal), so it saturates, at the value that makes FFmpeg 6.1.1's
+    // output on a probe of codes that grow it equal ((2^31 - 1) / 768, in the bracket of 2.78 to 3.10 million that the probe measured): docs/formats/wav.md.
+    internal const int MaxDelta = 2796202;
+
     internal static readonly int[] Adaptation = [230, 230, 230, 230, 307, 409, 512, 614, 768, 614, 512, 409, 307, 230, 230, 230];
 
     private sealed class BlockDecoder : IFrameDecoder
@@ -216,7 +220,7 @@ public sealed class AdpcmDecoder : IDecoder
             int predicted = ((sample1 * c1) + (sample2 * c2)) / 256;
             int signed = code >= 8 ? code - 16 : code;
             int value = Math.Clamp(predicted + (signed * delta), short.MinValue, short.MaxValue);
-            delta = Math.Max(16, (Adaptation[code] * delta) >> 8);
+            delta = Math.Clamp((Adaptation[code] * delta) >> 8, 16, MaxDelta);
             sample2 = sample1;
             sample1 = value;
             return value;
