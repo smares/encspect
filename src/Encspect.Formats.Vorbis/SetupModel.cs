@@ -124,6 +124,10 @@ internal sealed class SetupModel
 {
     private const long EntryBudget = 1L << 23;
 
+    // The values of the lookups of a setup's codebooks (the multiplicands, 4 bytes each in memory), which a header pays for with one bit or more each, so that the per-byte rule above
+    // bounds nothing: the decoder takes 2^23 vector values in all (FrameDecoder), and the model takes as many lookup values.
+    private const long LookupValueBudget = 1L << 23;
+
     // The entries a setup header may state per byte it takes (and 4,096 besides): an ordered codebook states millions of entries in a few bytes, which libvorbis accepts and which
     // would cost the analyzer more than the file's size allows (docs/design/lossy-decoders.md, "As built: Vorbis").
     private const long EntriesPerByte = 64;
@@ -153,7 +157,7 @@ internal sealed class SetupModel
     // alone (lengths, entries, lookups): the parser's walk is the one that builds a codebook's tables, on the same thread.
     public static SetupModel? Read(ReadOnlySpan<byte> packet, int channels, CancellationToken cancellationToken) => Read(packet, channels, cancellationToken, out _);
 
-    // exceedsBudget: the header was refused for stating more codebook entries than its size allows (EntriesPerByte), not because libvorbis refuses it.
+    // exceedsBudget: the header was refused for stating more codebook entries than its size allows (EntriesPerByte) or more than 2^23 lookup values, not because libvorbis refuses it.
     public static SetupModel? Read(ReadOnlySpan<byte> packet, int channels, CancellationToken cancellationToken, out bool exceedsBudget)
     {
         exceedsBudget = false;
@@ -172,10 +176,11 @@ internal sealed class SetupModel
 
         var books = new Codebook[bookCount];
         long entries = 0;
+        long lookupValues = 0;
         for (int i = 0; i < books.Length; i++)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            Codebook? book = Codebook.Read(ref bits, budget - entries, cancellationToken, out bool tooLarge);
+            Codebook? book = Codebook.Read(ref bits, budget - entries, LookupValueBudget - lookupValues, cancellationToken, out bool tooLarge);
             if (book is null)
             {
                 exceedsBudget = tooLarge;
@@ -183,6 +188,7 @@ internal sealed class SetupModel
             }
 
             entries += book.EntryCount;
+            lookupValues += book.Multiplicands.Length;
             books[i] = book;
         }
 

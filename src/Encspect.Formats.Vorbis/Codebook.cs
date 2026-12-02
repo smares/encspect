@@ -49,7 +49,7 @@ internal sealed class Codebook
 
     // Reads one codebook (section 3.2.1) at the bits' position, or returns null where libvorbis refuses it: the sync pattern, a book of more than 24 bits
     // of ilog(dimensions) + ilog(entries), codeword lengths that are not a complete prefix code, a lookup type other than 0 to 2, or the end of the packet.
-    public static Codebook? Read(ref PacketBits bits, long entryBudget, CancellationToken cancellationToken, out bool exceedsBudget)
+    public static Codebook? Read(ref PacketBits bits, long entryBudget, long valueBudget, CancellationToken cancellationToken, out bool exceedsBudget)
     {
         exceedsBudget = false;
         if (bits.Read(24) != 0x564342)
@@ -168,6 +168,12 @@ internal sealed class Codebook
             long values = lookup == 1 ? Lookup1Values(entries, (int)dimensions) : entries * dimensions;
             if (values > bits.Remaining / valueBits)
             {
+                return null;
+            }
+
+            if (values > valueBudget)
+            {
+                exceedsBudget = true;
                 return null;
             }
 

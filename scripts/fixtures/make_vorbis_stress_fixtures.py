@@ -10,7 +10,9 @@ FuzzRegressionTests analyzes within 20 s each and crosscheck_vorbis_pcm.py also 
 - vorbis-setup-codebooks-past-the-entry-bound.bin: a setup header of 768 KiB whose two codebooks of 6,291,456 entries each (12,582,912 in all) pass the 8 Mi entries the analyzer
   takes in a setup, though the header is large enough to pay for them by the byte (libvorbis accepts both books, with the stack its table building needs);
 - vorbis-setup-codebooks-at-the-entry-bound.bin and vorbis-setup-codebooks-one-past-the-entry-bound.bin: two books that state 2^23 and 2^23 + 1 entries in all, the first decoded and the
-  second not (the bound counts with ">", as the test holds).
+  second not (the bound counts with ">", as the test holds);
+- vorbis-setup-lookup-values-at-the-bound.bin and vorbis-setup-lookup-values-one-past-the-bound.bin: setups of about 1 MiB whose two codebooks hold 2^23 and 2^23 + 1 lookup values in
+  all, the first decoded and the second refused with vorbis.setup-too-large (the multiplicands cost 4 bytes each, so a header could ask for 32 bytes for each byte of the file).
 
     make_vorbis_stress_fixtures.py [--check]
 """
@@ -172,6 +174,29 @@ def at_the_bound(extra):
     return pages(7, packets, [0, 0, 0, 0, 128], cuts + [2])
 
 
+def lookup_values(extra):
+    """Two books whose lookups of type 2 hold 2^23 + extra values in all, of 1 bit each (a header of 1 MiB): 2^20 entries of dimension 4, and 2^21 + extra entries of dimension 2
+    (ilog of both at most 24, as libvorbis takes). Their 2^20 + 2^21 + extra entries are within the entries a header of that size pays for, so only the lookup values can
+    refuse the setup: the analyzer takes 2^23 of them, so extra 0 is decoded and extra 1 is not."""
+    rng = random.Random(0x6D6C + extra)
+    first = 1 << 20
+    second = (1 << 21) + extra
+    # 2^21 - extra entries of 21 bits and 2 * extra of 22 bits fill the second book's code (extra 0: all of 21 bits).
+    lengths = [21] * ((1 << 21) - extra) + [22] * (2 * extra) if extra else [21] * (1 << 21)
+
+    def books(w):
+        w.put(1, 8)
+        v.codebook(w, 4, [20] * first, ordered=True, lookup=(2, -1.0, 1.0, 1, 0, [rng.getrandbits(1) for _ in range(first * 4)]))
+        v.codebook(w, 2, lengths, ordered=True, lookup=(2, -1.0, 1.0, 1, 0, [rng.getrandbits(1) for _ in range(len(lengths) * 2)]))
+
+    setup = v.vorbis_setup(1, books=books)
+    packets = [v.vorbis_identification(1, 44100, (8, 11), (0, 0, 0)), v.vorbis_comment_header(b"test", []), setup, bytes([0]), bytes([0])]
+    segments = [len(ogg_model.lacing_of(len(p))) for p in packets]
+    header = segments[1] + segments[2]
+    cuts = [segments[0]] + [255] * (header // 255) + ([header % 255] if header % 255 else [])
+    return pages(7, packets, [0, 0, 0, 0, 128], cuts + [2])
+
+
 FILES = {
     "vorbis-residue-book-without-dimensions.bin": dimensionless,
     "vorbis-two-mappings-different-muxes.bin": muxes,
@@ -180,6 +205,8 @@ FILES = {
     "vorbis-setup-codebooks-past-the-entry-bound.bin": past_the_bound,
     "vorbis-setup-codebooks-at-the-entry-bound.bin": lambda: at_the_bound(0),
     "vorbis-setup-codebooks-one-past-the-entry-bound.bin": lambda: at_the_bound(1),
+    "vorbis-setup-lookup-values-at-the-bound.bin": lambda: lookup_values(0),
+    "vorbis-setup-lookup-values-one-past-the-bound.bin": lambda: lookup_values(1),
 }
 
 
