@@ -125,7 +125,7 @@ public class SamplesDefinitionTests
         }
 
         Assert.True(files > 2000, "The golden reports were not found.");
-        Assert.Empty(failures);
+        Assert.True(failures.Count == 0, string.Join("\n", failures));
     }
 
     // The invariant of the design, "Invariant and test", read from the goldens without a decode pass: what a decoder decoded cannot be more
@@ -134,6 +134,14 @@ public class SamplesDefinitionTests
     // Fixtures whose cut units Encspect's decoder decodes in full (question 4 of the design), with the reason; the per-format commits add theirs.
     private static readonly Dictionary<string, string> InvariantExceptions = new()
     {
+        #region ADPCM and GSM 6.10
+        ["wav/built-gsm-610-fact-missing.decode.json"] = Reasons.blocks,
+        ["wav/built-ms-adpcm-fact-missing.decode.json"] = Reasons.blocks,
+        ["aiff/built-aifc-gsm-bad-magic.decode.json"] = Reasons.blocks,
+        ["aiff/built-aifc-gsm-random-mono.decode.json"] = Reasons.blocks,
+        ["wav/built-fact-missing-compressed.decode.json"] = Reasons.blocks,
+        #endregion
+
         #region Monkey's Audio
         ["monkeys-audio/built-frame-data-bytes-too-large.decode.json"] = "frame 2 is flagged cut from the descriptor's size and decodes in full",
         ["monkeys-audio/built-seek-first-entry-off-by-two.decode.json"] = "frame 2 is flagged cut from the seek table and decodes in full",
@@ -216,13 +224,24 @@ public class SamplesDefinitionTests
         }
 
         Assert.True(compared > 1700, $"Only {compared} decoded streams were compared.");
-        Assert.Empty(failures);
+        Assert.True(failures.Count == 0, string.Join("\n", failures));
     }
 
     // Where the decoding is Decoded the decoded samples equal the coded stage less the lost samples, except for the files listed here, each group with its reason.
     // The per-format owners keep their group: a listed file that comes to equal fails the test, so the list never keeps a stale entry.
     private static readonly Dictionary<string, string> EqualityExceptions = new()
     {
+        #region ADPCM and GSM 6.10
+        ["wav/built-ms-adpcm-fact-past-blocks.decode.json"] = Reasons.blocks,
+        ["wav/built-ms-adpcm-fact-missing.decode.json"] = Reasons.blocks,
+        ["wav/built-ima-adpcm-fact-past-blocks.decode.json"] = Reasons.blocks,
+        ["wav/built-gsm-610-fact-past-blocks.decode.json"] = Reasons.blocks,
+        ["wav/built-gsm-610-fact-missing.decode.json"] = Reasons.blocks,
+        ["aiff/built-aifc-gsm-bad-magic.decode.json"] = Reasons.blocks,
+        ["aiff/built-aifc-gsm-random-mono.decode.json"] = Reasons.blocks,
+        ["wav/built-fact-missing-compressed.decode.json"] = Reasons.blocks,
+        #endregion
+
         #region FLAC
         ["flac/built-frame-differs-from-streaminfo.decode.json"] = Reasons.flac,
         #endregion
@@ -319,6 +338,9 @@ public class SamplesDefinitionTests
 
     private static class Reasons
     {
+        public const string blocks =
+            "the codings of blocks (ADPCM, GSM 6.10) state their samples by the fact chunk or none (a WAVE file's Samples, an AIFF-C GSM file has no length), where the decoder writes every whole sample of the blocks the data holds: a file without a fact chunk states none, and a count past what the blocks hold is not reached";
+
         public const string aacdiscardpadding =
             "Matroska's DiscardPadding trims the stream's samples, which is all the AAC report states (it has no Coded Samples figure), while the decoder decodes the coded stage";
 
@@ -390,7 +412,7 @@ public class SamplesDefinitionTests
         }
 
         Assert.True(equal > 600, $"Only {equal} decode goldens were equal.");
-        Assert.Empty(failures);
+        Assert.True(failures.Count == 0, string.Join("\n", failures));
     }
 
     [Fact]
@@ -534,13 +556,13 @@ public class SamplesDefinitionTests
         // The container hands a cut media object over flagged cut, and the codec parser counts what the bytes present declare: the cut Voice
         // object finishes the superframe before it, the frames a cut standard object declares by its first byte are lost, and so is the Lossless
         // frame that starts at a declared start and runs past the cut.
-        { "asf/voice-truncated.asf", 11060, 0 },
-        { "asf/derived-windows-wma92-stereo-44k-128-object-cut.asf", 135168, 6144 },
-        { "asf/derived-windows-wma92lossless-stereo-44k-16-object-cut.asf", 88064, 2048 },
+        { "asf/voice-truncated.asf", 11060, 300 },
+        { "asf/derived-windows-wma92-stereo-44k-128-object-cut.asf", 133120, 4096 },
+        { "asf/derived-windows-wma92lossless-stereo-44k-16-object-cut.asf", 88064, 4096 },
         // Damage: an invalid standard frame and the frames its superframe declares after it; the Lossless frames that start where a packet's header
         // points or after a valid frame and cannot be used after a lost packet.
         { "asf/derived-windows-wma92-stereo-44k-128-damaged.asf", 133120, 14336 },
-        { "asf/derived-windows-wma92lossless-stereo-44k-16-damaged.asf", 73864, 28672 },
+        { "asf/derived-windows-wma92lossless-stereo-44k-16-damaged.asf", 88200, 4096 },
         { "asf/voice-invalid-superframes.asf", 11520, 1440 },
         { "asf/voice-object-not-whole.asf", 8160, 480 },
         { "asf/voice-spillover.asf", 8160, 960 },

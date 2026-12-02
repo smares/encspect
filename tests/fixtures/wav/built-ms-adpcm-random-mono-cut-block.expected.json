@@ -1,0 +1,51 @@
+{
+ "description": "Microsoft ADPCM, mono, four blocks of 256 bytes of seeded random codes, the data cut 101 bytes short of the last block. It tests that a cut last block decodes as far as it goes (its header and the whole bytes of codes).",
+ "length": 1014,
+ "container": {
+  "id": "RIFF",
+  "size": 1006,
+  "end": 1014
+ },
+ "chunks": [
+  {
+   "id": "fmt ",
+   "offset": 12,
+   "end": 70,
+   "size": 50,
+   "length": 50
+  },
+  {
+   "id": "fact",
+   "offset": 70,
+   "end": 82,
+   "size": 4,
+   "length": 4
+  },
+  {
+   "id": "data",
+   "offset": 82,
+   "end": 1014,
+   "size": 923,
+   "length": 923
+  }
+ ],
+ "stream": {
+  "codec": "Microsoft ADPCM",
+  "sample_rate": 11025,
+  "channels": 1,
+  "bits": null,
+  "samples": 1790,
+  "duration": 0.16235827664399094,
+  "layout": [
+   "front center"
+  ],
+  "average_bitrate": 45.47966480446927,
+  "pcm": {
+   "samples": 1798,
+   "md5": "eda7e44784716d9503567431f14e1d6c",
+   "bits": 16,
+   "format": "integer"
+  }
+ },
+ "findings": []
+}

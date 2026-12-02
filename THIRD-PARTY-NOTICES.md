@@ -8,6 +8,7 @@ Each license text below is copied from a file, never written by hand (the attrib
 - **libwavpack:** the `COPYING` of libwavpack 5.6.0, extracted from `wavpack-5.6.0.tar.bz2`, the archive `scripts/fixtures/wavpack_tool.py` pins by SHA-256 (`8cbfa15927d29bcf953db35c0cfca7424344ff43ebe4083daf161577fb839cc1`); `scripts/release/make_notices.py --fetch` checks the hash and refreshes the committed copy `scripts/release/licenses/libwavpack.txt`.
 - **libspeex:** the `COPYING` of libspeex 1.2.1, extracted from `speex-1.2.1.tar.gz`, the archive `scripts/fixtures/speex_tool.py` pins by SHA-256 (`4b44d4f2b38a370a2d98a78329fefc56a0cf93d1c1be70029217baae6628feea`); `make_notices.py --fetch` checks the hash and refreshes the committed copy `scripts/release/licenses/libspeex.txt`.
 - **libvorbis:** the `COPYING` of libvorbis 1.3.7, extracted from `libvorbis-1.3.7.tar.xz`, the archive `scripts/fixtures/vorbis_tool.py` pins by SHA-256 (`b33cc4934322bcbf6efcbacf49e3ca01aadbea4114ec9589d1b1e9d20f72954b`); `make_notices.py --fetch` checks the hash and refreshes the committed copy `scripts/release/licenses/libvorbis.txt`.
+- **libgsm:** the `COPYRIGHT` of libgsm 1.0.22, extracted from `gsm-1.0.22.tar.gz`, the archive `scripts/fixtures/gsm_tool.py` pins by SHA-256 (`f0072e91f6bb85a878b2f6dbf4a0b7c850c4deb8049d554c65340b3bf69df0ac`); `make_notices.py --fetch` checks the hash and refreshes the committed copy `scripts/release/licenses/libgsm.txt`.
 - **libopus:** the `COPYING` of libopus 1.5.2, extracted from `opus-1.5.2.tar.gz`, the archive `scripts/fixtures/opus_tool.py` pins by SHA-256 (`65c1d2f78b9f2fb20082c38cbe47c951ad5839345876e46941612ee87f9a7ce1`); `make_notices.py --fetch` checks the hash and refreshes the committed copy `scripts/release/licenses/libopus.txt`.
 - **libmpcdec:** the `COPYING` of libmpcdec 1.2.6 (`libmpcdec-1.2.6.tar.bz2`), which is the same as that of `musepack_src` r495, and the license comment at the top of r495's `huffman.c`, which gives the copyright as 2005-2009; both archives are pinned by SHA-256 in `scripts/fixtures/musepack_tool.py` and `make_notices.py --fetch` checks them and refreshes `scripts/release/licenses/libmpcdec.txt` and `libmpcdec-r495-header.txt`.
 - **Monkey's Audio SDK:** the `License.txt` of Monkey's Audio SDK 13.44, extracted from `MAC_1344_SDK.zip`, the archive `scripts/fixtures/monkeys_audio_tool.py` pins by SHA-256 (`0c5c16432552f30ba715de44358b43accdf99b1a81546cd467cd32410f9d954e`); `make_notices.py --fetch` checks the hash and refreshes the committed copy `scripts/release/licenses/monkeys-audio.txt`.
@@ -42,6 +43,7 @@ Each license text below is copied from a file, never written by hand (the attrib
 | Ittiam's libxaac (commit 2fbadd57): the code of Encspect's AAC decoder derived from it (the order of the tools, noise substitution's generator and its correlation with mid/side stereo, the ranges of the TNS filters, intensity stereo and the pulse data, the structure of long-term prediction (the window of the predicted signal, its forward transform and the TNS analysis filter in the loop), the SBR and parametric stereo stages of HE-AAC, the time/frequency grid and the stages of low delay SBR, and the order of the instances of the error resilient syntax's categories), the parser's walk of xHE-AAC (USAC) units (the arithmetic decoder of the spectrum, the order of the tools of the LPD core, eSBR's and MPEG Surround 2-1-2's syntax) and the numeric tables (format data) | 2fbadd57 | Apache License 2.0 | both builds, all platforms |
 | libspeex 1.2.1: the code of Encspect's Speex parser and decoder derived from it (the walk over a packet's frames and the reading of their parameters, the fixed-point arithmetic, the narrowband and sub-band CELP decoders, the line spectral pair conversions, the filters and the perceptual enhancer, the in-band stereo) and the tables of bits per submode and the codebooks | 1.2.1 | BSD 3-Clause | both builds, all platforms |
 | libvorbis 1.3.7: the code of Encspect's Vorbis decoder and of its entropy pass derived from it (the assignment and decoding of codebook codewords, the reading of the floors and residues and their end-of-packet behavior, the floor 1 and residue reconstruction, the overlap of the blocks) and the table of floor 1 amplitudes (format data, also in the specification) | 1.3.7 | BSD 3-Clause | both builds, all platforms |
+| libgsm 1.0.22: the code of Encspect's GSM 6.10 decoder (the decoding of the log-area ratios, the interpolation and conversion to reflection coefficients and the short-term synthesis filter, the long-term synthesis, the inverse quantization of the RPE pulses, the de-emphasis, the saturating arithmetic and the tables of the quantizers) | 1.0.22 | permissive license of the Technische Universitaet Berlin (any use, with the notice) | both builds, all platforms |
 | libopus 1.5.2 and the reference decoder of RFC 6716: the code of Encspect's Opus decoder and of its entropy pass derived from them (the range decoder, the CELT and SILK frame syntax and reconstruction, the redundant frames and mode transitions) and the numeric tables (format data) | 1.5.2 | BSD 3-Clause | both builds, all platforms |
 | libmpcdec 1.2.6 and r495: the code of Encspect's Musepack decoder and of its entropy pass derived from them (the syntax of the frames of stream versions 4 to 8, the requantization, the polyphase synthesis and the noise generator) and the numeric tables (format data: the Huffman codes, the enumerative coding tables, the requantization coefficients and the synthesis window) | 1.2.6, r495 | BSD 3-Clause | both builds, all platforms |
 | libebur128 v1.2.6: the derivation of the K-weighting filter's coefficients for sample rates other than 48 kHz in Encspect's loudness measurement (the filters' parameters and the bilinear transforms) | v1.2.6 | MIT | both builds, all platforms |
@@ -3398,6 +3400,48 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
+
+## libgsm
+
+Encspect's GSM 6.10 decoder is written from ETSI GSM 06.10 ("Full rate speech transcoding"), and its arithmetic, its order of operations and its tables follow libgsm 1.0.22 (https://www.quut.com/gsm/, `src/`): the decoding of the log-area ratios, their interpolation and the short-term synthesis filter (`short_term.c`), the long-term synthesis (`long_term.c`), the inverse quantization and placement of the RPE pulses (`rpe.c`), the de-emphasis (`decode.c`), the saturating 16-bit operations (`add.c`) and the tables (`table.c`). The source file that follows it says so (`Gsm610Decoder.cs`). The `COPYRIGHT` of libgsm, which names Jutta Degener and Carsten Bormann of the Technische Universitaet Berlin:
+
+```
+Copyright 1992, 1993, 1994 by Jutta Degener and Carsten Bormann,
+Technische Universitaet Berlin
+
+Any use of this software is permitted provided that this notice is not
+removed and that neither the authors nor the Technische Universitaet Berlin
+are deemed to have made any representations as to the suitability of this
+software for any purpose nor are held responsible for any defects of
+this software.  THERE IS ABSOLUTELY NO WARRANTY FOR THIS SOFTWARE.
+
+As a matter of courtesy, the authors request to be informed about uses
+this software has found, about bugs in this software, and about any
+improvements that may be of general interest.
+
+Berlin, 28.11.1994
+Jutta Degener
+Carsten Bormann
+
+                                 oOo
+
+Since the original terms of 15 years ago maybe do not make our
+intentions completely clear given today's refined usage of the legal
+terms, we append this additional permission:
+
+      Permission to use, copy, modify, and distribute this software
+      for any purpose with or without fee is hereby granted,
+      provided that this notice is not removed and that neither
+      the authors nor the Technische Universitaet Berlin are
+      deemed to have made any representations as to the suitability
+      of this software for any purpose nor are held responsible
+      for any defects of this software.  THERE IS ABSOLUTELY NO
+      WARRANTY FOR THIS SOFTWARE.
+
+Berkeley/Bremen, 05.04.2009
+Jutta Degener
+Carsten Bormann
 ```
 
 ## libopus

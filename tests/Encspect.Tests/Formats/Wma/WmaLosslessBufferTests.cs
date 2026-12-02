@@ -43,16 +43,17 @@ public class WmaLosslessBufferTests
     }
 
     // Streams of 60 raw frames with a sequence number changed, and with a media object cut to two bytes (the count then reads as 0, or, with
-    // the second byte 0xFF, above 0). The frame counts are ffmpeg 6.1.1's, from the same objects in Matroska and, for the gaps, in ASF.
+    // the second byte 0xFF, above 0). A gap costs the frame that goes on across it (Microsoft's decoder has decoded the frames the packets before it finished); the
+    // frames that ffmpeg 6.1.1 drops with the run before the gap are decoded.
     [Theory]
-    [InlineData(29_500, 2, 16, 3)]
+    [InlineData(29_500, 2, 22, 3)]
     [InlineData(29_500, 3, 9, 4)]
-    [InlineData(29_500, 4, 9, 4)]
-    [InlineData(30_000, 2, 8, 3)]
-    [InlineData(30_000, 4, 15, 3)]
-    [InlineData(31_000, 6, 7, 4)]
-    [InlineData(32_000, 3, 1, 6)]
-    [InlineData(29_000, 3, 31, 1)]
+    [InlineData(29_500, 4, 30, 2)]
+    [InlineData(30_000, 2, 14, 3)]
+    [InlineData(30_000, 4, 28, 2)]
+    [InlineData(31_000, 6, 20, 3)]
+    [InlineData(32_000, 3, 15, 4)]
+    [InlineData(29_000, 3, 43, 1)]
     public void ASequenceGapKeepsTheHeldBitsUnderTheBufferRule(int blockAlignment, int gap, int frames, int refusals)
     {
         CodecContext context = LosslessBuilder.Run(LosslessBuilder.RawStream(blockAlignment, 60, k => k == gap ? 9 : k & 15), 1, blockAlignment);
@@ -60,15 +61,15 @@ public class WmaLosslessBufferTests
         Assert.Equal(refusals, context.Findings.Where(f => f.Code == "wma.run-too-long").Sum(f => f.Count));
     }
 
-    // A media object shorter than its header: with a count that reads as 0 the run it does not touch stays held; with one above 0 the run is
-    // emptied. ffmpeg's frame counts, from Matroska. (ffmpeg also logs a refused buffer for the short packet itself, which the reader does not
-    // report as a run that is too long.)
+    // A media object shorter than its header is a short object, which Microsoft's decoder takes as no input: the frames the run before it holds whole are decoded,
+    // the frame that goes on in it is lost, and the packet after it follows the loss. The frame counts are those of the reader (ffmpeg's differ, from Matroska).
+    // (ffmpeg also logs a refused buffer for the short packet itself, which the reader does not report as a run that is too long.)
     [Theory]
     [InlineData(29_500, 3, false, 9, 3)]
     [InlineData(29_500, 3, true, 9, 3)]
-    [InlineData(30_000, 3, false, 15, 2)]
+    [InlineData(30_000, 3, false, 21, 2)]
     [InlineData(31_000, 3, true, 16, 3)]
-    [InlineData(32_000, 3, false, 1, 4)]
+    [InlineData(32_000, 3, false, 8, 4)]
     public void APacketShorterThanItsHeaderLeavesTheLossPending(int blockAlignment, int index, bool hasCount, int frames, int refusals)
     {
         List<byte[]> objects = LosslessBuilder.RawStream(blockAlignment, 60);
@@ -123,8 +124,7 @@ public class WmaLosslessBufferTests
         // The frame whose start packet 0 pointed to is declared and cannot be used (the decoder waits for a seekable subframe): it counts in the samples
         // and is lost. The frame the finishing bits make starts at no declared start, so it counts nothing, though a decoder outputs it.
         StreamInfo stream = context.Streams[0];
-        Assert.Equal(LosslessBuilder.FrameLength, stream.Samples);
-        Assert.Equal(LosslessBuilder.FrameLength, stream.LostSamples);
+        Assert.Equal((LosslessBuilder.FrameLength, LosslessBuilder.FrameLength), (stream.Samples, stream.LostSamples));
     }
 
     // A media object of zero payload bits except a count, and the bits that follow the header where given.

@@ -548,11 +548,13 @@ internal sealed class LosslessFrameDecoder : IFrameDecoder
         Output(s);
     }
 
-    // The subframe's channels to the frame's output, each value times 2^P wrapped to the sample size; only the channels the subframe holds write ("Channels a subframe does not hold").
+    // The subframe's channels to the frame's output, each value times 2^P (wrapped to 32 bits) limited to the sample size, as Microsoft's decoder does with the values of a damaged
+    // frame (the three Windows files and every undamaged stream stay inside the range); only the channels the subframe holds write ("Channels a subframe does not hold").
     private void Output(Subframe s)
     {
         int shift = s.ZeroLowBits;
-        int up = 32 - _bits;
+        int low = -(1 << (_bits - 1));
+        int high = (1 << (_bits - 1)) - 1;
         for (int c = 0; c < _channels; c++)
         {
             if ((s.Members & (1 << c)) == 0)
@@ -565,7 +567,7 @@ internal sealed class LosslessFrameDecoder : IFrameDecoder
             for (int n = 0; n < s.Length; n++)
             {
                 int v = shift >= 32 ? 0 : values[n] << shift;
-                output[s.Start + n] = (v << up) >> up;
+                output[s.Start + n] = Math.Clamp(v, low, high);
             }
         }
     }

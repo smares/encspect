@@ -1,0 +1,53 @@
+{
+ "description": "AIFF-C ima4, mono, three packets of 34 bytes of seeded random codes behind headers of 9-bit predictors and step indexes (some past 88). It tests the decoder's samples against adpcm_model.py.",
+ "length": 180,
+ "container": {
+  "id": "FORM",
+  "form": "AIFC",
+  "size": 172,
+  "end": 180
+ },
+ "chunks": [
+  {
+   "id": "FVER",
+   "offset": 12,
+   "end": 24,
+   "size": 4,
+   "length": 4
+  },
+  {
+   "id": "COMM",
+   "offset": 24,
+   "end": 62,
+   "size": 30,
+   "length": 30
+  },
+  {
+   "id": "SSND",
+   "offset": 62,
+   "end": 180,
+   "size": 110,
+   "length": 110
+  }
+ ],
+ "stream": {
+  "codec": "IMA ADPCM",
+  "sample_rate": 22050,
+  "channels": 1,
+  "bits": null,
+  "samples": 192,
+  "duration": 0.008707482993197279,
+  "layout": [
+   "front center"
+  ],
+  "average_bitrate": 93.7125,
+  "type": "ima4",
+  "pcm": {
+   "samples": 192,
+   "md5": "a9827449772feef0f000bdd1cb9b45d1",
+   "bits": 16,
+   "format": "integer"
+  }
+ },
+ "findings": []
+}

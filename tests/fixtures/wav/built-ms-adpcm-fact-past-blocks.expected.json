@@ -1,0 +1,55 @@
+{
+ "description": "Microsoft ADPCM, mono, two blocks of 256 bytes (1,000 samples) with a fact chunk that states 5,000. It tests that a count past what the blocks hold is reported (wav.fact-samples-mismatch) and trims nothing: the decoded stage is what the blocks hold.",
+ "length": 602,
+ "container": {
+  "id": "RIFF",
+  "size": 594,
+  "end": 602
+ },
+ "chunks": [
+  {
+   "id": "fmt ",
+   "offset": 12,
+   "end": 70,
+   "size": 50,
+   "length": 50
+  },
+  {
+   "id": "fact",
+   "offset": 70,
+   "end": 82,
+   "size": 4,
+   "length": 4
+  },
+  {
+   "id": "data",
+   "offset": 82,
+   "end": 602,
+   "size": 512,
+   "length": 512
+  }
+ ],
+ "stream": {
+  "codec": "Microsoft ADPCM",
+  "sample_rate": 11025,
+  "channels": 1,
+  "bits": null,
+  "samples": 5000,
+  "duration": 0.45351473922902497,
+  "layout": [
+   "front center"
+  ],
+  "average_bitrate": 9.03168,
+  "pcm": {
+   "samples": 1000,
+   "md5": "b7853b353871f7ee7ae04393e4c3654c",
+   "bits": 16,
+   "format": "integer"
+  }
+ },
+ "findings": [
+  {
+   "code": "wav.fact-samples-mismatch"
+  }
+ ]
+}

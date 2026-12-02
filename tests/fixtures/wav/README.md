@@ -6,13 +6,13 @@ WAV, Wave64 and AIFF.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_wav_fixtures.py`, `make_aiff_fixtures.py`, `make_external_wav_fixtures.py`, `make_external_aiff_fixtures.py`, `import_lossywav_fixtures.py`.
 
-- Fixtures: 259.
-- With a manifest: 259, of which without a description: 259.
+- Fixtures: 281.
+- With a manifest: 281, of which without a description: 259.
 - Without a manifest: 0.
 
 Back to the [index of the folders](../README.md).
 
-## Hand-built (206)
+## Hand-built (223)
 
 - [`built-adm-in-bxml-without-chna.wav`](built-adm-in-bxml-without-chna.wav): WAV; hand-built.
   - No description yet.
@@ -199,7 +199,7 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](built-extensible-mpeg2-audio.expected.json), [report](built-extensible-mpeg2-audio.report.json).
 - [`built-extensible-samples-per-block.wav`](built-extensible-samples-per-block.wav): WAV; hand-built.
   - No description yet.
-  - Alongside: [manifest](built-extensible-samples-per-block.expected.json), [report](built-extensible-samples-per-block.report.json).
+  - Alongside: [manifest](built-extensible-samples-per-block.expected.json), [report](built-extensible-samples-per-block.report.json), [decode golden](built-extensible-samples-per-block.decode.json).
 - [`built-extensible-unknown-sub-format.wav`](built-extensible-unknown-sub-format.wav): WAV; hand-built.
   - No description yet.
   - Alongside: [manifest](built-extensible-unknown-sub-format.expected.json), [report](built-extensible-unknown-sub-format.report.json).
@@ -211,7 +211,7 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](built-fact-mismatch.expected.json), [report](built-fact-mismatch.report.json), [decode golden](built-fact-mismatch.decode.json).
 - [`built-fact-missing-compressed.wav`](built-fact-missing-compressed.wav): WAV; hand-built.
   - No description yet.
-  - Alongside: [manifest](built-fact-missing-compressed.expected.json), [report](built-fact-missing-compressed.report.json).
+  - Alongside: [manifest](built-fact-missing-compressed.expected.json), [report](built-fact-missing-compressed.report.json), [decode golden](built-fact-missing-compressed.decode.json).
 - [`built-fact-pcm.wav`](built-fact-pcm.wav): WAV; hand-built.
   - No description yet.
   - Alongside: [manifest](built-fact-pcm.expected.json), [report](built-fact-pcm.report.json), [decode golden](built-fact-pcm.decode.json).
@@ -226,7 +226,7 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](built-format-14-bytes-pcm.expected.json), [report](built-format-14-bytes-pcm.report.json).
 - [`built-format-extra-size.wav`](built-format-extra-size.wav): WAV; hand-built.
   - No description yet.
-  - Alongside: [manifest](built-format-extra-size.expected.json), [report](built-format-extra-size.report.json).
+  - Alongside: [manifest](built-format-extra-size.expected.json), [report](built-format-extra-size.report.json), [decode golden](built-format-extra-size.decode.json).
 - [`built-format-repeated.wav`](built-format-repeated.wav): WAV; hand-built.
   - No description yet.
   - Alongside: [manifest](built-format-repeated.expected.json), [report](built-format-repeated.report.json), [decode golden](built-format-repeated.decode.json).
@@ -235,7 +235,19 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](built-format-too-short.expected.json), [report](built-format-too-short.report.json).
 - [`built-gsm-610.wav`](built-gsm-610.wav): WAV; hand-built.
   - No description yet.
-  - Alongside: [manifest](built-gsm-610.expected.json), [report](built-gsm-610.report.json).
+  - Alongside: [manifest](built-gsm-610.expected.json), [report](built-gsm-610.report.json), [decode golden](built-gsm-610.decode.json).
+- [`built-gsm-610-fact-missing.wav`](built-gsm-610-fact-missing.wav): WAV; hand-built.
+  - GSM 6.10 in WAVE, two blocks of 65 bytes and no fact chunk. It tests that without a count nothing is trimmed and that wav.fact-missing says so.
+  - Alongside: [manifest](built-gsm-610-fact-missing.expected.json), [report](built-gsm-610-fact-missing.report.json), [decode golden](built-gsm-610-fact-missing.decode.json).
+- [`built-gsm-610-fact-past-blocks.wav`](built-gsm-610-fact-past-blocks.wav): WAV; hand-built.
+  - GSM 6.10 in WAVE, two blocks of 65 bytes (640 samples) with a fact chunk that states 5,000. It tests that a count past what the blocks hold is reported (wav.fact-samples-mismatch) and trims nothing.
+  - Alongside: [manifest](built-gsm-610-fact-past-blocks.expected.json), [report](built-gsm-610-fact-past-blocks.report.json), [decode golden](built-gsm-610-fact-past-blocks.decode.json).
+- [`built-gsm-610-random.wav`](built-gsm-610-random.wav): WAV; hand-built.
+  - GSM 6.10 in WAVE, six blocks of 65 bytes (two frames each) of seeded random bits, which reach every lag, gain, grid and maximum the 260 bits can state and the saturations of the filters. It tests the decoder against libgsm 1.0.19 (through FFmpeg's libgsm_ms decoder) and the model.
+  - Alongside: [manifest](built-gsm-610-random.expected.json), [report](built-gsm-610-random.report.json), [decode golden](built-gsm-610-random.decode.json).
+- [`built-gsm-610-random-cut-block.wav`](built-gsm-610-random-cut-block.wav): WAV; hand-built.
+  - GSM 6.10 in WAVE, three blocks of seeded random bits cut 20 bytes short of the last block, which holds one whole frame. It tests that the whole frame of a cut block is decoded (FFmpeg drops the block) and that no sample is written past it.
+  - Alongside: [manifest](built-gsm-610-random-cut-block.expected.json), [report](built-gsm-610-random-cut-block.report.json), [decode golden](built-gsm-610-random-cut-block.decode.json).
 - [`built-header-only.wav`](built-header-only.wav): WAV; hand-built.
   - No description yet.
   - Alongside: [manifest](built-header-only.expected.json), [report](built-header-only.report.json).
@@ -364,7 +376,22 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](built-iec61937-unknown-data-type.expected.json), [report](built-iec61937-unknown-data-type.report.json), [decode golden](built-iec61937-unknown-data-type.decode.json).
 - [`built-ima-adpcm.wav`](built-ima-adpcm.wav): WAV; hand-built.
   - No description yet.
-  - Alongside: [manifest](built-ima-adpcm.expected.json), [report](built-ima-adpcm.report.json).
+  - Alongside: [manifest](built-ima-adpcm.expected.json), [report](built-ima-adpcm.report.json), [decode golden](built-ima-adpcm.decode.json).
+- [`built-ima-adpcm-fact-past-blocks.wav`](built-ima-adpcm-fact-past-blocks.wav): WAV; hand-built.
+  - IMA ADPCM in WAVE, mono, two blocks of 256 bytes (1,010 samples) with a fact chunk that states 5,000. It tests that a count past what the blocks hold is reported (wav.fact-samples-mismatch) and trims nothing.
+  - Alongside: [manifest](built-ima-adpcm-fact-past-blocks.expected.json), [report](built-ima-adpcm-fact-past-blocks.report.json), [decode golden](built-ima-adpcm-fact-past-blocks.decode.json).
+- [`built-ima-adpcm-random-mono-cut-block.wav`](built-ima-adpcm-random-mono-cut-block.wav): WAV; hand-built.
+  - IMA ADPCM in WAVE, mono, three blocks of 256 bytes of seeded random codes, the data cut 70 bytes short of the last block. It tests that a cut last block decodes its header and its whole groups of codes.
+  - Alongside: [manifest](built-ima-adpcm-random-mono-cut-block.expected.json), [report](built-ima-adpcm-random-mono-cut-block.report.json), [decode golden](built-ima-adpcm-random-mono-cut-block.decode.json).
+- [`built-ima-adpcm-random-stereo.wav`](built-ima-adpcm-random-stereo.wav): WAV; hand-built.
+  - IMA ADPCM in WAVE, stereo, four blocks of 512 bytes of seeded random codes behind headers with step indexes of 0, 40 and 88 and predictors of the 16-bit extremes. It tests the step table and the clamps against adpcm_model.py and SoX's decoder.
+  - Alongside: [manifest](built-ima-adpcm-random-stereo.expected.json), [report](built-ima-adpcm-random-stereo.report.json), [decode golden](built-ima-adpcm-random-stereo.decode.json).
+- [`built-ima-adpcm-step-index-past-88.wav`](built-ima-adpcm-step-index-past-88.wav): WAV; hand-built.
+  - IMA ADPCM in WAVE, mono, two blocks whose headers state step indexes of 89 to 255, which the format does not allow. It tests that the decoder takes them as 88 (the last entry of the step table), as the model does.
+  - Alongside: [manifest](built-ima-adpcm-step-index-past-88.expected.json), [report](built-ima-adpcm-step-index-past-88.report.json), [decode golden](built-ima-adpcm-step-index-past-88.decode.json).
+- [`built-ima-adpcm-three-channels.wav`](built-ima-adpcm-three-channels.wav): WAV; hand-built.
+  - IMA ADPCM in WAVE with three channels, two blocks of 384 bytes of seeded random codes. It tests the interleaving of the groups of 4 bytes a channel in turn beyond stereo.
+  - Alongside: [manifest](built-ima-adpcm-three-channels.expected.json), [report](built-ima-adpcm-three-channels.report.json), [decode golden](built-ima-adpcm-three-channels.decode.json).
 - [`built-info-list.wav`](built-info-list.wav): WAV; hand-built.
   - No description yet.
   - Alongside: [manifest](built-info-list.expected.json), [report](built-info-list.report.json), [decode golden](built-info-list.decode.json).
@@ -391,7 +418,31 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](built-minimal-pcm.expected.json), [report](built-minimal-pcm.report.json), [decode golden](built-minimal-pcm.decode.json).
 - [`built-ms-adpcm.wav`](built-ms-adpcm.wav): WAV; hand-built.
   - No description yet.
-  - Alongside: [manifest](built-ms-adpcm.expected.json), [report](built-ms-adpcm.report.json).
+  - Alongside: [manifest](built-ms-adpcm.expected.json), [report](built-ms-adpcm.report.json), [decode golden](built-ms-adpcm.decode.json).
+- [`built-ms-adpcm-coefficient-sets.wav`](built-ms-adpcm-coefficient-sets.wav): WAV; hand-built.
+  - Microsoft ADPCM, stereo, whose format chunk lists nine pairs of coefficients, the last two the extremes of 16 bits (32767, -32768 and -32768, 32767), and two blocks of seeded random codes. It tests that the decoder uses the file's pairs, not the standard seven, and clamps its prediction.
+  - Alongside: [manifest](built-ms-adpcm-coefficient-sets.expected.json), [report](built-ms-adpcm-coefficient-sets.report.json), [decode golden](built-ms-adpcm-coefficient-sets.decode.json).
+- [`built-ms-adpcm-delta-capped.wav`](built-ms-adpcm-delta-capped.wav): WAV; hand-built.
+  - Microsoft ADPCM, mono, one block of 256 bytes: 20 bytes of the code 7, which drive the delta up, then alternating codes 1 and 15. It tests that the decoder saturates the delta at 2,796,202 (the black-box probe of docs/formats/wav.md, equal to FFmpeg 6.1.1's samples) and reports it (wav.adpcm-delta-capped).
+  - Alongside: [manifest](built-ms-adpcm-delta-capped.expected.json), [report](built-ms-adpcm-delta-capped.report.json), [decode golden](built-ms-adpcm-delta-capped.decode.json).
+- [`built-ms-adpcm-fact-missing.wav`](built-ms-adpcm-fact-missing.wav): WAV; hand-built.
+  - Microsoft ADPCM, mono, two blocks of 256 bytes and no fact chunk. It tests that without a count nothing is trimmed (the padding of the last block is measured as audio) and that wav.fact-missing says so.
+  - Alongside: [manifest](built-ms-adpcm-fact-missing.expected.json), [report](built-ms-adpcm-fact-missing.report.json), [decode golden](built-ms-adpcm-fact-missing.decode.json).
+- [`built-ms-adpcm-fact-past-blocks.wav`](built-ms-adpcm-fact-past-blocks.wav): WAV; hand-built.
+  - Microsoft ADPCM, mono, two blocks of 256 bytes (1,000 samples) with a fact chunk that states 5,000. It tests that a count past what the blocks hold is reported (wav.fact-samples-mismatch) and trims nothing: the decoded stage is what the blocks hold.
+  - Alongside: [manifest](built-ms-adpcm-fact-past-blocks.expected.json), [report](built-ms-adpcm-fact-past-blocks.report.json), [decode golden](built-ms-adpcm-fact-past-blocks.decode.json).
+- [`built-ms-adpcm-fact-zero.wav`](built-ms-adpcm-fact-zero.wav): WAV; hand-built.
+  - Microsoft ADPCM, mono, two blocks of 256 bytes (1,000 samples) with a fact chunk that states 0, the placeholder some writers leave. It tests that a count of 0 is no count: the samples are what the blocks hold, nothing is trimmed, and wav.fact-samples-zero says so.
+  - Alongside: [manifest](built-ms-adpcm-fact-zero.expected.json), [report](built-ms-adpcm-fact-zero.report.json), [decode golden](built-ms-adpcm-fact-zero.decode.json).
+- [`built-ms-adpcm-predictor-past-sets.wav`](built-ms-adpcm-predictor-past-sets.wav): WAV; hand-built.
+  - Microsoft ADPCM, stereo, three blocks of 256 bytes whose headers name predictor indexes 0, 6, 7, 200, 3 and 255, where the format chunk lists seven pairs of coefficients. It tests the finding for a predictor past the list (two blocks), the decoder taking the last pair and the "Past The Listed Sets" entry of the predictor tally.
+  - Alongside: [manifest](built-ms-adpcm-predictor-past-sets.expected.json), [report](built-ms-adpcm-predictor-past-sets.report.json), [decode golden](built-ms-adpcm-predictor-past-sets.decode.json).
+- [`built-ms-adpcm-random-mono-cut-block.wav`](built-ms-adpcm-random-mono-cut-block.wav): WAV; hand-built.
+  - Microsoft ADPCM, mono, four blocks of 256 bytes of seeded random codes, the data cut 101 bytes short of the last block. It tests that a cut last block decodes as far as it goes (its header and the whole bytes of codes).
+  - Alongside: [manifest](built-ms-adpcm-random-mono-cut-block.expected.json), [report](built-ms-adpcm-random-mono-cut-block.report.json), [decode golden](built-ms-adpcm-random-mono-cut-block.decode.json).
+- [`built-ms-adpcm-random-stereo.wav`](built-ms-adpcm-random-stereo.wav): WAV; hand-built.
+  - Microsoft ADPCM, stereo, four blocks of 512 bytes: seeded random codes behind headers that reach every predictor index, the extreme deltas and the extreme samples. It tests the decoder's saturating arithmetic against adpcm_model.py; no encoder writes such headers.
+  - Alongside: [manifest](built-ms-adpcm-random-stereo.expected.json), [report](built-ms-adpcm-random-stereo.report.json), [decode golden](built-ms-adpcm-random-stereo.decode.json).
 - [`built-mulaw-all-codes.wav`](built-mulaw-all-codes.wav): WAV; hand-built.
   - No description yet.
   - Alongside: [manifest](built-mulaw-all-codes.expected.json), [report](built-mulaw-all-codes.report.json), [decode golden](built-mulaw-all-codes.decode.json).
@@ -538,7 +589,7 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](built-w64-extensible-5-1.expected.json), [report](built-w64-extensible-5-1.report.json), [decode golden](built-w64-extensible-5-1.decode.json).
 - [`built-w64-fact-ima-adpcm.w64`](built-w64-fact-ima-adpcm.w64): Wave64; hand-built.
   - No description yet.
-  - Alongside: [manifest](built-w64-fact-ima-adpcm.expected.json), [report](built-w64-fact-ima-adpcm.report.json).
+  - Alongside: [manifest](built-w64-fact-ima-adpcm.expected.json), [report](built-w64-fact-ima-adpcm.report.json), [decode golden](built-w64-fact-ima-adpcm.decode.json).
 - [`built-w64-fact-mismatch.w64`](built-w64-fact-mismatch.w64): Wave64; hand-built.
   - No description yet.
   - Alongside: [manifest](built-w64-fact-mismatch.expected.json), [report](built-w64-fact-mismatch.report.json), [decode golden](built-w64-fact-mismatch.decode.json).
@@ -633,17 +684,29 @@ Back to the [index of the folders](../README.md).
   - No description yet.
   - Alongside: [manifest](built-zero-sample-rate.expected.json), [report](built-zero-sample-rate.report.json).
 
-## Written by an encoder (53)
+## Written by an encoder (58)
 
 - [`external-ac3-in-wav.wav`](external-ac3-in-wav.wav): WAV; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-ac3-in-wav.expected.json), [report](external-ac3-in-wav.report.json), [decode golden](external-ac3-in-wav.decode.json).
 - [`external-adpcm-ima.wav`](external-adpcm-ima.wav): WAV; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
-  - Alongside: [manifest](external-adpcm-ima.expected.json), [report](external-adpcm-ima.report.json).
+  - Alongside: [manifest](external-adpcm-ima.expected.json), [report](external-adpcm-ima.report.json), [decode golden](external-adpcm-ima.decode.json).
+- [`external-adpcm-ima-noise-mono-22050.wav`](external-adpcm-ima-noise-mono-22050.wav): WAV; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
+  - IMA ADPCM in WAVE, mono at 22,050 Hz, written by FFmpeg 6.1.1's adpcm_ima_wav encoder from noise. FFmpeg 6.1.1 encodes a deterministic noise signal, which drives the quantizer's step or delta over its whole range where the sine fixtures stay in a few values. It tests the decoder's samples against SoX's decoder, equal; FFmpeg's own decoder differs by a few least significant bits (it rounds each difference another way).
+  - Alongside: [manifest](external-adpcm-ima-noise-mono-22050.expected.json), [report](external-adpcm-ima-noise-mono-22050.report.json), [decode golden](external-adpcm-ima-noise-mono-22050.decode.json).
+- [`external-adpcm-ima-noise-stereo-8000.wav`](external-adpcm-ima-noise-stereo-8000.wav): WAV; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
+  - IMA ADPCM in WAVE, stereo at 8,000 Hz, written by FFmpeg 6.1.1's adpcm_ima_wav encoder with blocks of 512 bytes from noise. FFmpeg 6.1.1 encodes a deterministic noise signal, which drives the quantizer's step or delta over its whole range where the sine fixtures stay in a few values. It tests the decoder's samples against SoX's decoder, equal.
+  - Alongside: [manifest](external-adpcm-ima-noise-stereo-8000.expected.json), [report](external-adpcm-ima-noise-stereo-8000.report.json), [decode golden](external-adpcm-ima-noise-stereo-8000.decode.json).
 - [`external-adpcm-ms.wav`](external-adpcm-ms.wav): WAV; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
-  - Alongside: [manifest](external-adpcm-ms.expected.json), [report](external-adpcm-ms.report.json).
+  - Alongside: [manifest](external-adpcm-ms.expected.json), [report](external-adpcm-ms.report.json), [decode golden](external-adpcm-ms.decode.json).
+- [`external-adpcm-ms-noise-mono-11025.wav`](external-adpcm-ms-noise-mono-11025.wav): WAV; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
+  - Microsoft ADPCM, mono at 11,025 Hz, written by FFmpeg 6.1.1's adpcm_ms encoder from noise. FFmpeg 6.1.1 encodes a deterministic noise signal, which drives the quantizer's step or delta over its whole range where the sine fixtures stay in a few values. It tests the decoder's samples against FFmpeg's decoder, equal.
+  - Alongside: [manifest](external-adpcm-ms-noise-mono-11025.expected.json), [report](external-adpcm-ms-noise-mono-11025.report.json), [decode golden](external-adpcm-ms-noise-mono-11025.decode.json).
+- [`external-adpcm-ms-noise-stereo-8000.wav`](external-adpcm-ms-noise-stereo-8000.wav): WAV; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
+  - Microsoft ADPCM, stereo at 8,000 Hz, written by FFmpeg 6.1.1's adpcm_ms encoder with blocks of 512 bytes from noise. FFmpeg 6.1.1 encodes a deterministic noise signal, which drives the quantizer's step or delta over its whole range where the sine fixtures stay in a few values. It tests the decoder's samples against FFmpeg's decoder, equal.
+  - Alongside: [manifest](external-adpcm-ms-noise-stereo-8000.expected.json), [report](external-adpcm-ms-noise-stereo-8000.report.json), [decode golden](external-adpcm-ms-noise-stereo-8000.decode.json).
 - [`external-alaw-mono-8000.wav`](external-alaw-mono-8000.wav): WAV; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-alaw-mono-8000.expected.json), [report](external-alaw-mono-8000.report.json), [decode golden](external-alaw-mono-8000.decode.json).
@@ -655,7 +718,10 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](external-eac3-in-wav.expected.json), [report](external-eac3-in-wav.report.json), [decode golden](external-eac3-in-wav.decode.json).
 - [`external-gsm-ms.wav`](external-gsm-ms.wav): WAV; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
-  - Alongside: [manifest](external-gsm-ms.expected.json), [report](external-gsm-ms.report.json).
+  - Alongside: [manifest](external-gsm-ms.expected.json), [report](external-gsm-ms.report.json), [decode golden](external-gsm-ms.decode.json).
+- [`external-gsm-ms-noise-8000.wav`](external-gsm-ms-noise-8000.wav): WAV; encoder: FFmpeg 6.1.1 (ffmpeg package of Ubuntu 24.04).
+  - GSM 6.10 in WAVE (the Microsoft variant), mono at 8,000 Hz, written by FFmpeg 6.1.1's libgsm_ms encoder from noise. FFmpeg 6.1.1 encodes a deterministic noise signal, which drives the quantizer's step or delta over its whole range where the sine fixtures stay in a few values. It tests the decoder's samples against libgsm's, equal; FFmpeg's own decoder of the coding differs from libgsm in 228 of its 2,240 samples, where saturation decides.
+  - Alongside: [manifest](external-gsm-ms-noise-8000.expected.json), [report](external-gsm-ms-noise-8000.report.json), [decode golden](external-gsm-ms-noise-8000.decode.json).
 - [`external-iec61937-aac-stereo-128k.wav`](external-iec61937-aac-stereo-128k.wav): WAV; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-iec61937-aac-stereo-128k.expected.json), [report](external-iec61937-aac-stereo-128k.report.json).
@@ -754,7 +820,7 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](external-w64-ac3.expected.json), [report](external-w64-ac3.report.json), [decode golden](external-w64-ac3.decode.json).
 - [`external-w64-adpcm-ima.w64`](external-w64-adpcm-ima.w64): Wave64; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
-  - Alongside: [manifest](external-w64-adpcm-ima.expected.json), [report](external-w64-adpcm-ima.report.json).
+  - Alongside: [manifest](external-w64-adpcm-ima.expected.json), [report](external-w64-adpcm-ima.report.json), [decode golden](external-w64-adpcm-ima.decode.json).
 - [`external-w64-alaw-mono-8000.w64`](external-w64-alaw-mono-8000.w64): Wave64; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-w64-alaw-mono-8000.expected.json), [report](external-w64-alaw-mono-8000.report.json), [decode golden](external-w64-alaw-mono-8000.decode.json).

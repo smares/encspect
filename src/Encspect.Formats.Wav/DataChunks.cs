@@ -77,12 +77,30 @@ internal static class DataChunks
         }
 
         long samples = isLinear && blockAlign > 0 ? (stored / blockAlign) + s.SilentSamples : s.FactNode is not null ? (long)Math.Min(s.FactSamples64, long.MaxValue) : 0;
+        // A count of 0 in the fact chunk of ADPCM or GSM 6.10 is a placeholder some writers leave: it is no count, so the samples are what the blocks hold and nothing is trimmed.
+        if (!isLinear && s.FactNode is not null && s.FactSamples64 == 0 && BlockRoute.CodingOf(s, format) is { Refusal: null } zeroCount && zeroCount.SamplesIn(data.Available) > 0)
+        {
+            samples = zeroCount.SamplesIn(data.Available);
+            long counted = samples;
+            s.Findings.Add(Severity.Warning, "wav.fact-samples-zero", s.FactNode, _ =>
+                $"The fact chunk states 0 samples, but the blocks of the data chunk hold {Counts.Of(counted, "sample", "samples")}; they are counted, and nothing is trimmed.");
+        }
+
         if (isLinear && s.FactNode is not null && s.FactSamples64 != (ulong)samples && !data.IsSizeUnknown)
         {
             ulong fact = s.FactSamples64;
             long counted = samples;
             s.Findings.Add(Severity.Warning, "wav.fact-samples-mismatch", s.FactNode, _ =>
                 $"The fact chunk states {fact} samples, but the audio holds {Counts.Of(counted, "sample frame", "sample frames")}.");
+        }
+
+        // The blocks of ADPCM and GSM 6.10 hold at least the fact chunk's count (the last block's padding is the rest); a count past what they hold means the file lost blocks or the chunk lies.
+        if (!isLinear && s.FactNode is not null && !data.IsSizeUnknown && BlockRoute.CodingOf(s, format) is { Refusal: null } held && s.FactSamples64 > (ulong)held.SamplesIn(data.Available))
+        {
+            ulong fact = s.FactSamples64;
+            long coded = held.SamplesIn(data.Available);
+            s.Findings.Add(Severity.Warning, "wav.fact-samples-mismatch", s.FactNode, _ =>
+                $"The fact chunk states {fact} samples, but the blocks of the data chunk hold {Counts.Of(coded, "sample", "samples")}; the decoded stage is what the blocks hold.", "blocks");
         }
 
         if (s.Burst is { Type.Codec: null } unread)
@@ -134,7 +152,11 @@ internal static class DataChunks
         {
             if (format.CodingName is { } name && name is not ("unknown" or "extensible"))
             {
-                s.Findings.Add(Severity.Info, "wav.coding-not-analyzed", data.Node, _ => $"The coding is {name}, which the analyzer has no parser for; the audio is reported by the figures the file states.");
+                // Microsoft ADPCM, IMA ADPCM and GSM 6.10 have no parser, but their blocks are walked and decoded (BlockRoute), so the stream is analyzed and the finding does not apply.
+                if (BlockRoute.CodingOf(s, format) is not { Refusal: null })
+                {
+                    s.Findings.Add(Severity.Info, "wav.coding-not-analyzed", data.Node, _ => $"The coding is {name}, which the analyzer has no parser for; the audio is reported by the figures the file states.");
+                }
             }
             else if (format.IsExtensible && format.SubFormat is null)
             {
@@ -203,6 +225,29 @@ internal static class DataChunks
         }
     }
 
+    // The blocks whose headers state a field the format does not allow (BlockFigures.InvalidBlocks): the decoders take the last pair of coefficients and the last step.
+    private static void ReportInvalidFields(State s, WaveFormat format, DataChunk data, BlockFigures figures)
+    {
+        if (figures.InvalidBlocks == 0)
+        {
+            return;
+        }
+
+        long first = figures.FirstInvalidOffset;
+        int sets = format.Block?.Pairs.Count ?? 0;
+        int blocks = (int)Math.Min(figures.InvalidBlocks, int.MaxValue);
+        if (format.Tag == FormatTags.MicrosoftAdpcm)
+        {
+            s.Findings.Add(Severity.Warning, "wav.adpcm-predictor-invalid", data.Node, blocks, count =>
+                $"{Counts.Of(count, "block", "blocks")} of Microsoft ADPCM name a predictor past the list of {Counts.Of(sets, "pair", "pairs")} of coefficients in the fmt chunk, the first at 0x{first:X}; the decoder takes the last pair.");
+        }
+        else
+        {
+            s.Findings.Add(Severity.Warning, "wav.ima-step-index-invalid", data.Node, blocks, count =>
+                $"{Counts.Of(count, "block", "blocks")} of IMA ADPCM state a step index past 88, the last of the step table, the first at 0x{first:X}; the decoder takes 88.");
+        }
+    }
+
     private static void AddStream(State s, WaveFormat format, DataChunk data, long samples, long stored, long blockAlign)
     {
         ParseContext context = s.Context;
@@ -263,6 +308,20 @@ internal static class DataChunks
             statistics.Add(Cover("Average Bitrate", NodeValue.Decimal(bitrate.Value, 1, "kbps"), Explain.StatBitrate));
         }
 
+        // The syntax of Microsoft ADPCM's and GSM 6.10's blocks that the decoders read (Core.Abstractions' BlockFigures).
+        BlockFigures? figures = BlockRoute.CodingOf(s, format) is { } blocks ? BlockFigures.For(blocks, Topics.Adpcm, Topics.Gsm610) : null;
+        if (BlockRoute.CodingOf(s, format) is { Refusal: null } trimmedCoding && BlockRoute.FactTrim(s, trimmedCoding) is not null)
+        {
+            statistics.Add(Cover("Coded Samples", NodeValue.Integer(trimmedCoding.SamplesIn(data.Available), "samples", "sample"), Explain.StatCodedSamples, Topics.WaveCompressed));
+        }
+
+        if (figures is not null)
+        {
+            figures.Walk(s.Reader.Slice(data.Start, data.Available), data.Start, data.Available);
+            figures.AddTo(statistics, Cover);
+            ReportInvalidFields(s, format, data, figures);
+        }
+
         node.Add(statistics);
 
         Node? writer = WriterDetection.Detect(context.EncoderClaims, (name, value, description) => Cover(name, value, description, ClaimRoles.TopicOf(name)),
@@ -279,11 +338,13 @@ internal static class DataChunks
             node.Add(processor);
         }
 
-        StreamVerification? verification = PcmRoute.Run(s, format, data);
+        StreamVerification? verification = PcmRoute.Run(s, format, data) ?? BlockRoute.Run(s, format, data);
         context.AddStream(new StreamInfo
         {
             Nodes = [node],
             Verification = verification,
+            CategorySeries = figures?.Build() ?? [],
+            Series = figures?.BuildPitch() is { } pitch ? [pitch] : [],
             Codec = CodecName(format),
             SampleRate = (int)Math.Min(rate, int.MaxValue),
             Channels = channels,

@@ -1,0 +1,61 @@
+name: WMA Lossless encoder flags
+
+# Asks whether Microsoft's WMA Lossless encoder ever codes a frame with arithmetic coding or LPC, the two modes the analyzer reports and leaves as a gap (docs/plan.md, "Not planned").
+# make_windows_wma_fixtures.ps1 -Set lossless encodes every combination of 1, 2 and 6 channels, 16 and 24 bits, nine sample rates and six signals (tones, noise, silence, speech,
+# clicks, quiet) at the SDK's Lossless setting, as far as the SDK offers them; check_wma_lossless_flags.py runs the analyzer over the files and counts the frames that set either
+# flag. Nothing is committed unless a file shows a flag: the artifact carries the records, and the files only where a flag was found.
+# Run by pushing the branch ci/windows-wma-lossless-flags or by hand (Actions, Run workflow). Not part of ci.yml and not a check.
+on:
+  workflow_dispatch:
+  push:
+    branches: [ci/windows-wma-lossless-flags]
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: 1
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+
+jobs:
+  encode:
+    name: encode on windows-2025
+    runs-on: windows-2025
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: ./.github/actions/setup-dotnet
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build the analyzer
+        shell: bash
+        run: dotnet publish src/Encspect.Cli -c Release -o analyzer-bin
+
+      - name: Encode with Microsoft's Lossless encoder
+        shell: powershell
+        continue-on-error: true
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/fixtures/windows/make_windows_wma_fixtures.ps1 -Out wma-out -Set lossless
+
+      - name: Count the frames that set a flag
+        shell: bash
+        run: |
+          mkdir -p out
+          python scripts/fixtures/windows/check_wma_lossless_flags.py analyzer-bin/encspect.exe wma-out/wma out/flags.json | tee out/flags.txt
+          cp wma-out/encodes.json wma-out/environment.json wma-out/formats.txt out/ || true
+          mkdir -p out/flagged
+          python - <<'PY'
+          import json, shutil
+          flagged = json.load(open('out/flags.json'))['totals']['flagged']
+          for name in flagged:
+              shutil.copy('wma-out/wma/' + name, 'out/flagged/' + name)
+          PY
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: windows-wma-lossless-flags
+          path: out
+          retention-days: 14
+          if-no-files-found: error

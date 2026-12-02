@@ -13,6 +13,8 @@ internal static class Topics
     public const string ChannelLayouts = "channel-layouts";
     public const string PcmSamples = "pcm-samples";
     public const string WaveCompressed = "wave-compressed-formats";
+    public const string Adpcm = "adpcm";
+    public const string Gsm610 = "gsm-610";
     public const string RiffInfo = "riff-info";
     public const string CuePoints = "wave-cue-points";
     public const string Bext = "bwf-broadcast-extension";

@@ -1,0 +1,54 @@
+{
+ "description": "AIFF-C ima4, stereo at 44,100 Hz, four packets a channel of seeded random codes. It tests the order of the packets of the channels (one after another for each 64 samples).",
+ "length": 350,
+ "container": {
+  "id": "FORM",
+  "form": "AIFC",
+  "size": 342,
+  "end": 350
+ },
+ "chunks": [
+  {
+   "id": "FVER",
+   "offset": 12,
+   "end": 24,
+   "size": 4,
+   "length": 4
+  },
+  {
+   "id": "COMM",
+   "offset": 24,
+   "end": 62,
+   "size": 30,
+   "length": 30
+  },
+  {
+   "id": "SSND",
+   "offset": 62,
+   "end": 350,
+   "size": 280,
+   "length": 280
+  }
+ ],
+ "stream": {
+  "codec": "IMA ADPCM",
+  "sample_rate": 44100,
+  "channels": 2,
+  "bits": null,
+  "samples": 256,
+  "duration": 0.005804988662131519,
+  "layout": [
+   "front left",
+   "front right"
+  ],
+  "average_bitrate": 374.85,
+  "type": "ima4",
+  "pcm": {
+   "samples": 256,
+   "md5": "1344aa964de7082ae31a435778e80187",
+   "bits": 16,
+   "format": "integer"
+  }
+ },
+ "findings": []
+}

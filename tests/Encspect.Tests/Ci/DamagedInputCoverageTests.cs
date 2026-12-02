@@ -56,6 +56,8 @@ public sealed class DamagedInputCoverageTests
         ["wma-lossless"] = "asf/",
         ["wma-voice"] = "asf/",
         ["pcm"] = "wav/",
+        ["adpcm"] = "wav/",
+        ["gsm610"] = "wav/",
     };
 
     [Fact]

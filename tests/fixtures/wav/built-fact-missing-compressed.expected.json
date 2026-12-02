@@ -31,14 +31,17 @@
   "layout": [
    "front center"
   ],
-  "average_bitrate": 44.896
+  "average_bitrate": 44.896,
+  "pcm": {
+   "samples": 505,
+   "md5": "8183b22548c477f56c181953229823b6",
+   "bits": 16,
+   "format": "integer"
+  }
  },
  "findings": [
   {
    "code": "wav.fact-missing"
-  },
-  {
-   "code": "wav.coding-not-analyzed"
   }
  ]
 }

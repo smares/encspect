@@ -1,0 +1,55 @@
+{
+ "description": "Microsoft ADPCM, mono, two blocks of 256 bytes (1,000 samples) with a fact chunk that states 0, the placeholder some writers leave. It tests that a count of 0 is no count: the samples are what the blocks hold, nothing is trimmed, and wav.fact-samples-zero says so.",
+ "length": 602,
+ "container": {
+  "id": "RIFF",
+  "size": 594,
+  "end": 602
+ },
+ "chunks": [
+  {
+   "id": "fmt ",
+   "offset": 12,
+   "end": 70,
+   "size": 50,
+   "length": 50
+  },
+  {
+   "id": "fact",
+   "offset": 70,
+   "end": 82,
+   "size": 4,
+   "length": 4
+  },
+  {
+   "id": "data",
+   "offset": 82,
+   "end": 602,
+   "size": 512,
+   "length": 512
+  }
+ ],
+ "stream": {
+  "codec": "Microsoft ADPCM",
+  "sample_rate": 11025,
+  "channels": 1,
+  "bits": null,
+  "samples": 1000,
+  "duration": 0.09070294784580499,
+  "layout": [
+   "front center"
+  ],
+  "average_bitrate": 45.1584,
+  "pcm": {
+   "samples": 1000,
+   "md5": "b93e0d13e810c589895547f55d30eea1",
+   "bits": 16,
+   "format": "integer"
+  }
+ },
+ "findings": [
+  {
+   "code": "wav.fact-samples-zero"
+  }
+ ]
+}

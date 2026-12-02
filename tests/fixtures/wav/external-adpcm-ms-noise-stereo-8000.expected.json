@@ -1,0 +1,83 @@
+{
+ "description": "Microsoft ADPCM, stereo at 8,000 Hz, written by FFmpeg 6.1.1's adpcm_ms encoder with blocks of 512 bytes from noise. FFmpeg 6.1.1 encodes a deterministic noise signal, which drives the quantizer's step or delta over its whole range where the sine fixtures stay in a few values. It tests the decoder's samples against FFmpeg's decoder, equal.",
+ "length": 2172,
+ "container": {
+  "id": "RIFF",
+  "size": 2164,
+  "end": 2172
+ },
+ "chunks": [
+  {
+   "id": "fmt ",
+   "offset": 12,
+   "end": 70,
+   "size": 50,
+   "length": 50
+  },
+  {
+   "id": "fact",
+   "offset": 70,
+   "end": 82,
+   "size": 4,
+   "length": 4
+  },
+  {
+   "id": "LIST",
+   "offset": 82,
+   "end": 116,
+   "size": 26,
+   "length": 26,
+   "list_type": "INFO",
+   "children": [
+    {
+     "id": "ISFT",
+     "offset": 94,
+     "end": 116,
+     "size": 14,
+     "length": 14
+    }
+   ]
+  },
+  {
+   "id": "data",
+   "offset": 116,
+   "end": 2172,
+   "size": 2048,
+   "length": 2048
+  }
+ ],
+ "stream": {
+  "codec": "Microsoft ADPCM",
+  "sample_rate": 8000,
+  "channels": 2,
+  "bits": null,
+  "samples": 2000,
+  "duration": 0.25,
+  "layout": [
+   "front left",
+   "front right"
+  ],
+  "average_bitrate": 65.536,
+  "pcm": {
+   "samples": 2000,
+   "md5": "759093bb3a01f40e224718df59457fb1",
+   "bits": 16,
+   "format": "integer"
+  }
+ },
+ "findings": [],
+ "tool": "ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04)",
+ "arguments": [
+  "-c:a",
+  "adpcm_ms",
+  "-block_size",
+  "512"
+ ],
+ "input": {
+  "kind": "noise",
+  "rate": 8000,
+  "channels": 2,
+  "seconds": 0.25,
+  "format": "s16le"
+ }
+}

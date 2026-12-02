@@ -1,0 +1,57 @@
+{
+ "description": "AIFF-C ima4, mono, a Common Chunk that states 8 packets and a sound chunk of 4. It tests that a count past what the sound data holds is reported (aiff.sound-data-short) and the packets it holds are counted.",
+ "length": 214,
+ "container": {
+  "id": "FORM",
+  "form": "AIFC",
+  "size": 206,
+  "end": 214
+ },
+ "chunks": [
+  {
+   "id": "FVER",
+   "offset": 12,
+   "end": 24,
+   "size": 4,
+   "length": 4
+  },
+  {
+   "id": "COMM",
+   "offset": 24,
+   "end": 62,
+   "size": 30,
+   "length": 30
+  },
+  {
+   "id": "SSND",
+   "offset": 62,
+   "end": 214,
+   "size": 144,
+   "length": 144
+  }
+ ],
+ "stream": {
+  "codec": "IMA ADPCM",
+  "sample_rate": 22050,
+  "channels": 1,
+  "bits": null,
+  "samples": 256,
+  "duration": 0.011609977324263039,
+  "layout": [
+   "front center"
+  ],
+  "average_bitrate": 93.7125,
+  "type": "ima4",
+  "pcm": {
+   "samples": 256,
+   "md5": "727fa4a4ca3f6d17c3cc342ab4fe075d",
+   "bits": 16,
+   "format": "integer"
+  }
+ },
+ "findings": [
+  {
+   "code": "aiff.sound-data-short"
+  }
+ ]
+}

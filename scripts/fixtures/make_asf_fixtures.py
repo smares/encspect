@@ -492,7 +492,7 @@ def fragments_in_two_streams_file():
 fixture("fragments-in-two-streams", "Two Windows Media Audio streams, each with fragments of a media object that never began (one in stream 1, two in stream 2): the findings count them per stream and name their own stream.",
         fragments_in_two_streams_file,
         [finding("asf.fragment-order", "A fragment of a media object of stream 1 does not"), finding("asf.fragment-order", "2 fragments of media objects of stream 2"),
-         finding("wma.frame-invalid", "coefficients run past the end of the block"), finding("wma.bit-offset", "bit offset past its end")],
+         finding("wma.bit-offset", "bit offset past its end")],
         {"ffprobe": False, "reason": "the media objects are not Windows Media Audio superframes."})
 
 
@@ -582,8 +582,71 @@ damaged_fixture("derived-windows-wma92-stereo-44k-128-damaged",
                  finding("wma.frame-filler", "followed by bits that are not zero")],
                 "bytes of a media object are overwritten on purpose.")
 damaged_fixture("derived-windows-wma92lossless-stereo-44k-16-damaged",
-                [finding("wma.packet-sequence", "do not follow the packet before"), finding("wma.frame-invalid", "tile header lays out subframes")],
+                [finding("wma.packet-sequence", "do not follow the packet before"), finding("wma.frame-invalid", "needs more bits than it has")],
                 "a sequence number is changed on purpose.")
+damaged_fixture("derived-windows-wma92-stereo-44k-128-object-lost",
+                [finding("asf.object-missing", "skips ahead"), finding("wma.reservoir-at-end", "bits after its last frame"), finding("wma.frame-filler", "followed by bits that are not zero")],
+                "a media object is missing from the file.")
+damaged_fixture("derived-windows-wma92-stereo-44k-128-object-short",
+                [finding("wma.reservoir-at-end", "bits after its last frame"), finding("asf.object-incomplete", "handed to the codec's parser"), finding("wma.frame-stuffing", "followed by zero bits"),
+                 finding("wma.superframe-short", "fewer bytes than the block alignment"), finding("wma.frame-filler", "followed by bits that are not zero")],
+                "a media object arrives short.")
+damaged_fixture("derived-windows-wma92-stereo-44k-128-header-damaged",
+                [finding("wma.reservoir-at-end", "bits after its last frame"), finding("wma.frame-invalid", "coefficients run past the end"), finding("wma.frame-filler", "followed by bits that are not zero")],
+                "bytes of a media object are overwritten on purpose.")
+damaged_fixture("derived-windows-wma10pro-stereo-44k-128-object-lost",
+                [finding("asf.object-missing", "skips ahead"), finding("wma.packet-sequence", "does not follow the packet before")],
+                "a media object is missing from the file.")
+damaged_fixture("derived-windows-wma10pro-stereo-44k-128-object-short",
+                [finding("asf.object-incomplete", "handed to the codec's parser"), finding("wma.packet-short", "fewer bytes than the block alignment")],
+                "a media object arrives short.")
+damaged_fixture("derived-windows-wma10pro-stereo-44k-128-sequence-changed",
+                [finding("wma.packet-sequence", "do not follow the packet before")],
+                "a sequence number is changed on purpose.")
+damaged_fixture("derived-windows-wma10pro-stereo-44k-128-header-damaged",
+                [finding("wma.frame-invalid", "length prefix is not where its data ends")],
+                "bytes of a media object are overwritten on purpose.")
+damaged_fixture("derived-windows-wma92lossless-stereo-44k-16-object-lost",
+                [finding("asf.object-missing", "skips ahead"), finding("asf.index-offset", "past the data packets"), finding("wma.packet-sequence", "does not follow the packet before"),
+                 finding("wma.frame-invalid", "needs more bits than it has")],
+                "a media object is missing from the file.")
+damaged_fixture("derived-windows-wma92lossless-stereo-44k-16-object-short",
+                [finding("asf.object-incomplete", "handed to the codec's parser"), finding("wma.packet-short", "fewer bytes than the block alignment"), finding("wma.frame-invalid", "needs more bits than it has")],
+                "a media object arrives short.")
+damaged_fixture("derived-windows-wma92lossless-stereo-44k-16-header-damaged",
+                [finding("wma.frame-invalid", "needs more bits than it has")],
+                "bytes of a media object are overwritten on purpose.")
+
+def voice_damaged(name, findings, reason):
+    damaged_fixture(name, findings, reason)
+
+
+_V8 = "derived-windows-wmavoice-mono-8k-5-speech"
+_V16 = "derived-windows-wmavoice-mono-16k-16-speech"
+_SEQ = finding("wma.voice-packet-sequence", "does not follow the packet before")
+_PAD = finding("wma.voice-superframe-padding", "end before the bits the packets give them")
+_TYPE = finding("wma.voice-frame-type", "frame type table gives no type")
+_MUSIC = [finding("wma.voice-music", "it holds music"), finding("wma.voice-spillover-after-music", "spillover bits")]
+_EMPTY = finding("asf.payload-empty", "empty payload")
+_CUT = [finding("asf.file-size", "but the file holds"), finding("asf.object-truncated", "the file is cut short"), finding("asf.packet-truncated", "ends before its header or a payload does")]
+voice_damaged(_V8 + "-object-lost", [_SEQ, _TYPE, *_MUSIC], "a media object is missing from the file.")
+voice_damaged(_V8 + "-object-short", [_SEQ, _TYPE, _EMPTY, *_MUSIC], "a media object arrives short.")
+voice_damaged(_V8 + "-object-cut", [*_CUT, finding("wma.voice-unfinished", "no packet follows to finish it"), _EMPTY], "the file is cut inside a media object.")
+voice_damaged(_V8 + "-damaged", [finding("wma.voice-spillover-orphan", "spillover bits"), _TYPE], "bytes of a media object are overwritten on purpose.")
+voice_damaged(_V16 + "-object-lost", [finding("asf.object-missing", "skips ahead"), _SEQ, _PAD], "a media object is missing from the file.")
+voice_damaged(_V16 + "-object-short", [finding("asf.object-incomplete", "handed to the codec's parser"), _SEQ, _PAD, finding("wma.packet-short", "fewer bytes than the block alignment")], "a media object arrives short.")
+voice_damaged(_V16 + "-object-cut", [*_CUT, finding("asf.object-incomplete", "handed to the codec's parser"), _PAD, finding("wma.packet-short", "fewer bytes than the block alignment")], "the file is cut inside a media object.")
+voice_damaged(_V16 + "-damaged", [finding("wma.voice-spillover-orphan", "spillover bits"), _PAD, finding("wma.voice-sample-count", "more samples than the 480")], "bytes of a media object are overwritten on purpose.")
+
+damaged_fixture("derived-windows-wma92lossless-stereo-44k-16-two-damages",
+                [finding("wma.packet-sequence", "do not follow the packet before"), finding("wma.frame-invalid", "needs more bits than it has")],
+                "a sequence number is changed and bytes are overwritten on purpose.")
+damaged_fixture("derived-windows-wma92lossless-stereo-44k-16-sequence-late",
+                [finding("wma.packet-sequence", "do not follow the packet before"), finding("wma.frame-invalid", "needs more bits than it has")],
+                "a sequence number is changed on purpose.")
+damaged_fixture("derived-windows-wma92lossless-stereo-44k-16-frame-damaged",
+                [finding("wma.frame-invalid", "tile header lays out subframes")],
+                "bytes of a media object are overwritten on purpose.")
 
 
 for variant, fixture_name in noise.NAMES.items():
@@ -864,7 +927,7 @@ fixture("packet-issues", "Packets with a padding length past the packet, no payl
         packets_with_issues,
         [finding("asf.padding-length", "more padding"), finding("asf.no-payloads", "no payloads"), finding("asf.replicated-length", "2 to 7"), finding("asf.payload-stream-zero", "stream 0"),
          finding("asf.packet-length", "differs from the packet size"), finding("asf.ecc-length-type", "reserves"), finding("asf.padding-mismatch", "padding length"),
-         finding("asf.stream-number-type", "stream number length type"), finding("asf.payload-unknown-stream", "stream 0")],
+         finding("asf.stream-number-type", "stream number length type"), finding("asf.payload-unknown-stream", "stream 0"), finding("asf.object-missing", "skip ahead")],
         {"ffprobe": False, "reason": "the packets are damaged on purpose."})
 
 

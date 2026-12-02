@@ -1,0 +1,52 @@
+{
+ "description": "Microsoft ADPCM, stereo, four blocks of 512 bytes: seeded random codes behind headers that reach every predictor index, the extreme deltas and the extreme samples. It tests the decoder's saturating arithmetic against adpcm_model.py; no encoder writes such headers.",
+ "length": 2138,
+ "container": {
+  "id": "RIFF",
+  "size": 2130,
+  "end": 2138
+ },
+ "chunks": [
+  {
+   "id": "fmt ",
+   "offset": 12,
+   "end": 70,
+   "size": 50,
+   "length": 50
+  },
+  {
+   "id": "fact",
+   "offset": 70,
+   "end": 82,
+   "size": 4,
+   "length": 4
+  },
+  {
+   "id": "data",
+   "offset": 82,
+   "end": 2138,
+   "size": 2048,
+   "length": 2048
+  }
+ ],
+ "stream": {
+  "codec": "Microsoft ADPCM",
+  "sample_rate": 22050,
+  "channels": 2,
+  "bits": null,
+  "samples": 1012,
+  "duration": 0.04589569160997732,
+  "layout": [
+   "front left",
+   "front right"
+  ],
+  "average_bitrate": 356.9833992094862,
+  "pcm": {
+   "samples": 2000,
+   "md5": "56377f6a2df222721f403e13a8346e9b",
+   "bits": 16,
+   "format": "integer"
+  }
+ },
+ "findings": []
+}

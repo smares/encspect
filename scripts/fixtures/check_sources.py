@@ -73,6 +73,7 @@ import philips_mc_tool
 import plugger_tool
 import musepack_tool
 import old_lame_tool
+import gsm_tool
 import speex_tool
 import opus_tool
 import vorbis_tool
@@ -157,6 +158,7 @@ def sources():
     yield from wavpack_tool.sources()
     yield from wavpack_legacy_tool.sources()
     yield from speex_tool.sources()
+    yield from gsm_tool.sources()
     yield from vorbis_tool.sources()
     yield from opus_tool.sources()
     yield from monkeys_audio_tool.sources()

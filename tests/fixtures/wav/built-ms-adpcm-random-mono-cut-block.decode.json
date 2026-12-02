@@ -1,0 +1,17 @@
+{
+  "verification": {
+    "decoding": "Decoded",
+    "decodedSamples": 1798,
+    "isVerified": null,
+    "checksums": []
+  },
+  "pcmSha256": "b0dd86b966f9c81117905c983130acef7655fa005b4b30b0184031c1212e9b6e",
+  "findings": [
+    {
+      "code": "wav.adpcm-delta-capped",
+      "severity": "Warning",
+      "count": 4,
+      "message": "A block of Microsoft ADPCM drove its delta to the decoder\u0027s cap of 2,796,202 (no source states a cap); the decoder keeps it there."
+    }
+  ]
+}

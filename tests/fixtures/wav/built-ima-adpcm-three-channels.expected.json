@@ -1,0 +1,49 @@
+{
+ "description": "IMA ADPCM in WAVE with three channels, two blocks of 384 bytes of seeded random codes. It tests the interleaving of the groups of 4 bytes a channel in turn beyond stereo.",
+ "length": 828,
+ "container": {
+  "id": "RIFF",
+  "size": 820,
+  "end": 828
+ },
+ "chunks": [
+  {
+   "id": "fmt ",
+   "offset": 12,
+   "end": 40,
+   "size": 20,
+   "length": 20
+  },
+  {
+   "id": "fact",
+   "offset": 40,
+   "end": 52,
+   "size": 4,
+   "length": 4
+  },
+  {
+   "id": "data",
+   "offset": 52,
+   "end": 828,
+   "size": 768,
+   "length": 768
+  }
+ ],
+ "stream": {
+  "codec": "IMA ADPCM",
+  "sample_rate": 8000,
+  "channels": 3,
+  "bits": null,
+  "samples": 250,
+  "duration": 0.03125,
+  "layout": [],
+  "average_bitrate": 196.608,
+  "pcm": {
+   "samples": 498,
+   "md5": "a634e13acb2a37d3f640c2933b67300d",
+   "bits": 16,
+   "format": "integer"
+  }
+ },
+ "findings": []
+}

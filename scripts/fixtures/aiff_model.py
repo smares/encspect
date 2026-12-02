@@ -13,6 +13,7 @@ analyzer: the chunk tree and the stream a manifest states come from here. The by
 import math
 import struct
 
+import adpcm_model
 import pcm_model
 
 # compression type: (codec, bytes per sample for the codings that store samples one after another, or None, whether a sample's width follows the
@@ -238,6 +239,8 @@ def manifest(data, base=0):
         if comm["type"] in PACKETS:
             size, samples = PACKETS[comm["type"]]
             held = frames if ssnd is None else data_bytes // (size * comm["channels"])
+            if frames == 0 and ssnd is not None and held > 0:
+                frames = held
             frames = min(frames, held) * samples
         else:
             frames = 0
@@ -266,10 +269,31 @@ def manifest(data, base=0):
         "average_bitrate": bitrate,
         "type": comm["type"],
     }
-    pcm = pcm_decoding(comm, kind, frame, frames, ssnd, data[base:])
+    pcm = pcm_decoding(comm, kind, frame, frames, ssnd, data[base:]) or block_decoding(comm, ssnd, data[base:])
     if pcm is not None:
         result["stream"]["pcm"] = pcm
     return result
+
+
+def block_decoding(comm, ssnd, data):
+    """What the decoders "adpcm" and "gsm610" output for the sound data (adpcm_model.decode): every whole packet of "ima4" (34 bytes for each channel) or frame of "GSM "
+    (33 bytes, one channel), whatever the Common Chunk's count says; None for another type or when the data holds none."""
+    name = comm["type"]
+    channels = comm["channels"]
+    if ssnd is None or channels < 1:
+        return None
+    if name == "ima4":
+        kind, size = "ima-qt", 34 * channels
+    elif name == "GSM " and channels == 1:
+        kind, size = "gsm", 33
+    else:
+        return None
+    start = ssnd["chunk"]["offset"] + 8 + 8 + ssnd["offset"]
+    body = data[start:start + max(0, ssnd["chunk"]["length"] - 8 - ssnd["offset"])]
+    body = body[:len(body) - len(body) % size]
+    if not body:
+        return None
+    return adpcm_model.decode(kind, channels, size, body)
 
 
 def pcm_decoding(comm, kind, frame, frames, ssnd, data):

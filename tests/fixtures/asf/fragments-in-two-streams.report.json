@@ -2203,7 +2203,7 @@
                     {
                       "name": "Statistics",
                       "kind": "Statistics",
-                      "value": "1 frame, 0.093 s",
+                      "value": "0 frames, 0.093 s",
                       "offset": 392,
                       "length": 1586,
                       "children": [
@@ -2215,13 +2215,7 @@
                         },
                         {
                           "name": "Frames",
-                          "value": 1,
-                          "offset": 392,
-                          "length": 1586
-                        },
-                        {
-                          "name": "Invalid Frames",
-                          "value": 1,
+                          "value": 0,
                           "offset": 392,
                           "length": 1586
                         },
@@ -2289,13 +2283,13 @@
                         },
                         {
                           "name": "Frames per Superframe",
-                          "value": 1,
+                          "value": 0,
                           "offset": 392,
                           "length": 1586
                         },
                         {
                           "name": "Frames Spanning Superframes",
-                          "value": 1,
+                          "value": 0,
                           "offset": 392,
                           "length": 1586
                         },
@@ -2315,7 +2309,7 @@
                         },
                         {
                           "name": "Superframes Inside a Frame",
-                          "value": 1,
+                          "value": 2,
                           "offset": 392,
                           "length": 1586
                         },
@@ -2339,28 +2333,14 @@
                         },
                         {
                           "name": "Blocks",
-                          "value": 1,
+                          "value": 0,
                           "offset": 392,
                           "length": 1586
                         },
                         {
                           "name": "Block Sizes",
-                          "value": 1,
+                          "value": 0,
                           "unit": "sizes",
-                          "offset": 392,
-                          "length": 1586,
-                          "children": [
-                            {
-                              "name": "128 samples",
-                              "value": "1 block (100.0%)",
-                              "offset": 392,
-                              "length": 1586
-                            }
-                          ]
-                        },
-                        {
-                          "name": "Mid/Side Blocks",
-                          "value": "0 blocks (0.0%)",
                           "offset": 392,
                           "length": 1586
                         },
@@ -2377,20 +2357,8 @@
                           "length": 1586
                         },
                         {
-                          "name": "Smallest Total Gain",
-                          "value": 9,
-                          "offset": 392,
-                          "length": 1586
-                        },
-                        {
-                          "name": "Largest Total Gain",
-                          "value": 9,
-                          "offset": 392,
-                          "length": 1586
-                        },
-                        {
                           "name": "Non-Zero Coefficients",
-                          "value": 59,
+                          "value": 0,
                           "offset": 392,
                           "length": 1586
                         },
@@ -2443,7 +2411,7 @@
                         {
                           "name": "Superframe",
                           "kind": "Frame",
-                          "value": "1 frame",
+                          "value": "middle of a frame",
                           "offset": 1554,
                           "length": 100,
                           "children": [
@@ -2464,22 +2432,11 @@
                               "bitLength": 4
                             },
                             {
-                              "name": "Last Frame Bit Offset",
-                              "value": 546,
+                              "name": "Frame Middle",
+                              "value": 792,
                               "unit": "bits",
                               "offset": 1555,
-                              "length": 2,
-                              "bitOffset": 0,
-                              "bitLength": 13
-                            },
-                            {
-                              "name": "Frame End",
-                              "value": 546,
-                              "unit": "bits",
-                              "offset": 1556,
-                              "length": 69,
-                              "bitOffset": 5,
-                              "bitLength": 546
+                              "length": 99
                             }
                           ]
                         }
@@ -2487,103 +2444,9 @@
                     },
                     {
                       "name": "Frames",
-                      "value": "1 frame",
+                      "value": "0 frames",
                       "offset": 392,
-                      "length": 1586,
-                      "children": [
-                        {
-                          "name": "Frame",
-                          "kind": "Frame",
-                          "value": "invalid: coefficients run past the end of the block",
-                          "offset": 474,
-                          "length": 35,
-                          "children": [
-                            {
-                              "name": "Block",
-                              "value": "128 samples, invalid",
-                              "offset": 474,
-                              "length": 35,
-                              "children": [
-                                {
-                                  "name": "Previous Block Size",
-                                  "value": 2048,
-                                  "unit": "samples",
-                                  "offset": 474,
-                                  "length": 1,
-                                  "bitOffset": 0,
-                                  "bitLength": 3
-                                },
-                                {
-                                  "name": "Block Size",
-                                  "value": 128,
-                                  "unit": "samples",
-                                  "offset": 474,
-                                  "length": 1,
-                                  "bitOffset": 3,
-                                  "bitLength": 3
-                                },
-                                {
-                                  "name": "Next Block Size",
-                                  "value": 512,
-                                  "unit": "samples",
-                                  "offset": 474,
-                                  "length": 2,
-                                  "bitOffset": 6,
-                                  "bitLength": 3
-                                },
-                                {
-                                  "name": "Uses Mid/Side Stereo",
-                                  "value": false,
-                                  "offset": 475,
-                                  "length": 1,
-                                  "bitOffset": 1,
-                                  "bitLength": 1
-                                },
-                                {
-                                  "name": "Channel 1 Coded",
-                                  "value": false,
-                                  "offset": 475,
-                                  "length": 1,
-                                  "bitOffset": 2,
-                                  "bitLength": 1
-                                },
-                                {
-                                  "name": "Channel 2 Coded",
-                                  "value": true,
-                                  "offset": 475,
-                                  "length": 1,
-                                  "bitOffset": 3,
-                                  "bitLength": 1
-                                },
-                                {
-                                  "name": "Total Gain",
-                                  "value": 9,
-                                  "offset": 475,
-                                  "length": 2,
-                                  "bitOffset": 4,
-                                  "bitLength": 7
-                                },
-                                {
-                                  "name": "Exponents Sent",
-                                  "value": true,
-                                  "offset": 476,
-                                  "length": 1,
-                                  "bitOffset": 3,
-                                  "bitLength": 1
-                                },
-                                {
-                                  "name": "Exponents (channel 2)",
-                                  "value": "scale factor codes",
-                                  "offset": 476,
-                                  "length": 4,
-                                  "bitOffset": 4,
-                                  "bitLength": 22
-                                }
-                              ]
-                            }
-                          ]
-                        }
-                      ]
+                      "length": 1586
                     }
                   ]
                 },
@@ -2868,12 +2731,8 @@
             "axis": "frameOffset",
             "concept": "bitDistribution",
             "quantity": "Bitrate",
-            "x": [
-              474
-            ],
-            "values": [
-              0
-            ]
+            "x": [],
+            "values": []
           },
           {
             "name": "Reservoir Fill",
@@ -2928,23 +2787,13 @@
               },
               {
                 "name": "128 samples",
-                "count": 1
+                "count": 0
               }
             ],
-            "total": 1,
+            "total": 0,
             "xSeries": "Bitrate",
-            "valueCounts": [
-              [
-                1,
-                1
-              ]
-            ],
-            "runs": [
-              [
-                4,
-                1
-              ]
-            ]
+            "valueCounts": [],
+            "runs": []
           },
           {
             "name": "Blocks Reusing Exponents",
@@ -2956,23 +2805,13 @@
               },
               {
                 "name": "Without reused exponents",
-                "count": 1
+                "count": 0
               }
             ],
-            "total": 1,
+            "total": 0,
             "xSeries": "Bitrate",
-            "valueCounts": [
-              [
-                1,
-                1
-              ]
-            ],
-            "runs": [
-              [
-                1,
-                1
-              ]
-            ]
+            "valueCounts": [],
+            "runs": []
           }
         ]
       },
@@ -3116,21 +2955,6 @@
           1
         ],
         "count": 2
-      },
-      {
-        "severity": "Warning",
-        "code": "wma.frame-invalid",
-        "message": "A frame is invalid: coefficients run past the end of the block; a decoder drops the superframe and its bit reservoir. The first is at 0x612.",
-        "offset": 474,
-        "length": 35,
-        "path": [
-          0,
-          1,
-          7,
-          3,
-          0
-        ],
-        "count": 1
       },
       {
         "severity": "Warning",
