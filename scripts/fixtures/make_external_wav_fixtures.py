@@ -23,6 +23,7 @@ import subprocess
 import sys
 import tempfile
 
+import adpcm_descriptions
 import wav_model as m
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -67,9 +68,15 @@ FIXTURES = {
     "dts-in-wav": (("sine", 48000, 2, SHORT, "s16le"), ["-c:a", "dca", "-strict", "-2", "-b:a", "768k"], None, [], None),
     "wmav1-in-wav": (("sine", 44100, 2, SHORT, "s16le"), ["-c:a", "wmav1", "-b:a", "128k"], None, [], None),
     "wmav2-in-wav": (("sine", 44100, 2, SHORT, "s16le"), ["-c:a", "wmav2", "-b:a", "128k"], None, [], None),
-    "adpcm-ms": (("sine", 44100, 2, SHORT, "s16le"), ["-c:a", "adpcm_ms"], None, ["wav.coding-not-analyzed"], "Microsoft ADPCM"),
-    "adpcm-ima": (("sine", 44100, 2, SHORT, "s16le"), ["-c:a", "adpcm_ima_wav"], None, ["wav.coding-not-analyzed"], "IMA ADPCM"),
-    "gsm-ms": (("sine", 8000, 1, SHORT, "s16le"), ["-c:a", "libgsm_ms"], None, ["wav.coding-not-analyzed"], "GSM 6.10"),
+    "adpcm-ms": (("sine", 44100, 2, SHORT, "s16le"), ["-c:a", "adpcm_ms"], None, [], "Microsoft ADPCM"),
+    "adpcm-ima": (("sine", 44100, 2, SHORT, "s16le"), ["-c:a", "adpcm_ima_wav"], None, [], "IMA ADPCM"),
+    "gsm-ms": (("sine", 8000, 1, SHORT, "s16le"), ["-c:a", "libgsm_ms"], None, [], "GSM 6.10"),
+    # Noise, which drives the step and the delta over their whole range (the sine above stays in a few), mono and stereo, in blocks of other sizes than the muxer's default for the sine.
+    "adpcm-ms-noise-mono-11025": (("noise", 11025, 1, SHORT, "s16le"), ["-c:a", "adpcm_ms"], None, [], "Microsoft ADPCM"),
+    "adpcm-ms-noise-stereo-8000": (("noise", 8000, 2, SHORT, "s16le"), ["-c:a", "adpcm_ms", "-block_size", "512"], None, [], "Microsoft ADPCM"),
+    "adpcm-ima-noise-mono-22050": (("noise", 22050, 1, SHORT, "s16le"), ["-c:a", "adpcm_ima_wav"], None, [], "IMA ADPCM"),
+    "adpcm-ima-noise-stereo-8000": (("noise", 8000, 2, SHORT, "s16le"), ["-c:a", "adpcm_ima_wav", "-block_size", "512"], None, [], "IMA ADPCM"),
+    "gsm-ms-noise-8000": (("noise", 8000, 1, SHORT, "s16le"), ["-c:a", "libgsm_ms"], None, [], "GSM 6.10"),
 }
 
 # Wave64 files from FFmpeg's w64 muxer (.w64), written the same way.
@@ -82,7 +89,7 @@ W64_FIXTURES = {
     "w64-alaw-mono-8000": (("sine", 8000, 1, SHORT, "s16le"), ["-c:a", "pcm_alaw"], None, [], None),
     "w64-mp2": (("sine", 48000, 2, SHORT, "s16le"), ["-c:a", "mp2", "-b:a", "192k"], None, [], None),
     "w64-ac3": (("sine", 48000, 2, SHORT, "s16le"), ["-c:a", "ac3", "-b:a", "192k"], None, [], None),
-    "w64-adpcm-ima": (("sine", 44100, 2, SHORT, "s16le"), ["-c:a", "adpcm_ima_wav"], None, ["wav.coding-not-analyzed"], "IMA ADPCM"),
+    "w64-adpcm-ima": (("sine", 44100, 2, SHORT, "s16le"), ["-c:a", "adpcm_ima_wav"], None, [], "IMA ADPCM"),
 }
 
 # IEC 61937 bursts in the samples of a WAVE file, as S/PDIF passthrough is captured: the signal is encoded (FFmpeg's encoder for the arguments), the
@@ -176,6 +183,7 @@ def write_manifest(path, spec, arguments, findings, codec, layout=None, carried=
     data = path.read_bytes()
     manifest = m.manifest(data, codec, 0, carried)
     manifest["findings"] = [{"code": code} for code in findings]
+    manifest = adpcm_descriptions.apply("wav", path.stem, manifest)
     manifest["tool"] = f"{tool_version()} (ffmpeg package of Ubuntu 24.04)"
     manifest["arguments"] = arguments
     manifest["input"] = {"kind": spec[0], "rate": spec[1], "channels": spec[2], "seconds": spec[3], "format": spec[4], **({"layout": layout} if layout else {})}
@@ -225,6 +233,7 @@ def write_manifest_keep_tool(path, spec, arguments, findings, codec, layout, car
     data = path.read_bytes()
     manifest = m.manifest(data, codec, 0, carried)
     manifest["findings"] = [{"code": code} for code in findings]
+    manifest = adpcm_descriptions.apply("wav", path.stem, manifest)
     manifest["tool"] = tool
     manifest["arguments"] = arguments
     manifest["input"] = {"kind": spec[0], "rate": spec[1], "channels": spec[2], "seconds": spec[3], "format": spec[4], **({"layout": layout} if layout else {})}

@@ -65,6 +65,7 @@ internal static class Summary
         // numSampleFrames counts compressed sample frames: packets of PacketSamples samples for ima4, ACE and MACE, and none is known for other packed codings.
         long? statedSamples = frameBytes is > 0 ? frames : type is { PacketSamples: > 0 } counted ? frames * counted.PacketSamples : null;
         long dataBytes = 0;
+        long? codedSamples = null;
         bool isLengthKnown = true;
         if (s.Sound is { } sound)
         {
@@ -109,7 +110,28 @@ internal static class Summary
         {
             if (type is { PacketSamples: > 0 } packed)
             {
-                long packets = Math.Min(frames, s.Sound is null ? frames : dataBytes / ((long)packed.PacketBytesPerChannel * common.Channels));
+                long held = s.Sound is null ? frames : dataBytes / ((long)packed.PacketBytesPerChannel * common.Channels);
+                if (frames == 0 && s.Sound is not null && held > 0)
+                {
+                    // A count of 0 is no count: the packets the data holds are counted, as for the linear types (aiff.sample-frames-zero), and nothing is trimmed.
+                    long found = held;
+                    frames = held;
+                    s.Findings.Add(Severity.Warning, "aiff.sample-frames-zero", common.Node, _ =>
+                        $"The Common Chunk states 0 packets, but the sound data holds {Counts.Of(found, "packet", "packets")}; they are counted.");
+                }
+
+                long packets = Math.Min(frames, held);
+                if (s.Sound is not null && held < frames)
+                {
+                    long stated = frames;
+                    s.Findings.Add(Severity.Warning, "aiff.sound-data-short", s.Sound.Node, _ =>
+                        $"The Common Chunk states {Counts.Of(stated, "packet", "packets")} of {Counts.Of(packed.PacketSamples, "sample", "samples")}, but the sound data holds room for {held}; the packets it holds are counted.");
+                }
+                else if (s.Sound is not null && held > frames && frames > 0)
+                {
+                    codedSamples = held * packed.PacketSamples;
+                }
+
                 frames = packets * packed.PacketSamples;
             }
             else
@@ -151,6 +173,8 @@ internal static class Summary
             new(name, node.Offset, node.Length, value) { Description = description, Topic = topic };
 
         var statistics = new Node("Statistics", node.Offset, node.Length) { Kind = NodeKind.Statistics, Description = Explain.Statistics };
+        IReadOnlyList<CategorySeries> categorySeries = [];
+        Series? pitch = null;
         statistics.Add(Cover("Codec", codec, Explain.StatCodec, Topics.Compression));
         if (s.IsAifc)
         {
@@ -158,6 +182,11 @@ internal static class Summary
         }
 
         statistics.Add(Cover("Sample Frames", NodeValue.Integer(frames, "sample frames", "sample frame"), Explain.StatSampleFrames, Topics.PcmSamples));
+        if (codedSamples is { } coded)
+        {
+            statistics.Add(Cover("Coded Samples", NodeValue.Integer(coded, "samples", "sample"), Explain.StatCodedSamples, Topics.Compression));
+        }
+
         statistics.Add(Cover("Duration", NodeValue.Decimal(duration, 3, "s"), Explain.StatDuration));
         if (common.IsRateValid && common.SampleRate > 0 && statedSamples is { } containerSamples)
         {
@@ -190,12 +219,29 @@ internal static class Summary
             statistics.Add(Cover("Average Bitrate", NodeValue.Decimal(bitrate.Value, 1, "kbps"), Explain.StatBitrate));
         }
 
+        // The syntax of GSM 6.10's frames and ima4's packet headers, which the decoders read (Core.Abstractions' BlockFigures); ima4 has no figure to show, only fields to check.
+        if (BlockCodingOf(common, type) is { } blocks && BlockBytesOf(s, blocks) is var (blockStart, blockBytes) && BlockFigures.For(blocks, null, Topics.Gsm610) is { } figures)
+        {
+            figures.Walk(s.Reader.Slice(blockStart, blockBytes), blockStart, blockBytes);
+            figures.AddTo(statistics, Cover);
+            categorySeries = figures.Build();
+            pitch = figures.BuildPitch();
+            if (figures.InvalidBlocks > 0)
+            {
+                long first = figures.FirstInvalidOffset;
+                s.Findings.Add(Severity.Warning, "aiff.ima4-step-index-invalid", s.Sound!.Node, (int)Math.Min(figures.InvalidBlocks, int.MaxValue), count =>
+                    $"{Counts.Of(count, "block", "blocks")} of ima4 hold a packet whose header states a step index past 88, the last of the step table, the first at 0x{first:X}; the decoder takes 88.");
+            }
+        }
+
         node.Add(statistics);
-        StreamVerification? verification = DecodePcm(s, common, type, frames, frameBytes, layout);
+        StreamVerification? verification = DecodePcm(s, common, type, frames, frameBytes, layout) ?? DecodeBlocks(s, common, type);
         context.AddStream(new StreamInfo
         {
             Nodes = [node],
             Verification = verification,
+            CategorySeries = categorySeries,
+            Series = pitch is null ? [] : [pitch],
             Codec = codec,
             SampleRate = common.IsRateValid ? (int)Math.Min(Math.Round(common.SampleRate), int.MaxValue) : 0,
             Channels = common.Channels,
@@ -257,6 +303,75 @@ internal static class Summary
             {
                 PcmFeed.Run(session, s.Reader.Slice(start, available), start, frames, frameBytes.Value, sound.Node);
             }
+        }
+
+        return session.Finish([]);
+    }
+
+    // The packed codings that have a decoder: "ima4", packets of 34 bytes for each channel that hold 64 samples (QuickTime File Format, IMA 4:1), and "GSM ", frames of 33 bytes that
+    // hold 160 samples, of one channel. Every whole packet or frame of the sound data is decoded, whatever the Common Chunk's count says: for "GSM " no source read says what that
+    // counts, so the decoder reads the data as far as it goes.
+    private static BlockCoding? BlockCodingOf(CommonChunk common, AifcType? type)
+    {
+        if (type is null || common.Channels < 1)
+        {
+            return null;
+        }
+
+        int channels = common.Channels;
+        int rate = common.IsRateValid ? (int)Math.Min(Math.Round(common.SampleRate), int.MaxValue) : 0;
+        return type.Id switch
+        {
+            "ima4" => new BlockCoding { Kind = BlockKind.ImaQuickTime, Channels = channels, SampleRate = rate, BlockBytes = 34 * channels, SamplesPerBlock = 64 },
+            "GSM " when channels == 1 => new BlockCoding { Kind = BlockKind.Gsm610, Channels = 1, SampleRate = rate, BlockBytes = 33, SamplesPerBlock = 160 },
+            _ => null,
+        };
+    }
+
+    // The whole blocks of the sound data: where they start and how many bytes they take, or null where the data holds none.
+    private static (long Start, long Bytes)? BlockBytesOf(State s, BlockCoding coding)
+    {
+        if (s.Sound is not { } sound)
+        {
+            return null;
+        }
+
+        long start = sound.Start + 8 + sound.Offset;
+        long available = Math.Min(sound.Length - 8 - sound.Offset, s.Reader.End - start);
+        if (available < coding.BlockBytes)
+        {
+            return null;
+        }
+
+        return (start, available - (available % coding.BlockBytes));
+    }
+
+    private static StreamVerification? DecodeBlocks(State s, CommonChunk common, AifcType? type)
+    {
+        if (BlockCodingOf(common, type) is not { } coding || s.Sound is not { } sound || BlockBytesOf(s, coding) is not var (start, available))
+        {
+            return null;
+        }
+
+        IDecodeSession session = s.Context.StartDecoding(coding.CodecId, new DecodeSetup
+        {
+            Stream = sound.Node,
+            Channels = coding.Channels,
+            BitsPerSample = 16,
+            Samples = coding.SamplesIn(available),
+            Block = coding,
+            IsLossy = true,
+        });
+        // The Common Chunk's count of packets is the trimmed stage of ima4: packets the sound data holds past it are padding that the measurements leave out. For "GSM " no source read says
+        // what the count counts, so nothing is trimmed.
+        if (type?.Id == "ima4" && common.Frames > 0 && common.Frames * 64 < coding.SamplesIn(available))
+        {
+            session.Trim(0, common.Frames * 64);
+        }
+
+        if (session.IsDecoding)
+        {
+            BlockFeed.Run(session, s.Reader.Slice(start, available), start, available, coding, sound.Node);
         }
 
         return session.Finish([]);

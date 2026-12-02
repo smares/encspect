@@ -29,7 +29,7 @@ public sealed class AboutTests
         AboutWindow window = Assert.IsType<AboutWindow>(AboutWindow.Current);
         Assert.True(window.IsVisible);
         Assert.Equal("About Encspect", window.Title);
-        Assert.Equal("Version " + Version, window.FindControl<TextBlock>("VersionText")!.Text);
+        Assert.Equal("Version " + AboutWindow.ShortVersion(Version), window.FindControl<TextBlock>("VersionText")!.Text);
         Assert.StartsWith("Version 0.4.0", window.FindControl<TextBlock>("VersionText")!.Text);
         Assert.Contains("MIT License", window.FindControl<TextBlock>("CopyrightText")!.Text);
 
@@ -53,7 +53,7 @@ public sealed class AboutTests
 
         AboutWindow window = Assert.IsType<AboutWindow>(AboutWindow.Current);
         Assert.True(window.IsVisible);
-        Assert.Equal("Version " + Version, window.FindControl<TextBlock>("VersionText")!.Text);
+        Assert.Equal("Version " + AboutWindow.ShortVersion(Version), window.FindControl<TextBlock>("VersionText")!.Text);
         window.Close();
         Assert.Null(AboutWindow.Current);
     }
@@ -106,6 +106,20 @@ public sealed class AboutTests
             Assert.Equal(Avalonia.Media.TextWrapping.NoWrap, version.TextWrapping);
             Assert.NotNull(version.TextLayout);
             Assert.True(version.Bounds.Width >= version.TextLayout.WidthIncludingTrailingWhitespace, $"The version needs {version.TextLayout.WidthIncludingTrailingWhitespace:F0} px, it has {version.Bounds.Width:F0}.");
+
+            // The line shows the command line's version, its commit cut to 9 characters.
+            Assert.StartsWith(AboutWindow.ShortVersion(Version), Version);
+            Assert.Equal("0.4.0+012345678", AboutWindow.ShortVersion("0.4.0+0123456789abcdef0123456789abcdef01234567"));
+            Assert.Equal("0.4.0", AboutWindow.ShortVersion("0.4.0"));
+
+            // Every commit hash fits: the widest one of each hex character, at the length the line shows.
+            string release = ReportJsonWriter.ToolVersion.Split('+')[0];
+            foreach (char c in "0123456789abcdef")
+            {
+                version.Text = AboutWindow.VersionLineFor(release + "+" + new string(c, 40));
+                window.UpdateLayout();
+                Assert.True(version.Bounds.Width >= version.TextLayout!.WidthIncludingTrailingWhitespace, $"\"{version.Text}\" needs {version.TextLayout.WidthIncludingTrailingWhitespace:F0} px, it has {version.Bounds.Width:F0}.");
+            }
 
             window.Close();
         }

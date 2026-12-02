@@ -38,7 +38,10 @@
   "layout": [
    "front center"
   ],
-  "average_bitrate": 44.711287128712875
+  "average_bitrate": 44.711287128712875,
+  "pcm": {
+   "not_possible": "the coding is ADPCM or GSM 6.10 under the extensible format tag, whose blocks the decoders do not take"
+  }
  },
  "findings": [
   {

@@ -19,6 +19,7 @@ import subprocess
 import sys
 import tempfile
 
+import adpcm_descriptions
 import aiff_model as m
 import make_external_wav_fixtures as w
 
@@ -50,6 +51,8 @@ FIXTURES = {
     "alaw-mono-8000": (("sine", 8000, 1, SHORT, "s16le"), ["-c:a", "pcm_alaw"], "aifc", None, []),
     "ulaw-mono-8000": (("sine", 8000, 1, SHORT, "s16le"), ["-c:a", "pcm_mulaw"], "aifc", None, []),
     "ima4-stereo-44100": (("sine", 44100, 2, SHORT, "s16le"), ["-c:a", "adpcm_ima_qt"], "aifc", None, []),
+    "ima4-noise-mono-22050": (("noise", 22050, 1, SHORT, "s16le"), ["-c:a", "adpcm_ima_qt"], "aifc", None, []),
+    "ima4-noise-stereo-8000": (("noise", 8000, 2, SHORT, "s16le"), ["-c:a", "adpcm_ima_qt"], "aifc", None, []),
     "pcm-s16-stereo-text": (("sine", 44100, 2, SHORT, "s16le"), ["-c:a", "pcm_s16be", *TAGS], "aiff", None, []),
     "pcm-s16-stereo-id3-v4": (("sine", 44100, 2, SHORT, "s16le"), ["-c:a", "pcm_s16be", *ID3], "aiff", None, []),
     "pcm-s16-stereo-id3-v3": (("sine", 44100, 2, SHORT, "s16le"), ["-c:a", "pcm_s16be", *ID3, "-id3v2_version", "3"], "aiff", None, []),
@@ -79,6 +82,7 @@ def encode(name, spec, arguments, extension, layout, work):
 def write_manifest(path, spec, arguments, layout, findings, tool):
     manifest = m.manifest(path.read_bytes())
     manifest["findings"] = [{"code": code} for code in findings]
+    manifest = adpcm_descriptions.apply("aiff", path.stem, manifest)
     manifest["tool"] = tool
     manifest["arguments"] = arguments
     manifest["input"] = {"kind": spec[0], "rate": spec[1], "channels": spec[2], "seconds": spec[3], "format": spec[4], **({"layout": layout} if layout else {})}

@@ -1,0 +1,312 @@
+[
+  {
+    "schemaVersion": 1,
+    "tool": {
+      "name": "encspect",
+      "version": "(build)"
+    },
+    "source": "built-aifc-ima4-random-three-channels-cut-packet.aifc",
+    "root": {
+      "name": "File",
+      "value": "AIFF",
+      "offset": 0,
+      "length": 232,
+      "children": [
+        {
+          "name": "FORM",
+          "value": "AIFC",
+          "offset": 0,
+          "length": 232,
+          "children": [
+            {
+              "name": "Chunk ID",
+              "value": "FORM",
+              "offset": 0,
+              "length": 4
+            },
+            {
+              "name": "Chunk Size",
+              "value": 224,
+              "unit": "bytes",
+              "offset": 4,
+              "length": 4
+            },
+            {
+              "name": "Form Type",
+              "value": "AIFC",
+              "offset": 8,
+              "length": 4
+            },
+            {
+              "name": "Format Version Chunk",
+              "value": "AIFF-C version 1",
+              "offset": 12,
+              "length": 12,
+              "children": [
+                {
+                  "name": "Chunk ID",
+                  "value": "FVER",
+                  "offset": 12,
+                  "length": 4
+                },
+                {
+                  "name": "Chunk Size",
+                  "value": 4,
+                  "unit": "bytes",
+                  "offset": 16,
+                  "length": 4
+                },
+                {
+                  "name": "Timestamp",
+                  "value": "2726318400 (version 1 of AIFF-C)",
+                  "offset": 20,
+                  "length": 4
+                }
+              ]
+            },
+            {
+              "name": "Common Chunk",
+              "value": "IMA ADPCM, 3 channels, 22050 Hz, 16 bits",
+              "offset": 24,
+              "length": 38,
+              "children": [
+                {
+                  "name": "Chunk ID",
+                  "value": "COMM",
+                  "offset": 24,
+                  "length": 4
+                },
+                {
+                  "name": "Chunk Size",
+                  "value": 30,
+                  "unit": "bytes",
+                  "offset": 28,
+                  "length": 4
+                },
+                {
+                  "name": "Channels",
+                  "value": 3,
+                  "unit": "channels",
+                  "offset": 32,
+                  "length": 2
+                },
+                {
+                  "name": "Sample Frames",
+                  "value": 2,
+                  "unit": "sample frames",
+                  "offset": 34,
+                  "length": 4
+                },
+                {
+                  "name": "Sample Size",
+                  "value": 16,
+                  "unit": "bits",
+                  "offset": 38,
+                  "length": 2
+                },
+                {
+                  "name": "Sample Rate",
+                  "value": 22050,
+                  "unit": "Hz",
+                  "offset": 40,
+                  "length": 10,
+                  "children": [
+                    {
+                      "name": "Sign and Exponent",
+                      "value": 16397,
+                      "offset": 40,
+                      "length": 2
+                    },
+                    {
+                      "name": "Mantissa",
+                      "value": 12413046472939929600,
+                      "offset": 42,
+                      "length": 8
+                    }
+                  ]
+                },
+                {
+                  "name": "Compression Type",
+                  "value": "ima4",
+                  "offset": 50,
+                  "length": 4
+                },
+                {
+                  "name": "Compression Name Length",
+                  "value": 7,
+                  "offset": 54,
+                  "length": 1
+                },
+                {
+                  "name": "Compression Name",
+                  "value": "IMA 4:1",
+                  "offset": 55,
+                  "length": 7
+                }
+              ]
+            },
+            {
+              "name": "Sound Data Chunk",
+              "kind": "Stream",
+              "value": 162,
+              "unit": "bytes",
+              "offset": 62,
+              "length": 170,
+              "children": [
+                {
+                  "name": "Chunk ID",
+                  "value": "SSND",
+                  "offset": 62,
+                  "length": 4
+                },
+                {
+                  "name": "Chunk Size",
+                  "value": 162,
+                  "unit": "bytes",
+                  "offset": 66,
+                  "length": 4
+                },
+                {
+                  "name": "Offset",
+                  "value": 0,
+                  "unit": "bytes",
+                  "offset": 70,
+                  "length": 4
+                },
+                {
+                  "name": "Block Size",
+                  "value": 0,
+                  "unit": "bytes",
+                  "offset": 74,
+                  "length": 4
+                },
+                {
+                  "name": "Sound Data",
+                  "value": 154,
+                  "unit": "bytes",
+                  "offset": 78,
+                  "length": 154
+                },
+                {
+                  "name": "Statistics",
+                  "kind": "Statistics",
+                  "offset": 62,
+                  "length": 170,
+                  "children": [
+                    {
+                      "name": "Codec",
+                      "value": "IMA ADPCM",
+                      "offset": 62,
+                      "length": 170
+                    },
+                    {
+                      "name": "Compression Type",
+                      "value": "ima4",
+                      "offset": 62,
+                      "length": 170
+                    },
+                    {
+                      "name": "Sample Frames",
+                      "value": 64,
+                      "unit": "sample frames",
+                      "offset": 62,
+                      "length": 170
+                    },
+                    {
+                      "name": "Duration",
+                      "value": 0.0029024943310657597,
+                      "unit": "s",
+                      "offset": 62,
+                      "length": 170
+                    },
+                    {
+                      "name": "Container Duration",
+                      "value": 0.005804988662131519,
+                      "unit": "s",
+                      "offset": 62,
+                      "length": 170
+                    },
+                    {
+                      "name": "Container Samples",
+                      "value": 128,
+                      "unit": "samples",
+                      "offset": 62,
+                      "length": 170
+                    },
+                    {
+                      "name": "Sample Rate",
+                      "value": 22050,
+                      "unit": "Hz",
+                      "offset": 62,
+                      "length": 170
+                    },
+                    {
+                      "name": "Channels",
+                      "value": 3,
+                      "unit": "channels",
+                      "offset": 62,
+                      "length": 170
+                    },
+                    {
+                      "name": "Channel Layout",
+                      "value": "3.0 (front left, front right, front center)",
+                      "offset": 62,
+                      "length": 170
+                    },
+                    {
+                      "name": "Average Bitrate",
+                      "value": 424.4625,
+                      "unit": "kbps",
+                      "offset": 62,
+                      "length": 170
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "streams": [
+      {
+        "nodes": [
+          [
+            0,
+            5
+          ]
+        ],
+        "codec": "IMA ADPCM",
+        "codingClass": "lossy",
+        "sampleRate": 22050,
+        "channels": 3,
+        "channelMode": "Multichannel",
+        "channelLayout": [
+          "front left",
+          "front right",
+          "front center"
+        ],
+        "channelLayoutName": "3.0",
+        "samples": 64,
+        "duration": 0.0029024943310657597,
+        "averageBitrate": 424.4625,
+        "isVbr": false,
+        "series": []
+      }
+    ],
+    "findings": [
+      {
+        "severity": "Warning",
+        "code": "aiff.sound-data-short",
+        "message": "The Common Chunk states 2 packets of 64 samples, but the sound data holds room for 1; the packets it holds are counted.",
+        "offset": 62,
+        "length": 170,
+        "path": [
+          0,
+          5
+        ],
+        "count": 1
+      }
+    ]
+  }
+]

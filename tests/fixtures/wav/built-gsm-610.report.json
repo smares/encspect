@@ -229,6 +229,51 @@
                       "unit": "kbps",
                       "offset": 52,
                       "length": 138
+                    },
+                    {
+                      "name": "Long-Term Gains",
+                      "value": 16,
+                      "unit": "subframes",
+                      "offset": 52,
+                      "length": 138,
+                      "children": [
+                        {
+                          "name": "Gain 0",
+                          "value": "16 subframes (100.0%)",
+                          "offset": 52,
+                          "length": 138
+                        }
+                      ]
+                    },
+                    {
+                      "name": "RPE Grid Positions",
+                      "value": 16,
+                      "unit": "subframes",
+                      "offset": 52,
+                      "length": 138,
+                      "children": [
+                        {
+                          "name": "Grid 0",
+                          "value": "16 subframes (100.0%)",
+                          "offset": 52,
+                          "length": 138
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Block Amplitudes",
+                      "value": 16,
+                      "unit": "subframes",
+                      "offset": 52,
+                      "length": 138,
+                      "children": [
+                        {
+                          "name": "Amplitude 0 To 7",
+                          "value": "16 subframes (100.0%)",
+                          "offset": 52,
+                          "length": 138
+                        }
+                      ]
                     }
                   ]
                 }
@@ -259,22 +304,151 @@
         "duration": 0.08,
         "averageBitrate": 13,
         "isVbr": false,
-        "series": []
+        "series": [],
+        "categorySeries": [
+          {
+            "name": "Long-Term Gains",
+            "concept": "prediction",
+            "valueLabel": "subframe",
+            "categories": [
+              {
+                "name": "Gain 0",
+                "count": 16
+              },
+              {
+                "name": "Gain 1",
+                "count": 0
+              },
+              {
+                "name": "Gain 2",
+                "count": 0
+              },
+              {
+                "name": "Gain 3",
+                "count": 0
+              }
+            ],
+            "total": 16,
+            "x": [
+              60,
+              92.5,
+              125,
+              157.5
+            ],
+            "valueCounts": [
+              [
+                4,
+                4
+              ]
+            ],
+            "runs": [
+              [
+                0,
+                16
+              ]
+            ]
+          },
+          {
+            "name": "RPE Grid Positions",
+            "valueLabel": "subframe",
+            "categories": [
+              {
+                "name": "Grid 0",
+                "count": 16
+              },
+              {
+                "name": "Grid 1",
+                "count": 0
+              },
+              {
+                "name": "Grid 2",
+                "count": 0
+              },
+              {
+                "name": "Grid 3",
+                "count": 0
+              }
+            ],
+            "total": 16,
+            "x": [
+              60,
+              92.5,
+              125,
+              157.5
+            ],
+            "valueCounts": [
+              [
+                4,
+                4
+              ]
+            ],
+            "runs": [
+              [
+                0,
+                16
+              ]
+            ]
+          },
+          {
+            "name": "Block Amplitudes",
+            "valueLabel": "subframe",
+            "categories": [
+              {
+                "name": "Amplitude 0 To 7",
+                "count": 16
+              },
+              {
+                "name": "Amplitude 8 To 15",
+                "count": 0
+              },
+              {
+                "name": "Amplitude 16 To 23",
+                "count": 0
+              },
+              {
+                "name": "Amplitude 24 To 31",
+                "count": 0
+              },
+              {
+                "name": "Amplitude 32 To 39",
+                "count": 0
+              },
+              {
+                "name": "Amplitude 40 To 47",
+                "count": 0
+              },
+              {
+                "name": "Amplitude 48 To 55",
+                "count": 0
+              },
+              {
+                "name": "Amplitude 56 To 63",
+                "count": 0
+              }
+            ],
+            "total": 16,
+            "x": [
+              60,
+              92.5,
+              125,
+              157.5
+            ],
+            "valueCounts": [
+              [
+                4,
+                4
+              ]
+            ],
+            "runs": [
+              [
+                0,
+                16
+              ]
+            ]
+          }
+        ]
       }
     ],
-    "findings": [
-      {
-        "severity": "Info",
-        "code": "wav.coding-not-analyzed",
-        "message": "The coding is GSM 6.10, which the analyzer has no parser for; the audio is reported by the figures the file states.",
-        "offset": 52,
-        "length": 138,
-        "path": [
-          0,
-          5
-        ],
-        "count": 1
-      }
-    ]
+    "findings": []
   }
 ]

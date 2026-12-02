@@ -88,6 +88,9 @@ public class DecoderSessionInvariantTests
         ["PCM (floating-point)"] = "pcm",
         [CodecNames.ALaw] = "pcm",
         [CodecNames.MuLaw] = "pcm",
+        ["Microsoft ADPCM"] = "adpcm",
+        ["IMA ADPCM"] = "adpcm",
+        ["GSM 6.10"] = "gsm610",
     };
 
     // Streams of these fixtures are reported as PCM and have no session, although no finding says a container did not hand them over: the
@@ -121,6 +124,7 @@ public class DecoderSessionInvariantTests
         ["wav/built-format-14-bytes-pcm.wav"] = NotDescribable,
         ["wav/built-wavl-list-without-fact.wav"] = NotDescribable,
         ["wav/built-wavl-list.wav"] = NotDescribable,
+        ["aiff/built-aifc-gsm.aifc"] = "GSM 6.10 of two channels, which the coding does not have (the decoder takes one), so no session starts",
         ["wav/built-zero-bits.wav"] = NotDescribable,
         ["matroska/acm-pcm-layout.mka"] = NotDescribable,
         ["matroska/encrypted-vorbis.mka"] = "the container hands over the headers and no audio packet (its samples are encrypted), and the Vorbis session starts at the first audio packet",

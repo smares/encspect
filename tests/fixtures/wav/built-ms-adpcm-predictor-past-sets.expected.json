@@ -1,0 +1,57 @@
+{
+ "description": "Microsoft ADPCM, stereo, three blocks of 256 bytes whose headers name predictor indexes 0, 6, 7, 200, 3 and 255, where the format chunk lists seven pairs of coefficients. It tests the finding for a predictor past the list (two blocks), the decoder taking the last pair and the \"Past The Listed Sets\" entry of the predictor tally.",
+ "length": 858,
+ "container": {
+  "id": "RIFF",
+  "size": 850,
+  "end": 858
+ },
+ "chunks": [
+  {
+   "id": "fmt ",
+   "offset": 12,
+   "end": 70,
+   "size": 50,
+   "length": 50
+  },
+  {
+   "id": "fact",
+   "offset": 70,
+   "end": 82,
+   "size": 4,
+   "length": 4
+  },
+  {
+   "id": "data",
+   "offset": 82,
+   "end": 858,
+   "size": 768,
+   "length": 768
+  }
+ ],
+ "stream": {
+  "codec": "Microsoft ADPCM",
+  "sample_rate": 8000,
+  "channels": 2,
+  "bits": null,
+  "samples": 500,
+  "duration": 0.0625,
+  "layout": [
+   "front left",
+   "front right"
+  ],
+  "average_bitrate": 98.304,
+  "pcm": {
+   "samples": 732,
+   "md5": "4c45ddb46fbcc2a25f74cb368ba5b024",
+   "bits": 16,
+   "format": "integer"
+  }
+ },
+ "findings": [
+  {
+   "code": "wav.adpcm-predictor-invalid",
+   "count": 2
+  }
+ ]
+}

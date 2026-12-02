@@ -1,0 +1,264 @@
+[
+  {
+    "schemaVersion": 1,
+    "tool": {
+      "name": "encspect",
+      "version": "(build)"
+    },
+    "source": "built-ima-adpcm-three-channels.wav",
+    "root": {
+      "name": "File",
+      "value": "WAV",
+      "offset": 0,
+      "length": 828,
+      "children": [
+        {
+          "name": "RIFF",
+          "value": "WAVE",
+          "offset": 0,
+          "length": 828,
+          "children": [
+            {
+              "name": "Chunk ID",
+              "value": "RIFF",
+              "offset": 0,
+              "length": 4
+            },
+            {
+              "name": "Chunk Size",
+              "value": 820,
+              "unit": "bytes",
+              "offset": 4,
+              "length": 4
+            },
+            {
+              "name": "Form Type",
+              "value": "WAVE",
+              "offset": 8,
+              "length": 4
+            },
+            {
+              "name": "Format Chunk",
+              "value": "IMA ADPCM, 3 channels, 8000 Hz, 4 bits",
+              "offset": 12,
+              "length": 28,
+              "children": [
+                {
+                  "name": "Chunk ID",
+                  "value": "fmt ",
+                  "offset": 12,
+                  "length": 4
+                },
+                {
+                  "name": "Chunk Size",
+                  "value": 20,
+                  "unit": "bytes",
+                  "offset": 16,
+                  "length": 4
+                },
+                {
+                  "name": "Format Tag",
+                  "value": "0x0011 (IMA ADPCM)",
+                  "offset": 20,
+                  "length": 2
+                },
+                {
+                  "name": "Channels",
+                  "value": 3,
+                  "unit": "channels",
+                  "offset": 22,
+                  "length": 2
+                },
+                {
+                  "name": "Samples Per Second",
+                  "value": 8000,
+                  "unit": "Hz",
+                  "offset": 24,
+                  "length": 4
+                },
+                {
+                  "name": "Average Bytes Per Second",
+                  "value": 24576,
+                  "unit": "bytes/s",
+                  "offset": 28,
+                  "length": 4
+                },
+                {
+                  "name": "Block Alignment",
+                  "value": 384,
+                  "unit": "bytes",
+                  "offset": 32,
+                  "length": 2
+                },
+                {
+                  "name": "Bits Per Sample",
+                  "value": 4,
+                  "unit": "bits",
+                  "offset": 34,
+                  "length": 2
+                },
+                {
+                  "name": "Codec Specific Data Size",
+                  "value": 2,
+                  "unit": "bytes",
+                  "offset": 36,
+                  "length": 2
+                },
+                {
+                  "name": "Samples Per Block",
+                  "value": 125,
+                  "unit": "samples",
+                  "offset": 38,
+                  "length": 2
+                }
+              ]
+            },
+            {
+              "name": "Fact Chunk",
+              "value": 250,
+              "unit": "samples",
+              "offset": 40,
+              "length": 12,
+              "children": [
+                {
+                  "name": "Chunk ID",
+                  "value": "fact",
+                  "offset": 40,
+                  "length": 4
+                },
+                {
+                  "name": "Chunk Size",
+                  "value": 4,
+                  "unit": "bytes",
+                  "offset": 44,
+                  "length": 4
+                },
+                {
+                  "name": "Sample Length",
+                  "value": 250,
+                  "unit": "samples",
+                  "offset": 48,
+                  "length": 4
+                }
+              ]
+            },
+            {
+              "name": "Data Chunk",
+              "kind": "Stream",
+              "value": 768,
+              "unit": "bytes",
+              "offset": 52,
+              "length": 776,
+              "children": [
+                {
+                  "name": "Chunk ID",
+                  "value": "data",
+                  "offset": 52,
+                  "length": 4
+                },
+                {
+                  "name": "Chunk Size",
+                  "value": 768,
+                  "unit": "bytes",
+                  "offset": 56,
+                  "length": 4
+                },
+                {
+                  "name": "Statistics",
+                  "kind": "Statistics",
+                  "offset": 52,
+                  "length": 776,
+                  "children": [
+                    {
+                      "name": "Codec",
+                      "value": "IMA ADPCM",
+                      "offset": 52,
+                      "length": 776
+                    },
+                    {
+                      "name": "Samples",
+                      "value": 250,
+                      "unit": "samples",
+                      "offset": 52,
+                      "length": 776
+                    },
+                    {
+                      "name": "Duration",
+                      "value": 0.03125,
+                      "unit": "s",
+                      "offset": 52,
+                      "length": 776
+                    },
+                    {
+                      "name": "Container Duration",
+                      "value": 0.03125,
+                      "unit": "s",
+                      "offset": 52,
+                      "length": 776
+                    },
+                    {
+                      "name": "Container Samples",
+                      "value": 250,
+                      "unit": "samples",
+                      "offset": 52,
+                      "length": 776
+                    },
+                    {
+                      "name": "Sample Rate",
+                      "value": 8000,
+                      "unit": "Hz",
+                      "offset": 52,
+                      "length": 776
+                    },
+                    {
+                      "name": "Channels",
+                      "value": 3,
+                      "unit": "channels",
+                      "offset": 52,
+                      "length": 776
+                    },
+                    {
+                      "name": "Average Bitrate",
+                      "value": 196.608,
+                      "unit": "kbps",
+                      "offset": 52,
+                      "length": 776
+                    },
+                    {
+                      "name": "Coded Samples",
+                      "value": 498,
+                      "unit": "samples",
+                      "offset": 52,
+                      "length": 776
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "streams": [
+      {
+        "nodes": [
+          [
+            0,
+            5
+          ]
+        ],
+        "codec": "IMA ADPCM",
+        "codingClass": "lossy",
+        "sampleRate": 8000,
+        "channels": 3,
+        "channelMode": "Multichannel",
+        "samples": 250,
+        "duration": 0.03125,
+        "averageBitrate": 196.608,
+        "isVbr": false,
+        "series": []
+      }
+    ],
+    "findings": []
+  }
+]

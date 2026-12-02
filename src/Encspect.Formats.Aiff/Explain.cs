@@ -99,6 +99,7 @@ internal static class Explain
     public const string StatCompressionType = "The compression type of the Common Chunk.";
     public const string StatContainerSamples = "The length of the stream as the Common Chunk states it, in samples per channel: numSampleFrames, times the samples of a packet for ima4, ACE and MACE, whose compressed sample frames are packets; none for other packed codings. The frames the sound data holds are Sample Frames.";
     public const string StatContainerDuration = "The length of the stream as the Common Chunk states it, in seconds: the same count at the sample rate it states.";
+    public const string StatCodedSamples = "The samples the sound data's packets hold, before the Common Chunk's count of packets trims them: the decoded stage, from which the count drops the end.";
     public const string StatSampleFrames = "The number of sample frames: the Common Chunk's count, or, when the sound data holds fewer, the frames it holds.";
     public const string StatDuration = "The length of the audio: the sample frames divided by the sample rate.";
     public const string StatRate = "The sample rate in Hz, from the Common Chunk's extended number.";

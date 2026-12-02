@@ -1,0 +1,747 @@
+[
+  {
+    "schemaVersion": 1,
+    "tool": {
+      "name": "encspect",
+      "version": "(build)"
+    },
+    "source": "built-gsm-610-fact-past-blocks.wav",
+    "root": {
+      "name": "File",
+      "value": "WAV",
+      "offset": 0,
+      "length": 190,
+      "children": [
+        {
+          "name": "RIFF",
+          "value": "WAVE",
+          "offset": 0,
+          "length": 190,
+          "children": [
+            {
+              "name": "Chunk ID",
+              "value": "RIFF",
+              "offset": 0,
+              "length": 4
+            },
+            {
+              "name": "Chunk Size",
+              "value": 182,
+              "unit": "bytes",
+              "offset": 4,
+              "length": 4
+            },
+            {
+              "name": "Form Type",
+              "value": "WAVE",
+              "offset": 8,
+              "length": 4
+            },
+            {
+              "name": "Format Chunk",
+              "value": "GSM 6.10, 1 channel, 8000 Hz",
+              "offset": 12,
+              "length": 28,
+              "children": [
+                {
+                  "name": "Chunk ID",
+                  "value": "fmt ",
+                  "offset": 12,
+                  "length": 4
+                },
+                {
+                  "name": "Chunk Size",
+                  "value": 20,
+                  "unit": "bytes",
+                  "offset": 16,
+                  "length": 4
+                },
+                {
+                  "name": "Format Tag",
+                  "value": "0x0031 (GSM 6.10)",
+                  "offset": 20,
+                  "length": 2
+                },
+                {
+                  "name": "Channels",
+                  "value": 1,
+                  "unit": "channels",
+                  "offset": 22,
+                  "length": 2
+                },
+                {
+                  "name": "Samples Per Second",
+                  "value": 8000,
+                  "unit": "Hz",
+                  "offset": 24,
+                  "length": 4
+                },
+                {
+                  "name": "Average Bytes Per Second",
+                  "value": 1625,
+                  "unit": "bytes/s",
+                  "offset": 28,
+                  "length": 4
+                },
+                {
+                  "name": "Block Alignment",
+                  "value": 65,
+                  "unit": "bytes",
+                  "offset": 32,
+                  "length": 2
+                },
+                {
+                  "name": "Bits Per Sample",
+                  "value": 0,
+                  "unit": "bits",
+                  "offset": 34,
+                  "length": 2
+                },
+                {
+                  "name": "Codec Specific Data Size",
+                  "value": 2,
+                  "unit": "bytes",
+                  "offset": 36,
+                  "length": 2
+                },
+                {
+                  "name": "Samples Per Block",
+                  "value": 320,
+                  "unit": "samples",
+                  "offset": 38,
+                  "length": 2
+                }
+              ]
+            },
+            {
+              "name": "Fact Chunk",
+              "value": 5000,
+              "unit": "samples",
+              "offset": 40,
+              "length": 12,
+              "children": [
+                {
+                  "name": "Chunk ID",
+                  "value": "fact",
+                  "offset": 40,
+                  "length": 4
+                },
+                {
+                  "name": "Chunk Size",
+                  "value": 4,
+                  "unit": "bytes",
+                  "offset": 44,
+                  "length": 4
+                },
+                {
+                  "name": "Sample Length",
+                  "value": 5000,
+                  "unit": "samples",
+                  "offset": 48,
+                  "length": 4
+                }
+              ]
+            },
+            {
+              "name": "Data Chunk",
+              "kind": "Stream",
+              "value": 130,
+              "unit": "bytes",
+              "offset": 52,
+              "length": 138,
+              "children": [
+                {
+                  "name": "Chunk ID",
+                  "value": "data",
+                  "offset": 52,
+                  "length": 4
+                },
+                {
+                  "name": "Chunk Size",
+                  "value": 130,
+                  "unit": "bytes",
+                  "offset": 56,
+                  "length": 4
+                },
+                {
+                  "name": "Statistics",
+                  "kind": "Statistics",
+                  "offset": 52,
+                  "length": 138,
+                  "children": [
+                    {
+                      "name": "Codec",
+                      "value": "GSM 6.10",
+                      "offset": 52,
+                      "length": 138
+                    },
+                    {
+                      "name": "Samples",
+                      "value": 5000,
+                      "unit": "samples",
+                      "offset": 52,
+                      "length": 138
+                    },
+                    {
+                      "name": "Duration",
+                      "value": 0.625,
+                      "unit": "s",
+                      "offset": 52,
+                      "length": 138
+                    },
+                    {
+                      "name": "Container Duration",
+                      "value": 0.625,
+                      "unit": "s",
+                      "offset": 52,
+                      "length": 138
+                    },
+                    {
+                      "name": "Container Samples",
+                      "value": 5000,
+                      "unit": "samples",
+                      "offset": 52,
+                      "length": 138
+                    },
+                    {
+                      "name": "Sample Rate",
+                      "value": 8000,
+                      "unit": "Hz",
+                      "offset": 52,
+                      "length": 138
+                    },
+                    {
+                      "name": "Channels",
+                      "value": 1,
+                      "unit": "channels",
+                      "offset": 52,
+                      "length": 138
+                    },
+                    {
+                      "name": "Channel Layout",
+                      "value": "mono (front center)",
+                      "offset": 52,
+                      "length": 138
+                    },
+                    {
+                      "name": "Average Bitrate",
+                      "value": 1.664,
+                      "unit": "kbps",
+                      "offset": 52,
+                      "length": 138
+                    },
+                    {
+                      "name": "Long-Term Gains",
+                      "value": 16,
+                      "unit": "subframes",
+                      "offset": 52,
+                      "length": 138,
+                      "children": [
+                        {
+                          "name": "Gain 0",
+                          "value": "5 subframes (31.2%)",
+                          "offset": 52,
+                          "length": 138
+                        },
+                        {
+                          "name": "Gain 1",
+                          "value": "2 subframes (12.5%)",
+                          "offset": 52,
+                          "length": 138
+                        },
+                        {
+                          "name": "Gain 2",
+                          "value": "5 subframes (31.2%)",
+                          "offset": 52,
+                          "length": 138
+                        },
+                        {
+                          "name": "Gain 3",
+                          "value": "4 subframes (25.0%)",
+                          "offset": 52,
+                          "length": 138
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Shortest Pitch",
+                      "value": 52,
+                      "unit": "samples",
+                      "offset": 52,
+                      "length": 138
+                    },
+                    {
+                      "name": "Longest Pitch",
+                      "value": 120,
+                      "unit": "samples",
+                      "offset": 52,
+                      "length": 138
+                    },
+                    {
+                      "name": "RPE Grid Positions",
+                      "value": 16,
+                      "unit": "subframes",
+                      "offset": 52,
+                      "length": 138,
+                      "children": [
+                        {
+                          "name": "Grid 0",
+                          "value": "2 subframes (12.5%)",
+                          "offset": 52,
+                          "length": 138
+                        },
+                        {
+                          "name": "Grid 1",
+                          "value": "5 subframes (31.2%)",
+                          "offset": 52,
+                          "length": 138
+                        },
+                        {
+                          "name": "Grid 2",
+                          "value": "3 subframes (18.8%)",
+                          "offset": 52,
+                          "length": 138
+                        },
+                        {
+                          "name": "Grid 3",
+                          "value": "6 subframes (37.5%)",
+                          "offset": 52,
+                          "length": 138
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Block Amplitudes",
+                      "value": 16,
+                      "unit": "subframes",
+                      "offset": 52,
+                      "length": 138,
+                      "children": [
+                        {
+                          "name": "Amplitude 0 To 7",
+                          "value": "1 subframe (6.2%)",
+                          "offset": 52,
+                          "length": 138
+                        },
+                        {
+                          "name": "Amplitude 8 To 15",
+                          "value": "2 subframes (12.5%)",
+                          "offset": 52,
+                          "length": 138
+                        },
+                        {
+                          "name": "Amplitude 16 To 23",
+                          "value": "1 subframe (6.2%)",
+                          "offset": 52,
+                          "length": 138
+                        },
+                        {
+                          "name": "Amplitude 24 To 31",
+                          "value": "2 subframes (12.5%)",
+                          "offset": 52,
+                          "length": 138
+                        },
+                        {
+                          "name": "Amplitude 32 To 39",
+                          "value": "2 subframes (12.5%)",
+                          "offset": 52,
+                          "length": 138
+                        },
+                        {
+                          "name": "Amplitude 40 To 47",
+                          "value": "1 subframe (6.2%)",
+                          "offset": 52,
+                          "length": 138
+                        },
+                        {
+                          "name": "Amplitude 48 To 55",
+                          "value": "5 subframes (31.2%)",
+                          "offset": 52,
+                          "length": 138
+                        },
+                        {
+                          "name": "Amplitude 56 To 63",
+                          "value": "2 subframes (12.5%)",
+                          "offset": 52,
+                          "length": 138
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "streams": [
+      {
+        "nodes": [
+          [
+            0,
+            5
+          ]
+        ],
+        "codec": "GSM 6.10",
+        "codingClass": "lossy",
+        "sampleRate": 8000,
+        "channels": 1,
+        "channelMode": "Mono",
+        "channelLayout": [
+          "front center"
+        ],
+        "channelLayoutName": "mono",
+        "samples": 5000,
+        "duration": 0.625,
+        "averageBitrate": 1.664,
+        "isVbr": false,
+        "series": [
+          {
+            "name": "Pitch",
+            "unit": "samples",
+            "axis": "frameOffset",
+            "quantity": "Pitch",
+            "x": [
+              60,
+              60,
+              60,
+              60,
+              92.5,
+              92.5,
+              92.5,
+              92.5,
+              125,
+              125,
+              125,
+              157.5,
+              157.5,
+              157.5
+            ],
+            "values": [
+              52,
+              64,
+              104,
+              63,
+              90,
+              107,
+              120,
+              71,
+              56,
+              86,
+              70,
+              112,
+              80,
+              120
+            ]
+          }
+        ],
+        "categorySeries": [
+          {
+            "name": "Long-Term Gains",
+            "concept": "prediction",
+            "valueLabel": "subframe",
+            "categories": [
+              {
+                "name": "Gain 0",
+                "count": 5
+              },
+              {
+                "name": "Gain 1",
+                "count": 2
+              },
+              {
+                "name": "Gain 2",
+                "count": 5
+              },
+              {
+                "name": "Gain 3",
+                "count": 4
+              }
+            ],
+            "total": 16,
+            "x": [
+              60,
+              92.5,
+              125,
+              157.5
+            ],
+            "valueCounts": [
+              [
+                4,
+                4
+              ]
+            ],
+            "runs": [
+              [
+                2,
+                1
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                2
+              ]
+            ]
+          },
+          {
+            "name": "RPE Grid Positions",
+            "valueLabel": "subframe",
+            "categories": [
+              {
+                "name": "Grid 0",
+                "count": 2
+              },
+              {
+                "name": "Grid 1",
+                "count": 5
+              },
+              {
+                "name": "Grid 2",
+                "count": 3
+              },
+              {
+                "name": "Grid 3",
+                "count": 6
+              }
+            ],
+            "total": 16,
+            "x": [
+              60,
+              92.5,
+              125,
+              157.5
+            ],
+            "valueCounts": [
+              [
+                4,
+                4
+              ]
+            ],
+            "runs": [
+              [
+                3,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                3,
+                2
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                3,
+                1
+              ]
+            ]
+          },
+          {
+            "name": "Block Amplitudes",
+            "valueLabel": "subframe",
+            "categories": [
+              {
+                "name": "Amplitude 0 To 7",
+                "count": 1
+              },
+              {
+                "name": "Amplitude 8 To 15",
+                "count": 2
+              },
+              {
+                "name": "Amplitude 16 To 23",
+                "count": 1
+              },
+              {
+                "name": "Amplitude 24 To 31",
+                "count": 2
+              },
+              {
+                "name": "Amplitude 32 To 39",
+                "count": 2
+              },
+              {
+                "name": "Amplitude 40 To 47",
+                "count": 1
+              },
+              {
+                "name": "Amplitude 48 To 55",
+                "count": 5
+              },
+              {
+                "name": "Amplitude 56 To 63",
+                "count": 2
+              }
+            ],
+            "total": 16,
+            "x": [
+              60,
+              92.5,
+              125,
+              157.5
+            ],
+            "valueCounts": [
+              [
+                4,
+                4
+              ]
+            ],
+            "runs": [
+              [
+                7,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                7,
+                1
+              ],
+              [
+                6,
+                3
+              ],
+              [
+                5,
+                1
+              ],
+              [
+                4,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                4,
+                1
+              ],
+              [
+                6,
+                1
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                6,
+                1
+              ]
+            ]
+          }
+        ]
+      }
+    ],
+    "findings": [
+      {
+        "severity": "Warning",
+        "code": "wav.fact-samples-mismatch",
+        "message": "The fact chunk states 5000 samples, but the blocks of the data chunk hold 640 samples; the decoded stage is what the blocks hold.",
+        "offset": 48,
+        "length": 4,
+        "path": [
+          0,
+          4,
+          2
+        ],
+        "count": 1
+      }
+    ]
+  }
+]

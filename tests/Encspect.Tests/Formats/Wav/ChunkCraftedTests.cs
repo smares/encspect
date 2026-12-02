@@ -309,4 +309,15 @@ public class ChunkCraftedTests
         Assert.DoesNotContain(report.Findings, f => f.Code == "parse.failed");
         Assert.NotEqual("WAV", Fixtures.AnalyzeMpeg("wavpack/external-lossless-16-stereo.wv").Root.Value?.ToString());
     }
+
+    // The decoder's finding for a block of Microsoft ADPCM that drives its delta to the cap (docs/formats/wav.md, "ADPCM and GSM 6.10"); it exists only where decoding runs, so no manifest lists it.
+    [Fact]
+    public void AMicrosoftAdpcmBlockThatDrivesItsDeltaToTheCapIsReportedByTheDecoder()
+    {
+        using FileStream file = File.OpenRead(Path.Combine(Fixtures.FixtureDirectory, "wav/built-ms-adpcm-delta-capped.wav"));
+        Report report = Analyzer.CreateDefault().Analyze("capped.wav", file, new AnalysisOptions { Decoding = new DecodeOptions { Output = _ => new Encspect.Tests.Decoding.DecoderWorkTests.NullSink() } });
+
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "wav.adpcm-delta-capped");
+        Assert.Equal(1, finding.Count);
+    }
 }

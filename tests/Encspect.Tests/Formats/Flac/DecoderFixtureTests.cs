@@ -178,7 +178,7 @@ public class DecoderFixtureTests
             }
 
             writer.WriteStartArray("findings");
-            foreach (Finding finding in report.Findings.Where(f => f.Code.StartsWith("decode.", StringComparison.Ordinal) || f.Code == "flac.md5-mismatch"))
+            foreach (Finding finding in report.Findings.Where(f => f.Code.StartsWith("decode.", StringComparison.Ordinal) || f.Code is "flac.md5-mismatch" or "wav.adpcm-delta-capped"))
             {
                 writer.WriteStartObject();
                 writer.WriteString("code", finding.Code);

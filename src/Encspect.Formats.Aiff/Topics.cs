@@ -8,6 +8,7 @@ internal static class Topics
     public const string ExtendedRate = "extended-sample-rate";
     public const string SoundData = "aiff-sound-data";
     public const string Compression = "aiff-c-compression";
+    public const string Gsm610 = "gsm-610";
     public const string Markers = "aiff-markers-and-loops";
     public const string PcmSamples = "pcm-samples";
     public const string ChannelLayouts = "channel-layouts";

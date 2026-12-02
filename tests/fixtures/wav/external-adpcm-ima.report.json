@@ -283,6 +283,13 @@
                       "unit": "kbps",
                       "offset": 86,
                       "length": 11272
+                    },
+                    {
+                      "name": "Coded Samples",
+                      "value": 11187,
+                      "unit": "samples",
+                      "offset": 86,
+                      "length": 11272
                     }
                   ]
                 },
@@ -339,19 +346,6 @@
         "series": []
       }
     ],
-    "findings": [
-      {
-        "severity": "Info",
-        "code": "wav.coding-not-analyzed",
-        "message": "The coding is IMA ADPCM, which the analyzer has no parser for; the audio is reported by the figures the file states.",
-        "offset": 86,
-        "length": 11272,
-        "path": [
-          0,
-          6
-        ],
-        "count": 1
-      }
-    ]
+    "findings": []
   }
 ]

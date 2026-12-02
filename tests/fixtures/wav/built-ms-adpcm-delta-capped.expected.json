@@ -1,0 +1,51 @@
+{
+ "description": "Microsoft ADPCM, mono, one block of 256 bytes: 20 bytes of the code 7, which drive the delta up, then alternating codes 1 and 15. It tests that the decoder saturates the delta at 2,796,202 (the black-box probe of docs/formats/wav.md, equal to FFmpeg 6.1.1's samples) and reports it (wav.adpcm-delta-capped).",
+ "length": 346,
+ "container": {
+  "id": "RIFF",
+  "size": 338,
+  "end": 346
+ },
+ "chunks": [
+  {
+   "id": "fmt ",
+   "offset": 12,
+   "end": 70,
+   "size": 50,
+   "length": 50
+  },
+  {
+   "id": "fact",
+   "offset": 70,
+   "end": 82,
+   "size": 4,
+   "length": 4
+  },
+  {
+   "id": "data",
+   "offset": 82,
+   "end": 346,
+   "size": 256,
+   "length": 256
+  }
+ ],
+ "stream": {
+  "codec": "Microsoft ADPCM",
+  "sample_rate": 8000,
+  "channels": 1,
+  "bits": null,
+  "samples": 500,
+  "duration": 0.0625,
+  "layout": [
+   "front center"
+  ],
+  "average_bitrate": 32.768,
+  "pcm": {
+   "samples": 500,
+   "md5": "5520dd2e49abfb7f0f8d267222092f62",
+   "bits": 16,
+   "format": "integer"
+  }
+ },
+ "findings": []
+}

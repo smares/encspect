@@ -6,8 +6,18 @@ namespace Encspect.Gui.Views;
 
 public partial class AboutWindow : Window
 {
-    // The string that `encspect --version` prints after the program name and the JSON reports give as tool.version.
-    public static string VersionLine => "Version " + ReportJsonWriter.ToolVersion;
+    // The version is the string that `encspect --version` prints after the program name and the JSON reports give as tool.version.
+    public static string VersionLine => VersionLineFor(ReportJsonWriter.ToolVersion);
+
+    public static string VersionLineFor(string version) => "Version " + ShortVersion(version);
+
+    // The version line stays on one line in a window of fixed width, and the width of a full 40-character commit hash depends on its
+    // characters, so the commit after "+" is cut to its first 9 characters, as git abbreviates it. The JSON report keeps it whole.
+    public static string ShortVersion(string version)
+    {
+        int plus = version.IndexOf('+');
+        return plus >= 0 && version.Length > plus + 10 ? version[..(plus + 10)] : version;
+    }
 
     // The open About window, so that choosing About again brings it forward instead of opening a second one.
     public static AboutWindow? Current { get; private set; }
