@@ -88,6 +88,8 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     private readonly float[] _parcor = new float[BlockRecord.TnsMaxCoefficients + 1];
     private readonly float[] _history = new float[BlockRecord.TnsMaxCoefficients + 1];
     private IPcmSink? _sink;
+    private int _lpdUnits;
+    private long _firstLpdOffset;
     private bool _isFirst = true;
     private bool _lostBefore;
     private bool _isOverlapUntrusted;
@@ -137,7 +139,18 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         _dmxPrevious = new float[_lines];
     }
 
-    public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end) => [];
+    public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end)
+    {
+        if (_lpdUnits > 0)
+        {
+            long offset = _firstLpdOffset;
+            _context.AddFinding(Severity.Info, "decode.lpd-not-decoded", _lpdUnits == 1
+                ? $"The access unit at 0x{offset:X} is of the linear prediction domain core, which is not decoded yet: its samples are withheld (mode transition) and the unit after it decodes as after a gap."
+                : $"{_lpdUnits} access units are of the linear prediction domain core, which is not decoded yet, first the one at 0x{offset:X}: their samples are withheld (mode transition) and the units after them decode as after a gap.", null, _lpdUnits);
+        }
+
+        return [];
+    }
 
     public int Decode(in CodedFrame frame)
     {
@@ -157,7 +170,13 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         {
             _context.AddWork(DecodeWork.ForSample(4) * _lines * _channels);
             _lostBefore = true;
-            _context.AddFinding(Severity.Info, "decode.lpd-not-decoded", "An access unit of the linear prediction domain core is not decoded yet: its samples are withheld (mode transition) and the unit after it decodes as after a gap.");
+            long offset = frame.Bytes.FileStart;
+            if (_lpdUnits == 0)
+            {
+                _firstLpdOffset = offset;
+            }
+
+            _lpdUnits++;
             _context.Withhold(frame.FirstSample, _lines, WithholdReason.ModeTransition);
             return 0;
         }
