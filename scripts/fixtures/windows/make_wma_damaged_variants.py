@@ -30,6 +30,8 @@ import asf_model  # noqa: E402
 STANDARD = "external-windows-wma92-cbr-stereo-44k-128.wma"
 LOSSLESS = "external-windows-wma92lossless-stereo-44k-16.wma"
 PRO = "external-windows-wma10pro-cbr-stereo-44k-128.wma"
+VOICE8 = "external-windows-wmavoice-cbr-mono-8k-5-speech.wma"
+VOICE16 = "external-windows-wmavoice-cbr-mono-16k-16-speech.wma"
 
 
 def objects(raw):
@@ -89,6 +91,11 @@ def shorten_object(raw, index, count):
     return bytes(out)
 
 
+def cut_last(raw, count):
+    start = objects(raw)[-1][4][0][0]
+    return raw[:start + count]
+
+
 def overwrite(raw, index, offset, count, value=0xFF):
     start = objects(raw)[index][4][0][0]
     out = bytearray(raw)
@@ -146,6 +153,22 @@ VARIANTS = [
      "external-windows-wma92lossless-stereo-44k-16.wma with the last 1,000 bytes of its thirteenth media object made padding: the next object cuts it off."),
     ("derived-windows-wma92lossless-stereo-44k-16-header-damaged", LOSSLESS, lambda raw: overwrite(raw, 2, 20, 4),
      "external-windows-wma92lossless-stereo-44k-16.wma with 4 bytes of its third media object overwritten with 0xFF from byte 20 on: the frame that goes on from the object before."),
+    ("derived-windows-wmavoice-mono-8k-5-speech-object-lost", VOICE8, lambda raw: lose_packet(raw, 6),
+     "external-windows-wmavoice-cbr-mono-8k-5-speech.wma without the packet of its seventh media object: the later objects keep their numbers."),
+    ("derived-windows-wmavoice-mono-8k-5-speech-object-short", VOICE8, lambda raw: shorten_object(raw, 6, 100),
+     "external-windows-wmavoice-cbr-mono-8k-5-speech.wma with the last 100 bytes of its seventh media object made padding: the next object cuts it off."),
+    ("derived-windows-wmavoice-mono-8k-5-speech-object-cut", VOICE8, lambda raw: cut_last(raw, 100),
+     "external-windows-wmavoice-cbr-mono-8k-5-speech.wma cut 100 bytes into its last media object."),
+    ("derived-windows-wmavoice-mono-8k-5-speech-damaged", VOICE8, lambda raw: overwrite(raw, 6, 60, 40),
+     "external-windows-wmavoice-cbr-mono-8k-5-speech.wma with 40 bytes of its seventh media object overwritten with 0xFF from byte 60 on."),
+    ("derived-windows-wmavoice-mono-16k-16-speech-object-lost", VOICE16, lambda raw: lose_packet(raw, 6),
+     "external-windows-wmavoice-cbr-mono-16k-16-speech.wma without the packet of its seventh media object: the later objects keep their numbers."),
+    ("derived-windows-wmavoice-mono-16k-16-speech-object-short", VOICE16, lambda raw: shorten_object(raw, 6, 300),
+     "external-windows-wmavoice-cbr-mono-16k-16-speech.wma with the last 300 bytes of its seventh media object made padding: the next object cuts it off."),
+    ("derived-windows-wmavoice-mono-16k-16-speech-object-cut", VOICE16, lambda raw: cut_last(raw, 300),
+     "external-windows-wmavoice-cbr-mono-16k-16-speech.wma cut 300 bytes into its last media object."),
+    ("derived-windows-wmavoice-mono-16k-16-speech-damaged", VOICE16, lambda raw: overwrite(raw, 6, 100, 80),
+     "external-windows-wmavoice-cbr-mono-16k-16-speech.wma with 80 bytes of its seventh media object overwritten with 0xFF from byte 100 on."),
     ("derived-windows-wma92lossless-stereo-44k-16-frame-damaged", LOSSLESS, lambda raw: overwrite(raw, 2, 1000, 300),
      "external-windows-wma92lossless-stereo-44k-16.wma with 300 bytes of its third media object overwritten with 0xFF from byte 1,000 on: a frame that decodes to values past the sample size."),
 ]

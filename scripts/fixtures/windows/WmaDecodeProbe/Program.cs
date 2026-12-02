@@ -86,6 +86,7 @@ public static class Program
             }
         }
 
+        DmoPcmFolder = outDir;
         if (outDir == null)
         {
             Console.Error.WriteLine("usage: wma-decode-probe --out <dir> [--list <file>] [--timeout <s>] <file or folder>...");
@@ -250,6 +251,8 @@ public static class Program
         return $"{name}: reader {Part("sourceReader")}; decoder {Part("direct")}; without timestamps {Part("directWithoutTimestamps")}";
     }
 
+    private static string? DmoPcmFolder;
+
     private static JsonNode RunChild(string mode, string file, int timeoutSeconds, SortedDictionary<string, string?> modules, string? units)
     {
         string json = Path.Combine(Path.GetTempPath(), "wma-probe-" + Guid.NewGuid().ToString("N") + ".json");
@@ -293,6 +296,14 @@ public static class Program
             }
 
             File.Delete(json);
+        }
+
+        if (mode == "dmo" && File.Exists(json + ".s16"))
+        {
+            // The decoder's samples of a Voice file, for crosscheck_wma_pcm.py --microsoft-direct.
+            string folder = Path.Combine(DmoPcmFolder ?? Path.GetTempPath(), "dmo-pcm");
+            Directory.CreateDirectory(folder);
+            File.Move(json + ".s16", Path.Combine(folder, Path.GetFileName(file) + ".s16"), true);
         }
 
         if (node is JsonObject obj)
@@ -353,6 +364,7 @@ public static class Program
                 }
                 else
                 {
+                    DmoProbe.PcmPath = mode == "dmo" ? jsonPath + ".s16" : null;
                     DmoProbe.Run(file, record, withTimestamps: mode != "dmo-nots");
                 }
             }
