@@ -31,6 +31,17 @@ internal static class Tables
 
     public static readonly float[][] ShortRise120 = [SineRise(120), KbdRise(120, 6)];
 
+    // The same for the core frame of 768 lines of xHE-AAC: windows of 1,536 and 192 samples.
+    public static readonly float[][] LongRise768 = [SineRise(768), KbdRise(768, 4)];
+
+    public static readonly float[][] ShortRise96 = [SineRise(96), KbdRise(96, 6)];
+
+    // The largest scalefactor band count of a TNS filter's range in xHE-AAC, per sampling frequency index: long and short windows (libxaac's tns_max_bands_tbl_usac).
+    public static readonly int[][] TnsMaxBandsUsac =
+    [
+        [31, 9], [31, 9], [34, 10], [40, 14], [42, 14], [51, 14], [47, 15], [47, 15], [43, 15], [43, 15], [43, 15], [40, 15], [40, 15],
+    ];
+
     // The LTP coefficients of ltp_coef 0 to 7 (Table 4.152).
     public static readonly float[] LtpCoefficients = [0.570829f, 0.696616f, 0.813004f, 0.911304f, 0.984900f, 1.067894f, 1.194601f, 1.369533f];
 
@@ -99,7 +110,7 @@ internal static class Tables
     }
 
     // w(n) = sqrt(sum of W'(p) for p up to n / sum of W'(p) for p up to N/2), with W' the Kaiser window of alpha, N = 2 * length (4.6.11.3.2).
-    private static float[] KbdRise(int length, double alpha)
+    internal static float[] KbdRise(int length, double alpha)
     {
         int n = 2 * length;
         var kernel = new double[length + 1];

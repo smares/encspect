@@ -1,0 +1,893 @@
+using System.Runtime.CompilerServices;
+using Encspect.Core;
+
+namespace Encspect.Formats.Aac.Decoding;
+
+// The decoding of one xHE-AAC stream's frequency domain core (UsacDecoder). Each access unit's record holds the channel streams the walk read, in the order of the elements; the
+// units of an audio pre-roll element come first (BlockRecord.UsacUnit) and prime the state where a decoder starts, whose output is dropped. Per element the tools follow libxaac's
+// ixheaacd_core_coder_data: inverse quantization with noise filling, temporal noise shaping before the stereo tools unless the stream puts it on left and right, mid/side or complex
+// prediction, then the filter bank of each channel (windows of 2 * the core frame, eight short windows, the transitions of the window sequences).
+internal sealed class UsacFrameDecoder : IFrameDecoder
+{
+    private const int StopStart = 4;
+    private const float SpectrumLimit = 1e30f;
+    private const int DequantizeUnits = 2;
+    private const int OverlapUnits = 2;
+    private const int NoiseUnits = 3;
+    private const int ComplexPredictionUnits = 16;
+    private const int StereoUnits = 1;
+    private const int LongTransformUnits = 22;
+    private const int ShortTransformUnits = 16;
+    private const int OddFactorUnits = 3;
+
+    // The noise level of noise_level 1 to 7, 2^((n - 14) / 3) (ISO/IEC 23003-3 7.2; libxaac's ixheaacd_pow_14_3 holds it scaled).
+    private static readonly float[] NoiseLevels = BuildNoiseLevels();
+
+    // The filter of the MDST estimate of complex prediction (libxaac, ixheaacd_mdst_fcoeff_*), in sixteenths of 2^11 as libxaac holds them: current frame by the shapes of the
+    // previous and this frame, and the previous frame's by the previous shape.
+    private static readonly short[][][] CurrentLongShort =
+    [
+        [[0, 0, -16384, 0, 16384, 0, 0], [-1499, -1876, -17718, 0, 17718, 1876, 1499]],
+        [[-1499, 1876, -17718, 0, 17718, -1876, 1499], [-2998, 0, -19052, 0, 19052, 0, 2998]],
+    ];
+
+    private static readonly short[][][] CurrentStart =
+    [
+        [[-3364, -3401, -18584, 0, 18584, 3401, 3364], [-3433, -3447, -18608, 0, 18608, 3447, 3433]],
+        [[-4863, -1525, -19918, 0, 19918, 1525, 4863], [-4932, -1572, -19942, 0, 19942, 1572, 4932]],
+    ];
+
+    private static readonly short[][][] CurrentStop =
+    [
+        [[-3364, 3401, -18584, 0, 18584, -3401, 3364], [-4863, 1525, -19918, 0, 19918, -1525, 4863]],
+        [[-3433, 3447, -18608, 0, 18608, -3447, 3433], [-4932, 1572, -19942, 0, 19942, -1572, 4932]],
+    ];
+
+    private static readonly short[][][] CurrentStopStart =
+    [
+        [[-6728, 0, -20785, 0, 20785, 0, 6728], [-6797, -46, -20808, 0, 20808, 46, 6797]],
+        [[-6797, 46, -20808, 0, 20808, 46, 6797], [-6866, 0, -20831, 0, 20831, 0, 6866]],
+    ];
+
+    private static readonly short[][] PreviousStart = [[0, 3477, 8192, 10430, 8192, 3477, 0], [1950, 4054, 6114, 6982, 6114, 4054, 1950]];
+
+    private static readonly short[][] PreviousStop = [[1262, 1285, 1299, 1304, 1299, 1285, 1262], [857, 866, 871, 873, 871, 866, 857]];
+
+    private readonly DecodeContext _context;
+    private readonly DecodeConfig _config;
+    private readonly UsacSetup _setup;
+    private readonly int _lines;
+    private readonly int _shortLines;
+    private readonly int _shortStart;
+    private readonly ushort[] _longOffsets;
+    private readonly ushort[] _shortOffsets;
+    private readonly int _longBands;
+    private readonly int _shortBands;
+    private readonly int _tnsMaxLong;
+    private readonly int _tnsMaxShort;
+    private readonly int _channels;
+    private readonly float[][] _longRise;
+    private readonly float[][] _shortRise;
+    private readonly InverseMdct _longTransform;
+    private readonly InverseMdct _shortTransform;
+    private readonly float[][] _spectrum;
+    private readonly float[][] _overlap;
+    private readonly float[][] _saved;
+    private readonly int[] _lastSequence;
+    private readonly int[] _previousShape;
+    private readonly uint[] _seed;
+    private readonly int[] _kinds;
+    private readonly int[] _sequence;
+    private readonly float[] _planar;
+    private readonly float[] _raw;
+    private readonly float[] _window;
+    private readonly float[] _partial;
+    private readonly float[] _dmxRe;
+    private readonly float[] _dmxIm;
+    private readonly float[] _dmxPrevious;
+    private readonly float[] _lpc = new float[BlockRecord.TnsMaxCoefficients + 1];
+    private readonly float[] _parcor = new float[BlockRecord.TnsMaxCoefficients + 1];
+    private readonly float[] _history = new float[BlockRecord.TnsMaxCoefficients + 1];
+    private IPcmSink? _sink;
+    private int _lpdUnits;
+    private long _firstLpdOffset;
+    private bool _isFirst = true;
+    private bool _lostBefore;
+    private bool _isOverlapUntrusted;
+    private bool _isFailUntrusted;
+
+    public UsacFrameDecoder(DecodeContext context, DecodeConfig config, UsacSetup setup)
+    {
+        _context = context;
+        _config = config;
+        _setup = setup;
+        _lines = setup.CoreFrameLength;
+        _shortLines = _lines / 8;
+        _shortStart = (_lines - _shortLines) / 2;
+        _longOffsets = setup.LongOffsets;
+        _shortOffsets = setup.ShortOffsets;
+        _longBands = setup.LongBands;
+        _shortBands = setup.ShortBands;
+        int rate = Math.Min(setup.RateIndex, Tables.TnsMaxBandsUsac.Length - 1);
+        _tnsMaxLong = Tables.TnsMaxBandsUsac[rate][0];
+        _tnsMaxShort = Tables.TnsMaxBandsUsac[rate][1];
+        _channels = setup.ChannelStreams;
+        _longRise = _lines == 768 ? Tables.LongRise768 : Tables.LongRise;
+        _shortRise = _lines == 768 ? Tables.ShortRise96 : Tables.ShortRise;
+        _longTransform = new InverseMdct(2 * _lines, 1f / (_lines * 32768f));
+        _shortTransform = new InverseMdct(2 * _shortLines, 1f / (_shortLines * 32768f));
+        _spectrum = new float[_channels][];
+        _overlap = new float[_channels][];
+        _saved = new float[_channels][];
+        for (int ch = 0; ch < _channels; ch++)
+        {
+            _spectrum[ch] = new float[_lines];
+            _overlap[ch] = new float[_lines];
+            _saved[ch] = new float[_lines];
+        }
+
+        _lastSequence = new int[_channels];
+        _previousShape = new int[_channels];
+        _seed = new uint[_channels];
+        _kinds = new int[_channels];
+        _sequence = new int[_channels];
+        _planar = new float[_channels * _lines];
+        _raw = new float[2 * _lines];
+        _window = new float[2 * _lines];
+        _partial = new float[2 * _shortLines];
+        _dmxRe = new float[_lines];
+        _dmxIm = new float[_lines];
+        _dmxPrevious = new float[_lines];
+    }
+
+    public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end)
+    {
+        if (_lpdUnits > 0)
+        {
+            long offset = _firstLpdOffset;
+            _context.AddFinding(Severity.Info, "decode.lpd-not-decoded", _lpdUnits == 1
+                ? $"The access unit at 0x{offset:X} is of the linear prediction domain core, which is not decoded yet: its samples are withheld (mode transition) and the unit after it decodes as after a gap."
+                : $"{_lpdUnits} access units are of the linear prediction domain core, which is not decoded yet, first the one at 0x{offset:X}: their samples are withheld (mode transition) and the units after them decode as after a gap.", null, _lpdUnits);
+        }
+
+        return [];
+    }
+
+    public int Decode(in CodedFrame frame)
+    {
+        SampleBuffers lent = _context.LentBuffers;
+        if (!frame.IsWalked || lent.IsEmpty)
+        {
+            _context.AddFinding(Severity.Info, "decode.frame-too-large", frame.IsWalked
+                ? $"The access unit at 0x{frame.Bytes.FileStart:X} holds more channel streams than the host lends buffers for, so it is not decoded."
+                : $"The access unit at 0x{frame.Bytes.FileStart:X} was not read to its end (it holds more channel streams than the walk stores or breaks its syntax), so it is not decoded.");
+            _lostBefore = true;
+            return 0;
+        }
+
+        ReadOnlySpan<int> record = lent.Narrow;
+        int slots = record[BlockRecord.Slots];
+        if (HasLpd(record, slots))
+        {
+            _context.AddWork(DecodeWork.ForSample(4) * _lines * _channels);
+            _lostBefore = true;
+            long offset = frame.Bytes.FileStart;
+            if (_lpdUnits == 0)
+            {
+                _firstLpdOffset = offset;
+            }
+
+            _lpdUnits++;
+            _context.Withhold(frame.FirstSample, _lines, WithholdReason.ModeTransition);
+            return 0;
+        }
+
+        bool follows = frame.FollowsGap || _lostBefore;
+        _lostBefore = false;
+        bool rebuild = slots > 0 && record[BlockRecord.UsacRebuild] != 0;
+        if (_isFirst || follows || rebuild)
+        {
+            Reset(record);
+        }
+
+        bool primes = _isFirst || follows || rebuild;
+        if (follows)
+        {
+            _isOverlapUntrusted = true;
+        }
+
+        _isFirst = false;
+        _context.CancellationToken.ThrowIfCancellationRequested();
+        Charge(record, slots, primes);
+        int at = 0;
+        bool isIndependent = true;
+        while (at < slots)
+        {
+            int unit = record[(at * BlockRecord.Stride) + BlockRecord.UsacUnit];
+            int end = at;
+            while (end < slots && record[(end * BlockRecord.Stride) + BlockRecord.UsacUnit] == unit)
+            {
+                end++;
+            }
+
+            if (end - at != _channels)
+            {
+                if (unit == 0)
+                {
+                    _lostBefore = true;
+                    throw new InvalidDataException("The access unit's channel streams differ from the configuration's");
+                }
+            }
+            else if (unit == 0 || primes)
+            {
+                isIndependent = record[(at * BlockRecord.Stride) + BlockRecord.Tag] != 0;
+                DecodeUnit(record, at);
+            }
+
+            at = end;
+        }
+
+        bool isWithheld = _isOverlapUntrusted;
+        bool isFailWithheld = _isFailUntrusted || frame.FailsChecksum;
+        _isOverlapUntrusted = false;
+        if (frame.FailsChecksum)
+        {
+            _isFailUntrusted = true;
+        }
+        else if (_isFailUntrusted && isIndependent)
+        {
+            _isFailUntrusted = false;
+        }
+
+        if (isWithheld)
+        {
+            _context.Withhold(frame.FirstSample, _lines, WithholdReason.AfterGap);
+            return 0;
+        }
+
+        if (isFailWithheld)
+        {
+            _context.WithholdFromMeasurements(frame.FirstSample, _lines);
+        }
+
+        _sink ??= _context.DeclareOutput(new PcmFormat(_config.SampleRate, _channels, 32, SampleFormat.Float32) { ChannelLayout = _config.Layout });
+        _sink.Write(new PcmBlock(frame.FirstSample, _lines, _channels, _lines, _planar));
+        return _lines;
+    }
+
+    // A unit with a channel stream of the LPD core is not decoded: its samples are withheld and the state after it is lost, like a gap.
+    private static bool HasLpd(ReadOnlySpan<int> record, int slots)
+    {
+        for (int s = 0; s < slots; s++)
+        {
+            if (record[(s * BlockRecord.Stride) + BlockRecord.UsacCoreMode] != 0)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private void Reset(ReadOnlySpan<int> record)
+    {
+        for (int ch = 0; ch < _channels; ch++)
+        {
+            Array.Clear(_overlap[ch]);
+            Array.Clear(_saved[ch]);
+            _lastSequence[ch] = 0;
+            _previousShape[ch] = 0;
+        }
+
+        int slots = record[BlockRecord.Slots];
+        for (int ch = 0; ch < _channels; ch++)
+        {
+            int kind = ch < slots ? record[(ch * BlockRecord.Stride) + BlockRecord.Kind] : BlockRecord.KindSingle;
+            _kinds[ch] = kind;
+            _seed[ch] = kind == BlockRecord.KindPairSecond ? 0x10932u : 0x3039u;
+        }
+    }
+
+    private void Charge(ReadOnlySpan<int> record, int slots, bool primes)
+    {
+        long units = DecodeWork.ForSample(4) * _lines * _channels;
+        for (int s = 0; s < slots; s++)
+        {
+            ReadOnlySpan<int> slot = record.Slice(s * BlockRecord.Stride, BlockRecord.Stride);
+            if (slot[BlockRecord.UsacUnit] != 0 && !primes)
+            {
+                continue;
+            }
+
+            bool isShort = slot[BlockRecord.WindowSequence] == 2;
+            ushort[] offsets = isShort ? _shortOffsets : _longOffsets;
+            int coded = offsets[Math.Min(slot[BlockRecord.MaxSfb], isShort ? _shortBands : _longBands)] * (isShort ? 8 : 1);
+            units += (long)OverlapUnits * _lines;
+            units += (long)DequantizeUnits * coded;
+            units += (long)(isShort ? ShortTransformUnits : LongTransformUnits) * _lines;
+            units += (long)OddFactorUnits * OddFactor(isShort ? _shortLines : _lines) * _lines;
+            if (slot[BlockRecord.Kind] is BlockRecord.KindPairFirst or BlockRecord.KindPairSecond)
+            {
+                units += (long)StereoUnits * coded;
+                if (slot[BlockRecord.Kind] == BlockRecord.KindPairFirst && slot[BlockRecord.MsMask] == 3)
+                {
+                    units += (long)ComplexPredictionUnits * _lines;
+                }
+            }
+
+            if ((slot[BlockRecord.UsacNoise] & (1 << 16)) != 0)
+            {
+                units += (long)NoiseUnits * _lines;
+            }
+
+            if ((slot[BlockRecord.Flags] & BlockRecord.FlagTns) != 0)
+            {
+                int filters = Math.Min(slot[BlockRecord.TnsFilters], BlockRecord.TnsMaxFilters);
+                for (int f = 0; f < filters; f++)
+                {
+                    units += (long)Math.Min(slot[BlockRecord.Tns + (f * BlockRecord.TnsFilterInts) + 2], BlockRecord.TnsMaxCoefficients) * (isShort ? _shortLines : _lines);
+                }
+            }
+        }
+
+        _context.AddWork(units);
+    }
+
+    // The odd factor of the FFT length of a transform of lines coefficients (3 for 768 and 96, 0 for 1,024 and 128), which InverseMdct combines by direct sums.
+    private static int OddFactor(int lines)
+    {
+        int half = lines / 2;
+        int odd = half / (half & -half);
+        return odd > 1 ? odd : 0;
+    }
+
+    // One access unit's channel streams, from slot first on, in the order of the elements.
+    private void DecodeUnit(ReadOnlySpan<int> record, int first)
+    {
+        for (int ch = 0; ch < _channels; ch++)
+        {
+            ReadOnlySpan<int> slot = record.Slice((first + ch) * BlockRecord.Stride, BlockRecord.Stride);
+            int coded = slot[BlockRecord.WindowSequence];
+            _sequence[ch] = ch > 0 && slot[BlockRecord.Kind] == BlockRecord.KindPairSecond ? _sequence[ch - 1] : SelectSequence(coded, _lastSequence[ch]);
+            Dequantize(ch, slot);
+        }
+
+        for (int ch = 0; ch < _channels; ch++)
+        {
+            ReadOnlySpan<int> slot = record.Slice((first + ch) * BlockRecord.Stride, BlockRecord.Stride);
+            int kind = slot[BlockRecord.Kind];
+            if (kind == BlockRecord.KindPairFirst && ch + 1 < _channels)
+            {
+                ReadOnlySpan<int> second = record.Slice((first + ch + 1) * BlockRecord.Stride, BlockRecord.Stride);
+                Pair(ch, slot, second);
+                ch++;
+            }
+            else if (kind != BlockRecord.KindLfe && (slot[BlockRecord.Flags] & BlockRecord.FlagTns) != 0)
+            {
+                TemporalNoiseShaping(_spectrum[ch], slot);
+            }
+        }
+
+        for (int ch = 0; ch < _channels; ch++)
+        {
+            ReadOnlySpan<int> slot = record.Slice((first + ch) * BlockRecord.Stride, BlockRecord.Stride);
+            Synthesize(ch, slot);
+            _lastSequence[ch] = _sequence[ch];
+            _previousShape[ch] = slot[BlockRecord.WindowShape] & 1;
+        }
+    }
+
+    // ixheaacd_win_seq_select: a long start window after a short or start window is the stop-start window.
+    private static int SelectSequence(int coded, int last) => coded == 1 && last is 1 or 2 or StopStart ? StopStart : coded;
+
+    // A pair of channel streams (ixheaacd_core_coder_data): the downmix of the previous frame for complex prediction, TNS before or after the stereo tools, and the stereo tool.
+    private void Pair(int ch, ReadOnlySpan<int> first, ReadOnlySpan<int> second)
+    {
+        PreviousDownmix(ch, first);
+        bool onLeftRight = (first[BlockRecord.UsacStereo] & BlockRecord.UsacFlagTnsOnLeftRight) != 0;
+        int mask = first[BlockRecord.MsMask];
+        bool isShort = first[BlockRecord.WindowSequence] == 2;
+        int bins = isShort ? _shortLines : _lines;
+        int offset = _lines - bins;
+        float[] savedLeft = _saved[ch];
+        float[] savedRight = _saved[ch + 1];
+
+        if (!onLeftRight)
+        {
+            ApplyTns(ch, first);
+            ApplyTns(ch + 1, second);
+        }
+
+        if (mask == 3)
+        {
+            ComplexPrediction(ch, first, second);
+        }
+        else if (mask > 0)
+        {
+            MidSide(ch, first, second);
+        }
+
+        if (onLeftRight)
+        {
+            ApplyTns(ch, first);
+            ApplyTns(ch + 1, second);
+        }
+
+        _spectrum[ch].AsSpan(offset, bins).CopyTo(savedLeft.AsSpan(offset, bins));
+        _spectrum[ch + 1].AsSpan(offset, bins).CopyTo(savedRight.AsSpan(offset, bins));
+    }
+
+    // The previous frame's downmix, with the current frame's prediction direction (ixheaacd_cplx_prev_mdct_dmx).
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    private void PreviousDownmix(int ch, ReadOnlySpan<int> first)
+    {
+        int bins = first[BlockRecord.WindowSequence] == 2 ? _shortLines : _lines;
+        float factor = (first[BlockRecord.UsacStereo] & BlockRecord.UsacFlagPredictionDirection) != 0 ? -1f : 1f;
+        int offset = _lines - bins;
+        float[] savedLeft = _saved[ch];
+        float[] savedRight = _saved[ch + 1];
+        for (int i = 0; i < bins; i++)
+        {
+            _dmxPrevious[i] = (savedLeft[offset + i] + (factor * savedRight[offset + i])) * 0.5f;
+        }
+    }
+
+    private void ApplyTns(int ch, ReadOnlySpan<int> slot)
+    {
+        if ((slot[BlockRecord.Flags] & BlockRecord.FlagTns) != 0)
+        {
+            TemporalNoiseShaping(_spectrum[ch], slot);
+        }
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    private void Dequantize(int ch, ReadOnlySpan<int> slot)
+    {
+        float[] spectrum = _spectrum[ch];
+        Array.Clear(spectrum);
+        bool isShort = slot[BlockRecord.WindowSequence] == 2;
+        int maxSfb = Math.Min(slot[BlockRecord.MaxSfb], isShort ? _shortBands : _longBands);
+        ushort[] offsets = isShort ? _shortOffsets : _longOffsets;
+        int lineLength = isShort ? _shortLines : _lines;
+        int noise = slot[BlockRecord.UsacNoise];
+        bool isFilling = (noise & (1 << 16)) != 0;
+        int level = noise & 0xFF;
+        int noiseOffset = (noise >> 8) & 0xFF;
+        float noiseAmplitude = level > 0 && level < NoiseLevels.Length ? NoiseLevels[level] : 0f;
+        int fillStart = _lines == 768 ? (isShort ? 15 : 120) : (isShort ? 20 : 160);
+        ReadOnlySpan<int> values = slot.Slice(BlockRecord.Spectrum, 1024);
+        int groups = isShort ? slot[BlockRecord.Groups] : 1;
+        int lengths = slot[BlockRecord.GroupLengths];
+        uint seed = _seed[ch];
+        int window = 0;
+        for (int g = 0; g < groups; g++)
+        {
+            int length = isShort ? (lengths >> (4 * g)) & 15 : 1;
+            for (int sfb = 0; sfb < maxSfb; sfb++)
+            {
+                int start = offsets[sfb];
+                int end = offsets[sfb + 1];
+                int factor = slot[BlockRecord.ScaleFactors + (g * 64) + sfb];
+                if (isFilling)
+                {
+                    bool isZero = true;
+                    for (int w = 0; w < length && isZero; w++)
+                    {
+                        int baseIndex = (window + w) * lineLength;
+                        for (int k = start; k < end; k++)
+                        {
+                            if (values[baseIndex + k] != 0)
+                            {
+                                isZero = false;
+                                break;
+                            }
+                        }
+                    }
+
+                    if (isZero)
+                    {
+                        factor += noiseOffset - 16;
+                    }
+                }
+
+                float gain = Tables.Gain[Math.Clamp(factor, 0, 255)];
+                float fill = noiseAmplitude * gain;
+                bool fills = isFilling && start >= fillStart;
+                for (int w = 0; w < length; w++)
+                {
+                    int baseIndex = (window + w) * lineLength;
+                    for (int k = start; k < end; k++)
+                    {
+                        int value = values[baseIndex + k];
+                        if (value == 0)
+                        {
+                            if (fills)
+                            {
+                                seed = unchecked((seed * 69069) + 5);
+                                spectrum[baseIndex + k] = (seed & 0x10000) != 0 ? -fill : fill;
+                            }
+
+                            continue;
+                        }
+
+                        float magnitude = Tables.Pow43[Math.Min(Math.Abs(value), Tables.MaxQuantized)] * gain;
+                        spectrum[baseIndex + k] = value < 0 ? -magnitude : magnitude;
+                    }
+                }
+            }
+
+            window += length;
+        }
+
+        _seed[ch] = seed;
+    }
+
+    // Mid/side stereo over the bands the mask flags, up to the larger max_sfb of the pair (ixheaacd_ms_stereo).
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    private void MidSide(int ch, ReadOnlySpan<int> first, ReadOnlySpan<int> second)
+    {
+        bool isShort = first[BlockRecord.WindowSequence] == 2;
+        ushort[] offsets = isShort ? _shortOffsets : _longOffsets;
+        int bands = Math.Min(Math.Max(first[BlockRecord.MaxSfb], second[BlockRecord.MaxSfb]), isShort ? _shortBands : _longBands);
+        int lineLength = isShort ? _shortLines : _lines;
+        int groups = isShort ? first[BlockRecord.Groups] : 1;
+        int lengths = first[BlockRecord.GroupLengths];
+        ReadOnlySpan<int> flags = first.Slice(BlockRecord.MidSide, 512);
+        float[] left = _spectrum[ch];
+        float[] right = _spectrum[ch + 1];
+        int window = 0;
+        for (int g = 0; g < groups; g++)
+        {
+            int length = isShort ? (lengths >> (4 * g)) & 15 : 1;
+            for (int w = 0; w < length; w++)
+            {
+                int baseIndex = (window + w) * lineLength;
+                for (int sfb = 0; sfb < bands; sfb++)
+                {
+                    if (flags[(g * 64) + sfb] == 0)
+                    {
+                        continue;
+                    }
+
+                    for (int k = baseIndex + offsets[sfb]; k < baseIndex + offsets[sfb + 1]; k++)
+                    {
+                        float mid = left[k];
+                        float side = right[k];
+                        left[k] = mid + side;
+                        right[k] = mid - side;
+                    }
+                }
+            }
+
+            window += length;
+        }
+    }
+
+    // Complex prediction stereo (ixheaacd_cplx_pred_upmixing): the downmix of the predicted bands is the first channel, whose MDST is estimated from its MDCT (and the previous frame's), and the
+    // residual of the second channel gets the predicted part added before the upmix.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    private void ComplexPrediction(int ch, ReadOnlySpan<int> first, ReadOnlySpan<int> second)
+    {
+        _ = second;
+        int sequence = _sequence[ch];
+        bool isShort = first[BlockRecord.WindowSequence] == 2;
+        ushort[] offsets = isShort ? _shortOffsets : _longOffsets;
+        int bands = isShort ? _shortBands : _longBands;
+        int bins = isShort ? _shortLines : _lines;
+        int groups = isShort ? first[BlockRecord.Groups] : 1;
+        int lengths = first[BlockRecord.GroupLengths];
+        int stereo = first[BlockRecord.UsacStereo];
+        float factor = (stereo & BlockRecord.UsacFlagPredictionDirection) != 0 ? -1f : 1f;
+        bool isComplex = (stereo & BlockRecord.UsacFlagComplexCoefficients) != 0;
+        bool usesPrevious = (stereo & BlockRecord.UsacFlagPreviousFrame) != 0;
+        ReadOnlySpan<int> used = first.Slice(BlockRecord.MidSide, 512);
+        ReadOnlySpan<int> alphas = first.Slice(BlockRecord.Codebooks, 512);
+        float[] left = _spectrum[ch];
+        float[] right = _spectrum[ch + 1];
+        int windows = isShort ? 8 : 1;
+        int window = 0;
+        for (int g = 0; g < groups; g++)
+        {
+            int length = isShort ? (lengths >> (4 * g)) & 15 : 1;
+            for (int w = 0; w < length; w++)
+            {
+                int baseIndex = (window + w) * bins;
+                for (int sfb = 0; sfb < bands; sfb++)
+                {
+                    bool isUsed = used[(g * 64) + sfb] != 0 && sfb < first[BlockRecord.UsacMaxSfbSte];
+                    for (int k = baseIndex + offsets[sfb]; k < baseIndex + offsets[sfb + 1]; k++)
+                    {
+                        _dmxRe[k] = isUsed ? left[k] : (left[k] + (factor * right[k])) * 0.5f;
+                    }
+                }
+            }
+
+            window += length;
+        }
+
+        Array.Clear(_dmxIm, 0, windows * bins);
+        int previousShape = _previousShape[ch];
+        int shape = first[BlockRecord.WindowShape] & 1;
+        if (isComplex)
+        {
+            short[] current = sequence switch
+            {
+                0 or 2 => CurrentLongShort[previousShape][shape],
+                1 => CurrentStart[previousShape][shape],
+                3 => CurrentStop[previousShape][shape],
+                _ => CurrentStopStart[previousShape][shape],
+            };
+            short[] previous = sequence is 0 or 1 or 2 ? PreviousStart[previousShape] : PreviousStop[previousShape];
+            for (int w = 0; w < windows; w++)
+            {
+                FilterAndAdd(_dmxRe.AsSpan(w * bins, bins), current, _dmxIm.AsSpan(w * bins, bins), 1f, 1f);
+                if (w > 0)
+                {
+                    FilterAndAdd(_dmxRe.AsSpan((w - 1) * bins, bins), previous, _dmxIm.AsSpan(w * bins, bins), -1f, 1f);
+                }
+                else if (usesPrevious)
+                {
+                    FilterAndAdd(_dmxPrevious.AsSpan(0, bins), previous, _dmxIm.AsSpan(0, bins), -1f, 1f);
+                }
+            }
+        }
+
+        window = 0;
+        for (int g = 0; g < groups; g++)
+        {
+            int length = isShort ? (lengths >> (4 * g)) & 15 : 1;
+            for (int w = 0; w < length; w++)
+            {
+                int baseIndex = (window + w) * bins;
+                for (int sfb = 0; sfb < Math.Min(bands, first[BlockRecord.UsacMaxSfbSte]); sfb++)
+                {
+                    if (used[(g * 64) + sfb] == 0)
+                    {
+                        continue;
+                    }
+
+                    float alphaRe = alphas[(g * 64) + sfb] * 0.1f;
+                    float alphaIm = first[BlockRecord.UsacAlphaImaginary + (g * 32) + (sfb >> 1)] * 0.1f;
+                    for (int k = baseIndex + offsets[sfb]; k < baseIndex + offsets[sfb + 1]; k++)
+                    {
+                        float mid = left[k];
+                        float side = right[k] - (alphaRe * mid);
+                        if (isComplex)
+                        {
+                            side -= alphaIm * _dmxIm[k];
+                        }
+
+                        right[k] = factor * (mid - side);
+                        left[k] = mid + side;
+                    }
+                }
+            }
+
+            window += length;
+        }
+    }
+
+    // ixheaacd_filter_and_add: the seven-tap filter over the window's lines with its ends mirrored, added to the output with the factor of even and of odd lines (the taps in sixteen-bit fixed point).
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    private static void FilterAndAdd(ReadOnlySpan<float> input, short[] filter, Span<float> output, float even, float odd)
+    {
+        int length = input.Length;
+        for (int i = 0; i < length; i++)
+        {
+            float sum = 0;
+            for (int k = 0; k < 7; k++)
+            {
+                int j = i + k - 3;
+                if (j < 0)
+                {
+                    j = -1 - j;
+                }
+                else if (j >= length)
+                {
+                    j = (2 * length) - 1 - j;
+                }
+
+                sum += input[j] * (filter[k] / 32768f);
+            }
+
+            output[i] += sum * ((i & 1) == 0 ? even : odd);
+        }
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    private void TemporalNoiseShaping(float[] spectrum, ReadOnlySpan<int> slot)
+    {
+        bool isShort = slot[BlockRecord.WindowSequence] == 2;
+        ushort[] offsets = isShort ? _shortOffsets : _longOffsets;
+        int bands = isShort ? _shortBands : _longBands;
+        int maxBands = isShort ? _tnsMaxShort : _tnsMaxLong;
+        int maxSfb = Math.Min(slot[BlockRecord.MaxSfb], bands);
+        int filters = Math.Min(slot[BlockRecord.TnsFilters], BlockRecord.TnsMaxFilters);
+        int lastWindow = -1;
+        int top = bands;
+        for (int f = 0; f < filters; f++)
+        {
+            int at = BlockRecord.Tns + (f * BlockRecord.TnsFilterInts);
+            int window = slot[at];
+            if (window != lastWindow)
+            {
+                lastWindow = window;
+                top = bands;
+            }
+
+            int length = slot[at + 1];
+            int order = Math.Min(slot[at + 2], BlockRecord.TnsMaxCoefficients);
+            int bottom = Math.Max(top - length, 0);
+            int stop = top;
+            top = bottom;
+            if (order == 0)
+            {
+                continue;
+            }
+
+            bool downward = slot[at + 3] != 0;
+            int resolution = slot[at + 4];
+            int compress = slot[at + 5];
+            int coefficientBits = resolution - compress;
+            float[] table = Tables.Tns[resolution - 3];
+            int levels = 1 << (resolution - 1);
+            for (int i = 0; i < order; i++)
+            {
+                int coded = slot[at + 6 + i];
+                int signed = coded >= 1 << (coefficientBits - 1) ? coded - (1 << coefficientBits) : coded;
+                _parcor[i + 1] = table[signed + levels];
+            }
+
+            int start = offsets[Math.Min(Math.Min(bottom, maxBands), maxSfb)];
+            int end = offsets[Math.Min(Math.Min(stop, maxBands), maxSfb)];
+            if (end - start <= 0)
+            {
+                continue;
+            }
+
+            _lpc[0] = 1;
+            for (int m = 1; m <= order; m++)
+            {
+                float k = _parcor[m];
+                for (int i = 1; i < m; i++)
+                {
+                    _history[i] = _lpc[i] + (k * _lpc[m - i]);
+                }
+
+                for (int i = 1; i < m; i++)
+                {
+                    _lpc[i] = _history[i];
+                }
+
+                _lpc[m] = k;
+            }
+
+            Array.Clear(_history);
+            int baseLine = isShort ? window * _shortLines : 0;
+            int size = end - start;
+            for (int n = 0; n < size; n++)
+            {
+                int line = baseLine + (downward ? end - 1 - n : start + n);
+                float y = spectrum[line];
+                int past = Math.Min(n, order);
+                for (int j = 1; j <= past; j++)
+                {
+                    y -= _lpc[j] * _history[j - 1];
+                }
+
+                for (int j = order - 1; j > 0; j--)
+                {
+                    _history[j] = _history[j - 1];
+                }
+
+                y = Math.Clamp(y, -SpectrumLimit, SpectrumLimit);
+                _history[0] = y;
+                spectrum[line] = y;
+            }
+        }
+    }
+
+    // The filter bank of one channel: the inverse MDCT, the window of the sequence (long, start, stop, stop-start or eight short) with the shapes of this and the previous frame, and the
+    // overlap-add with the second half of the frame before (ixheaacd_fd_frm_dec).
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    private void Synthesize(int ch, ReadOnlySpan<int> slot)
+    {
+        Span<float> output = _planar.AsSpan(ch * _lines, _lines);
+        float[] overlap = _overlap[ch];
+        int sequence = _sequence[ch];
+        int shape = slot[BlockRecord.WindowShape] & 1;
+        int previous = _previousShape[ch];
+        Span<float> block = _window;
+        if (sequence != 2)
+        {
+            _longTransform.Transform(_spectrum[ch], _raw);
+            float[] rise = _longRise[previous];
+            float[] fall = _longRise[shape];
+            bool leftShort = sequence is 3 or StopStart;
+            bool rightShort = sequence is 1 or StopStart;
+            for (int n = 0; n < _lines; n++)
+            {
+                block[n] = _raw[n] * rise[n];
+            }
+
+            if (leftShort)
+            {
+                float[] shortRise = _shortRise[previous];
+                for (int n = 0; n < _shortStart; n++)
+                {
+                    block[n] = 0;
+                }
+
+                for (int n = 0; n < _shortLines; n++)
+                {
+                    block[_shortStart + n] = _raw[_shortStart + n] * shortRise[n];
+                }
+
+                for (int n = _shortStart + _shortLines; n < _lines; n++)
+                {
+                    block[n] = _raw[n];
+                }
+            }
+
+            if (rightShort)
+            {
+                float[] shortFall = _shortRise[shape];
+                for (int n = 0; n < _shortStart; n++)
+                {
+                    block[_lines + n] = _raw[_lines + n];
+                }
+
+                for (int n = 0; n < _shortLines; n++)
+                {
+                    block[_lines + _shortStart + n] = _raw[_lines + _shortStart + n] * shortFall[_shortLines - 1 - n];
+                }
+
+                for (int n = _shortStart + _shortLines; n < _lines; n++)
+                {
+                    block[_lines + n] = 0;
+                }
+            }
+            else
+            {
+                for (int n = 0; n < _lines; n++)
+                {
+                    block[_lines + n] = _raw[_lines + n] * fall[_lines - 1 - n];
+                }
+            }
+        }
+        else
+        {
+            block.Clear();
+            float[] currentRise = _shortRise[shape];
+            for (int w = 0; w < 8; w++)
+            {
+                _shortTransform.Transform(_spectrum[ch].AsSpan(w * _shortLines, _shortLines), _partial);
+                float[] rise = w == 0 ? _shortRise[previous] : currentRise;
+                int at = _shortStart + (w * _shortLines);
+                for (int n = 0; n < _shortLines; n++)
+                {
+                    block[at + n] += _partial[n] * rise[n];
+                    block[at + _shortLines + n] += _partial[_shortLines + n] * currentRise[_shortLines - 1 - n];
+                }
+            }
+        }
+
+        for (int n = 0; n < _lines; n++)
+        {
+            float value = overlap[n] + block[n];
+            output[n] = value;
+            overlap[n] = block[_lines + n];
+        }
+    }
+
+    private static float[] BuildNoiseLevels()
+    {
+        var table = new float[8];
+        for (int n = 1; n < table.Length; n++)
+        {
+            table[n] = (float)DetMath.Pow(2.0, (n - 14) / 3.0);
+        }
+
+        return table;
+    }
+}

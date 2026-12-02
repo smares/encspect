@@ -220,6 +220,9 @@ def cases():
     out["usac-starts-dependent"] = ("xHE-AAC whose first access unit is dependent, as in a file cut from a longer stream: the arithmetic coder's context is missing.", mono,
                                     [bits_unit([(0, 1)], 22), bits_unit([(1, 1)], 22), bits_unit([(0, 1)], 22)],
                                     ("aac.usac-dependent-without-context", "is not independent but follows no unit"), 1, 1024)
+    out["usac-lpd-unit"] = ("xHE-AAC of frequency domain units with one unit of the linear prediction domain core between them (core_mode 1, acelp_core_mode 0, lpd_mode 0, all values zero): "
+                            "valid, and not decoded by the frequency domain decoder, which withholds its samples.", mono,
+                            [bits_unit([(1, 1), (0, 1)], PLAIN_ZEROS), bits_unit([(1, 1), (1, 1)], 695), bits_unit([(1, 1), (0, 1)], PLAIN_ZEROS)], [], 1, 1024)
     out["usac-three-channel-elements"] = ("xHE-AAC of 5.1: a single channel element, two channel pair elements and a low frequency element, each in the order of the configuration.",
                                           config([("SCE", False), ("CPE", False), ("CPE", False), ("LFE", False)], channels=6),
                                           [bits_unit([(1, 1)], SIX_ZEROS)] * 3, [], 6, 1024)

@@ -52,7 +52,12 @@ internal sealed class FrameDecoder : IFrameDecoder
     // reset of an eight-short block 1; long-term prediction the prediction, the window and the forward transform for each output sample of a channel that uses it, and the history
     // 1 for each output sample of every block of the stream (docs/design/aac-main-ltp-er.md, "Cost and memory", measured with DecoderWorkTests).
     private const int PredictionUnits = 10;
-    private const int LtpUnits = 26;
+    private const int LtpUnits = 34;
+
+    // The transforms of a core of 960, 480 or 768 lines (a window of 1,920, 960 or 1,536 samples) have an odd factor above one in their FFT's length, which InverseMdct combines by direct sums of
+    // that many terms per output: 3 units for each term and each sample. The nightly timing runs of 2026-12-02 (docs/design/decoders.md) measured the cases at 960 and 480 lines 2.0 to 3.4 times the
+    // FLAC reference's time per unit on the slowest platform (macOS on Intel) with the power-of-two weights.
+    private const int OddFactorUnits = 3;
     private const int LtpHistoryUnits = 1;
 
     private readonly DecodeContext _context;
@@ -615,6 +620,7 @@ internal sealed class FrameDecoder : IFrameDecoder
                 if (UsedLtpLag(slot) >= 0)
                 {
                     units += (long)LtpUnits * _lines;
+                    units += (long)OddFactorUnits * OddFactor(_lines) * _lines;
                 }
             }
 
@@ -625,7 +631,8 @@ internal sealed class FrameDecoder : IFrameDecoder
 
             units += (long)DequantizeUnits * coded;
             units += (long)(isShort ? ShortTransformUnits : LongTransformUnits) * _lines;
-            if (_isEld)
+            units += (long)OddFactorUnits * OddFactor(isShort ? _shortLines : _lines) * _lines;
+            if (_isEld || _isLowDelay)
             {
                 units += (long)EldWindowUnits * _lines;
             }
@@ -651,6 +658,14 @@ internal sealed class FrameDecoder : IFrameDecoder
         }
 
         _context.AddWork(units);
+    }
+
+    // The odd factor of the FFT length (lines / 2) of a transform of lines coefficients: 15 for 960, 480 and 120, 3 for 768, 1 for the powers of two.
+    private static int OddFactor(int lines)
+    {
+        int half = lines / 2;
+        int odd = half / (half & -half);
+        return odd > 1 ? odd : 0;
     }
 
     // A channel stream with no quantized value, no noise substitution and no intensity stereo reconstructs to nothing.
