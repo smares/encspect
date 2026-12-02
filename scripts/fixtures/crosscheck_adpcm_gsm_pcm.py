@@ -11,7 +11,9 @@ FFmpeg and SoX are run as black boxes; no source of either is read.
 For each file the analyzer's samples (16-bit, interleaved) must equal:
 
 - the manifest's pcm.md5, which adpcm_model.py works out from the specifications apart from the analyzer (every file);
-- FFmpeg's decode for Microsoft ADPCM and GSM 6.10, with no difference allowed;
+- FFmpeg's decode for Microsoft ADPCM, with no difference allowed;
+- libgsm's (1.0.19 of the system, through FFmpeg's `libgsm_ms` decoder) for GSM 6.10, with no difference allowed. FFmpeg's own decoder of the coding equals both on the sine fixtures and differs
+  from libgsm on some samples of noise, where saturation decides; the count is reported;
 - SoX's decode for IMA ADPCM in WAVE, with no difference allowed. FFmpeg's decoder rebuilds a code's difference as ((2 * code + 1) * step) >> 3 where IMA's recommendation adds
   step >> 3 and the shifted steps the code's bits select, so the two differ by a few least significant bits that build up; the script holds adpcm_model.py's variant that
   FFmpeg computes to FFmpeg's output exactly, which is the explanation of the difference;
@@ -75,8 +77,9 @@ def sox_reference(sox, path):
     return result.stdout if result.returncode == 0 and result.stdout else None
 
 
-def ffmpeg_reference(ffmpeg, path):
-    result = subprocess.run([ffmpeg, "-v", "error", "-nostdin", "-i", str(path), "-f", "s16le", "-"], capture_output=True)
+def ffmpeg_reference(ffmpeg, path, decoder=None):
+    """FFmpeg's decode of the file, with its own decoder unless one is named (-c:a before the input)."""
+    result = subprocess.run([ffmpeg, "-v", "error", "-nostdin", *(["-c:a", decoder] if decoder else []), "-i", str(path), "-f", "s16le", "-"], capture_output=True)
     return result.stdout if result.returncode == 0 and result.stdout else None
 
 
@@ -129,6 +132,30 @@ def check(path, pcmdump, ffmpeg, sox, base, number):
     if hashlib.md5(mine_raw).hexdigest() != wanted["md5"] or len(mine) != wanted["samples"] * manifest["stream"]["channels"]:
         problems.append(f"the analyzer's samples hash to {hashlib.md5(mine_raw).hexdigest()}, the model's {wanted['md5']}")
     external = path.name.startswith("external-")
+    if not external and kind in ("gsm-wav49", "gsm"):
+        # The built files hold random frames that reach the saturations: libgsm decodes them too. A frame without the magic nibble is one libgsm refuses and the analyzer writes as
+        # silence, so that file is held to the model only.
+        if "bad-magic" in path.name:
+            return problems, ["model only (a frame without the magic nibble, which libgsm refuses)"]
+        source = path
+        if kind == "gsm":
+            body, _ = data_of(path)
+            source = base / f"raw{number}.gsm"
+            source.write_bytes(body[:len(body) - len(body) % 33])
+        library = subprocess.run([ffmpeg, "-v", "error", "-nostdin", "-c:a", "libgsm_ms" if kind == "gsm-wav49" else "libgsm", *(["-f", "gsm", "-ar", "8000"] if kind == "gsm" else []), "-i", str(source), "-f", "s16le", "-"], capture_output=True).stdout
+        if not library:
+            problems.append("ffmpeg's libgsm does not decode the file")
+        else:
+            theirs_gsm = samples(library)
+            shared = min(len(mine), len(theirs_gsm))
+            if mine[:shared] != theirs_gsm[:shared]:
+                problems.append(f"the samples differ from libgsm's ({sum(1 for a, b in zip(mine, theirs_gsm) if a != b)} of {shared})")
+            elif len(mine) != len(theirs_gsm):
+                # A last block that the data cuts short: FFmpeg drops it, the analyzer decodes the frame that is whole in it (the model holds those samples).
+                notes.append(f"model, and libgsm for the first {shared} of {len(mine)} samples (the data ends inside a block, which FFmpeg drops)")
+            else:
+                notes.append(f"model and libgsm, {len(mine)} samples")
+        return problems, notes
     if not external:
         return problems, ["model only (a file built for the analyzer)"]
 
@@ -138,11 +165,22 @@ def check(path, pcmdump, ffmpeg, sox, base, number):
         return problems, notes
     theirs = samples(reference)
     channels = manifest["stream"]["channels"]
-    if kind in ("ms", "gsm-wav49", "gsm"):
+    if kind == "ms":
         if theirs != mine:
             problems.append(f"the samples differ from ffmpeg's ({sum(1 for a, b in zip(mine, theirs) if a != b)} of {len(mine)})")
         else:
             notes.append(f"equal to ffmpeg, {len(mine)} samples")
+    elif kind in ("gsm-wav49", "gsm"):
+        # libgsm (the system's 1.0.19, through FFmpeg's libgsm_ms decoder) is the reference the decoder follows. FFmpeg's own decoder of the coding differs from it on some
+        # frames of noise (saturating arithmetic); the count is reported and not held.
+        library = ffmpeg_reference(ffmpeg, path, "libgsm_ms")
+        if library is None:
+            problems.append("ffmpeg's libgsm_ms does not decode the file")
+        elif samples(library) != mine:
+            problems.append(f"the samples differ from libgsm's ({sum(1 for a, b in zip(mine, samples(library)) if a != b)} of {len(mine)})")
+        else:
+            native = sum(1 for a, b in zip(mine, theirs) if a != b)
+            notes.append(f"equal to libgsm's, {len(mine)} samples; FFmpeg's own decoder differs in {native}")
     elif kind == "ima-wav":
         other = sox_reference(sox, path)
         if other is None:

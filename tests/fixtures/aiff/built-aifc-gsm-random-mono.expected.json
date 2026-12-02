@@ -1,8 +1,53 @@
 {
  "length": 272,
- "container": null,
- "chunks": [],
- "stream": null,
+ "container": {
+  "id": "FORM",
+  "form": "AIFC",
+  "size": 264,
+  "end": 272
+ },
+ "chunks": [
+  {
+   "id": "FVER",
+   "offset": 12,
+   "end": 24,
+   "size": 4,
+   "length": 4
+  },
+  {
+   "id": "COMM",
+   "offset": 24,
+   "end": 58,
+   "size": 26,
+   "length": 26
+  },
+  {
+   "id": "SSND",
+   "offset": 58,
+   "end": 272,
+   "size": 206,
+   "length": 206
+  }
+ ],
+ "stream": {
+  "codec": "GSM 6.10",
+  "sample_rate": 8000,
+  "channels": 1,
+  "bits": null,
+  "samples": 0,
+  "duration": 0.0,
+  "layout": [
+   "front center"
+  ],
+  "average_bitrate": null,
+  "type": "GSM ",
+  "pcm": {
+   "samples": 960,
+   "md5": "17a82d78499528bab93a9b98c84b0bea",
+   "bits": 16,
+   "format": "integer"
+  }
+ },
  "findings": [
   {
    "code": "aiff.length-unknown"
