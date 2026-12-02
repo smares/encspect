@@ -200,6 +200,8 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
     private static IDecoder DecoderOf(string name) => name switch
     {
         _ when name.StartsWith("pcm", StringComparison.Ordinal) => new Encspect.Formats.Wav.Decoding.PcmDecoder(),
+        _ when name.StartsWith("adpcm", StringComparison.Ordinal) => new Encspect.Formats.Wav.Decoding.AdpcmDecoder(),
+        _ when name.StartsWith("gsm610", StringComparison.Ordinal) => new Encspect.Formats.Wav.Decoding.Gsm610Decoder(),
         _ when name.StartsWith("flac", StringComparison.Ordinal) => new FlacDecoder(),
         _ when name.StartsWith("alac", StringComparison.Ordinal) => new Encspect.Formats.Alac.Decoding.AlacDecoder(),
         _ when name.StartsWith("monkeys-audio", StringComparison.Ordinal) => new MonkeysAudioDecoder(),
@@ -245,6 +247,8 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
         _ when name.StartsWith("wma", StringComparison.Ordinal) => ".wma",
         _ when name.StartsWith("truehd", StringComparison.Ordinal) => ".thd",
         _ when name.StartsWith("mlp", StringComparison.Ordinal) => ".mlp",
+        _ when name.StartsWith("adpcm-ima4", StringComparison.Ordinal) => ".aifc",
+        _ when name.StartsWith("adpcm", StringComparison.Ordinal) || name.StartsWith("gsm610", StringComparison.Ordinal) => ".wav",
         _ when name.StartsWith("pcm-aiff", StringComparison.Ordinal) => ".aiff",
         _ when name.StartsWith("pcm", StringComparison.Ordinal) => ".wav",
         _ => ".wv",
@@ -770,7 +774,140 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
         Add("pcm-floats-64-bit-mono", () => new Case("pcm-floats-64-bit-mono", PcmCases.Wav(tag: 3, channels: 1, bits: 64)));
         Add("pcm-a-law-mono", () => new Case("pcm-a-law-mono", PcmCases.Wav(tag: 6, channels: 1, bits: 8)));
 
+        // ADPCM and GSM 6.10: blocks of random codes behind valid headers.
+        Add("adpcm-ms-stereo", () => new Case("adpcm-ms-stereo", BlockCases.Wav(BlockCases.Kind.Ms, channels: 2)));
+        Add("adpcm-ima-stereo", () => new Case("adpcm-ima-stereo", BlockCases.Wav(BlockCases.Kind.Ima, channels: 2)));
+        Add("adpcm-ima4-mono", () => new Case("adpcm-ima4-mono", BlockCases.Wav(BlockCases.Kind.Ima4, channels: 1)));
+        Add("gsm610-wav", () => new Case("gsm610-wav", BlockCases.Wav(BlockCases.Kind.Gsm, channels: 1)));
+        Add("gsm610-aifc", () => new Case("gsm610-aifc", BlockCases.Wav(BlockCases.Kind.GsmAifc, channels: 1)));
+
         return cases;
+    }
+
+    // WAV and AIFF-C files of blocks that charge about Target units: random codes behind headers of valid fields (the predictor index of Microsoft ADPCM below 7, the step index below 89, the
+    // magic nibble of a GSM frame).
+    internal static class BlockCases
+    {
+        internal enum Kind
+        {
+            Ms,
+            Ima,
+            Ima4,
+            Gsm,
+            GsmAifc,
+        }
+
+        public static byte[] Wav(Kind kind, int channels, long target = Target)
+        {
+            var random = new Random(20261202);
+            int align = kind switch { Kind.Ms => 2048, Kind.Ima => 2048, Kind.Ima4 => 34 * channels, Kind.Gsm => 65, _ => 33 };
+            int perBlock = kind switch { Kind.Ms => 2 + ((align - (7 * channels)) * 2 / channels), Kind.Ima => 1 + ((align - (4 * channels)) * 2 / channels), Kind.Ima4 => 64, Kind.Gsm => 320, _ => 160 };
+            long charge = (DecodeWork.ForSample(2) + (kind is Kind.Gsm or Kind.GsmAifc ? 14 : 4)) * channels;
+            long blocks = Math.Max(1, target / (charge * perBlock));
+            var data = new byte[blocks * align];
+            random.NextBytes(data);
+            for (long b = 0; b < blocks; b++)
+            {
+                int at = (int)(b * align);
+                switch (kind)
+                {
+                    case Kind.Ms:
+                        for (int c = 0; c < channels; c++)
+                        {
+                            data[at + c] = (byte)(data[at + c] % 7);
+                        }
+
+                        break;
+                    case Kind.Ima:
+                        for (int c = 0; c < channels; c++)
+                        {
+                            data[at + (4 * c) + 2] = (byte)(data[at + (4 * c) + 2] % 89);
+                        }
+
+                        break;
+                    case Kind.Ima4:
+                        for (int c = 0; c < channels; c++)
+                        {
+                            data[at + (34 * c) + 1] = (byte)((data[at + (34 * c) + 1] & 0x80) | (data[at + (34 * c) + 1] % 89));
+                        }
+
+                        break;
+                    case Kind.GsmAifc:
+                        data[at] = (byte)((data[at] & 0x0F) | 0xD0);
+                        break;
+                }
+            }
+
+            return kind is Kind.Ima4 or Kind.GsmAifc ? Aifc(kind == Kind.Ima4 ? "ima4" : "GSM ", channels, blocks, data) : RiffBlocks(kind, channels, align, perBlock, blocks, data);
+        }
+
+        private static byte[] RiffBlocks(Kind kind, int channels, int align, int perBlock, long blocks, byte[] data)
+        {
+            var extra = new List<byte>();
+            if (kind == Kind.Ms)
+            {
+                extra.AddRange(BitConverter.GetBytes((ushort)perBlock));
+                extra.AddRange(BitConverter.GetBytes((ushort)7));
+                foreach ((short a, short b) in new (short, short)[] { (256, 0), (512, -256), (0, 0), (192, 64), (240, 0), (460, -208), (392, -232) })
+                {
+                    extra.AddRange(BitConverter.GetBytes(a));
+                    extra.AddRange(BitConverter.GetBytes(b));
+                }
+            }
+            else
+            {
+                extra.AddRange(BitConverter.GetBytes((ushort)perBlock));
+            }
+
+            ushort tag = kind switch { Kind.Ms => 2, Kind.Ima => 0x11, _ => 0x31 };
+            ushort bits = kind == Kind.Gsm ? (ushort)0 : (ushort)4;
+            var file = new List<byte>();
+            file.AddRange("RIFF"u8.ToArray());
+            file.AddRange(BitConverter.GetBytes((uint)(4 + 8 + 18 + extra.Count + 8 + 4 + 8 + data.Length)));
+            file.AddRange("WAVEfmt "u8.ToArray());
+            file.AddRange(BitConverter.GetBytes((uint)(20 + extra.Count - 2)));
+            file.AddRange(BitConverter.GetBytes(tag));
+            file.AddRange(BitConverter.GetBytes((ushort)channels));
+            file.AddRange(BitConverter.GetBytes(8000u));
+            file.AddRange(BitConverter.GetBytes(8000u * (uint)align / (uint)perBlock));
+            file.AddRange(BitConverter.GetBytes((ushort)align));
+            file.AddRange(BitConverter.GetBytes(bits));
+            file.AddRange(BitConverter.GetBytes((ushort)extra.Count));
+            file.AddRange(extra);
+            file.AddRange("fact"u8.ToArray());
+            file.AddRange(BitConverter.GetBytes(4u));
+            file.AddRange(BitConverter.GetBytes((uint)(blocks * perBlock)));
+            file.AddRange("data"u8.ToArray());
+            file.AddRange(BitConverter.GetBytes((uint)data.Length));
+            file.AddRange(data);
+            return [.. file];
+        }
+
+        private static byte[] Aifc(string type, int channels, long blocks, byte[] data)
+        {
+            var file = new List<byte>();
+            void Be32(uint value) => file.AddRange([(byte)(value >> 24), (byte)(value >> 16), (byte)(value >> 8), (byte)value]);
+            byte[] name = [0, 0];
+            file.AddRange("FORM"u8.ToArray());
+            Be32((uint)(64 + data.Length));
+            file.AddRange("AIFCFVER"u8.ToArray());
+            Be32(4);
+            Be32(0xA2805140);
+            file.AddRange("COMM"u8.ToArray());
+            Be32(24);
+            file.AddRange([(byte)(channels >> 8), (byte)channels]);
+            Be32((uint)blocks);
+            file.AddRange([0, 16]);
+            file.AddRange([0x40, 0x0B, 0x9F, 0x40, 0, 0, 0, 0, 0, 0]);
+            file.AddRange(System.Text.Encoding.ASCII.GetBytes(type));
+            file.AddRange(name);
+            file.AddRange("SSND"u8.ToArray());
+            Be32((uint)(8 + data.Length));
+            Be32(0);
+            Be32(0);
+            file.AddRange(data);
+            return [.. file];
+        }
     }
 
     // WAV and AIFF files of pseudo-random samples that charge about Target units.
