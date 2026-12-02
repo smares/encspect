@@ -6,13 +6,13 @@ WAV, Wave64 and AIFF.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_wav_fixtures.py`, `make_aiff_fixtures.py`, `make_external_wav_fixtures.py`, `make_external_aiff_fixtures.py`, `import_lossywav_fixtures.py`.
 
-- Fixtures: 280.
-- With a manifest: 280, of which without a description: 259.
+- Fixtures: 281.
+- With a manifest: 281, of which without a description: 259.
 - Without a manifest: 0.
 
 Back to the [index of the folders](../README.md).
 
-## Hand-built (222)
+## Hand-built (223)
 
 - [`built-adm-in-bxml-without-chna.wav`](built-adm-in-bxml-without-chna.wav): WAV; hand-built.
   - No description yet.
@@ -431,6 +431,9 @@ Back to the [index of the folders](../README.md).
 - [`built-ms-adpcm-fact-past-blocks.wav`](built-ms-adpcm-fact-past-blocks.wav): WAV; hand-built.
   - Microsoft ADPCM, mono, two blocks of 256 bytes (1,000 samples) with a fact chunk that states 5,000. It tests that a count past what the blocks hold is reported (wav.fact-samples-mismatch) and trims nothing: the decoded stage is what the blocks hold.
   - Alongside: [manifest](built-ms-adpcm-fact-past-blocks.expected.json), [report](built-ms-adpcm-fact-past-blocks.report.json), [decode golden](built-ms-adpcm-fact-past-blocks.decode.json).
+- [`built-ms-adpcm-fact-zero.wav`](built-ms-adpcm-fact-zero.wav): WAV; hand-built.
+  - Microsoft ADPCM, mono, two blocks of 256 bytes (1,000 samples) with a fact chunk that states 0, the placeholder some writers leave. It tests that a count of 0 is no count: the samples are what the blocks hold, nothing is trimmed, and wav.fact-samples-zero says so.
+  - Alongside: [manifest](built-ms-adpcm-fact-zero.expected.json), [report](built-ms-adpcm-fact-zero.report.json), [decode golden](built-ms-adpcm-fact-zero.decode.json).
 - [`built-ms-adpcm-predictor-past-sets.wav`](built-ms-adpcm-predictor-past-sets.wav): WAV; hand-built.
   - Microsoft ADPCM, stereo, three blocks of 256 bytes whose headers name predictor indexes 0, 6, 7, 200, 3 and 255, where the format chunk lists seven pairs of coefficients. It tests the finding for a predictor past the list (two blocks), the decoder taking the last pair and the "Past The Listed Sets" entry of the predictor tally.
   - Alongside: [manifest](built-ms-adpcm-predictor-past-sets.expected.json), [report](built-ms-adpcm-predictor-past-sets.report.json), [decode golden](built-ms-adpcm-predictor-past-sets.decode.json).

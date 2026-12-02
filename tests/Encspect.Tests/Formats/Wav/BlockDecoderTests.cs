@@ -316,6 +316,8 @@ public class BlockDecoderTests
     [InlineData("wav/external-gsm-ms.wav", 2000, 2240)]
     [InlineData("wav/built-ms-adpcm-fact-missing.wav", 0, 1000)]
     [InlineData("wav/built-ima-adpcm-fact-past-blocks.wav", 0, 1010)]
+    [InlineData("wav/built-ms-adpcm-fact-zero.wav", 0, 1000)]
+    [InlineData("aiff/built-aifc-ima4-count-zero.aifc", 0, 256)]
     public void The_fact_chunks_count_is_trimmed_from_the_measurements_and_not_from_the_output(string name, long trimmedTo, long decoded)
     {
         (Report report, CollectingSink sink) = Decode(name, File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, name)), measures: true);

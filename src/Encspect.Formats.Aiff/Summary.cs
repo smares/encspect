@@ -111,6 +111,15 @@ internal static class Summary
             if (type is { PacketSamples: > 0 } packed)
             {
                 long held = s.Sound is null ? frames : dataBytes / ((long)packed.PacketBytesPerChannel * common.Channels);
+                if (frames == 0 && s.Sound is not null && held > 0)
+                {
+                    // A count of 0 is no count: the packets the data holds are counted, as for the linear types (aiff.sample-frames-zero), and nothing is trimmed.
+                    long found = held;
+                    frames = held;
+                    s.Findings.Add(Severity.Warning, "aiff.sample-frames-zero", common.Node, _ =>
+                        $"The Common Chunk states 0 packets, but the sound data holds {Counts.Of(found, "packet", "packets")}; they are counted.");
+                }
+
                 long packets = Math.Min(frames, held);
                 if (s.Sound is not null && held < frames)
                 {

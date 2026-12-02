@@ -147,6 +147,7 @@ def ima4_with_indexes(indexes, channels=1):
 
 # The Common Chunk's count of packets is the trimmed stage of ima4: the sound data holds packets past it, or fewer than it states.
 fixture("built-aifc-ima4-count-short", aifc([chunk("COMM", comm(1, 2, 16, 22050, "ima4", "IMA 4:1")), chunk("SSND", ssnd(random_ima4(21, 1, 4)))]), extension="aifc")
+fixture("built-aifc-ima4-count-zero", aifc([chunk("COMM", comm(1, 0, 16, 22050, "ima4", "IMA 4:1")), chunk("SSND", ssnd(random_ima4(23, 1, 4)))]), ["aiff.sample-frames-zero"], extension="aifc")
 fixture("built-aifc-ima4-count-past-data", aifc([chunk("COMM", comm(1, 8, 16, 22050, "ima4", "IMA 4:1")), chunk("SSND", ssnd(random_ima4(22, 1, 4)))]), ["aiff.sound-data-short"], extension="aifc")
 fixture("built-aifc-ima4-step-index-past-88", aifc([chunk("COMM", comm(1, 4, 16, 22050, "ima4", "IMA 4:1")), chunk("SSND", ssnd(ima4_with_indexes([5, 88, 89, 127])))]), [("aiff.ima4-step-index-invalid", 2)], extension="aifc")
 fixture("built-aifc-ima4-random-three-channels-cut-packet", aifc([chunk("COMM", comm(3, 2, 16, 22050, "ima4", "IMA 4:1")), chunk("SSND", ssnd(random_ima4(3, 3, 2)[:-50]))]), ["aiff.sound-data-short"], extension="aifc")

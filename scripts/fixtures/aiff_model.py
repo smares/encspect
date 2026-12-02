@@ -239,6 +239,8 @@ def manifest(data, base=0):
         if comm["type"] in PACKETS:
             size, samples = PACKETS[comm["type"]]
             held = frames if ssnd is None else data_bytes // (size * comm["channels"])
+            if frames == 0 and ssnd is not None and held > 0:
+                frames = held
             frames = min(frames, held) * samples
         else:
             frames = 0

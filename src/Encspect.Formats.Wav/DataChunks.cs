@@ -77,6 +77,15 @@ internal static class DataChunks
         }
 
         long samples = isLinear && blockAlign > 0 ? (stored / blockAlign) + s.SilentSamples : s.FactNode is not null ? (long)Math.Min(s.FactSamples64, long.MaxValue) : 0;
+        // A count of 0 in the fact chunk of ADPCM or GSM 6.10 is a placeholder some writers leave: it is no count, so the samples are what the blocks hold and nothing is trimmed.
+        if (!isLinear && s.FactNode is not null && s.FactSamples64 == 0 && BlockRoute.CodingOf(s, format) is { Refusal: null } zeroCount && zeroCount.SamplesIn(data.Available) > 0)
+        {
+            samples = zeroCount.SamplesIn(data.Available);
+            long counted = samples;
+            s.Findings.Add(Severity.Warning, "wav.fact-samples-zero", s.FactNode, _ =>
+                $"The fact chunk states 0 samples, but the blocks of the data chunk hold {Counts.Of(counted, "sample", "samples")}; they are counted, and nothing is trimmed.");
+        }
+
         if (isLinear && s.FactNode is not null && s.FactSamples64 != (ulong)samples && !data.IsSizeUnknown)
         {
             ulong fact = s.FactSamples64;

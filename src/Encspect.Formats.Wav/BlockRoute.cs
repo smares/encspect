@@ -62,9 +62,9 @@ internal static class BlockRoute
         }
     }
 
-    // The position the fact chunk's count trims the decoded stage to, or null where it trims nothing: no fact chunk, or a count the blocks do not exceed.
+    // The position the fact chunk's count trims the decoded stage to, or null where it trims nothing: no fact chunk, a count of 0 (a placeholder, which is no count), or a count the blocks do not exceed.
     public static long? FactTrim(State s, BlockCoding coding) =>
-        s.FactNode is not null && s.Data is { } data && s.FactSamples64 < (ulong)coding.SamplesIn(data.Available) ? (long)s.FactSamples64 : null;
+        s.FactNode is not null && s.FactSamples64 > 0 && s.Data is { } data && s.FactSamples64 < (ulong)coding.SamplesIn(data.Available) ? (long)s.FactSamples64 : null;
 
     // A session that the decoder refuses with the reason (decode.not-possible), for the codings of the family that are named and not taken.
     private static BlockCoding Refused(int tag, int channels, int rate, int align, string reason) => new()
