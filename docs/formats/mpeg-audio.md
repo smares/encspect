@@ -360,9 +360,9 @@ Mono, stereo, or the two discrete programs of dual channel. Where the file carri
   | --- | --- | --- |
   | Shine | none | |
   | Helix MP3 Encoder | none | |
-  | Xing | Shine 3.1.1 (`external-shine-mpeg2`, `external-shine-silence`; named Shine, since that rule comes first) | `shineenc -q -b 64` at 22.05 kHz (MPEG-2); `-q -b 128` on silence |
+  | Xing | Shine 3.1.1 (`external-shine-mpeg2`, `external-shine-silence`; named Shine, since that rule comes first); oxideav-mp3 0.1.4 (`external-oxideav-long-8k`; its LAME tag names it) | `shineenc -q -b 64` at 22.05 kHz (MPEG-2); `-q -b 128` on silence; 64 kbit/s with long blocks at 8 kHz (MPEG-2.5) |
   | BladeEnc | 8hz-MP3 0.2b-04J (`external-8hz-flags`); Plugger+ 0.4 (`external-plugger-original`) | `-b 192 -c -o -crc`; `-b 128 -y -o` |
-  | Fraunhofer | none (iTunes' and Nero's encoders count as Fraunhofer's) | |
+  | Fraunhofer | Uzura3 0.4b (`external-uzura-mixed-48k`) (iTunes' and Nero's encoders count as Fraunhofer's) | `uzura3 -m` at 48 kHz |
   | TwoLAME or Xing | none (both encoders the rule names) | |
 
   - The Fraunhofer line counts Fraunhofer's own codecs (mp3sEncoder, acmenc over l3codeca and l3codecp), its licensees' encoders (iTunes 12.13.12.3, Nero Burning ROM 2026's MP3 plug-in) and Windows 10's wrapper over l3codeca as the rule's own files, which the rule is written for.

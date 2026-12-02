@@ -60,4 +60,9 @@ def encode(binary, arguments, source, path):
         output = pathlib.Path(temp) / "in.mp3"
         if not output.exists() or output.stat().st_size == 0:
             raise SystemExit(f"uzura3 {' '.join(arguments)} failed: {result.stdout[-500:]}")
-        shutil.move(output, path)
+        data = output.read_bytes()
+        # The program ends every file with one byte, 0x0a, that no frame owns (a Fortran line end); it is cut, so that the file ends with its last frame as every other fixture's encoder writes it
+        # (the cut is the one change to what the program wrote; it is stated in the manifests' program text).
+        if data[-1:] != b"\n":
+            raise SystemExit("uzura3 did not end its file with the byte 0x0a that this script cuts")
+        path.write_bytes(data[:-1])

@@ -344,11 +344,6 @@ public class MpegFixtureTests
         if (manifest.TryGetProperty("minimp3_side_info", out JsonElement minimp3))
         {
             Dictionary<long, Node> byOffset = frames.ToDictionary(f => f.Offset);
-            // minimp3 does not take the last frame where a byte that is no frame follows it (Uzura3 ends its files so).
-            if (report.Findings.Any(f => f.Code == "mpeg-audio.trailing-data"))
-            {
-                truncated.Add(frames[^1].Offset);
-            }
 
             // minimp3 decodes a VBR header frame as a silent frame, except in free format, where it
             // skips it; the report shows its header instead. It skips a truncated frame.
