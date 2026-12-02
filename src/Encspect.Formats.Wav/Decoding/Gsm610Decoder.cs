@@ -2,6 +2,10 @@ using Encspect.Core;
 
 namespace Encspect.Formats.Wav.Decoding;
 
+// Copyright 1992, 1993, 1994 by Jutta Degener and Carsten Bormann, Technische Universitaet Berlin (libgsm 1.0.22, which this decoder follows): any use of that software is permitted
+// provided that the notice is not removed and that neither the authors nor the Technische Universitaet Berlin are deemed to have made any representations as to its suitability for any
+// purpose nor are held responsible for any defects; there is absolutely no warranty. The full notice is in THIRD-PARTY-NOTICES.md.
+//
 // The decoder of GSM 6.10 full-rate speech (ETSI GSM 06.10, "Full rate speech transcoding"): 33-byte frames of 160 samples as AIFF-C "GSM " holds them, and the 65-byte
 // blocks of two frames that WAVE format tag 0x0031 holds. The synthesis follows libgsm 1.0.22 (Jutta Degener and Carsten Bormann, Technische Universitaet Berlin), which carries
 // the permissive notice in THIRD-PARTY-NOTICES.md: its saturating 16-bit arithmetic, its tables and its order of operations are what makes the output bit-exact.
