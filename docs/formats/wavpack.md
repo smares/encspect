@@ -221,7 +221,7 @@ The names of version 4 are kept where the concept is the same:
 
 ## Not covered
 
-- Playback and any output other than the checksum comparison (the PCM sink feeds the measurements and tests, not an export). DSD is decoded to its 1-bit samples for the CRC and the MD5, not to PCM, so DSD streams are not measured. A DSD-to-PCM conversion, which the DSF and DSDIFF parsers will reuse, is planned, designed with its determinism and work budget first ([the draft design](../design/dsd-to-pcm.md)).
+- Playback and any output other than the checksum comparison (the PCM sink feeds the measurements and tests, not an export). DSD is decoded to its 1-bit samples for the CRC and the MD5; the decoder writes them to the sink as `SampleFormat.Dsd` (opt-in for a front end's sink, `DecodeOptions.WriteDsd`), and the host converts them to PCM for the measurements only ([DSD to PCM](../design/dsd-to-pcm.md)), a conversion the DSF and DSDIFF parsers will reuse. Hybrid mode does not exist for DSD, and a DSD rate that does not convert to a whole output rate (below 2,048,000 Hz or above DSD1024) is not measured.
 - Zeroing or concealing a block that fails its CRC.
 - A per-unit check for WavPack 1 to 3: version 3 stores one CRC of the whole stream, which says nothing about where the damage is, so no unit of those files is withheld. A block with no checksum sub-block, where the stream states none, is the only 4 or 5 block that no check protects; one that says it has a checksum and holds none counts as failed.
 - WavPack hybrid correction data in Matroska (BlockAdditions, BlockAddIDType 1) is not read; the stream is reported from its main blocks.

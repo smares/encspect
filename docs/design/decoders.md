@@ -372,7 +372,7 @@ public sealed class DecodeContext
 
     // Called once, before the first block: the PCM the decoder will write, and where to write it. The sink is the
     // host's: it forwards to the front end's sink (DecodeOptions.Output) and to the stream's measurer (docs/design/spectral-analysis.md), and it
-    // never throws, and the host alone ends it (IPcmSink.End): a call from the decoder is ignored. A coding that decodes to something other than PCM (WavPack's DSD) does not call it.
+    // never throws, and the host alone ends it (IPcmSink.End): a call from the decoder is ignored. A coding that decodes to something other than PCM declares its own `SampleFormat` (WavPack's DSD: `Dsd`).
     public IPcmSink DeclareOutput(PcmFormat format);
 }
 ```
@@ -562,7 +562,7 @@ WavPack:
   - the block header CRC (decoded audio, one per audio block, `CoversAllAudio` where the stream has no gap and its samples equal the total the first block states);
   - the extended CRC (decoded audio, one per block with an extra bitstream);
   - the MD5 (decoded audio, 0 or 1 stored, `ID_MD5_CHECKSUM` or `ID_ALT_MD5_CHECKSUM`).
-- **DSD:** the decoder never calls `DeclareOutput`; `Decode` returns the DSD bytes per channel, which the decoder charges as samples (see [Work instead of samples](#work-instead-of-samples)).
+- **DSD:** the decoder declares `SampleFormat.Dsd` (one element a byte of eight samples, the rate the bit rate over 8, `BitsPerSample` 8) and writes the set's bytes as it writes PCM; `Decode` returns the DSD bytes per channel, which the decoder charges as samples (see [Work instead of samples](#work-instead-of-samples)). A front end's sink gets the blocks only with `DecodeOptions.WriteDsd`; the host's converter makes PCM of them for the measurements ([dsd-to-pcm.md](dsd-to-pcm.md)).
 - **A set past the ceiling** (below): its blocks are decoded one at a time and their CRCs compared, and the MD5 is not, with `wavpack.md5-set-too-large`.
 - **Hybrid files:**
   - The main file decodes to the lossy samples, the stream the report describes, and their header CRCs are compared; the CRC covers all of that lossy stream (`CoversAllAudio` as above).

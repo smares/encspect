@@ -142,7 +142,7 @@ public class AudioPanelTests
 
         string? Caption(StreamInfo stream) => AudioPanels.CaptionFor(stream)?.Text;
 
-        Assert.Equal("The audio cannot be decoded: the stream decodes to DSD, which is not measured.", Caption(Stream(new StreamMeasurements { Status = MeasurementStatus.NotPossible, Reason = "the stream decodes to DSD, which is not measured" }, DecodeStatus.Decoded)));
+        Assert.Equal("The audio cannot be decoded: the DSD rate does not convert to a whole output rate.", Caption(Stream(new StreamMeasurements { Status = MeasurementStatus.NotPossible, Reason = "the DSD rate does not convert to a whole output rate" }, DecodeStatus.Decoded)));
         Assert.Equal("The audio cannot be decoded: no decoder for TTA.", Caption(Stream(new StreamMeasurements { Status = MeasurementStatus.NotPossible, Reason = "no decoder for TTA" }, DecodeStatus.NoDecoder)));
         Assert.Equal("The audio cannot be decoded: the stream cannot be decoded.", Caption(Stream(null, DecodeStatus.NotPossible)));
         Assert.Equal("Decoding stopped after 1.5 s of audio; the figures cover what was measured.", Caption(Stream(new StreamMeasurements { Status = MeasurementStatus.Stopped, Samples = 66150, SampleRate = 44100 }, DecodeStatus.Stopped)));
@@ -174,11 +174,10 @@ public class AudioPanelTests
         Assert.Equal(["Waveform"], audio.Choices.Select(c => c.Title));
     }
 
-    // The captions of the files the decoding cannot measure: WavPack's DSD decodes to a format the measurements do not take, and a refused
+    // The captions of the files the decoding cannot measure: a refused
     // first block says why in the decoder's own words, lowercased after the colon. (A stream without a verification, as MPEG audio's, and one that says
     // NoDecoder are not offered the command, and the caption stays "not decoded here".)
     [AvaloniaTheory]
-    [InlineData("external-dsd-64-high.wv", "The audio cannot be decoded: the stream decodes to DSD, which is not measured.")]
     [InlineData("built-dsd-invalid.wv", "The audio cannot be decoded: the first block with audio cannot be decoded: the DSD block has the mode 2, which is not 0, 1 or 3.")]
     public void After_decoding_a_stream_that_cannot_be_measured_the_caption_says_why_in_place_of_the_panels(string name, string expected)
     {

@@ -8,7 +8,7 @@ public sealed record StreamMeasurements
 {
     public required MeasurementStatus Status { get; init; }
 
-    // Why less than was asked was measured, as text for the front ends ("the stream decodes to DSD", "no decoder for <codec>"); null
+    // Why less than was asked was measured, as text for the front ends ("the DSD rate does not convert to a whole output rate", "no decoder for <codec>"); null
     // where everything asked was measured.
     public string? Reason { get; init; }
 
@@ -134,7 +134,7 @@ public enum MeasurementStatus
     // blocks first); the figures cover what the decoder delivered, which Reason counts against the samples decoded.
     Incomplete,
 
-    // Nothing, or less than asked, can be measured: no decoder, DSD, a rate of 0 Hz, a configuration the decoder refused, the
+    // Nothing, or less than asked, can be measured: no decoder, a DSD rate that does not convert, a rate of 0 Hz, a configuration the decoder refused, the
     // memory bound of the measurements.
     NotPossible,
 

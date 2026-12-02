@@ -284,6 +284,52 @@ public sealed class MeasurementWorkTests(ITestOutputHelper output)
         Assert.True(Median(ratios) <= Factor, $"The levels of doubles around {scale:E1} take {Median(ratios):F2} times the reference's time per unit.");
     }
 
+    // The DSD to PCM converter alone, against the units it charges per byte of a channel (docs/design/dsd-to-pcm.md, "Work and memory"): DSD64's first stage and
+    // 103-tap halfband, and the longest chains of DSD512 and DSD1024.
+    [Theory]
+    [InlineData(2_822_400)]
+    [InlineData(22_579_200)]
+    [InlineData(45_158_400)]
+    public void TheDsdConverterTakesAtMostTwiceTheFlacReferencesTimePerUnit(long bitRate)
+    {
+        DsdPlan plan = DsdPlan.TryCreate(bitRate, out _)!;
+        int bytes = 1 << 22;
+        int[] planar = new int[bytes];
+        uint state = 77;
+        for (int i = 0; i < bytes; i++)
+        {
+            state = (state * 1664525) + 1013904223;
+            planar[i] = (int)(state >> 24);
+        }
+
+        (double Seconds, long Units) Run()
+        {
+            long units = 0;
+            var converter = new DsdConverter(plan, 1, CancellationToken.None, (_, _, _) => { }, _ => true, u =>
+            {
+                units += u;
+                return true;
+            });
+            long start = Stopwatch.GetTimestamp();
+            converter.Write(0, bytes, bytes, planar);
+            return (Stopwatch.GetElapsedTime(start).TotalSeconds, units);
+        }
+
+        DecoderWorkTests.ReferenceRoundNanosecondsPerUnit();
+        Run();
+        var ratios = new List<double>();
+        for (int round = 0; round < Rounds; round++)
+        {
+            double reference = DecoderWorkTests.ReferenceRoundNanosecondsPerUnit();
+            (double seconds, long units) = Run();
+            ratios.Add(seconds * 1e9 / units / reference);
+        }
+
+        DecoderWorkTests.ReleaseReference();
+        output.WriteLine($"DSD at {bitRate} Hz: ratio to the reference {Median(ratios):F2}");
+        Assert.True(Median(ratios) <= Factor, $"The DSD converter takes {Median(ratios):F2} times the reference's time per unit, at most {Factor} are allowed. The weight is too low.");
+    }
+
     private static (double Seconds, long Units) RunDoubles(double[] data)
     {
         long units = 0;
