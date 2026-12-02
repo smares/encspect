@@ -43,6 +43,8 @@ internal sealed class WmaPacketReader
     private bool _isLoss = true;
     private bool _isWaitingForSeekable;
     private bool _isRunInvalid;
+    private bool _isFailedHeld;
+    private bool _isSeekablePacket;
 
     // A run was refused for the decoder's buffer: the frames that then run out of bits are the buffer's doing (FFmpeg's rule, kept), not damage.
     private bool _hasRefusal;
@@ -356,7 +358,6 @@ internal sealed class WmaPacketReader
             if (_isLossless)
             {
                 FlushRunAtLoss();
-                _isWaitingForSeekable = true;
             }
 
             if (packet.IsCut && record.HasHeader)
@@ -454,14 +455,9 @@ internal sealed class WmaPacketReader
 
         _previousSequence = sequence;
         _hasSequence = true;
+        _isSeekablePacket = isSeekable;
         bool isDropped = _isLoss || isGap;
         _isLoss = false;
-        if (isGap && _isLossless)
-        {
-            // After a gap Microsoft's decoder waits for the next packet whose seekable bit is set, this one included.
-            _isWaitingForSeekable = true;
-        }
-
         if (_isWaitingForSeekable && _isLossless)
         {
             isDropped = true;
@@ -917,6 +913,7 @@ internal sealed class WmaPacketReader
         }
 
         _isRunInvalid = false;
+        bool wasFailedHeld = _isFailedHeld;
         bool isRestDropped = !isCovering && !DecodeRun(false, taken > 0 && !isDropped, isLostStart);
         if (!isRestDropped)
         {
@@ -929,19 +926,28 @@ internal sealed class WmaPacketReader
         record.TailStart = start;
         record.TailBits = tail;
         record.IsTailUnfinished = true;
-        if (isRestDropped)
+        _isFailedHeld = isDropped;
+        if (isRestDropped && !(_isSeekablePacket && wasFailedHeld))
         {
+            _isFailedHeld = true;
             // The failed run's bits stay held, and count against the buffer at the next header step.
             MarkLoss();
         }
         else if (tail > 0)
         {
+            // A seekable packet after a failed run starts over: the bits the run before the loss left are let go and its own run is kept, which Microsoft's decoder
+            // decodes from the seekable frame on.
+            if (isRestDropped)
+            {
+                ClearSaved();
+            }
+
             Save(packet, start, tail, taken == count);
         }
 
         // Microsoft's decoder restarts at the next packet whose seekable bit is set: the packets before it are thrown away, whose frame starts would otherwise be read from
         // bits that are no frame start.
-        _isWaitingForSeekable |= _isRunInvalid && !_hasRefusal;
+        _isWaitingForSeekable |= _isRunInvalid && !_hasRefusal && !_isSeekablePacket;
     }
 
     // Reads the frames of the run (docs/design/wma-lossless-format.md, "Which frames of a run are decoded"). The first frame is the one a decoder
