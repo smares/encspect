@@ -1122,6 +1122,10 @@
   {
    "code": "mpeg-audio.lame-tag-crc-ffmpeg",
    "contains": "0x2D"
+  },
+  {
+   "code": "mpeg-audio.lame-settings-differ",
+   "contains": "a source sample rate of 32 kHz or lower, where the stream's sample rate is 44.1 kHz"
   }
  ],
  "vbr_header": {

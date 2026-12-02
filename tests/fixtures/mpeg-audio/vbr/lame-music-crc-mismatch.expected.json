@@ -234,6 +234,10 @@
   {
    "code": "mpeg-audio.music-crc-mismatch",
    "contains": "0x0"
+  },
+  {
+   "code": "mpeg-audio.lame-settings-differ",
+   "contains": "the stereo mode stereo, where the frames use mono and a source sample rate of 44.1 kHz, where the stream's sample rate is 32 kHz"
   }
  ],
  "detected_encoder": {

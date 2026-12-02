@@ -4874,7 +4874,12 @@
   "LAME Tag/Music CRC/Computed": "0xB62E",
   "LAME Tag/Preset/Settings Match": "--preset fm; LAME 3.90 to 3.92 leave the preset out, but the VBR method, Xing quality, noise shaping, stereo mode, ATH type and lowpass this tag holds are the ones it sets"
  },
- "vbr_findings": [],
+ "vbr_findings": [
+  {
+   "code": "mpeg-audio.lame-settings-differ",
+   "contains": "a source sample rate of 44.1 kHz, where the stream's sample rate is 32 kHz"
+  }
+ ],
  "vbr_header": {
   "type": "Info",
   "offset": 36,

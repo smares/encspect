@@ -85,6 +85,85 @@ public sealed partial class MpegAudioParser
         }
     }
 
+    // The tag's stereo mode and source sample rate against the first audio frame after it. The
+    // tag records what the encoder was given, so a resampled source differs and is only reported.
+    private static void CheckLameSettings(StreamState state)
+    {
+        foreach ((int index, VbrHeader vbr) in state.LameTags)
+        {
+            Entry frame = state.Build.Frames[index];
+            var tagHeader = new MpegHeader(frame.Header);
+            MpegHeader? audio = null;
+            for (int i = index + 1; i < state.Build.Frames.Count; i++)
+            {
+                Entry next = state.Build.Frames[i];
+                if (next.IsGap)
+                {
+                    continue;
+                }
+
+                var candidate = new MpegHeader(next.Header);
+                if (!next.IsVbrHeader && candidate.VersionBits == tagHeader.VersionBits && candidate.Layer == tagHeader.Layer
+                    && candidate.SampleRateIndex == tagHeader.SampleRateIndex)
+                {
+                    audio = candidate;
+                }
+
+                break;
+            }
+
+            if (audio is not { } first)
+            {
+                continue;
+            }
+
+            string[] differences = [.. new[] { StereoModeDifference(vbr.StereoModeCode, first), SourceRateDifference(vbr.SourceRateCode, first.SampleRate) }.OfType<string>()];
+            if (differences.Length == 0)
+            {
+                continue;
+            }
+
+            long position = frame.Offset;
+            string text = string.Join(" and ", differences);
+            state.Findings.Add(Severity.Info, "mpeg-audio.lame-settings-differ", FindingNode(frame), count =>
+                $"The LAME tag of {Frames(count)} states {text}; the first at {state.Findings.At(position)}. The tag records the encoder's settings and its input, which the frames do not always show.");
+        }
+    }
+
+    private static string? StereoModeDifference(int tagMode, MpegHeader audio)
+    {
+        // 0 mono, 1 stereo, 2 dual channel, 3 joint stereo, 4 forced mid/side, 5 auto, 6 intensity, 7 undefined.
+        string tagName = tagMode switch
+        {
+            0 => "mono",
+            1 => "stereo",
+            2 => "dual channel",
+            3 or 4 or 5 or 6 => "joint stereo",
+            _ => string.Empty,
+        };
+        bool agrees = tagMode switch
+        {
+            0 => audio.ChannelModeBits == 3,
+            1 => audio.ChannelModeBits == 0,
+            2 => audio.ChannelModeBits == 2,
+            3 or 4 or 5 or 6 => audio.ChannelModeBits is 0 or 1,
+            _ => true,
+        };
+        return agrees ? null : $"the stereo mode {tagName}, where the frames use {audio.ChannelMode.ToLowerInvariant()}";
+    }
+
+    private static string? SourceRateDifference(int tagBand, int streamRate)
+    {
+        int band = streamRate <= 32000 ? 0 : streamRate <= 44100 ? 1 : streamRate <= 48000 ? 2 : 3;
+        if (band == tagBand)
+        {
+            return null;
+        }
+
+        string[] names = ["a source sample rate of 32 kHz or lower", "a source sample rate of 44.1 kHz", "a source sample rate of 48 kHz", "a source sample rate above 48 kHz"];
+        return $"{names[tagBand]}, where the stream's sample rate is {streamRate / 1000.0:0.###} kHz";
+    }
+
     // The music CRC covers the bytes after the tag's frame up to the music length, counted from
     // the start of that frame (the Xing byte count includes the frame).
     private static void CheckMusicCrcs(StreamState state)

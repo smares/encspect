@@ -212,6 +212,10 @@
   {
    "code": "mpeg-audio.lame-tag-crc-mismatch",
    "contains": "0x0"
+  },
+  {
+   "code": "mpeg-audio.lame-settings-differ",
+   "contains": "a source sample rate of 44.1 kHz, where the stream's sample rate is 48 kHz"
   }
  ],
  "detected_encoder": {

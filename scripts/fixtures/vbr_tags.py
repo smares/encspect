@@ -20,6 +20,7 @@ All values are kept raw here; report_fields() formats them the way the analyzer 
 from units import bytes_text
 import re
 import struct
+from decimal import ROUND_HALF_UP, Decimal
 
 XING_OFFSETS = {(True, False): 36, (True, True): 21, (False, False): 21, (False, True): 13}
 VBRI_OFFSET = 36
@@ -151,7 +152,7 @@ def read_lame(frame, start, music):
         "delay": (b[21] << 4) | (b[22] >> 4),
         "padding": ((b[22] & 15) << 8) | b[23],
         "misc": b[24],
-        # A sign bit and seven bits of 1.5 dB steps (Mp3 Info Tag, MP3 Gain).
+        # A sign bit and seven bits of steps of global_gain, 20 log10(2) / 4 = 1.50515 dB each.
         "mp3_gain": -(b[25] & 0x7F) if b[25] & 0x80 else b[25],
         "preset_surround": struct.unpack(">H", b[26:28])[0],
         "music_length": struct.unpack(">I", b[28:32])[0],
@@ -349,7 +350,7 @@ def lame_fields(lame, quality):
         f"{p}/Stereo Mode": STEREO_MODES[(misc >> 2) & 7],
         f"{p}/HasUnwiseSettings": "true" if misc & 0x20 else "false",
         f"{p}/Source Sample Rate": SOURCE_RATES[misc >> 6],
-        f"{p}/MP3 Gain": f"{'-' if lame['mp3_gain'] < 0 else '+'}{abs(lame['mp3_gain']) * 3 // 2}.{abs(lame['mp3_gain']) * 15 % 10} dB",
+        f"{p}/MP3 Gain": f"{'-' if lame['mp3_gain'] < 0 else '+'}{(Decimal(abs(lame['mp3_gain'])) * Decimal('1.5051499783')).quantize(Decimal('0.1'), ROUND_HALF_UP)} dB",
         f"{p}/Surround": SURROUND.get((lame["preset_surround"] >> 11) & 7, f"Reserved ({(lame['preset_surround'] >> 11) & 7})"),
         f"{p}/Preset": preset_text(lame["preset_surround"] & 0x7FF),
         f"{p}/Music Length": f"{lame['music_length']} bytes" if lame["music_length"] else "Not set",
@@ -420,10 +421,11 @@ def old_preset(lame, quality):
     return OLD_PRESETS.get(key)
 
 
-def findings(tag, frame_offset, cut=True):
+def findings(tag, frame_offset, cut=True, audio_header=None):
     """The findings the analyzer reports about the tag: (code, text the message contains). cut says
     whether the stream after the tag holds less than its header counts, which explains a music
-    length that runs past the end of the file."""
+    length that runs past the end of the file. audio_header is the four bytes of the first audio frame
+    after the tag, which the tag's stereo mode and source sample rate are compared with."""
     result = []
     at = f"0x{frame_offset:X}"
     if tag["truncated"]:
@@ -450,7 +452,32 @@ def findings(tag, frame_offset, cut=True):
         elif lame["music_crc"] != lame["music_crc_computed"]:
             # With --nogap, LAME continues the music CRC from the previous file.
             result.append(("mpeg-audio.music-crc-nogap" if lame["flags"] & 0x80 else "mpeg-audio.music-crc-mismatch", at))
+        if audio_header is not None:
+            result += settings_findings(lame["misc"], audio_header)
     return result
+
+
+SOURCE_RATE_STATEMENTS = ["a source sample rate of 32 kHz or lower", "a source sample rate of 44.1 kHz", "a source sample rate of 48 kHz",
+                "a source sample rate above 48 kHz"]
+STEREO_MODE_NAMES = {0: "mono", 1: "stereo", 2: "dual channel", 3: "joint stereo", 4: "joint stereo", 5: "joint stereo", 6: "joint stereo"}
+FRAME_MODES = ["stereo", "joint stereo", "dual channel", "mono"]
+
+
+def settings_findings(misc, header):
+    """mpeg-audio.lame-settings-differ: the tag's stereo mode (bits 2 to 4 of its misc byte; 7 states nothing)
+    and source sample rate band (bits 6 and 7) against the frames' channel mode and sample rate."""
+    mode_bits = header[3] >> 6
+    mode = (misc >> 2) & 7
+    agrees = {0: mode_bits == 3, 1: mode_bits == 0, 2: mode_bits == 2}.get(mode, mode_bits in (0, 1) if mode < 7 else True)
+    parts = []
+    if not agrees:
+        parts.append(f"the stereo mode {STEREO_MODE_NAMES[mode]}, where the frames use {FRAME_MODES[mode_bits]}")
+    version = (header[1] >> 3) & 3
+    rate = {3: [44100, 48000, 32000], 2: [22050, 24000, 16000], 0: [11025, 12000, 8000]}[version][(header[2] >> 2) & 3]
+    band = 0 if rate <= 32000 else 1 if rate <= 44100 else 2 if rate <= 48000 else 3
+    if band != misc >> 6:
+        parts.append(f"{SOURCE_RATE_STATEMENTS[misc >> 6]}, where the stream's sample rate is {rate / 1000:g} kHz")
+    return [("mpeg-audio.lame-settings-differ", " and ".join(parts))] if parts else []
 
 
 # --- LAME's version ---------------------------------------------------------------------------

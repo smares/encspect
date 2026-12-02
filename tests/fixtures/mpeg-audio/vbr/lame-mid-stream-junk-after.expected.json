@@ -282,6 +282,10 @@
  ],
  "findings": [
   {
+   "code": "mpeg-audio.lame-settings-differ",
+   "contains": "the stereo mode stereo, where the frames use joint stereo"
+  },
+  {
    "code": "mpeg-audio.sync-lost",
    "contains": "100 bytes"
   },

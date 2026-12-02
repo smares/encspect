@@ -194,7 +194,7 @@ internal static class Explain
     public const string StereoMode = "The stereo mode the encoder was set to, which the frame headers do not show, such as forced mid/side or auto.";
     public const string HasUnwiseSettings = "The LAME tag's 'unwise settings used' bit.";
     public const string SourceSampleRate = "The sample rate of the audio the encoder was given, before any resampling.";
-    public const string Mp3Gain = "A level change applied to every frame's global_gain after encoding, as MP3Gain records it. One step is one step of global_gain, a factor of 2^(1/4) in amplitude (1.505 dB; ISO/IEC 11172-3 2.4.3.4.7.1), shown here as 1.5 dB.";
+    public const string Mp3Gain = "A level change applied to every frame's global_gain after encoding, as MP3Gain records it. One step is one step of global_gain, a factor of 2^(1/4) in amplitude, 1.505 dB (ISO/IEC 11172-3 2.4.3.4.7.1); LAME's documentation rounds it to 1.5 dB.";
     public const string Surround = "The surround encoding of the source: none, Dolby Pro Logic, Pro Logic II or Ambisonic.";
     public const string Preset = "The LAME preset used, such as V2 or a bitrate; None when no preset was named.";
     public const string SettingsMatch = "LAME 3.90 to 3.92 leave out the preset, so this names the preset whose settings this tag holds.";

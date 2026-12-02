@@ -252,6 +252,10 @@
  ],
  "findings": [
   {
+   "code": "mpeg-audio.lame-settings-differ",
+   "contains": "the stereo mode stereo, where the frames use joint stereo"
+  },
+  {
    "code": "mpeg-audio.encoder-claim-differs",
    "contains": "\"BladeEnc 0.94.2\", but the stream points to LAME 3.100"
   }

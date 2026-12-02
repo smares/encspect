@@ -3355,6 +3355,19 @@
         ]
       }
     ],
-    "findings": []
+    "findings": [
+      {
+        "severity": "Info",
+        "code": "mpeg-audio.lame-settings-differ",
+        "message": "The LAME tag of 1 frame states the stereo mode joint stereo, where the frames use mono and a source sample rate of 44.1 kHz, where the stream's sample rate is 24 kHz; the first at 0x0. The tag records the encoder's settings and its input, which the frames do not always show.",
+        "offset": 0,
+        "length": 192,
+        "path": [
+          0,
+          2
+        ],
+        "count": 1
+      }
+    ]
   }
 ]

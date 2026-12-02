@@ -212,7 +212,12 @@
    "reservoir_fill_over_time": "127"
   }
  ],
- "findings": [],
+ "findings": [
+  {
+   "code": "mpeg-audio.lame-settings-differ",
+   "contains": "the stereo mode joint stereo, where the frames use mono and a source sample rate of 44.1 kHz, where the stream's sample rate is 24 kHz"
+  }
+ ],
  "detected_encoder": {
   "name": "LAME 3.100",
   "confidence": "High"

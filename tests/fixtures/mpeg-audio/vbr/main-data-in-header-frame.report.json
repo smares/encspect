@@ -4905,6 +4905,18 @@
     ],
     "findings": [
       {
+        "severity": "Info",
+        "code": "mpeg-audio.lame-settings-differ",
+        "message": "The LAME tag of 1 frame states the stereo mode stereo, where the frames use joint stereo; the first at 0x0. The tag records the encoder's settings and its input, which the frames do not always show.",
+        "offset": 0,
+        "length": 417,
+        "path": [
+          0,
+          2
+        ],
+        "count": 1
+      },
+      {
         "severity": "Warning",
         "code": "mpeg-audio.main-data-in-vbr-header-frame",
         "message": "1 frame has main data that reaches back into the Xing, Info or VBRI header frame before it, the first at 0x1A1. minimp3 decodes it from its bytes, mpg123 and ffmpeg skip that frame and decode it with data missing; the stream was probably cut and the header frame written afterwards.",

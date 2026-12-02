@@ -36,6 +36,12 @@ from make_mpeg_fixtures import Fixture, Frame
 OUT = pathlib.Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "mpeg-audio" / "vbr"
 
 
+def audio_header(fixture, audio):
+    """The four bytes of the first audio frame after a header frame."""
+    offset = fixture.frames[-len(audio)]["offset"]
+    return bytes(fixture.data[offset : offset + 4])
+
+
 class VbrFixture(Fixture):
     out = OUT
 
@@ -58,8 +64,9 @@ class VbrFixture(Fixture):
         tag["frame_offset"] = start
         self.layout[-len(audio) - 1]["header"] = tag
         self.headers.append(tag)
-        for code, contains in vbr_tags.findings(tag, start, cut_short(tag, self.frames[-len(audio) - 1 :])):
-            self.finding(code, contains)
+        for code, contains in vbr_tags.findings(tag, start, cut_short(tag, self.frames[-len(audio) - 1 :]), audio_header(self, audio)):
+            if code != "mpeg-audio.lame-settings-differ" or not any(f["code"] == code for f in self.findings):
+                self.finding(code, contains)
         return self
 
     def add_stream_after_junk(self, tag_frame, junk_bytes, audio):
@@ -76,8 +83,9 @@ class VbrFixture(Fixture):
         tag["frame_offset"] = start
         self.layout[-len(audio) - 1]["header"] = tag
         self.headers.append(tag)
-        for code, contains in vbr_tags.findings(tag, start, cut_short(tag, self.frames[-len(audio) - 1 :])):
-            self.finding(code, contains)
+        for code, contains in vbr_tags.findings(tag, start, cut_short(tag, self.frames[-len(audio) - 1 :]), audio_header(self, audio)):
+            if code != "mpeg-audio.lame-settings-differ" or not any(f["code"] == code for f in self.findings):
+                self.finding(code, contains)
         return self
 
     def manifest(self):
@@ -113,8 +121,9 @@ class VbrLayer3Fixture(Layer3Fixture):
         tag["frame_offset"] = start
         self.layout[-len(audio) - 1]["header"] = tag
         self.headers.append(tag)
-        for code, contains in vbr_tags.findings(tag, start, cut_short(tag, self.frames[-len(audio) - 1 :])):
-            self.finding(code, contains)
+        for code, contains in vbr_tags.findings(tag, start, cut_short(tag, self.frames[-len(audio) - 1 :]), audio_header(self, audio)):
+            if code != "mpeg-audio.lame-settings-differ" or not any(f["code"] == code for f in self.findings):
+                self.finding(code, contains)
         return self
 
     def add_stream_after_junk(self, tag_frame, junk_bytes, audio):
@@ -133,8 +142,9 @@ class VbrLayer3Fixture(Layer3Fixture):
         tag["frame_offset"] = start
         self.layout[-len(audio) - 1]["header"] = tag
         self.headers.append(tag)
-        for code, contains in vbr_tags.findings(tag, start, cut_short(tag, self.frames[-len(audio) - 1 :])):
-            self.finding(code, contains)
+        for code, contains in vbr_tags.findings(tag, start, cut_short(tag, self.frames[-len(audio) - 1 :]), audio_header(self, audio)):
+            if code != "mpeg-audio.lame-settings-differ" or not any(f["code"] == code for f in self.findings):
+                self.finding(code, contains)
         return self
 
     def manifest(self):
@@ -782,6 +792,17 @@ def lame_version_differs():
     f.extra["mp3guessenc_encoder_string"] = "LAME3.98 (beta 8)"
     f.add_stream(xing_frame(frames, tag_id="Info", lame=dict(LAME_CBR, encoder="LAME3.99r")), frames)
     return f.finding("mpeg-audio.lame-version-differs", "LAME 3.99.x, but the version LAME wrote into the ancillary data names LAME 3.98 (beta 8)")
+
+
+@fixture
+def lame_settings_differ():
+    audio = vbr_audio([128, 128, 128, 128, 128, 128], rate=44100, mode="Joint stereo")
+    f = VbrFixture("lame-settings-differ", "A LAME tag that states the mono stereo mode and a source sample rate of 48 kHz, in front of "
+                   "44.1 kHz joint stereo frames: the settings the encoder recorded differ from what the frames show (a writer that "
+                   "leaves the bytes zero, or a resampled source), so the report says what each states.",
+                   encoder=encoder("LAME 3.100", "High"))
+    f.add_stream(xing_frame(audio, tag_id="Info", lame=dict(LAME_CBR, misc=0 << 2 | 2 << 6)), audio)
+    return f
 
 
 # --- Header frames with junk after them ------------------------------------------------------

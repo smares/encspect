@@ -5440,6 +5440,18 @@
           2
         ],
         "count": 1
+      },
+      {
+        "severity": "Info",
+        "code": "mpeg-audio.lame-settings-differ",
+        "message": "The LAME tag of 1 frame states the stereo mode stereo, where the frames use joint stereo; the first at 0x0. The tag records the encoder's settings and its input, which the frames do not always show.",
+        "offset": 0,
+        "length": 417,
+        "path": [
+          0,
+          2
+        ],
+        "count": 1
       }
     ]
   }

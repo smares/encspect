@@ -120,6 +120,12 @@ internal sealed class VbrHeader
 
     public bool IsTagCrcValid => StoredTagCrc == ComputedTagCrc;
 
+    // The tag's stereo mode (0 mono to 7 undefined) and source sample rate band (0 32 kHz or lower,
+    // 1 44.1, 2 48, 3 higher), from its misc byte.
+    public int StereoModeCode => HasLameTag ? (_frame[LameOffset + 24] >> 2) & 7 : -1;
+
+    public int SourceRateCode => HasLameTag ? _frame[LameOffset + 24] >> 6 : -1;
+
     // 0 when not set (Mp3 Info Tag, MusicLength: "not set / unknown / larger than 4G").
     public uint MusicLength { get; private set; }
 
@@ -553,11 +559,12 @@ internal sealed class VbrHeader
             int rate => SourceRates[rate],
         }, Explain.SourceSampleRate));
 
-        // A sign bit and seven bits of 1.5 dB steps (Mp3 Info Tag, MP3 Gain: [10000001] = -1 = -1.5 dB).
+        // A sign bit and seven bits of steps of global_gain, each a factor of 2^(1/4) in amplitude:
+        // 20 log10(2) / 4 = 1.50515 dB (ISO/IEC 11172-3 2.4.3.4.7.1); the Mp3 Info Tag rounds it to 1.5 dB.
         int steps = b[p + 25] & 0x7F;
-        int tenths = steps * 15;
         bool negative = (b[p + 25] & 0x80) != 0 && steps != 0;
-        node.Add(Field("MP3 Gain", 25, 1, NodeValue.Decimal((negative ? -tenths : tenths) / 10.0, 1, "dB", showsSign: true), Explain.Mp3Gain, Topics.GlobalGain));
+        double decibels = steps * 1.5051499783;
+        node.Add(Field("MP3 Gain", 25, 1, NodeValue.Decimal(negative ? -decibels : decibels, 1, "dB", showsSign: true), Explain.Mp3Gain, Topics.GlobalGain));
 
         int presetSurround = UInt16At(p + 26);
         int surround = (presetSurround >> 11) & 7;

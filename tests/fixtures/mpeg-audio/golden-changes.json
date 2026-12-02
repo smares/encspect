@@ -1,24 +1,47 @@
 {
-  "goldens": [
-    "tests/fixtures/mpeg-audio/"
-  ],
-  "changed": [
-    {
-      "path": [
-        "MPEG Audio",
-        "Writer",
-        "Evidence"
-      ],
-      "fields": [
-        "value"
-      ]
-    },
-    {
-      "scope": "finding",
-      "code": "mpeg-audio.writer-claim-differs",
-      "fields": [
-        "message"
-      ]
-    }
-  ]
+ "goldens": [
+  "tests/fixtures/mpeg-audio/external-ffmpeg-bitexact.report.json",
+  "tests/fixtures/mpeg-audio/external-ffmpeg-cbr.report.json",
+  "tests/fixtures/mpeg-audio/external-ffmpeg-mono.report.json",
+  "tests/fixtures/mpeg-audio/external-ffmpeg-remux-blade.report.json",
+  "tests/fixtures/mpeg-audio/external-ffmpeg-remux-lame-mono.report.json",
+  "tests/fixtures/mpeg-audio/external-ffmpeg-remux.report.json",
+  "tests/fixtures/mpeg-audio/external-ffmpeg-shine.report.json",
+  "tests/fixtures/mpeg-audio/external-ffmpeg-vbr.report.json",
+  "tests/fixtures/mpeg-audio/external-lame-resample.report.json",
+  "tests/fixtures/mpeg-audio/external-lame390-preset-fm.report.json",
+  "tests/fixtures/mpeg-audio/external-lame390-preset-mw-us.report.json",
+  "tests/fixtures/mpeg-audio/external-lame391w-preset-mw-us.report.json",
+  "tests/fixtures/mpeg-audio/stats/gapless-exceeds-stream.report.json",
+  "tests/fixtures/mpeg-audio/vbr/lame-after-gap.report.json",
+  "tests/fixtures/mpeg-audio/vbr/lame-after-joined-frames.report.json",
+  "tests/fixtures/mpeg-audio/vbr/lame-before-joined-frames.report.json",
+  "tests/fixtures/mpeg-audio/vbr/lame-every-field.report.json",
+  "tests/fixtures/mpeg-audio/vbr/lame-ffmpeg-crc.report.json",
+  "tests/fixtures/mpeg-audio/vbr/lame-joined-other-version.report.json",
+  "tests/fixtures/mpeg-audio/vbr/lame-mid-stream-junk-after.report.json",
+  "tests/fixtures/mpeg-audio/vbr/lame-mid-stream.report.json",
+  "tests/fixtures/mpeg-audio/vbr/lame-mpeg2-mono.report.json",
+  "tests/fixtures/mpeg-audio/vbr/lame-mpeg25-stereo.report.json",
+  "tests/fixtures/mpeg-audio/vbr/lame-music-crc-mismatch.report.json",
+  "tests/fixtures/mpeg-audio/vbr/lame-music-length-long.report.json",
+  "tests/fixtures/mpeg-audio/vbr/lame-music-length-not-set.report.json",
+  "tests/fixtures/mpeg-audio/vbr/lame-music-length-short.report.json",
+  "tests/fixtures/mpeg-audio/vbr/lame-tag-crc-mismatch.report.json",
+  "tests/fixtures/mpeg-audio/vbr/lame-tag-lavf-alone.report.json",
+  "tests/fixtures/mpeg-audio/vbr/lame-tag-lavf-remux.report.json",
+  "tests/fixtures/mpeg-audio/vbr/lame-truncated-last-frame.report.json",
+  "tests/fixtures/mpeg-audio/vbr/lame-truncated-music.report.json",
+  "tests/fixtures/mpeg-audio/vbr/lame-tsse-differs.report.json",
+  "tests/fixtures/mpeg-audio/vbr/lame-vbr-mono.report.json",
+  "tests/fixtures/mpeg-audio/vbr/main-data-before-header-frame.report.json",
+  "tests/fixtures/mpeg-audio/vbr/main-data-in-header-frame-after-junk.report.json",
+  "tests/fixtures/mpeg-audio/vbr/main-data-in-header-frame.report.json"
+ ],
+ "added": [
+  {
+   "scope": "finding",
+   "code": "mpeg-audio.lame-settings-differ"
+  }
+ ]
 }

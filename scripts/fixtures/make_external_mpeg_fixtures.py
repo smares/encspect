@@ -1221,7 +1221,7 @@ def describe_tag(path, command, manifest):
     if tag is not None:
         tag["frame_offset"] = start
         manifest["vbr_header_fields"] = vbr_tags.report_fields(tag)
-        manifest["vbr_findings"] = [{"code": code, "contains": contains} for code, contains in vbr_tags.findings(tag, start)]
+        manifest["vbr_findings"] = [{"code": code, "contains": contains} for code, contains in vbr_tags.findings(tag, start, audio_header=data[start + length : start + length + 4])]
         # ffprobe lists the frames after the header; LAME 3.94 beta 1 counts the header too.
         packets = manifest.get("ffprobe_packets")
         if packets and tag["type"] != "VBRI":

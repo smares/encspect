@@ -1913,7 +1913,12 @@
   "LAME Tag/Tag CRC/Computed": "0x0F10",
   "LAME Tag/Music CRC/Computed": "0xD1D4"
  },
- "vbr_findings": [],
+ "vbr_findings": [
+  {
+   "code": "mpeg-audio.lame-settings-differ",
+   "contains": "the stereo mode mono, where the frames use joint stereo and a source sample rate of 32 kHz or lower, where the stream's sample rate is 44.1 kHz"
+  }
+ ],
  "vbr_header": {
   "type": "Xing",
   "offset": 36,

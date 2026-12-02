@@ -224,7 +224,12 @@
    "reservoir_fill_over_time": "230"
   }
  ],
- "findings": [],
+ "findings": [
+  {
+   "code": "mpeg-audio.lame-settings-differ",
+   "contains": "a source sample rate of 44.1 kHz, where the stream's sample rate is 11.025 kHz"
+  }
+ ],
  "detected_encoder": {
   "name": "LAME 3.100",
   "confidence": "High"
