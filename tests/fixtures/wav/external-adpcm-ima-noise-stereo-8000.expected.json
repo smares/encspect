@@ -1,0 +1,86 @@
+{
+ "length": 2142,
+ "container": {
+  "id": "RIFF",
+  "size": 2134,
+  "end": 2142
+ },
+ "chunks": [
+  {
+   "id": "fmt ",
+   "offset": 12,
+   "end": 40,
+   "size": 20,
+   "length": 20
+  },
+  {
+   "id": "fact",
+   "offset": 40,
+   "end": 52,
+   "size": 4,
+   "length": 4
+  },
+  {
+   "id": "LIST",
+   "offset": 52,
+   "end": 86,
+   "size": 26,
+   "length": 26,
+   "list_type": "INFO",
+   "children": [
+    {
+     "id": "ISFT",
+     "offset": 64,
+     "end": 86,
+     "size": 14,
+     "length": 14
+    }
+   ]
+  },
+  {
+   "id": "data",
+   "offset": 86,
+   "end": 2142,
+   "size": 2048,
+   "length": 2048
+  }
+ ],
+ "stream": {
+  "codec": "IMA ADPCM",
+  "sample_rate": 8000,
+  "channels": 2,
+  "bits": null,
+  "samples": 2000,
+  "duration": 0.25,
+  "layout": [
+   "front left",
+   "front right"
+  ],
+  "average_bitrate": 65.536,
+  "pcm": {
+   "samples": 2020,
+   "md5": "428887234a86a50fd292607fc6da6298",
+   "bits": 16,
+   "format": "integer"
+  }
+ },
+ "findings": [
+  {
+   "code": "wav.coding-not-analyzed"
+  }
+ ],
+ "tool": "ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04)",
+ "arguments": [
+  "-c:a",
+  "adpcm_ima_wav",
+  "-block_size",
+  "512"
+ ],
+ "input": {
+  "kind": "noise",
+  "rate": 8000,
+  "channels": 2,
+  "seconds": 0.25,
+  "format": "s16le"
+ }
+}

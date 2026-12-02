@@ -1,0 +1,64 @@
+{
+ "length": 3030,
+ "container": {
+  "id": "FORM",
+  "form": "AIFC",
+  "size": 3022,
+  "end": 3030
+ },
+ "chunks": [
+  {
+   "id": "FVER",
+   "offset": 12,
+   "end": 24,
+   "size": 4,
+   "length": 4
+  },
+  {
+   "id": "COMM",
+   "offset": 24,
+   "end": 56,
+   "size": 24,
+   "length": 24
+  },
+  {
+   "id": "SSND",
+   "offset": 56,
+   "end": 3030,
+   "size": 2966,
+   "length": 2966
+  }
+ ],
+ "stream": {
+  "codec": "IMA ADPCM",
+  "sample_rate": 22050,
+  "channels": 1,
+  "bits": null,
+  "samples": 5568,
+  "duration": 0.2525170068027211,
+  "layout": [
+   "front center"
+  ],
+  "average_bitrate": 93.7125,
+  "type": "ima4",
+  "pcm": {
+   "samples": 5568,
+   "md5": "591e204d51f4d08caaf9b6defa5dc023",
+   "bits": 16,
+   "format": "integer"
+  }
+ },
+ "findings": [],
+ "tool": "ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04)",
+ "arguments": [
+  "-c:a",
+  "adpcm_ima_qt"
+ ],
+ "input": {
+  "kind": "noise",
+  "rate": 22050,
+  "channels": 1,
+  "seconds": 0.25,
+  "format": "s16le"
+ }
+}

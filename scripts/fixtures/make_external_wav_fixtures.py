@@ -70,6 +70,12 @@ FIXTURES = {
     "adpcm-ms": (("sine", 44100, 2, SHORT, "s16le"), ["-c:a", "adpcm_ms"], None, ["wav.coding-not-analyzed"], "Microsoft ADPCM"),
     "adpcm-ima": (("sine", 44100, 2, SHORT, "s16le"), ["-c:a", "adpcm_ima_wav"], None, ["wav.coding-not-analyzed"], "IMA ADPCM"),
     "gsm-ms": (("sine", 8000, 1, SHORT, "s16le"), ["-c:a", "libgsm_ms"], None, ["wav.coding-not-analyzed"], "GSM 6.10"),
+    # Noise, which drives the step and the delta over their whole range (the sine above stays in a few), mono and stereo, in blocks of other sizes than the muxer's default for the sine.
+    "adpcm-ms-noise-mono-11025": (("noise", 11025, 1, SHORT, "s16le"), ["-c:a", "adpcm_ms"], None, ["wav.coding-not-analyzed"], "Microsoft ADPCM"),
+    "adpcm-ms-noise-stereo-8000": (("noise", 8000, 2, SHORT, "s16le"), ["-c:a", "adpcm_ms", "-block_size", "512"], None, ["wav.coding-not-analyzed"], "Microsoft ADPCM"),
+    "adpcm-ima-noise-mono-22050": (("noise", 22050, 1, SHORT, "s16le"), ["-c:a", "adpcm_ima_wav"], None, ["wav.coding-not-analyzed"], "IMA ADPCM"),
+    "adpcm-ima-noise-stereo-8000": (("noise", 8000, 2, SHORT, "s16le"), ["-c:a", "adpcm_ima_wav", "-block_size", "512"], None, ["wav.coding-not-analyzed"], "IMA ADPCM"),
+    "gsm-ms-noise-8000": (("noise", 8000, 1, SHORT, "s16le"), ["-c:a", "libgsm_ms"], None, ["wav.coding-not-analyzed"], "GSM 6.10"),
 }
 
 # Wave64 files from FFmpeg's w64 muxer (.w64), written the same way.

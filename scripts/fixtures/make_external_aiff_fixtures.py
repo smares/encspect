@@ -50,6 +50,8 @@ FIXTURES = {
     "alaw-mono-8000": (("sine", 8000, 1, SHORT, "s16le"), ["-c:a", "pcm_alaw"], "aifc", None, []),
     "ulaw-mono-8000": (("sine", 8000, 1, SHORT, "s16le"), ["-c:a", "pcm_mulaw"], "aifc", None, []),
     "ima4-stereo-44100": (("sine", 44100, 2, SHORT, "s16le"), ["-c:a", "adpcm_ima_qt"], "aifc", None, []),
+    "ima4-noise-mono-22050": (("noise", 22050, 1, SHORT, "s16le"), ["-c:a", "adpcm_ima_qt"], "aifc", None, []),
+    "ima4-noise-stereo-8000": (("noise", 8000, 2, SHORT, "s16le"), ["-c:a", "adpcm_ima_qt"], "aifc", None, []),
     "pcm-s16-stereo-text": (("sine", 44100, 2, SHORT, "s16le"), ["-c:a", "pcm_s16be", *TAGS], "aiff", None, []),
     "pcm-s16-stereo-id3-v4": (("sine", 44100, 2, SHORT, "s16le"), ["-c:a", "pcm_s16be", *ID3], "aiff", None, []),
     "pcm-s16-stereo-id3-v3": (("sine", 44100, 2, SHORT, "s16le"), ["-c:a", "pcm_s16be", *ID3, "-id3v2_version", "3"], "aiff", None, []),

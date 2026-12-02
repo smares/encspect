@@ -176,7 +176,7 @@ class Gsm:
                     exponent -= 1
                 mantissa -= 8
             shift = sub(6, exponent)
-            rounding = 0 if shift - 1 >= 16 else 1 << (shift - 1)
+            rounding = 0 if shift - 1 >= 16 or shift - 1 < 0 else 1 << (shift - 1)
             erp = [0] * 40
             for i, code in enumerate(pulses):
                 value = mult_r(FAC[mantissa], ((code << 1) - 7) << 12)
