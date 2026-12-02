@@ -1,4 +1,5 @@
 {
+ "description": "Microsoft ADPCM, mono, four blocks of 256 bytes of seeded random codes, the data cut 101 bytes short of the last block. It tests that a cut last block decodes as far as it goes (its header and the whole bytes of codes).",
  "length": 1014,
  "container": {
   "id": "RIFF",

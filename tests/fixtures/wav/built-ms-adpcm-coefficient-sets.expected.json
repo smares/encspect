@@ -1,4 +1,5 @@
 {
+ "description": "Microsoft ADPCM, stereo, whose format chunk lists nine pairs of coefficients, the last two the extremes of 16 bits (32767, -32768 and -32768, 32767), and two blocks of seeded random codes. It tests that the decoder uses the file's pairs, not the standard seven, and clamps its prediction.",
  "length": 610,
  "container": {
   "id": "RIFF",

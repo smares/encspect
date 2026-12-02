@@ -1,4 +1,5 @@
 {
+ "description": "AIFF-C ima4, mono at 22,050 Hz, written by FFmpeg 6.1.1's adpcm_ima_qt encoder from noise. FFmpeg 6.1.1 encodes a deterministic noise signal, which drives the quantizer's step or delta over its whole range where the sine fixtures stay in a few values. It tests the decoder against the model that starts every packet from its header; FFmpeg's decoder keeps the running predictor between packets and differs by at most 127 least significant bits at each packet's start.",
  "length": 3030,
  "container": {
   "id": "FORM",

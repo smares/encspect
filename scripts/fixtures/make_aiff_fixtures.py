@@ -14,6 +14,7 @@ import json
 import pathlib
 import struct
 
+import adpcm_descriptions
 import aiff_model as m
 from aiff_model import chunk, comm, form, pcm, pstring, ssnd
 
@@ -244,6 +245,7 @@ def main():
         if not stream:
             manifest["stream"] = None
         manifest["findings"] = [{"code": code, **({"count": count} if count != 1 else {})} for code, count in findings]
+        manifest = adpcm_descriptions.apply("aiff", name, manifest)
         (OUT / f"{name}.expected.json").write_text(json.dumps(manifest, indent=1) + "\n", encoding="utf-8")
     print(f"{len(FIXTURES)} fixtures written")
 

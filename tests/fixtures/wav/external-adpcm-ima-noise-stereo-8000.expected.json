@@ -1,4 +1,5 @@
 {
+ "description": "IMA ADPCM in WAVE, stereo at 8,000 Hz, written by FFmpeg 6.1.1's adpcm_ima_wav encoder with blocks of 512 bytes from noise. FFmpeg 6.1.1 encodes a deterministic noise signal, which drives the quantizer's step or delta over its whole range where the sine fixtures stay in a few values. It tests the decoder's samples against SoX's decoder, equal.",
  "length": 2142,
  "container": {
   "id": "RIFF",

@@ -1,4 +1,5 @@
 {
+ "description": "IMA ADPCM in WAVE, mono, two blocks whose headers state step indexes of 89 to 255, which the format does not allow. It tests that the decoder takes them as 88 (the last entry of the step table), as the model does.",
  "length": 316,
  "container": {
   "id": "RIFF",

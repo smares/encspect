@@ -1,4 +1,5 @@
 {
+ "description": "GSM 6.10 in WAVE, three blocks of seeded random bits cut 20 bytes short of the last block, which holds one whole frame. It tests that the whole frame of a cut block is decoded (FFmpeg drops the block) and that no sample is written past it.",
  "length": 236,
  "container": {
   "id": "RIFF",

@@ -14,6 +14,7 @@ import json
 import pathlib
 import struct
 
+import adpcm_descriptions
 import wav_model as m
 from wav_model import chunk, extensible, fmt_body, pcm, riff
 
@@ -535,6 +536,7 @@ def main():
         declared = {code for code, _ in findings}
         modeled = set(manifest.get("iec61937", {}).get("findings", {}))
         assert modeled <= declared, f"{name}: the model finds {sorted(modeled - declared)}, the fixture declares none of them"
+        manifest = adpcm_descriptions.apply("wav", name, manifest)
         (OUT / f"{name}.expected.json").write_text(json.dumps(manifest, indent=1) + "\n", encoding="utf-8")
     print(f"{len(FIXTURES)} fixtures written")
 

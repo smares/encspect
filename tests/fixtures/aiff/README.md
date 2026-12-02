@@ -6,13 +6,13 @@ WAV, Wave64 and AIFF.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_wav_fixtures.py`, `make_aiff_fixtures.py`, `make_external_wav_fixtures.py`, `make_external_aiff_fixtures.py`, `import_lossywav_fixtures.py`.
 
-- Fixtures: 122.
-- With a manifest: 122, of which without a description: 122.
+- Fixtures: 129.
+- With a manifest: 129, of which without a description: 122.
 - Without a manifest: 0.
 
 Back to the [index of the folders](../README.md).
 
-## Hand-built (101)
+## Hand-built (106)
 
 - [`built-12-bit.aiff`](built-12-bit.aiff): AIFF; hand-built.
   - No description yet.
@@ -47,9 +47,24 @@ Back to the [index of the folders](../README.md).
 - [`built-aifc-gsm.aifc`](built-aifc-gsm.aifc): AIFF-C; hand-built.
   - No description yet.
   - Alongside: [manifest](built-aifc-gsm.expected.json), [report](built-aifc-gsm.report.json).
+- [`built-aifc-gsm-bad-magic.aifc`](built-aifc-gsm-bad-magic.aifc): AIFF-C; hand-built.
+  - AIFF-C GSM, mono, five frames of which the third lacks the magic nibble 0xD, and 20 bytes of a sixth. It tests that the frame without the magic is silence that leaves the filters' state as it was (libgsm refuses it) and that the partial frame is not decoded.
+  - Alongside: [manifest](built-aifc-gsm-bad-magic.expected.json), [report](built-aifc-gsm-bad-magic.report.json), [decode golden](built-aifc-gsm-bad-magic.decode.json).
+- [`built-aifc-gsm-random-mono.aifc`](built-aifc-gsm-random-mono.aifc): AIFF-C; hand-built.
+  - AIFF-C GSM, mono, six frames of 33 bytes of seeded random bits behind the magic nibble. It tests the decoder against libgsm 1.0.19 (FFmpeg's libgsm decoder on the frames as a raw .gsm file) and the model.
+  - Alongside: [manifest](built-aifc-gsm-random-mono.expected.json), [report](built-aifc-gsm-random-mono.report.json), [decode golden](built-aifc-gsm-random-mono.decode.json).
 - [`built-aifc-ima4.aifc`](built-aifc-ima4.aifc): AIFF-C; hand-built.
   - No description yet.
-  - Alongside: [manifest](built-aifc-ima4.expected.json), [report](built-aifc-ima4.report.json).
+  - Alongside: [manifest](built-aifc-ima4.expected.json), [report](built-aifc-ima4.report.json), [decode golden](built-aifc-ima4.decode.json).
+- [`built-aifc-ima4-random-mono.aifc`](built-aifc-ima4-random-mono.aifc): AIFF-C; hand-built.
+  - AIFF-C ima4, mono, three packets of 34 bytes of seeded random codes behind headers of 9-bit predictors and step indexes (some past 88). It tests the decoder's samples against adpcm_model.py.
+  - Alongside: [manifest](built-aifc-ima4-random-mono.expected.json), [report](built-aifc-ima4-random-mono.report.json), [decode golden](built-aifc-ima4-random-mono.decode.json).
+- [`built-aifc-ima4-random-stereo.aifc`](built-aifc-ima4-random-stereo.aifc): AIFF-C; hand-built.
+  - AIFF-C ima4, stereo at 44,100 Hz, four packets a channel of seeded random codes. It tests the order of the packets of the channels (one after another for each 64 samples).
+  - Alongside: [manifest](built-aifc-ima4-random-stereo.expected.json), [report](built-aifc-ima4-random-stereo.report.json), [decode golden](built-aifc-ima4-random-stereo.decode.json).
+- [`built-aifc-ima4-random-three-channels-cut-packet.aifc`](built-aifc-ima4-random-three-channels-cut-packet.aifc): AIFF-C; hand-built.
+  - AIFF-C ima4 with three channels, two packets a channel, the sound data cut 50 bytes short. It tests that only whole packets are decoded.
+  - Alongside: [manifest](built-aifc-ima4-random-three-channels-cut-packet.expected.json), [report](built-aifc-ima4-random-three-channels-cut-packet.report.json), [decode golden](built-aifc-ima4-random-three-channels-cut-packet.decode.json).
 - [`built-aifc-in24.aifc`](built-aifc-in24.aifc): AIFF-C; hand-built.
   - No description yet.
   - Alongside: [manifest](built-aifc-in24.expected.json), [report](built-aifc-in24.report.json), [decode golden](built-aifc-in24.decode.json).
@@ -318,7 +333,7 @@ Back to the [index of the folders](../README.md).
   - No description yet.
   - Alongside: [manifest](built-zero-channels.expected.json), [report](built-zero-channels.report.json).
 
-## Written by an encoder (21)
+## Written by an encoder (23)
 
 - [`external-alaw-mono-8000.aifc`](external-alaw-mono-8000.aifc): AIFF-C; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
@@ -329,9 +344,15 @@ Back to the [index of the folders](../README.md).
 - [`external-fl64-mono-48000.aifc`](external-fl64-mono-48000.aifc): AIFF-C; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-fl64-mono-48000.expected.json), [report](external-fl64-mono-48000.report.json), [decode golden](external-fl64-mono-48000.decode.json).
+- [`external-ima4-noise-mono-22050.aifc`](external-ima4-noise-mono-22050.aifc): AIFF-C; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
+  - AIFF-C ima4, mono at 22,050 Hz, written by FFmpeg 6.1.1's adpcm_ima_qt encoder from noise. FFmpeg 6.1.1 encodes a deterministic noise signal, which drives the quantizer's step or delta over its whole range where the sine fixtures stay in a few values. It tests the decoder against the model that starts every packet from its header; FFmpeg's decoder keeps the running predictor between packets and differs by at most 127 least significant bits at each packet's start.
+  - Alongside: [manifest](external-ima4-noise-mono-22050.expected.json), [report](external-ima4-noise-mono-22050.report.json), [decode golden](external-ima4-noise-mono-22050.decode.json).
+- [`external-ima4-noise-stereo-8000.aifc`](external-ima4-noise-stereo-8000.aifc): AIFF-C; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
+  - AIFF-C ima4, stereo at 8,000 Hz, written by FFmpeg 6.1.1's adpcm_ima_qt encoder from noise. FFmpeg 6.1.1 encodes a deterministic noise signal, which drives the quantizer's step or delta over its whole range where the sine fixtures stay in a few values. It tests the decoder against the model that starts every packet from its header; FFmpeg's decoder keeps the running predictor between packets and differs by at most 127 least significant bits at each packet's start.
+  - Alongside: [manifest](external-ima4-noise-stereo-8000.expected.json), [report](external-ima4-noise-stereo-8000.report.json), [decode golden](external-ima4-noise-stereo-8000.decode.json).
 - [`external-ima4-stereo-44100.aifc`](external-ima4-stereo-44100.aifc): AIFF-C; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
-  - Alongside: [manifest](external-ima4-stereo-44100.expected.json), [report](external-ima4-stereo-44100.report.json).
+  - Alongside: [manifest](external-ima4-stereo-44100.expected.json), [report](external-ima4-stereo-44100.report.json), [decode golden](external-ima4-stereo-44100.decode.json).
 - [`external-pcm-s16-3ch-48000.aiff`](external-pcm-s16-3ch-48000.aiff): AIFF; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-pcm-s16-3ch-48000.expected.json), [report](external-pcm-s16-3ch-48000.report.json), [decode golden](external-pcm-s16-3ch-48000.decode.json).

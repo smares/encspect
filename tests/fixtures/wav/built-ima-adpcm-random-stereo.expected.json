@@ -1,4 +1,5 @@
 {
+ "description": "IMA ADPCM in WAVE, stereo, four blocks of 512 bytes of seeded random codes behind headers with step indexes of 0, 40 and 88 and predictors of the 16-bit extremes. It tests the step table and the clamps against adpcm_model.py and SoX's decoder.",
  "length": 2108,
  "container": {
   "id": "RIFF",

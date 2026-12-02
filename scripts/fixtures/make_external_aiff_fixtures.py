@@ -19,6 +19,7 @@ import subprocess
 import sys
 import tempfile
 
+import adpcm_descriptions
 import aiff_model as m
 import make_external_wav_fixtures as w
 
@@ -81,6 +82,7 @@ def encode(name, spec, arguments, extension, layout, work):
 def write_manifest(path, spec, arguments, layout, findings, tool):
     manifest = m.manifest(path.read_bytes())
     manifest["findings"] = [{"code": code} for code in findings]
+    manifest = adpcm_descriptions.apply("aiff", path.stem, manifest)
     manifest["tool"] = tool
     manifest["arguments"] = arguments
     manifest["input"] = {"kind": spec[0], "rate": spec[1], "channels": spec[2], "seconds": spec[3], "format": spec[4], **({"layout": layout} if layout else {})}

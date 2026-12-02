@@ -1,4 +1,5 @@
 {
+ "description": "Microsoft ADPCM, stereo, four blocks of 512 bytes: seeded random codes behind headers that reach every predictor index, the extreme deltas and the extreme samples. It tests the decoder's saturating arithmetic against adpcm_model.py; no encoder writes such headers.",
  "length": 2138,
  "container": {
   "id": "RIFF",

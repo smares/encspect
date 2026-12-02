@@ -23,6 +23,7 @@ import subprocess
 import sys
 import tempfile
 
+import adpcm_descriptions
 import wav_model as m
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -182,6 +183,7 @@ def write_manifest(path, spec, arguments, findings, codec, layout=None, carried=
     data = path.read_bytes()
     manifest = m.manifest(data, codec, 0, carried)
     manifest["findings"] = [{"code": code} for code in findings]
+    manifest = adpcm_descriptions.apply("wav", path.stem, manifest)
     manifest["tool"] = f"{tool_version()} (ffmpeg package of Ubuntu 24.04)"
     manifest["arguments"] = arguments
     manifest["input"] = {"kind": spec[0], "rate": spec[1], "channels": spec[2], "seconds": spec[3], "format": spec[4], **({"layout": layout} if layout else {})}
@@ -231,6 +233,7 @@ def write_manifest_keep_tool(path, spec, arguments, findings, codec, layout, car
     data = path.read_bytes()
     manifest = m.manifest(data, codec, 0, carried)
     manifest["findings"] = [{"code": code} for code in findings]
+    manifest = adpcm_descriptions.apply("wav", path.stem, manifest)
     manifest["tool"] = tool
     manifest["arguments"] = arguments
     manifest["input"] = {"kind": spec[0], "rate": spec[1], "channels": spec[2], "seconds": spec[3], "format": spec[4], **({"layout": layout} if layout else {})}

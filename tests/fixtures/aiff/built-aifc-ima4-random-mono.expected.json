@@ -1,4 +1,5 @@
 {
+ "description": "AIFF-C ima4, mono, three packets of 34 bytes of seeded random codes behind headers of 9-bit predictors and step indexes (some past 88). It tests the decoder's samples against adpcm_model.py.",
  "length": 180,
  "container": {
   "id": "FORM",

@@ -1,4 +1,5 @@
 {
+ "description": "IMA ADPCM in WAVE, mono, three blocks of 256 bytes of seeded random codes, the data cut 70 bytes short of the last block. It tests that a cut last block decodes its header and its whole groups of codes.",
  "length": 758,
  "container": {
   "id": "RIFF",
