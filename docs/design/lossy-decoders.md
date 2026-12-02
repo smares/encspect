@@ -1019,7 +1019,7 @@ What the second pull request of plan 0.5 item 4 ([usac.md](usac.md#as-built-the-
 - **Determinism:** single precision, `InverseMdct` for the transforms (1,536 and 192 samples take its odd-factor path), tables by `DetMath`, no fused multiply-add, one `float` sum in the order of the lines; the PCM hashes of the 12 and 37 fixtures are pinned in their `.decode.json` goldens, and the assembly is scanned by `MeasurementDeterminismTests` like the other lossy decoders.
 - **Cost:** the weights of [usac.md](usac.md#cost-and-memory) (output 22, transform 22 or 16, overlap 2, inverse quantization 2, stereo 1, noise 3, complex prediction 16, TNS order) hold in `DecoderWorkTests` (ratios 0.7 to 1.0, 1.5 at 768 lines).
 - **Per-byte allowance:** 32,768 as AAC's; decided by the lead on 2026-12-01 (real files at most 1,258 units a byte, silence in the smallest units about 16,000, analytic); the figures are in [usac.md](usac.md#as-built-the-fd-decoder-pull-request-2).
-- **Agreement:** 80 conformance streams equal ISO/IEC 23003-3's reference waveforms within the float bound (worst RMS 3.1 x 10^-7, largest 1.1 x 10^-5 of full scale), and the encoder-written files equal libxaac's output within 1.3 LSB of 16 bits (7 for exhale's); `crosscheck_usac_pcm.py`.
+- **Agreement:** 80 conformance streams equal ISO/IEC 23003-3's reference waveforms within the float bound (worst RMS 3.1 x 10^-7, largest 1.1 x 10^-5 of full scale, `Fd_2_c0_WinSfbCp`: the largest per-channel difference from the 24-bit reference), and the encoder-written files equal libxaac's output within 1.3 LSB of 16 bits (7 for exhale's); `crosscheck_usac_pcm.py`.
 
 ## Unverified claims and estimates
 
