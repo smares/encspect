@@ -157,11 +157,12 @@ DIFFERENCES = {
 # equal and the samples too (bit for bit for Lossless, within the bounds above for the others). DAMAGED_EXPLAINED lists the files that differ, each as (kind, index, count, reason): "analyzer"
 # and "microsoft" name who writes `count` samples at `index` (of the samples end to end) that the other does not; "values" says that exactly `count` samples differ. The samples are left out, or
 # counted, before the comparison, and an entry that no longer differs in the way it lists fails the run (the stale-entry rule).
-DAMAGED = re.compile(r"^derived-windows-wma(92|10pro|92lossless)-.*-(object-cut|object-lost|object-short|damaged|sequence-changed)\.asf$")
+DAMAGED = re.compile(r"^derived-windows-wma(92|10pro|92lossless)-.*-(object-cut|object-lost|object-short|damaged|sequence-changed|two-damages)\.asf$")
 DAMAGED_EXPLAINED = {
     "derived-windows-wma92-stereo-44k-128-damaged.asf": ("microsoft", 60160, 2176, "Microsoft's decoder decodes the frame that goes on in the damaged object, whose last 86 bits are overwritten; the analyzer takes a coefficient run past the end of the block as an invalid frame"),
     "derived-windows-wma92-stereo-44k-128-object-lost.asf": ("analyzer", 25472, 896, "after the third media object is missing (or short) Microsoft's decoder withholds the first 896 samples the analyzer writes of the frames after it (after the seventh it does not, nor after an invalid frame)"),
     "derived-windows-wma10pro-stereo-44k-128-sequence-changed.asf": ("analyzer", 95936, 960, "after the second gap Microsoft's decoder resumes at 103,360 of the undamaged decode and the analyzer at 102,400: its 960 extra samples equal the undamaged decode"),
+    "derived-windows-wma92lossless-stereo-44k-16-two-damages.asf": ("microsoft", 55296, 2048, "as -header-damaged, after an earlier loss (the changed sequence number): Microsoft's decoder writes the garbage frame of the damaged crossing frame, which the analyzer loses; everything else, the restart at the seekable packet included, is equal"),
     "derived-windows-wma92lossless-stereo-44k-16-header-damaged.asf": ("microsoft", 10240, 2048, "Microsoft's decoder writes the frame that goes on in the overwritten bytes as a garbage frame, and the analyzer loses it; the frames from the next packet with a seekable bit equal the undamaged decode in both"),
     "derived-windows-wma92lossless-stereo-44k-16-frame-damaged.asf": ("values", 0, 45, "45 samples of a frame decoded from overwritten bytes differ, whose values lie far outside the sample size: the decoders limit them at other stages"),
 }

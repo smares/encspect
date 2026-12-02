@@ -197,7 +197,7 @@ def probes():
 
 def provenance(name, source, description, data, source_provenance):
     return {
-        "description": description + " Not an encoder's output (decoded by Windows in run " + ("46788211560" if "wmavoice" in name or name.endswith("lossless-stereo-44k-16-header-damaged") else "46756034959") + " of windows-wma-decode.yml).",
+        "description": description + " Not an encoder's output (decoded by Windows in run " + ("46811465897" if name.endswith("two-damages") else "46788211560" if "wmavoice" in name or name.endswith("lossless-stereo-44k-16-header-damaged") else "46756034959") + " of windows-wma-decode.yml).",
         "bytes": len(data),
         "sha256": hashlib.sha256(data).hexdigest(),
         "reproducible": True,
