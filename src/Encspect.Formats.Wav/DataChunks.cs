@@ -227,21 +227,23 @@ internal static class DataChunks
     // The blocks whose headers state a field the format does not allow (BlockFigures.InvalidBlocks): the decoders take the last pair of coefficients and the last step.
     private static void ReportInvalidFields(State s, WaveFormat format, DataChunk data, BlockFigures figures)
     {
+        if (figures.InvalidBlocks == 0)
+        {
+            return;
+        }
+
         long first = figures.FirstInvalidOffset;
         int sets = format.Block?.Pairs.Count ?? 0;
-        string code = format.Tag == FormatTags.MicrosoftAdpcm ? "wav.adpcm-predictor-invalid" : "wav.ima-step-index-invalid";
-        for (long i = 0; i < figures.InvalidBlocks; i++)
+        int blocks = (int)Math.Min(figures.InvalidBlocks, int.MaxValue);
+        if (format.Tag == FormatTags.MicrosoftAdpcm)
         {
-            if (format.Tag == FormatTags.MicrosoftAdpcm)
-            {
-                s.Findings.Add(Severity.Warning, code, data.Node, count =>
-                    $"{Counts.Of(count, "block", "blocks")} of Microsoft ADPCM name a predictor past the list of {Counts.Of(sets, "pair", "pairs")} of coefficients in the fmt chunk, the first at 0x{first:X}; the decoder takes the last pair.");
-            }
-            else
-            {
-                s.Findings.Add(Severity.Warning, code, data.Node, count =>
-                    $"{Counts.Of(count, "block", "blocks")} of IMA ADPCM state a step index past 88, the last of the step table, the first at 0x{first:X}; the decoder takes 88.");
-            }
+            s.Findings.Add(Severity.Warning, "wav.adpcm-predictor-invalid", data.Node, blocks, count =>
+                $"{Counts.Of(count, "block", "blocks")} of Microsoft ADPCM name a predictor past the list of {Counts.Of(sets, "pair", "pairs")} of coefficients in the fmt chunk, the first at 0x{first:X}; the decoder takes the last pair.");
+        }
+        else
+        {
+            s.Findings.Add(Severity.Warning, "wav.ima-step-index-invalid", data.Node, blocks, count =>
+                $"{Counts.Of(count, "block", "blocks")} of IMA ADPCM state a step index past 88, the last of the step table, the first at 0x{first:X}; the decoder takes 88.");
         }
     }
 

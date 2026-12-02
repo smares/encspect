@@ -226,10 +226,10 @@ internal static class Summary
             figures.AddTo(statistics, Cover);
             categorySeries = figures.Build();
             pitch = figures.BuildPitch();
-            for (long i = 0; i < figures.InvalidBlocks; i++)
+            if (figures.InvalidBlocks > 0)
             {
                 long first = figures.FirstInvalidOffset;
-                s.Findings.Add(Severity.Warning, "aiff.ima4-step-index-invalid", s.Sound!.Node, count =>
+                s.Findings.Add(Severity.Warning, "aiff.ima4-step-index-invalid", s.Sound!.Node, (int)Math.Min(figures.InvalidBlocks, int.MaxValue), count =>
                     $"{Counts.Of(count, "block", "blocks")} of ima4 hold a packet whose header states a step index past 88, the last of the step table, the first at 0x{first:X}; the decoder takes 88.");
             }
         }

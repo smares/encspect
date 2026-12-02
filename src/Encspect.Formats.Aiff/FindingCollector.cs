@@ -37,6 +37,21 @@ internal sealed class FindingCollector
         _order.Add(key);
     }
 
+    // A case that was counted elsewhere (a walk over many units): count of them at once, pointing at node.
+    public void Add(Severity severity, string code, Node node, int count, Func<int, string> message, string problem = "")
+    {
+        Func<Node> target = Redirect ?? (() => node);
+        (string, string) key = (code, problem);
+        if (_aggregated.TryGetValue(key, out var existing))
+        {
+            _aggregated[key] = existing with { Count = existing.Count + count };
+            return;
+        }
+
+        _aggregated[key] = (severity, target, count, message);
+        _order.Add(key);
+    }
+
     public void AddNow(Severity severity, string code, string message, Node node) => _immediate.Add(new Finding(severity, code, message, node));
 
     public void Flush(AnalysisContext context)
