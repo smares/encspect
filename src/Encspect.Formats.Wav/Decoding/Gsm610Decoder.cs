@@ -142,6 +142,11 @@ public sealed class Gsm610Decoder : IDecoder
                 for (int p = 0; p < bytes.Length; p += 65)
                 {
                     int available = Math.Min(65, bytes.Length - p);
+                    if (available < 33)
+                    {
+                        break;
+                    }
+
                     ReadOnlySpan<byte> block = bytes.Slice(p, available);
                     Unpack(block, 0, true, parameters);
                     Synthesize(parameters, written);
