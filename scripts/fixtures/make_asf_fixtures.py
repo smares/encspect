@@ -613,6 +613,9 @@ damaged_fixture("derived-windows-wma92lossless-stereo-44k-16-object-lost",
 damaged_fixture("derived-windows-wma92lossless-stereo-44k-16-object-short",
                 [finding("asf.object-incomplete", "handed to the codec's parser"), finding("wma.packet-short", "fewer bytes than the block alignment"), finding("wma.frame-invalid", "needs more bits than it has")],
                 "a media object arrives short.")
+damaged_fixture("derived-windows-wma92lossless-stereo-44k-16-header-damaged",
+                [finding("wma.frame-invalid", "needs more bits than it has")],
+                "bytes of a media object are overwritten on purpose.")
 damaged_fixture("derived-windows-wma92lossless-stereo-44k-16-frame-damaged",
                 [finding("wma.frame-invalid", "tile header lays out subframes")],
                 "bytes of a media object are overwritten on purpose.")

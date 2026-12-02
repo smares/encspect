@@ -6,8 +6,8 @@ ASF and WMA.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_asf_fixtures.py`, `make_voice_fixtures.py`, `make_external_asf_fixtures.py`, `import_windows_wma_fixtures.py`.
 
-- Fixtures: 207.
-- With a manifest: 207, of which without a description: 0.
+- Fixtures: 208.
+- With a manifest: 208, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`sample-kit`](sample-kit/README.md).
@@ -197,7 +197,7 @@ Back to the [index of the folders](../README.md).
   - Encoded by the Windows Media Format SDK writer (wmvcore.dll) as Windows Media Audio Voice 9, CBR, "8 kbps, 8 kHz, mono".
   - Alongside: [manifest](external-windows-wmavoice-cbr-mono-8k-8-speech.expected.json), [report](external-windows-wmavoice-cbr-mono-8k-8-speech.report.json), [decode golden](external-windows-wmavoice-cbr-mono-8k-8-speech.decode.json), [provenance](external-windows-wmavoice-cbr-mono-8k-8-speech.provenance.json).
 
-## Derived from other files (19)
+## Derived from other files (20)
 
 - [`derived-ffmpeg-wmav2-noise-control.asf`](derived-ffmpeg-wmav2-noise-control.asf): ASF; derived from `external-ffmpeg-wmav2-stereo-44k-32k.wma` by `scripts/fixtures/make_wma_noise_fixtures.py`. Not an encoder's output: the source file with superframes 12 to 31 replaced by hand-built frames.
   - The same file with the same frames and no band flagged: the coefficient's line is 829. Not an encoder's output.
@@ -247,6 +247,9 @@ Back to the [index of the folders](../README.md).
 - [`derived-windows-wma92lossless-stereo-44k-16-frame-damaged.asf`](derived-windows-wma92lossless-stereo-44k-16-frame-damaged.asf): ASF; derived from `external-windows-wma92lossless-stereo-44k-16.wma` by `scripts/fixtures/windows/make_wma_damaged_variants.py`. Not an encoder's output: the source's bytes with a cut or damage added.
   - external-windows-wma92lossless-stereo-44k-16.wma with 300 bytes of its third media object overwritten with 0xFF from byte 1,000 on: a frame that decodes to values past the sample size.
   - Alongside: [manifest](derived-windows-wma92lossless-stereo-44k-16-frame-damaged.expected.json), [report](derived-windows-wma92lossless-stereo-44k-16-frame-damaged.report.json), [decode golden](derived-windows-wma92lossless-stereo-44k-16-frame-damaged.decode.json), [provenance](derived-windows-wma92lossless-stereo-44k-16-frame-damaged.provenance.json).
+- [`derived-windows-wma92lossless-stereo-44k-16-header-damaged.asf`](derived-windows-wma92lossless-stereo-44k-16-header-damaged.asf): ASF; derived from `external-windows-wma92lossless-stereo-44k-16.wma` by `scripts/fixtures/windows/make_wma_damaged_variants.py`. Not an encoder's output: the source's bytes with a cut or damage added.
+  - external-windows-wma92lossless-stereo-44k-16.wma with 4 bytes of its third media object overwritten with 0xFF from byte 20 on: the frame that goes on from the object before.
+  - Alongside: [manifest](derived-windows-wma92lossless-stereo-44k-16-header-damaged.expected.json), [report](derived-windows-wma92lossless-stereo-44k-16-header-damaged.report.json), [decode golden](derived-windows-wma92lossless-stereo-44k-16-header-damaged.decode.json), [provenance](derived-windows-wma92lossless-stereo-44k-16-header-damaged.provenance.json).
 - [`derived-windows-wma92lossless-stereo-44k-16-object-cut.asf`](derived-windows-wma92lossless-stereo-44k-16-object-cut.asf): ASF; derived from `external-windows-wma92lossless-stereo-44k-16.wma` by `scripts/fixtures/windows/make_wma_damaged_variants.py`. Not an encoder's output: the source's bytes with a cut or damage added.
   - external-windows-wma92lossless-stereo-44k-16.wma cut 6,000 bytes into its last media object: the container hands the cut object over, flagged cut.
   - Alongside: [manifest](derived-windows-wma92lossless-stereo-44k-16-object-cut.expected.json), [report](derived-windows-wma92lossless-stereo-44k-16-object-cut.report.json), [decode golden](derived-windows-wma92lossless-stereo-44k-16-object-cut.decode.json), [provenance](derived-windows-wma92lossless-stereo-44k-16-object-cut.provenance.json).

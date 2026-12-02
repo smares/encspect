@@ -162,6 +162,7 @@ DAMAGED_EXPLAINED = {
     "derived-windows-wma92-stereo-44k-128-damaged.asf": ("microsoft", 60160, 2176, "Microsoft's decoder decodes the frame that goes on in the damaged object, whose last 86 bits are overwritten; the analyzer takes a coefficient run past the end of the block as an invalid frame"),
     "derived-windows-wma92-stereo-44k-128-object-lost.asf": ("analyzer", 25472, 896, "after the third media object is missing (or short) Microsoft's decoder withholds the first 896 samples the analyzer writes of the frames after it (after the seventh it does not, nor after an invalid frame)"),
     "derived-windows-wma10pro-stereo-44k-128-sequence-changed.asf": ("analyzer", 95936, 960, "after the second gap the analyzer writes 960 samples more than Microsoft's decoder, whose first frame after a gap withholds more"),
+    "derived-windows-wma92lossless-stereo-44k-16-header-damaged.asf": ("microsoft", 10240, 2048, "Microsoft's decoder writes the frame that goes on in the overwritten bytes as a garbage frame, and the analyzer loses it; the frames from the next packet with a seekable bit equal the undamaged decode in both"),
     "derived-windows-wma92lossless-stereo-44k-16-frame-damaged.asf": ("values", 0, 45, "45 samples of a frame decoded from overwritten bytes differ, whose values lie far outside the sample size: the decoders limit them at other stages"),
 }
 

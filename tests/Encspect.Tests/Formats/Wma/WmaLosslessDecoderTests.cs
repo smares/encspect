@@ -111,6 +111,21 @@ public class WmaLosslessDecoderTests
         Assert.DoesNotContain(report.Findings, f => f.Code is "decode.failed" or "parse.failed" or "measure.failed");
     }
 
+    // An invalid frame that goes on from the packet before: Microsoft's decoder restarts at the next packet whose seekable bit is set and writes the undamaged file's
+    // frames from its first frame (9 here), bit for bit (the Windows run 46742264741 and the cross-check); the frames in between are lost, not read from bits that are no frame start.
+    [Fact]
+    public void AfterAnInvalidFrameTheOutputResumesAtTheNextSeekablePacket()
+    {
+        (Report report, Collect sink) = Decode(Read("asf/derived-windows-wma92lossless-stereo-44k-16-header-damaged.asf"));
+        (_, Collect whole) = Decode(Read("asf/external-windows-wma92lossless-stereo-44k-16.wma"));
+        List<(long First, int[] Samples)> stretches = sink.Stretches();
+        int[] undamaged = whole.Stretches()[0].Samples;
+        Assert.Equal(2, stretches.Count);
+        Assert.Equal(undamaged.Take(5 * 2048), stretches[0].Samples);
+        Assert.Equal(undamaged.Skip(9 * 2048), stretches[1].Samples);
+        Assert.DoesNotContain(report.Findings, f => f.Code is "decode.failed" or "parse.failed");
+    }
+
     // Damage anywhere never throws, and what is written is a whole number of frames' samples at frame positions.
     [Theory]
     [InlineData(3_000)]

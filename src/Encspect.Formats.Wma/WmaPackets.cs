@@ -41,6 +41,11 @@ internal sealed class WmaPacketReader
     private int _previousSequence;
     private bool _hasSequence;
     private bool _isLoss = true;
+    private bool _isWaitingForSeekable;
+    private bool _isRunInvalid;
+
+    // A run was refused for the decoder's buffer: the frames that then run out of bits are the buffer's doing (FFmpeg's rule, kept), not damage.
+    private bool _hasRefusal;
 
     // What the decoder's rule for the sample count reads off the valid frames (SetDecoderRule).
     private long _firstTrimStart;
@@ -428,6 +433,18 @@ internal sealed class WmaPacketReader
         _hasSequence = true;
         bool isDropped = _isLoss || isGap;
         _isLoss = false;
+        if (_isWaitingForSeekable && _isLossless)
+        {
+            isDropped = true;
+            if (isSeekable)
+            {
+                _isWaitingForSeekable = false;
+            }
+            else
+            {
+                _isLoss = true;
+            }
+        }
         if (isGap && _isLossless)
         {
             // Microsoft's decoder has decoded the frames the packets before the gap finished; only the frame that goes on across the gap is lost.
@@ -870,6 +887,7 @@ internal sealed class WmaPacketReader
             return;
         }
 
+        _isRunInvalid = false;
         bool isRestDropped = !isCovering && !DecodeRun(false, taken > 0 && !isDropped, isLostStart);
         if (!isRestDropped)
         {
@@ -891,6 +909,10 @@ internal sealed class WmaPacketReader
         {
             Save(packet, start, tail, taken == count);
         }
+
+        // Microsoft's decoder restarts at the next packet whose seekable bit is set: the packets before it are thrown away, whose frame starts would otherwise be read from
+        // bits that are no frame start.
+        _isWaitingForSeekable |= _isRunInvalid && !_hasRefusal;
     }
 
     // Reads the frames of the run (docs/design/wma-lossless-format.md, "Which frames of a run are decoded"). The first frame is the one a decoder
@@ -916,6 +938,7 @@ internal sealed class WmaPacketReader
         bool isOk = true;
         bool isTrailerOne = false;
         bool isTrailerSet = false;
+        bool isTrimRejected = false;
         int gap = 0;
         long gapFrame = -1;
         while (position < total)
@@ -928,6 +951,13 @@ internal sealed class WmaPacketReader
             _isDeclaredStart = false;
             isPreviousValid = result.IsValid;
             isFirst = false;
+            if (!isFlush && result.Fault == (int)LosslessFault.NeedsMoreBits && !_hasRefusal && Losses == 0 && !isTrimRejected)
+            {
+                // The bits that finish the last frame of a run came with the packet that is read: a frame that still runs out of them is damaged, and Microsoft's decoder
+                // restarts at the next packet whose seekable bit is set.
+                _isRunInvalid = true;
+            }
+
             if (!result.IsValid && result.Fault is not ((int)LosslessFault.NeedsMoreBits or (int)LosslessFault.TrimTooLarge))
             {
                 isOk = isInHeaderCall;
@@ -940,6 +970,7 @@ internal sealed class WmaPacketReader
             position += Math.Max(result.Bits, 1);
             // A frame rejected for its end trim stops before its trailer bit, and the next frame is read from there, except in the flush.
             isTrailerSet = result.Trailer;
+            isTrimRejected |= result.Fault == (int)LosslessFault.TrimTooLarge;
             isTrailerOne = result.Trailer || (result.Fault == (int)LosslessFault.TrimTooLarge && !isFlush);
             if (!isTrailerOne && position < total && result.IsValid && gap == 0)
             {
@@ -1017,6 +1048,7 @@ internal sealed class WmaPacketReader
 
     private void RefuseRun(int packet)
     {
+        _hasRefusal = true;
         if (!_isLossless)
         {
             return;

@@ -144,6 +144,8 @@ VARIANTS = [
      "external-windows-wma92lossless-stereo-44k-16.wma without the packet of its third media object: the later objects keep their numbers and the sequence numbers skip one."),
     ("derived-windows-wma92lossless-stereo-44k-16-object-short", LOSSLESS, lambda raw: shorten_object(raw, 12, 1000),
      "external-windows-wma92lossless-stereo-44k-16.wma with the last 1,000 bytes of its thirteenth media object made padding: the next object cuts it off."),
+    ("derived-windows-wma92lossless-stereo-44k-16-header-damaged", LOSSLESS, lambda raw: overwrite(raw, 2, 20, 4),
+     "external-windows-wma92lossless-stereo-44k-16.wma with 4 bytes of its third media object overwritten with 0xFF from byte 20 on: the frame that goes on from the object before."),
     ("derived-windows-wma92lossless-stereo-44k-16-frame-damaged", LOSSLESS, lambda raw: overwrite(raw, 2, 1000, 300),
      "external-windows-wma92lossless-stereo-44k-16.wma with 300 bytes of its third media object overwritten with 0xFF from byte 1,000 on: a frame that decodes to values past the sample size."),
 ]

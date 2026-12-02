@@ -209,6 +209,7 @@ Work beside the formats, its place among them set when 0.5 is done unless it nam
 
 Each parked item carries the trigger that would bring it back; the last entries were never planned and carry the reason they stay out.
 
+- **Decoding WMA Lossless frames with arithmetic coding or LPC** ([asf-wma.md](formats/asf-wma.md#decoding-lossless)): today they are reported and left as a gap. No source describes their reconstruction: FFmpeg, the only detailed source, does not decode either, and no test file uses them. **Trigger:** a real file that uses either mode, and a usable source: a description, permissively licensed code, or a route the pending legal opinion clears.
 - **Parallel decoding** ([parallel-decoding.md](design/parallel-decoding.md), approved and deferred), with the measurer on its own thread. **Trigger:** a decoder that misses its speed target after its speed pass ([lossy-decoders.md](design/lossy-decoders.md#speed-targets)), or analysis times users report.
 - **The detection pre-check** ([detection-precheck.md](design/detection-precheck.md), kept as a record). **Trigger:** detection becomes a bottleneck.
 - **The library as packages** ([library.md](library.md)). **Trigger:** the milestones no longer extend the library's contract.
