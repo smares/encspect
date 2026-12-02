@@ -1,0 +1,481 @@
+# Fixtures in `tags`
+
+Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. A new fixture needs a `description` in its manifest, and this file is regenerated (`python3 scripts/fixtures/make_fixture_readmes.py`).
+
+Tags.
+
+Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_tag_fixtures.py`, `make_external_tag_fixtures.py`.
+
+- Fixtures: 152.
+- With a manifest: 152, of which without a description: 0.
+- Without a manifest: 0.
+
+Back to the [index of the folders](../README.md).
+
+## Written by an encoder (5)
+
+- [`external-ffmpeg-id3v23-id3v1.mp3`](external-ffmpeg-id3v23-id3v1.mp3): MPEG audio; encoder-written (name prefix), tool not recorded in the manifest.
+  - ID3v2.3 and ID3v1 written by the ffmpeg 6.1 MP3 muxer.
+  - Alongside: [manifest](external-ffmpeg-id3v23-id3v1.expected.json), [report](external-ffmpeg-id3v23-id3v1.report.json).
+- [`external-ffmpeg-id3v24-id3v1.mp3`](external-ffmpeg-id3v24-id3v1.mp3): MPEG audio; encoder-written (name prefix), tool not recorded in the manifest.
+  - ID3v2.4 and ID3v1 written by the ffmpeg 6.1 MP3 muxer.
+  - Alongside: [manifest](external-ffmpeg-id3v24-id3v1.expected.json), [report](external-ffmpeg-id3v24-id3v1.report.json).
+- [`external-mutagen-apev2-id3v1.mp3`](external-mutagen-apev2-id3v1.mp3): MPEG audio; encoder-written (name prefix), tool not recorded in the manifest.
+  - APEv2 written by mutagen 1.47.0 into a file with ID3v2.3 and ID3v1 tags; mutagen keeps ID3v1 last.
+  - Alongside: [manifest](external-mutagen-apev2-id3v1.expected.json), [report](external-mutagen-apev2-id3v1.report.json).
+- [`external-mutagen-id3v23.mp3`](external-mutagen-id3v23.mp3): MPEG audio; encoder-written (name prefix), tool not recorded in the manifest.
+  - ID3v2.3 written by mutagen 1.47.0. mutagen converts UTF-8 text to UTF-16 for v2.3.
+  - Alongside: [manifest](external-mutagen-id3v23.expected.json), [report](external-mutagen-id3v23.report.json).
+- [`external-mutagen-id3v24-id3v1.mp3`](external-mutagen-id3v24-id3v1.mp3): MPEG audio; encoder-written (name prefix), tool not recorded in the manifest.
+  - ID3v2.4 plus ID3v1.1 written by mutagen 1.47.0 (v1=2 forces the ID3v1 tag, which holds only the first artist).
+  - Alongside: [manifest](external-mutagen-id3v24-id3v1.expected.json), [report](external-mutagen-id3v24-id3v1.report.json).
+
+## Origin not recorded (147)
+
+- [`ape-131-collision.mp3`](ape-131-collision.mp3): MPEG audio; origin not recorded.
+  - 131-byte APEv2 tag (32 header, 67 items, 32 footer) ending the file: TAG inside APETAGEX lands at EOF-128. Expect the APE tag only, plus a near-miss finding for the ID3v1 signature.
+  - Alongside: [manifest](ape-131-collision.expected.json), [report](ape-131-collision.report.json).
+- [`ape-footer-only-whole-file.mp3`](ape-footer-only-whole-file.mp3): MPEG audio; origin not recorded.
+  - A file that is one APEv2 tag without a header and without items: the leading probe sees a footer, which starts no tag, but the trailing probe accepts it, so no rejection is reported.
+  - Alongside: [manifest](ape-footer-only-whole-file.expected.json), [report](ape-footer-only-whole-file.report.json).
+- [`ape-footer-says-no-footer.mp3`](ape-footer-says-no-footer.mp3): MPEG audio; origin not recorded.
+  - APEv2 tag whose footer sets the contains-no-footer flag, so it also disagrees with its header, which does not; header and footer may differ only in the is-header flag.
+  - Alongside: [manifest](ape-footer-says-no-footer.expected.json), [report](ape-footer-says-no-footer.report.json).
+- [`ape-header-before-file.mp3`](ape-header-before-file.mp3): MPEG audio; origin not recorded.
+  - A file that is only an APEv2 tag without a header, whose footer announces one: it would start 32 bytes before the start of the file.
+  - Alongside: [manifest](ape-header-before-file.expected.json), [report](ape-header-before-file.report.json).
+- [`ape-header-mismatch.mp3`](ape-header-mismatch.mp3): MPEG audio; origin not recorded.
+  - APEv2 tag whose header declares a different item count than the footer: kept, with a finding.
+  - Alongside: [manifest](ape-header-mismatch.expected.json), [report](ape-header-mismatch.report.json).
+- [`ape-header-says-no-footer.mp3`](ape-header-says-no-footer.mp3): MPEG audio; origin not recorded.
+  - APEv2 tag whose header sets the contains-no-footer flag although a matching footer follows.
+  - Alongside: [manifest](ape-header-says-no-footer.expected.json), [report](ape-header-says-no-footer.report.json).
+- [`ape-items-overrun.mp3`](ape-items-overrun.mp3): MPEG audio; origin not recorded.
+  - APEv2 footer whose item count (1) is smaller than the items present (2): the tag is kept, the second item is unparsed.
+  - Alongside: [manifest](ape-items-overrun.expected.json), [report](ape-items-overrun.report.json).
+- [`ape-key-case.mp3`](ape-key-case.mp3): MPEG audio; origin not recorded.
+  - APEv2 item with the key "Tag": keys are case sensitive and only "TAG" is forbidden, so the tag is valid.
+  - Alongside: [manifest](ape-key-case.expected.json), [report](ape-key-case.report.json).
+- [`ape-key-forbidden.mp3`](ape-key-forbidden.mp3): MPEG audio; origin not recorded.
+  - APEv2 item with the key "TAG", which the specification forbids: kept, with a finding.
+  - Alongside: [manifest](ape-key-forbidden.expected.json), [report](ape-key-forbidden.report.json).
+- [`ape-leading.mp3`](ape-leading.mp3): MPEG audio; origin not recorded.
+  - APEv2 tag with header and footer at the start of the file, found through its header.
+  - Alongside: [manifest](ape-leading.expected.json), [report](ape-leading.report.json).
+- [`ape-leading-after-id3v2.mp3`](ape-leading-after-id3v2.mp3): MPEG audio; origin not recorded.
+  - ID3v2.3 tag, then an APEv2 tag with a header, at the start of the file.
+  - Alongside: [manifest](ape-leading-after-id3v2.expected.json), [report](ape-leading-after-id3v2.report.json).
+- [`ape-leading-footer-mismatch.mp3`](ape-leading-footer-mismatch.mp3): MPEG audio; origin not recorded.
+  - Leading APEv2 tag whose footer declares a different item count than the header: kept, with a finding.
+  - Alongside: [manifest](ape-leading-footer-mismatch.expected.json), [report](ape-leading-footer-mismatch.report.json).
+- [`ape-leading-header-only.mp3`](ape-leading-header-only.mp3): MPEG audio; origin not recorded.
+  - APEv2 tag at the start of the file with a header and no footer; its size covers only the items.
+  - Alongside: [manifest](ape-leading-header-only.expected.json), [report](ape-leading-header-only.report.json).
+- [`ape-leading-size-past-eof.mp3`](ape-leading-size-past-eof.mp3): MPEG audio; origin not recorded.
+  - A complete leading APEv2 tag with header and footer whose header size points past the end of the file, then data: the candidate is rejected and its bytes, with the data after them, are left to the format parser.
+  - Alongside: [manifest](ape-leading-size-past-eof.expected.json), [report](ape-leading-size-past-eof.report.json).
+- [`ape-leading-truncated.mp3`](ape-leading-truncated.mp3): MPEG audio; origin not recorded.
+  - Leading APEv2 header declaring more bytes than the file has: its size points outside the file, so the extent is unknown and the candidate is rejected (architecture.md, tag detection rule 2).
+  - Alongside: [manifest](ape-leading-truncated.expected.json), [report](ape-leading-truncated.report.json).
+- [`ape-leading-v1-block.mp3`](ape-leading-v1-block.mp3): MPEG audio; origin not recorded.
+  - An APETAGEX block with version 1000 at the start of the file: APEv1 has no header, so no tag starts there.
+  - Alongside: [manifest](ape-leading-v1-block.expected.json), [report](ape-leading-v1-block.report.json).
+- [`ape-leading-whole-file.mp3`](ape-leading-whole-file.mp3): MPEG audio; origin not recorded.
+  - A file that is one APEv2 tag with header and footer: found through its header, and found again through its footer without being reported twice.
+  - Alongside: [manifest](ape-leading-whole-file.expected.json), [report](ape-leading-whole-file.report.json).
+- [`ape-size-too-large.mp3`](ape-size-too-large.mp3): MPEG audio; origin not recorded.
+  - APE footer declaring a tag larger than the file: rejected.
+  - Alongside: [manifest](ape-size-too-large.expected.json), [report](ape-size-too-large.report.json).
+- [`ape-text-not-utf8.mp3`](ape-text-not-utf8.mp3): MPEG audio; origin not recorded.
+  - APEv2 Artist item in Windows-1252, not the UTF-8 APEv2 requires of text items.
+  - Alongside: [manifest](ape-text-not-utf8.expected.json), [report](ape-text-not-utf8.report.json).
+- [`ape-then-id3v1.mp3`](ape-then-id3v1.mp3): MPEG audio; origin not recorded.
+  - APEv2 tag directly followed by a real ID3v1 tag.
+  - Alongside: [manifest](ape-then-id3v1.expected.json), [report](ape-then-id3v1.report.json).
+- [`ape-v1.mp3`](ape-v1.mp3): MPEG audio; origin not recorded.
+  - APEv1 tag: footer only, version 1000, at the very end of the file.
+  - Alongside: [manifest](ape-v1.expected.json), [report](ape-v1.report.json).
+- [`ape-v1-flags.mp3`](ape-v1-flags.mp3): MPEG audio; origin not recorded.
+  - APEv1 tag whose footer and item set flags. APEv1 defines none: they are reported and ignored, so the item stays text.
+  - Alongside: [manifest](ape-v1-flags.expected.json), [report](ape-v1-flags.report.json).
+- [`ape-v1-not-ascii.mp3`](ape-v1-not-ascii.mp3): MPEG audio; origin not recorded.
+  - APEv1 values that are not ASCII: one in ISO-8859-1 (as Windows writers produced), one in UTF-8. Both are read and reported.
+  - Alongside: [manifest](ape-v1-not-ascii.expected.json), [report](ape-v1-not-ascii.report.json).
+- [`ape-v1-zero-byte.mp3`](ape-v1-zero-byte.mp3): MPEG audio; origin not recorded.
+  - APEv1 value with a $00 byte: APEv1 has no value lists, so it stays one value, with a finding.
+  - Alongside: [manifest](ape-v1-zero-byte.expected.json), [report](ape-v1-zero-byte.report.json).
+- [`ape-v2-full.mp3`](ape-v2-full.mp3): MPEG audio; origin not recorded.
+  - APEv2 tag with header, text, multi-value, binary, external and read-only items, before ID3v1.
+  - Alongside: [manifest](ape-v2-full.expected.json), [report](ape-v2-full.report.json).
+- [`ape-v2-undefined-flags.mp3`](ape-v2-undefined-flags.mp3): MPEG audio; origin not recorded.
+  - APEv2 tag whose header, footer and one item set undefined flag bits: kept, with findings.
+  - Alongside: [manifest](ape-v2-undefined-flags.expected.json), [report](ape-v2-undefined-flags.report.json).
+- [`concatenated-files.mp3`](concatenated-files.mp3): MPEG audio; origin not recorded.
+  - Two tagged files concatenated. Only the first file's ID3v2 and the second file's ID3v1 are at anchors; the inner ID3v1 and ID3v2 are inside the data and are left to the format parser.
+  - Alongside: [manifest](concatenated-files.expected.json), [report](concatenated-files.report.json).
+- [`cover-art-embedded-ape.mp3`](cover-art-embedded-ape.mp3): MPEG audio; origin not recorded.
+  - ID3v2.3 tag that is the whole file; its APIC picture data ends with a valid APEv2 tag. The trailing candidate lies inside the ID3v2 tag and is rejected as a near miss.
+  - Alongside: [manifest](cover-art-embedded-ape.expected.json), [report](cover-art-embedded-ape.report.json).
+- [`cover-art-embedded-id3v1.mp3`](cover-art-embedded-id3v1.mp3): MPEG audio; origin not recorded.
+  - ID3v2.3 tag that is the whole file; its APIC picture data ends with a valid ID3v1 tag. The trailing candidate lies inside the ID3v2 tag and is rejected as a near miss.
+  - Alongside: [manifest](cover-art-embedded-id3v1.expected.json), [report](cover-art-embedded-id3v1.report.json).
+- [`empty.mp3`](empty.mp3): MPEG audio; origin not recorded.
+  - Zero-byte file.
+  - Alongside: [manifest](empty.expected.json), [report](empty.report.json).
+- [`enhanced-tag-without-id3v1.mp3`](enhanced-tag-without-id3v1.mp3): MPEG audio; origin not recorded.
+  - Enhanced TAG at the end of the file with no ID3v1 tag after it: kept, with a layout finding and lower confidence.
+  - Alongside: [manifest](enhanced-tag-without-id3v1.expected.json), [report](enhanced-tag-without-id3v1.report.json).
+- [`id3v1-basic.mp3`](id3v1-basic.mp3): MPEG audio; origin not recorded.
+  - ID3v1.0 tag with every field filled, after untagged data.
+  - Alongside: [manifest](id3v1-basic.expected.json), [report](id3v1-basic.report.json).
+- [`id3v1-control-bytes.mp3`](id3v1-control-bytes.mp3): MPEG audio; origin not recorded.
+  - TAG at EOF-128 followed by binary data: still an ID3v1 tag by position, but low confidence.
+  - Alongside: [manifest](id3v1-control-bytes.expected.json), [report](id3v1-control-bytes.report.json).
+- [`id3v1-enhanced.mp3`](id3v1-enhanced.mp3): MPEG audio; origin not recorded.
+  - Enhanced TAG (TAG+, 227 bytes) directly before an ID3v1.1 tag; a separate region that only counts in front of ID3v1.
+  - Alongside: [manifest](id3v1-enhanced.expected.json), [report](id3v1-enhanced.report.json).
+- [`id3v1-enhanced-tag-in-artist.mp3`](id3v1-enhanced-tag-in-artist.mp3): MPEG audio; origin not recorded.
+  - Enhanced TAG whose artist holds TAG exactly 128 bytes before the end of the Enhanced TAG, then an ID3v1 tag. At that anchor the Enhanced TAG and a forged ID3v1 tag inside its artist tie on confidence; the forged tag lies inside the Enhanced TAG, so the Enhanced TAG wins.
+  - Alongside: [manifest](id3v1-enhanced-tag-in-artist.expected.json), [report](id3v1-enhanced-tag-in-artist.report.json).
+- [`id3v1-forged-lyrics3v1.mp3`](id3v1-forged-lyrics3v1.mp3): MPEG audio; origin not recorded.
+  - ID3v1 tag whose title starts with LYRICSBEGIN and whose comment ends in LYRICSEN with genre 68 (byte D), so its own bytes form a Lyrics3 v1 block ending at EOF. The zero padding of the ID3v1 fields is not lyrics text, so the Lyrics3 candidate is rejected and ID3v1 keeps its bytes.
+  - Alongside: [manifest](id3v1-forged-lyrics3v1.expected.json), [report](id3v1-forged-lyrics3v1.report.json).
+- [`id3v1-forged-lyrics3v1-full-fields.mp3`](id3v1-forged-lyrics3v1-full-fields.mp3): MPEG audio; origin not recorded.
+  - Like id3v1-forged-lyrics3v1, but every ID3v1 field is filled to its last byte, so no zero padding betrays the forged Lyrics3 v1 block. It ends the file with no ID3v1 tag after it, against its specification, so its confidence drops below that of the ID3v1 tag, which keeps its bytes.
+  - Alongside: [manifest](id3v1-forged-lyrics3v1-full-fields.expected.json), [report](id3v1-forged-lyrics3v1-full-fields.report.json).
+- [`id3v1-then-ape.mp3`](id3v1-then-ape.mp3): MPEG audio; origin not recorded.
+  - ID3v1 tag followed by an APEv2 tag: both are found, ID3v1 not being last is reported.
+  - Alongside: [manifest](id3v1-then-ape.expected.json), [report](id3v1-then-ape.report.json).
+- [`id3v1-too-short.mp3`](id3v1-too-short.mp3): MPEG audio; origin not recorded.
+  - A 100-byte file that starts with TAG: too short for ID3v1, nothing is detected.
+  - Alongside: [manifest](id3v1-too-short.expected.json), [report](id3v1-too-short.report.json).
+- [`id3v11-track.mp3`](id3v11-track.mp3): MPEG audio; origin not recorded.
+  - ID3v1.1 tag: zero byte at comment offset 28, track number in the last comment byte.
+  - Alongside: [manifest](id3v11-track.expected.json), [report](id3v11-track.report.json).
+- [`id3v2-bad-frame.mp3`](id3v2-bad-frame.mp3): MPEG audio; origin not recorded.
+  - ID3v2.3 tag where garbage follows the first frame: the tag keeps its declared size, the rest is reported as unparsed.
+  - Alongside: [manifest](id3v2-bad-frame.expected.json), [report](id3v2-bad-frame.report.json).
+- [`id3v2-invalid-header.mp3`](id3v2-invalid-header.mp3): MPEG audio; origin not recorded.
+  - ID3 at offset 0 with a size byte of $80: not syncsafe, so no tag; the bytes stay data.
+  - Alongside: [manifest](id3v2-invalid-header.expected.json), [report](id3v2-invalid-header.report.json).
+- [`id3v2-padding-garbage.mp3`](id3v2-padding-garbage.mp3): MPEG audio; origin not recorded.
+  - ID3v2.3 tag whose padding contains non-zero bytes.
+  - Alongside: [manifest](id3v2-padding-garbage.expected.json), [report](id3v2-padding-garbage.report.json).
+- [`id3v2-size-beyond-file.mp3`](id3v2-size-beyond-file.mp3): MPEG audio; origin not recorded.
+  - ID3v2.3 tag whose header declares 5,000,000 bytes in a much shorter file, followed by data, an APEv2 tag and ID3v1. The size cannot say where the tag ends, so it ends where its frames stop, and the tags at the end keep their bytes.
+  - Alongside: [manifest](id3v2-size-beyond-file.expected.json), [report](id3v2-size-beyond-file.report.json).
+- [`id3v2-truncated.mp3`](id3v2-truncated.mp3): MPEG audio; origin not recorded.
+  - ID3v2.3 header that declares more bytes than the file has; the tag is clipped at EOF.
+  - Alongside: [manifest](id3v2-truncated.expected.json), [report](id3v2-truncated.report.json).
+- [`id3v2-truncated-padding.mp3`](id3v2-truncated-padding.mp3): MPEG audio; origin not recorded.
+  - ID3v2.3 tag whose header declares 100,000 bytes in a much shorter file: one frame and 64 bytes of zero padding, then data. The size cannot say where the tag ends, so it ends where its zero padding stops, and the data after it is not swallowed as padding.
+  - Alongside: [manifest](id3v2-truncated-padding.expected.json), [report](id3v2-truncated-padding.report.json).
+- [`id3v2-two-leading.mp3`](id3v2-two-leading.mp3): MPEG audio; origin not recorded.
+  - Two ID3v2 tags back to back at the start of the file.
+  - Alongside: [manifest](id3v2-two-leading.expected.json), [report](id3v2-two-leading.report.json).
+- [`id3v2-unknown-flags.mp3`](id3v2-unknown-flags.mp3): MPEG audio; origin not recorded.
+  - ID3v2.3 header with an undefined flag bit set: still a tag, reported with a finding.
+  - Alongside: [manifest](id3v2-unknown-flags.expected.json), [report](id3v2-unknown-flags.report.json).
+- [`id3v22-basic.mp3`](id3v22-basic.mp3): MPEG audio; origin not recorded.
+  - ID3v2.2 tag with three-character frame IDs, UTF-16 text and a PIC frame.
+  - Alongside: [manifest](id3v22-basic.expected.json), [report](id3v22-basic.report.json).
+- [`id3v22-utf16-without-bom.mp3`](id3v22-utf16-without-bom.mp3): MPEG audio; origin not recorded.
+  - ID3v2.2 TT2 frame in UCS-2 without a byte order mark. ID3v2.2 does not ask for one (unlike 2.3 and 2.4), so the assumed byte order is an info finding, not a violation.
+  - Alongside: [manifest](id3v22-utf16-without-bom.expected.json), [report](id3v22-utf16-without-bom.report.json).
+- [`id3v23-basic.mp3`](id3v23-basic.mp3): MPEG audio; origin not recorded.
+  - ID3v2.3 tag with common frame types, both UTF-16 byte orders and padding.
+  - Alongside: [manifest](id3v23-basic.expected.json), [report](id3v23-basic.report.json).
+- [`id3v23-compressed-beyond-limit.mp3`](id3v23-compressed-beyond-limit.mp3): MPEG audio; origin not recorded.
+  - ID3v2.3 PRIV frame whose 2 KB of zlib data inflate to 2 MiB of zeros. Decompression stops past the 1 MiB the analyzer decodes of one frame, so the frame cannot exhaust memory; its content is not decoded.
+  - Alongside: [manifest](id3v23-compressed-beyond-limit.expected.json), [report](id3v23-compressed-beyond-limit.report.json).
+- [`id3v23-compressed-frame.mp3`](id3v23-compressed-frame.mp3): MPEG audio; origin not recorded.
+  - ID3v2.3 TSSE frame compressed with zlib (section 3.3.1 i), with its decompressed size. It is decompressed, so its text and encoder claim are reported; its fields point at the compressed bytes.
+  - Alongside: [manifest](id3v23-compressed-frame.expected.json), [report](id3v23-compressed-frame.report.json).
+- [`id3v23-crc-mismatch.mp3`](id3v23-crc-mismatch.mp3): MPEG audio; origin not recorded.
+  - ID3v2.3 tag whose extended header CRC does not match its frames: kept, with a finding.
+  - Alongside: [manifest](id3v23-crc-mismatch.expected.json), [report](id3v23-crc-mismatch.report.json).
+- [`id3v23-decompression-failed.mp3`](id3v23-decompression-failed.mp3): MPEG audio; origin not recorded.
+  - ID3v2.3 TIT2 frame marked as compressed whose data is not zlib, and a TPE1 frame whose zlib stream is cut short. Neither is decoded.
+  - Alongside: [manifest](id3v23-decompression-failed.expected.json), [report](id3v23-decompression-failed.report.json).
+- [`id3v23-duplicate-descriptions.mp3`](id3v23-duplicate-descriptions.mp3): MPEG audio; origin not recorded.
+  - ID3v2.3 frames that may repeat, but not with the same description, language and description, owner, email or contents (section 4): two of each TXXX, WXXX, COMM, USLT, APIC, UFID, POPM and PRIV.
+  - Alongside: [manifest](id3v23-duplicate-descriptions.expected.json), [report](id3v23-duplicate-descriptions.report.json).
+- [`id3v23-duplicate-frames.mp3`](id3v23-duplicate-frames.mp3): MPEG audio; origin not recorded.
+  - ID3v2.3 tag with two TIT2 frames and two APIC frames of picture type 1, each allowed only once (sections 4.2 and 4.15), next to two TXXX and two COMM frames with different descriptions, which may repeat.
+  - Alongside: [manifest](id3v23-duplicate-frames.expected.json), [report](id3v23-duplicate-frames.report.json).
+- [`id3v23-extended-flag-without-header.mp3`](id3v23-extended-flag-without-header.mp3): MPEG audio; origin not recorded.
+  - ID3v2.3 tag that sets the extended header flag but starts with a frame, as some taggers wrote it; mutagen reads it without an extended header, and so does the analyzer, with a finding.
+  - Alongside: [manifest](id3v23-extended-flag-without-header.expected.json), [report](id3v23-extended-flag-without-header.report.json).
+- [`id3v23-extended-header-undefined-flags.mp3`](id3v23-extended-header-undefined-flags.mp3): MPEG audio; origin not recorded.
+  - ID3v2.3 extended header of 10 bytes with the undefined flag $4000 and without the CRC flag; section 3.2 defines only the CRC flag, and only a CRC makes the header 10 bytes. The 4 unexplained bytes get their own node.
+  - Alongside: [manifest](id3v23-extended-header-undefined-flags.expected.json), [report](id3v23-extended-header-undefined-flags.report.json).
+- [`id3v23-false-sync.mp3`](id3v23-false-sync.mp3): MPEG audio; origin not recorded.
+  - ID3v2.3 tag with the unsynchronization flag whose TIT2 still holds $FF $E0, a false synchronization that unsynchronization removes (section 5).
+  - Alongside: [manifest](id3v23-false-sync.expected.json), [report](id3v23-false-sync.report.json).
+- [`id3v23-frame-flags-unknown.mp3`](id3v23-frame-flags-unknown.mp3): MPEG audio; origin not recorded.
+  - ID3v2.3 TIT2 frame with flag bits ID3v2.3 does not define (section 3.3.1: "All unused flags must be cleared").
+  - Alongside: [manifest](id3v23-frame-flags-unknown.expected.json), [report](id3v23-frame-flags-unknown.report.json).
+- [`id3v23-frame-from-id3v24.mp3`](id3v23-frame-from-id3v24.mp3): MPEG audio; origin not recorded.
+  - ID3v2.3 tag with TDRC and TSOA, frames only ID3v2.4 defines.
+  - Alongside: [manifest](id3v23-frame-from-id3v24.expected.json), [report](id3v23-frame-from-id3v24.report.json).
+- [`id3v23-padding-size-mismatch.mp3`](id3v23-padding-size-mismatch.mp3): MPEG audio; origin not recorded.
+  - ID3v2.3 tag whose extended header declares 16 bytes of padding; the tag has 4.
+  - Alongside: [manifest](id3v23-padding-size-mismatch.expected.json), [report](id3v23-padding-size-mismatch.report.json).
+- [`id3v23-text-after-terminator.mp3`](id3v23-text-after-terminator.mp3): MPEG audio; origin not recorded.
+  - ID3v2.3 TPE1 frame holding two artists separated by $00, as some taggers write them and as ID3v2.4 writes a list; ID3v2.3 section 4.2 says to ignore what follows the terminator, so the analyzer shows both strings and says so.
+  - Alongside: [manifest](id3v23-text-after-terminator.expected.json), [report](id3v23-text-after-terminator.report.json).
+- [`id3v23-text-empty-strings.mp3`](id3v23-text-empty-strings.mp3): MPEG audio; origin not recorded.
+  - ID3v2.3 TPE1 frame with an empty string between two artists: the empty string keeps its node but stays out of the frame's value and of the count the finding gives.
+  - Alongside: [manifest](id3v23-text-empty-strings.expected.json), [report](id3v23-text-empty-strings.report.json).
+- [`id3v23-text-invalid-utf16.mp3`](id3v23-text-invalid-utf16.mp3): MPEG audio; origin not recorded.
+  - ID3v2.3 TIT2 frame in UTF-16 with an unpaired surrogate ($D800), which UCS-2 and UTF-16 do not allow. It is shown as U+FFFD, with a finding.
+  - Alongside: [manifest](id3v23-text-invalid-utf16.expected.json), [report](id3v23-text-invalid-utf16.report.json).
+- [`id3v23-unsync.mp3`](id3v23-unsync.mp3): MPEG audio; origin not recorded.
+  - ID3v2.3 tag with tag-level unsynchronization and an extended header with CRC; the APIC data contains $FF $E0 and $FF $00.
+  - Alongside: [manifest](id3v23-unsync.expected.json), [report](id3v23-unsync.report.json).
+- [`id3v23-utf16-second-string-without-bom.mp3`](id3v23-utf16-second-string-without-bom.mp3): MPEG audio; origin not recorded.
+  - ID3v2.3 COMM frame in UTF-16 whose description has a BOM and whose text has none; section 3.3 requires one on every Unicode string. The description's byte order is used.
+  - Alongside: [manifest](id3v23-utf16-second-string-without-bom.expected.json), [report](id3v23-utf16-second-string-without-bom.report.json).
+- [`id3v23-utf16be-text.mp3`](id3v23-utf16be-text.mp3): MPEG audio; origin not recorded.
+  - ID3v2.3 TIT2 frame in UTF-16BE without a BOM (encoding $02), which only ID3v2.4 defines. The text is decoded as UTF-16BE.
+  - Alongside: [manifest](id3v23-utf16be-text.expected.json), [report](id3v23-utf16be-text.report.json).
+- [`id3v23-utf8-text.mp3`](id3v23-utf8-text.mp3): MPEG audio; origin not recorded.
+  - ID3v2.3 TIT2 frame in UTF-8 (encoding $03), which only ID3v2.4 defines; taggers write it anyway. The text is decoded as UTF-8.
+  - Alongside: [manifest](id3v23-utf8-text.expected.json), [report](id3v23-utf8-text.report.json).
+- [`id3v24-appended-without-footer.mp3`](id3v24-appended-without-footer.mp3): MPEG audio; origin not recorded.
+  - ID3v2.4 tag appended at the end without a footer. Section 3.4 makes the footer the only way to find a tag from the end, so it stays part of the data.
+  - Alongside: [manifest](id3v24-appended-without-footer.expected.json), [report](id3v24-appended-without-footer.report.json).
+- [`id3v24-basic.mp3`](id3v24-basic.mp3): MPEG audio; origin not recorded.
+  - ID3v2.4 tag with UTF-8 and UTF-16BE text, multiple values, a data length indicator, per-frame unsynchronization and an extended header.
+  - Alongside: [manifest](id3v24-basic.expected.json), [report](id3v24-basic.report.json).
+- [`id3v24-compressed-frame.mp3`](id3v24-compressed-frame.mp3): MPEG audio; origin not recorded.
+  - ID3v2.4 COMM frame compressed with zlib with a data length indicator; it is shown decompressed.
+  - Alongside: [manifest](id3v24-compressed-frame.expected.json), [report](id3v24-compressed-frame.report.json).
+- [`id3v24-compressed-without-data-length.mp3`](id3v24-compressed-without-data-length.mp3): MPEG audio; origin not recorded.
+  - ID3v2.4 TIT2 frame compressed with zlib without a data length indicator, which section 4.1.2 requires with compression. It is decompressed anyway, as mutagen does.
+  - Alongside: [manifest](id3v24-compressed-without-data-length.expected.json), [report](id3v24-compressed-without-data-length.report.json).
+- [`id3v24-crc-mismatch.mp3`](id3v24-crc-mismatch.mp3): MPEG audio; origin not recorded.
+  - ID3v2.4 tag whose extended header CRC does not match its frames and padding: kept, with a finding.
+  - Alongside: [manifest](id3v24-crc-mismatch.expected.json), [report](id3v24-crc-mismatch.report.json).
+- [`id3v24-data-length-mismatch.mp3`](id3v24-data-length-mismatch.mp3): MPEG audio; origin not recorded.
+  - ID3v2.4 frames whose data length indicator (section 4.1.2 p) disagrees with their data: an unsynchronized TIT2 and a PRIV frame that both claim 99 bytes. The sizes shown are the measured ones.
+  - Alongside: [manifest](id3v24-data-length-mismatch.expected.json), [report](id3v24-data-length-mismatch.report.json).
+- [`id3v24-decompressed-size-mismatch.mp3`](id3v24-decompressed-size-mismatch.mp3): MPEG audio; origin not recorded.
+  - ID3v2.4 TIT2 frame compressed with zlib whose data length indicator says 50 bytes; it decompresses to 8.
+  - Alongside: [manifest](id3v24-decompressed-size-mismatch.expected.json), [report](id3v24-decompressed-size-mismatch.report.json).
+- [`id3v24-extended-header-crc-length.mp3`](id3v24-extended-header-crc-length.mp3): MPEG audio; origin not recorded.
+  - ID3v2.4 extended header whose CRC data is 4 bytes; section 3.2 defines 5, so the CRC is not verified.
+  - Alongside: [manifest](id3v24-extended-header-crc-length.expected.json), [report](id3v24-extended-header-crc-length.report.json).
+- [`id3v24-extended-header-flag-bytes.mp3`](id3v24-extended-header-flag-bytes.mp3): MPEG audio; origin not recorded.
+  - ID3v2.4 extended header with 2 flag bytes; section 3.2 defines "Number of flag bytes $01".
+  - Alongside: [manifest](id3v24-extended-header-flag-bytes.expected.json), [report](id3v24-extended-header-flag-bytes.report.json).
+- [`id3v24-extended-header-size-and-flags.mp3`](id3v24-extended-header-size-and-flags.mp3): MPEG audio; origin not recorded.
+  - ID3v2.4 extended header that declares 16 bytes, of which its flags take 6, followed by zeros, and sets the undefined flags 0x8F, which section 3.2 requires to be unset. The frames follow at the declared size.
+  - Alongside: [manifest](id3v24-extended-header-size-and-flags.expected.json), [report](id3v24-extended-header-size-and-flags.report.json).
+- [`id3v24-false-sync.mp3`](id3v24-false-sync.mp3): MPEG audio; origin not recorded.
+  - ID3v2.4 TIT2 frame with the unsynchronization flag whose data still holds $FF $FB, a false synchronization (section 6.1: "A completely unsynchronised tag has no false synchonisations in it").
+  - Alongside: [manifest](id3v24-false-sync.expected.json), [report](id3v24-false-sync.report.json).
+- [`id3v24-footer-appended.mp3`](id3v24-footer-appended.mp3): MPEG audio; origin not recorded.
+  - ID3v2.4 tag with a footer appended after the audio and before ID3v1, found through its 3DI footer.
+  - Alongside: [manifest](id3v24-footer-appended.expected.json), [report](id3v24-footer-appended.report.json).
+- [`id3v24-footer-at-eof.mp3`](id3v24-footer-at-eof.mp3): MPEG audio; origin not recorded.
+  - ID3v2.4 tag with a footer as the very last bytes of the file.
+  - Alongside: [manifest](id3v24-footer-at-eof.expected.json), [report](id3v24-footer-at-eof.report.json).
+- [`id3v24-footer-before-ape.mp3`](id3v24-footer-before-ape.mp3): MPEG audio; origin not recorded.
+  - Appended ID3v2.4 tag with a footer, followed by APEv2 and ID3v1.
+  - Alongside: [manifest](id3v24-footer-before-ape.expected.json), [report](id3v24-footer-before-ape.report.json).
+- [`id3v24-footer-leading-and-trailing.mp3`](id3v24-footer-leading-and-trailing.mp3): MPEG audio; origin not recorded.
+  - ID3v2.4 tags with footers at both the start and the end of the file.
+  - Alongside: [manifest](id3v24-footer-leading-and-trailing.expected.json), [report](id3v24-footer-leading-and-trailing.report.json).
+- [`id3v24-footer-mismatch.mp3`](id3v24-footer-mismatch.mp3): MPEG audio; origin not recorded.
+  - 3DI footer at the end whose size does not lead to a matching ID3 header: rejected.
+  - Alongside: [manifest](id3v24-footer-mismatch.expected.json), [report](id3v24-footer-mismatch.report.json).
+- [`id3v24-footer-tag-collision.mp3`](id3v24-footer-tag-collision.mp3): MPEG audio; origin not recorded.
+  - Appended ID3v2.4 tag with a footer whose TXXX value puts TAG exactly at EOF-128. The tag validates by header and footer, so it owns the bytes and the ID3v1 signature is a near miss.
+  - Alongside: [manifest](id3v24-footer-tag-collision.expected.json), [report](id3v24-footer-tag-collision.report.json).
+- [`id3v24-footer-whole-file.mp3`](id3v24-footer-whole-file.mp3): MPEG audio; origin not recorded.
+  - A file that is one ID3v2.4 tag with a footer. The trailing walk finds the same tag through its footer, which is neither a second tag nor a near miss.
+  - Alongside: [manifest](id3v24-footer-whole-file.expected.json), [report](id3v24-footer-whole-file.report.json).
+- [`id3v24-frame-flags-unknown.mp3`](id3v24-frame-flags-unknown.mp3): MPEG audio; origin not recorded.
+  - ID3v2.4 TIT2 frame with flag bits ID3v2.4 does not define (section 4.1: "All unused flags MUST be cleared").
+  - Alongside: [manifest](id3v24-frame-flags-unknown.expected.json), [report](id3v24-frame-flags-unknown.report.json).
+- [`id3v24-frame-from-id3v23.mp3`](id3v24-frame-from-id3v23.mp3): MPEG audio; origin not recorded.
+  - ID3v2.4 tag with TYER and TDAT, frames ID3v2.3 defines and ID3v2.4 replaced with TDRC.
+  - Alongside: [manifest](id3v24-frame-from-id3v23.expected.json), [report](id3v24-frame-from-id3v23.report.json).
+- [`id3v24-itunes-plain-sizes.mp3`](id3v24-itunes-plain-sizes.mp3): MPEG audio; origin not recorded.
+  - ID3v2.4 tag whose frame sizes are all plain integers, as old iTunes versions wrote them, with no byte that rules out syncsafe: TIT2's 300 bytes are $00 00 01 2C. Only the plain reading leads from TIT2 to TPE1 and on to the padding; read as syncsafe, TIT2 would end after 172 bytes, inside its text.
+  - Alongside: [manifest](id3v24-itunes-plain-sizes.expected.json), [report](id3v24-itunes-plain-sizes.report.json).
+- [`id3v24-no-frames.mp3`](id3v24-no-frames.mp3): MPEG audio; origin not recorded.
+  - ID3v2.4 tag of 64 padding bytes and no frame; section 4: "A tag MUST contain at least one frame."
+  - Alongside: [manifest](id3v24-no-frames.expected.json), [report](id3v24-no-frames.report.json).
+- [`id3v24-padding-with-footer.mp3`](id3v24-padding-with-footer.mp3): MPEG audio; origin not recorded.
+  - Appended ID3v2.4 tag with both padding and a footer, which section 3.3 forbids.
+  - Alongside: [manifest](id3v24-padding-with-footer.expected.json), [report](id3v24-padding-with-footer.report.json).
+- [`id3v24-plain-frame-sizes.mp3`](id3v24-plain-frame-sizes.mp3): MPEG audio; origin not recorded.
+  - ID3v2.4 tag whose frame size is written as a plain 32-bit integer (an old iTunes bug); the byte $80 cannot be syncsafe.
+  - Alongside: [manifest](id3v24-plain-frame-sizes.expected.json), [report](id3v24-plain-frame-sizes.report.json).
+- [`id3v24-plain-sizes-experimental-frame.mp3`](id3v24-plain-sizes-experimental-frame.mp3): MPEG audio; origin not recorded.
+  - ID3v2.4 tag whose frame sizes are plain integers and whose first frame has the experimental ID XTST (ID3v2.4 section 4) and 300 bytes, $00 00 01 2C. An ID the analyzer does not know is still a frame, so the plain reading leads from XTST to TIT2 and the padding.
+  - Alongside: [manifest](id3v24-plain-sizes-experimental-frame.expected.json), [report](id3v24-plain-sizes-experimental-frame.report.json).
+- [`id3v24-plain-sizes-extended-header.mp3`](id3v24-plain-sizes-extended-header.mp3): MPEG audio; origin not recorded.
+  - ID3v2.4 tag with an extended header whose frame sizes are plain integers: TIT2's 300 bytes are $00 00 01 2C. The frames start after the extended header, and only the plain reading leads from TIT2 to TPE1 and the padding.
+  - Alongside: [manifest](id3v24-plain-sizes-extended-header.expected.json), [report](id3v24-plain-sizes-extended-header.report.json).
+- [`id3v24-plain-sizes-truncated.mp3`](id3v24-plain-sizes-truncated.mp3): MPEG audio; origin not recorded.
+  - ID3v2.4 tag whose frame sizes are plain integers, cut by the end of the file: the header declares the whole tag, and the file ends 50 bytes into TIT2's 300. The syncsafe reading of TIT2 (172 bytes) would end inside the file and lead to bytes that are no frame header; the plain one runs past the end, as the cut tag does. The plain reading is used.
+  - Alongside: [manifest](id3v24-plain-sizes-truncated.expected.json), [report](id3v24-plain-sizes-truncated.report.json).
+- [`id3v24-restrictions-tag-size.mp3`](id3v24-restrictions-tag-size.mp3): MPEG audio; origin not recorded.
+  - ID3v2.4 extended header with restrictions $C1: at most 32 frames and 4 KB, images of at most 256x256 pixels. The tag holds 33 TXXX frames, is larger than 4 KB, and holds a 300x200 JPEG.
+  - Alongside: [manifest](id3v24-restrictions-tag-size.expected.json), [report](id3v24-restrictions-tag-size.report.json).
+- [`id3v24-restrictions-violated.mp3`](id3v24-restrictions-violated.mp3): MPEG audio; origin not recorded.
+  - ID3v2.4 extended header with restrictions $3E: ISO-8859-1 or UTF-8 only, strings of at most 30 characters, PNG or JPEG images of at most 64x64 pixels (section 3.2). The tag breaks each: a UTF-16 title of 40 characters, a GIF picture and a 100x80 PNG.
+  - Alongside: [manifest](id3v24-restrictions-violated.expected.json), [report](id3v24-restrictions-violated.report.json).
+- [`id3v24-seek-beyond-eof.mp3`](id3v24-seek-beyond-eof.mp3): MPEG audio; origin not recorded.
+  - ID3v2.4 SEEK frame pointing past the end of the file.
+  - Alongside: [manifest](id3v24-seek-beyond-eof.expected.json), [report](id3v24-seek-beyond-eof.report.json).
+- [`id3v24-seek-chain.mp3`](id3v24-seek-chain.mp3): MPEG audio; origin not recorded.
+  - Three ID3v2.4 tags linked by SEEK frames, each followed by data.
+  - Alongside: [manifest](id3v24-seek-chain.expected.json), [report](id3v24-seek-chain.report.json).
+- [`id3v24-seek-duplicate.mp3`](id3v24-seek-duplicate.mp3): MPEG audio; origin not recorded.
+  - ID3v2.4 tag with two SEEK frames; only one is allowed, the first is used.
+  - Alongside: [manifest](id3v24-seek-duplicate.expected.json), [report](id3v24-seek-duplicate.report.json).
+- [`id3v24-seek-embedded.mp3`](id3v24-seek-embedded.mp3): MPEG audio; origin not recorded.
+  - ID3v2.4 tag whose SEEK frame points exactly at a tag in the middle of the stream; the data around it is split.
+  - Alongside: [manifest](id3v24-seek-embedded.expected.json), [report](id3v24-seek-embedded.report.json).
+- [`id3v24-seek-guided.mp3`](id3v24-seek-guided.mp3): MPEG audio; origin not recorded.
+  - ID3v2.4 SEEK frame giving a minimum offset 50 bytes short of the next tag; the tag is found by searching from there.
+  - Alongside: [manifest](id3v24-seek-guided.expected.json), [report](id3v24-seek-guided.report.json).
+- [`id3v24-seek-missing.mp3`](id3v24-seek-missing.mp3): MPEG audio; origin not recorded.
+  - ID3v2.4 SEEK frame pointing into data where no tag follows.
+  - Alongside: [manifest](id3v24-seek-missing.expected.json), [report](id3v24-seek-missing.report.json).
+- [`id3v24-seek-to-appended.mp3`](id3v24-seek-to-appended.mp3): MPEG audio; origin not recorded.
+  - Prepended ID3v2.4 tag whose SEEK frame points at an appended tag with a footer (ID3v2.4 section 5, case 2): the appended tag is found from the end and satisfies the SEEK frame.
+  - Alongside: [manifest](id3v24-seek-to-appended.expected.json), [report](id3v24-seek-to-appended.report.json).
+- [`id3v24-seek-to-tag-with-warnings.mp3`](id3v24-seek-to-tag-with-warnings.mp3): MPEG audio; origin not recorded.
+  - ID3v2.4 SEEK frame pointing at a tag that sets an undefined frame flag. The guided search accepts only a fully validated tag (architecture.md, tag detection rule 1), so the tag stays data and the SEEK frame finds nothing.
+  - Alongside: [manifest](id3v24-seek-to-tag-with-warnings.expected.json), [report](id3v24-seek-to-tag-with-warnings.report.json).
+- [`id3v24-seek-too-early.mp3`](id3v24-seek-too-early.mp3): MPEG audio; origin not recorded.
+  - ID3v2.4 SEEK frame whose minimum offset lies past the appended tag that actually follows.
+  - Alongside: [manifest](id3v24-seek-too-early.expected.json), [report](id3v24-seek-too-early.report.json).
+- [`id3v24-syncsafe-looks-plain.mp3`](id3v24-syncsafe-looks-plain.mp3): MPEG audio; origin not recorded.
+  - Valid ID3v2.4 tag with a TIT2 of 130 bytes (syncsafe $00 00 01 02, 258 as a plain integer). Read as plain, TIT2 jumps into the data of the PRIV frame behind it, where a TPE1 header and zero bytes make a chain that also ends exactly at the end of the tag. The syncsafe reading is consistent, so it is the one used.
+  - Alongside: [manifest](id3v24-syncsafe-looks-plain.expected.json), [report](id3v24-syncsafe-looks-plain.report.json).
+- [`id3v24-text-cut.mp3`](id3v24-text-cut.mp3): MPEG audio; origin not recorded.
+  - ID3v2.4 USLT frame whose UTF-8 text runs past the 1 MiB the analyzer decodes of one frame. The text is shown up to there, without the character the limit cuts, its node spans the whole text, and an info finding gives both lengths.
+  - Alongside: [manifest](id3v24-text-cut.expected.json), [report](id3v24-text-cut.report.json).
+- [`id3v24-text-invalid-utf8.mp3`](id3v24-text-invalid-utf8.mp3): MPEG audio; origin not recorded.
+  - ID3v2.4 TIT2 frame in UTF-8 holding the bytes $FF $FE, which UTF-8 does not allow. Readers show them as U+FFFD, and so does the report, with a finding.
+  - Alongside: [manifest](id3v24-text-invalid-utf8.expected.json), [report](id3v24-text-invalid-utf8.report.json).
+- [`id3v24-undefined-encoding.mp3`](id3v24-undefined-encoding.mp3): MPEG audio; origin not recorded.
+  - ID3v2.4 TIT2 frame whose encoding byte is $04, which no version defines (ID3v2.4 main structure, section 4). The text is shown as ISO-8859-1.
+  - Alongside: [manifest](id3v24-undefined-encoding.expected.json), [report](id3v24-undefined-encoding.report.json).
+- [`id3v24-unsync-flag-mismatch.mp3`](id3v24-unsync-flag-mismatch.mp3): MPEG audio; origin not recorded.
+  - ID3v2.4 tag with the unsynchronization flag in its header, where TIT2 is unsynchronized but TPE1 is not; section 6.1 says the header flag MUST NOT be set then. TPE1 is still read as unsynchronized.
+  - Alongside: [manifest](id3v24-unsync-flag-mismatch.expected.json), [report](id3v24-unsync-flag-mismatch.report.json).
+- [`id3v24-utf16-byte-order-mixed.mp3`](id3v24-utf16-byte-order-mixed.mp3): MPEG audio; origin not recorded.
+  - ID3v2.4 TXXX frame in UTF-16 whose description is little-endian and whose value is big-endian; section 4 says "All strings in the same frame SHALL have the same byteorder."
+  - Alongside: [manifest](id3v24-utf16-byte-order-mixed.expected.json), [report](id3v24-utf16-byte-order-mixed.report.json).
+- [`lyrics3-without-id3v1.mp3`](lyrics3-without-id3v1.mp3): MPEG audio; origin not recorded.
+  - Lyrics3 v2 tag at the very end without the ID3v1 tag its specification requires: kept, one level less confidence.
+  - Alongside: [manifest](lyrics3-without-id3v1.expected.json), [report](lyrics3-without-id3v1.report.json).
+- [`lyrics3v1-after-id3v2-text.mp3`](lyrics3v1-after-id3v2-text.mp3): MPEG audio; origin not recorded.
+  - An ID3v2.3 tag without padding whose last frame ends in the text LYRICSBEGIN, directly followed by a Lyrics3 v1 tag and an ID3v1 tag. The earliest LYRICSBEGIN after which only text follows lies in the ID3v2 tag; the Lyrics3 tag is found again within the bytes the ID3v2 tag leaves, from its own LYRICSBEGIN.
+  - Alongside: [manifest](lyrics3v1-after-id3v2-text.expected.json), [report](lyrics3v1-after-id3v2-text.report.json).
+- [`lyrics3v1-basic.mp3`](lyrics3v1-basic.mp3): MPEG audio; origin not recorded.
+  - Lyrics3 v1 block before ID3v1: text only within 5100 bytes, so full confidence.
+  - Alongside: [manifest](lyrics3v1-basic.expected.json), [report](lyrics3v1-basic.report.json).
+- [`lyrics3v1-begin-in-lyrics.mp3`](lyrics3v1-begin-in-lyrics.mp3): MPEG audio; origin not recorded.
+  - Lyrics3 v1 block whose lyrics mention LYRICSBEGIN, which the specification forbids: the tag starts at the first one, after which only text follows, and the second is a warning.
+  - Alongside: [manifest](lyrics3v1-begin-in-lyrics.expected.json), [report](lyrics3v1-begin-in-lyrics.report.json).
+- [`lyrics3v1-end-in-lyrics.mp3`](lyrics3v1-end-in-lyrics.mp3): MPEG audio; origin not recorded.
+  - Lyrics3 v1 block whose lyrics mention LYRICSEND, which the specification forbids: the tag still starts at its only LYRICSBEGIN, with a warning.
+  - Alongside: [manifest](lyrics3v1-end-in-lyrics.expected.json), [report](lyrics3v1-end-in-lyrics.report.json).
+- [`lyrics3v1-invalid-byte.mp3`](lyrics3v1-invalid-byte.mp3): MPEG audio; origin not recorded.
+  - Lyrics3 v1 block whose lyrics hold a $FF byte, which the specification forbids: kept, low confidence.
+  - Alongside: [manifest](lyrics3v1-invalid-byte.expected.json), [report](lyrics3v1-invalid-byte.report.json).
+- [`lyrics3v1-stacked-after-lyrics3v1.mp3`](lyrics3v1-stacked-after-lyrics3v1.mp3): MPEG audio; origin not recorded.
+  - Two Lyrics3 v1 and ID3v1 pairs, the first ID3v1 tag padded with spaces, so only text lies between the two LYRICSBEGIN markers. The second tag's start search stops at the first tag's LYRICSEND, which lyrics cannot contain, so both pairs are found.
+  - Alongside: [manifest](lyrics3v1-stacked-after-lyrics3v1.expected.json), [report](lyrics3v1-stacked-after-lyrics3v1.report.json).
+- [`lyrics3v1-stacked-after-lyrics3v2.mp3`](lyrics3v1-stacked-after-lyrics3v2.mp3): MPEG audio; origin not recorded.
+  - A Lyrics3 v2 tag, a space-padded ID3v1 tag, then a Lyrics3 v1 tag and an ID3v1 tag: the v1 start search stops at LYRICS200 and does not swallow the tags in front of it.
+  - Alongside: [manifest](lyrics3v1-stacked-after-lyrics3v2.expected.json), [report](lyrics3v1-stacked-after-lyrics3v2.report.json).
+- [`lyrics3v1-tag-in-long-lyrics.mp3`](lyrics3v1-tag-in-long-lyrics.mp3): MPEG audio; origin not recorded.
+  - Lyrics3 v1 block with 5200 bytes of lyrics, too long but otherwise valid, with TAG 128 bytes before its end. The forged ID3v1 tag lies inside the lyrics and ties with the Lyrics3 tag on confidence, so the Lyrics3 tag, which contains it, wins.
+  - Alongside: [manifest](lyrics3v1-tag-in-long-lyrics.expected.json), [report](lyrics3v1-tag-in-long-lyrics.report.json).
+- [`lyrics3v1-too-long.mp3`](lyrics3v1-too-long.mp3): MPEG audio; origin not recorded.
+  - Lyrics3 v1 block with 6000 bytes of lyrics, more than the 5100 allowed: kept, medium confidence.
+  - Alongside: [manifest](lyrics3v1-too-long.expected.json), [report](lyrics3v1-too-long.report.json).
+- [`lyrics3v2-bad-size.mp3`](lyrics3v2-bad-size.mp3): MPEG audio; origin not recorded.
+  - Lyrics3 v2 tag whose size field does not point at LYRICSBEGIN: rejected, ID3v1 still found.
+  - Alongside: [manifest](lyrics3v2-bad-size.expected.json), [report](lyrics3v2-bad-size.report.json).
+- [`lyrics3v2-bad-timestamps.mp3`](lyrics3v2-bad-timestamps.mp3): MPEG audio; origin not recorded.
+  - Lyrics3 v2 timestamps with 75 seconds and an IMG timestamp that is not [mm:ss].
+  - Alongside: [manifest](lyrics3v2-bad-timestamps.expected.json), [report](lyrics3v2-bad-timestamps.report.json).
+- [`lyrics3v2-basic.mp3`](lyrics3v2-basic.mp3): MPEG audio; origin not recorded.
+  - Lyrics3 v2 tag with every field type before ID3v1. The extended fields start with the 30 characters of the ID3v1 fields they extend, as the specification requires.
+  - Alongside: [manifest](lyrics3v2-basic.expected.json), [report](lyrics3v2-basic.report.json).
+- [`lyrics3v2-extended-mismatch.mp3`](lyrics3v2-extended-mismatch.mp3): MPEG audio; origin not recorded.
+  - Lyrics3 v2 ETT field that does not start with the ID3v1 title after it, a warning that leaves the tag at medium confidence, and an EAR field no longer than the ID3v1 artist, which the specification recommends not to save.
+  - Alongside: [manifest](lyrics3v2-extended-mismatch.expected.json), [report](lyrics3v2-extended-mismatch.report.json).
+- [`lyrics3v2-field-too-long.mp3`](lyrics3v2-field-too-long.mp3): MPEG audio; origin not recorded.
+  - Lyrics3 v2 AUT field with 300 characters; the specification allows 250.
+  - Alongside: [manifest](lyrics3v2-field-too-long.expected.json), [report](lyrics3v2-field-too-long.report.json).
+- [`lyrics3v2-images.mp3`](lyrics3v2-images.mp3): MPEG audio; origin not recorded.
+  - Lyrics3 v2 IMG field with three image lines: all parts, filename only, and filename plus timestamp without a description ("||||").
+  - Alongside: [manifest](lyrics3v2-images.expected.json), [report](lyrics3v2-images.report.json).
+- [`lyrics3v2-ind-mismatch.mp3`](lyrics3v2-ind-mismatch.mp3): MPEG audio; origin not recorded.
+  - Lyrics3 v2 IND field that claims timestamps the lyrics do not have, and no lyrics field.
+  - Alongside: [manifest](lyrics3v2-ind-mismatch.expected.json), [report](lyrics3v2-ind-mismatch.report.json).
+- [`lyrics3v2-ind-not-first.mp3`](lyrics3v2-ind-not-first.mp3): MPEG audio; origin not recorded.
+  - Lyrics3 v2 tag with the IND field after LYR; IND must come first.
+  - Alongside: [manifest](lyrics3v2-ind-not-first.expected.json), [report](lyrics3v2-ind-not-first.report.json).
+- [`lyrics3v2-ind-size.mp3`](lyrics3v2-ind-size.mp3): MPEG audio; origin not recorded.
+  - Lyrics3 v2 IND field with four characters; v2.00 defines two, a later revision three.
+  - Alongside: [manifest](lyrics3v2-ind-size.expected.json), [report](lyrics3v2-ind-size.report.json).
+- [`lyrics3v2-ind-two-characters.mp3`](lyrics3v2-ind-two-characters.mp3): MPEG audio; origin not recorded.
+  - Lyrics3 v2 IND field with the two characters the 1998 v2.00 text defines (lyrics, timestamps); id3.org's later text adds a third. Both are valid.
+  - Alongside: [manifest](lyrics3v2-ind-two-characters.expected.json), [report](lyrics3v2-ind-two-characters.report.json).
+- [`lyrics3v2-invalid-byte.mp3`](lyrics3v2-invalid-byte.mp3): MPEG audio; origin not recorded.
+  - Lyrics3 v2 tag whose LYR field holds a $00 byte, outside the allowed 01 to 254: kept, low confidence.
+  - Alongside: [manifest](lyrics3v2-invalid-byte.expected.json), [report](lyrics3v2-invalid-byte.report.json).
+- [`lyrics3v2-no-fields.mp3`](lyrics3v2-no-fields.mp3): MPEG audio; origin not recorded.
+  - The 26 characters LYRICSBEGIN000011LYRICS200 form a Lyrics3 v2 tag without fields, which the specification rules out: kept, low confidence.
+  - Alongside: [manifest](lyrics3v2-no-fields.expected.json), [report](lyrics3v2-no-fields.report.json).
+- [`lyrics3v2-timestamps.mp3`](lyrics3v2-timestamps.mp3): MPEG audio; origin not recorded.
+  - Lyrics3 v2 lyrics with [mm:ss] timestamps at the start of lines, several on one line, and a line without one.
+  - Alongside: [manifest](lyrics3v2-timestamps.expected.json), [report](lyrics3v2-timestamps.report.json).
+- [`lyrics3v2-unknown-field.mp3`](lyrics3v2-unknown-field.mp3): MPEG audio; origin not recorded.
+  - Lyrics3 v2 tag with a field ID, XYZ, that v2.00 does not define.
+  - Alongside: [manifest](lyrics3v2-unknown-field.expected.json), [report](lyrics3v2-unknown-field.report.json).
+- [`random-seeded.mp3`](random-seeded.mp3): MPEG audio; origin not recorded.
+  - 64 KiB of pseudo-random data with TAG, ID3, 3DI, APETAGEX and LYRICS signatures planted away from every anchor: nothing is detected.
+  - Alongside: [manifest](random-seeded.expected.json), [report](random-seeded.report.json).
+- [`stack-id3v2-ape-id3v1-lyrics3.mp3`](stack-id3v2-ape-id3v1-lyrics3.mp3): MPEG audio; origin not recorded.
+  - ID3v2.3 at the start, then data, then APE, ID3v1, Lyrics3.
+  - Alongside: [manifest](stack-id3v2-ape-id3v1-lyrics3.expected.json), [report](stack-id3v2-ape-id3v1-lyrics3.report.json).
+- [`stack-id3v2-ape-lyrics3-id3v1.mp3`](stack-id3v2-ape-lyrics3-id3v1.mp3): MPEG audio; origin not recorded.
+  - ID3v2.3 at the start, then data, then APE, Lyrics3, ID3v1.
+  - Alongside: [manifest](stack-id3v2-ape-lyrics3-id3v1.expected.json), [report](stack-id3v2-ape-lyrics3-id3v1.report.json).
+- [`stack-id3v2-id3v1-ape-lyrics3.mp3`](stack-id3v2-id3v1-ape-lyrics3.mp3): MPEG audio; origin not recorded.
+  - ID3v2.3 at the start, then data, then ID3v1, APE, Lyrics3.
+  - Alongside: [manifest](stack-id3v2-id3v1-ape-lyrics3.expected.json), [report](stack-id3v2-id3v1-ape-lyrics3.report.json).
+- [`stack-id3v2-id3v1-lyrics3-ape.mp3`](stack-id3v2-id3v1-lyrics3-ape.mp3): MPEG audio; origin not recorded.
+  - ID3v2.3 at the start, then data, then ID3v1, Lyrics3, APE.
+  - Alongside: [manifest](stack-id3v2-id3v1-lyrics3-ape.expected.json), [report](stack-id3v2-id3v1-lyrics3-ape.report.json).
+- [`stack-id3v2-lyrics3-ape-id3v1.mp3`](stack-id3v2-lyrics3-ape-id3v1.mp3): MPEG audio; origin not recorded.
+  - ID3v2.3 at the start, then data, then Lyrics3, APE, ID3v1.
+  - Alongside: [manifest](stack-id3v2-lyrics3-ape-id3v1.expected.json), [report](stack-id3v2-lyrics3-ape-id3v1.report.json).
+- [`stack-id3v2-lyrics3-id3v1-ape.mp3`](stack-id3v2-lyrics3-id3v1-ape.mp3): MPEG audio; origin not recorded.
+  - ID3v2.3 at the start, then data, then Lyrics3, ID3v1, APE.
+  - Alongside: [manifest](stack-id3v2-lyrics3-id3v1-ape.expected.json), [report](stack-id3v2-lyrics3-id3v1-ape.report.json).
+- [`tags-only.mp3`](tags-only.mp3): MPEG audio; origin not recorded.
+  - ID3v2.4 tag immediately followed by an ID3v1 tag, no data between them.
+  - Alongside: [manifest](tags-only.expected.json), [report](tags-only.report.json).
+- [`truncated-tags.mp3`](truncated-tags.mp3): MPEG audio; origin not recorded.
+  - Data ending in the first 40 bytes of an APEv2 tag and half an ID3v1 tag: neither is detected.
+  - Alongside: [manifest](truncated-tags.expected.json), [report](truncated-tags.report.json).
+
+## Other files
+
+JSON files that belong to no fixture of this folder:
+
+- [`golden-changes.json`](golden-changes.json)

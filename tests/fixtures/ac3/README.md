@@ -1,0 +1,352 @@
+# Fixtures in `ac3`
+
+Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. A new fixture needs a `description` in its manifest, and this file is regenerated (`python3 scripts/fixtures/make_fixture_readmes.py`).
+
+AC-3 and E-AC-3.
+
+Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_ac3_fixtures.py`, `make_external_ac3_fixtures.py`.
+
+- Fixtures: 107.
+- With a manifest: 107, of which without a description: 0.
+- Without a manifest: 0.
+
+Subfolders: [`damaged-units`](damaged-units/README.md), [`sample-kit`](sample-kit/README.md).
+
+Back to the [index of the folders](../README.md).
+
+## Written by an encoder (14)
+
+- [`external-aften-5.1-448k.ac3`](external-aften-5.1-448k.ac3): AC-3; encoder: aften 0.0.8+git20100105-0ubuntu4.
+  - Encoded by aften from 6 channels at 48000 Hz (tones).
+  - Alongside: [manifest](external-aften-5.1-448k.expected.json), [report](external-aften-5.1-448k.report.json), [decode golden](external-aften-5.1-448k.decode.json).
+- [`external-aften-stereo-192k-blocksw.ac3`](external-aften-stereo-192k-blocksw.ac3): AC-3; encoder: aften 0.0.8+git20100105-0ubuntu4.
+  - Encoded by aften from 2 channels at 48000 Hz (clicks).
+  - Alongside: [manifest](external-aften-stereo-192k-blocksw.expected.json), [report](external-aften-stereo-192k-blocksw.report.json), [decode golden](external-aften-stereo-192k-blocksw.decode.json).
+- [`external-ffmpeg-5.1-448k.ac3`](external-ffmpeg-5.1-448k.ac3): AC-3; encoder: ffmpeg version 6.1.1-3ubuntu5.
+  - Encoded by ffmpeg from 6 channels at 48000 Hz (tones).
+  - Alongside: [manifest](external-ffmpeg-5.1-448k.expected.json), [report](external-ffmpeg-5.1-448k.report.json), [decode golden](external-ffmpeg-5.1-448k.decode.json), [measurements](external-ffmpeg-5.1-448k.measure.json).
+- [`external-ffmpeg-annex-d-5.1.ac3`](external-ffmpeg-annex-d-5.1.ac3): AC-3; encoder: ffmpeg version 6.1.1-3ubuntu5.
+  - Encoded by ffmpeg from 6 channels at 48000 Hz (tones).
+  - Alongside: [manifest](external-ffmpeg-annex-d-5.1.expected.json), [report](external-ffmpeg-annex-d-5.1.report.json), [decode golden](external-ffmpeg-annex-d-5.1.decode.json).
+- [`external-ffmpeg-eac3-5.1-256k.eac3`](external-ffmpeg-eac3-5.1-256k.eac3): E-AC-3; encoder: ffmpeg version 6.1.1-3ubuntu5.
+  - Encoded by ffmpeg from 6 channels at 48000 Hz (tones).
+  - Alongside: [manifest](external-ffmpeg-eac3-5.1-256k.expected.json), [report](external-ffmpeg-eac3-5.1-256k.report.json), [decode golden](external-ffmpeg-eac3-5.1-256k.decode.json).
+- [`external-ffmpeg-eac3-mono-48k.eac3`](external-ffmpeg-eac3-mono-48k.eac3): E-AC-3; encoder: ffmpeg version 6.1.1-3ubuntu5.
+  - Encoded by ffmpeg from 1 channels at 48000 Hz (tones).
+  - Alongside: [manifest](external-ffmpeg-eac3-mono-48k.expected.json), [report](external-ffmpeg-eac3-mono-48k.report.json), [decode golden](external-ffmpeg-eac3-mono-48k.decode.json).
+- [`external-ffmpeg-eac3-stereo-96k.eac3`](external-ffmpeg-eac3-stereo-96k.eac3): E-AC-3; encoder: ffmpeg version 6.1.1-3ubuntu5.
+  - Encoded by ffmpeg from 2 channels at 48000 Hz (tones).
+  - Alongside: [manifest](external-ffmpeg-eac3-stereo-96k.expected.json), [report](external-ffmpeg-eac3-stereo-96k.report.json), [decode golden](external-ffmpeg-eac3-stereo-96k.decode.json).
+- [`external-ffmpeg-fixed-stereo-128k.ac3`](external-ffmpeg-fixed-stereo-128k.ac3): AC-3; encoder: ffmpeg version 6.1.1-3ubuntu5.
+  - Encoded by ffmpeg from 2 channels at 48000 Hz (tones).
+  - Alongside: [manifest](external-ffmpeg-fixed-stereo-128k.expected.json), [report](external-ffmpeg-fixed-stereo-128k.report.json), [decode golden](external-ffmpeg-fixed-stereo-128k.decode.json).
+- [`external-ffmpeg-mono-96k.ac3`](external-ffmpeg-mono-96k.ac3): AC-3; encoder: ffmpeg version 6.1.1-3ubuntu5.
+  - Encoded by ffmpeg from 1 channels at 48000 Hz (tones).
+  - Alongside: [manifest](external-ffmpeg-mono-96k.expected.json), [report](external-ffmpeg-mono-96k.report.json), [decode golden](external-ffmpeg-mono-96k.decode.json), [measurements](external-ffmpeg-mono-96k.measure.json).
+- [`external-ffmpeg-mp4-5.1-448k.mp4`](external-ffmpeg-mp4-5.1-448k.mp4): MP4; encoder: ffmpeg version 6.1.1-3ubuntu5.
+  - Encoded by ffmpeg from 6 channels at 48000 Hz (tones).
+  - Alongside: [manifest](external-ffmpeg-mp4-5.1-448k.expected.json), [report](external-ffmpeg-mp4-5.1-448k.report.json), [decode golden](external-ffmpeg-mp4-5.1-448k.decode.json).
+- [`external-ffmpeg-mp4-eac3-stereo-96k.mp4`](external-ffmpeg-mp4-eac3-stereo-96k.mp4): MP4; encoder: ffmpeg version 6.1.1-3ubuntu5.
+  - Encoded by ffmpeg from 2 channels at 48000 Hz (tones).
+  - Alongside: [manifest](external-ffmpeg-mp4-eac3-stereo-96k.expected.json), [report](external-ffmpeg-mp4-eac3-stereo-96k.report.json), [decode golden](external-ffmpeg-mp4-eac3-stereo-96k.decode.json).
+- [`external-ffmpeg-stereo-192k.ac3`](external-ffmpeg-stereo-192k.ac3): AC-3; encoder: ffmpeg version 6.1.1-3ubuntu5.
+  - Encoded by ffmpeg from 2 channels at 48000 Hz (tones).
+  - Alongside: [manifest](external-ffmpeg-stereo-192k.expected.json), [report](external-ffmpeg-stereo-192k.report.json), [decode golden](external-ffmpeg-stereo-192k.decode.json), [measurements](external-ffmpeg-stereo-192k.measure.json).
+- [`external-ffmpeg-stereo-32k-320k.ac3`](external-ffmpeg-stereo-32k-320k.ac3): AC-3; encoder: ffmpeg version 6.1.1-3ubuntu5.
+  - Encoded by ffmpeg from 2 channels at 32000 Hz (tones).
+  - Alongside: [manifest](external-ffmpeg-stereo-32k-320k.expected.json), [report](external-ffmpeg-stereo-32k-320k.report.json), [decode golden](external-ffmpeg-stereo-32k-320k.decode.json).
+- [`external-ffmpeg-stereo-44k-64k.ac3`](external-ffmpeg-stereo-44k-64k.ac3): AC-3; encoder: ffmpeg version 6.1.1-3ubuntu5.
+  - Encoded by ffmpeg from 2 channels at 44100 Hz (tones).
+  - Alongside: [manifest](external-ffmpeg-stereo-44k-64k.expected.json), [report](external-ffmpeg-stereo-44k-64k.report.json), [decode golden](external-ffmpeg-stereo-44k-64k.decode.json).
+
+## Derived from other files (3)
+
+- [`derived-ffmpeg-eac3-mono-48k-spx-delta.eac3`](derived-ffmpeg-eac3-mono-48k-spx-delta.eac3): E-AC-3; derived; encoder: ffmpeg version 6.1.1-3ubuntu5.
+  - ffmpeg's mono E-AC-3 with spectral extension from sub-band 4 to 9 and delta bit allocation in block 4.
+  - Alongside: [manifest](derived-ffmpeg-eac3-mono-48k-spx-delta.expected.json), [report](derived-ffmpeg-eac3-mono-48k-spx-delta.report.json), [decode golden](derived-ffmpeg-eac3-mono-48k-spx-delta.decode.json).
+- [`derived-ffmpeg-stereo-192k-delta.ac3`](derived-ffmpeg-stereo-192k-delta.ac3): AC-3; derived; encoder: ffmpeg version 6.1.1-3ubuntu5.
+  - ffmpeg's 2/0 AC-3 with delta bit allocation in block 5: two segments for the coupling channel, three for each channel.
+  - Alongside: [manifest](derived-ffmpeg-stereo-192k-delta.expected.json), [report](derived-ffmpeg-stereo-192k-delta.report.json), [decode golden](derived-ffmpeg-stereo-192k-delta.decode.json).
+- [`derived-ffmpeg-stereo-192k-delta-block0.ac3`](derived-ffmpeg-stereo-192k-delta-block0.ac3): AC-3; derived; encoder: ffmpeg version 6.1.1-3ubuntu5.
+  - ffmpeg's 2/0 AC-3 with delta bit allocation in block 0, which the five blocks after it reuse: two segments for the coupling channel, three for each channel.
+  - Alongside: [manifest](derived-ffmpeg-stereo-192k-delta-block0.expected.json), [report](derived-ffmpeg-stereo-192k-delta-block0.report.json), [decode golden](derived-ffmpeg-stereo-192k-delta-block0.decode.json).
+
+## Origin not recorded (90)
+
+- [`ac3-signal-compr.ac3`](ac3-signal-compr.ac3): AC-3; origin not recorded.
+  - The frames of ac3-signal-unequal-bandwidth with the exponents 6 higher (36 dB quieter, so that the gain of a decoder's RF mode stays under full scale), compre set and a compr word that is +6.02 dB (0x10) in the first six frames and -6.02 dB (0xF0) in the last six, dialnorm 27 (A/52 5.4.2.9, 5.4.2.10 and 7.7.2): to see whether a decoder that picks its output mode by the presence of compr changes its gain at the step.
+  - Alongside: [manifest](ac3-signal-compr.expected.json), [report](ac3-signal-compr.report.json), [decode golden](ac3-signal-compr.decode.json).
+- [`ac3-signal-compr-switch.ac3`](ac3-signal-compr-switch.ac3): AC-3; origin not recorded.
+  - The audio of ac3-signal-compr (exponents 6 higher than ac3-signal-unequal-bandwidth's, so 36 dB quieter) with compre set and a compr word of 0 dB (0x00) in the first six frames and compre 0 in the last six, dialnorm 27: to see whether a decoder that picks its output mode by the presence of compr changes its gain at the step, with no compr gain to confuse the steps.
+  - Alongside: [manifest](ac3-signal-compr-switch.expected.json), [report](ac3-signal-compr-switch.report.json), [decode golden](ac3-signal-compr-switch.decode.json).
+- [`ac3-signal-phase-flags.ac3`](ac3-signal-phase-flags.ac3): AC-3; origin not recorded.
+  - Twelve 2/0 frames at 48 kHz with coupling, phase flags in use in two coupling ranges and not in use in a third (phsflginu 0 after a block that had flags), mantissas in every bin (A/52 7.4.1).
+  - Alongside: [manifest](ac3-signal-phase-flags.expected.json), [report](ac3-signal-phase-flags.report.json), [decode golden](ac3-signal-phase-flags.decode.json), [measurements](ac3-signal-phase-flags.measure.json).
+- [`ac3-signal-unequal-bandwidth.ac3`](ac3-signal-unequal-bandwidth.ac3): AC-3; origin not recorded.
+  - Twelve 2/0 frames at 48 kHz whose two channels have different bandwidths (chbwcod 20 and 50), all four rematrixing flags set and mantissas in every bin, so that rematrixing must stop at the lower bandwidth (A/52 7.5.4).
+  - Alongside: [manifest](ac3-signal-unequal-bandwidth.expected.json), [report](ac3-signal-unequal-bandwidth.report.json), [decode golden](ac3-signal-unequal-bandwidth.decode.json).
+- [`aht.eac3`](aht.eac3): E-AC-3; origin not recorded.
+  - Three 2/0 frames whose left channel uses the adaptive hybrid transform, with no bits for its mantissas.
+  - Alongside: [manifest](aht.expected.json), [report](aht.report.json), [decode golden](aht.decode.json).
+- [`annex-d.ac3`](annex-d.ac3): AC-3; origin not recorded.
+  - Four 3/2 + LFE frames with bsid 6: xbsi1 with a reserved Lt/Rt surround level, xbsi2 with reserved bits set.
+  - Alongside: [manifest](annex-d.expected.json), [report](annex-d.report.json), [decode golden](annex-d.decode.json).
+- [`bad-blocks.ac3`](bad-blocks.ac3): AC-3; origin not recorded.
+  - Three 2/0 frames without rematrixing flags in block 0, three with chbwcod 61.
+  - Alongside: [manifest](bad-blocks.expected.json), [report](bad-blocks.report.json), [decode golden](bad-blocks.decode.json).
+- [`bsi-fields.ac3`](bsi-fields.ac3): AC-3; origin not recorded.
+  - Eight 2/0 frames with dialnorm 24, compr, production information, both time codes, addbsi and a dynrng word in block 0.
+  - Alongside: [manifest](bsi-fields.expected.json), [report](bsi-fields.report.json), [decode golden](bsi-fields.decode.json).
+- [`bsid-10.ac3`](bsid-10.ac3): AC-3; origin not recorded.
+  - Four frames with bsid 10, which ffmpeg and liba52 decode at a quarter of the rate.
+  - Alongside: [manifest](bsid-10.expected.json), [report](bsid-10.report.json).
+- [`bsid-9.ac3`](bsid-9.ac3): AC-3; origin not recorded.
+  - Four frames with bsid 9, which ffmpeg and liba52 decode at half the rate.
+  - Alongside: [manifest](bsid-9.expected.json), [report](bsid-9.report.json).
+- [`coding-ac3-core-dependent.ac3`](coding-ac3-core-dependent.ac3): AC-3; origin not recorded.
+  - Four program frames of an AC-3 2/0 frame, three of them followed by an E-AC-3 dependent frame that adds the rear pair: 12 values in each series where there is a dependent frame, 6 where there is none.
+  - Alongside: [manifest](coding-ac3-core-dependent.expected.json), [report](coding-ac3-core-dependent.report.json), [decode golden](coding-ac3-core-dependent.decode.json).
+- [`coding-ac3-coupling.ac3`](coding-ac3-coupling.ac3): AC-3; origin not recorded.
+  - Five 2/0 frames with coupling that starts, stops, changes its range and starts again within a frame, rematrixing flags for the number of bands each range gives, and one frame with no coupling.
+  - Alongside: [manifest](coding-ac3-coupling.expected.json), [report](coding-ac3-coupling.report.json), [decode golden](coding-ac3-coupling.decode.json).
+- [`coding-ac3-dual-mono.ac3`](coding-ac3-dual-mono.ac3): AC-3; origin not recorded.
+  - Two 1+1 frames with block switching in one or both channels of some blocks and different bandwidths.
+  - Alongside: [manifest](coding-ac3-dual-mono.expected.json), [report](coding-ac3-dual-mono.report.json), [decode golden](coding-ac3-dual-mono.decode.json), [measurements](coding-ac3-dual-mono.measure.json).
+- [`coding-ac3-stereo.ac3`](coding-ac3-stereo.ac3): AC-3; origin not recorded.
+  - Six 2/0 frames with block switching in one or both channels of some blocks, rematrixing flags sent in block 0 and again later, reused and cleared, and bandwidth codes that differ between the channels.
+  - Alongside: [manifest](coding-ac3-stereo.expected.json), [report](coding-ac3-stereo.report.json), [decode golden](coding-ac3-stereo.decode.json).
+- [`coding-ac3-surround.ac3`](coding-ac3-surround.ac3): AC-3; origin not recorded.
+  - Two 3/2 frames with an LFE channel, coupling of all five channels in some blocks and block switching in single channels.
+  - Alongside: [manifest](coding-ac3-surround.expected.json), [report](coding-ac3-surround.report.json), [decode golden](coding-ac3-surround.decode.json).
+- [`coding-eac3-blocks.eac3`](coding-eac3-blocks.eac3): E-AC-3; origin not recorded.
+  - Six 2/0 frames of 6, 6, 3, 2, 1 and 6 blocks with block switching, rematrixing flags and spectral extension that starts and stops.
+  - Alongside: [manifest](coding-eac3-blocks.expected.json), [report](coding-eac3-blocks.report.json), [decode golden](coding-eac3-blocks.decode.json).
+- [`coding-eac3-dependent.eac3`](coding-eac3-dependent.eac3): E-AC-3; origin not recorded.
+  - Four E-AC-3 program frames: an independent 2/0 frame with a dependent 2/0 frame, with a dependent mono frame that adds the center channel, alone with one block, and with a dependent frame again, the number of blocks changing between them (each dependent configuration is a stream of its own).
+  - Alongside: [manifest](coding-eac3-dependent.expected.json), [report](coding-eac3-dependent.report.json), [decode golden](coding-eac3-dependent.decode.json).
+- [`coding-eac3-nine-frames.eac3`](coding-eac3-nine-frames.eac3): E-AC-3; origin not recorded.
+  - Four E-AC-3 program frames of an independent 2/0 frame and 8, 8, 4 and 8 dependent 2/0 frames of 6, 6, 3 and 1 blocks: 54, 54, 15 and 9 values in each series.
+  - Alongside: [manifest](coding-eac3-nine-frames.expected.json), [report](coding-eac3-nine-frames.report.json), [decode golden](coding-eac3-nine-frames.decode.json).
+- [`coding-eac3-spx-default.eac3`](coding-eac3-spx-default.eac3): E-AC-3; origin not recorded.
+  - Three 2/0 frames of six blocks: spectral extension from block 0 and, in the other two, starting in block 1 and in block 3 after blocks without it, all with the default band structure; the frames that start late are the ones ffmpeg rejects.
+  - Alongside: [manifest](coding-eac3-spx-default.expected.json), [report](coding-eac3-spx-default.report.json), [decode golden](coding-eac3-spx-default.decode.json).
+- [`coupling.eac3`](coupling.eac3): E-AC-3; origin not recorded.
+  - Four 3/2 frames with coupling from sub-band 3 in every block.
+  - Alongside: [manifest](coupling.expected.json), [report](coupling.report.json), [decode golden](coupling.decode.json).
+- [`crc-damaged.ac3`](crc-damaged.ac3): AC-3; origin not recorded.
+  - Eight 2/0 frames; frame 3 has a bit flipped in its first 5/8, frame 6 one in its last 3/8.
+  - Alongside: [manifest](crc-damaged.expected.json), [report](crc-damaged.report.json), [decode golden](crc-damaged.decode.json), [measurements](crc-damaged.measure.json).
+- [`cut-frame.ac3`](cut-frame.ac3): AC-3; origin not recorded.
+  - Six 2/0 frames, the third cut to its first 400 bytes.
+  - Alongside: [manifest](cut-frame.expected.json), [report](cut-frame.report.json), [decode golden](cut-frame.decode.json).
+- [`dac3-differs.mp4`](dac3-differs.mp4): MP4; origin not recorded.
+  - Six 2/0 frames in MP4 whose dac3 box gives 3/2 + LFE at 384 kbps and sets its reserved bits.
+  - Alongside: [manifest](dac3-differs.expected.json), [report](dac3-differs.report.json), [decode golden](dac3-differs.decode.json).
+- [`dec3-dependent.mp4`](dec3-dependent.mp4): MP4; origin not recorded.
+  - Four samples of a 3/2 + LFE substream and a dependent substream with the rear pair, in MP4 with a matching dec3 box.
+  - Alongside: [manifest](dec3-dependent.expected.json), [report](dec3-dependent.report.json), [decode golden](dec3-dependent.decode.json).
+- [`dependent-first.eac3`](dependent-first.eac3): E-AC-3; origin not recorded.
+  - A dependent frame, then three independent 2/0 frames.
+  - Alongside: [manifest](dependent-first.expected.json), [report](dependent-first.report.json), [decode golden](dependent-first.decode.json).
+- [`dependent-repeated.eac3`](dependent-repeated.eac3): E-AC-3; origin not recorded.
+  - Three access units of an independent 2/0 frame and three dependent frames, all of dependent substream 0, with the rear surround pair.
+  - Alongside: [manifest](dependent-repeated.expected.json), [report](dependent-repeated.report.json), [decode golden](dependent-repeated.decode.json).
+- [`dmixmod-reserved.ac3`](dmixmod-reserved.ac3): AC-3; origin not recorded.
+  - Four 3/2 + LFE frames with bsid 6 whose xbsi1 sets dmixmod 3, which Table D2.2 reserves.
+  - Alongside: [manifest](dmixmod-reserved.expected.json), [report](dmixmod-reserved.report.json), [decode golden](dmixmod-reserved.decode.json).
+- [`eac3-chanmap-more.eac3`](eac3-chanmap-more.eac3): E-AC-3; origin not recorded.
+  - eac3-signal-dependent with a channel map of four locations (Lrs/Rrs and two more) for a dependent frame that codes two channels.
+  - Alongside: [manifest](eac3-chanmap-more.expected.json), [report](eac3-chanmap-more.report.json), [decode golden](eac3-chanmap-more.decode.json).
+- [`eac3-dependent-blocks.eac3`](eac3-dependent-blocks.eac3): E-AC-3; origin not recorded.
+  - eac3-signal-dependent whose sixth dependent frame states three audio blocks where its independent frame has six.
+  - Alongside: [manifest](eac3-dependent-blocks.expected.json), [report](eac3-dependent-blocks.report.json), [decode golden](eac3-dependent-blocks.decode.json).
+- [`eac3-dependent-cut.eac3`](eac3-dependent-cut.eac3): E-AC-3; origin not recorded.
+  - eac3-signal-dependent cut cleanly before its last dependent frame: the last program frame has none, counts lost and the stream is not verified.
+  - Alongside: [manifest](eac3-dependent-cut.expected.json), [report](eac3-dependent-cut.report.json), [decode golden](eac3-dependent-cut.decode.json).
+- [`eac3-dependent-lost.eac3`](eac3-dependent-lost.eac3): E-AC-3; origin not recorded.
+  - eac3-signal-dependent with the sync word of its sixth dependent frame broken: that program frame loses its dependent frame, counts lost and stays in the stream.
+  - Alongside: [manifest](eac3-dependent-lost.expected.json), [report](eac3-dependent-lost.report.json), [decode golden](eac3-dependent-lost.decode.json).
+- [`eac3-independent-lost.eac3`](eac3-independent-lost.eac3): E-AC-3; origin not recorded.
+  - eac3-signal-dependent with the sync word of its sixth independent frame broken: its dependent frame is an orphan after the gap, left out of the decoding.
+  - Alongside: [manifest](eac3-independent-lost.expected.json), [report](eac3-independent-lost.report.json), [decode golden](eac3-independent-lost.decode.json).
+- [`eac3-signal-aht.eac3`](eac3-signal-aht.eac3): E-AC-3; origin not recorded.
+  - Twelve 2/0 E-AC-3 frames at 48 kHz whose two channels use the adaptive hybrid transform with every gain adaptive quantization mode in turn, vector quantization, gains of 1, 2 and 4, tags and large values, and mantissas in every bin (A/52 Annex E 3.4).
+  - Alongside: [manifest](eac3-signal-aht.expected.json), [report](eac3-signal-aht.report.json), [decode golden](eac3-signal-aht.decode.json).
+- [`eac3-signal-aht-hebap4.eac3`](eac3-signal-aht-hebap4.eac3): E-AC-3; origin not recorded.
+  - Twelve 2/0 E-AC-3 frames at 48 kHz like those of eac3-signal-aht, whose bins of the pointer 4 (vector quantization with the 32 vectors of Table E.3.4) use every row of the table at least once, row 30 included (A/52 Annex E 3.4.2).
+  - Alongside: [manifest](eac3-signal-aht-hebap4.expected.json), [report](eac3-signal-aht-hebap4.report.json), [decode golden](eac3-signal-aht-hebap4.decode.json).
+- [`eac3-signal-compr.eac3`](eac3-signal-compr.eac3): E-AC-3; origin not recorded.
+  - The frames of eac3-signal-spx 18 dB quieter (so that the gain of a decoder's RF mode stays under full scale) with compre set and a compr word that is +6.02 dB (0x10) in the first six frames and -6.02 dB (0xF0) in the last six, dialnorm 27 (A/52 5.4.2.9, 5.4.2.10 and 7.7.2): to see whether a decoder that picks its output mode by the presence of compr changes its gain at the step.
+  - Alongside: [manifest](eac3-signal-compr.expected.json), [report](eac3-signal-compr.report.json), [decode golden](eac3-signal-compr.decode.json).
+- [`eac3-signal-compr-switch.eac3`](eac3-signal-compr-switch.eac3): E-AC-3; origin not recorded.
+  - The audio of eac3-signal-compr (the frames of eac3-signal-spx 18 dB quieter) with compre set and a compr word of 0 dB (0x00) in the first six frames and compre 0 in the last six, dialnorm 27: to see whether a decoder that picks its output mode by the presence of compr changes its gain at the step, with no compr gain to confuse the steps.
+  - Alongside: [manifest](eac3-signal-compr-switch.expected.json), [report](eac3-signal-compr-switch.report.json), [decode golden](eac3-signal-compr-switch.decode.json).
+- [`eac3-signal-dependent.eac3`](eac3-signal-dependent.eac3): E-AC-3; origin not recorded.
+  - Twelve access units of a 2/0 independent substream (spectral extension, no noise) and a dependent substream with the channel map of the back left and back right pair, also 2/0: a program of four channels, which decoders that read dependent substreams give in the order front left, front right, back left, back right (A/52 Annex E 3.8).
+  - Alongside: [manifest](eac3-signal-dependent.expected.json), [report](eac3-signal-dependent.report.json), [decode golden](eac3-signal-dependent.decode.json).
+- [`eac3-signal-ecpl.eac3`](eac3-signal-ecpl.eac3): E-AC-3; origin not recorded.
+  - Twelve 2/0 E-AC-3 frames at 48 kHz with enhanced coupling from bin 61 to 133, the default band structure or an explicit one, new amplitudes, angles and chaos values in block 3 of some frames, and mantissas in every bin (A/52 Annex E 3.5).
+  - Alongside: [manifest](eac3-signal-ecpl.expected.json), [report](eac3-signal-ecpl.report.json), [decode golden](eac3-signal-ecpl.decode.json).
+- [`eac3-signal-ecpl-angle.eac3`](eac3-signal-ecpl-angle.eac3): E-AC-3; origin not recorded.
+  - The frames of eac3-signal-ecpl with chaos 0 and no transient, so that nothing in them is random: the amplitudes and the angles (A/52 Annex E 3.5.5) decide the output, which two decoders must give alike.
+  - Alongside: [manifest](eac3-signal-ecpl-angle.expected.json), [report](eac3-signal-ecpl-angle.report.json), [decode golden](eac3-signal-ecpl-angle.decode.json).
+- [`eac3-signal-ecpl-flat.eac3`](eac3-signal-ecpl-flat.eac3): E-AC-3; origin not recorded.
+  - The frames of eac3-signal-ecpl (default band structure, no new parameters) with every amplitude at 0 dB, no angle, no chaos and no transient: each channel is the coupling channel itself, so a decoder's output must equal the coupling channel's coefficients in every block (A/52 Annex E 3.5.5).
+  - Alongside: [manifest](eac3-signal-ecpl-flat.expected.json), [report](eac3-signal-ecpl-flat.report.json), [decode golden](eac3-signal-ecpl-flat.decode.json).
+- [`eac3-signal-ecpl-flat-explicit.eac3`](eac3-signal-ecpl-flat-explicit.eac3): E-AC-3; origin not recorded.
+  - As eac3-signal-ecpl-flat with the explicit band structure (alternate sub-bands joined) in every frame.
+  - Alongside: [manifest](eac3-signal-ecpl-flat-explicit.expected.json), [report](eac3-signal-ecpl-flat-explicit.report.json), [decode golden](eac3-signal-ecpl-flat-explicit.decode.json).
+- [`eac3-signal-ecpl-flat-new.eac3`](eac3-signal-ecpl-flat-new.eac3): E-AC-3; origin not recorded.
+  - As eac3-signal-ecpl-flat with parameters sent again in block 3 of every frame (the same flat values).
+  - Alongside: [manifest](eac3-signal-ecpl-flat-new.expected.json), [report](eac3-signal-ecpl-flat-new.report.json), [decode golden](eac3-signal-ecpl-flat-new.decode.json).
+- [`eac3-signal-ecpl-flat-quiet.eac3`](eac3-signal-ecpl-flat-quiet.eac3): E-AC-3; origin not recorded.
+  - The frames of eac3-signal-ecpl-flat with the exponents 4 higher (24 dB quieter).
+  - Alongside: [manifest](eac3-signal-ecpl-flat-quiet.expected.json), [report](eac3-signal-ecpl-flat-quiet.report.json), [decode golden](eac3-signal-ecpl-flat-quiet.decode.json).
+- [`eac3-signal-ecpl-quiet.eac3`](eac3-signal-ecpl-quiet.eac3): E-AC-3; origin not recorded.
+  - The frames of eac3-signal-ecpl with the exponents 4 higher (24 dB quieter): the same parameters and structure, to see whether a decoder's differences from the analyzer depend on the level.
+  - Alongside: [manifest](eac3-signal-ecpl-quiet.expected.json), [report](eac3-signal-ecpl-quiet.report.json), [decode golden](eac3-signal-ecpl-quiet.decode.json).
+- [`eac3-signal-spx.eac3`](eac3-signal-spx.eac3): E-AC-3; origin not recorded.
+  - Twelve 2/0 E-AC-3 frames at 48 kHz with spectral extension from bin 73 to 157 in both channels, the default band structure or an explicit one, new coordinates in block 3 of some frames, the attenuation filter in the right channel and rematrixing below the extension, with mantissas in every bin and the blend 31, so that only the copy and its filter and scaling remain and the decoded samples are comparable one by one (A/52 Annex E 3.6).
+  - Alongside: [manifest](eac3-signal-spx.expected.json), [report](eac3-signal-spx.report.json), [decode golden](eac3-signal-spx.decode.json).
+- [`eac3-signal-spx-long.eac3`](eac3-signal-spx-long.eac3): E-AC-3; origin not recorded.
+  - Sixty-three 2/0 E-AC-3 frames at 48 kHz (2 s) with the spectral extension of eac3-signal-spx in every frame and block: from bin 73 to 157, copied from bin 37, the default band structure, coordinates sent once per frame, no attenuation filter, mantissas of a seed of their own in every frame and the blend 31, so that only the copy and its scaling remain (A/52 Annex E 3.6). The decoded spectrum repeats the rows 3,375 Hz lower from 6,844 Hz up, and 5,625 Hz lower after the copy wraps.
+  - Alongside: [manifest](eac3-signal-spx-long.expected.json), [report](eac3-signal-spx-long.report.json), [decode golden](eac3-signal-spx-long.decode.json).
+- [`eac3-signal-spx-noise.eac3`](eac3-signal-spx-noise.eac3): E-AC-3; origin not recorded.
+  - The same twelve 2/0 E-AC-3 frames with other seeds and a random blend in every set of coordinates, so that the extension blends in noise (A/52 Annex E 3.6.4.2).
+  - Alongside: [manifest](eac3-signal-spx-noise.expected.json), [report](eac3-signal-spx-noise.report.json), [decode golden](eac3-signal-spx-noise.decode.json).
+- [`eac3-signal-transient.eac3`](eac3-signal-transient.eac3): E-AC-3; origin not recorded.
+  - Twelve 2/0 E-AC-3 frames at 48 kHz like the spectral extension ones, with transient pre-noise processing data for the left channel of every frame and the right channel of every second one, some transients in the next frame (A/52 Annex E 3.7).
+  - Alongside: [manifest](eac3-signal-transient.expected.json), [report](eac3-signal-transient.report.json), [decode golden](eac3-signal-transient.decode.json).
+- [`eac3-signal-transient-off.eac3`](eac3-signal-transient-off.eac3): E-AC-3; origin not recorded.
+  - The frames of eac3-signal-transient without the transient pre-noise processing data (the same audio otherwise), so that a decoder that applies the processing can be compared with one that does not.
+  - Alongside: [manifest](eac3-signal-transient-off.expected.json), [report](eac3-signal-transient-off.report.json), [decode golden](eac3-signal-transient-off.decode.json).
+- [`eac3-splice-ecpl.eac3`](eac3-splice-ecpl.eac3): E-AC-3; origin not recorded.
+  - Enhanced coupling independent frames with dependent frames whose channel map (0xA000) replaces both channels: the output is the dependent frames' alone, the held last block of enhanced coupling included (A/52 Annex E 3.8.2).
+  - Alongside: [manifest](eac3-splice-ecpl.expected.json), [report](eac3-splice-ecpl.report.json), [decode golden](eac3-splice-ecpl.decode.json).
+- [`eac3-splice-plain.eac3`](eac3-splice-plain.eac3): E-AC-3; origin not recorded.
+  - The same dependent frames after independent frames without enhanced coupling: its output equals that of eac3-splice-ecpl.
+  - Alongside: [manifest](eac3-splice-plain.expected.json), [report](eac3-splice-plain.report.json), [decode golden](eac3-splice-plain.decode.json).
+- [`emdf-length-long.eac3`](emdf-length-long.eac3): E-AC-3; origin not recorded.
+  - Three 2/0 frames with an EMDF container for 4 objects in the auxiliary data; the second has 6 bytes after its last field that emdf_container_length counts.
+  - Alongside: [manifest](emdf-length-long.expected.json), [report](emdf-length-long.report.json), [decode golden](emdf-length-long.decode.json).
+- [`emdf-length-short.eac3`](emdf-length-short.eac3): E-AC-3; origin not recorded.
+  - Three 2/0 frames with an EMDF container for 4 objects in the auxiliary data; the second has an emdf_container_length one byte short of its protection bits.
+  - Alongside: [manifest](emdf-length-short.expected.json), [report](emdf-length-short.report.json), [decode golden](emdf-length-short.decode.json).
+- [`emdf-noise.eac3`](emdf-noise.eac3): E-AC-3; origin not recorded.
+  - 30 seeded 2/0 frames with random bytes after the last block and in a skip field, a third and a quarter of them starting with the EMDF sync word, and no extension flag: no container is found and nothing is reported.
+  - Alongside: [manifest](emdf-noise.expected.json), [report](emdf-noise.report.json), [decode golden](emdf-noise.decode.json).
+- [`emdf-padding.eac3`](emdf-padding.eac3): E-AC-3; origin not recorded.
+  - Three 2/0 frames with an EMDF container for 4 objects in the auxiliary data; the second has bits in its last byte after the last field that are not 0.
+  - Alongside: [manifest](emdf-padding.expected.json), [report](emdf-padding.report.json), [decode golden](emdf-padding.decode.json).
+- [`emdf-payload-size.eac3`](emdf-payload-size.eac3): E-AC-3; origin not recorded.
+  - Three 2/0 frames with an EMDF container for 4 objects in the auxiliary data; the second has a JOC payload size of 200 bytes in a container that holds fewer.
+  - Alongside: [manifest](emdf-payload-size.expected.json), [report](emdf-payload-size.report.json), [decode golden](emdf-payload-size.decode.json).
+- [`emdf-payloads.eac3`](emdf-payloads.eac3): E-AC-3; origin not recorded.
+  - Three 2/0 frames whose auxiliary data hold two EMDF containers: one with payloads 1, 3, 36 (an extended ID) and 6 under different payload configurations, key ID 9 and 128 and 32 bit protection, and one with the object audio of 3 objects.
+  - Alongside: [manifest](emdf-payloads.expected.json), [report](emdf-payloads.report.json), [decode golden](emdf-payloads.decode.json).
+- [`emdf-reserved.eac3`](emdf-reserved.eac3): E-AC-3; origin not recorded.
+  - Three 2/0 frames with an EMDF container for 4 objects in the auxiliary data; the second has protection_length_primary 0, which is reserved.
+  - Alongside: [manifest](emdf-reserved.expected.json), [report](emdf-reserved.report.json), [decode golden](emdf-reserved.decode.json).
+- [`emdf-truncated.eac3`](emdf-truncated.eac3): E-AC-3; origin not recorded.
+  - Three 2/0 frames with an EMDF container for 4 objects in the auxiliary data; the second has an emdf_container_length of 900 bytes, past the auxiliary data.
+  - Alongside: [manifest](emdf-truncated.expected.json), [report](emdf-truncated.report.json), [decode golden](emdf-truncated.decode.json).
+- [`emdf-version.eac3`](emdf-version.eac3): E-AC-3; origin not recorded.
+  - Three 2/0 frames with an EMDF container for 4 objects in the auxiliary data; the second has emdf_version 5 (3 and an extension of 2), which Annex H does not define.
+  - Alongside: [manifest](emdf-version.expected.json), [report](emdf-version.report.json), [decode golden](emdf-version.decode.json).
+- [`enhanced-coupling.eac3`](enhanced-coupling.eac3): E-AC-3; origin not recorded.
+  - Three 3/2 frames with enhanced coupling from block 0 on, with no bits for the mantissas.
+  - Alongside: [manifest](enhanced-coupling.expected.json), [report](enhanced-coupling.report.json), [decode golden](enhanced-coupling.decode.json).
+- [`frame-exponents.eac3`](frame-exponents.eac3): E-AC-3; origin not recorded.
+  - Four 2/0 frames whose exponent strategies come from frmchexpstr (Table E2.10).
+  - Alongside: [manifest](frame-exponents.expected.json), [report](frame-exponents.report.json), [decode golden](frame-exponents.decode.json).
+- [`joc-after-blocks.eac3`](joc-after-blocks.eac3): E-AC-3; origin not recorded.
+  - Four access units of a 5.1 substream and a dependent substream with the rear surround pair: the dependent frames hold an EMDF container for 15 objects in the bits after their last block and set the addbsi extension.
+  - Alongside: [manifest](joc-after-blocks.expected.json), [report](joc-after-blocks.report.json), [decode golden](joc-after-blocks.decode.json).
+- [`joc-aht.mp4`](joc-aht.mp4): MP4; origin not recorded.
+  - Four 2/0 frames in MP4 whose left channel uses the adaptive hybrid transform, with the extension flag and a container for 4 objects after the last block, and a dec3 box that sets the extension with complexity index 4.
+  - Alongside: [manifest](joc-aht.expected.json), [report](joc-aht.report.json), [decode golden](joc-aht.decode.json).
+- [`joc-atmos.eac3`](joc-atmos.eac3): E-AC-3; origin not recorded.
+  - Four 5.1 frames laid out like Dolby's JOC test file: block 2 holds an EMDF container with an OAMD payload of 16 objects (one of them the LFE channel) and a JOC payload of 15 objects in its skip field, and the addbsi sets the extension with complexity index 16.
+  - Alongside: [manifest](joc-atmos.expected.json), [report](joc-atmos.report.json), [decode golden](joc-atmos.decode.json).
+- [`joc-auxiliary-data.eac3`](joc-auxiliary-data.eac3): E-AC-3; origin not recorded.
+  - Four 5.1 frames whose auxiliary data field (auxdatal, auxdatae 1) holds an EMDF container for 15 objects and whose addbsi sets the extension.
+  - Alongside: [manifest](joc-auxiliary-data.expected.json), [report](joc-auxiliary-data.report.json), [decode golden](joc-auxiliary-data.decode.json).
+- [`joc-dec3.mp4`](joc-dec3.mp4): MP4; origin not recorded.
+  - The frames of joc-atmos in MP4 with a dec3 box that sets flag_ec3_extension_type_a and complexity index 16.
+  - Alongside: [manifest](joc-dec3.expected.json), [report](joc-dec3.report.json), [decode golden](joc-dec3.decode.json).
+- [`joc-dec3-absent.mp4`](joc-dec3-absent.mp4): MP4; origin not recorded.
+  - The frames of joc-atmos in MP4 whose dec3 box ends after its substreams.
+  - Alongside: [manifest](joc-dec3-absent.expected.json), [report](joc-dec3-absent.report.json), [decode golden](joc-dec3-absent.decode.json).
+- [`joc-dec3-clear.mp4`](joc-dec3-clear.mp4): MP4; origin not recorded.
+  - The frames of joc-atmos in MP4 whose dec3 box clears flag_ec3_extension_type_a.
+  - Alongside: [manifest](joc-dec3-clear.expected.json), [report](joc-dec3-clear.report.json), [decode golden](joc-dec3-clear.decode.json).
+- [`joc-dec3-complexity.mp4`](joc-dec3-complexity.mp4): MP4; origin not recorded.
+  - The frames of joc-atmos in MP4 whose dec3 box gives complexity index 12, where the frames give 16.
+  - Alongside: [manifest](joc-dec3-complexity.expected.json), [report](joc-dec3-complexity.report.json), [decode golden](joc-dec3-complexity.decode.json).
+- [`joc-dec3-unmatched.mp4`](joc-dec3-unmatched.mp4): MP4; origin not recorded.
+  - Four 5.1 frames without object audio in MP4 whose dec3 box sets flag_ec3_extension_type_a and has reserved bits set.
+  - Alongside: [manifest](joc-dec3-unmatched.expected.json), [report](joc-dec3-unmatched.report.json), [decode golden](joc-dec3-unmatched.decode.json).
+- [`joc-flag-both.eac3`](joc-flag-both.eac3): E-AC-3; origin not recorded.
+  - Four access units whose 5.1 core and dependent frames both set the addbsi extension, with the container in the dependent frames: no frame is judged alone.
+  - Alongside: [manifest](joc-flag-both.expected.json), [report](joc-flag-both.report.json), [decode golden](joc-flag-both.decode.json).
+- [`joc-flag-mismatch.eac3`](joc-flag-mismatch.eac3): E-AC-3; origin not recorded.
+  - Three 2/0 frames that set the addbsi extension without a container, then three with a container and no addbsi.
+  - Alongside: [manifest](joc-flag-mismatch.expected.json), [report](joc-flag-mismatch.report.json), [decode golden](joc-flag-mismatch.decode.json).
+- [`joc-incomplete.eac3`](joc-incomplete.eac3): E-AC-3; origin not recorded.
+  - Three 2/0 frames with an EMDF container for 4 objects in the auxiliary data; the second has a JOC payload and no OAMD payload.
+  - Alongside: [manifest](joc-incomplete.expected.json), [report](joc-incomplete.report.json), [decode golden](joc-incomplete.decode.json).
+- [`joc-reserved.eac3`](joc-reserved.eac3): E-AC-3; origin not recorded.
+  - Three 2/0 frames with an EMDF container for 4 objects in the auxiliary data; the second has a reserved joc_dmx_config_idx.
+  - Alongside: [manifest](joc-reserved.expected.json), [report](joc-reserved.report.json), [decode golden](joc-reserved.decode.json).
+- [`joc-short.eac3`](joc-short.eac3): E-AC-3; origin not recorded.
+  - Three 2/0 frames with an EMDF container for 4 objects in the auxiliary data; the second has a JOC payload of one byte, shorter than its header.
+  - Alongside: [manifest](joc-short.expected.json), [report](joc-short.report.json), [decode golden](joc-short.decode.json).
+- [`junk-adts-in-frames.eac3`](junk-adts-in-frames.eac3): E-AC-3; origin not recorded.
+  - 100 bytes of junk, then eight 2/0 E-AC-3 frames of 512 bytes, each with the bytes of an ADTS header of 512 bytes at its offset 300.
+  - Alongside: [manifest](junk-adts-in-frames.expected.json), [report](junk-adts-in-frames.report.json), [decode golden](junk-adts-in-frames.decode.json).
+- [`junk-adts-in-frames-cut.eac3`](junk-adts-in-frames-cut.eac3): E-AC-3; origin not recorded.
+  - The file junk-adts-in-frames with its first 110 bytes cut off: the partial first frame holds the ADTS look-alike, which starts before the seven whole E-AC-3 frames.
+  - Alongside: [manifest](junk-adts-in-frames-cut.expected.json), [report](junk-adts-in-frames-cut.report.json), [decode golden](junk-adts-in-frames-cut.decode.json).
+- [`junk-around.ac3`](junk-around.ac3): AC-3; origin not recorded.
+  - 30 bytes of junk, three frames, 50 bytes of junk, three frames, 20 bytes of junk.
+  - Alongside: [manifest](junk-around.expected.json), [report](junk-around.report.json), [decode golden](junk-around.decode.json).
+- [`junk-mpeg-in-frames.ac3`](junk-mpeg-in-frames.ac3): AC-3; origin not recorded.
+  - 100 bytes of junk, then eight 2/0 AC-3 frames of 768 bytes, each with the bytes of a protected MPEG-2.5 Layer I header of 768 bytes at its offset 500.
+  - Alongside: [manifest](junk-mpeg-in-frames.expected.json), [report](junk-mpeg-in-frames.report.json), [decode golden](junk-mpeg-in-frames.decode.json).
+- [`reduced-rate.eac3`](reduced-rate.eac3): E-AC-3; origin not recorded.
+  - Three 2/0 frames at 24 kHz (fscod2 0).
+  - Alongside: [manifest](reduced-rate.expected.json), [report](reduced-rate.report.json).
+- [`reserved-values.ac3`](reserved-values.ac3): AC-3; origin not recorded.
+  - Four 3/2 frames with the reserved cmixlev, surmixlev and roomtyp, dialnorm 0 and a language code.
+  - Alongside: [manifest](reserved-values.expected.json), [report](reserved-values.report.json), [decode golden](reserved-values.decode.json).
+- [`sample-short.mp4`](sample-short.mp4): MP4; origin not recorded.
+  - Six 2/0 frames in MP4 with a matching dac3 box, the first sample 68 bytes short of its frame.
+  - Alongside: [manifest](sample-short.expected.json), [report](sample-short.report.json), [decode golden](sample-short.decode.json).
+- [`spectral-extension.eac3`](spectral-extension.eac3): E-AC-3; origin not recorded.
+  - Four 2/0 frames with spectral extension in both channels from sub-band 4 to 7.
+  - Alongside: [manifest](spectral-extension.expected.json), [report](spectral-extension.report.json), [decode golden](spectral-extension.decode.json).
+- [`stream-changes.ac3`](stream-changes.ac3): AC-3; origin not recorded.
+  - Two 2/0 frames, two mono frames, two 2/0 frames: the configuration changes twice and each run is its own stream.
+  - Alongside: [manifest](stream-changes.expected.json), [report](stream-changes.report.json), [decode golden](stream-changes.decode.json).
+- [`substreams.eac3`](substreams.eac3): E-AC-3; origin not recorded.
+  - Four access units of independent substream 0 (3/2 + LFE), a dependent substream with the rear surround pair, and independent substream 1 (2/0).
+  - Alongside: [manifest](substreams.expected.json), [report](substreams.report.json), [decode golden](substreams.decode.json).
+- [`substreams-dependent-crc.eac3`](substreams-dependent-crc.eac3): E-AC-3; origin not recorded.
+  - The access units of substreams.eac3 with one byte of the first dependent frame changed, so that frame fails its CRC.
+  - Alongside: [manifest](substreams-dependent-crc.expected.json), [report](substreams-dependent-crc.report.json), [decode golden](substreams-dependent-crc.decode.json), [measurements](substreams-dependent-crc.measure.json).
+- [`truncated.ac3`](truncated.ac3): AC-3; origin not recorded.
+  - Six 2/0 frames, the last cut 300 bytes short.
+  - Alongside: [manifest](truncated.expected.json), [report](truncated.report.json), [decode golden](truncated.decode.json).
+- [`truncated-in-skip.eac3`](truncated-in-skip.eac3): E-AC-3; origin not recorded.
+  - Three 5.1 frames of joc-atmos and a fourth cut in the middle of block 2's skip field.
+  - Alongside: [manifest](truncated-in-skip.expected.json), [report](truncated-in-skip.report.json), [decode golden](truncated-in-skip.decode.json).
+- [`two-blocks.eac3`](two-blocks.eac3): E-AC-3; origin not recorded.
+  - Six mono frames of two blocks each.
+  - Alongside: [manifest](two-blocks.expected.json), [report](two-blocks.report.json), [decode golden](two-blocks.decode.json).
+
+## Other files
+
+JSON files that belong to no fixture of this folder:
+
+- [`golden-changes.json`](golden-changes.json)
+- [`official-decoders.json`](official-decoders.json)

@@ -1,0 +1,298 @@
+# Fixtures in `aac/adts`
+
+Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. A new fixture needs a `description` in its manifest, and this file is regenerated (`python3 scripts/fixtures/make_fixture_readmes.py`).
+
+MP4 and AAC.
+
+Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`.
+
+- Fixtures: 91.
+- With a manifest: 91, of which without a description: 0.
+- Without a manifest: 0.
+
+Parent folder: [`aac`](../README.md).
+
+Back to the [index of the folders](../../README.md).
+
+## Origin not recorded (91)
+
+- [`adif.aac`](adif.aac): AAC; origin not recorded.
+  - ADIF: a constant bitrate of 128000 bit/s and one program config element with a channel pair, then 20 raw data blocks.
+  - Alongside: [manifest](adif.expected.json), [report](adif.report.json), [decode golden](adif.decode.json).
+- [`adts-inside-mp3.mp3`](adts-inside-mp3.mp3): MPEG audio; origin not recorded.
+  - Ten MPEG-1 Layer III frames with three consistent ADTS frames between the fifth and sixth: MPEG audio wins, the ADTS bytes are a gap.
+  - Alongside: [manifest](adts-inside-mp3.expected.json), [report](adts-inside-mp3.report.json).
+- [`blocks-missing.aac`](blocks-missing.aac): AAC; origin not recorded.
+  - Ten unprotected ADTS frames whose headers declare four raw data blocks each (number_of_raw_data_blocks_in_frame 3), each holding one channel pair block: the samples are counted for the block it holds.
+  - Alongside: [manifest](blocks-missing.expected.json), [report](blocks-missing.report.json), [decode golden](blocks-missing.decode.json).
+- [`blocks-trailing-bytes.aac`](blocks-trailing-bytes.aac): AAC; origin not recorded.
+  - Ten unprotected ADTS frames of two channel pair blocks each, then three bytes that belong to no block.
+  - Alongside: [manifest](blocks-trailing-bytes.expected.json), [report](blocks-trailing-bytes.report.json), [decode golden](blocks-trailing-bytes.decode.json).
+- [`cbr.aac`](cbr.aac): AAC; origin not recorded.
+  - ADTS AAC LC stereo at 44100 Hz with a buffer fullness of 0x100 in every frame, so a constant bitrate.
+  - Alongside: [manifest](cbr.expected.json), [report](cbr.report.json), [decode golden](cbr.decode.json).
+- [`corrupt-soft.aac`](corrupt-soft.aac): AAC; origin not recorded.
+  - Valid mono and stereo frames, among them some that break the specification without stopping the reading: an ics_reserved_bit of 1, ms_mask_present 3, pulse data in short windows, a scalefactor of 270, a TNS filter of order 15, fill bytes of 0x55 and gain control data outside AAC SSR.
+  - Alongside: [manifest](corrupt-soft.expected.json), [report](corrupt-soft.report.json), [decode golden](corrupt-soft.decode.json).
+- [`corrupt-syntax.aac`](corrupt-syntax.aac): AAC; origin not recorded.
+  - Valid mono frames with six broken ones between them: codebook 12, a section past max_sfb, max_sfb 60 at 44100 Hz, a block that ends inside its spectral data, an escape sequence of nine leading ones, and predictor data in AAC LC. Each block's reading stops there.
+  - Alongside: [manifest](corrupt-syntax.expected.json), [report](corrupt-syntax.report.json), [decode golden](corrupt-syntax.decode.json).
+- [`coupling.aac`](coupling.aac): AAC; origin not recorded.
+  - A channel pair and a coupling channel element coupled to both its channels, with a gain element list for the second, in a stream of channel configuration 2, which provides for no coupling channel element.
+  - Alongside: [manifest](coupling.expected.json), [report](coupling.report.json), [decode golden](coupling.decode.json).
+- [`crc-blocks.aac`](crc-blocks.aac): AAC; origin not recorded.
+  - Protected frames of four raw data blocks each: the header's CRC covers the header and the block positions, and each block ends in a CRC over its single channel element's first 192 bits.
+  - Alongside: [manifest](crc-blocks.expected.json), [report](crc-blocks.report.json), [decode golden](crc-blocks.decode.json).
+- [`crc-blocks-damaged.aac`](crc-blocks-damaged.aac): AAC; origin not recorded.
+  - Frames of four raw data blocks, one with a wrong header CRC, which fails, and one with a wrong CRC after its second block, which fails too.
+  - Alongside: [manifest](crc-blocks-damaged.expected.json), [report](crc-blocks-damaged.report.json), [decode golden](crc-blocks-damaged.decode.json).
+- [`crc-mono.aac`](crc-mono.aac): AAC; origin not recorded.
+  - Protected ADTS frames of one single channel element longer than 192 bits each: the CRC covers the header and the element's first 192 bits, and every frame's verifies.
+  - Alongside: [manifest](crc-mono.expected.json), [report](crc-mono.report.json), [decode golden](crc-mono.decode.json).
+- [`crc-mono-damaged.aac`](crc-mono-damaged.aac): AAC; origin not recorded.
+  - Protected mono frames, one of which has a wrong CRC, which fails.
+  - Alongside: [manifest](crc-mono-damaged.expected.json), [report](crc-mono-damaged.report.json), [decode golden](crc-mono-damaged.decode.json).
+- [`crc-short-element.aac`](crc-short-element.aac): AAC; origin not recorded.
+  - Protected mono frames whose single channel element is shorter than 192 bits and followed by fill data: the CRC covers the element filled up with zero bits, not the fill element, and every frame's verifies.
+  - Alongside: [manifest](crc-short-element.expected.json), [report](crc-short-element.report.json), [decode golden](crc-short-element.decode.json).
+- [`crc-stereo.aac`](crc-stereo.aac): AAC; origin not recorded.
+  - Protected ADTS frames of one channel pair each: the CRC covers the pair's first 192 bits and its second channel's first 128, and every frame's verifies.
+  - Alongside: [manifest](crc-stereo.expected.json), [report](crc-stereo.report.json), [decode golden](crc-stereo.decode.json).
+- [`crc-stereo-damaged.aac`](crc-stereo-damaged.aac): AAC; origin not recorded.
+  - Protected channel pair frames, the fourth with a wrong CRC, which fails.
+  - Alongside: [manifest](crc-stereo-damaged.expected.json), [report](crc-stereo-damaged.report.json), [decode golden](crc-stereo-damaged.decode.json).
+- [`damaged-header.aac`](damaged-header.aac): AAC; origin not recorded.
+  - Frame 11's sync word is overwritten: its bytes are a gap, and sync is found again at the next frame.
+  - Alongside: [manifest](damaged-header.expected.json), [report](damaged-header.report.json), [decode golden](damaged-header.decode.json).
+- [`damaged-length.aac`](damaged-length.aac): AAC; origin not recorded.
+  - Frame 8 states a length 50 bytes too long: the next frame's header inside it cuts it short where the damage is.
+  - Alongside: [manifest](damaged-length.expected.json), [report](damaged-length.report.json), [decode golden](damaged-length.decode.json).
+- [`elements-order-changes.aac`](elements-order-changes.aac): AAC; origin not recorded.
+  - ADTS of channel configuration 3 whose blocks alternate between a single channel element and a channel pair element and the two in the other order: the counts are the configuration's, the order of every block but the first is not the block before's, so each is withheld.
+  - Alongside: [manifest](elements-order-changes.expected.json), [report](elements-order-changes.report.json), [decode golden](elements-order-changes.decode.json).
+- [`faac-style-coupling.aac`](faac-style-coupling.aac): AAC; origin not recorded.
+  - ADTS at a core rate of 22050 Hz whose channel pairs are each followed by a fill element of SBR data in the layout FAAC 2.2 writes at 44100 Hz (the header in the first access unit and again in the 31st), where access unit 11 does couples its channels (bs_coupling).
+  - Alongside: [manifest](faac-style-coupling.expected.json), [report](faac-style-coupling.report.json), [decode golden](faac-style-coupling.decode.json).
+- [`faac-style-data-extra.aac`](faac-style-data-extra.aac): AAC; origin not recorded.
+  - ADTS at a core rate of 22050 Hz whose channel pairs are each followed by a fill element of SBR data in the layout FAAC 2.2 writes at 44100 Hz (the header in the first access unit and again in the 31st), where access unit 11 does sends extra data bits (bs_data_extra).
+  - Alongside: [manifest](faac-style-data-extra.expected.json), [report](faac-style-data-extra.report.json), [decode golden](faac-style-data-extra.decode.json).
+- [`faac-style-extended-data.aac`](faac-style-extended-data.aac): AAC; origin not recorded.
+  - ADTS at a core rate of 22050 Hz whose channel pairs are each followed by a fill element of SBR data in the layout FAAC 2.2 writes at 44100 Hz (the header in the first access unit and again in the 31st), where access unit 11 does sends extended data (bs_extended_data).
+  - Alongside: [manifest](faac-style-extended-data.expected.json), [report](faac-style-extended-data.report.json), [decode golden](faac-style-extended-data.decode.json).
+- [`faac-style-fixvar.aac`](faac-style-fixvar.aac): AAC; origin not recorded.
+  - ADTS at a core rate of 22050 Hz whose channel pairs are each followed by a fill element of SBR data in the layout FAAC 2.2 writes at 44100 Hz (the header in the first access unit and again in the 31st), where access unit 11 does uses a FIXVAR frame class.
+  - Alongside: [manifest](faac-style-fixvar.expected.json), [report](faac-style-fixvar.report.json), [decode golden](faac-style-fixvar.decode.json).
+- [`faac-style-harmonic.aac`](faac-style-harmonic.aac): AAC; origin not recorded.
+  - ADTS at a core rate of 22050 Hz whose channel pairs are each followed by a fill element of SBR data in the layout FAAC 2.2 writes at 44100 Hz (the header in the first access unit and again in the 31st), where access unit 11 does sends sinusoids (bs_add_harmonic_flag).
+  - Alongside: [manifest](faac-style-harmonic.expected.json), [report](faac-style-harmonic.report.json), [decode golden](faac-style-harmonic.decode.json).
+- [`faac-style-plain.aac`](faac-style-plain.aac): AAC; origin not recorded.
+  - ADTS at a core rate of 22050 Hz whose channel pairs are each followed by a fill element of SBR data in the layout FAAC 2.2 writes at 44100 Hz (the header in the first access unit and again in the 31st), where access unit 11 does nothing: every access unit is plain, FIXFIX or VARFIX frames coded across frequency.
+  - Alongside: [manifest](faac-style-plain.expected.json), [report](faac-style-plain.report.json), [decode golden](faac-style-plain.decode.json).
+- [`faac-style-time-envelope.aac`](faac-style-time-envelope.aac): AAC; origin not recorded.
+  - ADTS at a core rate of 22050 Hz whose channel pairs are each followed by a fill element of SBR data in the layout FAAC 2.2 writes at 44100 Hz (the header in the first access unit and again in the 31st), where access unit 11 does codes its envelope across time (bs_df_env).
+  - Alongside: [manifest](faac-style-time-envelope.expected.json), [report](faac-style-time-envelope.report.json), [decode golden](faac-style-time-envelope.decode.json).
+- [`faac-style-time-noise.aac`](faac-style-time-noise.aac): AAC; origin not recorded.
+  - ADTS at a core rate of 22050 Hz whose channel pairs are each followed by a fill element of SBR data in the layout FAAC 2.2 writes at 44100 Hz (the header in the first access unit and again in the 31st), where access unit 11 does codes its noise floor across time (bs_df_noise).
+  - Alongside: [manifest](faac-style-time-noise.expected.json), [report](faac-style-time-noise.report.json), [decode golden](faac-style-time-noise.decode.json).
+- [`faac-style-varvar.aac`](faac-style-varvar.aac): AAC; origin not recorded.
+  - ADTS at a core rate of 22050 Hz whose channel pairs are each followed by a fill element of SBR data in the layout FAAC 2.2 writes at 44100 Hz (the header in the first access unit and again in the 31st), where access unit 11 does uses a VARVAR frame class.
+  - Alongside: [manifest](faac-style-varvar.expected.json), [report](faac-style-varvar.report.json), [decode golden](faac-style-varvar.decode.json).
+- [`fill-and-data.aac`](fill-and-data.aac): AAC; origin not recorded.
+  - Fill elements with dynamic range control (three bands, a reference level, a program config element's tag and an excluded channel), fill data, other bits holding text, ancillary data with text, and two payloads in one fill element; data stream elements, one byte-aligned with text, one of 300 bytes with an escape count.
+  - Alongside: [manifest](fill-and-data.expected.json), [report](fill-and-data.report.json), [decode golden](fill-and-data.decode.json).
+- [`fill-sbr-with-other-payload.aac`](fill-sbr-with-other-payload.aac): AAC; origin not recorded.
+  - ADTS at 22050 Hz of six channel pairs, each followed by a fill element of a dynamic range payload and then SBR data: the fill element holds another payload next to the SBR payload, which the standard does not allow.
+  - Alongside: [manifest](fill-sbr-with-other-payload.expected.json), [report](fill-sbr-with-other-payload.report.json), [decode golden](fill-sbr-with-other-payload.decode.json).
+- [`first-block-kbd.aac`](first-block-kbd.aac): AAC; origin not recorded.
+  - Two mono frames of the Kaiser-Bessel derived window with the single spectral line 2 of the lowest band: the first block of a stream has the same shape on both halves.
+  - Alongside: [manifest](first-block-kbd.expected.json), [report](first-block-kbd.report.json), [decode golden](first-block-kbd.decode.json).
+- [`implicit-sbr.aac`](implicit-sbr.aac): AAC; origin not recorded.
+  - ADTS at a core rate of 22050 Hz whose channel pairs are each followed by a fill element of SBR data, the SBR header in every fourth: HE-AAC, signaled only implicitly, at 44100 Hz.
+  - Alongside: [manifest](implicit-sbr.expected.json), [report](implicit-sbr.report.json), [decode golden](implicit-sbr.decode.json).
+- [`intensity-noise.aac`](intensity-noise.aac): AAC; origin not recorded.
+  - Channel pairs whose second channel codes bands 20 to 39 with intensity stereo, codebook 15 in phase and 14 out of phase, where a mid/side mask on some of them inverts the sign, and whose channels code other bands with noise substitution.
+  - Alongside: [manifest](intensity-noise.expected.json), [report](intensity-noise.report.json), [decode golden](intensity-noise.decode.json).
+- [`junk-around.aac`](junk-around.aac): AAC; origin not recorded.
+  - 100 bytes of junk before the first frame and 14 after the last.
+  - Alongside: [manifest](junk-around.expected.json), [report](junk-around.report.json), [decode golden](junk-around.decode.json).
+- [`lfe-restrictions-pce.aac`](lfe-restrictions-pce.aac): AAC; origin not recorded.
+  - ADTS of channel configuration 0 with a program config element of a front single channel element and an LFE element: the LFE of the first two blocks keeps to its restrictions, that of the last two has a Kaiser-Bessel derived window, coefficients above the lowest 12 and TNS.
+  - Alongside: [manifest](lfe-restrictions-pce.expected.json), [report](lfe-restrictions-pce.report.json), [decode golden](lfe-restrictions-pce.decode.json).
+- [`loud-noise-pair.aac`](loud-noise-pair.aac): AAC; origin not recorded.
+  - Channel pairs at a level near -30 dBFS whose channels both code noise substitution in bands that the mid/side mask flags (masks 1 and 2, in long windows and in eight short windows of groups of 3, 2, 2 and 1), which both channels fill with the same noise, and one pair without a flag.
+  - Alongside: [manifest](loud-noise-pair.expected.json), [report](loud-noise-pair.report.json), [decode golden](loud-noise-pair.decode.json).
+- [`loud-pulse-tns.aac`](loud-pulse-tns.aac): AAC; origin not recorded.
+  - Mono frames at a level near -30 dBFS with pulse data (up to four pulses, amplitudes 1 to 15) and TNS filters in each window sequence.
+  - Alongside: [manifest](loud-pulse-tns.expected.json), [report](loud-pulse-tns.report.json), [decode golden](loud-pulse-tns.decode.json).
+- [`ltp.aac`](ltp.aac): AAC; origin not recorded.
+  - AAC LTP (MPEG-4 ADTS profile 3): channel pairs with a common window whose ics_info carries long-term prediction data for the first channel, and in every other frame for the second.
+  - Alongside: [manifest](ltp.expected.json), [report](ltp.report.json), [decode golden](ltp.decode.json).
+- [`ltp-crc-failed.aac`](ltp-crc-failed.aac): AAC; origin not recorded.
+  - Protected AAC LTP (MPEG-4 ADTS profile 3) frames, mono: 24 frames that use long-term prediction but 13 and 14, the CRC of frame 9 wrong, so that the blocks that predict from its output are written and left out of the measurements until the pause of two frames.
+  - Alongside: [manifest](ltp-crc-failed.expected.json), [report](ltp-crc-failed.report.json), [decode golden](ltp-crc-failed.decode.json).
+- [`ltp-dependent-coupling.aac`](ltp-dependent-coupling.aac): AAC; origin not recorded.
+  - AAC LTP (MPEG-4 ADTS profile 3), stereo: a coupling channel element after each channel pair, dependently switched in every other frame, which 4.6.7.4.3 allows no stream of an LTP object type.
+  - Alongside: [manifest](ltp-dependent-coupling.expected.json), [report](ltp-dependent-coupling.report.json), [decode golden](ltp-dependent-coupling.decode.json).
+- [`ltp-feedback-growth.aac`](ltp-feedback-growth.aac): AAC; origin not recorded.
+  - AAC LTP (MPEG-4 ADTS profile 3), mono: a frame of large values and 259 frames that code nothing and predict at lag 1,024 with the largest coefficient in 40 bands, whose feedback grows by 1.37 a block: the decoder holds the spectrum to a limit, so the output stays finite.
+  - Alongside: [manifest](ltp-feedback-growth.expected.json), [report](ltp-feedback-growth.report.json), [decode golden](ltp-feedback-growth.decode.json).
+- [`ltp-gap.aac`](ltp-gap.aac): AAC; origin not recorded.
+  - AAC LTP (MPEG-4 ADTS profile 3), mono: 24 frames that use long-term prediction but 13 and 14, the sync word of frame 9 overwritten, so that the decoder starts again with an empty history and withholds the blocks that predict from it or from output it withheld: frames 10 to 13, until the pause of two frames lets the history refill.
+  - Alongside: [manifest](ltp-gap.expected.json), [report](ltp-gap.report.json), [decode golden](ltp-gap.decode.json).
+- [`ltp-lags.aac`](ltp-lags.aac): AAC; origin not recorded.
+  - AAC LTP (MPEG-4 ADTS profile 3): channel pairs with a common window and max_sfb 49, long-term prediction in both channels with lags 0, 2047, 1023, 1024, 1 and 700 and ltp_long_used for the 40 bands it can cover.
+  - Alongside: [manifest](ltp-lags.expected.json), [report](ltp-lags.report.json), [decode golden](ltp-lags.decode.json).
+- [`ltp-tns-noise.aac`](ltp-tns-noise.aac): AAC; origin not recorded.
+  - AAC LTP (MPEG-4 ADTS profile 3), mono: long-term prediction in every long window, with a TNS filter in every other one and ltp_long_used set on a band of noise substitution, around a long start, eight short windows and a long stop.
+  - Alongside: [manifest](ltp-tns-noise.expected.json), [report](ltp-tns-noise.report.json), [decode golden](ltp-tns-noise.decode.json).
+- [`main-prediction.aac`](main-prediction.aac): AAC; origin not recorded.
+  - AAC Main (ADTS profile 0): long windows with predictor data, a predictor reset in every other frame and prediction in every third band.
+  - Alongside: [manifest](main-prediction.expected.json), [report](main-prediction.report.json), [decode golden](main-prediction.decode.json).
+- [`main-prediction-bands.aac`](main-prediction-bands.aac): AAC; origin not recorded.
+  - AAC Main (ADTS profile 0), mono at 44100 Hz, max_sfb 40 in every frame with prediction used in all 40 bands, in bands 32 to 39, in every other band, and in band 39 only.
+  - Alongside: [manifest](main-prediction-bands.expected.json), [report](main-prediction-bands.report.json), [decode golden](main-prediction-bands.decode.json).
+- [`main-prediction-crc-failed.aac`](main-prediction-crc-failed.aac): AAC; origin not recorded.
+  - Protected AAC Main (ADTS profile 0) frames, mono: 60 frames that predict in all 40 bands and reset one group each, in a cycle of the 30, the CRC of frame 11 wrong, so that the blocks that use a group not reset since (the failed block's own reset does not count) are written and left out of the measurements.
+  - Alongside: [manifest](main-prediction-crc-failed.expected.json), [report](main-prediction-crc-failed.report.json), [decode golden](main-prediction-crc-failed.decode.json).
+- [`main-prediction-gap.aac`](main-prediction-gap.aac): AAC; origin not recorded.
+  - AAC Main (ADTS profile 0), mono: 60 frames that predict in all 40 bands and reset one group each, in a cycle of the 30, the sync word of frame 21 overwritten, so that the decoder starts again with its predictors reset and withholds the blocks that use a group not reset since: frames 22 to 52, 31 of the 39 after the gap.
+  - Alongside: [manifest](main-prediction-gap.expected.json), [report](main-prediction-gap.report.json), [decode golden](main-prediction-gap.decode.json).
+- [`main-prediction-largest.aac`](main-prediction-largest.aac): AAC; origin not recorded.
+  - AAC Main (ADTS profile 0), mono: 40 bands of codebook 11 whose every line holds an escape of 8191 with scalefactors of 251 to 255, with prediction in all of them, so that the predictors take the largest values the syntax can code.
+  - Alongside: [manifest](main-prediction-largest.expected.json), [report](main-prediction-largest.report.json), [decode golden](main-prediction-largest.decode.json).
+- [`main-prediction-overdue.aac`](main-prediction-overdue.aac): AAC; origin not recorded.
+  - AAC Main (ADTS profile 0), mono: 246 frames that use prediction in band 0 and reset no group, so the predictor reset groups 1 to 4 pass the 240 frames in which a group may be used.
+  - Alongside: [manifest](main-prediction-overdue.expected.json), [report](main-prediction-overdue.report.json), [decode golden](main-prediction-overdue.decode.json).
+- [`main-prediction-reset-cycle.aac`](main-prediction-reset-cycle.aac): AAC; origin not recorded.
+  - AAC Main (ADTS profile 0): 34 frames of a channel pair with a common window, prediction in all 40 bands with a predictor reset in every frame, the reset group counting from 1 to 30 and starting again, and mid/side stereo in every fourth frame.
+  - Alongside: [manifest](main-prediction-reset-cycle.expected.json), [report](main-prediction-reset-cycle.report.json), [decode golden](main-prediction-reset-cycle.decode.json).
+- [`main-prediction-reset-group-invalid.aac`](main-prediction-reset-group-invalid.aac): AAC; origin not recorded.
+  - AAC Main (ADTS profile 0), mono: predictor resets of the groups 0 and 31 (two frames each) and of 5 and 7, which the specification does not allow for 0 and 31; the decoder resets no group for them.
+  - Alongside: [manifest](main-prediction-reset-group-invalid.expected.json), [report](main-prediction-reset-group-invalid.report.json), [decode golden](main-prediction-reset-group-invalid.decode.json).
+- [`main-prediction-short.aac`](main-prediction-short.aac): AAC; origin not recorded.
+  - AAC Main (ADTS profile 0), mono: predicting long windows around a long start, eight short windows and a long stop, where the short windows reset all predictors.
+  - Alongside: [manifest](main-prediction-short.expected.json), [report](main-prediction-short.report.json), [decode golden](main-prediction-short.decode.json).
+- [`main-tns-order-20.aac`](main-tns-order-20.aac): AAC; origin not recorded.
+  - AAC Main (ADTS profile 0), mono: long windows with prediction and a TNS filter of order 12, 13, 20 and 31 over 30 bands: Main allows an order of 20, so the filters of 13 and 20 decode as coded and the one of 31 takes its first 20 coefficients.
+  - Alongside: [manifest](main-tns-order-20.expected.json), [report](main-tns-order-20.report.json), [decode golden](main-tns-order-20.decode.json).
+- [`mpeg2.aac`](mpeg2.aac): AAC; origin not recorded.
+  - MPEG-2 ADTS (ID 1), whose profile 1 is LC as in MPEG-4.
+  - Alongside: [manifest](mpeg2.expected.json), [report](mpeg2.report.json), [decode golden](mpeg2.decode.json).
+- [`pce.aac`](pce.aac): AAC; origin not recorded.
+  - Channel configuration 0: every raw data block starts with a program config element for 5.1.
+  - Alongside: [manifest](pce.expected.json), [report](pce.report.json), [decode golden](pce.decode.json).
+- [`ps-in-multichannel-sce.aac`](ps-in-multichannel-sce.aac): AAC; origin not recorded.
+  - ADTS at a core rate of 22050 Hz with channel configuration 3 (a single channel element and a channel pair element), each followed by SBR data, and the single channel element's carrying the parametric stereo extension's ID: parametric stereo applies to a core of one channel only (ISO/IEC 14496-3 1.5.2.3), so the stream is HE-AAC with three channels and the ID is reported.
+  - Alongside: [manifest](ps-in-multichannel-sce.expected.json), [report](ps-in-multichannel-sce.report.json), [decode golden](ps-in-multichannel-sce.decode.json).
+- [`ps-in-pce-multichannel.aac`](ps-in-pce-multichannel.aac): AAC; origin not recorded.
+  - ADTS at a core rate of 22050 Hz with channel configuration 0 and a program config element in every block (a front single channel element and a front channel pair element, three channels), the single channel element followed by SBR data with the parametric stereo extension's ID: as with channel configuration 3, parametric stereo is not applied to a core of three channels, and the ID is reported.
+  - Alongside: [manifest](ps-in-pce-multichannel.expected.json), [report](ps-in-pce-multichannel.report.json), [decode golden](ps-in-pce-multichannel.decode.json).
+- [`ps-phase.aac`](ps-phase.aac): AAC; origin not recorded.
+  - ADTS at a core rate of 22050 Hz, mono, whose access units carry SBR data with a parametric stereo extension of intensity differences and coherences in 20 bands (modes 1 and 4: mixing procedure Rb) in 2 envelopes, and the inter-channel and overall phase differences of the extension: HE-AAC v2, signaled only implicitly.
+  - Alongside: [manifest](ps-phase.expected.json), [report](ps-phase.report.json), [decode golden](ps-phase.decode.json).
+- [`ps-phase-then-none.aac`](ps-phase-then-none.aac): AAC; origin not recorded.
+  - ADTS at a core rate of 22050 Hz, mono, whose first six access units carry parametric stereo data with phase differences and mixing procedure Rb, and the last six parametric stereo data without the extension: HE-AAC v2, signaled only implicitly.
+  - Alongside: [manifest](ps-phase-then-none.expected.json), [report](ps-phase-then-none.report.json), [decode golden](ps-phase-then-none.decode.json).
+- [`raw-blocks.aac`](raw-blocks.aac): AAC; origin not recorded.
+  - Unprotected frames of three raw data blocks each: only the first block's start is known.
+  - Alongside: [manifest](raw-blocks.expected.json), [report](raw-blocks.report.json), [decode golden](raw-blocks.decode.json).
+- [`sbr-after-coupling-channel.aac`](sbr-after-coupling-channel.aac): AAC; origin not recorded.
+  - ADTS at 22050 Hz of a channel pair, a coupling channel element and a fill element of SBR data, twelve times, in a stream of channel configuration 2: the standard puts the SBR data of a coupling channel element after it (read as a single channel element's), so the stream is HE-AAC at 44100 Hz; fdk-aac and faad2 read no SBR after a coupling element.
+  - Alongside: [manifest](sbr-after-coupling-channel.expected.json), [report](sbr-after-coupling-channel.report.json), [decode golden](sbr-after-coupling-channel.decode.json).
+- [`sbr-after-coupling-element.aac`](sbr-after-coupling-element.aac): AAC; origin not recorded.
+  - ADTS at 22050 Hz of a channel pair, a coupling channel element and a fill element of SBR data, twelve times, in a stream of channel configuration 2, the coupling channel element switched independently in the odd blocks and dependently in the even ones and the data laid out as a channel pair's: the standard puts an SBR element after the independently switched element only, and reads it as a single channel element's (these bits happen to satisfy that reading); the payloads after the dependently switched one are reported and read by no one, and all count as evidence, so the stream is HE-AAC at 44100 Hz.
+  - Alongside: [manifest](sbr-after-coupling-element.expected.json), [report](sbr-after-coupling-element.report.json), [decode golden](sbr-after-coupling-element.decode.json).
+- [`sbr-after-first-frame-failing-crc.aac`](sbr-after-first-frame-failing-crc.aac): AAC; origin not recorded.
+  - Protected ADTS frames at 22050 Hz of ten channel pairs, the first with a wrong CRC and no SBR data and the others followed by an SBR payload: the first frame is no evidence, so the second block decides and the stream is HE-AAC at 44100 Hz.
+  - Alongside: [manifest](sbr-after-first-frame-failing-crc.expected.json), [report](sbr-after-first-frame-failing-crc.report.json), [decode golden](sbr-after-first-frame-failing-crc.decode.json).
+- [`sbr-before-channel-element.aac`](sbr-before-channel-element.aac): AAC; origin not recorded.
+  - ADTS at 22050 Hz of single channel elements, each preceded by a fill element of SBR data: the payloads follow no channel element, so they are reported and read by no one, but 1.6.5.2 item 1 takes any payload for implicit signaling: the stream is HE-AAC at 44100 Hz (decoders read none and decode AAC LC at 22050 Hz).
+  - Alongside: [manifest](sbr-before-channel-element.expected.json), [report](sbr-before-channel-element.report.json), [decode golden](sbr-before-channel-element.decode.json).
+- [`sbr-crc-checked.aac`](sbr-crc-checked.aac): AAC; origin not recorded.
+  - ADTS at 22050 Hz of six channel pairs followed by SBR payloads with a CRC-10 (EXT_SBR_DATA_CRC), the third and fifth with a wrong one: HE-AAC at 44100 Hz, four checksums verified and two failed.
+  - Alongside: [manifest](sbr-crc-checked.expected.json), [report](sbr-crc-checked.report.json), [decode golden](sbr-crc-checked.decode.json).
+- [`sbr-cut-before-header.aac`](sbr-cut-before-header.aac): AAC; origin not recorded.
+  - ADTS at 22050 Hz of twelve channel pairs followed by SBR data, the SBR header only in the sixth, as in a stream cut before its first header: the five payloads before it cannot be read, but decoders take the stream for HE-AAC from the first, so it is HE-AAC at 44100 Hz.
+  - Alongside: [manifest](sbr-cut-before-header.expected.json), [report](sbr-cut-before-header.report.json), [decode golden](sbr-cut-before-header.decode.json).
+- [`sbr-fixvar-resolutions.aac`](sbr-fixvar-resolutions.aac): AAC; origin not recorded.
+  - ADTS at a core rate of 22050 Hz whose channel pairs are each followed by SBR data with FIXVAR frame grids of three and two envelopes whose frequency resolutions differ (sent last envelope first): the first channel's envelopes are of high, low and low resolution, the second's of high and low.
+  - Alongside: [manifest](sbr-fixvar-resolutions.expected.json), [report](sbr-fixvar-resolutions.report.json), [decode golden](sbr-fixvar-resolutions.decode.json).
+- [`sbr-header-unbuildable.aac`](sbr-header-unbuildable.aac): AAC; origin not recorded.
+  - ADTS at 11025 Hz of six channel pairs followed by SBR payloads whose header (start frequency 14, stop frequency 0, scale 3, crossover band 2) names a crossover band beyond the two bands of the master table at 22050 Hz: the tables cannot be built, the payloads are not read, and the stream is HE-AAC from the payloads' presence.
+  - Alongside: [manifest](sbr-header-unbuildable.expected.json), [report](sbr-header-unbuildable.report.json), [decode golden](sbr-header-unbuildable.decode.json).
+- [`sbr-in-all-but-first-block.aac`](sbr-in-all-but-first-block.aac): AAC; origin not recorded.
+  - ADTS at 22050 Hz of ten channel pairs, all but the first followed by an SBR payload (the second with an SBR header): the first block decides, so the stream stays AAC LC at 22050 Hz, and most blocks disagree.
+  - Alongside: [manifest](sbr-in-all-but-first-block.expected.json), [report](sbr-in-all-but-first-block.report.json), [decode golden](sbr-in-all-but-first-block.decode.json).
+- [`sbr-in-first-block-only.aac`](sbr-in-first-block-only.aac): AAC; origin not recorded.
+  - ADTS at 22050 Hz of ten channel pairs, the first block of ten followed by an SBR payload with an SBR header and no other holding any: the first block decides, so the stream is HE-AAC at 44100 Hz, and most blocks disagree.
+  - Alongside: [manifest](sbr-in-first-block-only.expected.json), [report](sbr-in-first-block-only.report.json), [decode golden](sbr-in-first-block-only.decode.json).
+- [`sbr-in-first-three-blocks.aac`](sbr-in-first-three-blocks.aac): AAC; origin not recorded.
+  - ADTS at 22050 Hz of ten channel pairs, the first three blocks of ten followed by an SBR payload (the first with an SBR header): the first block decides, so the stream is HE-AAC at 44100 Hz, and most blocks disagree.
+  - Alongside: [manifest](sbr-in-first-three-blocks.expected.json), [report](sbr-in-first-three-blocks.report.json), [decode golden](sbr-in-first-three-blocks.decode.json).
+- [`sbr-in-frames-failing-crc.aac`](sbr-in-frames-failing-crc.aac): AAC; origin not recorded.
+  - Protected ADTS frames at 22050 Hz of twelve channel pairs followed by SBR data, every frame with a wrong CRC: their SBR data counts for nothing and the stream stays AAC LC.
+  - Alongside: [manifest](sbr-in-frames-failing-crc.expected.json), [report](sbr-in-frames-failing-crc.report.json), [decode golden](sbr-in-frames-failing-crc.decode.json).
+- [`sbr-in-one-block.aac`](sbr-in-one-block.aac): AAC; origin not recorded.
+  - ADTS at 22050 Hz of ten channel pairs, the fifth followed by a readable SBR payload with an SBR header and no other holding any: the first block holds none, which decides the stream, so it stays AAC LC at 22050 Hz.
+  - Alongside: [manifest](sbr-in-one-block.expected.json), [report](sbr-in-one-block.report.json), [decode golden](sbr-in-one-block.decode.json).
+- [`sbr-in-three-blocks.aac`](sbr-in-three-blocks.aac): AAC; origin not recorded.
+  - ADTS at 22050 Hz of ten channel pairs, the second, fifth and eighth followed by an SBR payload (the first with an SBR header): three blocks of ten, but the first block holds none, which decides the stream, so it stays AAC LC at 22050 Hz.
+  - Alongside: [manifest](sbr-in-three-blocks.expected.json), [report](sbr-in-three-blocks.report.json), [decode golden](sbr-in-three-blocks.decode.json).
+- [`sbr-in-truncated-frame.aac`](sbr-in-truncated-frame.aac): AAC; origin not recorded.
+  - ADTS at 22050 Hz of two channel pair frames and a third that holds two blocks, each a channel pair followed by SBR data, and ends 5 bytes before its stated length: a damaged frame, so its SBR data counts for nothing and the stream stays AAC LC.
+  - Alongside: [manifest](sbr-in-truncated-frame.expected.json), [report](sbr-in-truncated-frame.report.json), [decode golden](sbr-in-truncated-frame.decode.json).
+- [`sbr-too-many-patches.aac`](sbr-too-many-patches.aac): AAC; origin not recorded.
+  - ADTS at 22050 Hz of six channel pairs followed by SBR payloads whose header (start frequency 0, stop frequency 8, linear scale) needs six patches at 44100 Hz, where the standard allows five: the payloads are read and decoded with the six patches Figure 4.48 gives, and the stream is HE-AAC from the payloads' presence.
+  - Alongside: [manifest](sbr-too-many-patches.expected.json), [report](sbr-too-many-patches.report.json), [decode golden](sbr-too-many-patches.decode.json).
+- [`ssr-gain-control.aac`](ssr-gain-control.aac): AAC; origin not recorded.
+  - AAC SSR (ADTS profile 2): gain control data for two bands in a frame of each window sequence, whose location fields differ in width.
+  - Alongside: [manifest](ssr-gain-control.expected.json), [report](ssr-gain-control.report.json).
+- [`stereo.aac`](stereo.aac): AAC; origin not recorded.
+  - Channel pairs: a common window with mid/side masks 0, 1 (every third band) and 2; separate windows, one long and one of two short groups; a common short window with a mask per group.
+  - Alongside: [manifest](stereo.expected.json), [report](stereo.report.json), [decode golden](stereo.decode.json).
+- [`stereo-coding.aac`](stereo-coding.aac): AAC; origin not recorded.
+  - Sixteen channel pairs: left/right (mask 0, and mask 1 with no flag set), mid/side (mask 1 with flags, mask 2), intensity stereo with the mid/side flag set only on intensity stereo bands, in every band of a mask 2 pair, and in pairs without a common window (long and short windows), both coding tools at once (mask 1 and mask 2 with intensity stereo bands), and the mid/side flag on noise substitution bands of either channel, which codes no mid/side, alone, beside a flag on an ordinary band and beside intensity stereo bands.
+  - Alongside: [manifest](stereo-coding.expected.json), [report](stereo-coding.report.json), [decode golden](stereo-coding.decode.json).
+- [`stereo-coding-elements.aac`](stereo-coding-elements.aac): AAC; origin not recorded.
+  - Three frames of a 5.1 stream, each holding a single channel element, two channel pair elements and an LFE element: six channel streams and two pairs in every unit, with mid/side, intensity stereo, left/right, mid/side in long start windows, eight short windows and a pair without a common window.
+  - Alongside: [manifest](stereo-coding-elements.expected.json), [report](stereo-coding-elements.report.json), [decode golden](stereo-coding-elements.decode.json).
+- [`stereo-coding-reserved.aac`](stereo-coding-reserved.aac): AAC; origin not recorded.
+  - Channel pairs with ms_mask_present 3, which is reserved: with and without intensity stereo bands, which it takes precedence over, and one pair of left and right.
+  - Alongside: [manifest](stereo-coding-reserved.expected.json), [report](stereo-coding-reserved.report.json), [decode golden](stereo-coding-reserved.decode.json).
+- [`stereo-tool-order.aac`](stereo-tool-order.aac): AAC; origin not recorded.
+  - Channel pairs of a common window at a level near -30 dBFS, each between silent pairs: intensity bands under ms_mask_present 2 and the same pair under mask 1 with flags on the other bands (equal output); mid/side flags on the bands where only the first channel codes noise and the same pair without a mask (equal second channel); a first channel of noise and a second of intensity stereo, without a mask (the second channel equals the first) and with the flags under mask 1 (the inverted first channel); and a pair with noise in both channels and in one.
+  - Alongside: [manifest](stereo-tool-order.expected.json), [report](stereo-tool-order.report.json), [decode golden](stereo-tool-order.decode.json).
+- [`stream-change.aac`](stream-change.aac): AAC; origin not recorded.
+  - 15 frames at 44100 Hz, then 15 at 48000 Hz, as when two files are joined: two streams.
+  - Alongside: [manifest](stream-change.expected.json), [report](stream-change.report.json), [decode golden](stream-change.decode.json).
+- [`streams-limited.aac`](streams-limited.aac): AAC; origin not recorded.
+  - Sixty-six runs of three mono frames that alternate between 44100 and 48000 Hz: the first 64 runs are streams, the last 6 frames are in no stream.
+  - Alongside: [manifest](streams-limited.expected.json), [report](streams-limited.report.json), [decode golden](streams-limited.decode.json).
+- [`tns-order-above-12.aac`](tns-order-above-12.aac): AAC; origin not recorded.
+  - Mono frames of long windows with the same spectrum and a TNS filter of order 12 (twice) and 13, 20 and 31 over 30 bands, whose first 12 coefficients are the same: the standard limits the order to 12 and decodes the first 12 coefficients, so the last four blocks decode alike; the field allows more, so the stream is reported.
+  - Alongside: [manifest](tns-order-above-12.expected.json), [report](tns-order-above-12.report.json), [decode golden](tns-order-above-12.decode.json).
+- [`tns-overflow.aac`](tns-overflow.aac): AAC; origin not recorded.
+  - Mono frames with scalefactors near the largest and a TNS filter of order 12 with coefficients of 0.998: the decoded values saturate and stay finite.
+  - Alongside: [manifest](tns-overflow.expected.json), [report](tns-overflow.report.json), [decode golden](tns-overflow.decode.json).
+- [`truncated.aac`](truncated.aac): AAC; origin not recorded.
+  - The last frame is cut 5 bytes short.
+  - Alongside: [manifest](truncated.expected.json), [report](truncated.report.json), [decode golden](truncated.decode.json).
+- [`two-signature-streams.aac`](two-signature-streams.aac): AAC; origin not recorded.
+  - Six mono frames at 44100 Hz whose first holds the text "libfaac 1.40.0" in a fill element, then six at 48000 Hz whose first holds "Lavc60.31.102": two streams, each named by its own signature.
+  - Alongside: [manifest](two-signature-streams.expected.json), [report](two-signature-streams.report.json), [decode golden](two-signature-streams.decode.json).
+- [`vbr.aac`](vbr.aac): AAC; origin not recorded.
+  - ADTS with a buffer fullness of 0x7FF in every frame, which signals a variable bitrate.
+  - Alongside: [manifest](vbr.expected.json), [report](vbr.report.json), [decode golden](vbr.decode.json).
+- [`window-sequences-invalid.aac`](window-sequences-invalid.aac): AAC; origin not recorded.
+  - Twelve mono frames, one window sequence each, in which the slopes of five windows do not match those of the window before: eight short after only long, only long after eight short, only long after long start, long stop after long stop and long stop after only long; the others follow as the slopes match (long start after only long, eight short after long start, long stop after eight short, only long after long stop).
+  - Alongside: [manifest](window-sequences-invalid.expected.json), [report](window-sequences-invalid.report.json), [decode golden](window-sequences-invalid.decode.json).
+- [`windows.aac`](windows.aac): AAC; origin not recorded.
+  - Mono frames of every window sequence (only long, long start, eight short with groups of 3, 2, 2 and 1 windows, long stop) and both window shapes; the first codes bands with every Huffman codebook from 1 to 11, escapes up to 8191, noise substitution, two TNS filters and two pulses; the short one TNS in three windows; the last codes no band.
+  - Alongside: [manifest](windows.expected.json), [report](windows.report.json), [decode golden](windows.decode.json).
+
+## Other files
+
+JSON files that belong to no fixture of this folder:
+
+- [`golden-changes.json`](golden-changes.json)
+- [`official-decoders.json`](official-decoders.json)

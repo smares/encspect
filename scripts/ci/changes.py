@@ -290,6 +290,11 @@ def is_dotnet(path):
     return matches(path, DOTNET) and not is_docs(path) and not matches(path, NOT_DOTNET)
 
 
+def is_fixture_readme(path):
+    """The generated README of a fixture folder: read by the docs job's check alone, and no input to any other job."""
+    return path.startswith("tests/fixtures/") and path.endswith("/README.md")
+
+
 def is_docs(path):
     return matches(path, DOCS) and not path.startswith(("src/", "tests/"))
 
@@ -344,6 +349,8 @@ def decide(event, files, root=ROOT, removed=()):
             reasons.append(f"{gone[0]} was deleted or renamed, and what imported it cannot be told")
             files = []
         for path in files:
+            if is_fixture_readme(path):
+                continue
             reader = reader_of(path)
             if reader:
                 for job in reader["jobs"]:

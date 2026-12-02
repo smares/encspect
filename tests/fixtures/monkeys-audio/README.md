@@ -1,0 +1,550 @@
+# Fixtures in `monkeys-audio`
+
+Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. A new fixture needs a `description` in its manifest, and this file is regenerated (`python3 scripts/fixtures/make_fixture_readmes.py`).
+
+Monkey's Audio.
+
+Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_monkeys_audio_fixtures.py`, `make_external_monkeys_audio_fixtures.py`, `make_interim_monkeys_audio_fixture.py`, `make_legacy_monkeys_audio_fixtures.py`.
+
+- Fixtures: 175.
+- With a manifest: 175, of which without a description: 175.
+- Without a manifest: 0.
+
+Back to the [index of the folders](../README.md).
+
+## Hand-built (57)
+
+- [`built-24-bit-frame-crc-changed.ape`](built-24-bit-frame-crc-changed.ape): Monkey's Audio; hand-built (monkeys_audio_model.py, from the frames of a file mac wrote).
+  - No description yet.
+  - Alongside: [manifest](built-24-bit-frame-crc-changed.expected.json), [report](built-24-bit-frame-crc-changed.report.json), [decode golden](built-24-bit-frame-crc-changed.decode.json), [measurements](built-24-bit-frame-crc-changed.measure.json).
+- [`built-audio-byte-flipped.ape`](built-audio-byte-flipped.ape): Monkey's Audio; hand-built (monkeys_audio_model.py, from the frames of a file mac wrote).
+  - No description yet.
+  - Alongside: [manifest](built-audio-byte-flipped.expected.json), [report](built-audio-byte-flipped.report.json), [decode golden](built-audio-byte-flipped.decode.json).
+- [`built-bits-12.ape`](built-bits-12.ape): Monkey's Audio; hand-built (monkeys_audio_model.py, from the frames of a file mac wrote).
+  - No description yet.
+  - Alongside: [manifest](built-bits-12.expected.json), [report](built-bits-12.report.json), [decode golden](built-bits-12.decode.json).
+- [`built-blocks-per-frame-zero.ape`](built-blocks-per-frame-zero.ape): Monkey's Audio; hand-built (monkeys_audio_model.py, from the frames of a file mac wrote).
+  - No description yet.
+  - Alongside: [manifest](built-blocks-per-frame-zero.expected.json), [report](built-blocks-per-frame-zero.report.json), [decode golden](built-blocks-per-frame-zero.decode.json).
+- [`built-channels-33.ape`](built-channels-33.ape): Monkey's Audio; hand-built (monkeys_audio_model.py, from the frames of a file mac wrote).
+  - No description yet.
+  - Alongside: [manifest](built-channels-33.expected.json), [report](built-channels-33.report.json), [decode golden](built-channels-33.decode.json).
+- [`built-channels-zero.ape`](built-channels-zero.ape): Monkey's Audio; hand-built (monkeys_audio_model.py, from the frames of a file mac wrote).
+  - No description yet.
+  - Alongside: [manifest](built-channels-zero.expected.json), [report](built-channels-zero.report.json), [decode golden](built-channels-zero.decode.json).
+- [`built-compression-level-unknown.ape`](built-compression-level-unknown.ape): Monkey's Audio; hand-built (monkeys_audio_model.py, from the frames of a file mac wrote).
+  - No description yet.
+  - Alongside: [manifest](built-compression-level-unknown.expected.json), [report](built-compression-level-unknown.report.json), [decode golden](built-compression-level-unknown.decode.json).
+- [`built-cut-after-first-frame.ape`](built-cut-after-first-frame.ape): Monkey's Audio; hand-built (monkeys_audio_model.py, from the frames of a file mac wrote).
+  - No description yet.
+  - Alongside: [manifest](built-cut-after-first-frame.expected.json), [report](built-cut-after-first-frame.report.json), [decode golden](built-cut-after-first-frame.decode.json).
+- [`built-cut-in-descriptor.ape`](built-cut-in-descriptor.ape): Monkey's Audio; hand-built (monkeys_audio_model.py, from the frames of a file mac wrote).
+  - No description yet.
+  - Alongside: [manifest](built-cut-in-descriptor.expected.json), [report](built-cut-in-descriptor.report.json), [decode golden](built-cut-in-descriptor.decode.json).
+- [`built-cut-in-header.ape`](built-cut-in-header.ape): Monkey's Audio; hand-built (monkeys_audio_model.py, from the frames of a file mac wrote).
+  - No description yet.
+  - Alongside: [manifest](built-cut-in-header.expected.json), [report](built-cut-in-header.report.json), [decode golden](built-cut-in-header.decode.json).
+- [`built-cut-in-seek-table.ape`](built-cut-in-seek-table.ape): Monkey's Audio; hand-built (monkeys_audio_model.py, from the frames of a file mac wrote).
+  - No description yet.
+  - Alongside: [manifest](built-cut-in-seek-table.expected.json), [report](built-cut-in-seek-table.report.json), [decode golden](built-cut-in-seek-table.decode.json).
+- [`built-cut-in-terminating-data.ape`](built-cut-in-terminating-data.ape): Monkey's Audio; hand-built (monkeys_audio_model.py, from the frames of a file mac wrote).
+  - No description yet.
+  - Alongside: [manifest](built-cut-in-terminating-data.expected.json), [report](built-cut-in-terminating-data.report.json), [decode golden](built-cut-in-terminating-data.decode.json).
+- [`built-cut-mid-frame.ape`](built-cut-mid-frame.ape): Monkey's Audio; hand-built (monkeys_audio_model.py, from the frames of a file mac wrote).
+  - No description yet.
+  - Alongside: [manifest](built-cut-mid-frame.expected.json), [report](built-cut-mid-frame.report.json), [decode golden](built-cut-mid-frame.decode.json).
+- [`built-descriptor-bytes-larger.ape`](built-descriptor-bytes-larger.ape): Monkey's Audio; hand-built (monkeys_audio_model.py, from the frames of a file mac wrote).
+  - No description yet.
+  - Alongside: [manifest](built-descriptor-bytes-larger.expected.json), [report](built-descriptor-bytes-larger.report.json), [decode golden](built-descriptor-bytes-larger.decode.json).
+- [`built-descriptor-bytes-smaller.ape`](built-descriptor-bytes-smaller.ape): Monkey's Audio; hand-built (monkeys_audio_model.py, from the frames of a file mac wrote).
+  - No description yet.
+  - Alongside: [manifest](built-descriptor-bytes-smaller.expected.json), [report](built-descriptor-bytes-smaller.report.json), [decode golden](built-descriptor-bytes-smaller.decode.json).
+- [`built-final-frame-blocks-too-large.ape`](built-final-frame-blocks-too-large.ape): Monkey's Audio; hand-built (monkeys_audio_model.py, from the frames of a file mac wrote).
+  - No description yet.
+  - Alongside: [manifest](built-final-frame-blocks-too-large.expected.json), [report](built-final-frame-blocks-too-large.report.json), [decode golden](built-final-frame-blocks-too-large.decode.json).
+- [`built-frame-crc-changed.ape`](built-frame-crc-changed.ape): Monkey's Audio; hand-built (monkeys_audio_model.py, from the frames of a file mac wrote).
+  - No description yet.
+  - Alongside: [manifest](built-frame-crc-changed.expected.json), [report](built-frame-crc-changed.report.json), [decode golden](built-frame-crc-changed.decode.json), [measurements](built-frame-crc-changed.measure.json).
+- [`built-frame-data-bytes-too-large.ape`](built-frame-data-bytes-too-large.ape): Monkey's Audio; hand-built (monkeys_audio_model.py, from the frames of a file mac wrote).
+  - No description yet.
+  - Alongside: [manifest](built-frame-data-bytes-too-large.expected.json), [report](built-frame-data-bytes-too-large.report.json), [decode golden](built-frame-data-bytes-too-large.decode.json).
+- [`built-frame-data-bytes-too-small.ape`](built-frame-data-bytes-too-small.ape): Monkey's Audio; hand-built (monkeys_audio_model.py, from the frames of a file mac wrote).
+  - No description yet.
+  - Alongside: [manifest](built-frame-data-bytes-too-small.expected.json), [report](built-frame-data-bytes-too-small.report.json), [decode golden](built-frame-data-bytes-too-small.decode.json).
+- [`built-frame-too-short-for-crc.ape`](built-frame-too-short-for-crc.ape): Monkey's Audio; hand-built (monkeys_audio_model.py, from the frames of a file mac wrote).
+  - No description yet.
+  - Alongside: [manifest](built-frame-too-short-for-crc.expected.json), [report](built-frame-too-short-for-crc.report.json), [decode golden](built-frame-too-short-for-crc.decode.json).
+- [`built-frame-too-short-for-special-codes.ape`](built-frame-too-short-for-special-codes.ape): Monkey's Audio; hand-built (monkeys_audio_model.py, from the frames of a file mac wrote).
+  - No description yet.
+  - Alongside: [manifest](built-frame-too-short-for-special-codes.expected.json), [report](built-frame-too-short-for-special-codes.report.json), [decode golden](built-frame-too-short-for-special-codes.decode.json).
+- [`built-header-bytes-larger.ape`](built-header-bytes-larger.ape): Monkey's Audio; hand-built (monkeys_audio_model.py, from the frames of a file mac wrote).
+  - No description yet.
+  - Alongside: [manifest](built-header-bytes-larger.expected.json), [report](built-header-bytes-larger.report.json), [decode golden](built-header-bytes-larger.decode.json).
+- [`built-header-data-too-large.ape`](built-header-data-too-large.ape): Monkey's Audio; hand-built (monkeys_audio_model.py, from the frames of a file mac wrote).
+  - No description yet.
+  - Alongside: [manifest](built-header-data-too-large.expected.json), [report](built-header-data-too-large.report.json), [decode golden](built-header-data-too-large.decode.json).
+- [`built-junk-before-descriptor.ape`](built-junk-before-descriptor.ape): Monkey's Audio; hand-built (monkeys_audio_model.py, from the frames of a file mac wrote).
+  - No description yet.
+  - Alongside: [manifest](built-junk-before-descriptor.expected.json), [report](built-junk-before-descriptor.report.json), [decode golden](built-junk-before-descriptor.decode.json).
+- [`built-md5-changed.ape`](built-md5-changed.ape): Monkey's Audio; hand-built (monkeys_audio_model.py, from the frames of a file mac wrote).
+  - No description yet.
+  - Alongside: [manifest](built-md5-changed.expected.json), [report](built-md5-changed.report.json), [decode golden](built-md5-changed.decode.json).
+- [`built-old-3800-residual-bit-flipped.ape`](built-old-3800-residual-bit-flipped.ape): Monkey's Audio; hand-built (monkeys_audio_old.py, from the frames of a file it wrote).
+  - No description yet.
+  - Alongside: [manifest](built-old-3800-residual-bit-flipped.expected.json), [report](built-old-3800-residual-bit-flipped.report.json), [decode golden](built-old-3800-residual-bit-flipped.decode.json).
+- [`built-old-3800-start-bit-outside-word.ape`](built-old-3800-start-bit-outside-word.ape): Monkey's Audio; hand-built (monkeys_audio_old.py, from the frames of a file it wrote).
+  - No description yet.
+  - Alongside: [manifest](built-old-3800-start-bit-outside-word.expected.json), [report](built-old-3800-start-bit-outside-word.report.json), [decode golden](built-old-3800-start-bit-outside-word.decode.json).
+- [`built-old-3830-crc-changed.ape`](built-old-3830-crc-changed.ape): Monkey's Audio; hand-built (monkeys_audio_old.py, from the frames of a file it wrote).
+  - No description yet.
+  - Alongside: [manifest](built-old-3830-crc-changed.expected.json), [report](built-old-3830-crc-changed.report.json), [decode golden](built-old-3830-crc-changed.decode.json), [measurements](built-old-3830-crc-changed.measure.json).
+- [`built-old-3850-checksum-changed.ape`](built-old-3850-checksum-changed.ape): Monkey's Audio; hand-built (monkeys_audio_old.py, from the frames of a file it wrote).
+  - No description yet.
+  - Alongside: [manifest](built-old-3850-checksum-changed.expected.json), [report](built-old-3850-checksum-changed.report.json), [decode golden](built-old-3850-checksum-changed.decode.json), [measurements](built-old-3850-checksum-changed.measure.json).
+- [`built-old-3860-crc-changed.ape`](built-old-3860-crc-changed.ape): Monkey's Audio; hand-built (monkeys_audio_old.py, from the frames of a file it wrote).
+  - No description yet.
+  - Alongside: [manifest](built-old-3860-crc-changed.expected.json), [report](built-old-3860-crc-changed.report.json), [decode golden](built-old-3860-crc-changed.decode.json), [measurements](built-old-3860-crc-changed.measure.json).
+- [`built-old-3860-last-frame-cut.ape`](built-old-3860-last-frame-cut.ape): Monkey's Audio; hand-built (monkeys_audio_old.py, from the frames of a file it wrote).
+  - No description yet.
+  - Alongside: [manifest](built-old-3860-last-frame-cut.expected.json), [report](built-old-3860-last-frame-cut.report.json), [decode golden](built-old-3860-last-frame-cut.decode.json).
+- [`built-old-3860-residual-bit-flipped.ape`](built-old-3860-residual-bit-flipped.ape): Monkey's Audio; hand-built (monkeys_audio_old.py, from the frames of a file it wrote).
+  - No description yet.
+  - Alongside: [manifest](built-old-3860-residual-bit-flipped.expected.json), [report](built-old-3860-residual-bit-flipped.report.json), [decode golden](built-old-3860-residual-bit-flipped.decode.json).
+- [`built-old-3910-last-frame-cut.ape`](built-old-3910-last-frame-cut.ape): Monkey's Audio; hand-built (monkeys_audio_old.py, from the frames of a file it wrote).
+  - No description yet.
+  - Alongside: [manifest](built-old-3910-last-frame-cut.expected.json), [report](built-old-3910-last-frame-cut.report.json), [decode golden](built-old-3910-last-frame-cut.decode.json).
+- [`built-old-3910-residual-bit-flipped.ape`](built-old-3910-residual-bit-flipped.ape): Monkey's Audio; hand-built (monkeys_audio_old.py, from the frames of a file it wrote).
+  - No description yet.
+  - Alongside: [manifest](built-old-3910-residual-bit-flipped.expected.json), [report](built-old-3910-residual-bit-flipped.report.json), [decode golden](built-old-3910-residual-bit-flipped.decode.json).
+- [`built-old-version-3800.ape`](built-old-version-3800.ape): Monkey's Audio; hand-built (monkeys_audio_model.py, from the frames of a file mac wrote).
+  - No description yet.
+  - Alongside: [manifest](built-old-version-3800.expected.json), [report](built-old-version-3800.report.json), [decode golden](built-old-version-3800.decode.json).
+- [`built-old-version-3820-crc.ape`](built-old-version-3820-crc.ape): Monkey's Audio; hand-built (monkeys_audio_model.py, from the frames of a file mac wrote).
+  - No description yet.
+  - Alongside: [manifest](built-old-version-3820-crc.expected.json), [report](built-old-version-3820-crc.report.json), [decode golden](built-old-version-3820-crc.decode.json).
+- [`built-old-version-3850.ape`](built-old-version-3850.ape): Monkey's Audio; hand-built (monkeys_audio_model.py, from the frames of a file mac wrote).
+  - No description yet.
+  - Alongside: [manifest](built-old-version-3850.expected.json), [report](built-old-version-3850.report.json), [decode golden](built-old-version-3850.decode.json).
+- [`built-old-version-3900.ape`](built-old-version-3900.ape): Monkey's Audio; hand-built (monkeys_audio_model.py, from the frames of a file mac wrote).
+  - No description yet.
+  - Alongside: [manifest](built-old-version-3900.expected.json), [report](built-old-version-3900.report.json), [decode golden](built-old-version-3900.decode.json).
+- [`built-program-version-zero.ape`](built-program-version-zero.ape): Monkey's Audio; hand-built (monkeys_audio_model.py, from the frames of a file mac wrote).
+  - No description yet.
+  - Alongside: [manifest](built-program-version-zero.expected.json), [report](built-program-version-zero.report.json), [decode golden](built-program-version-zero.decode.json).
+- [`built-residual-bit-flipped.ape`](built-residual-bit-flipped.ape): Monkey's Audio; hand-built (monkeys_audio_model.py, from the frames of a file mac wrote).
+  - No description yet.
+  - Alongside: [manifest](built-residual-bit-flipped.expected.json), [report](built-residual-bit-flipped.report.json), [decode golden](built-residual-bit-flipped.decode.json).
+- [`built-sample-rate-zero.ape`](built-sample-rate-zero.ape): Monkey's Audio; hand-built (monkeys_audio_model.py, from the frames of a file mac wrote).
+  - No description yet.
+  - Alongside: [manifest](built-sample-rate-zero.expected.json), [report](built-sample-rate-zero.report.json), [decode golden](built-sample-rate-zero.decode.json).
+- [`built-seek-entries-decreasing.ape`](built-seek-entries-decreasing.ape): Monkey's Audio; hand-built (monkeys_audio_model.py, from the frames of a file mac wrote).
+  - No description yet.
+  - Alongside: [manifest](built-seek-entries-decreasing.expected.json), [report](built-seek-entries-decreasing.report.json), [decode golden](built-seek-entries-decreasing.decode.json).
+- [`built-seek-entry-beyond-data.ape`](built-seek-entry-beyond-data.ape): Monkey's Audio; hand-built (monkeys_audio_model.py, from the frames of a file mac wrote).
+  - No description yet.
+  - Alongside: [manifest](built-seek-entry-beyond-data.expected.json), [report](built-seek-entry-beyond-data.report.json), [decode golden](built-seek-entry-beyond-data.decode.json).
+- [`built-seek-first-entry-off.ape`](built-seek-first-entry-off.ape): Monkey's Audio; hand-built (monkeys_audio_model.py, from the frames of a file mac wrote).
+  - No description yet.
+  - Alongside: [manifest](built-seek-first-entry-off.expected.json), [report](built-seek-first-entry-off.report.json), [decode golden](built-seek-first-entry-off.decode.json).
+- [`built-seek-first-entry-off-by-two.ape`](built-seek-first-entry-off-by-two.ape): Monkey's Audio; hand-built (monkeys_audio_model.py, from the frames of a file mac wrote).
+  - No description yet.
+  - Alongside: [manifest](built-seek-first-entry-off-by-two.expected.json), [report](built-seek-first-entry-off-by-two.report.json), [decode golden](built-seek-first-entry-off-by-two.decode.json).
+- [`built-seek-table-bytes-odd.ape`](built-seek-table-bytes-odd.ape): Monkey's Audio; hand-built (monkeys_audio_model.py, from the frames of a file mac wrote).
+  - No description yet.
+  - Alongside: [manifest](built-seek-table-bytes-odd.expected.json), [report](built-seek-table-bytes-odd.report.json), [decode golden](built-seek-table-bytes-odd.decode.json).
+- [`built-seek-table-long.ape`](built-seek-table-long.ape): Monkey's Audio; hand-built (monkeys_audio_model.py, from the frames of a file mac wrote).
+  - No description yet.
+  - Alongside: [manifest](built-seek-table-long.expected.json), [report](built-seek-table-long.report.json), [decode golden](built-seek-table-long.decode.json).
+- [`built-seek-table-short.ape`](built-seek-table-short.ape): Monkey's Audio; hand-built (monkeys_audio_model.py, from the frames of a file mac wrote).
+  - No description yet.
+  - Alongside: [manifest](built-seek-table-short.expected.json), [report](built-seek-table-short.report.json), [decode golden](built-seek-table-short.decode.json).
+- [`built-signature-float.ape`](built-signature-float.ape): Monkey's Audio; hand-built (monkeys_audio_model.py, from the frames of a file mac wrote).
+  - No description yet.
+  - Alongside: [manifest](built-signature-float.expected.json), [report](built-signature-float.report.json), [decode golden](built-signature-float.decode.json).
+- [`built-terminating-bytes-too-large.ape`](built-terminating-bytes-too-large.ape): Monkey's Audio; hand-built (monkeys_audio_model.py, from the frames of a file mac wrote).
+  - No description yet.
+  - Alongside: [manifest](built-terminating-bytes-too-large.expected.json), [report](built-terminating-bytes-too-large.report.json), [decode golden](built-terminating-bytes-too-large.decode.json).
+- [`built-total-frames-zero.ape`](built-total-frames-zero.ape): Monkey's Audio; hand-built (monkeys_audio_model.py, from the frames of a file mac wrote).
+  - No description yet.
+  - Alongside: [manifest](built-total-frames-zero.expected.json), [report](built-total-frames-zero.report.json), [decode golden](built-total-frames-zero.decode.json).
+- [`built-trailing-bytes.ape`](built-trailing-bytes.ape): Monkey's Audio; hand-built (monkeys_audio_model.py, from the frames of a file mac wrote).
+  - No description yet.
+  - Alongside: [manifest](built-trailing-bytes.expected.json), [report](built-trailing-bytes.report.json), [decode golden](built-trailing-bytes.decode.json).
+- [`built-trailing-bytes-after-terminating.ape`](built-trailing-bytes-after-terminating.ape): Monkey's Audio; hand-built (monkeys_audio_model.py, from the frames of a file mac wrote).
+  - No description yet.
+  - Alongside: [manifest](built-trailing-bytes-after-terminating.expected.json), [report](built-trailing-bytes-after-terminating.report.json), [decode golden](built-trailing-bytes-after-terminating.decode.json).
+- [`built-version-4000.ape`](built-version-4000.ape): Monkey's Audio; hand-built (monkeys_audio_model.py, from the frames of a file mac wrote).
+  - No description yet.
+  - Alongside: [manifest](built-version-4000.expected.json), [report](built-version-4000.report.json), [decode golden](built-version-4000.decode.json).
+- [`built-version-4110.ape`](built-version-4110.ape): Monkey's Audio; hand-built (monkeys_audio_model.py, from the frames of a file mac wrote).
+  - No description yet.
+  - Alongside: [manifest](built-version-4110.expected.json), [report](built-version-4110.report.json), [decode golden](built-version-4110.decode.json).
+- [`built-wav-header-created.ape`](built-wav-header-created.ape): Monkey's Audio; hand-built (monkeys_audio_model.py, from the frames of a file mac wrote).
+  - No description yet.
+  - Alongside: [manifest](built-wav-header-created.expected.json), [report](built-wav-header-created.report.json), [decode golden](built-wav-header-created.decode.json).
+- [`built-wav-header-cut-in-fmt.ape`](built-wav-header-cut-in-fmt.ape): Monkey's Audio; hand-built (monkeys_audio_model.py, from the frames of a file mac wrote).
+  - No description yet.
+  - Alongside: [manifest](built-wav-header-cut-in-fmt.expected.json), [report](built-wav-header-cut-in-fmt.report.json), [decode golden](built-wav-header-cut-in-fmt.decode.json).
+
+## Written by an encoder (118)
+
+- [`external-apev2-tag.ape`](external-apev2-tag.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip.
+  - No description yet.
+  - Alongside: [manifest](external-apev2-tag.expected.json), [report](external-apev2-tag.report.json), [decode golden](external-apev2-tag.decode.json).
+- [`external-bw64-5.1-sides.ape`](external-bw64-5.1-sides.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip.
+  - No description yet.
+  - Alongside: [manifest](external-bw64-5.1-sides.expected.json), [report](external-bw64-5.1-sides.report.json), [decode golden](external-bw64-5.1-sides.decode.json).
+- [`external-extra-high-32-stereo.ape`](external-extra-high-32-stereo.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip.
+  - No description yet.
+  - Alongside: [manifest](external-extra-high-32-stereo.expected.json), [report](external-extra-high-32-stereo.report.json), [decode golden](external-extra-high-32-stereo.decode.json).
+- [`external-fast-24-stereo.ape`](external-fast-24-stereo.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip.
+  - No description yet.
+  - Alongside: [manifest](external-fast-24-stereo.expected.json), [report](external-fast-24-stereo.report.json), [decode golden](external-fast-24-stereo.decode.json).
+- [`external-frames-extra-high-16-mono.ape`](external-frames-extra-high-16-mono.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip.
+  - No description yet.
+  - Alongside: [manifest](external-frames-extra-high-16-mono.expected.json), [report](external-frames-extra-high-16-mono.report.json), [decode golden](external-frames-extra-high-16-mono.decode.json).
+- [`external-frames-fast-16-mono.ape`](external-frames-fast-16-mono.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip.
+  - No description yet.
+  - Alongside: [manifest](external-frames-fast-16-mono.expected.json), [report](external-frames-fast-16-mono.report.json), [decode golden](external-frames-fast-16-mono.decode.json).
+- [`external-frames-high-16-mono.ape`](external-frames-high-16-mono.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip.
+  - No description yet.
+  - Alongside: [manifest](external-frames-high-16-mono.expected.json), [report](external-frames-high-16-mono.report.json), [decode golden](external-frames-high-16-mono.decode.json).
+- [`external-frames-insane-16-mono.ape`](external-frames-insane-16-mono.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip.
+  - No description yet.
+  - Alongside: [manifest](external-frames-insane-16-mono.expected.json), [report](external-frames-insane-16-mono.report.json), [decode golden](external-frames-insane-16-mono.decode.json).
+- [`external-frames-normal-16-mono.ape`](external-frames-normal-16-mono.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip.
+  - No description yet.
+  - Alongside: [manifest](external-frames-normal-16-mono.expected.json), [report](external-frames-normal-16-mono.report.json), [decode golden](external-frames-normal-16-mono.decode.json).
+- [`external-from-aiff.ape`](external-from-aiff.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip.
+  - No description yet.
+  - Alongside: [manifest](external-from-aiff.expected.json), [report](external-from-aiff.report.json), [decode golden](external-from-aiff.decode.json).
+- [`external-full-frame-insane-24-mono.ape`](external-full-frame-insane-24-mono.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip.
+  - No description yet.
+  - Alongside: [manifest](external-full-frame-insane-24-mono.expected.json), [report](external-full-frame-insane-24-mono.report.json), [decode golden](external-full-frame-insane-24-mono.decode.json).
+- [`external-high-16-5.1.ape`](external-high-16-5.1.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip.
+  - No description yet.
+  - Alongside: [manifest](external-high-16-5.1.expected.json), [report](external-high-16-5.1.report.json), [decode golden](external-high-16-5.1.decode.json).
+- [`external-id3v1-tag.ape`](external-id3v1-tag.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip.
+  - No description yet.
+  - Alongside: [manifest](external-id3v1-tag.expected.json), [report](external-id3v1-tag.report.json), [decode golden](external-id3v1-tag.decode.json).
+- [`external-insane-24-stereo.ape`](external-insane-24-stereo.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip.
+  - No description yet.
+  - Alongside: [manifest](external-insane-24-stereo.expected.json), [report](external-insane-24-stereo.report.json), [decode golden](external-insane-24-stereo.decode.json).
+- [`external-insane-32-stereo.ape`](external-insane-32-stereo.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip.
+  - No description yet.
+  - Alongside: [manifest](external-insane-32-stereo.expected.json), [report](external-insane-32-stereo.report.json), [decode golden](external-insane-32-stereo.decode.json).
+- [`external-insane-8-mono.ape`](external-insane-8-mono.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip.
+  - No description yet.
+  - Alongside: [manifest](external-insane-8-mono.expected.json), [report](external-insane-8-mono.report.json), [decode golden](external-insane-8-mono.decode.json).
+- [`external-interim-24-stereo.ape`](external-interim-24-stereo.ape): Monkey's Audio; encoder: mac built from MAC_1344_SDK.zip with the line of the encoder that cuts the first stage to 32 bits changed (monkeys_audio_tool.build_interim_mac).
+  - No description yet.
+  - Alongside: [manifest](external-interim-24-stereo.expected.json), [report](external-interim-24-stereo.report.json), [decode golden](external-interim-24-stereo.decode.json).
+- [`external-left-silent.ape`](external-left-silent.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip.
+  - No description yet.
+  - Alongside: [manifest](external-left-silent.expected.json), [report](external-left-silent.report.json), [decode golden](external-left-silent.decode.json).
+- [`external-level-extra-high-16-stereo.ape`](external-level-extra-high-16-stereo.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip.
+  - No description yet.
+  - Alongside: [manifest](external-level-extra-high-16-stereo.expected.json), [report](external-level-extra-high-16-stereo.report.json), [decode golden](external-level-extra-high-16-stereo.decode.json).
+- [`external-level-fast-16-stereo.ape`](external-level-fast-16-stereo.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip.
+  - No description yet.
+  - Alongside: [manifest](external-level-fast-16-stereo.expected.json), [report](external-level-fast-16-stereo.report.json), [decode golden](external-level-fast-16-stereo.decode.json).
+- [`external-level-high-16-stereo.ape`](external-level-high-16-stereo.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip.
+  - No description yet.
+  - Alongside: [manifest](external-level-high-16-stereo.expected.json), [report](external-level-high-16-stereo.report.json), [decode golden](external-level-high-16-stereo.decode.json).
+- [`external-level-insane-16-stereo.ape`](external-level-insane-16-stereo.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip.
+  - No description yet.
+  - Alongside: [manifest](external-level-insane-16-stereo.expected.json), [report](external-level-insane-16-stereo.report.json), [decode golden](external-level-insane-16-stereo.decode.json).
+- [`external-level-normal-16-stereo.ape`](external-level-normal-16-stereo.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip.
+  - No description yet.
+  - Alongside: [manifest](external-level-normal-16-stereo.expected.json), [report](external-level-normal-16-stereo.report.json), [decode golden](external-level-normal-16-stereo.decode.json).
+- [`external-lossywav.ape`](external-lossywav.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip.
+  - No description yet.
+  - Alongside: [manifest](external-lossywav.expected.json), [report](external-lossywav.report.json), [decode golden](external-lossywav.decode.json), [provenance](external-lossywav.provenance.json).
+- [`external-loud-24-stereo.ape`](external-loud-24-stereo.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip.
+  - No description yet.
+  - Alongside: [manifest](external-loud-24-stereo.expected.json), [report](external-loud-24-stereo.report.json), [decode golden](external-loud-24-stereo.decode.json).
+- [`external-loud-noise.ape`](external-loud-noise.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip.
+  - No description yet.
+  - Alongside: [manifest](external-loud-noise.expected.json), [report](external-loud-noise.report.json), [decode golden](external-loud-noise.decode.json).
+- [`external-mask-5.1-sides.ape`](external-mask-5.1-sides.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip.
+  - No description yet.
+  - Alongside: [manifest](external-mask-5.1-sides.expected.json), [report](external-mask-5.1-sides.report.json), [decode golden](external-mask-5.1-sides.decode.json).
+- [`external-mask-fewer-bits-than-channels.ape`](external-mask-fewer-bits-than-channels.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip.
+  - No description yet.
+  - Alongside: [manifest](external-mask-fewer-bits-than-channels.expected.json), [report](external-mask-fewer-bits-than-channels.report.json), [decode golden](external-mask-fewer-bits-than-channels.decode.json).
+- [`external-mask-more-bits-than-channels.ape`](external-mask-more-bits-than-channels.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip.
+  - No description yet.
+  - Alongside: [manifest](external-mask-more-bits-than-channels.expected.json), [report](external-mask-more-bits-than-channels.report.json), [decode golden](external-mask-more-bits-than-channels.decode.json).
+- [`external-mask-zero-6ch.ape`](external-mask-zero-6ch.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip.
+  - No description yet.
+  - Alongside: [manifest](external-mask-zero-6ch.expected.json), [report](external-mask-zero-6ch.report.json), [decode golden](external-mask-zero-6ch.decode.json).
+- [`external-normal-16-3ch.ape`](external-normal-16-3ch.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip.
+  - No description yet.
+  - Alongside: [manifest](external-normal-16-3ch.expected.json), [report](external-normal-16-3ch.report.json), [decode golden](external-normal-16-3ch.decode.json).
+- [`external-normal-16-4ch.ape`](external-normal-16-4ch.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip.
+  - No description yet.
+  - Alongside: [manifest](external-normal-16-4ch.expected.json), [report](external-normal-16-4ch.report.json), [decode golden](external-normal-16-4ch.decode.json).
+- [`external-normal-16-5.1.ape`](external-normal-16-5.1.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip.
+  - No description yet.
+  - Alongside: [manifest](external-normal-16-5.1.expected.json), [report](external-normal-16-5.1.report.json), [decode golden](external-normal-16-5.1.decode.json).
+- [`external-normal-16-7ch.ape`](external-normal-16-7ch.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip.
+  - No description yet.
+  - Alongside: [manifest](external-normal-16-7ch.expected.json), [report](external-normal-16-7ch.report.json), [decode golden](external-normal-16-7ch.decode.json).
+- [`external-normal-16-7ch-sdk-1342.ape`](external-normal-16-7ch-sdk-1342.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.42, built from MAC_1342_SDK.zip.
+  - No description yet.
+  - Alongside: [manifest](external-normal-16-7ch-sdk-1342.expected.json), [report](external-normal-16-7ch-sdk-1342.report.json), [decode golden](external-normal-16-7ch-sdk-1342.decode.json).
+- [`external-normal-16-9ch.ape`](external-normal-16-9ch.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip.
+  - No description yet.
+  - Alongside: [manifest](external-normal-16-9ch.expected.json), [report](external-normal-16-9ch.report.json), [decode golden](external-normal-16-9ch.decode.json).
+- [`external-normal-16-mono.ape`](external-normal-16-mono.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip.
+  - No description yet.
+  - Alongside: [manifest](external-normal-16-mono.expected.json), [report](external-normal-16-mono.report.json), [decode golden](external-normal-16-mono.decode.json).
+- [`external-normal-24-7.1.ape`](external-normal-24-7.1.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip.
+  - No description yet.
+  - Alongside: [manifest](external-normal-24-7.1.expected.json), [report](external-normal-24-7.1.report.json), [decode golden](external-normal-24-7.1.decode.json).
+- [`external-normal-24-7ch.ape`](external-normal-24-7ch.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip.
+  - No description yet.
+  - Alongside: [manifest](external-normal-24-7ch.expected.json), [report](external-normal-24-7ch.report.json), [decode golden](external-normal-24-7ch.decode.json).
+- [`external-normal-24-stereo.ape`](external-normal-24-stereo.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip.
+  - No description yet.
+  - Alongside: [manifest](external-normal-24-stereo.expected.json), [report](external-normal-24-stereo.report.json), [decode golden](external-normal-24-stereo.decode.json).
+- [`external-normal-32-stereo.ape`](external-normal-32-stereo.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip.
+  - No description yet.
+  - Alongside: [manifest](external-normal-32-stereo.expected.json), [report](external-normal-32-stereo.report.json), [decode golden](external-normal-32-stereo.decode.json).
+- [`external-normal-8-6ch.ape`](external-normal-8-6ch.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip.
+  - No description yet.
+  - Alongside: [manifest](external-normal-8-6ch.expected.json), [report](external-normal-8-6ch.report.json), [decode golden](external-normal-8-6ch.decode.json).
+- [`external-normal-8-mono.ape`](external-normal-8-mono.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip.
+  - No description yet.
+  - Alongside: [manifest](external-normal-8-mono.expected.json), [report](external-normal-8-mono.report.json), [decode golden](external-normal-8-mono.decode.json).
+- [`external-normal-8-stereo.ape`](external-normal-8-stereo.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip.
+  - No description yet.
+  - Alongside: [manifest](external-normal-8-stereo.expected.json), [report](external-normal-8-stereo.report.json), [decode golden](external-normal-8-stereo.decode.json).
+- [`external-normal-float-stereo.ape`](external-normal-float-stereo.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip.
+  - No description yet.
+  - Alongside: [manifest](external-normal-float-stereo.expected.json), [report](external-normal-float-stereo.report.json), [decode golden](external-normal-float-stereo.decode.json).
+- [`external-plain-format-6ch.ape`](external-plain-format-6ch.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip.
+  - No description yet.
+  - Alongside: [manifest](external-plain-format-6ch.expected.json), [report](external-plain-format-6ch.report.json), [decode golden](external-plain-format-6ch.decode.json).
+- [`external-pseudo-stereo.ape`](external-pseudo-stereo.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip.
+  - No description yet.
+  - Alongside: [manifest](external-pseudo-stereo.expected.json), [report](external-pseudo-stereo.report.json), [decode golden](external-pseudo-stereo.decode.json).
+- [`external-pseudo-stereo-insane.ape`](external-pseudo-stereo-insane.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip.
+  - No description yet.
+  - Alongside: [manifest](external-pseudo-stereo-insane.expected.json), [report](external-pseudo-stereo-insane.report.json), [decode golden](external-pseudo-stereo-insane.decode.json).
+- [`external-quiet-insane.ape`](external-quiet-insane.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip.
+  - No description yet.
+  - Alongside: [manifest](external-quiet-insane.expected.json), [report](external-quiet-insane.report.json), [decode golden](external-quiet-insane.decode.json).
+- [`external-rate-12345-stereo.ape`](external-rate-12345-stereo.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip.
+  - No description yet.
+  - Alongside: [manifest](external-rate-12345-stereo.expected.json), [report](external-rate-12345-stereo.report.json), [decode golden](external-rate-12345-stereo.decode.json).
+- [`external-rate-192000-mono-24.ape`](external-rate-192000-mono-24.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip.
+  - No description yet.
+  - Alongside: [manifest](external-rate-192000-mono-24.expected.json), [report](external-rate-192000-mono-24.report.json), [decode golden](external-rate-192000-mono-24.decode.json).
+- [`external-rate-8000-mono-8.ape`](external-rate-8000-mono-8.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip.
+  - No description yet.
+  - Alongside: [manifest](external-rate-8000-mono-8.expected.json), [report](external-rate-8000-mono-8.report.json), [decode golden](external-rate-8000-mono-8.decode.json).
+- [`external-rate-96000-mono-24.ape`](external-rate-96000-mono-24.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip.
+  - No description yet.
+  - Alongside: [manifest](external-rate-96000-mono-24.expected.json), [report](external-rate-96000-mono-24.report.json), [decode golden](external-rate-96000-mono-24.decode.json).
+- [`external-silent-24-stereo.ape`](external-silent-24-stereo.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip.
+  - No description yet.
+  - Alongside: [manifest](external-silent-24-stereo.expected.json), [report](external-silent-24-stereo.report.json), [decode golden](external-silent-24-stereo.decode.json).
+- [`external-silent-8-stereo.ape`](external-silent-8-stereo.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip.
+  - No description yet.
+  - Alongside: [manifest](external-silent-8-stereo.expected.json), [report](external-silent-8-stereo.report.json), [decode golden](external-silent-8-stereo.decode.json).
+- [`external-silent-mono.ape`](external-silent-mono.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip.
+  - No description yet.
+  - Alongside: [manifest](external-silent-mono.expected.json), [report](external-silent-mono.report.json), [decode golden](external-silent-mono.decode.json).
+- [`external-silent-stereo.ape`](external-silent-stereo.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip.
+  - No description yet.
+  - Alongside: [manifest](external-silent-stereo.expected.json), [report](external-silent-stereo.report.json), [decode golden](external-silent-stereo.decode.json).
+- [`external-silent-then-tone-insane.ape`](external-silent-then-tone-insane.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip.
+  - No description yet.
+  - Alongside: [manifest](external-silent-then-tone-insane.expected.json), [report](external-silent-then-tone-insane.report.json), [decode golden](external-silent-then-tone-insane.decode.json).
+- [`external-silent-then-tone-stereo.ape`](external-silent-then-tone-stereo.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip.
+  - No description yet.
+  - Alongside: [manifest](external-silent-then-tone-stereo.expected.json), [report](external-silent-then-tone-stereo.report.json), [decode golden](external-silent-then-tone-stereo.decode.json).
+- [`external-w64-5.1-back.ape`](external-w64-5.1-back.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip.
+  - No description yet.
+  - Alongside: [manifest](external-w64-5.1-back.expected.json), [report](external-w64-5.1-back.report.json), [decode golden](external-w64-5.1-back.decode.json).
+- [`external-wav-chunks.ape`](external-wav-chunks.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip.
+  - No description yet.
+  - Alongside: [manifest](external-wav-chunks.expected.json), [report](external-wav-chunks.report.json), [decode golden](external-wav-chunks.decode.json).
+- [`legacy-3800-extra-high-16-stereo-frames.ape`](legacy-3800-extra-high-16-stereo-frames.ape): Monkey's Audio; encoder: monkeys_audio_old.py, an encoder of the coding of versions 3.80 to 3.92 that mac -V verifies.
+  - No description yet.
+  - Alongside: [manifest](legacy-3800-extra-high-16-stereo-frames.expected.json), [report](legacy-3800-extra-high-16-stereo-frames.report.json), [decode golden](legacy-3800-extra-high-16-stereo-frames.decode.json).
+- [`legacy-3800-fast-8-mono.ape`](legacy-3800-fast-8-mono.ape): Monkey's Audio; encoder: monkeys_audio_old.py, an encoder of the coding of versions 3.80 to 3.92 that mac -V verifies.
+  - No description yet.
+  - Alongside: [manifest](legacy-3800-fast-8-mono.expected.json), [report](legacy-3800-fast-8-mono.report.json), [decode golden](legacy-3800-fast-8-mono.decode.json).
+- [`legacy-3800-high-24-stereo.ape`](legacy-3800-high-24-stereo.ape): Monkey's Audio; encoder: monkeys_audio_old.py, an encoder of the coding of versions 3.80 to 3.92 that mac -V verifies.
+  - No description yet.
+  - Alongside: [manifest](legacy-3800-high-24-stereo.expected.json), [report](legacy-3800-high-24-stereo.report.json), [decode golden](legacy-3800-high-24-stereo.decode.json).
+- [`legacy-3800-normal-16-stereo-checksum.ape`](legacy-3800-normal-16-stereo-checksum.ape): Monkey's Audio; encoder: monkeys_audio_old.py, an encoder of the coding of versions 3.80 to 3.92 that mac -V verifies.
+  - No description yet.
+  - Alongside: [manifest](legacy-3800-normal-16-stereo-checksum.expected.json), [report](legacy-3800-normal-16-stereo-checksum.report.json), [decode golden](legacy-3800-normal-16-stereo-checksum.decode.json).
+- [`legacy-3800-normal-16-stereo-frames.ape`](legacy-3800-normal-16-stereo-frames.ape): Monkey's Audio; encoder: monkeys_audio_old.py, an encoder of the coding of versions 3.80 to 3.92 that mac -V verifies.
+  - No description yet.
+  - Alongside: [manifest](legacy-3800-normal-16-stereo-frames.expected.json), [report](legacy-3800-normal-16-stereo-frames.report.json), [decode golden](legacy-3800-normal-16-stereo-frames.decode.json).
+- [`legacy-3810-high-16-mono.ape`](legacy-3810-high-16-mono.ape): Monkey's Audio; encoder: monkeys_audio_old.py, an encoder of the coding of versions 3.80 to 3.92 that mac -V verifies.
+  - No description yet.
+  - Alongside: [manifest](legacy-3810-high-16-mono.expected.json), [report](legacy-3810-high-16-mono.report.json), [decode golden](legacy-3810-high-16-mono.decode.json).
+- [`legacy-3820-extra-high-8-stereo.ape`](legacy-3820-extra-high-8-stereo.ape): Monkey's Audio; encoder: monkeys_audio_old.py, an encoder of the coding of versions 3.80 to 3.92 that mac -V verifies.
+  - No description yet.
+  - Alongside: [manifest](legacy-3820-extra-high-8-stereo.expected.json), [report](legacy-3820-extra-high-8-stereo.report.json), [decode golden](legacy-3820-extra-high-8-stereo.decode.json).
+- [`legacy-3820-normal-16-stereo-silence-coded.ape`](legacy-3820-normal-16-stereo-silence-coded.ape): Monkey's Audio; encoder: monkeys_audio_old.py, an encoder of the coding of versions 3.80 to 3.92 that mac -V verifies.
+  - No description yet.
+  - Alongside: [manifest](legacy-3820-normal-16-stereo-silence-coded.expected.json), [report](legacy-3820-normal-16-stereo-silence-coded.report.json), [decode golden](legacy-3820-normal-16-stereo-silence-coded.decode.json).
+- [`legacy-3830-extra-high-16-stereo.ape`](legacy-3830-extra-high-16-stereo.ape): Monkey's Audio; encoder: monkeys_audio_old.py, an encoder of the coding of versions 3.80 to 3.92 that mac -V verifies.
+  - No description yet.
+  - Alongside: [manifest](legacy-3830-extra-high-16-stereo.expected.json), [report](legacy-3830-extra-high-16-stereo.report.json), [decode golden](legacy-3830-extra-high-16-stereo.decode.json).
+- [`legacy-3830-high-16-stereo-silent-then-tone.ape`](legacy-3830-high-16-stereo-silent-then-tone.ape): Monkey's Audio; encoder: monkeys_audio_old.py, an encoder of the coding of versions 3.80 to 3.92 that mac -V verifies.
+  - No description yet.
+  - Alongside: [manifest](legacy-3830-high-16-stereo-silent-then-tone.expected.json), [report](legacy-3830-high-16-stereo-silent-then-tone.report.json), [decode golden](legacy-3830-high-16-stereo-silent-then-tone.decode.json).
+- [`legacy-3830-normal-8-stereo-silent-then-tone.ape`](legacy-3830-normal-8-stereo-silent-then-tone.ape): Monkey's Audio; encoder: monkeys_audio_old.py, an encoder of the coding of versions 3.80 to 3.92 that mac -V verifies.
+  - No description yet.
+  - Alongside: [manifest](legacy-3830-normal-8-stereo-silent-then-tone.expected.json), [report](legacy-3830-normal-8-stereo-silent-then-tone.report.json), [decode golden](legacy-3830-normal-8-stereo-silent-then-tone.decode.json).
+- [`legacy-3840-extra-high-16-stereo-frames.ape`](legacy-3840-extra-high-16-stereo-frames.ape): Monkey's Audio; encoder: monkeys_audio_old.py, an encoder of the coding of versions 3.80 to 3.92 that mac -V verifies.
+  - No description yet.
+  - Alongside: [manifest](legacy-3840-extra-high-16-stereo-frames.expected.json), [report](legacy-3840-extra-high-16-stereo-frames.report.json), [decode golden](legacy-3840-extra-high-16-stereo-frames.decode.json).
+- [`legacy-3840-fast-16-mono-silent-then-tone.ape`](legacy-3840-fast-16-mono-silent-then-tone.ape): Monkey's Audio; encoder: monkeys_audio_old.py, an encoder of the coding of versions 3.80 to 3.92 that mac -V verifies.
+  - No description yet.
+  - Alongside: [manifest](legacy-3840-fast-16-mono-silent-then-tone.expected.json), [report](legacy-3840-fast-16-mono-silent-then-tone.report.json), [decode golden](legacy-3840-fast-16-mono-silent-then-tone.decode.json).
+- [`legacy-3840-high-16-pseudo-stereo.ape`](legacy-3840-high-16-pseudo-stereo.ape): Monkey's Audio; encoder: monkeys_audio_old.py, an encoder of the coding of versions 3.80 to 3.92 that mac -V verifies.
+  - No description yet.
+  - Alongside: [manifest](legacy-3840-high-16-pseudo-stereo.expected.json), [report](legacy-3840-high-16-pseudo-stereo.report.json), [decode golden](legacy-3840-high-16-pseudo-stereo.decode.json).
+- [`legacy-3840-normal-8-stereo.ape`](legacy-3840-normal-8-stereo.ape): Monkey's Audio; encoder: monkeys_audio_old.py, an encoder of the coding of versions 3.80 to 3.92 that mac -V verifies.
+  - No description yet.
+  - Alongside: [manifest](legacy-3840-normal-8-stereo.expected.json), [report](legacy-3840-normal-8-stereo.report.json), [decode golden](legacy-3840-normal-8-stereo.decode.json).
+- [`legacy-3850-extra-high-24-stereo.ape`](legacy-3850-extra-high-24-stereo.ape): Monkey's Audio; encoder: monkeys_audio_old.py, an encoder of the coding of versions 3.80 to 3.92 that mac -V verifies.
+  - No description yet.
+  - Alongside: [manifest](legacy-3850-extra-high-24-stereo.expected.json), [report](legacy-3850-extra-high-24-stereo.report.json), [decode golden](legacy-3850-extra-high-24-stereo.decode.json).
+- [`legacy-3850-normal-16-stereo-silent-then-tone-checksum.ape`](legacy-3850-normal-16-stereo-silent-then-tone-checksum.ape): Monkey's Audio; encoder: monkeys_audio_old.py, an encoder of the coding of versions 3.80 to 3.92 that mac -V verifies.
+  - No description yet.
+  - Alongside: [manifest](legacy-3850-normal-16-stereo-silent-then-tone-checksum.expected.json), [report](legacy-3850-normal-16-stereo-silent-then-tone-checksum.report.json), [decode golden](legacy-3850-normal-16-stereo-silent-then-tone-checksum.decode.json).
+- [`legacy-3860-normal-16-stereo-frames.ape`](legacy-3860-normal-16-stereo-frames.ape): Monkey's Audio; encoder: monkeys_audio_old.py, an encoder of the coding of versions 3.80 to 3.92 that mac -V verifies.
+  - No description yet.
+  - Alongside: [manifest](legacy-3860-normal-16-stereo-frames.expected.json), [report](legacy-3860-normal-16-stereo-frames.report.json), [decode golden](legacy-3860-normal-16-stereo-frames.decode.json).
+- [`legacy-3880-extra-high-16-stereo.ape`](legacy-3880-extra-high-16-stereo.ape): Monkey's Audio; encoder: monkeys_audio_old.py, an encoder of the coding of versions 3.80 to 3.92 that mac -V verifies.
+  - No description yet.
+  - Alongside: [manifest](legacy-3880-extra-high-16-stereo.expected.json), [report](legacy-3880-extra-high-16-stereo.report.json), [decode golden](legacy-3880-extra-high-16-stereo.decode.json).
+- [`legacy-3880-fast-16-stereo-spikes.ape`](legacy-3880-fast-16-stereo-spikes.ape): Monkey's Audio; encoder: monkeys_audio_old.py, an encoder of the coding of versions 3.80 to 3.92 that mac -V verifies.
+  - No description yet.
+  - Alongside: [manifest](legacy-3880-fast-16-stereo-spikes.expected.json), [report](legacy-3880-fast-16-stereo-spikes.report.json), [decode golden](legacy-3880-fast-16-stereo-spikes.decode.json).
+- [`legacy-3880-high-24-mono-peak-level.ape`](legacy-3880-high-24-mono-peak-level.ape): Monkey's Audio; encoder: monkeys_audio_old.py, an encoder of the coding of versions 3.80 to 3.92 that mac -V verifies.
+  - No description yet.
+  - Alongside: [manifest](legacy-3880-high-24-mono-peak-level.expected.json), [report](legacy-3880-high-24-mono-peak-level.report.json), [decode golden](legacy-3880-high-24-mono-peak-level.decode.json).
+- [`legacy-3890-extra-high-16-stereo-checksum.ape`](legacy-3890-extra-high-16-stereo-checksum.ape): Monkey's Audio; encoder: monkeys_audio_old.py, an encoder of the coding of versions 3.80 to 3.92 that mac -V verifies.
+  - No description yet.
+  - Alongside: [manifest](legacy-3890-extra-high-16-stereo-checksum.expected.json), [report](legacy-3890-extra-high-16-stereo-checksum.report.json), [decode golden](legacy-3890-extra-high-16-stereo-checksum.decode.json).
+- [`legacy-3890-high-8-mono-checksum.ape`](legacy-3890-high-8-mono-checksum.ape): Monkey's Audio; encoder: monkeys_audio_old.py, an encoder of the coding of versions 3.80 to 3.92 that mac -V verifies.
+  - No description yet.
+  - Alongside: [manifest](legacy-3890-high-8-mono-checksum.expected.json), [report](legacy-3890-high-8-mono-checksum.report.json), [decode golden](legacy-3890-high-8-mono-checksum.decode.json).
+- [`legacy-3890-normal-16-mono-overflow-exactly-16.ape`](legacy-3890-normal-16-mono-overflow-exactly-16.ape): Monkey's Audio; encoder: monkeys_audio_old.py, an encoder of the coding of versions 3.80 to 3.92 that mac -V verifies.
+  - No description yet.
+  - Alongside: [manifest](legacy-3890-normal-16-mono-overflow-exactly-16.expected.json), [report](legacy-3890-normal-16-mono-overflow-exactly-16.report.json), [decode golden](legacy-3890-normal-16-mono-overflow-exactly-16.decode.json).
+- [`legacy-3890-normal-16-stereo-spikes.ape`](legacy-3890-normal-16-stereo-spikes.ape): Monkey's Audio; encoder: monkeys_audio_old.py, an encoder of the coding of versions 3.80 to 3.92 that mac -V verifies.
+  - No description yet.
+  - Alongside: [manifest](legacy-3890-normal-16-stereo-spikes.expected.json), [report](legacy-3890-normal-16-stereo-spikes.report.json), [decode golden](legacy-3890-normal-16-stereo-spikes.decode.json).
+- [`legacy-3900-fast-16-mono-spikes.ape`](legacy-3900-fast-16-mono-spikes.ape): Monkey's Audio; encoder: monkeys_audio_old.py, an encoder of the coding of versions 3.80 to 3.92 that mac -V verifies.
+  - No description yet.
+  - Alongside: [manifest](legacy-3900-fast-16-mono-spikes.expected.json), [report](legacy-3900-fast-16-mono-spikes.report.json), [decode golden](legacy-3900-fast-16-mono-spikes.decode.json).
+- [`legacy-3900-fast-16-mono-spikes-unpadded.ape`](legacy-3900-fast-16-mono-spikes-unpadded.ape): Monkey's Audio; encoder: monkeys_audio_old.py, an encoder of the coding of versions 3.80 to 3.92 that mac -V verifies.
+  - No description yet.
+  - Alongside: [manifest](legacy-3900-fast-16-mono-spikes-unpadded.expected.json), [report](legacy-3900-fast-16-mono-spikes-unpadded.report.json), [decode golden](legacy-3900-fast-16-mono-spikes-unpadded.decode.json).
+- [`legacy-3900-normal-16-stereo.ape`](legacy-3900-normal-16-stereo.ape): Monkey's Audio; encoder: monkeys_audio_old.py, an encoder of the coding of versions 3.80 to 3.92 that mac -V verifies.
+  - No description yet.
+  - Alongside: [manifest](legacy-3900-normal-16-stereo.expected.json), [report](legacy-3900-normal-16-stereo.report.json), [decode golden](legacy-3900-normal-16-stereo.decode.json).
+- [`legacy-3900-normal-16-stereo-checksum-not-decoded.ape`](legacy-3900-normal-16-stereo-checksum-not-decoded.ape): Monkey's Audio; encoder: monkeys_audio_old.py, an encoder of the coding of versions 3.80 to 3.92 that mac -V verifies.
+  - No description yet.
+  - Alongside: [manifest](legacy-3900-normal-16-stereo-checksum-not-decoded.expected.json), [report](legacy-3900-normal-16-stereo-checksum-not-decoded.report.json), [decode golden](legacy-3900-normal-16-stereo-checksum-not-decoded.decode.json).
+- [`legacy-3910-fast-8-mono.ape`](legacy-3910-fast-8-mono.ape): Monkey's Audio; encoder: monkeys_audio_old.py, an encoder of the coding of versions 3.80 to 3.92 that mac -V verifies.
+  - No description yet.
+  - Alongside: [manifest](legacy-3910-fast-8-mono.expected.json), [report](legacy-3910-fast-8-mono.report.json), [decode golden](legacy-3910-fast-8-mono.decode.json).
+- [`legacy-3910-fast-8-mono-unpadded.ape`](legacy-3910-fast-8-mono-unpadded.ape): Monkey's Audio; encoder: monkeys_audio_old.py, an encoder of the coding of versions 3.80 to 3.92 that mac -V verifies.
+  - No description yet.
+  - Alongside: [manifest](legacy-3910-fast-8-mono-unpadded.expected.json), [report](legacy-3910-fast-8-mono-unpadded.report.json), [decode golden](legacy-3910-fast-8-mono-unpadded.decode.json).
+- [`legacy-3910-high-24-stereo.ape`](legacy-3910-high-24-stereo.ape): Monkey's Audio; encoder: monkeys_audio_old.py, an encoder of the coding of versions 3.80 to 3.92 that mac -V verifies.
+  - No description yet.
+  - Alongside: [manifest](legacy-3910-high-24-stereo.expected.json), [report](legacy-3910-high-24-stereo.report.json), [decode golden](legacy-3910-high-24-stereo.decode.json).
+- [`legacy-3910-normal-16-stereo-frames.ape`](legacy-3910-normal-16-stereo-frames.ape): Monkey's Audio; encoder: monkeys_audio_old.py, an encoder of the coding of versions 3.80 to 3.92 that mac -V verifies.
+  - No description yet.
+  - Alongside: [manifest](legacy-3910-normal-16-stereo-frames.expected.json), [report](legacy-3910-normal-16-stereo-frames.report.json), [decode golden](legacy-3910-normal-16-stereo-frames.decode.json).
+- [`legacy-3910-normal-16-stereo-mask-sides.ape`](legacy-3910-normal-16-stereo-mask-sides.ape): Monkey's Audio; encoder: monkeys_audio_old.py, an encoder of the coding of versions 3.80 to 3.92 that mac -V verifies.
+  - No description yet.
+  - Alongside: [manifest](legacy-3910-normal-16-stereo-mask-sides.expected.json), [report](legacy-3910-normal-16-stereo-mask-sides.report.json), [decode golden](legacy-3910-normal-16-stereo-mask-sides.decode.json).
+- [`legacy-3910-normal-24-stereo-spikes.ape`](legacy-3910-normal-24-stereo-spikes.ape): Monkey's Audio; encoder: monkeys_audio_old.py, an encoder of the coding of versions 3.80 to 3.92 that mac -V verifies.
+  - No description yet.
+  - Alongside: [manifest](legacy-3910-normal-24-stereo-spikes.expected.json), [report](legacy-3910-normal-24-stereo-spikes.report.json), [decode golden](legacy-3910-normal-24-stereo-spikes.decode.json).
+- [`legacy-3920-extra-high-16-stereo-frames.ape`](legacy-3920-extra-high-16-stereo-frames.ape): Monkey's Audio; encoder: monkeys_audio_old.py, an encoder of the coding of versions 3.80 to 3.92 that mac -V verifies.
+  - No description yet.
+  - Alongside: [manifest](legacy-3920-extra-high-16-stereo-frames.expected.json), [report](legacy-3920-extra-high-16-stereo-frames.report.json), [decode golden](legacy-3920-extra-high-16-stereo-frames.decode.json).
+- [`legacy-3920-extra-high-16-stereo-silent-then-tone.ape`](legacy-3920-extra-high-16-stereo-silent-then-tone.ape): Monkey's Audio; encoder: monkeys_audio_old.py, an encoder of the coding of versions 3.80 to 3.92 that mac -V verifies.
+  - No description yet.
+  - Alongside: [manifest](legacy-3920-extra-high-16-stereo-silent-then-tone.expected.json), [report](legacy-3920-extra-high-16-stereo-silent-then-tone.report.json), [decode golden](legacy-3920-extra-high-16-stereo-silent-then-tone.decode.json).
+- [`legacy-3920-normal-16-pseudo-stereo.ape`](legacy-3920-normal-16-pseudo-stereo.ape): Monkey's Audio; encoder: monkeys_audio_old.py, an encoder of the coding of versions 3.80 to 3.92 that mac -V verifies.
+  - No description yet.
+  - Alongside: [manifest](legacy-3920-normal-16-pseudo-stereo.expected.json), [report](legacy-3920-normal-16-pseudo-stereo.report.json), [decode golden](legacy-3920-normal-16-pseudo-stereo.decode.json).
+- [`legacy-3920-normal-16-pseudo-stereo-unpadded.ape`](legacy-3920-normal-16-pseudo-stereo-unpadded.ape): Monkey's Audio; encoder: monkeys_audio_old.py, an encoder of the coding of versions 3.80 to 3.92 that mac -V verifies.
+  - No description yet.
+  - Alongside: [manifest](legacy-3920-normal-16-pseudo-stereo-unpadded.expected.json), [report](legacy-3920-normal-16-pseudo-stereo-unpadded.report.json), [decode golden](legacy-3920-normal-16-pseudo-stereo-unpadded.decode.json).
+- [`legacy-3930-loud-noise-16-stereo.ape`](legacy-3930-loud-noise-16-stereo.ape): Monkey's Audio; encoder: monkeys_audio_legacy.py, an encoder of the coding of versions 3.93 to 3.98 that mac -V verifies.
+  - No description yet.
+  - Alongside: [manifest](legacy-3930-loud-noise-16-stereo.expected.json), [report](legacy-3930-loud-noise-16-stereo.report.json), [decode golden](legacy-3930-loud-noise-16-stereo.decode.json).
+- [`legacy-3930-normal-16-stereo.ape`](legacy-3930-normal-16-stereo.ape): Monkey's Audio; encoder: monkeys_audio_legacy.py, an encoder of the coding of versions 3.93 to 3.98 that mac -V verifies.
+  - No description yet.
+  - Alongside: [manifest](legacy-3930-normal-16-stereo.expected.json), [report](legacy-3930-normal-16-stereo.report.json), [decode golden](legacy-3930-normal-16-stereo.decode.json).
+- [`legacy-3930-silent-then-tone-16-stereo.ape`](legacy-3930-silent-then-tone-16-stereo.ape): Monkey's Audio; encoder: monkeys_audio_legacy.py, an encoder of the coding of versions 3.93 to 3.98 that mac -V verifies.
+  - No description yet.
+  - Alongside: [manifest](legacy-3930-silent-then-tone-16-stereo.expected.json), [report](legacy-3930-silent-then-tone-16-stereo.report.json), [decode golden](legacy-3930-silent-then-tone-16-stereo.decode.json).
+- [`legacy-3940-extra-high-16-stereo.ape`](legacy-3940-extra-high-16-stereo.ape): Monkey's Audio; encoder: monkeys_audio_legacy.py, an encoder of the coding of versions 3.93 to 3.98 that mac -V verifies.
+  - No description yet.
+  - Alongside: [manifest](legacy-3940-extra-high-16-stereo.expected.json), [report](legacy-3940-extra-high-16-stereo.report.json), [decode golden](legacy-3940-extra-high-16-stereo.decode.json).
+- [`legacy-3940-fast-16-mono-frames.ape`](legacy-3940-fast-16-mono-frames.ape): Monkey's Audio; encoder: monkeys_audio_legacy.py, an encoder of the coding of versions 3.93 to 3.98 that mac -V verifies.
+  - No description yet.
+  - Alongside: [manifest](legacy-3940-fast-16-mono-frames.expected.json), [report](legacy-3940-fast-16-mono-frames.report.json), [decode golden](legacy-3940-fast-16-mono-frames.decode.json).
+- [`legacy-3940-normal-16-pseudo-stereo.ape`](legacy-3940-normal-16-pseudo-stereo.ape): Monkey's Audio; encoder: monkeys_audio_legacy.py, an encoder of the coding of versions 3.93 to 3.98 that mac -V verifies.
+  - No description yet.
+  - Alongside: [manifest](legacy-3940-normal-16-pseudo-stereo.expected.json), [report](legacy-3940-normal-16-pseudo-stereo.report.json), [decode golden](legacy-3940-normal-16-pseudo-stereo.decode.json).
+- [`legacy-3950-high-16-stereo.ape`](legacy-3950-high-16-stereo.ape): Monkey's Audio; encoder: monkeys_audio_legacy.py, an encoder of the coding of versions 3.93 to 3.98 that mac -V verifies.
+  - No description yet.
+  - Alongside: [manifest](legacy-3950-high-16-stereo.expected.json), [report](legacy-3950-high-16-stereo.report.json), [decode golden](legacy-3950-high-16-stereo.decode.json).
+- [`legacy-3950-normal-16-silent-then-tone-stereo.ape`](legacy-3950-normal-16-silent-then-tone-stereo.ape): Monkey's Audio; encoder: monkeys_audio_legacy.py, an encoder of the coding of versions 3.93 to 3.98 that mac -V verifies.
+  - No description yet.
+  - Alongside: [manifest](legacy-3950-normal-16-silent-then-tone-stereo.expected.json), [report](legacy-3950-normal-16-silent-then-tone-stereo.report.json), [decode golden](legacy-3950-normal-16-silent-then-tone-stereo.decode.json).
+- [`legacy-3950-normal-16-stereo-mask-center-lfe.ape`](legacy-3950-normal-16-stereo-mask-center-lfe.ape): Monkey's Audio; encoder: monkeys_audio_legacy.py, an encoder of the coding of versions 3.93 to 3.98 that mac -V verifies.
+  - No description yet.
+  - Alongside: [manifest](legacy-3950-normal-16-stereo-mask-center-lfe.expected.json), [report](legacy-3950-normal-16-stereo-mask-center-lfe.report.json), [decode golden](legacy-3950-normal-16-stereo-mask-center-lfe.decode.json).
+- [`legacy-3960-insane-16-stereo.ape`](legacy-3960-insane-16-stereo.ape): Monkey's Audio; encoder: monkeys_audio_legacy.py, an encoder of the coding of versions 3.93 to 3.98 that mac -V verifies.
+  - No description yet.
+  - Alongside: [manifest](legacy-3960-insane-16-stereo.expected.json), [report](legacy-3960-insane-16-stereo.report.json), [decode golden](legacy-3960-insane-16-stereo.decode.json).
+- [`legacy-3960-normal-16-pseudo-stereo.ape`](legacy-3960-normal-16-pseudo-stereo.ape): Monkey's Audio; encoder: monkeys_audio_legacy.py, an encoder of the coding of versions 3.93 to 3.98 that mac -V verifies.
+  - No description yet.
+  - Alongside: [manifest](legacy-3960-normal-16-pseudo-stereo.expected.json), [report](legacy-3960-normal-16-pseudo-stereo.report.json), [decode golden](legacy-3960-normal-16-pseudo-stereo.decode.json).
+- [`legacy-3970-high-24-stereo.ape`](legacy-3970-high-24-stereo.ape): Monkey's Audio; encoder: monkeys_audio_legacy.py, an encoder of the coding of versions 3.93 to 3.98 that mac -V verifies.
+  - No description yet.
+  - Alongside: [manifest](legacy-3970-high-24-stereo.expected.json), [report](legacy-3970-high-24-stereo.report.json), [decode golden](legacy-3970-high-24-stereo.decode.json).
+- [`legacy-3970-normal-16-mono.ape`](legacy-3970-normal-16-mono.ape): Monkey's Audio; encoder: monkeys_audio_legacy.py, an encoder of the coding of versions 3.93 to 3.98 that mac -V verifies.
+  - No description yet.
+  - Alongside: [manifest](legacy-3970-normal-16-mono.expected.json), [report](legacy-3970-normal-16-mono.report.json), [decode golden](legacy-3970-normal-16-mono.decode.json).
+- [`legacy-3970-normal-16-silent-then-tone-mono.ape`](legacy-3970-normal-16-silent-then-tone-mono.ape): Monkey's Audio; encoder: monkeys_audio_legacy.py, an encoder of the coding of versions 3.93 to 3.98 that mac -V verifies.
+  - No description yet.
+  - Alongside: [manifest](legacy-3970-normal-16-silent-then-tone-mono.expected.json), [report](legacy-3970-normal-16-silent-then-tone-mono.report.json), [decode golden](legacy-3970-normal-16-silent-then-tone-mono.decode.json).
+- [`legacy-3970-normal-16-stereo-peak-level.ape`](legacy-3970-normal-16-stereo-peak-level.ape): Monkey's Audio; encoder: monkeys_audio_legacy.py, an encoder of the coding of versions 3.93 to 3.98 that mac -V verifies.
+  - No description yet.
+  - Alongside: [manifest](legacy-3970-normal-16-stereo-peak-level.expected.json), [report](legacy-3970-normal-16-stereo-peak-level.report.json), [decode golden](legacy-3970-normal-16-stereo-peak-level.decode.json).
+- [`legacy-3970-normal-8-stereo.ape`](legacy-3970-normal-8-stereo.ape): Monkey's Audio; encoder: monkeys_audio_legacy.py, an encoder of the coding of versions 3.93 to 3.98 that mac -V verifies.
+  - No description yet.
+  - Alongside: [manifest](legacy-3970-normal-8-stereo.expected.json), [report](legacy-3970-normal-8-stereo.report.json), [decode golden](legacy-3970-normal-8-stereo.decode.json).
+- [`legacy-3980-extra-high-8-mono.ape`](legacy-3980-extra-high-8-mono.ape): Monkey's Audio; encoder: monkeys_audio_legacy.py, an encoder of the coding of versions 3.93 to 3.98 that mac -V verifies.
+  - No description yet.
+  - Alongside: [manifest](legacy-3980-extra-high-8-mono.expected.json), [report](legacy-3980-extra-high-8-mono.report.json), [decode golden](legacy-3980-extra-high-8-mono.decode.json).
+- [`legacy-3980-normal-16-stereo.ape`](legacy-3980-normal-16-stereo.ape): Monkey's Audio; encoder: monkeys_audio_legacy.py, an encoder of the coding of versions 3.93 to 3.98 that mac -V verifies.
+  - No description yet.
+  - Alongside: [manifest](legacy-3980-normal-16-stereo.expected.json), [report](legacy-3980-normal-16-stereo.report.json), [decode golden](legacy-3980-normal-16-stereo.decode.json).
+
+## Other files
+
+JSON files that belong to no fixture of this folder:
+
+- [`golden-changes.json`](golden-changes.json)

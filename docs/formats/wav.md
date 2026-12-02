@@ -188,7 +188,7 @@ The codec parser `pcm-samples` (`PcmCodecParser`, in this project) reads PCM sam
 ## What is not covered
 
 - Decoding of the codings of the same kind as the three of [ADPCM and GSM 6.10](#adpcm-and-gsm-610) that the format tags name (IMA ADPCM of 3 and 5 bits, Yamaha, OKI, Creative, G.721 and the like), and of those codings under the extensible format tag.
-- The entropy pass of these blocks (predictor indices, step indices, lags and gains as figures and graphs): [plan item 18](../plan.md), the survey of [coding-graphs.md](../design/coding-graphs.md#wav-and-aiff).
+- The entropy pass of these blocks (predictor indices, step indices, lags and gains as figures and graphs): [plan item 20](../plan.md), the survey of [coding-graphs.md](../design/coding-graphs.md#wav-and-aiff).
 - The sub-chunks of `sxml`, the XML of the Audio Definition Model (its IDs against `chna`) and `ubxt`.
 - IEC 61937 bursts of ATRAC, WMA Professional, MAT and the other codings that have no codec parser here (the stream is named and sized, not analyzed), bursts under the `-0cea-` sub-format GUIDs of Microsoft's list, and bursts in samples that are not 16-bit stereo (24-bit carriers, HBR formats over several channels).
 - The `CHAN`-style channel descriptions of other containers, and the contents of `levl`, `link`, `dbmd`, `qlty` and `r64m`.

@@ -96,7 +96,7 @@ Later milestones, in this order.
   - ATRAC, ATRAC3 and ATRAC3plus (`.oma`/`.aa3`, `.at3`, and ATRAC in WAV), with fixtures from Sony's command-line at3tool (the PSP and PS3 builds Rarewares keeps);
   - RealAudio: the RealMedia container with Cook, RealAudio 14.4 and 28.8, and RealAudio Lossless;
   - ACELP.net, Sipro Lab Telecom's speech codec (format tag 0x0130; RealAudio's `sipr`, which FFmpeg 6.1.1 names "RealAudio SIPR / ACELP.NET" and decodes from Windows Media Encoder's files), as one codec parser for ASF, WAV and RealMedia (the lead, 2026-11-27): today only its header is shown (`asf.codec-not-analyzed`); the private sample kit holds Windows Media Encoder 9's four modes (5, 6.5, 8.5 and 16 kbit/s) and Windows Media Encoder 7.1's 6.5 kbit/s profile;
-  - TwinVQ (`.vqf`);
+  - TwinVQ (`.vqf`), with fixtures from NTT's encoder and, as a second encoder, Yamaha's SoundVQ 2.60b9 (Rarewares), whose terms are not stated, so it is run by hand and its output is not committed unless they allow it;
   - QDesign Music, in QuickTime;
   - Nellymoser, in FLV.
 - **Scope:** header and frame level.
@@ -137,6 +137,15 @@ Later milestones, in this order.
 - **Fixtures:** the PlusV 1.10 command-line encoder for Windows (Rarewares), run under Wine as a black box.
 - **Detection:** the bytes sit where the MPEG audio parser looks for mp3PRO's data, so its fixtures also check that a PlusV stream is not named mp3PRO, nor its bytes reported as junk.
 
+### 19. HXLC
+
+- **What:** `.hxlc`, a lossless codec by GladosAudio, announced on Hydrogenaudio on 2026-11-04: integer PCM up to 32 channels, a layered mode that stores hi-res audio as a 44.1 or 48 kHz base layer plus lossless upper bands, and DSD from DSF and DSDIFF.
+- **Specification:** the author's bitstream description, `FORMAT.md`, shipped with each release.
+- **Why late:** the format changed from version 1 to version 6 within four weeks (releases 1.0 to 1.4.0), and the author has not yet stated it frozen; it starts once the author does.
+- **Licenses:** releases 1.0 to 1.3.1 came with MIT source; from 1.4.0 the decoder library is LGPL v3 and the encoder and programs are GPL v3; the 1.4.0 source is not read. Format versions 1 to 5 may follow the MIT source of 1.3.1, with its notice; version 6, which 1.4.0 writes for almost every PCM file, is written from `FORMAT.md`, or through a clean-room split where that is not enough, by someone who has not read the 1.4.0 source.
+- **Reuse:** its DSD part uses the DSD-to-PCM conversion that DSF and DSDIFF need.
+- **Fixtures:** files written by the release's own encoder from Encspect's signals.
+
 ## After 0.5: other work
 
 The details of the plan's items after 0.5 that are not formats and have no design of their own yet.
@@ -175,6 +184,25 @@ The details of the plan's items after 0.5 that are not formats and have no desig
 - **Windows' own navigation tree:** the shell's `INameSpaceTreeControl` (This PC, Network, Libraries, OneDrive, the Recycle Bin), hosted in the left pane through Avalonia's `NativeControlHost`, with Encspect's own tree on the other platforms. An item without a file system path is browsed, not analyzed; the control's theme follows the system's.
 - **File-type icons in the file list,** from the system: the Windows shell's, macOS's workspace icons and the freedesktop icon theme on Linux.
 - **The Windows 11 look:** the Mica or acrylic window backdrop (Avalonia's transparency levels) and controls styled like WinUI's, and macOS's vibrancy where the platform offers it. Whether a managed theme library may be used for the controls is the lead's decision when the item starts.
+
+### Open-source MPEG encoders, among them the first that write mixed blocks
+
+- **What:** encodes from open-source MPEG audio encoders, among them the first that write Layer III mixed blocks (ISO/IEC 11172-3 2.4.2.7, `mixed_block_flag`), which no encoder Encspect has run writes; its mixed-block fixtures are hand-built today.
+- **Encoders:**
+  - Uzura3 0.4a (2002, Rarewares): an open-source Fortran MP3 encoder that builds on Linux with gfortran; reported to write mixed blocks, which its encodes confirm or not when the item starts.
+  - Uzura1 (2002, Rarewares), an open-source Fortran Layer I encoder: a further encoder, not for mixed blocks.
+  - OxideAV's MP3 encoder (github.com/OxideAV/oxideav-mp3, Rust, MIT): its README says the start and stop granules around short blocks carry the mixed-block flag and that a forced-mixed mode exists at every rate, and that decoders differ on mixed blocks at the MPEG-2 and 2.5 rates. It has encoder examples, no command-line tool.
+  - mp2enc 0.10 (Rarewares), an open-source Layer II encoder: a further encoder, not for mixed blocks.
+- **Checks:** the encodes cross-checked against FFmpeg, mpg123, libmad and minimp3 as the other encoders' are, with the differences explained; the encoders named where their traits allow it.
+- **Fixtures:** their licenses and whether their output may be committed are checked when the item starts.
+
+### TAK 1.0 and 1.1.1 fixtures
+
+- **What:** files written by Takc 1.0 (2007-01-23), the first TAK release, from Encspect's own signals at its presets Turbo to Extra (`-p0` to `-p4`). They are codec 0 ("Integer 24 bit (TAK 1.0)"), which Encspect reads to the header and names "TAK 1.0" with medium confidence when no encoder info object is present; today one real file backs that ([tak.md](tak.md)).
+- **And 1.1.1:** TAK 1.1.1 Beta 1 (2009-02-14), the one other old release the lead found, whose encodes test that the last frame info object came with 1.1.1 ([tak.md](tak.md)), and whose decoder library is a second black-box reader of the files.
+- **Source:** the two old TAK archives the lead found (1.0 is the only one still attached on Hydrogenaudio), kept in the private repository next to TAK 2.3.3 and pinned by SHA-256; the TAK workflow reaches it with the private repository's read-only token.
+- **Terms:** freeware for private, non-commercial, educational and scientific use, as TAK 2.3.3: the files Takc writes are committed, the archive is not.
+- **Checks:** the header fields, the seek table and the last frame without the last frame info object (that came with 1.1.1), Takc 1.0's own test decode (`-t`), and FFmpeg's reading of the files.
 
 ### A shorter development page
 
