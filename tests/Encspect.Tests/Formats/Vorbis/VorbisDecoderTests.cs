@@ -221,6 +221,21 @@ public class VorbisDecoderTests
         Assert.DoesNotContain(refused.Streams, s => s.Verification is not null);
     }
 
+    // The tables of a book of 6,291,456 entries are built in place (review of the 8 Mi bound): the analysis of the fixture, which reads the book, builds its tables and decodes with them,
+    // allocates 21 bytes for each entry (the lengths, the codewords, the sorted codes, entries and lengths, the multiplicands and the vectors), and the test allows 32; its peak working set was
+    // measured at 18 bytes an entry above the runtime's (docs/formats/vorbis.md).
+    [Fact]
+    public void A_book_of_millions_of_entries_allocates_a_bounded_number_of_bytes_an_entry()
+    {
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "ogg", "vorbis-codebook-millions.ogg"));
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        Report report = Analyzer.CreateDefault().Analyze("books.ogg", new MemoryStream(data), new AnalysisOptions { Decoding = new DecodeOptions { MaxWork = long.MaxValue } });
+        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+        Assert.NotNull(Assert.Single(report.Streams).Verification);
+        Assert.True(allocated < 32L * 6_291_456, $"The analysis allocated {allocated / 6_291_456.0:F1} bytes for each entry of the book.");
+    }
+
     // A packet that names more partitions than its bits can pay for is read as ended where the budget runs out, so its walk costs what its bytes allow.
     [Fact]
     public void A_packet_with_partitions_without_books_is_walked_in_time_bounded_by_its_bytes()

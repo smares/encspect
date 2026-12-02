@@ -232,6 +232,9 @@ internal sealed class Codebook
         return true;
     }
 
+    // The tables of the decoder: the codewords left justified and sorted, with the entry of each. They are sorted in place as a pair of arrays (Array.Sort of the codes with the entries
+    // as items), so the build holds the codewords the read kept (4 bytes an entry in use), the codes and the entries (4 and 4 bytes) and no more: 12 bytes an entry at its peak,
+    // 9 of them (and the lengths, 1 byte) when it is done.
     private void BuildTables()
     {
         byte[] lengths = Lengths;
@@ -239,37 +242,25 @@ internal sealed class Codebook
         int used = UsedEntries;
         _words = null;
         // The codewords as the packet holds them, least significant bit first, and left justified by reversing them over 32 bits for the sort.
-        var left = new uint[used];
-        for (int i = 0; i < used; i++)
-        {
-            left[i] = BitReverse(words[i]);
-        }
-
-        var order = new int[used];
-        for (int i = 0; i < used; i++)
-        {
-            order[i] = i;
-        }
-
-        Array.Sort(order, (a, b) => left[a].CompareTo(left[b]));
-        _codes = new uint[used];
-        _lengths = new byte[used];
-        _entries = new int[used];
-        var byUsed = new int[used];
+        var codes = new uint[used];
+        var entries = new int[used];
         for (int e = 0, n = 0; e < lengths.Length; e++)
         {
             if (lengths[e] > 0)
             {
-                byUsed[n++] = e;
+                codes[n] = BitReverse(words[n]);
+                entries[n++] = e;
             }
         }
 
+        words = null!;
+        Array.Sort(codes, entries);
+        _codes = codes;
+        _entries = entries;
+        _lengths = new byte[used];
         for (int sorted = 0; sorted < used; sorted++)
         {
-            int source = order[sorted];
-            _codes[sorted] = left[source];
-            _entries[sorted] = byUsed[source];
-            _lengths[sorted] = lengths[byUsed[source]];
+            _lengths[sorted] = lengths[entries[sorted]];
             _maxLength = Math.Max(_maxLength, _lengths[sorted]);
         }
 
