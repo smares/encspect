@@ -11,7 +11,7 @@ FuzzRegressionTests analyzes within 20 s each and crosscheck_vorbis_pcm.py also 
   takes in a setup, though the header is large enough to pay for them by the byte (libvorbis accepts both books, with the stack its table building needs);
 - vorbis-setup-codebooks-at-the-entry-bound.bin and vorbis-setup-codebooks-one-past-the-entry-bound.bin: two books that state 2^23 and 2^23 + 1 entries in all, the first decoded and the
   second not (the bound counts with ">", as the test holds);
-- vorbis-setup-lookup-values-at-the-bound.bin and vorbis-setup-lookup-values-one-past-the-bound.bin: setups of about 1 MiB whose two codebooks hold 2^23 and 2^23 + 1 lookup values in
+- vorbis-setup-lookup-values-at-the-bound.bin and vorbis-setup-lookup-values-one-past-the-bound.bin: setups of about 1 MiB whose codebooks hold 2^23 and 2^23 + 1 lookup values in
   all, the first decoded and the second refused with vorbis.setup-too-large (the multiplicands cost 4 bytes each, so a header could ask for 32 bytes for each byte of the file).
 
     make_vorbis_stress_fixtures.py [--check]
@@ -175,19 +175,19 @@ def at_the_bound(extra):
 
 
 def lookup_values(extra):
-    """Two books whose lookups of type 2 hold 2^23 + extra values in all, of 1 bit each (a header of 1 MiB): 2^20 entries of dimension 4, and 2^21 + extra entries of dimension 2
-    (ilog of both at most 24, as libvorbis takes). Their 2^20 + 2^21 + extra entries are within the entries a header of that size pays for, so only the lookup values can
-    refuse the setup: the analyzer takes 2^23 of them, so extra 0 is decoded and extra 1 is not."""
+    """Setups whose books' lookups of type 2 hold 2^23 + extra values in all, of 1 bit each (a header of 1 MiB): 2^20 entries of dimension 4 and 2^21 of dimension 2 make 2^23, and
+    for extra 1 a third book of one entry of one dimension makes one more. Their entries are within what a header of that size pays for, so only the lookup values can refuse
+    the setup: the analyzer takes 2^23 of them, so extra 0 is decoded and extra 1 is not."""
     rng = random.Random(0x6D6C + extra)
     first = 1 << 20
-    second = (1 << 21) + extra
-    # 2^21 - extra entries of 21 bits and 2 * extra of 22 bits fill the second book's code (extra 0: all of 21 bits).
-    lengths = [21] * ((1 << 21) - extra) + [22] * (2 * extra) if extra else [21] * (1 << 21)
+    second = 1 << 21
 
     def books(w):
-        w.put(1, 8)
+        w.put(1 + extra, 8)
         v.codebook(w, 4, [20] * first, ordered=True, lookup=(2, -1.0, 1.0, 1, 0, [rng.getrandbits(1) for _ in range(first * 4)]))
-        v.codebook(w, 2, lengths, ordered=True, lookup=(2, -1.0, 1.0, 1, 0, [rng.getrandbits(1) for _ in range(len(lengths) * 2)]))
+        v.codebook(w, 2, [21] * second, ordered=True, lookup=(2, -1.0, 1.0, 1, 0, [rng.getrandbits(1) for _ in range(second * 2)]))
+        if extra:
+            v.codebook(w, 1, [1], lookup=(2, -1.0, 1.0, 1, 0, [0]))
 
     setup = v.vorbis_setup(1, books=books)
     packets = [v.vorbis_identification(1, 44100, (8, 11), (0, 0, 0)), v.vorbis_comment_header(b"test", []), setup, bytes([0]), bytes([0])]
