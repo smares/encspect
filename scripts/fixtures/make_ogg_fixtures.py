@@ -80,6 +80,7 @@ class Fixture:
         self.regions_before = []
         self.regions_after = []
         self.ogg_start = 0
+        self.description = None
 
     def stream(self, serial, pages, link=1, codec="Speex", analyzed=True, lost=(), extra_headers=0, encoder=None, writer=None, window=None):
         # window: the file offsets (from, to) the stream's pages lie in, where a serial number is reused in another link.
@@ -106,6 +107,7 @@ class Fixture:
             if info:
                 infos.append(info)
         manifest = {
+            **({"description": self.description} if self.description else {}),
             "length": len(data), "regions": regions,
             "pages": [{k: v for k, v in r.items()} for r in self.w.records],
             "streams": streams, "stream_infos": infos, "findings": self.findings, "crosscheck": self.crosscheck,

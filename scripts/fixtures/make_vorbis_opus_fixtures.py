@@ -839,6 +839,10 @@ def vorbis_codebook_millions():
         cuts.append(sum(segments[index:index + 8]))
         index += 8
     f = single("vorbis-codebook-millions", packets, granules, cuts, serial=0x0B0B0041, codec="Vorbis")
+    f.description = ("A mono Vorbis stream whose setup header holds one codebook of 6,291,456 entries (2^21 codewords of 22 bits and 2^22 of 23 bits, one dimension, a lookup of "
+                     "type 1 with 1-bit values), which a type 1 residue reads for the long blocks. It tests the entry bound of a setup (8 Mi entries in all, raised from 4 Mi): the "
+                     "analyzer walks and decodes the stream, and libvorbis 1.3.7 decodes it to the same samples when its stack is raised (it builds the table with alloca). FFmpeg "
+                     "6.1.1 refuses the book.")
     f.crosscheck["skip"]["ffprobe"] = ("ffmpeg 6.1.1's native Vorbis decoder refuses this codebook of 6,291,456 entries (\"Codebook has too many entries\"), which libvorbis 1.3.7 "
                                        "decodes with a stack of more than 48 MiB (its decoding table is built with alloca), so the cross-checks raise the stack of libvorbis and oggdec")
     f.write()
