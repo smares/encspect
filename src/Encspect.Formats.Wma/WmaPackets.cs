@@ -566,7 +566,7 @@ internal sealed class WmaPacketReader
     private long _lossesBeforeCut;
     private int _cutPacket = -1;
 
-    // The frames that cut media objects declare (Professional): counted in the samples and lost.
+    // The frames that cut media objects declare (Professional and Lossless): counted in the samples and lost.
     public long CutFrames { get; private set; }
 
     private ref PacketRecord Record(int packet) => ref System.Runtime.InteropServices.CollectionsMarshal.AsSpan(Data.Packets)[packet];

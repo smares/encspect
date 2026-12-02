@@ -3,8 +3,8 @@
 
     python3 make_wma_damaged_variants.py <fixtures folder>
 
-Each file is a committed Windows file with bytes of its Data Object changed, nothing else (the File Properties object, the counts and
-the stated sizes stay the source's, so the findings that follow are the container's). The first four:
+Each file is a committed Windows file with bytes of its Data Object changed, or one packet of it removed with the stated sizes and counts made right
+(the other counts and sizes stay the source's, so the findings that follow are the container's or the codec's). The first four:
 
 - derived-windows-wma92-stereo-44k-128-object-cut.asf: external-windows-wma92-cbr-stereo-44k-128.wma cut 2,500 bytes into its last media object.
 - derived-windows-wma92lossless-stereo-44k-16-object-cut.asf: external-windows-wma92lossless-stereo-44k-16.wma cut 6,000 bytes into its last media object.
@@ -15,8 +15,8 @@ the stated sizes stay the source's, so the findings that follow are the containe
 and the cases that Microsoft's decoder was run on (docs/development.md, "Damaged input"): a media object lost (its packet removed, the later
 objects keep their numbers), a media object short (its last bytes made padding, so the next object cuts it off), a changed sequence number and
 frames damaged (bytes overwritten with 0xFF where a frame's header or its first bits lie), for a standard, a Professional and a Lossless
-file. Not encoders' output. The bytes are deterministic. `--probes <fixtures> <folder>` writes the larger exploration set that the
-Windows run used to find the rules (not committed).
+file. Not encoders' output. The bytes are deterministic. `--probes <fixtures> <folder>` writes the larger exploration set that run 46742264741 used to find the rules (not committed). The
+`lost` probes of that run were written before the sizes and counts were made right, so their bytes differ from today's; the outcomes of the Windows decoder are the same.
 """
 
 import hashlib
@@ -172,7 +172,7 @@ def probes():
 
 def provenance(name, source, description, data, source_provenance):
     return {
-        "description": description + " Not an encoder's output and never decoded by Windows.",
+        "description": description + " Not an encoder's output (decoded by Windows in run 46756034959 of windows-wma-decode.yml).",
         "bytes": len(data),
         "sha256": hashlib.sha256(data).hexdigest(),
         "reproducible": True,
