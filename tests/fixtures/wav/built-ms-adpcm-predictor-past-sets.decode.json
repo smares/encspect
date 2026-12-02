@@ -11,7 +11,7 @@
       "code": "wav.adpcm-delta-capped",
       "severity": "Warning",
       "count": 3,
-      "message": "A block of Microsoft ADPCM drove its delta to the cap of 2,796,202, which no encoder does; the decoder keeps it there."
+      "message": "A block of Microsoft ADPCM drove its delta to the decoder\u0027s cap of 2,796,202 (no source states a cap); the decoder keeps it there."
     }
   ]
 }

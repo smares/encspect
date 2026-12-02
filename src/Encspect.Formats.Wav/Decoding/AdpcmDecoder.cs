@@ -1,3 +1,4 @@
+using System.Globalization;
 using Encspect.Core;
 
 namespace Encspect.Formats.Wav.Decoding;
@@ -154,7 +155,7 @@ public sealed class AdpcmDecoder : IDecoder
 
             if (_cappedBlocks > 0)
             {
-                _context.AddFinding(Severity.Warning, "wav.adpcm-delta-capped", $"A block of Microsoft ADPCM drove its delta to the cap of {MaxDelta:N0}, which no encoder does; the decoder keeps it there.", frame.Node, _cappedBlocks);
+                _context.AddFinding(Severity.Warning, "wav.adpcm-delta-capped", string.Create(CultureInfo.InvariantCulture, $"A block of Microsoft ADPCM drove its delta to the decoder's cap of {MaxDelta:N0} (no source states a cap); the decoder keeps it there."), frame.Node, _cappedBlocks);
                 _cappedBlocks = 0;
             }
 
