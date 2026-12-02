@@ -1,0 +1,228 @@
+# Fixtures in `mpeg-audio/layer2`
+
+Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. A new fixture needs a `description` in its manifest, and this file is regenerated (`python3 scripts/fixtures/make_fixture_readmes.py`).
+
+MPEG audio.
+
+Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_layer2_fixtures.py`.
+
+- Fixtures: 69.
+- With a manifest: 69, of which without a description: 0.
+- Without a manifest: 0.
+
+Parent folder: [`mpeg-audio`](../README.md).
+
+Back to the [index of the folders](../../README.md).
+
+## Written by an encoder (33)
+
+- [`external-mctoolame-2-0-lfe.mp2`](external-mctoolame-2-0-lfe.mp2): MPEG audio Layer II; encoder: `mctoolame -C 200 -L`.
+  - mctoolame -C 200 -L on 0.5 s of tones of 440/660/550 Hz, one in each channel, 44100 Hz, 3 channels.
+  - Alongside: [manifest](external-mctoolame-2-0-lfe.expected.json), [report](external-mctoolame-2-0-lfe.report.json), [decode golden](external-mctoolame-2-0-lfe.decode.json).
+- [`external-mctoolame-2-1.mp2`](external-mctoolame-2-1.mp2): MPEG audio Layer II; encoder: `mctoolame -C 210`.
+  - mctoolame -C 210 on 0.5 s of tones of 440/660/550 Hz, one in each channel, 44100 Hz, 3 channels.
+  - Alongside: [manifest](external-mctoolame-2-1.expected.json), [report](external-mctoolame-2-1.report.json), [decode golden](external-mctoolame-2-1.decode.json).
+- [`external-mctoolame-2-2.mp2`](external-mctoolame-2-2.mp2): MPEG audio Layer II; encoder: `mctoolame -C 220`.
+  - mctoolame -C 220 on 0.5 s of tones of 440/660/550/60 Hz, one in each channel, 44100 Hz, 4 channels.
+  - Alongside: [manifest](external-mctoolame-2-2.expected.json), [report](external-mctoolame-2-2.report.json), [decode golden](external-mctoolame-2-2.decode.json).
+- [`external-mctoolame-4-0.mp2`](external-mctoolame-4-0.mp2): MPEG audio Layer II; encoder: `mctoolame -C 310`.
+  - mctoolame -C 310 on 0.5 s of tones of 440/660/550/60 Hz, one in each channel, 44100 Hz, 4 channels.
+  - Alongside: [manifest](external-mctoolame-4-0.expected.json), [report](external-mctoolame-4-0.report.json), [decode golden](external-mctoolame-4-0.decode.json).
+- [`external-mctoolame-4-1.mp2`](external-mctoolame-4-1.mp2): MPEG audio Layer II; encoder: `mctoolame -C 310 -L`.
+  - mctoolame -C 310 -L on 0.5 s of tones of 440/660/550/60/330 Hz, one in each channel, 44100 Hz, 5 channels.
+  - Alongside: [manifest](external-mctoolame-4-1.expected.json), [report](external-mctoolame-4-1.report.json), [decode golden](external-mctoolame-4-1.decode.json).
+- [`external-mctoolame-5-0.mp2`](external-mctoolame-5-0.mp2): MPEG audio Layer II; encoder: `mctoolame -C 320`.
+  - mctoolame -C 320 on 0.5 s of tones of 440/660/550/60/330 Hz, one in each channel, 44100 Hz, 5 channels.
+  - Alongside: [manifest](external-mctoolame-5-0.expected.json), [report](external-mctoolame-5-0.report.json), [decode golden](external-mctoolame-5-0.decode.json).
+- [`external-mctoolame-5-1.mp2`](external-mctoolame-5-1.mp2): MPEG audio Layer II; encoder: `mctoolame -L`.
+  - mctoolame -L on 0.5 s of a 5.1 tone of 440/660/550/60/330/880 Hz, 44100 Hz, 6 channels.
+  - Alongside: [manifest](external-mctoolame-5-1.expected.json), [report](external-mctoolame-5-1.report.json), [decode golden](external-mctoolame-5-1.decode.json).
+- [`external-mctoolame-5-1-128.mp2`](external-mctoolame-5-1-128.mp2): MPEG audio Layer II; encoder: `mctoolame -L -b 128`.
+  - mctoolame -L -b 128 on 0.5 s of a 5.1 tone of 440/660/550/60/330/880 Hz, 44100 Hz, 6 channels.
+  - Alongside: [manifest](external-mctoolame-5-1-128.expected.json), [report](external-mctoolame-5-1-128.report.json), [decode golden](external-mctoolame-5-1-128.decode.json).
+- [`external-mctoolame-5-1-crosstalk.mp2`](external-mctoolame-5-1-crosstalk.mp2): MPEG audio Layer II; encoder: `mctoolame -L -y 1`.
+  - mctoolame -L -y 1 on 0.5 s of a 5.1 tone of 440/660/550/60/330/880 Hz, 44100 Hz, 6 channels.
+  - Alongside: [manifest](external-mctoolame-5-1-crosstalk.expected.json), [report](external-mctoolame-5-1-crosstalk.report.json), [decode golden](external-mctoolame-5-1-crosstalk.decode.json).
+- [`external-mctoolame-5-1-crosstalk-96.mp2`](external-mctoolame-5-1-crosstalk-96.mp2): MPEG audio Layer II; encoder: `mctoolame -L -y 1 -b 96`.
+  - mctoolame -L -y 1 -b 96 on 0.5 s of a 5.1 tone of 440/660/550/60/330/880 Hz, 44100 Hz, 6 channels.
+  - Alongside: [manifest](external-mctoolame-5-1-crosstalk-96.expected.json), [report](external-mctoolame-5-1-crosstalk-96.report.json), [decode golden](external-mctoolame-5-1-crosstalk-96.decode.json).
+- [`external-mctoolame-5-1-flags.mp2`](external-mctoolame-5-1-flags.mp2): MPEG audio Layer II; encoder: `mctoolame -L -e -c -o -d 5`.
+  - mctoolame -L -e -c -o -d 5 on 0.5 s of a 5.1 tone of 440/660/550/60/330/880 Hz, 44100 Hz, 6 channels.
+  - Alongside: [manifest](external-mctoolame-5-1-flags.expected.json), [report](external-mctoolame-5-1-flags.report.json), [decode golden](external-mctoolame-5-1-flags.decode.json).
+- [`external-mctoolame-5-1-matrix.mp2`](external-mctoolame-5-1-matrix.mp2): MPEG audio Layer II; encoder: `mctoolame -L -x 3`.
+  - mctoolame -L -x 3 on 0.5 s of a 5.1 tone of 440/660/550/60/330/880 Hz, 44100 Hz, 6 channels.
+  - Alongside: [manifest](external-mctoolame-5-1-matrix.expected.json), [report](external-mctoolame-5-1-matrix.report.json), [decode golden](external-mctoolame-5-1-matrix.decode.json).
+- [`external-mctoolame-5-1-music.mp2`](external-mctoolame-5-1-music.mp2): MPEG audio Layer II; encoder: `mctoolame -L`.
+  - mctoolame -L on 0.5 s of a 5.1 tone of 440/660/550/60/330/880 Hz, 44100 Hz, 6 channels.
+  - Alongside: [manifest](external-mctoolame-5-1-music.expected.json), [report](external-mctoolame-5-1-music.report.json), [decode golden](external-mctoolame-5-1-music.decode.json).
+- [`external-mctoolame-5-1-phantom.mp2`](external-mctoolame-5-1-phantom.mp2): MPEG audio Layer II; encoder: `mctoolame -L -w`.
+  - mctoolame -L -w on 0.5 s of a 5.1 tone of 440/660/550/60/330/880 Hz, 44100 Hz, 6 channels.
+  - Alongside: [manifest](external-mctoolame-5-1-phantom.expected.json), [report](external-mctoolame-5-1-phantom.report.json), [decode golden](external-mctoolame-5-1-phantom.decode.json).
+- [`external-mctoolame-5-1-prediction.mp2`](external-mctoolame-5-1-prediction.mp2): MPEG audio Layer II; encoder: `mctoolame -L -P`.
+  - mctoolame -L -P on 0.5 s of a 5.1 tone of 440/660/550/60/330/880 Hz, 44100 Hz, 6 channels.
+  - Alongside: [manifest](external-mctoolame-5-1-prediction.expected.json), [report](external-mctoolame-5-1-prediction.report.json), [decode golden](external-mctoolame-5-1-prediction.decode.json).
+- [`external-philips-2-0-lfe.mp2`](external-philips-2-0-lfe.mp2): MPEG audio Layer II; encoder: `pub_enc -C 200 -L`.
+  - pub_enc -C 200 -L on 0.5 s of tones of 440/660/550 Hz, one in each channel, 48000 Hz, 3 channels.
+  - Alongside: [manifest](external-philips-2-0-lfe.expected.json), [report](external-philips-2-0-lfe.report.json), [decode golden](external-philips-2-0-lfe.decode.json).
+- [`external-philips-2-1.mp2`](external-philips-2-1.mp2): MPEG audio Layer II; encoder: `pub_enc -C 210`.
+  - pub_enc -C 210 on 0.5 s of tones of 440/660/550 Hz, one in each channel, 48000 Hz, 3 channels.
+  - Alongside: [manifest](external-philips-2-1.expected.json), [report](external-philips-2-1.report.json), [decode golden](external-philips-2-1.decode.json).
+- [`external-philips-2-2.mp2`](external-philips-2-2.mp2): MPEG audio Layer II; encoder: `pub_enc -C 220`.
+  - pub_enc -C 220 on 0.5 s of tones of 440/660/550/60 Hz, one in each channel, 48000 Hz, 4 channels.
+  - Alongside: [manifest](external-philips-2-2.expected.json), [report](external-philips-2-2.report.json), [decode golden](external-philips-2-2.decode.json).
+- [`external-philips-4-0.mp2`](external-philips-4-0.mp2): MPEG audio Layer II; encoder: `pub_enc -C 310`.
+  - pub_enc -C 310 on 0.5 s of tones of 440/660/550/60 Hz, one in each channel, 48000 Hz, 4 channels.
+  - Alongside: [manifest](external-philips-4-0.expected.json), [report](external-philips-4-0.report.json), [decode golden](external-philips-4-0.decode.json).
+- [`external-philips-4-1.mp2`](external-philips-4-1.mp2): MPEG audio Layer II; encoder: `pub_enc -C 310 -L`.
+  - pub_enc -C 310 -L on 0.5 s of tones of 440/660/550/60/330 Hz, one in each channel, 48000 Hz, 5 channels.
+  - Alongside: [manifest](external-philips-4-1.expected.json), [report](external-philips-4-1.report.json), [decode golden](external-philips-4-1.decode.json).
+- [`external-philips-5-0.mp2`](external-philips-5-0.mp2): MPEG audio Layer II; encoder: `pub_enc -C 320`.
+  - pub_enc -C 320 on 0.5 s of tones of 440/660/550/60/330 Hz, one in each channel, 48000 Hz, 5 channels.
+  - Alongside: [manifest](external-philips-5-0.expected.json), [report](external-philips-5-0.report.json), [decode golden](external-philips-5-0.decode.json).
+- [`external-philips-5-1.mp2`](external-philips-5-1.mp2): MPEG audio Layer II; encoder: `pub_enc -L`.
+  - pub_enc -L on 0.5 s of a 5.1 tone of 440/660/550/60/330/880 Hz, 48000 Hz, 6 channels.
+  - Alongside: [manifest](external-philips-5-1.expected.json), [report](external-philips-5-1.report.json), [decode golden](external-philips-5-1.decode.json).
+- [`external-philips-5-1-256.mp2`](external-philips-5-1-256.mp2): MPEG audio Layer II; encoder: `pub_enc -L -b 256`.
+  - pub_enc -L -b 256 on 0.5 s of a 5.1 tone of 440/660/550/60/330/880 Hz, 48000 Hz, 6 channels.
+  - Alongside: [manifest](external-philips-5-1-256.expected.json), [report](external-philips-5-1-256.report.json), [decode golden](external-philips-5-1-256.decode.json).
+- [`external-philips-5-1-32000.mp2`](external-philips-5-1-32000.mp2): MPEG audio Layer II; encoder: `pub_enc -L -b 192`.
+  - pub_enc -L -b 192 on 0.5 s of a 5.1 tone of 440/660/550/60/330/880 Hz, 32000 Hz, 6 channels.
+  - Alongside: [manifest](external-philips-5-1-32000.expected.json), [report](external-philips-5-1-32000.report.json), [decode golden](external-philips-5-1-32000.decode.json).
+- [`external-philips-5-1-44100.mp2`](external-philips-5-1-44100.mp2): MPEG audio Layer II; encoder: `pub_enc -L`.
+  - pub_enc -L on 0.5 s of a 5.1 tone of 440/660/550/60/330/880 Hz, 44100 Hz, 6 channels.
+  - Alongside: [manifest](external-philips-5-1-44100.expected.json), [report](external-philips-5-1-44100.report.json), [decode golden](external-philips-5-1-44100.decode.json).
+- [`external-philips-5-1-crosstalk.mp2`](external-philips-5-1-crosstalk.mp2): MPEG audio Layer II; encoder: `pub_enc -L -y 1`.
+  - pub_enc -L -y 1 on 0.5 s of a 5.1 tone of 440/660/550/60/330/880 Hz, 48000 Hz, 6 channels.
+  - Alongside: [manifest](external-philips-5-1-crosstalk.expected.json), [report](external-philips-5-1-crosstalk.report.json), [decode golden](external-philips-5-1-crosstalk.decode.json).
+- [`external-philips-5-1-dual.mp2`](external-philips-5-1-dual.mp2): MPEG audio Layer II; encoder: `pub_enc -L -m d`.
+  - pub_enc -L -m d on 0.5 s of a 5.1 tone of 440/660/550/60/330/880 Hz, 48000 Hz, 6 channels.
+  - Alongside: [manifest](external-philips-5-1-dual.expected.json), [report](external-philips-5-1-dual.report.json), [decode golden](external-philips-5-1-dual.decode.json).
+- [`external-philips-5-1-flags.mp2`](external-philips-5-1-flags.mp2): MPEG audio Layer II; encoder: `pub_enc -L -e -c -o -d 5`.
+  - pub_enc -L -e -c -o -d 5 on 0.5 s of a 5.1 tone of 440/660/550/60/330/880 Hz, 48000 Hz, 6 channels.
+  - Alongside: [manifest](external-philips-5-1-flags.expected.json), [report](external-philips-5-1-flags.report.json), [decode golden](external-philips-5-1-flags.decode.json).
+- [`external-philips-5-1-matrix.mp2`](external-philips-5-1-matrix.mp2): MPEG audio Layer II; encoder: `pub_enc -L -x 3`.
+  - pub_enc -L -x 3 on 0.5 s of a 5.1 tone of 440/660/550/60/330/880 Hz, 48000 Hz, 6 channels.
+  - Alongside: [manifest](external-philips-5-1-matrix.expected.json), [report](external-philips-5-1-matrix.report.json), [decode golden](external-philips-5-1-matrix.decode.json).
+- [`external-philips-5-1-music.mp2`](external-philips-5-1-music.mp2): MPEG audio Layer II; encoder: `pub_enc -L`.
+  - pub_enc -L on 0.5 s of a 5.1 tone of 440/660/550/60/330/880 Hz, 48000 Hz, 6 channels.
+  - Alongside: [manifest](external-philips-5-1-music.expected.json), [report](external-philips-5-1-music.report.json), [decode golden](external-philips-5-1-music.decode.json).
+- [`external-philips-5-1-phantom.mp2`](external-philips-5-1-phantom.mp2): MPEG audio Layer II; encoder: `pub_enc -L -w`.
+  - pub_enc -L -w on 0.5 s of a 5.1 tone of 440/660/550/60/330/880 Hz, 48000 Hz, 6 channels.
+  - Alongside: [manifest](external-philips-5-1-phantom.expected.json), [report](external-philips-5-1-phantom.report.json), [decode golden](external-philips-5-1-phantom.decode.json).
+- [`external-philips-5-1-prediction.mp2`](external-philips-5-1-prediction.mp2): MPEG audio Layer II; encoder: `pub_enc -L -P`.
+  - pub_enc -L -P on 0.5 s of a 5.1 tone of 440/660/550/60/330/880 Hz, 48000 Hz, 6 channels.
+  - Alongside: [manifest](external-philips-5-1-prediction.expected.json), [report](external-philips-5-1-prediction.report.json), [decode golden](external-philips-5-1-prediction.decode.json).
+- [`external-philips-5-1-psychoacoustic-3.mp2`](external-philips-5-1-psychoacoustic-3.mp2): MPEG audio Layer II; encoder: `pub_enc -L -p 3`.
+  - pub_enc -L -p 3 on 0.5 s of a 5.1 tone of 440/660/550/60/330/880 Hz, 48000 Hz, 6 channels.
+  - Alongside: [manifest](external-philips-5-1-psychoacoustic-3.expected.json), [report](external-philips-5-1-psychoacoustic-3.report.json), [decode golden](external-philips-5-1-psychoacoustic-3.decode.json).
+
+## Origin not recorded (36)
+
+- [`ancillary-not-multichannel.mp2`](ancillary-not-multichannel.mp2): MPEG audio Layer II; origin not recorded.
+  - MPEG-1 Layer II at 48000 Hz and 384 kbps whose ancillary data is text: no multichannel CRC holds, so no multichannel extension is reported.
+  - Alongside: [manifest](ancillary-not-multichannel.expected.json), [report](ancillary-not-multichannel.report.json), [decode golden](ancillary-not-multichannel.decode.json).
+- [`crc-mismatch.mp2`](crc-mismatch.mp2): MPEG audio Layer II; origin not recorded.
+  - MPEG-1 Layer II with CRC; the third frame's CRC is wrong, which libmad reports.
+  - Alongside: [manifest](crc-mismatch.expected.json), [report](crc-mismatch.report.json), [decode golden](crc-mismatch.decode.json), [measurements](crc-mismatch.measure.json).
+- [`dual-channel.mp2`](dual-channel.mp2): MPEG audio Layer II; origin not recorded.
+  - MPEG-1 Layer II dual channel at 48000 Hz and 256 kbps.
+  - Alongside: [manifest](dual-channel.expected.json), [report](dual-channel.report.json), [decode golden](dual-channel.decode.json).
+- [`free-format-44100.mp2`](free-format-44100.mp2): MPEG audio Layer II; origin not recorded.
+  - Free-format MPEG-1 Layer II stereo at 44100 Hz with 555-byte frames (85 kbps per channel) and CRC: table B.2b, where the fixed bitrate rules would give B.2d.
+  - Alongside: [manifest](free-format-44100.expected.json), [report](free-format-44100.report.json), [decode golden](free-format-44100.decode.json).
+- [`free-format-44100-crc-mismatch.mp2`](free-format-44100-crc-mismatch.mp2): MPEG audio Layer II; origin not recorded.
+  - Free-format MPEG-1 Layer II stereo at 44100 Hz with 555-byte frames and CRC; the first frame's CRC is wrong, as after damage, and the stream is still MPEG audio.
+  - Alongside: [manifest](free-format-44100-crc-mismatch.expected.json), [report](free-format-44100-crc-mismatch.report.json), [decode golden](free-format-44100-crc-mismatch.decode.json).
+- [`free-format-48000.mp2`](free-format-48000.mp2): MPEG audio Layer II; origin not recorded.
+  - Free-format MPEG-1 Layer II stereo at 48000 Hz with 240-byte frames (40 kbps per channel) and CRC. Free format takes table B.2a at 48000 Hz whatever the frame length, where the fixed bitrate rules would give B.2c. ffmpeg does not read free format, so the cross-check counts libmad's frames.
+  - Alongside: [manifest](free-format-48000.expected.json), [report](free-format-48000.report.json), [decode golden](free-format-48000.decode.json).
+- [`joint-stereo-bounds.mp2`](joint-stereo-bounds.mp2): MPEG audio Layer II; origin not recorded.
+  - MPEG-1 Layer II joint stereo at 44100 Hz and 256 kbps: above the bound (subband 4, 8, 12 or 16, changing per frame) one allocation serves both channels.
+  - Alongside: [manifest](joint-stereo-bounds.expected.json), [report](joint-stereo-bounds.report.json), [decode golden](joint-stereo-bounds.decode.json).
+- [`mc-2-1.mp2`](mc-2-1.mp2): MPEG audio Layer II; origin not recorded.
+  - MPEG-1 Layer II at 44100 Hz and 256 kbps carrying 2/1 (mono surround) with a transmission channel allocation per subband group.
+  - Alongside: [manifest](mc-2-1.expected.json), [report](mc-2-1.report.json), [decode golden](mc-2-1.decode.json).
+- [`mc-2-2-crosstalk-flag.mp2`](mc-2-2-crosstalk-flag.mp2): MPEG audio Layer II; origin not recorded.
+  - MPEG-1 Layer II at 48000 Hz and 384 kbps carrying 2/2 with dynamic crosstalk, dyn_cross_LR alternating between 0 and 1, written so that every copied channel takes the base channel the flag names. The multichannel CRCs hold under that reading only, which is reported.
+  - Alongside: [manifest](mc-2-2-crosstalk-flag.expected.json), [report](mc-2-2-crosstalk-flag.report.json), [decode golden](mc-2-2-crosstalk-flag.decode.json).
+- [`mc-2-2-crosstalk-side.mp2`](mc-2-2-crosstalk-side.mp2): MPEG audio Layer II; origin not recorded.
+  - MPEG-1 Layer II at 48000 Hz and 384 kbps carrying 2/2 with dynamic crosstalk, dyn_cross_LR alternating between 0 and 1, written so that a copied channel takes the base channel on its own side. No conformance stream uses 2/2 with dynamic crosstalk. The multichannel CRCs hold under that reading.
+  - Alongside: [manifest](mc-2-2-crosstalk-side.expected.json), [report](mc-2-2-crosstalk-side.report.json), [decode golden](mc-2-2-crosstalk-side.decode.json).
+- [`mc-3-1-crosstalk-decided.mp2`](mc-3-1-crosstalk-decided.mp2): MPEG audio Layer II; origin not recorded.
+  - MPEG-1 Layer II at 48000 Hz and 384 kbps carrying 3/1 with dynamic crosstalk, dyn_cross_LR 0 and the channel allocations 0 to 3 in the subband groups, every mode: the cases the ISO conformance streams decide, so the multichannel CRCs hold under the one reading.
+  - Alongside: [manifest](mc-3-1-crosstalk-decided.expected.json), [report](mc-3-1-crosstalk-decided.report.json), [decode golden](mc-3-1-crosstalk-decided.decode.json).
+- [`mc-3-1-crosstalk-flag.mp2`](mc-3-1-crosstalk-flag.mp2): MPEG audio Layer II; origin not recorded.
+  - MPEG-1 Layer II at 48000 Hz and 384 kbps carrying 3/1 with dynamic crosstalk and dyn_cross_LR 1, written so that every copied channel takes the base channel the flag names where the conformance streams leave the case open (channel allocations 0 to 7, every mode). The multichannel CRCs hold under that reading only, which is reported.
+  - Alongside: [manifest](mc-3-1-crosstalk-flag.expected.json), [report](mc-3-1-crosstalk-flag.report.json), [decode golden](mc-3-1-crosstalk-flag.decode.json).
+- [`mc-3-1-crosstalk-flag-right.mp2`](mc-3-1-crosstalk-flag-right.mp2): MPEG audio Layer II; origin not recorded.
+  - MPEG-1 Layer II at 48000 Hz and 384 kbps carrying 3/1 with dynamic crosstalk and dyn_cross_LR 0, the channel allocations 4 and 5 (T3 carries the right channel) in the subband groups, written so that the copy takes the left base channel the flag names. The multichannel CRCs hold under that reading only, which is reported.
+  - Alongside: [manifest](mc-3-1-crosstalk-flag-right.expected.json), [report](mc-3-1-crosstalk-flag-right.report.json), [decode golden](mc-3-1-crosstalk-flag-right.decode.json).
+- [`mc-3-1-crosstalk-side.mp2`](mc-3-1-crosstalk-side.mp2): MPEG audio Layer II; origin not recorded.
+  - MPEG-1 Layer II at 48000 Hz and 384 kbps carrying 3/1 with dynamic crosstalk and dyn_cross_LR 1, written so that a copied channel takes the base channel on its own side where the conformance streams leave the case open (channel allocations 0 to 7, every mode). The multichannel CRCs hold under that reading.
+  - Alongside: [manifest](mc-3-1-crosstalk-side.expected.json), [report](mc-3-1-crosstalk-side.report.json), [decode golden](mc-3-1-crosstalk-side.decode.json).
+- [`mc-3-2-lfe.mp2`](mc-3-2-lfe.mp2): MPEG audio Layer II; origin not recorded.
+  - MPEG-1 Layer II at 48000 Hz and 384 kbps carrying MPEG-2 multichannel 3/2 + LFE: center and stereo surround, an LFE allocation and samples, prediction in three subband groups, and CRC on the base frames.
+  - Alongside: [manifest](mc-3-2-lfe.expected.json), [report](mc-3-2-lfe.report.json), [decode golden](mc-3-2-lfe.decode.json).
+- [`mc-ancillary-overflow.mp2`](mc-ancillary-overflow.mp2): MPEG audio Layer II; origin not recorded.
+  - MPEG-1 Layer II at 48000 Hz and 112 kbps carrying 3/2 with an extension bitstream and 12 bytes of MPEG-1 ancillary data, whose fourth frame's multichannel header declares 255 bytes: more than the frame holds after the header and its CRC. That frame's multichannel data is taken to end after the CRC, and the bytes after it are ancillary data.
+  - Alongside: [manifest](mc-ancillary-overflow.expected.json), [report](mc-ancillary-overflow.report.json), [decode golden](mc-ancillary-overflow.decode.json).
+- [`mc-center-reserved.mp2`](mc-center-reserved.mp2): MPEG audio Layer II; origin not recorded.
+  - Multichannel at 48000 Hz whose header uses the reserved center value 2 in every frame, with valid multichannel CRCs: read as no center, so 2/2, and reported.
+  - Alongside: [manifest](mc-center-reserved.expected.json), [report](mc-center-reserved.report.json), [decode golden](mc-center-reserved.decode.json).
+- [`mc-center-reserved-second-stereo.mp2`](mc-center-reserved-second-stereo.mp2): MPEG audio Layer II; origin not recorded.
+  - Multichannel at 48000 Hz whose header uses the reserved center value 2 with a second stereo programme and dyn_second_stereo set in some subband groups: read as no center, so 2/0 + 2/0, and the second programme's right channel copies its left where the bit is set. The multichannel CRCs hold.
+  - Alongside: [manifest](mc-center-reserved-second-stereo.expected.json), [report](mc-center-reserved-second-stereo.report.json), [decode golden](mc-center-reserved-second-stereo.decode.json).
+- [`mc-chance-crc.mp2`](mc-chance-crc.mp2): MPEG audio Layer II; origin not recorded.
+  - MPEG-1 Layer II at 48000 Hz and 384 kbps whose ancillary data reads as a multichannel extension in all 20 frames, but whose multichannel CRC holds in only two, as random data passes it about once in 65,536 frames: two passes among 20 frames are chance, so no multichannel extension is reported and the stream is its stereo base.
+  - Alongside: [manifest](mc-chance-crc.expected.json), [report](mc-chance-crc.report.json), [decode golden](mc-chance-crc.decode.json).
+- [`mc-configuration-change.mp2`](mc-configuration-change.mp2): MPEG audio Layer II; origin not recorded.
+  - MPEG-1 Layer II at 48000 Hz and 384 kbps carrying 3/2 in its first three frames and 2/0 + 2/0 in the last three, every multichannel CRC intact: the extension is reported in each frame, but the stream, whose speakers change, reports its stereo base, with an info. mctoolamed decodes all six frames into the five channels of the first.
+  - Alongside: [manifest](mc-configuration-change.expected.json), [report](mc-configuration-change.report.json), [decode golden](mc-configuration-change.decode.json).
+- [`mc-crc-mismatch.mp2`](mc-crc-mismatch.mp2): MPEG audio Layer II; origin not recorded.
+  - Multichannel 3/2 at 48000 Hz whose fourth frame has a wrong multichannel CRC: mctoolamed drops that frame's additional channels.
+  - Alongside: [manifest](mc-crc-mismatch.expected.json), [report](mc-crc-mismatch.report.json), [decode golden](mc-crc-mismatch.decode.json).
+- [`mc-extension-header.mp2`](mc-extension-header.mp2): MPEG audio Layer II; origin not recorded.
+  - MPEG-1 Layer II at 48000 Hz and 384 kbps whose multichannel header announces an extension bitstream and 12 bytes of MPEG-1 ancillary data at the end of each frame. The multichannel side information fits the base frame; the extension bitstream itself is a separate file and not part of the fixture, so only mp3guessenc checks it.
+  - Alongside: [manifest](mc-extension-header.expected.json), [report](mc-extension-header.report.json), [decode golden](mc-extension-header.decode.json).
+- [`mc-forbidden-phantom-3-1.mp2`](mc-forbidden-phantom-3-1.mp2): MPEG audio Layer II; origin not recorded.
+  - MPEG-1 Layer II at 48000 Hz and 384 kbps carrying 3/1 with phantom center coding, whose first three frames hold a tc_allocation (1, 2 and 5) that 13818-3 2.5.2.15 does not allow there (only 0, 3 and 4 keep the center in the additional transmission channels); the last three (0, 3 and 4) are clean. The multichannel CRCs hold.
+  - Alongside: [manifest](mc-forbidden-phantom-3-1.expected.json), [report](mc-forbidden-phantom-3-1.report.json), [decode golden](mc-forbidden-phantom-3-1.decode.json).
+- [`mc-forbidden-values.mp2`](mc-forbidden-values.mp2): MPEG audio Layer II; origin not recorded.
+  - MPEG-1 Layer II at 48000 Hz and 384 kbps carrying 3/2 + LFE whose frames hold values that ISO/IEC 13818-3 forbids: a nonzero tc_allocation with dematrix_procedure 3, dyn_cross_mode 15, and the LFE scalefactor index 63; the first frame's lfe_allocation 15 (16-bit LFE samples) is valid, and the fifth and sixth frames are clean. The multichannel CRCs hold.
+  - Alongside: [manifest](mc-forbidden-values.expected.json), [report](mc-forbidden-values.report.json), [decode golden](mc-forbidden-values.decode.json).
+- [`mc-phantom-center.mp2`](mc-phantom-center.mp2): MPEG audio Layer II; origin not recorded.
+  - MPEG-1 Layer II at 48000 Hz and 384 kbps carrying 3/2 with phantom center coding: the center channel has no allocation above subband 11.
+  - Alongside: [manifest](mc-phantom-center.expected.json), [report](mc-phantom-center.report.json), [decode golden](mc-phantom-center.decode.json).
+- [`mc-second-stereo.mp2`](mc-second-stereo.mp2): MPEG audio Layer II; origin not recorded.
+  - MPEG-1 Layer II at 48000 Hz and 384 kbps carrying 3/0 + 2/0: a center channel and a second stereo programme.
+  - Alongside: [manifest](mc-second-stereo.expected.json), [report](mc-second-stereo.report.json), [decode golden](mc-second-stereo.decode.json).
+- [`mc-second-stereo-crosstalk.mp2`](mc-second-stereo-crosstalk.mp2): MPEG audio Layer II; origin not recorded.
+  - MPEG-1 Layer II at 48000 Hz and 384 kbps carrying 3/0 + 2/0 with dynamic crosstalk: dyn_cross_mode 0 and 1 in the subband groups and dyn_second_stereo set in some, where the second programme's right channel copies its left.
+  - Alongside: [manifest](mc-second-stereo-crosstalk.expected.json), [report](mc-second-stereo-crosstalk.report.json), [decode golden](mc-second-stereo-crosstalk.decode.json).
+- [`mc-unverified.mp2`](mc-unverified.mp2): MPEG audio Layer II; origin not recorded.
+  - MPEG-1 Layer II at 48000 Hz and 128 kbps whose multichannel side information (3/2 + LFE) continues in an extension bitstream in every frame: 255 bytes of MPEG-1 ancillary data, the most n_ad_bytes can announce, leave too little room in the base frame. Without the extension bitstream no multichannel CRC can be checked, so the extension is reported as possible, not as fact, and the stream as its stereo base.
+  - Alongside: [manifest](mc-unverified.expected.json), [report](mc-unverified.report.json), [decode golden](mc-unverified.decode.json).
+- [`scalefactor-overflow.mp2`](scalefactor-overflow.mp2): MPEG audio Layer II; origin not recorded.
+  - MPEG-2 Layer II stereo at 24000 Hz and 8 kbps with CRC: 48-byte frames whose bit allocation and scfsi fit, but whose scalefactors run past the frame. mpg123 and libmad reject them; the analyzer reports the overflow and still verifies the CRC, which covers only the allocation and scfsi, and fails in the third frame.
+  - Alongside: [manifest](scalefactor-overflow.expected.json), [report](scalefactor-overflow.report.json), [decode golden](scalefactor-overflow.decode.json).
+- [`scalefactor-undefined.mp2`](scalefactor-undefined.mp2): MPEG audio Layer II; origin not recorded.
+  - MPEG-1 Layer II whose fourth frame uses scalefactor index 63, which Table B.1 does not define. TwoLAME writes it too, and decoders accept it.
+  - Alongside: [manifest](scalefactor-undefined.expected.json), [report](scalefactor-undefined.report.json), [decode golden](scalefactor-undefined.decode.json).
+- [`table-b2a.mp2`](table-b2a.mp2): MPEG audio Layer II; origin not recorded.
+  - MPEG-1 Layer II stereo at 48000 Hz and 192 kbps (96 per channel): allocation table B.2a with 27 subbands, varied allocations, scfsi and scalefactors, ancillary text, and CRC.
+  - Alongside: [manifest](table-b2a.expected.json), [report](table-b2a.report.json), [decode golden](table-b2a.decode.json).
+- [`table-b2b.mp2`](table-b2b.mp2): MPEG audio Layer II; origin not recorded.
+  - MPEG-1 Layer II stereo at 44100 Hz and 256 kbps (128 per channel): allocation table B.2b with 30 subbands.
+  - Alongside: [manifest](table-b2b.expected.json), [report](table-b2b.report.json), [decode golden](table-b2b.decode.json).
+- [`table-b2c.mp2`](table-b2c.mp2): MPEG audio Layer II; origin not recorded.
+  - MPEG-1 Layer II mono at 48000 Hz and 48 kbps: allocation table B.2c with 8 subbands.
+  - Alongside: [manifest](table-b2c.expected.json), [report](table-b2c.report.json), [decode golden](table-b2c.decode.json).
+- [`table-b2d.mp2`](table-b2d.mp2): MPEG audio Layer II; origin not recorded.
+  - MPEG-1 Layer II stereo at 32000 Hz and 64 kbps (32 per channel): allocation table B.2d with 12 subbands.
+  - Alongside: [manifest](table-b2d.expected.json), [report](table-b2d.report.json), [decode golden](table-b2d.decode.json).
+- [`table-mpeg2-joint.mp2`](table-mpeg2-joint.mp2): MPEG audio Layer II; origin not recorded.
+  - MPEG-2 Layer II joint stereo at 24000 Hz and 64 kbps: table B.1 of ISO/IEC 13818-3 with 30 subbands, the bound rotating through subbands 4, 8, 12 and 16, with CRC.
+  - Alongside: [manifest](table-mpeg2-joint.expected.json), [report](table-mpeg2-joint.report.json), [decode golden](table-mpeg2-joint.decode.json).
+- [`table-mpeg2-mono.mp2`](table-mpeg2-mono.mp2): MPEG audio Layer II; origin not recorded.
+  - MPEG-2 Layer II mono at 16000 Hz and 32 kbps: table B.1.
+  - Alongside: [manifest](table-mpeg2-mono.expected.json), [report](table-mpeg2-mono.report.json), [decode golden](table-mpeg2-mono.decode.json).

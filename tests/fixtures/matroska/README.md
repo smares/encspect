@@ -1,0 +1,840 @@
+# Fixtures in `matroska`
+
+Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. A new fixture needs a `description` in its manifest, and this file is regenerated (`python3 scripts/fixtures/make_fixture_readmes.py`).
+
+Matroska and WebM.
+
+Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_matroska_fixtures.py`, `make_external_matroska_fixtures.py`.
+
+- Fixtures: 271.
+- With a manifest: 271, of which without a description: 0.
+- Without a manifest: 0.
+
+Subfolders: [`damaged-units`](damaged-units/README.md).
+
+Back to the [index of the folders](../README.md).
+
+## Written by an encoder (83)
+
+- [`external-ffmpeg-aac-he.mka`](external-ffmpeg-aac-he.mka): Matroska; encoder: ffmpeg 6.1.1-3ubuntu5.
+  - ffmpeg 6.1.1-3ubuntu5 -c copy
+  - Alongside: [manifest](external-ffmpeg-aac-he.expected.json), [report](external-ffmpeg-aac-he.report.json), [decode golden](external-ffmpeg-aac-he.decode.json).
+- [`external-ffmpeg-aac-hev2.mka`](external-ffmpeg-aac-hev2.mka): Matroska; encoder: ffmpeg 6.1.1-3ubuntu5.
+  - ffmpeg 6.1.1-3ubuntu5 -c copy
+  - Alongside: [manifest](external-ffmpeg-aac-hev2.expected.json), [report](external-ffmpeg-aac-hev2.report.json), [decode golden](external-ffmpeg-aac-hev2.decode.json).
+- [`external-ffmpeg-aac-lc.mka`](external-ffmpeg-aac-lc.mka): Matroska; encoder: ffmpeg 6.1.1-3ubuntu5.
+  - ffmpeg 6.1.1-3ubuntu5 -c copy
+  - Alongside: [manifest](external-ffmpeg-aac-lc.expected.json), [report](external-ffmpeg-aac-lc.report.json), [decode golden](external-ffmpeg-aac-lc.decode.json).
+- [`external-ffmpeg-ac3-51.mka`](external-ffmpeg-ac3-51.mka): Matroska; encoder: ffmpeg 6.1.1-3ubuntu5.
+  - ffmpeg 6.1.1-3ubuntu5 -c copy
+  - Alongside: [manifest](external-ffmpeg-ac3-51.expected.json), [report](external-ffmpeg-ac3-51.report.json), [decode golden](external-ffmpeg-ac3-51.decode.json).
+- [`external-ffmpeg-acm-adpcm-ima.mka`](external-ffmpeg-acm-adpcm-ima.mka): Matroska; encoder: ffmpeg 6.1.1-3ubuntu5.
+  - ffmpeg 6.1.1-3ubuntu5 -c copy
+  - Alongside: [manifest](external-ffmpeg-acm-adpcm-ima.expected.json), [report](external-ffmpeg-acm-adpcm-ima.report.json).
+- [`external-ffmpeg-acm-adpcm-ms.mka`](external-ffmpeg-acm-adpcm-ms.mka): Matroska; encoder: ffmpeg 6.1.1-3ubuntu5.
+  - ffmpeg 6.1.1-3ubuntu5 -c copy
+  - Alongside: [manifest](external-ffmpeg-acm-adpcm-ms.expected.json), [report](external-ffmpeg-acm-adpcm-ms.report.json).
+- [`external-ffmpeg-acm-alaw.mka`](external-ffmpeg-acm-alaw.mka): Matroska; encoder: ffmpeg 6.1.1-3ubuntu5.
+  - ffmpeg 6.1.1-3ubuntu5 -c copy
+  - Alongside: [manifest](external-ffmpeg-acm-alaw.expected.json), [report](external-ffmpeg-acm-alaw.report.json).
+- [`external-ffmpeg-acm-gsm.mka`](external-ffmpeg-acm-gsm.mka): Matroska; encoder: ffmpeg 6.1.1-3ubuntu5.
+  - ffmpeg 6.1.1-3ubuntu5 -c copy
+  - Alongside: [manifest](external-ffmpeg-acm-gsm.expected.json), [report](external-ffmpeg-acm-gsm.report.json).
+- [`external-ffmpeg-acm-mulaw.mka`](external-ffmpeg-acm-mulaw.mka): Matroska; encoder: ffmpeg 6.1.1-3ubuntu5.
+  - ffmpeg 6.1.1-3ubuntu5 -c copy
+  - Alongside: [manifest](external-ffmpeg-acm-mulaw.expected.json), [report](external-ffmpeg-acm-mulaw.report.json).
+- [`external-ffmpeg-acm-wma-lossless.mka`](external-ffmpeg-acm-wma-lossless.mka): Matroska; encoder: ffmpeg 6.1.1-3ubuntu5.
+  - ffmpeg 6.1.1-3ubuntu5 -c copy
+  - Alongside: [manifest](external-ffmpeg-acm-wma-lossless.expected.json), [report](external-ffmpeg-acm-wma-lossless.report.json), [decode golden](external-ffmpeg-acm-wma-lossless.decode.json).
+- [`external-ffmpeg-acm-wma-pro.mka`](external-ffmpeg-acm-wma-pro.mka): Matroska; encoder: ffmpeg 6.1.1-3ubuntu5.
+  - ffmpeg 6.1.1-3ubuntu5 -c copy
+  - Alongside: [manifest](external-ffmpeg-acm-wma-pro.expected.json), [report](external-ffmpeg-acm-wma-pro.report.json), [decode golden](external-ffmpeg-acm-wma-pro.decode.json).
+- [`external-ffmpeg-acm-wma-voice.mka`](external-ffmpeg-acm-wma-voice.mka): Matroska; encoder: ffmpeg 6.1.1-3ubuntu5.
+  - ffmpeg 6.1.1-3ubuntu5 -c copy
+  - Alongside: [manifest](external-ffmpeg-acm-wma-voice.expected.json), [report](external-ffmpeg-acm-wma-voice.report.json), [decode golden](external-ffmpeg-acm-wma-voice.decode.json).
+- [`external-ffmpeg-acm-wma1.mka`](external-ffmpeg-acm-wma1.mka): Matroska; encoder: ffmpeg 6.1.1-3ubuntu5.
+  - ffmpeg 6.1.1-3ubuntu5 -c copy
+  - Alongside: [manifest](external-ffmpeg-acm-wma1.expected.json), [report](external-ffmpeg-acm-wma1.report.json), [decode golden](external-ffmpeg-acm-wma1.decode.json).
+- [`external-ffmpeg-acm-wma2.mka`](external-ffmpeg-acm-wma2.mka): Matroska; encoder: ffmpeg 6.1.1-3ubuntu5.
+  - ffmpeg 6.1.1-3ubuntu5 -c copy
+  - Alongside: [manifest](external-ffmpeg-acm-wma2.expected.json), [report](external-ffmpeg-acm-wma2.report.json), [decode golden](external-ffmpeg-acm-wma2.decode.json).
+- [`external-ffmpeg-alac.mka`](external-ffmpeg-alac.mka): Matroska; encoder: ffmpeg 6.1.1-3ubuntu5.
+  - ffmpeg 6.1.1-3ubuntu5 -c:a alac
+  - Alongside: [manifest](external-ffmpeg-alac.expected.json), [report](external-ffmpeg-alac.report.json).
+- [`external-ffmpeg-dts-51.mka`](external-ffmpeg-dts-51.mka): Matroska; encoder: ffmpeg 6.1.1-3ubuntu5.
+  - ffmpeg 6.1.1-3ubuntu5 -c copy
+  - Alongside: [manifest](external-ffmpeg-dts-51.expected.json), [report](external-ffmpeg-dts-51.report.json).
+- [`external-ffmpeg-eac3-51.mka`](external-ffmpeg-eac3-51.mka): Matroska; encoder: ffmpeg 6.1.1-3ubuntu5.
+  - ffmpeg 6.1.1-3ubuntu5 -c copy
+  - Alongside: [manifest](external-ffmpeg-eac3-51.expected.json), [report](external-ffmpeg-eac3-51.report.json), [decode golden](external-ffmpeg-eac3-51.decode.json).
+- [`external-ffmpeg-encoding-tool.mka`](external-ffmpeg-encoding-tool.mka): Matroska; encoder: ffmpeg 6.1.1-3ubuntu5.
+  - ffmpeg 6.1.1-3ubuntu5 -c copy -metadata encoding_tool=HandBrake 1.7.2 2024011600
+  - Alongside: [manifest](external-ffmpeg-encoding-tool.expected.json), [report](external-ffmpeg-encoding-tool.report.json), [decode golden](external-ffmpeg-encoding-tool.decode.json).
+- [`external-ffmpeg-flac.mka`](external-ffmpeg-flac.mka): Matroska; encoder: ffmpeg 6.1.1-3ubuntu5.
+  - ffmpeg 6.1.1-3ubuntu5 -c:a flac
+  - Alongside: [manifest](external-ffmpeg-flac.expected.json), [report](external-ffmpeg-flac.report.json).
+- [`external-ffmpeg-flac-6ch.mka`](external-ffmpeg-flac-6ch.mka): Matroska; encoder: ffmpeg 6.1.1-3ubuntu5.
+  - ffmpeg 6.1.1-3ubuntu5 -c copy
+  - Alongside: [manifest](external-ffmpeg-flac-6ch.expected.json), [report](external-ffmpeg-flac-6ch.report.json).
+- [`external-ffmpeg-live.mkv`](external-ffmpeg-live.mkv): Matroska; encoder: ffmpeg 6.1.1-3ubuntu5.
+  - ffmpeg 6.1.1-3ubuntu5 -c copy -live 1
+  - Alongside: [manifest](external-ffmpeg-live.expected.json), [report](external-ffmpeg-live.report.json), [decode golden](external-ffmpeg-live.decode.json).
+- [`external-ffmpeg-metadata.mka`](external-ffmpeg-metadata.mka): Matroska; encoder: ffmpeg 6.1.1-3ubuntu5.
+  - ffmpeg 6.1.1-3ubuntu5 -map 0:a -map_metadata 1 -map_chapters 1 -attach cover.jpg -metadata:s:t mimetype=image/jpeg -c copy -metadata title=A title -metadata artist=An artist
+  - Alongside: [manifest](external-ffmpeg-metadata.expected.json), [report](external-ffmpeg-metadata.report.json), [decode golden](external-ffmpeg-metadata.decode.json).
+- [`external-ffmpeg-mlp-51.mka`](external-ffmpeg-mlp-51.mka): Matroska; encoder: ffmpeg 6.1.1-3ubuntu5.
+  - ffmpeg 6.1.1-3ubuntu5 -c copy
+  - Alongside: [manifest](external-ffmpeg-mlp-51.expected.json), [report](external-ffmpeg-mlp-51.report.json).
+- [`external-ffmpeg-mp2.mka`](external-ffmpeg-mp2.mka): Matroska; encoder: ffmpeg 6.1.1-3ubuntu5.
+  - ffmpeg 6.1.1-3ubuntu5 -c copy
+  - Alongside: [manifest](external-ffmpeg-mp2.expected.json), [report](external-ffmpeg-mp2.report.json).
+- [`external-ffmpeg-mp3.mka`](external-ffmpeg-mp3.mka): Matroska; encoder: ffmpeg 6.1.1-3ubuntu5.
+  - ffmpeg 6.1.1-3ubuntu5 -c copy
+  - Alongside: [manifest](external-ffmpeg-mp3.expected.json), [report](external-ffmpeg-mp3.report.json).
+- [`external-ffmpeg-no-crc.mka`](external-ffmpeg-no-crc.mka): Matroska; encoder: ffmpeg 6.1.1-3ubuntu5.
+  - ffmpeg 6.1.1-3ubuntu5 -c copy -write_crc32 0
+  - Alongside: [manifest](external-ffmpeg-no-crc.expected.json), [report](external-ffmpeg-no-crc.report.json), [decode golden](external-ffmpeg-no-crc.decode.json).
+- [`external-ffmpeg-opus.mka`](external-ffmpeg-opus.mka): Matroska; encoder: ffmpeg 6.1.1-3ubuntu5.
+  - ffmpeg 6.1.1-3ubuntu5 -c copy
+  - Alongside: [manifest](external-ffmpeg-opus.expected.json), [report](external-ffmpeg-opus.report.json), [decode golden](external-ffmpeg-opus.decode.json).
+- [`external-ffmpeg-opus-ambisonics.mka`](external-ffmpeg-opus-ambisonics.mka): Matroska; encoder: ffmpeg 6.1.1-3ubuntu5.
+  - ffmpeg 6.1.1-3ubuntu5 -c copy
+  - Alongside: [manifest](external-ffmpeg-opus-ambisonics.expected.json), [report](external-ffmpeg-opus-ambisonics.report.json), [decode golden](external-ffmpeg-opus-ambisonics.decode.json).
+- [`external-ffmpeg-opus-webm.webm`](external-ffmpeg-opus-webm.webm): WebM; encoder: ffmpeg 6.1.1-3ubuntu5.
+  - ffmpeg 6.1.1-3ubuntu5 -c copy
+  - Alongside: [manifest](external-ffmpeg-opus-webm.expected.json), [report](external-ffmpeg-opus-webm.report.json), [decode golden](external-ffmpeg-opus-webm.decode.json).
+- [`external-ffmpeg-pcm.mka`](external-ffmpeg-pcm.mka): Matroska; encoder: ffmpeg 6.1.1-3ubuntu5.
+  - ffmpeg 6.1.1-3ubuntu5 -c:a pcm_s16le
+  - Alongside: [manifest](external-ffmpeg-pcm.expected.json), [report](external-ffmpeg-pcm.report.json), [decode golden](external-ffmpeg-pcm.decode.json).
+- [`external-ffmpeg-pcm-51.mka`](external-ffmpeg-pcm-51.mka): Matroska; encoder: ffmpeg 6.1.1-3ubuntu5.
+  - ffmpeg 6.1.1-3ubuntu5 -ar 48000 -ac 6 -t 0.1 -c:a pcm_s16le
+  - Alongside: [manifest](external-ffmpeg-pcm-51.expected.json), [report](external-ffmpeg-pcm-51.report.json), [decode golden](external-ffmpeg-pcm-51.decode.json).
+- [`external-ffmpeg-pcm-f32le.mka`](external-ffmpeg-pcm-f32le.mka): Matroska; encoder: ffmpeg 6.1.1-3ubuntu5.
+  - ffmpeg 6.1.1-3ubuntu5 -t 0.25 -c:a pcm_f32le
+  - Alongside: [manifest](external-ffmpeg-pcm-f32le.expected.json), [report](external-ffmpeg-pcm-f32le.report.json), [decode golden](external-ffmpeg-pcm-f32le.decode.json).
+- [`external-ffmpeg-pcm-f64le.mka`](external-ffmpeg-pcm-f64le.mka): Matroska; encoder: ffmpeg 6.1.1-3ubuntu5.
+  - ffmpeg 6.1.1-3ubuntu5 -t 0.15 -c:a pcm_f64le
+  - Alongside: [manifest](external-ffmpeg-pcm-f64le.expected.json), [report](external-ffmpeg-pcm-f64le.report.json), [decode golden](external-ffmpeg-pcm-f64le.decode.json).
+- [`external-ffmpeg-pcm-s16be.mka`](external-ffmpeg-pcm-s16be.mka): Matroska; encoder: ffmpeg 6.1.1-3ubuntu5.
+  - ffmpeg 6.1.1-3ubuntu5 -c:a pcm_s16be
+  - Alongside: [manifest](external-ffmpeg-pcm-s16be.expected.json), [report](external-ffmpeg-pcm-s16be.report.json), [decode golden](external-ffmpeg-pcm-s16be.decode.json).
+- [`external-ffmpeg-pcm-s24le-stereo.mka`](external-ffmpeg-pcm-s24le-stereo.mka): Matroska; encoder: ffmpeg 6.1.1-3ubuntu5.
+  - ffmpeg 6.1.1-3ubuntu5 -ac 2 -t 0.2 -c:a pcm_s24le
+  - Alongside: [manifest](external-ffmpeg-pcm-s24le-stereo.expected.json), [report](external-ffmpeg-pcm-s24le-stereo.report.json), [decode golden](external-ffmpeg-pcm-s24le-stereo.decode.json).
+- [`external-ffmpeg-pcm-s32le.mka`](external-ffmpeg-pcm-s32le.mka): Matroska; encoder: ffmpeg 6.1.1-3ubuntu5.
+  - ffmpeg 6.1.1-3ubuntu5 -t 0.25 -c:a pcm_s32le
+  - Alongside: [manifest](external-ffmpeg-pcm-s32le.expected.json), [report](external-ffmpeg-pcm-s32le.report.json), [decode golden](external-ffmpeg-pcm-s32le.decode.json).
+- [`external-ffmpeg-pcm-u8.mka`](external-ffmpeg-pcm-u8.mka): Matroska; encoder: ffmpeg 6.1.1-3ubuntu5.
+  - ffmpeg 6.1.1-3ubuntu5 -c:a pcm_u8
+  - Alongside: [manifest](external-ffmpeg-pcm-u8.expected.json), [report](external-ffmpeg-pcm-u8.report.json), [decode golden](external-ffmpeg-pcm-u8.decode.json).
+- [`external-ffmpeg-small-clusters.mka`](external-ffmpeg-small-clusters.mka): Matroska; encoder: ffmpeg 6.1.1-3ubuntu5.
+  - ffmpeg 6.1.1-3ubuntu5 -c copy -cluster_size_limit 2000 -cluster_time_limit 100
+  - Alongside: [manifest](external-ffmpeg-small-clusters.expected.json), [report](external-ffmpeg-small-clusters.report.json), [decode golden](external-ffmpeg-small-clusters.decode.json).
+- [`external-ffmpeg-truehd.mka`](external-ffmpeg-truehd.mka): Matroska; encoder: ffmpeg 6.1.1-3ubuntu5.
+  - ffmpeg 6.1.1-3ubuntu5 -c:a truehd -strict -2
+  - Alongside: [manifest](external-ffmpeg-truehd.expected.json), [report](external-ffmpeg-truehd.report.json).
+- [`external-ffmpeg-tta.mka`](external-ffmpeg-tta.mka): Matroska; encoder: ffmpeg 6.1.1-3ubuntu5.
+  - ffmpeg 6.1.1-3ubuntu5 -c:a tta
+  - Alongside: [manifest](external-ffmpeg-tta.expected.json), [report](external-ffmpeg-tta.report.json), [decode golden](external-ffmpeg-tta.decode.json), [measurements](external-ffmpeg-tta.measure.json).
+- [`external-ffmpeg-tta-last-frame-one-sample.mka`](external-ffmpeg-tta-last-frame-one-sample.mka): Matroska; encoder: ffmpeg 6.1.1-3ubuntu5.
+  - ffmpeg 6.1.1-3ubuntu5 -c copy
+  - Alongside: [manifest](external-ffmpeg-tta-last-frame-one-sample.expected.json), [report](external-ffmpeg-tta-last-frame-one-sample.report.json), [decode golden](external-ffmpeg-tta-last-frame-one-sample.decode.json), [measurements](external-ffmpeg-tta-last-frame-one-sample.measure.json).
+- [`external-ffmpeg-two-audio.mka`](external-ffmpeg-two-audio.mka): Matroska; encoder: ffmpeg 6.1.1-3ubuntu5.
+  - ffmpeg 6.1.1-3ubuntu5 -map 0:a -map 1:a -c copy
+  - Alongside: [manifest](external-ffmpeg-two-audio.expected.json), [report](external-ffmpeg-two-audio.report.json), [decode golden](external-ffmpeg-two-audio.decode.json).
+- [`external-ffmpeg-video.mkv`](external-ffmpeg-video.mkv): Matroska; encoder: ffmpeg 6.1.1-3ubuntu5.
+  - ffmpeg 6.1.1-3ubuntu5 -c:v mpeg4 -c:a copy -shortest
+  - Alongside: [manifest](external-ffmpeg-video.expected.json), [report](external-ffmpeg-video.report.json), [decode golden](external-ffmpeg-video.decode.json).
+- [`external-ffmpeg-vorbis.mka`](external-ffmpeg-vorbis.mka): Matroska; encoder: ffmpeg 6.1.1-3ubuntu5.
+  - ffmpeg 6.1.1-3ubuntu5 -c copy
+  - Alongside: [manifest](external-ffmpeg-vorbis.expected.json), [report](external-ffmpeg-vorbis.report.json), [decode golden](external-ffmpeg-vorbis.decode.json).
+- [`external-ffmpeg-vorbis-webm.webm`](external-ffmpeg-vorbis-webm.webm): WebM; encoder: ffmpeg 6.1.1-3ubuntu5.
+  - ffmpeg 6.1.1-3ubuntu5 -c copy
+  - Alongside: [manifest](external-ffmpeg-vorbis-webm.expected.json), [report](external-ffmpeg-vorbis-webm.report.json), [decode golden](external-ffmpeg-vorbis-webm.decode.json).
+- [`external-ffmpeg-wavpack.mka`](external-ffmpeg-wavpack.mka): Matroska; encoder: ffmpeg 6.1.1-3ubuntu5.
+  - ffmpeg 6.1.1-3ubuntu5 -c copy
+  - Alongside: [manifest](external-ffmpeg-wavpack.expected.json), [report](external-ffmpeg-wavpack.report.json).
+- [`external-ffmpeg-wavpack-51.mka`](external-ffmpeg-wavpack-51.mka): Matroska; encoder: ffmpeg 6.1.1-3ubuntu5.
+  - ffmpeg 6.1.1-3ubuntu5 -c copy
+  - Alongside: [manifest](external-ffmpeg-wavpack-51.expected.json), [report](external-ffmpeg-wavpack-51.report.json).
+- [`external-mkvmerge-aac.mka`](external-mkvmerge-aac.mka): Matroska; encoder: mkvmerge mkvmerge v82.0.
+  - mkvmerge mkvmerge v82.0
+  - Alongside: [manifest](external-mkvmerge-aac.expected.json), [report](external-mkvmerge-aac.report.json), [decode golden](external-mkvmerge-aac.decode.json).
+- [`external-mkvmerge-aac-he.mka`](external-mkvmerge-aac-he.mka): Matroska; encoder: mkvmerge mkvmerge v82.0.
+  - mkvmerge mkvmerge v82.0
+  - Alongside: [manifest](external-mkvmerge-aac-he.expected.json), [report](external-mkvmerge-aac-he.report.json), [decode golden](external-mkvmerge-aac-he.decode.json).
+- [`external-mkvmerge-ac3.mka`](external-mkvmerge-ac3.mka): Matroska; encoder: mkvmerge mkvmerge v82.0.
+  - mkvmerge mkvmerge v82.0
+  - Alongside: [manifest](external-mkvmerge-ac3.expected.json), [report](external-mkvmerge-ac3.report.json), [decode golden](external-mkvmerge-ac3.decode.json).
+- [`external-mkvmerge-dts.mka`](external-mkvmerge-dts.mka): Matroska; encoder: mkvmerge mkvmerge v82.0.
+  - mkvmerge mkvmerge v82.0
+  - Alongside: [manifest](external-mkvmerge-dts.expected.json), [report](external-mkvmerge-dts.report.json).
+- [`external-mkvmerge-eac3.mka`](external-mkvmerge-eac3.mka): Matroska; encoder: mkvmerge mkvmerge v82.0.
+  - mkvmerge mkvmerge v82.0
+  - Alongside: [manifest](external-mkvmerge-eac3.expected.json), [report](external-mkvmerge-eac3.report.json), [decode golden](external-mkvmerge-eac3.decode.json).
+- [`external-mkvmerge-flac-6ch.mka`](external-mkvmerge-flac-6ch.mka): Matroska; encoder: mkvmerge mkvmerge v82.0.
+  - mkvmerge mkvmerge v82.0
+  - Alongside: [manifest](external-mkvmerge-flac-6ch.expected.json), [report](external-mkvmerge-flac-6ch.report.json).
+- [`external-mkvmerge-metadata.mka`](external-mkvmerge-metadata.mka): Matroska; encoder: mkvmerge mkvmerge v82.0.
+  - mkvmerge mkvmerge v82.0 --title A title --track-name 0:A track --language 0:fra --chapters chapters.txt --global-tags tags.xml --attach-file cover.jpg --attachment-mime-type image/jpeg
+  - Alongside: [manifest](external-mkvmerge-metadata.expected.json), [report](external-mkvmerge-metadata.report.json), [decode golden](external-mkvmerge-metadata.decode.json).
+- [`external-mkvmerge-mlp-51.mka`](external-mkvmerge-mlp-51.mka): Matroska; encoder: mkvmerge mkvmerge v82.0.
+  - mkvmerge mkvmerge v82.0
+  - Alongside: [manifest](external-mkvmerge-mlp-51.expected.json), [report](external-mkvmerge-mlp-51.report.json).
+- [`external-mkvmerge-mp3.mka`](external-mkvmerge-mp3.mka): Matroska; encoder: mkvmerge mkvmerge v82.0.
+  - mkvmerge mkvmerge v82.0
+  - Alongside: [manifest](external-mkvmerge-mp3.expected.json), [report](external-mkvmerge-mp3.report.json).
+- [`external-mkvmerge-no-cues.mka`](external-mkvmerge-no-cues.mka): Matroska; encoder: mkvmerge mkvmerge v82.0.
+  - mkvmerge mkvmerge v82.0 --no-cues --cluster-length 100ms
+  - Alongside: [manifest](external-mkvmerge-no-cues.expected.json), [report](external-mkvmerge-no-cues.report.json), [decode golden](external-mkvmerge-no-cues.decode.json).
+- [`external-mkvmerge-opus.mka`](external-mkvmerge-opus.mka): Matroska; encoder: mkvmerge mkvmerge v82.0.
+  - mkvmerge mkvmerge v82.0
+  - Alongside: [manifest](external-mkvmerge-opus.expected.json), [report](external-mkvmerge-opus.report.json), [decode golden](external-mkvmerge-opus.decode.json).
+- [`external-mkvmerge-opus-webm.webm`](external-mkvmerge-opus-webm.webm): WebM; encoder: mkvmerge mkvmerge v82.0.
+  - mkvmerge mkvmerge v82.0 --webm
+  - Alongside: [manifest](external-mkvmerge-opus-webm.expected.json), [report](external-mkvmerge-opus-webm.report.json), [decode golden](external-mkvmerge-opus-webm.decode.json).
+- [`external-mkvmerge-pcm.mka`](external-mkvmerge-pcm.mka): Matroska; encoder: mkvmerge mkvmerge v82.0.
+  - mkvmerge mkvmerge v82.0
+  - Alongside: [manifest](external-mkvmerge-pcm.expected.json), [report](external-mkvmerge-pcm.report.json), [decode golden](external-mkvmerge-pcm.decode.json).
+- [`external-mkvmerge-pcm-vorbis.mka`](external-mkvmerge-pcm-vorbis.mka): Matroska; encoder: mkvmerge mkvmerge v82.0.
+  - mkvmerge mkvmerge v82.0
+  - Alongside: [manifest](external-mkvmerge-pcm-vorbis.expected.json), [report](external-mkvmerge-pcm-vorbis.report.json), [decode golden](external-mkvmerge-pcm-vorbis.decode.json).
+- [`external-mkvmerge-timestamp-scale.mka`](external-mkvmerge-timestamp-scale.mka): Matroska; encoder: mkvmerge mkvmerge v82.0.
+  - mkvmerge mkvmerge v82.0 --timestamp-scale 100000
+  - Alongside: [manifest](external-mkvmerge-timestamp-scale.expected.json), [report](external-mkvmerge-timestamp-scale.report.json), [decode golden](external-mkvmerge-timestamp-scale.decode.json).
+- [`external-mkvmerge-truehd-50.mka`](external-mkvmerge-truehd-50.mka): Matroska; encoder: mkvmerge mkvmerge v82.0.
+  - mkvmerge mkvmerge v82.0
+  - Alongside: [manifest](external-mkvmerge-truehd-50.expected.json), [report](external-mkvmerge-truehd-50.report.json).
+- [`external-mkvmerge-tta.mka`](external-mkvmerge-tta.mka): Matroska; encoder: mkvmerge mkvmerge v82.0.
+  - mkvmerge mkvmerge v82.0
+  - Alongside: [manifest](external-mkvmerge-tta.expected.json), [report](external-mkvmerge-tta.report.json), [decode golden](external-mkvmerge-tta.decode.json), [measurements](external-mkvmerge-tta.measure.json).
+- [`external-mkvmerge-tta-last-frame-one-sample.mka`](external-mkvmerge-tta-last-frame-one-sample.mka): Matroska; encoder: mkvmerge mkvmerge v82.0.
+  - mkvmerge mkvmerge v82.0
+  - Alongside: [manifest](external-mkvmerge-tta-last-frame-one-sample.expected.json), [report](external-mkvmerge-tta-last-frame-one-sample.report.json), [decode golden](external-mkvmerge-tta-last-frame-one-sample.decode.json), [measurements](external-mkvmerge-tta-last-frame-one-sample.measure.json).
+- [`external-mkvmerge-tta-mono.mka`](external-mkvmerge-tta-mono.mka): Matroska; encoder: mkvmerge mkvmerge v82.0.
+  - mkvmerge mkvmerge v82.0
+  - Alongside: [manifest](external-mkvmerge-tta-mono.expected.json), [report](external-mkvmerge-tta-mono.report.json), [decode golden](external-mkvmerge-tta-mono.decode.json), [measurements](external-mkvmerge-tta-mono.measure.json).
+- [`external-mkvmerge-two-tracks.mka`](external-mkvmerge-two-tracks.mka): Matroska; encoder: mkvmerge mkvmerge v82.0.
+  - mkvmerge mkvmerge v82.0 --track-name 0:Surround --language 0:eng
+  - Alongside: [manifest](external-mkvmerge-two-tracks.expected.json), [report](external-mkvmerge-two-tracks.report.json), [decode golden](external-mkvmerge-two-tracks.decode.json).
+- [`external-mkvmerge-vorbis.mka`](external-mkvmerge-vorbis.mka): Matroska; encoder: mkvmerge mkvmerge v82.0.
+  - mkvmerge mkvmerge v82.0
+  - Alongside: [manifest](external-mkvmerge-vorbis.expected.json), [report](external-mkvmerge-vorbis.report.json), [decode golden](external-mkvmerge-vorbis.decode.json).
+- [`external-mkvmerge-vorbis-aac.mka`](external-mkvmerge-vorbis-aac.mka): Matroska; encoder: mkvmerge mkvmerge v82.0.
+  - mkvmerge mkvmerge v82.0
+  - Alongside: [manifest](external-mkvmerge-vorbis-aac.expected.json), [report](external-mkvmerge-vorbis-aac.report.json), [decode golden](external-mkvmerge-vorbis-aac.decode.json).
+- [`external-mkvmerge-vorbis-pcm.mka`](external-mkvmerge-vorbis-pcm.mka): Matroska; encoder: mkvmerge mkvmerge v82.0.
+  - mkvmerge mkvmerge v82.0
+  - Alongside: [manifest](external-mkvmerge-vorbis-pcm.expected.json), [report](external-mkvmerge-vorbis-pcm.report.json), [decode golden](external-mkvmerge-vorbis-pcm.decode.json).
+- [`external-mkvmerge-wavpack.mka`](external-mkvmerge-wavpack.mka): Matroska; encoder: mkvmerge mkvmerge v82.0.
+  - mkvmerge mkvmerge v82.0
+  - Alongside: [manifest](external-mkvmerge-wavpack.expected.json), [report](external-mkvmerge-wavpack.report.json).
+- [`external-mkvmerge-wavpack-51.mka`](external-mkvmerge-wavpack-51.mka): Matroska; encoder: mkvmerge mkvmerge v82.0.
+  - mkvmerge mkvmerge v82.0
+  - Alongside: [manifest](external-mkvmerge-wavpack-51.expected.json), [report](external-mkvmerge-wavpack-51.report.json).
+- [`external-mkvmerge-wavpack-lossywav.mka`](external-mkvmerge-wavpack-lossywav.mka): Matroska; encoder: mkvmerge mkvmerge v82.0.
+  - mkvmerge mkvmerge v82.0
+  - Alongside: [manifest](external-mkvmerge-wavpack-lossywav.expected.json), [report](external-mkvmerge-wavpack-lossywav.report.json).
+- [`external-mkvmerge-wavpack-silence.mka`](external-mkvmerge-wavpack-silence.mka): Matroska; encoder: mkvmerge mkvmerge v82.0.
+  - mkvmerge mkvmerge v82.0
+  - Alongside: [manifest](external-mkvmerge-wavpack-silence.expected.json), [report](external-mkvmerge-wavpack-silence.report.json).
+- [`external-mkvmerge-zlib.mka`](external-mkvmerge-zlib.mka): Matroska; encoder: mkvmerge mkvmerge v82.0.
+  - mkvmerge mkvmerge v82.0 --compression 0:zlib
+  - Alongside: [manifest](external-mkvmerge-zlib.expected.json), [report](external-mkvmerge-zlib.report.json).
+- [`external-mkvmerge-zlib-flac.mka`](external-mkvmerge-zlib-flac.mka): Matroska; encoder: mkvmerge mkvmerge v82.0.
+  - mkvmerge mkvmerge v82.0 --compression 0:zlib
+  - Alongside: [manifest](external-mkvmerge-zlib-flac.expected.json), [report](external-mkvmerge-zlib-flac.report.json).
+- [`external-mkvmerge-zlib-wavpack.mka`](external-mkvmerge-zlib-wavpack.mka): Matroska; encoder: mkvmerge mkvmerge v82.0.
+  - mkvmerge mkvmerge v82.0 --compression 0:zlib
+  - Alongside: [manifest](external-mkvmerge-zlib-wavpack.expected.json), [report](external-mkvmerge-zlib-wavpack.report.json).
+- [`external-mkvmerge450-dts-header-stripped.mka`](external-mkvmerge450-dts-header-stripped.mka): Matroska; encoder: mkvmerge v4.5.0 ('Speed of Light') (Wine).
+  - mkvmerge v4.5.0 ('Speed of Light') (Wine)
+  - Alongside: [manifest](external-mkvmerge450-dts-header-stripped.expected.json), [report](external-mkvmerge450-dts-header-stripped.report.json).
+- [`external-mkvmerge450-mp3-header-stripped.mka`](external-mkvmerge450-mp3-header-stripped.mka): Matroska; encoder: mkvmerge v4.5.0 ('Speed of Light') (Wine).
+  - mkvmerge v4.5.0 ('Speed of Light') (Wine)
+  - Alongside: [manifest](external-mkvmerge450-mp3-header-stripped.expected.json), [report](external-mkvmerge450-mp3-header-stripped.report.json).
+- [`external-mkvmerge540-ac3-header-stripped.mka`](external-mkvmerge540-ac3-header-stripped.mka): Matroska; encoder: mkvmerge v5.4.0 ('Piper') (Wine).
+  - mkvmerge v5.4.0 ('Piper') (Wine)
+  - Alongside: [manifest](external-mkvmerge540-ac3-header-stripped.expected.json), [report](external-mkvmerge540-ac3-header-stripped.report.json), [decode golden](external-mkvmerge540-ac3-header-stripped.decode.json).
+- [`external-mkvmerge590-ac3-header-stripped.mka`](external-mkvmerge590-ac3-header-stripped.mka): Matroska; encoder: mkvmerge v5.9.0 ('On The Loose') (Wine).
+  - mkvmerge v5.9.0 ('On The Loose') (Wine)
+  - Alongside: [manifest](external-mkvmerge590-ac3-header-stripped.expected.json), [report](external-mkvmerge590-ac3-header-stripped.report.json), [decode golden](external-mkvmerge590-ac3-header-stripped.decode.json).
+- [`external-mkvmerge590-dts-header-stripped.mka`](external-mkvmerge590-dts-header-stripped.mka): Matroska; encoder: mkvmerge v5.9.0 ('On The Loose') (Wine).
+  - mkvmerge v5.9.0 ('On The Loose') (Wine)
+  - Alongside: [manifest](external-mkvmerge590-dts-header-stripped.expected.json), [report](external-mkvmerge590-dts-header-stripped.report.json).
+- [`external-mkvmerge590-mp3-header-stripped.mka`](external-mkvmerge590-mp3-header-stripped.mka): Matroska; encoder: mkvmerge v5.9.0 ('On The Loose') (Wine).
+  - mkvmerge v5.9.0 ('On The Loose') (Wine)
+  - Alongside: [manifest](external-mkvmerge590-mp3-header-stripped.expected.json), [report](external-mkvmerge590-mp3-header-stripped.report.json).
+
+## Origin not recorded (188)
+
+- [`aac-delay.mka`](aac-delay.mka): Matroska; origin not recorded.
+  - A clear A_AAC track with a CodecDelay of 50 ms, which the AAC parser ignores: six frames.
+  - Alongside: [manifest](aac-delay.expected.json), [report](aac-delay.report.json), [decode golden](aac-delay.decode.json).
+- [`aac-discard-padding.mka`](aac-discard-padding.mka): Matroska; origin not recorded.
+  - An A_AAC track of six frames whose last block is a BlockGroup with a DiscardPadding of 11,609,977 ns, 512 samples at 44.1 kHz (RFC 9559 section 5.1.3.5.7): the end trimming the AAC decoder is told before the last frame, which returns 512 of its 1,024 samples.
+  - Alongside: [manifest](aac-discard-padding.expected.json), [report](aac-discard-padding.report.json), [decode golden](aac-discard-padding.decode.json).
+- [`aac-discard-padding-large.mka`](aac-discard-padding-large.mka): Matroska; origin not recorded.
+  - The same frames with a DiscardPadding of 60 ms (2,646 samples), more than the last frame returns (1,024): the end trimming is capped at what the frame holds.
+  - Alongside: [manifest](aac-discard-padding-large.expected.json), [report](aac-discard-padding-large.report.json), [decode golden](aac-discard-padding-large.decode.json).
+- [`aac-frames.mka`](aac-frames.mka): Matroska; origin not recorded.
+  - Six AAC frames in an A_AAC track with a CodecPrivate and no encoding: the control of aac-header-stripped.
+  - Alongside: [manifest](aac-frames.expected.json), [report](aac-frames.report.json), [decode golden](aac-frames.decode.json).
+- [`aac-header-stripped.mka`](aac-header-stripped.mka): Matroska; origin not recorded.
+  - The frames of aac-frames with the first bytes they share stripped by header stripping: put back in front of each frame, which the AAC parser reads as the unstripped one.
+  - Alongside: [manifest](aac-header-stripped.expected.json), [report](aac-header-stripped.report.json), [decode golden](aac-header-stripped.decode.json).
+- [`aac-legacy-explicit-rate.mka`](aac-legacy-explicit-rate.mka): Matroska; origin not recorded.
+  - A track with the legacy ID A_AAC/MPEG4/LC whose SamplingFrequency (44000 Hz) is not one of the thirteen the AudioSpecificConfig has an index for: the worked out configuration gives the frequency in full (index 15 and 24 bits), as ISO/IEC 14496-3 section 1.6.3.3 has it.
+  - Alongside: [manifest](aac-legacy-explicit-rate.expected.json), [report](aac-legacy-explicit-rate.report.json), [decode golden](aac-legacy-explicit-rate.decode.json).
+- [`aac-legacy-lc.mka`](aac-legacy-lc.mka): Matroska; origin not recorded.
+  - A track with the legacy ID A_AAC/MPEG4/LC and no CodecPrivate: the AudioSpecificConfig is worked out from the ID and the Audio element (the object type, the sampling frequency and the channels).
+  - Alongside: [manifest](aac-legacy-lc.expected.json), [report](aac-legacy-lc.report.json), [decode golden](aac-legacy-lc.decode.json).
+- [`aac-legacy-ltp.mka`](aac-legacy-ltp.mka): Matroska; origin not recorded.
+  - A track with the legacy ID A_AAC/MPEG4/LTP, whose frames use long term prediction.
+  - Alongside: [manifest](aac-legacy-ltp.expected.json), [report](aac-legacy-ltp.report.json), [decode golden](aac-legacy-ltp.decode.json).
+- [`aac-legacy-mpeg2-main.mka`](aac-legacy-mpeg2-main.mka): Matroska; origin not recorded.
+  - A track with the legacy ID A_AAC/MPEG2/MAIN, whose frames use the main profile's prediction.
+  - Alongside: [manifest](aac-legacy-mpeg2-main.expected.json), [report](aac-legacy-mpeg2-main.report.json), [decode golden](aac-legacy-mpeg2-main.decode.json).
+- [`aac-legacy-sbr.mka`](aac-legacy-sbr.mka): Matroska; origin not recorded.
+  - A track with the legacy ID A_AAC/MPEG4/LC/SBR: the sampling frequency is the core's (22050 Hz) and the OutputSamplingFrequency the SBR output's (44100 Hz), which the worked out AudioSpecificConfig signals explicitly.
+  - Alongside: [manifest](aac-legacy-sbr.expected.json), [report](aac-legacy-sbr.report.json), [decode golden](aac-legacy-sbr.decode.json).
+- [`aac-legacy-sbr-core-rate.mka`](aac-legacy-sbr-core-rate.mka): Matroska; origin not recorded.
+  - A track with the legacy ID A_AAC/MPEG4/LC/SBR and no OutputSamplingFrequency: the SBR extension of the worked out configuration gives the core's sampling frequency.
+  - Alongside: [manifest](aac-legacy-sbr-core-rate.expected.json), [report](aac-legacy-sbr-core-rate.report.json), [decode golden](aac-legacy-sbr-core-rate.decode.json).
+- [`aac-legacy-sbr-invalid-output.mka`](aac-legacy-sbr-invalid-output.mka): Matroska; origin not recorded.
+  - A track with the legacy ID A_AAC/MPEG4/LC/SBR whose OutputSamplingFrequency is NaN: it is not used, so no AudioSpecificConfig is worked out from the ID and the AAC parser gets no configuration.
+  - Alongside: [manifest](aac-legacy-sbr-invalid-output.expected.json), [report](aac-legacy-sbr-invalid-output.report.json), [decode golden](aac-legacy-sbr-invalid-output.decode.json).
+- [`aac-legacy-ssr.mka`](aac-legacy-ssr.mka): Matroska; origin not recorded.
+  - A track with the legacy ID A_AAC/MPEG4/SSR, whose frames carry gain control.
+  - Alongside: [manifest](aac-legacy-ssr.expected.json), [report](aac-legacy-ssr.report.json).
+- [`aac-legacy-stray-codec-private.mka`](aac-legacy-stray-codec-private.mka): Matroska; origin not recorded.
+  - A track with the legacy ID A_AAC/MPEG4/LC and a CodecPrivate, which the codec mapping does not define for it ("Initialization: none"): it would configure 48 kHz mono, but it is not handed over, and the AudioSpecificConfig is worked out from the ID and the Audio element as for aac-legacy-lc.
+  - Alongside: [manifest](aac-legacy-stray-codec-private.expected.json), [report](aac-legacy-stray-codec-private.report.json), [decode golden](aac-legacy-stray-codec-private.decode.json).
+- [`aac-private-bzlib.mka`](aac-private-bzlib.mka): Matroska; origin not recorded.
+  - An A_AAC track whose CodecPrivate is compressed with bzlib (scope 2), which the analyzer does not undo, and whose frames are in the clear: the frames are analyzed without a configuration.
+  - Alongside: [manifest](aac-private-bzlib.expected.json), [report](aac-private-bzlib.report.json).
+- [`aac-private-encrypted.mka`](aac-private-encrypted.mka): Matroska; origin not recorded.
+  - An A_AAC track whose CodecPrivate is encrypted (AES-CTR, scope 2) and whose frames are in the clear: the frames are analyzed, the AAC parser is given no configuration, and the stream carries the scheme with its samples not encrypted.
+  - Alongside: [manifest](aac-private-encrypted.expected.json), [report](aac-private-encrypted.report.json).
+- [`aac-private-stripped.mka`](aac-private-stripped.mka): Matroska; origin not recorded.
+  - An A_AAC track whose CodecPrivate is header-stripped (scope 2, the first byte of the AudioSpecificConfig) and whose frames are in the clear: the byte is put back and the configuration handed to the AAC parser.
+  - Alongside: [manifest](aac-private-stripped.expected.json), [report](aac-private-stripped.report.json), [decode golden](aac-private-stripped.decode.json).
+- [`aac-private-zlib.mka`](aac-private-zlib.mka): Matroska; origin not recorded.
+  - An A_AAC track whose CodecPrivate is zlib-compressed (scope 2) and whose frames are in the clear: the CodecPrivate is inflated and handed to the AAC parser as the configuration.
+  - Alongside: [manifest](aac-private-zlib.expected.json), [report](aac-private-zlib.report.json), [decode golden](aac-private-zlib.decode.json).
+- [`absurd-sizes.mka`](absurd-sizes.mka): Matroska; origin not recorded.
+  - Elements that state 2^56 - 2 bytes, the largest size EBML can state: a Void element in Info and one in a Cluster.
+  - Alongside: [manifest](absurd-sizes.expected.json), [report](absurd-sizes.report.json), [decode golden](absurd-sizes.decode.json).
+- [`ac3-codec-private.mka`](ac3-codec-private.mka): Matroska; origin not recorded.
+  - An A_AC3 track with a CodecPrivate, which the codec mapping does not define for it ("Initialization: none"): the AC-3 parser is not handed it as a dac3 configuration, and the frames are analyzed.
+  - Alongside: [manifest](ac3-codec-private.expected.json), [report](ac3-codec-private.report.json), [decode golden](ac3-codec-private.decode.json).
+- [`ac3-frames.mka`](ac3-frames.mka): Matroska; origin not recorded.
+  - Six frames of stereo AC-3 in an A_AC3 track with no encoding: the control of ac3-header-stripped.
+  - Alongside: [manifest](ac3-frames.expected.json), [report](ac3-frames.report.json), [decode golden](ac3-frames.decode.json).
+- [`ac3-header-stripped.mka`](ac3-header-stripped.mka): Matroska; origin not recorded.
+  - The frames of ac3-frames with their sync word (0x0B77) stripped by header stripping: put back in front of each frame, which the AC-3 parser reads as the unstripped one.
+  - Alongside: [manifest](ac3-header-stripped.expected.json), [report](ac3-header-stripped.report.json), [decode golden](ac3-header-stripped.decode.json).
+- [`ac3-header-stripped-cut.mka`](ac3-header-stripped-cut.mka): Matroska; origin not recorded.
+  - ac3-header-stripped with its last frame cut to a third: the finding quotes the file offset of the frame's first byte, a stripped one.
+  - Alongside: [manifest](ac3-header-stripped-cut.expected.json), [report](ac3-header-stripped-cut.report.json), [decode golden](ac3-header-stripped-cut.decode.json).
+- [`acm-ac3.mka`](acm-ac3.mka): Matroska; origin not recorded.
+  - Six frames of stereo AC-3 in an A_MS/ACM track whose WAVEFORMATEX has the format tag 0x2000 and no codec-specific data: routed to the AC-3 parser as A_AC3 is, which is given no configuration.
+  - Alongside: [manifest](acm-ac3.expected.json), [report](acm-ac3.report.json), [decode golden](acm-ac3.decode.json).
+- [`acm-cbsize-cut.mka`](acm-cbsize-cut.mka): Matroska; origin not recorded.
+  - An A_MS/ACM track whose WAVEFORMATEX (format tag 0x1234) states 20 bytes of codec-specific data but holds 6: read as far as it goes.
+  - Alongside: [manifest](acm-cbsize-cut.expected.json), [report](acm-cbsize-cut.report.json).
+- [`acm-differs.mka`](acm-differs.mka): Matroska; origin not recorded.
+  - An A_MS/ACM PCM track whose WAVEFORMATEX states one channel at 44100 Hz while the Audio element states two at 48000 Hz.
+  - Alongside: [manifest](acm-differs.expected.json), [report](acm-differs.report.json).
+- [`acm-dts.mka`](acm-dts.mka): Matroska; origin not recorded.
+  - Six core frames of 5.1 DTS in an A_MS/ACM track whose WAVEFORMATEX has the format tag 0x2001.
+  - Alongside: [manifest](acm-dts.expected.json), [report](acm-dts.report.json).
+- [`acm-extensible-ac3.mka`](acm-extensible-ac3.mka): Matroska; origin not recorded.
+  - Six frames of stereo AC-3 in an A_MS/ACM track whose WAVEFORMATEX is the extensible form with the sub-format GUID of AC-3 (MEDIASUBTYPE_DOLBY_AC3), which has no format tag: routed by the GUID, as WAV does.
+  - Alongside: [manifest](acm-extensible-ac3.expected.json), [report](acm-extensible-ac3.report.json), [decode golden](acm-extensible-ac3.decode.json).
+- [`acm-extensible-pcm-s24.mka`](acm-extensible-pcm-s24.mka): Matroska; origin not recorded.
+  - Ten blocks of 24-bit stereo PCM in an A_MS/ACM track whose WAVEFORMATEX is the extensible form (0xFFFE) with the PCM sub-format, 24 valid bits and the channel mask 3.
+  - Alongside: [manifest](acm-extensible-pcm-s24.expected.json), [report](acm-extensible-pcm-s24.report.json).
+- [`acm-extensible-short.mka`](acm-extensible-short.mka): Matroska; origin not recorded.
+  - An A_MS/ACM track whose WAVEFORMATEX has the extensible tag 0xFFFE but a cbSize of 2, too few for the 22 bytes of the extension: the sub-format is unknown.
+  - Alongside: [manifest](acm-extensible-short.expected.json), [report](acm-extensible-short.report.json).
+- [`acm-mpeg-layer3.mka`](acm-mpeg-layer3.mka): Matroska; origin not recorded.
+  - Eight frames of MPEG-1 Layer III in an A_MS/ACM track whose WAVEFORMATEX has the format tag 0x0055 and the 12 bytes of an MPEGLAYER3WAVEFORMAT: routed to the MPEG audio parser as A_MPEG/L3 is.
+  - Alongside: [manifest](acm-mpeg-layer3.expected.json), [report](acm-mpeg-layer3.report.json).
+- [`acm-pcm-20-bits.mka`](acm-pcm-20-bits.mka): Matroska; origin not recorded.
+  - Ten blocks of stereo PCM in an A_MS/ACM track whose WAVEFORMATEX states 20 bits per sample and a block alignment of 6 bytes: read as WAV reads it, in a 24-bit container.
+  - Alongside: [manifest](acm-pcm-20-bits.expected.json), [report](acm-pcm-20-bits.report.json).
+- [`acm-pcm-float.mka`](acm-pcm-float.mka): Matroska; origin not recorded.
+  - Ten blocks of 32-bit floating-point stereo samples in an A_MS/ACM track whose WAVEFORMATEX has the format tag 3.
+  - Alongside: [manifest](acm-pcm-float.expected.json), [report](acm-pcm-float.report.json).
+- [`acm-pcm-layout.mka`](acm-pcm-layout.mka): Matroska; origin not recorded.
+  - An A_MS/ACM PCM track whose WAVEFORMATEX states 12 bits per sample (a 16-bit container, 4 bytes a stereo frame) and a block alignment of 3 bytes, which is not one sample frame.
+  - Alongside: [manifest](acm-pcm-layout.expected.json), [report](acm-pcm-layout.report.json).
+- [`acm-pcm-s16.mka`](acm-pcm-s16.mka): Matroska; origin not recorded.
+  - Ten blocks of 16-bit stereo PCM in an A_MS/ACM track whose WAVEFORMATEX has the format tag 1: read as the samples of an A_PCM/INT/LIT track, from the WAVEFORMATEX's width, since an A_MS/ACM track has no BitDepth of its own.
+  - Alongside: [manifest](acm-pcm-s16.expected.json), [report](acm-pcm-s16.report.json).
+- [`acm-private-missing.mka`](acm-private-missing.mka): Matroska; origin not recorded.
+  - An A_MS/ACM track with no CodecPrivate: its coding is unknown and the track is reported from its TrackEntry.
+  - Alongside: [manifest](acm-private-missing.expected.json), [report](acm-private-missing.report.json).
+- [`acm-private-short.mka`](acm-private-short.mka): Matroska; origin not recorded.
+  - An A_MS/ACM track whose CodecPrivate holds 10 bytes, too few for the 16 of a WAVEFORMATEX.
+  - Alongside: [manifest](acm-private-short.expected.json), [report](acm-private-short.report.json).
+- [`acm-unlisted-tag.mka`](acm-unlisted-tag.mka): Matroska; origin not recorded.
+  - Frames of an A_MS/ACM track whose WAVEFORMATEX has a format tag (0x1234) that no table lists: the track is reported from its TrackEntry, with the WAVEFORMATEX shown.
+  - Alongside: [manifest](acm-unlisted-tag.expected.json), [report](acm-unlisted-tag.report.json).
+- [`audio-differs.mka`](audio-differs.mka): Matroska; origin not recorded.
+  - A track that states a different sampling frequency and channel count than its Opus headers (a mono OpusHead for a stereo track), and an Opus CodecDelay that is not the pre-skip.
+  - Alongside: [manifest](audio-differs.expected.json), [report](audio-differs.report.json), [decode golden](audio-differs.decode.json).
+- [`block-group-damaged.mka`](block-group-damaged.mka): Matroska; origin not recorded.
+  - BlockGroups without a Block and with two Blocks (RFC 9559 section 5.1.3.5.1).
+  - Alongside: [manifest](block-group-damaged.expected.json), [report](block-group-damaged.report.json), [decode golden](block-group-damaged.decode.json).
+- [`block-groups.mka`](block-groups.mka): Matroska; origin not recorded.
+  - BlockGroups (RFC 9559 section 5.1.3.5) with a Block, BlockDuration, ReferenceBlock, DiscardPadding and BlockAdditions, a laced Block and SimpleBlocks among them.
+  - Alongside: [manifest](block-groups.expected.json), [report](block-groups.report.json), [decode golden](block-groups.decode.json).
+- [`cluster-timestamps.mka`](cluster-timestamps.mka): Matroska; origin not recorded.
+  - Clusters whose Timestamp is missing, comes after a block, or repeats.
+  - Alongside: [manifest](cluster-timestamps.expected.json), [report](cluster-timestamps.report.json), [decode golden](cluster-timestamps.decode.json).
+- [`codec-private.mka`](codec-private.mka): Matroska; origin not recorded.
+  - Tracks whose CodecPrivate is missing (an Opus track) or invalid (a Vorbis track whose Xiph-laced headers are cut).
+  - Alongside: [manifest](codec-private.expected.json), [report](codec-private.report.json), [decode golden](codec-private.decode.json).
+- [`compression-bzlib.mka`](compression-bzlib.mka): Matroska; origin not recorded.
+  - A track compressed with bzlib, which the analyzer does not undo.
+  - Alongside: [manifest](compression-bzlib.expected.json), [report](compression-bzlib.report.json), [decode golden](compression-bzlib.decode.json).
+- [`compression-hides-compression.mka`](compression-hides-compression.mka): Matroska; origin not recorded.
+  - Header stripping with scope 4 over a zlib compression: the zlib encoding's settings are unreadable, so the frames are not read and nothing is protected.
+  - Alongside: [manifest](compression-hides-compression.expected.json), [report](compression-hides-compression.report.json), [decode golden](compression-hides-compression.decode.json).
+- [`compression-hides-encryption.mka`](compression-hides-encryption.mka): Matroska; origin not recorded.
+  - Header stripping with scope 4 over an encryption: the stripped bytes are the ContentEncAlgo element (AES), but the encryption's own settings are unreadable until they are put back, so it counts as encrypted by an unknown algorithm.
+  - Alongside: [manifest](compression-hides-encryption.expected.json), [report](compression-hides-encryption.report.json), [decode golden](compression-hides-encryption.decode.json).
+- [`compression-private-bzlib.mka`](compression-private-bzlib.mka): Matroska; origin not recorded.
+  - A track whose CodecPrivate is compressed with bzlib (scope 2), which the analyzer does not undo, and whose frames are in the clear: the setup of the codec is unavailable, and nothing is protected.
+  - Alongside: [manifest](compression-private-bzlib.expected.json), [report](compression-private-bzlib.report.json), [decode golden](compression-private-bzlib.decode.json).
+- [`crc-cut-at-end.mka`](crc-cut-at-end.mka): Matroska; origin not recorded.
+  - A file whose last element is a Tags element that holds only the header of a CRC-32 element (BF 84) and ends there.
+  - Alongside: [manifest](crc-cut-at-end.expected.json), [report](crc-cut-at-end.report.json), [decode golden](crc-cut-at-end.decode.json).
+- [`crc-cut-by-parent.mka`](crc-cut-by-parent.mka): Matroska; origin not recorded.
+  - A Cues element that holds only the header of a CRC-32 element (BF 84) and no value: the parent ends before the CRC-32 element's 4 bytes.
+  - Alongside: [manifest](crc-cut-by-parent.expected.json), [report](crc-cut-by-parent.report.json), [decode golden](crc-cut-by-parent.decode.json).
+- [`crc-damaged.mka`](crc-damaged.mka): Matroska; origin not recorded.
+  - CRC-32 elements that do not match: one in Info and one in a Cluster, whose data was edited after the CRC was computed.
+  - Alongside: [manifest](crc-damaged.expected.json), [report](crc-damaged.report.json), [decode golden](crc-damaged.decode.json), [measurements](crc-damaged.measure.json).
+- [`crc-misplaced.mka`](crc-misplaced.mka): Matroska; origin not recorded.
+  - CRC-32 elements that RFC 8794 section 11.3.1 does not allow: one that is not the first child, and one of two bytes.
+  - Alongside: [manifest](crc-misplaced.expected.json), [report](crc-misplaced.report.json), [decode golden](crc-misplaced.decode.json).
+- [`crc-valid.mka`](crc-valid.mka): Matroska; origin not recorded.
+  - CRC-32 elements (RFC 8794 section 11.3.1) as the first child of the SeekHead, Info, Tracks, Cluster, Cues and Tags, all of which hold.
+  - Alongside: [manifest](crc-valid.expected.json), [report](crc-valid.report.json), [decode golden](crc-valid.decode.json).
+- [`cut-at-cluster.mka`](cut-at-cluster.mka): Matroska; origin not recorded.
+  - A file that starts at a Cluster: Clusters and Cues with no header, Segment or Tracks, so the blocks name tracks no TrackEntry describes.
+  - Alongside: [manifest](cut-at-cluster.expected.json), [report](cut-at-cluster.report.json).
+- [`cut-at-segment.mka`](cut-at-segment.mka): Matroska; origin not recorded.
+  - A file that starts at the Segment's first child: no EBML Header and no Segment header, as a recording cut at its start looks.
+  - Alongside: [manifest](cut-at-segment.expected.json), [report](cut-at-segment.report.json), [decode golden](cut-at-segment.decode.json).
+- [`cut-at-segment-seeks.mka`](cut-at-segment-seeks.mka): Matroska; origin not recorded.
+  - A file cut at the start of its Segment's data whose SeekHead and Cues, written for the whole file, give positions the cut file does not have: they cannot be resolved, so no finding says they point nowhere.
+  - Alongside: [manifest](cut-at-segment-seeks.expected.json), [report](cut-at-segment-seeks.report.json), [decode golden](cut-at-segment-seeks.decode.json).
+- [`deep-nesting.mka`](deep-nesting.mka): Matroska; origin not recorded.
+  - Chapters nested 60 levels deep in ChapterAtoms, which no Matroska file does.
+  - Alongside: [manifest](deep-nesting.expected.json), [report](deep-nesting.report.json), [decode golden](deep-nesting.decode.json).
+- [`dts-frames.mka`](dts-frames.mka): Matroska; origin not recorded.
+  - Six core frames of 5.1 DTS in an A_DTS track with no encoding: the control of dts-header-stripped.
+  - Alongside: [manifest](dts-frames.expected.json), [report](dts-frames.report.json).
+- [`dts-header-stripped.mka`](dts-header-stripped.mka): Matroska; origin not recorded.
+  - The frames of dts-frames with their first eight bytes (the sync word and the header fields all of them share) stripped by header stripping: put back in front of each frame, which the DTS parser reads as the unstripped one.
+  - Alongside: [manifest](dts-header-stripped.expected.json), [report](dts-header-stripped.report.json).
+- [`eight-octet-id.mka`](eight-octet-id.mka): Matroska; origin not recorded.
+  - An EBML Header that allows IDs of eight octets (EBMLMaxIDLength 8), and an element with such an ID (0x0123456789ABCDEF) in a BlockGroup and one directly in a Cluster: the tree shows the whole ID of each.
+  - Alongside: [manifest](eight-octet-id.expected.json), [report](eight-octet-id.report.json), [decode golden](eight-octet-id.decode.json).
+- [`elements-unknown-void.mka`](elements-unknown-void.mka): Matroska; origin not recorded.
+  - Void elements between and inside others, elements the schema does not list (one with an ID coded longer than needed), and a deprecated SilentTracks element in a Cluster.
+  - Alongside: [manifest](elements-unknown-void.expected.json), [report](elements-unknown-void.report.json), [decode golden](elements-unknown-void.decode.json).
+- [`empty-elements.mka`](empty-elements.mka): Matroska; origin not recorded.
+  - Elements with no data, which take their default values (RFC 8794 section 6.1): an empty TimestampScale (1,000,000), FlagLacing (1: lacing allowed), FlagEnabled (1) and Language ("eng"), with a laced block that FlagLacing allows.
+  - Alongside: [manifest](empty-elements.expected.json), [report](empty-elements.report.json), [decode golden](empty-elements.decode.json).
+- [`encoding-order.mka`](encoding-order.mka): Matroska; origin not recorded.
+  - Two ContentEncodings with the same ContentEncodingOrder (RFC 9559 section 5.1.4.1.31.2): they cannot be ordered, so the header-stripped frames are not read.
+  - Alongside: [manifest](encoding-order.expected.json), [report](encoding-order.report.json), [decode golden](encoding-order.decode.json).
+- [`encrypted.mka`](encrypted.mka): Matroska; origin not recorded.
+  - A track whose frames are encrypted (ContentEncodingType 1, AES-CTR): the analyzer reports it and does not read the frames. The frames have the sizes of the clear encryption-algorithm-default.
+  - Alongside: [manifest](encrypted.expected.json), [report](encrypted.report.json), [decode golden](encrypted.decode.json).
+- [`encrypted-3des.mka`](encrypted-3des.mka): Matroska; origin not recorded.
+  - A track whose frames are encrypted with 3DES (ContentEncAlgo 2, no AES settings): the stream is protected and encrypted, and its frames are not read.
+  - Alongside: [manifest](encrypted-3des.expected.json), [report](encrypted-3des.report.json), [decode golden](encrypted-3des.decode.json).
+- [`encrypted-3des-aes-settings.mka`](encrypted-3des-aes-settings.mka): Matroska; origin not recorded.
+  - A track encrypted with 3DES whose ContentEncryption also holds ContentEncAESSettings, which RFC 9559 forbids unless the algorithm is AES (Table 25): the scheme is 3DES without a cipher mode.
+  - Alongside: [manifest](encrypted-3des-aes-settings.expected.json), [report](encrypted-3des-aes-settings.report.json), [decode golden](encrypted-3des-aes-settings.decode.json).
+- [`encrypted-aac.mka`](encrypted-aac.mka): Matroska; origin not recorded.
+  - An A_AAC track with a clear CodecPrivate (the AudioSpecificConfig) and encrypted frames: the AAC parser describes the stream from the configuration and the container's timing gives its length.
+  - Alongside: [manifest](encrypted-aac.expected.json), [report](encrypted-aac.report.json), [decode golden](encrypted-aac.decode.json).
+- [`encrypted-aac-delay.mka`](encrypted-aac-delay.mka): Matroska; origin not recorded.
+  - The frames of aac-delay encrypted: the encrypted track counts the samples and the length of the clear one, since only Opus drops the CodecDelay.
+  - Alongside: [manifest](encrypted-aac-delay.expected.json), [report](encrypted-aac-delay.report.json), [decode golden](encrypted-aac-delay.decode.json).
+- [`encrypted-cbc.mka`](encrypted-cbc.mka): Matroska; origin not recorded.
+  - A track whose frames are encrypted with AES-CBC (ContentEncAESSettings, AESSettingsCipherMode 2): the stream is protected and encrypted, and its frames are not read.
+  - Alongside: [manifest](encrypted-cbc.expected.json), [report](encrypted-cbc.report.json), [decode golden](encrypted-cbc.decode.json).
+- [`encrypted-chain.mka`](encrypted-chain.mka): Matroska; origin not recorded.
+  - AES-CTR (scope 4) over 3DES (scope 4) over header stripping: each hides the next. The 3DES encryption is hidden in the chain, so its algorithm cannot be read, and the stripping it hides counts as encrypted by an unknown algorithm: the scheme has no algorithm.
+  - Alongside: [manifest](encrypted-chain.expected.json), [report](encrypted-chain.report.json), [decode golden](encrypted-chain.decode.json).
+- [`encrypted-empty.mka`](encrypted-empty.mka): Matroska; origin not recorded.
+  - An encrypted track that no block uses: its protection is reported all the same.
+  - Alongside: [manifest](encrypted-empty.expected.json), [report](encrypted-empty.report.json), [decode golden](encrypted-empty.decode.json).
+- [`encrypted-in-chain-middle.mka`](encrypted-in-chain-middle.mka): Matroska; origin not recorded.
+  - Header stripping with scope 4 over AES-CTR with scope 4 over header stripping: the encryption in the middle of the chain is itself hidden, so its algorithm is unknown, and the frames of the last encoding count as encrypted by it.
+  - Alongside: [manifest](encrypted-in-chain-middle.expected.json), [report](encrypted-in-chain-middle.report.json), [decode golden](encrypted-in-chain-middle.decode.json).
+- [`encrypted-next-encoding.mka`](encrypted-next-encoding.mka): Matroska; origin not recorded.
+  - AES-CTR with scope 4 (the next ContentEncoding) over header stripping: the stripped bytes in ContentCompSettings are ciphertext, so the frames cannot be put back together and the stream is encrypted.
+  - Alongside: [manifest](encrypted-next-encoding.expected.json), [report](encrypted-next-encoding.report.json), [decode golden](encrypted-next-encoding.decode.json).
+- [`encrypted-over-3des.mka`](encrypted-over-3des.mka): Matroska; origin not recorded.
+  - AES-CTR with scope 4 over 3DES with scope 1: the scheme names the outermost encryption, which hides the other's settings.
+  - Alongside: [manifest](encrypted-over-3des.expected.json), [report](encrypted-over-3des.report.json), [decode golden](encrypted-over-3des.decode.json).
+- [`encrypted-over-algorithm-none.mka`](encrypted-over-algorithm-none.mka): Matroska; origin not recorded.
+  - AES-CTR with scope 4 over an encoding whose ContentEncAlgo is 0: the hidden encoding's claim to be not encrypted cannot be trusted, so the frames count as encrypted by the AES encryption.
+  - Alongside: [manifest](encrypted-over-algorithm-none.expected.json), [report](encrypted-over-algorithm-none.report.json), [decode golden](encrypted-over-algorithm-none.decode.json).
+- [`encrypted-private.mka`](encrypted-private.mka): Matroska; origin not recorded.
+  - A track whose CodecPrivate is encrypted (scope 2, AES-CTR) and whose frames are in the clear: the stream carries the scheme with its samples not encrypted, and the codec's setup is not available.
+  - Alongside: [manifest](encrypted-private.expected.json), [report](encrypted-private.report.json), [decode golden](encrypted-private.decode.json).
+- [`encrypted-private-missing.mka`](encrypted-private-missing.mka): Matroska; origin not recorded.
+  - AES-CTR with scope 2 (the CodecPrivate) on a track that has none: the encryption covers nothing, so the track is not protected, and the Opus track lacks the CodecPrivate it needs.
+  - Alongside: [manifest](encrypted-private-missing.expected.json), [report](encrypted-private-missing.report.json), [decode golden](encrypted-private-missing.decode.json).
+- [`encrypted-track-timestamp-scale.mka`](encrypted-track-timestamp-scale.mka): Matroska; origin not recorded.
+  - An encrypted Opus track with a TrackTimestampScale of 2.0 in Clusters at 0 and 1000 ticks: its length comes from the container's timing, which scales the blocks' timestamps and not the Clusters'.
+  - Alongside: [manifest](encrypted-track-timestamp-scale.expected.json), [report](encrypted-track-timestamp-scale.report.json), [decode golden](encrypted-track-timestamp-scale.decode.json).
+- [`encrypted-under-bzlib.mka`](encrypted-under-bzlib.mka): Matroska; origin not recorded.
+  - A track compressed with bzlib (ContentEncodingOrder 1) over AES-CTR encryption (order 0): the finding names both, and the stream is encrypted.
+  - Alongside: [manifest](encrypted-under-bzlib.expected.json), [report](encrypted-under-bzlib.report.json), [decode golden](encrypted-under-bzlib.decode.json).
+- [`encrypted-vorbis.mka`](encrypted-vorbis.mka): Matroska; origin not recorded.
+  - An A_VORBIS track with its three headers in a clear CodecPrivate and encrypted frames: the Vorbis parser reads the headers, not the frames. The headers are copied from external-ffmpeg-vorbis, so their vendor string names ffmpeg's muxer while the Segment names this generator.
+  - Alongside: [manifest](encrypted-vorbis.expected.json), [report](encrypted-vorbis.report.json), [decode golden](encrypted-vorbis.decode.json).
+- [`encryption-algorithm-default.mka`](encryption-algorithm-default.mka): Matroska; origin not recorded.
+  - A ContentEncryption without a ContentEncAlgo, whose default is 0 (not encrypted, RFC 9559 section 5.1.4.1.31.9): the frames are read as they are and the track is not protected.
+  - Alongside: [manifest](encryption-algorithm-default.expected.json), [report](encryption-algorithm-default.report.json), [decode golden](encryption-algorithm-default.decode.json).
+- [`encryption-algorithm-none.mka`](encryption-algorithm-none.mka): Matroska; origin not recorded.
+  - A ContentEncoding of type 1 whose ContentEncAlgo is 0, which states that the data are not encrypted (Table 24): the frames are read as they are and the track is not protected.
+  - Alongside: [manifest](encryption-algorithm-none.expected.json), [report](encryption-algorithm-none.report.json), [decode golden](encryption-algorithm-none.decode.json).
+- [`encryption-covers-nothing.mka`](encryption-covers-nothing.mka): Matroska; origin not recorded.
+  - AES-CTR with scope 4 as the only encoding: no next encoding follows, so it hides nothing and the track is not protected.
+  - Alongside: [manifest](encryption-covers-nothing.expected.json), [report](encryption-covers-nothing.report.json), [decode golden](encryption-covers-nothing.decode.json).
+- [`encryption-ignored.mka`](encryption-ignored.mka): Matroska; origin not recorded.
+  - A zlib ContentEncoding (type 0) that also holds a ContentEncryption element, which a reader ignores unless the type is 1 (section 5.1.4.1.31.8): the compression is undone and the track is not protected.
+  - Alongside: [manifest](encryption-ignored.expected.json), [report](encryption-ignored.report.json), [decode golden](encryption-ignored.decode.json).
+- [`encryption-missing.mka`](encryption-missing.mka): Matroska; origin not recorded.
+  - A ContentEncoding of type 1 without a ContentEncryption element, which RFC 9559 requires then (section 5.1.4.1.31.8): the track is reported as encrypted by an unknown algorithm.
+  - Alongside: [manifest](encryption-missing.expected.json), [report](encryption-missing.report.json), [decode golden](encryption-missing.decode.json).
+- [`five-byte-id-in-block-group.mka`](five-byte-id-in-block-group.mka): Matroska; origin not recorded.
+  - An EBML Header that allows IDs of five octets (EBMLMaxIDLength 5), and in a BlockGroup an element with such an ID whose size runs past the BlockGroup: it is an unknown element, and the finding about its size points at the node of the tree that holds it.
+  - Alongside: [manifest](five-byte-id-in-block-group.expected.json), [report](five-byte-id-in-block-group.report.json), [decode golden](five-byte-id-in-block-group.decode.json).
+- [`flac-cut.mka`](flac-cut.mka): Matroska; origin not recorded.
+  - A file that ends inside the last frame of an A_FLAC track (five frames of external-ffmpeg-flac with its CodecPrivate): the frame the file ends in is handed to the FLAC parser flagged as cut and counted as lost samples.
+  - Alongside: [manifest](flac-cut.expected.json), [report](flac-cut.report.json).
+- [`flac-private-after-last.mka`](flac-private-after-last.mka): Matroska; origin not recorded.
+  - An A_FLAC track whose CodecPrivate holds a STREAMINFO block with the last-block flag followed by a PADDING block: the bytes after the last block are not read as metadata, and the route names them.
+  - Alongside: [manifest](flac-private-after-last.expected.json), [report](flac-private-after-last.report.json).
+- [`flac-private-invalid.mka`](flac-private-invalid.mka): Matroska; origin not recorded.
+  - An A_FLAC track whose CodecPrivate does not start with the fLaC marker: the frames are not analyzed.
+  - Alongside: [manifest](flac-private-invalid.expected.json), [report](flac-private-invalid.report.json).
+- [`flac-private-missing.mka`](flac-private-missing.mka): Matroska; origin not recorded.
+  - An A_FLAC track with no CodecPrivate, which holds the marker and the metadata blocks the FLAC parser needs: the frames are not analyzed.
+  - Alongside: [manifest](flac-private-missing.expected.json), [report](flac-private-missing.report.json).
+- [`flac-private-no-last-flag.mka`](flac-private-no-last-flag.mka): Matroska; origin not recorded.
+  - An A_FLAC track whose CodecPrivate holds the marker and a STREAMINFO block without the last-block flag, and no other block: the first frame ends the metadata and the FLAC parser says so.
+  - Alongside: [manifest](flac-private-no-last-flag.expected.json), [report](flac-private-no-last-flag.report.json).
+- [`flac-private-trailing-bytes.mka`](flac-private-trailing-bytes.mka): Matroska; origin not recorded.
+  - An A_FLAC track whose CodecPrivate holds the marker, a STREAMINFO block without the last-block flag and two bytes after it, too few for a block header: the bytes are handed over as a block the FLAC parser cannot read, and the frames are analyzed.
+  - Alongside: [manifest](flac-private-trailing-bytes.expected.json), [report](flac-private-trailing-bytes.report.json).
+- [`header-fields.mka`](header-fields.mka): Matroska; origin not recorded.
+  - An EBML Header with an EBMLMaxIDLength of 5, an EBMLReadVersion of 2, a DocTypeReadVersion above its DocTypeVersion and above 4.
+  - Alongside: [manifest](header-fields.expected.json), [report](header-fields.report.json), [decode golden](header-fields.decode.json).
+- [`header-limits-large.mka`](header-limits-large.mka): Matroska; origin not recorded.
+  - An EBML Header with an EBMLMaxIDLength of 200 and an EBMLMaxSizeLength of 16, which RFC 9559 forbids (section 4.3): the finding states the values as the header gives them.
+  - Alongside: [manifest](header-limits-large.expected.json), [report](header-limits-large.report.json), [decode golden](header-limits-large.decode.json).
+- [`header-max-id-length-2.mka`](header-max-id-length-2.mka): Matroska; origin not recorded.
+  - An EBML Header with an EBMLMaxIDLength of 2: the Segment and the Top-Level Elements have IDs of four octets whatever it says (RFC 9559 section 4.4), so the file is read in full and only the header's value is reported.
+  - Alongside: [manifest](header-max-id-length-2.expected.json), [report](header-max-id-length-2.report.json), [decode golden](header-max-id-length-2.decode.json).
+- [`header-no-doctype.mka`](header-no-doctype.mka): Matroska; origin not recorded.
+  - An EBML Header with no DocType, which RFC 8794 requires (section 11.2.6).
+  - Alongside: [manifest](header-no-doctype.expected.json), [report](header-no-doctype.report.json), [decode golden](header-no-doctype.decode.json).
+- [`header-stripping.mka`](header-stripping.mka): Matroska; origin not recorded.
+  - A track whose frames have their first byte (the Opus TOC byte) stripped by header stripping (RFC 9559 section 5.1.4.1.31): the analyzer puts the byte back before it routes the frames.
+  - Alongside: [manifest](header-stripping.expected.json), [report](header-stripping.report.json), [decode golden](header-stripping.decode.json).
+- [`hidden-encryption-covers-nothing.mka`](hidden-encryption-covers-nothing.mka): Matroska; origin not recorded.
+  - A compression with scope 4 over AES-CTR with scope 4 and no encoding after it: the hidden encryption covers nothing, so the frames are read and the track is not protected.
+  - Alongside: [manifest](hidden-encryption-covers-nothing.expected.json), [report](hidden-encryption-covers-nothing.report.json), [decode golden](hidden-encryption-covers-nothing.decode.json).
+- [`invalid-headers.mka`](invalid-headers.mka): Matroska; origin not recorded.
+  - Bytes where an element header should be that are no element: a zero byte in Info, a BlockGroup, a Cluster and the Segment.
+  - Alongside: [manifest](invalid-headers.expected.json), [report](invalid-headers.report.json), [decode golden](invalid-headers.decode.json).
+- [`lacing-invalid.mka`](lacing-invalid.mka): Matroska; origin not recorded.
+  - Blocks whose lacing headers do not add up (RFC 9559 section 10.3): Xiph sizes that exceed the block, an EBML size that makes a frame negative, fixed-size frames that do not divide the block, and a header cut short.
+  - Alongside: [manifest](lacing-invalid.expected.json), [report](lacing-invalid.report.json), [decode golden](lacing-invalid.decode.json).
+- [`lacing-modes.mka`](lacing-modes.mka): Matroska; origin not recorded.
+  - Blocks with every lacing mode (RFC 9559 section 10.3): none, Xiph with a frame of 255 and one of 510 bytes, EBML with sizes that grow and shrink, and fixed-size.
+  - Alongside: [manifest](lacing-modes.expected.json), [report](lacing-modes.report.json), [decode golden](lacing-modes.decode.json).
+- [`lacing-not-allowed.mka`](lacing-not-allowed.mka): Matroska; origin not recorded.
+  - A track with FlagLacing 0 whose blocks use lacing (RFC 9559 section 5.1.4.1.12).
+  - Alongside: [manifest](lacing-not-allowed.expected.json), [report](lacing-not-allowed.report.json), [decode golden](lacing-not-allowed.decode.json).
+- [`lacing-single.mka`](lacing-single.mka): Matroska; origin not recorded.
+  - A block that sets a lacing mode but holds one frame, which RFC 9559 forbids (section 10.3).
+  - Alongside: [manifest](lacing-single.expected.json), [report](lacing-single.report.json), [decode golden](lacing-single.decode.json).
+- [`lacing-zero-size-frame.mka`](lacing-zero-size-frame.mka): Matroska; origin not recorded.
+  - A Xiph-laced block whose middle frame has a size of 0 (RFC 9559 section 10.3 allows it), between two whole ones.
+  - Alongside: [manifest](lacing-zero-size-frame.expected.json), [report](lacing-zero-size-frame.report.json), [decode golden](lacing-zero-size-frame.decode.json).
+- [`live-ape-binary.mka`](live-ape-binary.mka): Matroska; origin not recorded.
+  - A live recording with an APEv2 tag whose binary cover item has the bytes of a Void element where the walk over the tag lands after the header's unknown element (1,368 bytes in) and those of a Cluster child that runs past the data after it: neither vouches for the unknown element before it, so the tag is not swallowed. Only a Top-Level Element that follows an unknown element makes it part of the recording.
+  - Alongside: [manifest](live-ape-binary.expected.json), [report](live-ape-binary.report.json), [decode golden](live-ape-binary.decode.json).
+- [`live-ape-footer-damaged-key.mka`](live-ape-footer-damaged-key.mka): Matroska; origin not recorded.
+  - The headerless APEv2 tag of live-ape-footer-only with the first byte of its key changed to 0x01: the elements do not vouch for the bytes (the first item's length reads as an element that runs past the data), so the tag wins, and the APE parser reports its damage instead of the tag being dropped.
+  - Alongside: [manifest](live-ape-footer-damaged-key.expected.json), [report](live-ape-footer-damaged-key.report.json), [decode golden](live-ape-footer-damaged-key.decode.json).
+- [`live-ape-footer-only.mka`](live-ape-footer-only.mka): Matroska; origin not recorded.
+  - A live recording with an APEv2 tag that has no header (as APEv1 tags never do): its first item's length bytes (0xA3 0x01 0x00 0x00) read as a SimpleBlock whose size is a number far past the data. A known element that runs past the data owns the rest of it, unless an APEv2 footer at the end of the data places its tag at that element's start (the elements do not vouch for the bytes), so the tag is not swallowed.
+  - Alongside: [manifest](live-ape-footer-only.expected.json), [report](live-ape-footer-only.report.json), [decode golden](live-ape-footer-only.decode.json).
+- [`live-ape-id3v1.mka`](live-ape-id3v1.mka): Matroska; origin not recorded.
+  - A live recording with an APEv2 tag and an ID3v1 tag appended.
+  - Alongside: [manifest](live-ape-id3v1.expected.json), [report](live-ape-id3v1.report.json), [decode golden](live-ape-id3v1.decode.json).
+- [`live-ape-large.mka`](live-ape-large.mka): Matroska; origin not recorded.
+  - A live recording with an APEv2 tag of 2,000 bytes of value after it: the tag's header reads as an element ID (0x4150) and a size of 1,364 bytes, which the tag outgrows, so the walk over the unknown element would swallow it. An unknown element counts as part of the recording only if a known one follows it.
+  - Alongside: [manifest](live-ape-large.expected.json), [report](live-ape-large.report.json), [decode golden](live-ape-large.decode.json).
+- [`live-false-ape-footer-block.mka`](live-false-ape-footer-block.mka): Matroska; origin not recorded.
+  - A live recording whose last block's payload ends in bytes that read as an APEv2 footer whose tag size reaches back to the start of that block: the tag would be the block, but the elements from there run through known elements to the end of the data and the "items" are no items, so the recording keeps its bytes and the candidate is a near miss.
+  - Alongside: [manifest](live-false-ape-footer-block.expected.json), [report](live-false-ape-footer-block.report.json), [decode golden](live-false-ape-footer-block.decode.json).
+- [`live-false-ape-footer-info.mka`](live-false-ape-footer-info.mka): Matroska; origin not recorded.
+  - As live-false-ape-footer-block with a tag size that reaches back to the Segment's first child (Info): a Top-Level Element starts there, and the elements from there run through to the end of the data, so the Segment keeps its Info, Tracks and Cluster.
+  - Alongside: [manifest](live-false-ape-footer-info.expected.json), [report](live-false-ape-footer-info.report.json), [decode golden](live-false-ape-footer-info.decode.json).
+- [`live-false-ape-items-one-cluster.mka`](live-false-ape-items-one-cluster.mka): Matroska; origin not recorded.
+  - As live-false-ape-items-two-clusters with the blocks after the first in one Cluster of unknown size.
+  - Alongside: [manifest](live-false-ape-items-one-cluster.expected.json), [report](live-false-ape-items-one-cluster.report.json).
+- [`live-false-ape-items-two-clusters.mka`](live-false-ape-items-two-clusters.mka): Matroska; origin not recorded.
+  - A live recording of two Clusters of unknown size whose first Cluster's bytes from its Timestamp read as APEv2 items that parse, up to a footer in the last block that places a tag there: the elements run through both Clusters to the end of the data, so the recording keeps its bytes and the footer is a near miss. The track's bytes are one more than a whole number of sample frames.
+  - Alongside: [manifest](live-false-ape-items-two-clusters.expected.json), [report](live-false-ape-items-two-clusters.report.json).
+- [`live-false-ape-items-unknown-tail.mka`](live-false-ape-items-unknown-tail.mka): Matroska; origin not recorded.
+  - As live-false-ape-items-two-clusters with an element the schema does not list (0x4321) after the first Cluster, which runs to the end of the data and holds the footer: the unknown element ends exactly at the end of the data, so it is the recording's.
+  - Alongside: [manifest](live-false-ape-items-unknown-tail.expected.json), [report](live-false-ape-items-unknown-tail.report.json).
+- [`live-id3v1.mka`](live-id3v1.mka): Matroska; origin not recorded.
+  - A live recording (Segment and Clusters of unknown size) with an ID3v1 tag appended: the tag after the last Cluster is the file's, not an element's.
+  - Alongside: [manifest](live-id3v1.expected.json), [report](live-id3v1.report.json), [decode golden](live-id3v1.decode.json).
+- [`live-truncated-unknown-element.mka`](live-truncated-unknown-element.mka): Matroska; origin not recorded.
+  - A live recording cut short in the middle of its last SimpleBlock, with an element the schema does not list (0x4ABC) in its last Cluster, whose last 128 bytes are shaped like an ID3v1 tag: a known element that runs past the data owns the rest of the data, so the bytes are part of the block, not a tag.
+  - Alongside: [manifest](live-truncated-unknown-element.expected.json), [report](live-truncated-unknown-element.report.json), [decode golden](live-truncated-unknown-element.decode.json).
+- [`live-unknown-element.mka`](live-unknown-element.mka): Matroska; origin not recorded.
+  - A live recording with an element the schema does not list (0x4DDD) in the middle of a Cluster of unknown size, whose last frame ends in 128 bytes shaped like an ID3v1 tag: the unknown element is skipped by its size, as the parse does (RFC 8794 section 6.2), so the recording runs to its end and the bytes are part of a frame, not a tag.
+  - Alongside: [manifest](live-unknown-element.expected.json), [report](live-unknown-element.report.json), [decode golden](live-unknown-element.decode.json).
+- [`live-unknown-tag-signature.mka`](live-unknown-tag-signature.mka): Matroska; origin not recorded.
+  - A live recording with an element the schema does not list whose bytes begin like an ID3v1 tag ("TAG", ID 0x5441) in the middle of its first Cluster, a second Cluster after it, and a header-less APEv2 tag whose size is 300 bytes too large, so that it reaches back into the first Cluster: the Cluster after the unknown element vouches for the recording before it, so both Clusters are read and the damaged tag is not accepted.
+  - Alongside: [manifest](live-unknown-tag-signature.expected.json), [report](live-unknown-tag-signature.report.json), [decode golden](live-unknown-tag-signature.decode.json).
+- [`misplaced-elements.mka`](misplaced-elements.mka): Matroska; origin not recorded.
+  - Elements the schema places elsewhere: a SimpleBlock directly in the Segment, a Cluster in Info and an Info at the root of the document; and a Tags element of unknown size, where the schema allows none.
+  - Alongside: [manifest](misplaced-elements.expected.json), [report](misplaced-elements.report.json), [decode golden](misplaced-elements.decode.json).
+- [`misplaced-values.mka`](misplaced-values.mka): Matroska; origin not recorded.
+  - A TimestampScale of 5,000,000 inside Tracks and a WritingApp of "LAME 3.100" inside a Tag, both where the schema does not place them, in a file whose Info states 1,000,000 and the mkvmerge apps: the misplaced values are shown and reported but not used, so the PCM track's four blocks, 40 ms apart, last 0.16 s at the Info's scale and its writer is mkvmerge.
+  - Alongside: [manifest](misplaced-values.expected.json), [report](misplaced-values.report.json).
+- [`missing-top-level.mka`](missing-top-level.mka): Matroska; origin not recorded.
+  - A Segment with Clusters but no Info or Tracks, and one with no Cluster.
+  - Alongside: [manifest](missing-top-level.expected.json), [report](missing-top-level.report.json).
+- [`mpeg-audio-frames.mka`](mpeg-audio-frames.mka): Matroska; origin not recorded.
+  - Eight frames of MPEG-1 Layer III in an A_MPEG/L3 track with no encoding: the control of mpeg-audio-header-stripped.
+  - Alongside: [manifest](mpeg-audio-frames.expected.json), [report](mpeg-audio-frames.report.json).
+- [`mpeg-audio-header-stripped.mka`](mpeg-audio-header-stripped.mka): Matroska; origin not recorded.
+  - The frames of mpeg-audio-frames with their first two bytes (the sync word and version of every header) stripped by header stripping: the bytes are put back in front of each frame, whose nodes lie in the ContentCompSettings element for them and in the block for the rest, and the audio decodes as the unstripped track's does.
+  - Alongside: [manifest](mpeg-audio-header-stripped.expected.json), [report](mpeg-audio-header-stripped.report.json).
+- [`mpeg-audio-header-stripped-cut.mka`](mpeg-audio-header-stripped-cut.mka): Matroska; origin not recorded.
+  - mpeg-audio-header-stripped with its last frame cut to a third: the finding of a frame cut short quotes the file offset of the frame's first byte, which is a stripped byte, so in the ContentCompSettings.
+  - Alongside: [manifest](mpeg-audio-header-stripped-cut.expected.json), [report](mpeg-audio-header-stripped-cut.report.json).
+- [`opus-minimal.mka`](opus-minimal.mka): Matroska; origin not recorded.
+  - One Opus track in a Matroska file: the EBML Header, a Segment with Info, Tracks and one Cluster of five SimpleBlocks.
+  - Alongside: [manifest](opus-minimal.expected.json), [report](opus-minimal.report.json), [decode golden](opus-minimal.decode.json).
+- [`opus-stereo-clusters.mka`](opus-stereo-clusters.mka): Matroska; origin not recorded.
+  - A stereo Opus track in three Clusters whose block timestamps are relative to each Cluster's Timestamp.
+  - Alongside: [manifest](opus-stereo-clusters.expected.json), [report](opus-stereo-clusters.report.json), [decode golden](opus-stereo-clusters.decode.json).
+- [`pcm-default-rate.mka`](pcm-default-rate.mka): Matroska; origin not recorded.
+  - A PCM track whose Audio element states neither a SamplingFrequency nor Channels: they default to 8000 Hz and one channel (RFC 9559 sections 5.1.4.1.29.1 and 5.1.4.1.29.3), and the samples are 8 bits.
+  - Alongside: [manifest](pcm-default-rate.expected.json), [report](pcm-default-rate.report.json), [decode golden](pcm-default-rate.decode.json).
+- [`pcm-layouts-unsupported.mka`](pcm-layouts-unsupported.mka): Matroska; origin not recorded.
+  - Three PCM tracks whose Audio element gives no sample layout the analysis reads: floating-point samples of 24 bits, integers of 12 bits and a track without a BitDepth. Each is a finding, and the tracks are reported from their TrackEntries.
+  - Alongside: [manifest](pcm-layouts-unsupported.expected.json), [report](pcm-layouts-unsupported.report.json).
+- [`pcm-three-layouts.mka`](pcm-three-layouts.mka): Matroska; origin not recorded.
+  - Three PCM tracks that each lay out their samples as the codec ID and the BitDepth say: big-endian 24-bit integers of two channels, 32-bit floating point of one channel and 8-bit samples (unsigned, as in WAV) of one channel; each track's blocks are whole sample frames.
+  - Alongside: [manifest](pcm-three-layouts.expected.json), [report](pcm-three-layouts.report.json).
+- [`private-stripped.mka`](private-stripped.mka): Matroska; origin not recorded.
+  - A track whose CodecPrivate is header-stripped (scope 2): the first eight bytes of the OpusHead are put back before it is routed.
+  - Alongside: [manifest](private-stripped.expected.json), [report](private-stripped.report.json), [decode golden](private-stripped.decode.json).
+- [`registry-elements.mka`](registry-elements.mka): Matroska; origin not recorded.
+  - Elements the Matroska element registry lists and RFC 9559 does not, which muxers write: an edition's hidden flag and display strings, a chapter's enabled flag, skip type and tracks, a tag's BlockAddIDValue and a track's Audio emphasis.
+  - Alongside: [manifest](registry-elements.expected.json), [report](registry-elements.report.json), [decode golden](registry-elements.decode.json).
+- [`same-order-aes-modes.mka`](same-order-aes-modes.mka): Matroska; origin not recorded.
+  - Two AES encryptions that differ only in the cipher mode (CTR and CBC) share ContentEncodingOrder 0: the scheme names no algorithm, as it could be either.
+  - Alongside: [manifest](same-order-aes-modes.expected.json), [report](same-order-aes-modes.report.json), [decode golden](same-order-aes-modes.decode.json).
+- [`same-order-encryption-and-stripping.mka`](same-order-encryption-and-stripping.mka): Matroska; origin not recorded.
+  - Header stripping and AES-CTR with scope 4 share ContentEncodingOrder 0 (which RFC 9559 forbids): the encodings cannot be ordered, so none is trusted, nothing is read, and the track is encrypted by an unknown algorithm since one of them is an encryption.
+  - Alongside: [manifest](same-order-encryption-and-stripping.expected.json), [report](same-order-encryption-and-stripping.report.json), [decode golden](same-order-encryption-and-stripping.decode.json).
+- [`same-order-over-encryption.mka`](same-order-over-encryption.mka): Matroska; origin not recorded.
+  - Two compressions share ContentEncodingOrder 1, one with scope 4, over AES-CTR at order 0: whatever the tie hides, the track is encrypted by an unknown algorithm.
+  - Alongside: [manifest](same-order-over-encryption.expected.json), [report](same-order-over-encryption.report.json), [decode golden](same-order-over-encryption.decode.json).
+- [`same-order-stray-encryption.mka`](same-order-stray-encryption.mka): Matroska; origin not recorded.
+  - Two header strippings share ContentEncodingOrder 0, one with a ContentEncryption element, which a reader ignores under type 0 (section 5.1.4.1.31.8): the encodings cannot be ordered and nothing is read, but with no encoding of type 1 nothing is protected.
+  - Alongside: [manifest](same-order-stray-encryption.expected.json), [report](same-order-stray-encryption.report.json), [decode golden](same-order-stray-encryption.decode.json).
+- [`same-order-two-compressions.mka`](same-order-two-compressions.mka): Matroska; origin not recorded.
+  - Header stripping and zlib share ContentEncodingOrder 0: nothing is read, and with no encryption among them nothing is protected.
+  - Alongside: [manifest](same-order-two-compressions.expected.json), [report](same-order-two-compressions.report.json), [decode golden](same-order-two-compressions.decode.json).
+- [`sampling-frequency-invalid.mka`](sampling-frequency-invalid.mka): Matroska; origin not recorded.
+  - Four PCM tracks whose SamplingFrequency or OutputSamplingFrequency is not above 0 (RFC 9559 sections 5.1.4.1.29.1 and 5.1.4.1.29.2): NaN, -48000 and infinity for the first three, and a NaN output sampling frequency beside a valid sampling frequency for the fourth. Each is a finding. The streams of the first three have no sampling rate, and the fourth uses its sampling frequency.
+  - Alongside: [manifest](sampling-frequency-invalid.expected.json), [report](sampling-frequency-invalid.report.json).
+- [`seek-and-cues.mka`](seek-and-cues.mka): Matroska; origin not recorded.
+  - A SeekHead and Cues whose positions are right: every Seek entry points at the element it names and every cue at a Cluster.
+  - Alongside: [manifest](seek-and-cues.expected.json), [report](seek-and-cues.report.json), [decode golden](seek-and-cues.decode.json).
+- [`seek-and-cues-wrong.mka`](seek-and-cues-wrong.mka): Matroska; origin not recorded.
+  - A SeekHead and Cues whose positions are wrong: a Seek entry that points at the wrong element and one outside the Segment, and a cue that points where no Cluster starts.
+  - Alongside: [manifest](seek-and-cues-wrong.expected.json), [report](seek-and-cues-wrong.report.json), [decode golden](seek-and-cues-wrong.decode.json).
+- [`segment-crc-truncated.mka`](segment-crc-truncated.mka): Matroska; origin not recorded.
+  - A Segment with a CRC-32 whose size runs past the end of the file: the file is cut short, so the CRC covers data the file lacks and no verdict is given.
+  - Alongside: [manifest](segment-crc-truncated.expected.json), [report](segment-crc-truncated.report.json), [decode golden](segment-crc-truncated.decode.json).
+- [`segment-info.mka`](segment-info.mka): Matroska; origin not recorded.
+  - An Info element with a title, a date, a Segment UID and a duration, and a Segment UID of the wrong length.
+  - Alongside: [manifest](segment-info.expected.json), [report](segment-info.report.json), [decode golden](segment-info.decode.json).
+- [`short-blocks.mka`](short-blocks.mka): Matroska; origin not recorded.
+  - Blocks too short for their header: a SimpleBlock of two bytes, an empty Block and a track number that is no variable-size integer.
+  - Alongside: [manifest](short-blocks.expected.json), [report](short-blocks.report.json), [decode golden](short-blocks.decode.json).
+- [`size-length.mka`](size-length.mka): Matroska; origin not recorded.
+  - An EBML Header that limits sizes to two octets (EBMLMaxSizeLength 2) in a file whose elements state sizes in four.
+  - Alongside: [manifest](size-length.expected.json), [report](size-length.report.json), [decode golden](size-length.decode.json).
+- [`size-past-parent.mka`](size-past-parent.mka): Matroska; origin not recorded.
+  - Elements whose sizes run past their parents (RFC 8794 section 7.7): a TimestampScale inside Info and a SimpleBlock in a Cluster.
+  - Alongside: [manifest](size-past-parent.expected.json), [report](size-past-parent.report.json), [decode golden](size-past-parent.decode.json).
+- [`string-null.mka`](string-null.mka): Matroska; origin not recorded.
+  - Strings with a null octet and data after it (RFC 8794 section 13): a CodecID of "A_OPUS\0\0xy", a DocType of "matroska\0xy" and a Title of "ab\0cd" end at the first null octet, so the track is routed as Opus, the file is Matroska and none is invalid text.
+  - Alongside: [manifest](string-null.expected.json), [report](string-null.report.json), [decode golden](string-null.decode.json).
+- [`tags-chapters-attachments.mka`](tags-chapters-attachments.mka): Matroska; origin not recorded.
+  - Tags with a SimpleTag, nested Chapters, and an attached file, all of which the analyzer lists without reading the attached data.
+  - Alongside: [manifest](tags-chapters-attachments.expected.json), [report](tags-chapters-attachments.report.json), [decode golden](tags-chapters-attachments.decode.json).
+- [`text-and-values.mka`](text-and-values.mka): Matroska; origin not recorded.
+  - Values the types do not allow: a UTF-8 title with an invalid sequence, a String with a control character, an unsigned integer of nine bytes and a float of three.
+  - Alongside: [manifest](text-and-values.expected.json), [report](text-and-values.report.json), [decode golden](text-and-values.decode.json).
+- [`timestamp-scale-zero.mka`](timestamp-scale-zero.mka): Matroska; origin not recorded.
+  - A TimestampScale of 0, which RFC 9559 forbids (section 5.1.2.9).
+  - Alongside: [manifest](timestamp-scale-zero.expected.json), [report](timestamp-scale-zero.report.json), [decode golden](timestamp-scale-zero.decode.json).
+- [`timestamps-backwards.mka`](timestamps-backwards.mka): Matroska; origin not recorded.
+  - An audio track whose block timestamps go back in time.
+  - Alongside: [manifest](timestamps-backwards.expected.json), [report](timestamps-backwards.report.json), [decode golden](timestamps-backwards.decode.json).
+- [`track-fields.mka`](track-fields.mka): Matroska; origin not recorded.
+  - TrackEntries that lack what RFC 9559 requires: no TrackNumber, a TrackNumber of 0, no CodecID, no TrackUID and no TrackType, an audio track with no Audio element, a repeated TrackNumber, and an audio track of 0 channels.
+  - Alongside: [manifest](track-fields.expected.json), [report](track-fields.report.json).
+- [`track-timestamp-scale.mka`](track-timestamp-scale.mka): Matroska; origin not recorded.
+  - A PCM track with a TrackTimestampScale of 2.0 and three Clusters at 0, 1000 and 2000 ticks, each with blocks at 0 and 10 Track Ticks: a block's time is (Cluster Timestamp + block timestamp times TrackTimestampScale) times TimestampScale (RFC 9559 section 11.2), so the Cluster's Timestamp is not scaled.
+  - Alongside: [manifest](track-timestamp-scale.expected.json), [report](track-timestamp-scale.report.json).
+- [`tracks-after-clusters.mka`](tracks-after-clusters.mka): Matroska; origin not recorded.
+  - A PCM track with a TrackTimestampScale of 2.0 whose Tracks element comes after the Cluster, which a SeekHead before the Cluster references (RFC 9559 section 6.1 allows it): the blocks' times are worked out with the scale once the Tracks are read, so the blocks at 0 and 1000 Track Ticks are 2 s apart.
+  - Alongside: [manifest](tracks-after-clusters.expected.json), [report](tracks-after-clusters.report.json).
+- [`trailing-data.mka`](trailing-data.mka): Matroska; origin not recorded.
+  - Bytes after the Segment that are no element.
+  - Alongside: [manifest](trailing-data.expected.json), [report](trailing-data.report.json), [decode golden](trailing-data.decode.json).
+- [`truehd-cut.mka`](truehd-cut.mka): Matroska; origin not recorded.
+  - A file that ends inside the last frame of an A_TRUEHD track (forty access units of external-ffmpeg-truehd, one per millisecond as ffmpeg stamps them): the frame the file ends in is handed to the TrueHD parser flagged as cut and counted as lost samples.
+  - Alongside: [manifest](truehd-cut.expected.json), [report](truehd-cut.report.json).
+- [`truncated-cluster.mka`](truncated-cluster.mka): Matroska; origin not recorded.
+  - A file that ends in the middle of its last Cluster's SimpleBlock.
+  - Alongside: [manifest](truncated-cluster.expected.json), [report](truncated-cluster.report.json), [decode golden](truncated-cluster.decode.json).
+- [`truncated-ebml.mka`](truncated-ebml.mka): Matroska; origin not recorded.
+  - A file that ends inside the EBML Header.
+  - Alongside: [manifest](truncated-ebml.expected.json), [report](truncated-ebml.report.json).
+- [`truncated-header.mka`](truncated-header.mka): Matroska; origin not recorded.
+  - A file that ends inside an element header, in the middle of a Cluster.
+  - Alongside: [manifest](truncated-header.expected.json), [report](truncated-header.report.json), [decode golden](truncated-header.decode.json).
+- [`truncated-seek-cues.mka`](truncated-seek-cues.mka): Matroska; origin not recorded.
+  - A file cut at the end, right after the last Cluster, whose SeekHead names the Cues past the cut: the position lies inside the Segment's declared size, so the truncation is the finding and the Seek entry is not.
+  - Alongside: [manifest](truncated-seek-cues.expected.json), [report](truncated-seek-cues.report.json), [decode golden](truncated-seek-cues.decode.json).
+- [`two-audio-tracks.mka`](two-audio-tracks.mka): Matroska; origin not recorded.
+  - Two audio tracks in one Segment, a stereo Opus track and a mono one, in the same Clusters.
+  - Alongside: [manifest](two-audio-tracks.expected.json), [report](two-audio-tracks.report.json), [decode golden](two-audio-tracks.decode.json).
+- [`two-segments.mka`](two-segments.mka): Matroska; origin not recorded.
+  - Two Segments one after the other (RFC 9559 section 23.2), each with its own track and Cluster.
+  - Alongside: [manifest](two-segments.expected.json), [report](two-segments.report.json), [decode golden](two-segments.decode.json).
+- [`unknown-size-clusters.mka`](unknown-size-clusters.mka): Matroska; origin not recorded.
+  - A Segment of known size whose Clusters have the unknown size and end at the next Top-Level Element: a Cluster, Cues and Tags.
+  - Alongside: [manifest](unknown-size-clusters.expected.json), [report](unknown-size-clusters.report.json), [decode golden](unknown-size-clusters.decode.json).
+- [`unknown-size-live.mka`](unknown-size-live.mka): Matroska; origin not recorded.
+  - A stream written live: the Segment and every Cluster have the unknown size (RFC 8794 section 6.2), each Cluster ending where the next starts and the last at the end of the file.
+  - Alongside: [manifest](unknown-size-live.expected.json), [report](unknown-size-live.report.json), [decode golden](unknown-size-live.decode.json).
+- [`unknown-size-then-segment.mka`](unknown-size-then-segment.mka): Matroska; origin not recorded.
+  - A Segment of unknown size whose last Cluster has the unknown size, followed by a second Segment: each ends where the next Segment starts (RFC 8794 section 6.2).
+  - Alongside: [manifest](unknown-size-then-segment.expected.json), [report](unknown-size-then-segment.report.json), [decode golden](unknown-size-then-segment.decode.json).
+- [`unknown-track.mka`](unknown-track.mka): Matroska; origin not recorded.
+  - Blocks that name a track no TrackEntry describes.
+  - Alongside: [manifest](unknown-track.expected.json), [report](unknown-track.report.json), [decode golden](unknown-track.decode.json).
+- [`video-and-audio.mkv`](video-and-audio.mkv): Matroska; origin not recorded.
+  - A VP8 video track and an Opus track interleaved in the Clusters: the video is read at container level only.
+  - Alongside: [manifest](video-and-audio.expected.json), [report](video-and-audio.report.json), [decode golden](video-and-audio.decode.json).
+- [`vorbis-discard-padding.mka`](vorbis-discard-padding.mka): Matroska; origin not recorded.
+  - An A_VORBIS track of the first 30 packets of external-ffmpeg-vorbis whose last block is a BlockGroup with a DiscardPadding of 2,267,574 ns, 100 samples at 44.1 kHz (RFC 9559 section 5.1.3.5.7): the end trimming the Vorbis decoder is told before the last packet.
+  - Alongside: [manifest](vorbis-discard-padding.expected.json), [report](vorbis-discard-padding.report.json), [decode golden](vorbis-discard-padding.decode.json).
+- [`vorbis-discard-padding-laced.mka`](vorbis-discard-padding-laced.mka): Matroska; origin not recorded.
+  - The same packets with the last three in one Xiph-laced BlockGroup whose DiscardPadding is 4,535,147 ns, 200 samples: more than the last packet returns (128) but not more than the three hold, so the padding is per block (RFC 9559 section 5.1.3.5.7) and takes samples from more than one packet.
+  - Alongside: [manifest](vorbis-discard-padding-laced.expected.json), [report](vorbis-discard-padding-laced.report.json), [decode golden](vorbis-discard-padding-laced.decode.json).
+- [`vorbis-discard-padding-large.mka`](vorbis-discard-padding-large.mka): Matroska; origin not recorded.
+  - The same packets with a DiscardPadding of 60 ms (2,646 samples), more than the last frame returns (128 samples): the end trimming is capped at what the frames of the block hold.
+  - Alongside: [manifest](vorbis-discard-padding-large.expected.json), [report](vorbis-discard-padding-large.report.json), [decode golden](vorbis-discard-padding-large.decode.json).
+- [`vorbis-private-zlib.mka`](vorbis-private-zlib.mka): Matroska; origin not recorded.
+  - An A_VORBIS track whose CodecPrivate (the three headers of external-ffmpeg-vorbis) is zlib-compressed (scope 2), with the frames in the clear: the inflated headers are handed to the Vorbis parser as they are, including the framing bit of the comment header.
+  - Alongside: [manifest](vorbis-private-zlib.expected.json), [report](vorbis-private-zlib.report.json), [decode golden](vorbis-private-zlib.decode.json).
+- [`vorbis-private-zlib-framing.mka`](vorbis-private-zlib-framing.mka): Matroska; origin not recorded.
+  - The zlib-compressed Vorbis CodecPrivate of vorbis-private-zlib with the framing bit of the identification header cleared: the finding points at the identification header's Framing Bit, not at the comment header's, although every field of the inflated bytes covers the same range of the file.
+  - Alongside: [manifest](vorbis-private-zlib-framing.expected.json), [report](vorbis-private-zlib-framing.report.json), [decode golden](vorbis-private-zlib-framing.decode.json).
+- [`wavpack-cut.mka`](wavpack-cut.mka): Matroska; origin not recorded.
+  - A file that ends inside the last block of an A_WAVPACK4 track (the two blocks of external-ffmpeg-wavpack with its two-byte CodecPrivate): the frame the file ends in is handed to the WavPack parser flagged as cut and counted as lost samples.
+  - Alongside: [manifest](wavpack-cut.expected.json), [report](wavpack-cut.report.json).
+- [`webm.webm`](webm.webm): WebM; origin not recorded.
+  - A WebM file: the DocType webm, a VP9 video track and an Opus track.
+  - Alongside: [manifest](webm.expected.json), [report](webm.report.json), [decode golden](webm.decode.json).
+- [`webm-aac.webm`](webm-aac.webm): WebM; origin not recorded.
+  - A WebM file with an AAC track and a Matroska-only element, which the WebM Container Guidelines do not allow (the codec is AAC).
+  - Alongside: [manifest](webm-aac.expected.json), [report](webm-aac.report.json).
+- [`webm-not-allowed.webm`](webm-not-allowed.webm): WebM; origin not recorded.
+  - A WebM file with a PCM track and a TimestampScale of 500,000 ns, which the WebM Container Guidelines do not allow.
+  - Alongside: [manifest](webm-not-allowed.expected.json), [report](webm-not-allowed.report.json).
+- [`writer-apps-differ.mka`](writer-apps-differ.mka): Matroska; origin not recorded.
+  - A MuxingApp and a WritingApp that name different software, in a Segment with two Opus tracks: one finding for the Segment, not one for each track, and the WritingApp, the application that wrote the file, names the writer.
+  - Alongside: [manifest](writer-apps-differ.expected.json), [report](writer-apps-differ.report.json), [decode golden](writer-apps-differ.decode.json).
+- [`writer-lavc-id.mka`](writer-lavc-id.mka): Matroska; origin not recorded.
+  - A WritingApp that holds a libavcodec encoder ID ("Lavc60.31.102 aac") on an AAC track: it is a claim of the encoder role, which reaches the AAC parser (that names ffmpeg's native encoder only from the stream's own evidence); the MuxingApp's "Lavf" is the writer.
+  - Alongside: [manifest](writer-lavc-id.expected.json), [report](writer-lavc-id.report.json), [decode golden](writer-lavc-id.decode.json).
+- [`writer-lavf.mka`](writer-lavf.mka): Matroska; origin not recorded.
+  - A Segment written by ffmpeg: both apps hold the muxer's version "Lavf60.16.100", which names FFmpeg as the writer, with two pieces of evidence.
+  - Alongside: [manifest](writer-lavf.expected.json), [report](writer-lavf.report.json), [decode golden](writer-lavf.decode.json).
+- [`writer-lavf-under-application.mka`](writer-lavf-under-application.mka): Matroska; origin not recorded.
+  - A Segment whose MuxingApp is ffmpeg's muxer version ("Lavf60.16.100") and whose WritingApp names another application, as libavformat writes the encoding_tool metadata (the external-ffmpeg-* Matroska fixtures): the muxer is the library under the application, as libebml and libmatroska are under mkvmerge, so the two do not conflict.
+  - Alongside: [manifest](writer-lavf-under-application.expected.json), [report](writer-lavf-under-application.report.json), [decode golden](writer-lavf-under-application.decode.json).
+- [`writer-mkvmerge.mka`](writer-mkvmerge.mka): Matroska; origin not recorded.
+  - A Segment written by mkvmerge: the MuxingApp names the libraries ("libebml v1.4.5 + libmatroska v1.7.1") and the WritingApp the program, which the Writer node names; the library says no more than the program that uses it, so the two do not conflict.
+  - Alongside: [manifest](writer-mkvmerge.expected.json), [report](writer-mkvmerge.report.json), [decode golden](writer-mkvmerge.decode.json).
+- [`writer-pcm-ffmpeg.mka`](writer-pcm-ffmpeg.mka): Matroska; origin not recorded.
+  - A PCM track written by ffmpeg: the container names FFmpeg as the writer of the stream.
+  - Alongside: [manifest](writer-pcm-ffmpeg.expected.json), [report](writer-pcm-ffmpeg.report.json).
+- [`writer-pcm-lame.mka`](writer-pcm-lame.mka): Matroska; origin not recorded.
+  - A PCM track in a Segment whose MuxingApp names one program and whose WritingApp LAME: the WritingApp names the writer and the container reports one finding for the two apps; the PCM parser weighs no list of what a program writes, so it says nothing of LAME writing MPEG audio.
+  - Alongside: [manifest](writer-pcm-lame.expected.json), [report](writer-pcm-lame.report.json).
+- [`writer-tag-and-apps.mka`](writer-tag-and-apps.mka): Matroska; origin not recorded.
+  - A PCM track and an AAC track in a Segment whose apps name "foo 1.0", and an APEv2 tag whose Encoder item names "bar 2.0": the tag's claim is weighed first for both tracks, so both name "bar 2.0", and the conflict is reported by the PCM parser and by the AAC parser.
+  - Alongside: [manifest](writer-tag-and-apps.expected.json), [report](writer-tag-and-apps.report.json), [decode golden](writer-tag-and-apps.decode.json).
+- [`writer-tag-conflicts-two-pcm.mka`](writer-tag-conflicts-two-pcm.mka): Matroska; origin not recorded.
+  - Two PCM tracks in a Segment whose apps name "foo 1.0" and an APEv2 Encoder item "bar 2.0": the PCM parser reports the conflict with the tag for each track, as the parsers of other codecs do.
+  - Alongside: [manifest](writer-tag-conflicts-two-pcm.expected.json), [report](writer-tag-conflicts-two-pcm.report.json).
+- [`writer-tag-without-info.mka`](writer-tag-without-info.mka): Matroska; origin not recorded.
+  - A Segment with no Info element, so no apps, and an APEv2 Encoder item "bar 2.0": the tag still names the writer of the PCM track.
+  - Alongside: [manifest](writer-tag-without-info.expected.json), [report](writer-tag-without-info.report.json).
+- [`writer-two-segments.mka`](writer-two-segments.mka): Matroska; origin not recorded.
+  - Two Segments, one written by ffmpeg and one by mkvmerge: each Segment's apps are the writer claims of its own tracks only.
+  - Alongside: [manifest](writer-two-segments.expected.json), [report](writer-two-segments.report.json), [decode golden](writer-two-segments.decode.json).
+- [`writer-unparsed-lame.mka`](writer-unparsed-lame.mka): Matroska; origin not recorded.
+  - A RealAudio track, which no codec parser reads, in a Segment whose MuxingApp names one program and whose WritingApp LAME, which writes MPEG audio: the WritingApp names the writer, the container reports one finding for the two apps and one for LAME writing MPEG audio, not RealAudio, and the track is not analyzed.
+  - Alongside: [manifest](writer-unparsed-lame.expected.json), [report](writer-unparsed-lame.report.json).
+- [`zlib-compressed.mka`](zlib-compressed.mka): Matroska; origin not recorded.
+  - A track whose frames are compressed with zlib (ContentCompAlgo 0).
+  - Alongside: [manifest](zlib-compressed.expected.json), [report](zlib-compressed.report.json), [decode golden](zlib-compressed.decode.json).
+- [`zlib-frames-damaged.mka`](zlib-frames-damaged.mka): Matroska; origin not recorded.
+  - A track whose frames are zlib-compressed (scope 1) but of which the second block holds bytes that are no zlib data: the frames up to it are analyzed and the rest are not.
+  - Alongside: [manifest](zlib-frames-damaged.expected.json), [report](zlib-frames-damaged.report.json), [decode golden](zlib-frames-damaged.decode.json).
+- [`zlib-private-damaged.mka`](zlib-private-damaged.mka): Matroska; origin not recorded.
+  - A track whose CodecPrivate is zlib-compressed (scope 2) but holds bytes that are no zlib data: the track is reported with a finding, not analyzed.
+  - Alongside: [manifest](zlib-private-damaged.expected.json), [report](zlib-private-damaged.report.json), [decode golden](zlib-private-damaged.decode.json).
+
+## Other files
+
+JSON files that belong to no fixture of this folder:
+
+- [`golden-changes.json`](golden-changes.json)

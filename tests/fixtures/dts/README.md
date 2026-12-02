@@ -1,0 +1,679 @@
+# Fixtures in `dts`
+
+Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. A new fixture needs a `description` in its manifest, and this file is regenerated (`python3 scripts/fixtures/make_fixture_readmes.py`).
+
+DTS and DTS-HD files.
+
+Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_dts_fixtures.py`, `dts_lossless_fixtures.py`, `make_external_dts_fixtures.py`.
+
+- Fixtures: 218.
+- With a manifest: 218, of which without a description: 0.
+- Without a manifest: 0.
+
+Back to the [index of the folders](../README.md).
+
+## Written by an encoder (7)
+
+- [`external-ffmpeg-5.0-16k-384k.dts`](external-ffmpeg-5.0-16k-384k.dts): DTS; encoder: ffmpeg version 6.1.1-3ubuntu5.
+  - Encoded by ffmpeg's dca encoder from 5 channels at 16000 Hz and 384kbit/s.
+  - Alongside: [manifest](external-ffmpeg-5.0-16k-384k.expected.json), [report](external-ffmpeg-5.0-16k-384k.report.json), [decode golden](external-ffmpeg-5.0-16k-384k.decode.json).
+- [`external-ffmpeg-5.1-11k-384k.dts`](external-ffmpeg-5.1-11k-384k.dts): DTS; encoder: ffmpeg version 6.1.1-3ubuntu5.
+  - Encoded by ffmpeg's dca encoder from 6 channels at 11025 Hz and 384kbit/s.
+  - Alongside: [manifest](external-ffmpeg-5.1-11k-384k.expected.json), [report](external-ffmpeg-5.1-11k-384k.report.json), [decode golden](external-ffmpeg-5.1-11k-384k.decode.json).
+- [`external-ffmpeg-5.1-48k-768k.dts`](external-ffmpeg-5.1-48k-768k.dts): DTS; encoder: ffmpeg version 6.1.1-3ubuntu5.
+  - Encoded by ffmpeg's dca encoder from 6 channels at 48000 Hz and 768kbit/s.
+  - Alongside: [manifest](external-ffmpeg-5.1-48k-768k.expected.json), [report](external-ffmpeg-5.1-48k-768k.report.json), [decode golden](external-ffmpeg-5.1-48k-768k.decode.json).
+- [`external-ffmpeg-mono-8k-64k.dts`](external-ffmpeg-mono-8k-64k.dts): DTS; encoder: ffmpeg version 6.1.1-3ubuntu5.
+  - Encoded by ffmpeg's dca encoder from 1 channel at 8000 Hz and 64kbit/s.
+  - Alongside: [manifest](external-ffmpeg-mono-8k-64k.expected.json), [report](external-ffmpeg-mono-8k-64k.report.json), [decode golden](external-ffmpeg-mono-8k-64k.decode.json).
+- [`external-ffmpeg-mp4-stereo-22k-192k.mp4`](external-ffmpeg-mp4-stereo-22k-192k.mp4): MP4; encoder: ffmpeg version 6.1.1-3ubuntu5.
+  - Encoded by ffmpeg's dca encoder from 2 channels at 22050 Hz and 192kbit/s.
+  - Alongside: [manifest](external-ffmpeg-mp4-stereo-22k-192k.expected.json), [report](external-ffmpeg-mp4-stereo-22k-192k.report.json).
+- [`external-ffmpeg-stereo-22k-192k.dts`](external-ffmpeg-stereo-22k-192k.dts): DTS; encoder: ffmpeg version 6.1.1-3ubuntu5.
+  - Encoded by ffmpeg's dca encoder from 2 channels at 22050 Hz and 192kbit/s.
+  - Alongside: [manifest](external-ffmpeg-stereo-22k-192k.expected.json), [report](external-ffmpeg-stereo-22k-192k.report.json), [decode golden](external-ffmpeg-stereo-22k-192k.decode.json).
+- [`external-ffmpeg-stereo-44k-256k.dts`](external-ffmpeg-stereo-44k-256k.dts): DTS; encoder: ffmpeg version 6.1.1-3ubuntu5.
+  - Encoded by ffmpeg's dca encoder from 2 channels at 44100 Hz and 256kbit/s.
+  - Alongside: [manifest](external-ffmpeg-stereo-44k-256k.expected.json), [report](external-ffmpeg-stereo-44k-256k.report.json), [decode golden](external-ffmpeg-stereo-44k-256k.decode.json).
+
+## Origin not recorded (211)
+
+- [`14be-extension-missing.dts`](14be-extension-missing.dts): DTS; origin not recorded.
+  - Four stereo core frames whose header says an XCh extension follows, with no sync word where its size would put it, written in 14-bit words, big endian.
+  - Alongside: [manifest](14be-extension-missing.expected.json), [report](14be-extension-missing.report.json).
+- [`14be-x96.dts`](14be-x96.dts): DTS; origin not recorded.
+  - Four 3/2 core frames with an X96 extension, which doubles the sampling frequency to 96 kHz, written in 14-bit words, big endian.
+  - Alongside: [manifest](14be-x96.expected.json), [report](14be-x96.report.json).
+- [`14be-xch.dts`](14be-xch.dts): DTS; origin not recorded.
+  - Four 3/2 core frames with an XCh extension for a back center channel (DTS-ES 6.1), written in 14-bit words, big endian.
+  - Alongside: [manifest](14be-xch.expected.json), [report](14be-xch.report.json).
+- [`14be-xxch.dts`](14be-xxch.dts): DTS; origin not recorded.
+  - Four 3/2 core frames with an XXCH extension that adds a pair of rear channels (DTS-ES 7.1, XXCH), written in 14-bit words, big endian.
+  - Alongside: [manifest](14be-xxch.expected.json), [report](14be-xxch.report.json).
+- [`14be-xxch-header-overrun.dts`](14be-xxch-header-overrun.dts): DTS; origin not recorded.
+  - Two 3/2 core frames with an XXCH extension of 12 bytes, whose header CRC-16 holds and whose fields need more bits than it has, written in 14-bit words, big endian.
+  - Alongside: [manifest](14be-xxch-header-overrun.expected.json), [report](14be-xxch-header-overrun.report.json).
+- [`14le-extension-missing.dts`](14le-extension-missing.dts): DTS; origin not recorded.
+  - Four stereo core frames whose header says an XCh extension follows, with no sync word where its size would put it, written in 14-bit words, little endian.
+  - Alongside: [manifest](14le-extension-missing.expected.json), [report](14le-extension-missing.report.json).
+- [`14le-subframes.dts`](14le-subframes.dts): DTS; origin not recorded.
+  - Two stereo core frames with coded subframes in the 14-bit little endian form.
+  - Alongside: [manifest](14le-subframes.expected.json), [report](14le-subframes.report.json), [decode golden](14le-subframes.decode.json).
+- [`14le-x96.dts`](14le-x96.dts): DTS; origin not recorded.
+  - Four 3/2 core frames with an X96 extension, which doubles the sampling frequency to 96 kHz, written in 14-bit words, little endian.
+  - Alongside: [manifest](14le-x96.expected.json), [report](14le-x96.report.json).
+- [`14le-xch.dts`](14le-xch.dts): DTS; origin not recorded.
+  - Four 3/2 core frames with an XCh extension for a back center channel (DTS-ES 6.1), written in 14-bit words, little endian.
+  - Alongside: [manifest](14le-xch.expected.json), [report](14le-xch.report.json).
+- [`14le-xxch.dts`](14le-xxch.dts): DTS; origin not recorded.
+  - Four 3/2 core frames with an XXCH extension that adds a pair of rear channels (DTS-ES 7.1, XXCH), written in 14-bit words, little endian.
+  - Alongside: [manifest](14le-xxch.expected.json), [report](14le-xxch.report.json).
+- [`14le-xxch-header-overrun.dts`](14le-xxch-header-overrun.dts): DTS; origin not recorded.
+  - Two 3/2 core frames with an XXCH extension of 12 bytes, whose header CRC-16 holds and whose fields need more bits than it has, written in 14-bit words, little endian.
+  - Alongside: [manifest](14le-xxch-header-overrun.expected.json), [report](14le-xxch-header-overrun.report.json).
+- [`16le-extension-missing.dts`](16le-extension-missing.dts): DTS; origin not recorded.
+  - Four stereo core frames whose header says an XCh extension follows, with no sync word where its size would put it, written in 16-bit words, little endian.
+  - Alongside: [manifest](16le-extension-missing.expected.json), [report](16le-extension-missing.report.json).
+- [`16le-x96.dts`](16le-x96.dts): DTS; origin not recorded.
+  - Four 3/2 core frames with an X96 extension, which doubles the sampling frequency to 96 kHz, written in 16-bit words, little endian.
+  - Alongside: [manifest](16le-x96.expected.json), [report](16le-x96.report.json).
+- [`16le-xch.dts`](16le-xch.dts): DTS; origin not recorded.
+  - Four 3/2 core frames with an XCh extension for a back center channel (DTS-ES 6.1), written in 16-bit words, little endian.
+  - Alongside: [manifest](16le-xch.expected.json), [report](16le-xch.report.json).
+- [`16le-xxch.dts`](16le-xxch.dts): DTS; origin not recorded.
+  - Four 3/2 core frames with an XXCH extension that adds a pair of rear channels (DTS-ES 7.1, XXCH), written in 16-bit words, little endian.
+  - Alongside: [manifest](16le-xxch.expected.json), [report](16le-xxch.report.json).
+- [`16le-xxch-header-overrun.dts`](16le-xxch-header-overrun.dts): DTS; origin not recorded.
+  - Two 3/2 core frames with an XXCH extension of 12 bytes, whose header CRC-16 holds and whose fields need more bits than it has, written in 16-bit words, little endian.
+  - Alongside: [manifest](16le-xxch-header-overrun.expected.json), [report](16le-xxch-header-overrun.report.json).
+- [`amode-10.dts`](amode-10.dts): DTS; origin not recorded.
+  - Two core frames with AMODE 10, which Table 5-4 lists with 6 channels.
+  - Alongside: [manifest](amode-10.expected.json), [report](amode-10.report.json).
+- [`amode-11.dts`](amode-11.dts): DTS; origin not recorded.
+  - Two core frames with AMODE 11, which Table 5-4 lists with 6 channels.
+  - Alongside: [manifest](amode-11.expected.json), [report](amode-11.report.json).
+- [`amode-12.dts`](amode-12.dts): DTS; origin not recorded.
+  - Two core frames with AMODE 12, which Table 5-4 lists with 6 channels.
+  - Alongside: [manifest](amode-12.expected.json), [report](amode-12.report.json).
+- [`amode-13.dts`](amode-13.dts): DTS; origin not recorded.
+  - Two core frames with AMODE 13, which Table 5-4 lists with 7 channels.
+  - Alongside: [manifest](amode-13.expected.json), [report](amode-13.report.json).
+- [`amode-14.dts`](amode-14.dts): DTS; origin not recorded.
+  - Two core frames with AMODE 14, which Table 5-4 lists with 8 channels.
+  - Alongside: [manifest](amode-14.expected.json), [report](amode-14.report.json).
+- [`amode-15.dts`](amode-15.dts): DTS; origin not recorded.
+  - Two core frames with AMODE 15, which Table 5-4 lists with 8 channels.
+  - Alongside: [manifest](amode-15.expected.json), [report](amode-15.report.json).
+- [`bad-fsize.dts`](bad-fsize.dts): DTS; origin not recorded.
+  - Six stereo core frames, the fourth with FSIZE 60, which no frame can have (a frame has at least 96 bytes).
+  - Alongside: [manifest](bad-fsize.expected.json), [report](bad-fsize.report.json).
+- [`core-14be.dts`](core-14be.dts): DTS; origin not recorded.
+  - Six stereo core frames of 512 samples at 48 kHz in 14-bit words with 14 bits in each 16-bit word, big endian.
+  - Alongside: [manifest](core-14be.expected.json), [report](core-14be.report.json).
+- [`core-14le.dts`](core-14le.dts): DTS; origin not recorded.
+  - Six stereo core frames of 512 samples at 48 kHz in 14-bit words with 14 bits in each 16-bit word, little endian.
+  - Alongside: [manifest](core-14le.expected.json), [report](core-14le.report.json).
+- [`core-16be.dts`](core-16be.dts): DTS; origin not recorded.
+  - Six stereo core frames of 512 samples at 48 kHz in 16-bit words, big endian.
+  - Alongside: [manifest](core-16be.expected.json), [report](core-16be.report.json).
+- [`core-16le.dts`](core-16le.dts): DTS; origin not recorded.
+  - Six stereo core frames of 512 samples at 48 kHz in 16-bit words, little endian.
+  - Alongside: [manifest](core-16le.expected.json), [report](core-16le.report.json).
+- [`core-5-1.dts`](core-5-1.dts): DTS; origin not recorded.
+  - Six 3/2 core frames with an LFE channel, dialogue normalization 7, dynamic range coefficients, a time stamp and the HDCD flag.
+  - Alongside: [manifest](core-5-1.expected.json), [report](core-5-1.report.json).
+- [`core-crc-words.dts`](core-crc-words.dts): DTS; origin not recorded.
+  - Four stereo core frames with CPF set, so the header, audio header and subframe CRC words follow their fields.
+  - Alongside: [manifest](core-crc-words.expected.json), [report](core-crc-words.report.json).
+- [`core-mono-11k.dts`](core-mono-11k.dts): DTS; origin not recorded.
+  - Eight mono core frames of 256 samples at 11.025 kHz.
+  - Alongside: [manifest](core-mono-11k.expected.json), [report](core-mono-11k.report.json).
+- [`core-odd-size-14be.dts`](core-odd-size-14be.dts): DTS; origin not recorded.
+  - Three stereo core frames whose FSIZE + 1 is 1000, which does not end on a whole 14-bit word, in 14-bit words, big endian: each takes 1144 bytes in the file.
+  - Alongside: [manifest](core-odd-size-14be.expected.json), [report](core-odd-size-14be.report.json).
+- [`core-odd-size-14le.dts`](core-odd-size-14le.dts): DTS; origin not recorded.
+  - Three stereo core frames whose FSIZE + 1 is 1000, which does not end on a whole 14-bit word, in 14-bit words, little endian: each takes 1144 bytes in the file.
+  - Alongside: [manifest](core-odd-size-14le.expected.json), [report](core-odd-size-14le.report.json).
+- [`core-odd-size-16be.dts`](core-odd-size-16be.dts): DTS; origin not recorded.
+  - Three stereo core frames whose FSIZE + 1 is 1001, which does not end on a whole 16-bit word, in 16-bit words, big endian: each takes 1001 bytes in the file.
+  - Alongside: [manifest](core-odd-size-16be.expected.json), [report](core-odd-size-16be.report.json).
+- [`core-odd-size-16le.dts`](core-odd-size-16le.dts): DTS; origin not recorded.
+  - Three stereo core frames whose FSIZE + 1 is 1001, which does not end on a whole 16-bit word, in 16-bit words, little endian: each takes 1002 bytes in the file.
+  - Alongside: [manifest](core-odd-size-16le.expected.json), [report](core-odd-size-16le.report.json).
+- [`core-padded.dts`](core-padded.dts): DTS; origin not recorded.
+  - Three stereo core frames of 1,001 bytes, each followed by the three null bytes that align the next sync word to 32 bits.
+  - Alongside: [manifest](core-padded.expected.json), [report](core-padded.report.json).
+- [`cut-frame.dts`](cut-frame.dts): DTS; origin not recorded.
+  - Six stereo core frames, the third cut to its first 300 bytes.
+  - Alongside: [manifest](cut-frame.expected.json), [report](cut-frame.report.json).
+- [`dtshd-all-chunks.dtshd`](dtshd-all-chunks.dtshd): DTS-HD; origin not recorded.
+  - A .dtshd file with every chunk Annex E defines, four units of a core frame and a lossless extension substream in STRMDATA, and BUILDVER and TIMECODE after it.
+  - Alongside: [manifest](dtshd-all-chunks.expected.json), [report](dtshd-all-chunks.report.json).
+- [`dtshd-cbr.dtshd`](dtshd-cbr.dtshd): DTS-HD; origin not recorded.
+  - A .dtshd file with the metadata of a constant bit rate stream: the extension substreams' frame payload, no peak rate.
+  - Alongside: [manifest](dtshd-cbr.expected.json), [report](dtshd-cbr.report.json).
+- [`dtshd-chunk-misaligned.dtshd`](dtshd-chunk-misaligned.dtshd): DTS-HD; origin not recorded.
+  - A .dtshd file whose FILEINFO chunk is not padded, so STRMDATA starts off a 32-bit boundary.
+  - Alongside: [manifest](dtshd-chunk-misaligned.expected.json), [report](dtshd-chunk-misaligned.report.json).
+- [`dtshd-chunk-size-too-small.dtshd`](dtshd-chunk-size-too-small.dtshd): DTS-HD; origin not recorded.
+  - A .dtshd file whose FILEINFO chunk states a size of 0 bytes, less than the 4 that FFmpeg's demuxer accepts.
+  - Alongside: [manifest](dtshd-chunk-size-too-small.expected.json), [report](dtshd-chunk-size-too-small.report.json).
+- [`dtshd-core.dtshd`](dtshd-core.dtshd): DTS-HD; origin not recorded.
+  - A .dtshd file with a header, the audio presentation header and three stereo core frames in STRMDATA.
+  - Alongside: [manifest](dtshd-core.expected.json), [report](dtshd-core.report.json).
+- [`dtshd-id3v1-five-char-title.dtshd`](dtshd-id3v1-five-char-title.dtshd): DTS-HD; origin not recorded.
+  - A .dtshd file with an ID3v1 tag whose title has five characters after its last chunk.
+  - Alongside: [manifest](dtshd-id3v1-five-char-title.expected.json), [report](dtshd-id3v1-five-char-title.report.json).
+- [`dtshd-id3v1-six-char-title.dtshd`](dtshd-id3v1-six-char-title.dtshd): DTS-HD; origin not recorded.
+  - A .dtshd file with an ID3v1 tag whose title has six characters after its last chunk.
+  - Alongside: [manifest](dtshd-id3v1-six-char-title.expected.json), [report](dtshd-id3v1-six-char-title.report.json).
+- [`dtshd-lossless.dtshd`](dtshd-lossless.dtshd): DTS-HD; origin not recorded.
+  - A .dtshd file with the metadata of a variable bit rate 5.1 stream and four units of a core frame and a lossless extension substream.
+  - Alongside: [manifest](dtshd-lossless.expected.json), [report](dtshd-lossless.report.json).
+- [`dtshd-metadata-differs.dtshd`](dtshd-metadata-differs.dtshd): DTS-HD; origin not recorded.
+  - A .dtshd file whose AUPR-HDR gives 96,000 Hz and the channels of a 7.1 mask for a 48 kHz 5.1 stream.
+  - Alongside: [manifest](dtshd-metadata-differs.expected.json), [report](dtshd-metadata-differs.report.json).
+- [`dtshd-metadata-truncated.dtshd`](dtshd-metadata-truncated.dtshd): DTS-HD; origin not recorded.
+  - A .dtshd file that ends inside its CORESSMD chunk, before any audio.
+  - Alongside: [manifest](dtshd-metadata-truncated.expected.json), [report](dtshd-metadata-truncated.report.json).
+- [`dtshd-no-stream-data.dtshd`](dtshd-no-stream-data.dtshd): DTS-HD; origin not recorded.
+  - A .dtshd file with a header and metadata, but no STRMDATA chunk.
+  - Alongside: [manifest](dtshd-no-stream-data.expected.json), [report](dtshd-no-stream-data.report.json).
+- [`dtshd-reserved-values.dtshd`](dtshd-reserved-values.dtshd): DTS-HD; origin not recorded.
+  - A .dtshd file whose header has a reserved reference clock code, a reserved time code frame rate and a reserved flag, and whose presentation has a reserved flag.
+  - Alongside: [manifest](dtshd-reserved-values.expected.json), [report](dtshd-reserved-values.report.json).
+- [`dtshd-stream-size-wrong.dtshd`](dtshd-stream-size-wrong.dtshd): DTS-HD; origin not recorded.
+  - A .dtshd file whose STRMDATA chunk states a size 100 bytes short of the stream, so the end of the last unit is read as a chunk.
+  - Alongside: [manifest](dtshd-stream-size-wrong.expected.json), [report](dtshd-stream-size-wrong.report.json).
+- [`dtshd-stream-truncated.dtshd`](dtshd-stream-truncated.dtshd): DTS-HD; origin not recorded.
+  - A .dtshd file that ends 100 bytes inside the last unit of its STRMDATA chunk.
+  - Alongside: [manifest](dtshd-stream-truncated.expected.json), [report](dtshd-stream-truncated.report.json).
+- [`dtshd-table-size.dtshd`](dtshd-table-size.dtshd): DTS-HD; origin not recorded.
+  - A .dtshd file whose NAVI-TBL states 1,000 entries of 4 bytes and holds one.
+  - Alongside: [manifest](dtshd-table-size.expected.json), [report](dtshd-table-size.report.json).
+- [`dtshd-trailing-data.dtshd`](dtshd-trailing-data.dtshd): DTS-HD; origin not recorded.
+  - A .dtshd file with five bytes after its last chunk.
+  - Alongside: [manifest](dtshd-trailing-data.expected.json), [report](dtshd-trailing-data.report.json).
+- [`dtshd-unknown-chunk.dtshd`](dtshd-unknown-chunk.dtshd): DTS-HD; origin not recorded.
+  - A .dtshd file with a chunk of an ID the standard does not define between the header and STRMDATA.
+  - Alongside: [manifest](dtshd-unknown-chunk.expected.json), [report](dtshd-unknown-chunk.report.json).
+- [`dtshd-x.dtshd`](dtshd-x.dtshd): DTS-HD; origin not recorded.
+  - A .dtshd file whose lossless extension frames have the word that FFmpeg and MediaInfo read as DTS:X after their band data.
+  - Alongside: [manifest](dtshd-x.expected.json), [report](dtshd-x.report.json).
+- [`exss-assets-overrun.dts`](exss-assets-overrun.dts): DTS; origin not recorded.
+  - Two units whose asset has a size of 60 bytes, less than its core and lossless components add up to.
+  - Alongside: [manifest](exss-assets-overrun.expected.json), [report](exss-assets-overrun.report.json).
+- [`exss-auxiliary-asset.dts`](exss-auxiliary-asset.dts): DTS; origin not recorded.
+  - Four units whose extension substream holds an asset with coding mode 3, auxiliary.
+  - Alongside: [manifest](exss-auxiliary-asset.expected.json), [report](exss-auxiliary-asset.report.json).
+- [`exss-bad-component-sync.dts`](exss-bad-component-sync.dts): DTS; origin not recorded.
+  - Four units whose lossless component does not start with its sync word.
+  - Alongside: [manifest](exss-bad-component-sync.expected.json), [report](exss-bad-component-sync.report.json).
+- [`exss-bad-crc.dts`](exss-bad-crc.dts): DTS; origin not recorded.
+  - Four units whose extension substream header CRC is wrong.
+  - Alongside: [manifest](exss-bad-crc.expected.json), [report](exss-bad-crc.report.json).
+- [`exss-component-header-overrun.dts`](exss-component-header-overrun.dts): DTS; origin not recorded.
+  - Two units whose lossless component is its sync word and four bytes, so the data ends inside its header.
+  - Alongside: [manifest](exss-component-header-overrun.expected.json), [report](exss-component-header-overrun.report.json).
+- [`exss-core-header-overrun.dts`](exss-core-header-overrun.dts): DTS; origin not recorded.
+  - Four units whose extension substream holds a core component of 20 bytes, so the core frame ends inside its header.
+  - Alongside: [manifest](exss-core-header-overrun.expected.json), [report](exss-core-header-overrun.report.json).
+- [`exss-descriptor-overrun.dts`](exss-descriptor-overrun.dts): DTS; origin not recorded.
+  - Four units whose asset descriptor gives a size of 4 bytes, less than its fields take.
+  - Alongside: [manifest](exss-descriptor-overrun.expected.json), [report](exss-descriptor-overrun.report.json).
+- [`exss-high-resolution.dts`](exss-high-resolution.dts): DTS; origin not recorded.
+  - Four units of a core frame and an extension substream with XBR, X96 and XXCH components.
+  - Alongside: [manifest](exss-high-resolution.expected.json), [report](exss-high-resolution.report.json).
+- [`exss-lbr.dts`](exss-lbr.dts): DTS; origin not recorded.
+  - Four units of a core frame and an extension substream with a low bit rate (LBR) asset.
+  - Alongside: [manifest](exss-lbr.expected.json), [report](exss-lbr.report.json).
+- [`exss-lbr-and-xll.dts`](exss-lbr-and-xll.dts): DTS; origin not recorded.
+  - Three units of a core frame and an extension substream whose asset has both a low bit rate (LBR) and a lossless (XLL) component.
+  - Alongside: [manifest](exss-lbr-and-xll.expected.json), [report](exss-lbr-and-xll.report.json).
+- [`exss-lossless.dts`](exss-lossless.dts): DTS; origin not recorded.
+  - Four units of a stereo core frame and an extension substream whose asset has a core and a lossless (XLL) component.
+  - Alongside: [manifest](exss-lossless.expected.json), [report](exss-lossless.report.json).
+- [`exss-lossless-96k.dts`](exss-lossless-96k.dts): DTS; origin not recorded.
+  - Three units of a 48 kHz core frame and an extension substream whose lossless asset names 96 kHz as its highest sampling frequency.
+  - Alongside: [manifest](exss-lossless-96k.expected.json), [report](exss-lossless-96k.report.json).
+- [`exss-misaligned.dts`](exss-misaligned.dts): DTS; origin not recorded.
+  - Three units of a core frame of 1,001 bytes followed at once by an extension substream, whose sync word is then not on a 32-bit boundary.
+  - Alongside: [manifest](exss-misaligned.expected.json), [report](exss-misaligned.report.json).
+- [`exss-only.dts`](exss-only.dts): DTS; origin not recorded.
+  - Four extension substreams alone, each with an LBR asset: no core frame.
+  - Alongside: [manifest](exss-only.expected.json), [report](exss-only.report.json).
+- [`exss-only-static-first-only.dts`](exss-only-static-first-only.dts): DTS; origin not recorded.
+  - Four extension substreams alone, each with an LBR asset, of which only the first states the static fields: no core frame.
+  - Alongside: [manifest](exss-only-static-first-only.expected.json), [report](exss-only-static-first-only.report.json).
+- [`exss-overrun.dts`](exss-overrun.dts): DTS; origin not recorded.
+  - Three units and a fourth whose extension substream declares 2,000 bytes but the file ends 150 bytes into it.
+  - Alongside: [manifest](exss-overrun.expected.json), [report](exss-overrun.report.json).
+- [`exss-padded.dts`](exss-padded.dts): DTS; origin not recorded.
+  - Three units of a core frame of 1,001 bytes, three null bytes, a lossless extension substream and the null bytes that align the next sync word.
+  - Alongside: [manifest](exss-padded.expected.json), [report](exss-padded.report.json).
+- [`exss-remapping-without-mask.dts`](exss-remapping-without-mask.dts): DTS; origin not recorded.
+  - Four units whose lossless asset states one speaker remapping set but no speaker activity mask, so the layout masks of the set have no width.
+  - Alongside: [manifest](exss-remapping-without-mask.expected.json), [report](exss-remapping-without-mask.report.json).
+- [`exss-sizes-overrun.dts`](exss-sizes-overrun.dts): DTS; origin not recorded.
+  - Four units whose extension substream is 72 bytes long, less than its header and the sizes of its assets' components add up to.
+  - Alongside: [manifest](exss-sizes-overrun.expected.json), [report](exss-sizes-overrun.report.json).
+- [`exss-static-bad-crc.dts`](exss-static-bad-crc.dts): DTS; origin not recorded.
+  - Four units whose second extension substream header states other static fields (no embedded stereo downmix) and has a CRC-16 that fails: the third and fourth units follow the first unit's fields.
+  - Alongside: [manifest](exss-static-bad-crc.expected.json), [report](exss-static-bad-crc.report.json).
+- [`exss-static-embedded-stereo.dts`](exss-static-embedded-stereo.dts): DTS; origin not recorded.
+  - Four units of a stereo core frame and an extension substream with a lossless 5.1 asset that has a dynamic range code and an embedded stereo downmix, of which only the first states the static fields.
+  - Alongside: [manifest](exss-static-embedded-stereo.expected.json), [report](exss-static-embedded-stereo.report.json).
+- [`exss-static-first-only.dts`](exss-static-first-only.dts): DTS; origin not recorded.
+  - Four units of a stereo core frame and an extension substream with a lossless asset, of which only the first states the static fields.
+  - Alongside: [manifest](exss-static-first-only.expected.json), [report](exss-static-first-only.report.json).
+- [`exss-static-late.dts`](exss-static-late.dts): DTS; origin not recorded.
+  - Four units of a stereo core frame and an extension substream with a core asset, of which only the last two state the static fields.
+  - Alongside: [manifest](exss-static-late.expected.json), [report](exss-static-late.report.json).
+- [`exss-static-never.dts`](exss-static-never.dts): DTS; origin not recorded.
+  - Four units of a stereo core frame and an extension substream with a core asset whose headers never state the static fields.
+  - Alongside: [manifest](exss-static-never.expected.json), [report](exss-static-never.report.json).
+- [`exss-static-never-5-1.dts`](exss-static-never-5-1.dts): DTS; origin not recorded.
+  - Four units of a stereo core frame and an extension substream with a lossless 5.1 asset whose headers never state the static fields, so the stream has the core's two channels.
+  - Alongside: [manifest](exss-static-never-5-1.expected.json), [report](exss-static-never-5-1.report.json).
+- [`exss-two-assets.dts`](exss-two-assets.dts): DTS; origin not recorded.
+  - Four units whose extension substream holds two assets: a core with a lossless component, and a low bit rate one.
+  - Alongside: [manifest](exss-two-assets.expected.json), [report](exss-two-assets.report.json).
+- [`exss-wide-header.dts`](exss-wide-header.dts): DTS; origin not recorded.
+  - Four units whose extension substream uses the wide header form (12-bit header size, 20-bit sizes).
+  - Alongside: [manifest](exss-wide-header.expected.json), [report](exss-wide-header.report.json).
+- [`extension-missing.dts`](extension-missing.dts): DTS; origin not recorded.
+  - Four stereo core frames whose header says an XCh extension follows, with no sync word where its size would put it.
+  - Alongside: [manifest](extension-missing.expected.json), [report](extension-missing.report.json).
+- [`fsize-too-large.dts`](fsize-too-large.dts): DTS; origin not recorded.
+  - Six stereo core frames, the fourth with an FSIZE that reaches 256 bytes into the fifth.
+  - Alongside: [manifest](fsize-too-large.expected.json), [report](fsize-too-large.report.json).
+- [`invalid-core-fields.dts`](invalid-core-fields.dts): DTS; origin not recorded.
+  - Six stereo core frames, each with one invalid field: SHORT 5 in a normal frame, 20 blocks, 4 subframes for 16 blocks, 3 primary channels for 2/0, 33 active subbands, and a joint source that comes after its channel.
+  - Alongside: [manifest](invalid-core-fields.expected.json), [report](invalid-core-fields.report.json).
+- [`junk-around.dts`](junk-around.dts): DTS; origin not recorded.
+  - 30 bytes of junk, three frames, 50 bytes of junk, three frames, 20 bytes of junk.
+  - Alongside: [manifest](junk-around.expected.json), [report](junk-around.report.json).
+- [`le16-exss-assets-overrun.dts`](le16-exss-assets-overrun.dts): DTS; origin not recorded.
+  - Two units whose asset has a size of 60 bytes, less than its core and lossless components add up to, written in 16-bit words, little endian.
+  - Alongside: [manifest](le16-exss-assets-overrun.expected.json), [report](le16-exss-assets-overrun.report.json).
+- [`le16-exss-auxiliary-asset.dts`](le16-exss-auxiliary-asset.dts): DTS; origin not recorded.
+  - Four units whose extension substream holds an asset with coding mode 3, auxiliary, written in 16-bit words, little endian.
+  - Alongside: [manifest](le16-exss-auxiliary-asset.expected.json), [report](le16-exss-auxiliary-asset.report.json).
+- [`le16-exss-bad-component-sync.dts`](le16-exss-bad-component-sync.dts): DTS; origin not recorded.
+  - Four units whose lossless component does not start with its sync word, written in 16-bit words, little endian.
+  - Alongside: [manifest](le16-exss-bad-component-sync.expected.json), [report](le16-exss-bad-component-sync.report.json).
+- [`le16-exss-bad-crc.dts`](le16-exss-bad-crc.dts): DTS; origin not recorded.
+  - Four units whose extension substream header CRC is wrong, written in 16-bit words, little endian.
+  - Alongside: [manifest](le16-exss-bad-crc.expected.json), [report](le16-exss-bad-crc.report.json).
+- [`le16-exss-component-header-overrun.dts`](le16-exss-component-header-overrun.dts): DTS; origin not recorded.
+  - Two units whose lossless component is its sync word and four bytes, so the data ends inside its header, written in 16-bit words, little endian.
+  - Alongside: [manifest](le16-exss-component-header-overrun.expected.json), [report](le16-exss-component-header-overrun.report.json).
+- [`le16-exss-core-header-overrun.dts`](le16-exss-core-header-overrun.dts): DTS; origin not recorded.
+  - Four units whose extension substream holds a core component of 20 bytes, so the core frame ends inside its header, written in 16-bit words, little endian.
+  - Alongside: [manifest](le16-exss-core-header-overrun.expected.json), [report](le16-exss-core-header-overrun.report.json).
+- [`le16-exss-descriptor-overrun.dts`](le16-exss-descriptor-overrun.dts): DTS; origin not recorded.
+  - Four units whose asset descriptor gives a size of 4 bytes, less than its fields take, written in 16-bit words, little endian.
+  - Alongside: [manifest](le16-exss-descriptor-overrun.expected.json), [report](le16-exss-descriptor-overrun.report.json).
+- [`le16-exss-high-resolution.dts`](le16-exss-high-resolution.dts): DTS; origin not recorded.
+  - Four units of a core frame and an extension substream with XBR, X96 and XXCH components, written in 16-bit words, little endian.
+  - Alongside: [manifest](le16-exss-high-resolution.expected.json), [report](le16-exss-high-resolution.report.json).
+- [`le16-exss-lossless.dts`](le16-exss-lossless.dts): DTS; origin not recorded.
+  - Four units of a stereo core frame and an extension substream whose asset has a core and a lossless (XLL) component, written in 16-bit words, little endian.
+  - Alongside: [manifest](le16-exss-lossless.expected.json), [report](le16-exss-lossless.report.json).
+- [`le16-exss-sizes-overrun.dts`](le16-exss-sizes-overrun.dts): DTS; origin not recorded.
+  - Four units whose extension substream is 72 bytes long, less than its header and the sizes of its assets' components add up to, written in 16-bit words, little endian.
+  - Alongside: [manifest](le16-exss-sizes-overrun.expected.json), [report](le16-exss-sizes-overrun.report.json).
+- [`le16-exss-two-assets.dts`](le16-exss-two-assets.dts): DTS; origin not recorded.
+  - Four units whose extension substream holds two assets: a core with a lossless component, and a low bit rate one, written in 16-bit words, little endian.
+  - Alongside: [manifest](le16-exss-two-assets.expected.json), [report](le16-exss-two-assets.report.json).
+- [`mp4-ddts-differs.mp4`](mp4-ddts-differs.mp4): MP4; origin not recorded.
+  - Six stereo core frames in MP4 whose ddts box gives 96 kHz, another frame duration, stream construction, LFE flag, layout and size, and sets reserved bits.
+  - Alongside: [manifest](mp4-ddts-differs.expected.json), [report](mp4-ddts-differs.report.json).
+- [`mp4-ddts-truncated.mp4`](mp4-ddts-truncated.mp4): MP4; origin not recorded.
+  - Six stereo core frames in MP4 whose ddts box ends after 12 bytes, inside its fields.
+  - Alongside: [manifest](mp4-ddts-truncated.expected.json), [report](mp4-ddts-truncated.report.json).
+- [`mp4-dtsc.mp4`](mp4-dtsc.mp4): MP4; origin not recorded.
+  - Six stereo core frames in MP4 with a dtsc sample entry and a ddts box that matches them.
+  - Alongside: [manifest](mp4-dtsc.expected.json), [report](mp4-dtsc.report.json).
+- [`mp4-sample-not-frame.mp4`](mp4-sample-not-frame.mp4): MP4; origin not recorded.
+  - Six stereo core frames in MP4, the first sample followed by eight bytes that are no frame.
+  - Alongside: [manifest](mp4-sample-not-frame.expected.json), [report](mp4-sample-not-frame.report.json).
+- [`rate-code.dts`](rate-code.dts): DTS; origin not recorded.
+  - Four stereo core frames with RATE 30 (variable), which Table 5-7 does not list.
+  - Alongside: [manifest](rate-code.expected.json), [report](rate-code.report.json).
+- [`rate-lossless.dts`](rate-lossless.dts): DTS; origin not recorded.
+  - Four stereo core frames with RATE 31, which Table 5-7 does not list and 5.6 uses to select the lossless step-size table.
+  - Alongside: [manifest](rate-lossless.expected.json), [report](rate-lossless.report.json).
+- [`reserved-values.dts`](reserved-values.dts): DTS; origin not recorded.
+  - Four stereo core frames with FixedBit set, LFF 3, PCMR 7 and SHUFF and BHUFF 7.
+  - Alongside: [manifest](reserved-values.expected.json), [report](reserved-values.report.json).
+- [`revision-and-rate.dts`](revision-and-rate.dts): DTS; origin not recorded.
+  - Four stereo core frames with VERNUM 9 and a targeted rate of 32 kbit/s, far below what the frames use.
+  - Alongside: [manifest](revision-and-rate.expected.json), [report](revision-and-rate.report.json).
+- [`stereo-coding-dual-mono.dts`](stereo-coding-dual-mono.dts): DTS; origin not recorded.
+  - Two dual mono core frames (AMODE 1), one with SUMF and SUMS set, which count for nothing: the channels are two mono signals.
+  - Alongside: [manifest](stereo-coding-dual-mono.expected.json), [report](stereo-coding-dual-mono.report.json).
+- [`stereo-coding-front.dts`](stereo-coding-front.dts): DTS; origin not recorded.
+  - Four stereo core frames: plain, with SUMF, with a joint intensity source (channel 2 copies channel 1), and with both.
+  - Alongside: [manifest](stereo-coding-front.expected.json), [report](stereo-coding-front.report.json).
+- [`stereo-coding-left-total.dts`](stereo-coding-left-total.dts): DTS; origin not recorded.
+  - Two left total and right total core frames (AMODE 4), one with SUMF set, which counts since the arrangement has front left and right channels.
+  - Alongside: [manifest](stereo-coding-left-total.expected.json), [report](stereo-coding-left-total.report.json).
+- [`stereo-coding-single-surround.dts`](stereo-coding-single-surround.dts): DTS; origin not recorded.
+  - Two 2/1 core frames, one with SUMS set, which counts for nothing without a surround pair, and one with SUMF.
+  - Alongside: [manifest](stereo-coding-single-surround.expected.json), [report](stereo-coding-single-surround.report.json).
+- [`stereo-coding-sum-difference.dts`](stereo-coding-sum-difference.dts): DTS; origin not recorded.
+  - Three 2/0 sum/difference core frames (AMODE 3), which are mid/side whatever SUMF says, one of them with SUMF set.
+  - Alongside: [manifest](stereo-coding-sum-difference.expected.json), [report](stereo-coding-sum-difference.report.json).
+- [`stereo-coding-surround.dts`](stereo-coding-surround.dts): DTS; origin not recorded.
+  - Four 2/2 core frames: plain, with SUMS, with SUMF, and with a joint intensity source (channel 4 copies channel 1).
+  - Alongside: [manifest](stereo-coding-surround.expected.json), [report](stereo-coding-surround.report.json).
+- [`stream-changed.dts`](stream-changed.dts): DTS; origin not recorded.
+  - Three stereo core frames at 48 kHz, then three 3/2 frames with an LFE channel at 44.1 kHz.
+  - Alongside: [manifest](stream-changed.expected.json), [report](stream-changed.report.json).
+- [`streams-limited.dts`](streams-limited.dts): DTS; origin not recorded.
+  - Sixty-six core frames that alternate between stereo and mono at 48 kHz: 64 streams of one frame, the last 2 frames in no stream.
+  - Alongside: [manifest](streams-limited.expected.json), [report](streams-limited.report.json).
+- [`subframe-invalid.dts`](subframe-invalid.dts): DTS; origin not recorded.
+  - Three stereo core frames whose first subband of the first channel has ABITS 31, which Table 5-26 marks invalid.
+  - Alongside: [manifest](subframe-invalid.expected.json), [report](subframe-invalid.report.json).
+- [`subframe-overrun.dts`](subframe-overrun.dts): DTS; origin not recorded.
+  - Five stereo core frames, the third of 96 bytes (FSIZE 95): its subframes run past its end.
+  - Alongside: [manifest](subframe-overrun.expected.json), [report](subframe-overrun.report.json).
+- [`subframe-partial.dts`](subframe-partial.dts): DTS; origin not recorded.
+  - Three stereo core frames whose subframe says it has a partial subsubframe (PSC 1), whose coding 5.5.1 does not give.
+  - Alongside: [manifest](subframe-partial.expected.json), [report](subframe-partial.report.json).
+- [`subframe-sync.dts`](subframe-sync.dts): DTS; origin not recorded.
+  - Six stereo core frames, the fourth with 0xFFFE at the end of its subframe where 5.6 puts 0xFFFF.
+  - Alongside: [manifest](subframe-sync.expected.json), [report](subframe-sync.report.json).
+- [`subframes-five-one.dts`](subframes-five-one.dts): DTS; origin not recorded.
+  - Three 3/2 core frames with an LFE channel of the 64 times interpolation, joint intensity coding (channels 4 and 5 copy channels 1 and 2 above their own bandwidth), a sync word after every subsubframe, dynamic range coefficients and four subframes of 2, 1, 3 and 2 subsubframes.
+  - Alongside: [manifest](subframes-five-one.expected.json), [report](subframes-five-one.report.json), [decode golden](subframes-five-one.decode.json).
+- [`subframes-huffman.dts`](subframes-huffman.dts): DTS; origin not recorded.
+  - Three stereo core frames with Huffman codes everywhere: bit allocation (BHUFF 0 and 3), transient modes, scale factors (SHUFF 1 and 4), quantization indexes (SEL 0 to 6, block codes and no further encoding), ADJ, subband prediction, vector quantization from subband 28, two subframes of different lengths.
+  - Alongside: [manifest](subframes-huffman.expected.json), [report](subframes-huffman.report.json), [decode golden](subframes-huffman.decode.json).
+- [`subframes-linear.dts`](subframes-linear.dts): DTS; origin not recorded.
+  - Three stereo core frames with linear codes: 4-bit and 5-bit bit allocation, 6-bit and 7-bit scale factors, quantizers of up to 26 bits, a transient mode in one book.
+  - Alongside: [manifest](subframes-linear.expected.json), [report](subframes-linear.report.json), [decode golden](subframes-linear.decode.json).
+- [`subframes-quantizer-d129.dts`](subframes-quantizer-d129.dts): DTS; origin not recorded.
+  - Three mono core frames whose first subband codes quantization indexes 37, -37, 36 and -36 with the book D129 (ABITS 10, SEL 3), where the PDF lists 37 twice.
+  - Alongside: [manifest](subframes-quantizer-d129.expected.json), [report](subframes-quantizer-d129.report.json), [decode golden](subframes-quantizer-d129.decode.json).
+- [`subframes-quantizer-d65.dts`](subframes-quantizer-d65.dts): DTS; origin not recorded.
+  - Three mono core frames whose first subband codes quantization indexes 31, -31, 32 and -32 with the book D65 (ABITS 9, SEL 3), the levels the PDF's table leaves out.
+  - Alongside: [manifest](subframes-quantizer-d65.expected.json), [report](subframes-quantizer-d65.report.json), [decode golden](subframes-quantizer-d65.decode.json).
+- [`subframes-reconstruct-five-one.dts`](subframes-reconstruct-five-one.dts): DTS; origin not recorded.
+  - Three 3/2 core frames with an LFE channel of the 128 times interpolation, sum/difference front and surround channels, joint intensity coding (the surround channels copy the front ones above their own bandwidth), a sync word after every subsubframe and subframes of 2, 1, 3 and 2 subsubframes, without prediction or vector quantization.
+  - Alongside: [manifest](subframes-reconstruct-five-one.expected.json), [report](subframes-reconstruct-five-one.report.json), [decode golden](subframes-reconstruct-five-one.decode.json).
+- [`subframes-reconstruct-stereo.dts`](subframes-reconstruct-stereo.dts): DTS; origin not recorded.
+  - Three stereo core frames that decoders reconstruct without Annex D.10's vectors: sum/difference front channels, Huffman bit allocation and quantization indexes, transient modes and ADJ, subframes of 3 and 1 subsubframes.
+  - Alongside: [manifest](subframes-reconstruct-stereo.expected.json), [report](subframes-reconstruct-stereo.report.json), [decode golden](subframes-reconstruct-stereo.decode.json).
+- [`tags.dts`](tags.dts): DTS; origin not recorded.
+  - An ID3v2 tag whose TSSE frame names the encoder, five stereo core frames, an APEv2 tag whose Encoder item names the writer and an ID3v1 tag.
+  - Alongside: [manifest](tags.expected.json), [report](tags.report.json).
+- [`tags-claims-differ.dts`](tags-claims-differ.dts): DTS; origin not recorded.
+  - An ID3v2 tag with three TSSE frames, five stereo core frames and an APEv2 tag. Two TSSE frames name different encoders, the third is ffmpeg's muxer version and names the writer, and the APEv2 Encoder item names LAME, which writes MPEG audio and not DTS, as the writer.
+  - Alongside: [manifest](tags-claims-differ.expected.json), [report](tags-claims-differ.report.json).
+- [`tags-claims-same.dts`](tags-claims-same.dts): DTS; origin not recorded.
+  - An ID3v2 tag with two TSSE frames that name the same encoder, one in capitals, and five stereo core frames.
+  - Alongside: [manifest](tags-claims-same.expected.json), [report](tags-claims-same.report.json).
+- [`termination-14be.dts`](termination-14be.dts): DTS; origin not recorded.
+  - Three stereo core frames and a termination frame of 8 blocks, in 14-bit words, big endian.
+  - Alongside: [manifest](termination-14be.expected.json), [report](termination-14be.report.json).
+- [`termination-14le.dts`](termination-14le.dts): DTS; origin not recorded.
+  - Three stereo core frames and a termination frame of 8 blocks, in 14-bit words, little endian.
+  - Alongside: [manifest](termination-14le.expected.json), [report](termination-14le.report.json).
+- [`termination-16be.dts`](termination-16be.dts): DTS; origin not recorded.
+  - Three stereo core frames and a termination frame of 8 blocks, in 16-bit words, big endian.
+  - Alongside: [manifest](termination-16be.expected.json), [report](termination-16be.report.json).
+- [`termination-16le.dts`](termination-16le.dts): DTS; origin not recorded.
+  - Three stereo core frames and a termination frame of 8 blocks, in 16-bit words, little endian.
+  - Alongside: [manifest](termination-16le.expected.json), [report](termination-16le.report.json).
+- [`trailing-substream-sync.dts`](trailing-substream-sync.dts): DTS; origin not recorded.
+  - Three stereo core frames, then two extension substream sync words with headers that state 4,096 bytes and fail their CRC-16.
+  - Alongside: [manifest](trailing-substream-sync.expected.json), [report](trailing-substream-sync.report.json).
+- [`truncated.dts`](truncated.dts): DTS; origin not recorded.
+  - Six stereo core frames, the last cut after 300 bytes.
+  - Alongside: [manifest](truncated.expected.json), [report](truncated.report.json).
+- [`user-defined-arrangement.dts`](user-defined-arrangement.dts): DTS; origin not recorded.
+  - Four core frames with AMODE 20, a user defined channel arrangement of two channels.
+  - Alongside: [manifest](user-defined-arrangement.expected.json), [report](user-defined-arrangement.report.json).
+- [`x96.dts`](x96.dts): DTS; origin not recorded.
+  - Four 3/2 core frames with an X96 extension, which doubles the sampling frequency to 96 kHz.
+  - Alongside: [manifest](x96.expected.json), [report](x96.report.json).
+- [`xbr-bad-crc.dts`](xbr-bad-crc.dts): DTS; origin not recorded.
+  - Three units whose extension substream has an XBR component with a frame header CRC-16 that fails.
+  - Alongside: [manifest](xbr-bad-crc.expected.json), [report](xbr-bad-crc.report.json).
+- [`xch.dts`](xch.dts): DTS; origin not recorded.
+  - Four 3/2 core frames with an XCh extension for a back center channel (DTS-ES 6.1).
+  - Alongside: [manifest](xch.expected.json), [report](xch.report.json).
+- [`xch-legacy-size.dts`](xch-legacy-size.dts): DTS; origin not recorded.
+  - Four 3/2 core frames whose XCh size field gives the extension's size itself, not one less.
+  - Alongside: [manifest](xch-legacy-size.expected.json), [report](xch-legacy-size.report.json).
+- [`xll-2-0-16bit-48k.dts`](xll-2-0-16bit-48k.dts): DTS; origin not recorded.
+  - Four units of a stereo core frame and a lossless extension of a stereo set of 16 bits stored in 16.
+  - Alongside: [manifest](xll-2-0-16bit-48k.expected.json), [report](xll-2-0-16bit-48k.report.json).
+- [`xll-2-0-20bit-48k.dts`](xll-2-0-20bit-48k.dts): DTS; origin not recorded.
+  - Four units of a stereo core frame and a lossless extension of a stereo set of 20 bits stored in 24.
+  - Alongside: [manifest](xll-2-0-20bit-48k.expected.json), [report](xll-2-0-20bit-48k.report.json).
+- [`xll-2-0-24bit-192k.dts`](xll-2-0-24bit-192k.dts): DTS; origin not recorded.
+  - Four units of a stereo core frame and a lossless extension of one stereo channel set, 24 bits at 192000 Hz.
+  - Alongside: [manifest](xll-2-0-24bit-192k.expected.json), [report](xll-2-0-24bit-192k.report.json).
+- [`xll-2-0-24bit-48k.dts`](xll-2-0-24bit-48k.dts): DTS; origin not recorded.
+  - Four units of a stereo core frame and a lossless extension of one stereo channel set, 24 bits at 48000 Hz.
+  - Alongside: [manifest](xll-2-0-24bit-48k.expected.json), [report](xll-2-0-24bit-48k.report.json).
+- [`xll-2-0-24bit-96k.dts`](xll-2-0-24bit-96k.dts): DTS; origin not recorded.
+  - Four units of a stereo core frame and a lossless extension of one stereo channel set, 24 bits at 96000 Hz.
+  - Alongside: [manifest](xll-2-0-24bit-96k.expected.json), [report](xll-2-0-24bit-96k.report.json).
+- [`xll-5-1-24bit-192k.dts`](xll-5-1-24bit-192k.dts): DTS; origin not recorded.
+  - Four units of a stereo core frame and a lossless extension of one 5.1 channel set, 24 bits at 192000 Hz.
+  - Alongside: [manifest](xll-5-1-24bit-192k.expected.json), [report](xll-5-1-24bit-192k.report.json).
+- [`xll-5-1-24bit-48k.dts`](xll-5-1-24bit-48k.dts): DTS; origin not recorded.
+  - Four units of a stereo core frame and a lossless extension of one 5.1 channel set, 24 bits at 48000 Hz.
+  - Alongside: [manifest](xll-5-1-24bit-48k.expected.json), [report](xll-5-1-24bit-48k.report.json).
+- [`xll-5-1-24bit-96k.dts`](xll-5-1-24bit-96k.dts): DTS; origin not recorded.
+  - Four units of a stereo core frame and a lossless extension of one 5.1 channel set, 24 bits at 96000 Hz.
+  - Alongside: [manifest](xll-5-1-24bit-96k.expected.json), [report](xll-5-1-24bit-96k.report.json).
+- [`xll-7-1-24bit-48k.dts`](xll-7-1-24bit-48k.dts): DTS; origin not recorded.
+  - Four units of a stereo core frame and a lossless extension of two channel sets, a primary 5.1 set with downmix coefficients and a set of two more channels, 24 bits at 48000 Hz.
+  - Alongside: [manifest](xll-7-1-24bit-48k.expected.json), [report](xll-7-1-24bit-48k.report.json).
+- [`xll-7-1-24bit-96k.dts`](xll-7-1-24bit-96k.dts): DTS; origin not recorded.
+  - Four units of a stereo core frame and a lossless extension of two channel sets, a primary 5.1 set with downmix coefficients and a set of two more channels, 24 bits at 96000 Hz.
+  - Alongside: [manifest](xll-7-1-24bit-96k.expected.json), [report](xll-7-1-24bit-96k.report.json).
+- [`xll-7-1-hierarchy-after-rejected-set.dts`](xll-7-1-hierarchy-after-rejected-set.dts): DTS; origin not recorded.
+  - Four units of a lossless extension of two channel sets, the primary 5.1 set with a resolution of 24 bits stored in 16, so it is rejected, and a set of two more channels.
+  - Alongside: [manifest](xll-7-1-hierarchy-after-rejected-set.expected.json), [report](xll-7-1-hierarchy-after-rejected-set.report.json).
+- [`xll-downmix-type-7.dts`](xll-downmix-type-7.dts): DTS; origin not recorded.
+  - Four units whose primary lossless channel set states downmix type 7, which Table 8-8 does not use.
+  - Alongside: [manifest](xll-downmix-type-7.expected.json), [report](xll-downmix-type-7.report.json).
+- [`xll-frame-size.dts`](xll-frame-size.dts): DTS; origin not recorded.
+  - Four units whose lossless extension states a frame of 20 bytes, less than its band data reach.
+  - Alongside: [manifest](xll-frame-size.expected.json), [report](xll-frame-size.report.json).
+- [`xll-future-version.dts`](xll-future-version.dts): DTS; origin not recorded.
+  - Four units whose lossless extension is of version 2, which 8.3.1 does not describe, so its channel sets are not read.
+  - Alongside: [manifest](xll-future-version.expected.json), [report](xll-future-version.report.json).
+- [`xll-header-padding.dts`](xll-header-padding.dts): DTS; origin not recorded.
+  - Four units whose lossless common header and channel set sub-header end with reserved bytes before the CRC-16.
+  - Alongside: [manifest](xll-header-padding.expected.json), [report](xll-header-padding.report.json).
+- [`xll-interpolated.dts`](xll-interpolated.dts): DTS; origin not recorded.
+  - Four units whose lossless channel set states an interpolation factor of 2 (Table 8-6) at 96 kHz.
+  - Alongside: [manifest](xll-interpolated.expected.json), [report](xll-interpolated.report.json).
+- [`xll-lt-rt.dts`](xll-lt-rt.dts): DTS; origin not recorded.
+  - Four units whose lossless asset is Lt/Rt encoded for matrix surround decoding: its channels are not loudspeaker feeds, and its set has no mask.
+  - Alongside: [manifest](xll-lt-rt.expected.json), [report](xll-lt-rt.report.json).
+- [`xll-mask-bit-00.dts`](xll-mask-bit-00.dts): DTS; origin not recorded.
+  - Four units whose lossless channel set has one channel and the channel mask bit 0 (front center) set.
+  - Alongside: [manifest](xll-mask-bit-00.expected.json), [report](xll-mask-bit-00.report.json).
+- [`xll-mask-bit-01.dts`](xll-mask-bit-01.dts): DTS; origin not recorded.
+  - Four units whose lossless channel set has one channel and the channel mask bit 1 (front left) set.
+  - Alongside: [manifest](xll-mask-bit-01.expected.json), [report](xll-mask-bit-01.report.json).
+- [`xll-mask-bit-02.dts`](xll-mask-bit-02.dts): DTS; origin not recorded.
+  - Four units whose lossless channel set has one channel and the channel mask bit 2 (front right) set.
+  - Alongside: [manifest](xll-mask-bit-02.expected.json), [report](xll-mask-bit-02.report.json).
+- [`xll-mask-bit-03.dts`](xll-mask-bit-03.dts): DTS; origin not recorded.
+  - Four units whose lossless channel set has one channel and the channel mask bit 3 (surround left) set.
+  - Alongside: [manifest](xll-mask-bit-03.expected.json), [report](xll-mask-bit-03.report.json).
+- [`xll-mask-bit-04.dts`](xll-mask-bit-04.dts): DTS; origin not recorded.
+  - Four units whose lossless channel set has one channel and the channel mask bit 4 (surround right) set.
+  - Alongside: [manifest](xll-mask-bit-04.expected.json), [report](xll-mask-bit-04.report.json).
+- [`xll-mask-bit-05.dts`](xll-mask-bit-05.dts): DTS; origin not recorded.
+  - Four units whose lossless channel set has one channel and the channel mask bit 5 (LFE) set.
+  - Alongside: [manifest](xll-mask-bit-05.expected.json), [report](xll-mask-bit-05.report.json).
+- [`xll-mask-bit-06.dts`](xll-mask-bit-06.dts): DTS; origin not recorded.
+  - Four units whose lossless channel set has one channel and the channel mask bit 6 (back center) set.
+  - Alongside: [manifest](xll-mask-bit-06.expected.json), [report](xll-mask-bit-06.report.json).
+- [`xll-mask-bit-07.dts`](xll-mask-bit-07.dts): DTS; origin not recorded.
+  - Four units whose lossless channel set has one channel and the channel mask bit 7 (back left) set.
+  - Alongside: [manifest](xll-mask-bit-07.expected.json), [report](xll-mask-bit-07.report.json).
+- [`xll-mask-bit-08.dts`](xll-mask-bit-08.dts): DTS; origin not recorded.
+  - Four units whose lossless channel set has one channel and the channel mask bit 8 (back right) set.
+  - Alongside: [manifest](xll-mask-bit-08.expected.json), [report](xll-mask-bit-08.report.json).
+- [`xll-mask-bit-09.dts`](xll-mask-bit-09.dts): DTS; origin not recorded.
+  - Four units whose lossless channel set has one channel and the channel mask bit 9 (side left) set.
+  - Alongside: [manifest](xll-mask-bit-09.expected.json), [report](xll-mask-bit-09.report.json).
+- [`xll-mask-bit-10.dts`](xll-mask-bit-10.dts): DTS; origin not recorded.
+  - Four units whose lossless channel set has one channel and the channel mask bit 10 (side right) set.
+  - Alongside: [manifest](xll-mask-bit-10.expected.json), [report](xll-mask-bit-10.report.json).
+- [`xll-mask-bit-11.dts`](xll-mask-bit-11.dts): DTS; origin not recorded.
+  - Four units whose lossless channel set has one channel and the channel mask bit 11 (front left of center) set.
+  - Alongside: [manifest](xll-mask-bit-11.expected.json), [report](xll-mask-bit-11.report.json).
+- [`xll-mask-bit-12.dts`](xll-mask-bit-12.dts): DTS; origin not recorded.
+  - Four units whose lossless channel set has one channel and the channel mask bit 12 (front right of center) set.
+  - Alongside: [manifest](xll-mask-bit-12.expected.json), [report](xll-mask-bit-12.report.json).
+- [`xll-mask-bit-13.dts`](xll-mask-bit-13.dts): DTS; origin not recorded.
+  - Four units whose lossless channel set has one channel and the channel mask bit 13 (top front left) set.
+  - Alongside: [manifest](xll-mask-bit-13.expected.json), [report](xll-mask-bit-13.report.json).
+- [`xll-mask-bit-14.dts`](xll-mask-bit-14.dts): DTS; origin not recorded.
+  - Four units whose lossless channel set has one channel and the channel mask bit 14 (top front center) set.
+  - Alongside: [manifest](xll-mask-bit-14.expected.json), [report](xll-mask-bit-14.report.json).
+- [`xll-mask-bit-15.dts`](xll-mask-bit-15.dts): DTS; origin not recorded.
+  - Four units whose lossless channel set has one channel and the channel mask bit 15 (top front right) set.
+  - Alongside: [manifest](xll-mask-bit-15.expected.json), [report](xll-mask-bit-15.report.json).
+- [`xll-mask-bit-16.dts`](xll-mask-bit-16.dts): DTS; origin not recorded.
+  - Four units whose lossless channel set has one channel and the channel mask bit 16 (LFE 2) set.
+  - Alongside: [manifest](xll-mask-bit-16.expected.json), [report](xll-mask-bit-16.report.json).
+- [`xll-mask-bit-17.dts`](xll-mask-bit-17.dts): DTS; origin not recorded.
+  - Four units whose lossless channel set has one channel and the channel mask bit 17 (front left wide) set.
+  - Alongside: [manifest](xll-mask-bit-17.expected.json), [report](xll-mask-bit-17.report.json).
+- [`xll-mask-bit-18.dts`](xll-mask-bit-18.dts): DTS; origin not recorded.
+  - Four units whose lossless channel set has one channel and the channel mask bit 18 (front right wide) set.
+  - Alongside: [manifest](xll-mask-bit-18.expected.json), [report](xll-mask-bit-18.report.json).
+- [`xll-mask-bit-19.dts`](xll-mask-bit-19.dts): DTS; origin not recorded.
+  - Four units whose lossless channel set has one channel and the channel mask bit 19 (top center) set.
+  - Alongside: [manifest](xll-mask-bit-19.expected.json), [report](xll-mask-bit-19.report.json).
+- [`xll-mask-bit-20.dts`](xll-mask-bit-20.dts): DTS; origin not recorded.
+  - Four units whose lossless channel set has one channel and the channel mask bit 20 (top side left) set.
+  - Alongside: [manifest](xll-mask-bit-20.expected.json), [report](xll-mask-bit-20.report.json).
+- [`xll-mask-bit-21.dts`](xll-mask-bit-21.dts): DTS; origin not recorded.
+  - Four units whose lossless channel set has one channel and the channel mask bit 21 (top side right) set.
+  - Alongside: [manifest](xll-mask-bit-21.expected.json), [report](xll-mask-bit-21.report.json).
+- [`xll-mask-bit-22.dts`](xll-mask-bit-22.dts): DTS; origin not recorded.
+  - Four units whose lossless channel set has one channel and the channel mask bit 22 (top back center) set.
+  - Alongside: [manifest](xll-mask-bit-22.expected.json), [report](xll-mask-bit-22.report.json).
+- [`xll-mask-bit-23.dts`](xll-mask-bit-23.dts): DTS; origin not recorded.
+  - Four units whose lossless channel set has one channel and the channel mask bit 23 (top back left) set.
+  - Alongside: [manifest](xll-mask-bit-23.expected.json), [report](xll-mask-bit-23.report.json).
+- [`xll-mask-bit-24.dts`](xll-mask-bit-24.dts): DTS; origin not recorded.
+  - Four units whose lossless channel set has one channel and the channel mask bit 24 (top back right) set.
+  - Alongside: [manifest](xll-mask-bit-24.expected.json), [report](xll-mask-bit-24.report.json).
+- [`xll-mask-bit-25.dts`](xll-mask-bit-25.dts): DTS; origin not recorded.
+  - Four units whose lossless channel set has one channel and the channel mask bit 25 (lower center) set.
+  - Alongside: [manifest](xll-mask-bit-25.expected.json), [report](xll-mask-bit-25.report.json).
+- [`xll-mask-bit-26.dts`](xll-mask-bit-26.dts): DTS; origin not recorded.
+  - Four units whose lossless channel set has one channel and the channel mask bit 26 (lower left) set.
+  - Alongside: [manifest](xll-mask-bit-26.expected.json), [report](xll-mask-bit-26.report.json).
+- [`xll-mask-bit-27.dts`](xll-mask-bit-27.dts): DTS; origin not recorded.
+  - Four units whose lossless channel set has one channel and the channel mask bit 27 (lower right) set.
+  - Alongside: [manifest](xll-mask-bit-27.expected.json), [report](xll-mask-bit-27.report.json).
+- [`xll-mask-bit-28.dts`](xll-mask-bit-28.dts): DTS; origin not recorded.
+  - Four units whose lossless channel set has one channel and the channel mask bit 28, which Table 6-22 reserves.
+  - Alongside: [manifest](xll-mask-bit-28.expected.json), [report](xll-mask-bit-28.report.json).
+- [`xll-mask-bit-31.dts`](xll-mask-bit-31.dts): DTS; origin not recorded.
+  - Four units whose lossless channel set has one channel and the channel mask bit 31, which Table 6-22 reserves.
+  - Alongside: [manifest](xll-mask-bit-31.expected.json), [report](xll-mask-bit-31.report.json).
+- [`xll-mask-count.dts`](xll-mask-count.dts): DTS; origin not recorded.
+  - Four units whose lossless channel set of 2 channels has a channel mask of 3 speakers.
+  - Alongside: [manifest](xll-mask-count.expected.json), [report](xll-mask-count.report.json).
+- [`xll-mask-eight-bits.dts`](xll-mask-eight-bits.dts): DTS; origin not recorded.
+  - Four units whose lossless channel set has eight channels: front center, left and right, LFE, left and right of center and left and right height.
+  - Alongside: [manifest](xll-mask-eight-bits.expected.json), [report](xll-mask-eight-bits.report.json).
+- [`xll-navigation-bad-crc.dts`](xll-navigation-bad-crc.dts): DTS; origin not recorded.
+  - Four units whose lossless navigation index has a CRC-16 that fails.
+  - Alongside: [manifest](xll-navigation-bad-crc.expected.json), [report](xll-navigation-bad-crc.report.json).
+- [`xll-navigation-overrun.dts`](xll-navigation-overrun.dts): DTS; origin not recorded.
+  - Two units whose lossless component ends inside the navigation index.
+  - Alongside: [manifest](xll-navigation-overrun.expected.json), [report](xll-navigation-overrun.report.json).
+- [`xll-no-mask.dts`](xll-no-mask.dts): DTS; origin not recorded.
+  - Four units whose lossless channel set gives the position of each channel in polar coordinates, not a channel mask.
+  - Alongside: [manifest](xll-no-mask.expected.json), [report](xll-no-mask.report.json).
+- [`xll-replacement-set.dts`](xll-replacement-set.dts): DTS; origin not recorded.
+  - Four units whose lossless channel set is a member of replacement set 1 and the active one (Table 8-7).
+  - Alongside: [manifest](xll-replacement-set.expected.json), [report](xll-replacement-set.report.json).
+- [`xll-resolution-over-width.dts`](xll-resolution-over-width.dts): DTS; origin not recorded.
+  - Four units whose lossless channel set has a source resolution of 24 bits and a storage width of 16.
+  - Alongside: [manifest](xll-resolution-over-width.expected.json), [report](xll-resolution-over-width.report.json).
+- [`xll-scalable-lsbs.dts`](xll-scalable-lsbs.dts): DTS; origin not recorded.
+  - Four units whose lossless extension splits the least significant bits of band 0 (the scalable least significant bits flag of the common header).
+  - Alongside: [manifest](xll-scalable-lsbs.expected.json), [report](xll-scalable-lsbs.report.json).
+- [`xll-set-bad-crc.dts`](xll-set-bad-crc.dts): DTS; origin not recorded.
+  - Four units whose lossless channel set sub-header has a CRC-16 that fails.
+  - Alongside: [manifest](xll-set-bad-crc.expected.json), [report](xll-set-bad-crc.report.json).
+- [`xll-set-header-overrun.dts`](xll-set-header-overrun.dts): DTS; origin not recorded.
+  - Two units whose lossless component ends inside the channel set sub-header.
+  - Alongside: [manifest](xll-set-header-overrun.expected.json), [report](xll-set-header-overrun.report.json).
+- [`xll-set-size.dts`](xll-set-size.dts): DTS; origin not recorded.
+  - Four units whose lossless channel set sub-header states a size of 6 bytes, less than its fields need.
+  - Alongside: [manifest](xll-set-size.expected.json), [report](xll-set-size.report.json).
+- [`xll-x.dts`](xll-x.dts): DTS; origin not recorded.
+  - Four units of a stereo core frame and a lossless extension of a 5.1 channel set whose frame has the word 0x02000850 that FFmpeg and MediaInfo read as DTS:X after its band data.
+  - Alongside: [manifest](xll-x.expected.json), [report](xll-x.report.json).
+- [`xll-x-downmix-type-7.dts`](xll-x-downmix-type-7.dts): DTS; origin not recorded.
+  - Four units whose primary lossless channel set states downmix type 7, which Table 8-8 does not use, and the DTS:X word after the band data, which is not looked for.
+  - Alongside: [manifest](xll-x-downmix-type-7.expected.json), [report](xll-x-downmix-type-7.report.json).
+- [`xll-x-imax.dts`](xll-x-imax.dts): DTS; origin not recorded.
+  - Four units of a stereo core frame and a lossless extension of a 5.1 channel set whose frame has the word 0xF14000D0 that FFmpeg and MediaInfo read as DTS:X IMAX after its band data.
+  - Alongside: [manifest](xll-x-imax.expected.json), [report](xll-x-imax.report.json).
+- [`xll-x-imax-d1.dts`](xll-x-imax-d1.dts): DTS; origin not recorded.
+  - Four units of a stereo core frame and a lossless extension of a 5.1 channel set whose frame has the word 0xF14000D1 that FFmpeg reads as DTS:X IMAX and MediaInfo as DTS:X after its band data.
+  - Alongside: [manifest](xll-x-imax-d1.expected.json), [report](xll-x-imax-d1.report.json).
+- [`xll-x-interpolated.dts`](xll-x-interpolated.dts): DTS; origin not recorded.
+  - Four units whose lossless channel set states an interpolation factor of 2 at 96 kHz, and the DTS:X word after the band data, which is not looked for.
+  - Alongside: [manifest](xll-x-interpolated.expected.json), [report](xll-x-interpolated.report.json).
+- [`xll-x-navigation-bad-crc.dts`](xll-x-navigation-bad-crc.dts): DTS; origin not recorded.
+  - Four units whose lossless frame has the DTS:X word after its band data and a navigation index whose CRC-16 fails, so the word is not looked for.
+  - Alongside: [manifest](xll-x-navigation-bad-crc.expected.json), [report](xll-x-navigation-bad-crc.report.json).
+- [`xll-x-no-mask.dts`](xll-x-no-mask.dts): DTS; origin not recorded.
+  - Four units whose lossless channel set gives the position of each channel in polar coordinates, not a channel mask, and the DTS:X word after the band data, which is not looked for.
+  - Alongside: [manifest](xll-x-no-mask.expected.json), [report](xll-x-no-mask.report.json).
+- [`xll-x-no-segment-samples.dts`](xll-x-no-segment-samples.dts): DTS; origin not recorded.
+  - Four units whose lossless common header states segments of 1 sample (log2 0), and the DTS:X word after the band data, which is not looked for.
+  - Alongside: [manifest](xll-x-no-segment-samples.expected.json), [report](xll-x-no-segment-samples.report.json).
+- [`xll-x-other-word.dts`](xll-x-other-word.dts): DTS; origin not recorded.
+  - Four units of a stereo core frame and a lossless extension of a 5.1 channel set whose frame has the word 0x12345678, which neither tool knows after its band data.
+  - Alongside: [manifest](xll-x-other-word.expected.json), [report](xll-x-other-word.report.json).
+- [`xll-x-rejected-set.dts`](xll-x-rejected-set.dts): DTS; origin not recorded.
+  - Four units whose lossless channel set has a source resolution of 24 bits stored in 16, so it is rejected, and the DTS:X word after the band data, which is not looked for.
+  - Alongside: [manifest](xll-x-rejected-set.expected.json), [report](xll-x-rejected-set.report.json).
+- [`xll-x-segment-samples.dts`](xll-x-segment-samples.dts): DTS; origin not recorded.
+  - Four units whose lossless common header states segments of 1,024 samples, and the DTS:X word after the band data, which is not looked for.
+  - Alongside: [manifest](xll-x-segment-samples.expected.json), [report](xll-x-segment-samples.report.json).
+- [`xll-x-storage-width-18.dts`](xll-x-storage-width-18.dts): DTS; origin not recorded.
+  - Four units whose lossless channel set stores its samples in 18 bits, and the DTS:X word after the band data, which is not looked for.
+  - Alongside: [manifest](xll-x-storage-width-18.expected.json), [report](xll-x-storage-width-18.report.json).
+- [`xxch.dts`](xxch.dts): DTS; origin not recorded.
+  - Four 3/2 core frames with an XXCH extension that adds a pair of rear channels (DTS-ES 7.1, XXCH).
+  - Alongside: [manifest](xxch.expected.json), [report](xxch.report.json).
+- [`xxch-bad-crc.dts`](xxch-bad-crc.dts): DTS; origin not recorded.
+  - Three 3/2 core frames with an LFE channel and an XXCH extension whose frame header CRC-16 fails in the second.
+  - Alongside: [manifest](xxch-bad-crc.expected.json), [report](xxch-bad-crc.report.json).
+- [`xxch-header-overrun.dts`](xxch-header-overrun.dts): DTS; origin not recorded.
+  - Two 3/2 core frames with an XXCH extension of 12 bytes, whose header CRC-16 holds and whose fields need more bits than it has.
+  - Alongside: [manifest](xxch-header-overrun.expected.json), [report](xxch-header-overrun.report.json).
+- [`xxch-mask-bits-5.dts`](xxch-mask-bits-5.dts): DTS; origin not recorded.
+  - Four stereo core frames with an XXCH extension whose speaker mask has 5 bits, fewer than the 6 that Table 6-23 subtracts.
+  - Alongside: [manifest](xxch-mask-bits-5.expected.json), [report](xxch-mask-bits-5.report.json).
+
+## Other files
+
+JSON files that belong to no fixture of this folder:
+
+- [`golden-changes.json`](golden-changes.json)

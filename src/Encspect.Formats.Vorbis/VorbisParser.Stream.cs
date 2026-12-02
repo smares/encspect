@@ -507,7 +507,7 @@ public sealed partial class VorbisParser
             else if (exceeds)
             {
                 _findings.Add(Severity.Info, "vorbis.setup-too-large", _setup.Node, _ =>
-                    "The setup header states more codebook entries than the analyzer takes for its size (4,096 and 64 for each byte of the header, at most 4 Mi in all), which libvorbis accepts; the stream's packets are not walked, so it has no Coded Bandwidth, and its audio is not decoded.");
+                    "The setup header states more codebook entries than the analyzer takes for its size (4,096 and 64 for each byte of the header, at most 8 Mi in all) or more than 8 Mi lookup values in all, which libvorbis accepts; the stream's packets are not walked, so it has no Coded Bandwidth, and its audio is not decoded.");
             }
         }
 

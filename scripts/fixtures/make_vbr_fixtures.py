@@ -898,7 +898,7 @@ def lame_mid_stream_junk_after():
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for path in OUT.glob("*"):
-        if not path.name.endswith((".report.json", ".decode.json", ".measure.json")):
+        if path.name != "README.md" and not path.name.endswith((".report.json", ".decode.json", ".measure.json")):
             path.unlink()
     names = set()
     for build in FIXTURES:

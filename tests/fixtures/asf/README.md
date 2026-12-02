@@ -1,0 +1,621 @@
+# Fixtures in `asf`
+
+Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. A new fixture needs a `description` in its manifest, and this file is regenerated (`python3 scripts/fixtures/make_fixture_readmes.py`).
+
+ASF and WMA.
+
+Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_asf_fixtures.py`, `make_voice_fixtures.py`, `make_external_asf_fixtures.py`, `import_windows_wma_fixtures.py`.
+
+- Fixtures: 197.
+- With a manifest: 197, of which without a description: 0.
+- Without a manifest: 0.
+
+Subfolders: [`sample-kit`](sample-kit/README.md).
+
+Back to the [index of the folders](../README.md).
+
+## Written by an encoder (60)
+
+- [`external-ffmpeg-ac3-51.asf`](external-ffmpeg-ac3-51.asf): ASF; encoder: ffmpeg version 6.1.1-3ubuntu5.
+  - ffmpeg's -c copy remux of ac3/external-ffmpeg-5.1-448k.ac3 into ASF: the stream's frames are the media objects, under the format tag ffmpeg's muxer gives the coding.
+  - Alongside: [manifest](external-ffmpeg-ac3-51.expected.json), [report](external-ffmpeg-ac3-51.report.json), [decode golden](external-ffmpeg-ac3-51.decode.json).
+- [`external-ffmpeg-ac3-mono.asf`](external-ffmpeg-ac3-mono.asf): ASF; encoder: ffmpeg version 6.1.1-3ubuntu5.
+  - ffmpeg's -c copy remux of ac3/external-ffmpeg-mono-96k.ac3 into ASF: the stream's frames are the media objects, under the format tag ffmpeg's muxer gives the coding.
+  - Alongside: [manifest](external-ffmpeg-ac3-mono.expected.json), [report](external-ffmpeg-ac3-mono.report.json), [decode golden](external-ffmpeg-ac3-mono.decode.json).
+- [`external-ffmpeg-ac3-stereo.asf`](external-ffmpeg-ac3-stereo.asf): ASF; encoder: ffmpeg version 6.1.1-3ubuntu5.
+  - ffmpeg's -c copy remux of ac3/external-ffmpeg-stereo-192k.ac3 into ASF: the stream's frames are the media objects, under the format tag ffmpeg's muxer gives the coding.
+  - Alongside: [manifest](external-ffmpeg-ac3-stereo.expected.json), [report](external-ffmpeg-ac3-stereo.report.json), [decode golden](external-ffmpeg-ac3-stereo.decode.json).
+- [`external-ffmpeg-alaw-mono.asf`](external-ffmpeg-alaw-mono.asf): ASF; encoder: ffmpeg version 6.1.1-3ubuntu5.
+  - ffmpeg's -c copy remux of wav/external-alaw-mono-8000.wav into ASF: the stream's frames are the media objects, under the format tag ffmpeg's muxer gives the coding.
+  - Alongside: [manifest](external-ffmpeg-alaw-mono.expected.json), [report](external-ffmpeg-alaw-mono.report.json).
+- [`external-ffmpeg-mp2-stereo.asf`](external-ffmpeg-mp2-stereo.asf): ASF; encoder: ffmpeg version 6.1.1-3ubuntu5.
+  - ffmpeg's -c copy remux of mpeg-audio/external-ffmpeg-mp2.mp2 into ASF: the stream's frames are the media objects, under the format tag ffmpeg's muxer gives the coding.
+  - Alongside: [manifest](external-ffmpeg-mp2-stereo.expected.json), [report](external-ffmpeg-mp2-stereo.report.json), [decode golden](external-ffmpeg-mp2-stereo.decode.json).
+- [`external-ffmpeg-mp3-cbr.asf`](external-ffmpeg-mp3-cbr.asf): ASF; encoder: ffmpeg version 6.1.1-3ubuntu5.
+  - ffmpeg's -c copy remux of mpeg-audio/external-ffmpeg-cbr.mp3 into ASF: the stream's frames are the media objects, under the format tag ffmpeg's muxer gives the coding.
+  - Alongside: [manifest](external-ffmpeg-mp3-cbr.expected.json), [report](external-ffmpeg-mp3-cbr.report.json), [decode golden](external-ffmpeg-mp3-cbr.decode.json).
+- [`external-ffmpeg-mp3-mono.asf`](external-ffmpeg-mp3-mono.asf): ASF; encoder: ffmpeg version 6.1.1-3ubuntu5.
+  - ffmpeg's -c copy remux of mpeg-audio/external-ffmpeg-mono.mp3 into ASF: the stream's frames are the media objects, under the format tag ffmpeg's muxer gives the coding.
+  - Alongside: [manifest](external-ffmpeg-mp3-mono.expected.json), [report](external-ffmpeg-mp3-mono.report.json), [decode golden](external-ffmpeg-mp3-mono.decode.json).
+- [`external-ffmpeg-mp3-vbr.asf`](external-ffmpeg-mp3-vbr.asf): ASF; encoder: ffmpeg version 6.1.1-3ubuntu5.
+  - ffmpeg's -c copy remux of mpeg-audio/external-ffmpeg-vbr.mp3 into ASF: the stream's frames are the media objects, under the format tag ffmpeg's muxer gives the coding.
+  - Alongside: [manifest](external-ffmpeg-mp3-vbr.expected.json), [report](external-ffmpeg-mp3-vbr.report.json), [decode golden](external-ffmpeg-mp3-vbr.decode.json).
+- [`external-ffmpeg-mulaw-mono.asf`](external-ffmpeg-mulaw-mono.asf): ASF; encoder: ffmpeg version 6.1.1-3ubuntu5.
+  - ffmpeg's -c copy remux of wav/external-mulaw-mono-8000.wav into ASF: the stream's frames are the media objects, under the format tag ffmpeg's muxer gives the coding.
+  - Alongside: [manifest](external-ffmpeg-mulaw-mono.expected.json), [report](external-ffmpeg-mulaw-mono.report.json).
+- [`external-ffmpeg-pcm-f32-stereo.asf`](external-ffmpeg-pcm-f32-stereo.asf): ASF; encoder: ffmpeg version 6.1.1-3ubuntu5.
+  - ffmpeg's -c copy remux of wav/external-pcm-f32-stereo-44100.wav into ASF: the stream's frames are the media objects, under the format tag ffmpeg's muxer gives the coding.
+  - Alongside: [manifest](external-ffmpeg-pcm-f32-stereo.expected.json), [report](external-ffmpeg-pcm-f32-stereo.report.json).
+- [`external-ffmpeg-pcm-s16-5-1.asf`](external-ffmpeg-pcm-s16-5-1.asf): ASF; encoder: ffmpeg version 6.1.1-3ubuntu5.
+  - ffmpeg's -c copy remux of wav/external-pcm-s16-5.1-48000.wav into ASF: the stream's frames are the media objects, under the format tag ffmpeg's muxer gives the coding.
+  - Alongside: [manifest](external-ffmpeg-pcm-s16-5-1.expected.json), [report](external-ffmpeg-pcm-s16-5-1.report.json).
+- [`external-ffmpeg-pcm-s16-stereo.asf`](external-ffmpeg-pcm-s16-stereo.asf): ASF; encoder: ffmpeg version 6.1.1-3ubuntu5.
+  - ffmpeg's -c copy remux of wav/external-pcm-s16-stereo-44100.wav into ASF: the stream's frames are the media objects, under the format tag ffmpeg's muxer gives the coding.
+  - Alongside: [manifest](external-ffmpeg-pcm-s16-stereo.expected.json), [report](external-ffmpeg-pcm-s16-stereo.report.json).
+- [`external-ffmpeg-wmav1-mono-22k-24k.wma`](external-ffmpeg-wmav1-mono-22k-24k.wma): ASF (WMA); encoder: ffmpeg version 6.1.1-3ubuntu5.
+  - ffmpeg's wmav1 encoder: 2 seconds of the test signal, 1 channel, 22050 Hz, 24 kbit/s.
+  - Alongside: [manifest](external-ffmpeg-wmav1-mono-22k-24k.expected.json), [report](external-ffmpeg-wmav1-mono-22k-24k.report.json), [decode golden](external-ffmpeg-wmav1-mono-22k-24k.decode.json).
+- [`external-ffmpeg-wmav1-stereo-44k-128k.wma`](external-ffmpeg-wmav1-stereo-44k-128k.wma): ASF (WMA); encoder: ffmpeg version 6.1.1-3ubuntu5.
+  - ffmpeg's wmav1 encoder: 2 seconds of the test signal, 2 channels, 44100 Hz, 128 kbit/s.
+  - Alongside: [manifest](external-ffmpeg-wmav1-stereo-44k-128k.expected.json), [report](external-ffmpeg-wmav1-stereo-44k-128k.report.json), [decode golden](external-ffmpeg-wmav1-stereo-44k-128k.decode.json).
+- [`external-ffmpeg-wmav1-stereo-44k-48k.wma`](external-ffmpeg-wmav1-stereo-44k-48k.wma): ASF (WMA); encoder: ffmpeg version 6.1.1-3ubuntu5.
+  - ffmpeg's wmav1 encoder: 2 seconds of the test signal, 2 channels, 44100 Hz, 48 kbit/s.
+  - Alongside: [manifest](external-ffmpeg-wmav1-stereo-44k-48k.expected.json), [report](external-ffmpeg-wmav1-stereo-44k-48k.report.json), [decode golden](external-ffmpeg-wmav1-stereo-44k-48k.decode.json).
+- [`external-ffmpeg-wmav2-mono-44k-48k.wma`](external-ffmpeg-wmav2-mono-44k-48k.wma): ASF (WMA); encoder: ffmpeg version 6.1.1-3ubuntu5.
+  - ffmpeg's wmav2 encoder: 2 seconds of the test signal, 1 channel, 44100 Hz, 48 kbit/s.
+  - Alongside: [manifest](external-ffmpeg-wmav2-mono-44k-48k.expected.json), [report](external-ffmpeg-wmav2-mono-44k-48k.report.json), [decode golden](external-ffmpeg-wmav2-mono-44k-48k.decode.json).
+- [`external-ffmpeg-wmav2-stereo-22k-32k.wma`](external-ffmpeg-wmav2-stereo-22k-32k.wma): ASF (WMA); encoder: ffmpeg version 6.1.1-3ubuntu5.
+  - ffmpeg's wmav2 encoder: 2 seconds of the test signal, 2 channels, 22050 Hz, 32 kbit/s.
+  - Alongside: [manifest](external-ffmpeg-wmav2-stereo-22k-32k.expected.json), [report](external-ffmpeg-wmav2-stereo-22k-32k.report.json), [decode golden](external-ffmpeg-wmav2-stereo-22k-32k.decode.json).
+- [`external-ffmpeg-wmav2-stereo-32k-64k.wma`](external-ffmpeg-wmav2-stereo-32k-64k.wma): ASF (WMA); encoder: ffmpeg version 6.1.1-3ubuntu5.
+  - ffmpeg's wmav2 encoder: 2 seconds of the test signal, 2 channels, 32000 Hz, 64 kbit/s.
+  - Alongside: [manifest](external-ffmpeg-wmav2-stereo-32k-64k.expected.json), [report](external-ffmpeg-wmav2-stereo-32k-64k.report.json), [decode golden](external-ffmpeg-wmav2-stereo-32k-64k.decode.json).
+- [`external-ffmpeg-wmav2-stereo-44k-128k.wma`](external-ffmpeg-wmav2-stereo-44k-128k.wma): ASF (WMA); encoder: ffmpeg version 6.1.1-3ubuntu5.
+  - ffmpeg's wmav2 encoder: 2 seconds of the test signal, 2 channels, 44100 Hz, 128 kbit/s.
+  - Alongside: [manifest](external-ffmpeg-wmav2-stereo-44k-128k.expected.json), [report](external-ffmpeg-wmav2-stereo-44k-128k.report.json), [decode golden](external-ffmpeg-wmav2-stereo-44k-128k.decode.json).
+- [`external-ffmpeg-wmav2-stereo-44k-32k.wma`](external-ffmpeg-wmav2-stereo-44k-32k.wma): ASF (WMA); encoder: ffmpeg version 6.1.1-3ubuntu5.
+  - ffmpeg's wmav2 encoder: 2 seconds of the test signal, 2 channels, 44100 Hz, 32 kbit/s.
+  - Alongside: [manifest](external-ffmpeg-wmav2-stereo-44k-32k.expected.json), [report](external-ffmpeg-wmav2-stereo-44k-32k.report.json), [decode golden](external-ffmpeg-wmav2-stereo-44k-32k.decode.json).
+- [`external-ffmpeg-wmav2-stereo-44k-64k.wma`](external-ffmpeg-wmav2-stereo-44k-64k.wma): ASF (WMA); encoder: ffmpeg version 6.1.1-3ubuntu5.
+  - ffmpeg's wmav2 encoder: 2 seconds of the test signal, 2 channels, 44100 Hz, 64 kbit/s.
+  - Alongside: [manifest](external-ffmpeg-wmav2-stereo-44k-64k.expected.json), [report](external-ffmpeg-wmav2-stereo-44k-64k.report.json), [decode golden](external-ffmpeg-wmav2-stereo-44k-64k.decode.json).
+- [`external-remux-ffmpeg-wma92-cbr-stereo-22k-20-sdk.wma`](external-remux-ffmpeg-wma92-cbr-stereo-22k-20-sdk.wma): ASF (WMA); encoder: ffmpeg version 6.1.1-3ubuntu5.
+  - ffmpeg's -c copy remux of external-windows-wma92-cbr-stereo-22k-20-sdk.wma, without the bit-exact flags: ffmpeg's ASF muxer copies the attributes of the file, WMFSDKVersion or MediaFoundationVersion among them, and adds its own WM/EncodingSettings after them.
+  - Alongside: [manifest](external-remux-ffmpeg-wma92-cbr-stereo-22k-20-sdk.expected.json), [report](external-remux-ffmpeg-wma92-cbr-stereo-22k-20-sdk.report.json), [decode golden](external-remux-ffmpeg-wma92-cbr-stereo-22k-20-sdk.decode.json).
+- [`external-remux-ffmpeg-wma92-cbr-stereo-22k-32.wma`](external-remux-ffmpeg-wma92-cbr-stereo-22k-32.wma): ASF (WMA); encoder: ffmpeg version 6.1.1-3ubuntu5.
+  - ffmpeg's -c copy remux of external-windows-wma92-cbr-stereo-22k-32.wma, without the bit-exact flags: ffmpeg's ASF muxer copies the attributes of the file, WMFSDKVersion or MediaFoundationVersion among them, and adds its own WM/EncodingSettings after them.
+  - Alongside: [manifest](external-remux-ffmpeg-wma92-cbr-stereo-22k-32.expected.json), [report](external-remux-ffmpeg-wma92-cbr-stereo-22k-32.report.json), [decode golden](external-remux-ffmpeg-wma92-cbr-stereo-22k-32.decode.json).
+- [`external-windows-wma10pro-cbr-5.1-48k-384.wma`](external-windows-wma10pro-cbr-5.1-48k-384.wma): ASF (WMA); encoder: Media Foundation's transcoder (Windows.Media.Transcoding, MediaEncodingProfile.CreateWma).
+  - Encoded by Media Foundation's transcoder (Windows.Media.Transcoding, MediaEncodingProfile.CreateWma) as Windows Media Audio (WMA9, Media Foundation), CBR, "Media Foundation WMA9 at 384000 bps". The file is 5.1 at 384 kbit/s, as its header states; the request was 6 channels at 384 kbit/s.
+  - Alongside: [manifest](external-windows-wma10pro-cbr-5.1-48k-384.expected.json), [report](external-windows-wma10pro-cbr-5.1-48k-384.report.json), [decode golden](external-windows-wma10pro-cbr-5.1-48k-384.decode.json), [provenance](external-windows-wma10pro-cbr-5.1-48k-384.provenance.json).
+- [`external-windows-wma10pro-cbr-stereo-44k-128.wma`](external-windows-wma10pro-cbr-stereo-44k-128.wma): ASF (WMA); encoder: Media Foundation's transcoder (Windows.Media.Transcoding, MediaEncodingProfile.CreateWma).
+  - Encoded by Media Foundation's transcoder (Windows.Media.Transcoding, MediaEncodingProfile.CreateWma) as Windows Media Audio (WMA9, Media Foundation), CBR, "Media Foundation WMA9 at 128000 bps". The file is stereo at 128 kbit/s, as its header states; the request was 2 channels at 128 kbit/s.
+  - Alongside: [manifest](external-windows-wma10pro-cbr-stereo-44k-128.expected.json), [report](external-windows-wma10pro-cbr-stereo-44k-128.report.json), [decode golden](external-windows-wma10pro-cbr-stereo-44k-128.decode.json), [provenance](external-windows-wma10pro-cbr-stereo-44k-128.provenance.json).
+- [`external-windows-wma10pro-cbr-stereo-44k-128-sdk.wma`](external-windows-wma10pro-cbr-stereo-44k-128-sdk.wma): ASF (WMA); encoder: the Windows Media Format SDK writer (wmvcore.dll).
+  - Encoded by the Windows Media Format SDK writer (wmvcore.dll) as Windows Media Audio 10 Professional, CBR, "128 kbps, 44 kHz, 2 channel 24 bit CBR".
+  - Alongside: [manifest](external-windows-wma10pro-cbr-stereo-44k-128-sdk.expected.json), [report](external-windows-wma10pro-cbr-stereo-44k-128-sdk.report.json), [decode golden](external-windows-wma10pro-cbr-stereo-44k-128-sdk.decode.json), [provenance](external-windows-wma10pro-cbr-stereo-44k-128-sdk.provenance.json).
+- [`external-windows-wma10pro-cbr-stereo-44k-192.wma`](external-windows-wma10pro-cbr-stereo-44k-192.wma): ASF (WMA); encoder: Media Foundation's transcoder (Windows.Media.Transcoding, MediaEncodingProfile.CreateWma).
+  - Encoded by Media Foundation's transcoder (Windows.Media.Transcoding, MediaEncodingProfile.CreateWma) as Windows Media Audio (WMA9, Media Foundation), CBR, "Media Foundation WMA9 at 192000 bps". The file is stereo at 192 kbit/s, as its header states; the request was 2 channels at 192 kbit/s.
+  - Alongside: [manifest](external-windows-wma10pro-cbr-stereo-44k-192.expected.json), [report](external-windows-wma10pro-cbr-stereo-44k-192.report.json), [decode golden](external-windows-wma10pro-cbr-stereo-44k-192.decode.json), [provenance](external-windows-wma10pro-cbr-stereo-44k-192.provenance.json).
+- [`external-windows-wma10pro-cbr-stereo-44k-256.wma`](external-windows-wma10pro-cbr-stereo-44k-256.wma): ASF (WMA); encoder: Media Foundation's transcoder (Windows.Media.Transcoding, MediaEncodingProfile.CreateWma).
+  - Encoded by Media Foundation's transcoder (Windows.Media.Transcoding, MediaEncodingProfile.CreateWma) as Windows Media Audio (WMA9, Media Foundation), CBR, "Media Foundation WMA9 at 384000 bps". The file is stereo at 256 kbit/s, as its header states; the request was 2 channels at 384 kbit/s.
+  - Alongside: [manifest](external-windows-wma10pro-cbr-stereo-44k-256.expected.json), [report](external-windows-wma10pro-cbr-stereo-44k-256.report.json), [decode golden](external-windows-wma10pro-cbr-stereo-44k-256.decode.json), [provenance](external-windows-wma10pro-cbr-stereo-44k-256.provenance.json).
+- [`external-windows-wma10pro-cbr-stereo-44k-384-sdk.wma`](external-windows-wma10pro-cbr-stereo-44k-384-sdk.wma): ASF (WMA); encoder: the Windows Media Format SDK writer (wmvcore.dll).
+  - Encoded by the Windows Media Format SDK writer (wmvcore.dll) as Windows Media Audio 10 Professional, CBR, "384 kbps, 44 kHz, 2 channel 24 bit CBR".
+  - Alongside: [manifest](external-windows-wma10pro-cbr-stereo-44k-384-sdk.expected.json), [report](external-windows-wma10pro-cbr-stereo-44k-384-sdk.report.json), [decode golden](external-windows-wma10pro-cbr-stereo-44k-384-sdk.decode.json), [provenance](external-windows-wma10pro-cbr-stereo-44k-384-sdk.provenance.json).
+- [`external-windows-wma10pro-cbr-stereo-44k-64.wma`](external-windows-wma10pro-cbr-stereo-44k-64.wma): ASF (WMA); encoder: Media Foundation's transcoder (Windows.Media.Transcoding, MediaEncodingProfile.CreateWma).
+  - Encoded by Media Foundation's transcoder (Windows.Media.Transcoding, MediaEncodingProfile.CreateWma) as Windows Media Audio (WMA9, Media Foundation), CBR, "Media Foundation WMA9 at 64000 bps". The file is stereo at 64 kbit/s, as its header states; the request was 1 channel at 64 kbit/s.
+  - Alongside: [manifest](external-windows-wma10pro-cbr-stereo-44k-64.expected.json), [report](external-windows-wma10pro-cbr-stereo-44k-64.report.json), [decode golden](external-windows-wma10pro-cbr-stereo-44k-64.decode.json), [provenance](external-windows-wma10pro-cbr-stereo-44k-64.provenance.json).
+- [`external-windows-wma10pro-vbr-5.1-48k-q50.wma`](external-windows-wma10pro-vbr-5.1-48k-q50.wma): ASF (WMA); encoder: the Windows Media Format SDK writer (wmvcore.dll).
+  - Encoded by the Windows Media Format SDK writer (wmvcore.dll) as Windows Media Audio 10 Professional, VBR, "VBR Quality 50, 48 kHz, 5.1 channel 24 bit VBR".
+  - Alongside: [manifest](external-windows-wma10pro-vbr-5.1-48k-q50.expected.json), [report](external-windows-wma10pro-vbr-5.1-48k-q50.report.json), [decode golden](external-windows-wma10pro-vbr-5.1-48k-q50.decode.json), [provenance](external-windows-wma10pro-vbr-5.1-48k-q50.provenance.json).
+- [`external-windows-wma10pro-vbr-stereo-44k-q10.wma`](external-windows-wma10pro-vbr-stereo-44k-q10.wma): ASF (WMA); encoder: the Windows Media Format SDK writer (wmvcore.dll).
+  - Encoded by the Windows Media Format SDK writer (wmvcore.dll) as Windows Media Audio 10 Professional, VBR, "VBR Quality 10, 44 kHz, 2 channel 24 bit VBR".
+  - Alongside: [manifest](external-windows-wma10pro-vbr-stereo-44k-q10.expected.json), [report](external-windows-wma10pro-vbr-stereo-44k-q10.report.json), [decode golden](external-windows-wma10pro-vbr-stereo-44k-q10.decode.json), [provenance](external-windows-wma10pro-vbr-stereo-44k-q10.provenance.json).
+- [`external-windows-wma10pro-vbr-stereo-44k-q50.wma`](external-windows-wma10pro-vbr-stereo-44k-q50.wma): ASF (WMA); encoder: the Windows Media Format SDK writer (wmvcore.dll).
+  - Encoded by the Windows Media Format SDK writer (wmvcore.dll) as Windows Media Audio 10 Professional, VBR, "VBR Quality 50, 44 kHz, 2 channel 24 bit VBR".
+  - Alongside: [manifest](external-windows-wma10pro-vbr-stereo-44k-q50.expected.json), [report](external-windows-wma10pro-vbr-stereo-44k-q50.report.json), [decode golden](external-windows-wma10pro-vbr-stereo-44k-q50.decode.json), [provenance](external-windows-wma10pro-vbr-stereo-44k-q50.provenance.json).
+- [`external-windows-wma10pro-vbr-stereo-44k-q98.wma`](external-windows-wma10pro-vbr-stereo-44k-q98.wma): ASF (WMA); encoder: the Windows Media Format SDK writer (wmvcore.dll).
+  - Encoded by the Windows Media Format SDK writer (wmvcore.dll) as Windows Media Audio 10 Professional, VBR, "VBR Quality 98, 44 kHz, 2 channel 24 bit VBR".
+  - Alongside: [manifest](external-windows-wma10pro-vbr-stereo-44k-q98.expected.json), [report](external-windows-wma10pro-vbr-stereo-44k-q98.report.json), [decode golden](external-windows-wma10pro-vbr-stereo-44k-q98.decode.json), [provenance](external-windows-wma10pro-vbr-stereo-44k-q98.provenance.json).
+- [`external-windows-wma92-cbr-mono-44k-48.wma`](external-windows-wma92-cbr-mono-44k-48.wma): ASF (WMA); encoder: Media Foundation's transcoder (Windows.Media.Transcoding, MediaEncodingProfile.CreateWma).
+  - Encoded by Media Foundation's transcoder (Windows.Media.Transcoding, MediaEncodingProfile.CreateWma) as Windows Media Audio (WMA8, Media Foundation), CBR, "Media Foundation WMA8 at 48000 bps". The file is mono at 48 kbit/s, as its header states; the request was 1 channel at 48 kbit/s.
+  - Alongside: [manifest](external-windows-wma92-cbr-mono-44k-48.expected.json), [report](external-windows-wma92-cbr-mono-44k-48.report.json), [decode golden](external-windows-wma92-cbr-mono-44k-48.decode.json), [provenance](external-windows-wma92-cbr-mono-44k-48.provenance.json).
+- [`external-windows-wma92-cbr-stereo-22k-20-sdk.wma`](external-windows-wma92-cbr-stereo-22k-20-sdk.wma): ASF (WMA); encoder: the Windows Media Format SDK writer (wmvcore.dll).
+  - Encoded by the Windows Media Format SDK writer (wmvcore.dll) as Windows Media Audio 9.2, CBR, " 20 kbps, 22 kHz, stereo CBR".
+  - Alongside: [manifest](external-windows-wma92-cbr-stereo-22k-20-sdk.expected.json), [report](external-windows-wma92-cbr-stereo-22k-20-sdk.report.json), [decode golden](external-windows-wma92-cbr-stereo-22k-20-sdk.decode.json), [provenance](external-windows-wma92-cbr-stereo-22k-20-sdk.provenance.json).
+- [`external-windows-wma92-cbr-stereo-22k-32.wma`](external-windows-wma92-cbr-stereo-22k-32.wma): ASF (WMA); encoder: Media Foundation's transcoder (Windows.Media.Transcoding, MediaEncodingProfile.CreateWma).
+  - Encoded by Media Foundation's transcoder (Windows.Media.Transcoding, MediaEncodingProfile.CreateWma) as Windows Media Audio (WMA8, Media Foundation), CBR, "Media Foundation WMA8 at 32000 bps". The file is stereo at 32 kbit/s, as its header states; the request was 2 channels at 32 kbit/s.
+  - Alongside: [manifest](external-windows-wma92-cbr-stereo-22k-32.expected.json), [report](external-windows-wma92-cbr-stereo-22k-32.report.json), [decode golden](external-windows-wma92-cbr-stereo-22k-32.decode.json), [provenance](external-windows-wma92-cbr-stereo-22k-32.provenance.json).
+- [`external-windows-wma92-cbr-stereo-44k-128.wma`](external-windows-wma92-cbr-stereo-44k-128.wma): ASF (WMA); encoder: Media Foundation's transcoder (Windows.Media.Transcoding, MediaEncodingProfile.CreateWma).
+  - Encoded by Media Foundation's transcoder (Windows.Media.Transcoding, MediaEncodingProfile.CreateWma) as Windows Media Audio (WMA8, Media Foundation), CBR, "Media Foundation WMA8 at 128000 bps". The file is stereo at 128 kbit/s, as its header states; the request was 2 channels at 128 kbit/s.
+  - Alongside: [manifest](external-windows-wma92-cbr-stereo-44k-128.expected.json), [report](external-windows-wma92-cbr-stereo-44k-128.report.json), [decode golden](external-windows-wma92-cbr-stereo-44k-128.decode.json), [provenance](external-windows-wma92-cbr-stereo-44k-128.provenance.json).
+- [`external-windows-wma92-cbr-stereo-44k-128-cut-30.wma`](external-windows-wma92-cbr-stereo-44k-128-cut-30.wma): ASF (WMA); encoder: Media Foundation's transcoder (Windows.Media.Transcoding, MediaEncodingProfile.CreateWma).
+  - external-windows-wma92-cbr-stereo-44k-128.wma cut after frame 30 by make_wma_std_variants.py: the later media objects removed and the counts of the headers fixed. The stream is the Media Foundation transcoder's (see that file's provenance); the cut ends it where Microsoft's decoder is asked how many samples it outputs.
+  - Alongside: [manifest](external-windows-wma92-cbr-stereo-44k-128-cut-30.expected.json), [report](external-windows-wma92-cbr-stereo-44k-128-cut-30.report.json), [decode golden](external-windows-wma92-cbr-stereo-44k-128-cut-30.decode.json), [provenance](external-windows-wma92-cbr-stereo-44k-128-cut-30.provenance.json).
+- [`external-windows-wma92-cbr-stereo-44k-128-cut-36.wma`](external-windows-wma92-cbr-stereo-44k-128-cut-36.wma): ASF (WMA); encoder: Media Foundation's transcoder (Windows.Media.Transcoding, MediaEncodingProfile.CreateWma).
+  - external-windows-wma92-cbr-stereo-44k-128.wma cut after frame 36 by make_wma_std_variants.py: the later media objects removed and the counts of the headers fixed. The stream is the Media Foundation transcoder's (see that file's provenance); the cut ends it where Microsoft's decoder is asked how many samples it outputs.
+  - Alongside: [manifest](external-windows-wma92-cbr-stereo-44k-128-cut-36.expected.json), [report](external-windows-wma92-cbr-stereo-44k-128-cut-36.report.json), [decode golden](external-windows-wma92-cbr-stereo-44k-128-cut-36.decode.json), [provenance](external-windows-wma92-cbr-stereo-44k-128-cut-36.provenance.json).
+- [`external-windows-wma92-cbr-stereo-44k-128-sdk.wma`](external-windows-wma92-cbr-stereo-44k-128-sdk.wma): ASF (WMA); encoder: the Windows Media Format SDK writer (wmvcore.dll).
+  - Encoded by the Windows Media Format SDK writer (wmvcore.dll) as Windows Media Audio 9.2, CBR, "128 kbps, 44 kHz, stereo CBR".
+  - Alongside: [manifest](external-windows-wma92-cbr-stereo-44k-128-sdk.expected.json), [report](external-windows-wma92-cbr-stereo-44k-128-sdk.report.json), [decode golden](external-windows-wma92-cbr-stereo-44k-128-sdk.decode.json), [provenance](external-windows-wma92-cbr-stereo-44k-128-sdk.provenance.json).
+- [`external-windows-wma92-cbr-stereo-44k-192.wma`](external-windows-wma92-cbr-stereo-44k-192.wma): ASF (WMA); encoder: Media Foundation's transcoder (Windows.Media.Transcoding, MediaEncodingProfile.CreateWma).
+  - Encoded by Media Foundation's transcoder (Windows.Media.Transcoding, MediaEncodingProfile.CreateWma) as Windows Media Audio (WMA8, Media Foundation), CBR, "Media Foundation WMA8 at 192000 bps". The file is stereo at 192 kbit/s, as its header states; the request was 2 channels at 192 kbit/s.
+  - Alongside: [manifest](external-windows-wma92-cbr-stereo-44k-192.expected.json), [report](external-windows-wma92-cbr-stereo-44k-192.report.json), [decode golden](external-windows-wma92-cbr-stereo-44k-192.decode.json), [provenance](external-windows-wma92-cbr-stereo-44k-192.provenance.json).
+- [`external-windows-wma92-cbr-stereo-44k-32-sdk.wma`](external-windows-wma92-cbr-stereo-44k-32-sdk.wma): ASF (WMA); encoder: the Windows Media Format SDK writer (wmvcore.dll).
+  - Encoded by the Windows Media Format SDK writer (wmvcore.dll) as Windows Media Audio 9.2, CBR, " 32 kbps, 44 kHz, stereo CBR".
+  - Alongside: [manifest](external-windows-wma92-cbr-stereo-44k-32-sdk.expected.json), [report](external-windows-wma92-cbr-stereo-44k-32-sdk.report.json), [decode golden](external-windows-wma92-cbr-stereo-44k-32-sdk.decode.json), [provenance](external-windows-wma92-cbr-stereo-44k-32-sdk.provenance.json).
+- [`external-windows-wma92-cbr-stereo-44k-48-sdk.wma`](external-windows-wma92-cbr-stereo-44k-48-sdk.wma): ASF (WMA); encoder: the Windows Media Format SDK writer (wmvcore.dll).
+  - Encoded by the Windows Media Format SDK writer (wmvcore.dll) as Windows Media Audio 9.2, CBR, " 48 kbps, 44 kHz, stereo CBR".
+  - Alongside: [manifest](external-windows-wma92-cbr-stereo-44k-48-sdk.expected.json), [report](external-windows-wma92-cbr-stereo-44k-48-sdk.report.json), [decode golden](external-windows-wma92-cbr-stereo-44k-48-sdk.decode.json), [provenance](external-windows-wma92-cbr-stereo-44k-48-sdk.provenance.json).
+- [`external-windows-wma92-cbr-stereo-44k-64.wma`](external-windows-wma92-cbr-stereo-44k-64.wma): ASF (WMA); encoder: Media Foundation's transcoder (Windows.Media.Transcoding, MediaEncodingProfile.CreateWma).
+  - Encoded by Media Foundation's transcoder (Windows.Media.Transcoding, MediaEncodingProfile.CreateWma) as Windows Media Audio (WMA8, Media Foundation), CBR, "Media Foundation WMA8 at 64000 bps". The file is stereo at 64 kbit/s, as its header states; the request was 2 channels at 64 kbit/s.
+  - Alongside: [manifest](external-windows-wma92-cbr-stereo-44k-64.expected.json), [report](external-windows-wma92-cbr-stereo-44k-64.report.json), [decode golden](external-windows-wma92-cbr-stereo-44k-64.decode.json), [provenance](external-windows-wma92-cbr-stereo-44k-64.provenance.json).
+- [`external-windows-wma92-cbr-stereo-48k-128.wma`](external-windows-wma92-cbr-stereo-48k-128.wma): ASF (WMA); encoder: Media Foundation's transcoder (Windows.Media.Transcoding, MediaEncodingProfile.CreateWma).
+  - Encoded by Media Foundation's transcoder (Windows.Media.Transcoding, MediaEncodingProfile.CreateWma) as Windows Media Audio (WMA8, Media Foundation), CBR, "Media Foundation WMA8 at 128000 bps". The file is stereo at 128 kbit/s, as its header states; the request was 2 channels at 128 kbit/s.
+  - Alongside: [manifest](external-windows-wma92-cbr-stereo-48k-128.expected.json), [report](external-windows-wma92-cbr-stereo-48k-128.report.json), [decode golden](external-windows-wma92-cbr-stereo-48k-128.decode.json), [provenance](external-windows-wma92-cbr-stereo-48k-128.provenance.json).
+- [`external-windows-wma92-vbr-stereo-44k-q10.wma`](external-windows-wma92-vbr-stereo-44k-q10.wma): ASF (WMA); encoder: the Windows Media Format SDK writer (wmvcore.dll).
+  - Encoded by the Windows Media Format SDK writer (wmvcore.dll) as Windows Media Audio 9.2, VBR, "VBR Quality 10, 44 kHz, stereo VBR".
+  - Alongside: [manifest](external-windows-wma92-vbr-stereo-44k-q10.expected.json), [report](external-windows-wma92-vbr-stereo-44k-q10.report.json), [decode golden](external-windows-wma92-vbr-stereo-44k-q10.decode.json), [provenance](external-windows-wma92-vbr-stereo-44k-q10.provenance.json).
+- [`external-windows-wma92-vbr-stereo-44k-q25.wma`](external-windows-wma92-vbr-stereo-44k-q25.wma): ASF (WMA); encoder: the Windows Media Format SDK writer (wmvcore.dll).
+  - Encoded by the Windows Media Format SDK writer (wmvcore.dll) as Windows Media Audio 9.2, VBR, "VBR Quality 25, 44 kHz, stereo VBR".
+  - Alongside: [manifest](external-windows-wma92-vbr-stereo-44k-q25.expected.json), [report](external-windows-wma92-vbr-stereo-44k-q25.report.json), [decode golden](external-windows-wma92-vbr-stereo-44k-q25.decode.json), [provenance](external-windows-wma92-vbr-stereo-44k-q25.provenance.json).
+- [`external-windows-wma92-vbr-stereo-44k-q75.wma`](external-windows-wma92-vbr-stereo-44k-q75.wma): ASF (WMA); encoder: the Windows Media Format SDK writer (wmvcore.dll).
+  - Encoded by the Windows Media Format SDK writer (wmvcore.dll) as Windows Media Audio 9.2, VBR, "VBR Quality 75, 44 kHz, stereo VBR".
+  - Alongside: [manifest](external-windows-wma92-vbr-stereo-44k-q75.expected.json), [report](external-windows-wma92-vbr-stereo-44k-q75.report.json), [decode golden](external-windows-wma92-vbr-stereo-44k-q75.decode.json), [provenance](external-windows-wma92-vbr-stereo-44k-q75.provenance.json).
+- [`external-windows-wma92-vbr-stereo-44k-q75-tagged.wma`](external-windows-wma92-vbr-stereo-44k-q75-tagged.wma): ASF (WMA); encoder: the Windows Media Format SDK writer (wmvcore.dll).
+  - Encoded by the Windows Media Format SDK writer (wmvcore.dll) as Windows Media Audio 9.2, VBR, "VBR Quality 75, 44 kHz, stereo VBR".
+  - Alongside: [manifest](external-windows-wma92-vbr-stereo-44k-q75-tagged.expected.json), [report](external-windows-wma92-vbr-stereo-44k-q75-tagged.report.json), [decode golden](external-windows-wma92-vbr-stereo-44k-q75-tagged.decode.json), [provenance](external-windows-wma92-vbr-stereo-44k-q75-tagged.provenance.json).
+- [`external-windows-wma92-vbr-stereo-44k-q90.wma`](external-windows-wma92-vbr-stereo-44k-q90.wma): ASF (WMA); encoder: the Windows Media Format SDK writer (wmvcore.dll).
+  - Encoded by the Windows Media Format SDK writer (wmvcore.dll) as Windows Media Audio 9.2, VBR, "VBR Quality 90, 44 kHz, stereo VBR".
+  - Alongside: [manifest](external-windows-wma92-vbr-stereo-44k-q90.expected.json), [report](external-windows-wma92-vbr-stereo-44k-q90.report.json), [decode golden](external-windows-wma92-vbr-stereo-44k-q90.decode.json), [provenance](external-windows-wma92-vbr-stereo-44k-q90.provenance.json).
+- [`external-windows-wma92lossless-5.1-48k-24.wma`](external-windows-wma92lossless-5.1-48k-24.wma): ASF (WMA); encoder: the Windows Media Format SDK writer (wmvcore.dll).
+  - Encoded by the Windows Media Format SDK writer (wmvcore.dll) as Windows Media Audio 9.2 Lossless, VBR, "VBR Quality 100, 48 kHz, 5.1 channel 24 bit VBR".
+  - Alongside: [manifest](external-windows-wma92lossless-5.1-48k-24.expected.json), [report](external-windows-wma92lossless-5.1-48k-24.report.json), [decode golden](external-windows-wma92lossless-5.1-48k-24.decode.json), [provenance](external-windows-wma92lossless-5.1-48k-24.provenance.json).
+- [`external-windows-wma92lossless-stereo-44k-16.wma`](external-windows-wma92lossless-stereo-44k-16.wma): ASF (WMA); encoder: the Windows Media Format SDK writer (wmvcore.dll).
+  - Encoded by the Windows Media Format SDK writer (wmvcore.dll) as Windows Media Audio 9.2 Lossless, VBR, "VBR Quality 100, 44 kHz, 2 channel 16 bit VBR".
+  - Alongside: [manifest](external-windows-wma92lossless-stereo-44k-16.expected.json), [report](external-windows-wma92lossless-stereo-44k-16.report.json), [decode golden](external-windows-wma92lossless-stereo-44k-16.decode.json), [provenance](external-windows-wma92lossless-stereo-44k-16.provenance.json).
+- [`external-windows-wma92lossless-stereo-44k-24.wma`](external-windows-wma92lossless-stereo-44k-24.wma): ASF (WMA); encoder: the Windows Media Format SDK writer (wmvcore.dll).
+  - Encoded by the Windows Media Format SDK writer (wmvcore.dll) as Windows Media Audio 9.2 Lossless, VBR, "VBR Quality 100, 44 kHz, 2 channel 24 bit VBR".
+  - Alongside: [manifest](external-windows-wma92lossless-stereo-44k-24.expected.json), [report](external-windows-wma92lossless-stereo-44k-24.report.json), [decode golden](external-windows-wma92lossless-stereo-44k-24.decode.json), [provenance](external-windows-wma92lossless-stereo-44k-24.provenance.json).
+- [`external-windows-wmavoice-cbr-mono-16k-16.wma`](external-windows-wmavoice-cbr-mono-16k-16.wma): ASF (WMA); encoder: the Windows Media Format SDK writer (wmvcore.dll).
+  - Encoded by the Windows Media Format SDK writer (wmvcore.dll) as Windows Media Audio Voice 9, CBR, "16 kbps, 16 kHz, mono".
+  - Alongside: [manifest](external-windows-wmavoice-cbr-mono-16k-16.expected.json), [report](external-windows-wmavoice-cbr-mono-16k-16.report.json), [decode golden](external-windows-wmavoice-cbr-mono-16k-16.decode.json), [provenance](external-windows-wmavoice-cbr-mono-16k-16.provenance.json).
+- [`external-windows-wmavoice-cbr-mono-16k-16-speech.wma`](external-windows-wmavoice-cbr-mono-16k-16-speech.wma): ASF (WMA); encoder: the Windows Media Format SDK writer (wmvcore.dll).
+  - Encoded by the Windows Media Format SDK writer (wmvcore.dll) as Windows Media Audio Voice 9, CBR, "16 kbps, 16 kHz, mono".
+  - Alongside: [manifest](external-windows-wmavoice-cbr-mono-16k-16-speech.expected.json), [report](external-windows-wmavoice-cbr-mono-16k-16-speech.report.json), [decode golden](external-windows-wmavoice-cbr-mono-16k-16-speech.decode.json), [provenance](external-windows-wmavoice-cbr-mono-16k-16-speech.provenance.json).
+- [`external-windows-wmavoice-cbr-mono-8k-4-speech.wma`](external-windows-wmavoice-cbr-mono-8k-4-speech.wma): ASF (WMA); encoder: the Windows Media Format SDK writer (wmvcore.dll).
+  - Encoded by the Windows Media Format SDK writer (wmvcore.dll) as Windows Media Audio Voice 9, CBR, "4 kbps, 8 kHz, mono".
+  - Alongside: [manifest](external-windows-wmavoice-cbr-mono-8k-4-speech.expected.json), [report](external-windows-wmavoice-cbr-mono-8k-4-speech.report.json), [decode golden](external-windows-wmavoice-cbr-mono-8k-4-speech.decode.json), [provenance](external-windows-wmavoice-cbr-mono-8k-4-speech.provenance.json).
+- [`external-windows-wmavoice-cbr-mono-8k-5.wma`](external-windows-wmavoice-cbr-mono-8k-5.wma): ASF (WMA); encoder: the Windows Media Format SDK writer (wmvcore.dll).
+  - Encoded by the Windows Media Format SDK writer (wmvcore.dll) as Windows Media Audio Voice 9, CBR, "5 kbps, 8 kHz, mono".
+  - Alongside: [manifest](external-windows-wmavoice-cbr-mono-8k-5.expected.json), [report](external-windows-wmavoice-cbr-mono-8k-5.report.json), [decode golden](external-windows-wmavoice-cbr-mono-8k-5.decode.json), [provenance](external-windows-wmavoice-cbr-mono-8k-5.provenance.json).
+- [`external-windows-wmavoice-cbr-mono-8k-5-speech.wma`](external-windows-wmavoice-cbr-mono-8k-5-speech.wma): ASF (WMA); encoder: the Windows Media Format SDK writer (wmvcore.dll).
+  - Encoded by the Windows Media Format SDK writer (wmvcore.dll) as Windows Media Audio Voice 9, CBR, "5 kbps, 8 kHz, mono".
+  - Alongside: [manifest](external-windows-wmavoice-cbr-mono-8k-5-speech.expected.json), [report](external-windows-wmavoice-cbr-mono-8k-5-speech.report.json), [decode golden](external-windows-wmavoice-cbr-mono-8k-5-speech.decode.json), [provenance](external-windows-wmavoice-cbr-mono-8k-5-speech.provenance.json).
+- [`external-windows-wmavoice-cbr-mono-8k-8-speech.wma`](external-windows-wmavoice-cbr-mono-8k-8-speech.wma): ASF (WMA); encoder: the Windows Media Format SDK writer (wmvcore.dll).
+  - Encoded by the Windows Media Format SDK writer (wmvcore.dll) as Windows Media Audio Voice 9, CBR, "8 kbps, 8 kHz, mono".
+  - Alongside: [manifest](external-windows-wmavoice-cbr-mono-8k-8-speech.expected.json), [report](external-windows-wmavoice-cbr-mono-8k-8-speech.report.json), [decode golden](external-windows-wmavoice-cbr-mono-8k-8-speech.decode.json), [provenance](external-windows-wmavoice-cbr-mono-8k-8-speech.provenance.json).
+
+## Derived from other files (9)
+
+- [`derived-ffmpeg-wmav2-noise-control.asf`](derived-ffmpeg-wmav2-noise-control.asf): ASF; derived from `external-ffmpeg-wmav2-stereo-44k-32k.wma` by `scripts/fixtures/make_wma_noise_fixtures.py`. Not an encoder's output: the source file with superframes 12 to 31 replaced by hand-built frames.
+  - The same file with the same frames and no band flagged: the coefficient's line is 829. Not an encoder's output.
+  - Alongside: [manifest](derived-ffmpeg-wmav2-noise-control.expected.json), [report](derived-ffmpeg-wmav2-noise-control.report.json), [decode golden](derived-ffmpeg-wmav2-noise-control.decode.json).
+- [`derived-ffmpeg-wmav2-noise-flagged-band.asf`](derived-ffmpeg-wmav2-noise-flagged-band.asf): ASF; derived from `external-ffmpeg-wmav2-stereo-44k-32k.wma` by `scripts/fixtures/make_wma_noise_fixtures.py`. Not an encoder's output: the source file with superframes 12 to 31 replaced by hand-built frames.
+  - The ffmpeg wmav2 file external-ffmpeg-wmav2-stereo-44k-32k.wma with the superframes 12 to 31 replaced by frames of one escape-coded coefficient at position 829 of channel 1, the first of the four high bands flagged for noise substitution: the coefficient's line is 894, and ffmpeg decodes a tone there. Not an encoder's output.
+  - Alongside: [manifest](derived-ffmpeg-wmav2-noise-flagged-band.expected.json), [report](derived-ffmpeg-wmav2-noise-flagged-band.report.json), [decode golden](derived-ffmpeg-wmav2-noise-flagged-band.decode.json).
+- [`derived-ffmpeg-wmav2-tool-name-lavc.asf`](derived-ffmpeg-wmav2-tool-name-lavc.asf): ASF; derived from `external-ffmpeg-wmav2-mono-44k-48k.wma`. Not an encoder's output: the source file with one attribute added to its header.
+  - The ffmpeg wmav2 file external-ffmpeg-wmav2-mono-44k-48k.wma, whose superframes are padded with 'N' bytes, with a WM/ToolName attribute added that holds ffmpeg's libavcodec encoder ID: the ID counts as encoder evidence only where the stream shows ffmpeg, as it does here, so it is listed under the encoder the stream names and the attribute names no writer.
+  - Alongside: [manifest](derived-ffmpeg-wmav2-tool-name-lavc.expected.json), [report](derived-ffmpeg-wmav2-tool-name-lavc.report.json), [decode golden](derived-ffmpeg-wmav2-tool-name-lavc.decode.json).
+- [`derived-ffmpeg-wmav2-two-superframes-per-object.asf`](derived-ffmpeg-wmav2-two-superframes-per-object.asf): ASF; derived from `external-ffmpeg-wmav2-mono-44k-48k.wma`. Not an encoder's output: the source file with every two consecutive media objects joined into one.
+  - The ffmpeg wmav2 file external-ffmpeg-wmav2-mono-44k-48k.wma with every two consecutive media objects joined into one of two whole superframes, as the files of Microsoft's version 1 encoder hold several in each object: both are read in order, so the samples are those of the source. Not an encoder's output.
+  - Alongside: [manifest](derived-ffmpeg-wmav2-two-superframes-per-object.expected.json), [report](derived-ffmpeg-wmav2-two-superframes-per-object.report.json), [decode golden](derived-ffmpeg-wmav2-two-superframes-per-object.decode.json).
+- [`derived-windows-wma10pro-stereo-44k-128-no-length-prefix.asf`](derived-windows-wma10pro-stereo-44k-128-no-length-prefix.asf): ASF; derived from `external-windows-wma10pro-cbr-stereo-44k-128.wma` by `scripts/fixtures/windows/make_wma_pro_no_length_prefix.py`. Not an encoder's output: the source's frames in another layout.
+  - external-windows-wma10pro-cbr-stereo-44k-128.wma written without the length prefix by make_wma_pro_no_length_prefix.py: the same frames, joined without their prefixes and cut into packets again, and the length prefix bit of the decode flags cleared. Not an encoder's output and never decoded by Windows; it holds the frames of Media Foundation's transcoder (derived.source) in the layout of a writer without the prefix, so the frames that start in the last packet, which a decoder reads, are covered.
+  - Alongside: [manifest](derived-windows-wma10pro-stereo-44k-128-no-length-prefix.expected.json), [report](derived-windows-wma10pro-stereo-44k-128-no-length-prefix.report.json), [decode golden](derived-windows-wma10pro-stereo-44k-128-no-length-prefix.decode.json), [provenance](derived-windows-wma10pro-stereo-44k-128-no-length-prefix.provenance.json).
+- [`derived-windows-wma92-stereo-44k-128-damaged.asf`](derived-windows-wma92-stereo-44k-128-damaged.asf): ASF; derived from `external-windows-wma92-cbr-stereo-44k-128.wma` by `scripts/fixtures/windows/make_wma_damaged_variants.py`. Not an encoder's output: the source's bytes with a cut or damage added.
+  - external-windows-wma92-cbr-stereo-44k-128.wma with 300 bytes of its fifth media object overwritten with 0xFF from byte 1,000 on.
+  - Alongside: [manifest](derived-windows-wma92-stereo-44k-128-damaged.expected.json), [report](derived-windows-wma92-stereo-44k-128-damaged.report.json), [decode golden](derived-windows-wma92-stereo-44k-128-damaged.decode.json), [provenance](derived-windows-wma92-stereo-44k-128-damaged.provenance.json).
+- [`derived-windows-wma92-stereo-44k-128-object-cut.asf`](derived-windows-wma92-stereo-44k-128-object-cut.asf): ASF; derived from `external-windows-wma92-cbr-stereo-44k-128.wma` by `scripts/fixtures/windows/make_wma_damaged_variants.py`. Not an encoder's output: the source's bytes with a cut or damage added.
+  - external-windows-wma92-cbr-stereo-44k-128.wma cut 2,500 bytes into its last media object: the container hands the cut object over, flagged cut.
+  - Alongside: [manifest](derived-windows-wma92-stereo-44k-128-object-cut.expected.json), [report](derived-windows-wma92-stereo-44k-128-object-cut.report.json), [decode golden](derived-windows-wma92-stereo-44k-128-object-cut.decode.json), [provenance](derived-windows-wma92-stereo-44k-128-object-cut.provenance.json).
+- [`derived-windows-wma92lossless-stereo-44k-16-damaged.asf`](derived-windows-wma92lossless-stereo-44k-16-damaged.asf): ASF; derived from `external-windows-wma92lossless-stereo-44k-16.wma` by `scripts/fixtures/windows/make_wma_damaged_variants.py`. Not an encoder's output: the source's bytes with a cut or damage added.
+  - external-windows-wma92lossless-stereo-44k-16.wma with the sequence number of its seventh media object changed, so that a packet seems to be lost.
+  - Alongside: [manifest](derived-windows-wma92lossless-stereo-44k-16-damaged.expected.json), [report](derived-windows-wma92lossless-stereo-44k-16-damaged.report.json), [decode golden](derived-windows-wma92lossless-stereo-44k-16-damaged.decode.json), [provenance](derived-windows-wma92lossless-stereo-44k-16-damaged.provenance.json).
+- [`derived-windows-wma92lossless-stereo-44k-16-object-cut.asf`](derived-windows-wma92lossless-stereo-44k-16-object-cut.asf): ASF; derived from `external-windows-wma92lossless-stereo-44k-16.wma` by `scripts/fixtures/windows/make_wma_damaged_variants.py`. Not an encoder's output: the source's bytes with a cut or damage added.
+  - external-windows-wma92lossless-stereo-44k-16.wma cut 6,000 bytes into its last media object: the container hands the cut object over, flagged cut.
+  - Alongside: [manifest](derived-windows-wma92lossless-stereo-44k-16-object-cut.expected.json), [report](derived-windows-wma92lossless-stereo-44k-16-object-cut.report.json), [decode golden](derived-windows-wma92lossless-stereo-44k-16-object-cut.decode.json), [provenance](derived-windows-wma92lossless-stereo-44k-16-object-cut.provenance.json).
+
+## Origin not recorded (128)
+
+- [`ac3-channels-differ.asf`](ac3-channels-differ.asf): ASF; origin not recorded.
+  - Stereo AC-3 in a stream whose WAVEFORMATEX states 6 channels.
+  - Alongside: [manifest](ac3-channels-differ.expected.json), [report](ac3-channels-differ.report.json), [decode golden](ac3-channels-differ.decode.json).
+- [`ac3-in-asf.asf`](ac3-in-asf.asf): ASF; origin not recorded.
+  - Six AC-3 syncframes as media objects under the format tag 0x2000: the AC-3 parser reads the stream.
+  - Alongside: [manifest](ac3-in-asf.expected.json), [report](ac3-in-asf.report.json), [decode golden](ac3-in-asf.decode.json).
+- [`ac3-object-fragmented.asf`](ac3-object-fragmented.asf): ASF; origin not recorded.
+  - AC-3 whose third syncframe is a media object put together from fragments in two packets: the AC-3 parser reads the bytes it is handed, so all six frames are counted and the audio decodes as the unfragmented stream's does.
+  - Alongside: [manifest](ac3-object-fragmented.expected.json), [report](ac3-object-fragmented.report.json), [decode golden](ac3-object-fragmented.decode.json).
+- [`broadcast.asf`](broadcast.asf): ASF; origin not recorded.
+  - A file in the process of being created: the broadcast flag set, the Data Object of size 0, and the counts and durations invalid.
+  - Alongside: [manifest](broadcast.expected.json), [report](broadcast.report.json).
+- [`compressed-payloads.asf`](compressed-payloads.asf): ASF; origin not recorded.
+  - A compressed payload of five sub-payloads in a packet of multiple payloads, and one of three alone in a packet.
+  - Alongside: [manifest](compressed-payloads.expected.json), [report](compressed-payloads.report.json).
+- [`content-description-findings.asf`](content-description-findings.asf): ASF; origin not recorded.
+  - A Content Description Object whose title length is odd and whose author length is more than the object holds, and an Extended Content Description Object that counts three descriptors for one.
+  - Alongside: [manifest](content-description-findings.expected.json), [report](content-description-findings.report.json).
+- [`data-size-zero.asf`](data-size-zero.asf): ASF; origin not recorded.
+  - A Data Object that states a size of 0 in a file that is not a broadcast.
+  - Alongside: [manifest](data-size-zero.expected.json), [report](data-size-zero.report.json).
+- [`ecc-bytes.asf`](ecc-bytes.asf): ASF; origin not recorded.
+  - Error correction data of 2 bytes whose type and cycle are set, and an error correction object in the header.
+  - Alongside: [manifest](ecc-bytes.expected.json), [report](ecc-bytes.report.json).
+- [`extended-stream-properties.asf`](extended-stream-properties.asf): ASF; origin not recorded.
+  - Extended stream properties with a name, three payload extension systems (two fixed, one variable size) and flags, and a stream whose Stream Properties Object is inside its extended one.
+  - Alongside: [manifest](extended-stream-properties.expected.json), [report](extended-stream-properties.report.json).
+- [`extensible-format.asf`](extensible-format.asf): ASF; origin not recorded.
+  - A WAVEFORMATEXTENSIBLE for 6-channel PCM: valid bits, channel mask and sub-format.
+  - Alongside: [manifest](extensible-format.expected.json), [report](extensible-format.report.json).
+- [`file-id-differs.asf`](file-id-differs.asf): ASF; origin not recorded.
+  - A Data Object with another file ID than the File Properties Object.
+  - Alongside: [manifest](file-id-differs.expected.json), [report](file-id-differs.report.json).
+- [`file-size-wrong.asf`](file-size-wrong.asf): ASF; origin not recorded.
+  - A file whose File Properties Object gives a size of 1000 bytes.
+  - Alongside: [manifest](file-size-wrong.expected.json), [report](file-size-wrong.report.json).
+- [`fragmented-objects.asf`](fragmented-objects.asf): ASF; origin not recorded.
+  - Media objects of 700 and 300 bytes split over several packets, interleaved with one another and with a whole object.
+  - Alongside: [manifest](fragmented-objects.expected.json), [report](fragmented-objects.report.json).
+- [`fragments-in-two-streams.asf`](fragments-in-two-streams.asf): ASF; origin not recorded.
+  - Two Windows Media Audio streams, each with fragments of a media object that never began (one in stream 1, two in stream 2): the findings count them per stream and name their own stream.
+  - Alongside: [manifest](fragments-in-two-streams.expected.json), [report](fragments-in-two-streams.report.json), [decode golden](fragments-in-two-streams.decode.json).
+- [`header-count-wrong.asf`](header-count-wrong.asf): ASF; origin not recorded.
+  - A header whose object count is 9 for 3 objects.
+  - Alongside: [manifest](header-count-wrong.expected.json), [report](header-count-wrong.report.json).
+- [`header-objects.asf`](header-objects.asf): ASF; origin not recorded.
+  - Every other header object: a codec list, a script command, a marker, mutual exclusions, a stream prioritization, a bandwidth sharing, bitrate records, padding, two encryption objects, a signature, an object of no known GUID, and in the header extension a compatibility object, an advanced content encryption object and index parameters.
+  - Alongside: [manifest](header-objects.expected.json), [report](header-objects.report.json).
+- [`header-reserved.asf`](header-reserved.asf): ASF; origin not recorded.
+  - A Header Object whose reserved bytes are 7 and 9 instead of 1 and 2.
+  - Alongside: [manifest](header-reserved.expected.json), [report](header-reserved.report.json).
+- [`index-kinds.asf`](index-kinds.asf): ASF; origin not recorded.
+  - An Index Object with two index types for one stream, a Media Object Index Object, a Timecode Index Object and a Simple Index Object, with their parameter objects.
+  - Alongside: [manifest](index-kinds.expected.json), [report](index-kinds.report.json).
+- [`index-offset-unaligned.asf`](index-offset-unaligned.asf): ASF; origin not recorded.
+  - An Index Object with an entry whose offset (100) is not the start of a packet of the 256 bytes every packet has.
+  - Alongside: [manifest](index-offset-unaligned.expected.json), [report](index-offset-unaligned.report.json).
+- [`index-offset-variable-packets.asf`](index-offset-variable-packets.asf): ASF; origin not recorded.
+  - The same index in a file whose minimum packet size is 128 and maximum 256: the size of a packet is not known from the header, so the offset is not checked against packet starts.
+  - Alongside: [manifest](index-offset-variable-packets.expected.json), [report](index-offset-variable-packets.report.json).
+- [`index-parameters-missing-kinds.asf`](index-parameters-missing-kinds.asf): ASF; origin not recorded.
+  - A Media Object Index Object and a Timecode Index Object with no parameter object in the header, which sections 4.10 and 4.11 require.
+  - Alongside: [manifest](index-parameters-missing-kinds.expected.json), [report](index-parameters-missing-kinds.report.json).
+- [`index-specifiers-differ.asf`](index-specifiers-differ.asf): ASF; origin not recorded.
+  - A Media Object Index Object whose index specifier (stream 1, nearest past cleanpoint) differs from that of its Media Object Index Parameters Object (nearest past media object), and a Timecode Index Object that differs from its Timecode Index Parameters Object, which lists index type 1, a value section 4.11 says is not valid.
+  - Alongside: [manifest](index-specifiers-differ.expected.json), [report](index-specifiers-differ.report.json).
+- [`indexes.asf`](indexes.asf): ASF; origin not recorded.
+  - An Index Parameters Object, an Index Object of two blocks with an invalid offset and a Simple Index Object of three entries.
+  - Alongside: [manifest](indexes.expected.json), [report](indexes.report.json).
+- [`length-field-short.asf`](length-field-short.asf): ASF; origin not recorded.
+  - Packets of 256 bytes, the size every packet has, whose packet length field says 200 and whose padding length is 0: the bytes between the payload and the next packet are padding, in the packet and in the statistics.
+  - Alongside: [manifest](length-field-short.expected.json), [report](length-field-short.report.json).
+- [`length-field-short-cut.asf`](length-field-short-cut.asf): ASF; origin not recorded.
+  - The file length-field-short cut 5 bytes into its third packet, inside the packet header: the missing packet has no payload and no padding to count, only the two whole packets' 56 bytes each.
+  - Alongside: [manifest](length-field-short-cut.expected.json), [report](length-field-short-cut.report.json).
+- [`length-field-short-cut-fields.asf`](length-field-short-cut-fields.asf): ASF; origin not recorded.
+  - The same file cut 8 bytes into its third packet, inside the packet header's fields: the Packet Length field that fits is read, the fields that do not are left out.
+  - Alongside: [manifest](length-field-short-cut-fields.expected.json), [report](length-field-short-cut-fields.report.json).
+- [`length-field-zero.asf`](length-field-zero.asf): ASF; origin not recorded.
+  - Packets of 256 bytes, the size every packet has, that carry a packet length field of 0, which states a packet of no bytes (FFmpeg rejects it): the packets are read at the file's size.
+  - Alongside: [manifest](length-field-zero.expected.json), [report](length-field-zero.report.json).
+- [`metadata.asf`](metadata.asf): ASF; origin not recorded.
+  - Every metadata object: content description, extended content description with each value type, an attached picture and an ID3v2 tag in byte arrays, a metadata object, a metadata library with languages and a GUID, the content branding object and a language list.
+  - Alongside: [manifest](metadata.expected.json), [report](metadata.report.json).
+- [`minimal.asf`](minimal.asf): ASF; origin not recorded.
+  - A mono PCM stream in single-payload packets without error correction data (the smallest ASF file).
+  - Alongside: [manifest](minimal.expected.json), [report](minimal.report.json).
+- [`missing-file-properties.asf`](missing-file-properties.asf): ASF; origin not recorded.
+  - A header without a File Properties Object.
+  - Alongside: [manifest](missing-file-properties.expected.json), [report](missing-file-properties.report.json).
+- [`mpeg-audio-in-asf.asf`](mpeg-audio-in-asf.asf): ASF; origin not recorded.
+  - Eight frames of MPEG-1 Layer III as media objects under the format tag 0x0055: the MPEG audio parser reads the stream.
+  - Alongside: [manifest](mpeg-audio-in-asf.expected.json), [report](mpeg-audio-in-asf.report.json), [decode golden](mpeg-audio-in-asf.decode.json).
+- [`mpeg-audio-object-fragmented.asf`](mpeg-audio-object-fragmented.asf): ASF; origin not recorded.
+  - MPEG audio whose fourth frame is a media object put together from fragments in two packets: the MPEG audio parser reads it as two pieces of the file, so all eight frames are counted and the audio decodes as the unfragmented stream's does.
+  - Alongside: [manifest](mpeg-audio-object-fragmented.expected.json), [report](mpeg-audio-object-fragmented.report.json), [decode golden](mpeg-audio-object-fragmented.decode.json).
+- [`mpeg-audio-object-fragmented-cut.asf`](mpeg-audio-object-fragmented-cut.asf): ASF; origin not recorded.
+  - mpeg-audio-object-fragmented with its last frame cut to a third (a media object of two fragments in two packets): the finding of a frame cut short quotes the file offset of the first fragment.
+  - Alongside: [manifest](mpeg-audio-object-fragmented-cut.expected.json), [report](mpeg-audio-object-fragmented-cut.report.json), [decode golden](mpeg-audio-object-fragmented-cut.decode.json).
+- [`mpeg-audio-rate-differs.asf`](mpeg-audio-rate-differs.asf): ASF; origin not recorded.
+  - MPEG audio at 44,100 Hz in a stream whose WAVEFORMATEX states 48,000 Hz.
+  - Alongside: [manifest](mpeg-audio-rate-differs.expected.json), [report](mpeg-audio-rate-differs.report.json), [decode golden](mpeg-audio-rate-differs.decode.json).
+- [`multiple-payloads.asf`](multiple-payloads.asf): ASF; origin not recorded.
+  - Packets of multiple payloads with error correction data, the layout Windows Media writes.
+  - Alongside: [manifest](multiple-payloads.expected.json), [report](multiple-payloads.report.json).
+- [`no-streams.asf`](no-streams.asf): ASF; origin not recorded.
+  - A header without a Stream Properties Object.
+  - Alongside: [manifest](no-streams.expected.json), [report](no-streams.report.json).
+- [`object-size-large.asf`](object-size-large.asf): ASF; origin not recorded.
+  - A header object that states more bytes than the header has left.
+  - Alongside: [manifest](object-size-large.expected.json), [report](object-size-large.report.json).
+- [`object-size-small.asf`](object-size-small.asf): ASF; origin not recorded.
+  - A header object that states a size of 10 bytes, less than its GUID and size.
+  - Alongside: [manifest](object-size-small.expected.json), [report](object-size-small.report.json).
+- [`other-streams.asf`](other-streams.asf): ASF; origin not recorded.
+  - An MPEG Layer I and II stream (format tag 0x0050, whose payloads are no MPEG audio frames), a video stream and a command stream, none of which is analyzed.
+  - Alongside: [manifest](other-streams.expected.json), [report](other-streams.report.json).
+- [`packet-count-wrong.asf`](packet-count-wrong.asf): ASF; origin not recorded.
+  - A File Properties Object and a Data Object that count 5 and 7 packets for 3.
+  - Alongside: [manifest](packet-count-wrong.expected.json), [report](packet-count-wrong.report.json).
+- [`packet-issues.asf`](packet-issues.asf): ASF; origin not recorded.
+  - Packets with a padding length past the packet, no payloads, replicated data of 3 bytes, a payload of stream 0, a packet length that differs from the packet size, an error correction length type that is reserved and a wrong padding length.
+  - Alongside: [manifest](packet-issues.expected.json), [report](packet-issues.report.json).
+- [`packet-sizes-differ.asf`](packet-sizes-differ.asf): ASF; origin not recorded.
+  - A File Properties Object with a minimum packet size of 128 and a maximum of 256.
+  - Alongside: [manifest](packet-sizes-differ.expected.json), [report](packet-sizes-differ.report.json).
+- [`padding-zero.asf`](padding-zero.asf): ASF; origin not recorded.
+  - Packets of multiple payloads that state a padding length of 0 although they are padded, which the specification allows (section 5.2.2).
+  - Alongside: [manifest](padding-zero.expected.json), [report](padding-zero.report.json).
+- [`payload-overrun.asf`](payload-overrun.asf): ASF; origin not recorded.
+  - A payload whose length is 600 bytes in a packet of 256.
+  - Alongside: [manifest](payload-overrun.expected.json), [report](payload-overrun.report.json).
+- [`protected-ac3.asf`](protected-ac3.asf): ASF; origin not recorded.
+  - AC-3 (format tag 0x2000) in a file with a Content Encryption Object: the stream is described by its header, as protected.
+  - Alongside: [manifest](protected-ac3.expected.json), [report](protected-ac3.report.json).
+- [`protected-advanced.asf`](protected-advanced.asf): ASF; origin not recorded.
+  - An Advanced Content Encryption Object in the Header Extension Object with a record of the one system ID the specification lists (Windows Media DRM for network devices) for stream 2, the Windows Media Audio stream, and one of a system ID it does not list for stream 7, which the file does not have. A PCM stream 1 stays clear.
+  - Alongside: [manifest](protected-advanced.expected.json), [report](protected-advanced.report.json).
+- [`protected-advanced-1001-records.asf`](protected-advanced-1001-records.asf): ASF; origin not recorded.
+  - An Advanced Content Encryption Object of 1001 records, each naming stream 2: the first 1000 are read and the rest are not, so every stream is taken to be protected.
+  - Alongside: [manifest](protected-advanced-1001-records.expected.json), [report](protected-advanced-1001-records.report.json).
+- [`protected-advanced-count-past-object.asf`](protected-advanced-count-past-object.asf): ASF; origin not recorded.
+  - An Advanced Content Encryption Object that counts two records and holds one, which names stream 2: the second record is missing, so every stream is taken to be protected.
+  - Alongside: [manifest](protected-advanced-count-past-object.expected.json), [report](protected-advanced-count-past-object.report.json).
+- [`protected-advanced-cut-after-count.asf`](protected-advanced-cut-after-count.asf): ASF; origin not recorded.
+  - An Advanced Content Encryption Object cut after the object count of the only record, which counts two encrypted object records and holds none: the records were not read in full, so every stream is taken to be protected.
+  - Alongside: [manifest](protected-advanced-cut-after-count.expected.json), [report](protected-advanced-cut-after-count.report.json).
+- [`protected-advanced-cut-after-system.asf`](protected-advanced-cut-after-system.asf): ASF; origin not recorded.
+  - An Advanced Content Encryption Object cut after the system ID and version of the only record, before its object count: the records were not read in full, so every stream is taken to be protected.
+  - Alongside: [manifest](protected-advanced-cut-after-system.expected.json), [report](protected-advanced-cut-after-system.report.json).
+- [`protected-advanced-cut-empty.asf`](protected-advanced-cut-empty.asf): ASF; origin not recorded.
+  - An Advanced Content Encryption Object cut before the count of records: the records were not read in full, so every stream is taken to be protected.
+  - Alongside: [manifest](protected-advanced-cut-empty.expected.json), [report](protected-advanced-cut-empty.report.json).
+- [`protected-advanced-cut-in-guid.asf`](protected-advanced-cut-in-guid.asf): ASF; origin not recorded.
+  - An Advanced Content Encryption Object cut inside the system ID of the only record: the records were not read in full, so every stream is taken to be protected.
+  - Alongside: [manifest](protected-advanced-cut-in-guid.expected.json), [report](protected-advanced-cut-in-guid.report.json).
+- [`protected-advanced-cut-in-object-record.asf`](protected-advanced-cut-in-object-record.asf): ASF; origin not recorded.
+  - An Advanced Content Encryption Object cut inside the only encrypted object record: the records were not read in full, so every stream is taken to be protected.
+  - Alongside: [manifest](protected-advanced-cut-in-object-record.expected.json), [report](protected-advanced-cut-in-object-record.report.json).
+- [`protected-advanced-data-size.asf`](protected-advanced-data-size.asf): ASF; origin not recorded.
+  - An Advanced Content Encryption Object whose record states 100 bytes of data and holds 3, for stream 2.
+  - Alongside: [manifest](protected-advanced-data-size.expected.json), [report](protected-advanced-data-size.report.json).
+- [`protected-advanced-many-records.asf`](protected-advanced-many-records.asf): ASF; origin not recorded.
+  - An Advanced Content Encryption Object with one record of 1001 encrypted object records, all for stream 2: the first 1000 are read and the rest of the object is not, so every stream is taken to be protected.
+  - Alongside: [manifest](protected-advanced-many-records.expected.json), [report](protected-advanced-many-records.report.json).
+- [`protected-advanced-no-object-records.asf`](protected-advanced-no-object-records.asf): ASF; origin not recorded.
+  - An Advanced Content Encryption Object whose only record lists no encrypted object records: it names no stream, so it protects none and a PCM stream stays clear.
+  - Alongside: [manifest](protected-advanced-no-object-records.expected.json), [report](protected-advanced-no-object-records.report.json).
+- [`protected-advanced-no-records.asf`](protected-advanced-no-records.asf): ASF; origin not recorded.
+  - An Advanced Content Encryption Object with no content encryption record: it protects no stream, and a PCM stream stays clear.
+  - Alongside: [manifest](protected-advanced-no-records.expected.json), [report](protected-advanced-no-records.report.json).
+- [`protected-advanced-truncated.asf`](protected-advanced-truncated.asf): ASF; origin not recorded.
+  - An Advanced Content Encryption Object cut inside its only record, which counts three encrypted object records and holds one, for stream 2: the record as far as it was read still protects the stream.
+  - Alongside: [manifest](protected-advanced-truncated.expected.json), [report](protected-advanced-truncated.report.json).
+- [`protected-advanced-unknown-stream-only.asf`](protected-advanced-unknown-stream-only.asf): ASF; origin not recorded.
+  - An Advanced Content Encryption Object whose only record names stream 5, which the file does not have: it protects no stream of the file.
+  - Alongside: [manifest](protected-advanced-unknown-stream-only.expected.json), [report](protected-advanced-unknown-stream-only.report.json).
+- [`protected-advanced-whole-file.asf`](protected-advanced-whole-file.asf): ASF; origin not recorded.
+  - An Advanced Content Encryption Object whose record names stream 0, the whole file, with a system ID the specification does not list: every stream is protected, and the system is named by its ID.
+  - Alongside: [manifest](protected-advanced-whole-file.expected.json), [report](protected-advanced-whole-file.report.json).
+- [`protected-all-objects.asf`](protected-all-objects.asf): ASF; origin not recorded.
+  - Windows Media Audio covered by all three encryption objects and a Digital Signature Object: the first object in file order names the scheme, and the systems are those of the Advanced Content Encryption Object.
+  - Alongside: [manifest](protected-all-objects.expected.json), [report](protected-all-objects.report.json).
+- [`protected-audio-and-video.asf`](protected-audio-and-video.asf): ASF; origin not recorded.
+  - An encrypted Windows Media Audio stream and an encrypted video stream, with a Content Encryption Object: the summary takes its codec and rate from the audio stream, and its protection from both.
+  - Alongside: [manifest](protected-audio-and-video.expected.json), [report](protected-audio-and-video.report.json).
+- [`protected-drm1.asf`](protected-drm1.asf): ASF; origin not recorded.
+  - Windows Media Audio whose Stream Properties Object sets the Encrypted Content Flag, with a Content Encryption Object (Microsoft Digital Rights Manager version 1): a secret, the protection type DRM, a key ID and a license URL. The payloads are random bytes, so the stream is described by its header alone.
+  - Alongside: [manifest](protected-drm1.expected.json), [report](protected-drm1.report.json).
+- [`protected-extended.asf`](protected-extended.asf): ASF; origin not recorded.
+  - Windows Media Audio with an Extended Content Encryption Object (Windows Media Rights Manager 7) and no Encrypted Content Flag: the object covers the whole file, so the stream is protected.
+  - Alongside: [manifest](protected-extended.expected.json), [report](protected-extended.report.json).
+- [`protected-flag-only.asf`](protected-flag-only.asf): ASF; origin not recorded.
+  - Windows Media Audio whose Stream Properties Object sets the Encrypted Content Flag and a file with no encryption object: the stream is encrypted, with no scheme named.
+  - Alongside: [manifest](protected-flag-only.expected.json), [report](protected-flag-only.report.json).
+- [`protected-mpeg-audio.asf`](protected-mpeg-audio.asf): ASF; origin not recorded.
+  - MPEG Layer I and II (format tag 0x0050) in a file with a Content Encryption Object: the stream is described by its header, as protected and encrypted.
+  - Alongside: [manifest](protected-mpeg-audio.expected.json), [report](protected-mpeg-audio.report.json).
+- [`protected-mpeg-layer3.asf`](protected-mpeg-layer3.asf): ASF; origin not recorded.
+  - MPEG Layer III (format tag 0x0055) in a file with a Content Encryption Object: the MPEG audio parser describes nothing of the encrypted media objects, so the stream is reported from the header, as protected.
+  - Alongside: [manifest](protected-mpeg-layer3.expected.json), [report](protected-mpeg-layer3.report.json).
+- [`protected-video-only.asf`](protected-video-only.asf): ASF; origin not recorded.
+  - A video stream whose Encrypted Content Flag is set, with a Content Encryption Object, and no audio: the stream is reported as protected and encrypted.
+  - Alongside: [manifest](protected-video-only.expected.json), [report](protected-video-only.report.json).
+- [`protected-wma-lossless.asf`](protected-wma-lossless.asf): ASF; origin not recorded.
+  - Windows Media Audio Lossless, in a stream whose Encrypted Content Flag is set and a Content Encryption Object: the stream is described by its WAVEFORMATEX and its 18 bytes of codec-specific data, and the encrypted media objects are not read.
+  - Alongside: [manifest](protected-wma-lossless.expected.json), [report](protected-wma-lossless.report.json).
+- [`protected-wma-pro.asf`](protected-wma-pro.asf): ASF; origin not recorded.
+  - Windows Media Audio Professional, in a stream whose Encrypted Content Flag is set and a Content Encryption Object: the stream is described by its WAVEFORMATEX and its 18 bytes of codec-specific data, and the encrypted media objects are not read.
+  - Alongside: [manifest](protected-wma-pro.expected.json), [report](protected-wma-pro.report.json).
+- [`protected-wma-voice.asf`](protected-wma-voice.asf): ASF; origin not recorded.
+  - Windows Media Audio Voice, mono, in a stream whose Encrypted Content Flag is set and a Content Encryption Object: the stream is described by its WAVEFORMATEX and the 46 bytes of codec-specific data, and the encrypted media objects are not read.
+  - Alongside: [manifest](protected-wma-voice.expected.json), [report](protected-wma-voice.report.json).
+- [`protection-object-ids.asf`](protection-object-ids.asf): ASF; origin not recorded.
+  - An Advanced Content Encryption Object with an Encrypted Object Record of the ID type 2, which section 4.13 does not define, and one of type 1 whose ID is 4 bytes long, not 2 (the section says it should be 2): neither can be read as a stream number, so the record is taken to cover every stream, and the stream, whose Encrypted Content Flag is clear, is protected.
+  - Alongside: [manifest](protection-object-ids.expected.json), [report](protection-object-ids.report.json).
+- [`protection-truncated.asf`](protection-truncated.asf): ASF; origin not recorded.
+  - A Content Encryption Object whose secret data length is 5000 bytes, in an object of 40.
+  - Alongside: [manifest](protection-truncated.expected.json), [report](protection-truncated.report.json).
+- [`protection-wrong-fields.asf`](protection-wrong-fields.asf): ASF; origin not recorded.
+  - A Content Encryption Object whose protection type is XYZ and a Digital Signature Object of signature type 7, where sections 3.14 and 3.16 give DRM and 2.
+  - Alongside: [manifest](protection-wrong-fields.expected.json), [report](protection-wrong-fields.report.json).
+- [`script-commands-markers.asf`](script-commands-markers.asf): ASF; origin not recorded.
+  - A Script Command Object with four command types (one of them empty, one with no terminating NUL) and four commands, and a Marker Object with four markers, one of which has no description, with names, descriptions, offsets and times in each.
+  - Alongside: [manifest](script-commands-markers.expected.json), [report](script-commands-markers.report.json).
+- [`script-marker-findings.asf`](script-marker-findings.asf): ASF; origin not recorded.
+  - A Script Command Object that counts nine commands for two, one of which names command type 7 of 2, and a Marker Object that counts nine markers for two and states a name length of 11 bytes, which is no whole UTF-16 character.
+  - Alongside: [manifest](script-marker-findings.expected.json), [report](script-marker-findings.report.json).
+- [`signature-only.asf`](signature-only.asf): ASF; origin not recorded.
+  - A Digital Signature Object and no encryption object: the signature protects nothing, so the file is not protected.
+  - Alongside: [manifest](signature-only.expected.json), [report](signature-only.report.json).
+- [`single-payload-widths.asf`](single-payload-widths.asf): ASF; origin not recorded.
+  - Single-payload packets with a packet length, a sequence and a padding length of a word and a replicated data of 14 bytes (the object size, the time and six bytes of extension data).
+  - Alongside: [manifest](single-payload-widths.expected.json), [report](single-payload-widths.report.json).
+- [`spread-audio.asf`](spread-audio.asf): ASF; origin not recorded.
+  - Windows Media Audio whose error correction spreads the audio over two packets, which scrambles its media objects; the analyzer does not descramble them.
+  - Alongside: [manifest](spread-audio.expected.json), [report](spread-audio.report.json).
+- [`spread-chunk-is-packet.asf`](spread-chunk-is-packet.asf): ASF; origin not recorded.
+  - A PCM stream whose error correction spreads the audio with a chunk size equal to the virtual packet length, so one chunk (span 2, virtual packet length 64, chunk size 64); each media object has 128 bytes.
+  - Alongside: [manifest](spread-chunk-is-packet.expected.json), [report](spread-chunk-is-packet.report.json).
+- [`spread-chunk-not-divisor.asf`](spread-chunk-not-divisor.asf): ASF; origin not recorded.
+  - A PCM stream whose error correction spreads the audio with a chunk size that does not divide the virtual packet length (span 2, virtual packet length 64, chunk size 24); each media object has 128 bytes.
+  - Alongside: [manifest](spread-chunk-not-divisor.expected.json), [report](spread-chunk-not-divisor.report.json).
+- [`spread-chunk-over-packet.asf`](spread-chunk-over-packet.asf): ASF; origin not recorded.
+  - A PCM stream whose error correction spreads the audio with a chunk size above the virtual packet length (span 2, virtual packet length 64, chunk size 128); each media object has 128 bytes.
+  - Alongside: [manifest](spread-chunk-over-packet.expected.json), [report](spread-chunk-over-packet.report.json).
+- [`spread-chunk-size-0.asf`](spread-chunk-size-0.asf): ASF; origin not recorded.
+  - A PCM stream whose error correction spreads the audio with a chunk size of 0 (span 2, virtual packet length 64, chunk size 0); each media object has 128 bytes.
+  - Alongside: [manifest](spread-chunk-size-0.expected.json), [report](spread-chunk-size-0.report.json).
+- [`spread-object-long.asf`](spread-object-long.asf): ASF; origin not recorded.
+  - A PCM stream whose error correction spreads the audio with a span of 2 and two chunks, with media objects of three virtual packets (span 2, virtual packet length 64, chunk size 32); each media object has 192 bytes.
+  - Alongside: [manifest](spread-object-long.expected.json), [report](spread-object-long.report.json).
+- [`spread-object-short.asf`](spread-object-short.asf): ASF; origin not recorded.
+  - A PCM stream whose error correction spreads the audio with a span of 2 and two chunks, with media objects of one virtual packet (span 2, virtual packet length 64, chunk size 32); each media object has 64 bytes.
+  - Alongside: [manifest](spread-object-short.expected.json), [report](spread-object-short.report.json).
+- [`spread-span-0.asf`](spread-span-0.asf): ASF; origin not recorded.
+  - A PCM stream whose error correction spreads the audio with a span of 0 and two chunks (span 0, virtual packet length 64, chunk size 32); each media object has 64 bytes.
+  - Alongside: [manifest](spread-span-0.expected.json), [report](spread-span-0.report.json).
+- [`spread-span-1-chunks.asf`](spread-span-1-chunks.asf): ASF; origin not recorded.
+  - A PCM stream whose error correction spreads the audio with a span of 1 and two chunks (span 1, virtual packet length 64, chunk size 32); each media object has 64 bytes.
+  - Alongside: [manifest](spread-span-1-chunks.expected.json), [report](spread-span-1-chunks.report.json).
+- [`spread-span-1-one-chunk.asf`](spread-span-1-one-chunk.asf): ASF; origin not recorded.
+  - A PCM stream whose error correction spreads the audio with a span of 1 and one chunk (span 1, virtual packet length 64, chunk size 64); each media object has 64 bytes.
+  - Alongside: [manifest](spread-span-1-one-chunk.expected.json), [report](spread-span-1-one-chunk.report.json).
+- [`spread-span-2-chunks.asf`](spread-span-2-chunks.asf): ASF; origin not recorded.
+  - A PCM stream whose error correction spreads the audio with a span of 2 and two chunks (span 2, virtual packet length 64, chunk size 32); each media object has 128 bytes.
+  - Alongside: [manifest](spread-span-2-chunks.expected.json), [report](spread-span-2-chunks.report.json).
+- [`spread-span-2-many-chunks.asf`](spread-span-2-many-chunks.asf): ASF; origin not recorded.
+  - A PCM stream whose error correction spreads the audio with a span of 2 and four chunks (span 2, virtual packet length 64, chunk size 16); each media object has 128 bytes.
+  - Alongside: [manifest](spread-span-2-many-chunks.expected.json), [report](spread-span-2-many-chunks.report.json).
+- [`spread-span-3-chunks.asf`](spread-span-3-chunks.asf): ASF; origin not recorded.
+  - A PCM stream whose error correction spreads the audio with a span of 3 and three chunks (span 3, virtual packet length 60, chunk size 20); each media object has 180 bytes.
+  - Alongside: [manifest](spread-span-3-chunks.expected.json), [report](spread-span-3-chunks.report.json).
+- [`trailing-garbage.asf`](trailing-garbage.asf): ASF; origin not recorded.
+  - Bytes after the last object that are not an object.
+  - Alongside: [manifest](trailing-garbage.expected.json), [report](trailing-garbage.report.json).
+- [`truncated-data.asf`](truncated-data.asf): ASF; origin not recorded.
+  - A file cut in the middle of the third packet.
+  - Alongside: [manifest](truncated-data.expected.json), [report](truncated-data.report.json).
+- [`truncated-header.asf`](truncated-header.asf): ASF; origin not recorded.
+  - A file cut in the middle of the header.
+  - Alongside: [manifest](truncated-header.expected.json), [report](truncated-header.report.json).
+- [`two-streams.asf`](two-streams.asf): ASF; origin not recorded.
+  - Two audio streams with extended stream properties, names, languages, a bitrate record and a mutual exclusion, interleaved in the packets.
+  - Alongside: [manifest](two-streams.expected.json), [report](two-streams.report.json).
+- [`voice-11k-two-blocks.asf`](voice-11k-two-blocks.asf): ASF; origin not recorded.
+  - Mono at 11.025 kHz with two blocks of 100 bytes in each media object, as the ASF packets of Windows Media Encoder's low bitrate files hold them, a frame type table of reversed groups and no postfilter.
+  - Alongside: [manifest](voice-11k-two-blocks.expected.json), [report](voice-11k-two-blocks.report.json), [decode golden](voice-11k-two-blocks.decode.json).
+- [`voice-16k-independent.asf`](voice-16k-independent.asf): ASF; origin not recorded.
+  - Mono at 16 kHz with 16 LSPs in every frame, the second quantizer and default modes, a denoise strength of 11 with tilt correction, a frame type table that gives the types groups 0 to 5, and a last superframe of 419 samples.
+  - Alongside: [manifest](voice-16k-independent.expected.json), [report](voice-16k-independent.report.json), [decode golden](voice-16k-independent.decode.json).
+- [`voice-8k-residual.asf`](voice-8k-residual.asf): ASF; origin not recorded.
+  - Mono at 8 kHz with 10 LSPs sent once for the three frames of each superframe, the postfilter and a DC level of 9, all 17 frame types, sample counts of 200 and 300, additional data in three superframes, one block per media object.
+  - Alongside: [manifest](voice-8k-residual.expected.json), [report](voice-8k-residual.report.json), [decode golden](voice-8k-residual.decode.json).
+- [`voice-cache-overflow.asf`](voice-cache-overflow.asf): ASF; origin not recorded.
+  - Voice blocks of 400 bytes in which two superframes are followed by zero bits, so that the part of one in its packet is more than the 256 bytes of a decoder's cache and the part of another with its spillover bits is: a decoder copies none of the bits that do not fit and reads what the cache held before.
+  - Alongside: [manifest](voice-cache-overflow.expected.json), [report](voice-cache-overflow.report.json), [decode golden](voice-cache-overflow.decode.json).
+- [`voice-config-align.asf`](voice-config-align.asf): ASF; origin not recorded.
+  - A block alignment of 0 in the stream's WAVEFORMATEX, which FFmpeg's decoder rejects.
+  - Alongside: [manifest](voice-config-align.expected.json), [report](voice-config-align.report.json).
+- [`voice-config-denoise.asf`](voice-config-denoise.asf): ASF; origin not recorded.
+  - A denoise strength of 12 in the flags, one more than FFmpeg's decoder accepts.
+  - Alongside: [manifest](voice-config-denoise.expected.json), [report](voice-config-denoise.report.json).
+- [`voice-config-extra.asf`](voice-config-extra.asf): ASF; origin not recorded.
+  - Codec-specific data of 50 bytes, four more than the 46 FFmpeg's decoder needs.
+  - Alongside: [manifest](voice-config-extra.expected.json), [report](voice-config-extra.report.json).
+- [`voice-config-overlap.asf`](voice-config-overlap.asf): ASF; origin not recorded.
+  - A frame type table that puts four types in group 0, so that the fourth takes the first slot of group 1, which type 4 then overwrites; the stream uses the other 16 types.
+  - Alongside: [manifest](voice-config-overlap.expected.json), [report](voice-config-overlap.report.json), [decode golden](voice-config-overlap.decode.json).
+- [`voice-config-rate.asf`](voice-config-rate.asf): ASF; origin not recorded.
+  - A sample rate of 100 Hz, below the 322 Hz at which FFmpeg's decoder can give a pitch a whole sample.
+  - Alongside: [manifest](voice-config-rate.expected.json), [report](voice-config-rate.report.json).
+- [`voice-config-rate-low.asf`](voice-config-rate-low.asf): ASF; origin not recorded.
+  - A sample rate of 7,500 Hz, above 322 Hz but below the 7,990 Hz from which FFmpeg's decoder can code the pitch of a block as a step from the one before.
+  - Alongside: [manifest](voice-config-rate-low.expected.json), [report](voice-config-rate-low.report.json).
+- [`voice-config-size.asf`](voice-config-size.asf): ASF; origin not recorded.
+  - Codec-specific data of 45 bytes, one fewer than the 46 FFmpeg's decoder needs.
+  - Alongside: [manifest](voice-config-size.expected.json), [report](voice-config-size.report.json).
+- [`voice-config-table.asf`](voice-config-table.asf): ASF; origin not recorded.
+  - A frame type table that puts five frame types in the first group of codes, which FFmpeg's decoder rejects.
+  - Alongside: [manifest](voice-config-table.expected.json), [report](voice-config-table.report.json).
+- [`voice-config-unreachable.asf`](voice-config-unreachable.asf): ASF; origin not recorded.
+  - A frame type table that gives type 15 the slot 21 and type 16 the slot 22, which no code reaches; the stream uses types 0 to 15.
+  - Alongside: [manifest](voice-config-unreachable.expected.json), [report](voice-config-unreachable.report.json), [decode golden](voice-config-unreachable.decode.json).
+- [`voice-invalid-superframes.asf`](voice-invalid-superframes.asf): ASF; origin not recorded.
+  - Superframes a decoder rejects: a clear speech bit (music, which FFmpeg's decoder does not support), a sample count of 4000, a frame type code that gives no type, and a packet whose sequence number does not follow the one before; each ends its packet, so the next packet's spillover has no start to finish.
+  - Alongside: [manifest](voice-invalid-superframes.expected.json), [report](voice-invalid-superframes.report.json), [decode golden](voice-invalid-superframes.decode.json).
+- [`voice-lsp-flag-changes.asf`](voice-lsp-flag-changes.asf): ASF; origin not recorded.
+  - Mono at 8 kHz whose packets set the residual LSPs flag in a pattern (set, clear, clear, set, clear, set), so that the superframes that go on from one packet into the next are written with the flag of the later packet, which a decoder reads them with.
+  - Alongside: [manifest](voice-lsp-flag-changes.expected.json), [report](voice-lsp-flag-changes.report.json), [decode golden](voice-lsp-flag-changes.decode.json).
+- [`voice-object-dropped.asf`](voice-object-dropped.asf): ASF; origin not recorded.
+  - Voice blocks of 100 bytes, two to a media object; a superframe in the second block of an object has a clear speech bit (music). A decoder drops the rest of the media object, which is the rest of that block, and the next packet's spillover has no start to finish.
+  - Alongside: [manifest](voice-object-dropped.expected.json), [report](voice-object-dropped.report.json), [decode golden](voice-object-dropped.decode.json).
+- [`voice-object-dropped-blocks.asf`](voice-object-dropped-blocks.asf): ASF; origin not recorded.
+  - Voice blocks of 100 bytes, three to a media object; a superframe in the first block of an object has a clear speech bit (music), and a decoder drops the two blocks after it with it.
+  - Alongside: [manifest](voice-object-dropped-blocks.expected.json), [report](voice-object-dropped-blocks.report.json), [decode golden](voice-object-dropped-blocks.decode.json).
+- [`voice-object-headerless-start.asf`](voice-object-headerless-start.asf): ASF; origin not recorded.
+  - Voice blocks of 100 bytes: a packet that counts no superframe, then a media object of 10 bytes in front of a block. After a packet that counted none, a decoder keeps the 10 bytes as the start of a superframe, and the spillover of the block after them finishes it.
+  - Alongside: [manifest](voice-object-headerless-start.expected.json), [report](voice-object-headerless-start.report.json), [decode golden](voice-object-headerless-start.decode.json).
+- [`voice-object-not-whole.asf`](voice-object-not-whole.asf): ASF; origin not recorded.
+  - Voice blocks of 100 bytes, two to a media object, the last media object 10 bytes longer than a whole number of blocks. A decoder cuts blocks from the end of the object, so it reads the first 10 bytes as the rest of a packet and the blocks 10 bytes late, where the superframes no longer fit.
+  - Alongside: [manifest](voice-object-not-whole.expected.json), [report](voice-object-not-whole.report.json), [decode golden](voice-object-not-whole.decode.json).
+- [`voice-object-remainder-first.asf`](voice-object-remainder-first.asf): ASF; origin not recorded.
+  - Voice blocks of 100 bytes, two to a media object, with 10 bytes in front of the blocks of one media object, after a packet that ends in the start of a superframe: a decoder cuts blocks from the end of the object, so it reads the 10 bytes as the rest of a packet, loses the start it kept, and reads the blocks aligned.
+  - Alongside: [manifest](voice-object-remainder-first.expected.json), [report](voice-object-remainder-first.report.json), [decode golden](voice-object-remainder-first.decode.json).
+- [`voice-object-short.asf`](voice-object-short.asf): ASF; origin not recorded.
+  - Voice blocks of 100 bytes, one to a media object, with a media object of 50 bytes after a packet that ends in the start of a superframe: a decoder takes the 50 bytes for the rest of a packet and loses the start it kept, so the next packet's spillover finishes nothing.
+  - Alongside: [manifest](voice-object-short.expected.json), [report](voice-object-short.report.json), [decode golden](voice-object-short.decode.json).
+- [`voice-object-skip-kept.asf`](voice-object-skip-kept.asf): ASF; origin not recorded.
+  - Blocks of 120 bytes: a packet ends in the start of a superframe; the next media object has a block whose spillover runs 3 bits past the block, and a block whose header runs out of bits; the media object after it begins with 3 zero bits and the second superframe. A decoder rejects the header and drops the object but keeps the 3 bits to skip, which it skips at the start of the next object.
+  - Alongside: [manifest](voice-object-skip-kept.expected.json), [report](voice-object-skip-kept.report.json), [decode golden](voice-object-skip-kept.decode.json).
+- [`voice-object-start-in-lead.asf`](voice-object-start-in-lead.asf): ASF; origin not recorded.
+  - Blocks of 120 bytes: the first packet counts three superframes and holds two, which fill it, and 10 bytes in front of the next block hold the first bits of the third. A decoder takes the 10 bytes for the rest of the first packet, where the third counted superframe begins, and the spillover of the block finishes it.
+  - Alongside: [manifest](voice-object-start-in-lead.expected.json), [report](voice-object-start-in-lead.report.json), [decode golden](voice-object-start-in-lead.decode.json).
+- [`voice-object-superframe-in-lead.asf`](voice-object-superframe-in-lead.asf): ASF; origin not recorded.
+  - Blocks of 120 bytes: the first packet counts four superframes and holds two, which fill it, and a media object of 70 bytes follows that holds the third superframe. A decoder takes the 70 bytes for the rest of the first packet and reads the third counted superframe from them.
+  - Alongside: [manifest](voice-object-superframe-in-lead.expected.json), [report](voice-object-superframe-in-lead.report.json), [decode golden](voice-object-superframe-in-lead.decode.json).
+- [`voice-packet-header.asf`](voice-packet-header.asf): ASF; origin not recorded.
+  - Blocks of 2 bytes whose header counts superframes in a 6-bit value of 63 with no room for the value that must follow.
+  - Alongside: [manifest](voice-packet-header.expected.json), [report](voice-packet-header.report.json), [decode golden](voice-packet-header.decode.json).
+- [`voice-spillover.asf`](voice-spillover.asf): ASF; origin not recorded.
+  - Spillover that does not agree with the superframes: bits at the start of the first packet that finish a superframe nobody began, a superframe that ends 16 bits before the span its packets give it, and a spillover 24 bits short of what the superframe needs, after which the rest of the packet is read 24 bits early (and, as FFmpeg skips, 2 bits more) and a superframe reads as music.
+  - Alongside: [manifest](voice-spillover.expected.json), [report](voice-spillover.report.json), [decode golden](voice-spillover.decode.json).
+- [`voice-superframe-exact-fill.asf`](voice-superframe-exact-fill.asf): ASF; origin not recorded.
+  - Mono at 8 kHz in blocks of 120 bytes; the header of the first packet counts three superframes, and the two that it holds fill it to its last bit. A decoder goes on with the next packet without looking for the third, and the analysis reports no superframe running past the packet.
+  - Alongside: [manifest](voice-superframe-exact-fill.expected.json), [report](voice-superframe-exact-fill.report.json), [decode golden](voice-superframe-exact-fill.decode.json).
+- [`voice-truncated.asf`](voice-truncated.asf): ASF; origin not recorded.
+  - The 8 kHz stream cut in the middle of its last packet: the container hands the incomplete media object over as it is, flagged cut, and the superframe that began in the packet before is finished by the bytes it holds.
+  - Alongside: [manifest](voice-truncated.expected.json), [report](voice-truncated.report.json), [decode golden](voice-truncated.decode.json).
+- [`widths-large.asf`](widths-large.asf): ASF; origin not recorded.
+  - Every length field at its widest: the packet length, sequence and padding length, the replicated data length, offset, media object number and payload length as double words.
+  - Alongside: [manifest](widths-large.expected.json), [report](widths-large.report.json).
+- [`widths-none.asf`](widths-none.asf): ASF; origin not recorded.
+  - The fields that may be left out are: no padding length, no replicated data, no offset and no media object number; every payload is a whole object.
+  - Alongside: [manifest](widths-none.expected.json), [report](widths-none.report.json).
+- [`widths-small.asf`](widths-small.asf): ASF; origin not recorded.
+  - Every length field at a narrow width: no sequence, a packet length of a byte is too small for 300, so two bytes; padding, replicated length, offset and number as bytes and words.
+  - Alongside: [manifest](widths-small.expected.json), [report](widths-small.report.json).
+- [`writer-stamp-last.asf`](writer-stamp-last.asf): ASF; origin not recorded.
+  - A Windows Media Audio stream whose Extended Content Description Object lists WMFSDKVersion and then, as its last attribute, WM/EncodingSettings with an ffmpeg muxer version, as ffmpeg's ASF muxer leaves a remux: the stamp names the writer.
+  - Alongside: [manifest](writer-stamp-last.expected.json), [report](writer-stamp-last.report.json), [decode golden](writer-stamp-last.decode.json).
+- [`writer-stamp-not-last.asf`](writer-stamp-not-last.asf): ASF; origin not recorded.
+  - The same attributes with another attribute (WM/ToolName) after the ffmpeg muxer version, which other software added: the stamp keeps its place in file order, behind WMFSDKVersion.
+  - Alongside: [manifest](writer-stamp-not-last.expected.json), [report](writer-stamp-not-last.report.json), [decode golden](writer-stamp-not-last.decode.json).
+
+## Other files
+
+JSON files that belong to no fixture of this folder:
+
+- [`golden-changes.json`](golden-changes.json)
