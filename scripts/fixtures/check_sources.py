@@ -51,6 +51,7 @@ import fhg_tool
 import flac_tool
 import gogo_tool
 import hz8_mp3_tool
+import oxideav_mp3_tool
 import uzura_tool
 import gpac_tool
 import helix_tool
@@ -203,6 +204,7 @@ def entries():
     yield "commit", libxaac_tool.NAME, f"commit:{libxaac_tool.COMMIT}", f"{libxaac_tool.REPOSITORY} {libxaac_tool.COMMIT}"
     yield "commit", helix_tool.A1_NAME, f"commit:{helix_tool.A1_COMMIT}", f"{helix_tool.A1_REPOSITORY} {helix_tool.A1_COMMIT}"
     yield "commit", lossywav_tool.NAME, f"commit:{lossywav_tool.COMMIT}", f"{lossywav_tool.REPOSITORY} {lossywav_tool.COMMIT}"
+    yield "commit", oxideav_mp3_tool.NAME, f"commit:{oxideav_mp3_tool.COMMIT}", f"{oxideav_mp3_tool.REPOSITORY} {oxideav_mp3_tool.COMMIT}"
     yield "commit", r8brain_tool.NAME, f"commit:{r8brain_tool.COMMIT}", f"{r8brain_tool.REPOSITORY} {r8brain_tool.COMMIT}"
 
 
@@ -387,6 +389,13 @@ def main():
     if wanted_entry(r8brain_tool.NAME, f"commit:{r8brain_tool.COMMIT}", r8brain_address):
         checked += 1
         for problem in r8brain_tool.commit_problems({r8brain_address}):
+            problems += 1
+            print(problem)
+    # oxideav-mp3, which writes the mixed blocks of the oxideav fixtures, is pinned by its commit (and its lock file, in oxideav_mp3_tool.py) the same way.
+    oxideav_address = f"{oxideav_mp3_tool.REPOSITORY} {oxideav_mp3_tool.COMMIT}"
+    if wanted_entry(oxideav_mp3_tool.NAME, f"commit:{oxideav_mp3_tool.COMMIT}", oxideav_address):
+        checked += 1
+        for problem in oxideav_mp3_tool.commit_problems({oxideav_address}):
             problems += 1
             print(problem)
     # The Helix A1 fork is pinned by its commit the same way.

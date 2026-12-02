@@ -182,7 +182,8 @@ def ffprobe_packets(path):
         text=True,
         check=True,
     )
-    return [[int(p["pos"]), int(p["size"])] for p in json.loads(result.stdout).get("packets", [])]
+    # Uzura3 ends its files with one byte (0x0a) that is no frame, which ffprobe lists as a packet of one byte: no frame is shorter than its four header bytes.
+    return [[int(p["pos"]), int(p["size"])] for p in json.loads(result.stdout).get("packets", []) if int(p["size"]) >= 4]
 
 
 def mpg123_frame_count(path, samples_per_frame, channels):
@@ -192,7 +193,7 @@ def mpg123_frame_count(path, samples_per_frame, channels):
 
 
 OXIDEAV_PROGRAM = "oxideav-mp3 0.1.4, commit 9c8508ecef43080d155950c161bd7ab0dafff345, through scripts/fixtures/oxideav_mp3_encode.rs (force_mixed_blocks_for_testing: every granule is a mixed block)"
-UZURA_PROGRAM = "Uzura3 0.4b under Wine, the one byte 0x0a it appends to every file cut: uzura3.exe (SHA-256 e8a58ea11df48f814783ed9f2429e60131766cac869e8b7c004eaf573b79511c) from uzura3.zip of rarewares.org (SHA-256 22b4bf9aa77547d9c0af49a35ea0efb1c2dcd1dabc23c56e8d845dada9e616e3)"
+UZURA_PROGRAM = "Uzura3 0.4b under Wine: uzura3.exe (SHA-256 e8a58ea11df48f814783ed9f2429e60131766cac869e8b7c004eaf573b79511c) from uzura3.zip of rarewares.org (SHA-256 22b4bf9aa77547d9c0af49a35ea0efb1c2dcd1dabc23c56e8d845dada9e616e3)"
 
 FIXTURES = [
     # name, extension, input rate, input channels, command (input and output appended), settings
@@ -699,11 +700,11 @@ FIXTURES = [
     # Uzura3 0.4b (2002), a Fortran encoder under Wine, MPEG-1 only (mp3guessenc leaves the last frame out of its statistics, 4 granules, so they are not compared): the first test files of an encoder that writes mixed blocks (-m: every granule of short type is mixed; -sm, the default:
     # both). The "clicks" signal gives it short blocks at 44.1 kHz; the "music" file at 48 kHz carries 28 granules of mixed blocks among 336.
     ("external-uzura-mixed-clicks", ".mp3", 44100, 2, ["uzura3", "-m"],
-     dict(version="1", layer=3, sample_rate=44100, channel_mode="Joint stereo", bitrate=128, info_frame=False, channel_mode_changes=True, guessenc_skips_frames=True, program=UZURA_PROGRAM, signal="clicks")),
+     dict(version="1", layer=3, sample_rate=44100, channel_mode="Joint stereo", bitrate=128, info_frame=False, channel_mode_changes=True, guessenc_skips_frames=True, trailing_byte=True, program=UZURA_PROGRAM, signal="clicks")),
     ("external-uzura-short-and-mixed-clicks", ".mp3", 44100, 2, ["uzura3", "-sm"],
-     dict(version="1", layer=3, sample_rate=44100, channel_mode="Joint stereo", bitrate=128, info_frame=False, channel_mode_changes=True, guessenc_skips_frames=True, program=UZURA_PROGRAM, signal="clicks")),
+     dict(version="1", layer=3, sample_rate=44100, channel_mode="Joint stereo", bitrate=128, info_frame=False, channel_mode_changes=True, guessenc_skips_frames=True, trailing_byte=True, program=UZURA_PROGRAM, signal="clicks")),
     ("external-uzura-mixed-48k", ".mp3", 48000, 2, ["uzura3", "-m"],
-     dict(version="1", layer=3, sample_rate=48000, channel_mode="Joint stereo", bitrate=128, info_frame=False, program=UZURA_PROGRAM, signal="music")),
+     dict(version="1", layer=3, sample_rate=48000, channel_mode="Joint stereo", bitrate=128, info_frame=False, guessenc_skips_frames=True, trailing_byte=True, program=UZURA_PROGRAM, signal="music")),
     ("external-m3e-cbr", ".mp3", 44100, 2, ["m3ec", "-b", "128"],
      dict(version="1", layer=3, sample_rate=44100, channel_mode="Joint stereo", bitrate=128, info_frame=False, signal="clicks")),
     ("external-m3e-vbr", ".mp3", 44100, 2, ["m3ec", "-v", "1"],
@@ -1364,6 +1365,8 @@ def write_manifest(name, path, rate, channels, command, settings, dumper):
         manifest["findings"] = ["mpeg-audio.frame-truncated"] if truncated_last(path, manifest["ffprobe_packets"]) else []
         if settings.get("channel_mode_changes"):
             manifest["findings"].append("mpeg-audio.channel-mode-changed")
+        if settings.get("trailing_byte"):
+            manifest["findings"].append("mpeg-audio.trailing-data")
         if settings["layer"] == 1:
             manifest["findings"] += layer1_findings(path, manifest["ffprobe_packets"])
     if "+bitexact" in command and "findings" in manifest:

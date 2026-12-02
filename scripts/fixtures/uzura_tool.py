@@ -45,6 +45,8 @@ def fetch():
 
 
 def run(binary, arguments, directory):
+    if shutil.which("wine") is None:
+        raise SystemExit("wine is not installed: uzura3.exe is a Windows program (the Uzura3 fixtures are not rebuilt without it)")
     environment = {k: v for k, v in os.environ.items() if k != "TMPDIR"} | {"WINEPREFIX": str(xing_tool.WINE_PREFIX), "WINEDEBUG": "-all"}
     return subprocess.run(["wine", str(binary), *arguments], cwd=directory, env=environment, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                           stdin=subprocess.DEVNULL, timeout=600, errors="replace", text=True)
@@ -60,9 +62,4 @@ def encode(binary, arguments, source, path):
         output = pathlib.Path(temp) / "in.mp3"
         if not output.exists() or output.stat().st_size == 0:
             raise SystemExit(f"uzura3 {' '.join(arguments)} failed: {result.stdout[-500:]}")
-        data = output.read_bytes()
-        # The program ends every file with one byte, 0x0a, that no frame owns (a Fortran line end); it is cut, so that the file ends with its last frame as every other fixture's encoder writes it
-        # (the cut is the one change to what the program wrote; it is stated in the manifests' program text).
-        if data[-1:] != b"\n":
-            raise SystemExit("uzura3 did not end its file with the byte 0x0a that this script cuts")
-        path.write_bytes(data[:-1])
+        shutil.move(output, path)  # the program ends the file with one byte, 0x0a, that no frame owns (a Fortran line end); it stays, as the encoder wrote it

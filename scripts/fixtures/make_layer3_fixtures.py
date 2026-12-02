@@ -1391,20 +1391,21 @@ def mixed_intensity_mpeg2():
 TABLE2_PAIR = {(0, 0): "1", (0, 1): "010", (1, 0): "011", (1, 1): "001"}
 
 
-def mixed_region_frames(version, rate, bitrate, boundary, count=24):
+def mixed_region_frames(version, rate, bitrate, boundary, count=24, reference=False):
     """Mono frames whose granules are mixed blocks of 100 pairs of the values 0 and 1 (about 60 percent ones, the same in every granule): the pairs below the line boundary are coded with Huffman
     table 1 and the others with table 2, which gives (0, 1), (1, 0) and (1, 1) other codes. A decoder whose region 1 starts at that line reads the same values as it would from the all table 1 coding;
-    one whose region 1 starts elsewhere reads the bits of the pairs between the two lines with the wrong table and loses its place."""
+    one whose region 1 starts elsewhere reads the bits of the pairs between the two lines with the wrong table and loses its place. reference: table 1 throughout (both regions select it),
+    which every decoder reads alike whatever its start of region 1 (boundary is then not used)."""
     rnd = random.Random(5)
     values = [1 if rnd.random() < 0.6 else 0 for _ in range(200)] + [0] * 376
     data = Bits()
     for i in range(100):
         pair = (values[2 * i], values[2 * i + 1])
-        data.put_code((TABLE1_PAIR if 2 * i < boundary else TABLE2_PAIR)[pair])
+        data.put_code((TABLE1_PAIR if reference or 2 * i < boundary else TABLE2_PAIR)[pair])
         data.bits += [0] * sum(pair)
     specs = []
     for _ in range(count):
-        g = Granule(big_values=100, global_gain=170, scalefac_compress=0, block_type=SHORT, mixed=1, tables=(1, 2, 0), subblock_gain=(0, 0, 0), part2_3_length=len(data.bits))
+        g = Granule(big_values=100, global_gain=170, scalefac_compress=0, block_type=SHORT, mixed=1, tables=(1, 1, 0) if reference else (1, 2, 0), subblock_gain=(0, 0, 0), part2_3_length=len(data.bits))
         g.part2, g.data = [], list(data.bits)
         specs.append(dict(granules=[[g]]))
     return frames_with_padding(specs, bitrate, rate, version=version, mode="Mono")

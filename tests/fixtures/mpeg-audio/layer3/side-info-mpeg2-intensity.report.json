@@ -3754,7 +3754,7 @@
       {
         "severity": "Info",
         "code": "mpeg-audio.mixed-block-region-boundary",
-        "message": "1 frame has a mixed block of MPEG-2 or MPEG-2.5 whose two Huffman regions use different tables, where decoders place the start of region 1 at different lines (36 to 108 by sampling frequency), the first at 0x343.",
+        "message": "1 frame has a mixed block of MPEG-2 or MPEG-2.5 whose two Huffman regions use different tables, where decoders place the start of region 1 at different lines (from 36 to 108, by decoder and sampling frequency), the first at 0x343.",
         "offset": 835,
         "length": 209,
         "path": [

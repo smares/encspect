@@ -10,7 +10,7 @@
       "name": "File",
       "value": "MPEG Audio",
       "offset": 0,
-      "length": 8360,
+      "length": 8361,
       "children": [
         {
           "name": "MPEG Audio",
@@ -18,7 +18,7 @@
           "value": 20,
           "unit": "frames",
           "offset": 0,
-          "length": 8360,
+          "length": 8361,
           "children": [
             {
               "name": "Statistics",
@@ -12332,6 +12332,13 @@
                   "length": 382
                 }
               ]
+            },
+            {
+              "name": "Gap",
+              "value": 1,
+              "unit": "bytes",
+              "offset": 8360,
+              "length": 1
             }
           ]
         }
@@ -13117,6 +13124,18 @@
           19
         ],
         "count": 2
+      },
+      {
+        "severity": "Warning",
+        "code": "mpeg-audio.trailing-data",
+        "message": "1 byte after the last frame at 0x20A8 is not a frame.",
+        "offset": 8360,
+        "length": 1,
+        "path": [
+          0,
+          21
+        ],
+        "count": 1
       }
     ]
   }

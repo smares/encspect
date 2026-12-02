@@ -66,7 +66,7 @@ R3 = (
 
 R8 = (
     "minimp3 differs from the analyzer (and from FFmpeg 6.1.1 and mpg123 1.32.5, which agree with the analyzer to 3.4e-6) in every granule: the file is oxideav-mp3 0.1.4's mixed blocks at 8 kHz (MPEG-2.5), which it codes "
-    "with six long bands (72 lines) and then the short bands from the fourth, and a window switch after the first two subbands (36 lines). minimp3's row for mixed blocks at 8 kHz does not add up to the 576 lines "
+    "with six long bands (72 lines) and then the short bands from the fourth, and a window switch after the first two subbands (36 lines). minimp3's row for mixed blocks at 8 kHz covers 498 of the 576 lines "
     "(its long bands end at 48 lines, then short bands that start at 12 lines of each window), so it reorders and requantizes the lines past the first 72 differently. The analyzer's row was minimp3's until 0.5, "
     "when it was changed to the one above (docs/formats/mpeg-audio.md, \"Mixed blocks at 8 kHz\"); the encoder's input, reconstructed from the three decodes that agree, is the evidence (relative error 0.03 to 0.07, as for its long-only and short-only files)")
 
@@ -100,7 +100,9 @@ EXPLAINED = {
     },
     "external-oxideav-mixed-8k.mp3": {"minimp3": R8},
     "external-oxideav-mixed-8k-clicks.mp3": {"minimp3": R8},
-    "mixed-region-boundary-mpeg25.mp3": {"minimp3": "the file's region 1 starts at line 96 (Huffman table 1 below it, table 2 above); minimp3 starts it at line 64 (as libmad does), so it reads the pairs between the two lines with the wrong table and loses its place; the analyzer's start is 96, as Fraunhofer's text gives (docs/formats/mpeg-audio.md, \"Mixed blocks and region 1\"); FFmpeg (72) and mpg123 (108) are not references of this script"},
+    "mixed-region-boundary-mpeg2.mp3": {"ffmpeg": "the file's region 1 starts at line 48 (Huffman table 1 below it, table 2 above); FFmpeg 6.1.1 starts it at line 36 (as mpg123 1.32.5 does), so it reads the pairs between the two lines with the wrong table and loses its place (largest difference 0.0127 of full scale); minimp3 and the analyzer start it at 48 (docs/formats/mpeg-audio.md, \"Mixed blocks and region 1\")"},
+    "mixed-region-boundary-mpeg25.mp3": {"minimp3": "the file's region 1 starts at line 96 (Huffman table 1 below it, table 2 above); minimp3 starts it at line 64 (as libmad does), so it reads the pairs between the two lines with the wrong table and loses its place; the analyzer's start is 96, which follows its band row (docs/formats/mpeg-audio.md, \"Mixed blocks and region 1\"), not a start that any decoder probed uses",
+                                         "ffmpeg": "FFmpeg 6.1.1 starts region 1 at line 72 and so differs from the analyzer (largest 0.0151 of full scale); mpg123 starts it at line 108"},
     "external-plugger-pro-cbr.mp3": {"ffmpeg": R1},
     "external-plugger-cbr.mp3": {"ffmpeg": R1},
     "external-plugger-original.mp3": {"ffmpeg": R1},
@@ -217,6 +219,11 @@ def default_files():
 def is_header_frame(data, offset, length):
     frame = data[offset:offset + min(length, 200)]
     return any(magic in frame for magic in MAGICS)
+
+
+def is_generated_mixed(path):
+    """The script's own mixed variants (mixed_variant), written to a temporary folder named mixed-*; the committed fixtures of mixed blocks (layer3/mixed-region-boundary-*) are not them."""
+    return path.name.startswith("mixed-") and path.parent.name.startswith("mixed-")
 
 
 def minimp3_reference(binary, path, work, frame_offsets=None):
@@ -375,7 +382,7 @@ def frame_samples(layer, hz):
 
 
 def position_problems(path, outcome, layer, hz):
-    if path.name.startswith("mixed-"):
+    if is_generated_mixed(path):
         return []
     frame = frame_samples(layer, hz)
     withheld = 480 if layer in (1, 2) else 1056
@@ -543,8 +550,8 @@ def main(argv=None):
                             notes.append(f"minimp3: positions only one side has: analyzer {outcome['notComparedOnlyInAnalyzer']}, reference {outcome['notComparedOnlyInReference']}")
                         problems += position_problems(path, outcome, layer, reference[4])
             # FFmpeg and minimp3 do not treat mixed blocks alike (they differ by up to 1.5 of full scale on these files), so only minimp3 is the reference for them.
-            second = None if path.name.startswith("mixed-") else ffmpeg_reference(args.ffmpeg, path, layer)
-            if path.name.startswith("mixed-"):
+            second = None if is_generated_mixed(path) else ffmpeg_reference(args.ffmpeg, path, layer)
+            if is_generated_mixed(path):
                 notes.append("mixed blocks: minimp3 alone is the reference")
             elif second is None:
                 notes.append("ffmpeg decodes nothing")

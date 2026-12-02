@@ -14,7 +14,8 @@
   "info_frame": false,
   "channel_mode_changes": true,
   "guessenc_skips_frames": true,
-  "program": "Uzura3 0.4b under Wine, the one byte 0x0a it appends to every file cut: uzura3.exe (SHA-256 e8a58ea11df48f814783ed9f2429e60131766cac869e8b7c004eaf573b79511c) from uzura3.zip of rarewares.org (SHA-256 22b4bf9aa77547d9c0af49a35ea0efb1c2dcd1dabc23c56e8d845dada9e616e3)",
+  "trailing_byte": true,
+  "program": "Uzura3 0.4b under Wine: uzura3.exe (SHA-256 e8a58ea11df48f814783ed9f2429e60131766cac869e8b7c004eaf573b79511c) from uzura3.zip of rarewares.org (SHA-256 22b4bf9aa77547d9c0af49a35ea0efb1c2dcd1dabc23c56e8d845dada9e616e3)",
   "signal": "clicks"
  },
  "ffprobe_packets": [
@@ -100,7 +101,8 @@
   ]
  ],
  "findings": [
-  "mpeg-audio.channel-mode-changed"
+  "mpeg-audio.channel-mode-changed",
+  "mpeg-audio.trailing-data"
  ],
  "minimp3_side_info": [
   {
@@ -1755,89 +1757,6 @@
       0
      ],
      "preflag": 0
-    }
-   ]
-  },
-  {
-   "offset": 7942,
-   "reservoir": 1,
-   "main_data_begin": 0,
-   "granules": [
-    {
-     "part2_3_length": 0,
-     "big_values": 0,
-     "global_gain": 0,
-     "scalefac_compress": 0,
-     "block_type": 3,
-     "scalefac_scale": 0,
-     "count1_table": 0,
-     "table_select": [
-      0,
-      0
-     ],
-     "mixed_block_flag": 1,
-     "subblock_gain": [
-      0,
-      0,
-      0
-     ],
-     "preflag": 0
-    },
-    {
-     "part2_3_length": 0,
-     "big_values": 0,
-     "global_gain": 0,
-     "scalefac_compress": 0,
-     "block_type": 3,
-     "scalefac_scale": 0,
-     "count1_table": 0,
-     "table_select": [
-      0,
-      0
-     ],
-     "mixed_block_flag": 1,
-     "subblock_gain": [
-      0,
-      0,
-      0
-     ],
-     "preflag": 0
-    },
-    {
-     "part2_3_length": 0,
-     "big_values": 0,
-     "global_gain": 0,
-     "scalefac_compress": 0,
-     "block_type": 0,
-     "scalefac_scale": 0,
-     "count1_table": 0,
-     "table_select": [
-      0,
-      0,
-      0
-     ],
-     "region0_count": 0,
-     "region1_count": 0,
-     "preflag": 0,
-     "scfsi": 0
-    },
-    {
-     "part2_3_length": 0,
-     "big_values": 0,
-     "global_gain": 0,
-     "scalefac_compress": 0,
-     "block_type": 0,
-     "scalefac_scale": 0,
-     "count1_table": 0,
-     "table_select": [
-      0,
-      0,
-      0
-     ],
-     "region0_count": 0,
-     "region1_count": 0,
-     "preflag": 0,
-     "scfsi": 0
     }
    ]
   }

@@ -155,7 +155,7 @@ internal static partial class Layer3Tables
         4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 6, 6, 6, 8, 8, 8, 12, 12, 12, 16, 16, 16, 20, 20, 20, 26, 26, 26, 34, 34, 34, 42, 42, 42, 12, 12, 12, 0,
     ];
 
-    // The mixed-block bands: the long bands below the switch point, then the short ones, 40 entries a row.
+    // The mixed-block bands: the long bands below the switch point, then the short ones, 40 entries a row (row 1, 8 kHz, is not minimp3's: see mpeg_tables.py).
     internal static readonly byte[] MixedBands =
     [
         6, 6, 6, 6, 6, 6, 6, 6, 6, 8, 8, 8, 10, 10, 10, 12, 12, 12, 14, 14, 14, 18, 18, 18, 24, 24, 24, 30, 30, 30, 40, 40, 40, 18, 18, 18, 0, 0, 0, 0,

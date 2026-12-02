@@ -1,23 +1,39 @@
 {
   "goldens": [
-    "tests/fixtures/mpeg-audio/"
+    "tests/fixtures/mpeg-audio/",
+    "tests/fixtures/asf/external-ffmpeg-mp3-vbr.report.json"
+  ],
+  "added": [
+    {
+      "scope": "finding",
+      "code": "mpeg-audio.mixed-block-region-boundary"
+    },
+    {
+      "scope": "node",
+      "parent": [
+        "MPEG Audio",
+        "Encoder"
+      ],
+      "name": "Evidence",
+      "last": 1
+    }
   ],
   "changed": [
     {
+      "scope": "finding",
+      "code": "mpeg-audio.main-data-begin-exceeds-buffer",
+      "fields": [
+        "message"
+      ]
+    },
+    {
       "path": [
         "MPEG Audio",
-        "Writer",
+        "Encoder",
         "Evidence"
       ],
       "fields": [
         "value"
-      ]
-    },
-    {
-      "scope": "finding",
-      "code": "mpeg-audio.writer-claim-differs",
-      "fields": [
-        "message"
       ]
     }
   ]
