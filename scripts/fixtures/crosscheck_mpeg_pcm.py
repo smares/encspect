@@ -64,6 +64,12 @@ R3 = (
     "of the kit's source music-44k-stereo.wav has an RMS of 0 from 8.6 to 9.2 s. Scratch builds of minimp3 that take the largest value as legal (FFmpeg) or as legal except in a 3-bit field "
     "(mpg123) match those decoders to 2^-14 of full scale outside the granules of the next entry")
 
+R8 = (
+    "minimp3 differs from the analyzer (and from FFmpeg 6.1.1 and mpg123 1.32.5, which agree with the analyzer to 3.4e-6) in every granule: the file is oxideav-mp3 0.1.4's mixed blocks at 8 kHz (MPEG-2.5), which it codes "
+    "with six long bands (72 lines) and then the short bands from the fourth, and a window switch after the first two subbands (36 lines). minimp3's row for mixed blocks at 8 kHz does not add up to the 576 lines "
+    "(its long bands end at 48 lines, then short bands that start at 12 lines of each window), so it reorders and requantizes the lines past the first 72 differently. The analyzer's row was minimp3's until 0.5, "
+    "when it was changed to the one above (docs/formats/mpeg-audio.md, \"Mixed blocks at 8 kHz\"); the encoder's input, reconstructed from the three decodes that agree, is the evidence (relative error 0.03 to 0.07, as for its long-only and short-only files)")
+
 EXPLAINED = {
     "mc-3-1-crosstalk-decided.mp2": {"mctoolamed": "dyn_cross_mode 5 to 7, which 13818-3 2.5.2.15 forbids in 3/1, are in the fixture and read differently by the two decoders; the allowed modes of 3/1, 3/2, 3/0, 2/1 and the second stereo program agree within 1 LSB (see development.md, \"Multichannel extension\")"},
     "mc-3-1-crosstalk-side.mp2": {"mctoolamed": "forbidden dyn_cross_mode values (5 to 7) and the copy sources the text and the reference software read differently (13818-3 2.5.2.15, the base channel of a copy)"},
@@ -92,6 +98,9 @@ EXPLAINED = {
     "intensity-mixed-windows-mpeg2.mp3": {
         "minimp3": "the same cause in an MPEG-2 frame (0.058 of full scale): FFmpeg 6.1.1 (2.2e-7) and madplay 0.15.2b (4.4e-7) match the analyzer; mpg123 1.32.5 differs (0.023) for another reason, listed in docs/formats/mpeg-audio.md (it applies position 0 to short band 11 of windows 1 and 2 of an MPEG-2 mixed block)",
     },
+    "external-oxideav-mixed-8k.mp3": {"minimp3": R8},
+    "external-oxideav-mixed-8k-clicks.mp3": {"minimp3": R8},
+    "mixed-region-boundary-mpeg25.mp3": {"minimp3": "the file's region 1 starts at line 96 (Huffman table 1 below it, table 2 above); minimp3 starts it at line 64 (as libmad does), so it reads the pairs between the two lines with the wrong table and loses its place; the analyzer's start is 96, as Fraunhofer's text gives (docs/formats/mpeg-audio.md, \"Mixed blocks and region 1\"); FFmpeg (72) and mpg123 (108) are not references of this script"},
     "external-plugger-pro-cbr.mp3": {"ffmpeg": R1},
     "external-plugger-cbr.mp3": {"ffmpeg": R1},
     "external-plugger-original.mp3": {"ffmpeg": R1},
@@ -210,8 +219,13 @@ def is_header_frame(data, offset, length):
     return any(magic in frame for magic in MAGICS)
 
 
-def minimp3_reference(binary, path, work):
-    """(raw bytes of the floats at the analyzer's positions, channels, skipped position ranges), or None where minimp3 decodes nothing."""
+def minimp3_reference(binary, path, work, frame_offsets=None):
+    """(raw bytes of the floats at the analyzer's positions, channels, skipped position ranges), or None where minimp3 decodes nothing.
+
+    frame_offsets are the byte offsets of the analyzer's frames (the PcmDump manifest's frameOffsets): a frame of minimp3's takes the position of the analyzer's frame at the same
+    offset (the rank among its audio frames times the frame's samples), so where minimp3 skips frames before the analyzer's first, or between its frames, the outputs stay aligned.
+    A frame minimp3 lists that the analyzer has no frame at is left out; a position of the analyzer's frames that minimp3 lists no frame for is zeros and skipped. Without
+    frame_offsets the frames are counted from the first listed one."""
     target = work / "minimp3.f32"
     frames = minimp3_tool.decode_pcm(binary, path, target)
     decoded = [f for f in frames if f["samples"]]
@@ -224,8 +238,22 @@ def minimp3_reference(binary, path, work):
     skipped = []
     position = 0
     cursor = 0
+    ranks = None
+    if frame_offsets:
+        audio = frame_offsets[1:] if frame_offsets and is_header_frame(data, frame_offsets[0], 200) else frame_offsets
+        ranks = {offset: rank for rank, offset in enumerate(audio)}
     for number, frame in enumerate(frames):
         count = frame["samples"] * frame["channels"] * 4
+        if ranks is not None and not (number == 0 and frame["samples"] and is_header_frame(data, frame["offset"], frame["bytes"])):
+            nominal = 384 if frame["layer"] == 1 else 576 if frame["layer"] == 3 and frame["hz"] < 32000 else 1152
+            rank = ranks.get(frame["offset"])
+            if rank is None:
+                cursor += count
+                continue
+            if rank * nominal > position:
+                out += bytes((rank * nominal - position) * channels * 4)
+                skipped.append((position, rank * nominal))
+                position = rank * nominal
         if number == 0 and frame["samples"] and is_header_frame(data, frame["offset"], frame["bytes"]):
             cursor += count
             continue
@@ -477,7 +505,7 @@ def main(argv=None):
                 failed += 1 if problems else 0
                 print(f"FAIL {path.name}: " + "; ".join(problems) if problems else f"ok   {path.name} ({note})")
                 continue
-            reference = minimp3_reference(binary, path, work)
+            reference = minimp3_reference(binary, path, work, streams[0].get("frameOffsets"))
             layer = reference[3] if reference is not None else None
             if reference is None:
                 notes.append("minimp3 decodes no frames or changes its channels")

@@ -2133,6 +2133,7 @@ These are built or fetched by helper scripts:
 
 - the Helix MP3 Encoder: `helix_tool.py` (hmp3 5.2.4 by its commit; the A1 fork `IgorCv2/hmp3` at commit `e3a5993463ca99ed8af2b6e6fd8358d6f8b26ba7`, which `check_sources.py` asks the repository for like the other commit pins; the fork's variables are set per fixture through the command's name, `hmp3-a1` for its default and `hmp3-a1-keep-gain` for `HMP3_A1=1`)
 - Fraunhofer's MP3 Surround encoder: `fhg_tool.py`
+- Uzura3 0.4b under Wine (`uzura_tool.py`; 3 fixtures `external-uzura-*`: the first mixed blocks written by an encoder, MPEG-1) and oxideav-mp3 0.1.4 (commit 9c8508ec, built by `oxideav_mp3_tool.py` with `oxideav_mp3_encode.rs`, which calls its testing switch for mixed blocks; 4 fixtures `external-oxideav-*` at 8 and 22.05 kHz): archives and the commit are pinned like the other encoders' (`check_sources.py`).
 - Plugger+, 8hz-MP3 and M3E under Wine: `plugger_tool.py`, `hz8_mp3_tool.py`, `m3e_tool.py`; Fraunhofer's MP3 ACM codecs with acmenc under Wine: `fhg_acm_tool.py`
 - fdk-aac: `fdk_tool.py`
 - exhale: `exhale_tool.py`
