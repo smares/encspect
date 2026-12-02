@@ -21,7 +21,7 @@ param(
     [string]$Out = (Join-Path (Get-Location) 'wma-out'),
     [string]$Python = 'python',
     # 'fixtures' (the files the project commits) or 'std' (further standard files for windows-wma-std.yml, below)
-    [ValidateSet('fixtures', 'std')][string]$Set = 'fixtures'
+    [ValidateSet('fixtures', 'std', 'lossless')][string]$Set = 'fixtures'
 )
 
 $ErrorActionPreference = 'Continue'
@@ -155,7 +155,22 @@ $stdPlan = @(
     @{ Name = 'std-v1-vbr-stereo-44k-clicks'; Codec = 'Windows Media Audio V1'; Vbr = $true; Channels = 2; Rates = @(44100, 22050); Quality = 50; Seconds = 4; Signal = 'clicks'; Optional = $true }
     @{ Name = 'std-v7-vbr-stereo-44k-clicks'; Codec = 'Windows Media Audio V7'; Vbr = $true; Channels = 2; Rates = @(44100, 22050); Quality = 50; Seconds = 4; Signal = 'clicks'; Optional = $true }
 )
+
+# The plan of the question whether Microsoft's Lossless encoder ever codes a frame with arithmetic coding or LPC (docs/plan.md, "Not planned"): every combination of
+# the channel counts, sample sizes and rates the SDK may offer, on every signal, at the SDK's one Lossless setting (variable bitrate, quality 100). An encode the SDK does
+# not offer is recorded as unavailable. The files are not committed; the analyzer reads them (check_wma_lossless_flags.py).
+$losslessPlan = @()
+foreach ($channels in @(1, 2, 6)) {
+    foreach ($bits in @(16, 24)) {
+        foreach ($rate in @(8000, 11025, 16000, 22050, 32000, 44100, 48000, 88200, 96000)) {
+            foreach ($signal in @('tones', 'noise', 'silence', 'speech', 'clicks', 'quiet')) {
+                $losslessPlan += @{ Name = "ll-${channels}ch-${bits}b-${rate}-${signal}"; Codec = $lossless; Vbr = $true; Channels = $channels; Rates = @($rate); Bits = $bits; Quality = 100; Seconds = 1.5; Signal = $signal; Optional = $true }
+            }
+        }
+    }
+}
 if ($Set -eq 'std') { $plan = $stdPlan }
+if ($Set -eq 'lossless') { $plan = $losslessPlan }
 
 function New-Signal($entry, $channels, $rate, $bits, $path) {
     & $Python $signals $path --channels $channels --rate $rate --bits $bits --seconds $entry.Seconds --kind $entry.Signal

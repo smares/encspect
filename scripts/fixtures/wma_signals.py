@@ -41,6 +41,10 @@ def samples(rate, channels, bits, seconds, kind):
             tone = math.sin(2 * math.pi * (330 + 55 * ch) * t)
             if kind == "quiet":
                 value = 0.1 * tone + 0.004 * noise
+            elif kind == "noise":
+                value = 0.9 * noise
+            elif kind == "silence":
+                value = 0.0
             elif kind == "clicks":
                 value = 0.1 * math.sin(2 * math.pi * (220 + 35 * ch) * t) + 0.004 * noise
                 since = (i + ch * 977) - click_at[ch]
@@ -123,7 +127,7 @@ def main():
     parser.add_argument("--rate", type=int, default=44100)
     parser.add_argument("--bits", type=int, default=16)
     parser.add_argument("--seconds", type=float, default=3)
-    parser.add_argument("--kind", choices=("tones", "quiet", "clicks", "speech"), default="tones")
+    parser.add_argument("--kind", choices=("tones", "quiet", "clicks", "speech", "noise", "silence"), default="tones")
     args = parser.parse_args()
     write(pathlib.Path(args.output), args.rate, args.channels, args.bits, args.seconds, args.kind)
     return 0

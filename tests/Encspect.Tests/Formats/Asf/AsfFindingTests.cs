@@ -52,6 +52,7 @@ public class AsfFindingTests
         ["asf.file-flags-reserved"] = () => Patch("minimal", d => Set32(d, At(d, FileProperties) + 88, 0x80)),
         ["asf.fragment-order"] = () => Routed(Fragment(1, 0, 100), Fragment(1, 50, 100)),
         ["asf.fragment-overrun"] = () => Routed(Fragment(1, 0, 30)),
+        ["asf.object-missing"] = () => Routed(Fragment(1, 0, 100), Fragment(3, 0, 100)),
         ["asf.index-interval"] = () => Patch("indexes", d => Set32(d, At(d, Index) + 24, 0)),
         ["asf.index-max-packets"] = () => Patch("indexes", d => Set32(d, At(d, SimpleIndex) + 48, 7)),
         ["asf.index-offset"] = () => Patch("indexes", d =>

@@ -47,6 +47,13 @@ public class MatroskaDamagedUnitsTests
         return offsets;
     }
 
+    private static byte[] ToBigEndianDouble(double value)
+    {
+        byte[] bytes = BitConverter.GetBytes(value);
+        Array.Reverse(bytes);
+        return bytes;
+    }
+
     private static int Ebml(byte[] data, int at, out int length)
     {
         length = 1;
@@ -166,6 +173,48 @@ public class MatroskaDamagedUnitsTests
         Assert.True(m.WithheldSamples > 0);
         Assert.Equal(intact.Streams[0].Measurements!.Samples, m.WithheldSamples);
         Assert.Equal(intact.Streams[0].Verification!.DecodedSamples, report.Streams[0].Verification!.DecodedSamples);
+        Assert.DoesNotContain(report.Findings, f => f.Code is "decode.failed" or "measure.failed");
+    }
+
+    // Overwritten bytes make a frame invalid, which is a gap, and the Cluster's CRC-32 fails: the tail of the last frame before the gap, which Microsoft's decoder writes where
+    // the frame is good, is the end of a frame of a failed unit, so it is left out of the measurements with the rest of the Cluster ("checksum failed"), as at the end of a stream.
+    // The superframes are those of a Windows file (variable block lengths, so the tail is not empty), in one Matroska Cluster as A_MS/ACM; without damage the tail is the end of the stream's.
+    [Theory]
+    [InlineData("asf/external-windows-wma92-cbr-stereo-44k-128.wma", 0x0161, 3, 44100)]
+    [InlineData("asf/external-windows-wma92-cbr-stereo-44k-128.wma", 0x0161, -1, 44100)]
+    [InlineData("asf/external-windows-wma10pro-cbr-stereo-44k-128.wma", 0x0162, 3, 44100)]
+    [InlineData("asf/external-windows-wma10pro-cbr-stereo-44k-128.wma", 0x0162, -1, 44100)]
+    public void TheTailBeforeAGapOfAFailedUnitIsWithheld(string fixture, int tag, int damaged, int rate)
+    {
+        byte[] properties = AsfBuilder.Take(fixture, tag).StreamProperties;
+        byte[] format = properties[78..(78 + System.Buffers.Binary.BinaryPrimitives.ReadInt32LittleEndian(properties.AsSpan(64)))];
+        List<byte[]> objects = AsfBuilder.Objects(fixture, tag);
+        if (damaged >= 0)
+        {
+            Array.Fill(objects[damaged], (byte)0xFF, 20, 4);
+        }
+
+        byte[] audio = MatroskaBuilder.Element(0xE1, MatroskaBuilder.Element(0xB5, ToBigEndianDouble(rate)),
+            MatroskaBuilder.Unsigned(0x9F, 2));
+        byte[] entry = MatroskaBuilder.Element(0xAE, MatroskaBuilder.Unsigned(0xD7, 1), MatroskaBuilder.Unsigned(0x73C5, 1), MatroskaBuilder.Unsigned(0x83, 2), MatroskaBuilder.Text(0x86, "A_MS/ACM"),
+            MatroskaBuilder.Element(0x63A2, format), audio);
+        var blocks = new List<byte[]> { MatroskaBuilder.Unsigned(0xE7, 0) };
+        for (int i = 0; i < objects.Count; i++)
+        {
+            blocks.Add(MatroskaBuilder.SimpleBlock(1, i * 20, objects[i]));
+        }
+
+        byte[] body = MatroskaBuilder.Concat([.. blocks]);
+        uint crc = Crc32(body) ^ 0x55u;
+        byte[] element = [0xBF, 0x84, (byte)crc, (byte)(crc >> 8), (byte)(crc >> 16), (byte)(crc >> 24)];
+        byte[] file = MatroskaBuilder.File(MatroskaBuilder.Info(), MatroskaBuilder.Element(0x1654AE6B, entry), MatroskaBuilder.Element(0x1F43B675, MatroskaBuilder.Concat(element, body)));
+        (Report report, _) = Analyze("wma-cluster.mka", file);
+        StreamMeasurements m = report.Streams[0].Measurements!;
+
+        Assert.Equal(damaged >= 0, report.Findings.Any(f => f.Code == "wma.frame-invalid"));
+        Assert.Contains(report.Findings, f => f.Code == "matroska.crc-mismatch");
+        Assert.Equal(0, m.Samples);
+        Assert.True(m.WithheldSamples > 0);
         Assert.DoesNotContain(report.Findings, f => f.Code is "decode.failed" or "measure.failed");
     }
 

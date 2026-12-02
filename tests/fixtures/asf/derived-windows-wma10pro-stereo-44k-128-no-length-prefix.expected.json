@@ -1,5 +1,5 @@
 {
- "description": "external-windows-wma10pro-cbr-stereo-44k-128.wma written without the length prefix by make_wma_pro_no_length_prefix.py: the same frames, joined without their prefixes and cut into packets again, and the length prefix bit of the decode flags cleared. Not an encoder's output and never decoded by Windows; it holds the frames of Media Foundation's transcoder (derived.source) in the layout of a writer without the prefix, so the frames that start in the last packet, which a decoder reads, are covered.",
+ "description": "external-windows-wma10pro-cbr-stereo-44k-128.wma written without the length prefix by make_wma_pro_no_length_prefix.py: the same frames, joined without their prefixes and cut into packets again, and the length prefix bit of the decode flags cleared. Not an encoder's output (decoded by Windows in run 46400567394 of windows-wma-decode.yml); it holds the frames of Media Foundation's transcoder (derived.source) in the layout of a writer without the prefix, so the frames that start in the last packet, which a decoder reads, are covered.",
  "format": "ASF",
  "length": 61439,
  "objects": [

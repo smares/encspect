@@ -317,7 +317,9 @@ public class WmaLosslessRunTests
         });
         // The changed number is found against packet 1's, and the packet after it against the changed number.
         Finding gap = Assert.Single(context.Findings, f => f.Code == "wma.packet-sequence");
-        Assert.Equal(2, gap.Count);
+        // The frame that runs out of bits is damage for Microsoft's decoder, which restarts at the next packet with a seekable bit: the loss is pending, and the packet
+        // after it is not checked against its sequence number.
+        Assert.Equal(1, gap.Count);
         Assert.Contains("10 for 2", gap.Message, StringComparison.Ordinal);
         Finding invalid = context.Findings.First(f => f.Code == "wma.frame-invalid");
         Assert.Contains("it needs more bits than it has", invalid.Message, StringComparison.Ordinal);

@@ -6013,7 +6013,7 @@
                 {
                   "name": "Windows Media Audio Lossless",
                   "kind": "Stream",
-                  "value": "23 frames",
+                  "value": "42 frames",
                   "offset": 4991,
                   "length": 201140,
                   "children": [
@@ -6046,7 +6046,7 @@
                     {
                       "name": "Statistics",
                       "kind": "Statistics",
-                      "value": "26 frames, 1.675 s",
+                      "value": "44 frames, 2.000 s",
                       "offset": 4991,
                       "length": 201140,
                       "children": [
@@ -6058,13 +6058,13 @@
                         },
                         {
                           "name": "Frames",
-                          "value": 26,
+                          "value": 44,
                           "offset": 4991,
                           "length": 201140
                         },
                         {
                           "name": "Invalid Frames",
-                          "value": 3,
+                          "value": 2,
                           "offset": 4991,
                           "length": 201140
                         },
@@ -6084,21 +6084,21 @@
                         },
                         {
                           "name": "Samples",
-                          "value": 73864,
+                          "value": 88200,
                           "unit": "samples",
                           "offset": 4991,
                           "length": 201140
                         },
                         {
                           "name": "Lost Samples",
-                          "value": 28672,
+                          "value": 4096,
                           "unit": "samples",
                           "offset": 4991,
                           "length": 201140
                         },
                         {
                           "name": "Coded Samples",
-                          "value": 75776,
+                          "value": 90112,
                           "unit": "samples",
                           "offset": 4991,
                           "length": 201140
@@ -6112,7 +6112,7 @@
                         },
                         {
                           "name": "Duration",
-                          "value": 1.674920634920635,
+                          "value": 2,
                           "unit": "s",
                           "offset": 4991,
                           "length": 201140
@@ -6140,7 +6140,7 @@
                         },
                         {
                           "name": "Average Bitrate",
-                          "value": 958.254359363154,
+                          "value": 802.5,
                           "unit": "kbps",
                           "offset": 4991,
                           "length": 201140
@@ -6154,7 +6154,7 @@
                         },
                         {
                           "name": "Largest Frame",
-                          "value": 4935,
+                          "value": 4686.625,
                           "unit": "bytes",
                           "offset": 4991,
                           "length": 201140
@@ -6168,7 +6168,7 @@
                         },
                         {
                           "name": "Maximum Bitrate",
-                          "value": 850.130859375,
+                          "value": 807.344384765625,
                           "unit": "kbps",
                           "offset": 4991,
                           "length": 201140
@@ -6186,25 +6186,19 @@
                           "children": [
                             {
                               "name": "160 to 191 kbps",
-                              "value": "1 frame (4.3%)",
+                              "value": "1 frame (2.4%)",
                               "offset": 4991,
                               "length": 201140
                             },
                             {
                               "name": "768 to 799 kbps",
-                              "value": "18 frames (78.3%)",
+                              "value": "36 frames (85.7%)",
                               "offset": 4991,
                               "length": 201140
                             },
                             {
                               "name": "800 to 831 kbps",
-                              "value": "3 frames (13.0%)",
-                              "offset": 4991,
-                              "length": 201140
-                            },
-                            {
-                              "name": "832 to 863 kbps",
-                              "value": "1 frame (4.3%)",
+                              "value": "5 frames (11.9%)",
                               "offset": 4991,
                               "length": 201140
                             }
@@ -6224,14 +6218,14 @@
                             },
                             {
                               "name": "Overall",
-                              "value": 67.9,
+                              "value": 56.9,
                               "unit": "%",
                               "offset": 4991,
                               "length": 201140
                             },
                             {
                               "name": "Highest",
-                              "value": 60.2,
+                              "value": 57.2,
                               "unit": "%",
                               "offset": 4991,
                               "length": 201140
@@ -6240,7 +6234,7 @@
                         },
                         {
                           "name": "Frames Spanning Packets",
-                          "value": 6,
+                          "value": 12,
                           "offset": 4991,
                           "length": 201140
                         },
@@ -6264,32 +6258,20 @@
                         },
                         {
                           "name": "Subframes",
-                          "value": 25,
+                          "value": 44,
                           "offset": 4991,
                           "length": 201140
                         },
                         {
                           "name": "Subframe Sizes",
-                          "value": 3,
+                          "value": 1,
                           "unit": "sizes",
                           "offset": 4991,
                           "length": 201140,
                           "children": [
                             {
                               "name": "2048 samples",
-                              "value": "23 subframes (92.0%)",
-                              "offset": 4991,
-                              "length": 201140
-                            },
-                            {
-                              "name": "512 samples",
-                              "value": "1 subframe (4.0%)",
-                              "offset": 4991,
-                              "length": 201140
-                            },
-                            {
-                              "name": "128 samples",
-                              "value": "1 subframe (4.0%)",
+                              "value": "44 subframes (100.0%)",
                               "offset": 4991,
                               "length": 201140
                             }
@@ -6297,19 +6279,19 @@
                         },
                         {
                           "name": "Seekable Subframes",
-                          "value": "3 subframes (12.0%)",
+                          "value": "5 subframes (11.4%)",
                           "offset": 4991,
                           "length": 201140
                         },
                         {
                           "name": "Raw PCM Subframes",
-                          "value": "2 subframes (8.0%)",
+                          "value": "0 subframes (0.0%)",
                           "offset": 4991,
                           "length": 201140
                         },
                         {
                           "name": "Coded Channel Subframes",
-                          "value": "46 channel subframes (100.0%)",
+                          "value": "88 channel subframes (100.0%)",
                           "offset": 4991,
                           "length": 201140
                         },
@@ -6321,26 +6303,26 @@
                         },
                         {
                           "name": "Transient Channel Subframes",
-                          "value": 1,
+                          "value": 0,
                           "offset": 4991,
                           "length": 201140
                         },
                         {
                           "name": "Subframes with Zero Low Bits",
-                          "value": 1,
+                          "value": 0,
                           "offset": 4991,
                           "length": 201140
                         },
                         {
                           "name": "Stereo Coding",
-                          "value": 3,
+                          "value": 5,
                           "unit": "frames",
                           "offset": 4991,
                           "length": 201140,
                           "children": [
                             {
                               "name": "Mid/side stereo",
-                              "value": "3 frames (100.0%)",
+                              "value": "5 frames (100.0%)",
                               "offset": 4991,
                               "length": 201140
                             }
@@ -6348,7 +6330,7 @@
                         },
                         {
                           "name": "Seekable Subframes with a Recursive Filter",
-                          "value": 3,
+                          "value": 5,
                           "offset": 4991,
                           "length": 201140
                         },
@@ -6747,7 +6729,7 @@
                         {
                           "name": "Packet",
                           "kind": "Frame",
-                          "value": "0 frames",
+                          "value": "3 frames",
                           "offset": 72098,
                           "length": 13375,
                           "children": [
@@ -6794,20 +6776,35 @@
                               "bitLength": 13731
                             },
                             {
-                              "name": "Unfinished Frame",
-                              "value": 93246,
-                              "unit": "bits",
+                              "name": "Frame Data",
+                              "value": "1 subframe",
                               "offset": 73817,
-                              "length": 11656,
+                              "length": 4521,
                               "bitOffset": 2,
-                              "bitLength": 93246
+                              "bitLength": 36162
+                            },
+                            {
+                              "name": "Frame Data",
+                              "value": "1 subframe",
+                              "offset": 78337,
+                              "length": 4503,
+                              "bitOffset": 4,
+                              "bitLength": 36016
+                            },
+                            {
+                              "name": "Frame Data",
+                              "value": "invalid",
+                              "offset": 82839,
+                              "length": 2634,
+                              "bitOffset": 4,
+                              "bitLength": 21068
                             }
                           ]
                         },
                         {
                           "name": "Packet",
                           "kind": "Frame",
-                          "value": "0 frames",
+                          "value": "3 frames",
                           "offset": 85504,
                           "length": 13375,
                           "children": [
@@ -6854,20 +6851,35 @@
                               "bitLength": 14999
                             },
                             {
-                              "name": "Unfinished Frame",
-                              "value": 91978,
-                              "unit": "bits",
+                              "name": "Frame Data",
+                              "value": "1 subframe",
                               "offset": 87381,
-                              "length": 11498,
+                              "length": 4678,
                               "bitOffset": 6,
-                              "bitLength": 91978
+                              "bitLength": 37418
+                            },
+                            {
+                              "name": "Frame Data",
+                              "value": "1 subframe",
+                              "offset": 92059,
+                              "length": 4611,
+                              "bitOffset": 0,
+                              "bitLength": 36882
+                            },
+                            {
+                              "name": "Frame Data",
+                              "value": "invalid",
+                              "offset": 96669,
+                              "length": 2210,
+                              "bitOffset": 2,
+                              "bitLength": 17678
                             }
                           ]
                         },
                         {
                           "name": "Packet",
                           "kind": "Frame",
-                          "value": "2 frames",
+                          "value": "3 frames",
                           "offset": 98910,
                           "length": 13375,
                           "children": [
@@ -6917,33 +6929,32 @@
                               "name": "Frame Data",
                               "value": "1 subframe",
                               "offset": 101290,
-                              "length": 4562,
+                              "length": 4563,
                               "bitOffset": 3,
-                              "bitLength": 36487
+                              "bitLength": 36496
                             },
                             {
                               "name": "Frame Data",
-                              "value": "invalid",
-                              "offset": 105851,
-                              "length": 3,
-                              "bitOffset": 2,
-                              "bitLength": 15
+                              "value": "1 subframe",
+                              "offset": 105852,
+                              "length": 4549,
+                              "bitOffset": 3,
+                              "bitLength": 36386
                             },
                             {
-                              "name": "Unfinished Frame",
-                              "value": 87957,
-                              "unit": "bits",
-                              "offset": 101290,
-                              "length": 10995,
-                              "bitOffset": 3,
-                              "bitLength": 87957
+                              "name": "Frame Start",
+                              "value": "1 subframe",
+                              "offset": 110400,
+                              "length": 1885,
+                              "bitOffset": 5,
+                              "bitLength": 15075
                             }
                           ]
                         },
                         {
                           "name": "Packet",
                           "kind": "Frame",
-                          "value": "0 frames",
+                          "value": "3 frames",
                           "offset": 112316,
                           "length": 13375,
                           "children": [
@@ -6990,20 +7001,35 @@
                               "bitLength": 21134
                             },
                             {
-                              "name": "Unfinished Frame",
-                              "value": 85843,
-                              "unit": "bits",
+                              "name": "Frame Data",
+                              "value": "1 subframe",
                               "offset": 114960,
-                              "length": 10731,
+                              "length": 4534,
                               "bitOffset": 5,
-                              "bitLength": 85843
+                              "bitLength": 36267
+                            },
+                            {
+                              "name": "Frame Data",
+                              "value": "1 subframe",
+                              "offset": 119494,
+                              "length": 4524,
+                              "bitOffset": 0,
+                              "bitLength": 36185
+                            },
+                            {
+                              "name": "Frame Start",
+                              "value": "1 subframe",
+                              "offset": 124017,
+                              "length": 1674,
+                              "bitOffset": 1,
+                              "bitLength": 13391
                             }
                           ]
                         },
                         {
                           "name": "Packet",
                           "kind": "Frame",
-                          "value": "2 frames",
+                          "value": "3 frames",
                           "offset": 125722,
                           "length": 13375,
                           "children": [
@@ -7053,33 +7079,32 @@
                               "name": "Frame Data",
                               "value": "1 subframe",
                               "offset": 128547,
-                              "length": 4536,
+                              "length": 4492,
                               "bitOffset": 2,
-                              "bitLength": 36285
+                              "bitLength": 35928
                             },
                             {
                               "name": "Frame Data",
-                              "value": "invalid",
-                              "offset": 133082,
-                              "length": 2055,
-                              "bitOffset": 7,
-                              "bitLength": 16427
+                              "value": "1 subframe",
+                              "offset": 133038,
+                              "length": 4505,
+                              "bitOffset": 2,
+                              "bitLength": 36035
                             },
                             {
-                              "name": "Unfinished Frame",
-                              "value": 84398,
-                              "unit": "bits",
-                              "offset": 128547,
-                              "length": 10550,
-                              "bitOffset": 2,
-                              "bitLength": 84398
+                              "name": "Frame Start",
+                              "value": "1 subframe",
+                              "offset": 137542,
+                              "length": 1555,
+                              "bitOffset": 5,
+                              "bitLength": 12435
                             }
                           ]
                         },
                         {
                           "name": "Packet",
                           "kind": "Frame",
-                          "value": "0 frames",
+                          "value": "3 frames",
                           "offset": 139128,
                           "length": 13375,
                           "children": [
@@ -7126,20 +7151,31 @@
                               "bitLength": 23389
                             },
                             {
-                              "name": "Unfinished Frame",
-                              "value": 83588,
-                              "unit": "bits",
+                              "name": "Frame Data",
+                              "value": "1 subframe",
                               "offset": 142054,
-                              "length": 10449,
+                              "length": 4674,
                               "bitOffset": 4,
-                              "bitLength": 83588
+                              "bitLength": 37388
+                            },
+                            {
+                              "name": "Frame Data",
+                              "value": "1 subframe",
+                              "offset": 146728,
+                              "length": 4600
+                            },
+                            {
+                              "name": "Frame Start",
+                              "value": "1 subframe",
+                              "offset": 151328,
+                              "length": 1175
                             }
                           ]
                         },
                         {
                           "name": "Packet",
                           "kind": "Frame",
-                          "value": "2 frames",
+                          "value": "3 frames",
                           "offset": 152534,
                           "length": 13375,
                           "children": [
@@ -7189,33 +7225,30 @@
                               "name": "Frame Data",
                               "value": "1 subframe",
                               "offset": 155941,
-                              "length": 4936,
+                              "length": 4563,
                               "bitOffset": 2,
-                              "bitLength": 39480
+                              "bitLength": 36498
                             },
                             {
                               "name": "Frame Data",
-                              "value": "invalid",
-                              "offset": 160876,
-                              "length": 1,
-                              "bitOffset": 2,
-                              "bitLength": 3
+                              "value": "1 subframe",
+                              "offset": 160503,
+                              "length": 4539,
+                              "bitOffset": 4,
+                              "bitLength": 36308
                             },
                             {
-                              "name": "Unfinished Frame",
-                              "value": 79742,
-                              "unit": "bits",
-                              "offset": 155941,
-                              "length": 9968,
-                              "bitOffset": 2,
-                              "bitLength": 79742
+                              "name": "Frame Start",
+                              "value": "1 subframe",
+                              "offset": 165042,
+                              "length": 867
                             }
                           ]
                         },
                         {
                           "name": "Packet",
                           "kind": "Frame",
-                          "value": "0 frames",
+                          "value": "3 frames",
                           "offset": 165940,
                           "length": 13375,
                           "children": [
@@ -7262,13 +7295,28 @@
                               "bitLength": 29428
                             },
                             {
-                              "name": "Unfinished Frame",
-                              "value": 77549,
-                              "unit": "bits",
+                              "name": "Frame Data",
+                              "value": "1 subframe",
                               "offset": 169621,
-                              "length": 9694,
+                              "length": 4520,
                               "bitOffset": 3,
-                              "bitLength": 77549
+                              "bitLength": 36150
+                            },
+                            {
+                              "name": "Frame Data",
+                              "value": "1 subframe",
+                              "offset": 174140,
+                              "length": 4517,
+                              "bitOffset": 1,
+                              "bitLength": 36133
+                            },
+                            {
+                              "name": "Frame Start",
+                              "value": "1 subframe",
+                              "offset": 178656,
+                              "length": 659,
+                              "bitOffset": 6,
+                              "bitLength": 5266
                             }
                           ]
                         },
@@ -7427,7 +7475,7 @@
                     },
                     {
                       "name": "Frames",
-                      "value": "26 frames",
+                      "value": "44 frames",
                       "offset": 4991,
                       "length": 201140,
                       "children": [
@@ -9500,9 +9548,777 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 36487 bits",
+                          "value": "1 subframe, 36162 bits",
+                          "offset": 73817,
+                          "length": 4521,
+                          "children": [
+                            {
+                              "name": "Tile Header",
+                              "value": "1 subframe",
+                              "offset": 73817,
+                              "length": 2,
+                              "bitOffset": 2,
+                              "bitLength": 7,
+                              "children": [
+                                {
+                                  "name": "Channel 1 Subframes",
+                                  "value": "2048",
+                                  "offset": 73817,
+                                  "length": 2
+                                },
+                                {
+                                  "name": "Channel 2 Subframes",
+                                  "value": "2048",
+                                  "offset": 73817,
+                                  "length": 2
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Dynamic Range Gain",
+                              "value": 0,
+                              "offset": 73818,
+                              "length": 2,
+                              "bitOffset": 1,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "Trim",
+                              "value": "none",
+                              "offset": 73819,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Subframe",
+                              "value": "2048 samples at 0, channels 1 2",
+                              "offset": 73819,
+                              "length": 4519,
+                              "children": [
+                                {
+                                  "name": "Is Seekable Subframe",
+                                  "value": false,
+                                  "offset": 73819,
+                                  "length": 1,
+                                  "bitOffset": 2,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Is Raw PCM Subframe",
+                                  "value": false,
+                                  "offset": 73819,
+                                  "length": 1,
+                                  "bitOffset": 3,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Coded Channels",
+                                  "value": "yes, yes",
+                                  "offset": 73819,
+                                  "length": 1,
+                                  "bitOffset": 4,
+                                  "bitLength": 2
+                                },
+                                {
+                                  "name": "LPC Filter",
+                                  "value": "none",
+                                  "offset": 73819,
+                                  "length": 1,
+                                  "bitOffset": 6,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Zero Low Bits",
+                                  "value": 0,
+                                  "unit": "bits",
+                                  "offset": 73819,
+                                  "length": 1,
+                                  "bitOffset": 7,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Residuals (channel 1)",
+                                  "value": "2048 residuals, 0 escapes",
+                                  "offset": 73820,
+                                  "length": 2130,
+                                  "bitOffset": 0,
+                                  "bitLength": 17037
+                                },
+                                {
+                                  "name": "Residuals (channel 2)",
+                                  "value": "2048 residuals, 0 escapes",
+                                  "offset": 75949,
+                                  "length": 2389,
+                                  "bitOffset": 5,
+                                  "bitLength": 19102
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Has More Frames",
+                              "value": true,
+                              "offset": 78337,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 1
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "kind": "Frame",
+                          "value": "1 subframe, 36016 bits",
+                          "offset": 78337,
+                          "length": 4503,
+                          "children": [
+                            {
+                              "name": "Tile Header",
+                              "value": "1 subframe",
+                              "offset": 78337,
+                              "length": 2,
+                              "bitOffset": 4,
+                              "bitLength": 7,
+                              "children": [
+                                {
+                                  "name": "Channel 1 Subframes",
+                                  "value": "2048",
+                                  "offset": 78337,
+                                  "length": 2
+                                },
+                                {
+                                  "name": "Channel 2 Subframes",
+                                  "value": "2048",
+                                  "offset": 78337,
+                                  "length": 2
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Dynamic Range Gain",
+                              "value": 0,
+                              "offset": 78338,
+                              "length": 2,
+                              "bitOffset": 3,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "Trim",
+                              "value": "none",
+                              "offset": 78339,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Subframe",
+                              "value": "2048 samples at 0, channels 1 2",
+                              "offset": 78339,
+                              "length": 4501,
+                              "children": [
+                                {
+                                  "name": "Is Seekable Subframe",
+                                  "value": false,
+                                  "offset": 78339,
+                                  "length": 1,
+                                  "bitOffset": 4,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Is Raw PCM Subframe",
+                                  "value": false,
+                                  "offset": 78339,
+                                  "length": 1,
+                                  "bitOffset": 5,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Coded Channels",
+                                  "value": "yes, yes",
+                                  "offset": 78339,
+                                  "length": 1,
+                                  "bitOffset": 6,
+                                  "bitLength": 2
+                                },
+                                {
+                                  "name": "LPC Filter",
+                                  "value": "none",
+                                  "offset": 78340,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Zero Low Bits",
+                                  "value": 0,
+                                  "unit": "bits",
+                                  "offset": 78340,
+                                  "length": 1,
+                                  "bitOffset": 1,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Residuals (channel 1)",
+                                  "value": "2048 residuals, 0 escapes",
+                                  "offset": 78340,
+                                  "length": 2115,
+                                  "bitOffset": 2,
+                                  "bitLength": 16916
+                                },
+                                {
+                                  "name": "Residuals (channel 2)",
+                                  "value": "2048 residuals, 0 escapes",
+                                  "offset": 80454,
+                                  "length": 2386,
+                                  "bitOffset": 6,
+                                  "bitLength": 19077
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Has More Frames",
+                              "value": true,
+                              "offset": 82839,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 1
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "kind": "Frame",
+                          "value": "invalid: it needs more bits than it has",
+                          "offset": 82839,
+                          "length": 2634,
+                          "children": [
+                            {
+                              "name": "Tile Header",
+                              "value": "1 subframe",
+                              "offset": 82839,
+                              "length": 2,
+                              "bitOffset": 4,
+                              "bitLength": 7,
+                              "children": [
+                                {
+                                  "name": "Channel 1 Subframes",
+                                  "value": "2048",
+                                  "offset": 82839,
+                                  "length": 2
+                                },
+                                {
+                                  "name": "Channel 2 Subframes",
+                                  "value": "2048",
+                                  "offset": 82839,
+                                  "length": 2
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Dynamic Range Gain",
+                              "value": 0,
+                              "offset": 82840,
+                              "length": 2,
+                              "bitOffset": 3,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "Trim",
+                              "value": "none",
+                              "offset": 82841,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Subframe",
+                              "value": "2048 samples at 0, channels 1 2, invalid",
+                              "offset": 82841,
+                              "length": 2632,
+                              "children": [
+                                {
+                                  "name": "Is Seekable Subframe",
+                                  "value": false,
+                                  "offset": 82841,
+                                  "length": 1,
+                                  "bitOffset": 4,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Is Raw PCM Subframe",
+                                  "value": false,
+                                  "offset": 82841,
+                                  "length": 1,
+                                  "bitOffset": 5,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Coded Channels",
+                                  "value": "yes, yes",
+                                  "offset": 82841,
+                                  "length": 1,
+                                  "bitOffset": 6,
+                                  "bitLength": 2
+                                },
+                                {
+                                  "name": "LPC Filter",
+                                  "value": "none",
+                                  "offset": 82842,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Zero Low Bits",
+                                  "value": 0,
+                                  "unit": "bits",
+                                  "offset": 82842,
+                                  "length": 1,
+                                  "bitOffset": 1,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Residuals (channel 1)",
+                                  "value": "2048 residuals, 0 escapes",
+                                  "offset": 82842,
+                                  "length": 2130,
+                                  "bitOffset": 2,
+                                  "bitLength": 17031
+                                },
+                                {
+                                  "name": "Residuals (channel 2)",
+                                  "value": "2048 residuals, 0 escapes",
+                                  "offset": 84971,
+                                  "length": 502,
+                                  "bitOffset": 1,
+                                  "bitLength": 4015
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "kind": "Frame",
+                          "value": "1 subframe, 37418 bits",
+                          "offset": 87381,
+                          "length": 4678,
+                          "children": [
+                            {
+                              "name": "Tile Header",
+                              "value": "1 subframe",
+                              "offset": 87381,
+                              "length": 2,
+                              "bitOffset": 6,
+                              "bitLength": 7,
+                              "children": [
+                                {
+                                  "name": "Channel 1 Subframes",
+                                  "value": "2048",
+                                  "offset": 87381,
+                                  "length": 2
+                                },
+                                {
+                                  "name": "Channel 2 Subframes",
+                                  "value": "2048",
+                                  "offset": 87381,
+                                  "length": 2
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Dynamic Range Gain",
+                              "value": 0,
+                              "offset": 87382,
+                              "length": 2,
+                              "bitOffset": 5,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "Trim",
+                              "value": "none",
+                              "offset": 87383,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Subframe",
+                              "value": "2048 samples at 0, channels 1 2",
+                              "offset": 87383,
+                              "length": 4676,
+                              "children": [
+                                {
+                                  "name": "Is Seekable Subframe",
+                                  "value": true,
+                                  "offset": 87383,
+                                  "length": 1,
+                                  "bitOffset": 6,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Uses Arithmetic Coding",
+                                  "value": false,
+                                  "offset": 87383,
+                                  "length": 1,
+                                  "bitOffset": 7,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Has Recursive Filter",
+                                  "value": true,
+                                  "offset": 87384,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Uses Mid/Side Stereo",
+                                  "value": true,
+                                  "offset": 87384,
+                                  "length": 1,
+                                  "bitOffset": 1,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Has Multichannel Filter",
+                                  "value": false,
+                                  "offset": 87384,
+                                  "length": 1,
+                                  "bitOffset": 2,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Recursive Filter Parameters",
+                                  "value": "order 1, scaling 6",
+                                  "offset": 87384,
+                                  "length": 3,
+                                  "bitOffset": 3,
+                                  "bitLength": 14
+                                },
+                                {
+                                  "name": "Cascaded Filters",
+                                  "value": "2 filters, 1 filter for channel 1",
+                                  "offset": 87386,
+                                  "length": 4,
+                                  "bitOffset": 1,
+                                  "bitLength": 29
+                                },
+                                {
+                                  "name": "Mean Scaling",
+                                  "value": 5,
+                                  "offset": 87389,
+                                  "length": 2,
+                                  "bitOffset": 6,
+                                  "bitLength": 3
+                                },
+                                {
+                                  "name": "Quantization Step",
+                                  "value": 1,
+                                  "offset": 87390,
+                                  "length": 2,
+                                  "bitOffset": 1,
+                                  "bitLength": 8
+                                },
+                                {
+                                  "name": "Is Raw PCM Subframe",
+                                  "value": false,
+                                  "offset": 87391,
+                                  "length": 1,
+                                  "bitOffset": 1,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Coded Channels",
+                                  "value": "yes, yes",
+                                  "offset": 87391,
+                                  "length": 1,
+                                  "bitOffset": 2,
+                                  "bitLength": 2
+                                },
+                                {
+                                  "name": "LPC Filter",
+                                  "value": "none",
+                                  "offset": 87391,
+                                  "length": 1,
+                                  "bitOffset": 4,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Zero Low Bits",
+                                  "value": 0,
+                                  "unit": "bits",
+                                  "offset": 87391,
+                                  "length": 1,
+                                  "bitOffset": 5,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Residuals (channel 1)",
+                                  "value": "2048 residuals, 0 escapes",
+                                  "offset": 87391,
+                                  "length": 2210,
+                                  "bitOffset": 6,
+                                  "bitLength": 17668
+                                },
+                                {
+                                  "name": "Residuals (channel 2)",
+                                  "value": "2048 residuals, 0 escapes",
+                                  "offset": 89600,
+                                  "length": 2459,
+                                  "bitOffset": 2,
+                                  "bitLength": 19669
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Has More Frames",
+                              "value": true,
+                              "offset": 92058,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "kind": "Frame",
+                          "value": "1 subframe, 36882 bits",
+                          "offset": 92059,
+                          "length": 4611,
+                          "children": [
+                            {
+                              "name": "Tile Header",
+                              "value": "1 subframe",
+                              "offset": 92059,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 7,
+                              "children": [
+                                {
+                                  "name": "Channel 1 Subframes",
+                                  "value": "2048",
+                                  "offset": 92059,
+                                  "length": 1
+                                },
+                                {
+                                  "name": "Channel 2 Subframes",
+                                  "value": "2048",
+                                  "offset": 92059,
+                                  "length": 1
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Dynamic Range Gain",
+                              "value": 0,
+                              "offset": 92059,
+                              "length": 2,
+                              "bitOffset": 7,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "Trim",
+                              "value": "none",
+                              "offset": 92060,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Subframe",
+                              "value": "2048 samples at 0, channels 1 2",
+                              "offset": 92061,
+                              "length": 4609,
+                              "children": [
+                                {
+                                  "name": "Is Seekable Subframe",
+                                  "value": false,
+                                  "offset": 92061,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Is Raw PCM Subframe",
+                                  "value": false,
+                                  "offset": 92061,
+                                  "length": 1,
+                                  "bitOffset": 1,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Coded Channels",
+                                  "value": "yes, yes",
+                                  "offset": 92061,
+                                  "length": 1,
+                                  "bitOffset": 2,
+                                  "bitLength": 2
+                                },
+                                {
+                                  "name": "LPC Filter",
+                                  "value": "none",
+                                  "offset": 92061,
+                                  "length": 1,
+                                  "bitOffset": 4,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Zero Low Bits",
+                                  "value": 0,
+                                  "unit": "bits",
+                                  "offset": 92061,
+                                  "length": 1,
+                                  "bitOffset": 5,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Residuals (channel 1)",
+                                  "value": "2048 residuals, 0 escapes",
+                                  "offset": 92061,
+                                  "length": 2181,
+                                  "bitOffset": 6,
+                                  "bitLength": 17442
+                                },
+                                {
+                                  "name": "Residuals (channel 2)",
+                                  "value": "2048 residuals, 0 escapes",
+                                  "offset": 94242,
+                                  "length": 2428,
+                                  "bitOffset": 0,
+                                  "bitLength": 19417
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Has More Frames",
+                              "value": true,
+                              "offset": 96669,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 1
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "kind": "Frame",
+                          "value": "invalid: it needs more bits than it has",
+                          "offset": 96669,
+                          "length": 2210,
+                          "children": [
+                            {
+                              "name": "Tile Header",
+                              "value": "1 subframe",
+                              "offset": 96669,
+                              "length": 2,
+                              "bitOffset": 2,
+                              "bitLength": 7,
+                              "children": [
+                                {
+                                  "name": "Channel 1 Subframes",
+                                  "value": "2048",
+                                  "offset": 96669,
+                                  "length": 2
+                                },
+                                {
+                                  "name": "Channel 2 Subframes",
+                                  "value": "2048",
+                                  "offset": 96669,
+                                  "length": 2
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Dynamic Range Gain",
+                              "value": 0,
+                              "offset": 96670,
+                              "length": 2,
+                              "bitOffset": 1,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "Trim",
+                              "value": "none",
+                              "offset": 96671,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Subframe",
+                              "value": "2048 samples at 0, channels 1 2, invalid",
+                              "offset": 96671,
+                              "length": 2208,
+                              "children": [
+                                {
+                                  "name": "Is Seekable Subframe",
+                                  "value": false,
+                                  "offset": 96671,
+                                  "length": 1,
+                                  "bitOffset": 2,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Is Raw PCM Subframe",
+                                  "value": false,
+                                  "offset": 96671,
+                                  "length": 1,
+                                  "bitOffset": 3,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Coded Channels",
+                                  "value": "yes, yes",
+                                  "offset": 96671,
+                                  "length": 1,
+                                  "bitOffset": 4,
+                                  "bitLength": 2
+                                },
+                                {
+                                  "name": "LPC Filter",
+                                  "value": "none",
+                                  "offset": 96671,
+                                  "length": 1,
+                                  "bitOffset": 6,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Zero Low Bits",
+                                  "value": 0,
+                                  "unit": "bits",
+                                  "offset": 96671,
+                                  "length": 1,
+                                  "bitOffset": 7,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Residuals (channel 1)",
+                                  "value": "2048 residuals, 0 escapes",
+                                  "offset": 96672,
+                                  "length": 2161,
+                                  "bitOffset": 0,
+                                  "bitLength": 17285
+                                },
+                                {
+                                  "name": "Residuals (channel 2)",
+                                  "value": "2048 residuals, 0 escapes",
+                                  "offset": 98832,
+                                  "length": 47,
+                                  "bitOffset": 5,
+                                  "bitLength": 371
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "kind": "Frame",
+                          "value": "1 subframe, 36496 bits",
                           "offset": 101290,
-                          "length": 4562,
+                          "length": 4563,
                           "children": [
                             {
                               "name": "Tile Header",
@@ -9546,7 +10362,7 @@
                               "name": "Subframe",
                               "value": "2048 samples at 0, channels 1 2",
                               "offset": 101292,
-                              "length": 4560,
+                              "length": 4561,
                               "children": [
                                 {
                                   "name": "Is Seekable Subframe",
@@ -9593,24 +10409,678 @@
                                   "name": "Residuals (channel 1)",
                                   "value": "2048 residuals, 0 escapes",
                                   "offset": 101293,
-                                  "length": 2158,
+                                  "length": 2160,
                                   "bitOffset": 1,
-                                  "bitLength": 17258
+                                  "bitLength": 17277
                                 },
                                 {
                                   "name": "Residuals (channel 2)",
-                                  "value": "2048 residuals, 0 escapes, transient",
-                                  "offset": 103450,
-                                  "length": 2402,
+                                  "value": "2048 residuals, 0 escapes",
+                                  "offset": 103452,
+                                  "length": 2401,
+                                  "bitOffset": 6,
+                                  "bitLength": 19196
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Has More Frames",
+                              "value": true,
+                              "offset": 105852,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 1
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "kind": "Frame",
+                          "value": "1 subframe, 36386 bits",
+                          "offset": 105852,
+                          "length": 4549,
+                          "children": [
+                            {
+                              "name": "Tile Header",
+                              "value": "1 subframe",
+                              "offset": 105852,
+                              "length": 2,
+                              "bitOffset": 3,
+                              "bitLength": 7,
+                              "children": [
+                                {
+                                  "name": "Channel 1 Subframes",
+                                  "value": "2048",
+                                  "offset": 105852,
+                                  "length": 2
+                                },
+                                {
+                                  "name": "Channel 2 Subframes",
+                                  "value": "2048",
+                                  "offset": 105852,
+                                  "length": 2
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Dynamic Range Gain",
+                              "value": 0,
+                              "offset": 105853,
+                              "length": 2,
+                              "bitOffset": 2,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "Trim",
+                              "value": "none",
+                              "offset": 105854,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Subframe",
+                              "value": "2048 samples at 0, channels 1 2",
+                              "offset": 105854,
+                              "length": 4547,
+                              "children": [
+                                {
+                                  "name": "Is Seekable Subframe",
+                                  "value": false,
+                                  "offset": 105854,
+                                  "length": 1,
                                   "bitOffset": 3,
-                                  "bitLength": 19206
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Is Raw PCM Subframe",
+                                  "value": false,
+                                  "offset": 105854,
+                                  "length": 1,
+                                  "bitOffset": 4,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Coded Channels",
+                                  "value": "yes, yes",
+                                  "offset": 105854,
+                                  "length": 1,
+                                  "bitOffset": 5,
+                                  "bitLength": 2
+                                },
+                                {
+                                  "name": "LPC Filter",
+                                  "value": "none",
+                                  "offset": 105854,
+                                  "length": 1,
+                                  "bitOffset": 7,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Zero Low Bits",
+                                  "value": 0,
+                                  "unit": "bits",
+                                  "offset": 105855,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Residuals (channel 1)",
+                                  "value": "2048 residuals, 0 escapes",
+                                  "offset": 105855,
+                                  "length": 2138,
+                                  "bitOffset": 1,
+                                  "bitLength": 17099
+                                },
+                                {
+                                  "name": "Residuals (channel 2)",
+                                  "value": "2048 residuals, 0 escapes",
+                                  "offset": 107992,
+                                  "length": 2409,
+                                  "bitOffset": 4,
+                                  "bitLength": 19264
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Has More Frames",
+                              "value": true,
+                              "offset": 110400,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 1
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "kind": "Frame",
+                          "value": "1 subframe, 36209 bits",
+                          "offset": 110400,
+                          "length": 4561,
+                          "ranges": [
+                            {
+                              "offset": 110400,
+                              "length": 1885
+                            },
+                            {
+                              "offset": 112318,
+                              "length": 2643
+                            }
+                          ],
+                          "children": [
+                            {
+                              "name": "Tile Header",
+                              "value": "1 subframe",
+                              "offset": 110400,
+                              "length": 2,
+                              "bitOffset": 5,
+                              "bitLength": 7,
+                              "children": [
+                                {
+                                  "name": "Channel 1 Subframes",
+                                  "value": "2048",
+                                  "offset": 110400,
+                                  "length": 2
+                                },
+                                {
+                                  "name": "Channel 2 Subframes",
+                                  "value": "2048",
+                                  "offset": 110400,
+                                  "length": 2
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Dynamic Range Gain",
+                              "value": 0,
+                              "offset": 110401,
+                              "length": 2,
+                              "bitOffset": 4,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "Trim",
+                              "value": "none",
+                              "offset": 110402,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Subframe",
+                              "value": "2048 samples at 0, channels 1 2",
+                              "offset": 110402,
+                              "length": 4559,
+                              "ranges": [
+                                {
+                                  "offset": 110402,
+                                  "length": 1883
+                                },
+                                {
+                                  "offset": 112318,
+                                  "length": 2643
+                                }
+                              ],
+                              "children": [
+                                {
+                                  "name": "Is Seekable Subframe",
+                                  "value": false,
+                                  "offset": 110402,
+                                  "length": 1,
+                                  "bitOffset": 5,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Is Raw PCM Subframe",
+                                  "value": false,
+                                  "offset": 110402,
+                                  "length": 1,
+                                  "bitOffset": 6,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Coded Channels",
+                                  "value": "yes, yes",
+                                  "offset": 110402,
+                                  "length": 2,
+                                  "bitOffset": 7,
+                                  "bitLength": 2
+                                },
+                                {
+                                  "name": "LPC Filter",
+                                  "value": "none",
+                                  "offset": 110403,
+                                  "length": 1,
+                                  "bitOffset": 1,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Zero Low Bits",
+                                  "value": 0,
+                                  "unit": "bits",
+                                  "offset": 110403,
+                                  "length": 1,
+                                  "bitOffset": 2,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Residuals (channel 1)",
+                                  "value": "2048 residuals, 0 escapes",
+                                  "offset": 110403,
+                                  "length": 2156,
+                                  "ranges": [
+                                    {
+                                      "offset": 110403,
+                                      "length": 1882
+                                    },
+                                    {
+                                      "offset": 112318,
+                                      "length": 241
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Residuals (channel 2)",
+                                  "value": "2048 residuals, 0 escapes",
+                                  "offset": 112559,
+                                  "length": 2402,
+                                  "bitOffset": 0,
+                                  "bitLength": 19212
                                 }
                               ]
                             },
                             {
                               "name": "Has More Frames",
                               "value": false,
-                              "offset": 105851,
+                              "offset": 114960,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 1
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "kind": "Frame",
+                          "value": "1 subframe, 36267 bits",
+                          "offset": 114960,
+                          "length": 4534,
+                          "children": [
+                            {
+                              "name": "Tile Header",
+                              "value": "1 subframe",
+                              "offset": 114960,
+                              "length": 2,
+                              "bitOffset": 5,
+                              "bitLength": 7,
+                              "children": [
+                                {
+                                  "name": "Channel 1 Subframes",
+                                  "value": "2048",
+                                  "offset": 114960,
+                                  "length": 2
+                                },
+                                {
+                                  "name": "Channel 2 Subframes",
+                                  "value": "2048",
+                                  "offset": 114960,
+                                  "length": 2
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Dynamic Range Gain",
+                              "value": 0,
+                              "offset": 114961,
+                              "length": 2,
+                              "bitOffset": 4,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "Trim",
+                              "value": "none",
+                              "offset": 114962,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Subframe",
+                              "value": "2048 samples at 0, channels 1 2",
+                              "offset": 114962,
+                              "length": 4532,
+                              "children": [
+                                {
+                                  "name": "Is Seekable Subframe",
+                                  "value": false,
+                                  "offset": 114962,
+                                  "length": 1,
+                                  "bitOffset": 5,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Is Raw PCM Subframe",
+                                  "value": false,
+                                  "offset": 114962,
+                                  "length": 1,
+                                  "bitOffset": 6,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Coded Channels",
+                                  "value": "yes, yes",
+                                  "offset": 114962,
+                                  "length": 2,
+                                  "bitOffset": 7,
+                                  "bitLength": 2
+                                },
+                                {
+                                  "name": "LPC Filter",
+                                  "value": "none",
+                                  "offset": 114963,
+                                  "length": 1,
+                                  "bitOffset": 1,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Zero Low Bits",
+                                  "value": 0,
+                                  "unit": "bits",
+                                  "offset": 114963,
+                                  "length": 1,
+                                  "bitOffset": 2,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Residuals (channel 1)",
+                                  "value": "2048 residuals, 0 escapes",
+                                  "offset": 114963,
+                                  "length": 2136,
+                                  "bitOffset": 3,
+                                  "bitLength": 17078
+                                },
+                                {
+                                  "name": "Residuals (channel 2)",
+                                  "value": "2048 residuals, 0 escapes",
+                                  "offset": 117098,
+                                  "length": 2396,
+                                  "bitOffset": 1,
+                                  "bitLength": 19166
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Has More Frames",
+                              "value": true,
+                              "offset": 119493,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "kind": "Frame",
+                          "value": "1 subframe, 36185 bits",
+                          "offset": 119494,
+                          "length": 4524,
+                          "children": [
+                            {
+                              "name": "Tile Header",
+                              "value": "1 subframe",
+                              "offset": 119494,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 7,
+                              "children": [
+                                {
+                                  "name": "Channel 1 Subframes",
+                                  "value": "2048",
+                                  "offset": 119494,
+                                  "length": 1
+                                },
+                                {
+                                  "name": "Channel 2 Subframes",
+                                  "value": "2048",
+                                  "offset": 119494,
+                                  "length": 1
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Dynamic Range Gain",
+                              "value": 0,
+                              "offset": 119494,
+                              "length": 2,
+                              "bitOffset": 7,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "Trim",
+                              "value": "none",
+                              "offset": 119495,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Subframe",
+                              "value": "2048 samples at 0, channels 1 2",
+                              "offset": 119496,
+                              "length": 4521,
+                              "children": [
+                                {
+                                  "name": "Is Seekable Subframe",
+                                  "value": false,
+                                  "offset": 119496,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Is Raw PCM Subframe",
+                                  "value": false,
+                                  "offset": 119496,
+                                  "length": 1,
+                                  "bitOffset": 1,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Coded Channels",
+                                  "value": "yes, yes",
+                                  "offset": 119496,
+                                  "length": 1,
+                                  "bitOffset": 2,
+                                  "bitLength": 2
+                                },
+                                {
+                                  "name": "LPC Filter",
+                                  "value": "none",
+                                  "offset": 119496,
+                                  "length": 1,
+                                  "bitOffset": 4,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Zero Low Bits",
+                                  "value": 0,
+                                  "unit": "bits",
+                                  "offset": 119496,
+                                  "length": 1,
+                                  "bitOffset": 5,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Residuals (channel 1)",
+                                  "value": "2048 residuals, 0 escapes",
+                                  "offset": 119496,
+                                  "length": 2138,
+                                  "bitOffset": 6,
+                                  "bitLength": 17097
+                                },
+                                {
+                                  "name": "Residuals (channel 2)",
+                                  "value": "2048 residuals, 0 escapes",
+                                  "offset": 121633,
+                                  "length": 2384,
+                                  "bitOffset": 7,
+                                  "bitLength": 19065
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Has More Frames",
+                              "value": true,
+                              "offset": 124017,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 1
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "kind": "Frame",
+                          "value": "1 subframe, 35970 bits",
+                          "offset": 124017,
+                          "length": 4531,
+                          "ranges": [
+                            {
+                              "offset": 124017,
+                              "length": 1674
+                            },
+                            {
+                              "offset": 125724,
+                              "length": 2824
+                            }
+                          ],
+                          "children": [
+                            {
+                              "name": "Tile Header",
+                              "value": "1 subframe",
+                              "offset": 124017,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 7,
+                              "children": [
+                                {
+                                  "name": "Channel 1 Subframes",
+                                  "value": "2048",
+                                  "offset": 124017,
+                                  "length": 1
+                                },
+                                {
+                                  "name": "Channel 2 Subframes",
+                                  "value": "2048",
+                                  "offset": 124017,
+                                  "length": 1
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Dynamic Range Gain",
+                              "value": 0,
+                              "offset": 124018,
+                              "length": 1
+                            },
+                            {
+                              "name": "Trim",
+                              "value": "none",
+                              "offset": 124019,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Subframe",
+                              "value": "2048 samples at 0, channels 1 2",
+                              "offset": 124019,
+                              "length": 4529,
+                              "ranges": [
+                                {
+                                  "offset": 124019,
+                                  "length": 1672
+                                },
+                                {
+                                  "offset": 125724,
+                                  "length": 2824
+                                }
+                              ],
+                              "children": [
+                                {
+                                  "name": "Is Seekable Subframe",
+                                  "value": false,
+                                  "offset": 124019,
+                                  "length": 1,
+                                  "bitOffset": 1,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Is Raw PCM Subframe",
+                                  "value": false,
+                                  "offset": 124019,
+                                  "length": 1,
+                                  "bitOffset": 2,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Coded Channels",
+                                  "value": "yes, yes",
+                                  "offset": 124019,
+                                  "length": 1,
+                                  "bitOffset": 3,
+                                  "bitLength": 2
+                                },
+                                {
+                                  "name": "LPC Filter",
+                                  "value": "none",
+                                  "offset": 124019,
+                                  "length": 1,
+                                  "bitOffset": 5,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Zero Low Bits",
+                                  "value": 0,
+                                  "unit": "bits",
+                                  "offset": 124019,
+                                  "length": 1,
+                                  "bitOffset": 6,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Residuals (channel 1)",
+                                  "value": "2048 residuals, 0 escapes",
+                                  "offset": 124019,
+                                  "length": 2149,
+                                  "ranges": [
+                                    {
+                                      "offset": 124019,
+                                      "length": 1672
+                                    },
+                                    {
+                                      "offset": 125724,
+                                      "length": 444
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Residuals (channel 2)",
+                                  "value": "2048 residuals, 0 escapes",
+                                  "offset": 126167,
+                                  "length": 2381,
+                                  "bitOffset": 3,
+                                  "bitLength": 19038
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Has More Frames",
+                              "value": false,
+                              "offset": 128547,
                               "length": 1,
                               "bitOffset": 1,
                               "bitLength": 1
@@ -9620,26 +11090,9 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "invalid: its tile header lays out subframes the stream cannot have",
-                          "offset": 105851,
-                          "length": 3,
-                          "children": [
-                            {
-                              "name": "Tile Header",
-                              "value": "0 subframes",
-                              "offset": 105851,
-                              "length": 3,
-                              "bitOffset": 2,
-                              "bitLength": 15
-                            }
-                          ]
-                        },
-                        {
-                          "name": "Frame",
-                          "kind": "Frame",
-                          "value": "1 subframe, 36285 bits",
+                          "value": "1 subframe, 35928 bits",
                           "offset": 128547,
-                          "length": 4536,
+                          "length": 4492,
                           "children": [
                             {
                               "name": "Tile Header",
@@ -9683,7 +11136,7 @@
                               "name": "Subframe",
                               "value": "2048 samples at 0, channels 1 2",
                               "offset": 128549,
-                              "length": 4534,
+                              "length": 4490,
                               "children": [
                                 {
                                   "name": "Is Seekable Subframe",
@@ -9738,18 +11191,18 @@
                                   "name": "Residuals (channel 2)",
                                   "value": "2048 residuals, 0 escapes",
                                   "offset": 130672,
-                                  "length": 2411,
+                                  "length": 2367,
                                   "bitOffset": 6,
-                                  "bitLength": 19280
+                                  "bitLength": 18923
                                 }
                               ]
                             },
                             {
                               "name": "Has More Frames",
-                              "value": false,
-                              "offset": 133082,
+                              "value": true,
+                              "offset": 133038,
                               "length": 1,
-                              "bitOffset": 6,
+                              "bitOffset": 1,
                               "bitLength": 1
                             }
                           ]
@@ -9757,138 +11210,729 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "invalid: a subframe states more zero low bits than its samples have",
-                          "offset": 133082,
-                          "length": 2055,
+                          "value": "1 subframe, 36035 bits",
+                          "offset": 133038,
+                          "length": 4505,
                           "children": [
                             {
                               "name": "Tile Header",
-                              "value": "2 subframes",
-                              "offset": 133082,
-                              "length": 4,
-                              "bitOffset": 7,
-                              "bitLength": 23,
+                              "value": "1 subframe",
+                              "offset": 133038,
+                              "length": 2,
+                              "bitOffset": 2,
+                              "bitLength": 7,
                               "children": [
                                 {
                                   "name": "Channel 1 Subframes",
-                                  "value": "512, 128",
-                                  "offset": 133082,
-                                  "length": 4
+                                  "value": "2048",
+                                  "offset": 133038,
+                                  "length": 2
                                 },
                                 {
                                   "name": "Channel 2 Subframes",
-                                  "value": "512, 128",
-                                  "offset": 133082,
-                                  "length": 4
+                                  "value": "2048",
+                                  "offset": 133038,
+                                  "length": 2
                                 }
                               ]
                             },
                             {
                               "name": "Dynamic Range Gain",
-                              "value": 17,
-                              "offset": 133085,
+                              "value": 0,
+                              "offset": 133039,
                               "length": 2,
-                              "bitOffset": 6,
+                              "bitOffset": 1,
                               "bitLength": 8
                             },
                             {
                               "name": "Trim",
                               "value": "none",
-                              "offset": 133086,
+                              "offset": 133040,
                               "length": 1,
-                              "bitOffset": 6,
+                              "bitOffset": 1,
                               "bitLength": 1
                             },
                             {
                               "name": "Subframe",
-                              "value": "512 samples at 0, channels 1 2",
-                              "offset": 133086,
-                              "length": 2050,
+                              "value": "2048 samples at 0, channels 1 2",
+                              "offset": 133040,
+                              "length": 4503,
                               "children": [
                                 {
                                   "name": "Is Seekable Subframe",
                                   "value": false,
-                                  "offset": 133086,
+                                  "offset": 133040,
                                   "length": 1,
-                                  "bitOffset": 7,
+                                  "bitOffset": 2,
                                   "bitLength": 1
                                 },
                                 {
                                   "name": "Is Raw PCM Subframe",
-                                  "value": true,
-                                  "offset": 133087,
+                                  "value": false,
+                                  "offset": 133040,
                                   "length": 1,
-                                  "bitOffset": 0,
+                                  "bitOffset": 3,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Coded Channels",
+                                  "value": "yes, yes",
+                                  "offset": 133040,
+                                  "length": 1,
+                                  "bitOffset": 4,
+                                  "bitLength": 2
+                                },
+                                {
+                                  "name": "LPC Filter",
+                                  "value": "none",
+                                  "offset": 133040,
+                                  "length": 1,
+                                  "bitOffset": 6,
                                   "bitLength": 1
                                 },
                                 {
                                   "name": "Zero Low Bits",
                                   "value": 0,
                                   "unit": "bits",
-                                  "offset": 133087,
+                                  "offset": 133040,
                                   "length": 1,
-                                  "bitOffset": 1,
+                                  "bitOffset": 7,
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Samples (channel 1)",
-                                  "value": "512 samples of 16 bits",
-                                  "offset": 133087,
-                                  "length": 1025,
-                                  "bitOffset": 2,
-                                  "bitLength": 8192
+                                  "name": "Residuals (channel 1)",
+                                  "value": "2048 residuals, 0 escapes",
+                                  "offset": 133041,
+                                  "length": 2136,
+                                  "bitOffset": 0,
+                                  "bitLength": 17085
                                 },
                                 {
-                                  "name": "Samples (channel 2)",
-                                  "value": "512 samples of 16 bits",
-                                  "offset": 134111,
-                                  "length": 1025,
-                                  "bitOffset": 2,
-                                  "bitLength": 8192
+                                  "name": "Residuals (channel 2)",
+                                  "value": "2048 residuals, 0 escapes",
+                                  "offset": 135176,
+                                  "length": 2367,
+                                  "bitOffset": 5,
+                                  "bitLength": 18927
                                 }
                               ]
                             },
                             {
-                              "name": "Subframe",
-                              "value": "128 samples at 512, channels 1 2, invalid",
-                              "offset": 135135,
-                              "length": 2,
-                              "children": [
-                                {
-                                  "name": "Is Seekable Subframe",
-                                  "value": false,
-                                  "offset": 135135,
-                                  "length": 1,
-                                  "bitOffset": 2,
-                                  "bitLength": 1
-                                },
-                                {
-                                  "name": "Is Raw PCM Subframe",
-                                  "value": true,
-                                  "offset": 135135,
-                                  "length": 1,
-                                  "bitOffset": 3,
-                                  "bitLength": 1
-                                },
-                                {
-                                  "name": "Zero Low Bits",
-                                  "value": 29,
-                                  "unit": "bits",
-                                  "offset": 135135,
-                                  "length": 2,
-                                  "bitOffset": 4,
-                                  "bitLength": 6
-                                }
-                              ]
+                              "name": "Has More Frames",
+                              "value": true,
+                              "offset": 137542,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 1
                             }
                           ]
                         },
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 39480 bits",
+                          "value": "1 subframe, 35824 bits",
+                          "offset": 137542,
+                          "length": 4513,
+                          "ranges": [
+                            {
+                              "offset": 137542,
+                              "length": 1555
+                            },
+                            {
+                              "offset": 139130,
+                              "length": 2925
+                            }
+                          ],
+                          "children": [
+                            {
+                              "name": "Tile Header",
+                              "value": "1 subframe",
+                              "offset": 137542,
+                              "length": 2,
+                              "bitOffset": 5,
+                              "bitLength": 7,
+                              "children": [
+                                {
+                                  "name": "Channel 1 Subframes",
+                                  "value": "2048",
+                                  "offset": 137542,
+                                  "length": 2
+                                },
+                                {
+                                  "name": "Channel 2 Subframes",
+                                  "value": "2048",
+                                  "offset": 137542,
+                                  "length": 2
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Dynamic Range Gain",
+                              "value": 0,
+                              "offset": 137543,
+                              "length": 2,
+                              "bitOffset": 4,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "Trim",
+                              "value": "none",
+                              "offset": 137544,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Subframe",
+                              "value": "2048 samples at 0, channels 1 2",
+                              "offset": 137544,
+                              "length": 4511,
+                              "ranges": [
+                                {
+                                  "offset": 137544,
+                                  "length": 1553
+                                },
+                                {
+                                  "offset": 139130,
+                                  "length": 2925
+                                }
+                              ],
+                              "children": [
+                                {
+                                  "name": "Is Seekable Subframe",
+                                  "value": false,
+                                  "offset": 137544,
+                                  "length": 1,
+                                  "bitOffset": 5,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Is Raw PCM Subframe",
+                                  "value": false,
+                                  "offset": 137544,
+                                  "length": 1,
+                                  "bitOffset": 6,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Coded Channels",
+                                  "value": "yes, yes",
+                                  "offset": 137544,
+                                  "length": 2,
+                                  "bitOffset": 7,
+                                  "bitLength": 2
+                                },
+                                {
+                                  "name": "LPC Filter",
+                                  "value": "none",
+                                  "offset": 137545,
+                                  "length": 1,
+                                  "bitOffset": 1,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Zero Low Bits",
+                                  "value": 0,
+                                  "unit": "bits",
+                                  "offset": 137545,
+                                  "length": 1,
+                                  "bitOffset": 2,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Residuals (channel 1)",
+                                  "value": "2048 residuals, 0 escapes",
+                                  "offset": 137545,
+                                  "length": 2146,
+                                  "ranges": [
+                                    {
+                                      "offset": 137545,
+                                      "length": 1552
+                                    },
+                                    {
+                                      "offset": 139130,
+                                      "length": 561
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Residuals (channel 2)",
+                                  "value": "2048 residuals, 0 escapes",
+                                  "offset": 139690,
+                                  "length": 2365,
+                                  "bitOffset": 3,
+                                  "bitLength": 18912
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Has More Frames",
+                              "value": false,
+                              "offset": 142054,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 1
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "kind": "Frame",
+                          "value": "1 subframe, 37388 bits",
+                          "offset": 142054,
+                          "length": 4674,
+                          "children": [
+                            {
+                              "name": "Tile Header",
+                              "value": "1 subframe",
+                              "offset": 142054,
+                              "length": 2,
+                              "bitOffset": 4,
+                              "bitLength": 7,
+                              "children": [
+                                {
+                                  "name": "Channel 1 Subframes",
+                                  "value": "2048",
+                                  "offset": 142054,
+                                  "length": 2
+                                },
+                                {
+                                  "name": "Channel 2 Subframes",
+                                  "value": "2048",
+                                  "offset": 142054,
+                                  "length": 2
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Dynamic Range Gain",
+                              "value": 0,
+                              "offset": 142055,
+                              "length": 2,
+                              "bitOffset": 3,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "Trim",
+                              "value": "none",
+                              "offset": 142056,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Subframe",
+                              "value": "2048 samples at 0, channels 1 2",
+                              "offset": 142056,
+                              "length": 4672,
+                              "children": [
+                                {
+                                  "name": "Is Seekable Subframe",
+                                  "value": true,
+                                  "offset": 142056,
+                                  "length": 1,
+                                  "bitOffset": 4,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Uses Arithmetic Coding",
+                                  "value": false,
+                                  "offset": 142056,
+                                  "length": 1,
+                                  "bitOffset": 5,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Has Recursive Filter",
+                                  "value": true,
+                                  "offset": 142056,
+                                  "length": 1,
+                                  "bitOffset": 6,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Uses Mid/Side Stereo",
+                                  "value": true,
+                                  "offset": 142056,
+                                  "length": 1,
+                                  "bitOffset": 7,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Has Multichannel Filter",
+                                  "value": false,
+                                  "offset": 142057,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Recursive Filter Parameters",
+                                  "value": "order 1, scaling 6",
+                                  "offset": 142057,
+                                  "length": 2,
+                                  "bitOffset": 1,
+                                  "bitLength": 14
+                                },
+                                {
+                                  "name": "Cascaded Filters",
+                                  "value": "2 filters, 1 filter for channel 1",
+                                  "offset": 142058,
+                                  "length": 5,
+                                  "bitOffset": 7,
+                                  "bitLength": 29
+                                },
+                                {
+                                  "name": "Mean Scaling",
+                                  "value": 5,
+                                  "offset": 142062,
+                                  "length": 1,
+                                  "bitOffset": 4,
+                                  "bitLength": 3
+                                },
+                                {
+                                  "name": "Quantization Step",
+                                  "value": 1,
+                                  "offset": 142062,
+                                  "length": 2,
+                                  "bitOffset": 7,
+                                  "bitLength": 8
+                                },
+                                {
+                                  "name": "Is Raw PCM Subframe",
+                                  "value": false,
+                                  "offset": 142063,
+                                  "length": 1,
+                                  "bitOffset": 7,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Coded Channels",
+                                  "value": "yes, yes",
+                                  "offset": 142064,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 2
+                                },
+                                {
+                                  "name": "LPC Filter",
+                                  "value": "none",
+                                  "offset": 142064,
+                                  "length": 1,
+                                  "bitOffset": 2,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Zero Low Bits",
+                                  "value": 0,
+                                  "unit": "bits",
+                                  "offset": 142064,
+                                  "length": 1,
+                                  "bitOffset": 3,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Residuals (channel 1)",
+                                  "value": "2048 residuals, 0 escapes",
+                                  "offset": 142064,
+                                  "length": 2208,
+                                  "bitOffset": 4,
+                                  "bitLength": 17658
+                                },
+                                {
+                                  "name": "Residuals (channel 2)",
+                                  "value": "2048 residuals, 0 escapes",
+                                  "offset": 144271,
+                                  "length": 2457,
+                                  "bitOffset": 6,
+                                  "bitLength": 19649
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Has More Frames",
+                              "value": true,
+                              "offset": 146727,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "kind": "Frame",
+                          "value": "1 subframe, 36800 bits",
+                          "offset": 146728,
+                          "length": 4600,
+                          "children": [
+                            {
+                              "name": "Tile Header",
+                              "value": "1 subframe",
+                              "offset": 146728,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 7,
+                              "children": [
+                                {
+                                  "name": "Channel 1 Subframes",
+                                  "value": "2048",
+                                  "offset": 146728,
+                                  "length": 1
+                                },
+                                {
+                                  "name": "Channel 2 Subframes",
+                                  "value": "2048",
+                                  "offset": 146728,
+                                  "length": 1
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Dynamic Range Gain",
+                              "value": 0,
+                              "offset": 146728,
+                              "length": 2,
+                              "bitOffset": 7,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "Trim",
+                              "value": "none",
+                              "offset": 146729,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Subframe",
+                              "value": "2048 samples at 0, channels 1 2",
+                              "offset": 146730,
+                              "length": 4598,
+                              "children": [
+                                {
+                                  "name": "Is Seekable Subframe",
+                                  "value": false,
+                                  "offset": 146730,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Is Raw PCM Subframe",
+                                  "value": false,
+                                  "offset": 146730,
+                                  "length": 1,
+                                  "bitOffset": 1,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Coded Channels",
+                                  "value": "yes, yes",
+                                  "offset": 146730,
+                                  "length": 1,
+                                  "bitOffset": 2,
+                                  "bitLength": 2
+                                },
+                                {
+                                  "name": "LPC Filter",
+                                  "value": "none",
+                                  "offset": 146730,
+                                  "length": 1,
+                                  "bitOffset": 4,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Zero Low Bits",
+                                  "value": 0,
+                                  "unit": "bits",
+                                  "offset": 146730,
+                                  "length": 1,
+                                  "bitOffset": 5,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Residuals (channel 1)",
+                                  "value": "2048 residuals, 0 escapes",
+                                  "offset": 146730,
+                                  "length": 2157,
+                                  "bitOffset": 6,
+                                  "bitLength": 17250
+                                },
+                                {
+                                  "name": "Residuals (channel 2)",
+                                  "value": "2048 residuals, 0 escapes",
+                                  "offset": 148887,
+                                  "length": 2441,
+                                  "bitOffset": 0,
+                                  "bitLength": 19527
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Has More Frames",
+                              "value": true,
+                              "offset": 151327,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "kind": "Frame",
+                          "value": "1 subframe, 36635 bits",
+                          "offset": 151328,
+                          "length": 4614,
+                          "ranges": [
+                            {
+                              "offset": 151328,
+                              "length": 1175
+                            },
+                            {
+                              "offset": 152536,
+                              "length": 3406
+                            }
+                          ],
+                          "children": [
+                            {
+                              "name": "Tile Header",
+                              "value": "1 subframe",
+                              "offset": 151328,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 7,
+                              "children": [
+                                {
+                                  "name": "Channel 1 Subframes",
+                                  "value": "2048",
+                                  "offset": 151328,
+                                  "length": 1
+                                },
+                                {
+                                  "name": "Channel 2 Subframes",
+                                  "value": "2048",
+                                  "offset": 151328,
+                                  "length": 1
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Dynamic Range Gain",
+                              "value": 0,
+                              "offset": 151328,
+                              "length": 2,
+                              "bitOffset": 7,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "Trim",
+                              "value": "none",
+                              "offset": 151329,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Subframe",
+                              "value": "2048 samples at 0, channels 1 2",
+                              "offset": 151330,
+                              "length": 4612,
+                              "ranges": [
+                                {
+                                  "offset": 151330,
+                                  "length": 1173
+                                },
+                                {
+                                  "offset": 152536,
+                                  "length": 3406
+                                }
+                              ],
+                              "children": [
+                                {
+                                  "name": "Is Seekable Subframe",
+                                  "value": false,
+                                  "offset": 151330,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Is Raw PCM Subframe",
+                                  "value": false,
+                                  "offset": 151330,
+                                  "length": 1,
+                                  "bitOffset": 1,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Coded Channels",
+                                  "value": "yes, yes",
+                                  "offset": 151330,
+                                  "length": 1,
+                                  "bitOffset": 2,
+                                  "bitLength": 2
+                                },
+                                {
+                                  "name": "LPC Filter",
+                                  "value": "none",
+                                  "offset": 151330,
+                                  "length": 1,
+                                  "bitOffset": 4,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Zero Low Bits",
+                                  "value": 0,
+                                  "unit": "bits",
+                                  "offset": 151330,
+                                  "length": 1,
+                                  "bitOffset": 5,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Residuals (channel 1)",
+                                  "value": "2048 residuals, 0 escapes",
+                                  "offset": 151330,
+                                  "length": 2194,
+                                  "ranges": [
+                                    {
+                                      "offset": 151330,
+                                      "length": 1173
+                                    },
+                                    {
+                                      "offset": 152536,
+                                      "length": 988
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Residuals (channel 2)",
+                                  "value": "2048 residuals, 0 escapes",
+                                  "offset": 153523,
+                                  "length": 2419,
+                                  "bitOffset": 5,
+                                  "bitLength": 19340
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Has More Frames",
+                              "value": false,
+                              "offset": 155941,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 1
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "kind": "Frame",
+                          "value": "1 subframe, 36498 bits",
                           "offset": 155941,
-                          "length": 4936,
+                          "length": 4563,
                           "children": [
                             {
                               "name": "Tile Header",
@@ -9932,7 +11976,7 @@
                               "name": "Subframe",
                               "value": "2048 samples at 0, channels 1 2",
                               "offset": 155943,
-                              "length": 4934,
+                              "length": 4561,
                               "children": [
                                 {
                                   "name": "Is Seekable Subframe",
@@ -9979,26 +12023,26 @@
                                   "name": "Residuals (channel 1)",
                                   "value": "2048 residuals, 0 escapes",
                                   "offset": 155944,
-                                  "length": 2488,
+                                  "length": 2138,
                                   "bitOffset": 0,
-                                  "bitLength": 19903
+                                  "bitLength": 17103
                                 },
                                 {
                                   "name": "Residuals (channel 2)",
                                   "value": "2048 residuals, 0 escapes",
-                                  "offset": 158431,
-                                  "length": 2446,
+                                  "offset": 158081,
+                                  "length": 2423,
                                   "bitOffset": 7,
-                                  "bitLength": 19554
+                                  "bitLength": 19372
                                 }
                               ]
                             },
                             {
                               "name": "Has More Frames",
-                              "value": false,
-                              "offset": 160876,
+                              "value": true,
+                              "offset": 160503,
                               "length": 1,
-                              "bitOffset": 1,
+                              "bitOffset": 3,
                               "bitLength": 1
                             }
                           ]
@@ -10006,17 +12050,654 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "invalid: its tile header lays out subframes the stream cannot have",
-                          "offset": 160876,
-                          "length": 1,
+                          "value": "1 subframe, 36308 bits",
+                          "offset": 160503,
+                          "length": 4539,
                           "children": [
                             {
                               "name": "Tile Header",
-                              "value": "0 subframes",
-                              "offset": 160876,
+                              "value": "1 subframe",
+                              "offset": 160503,
+                              "length": 2,
+                              "bitOffset": 4,
+                              "bitLength": 7,
+                              "children": [
+                                {
+                                  "name": "Channel 1 Subframes",
+                                  "value": "2048",
+                                  "offset": 160503,
+                                  "length": 2
+                                },
+                                {
+                                  "name": "Channel 2 Subframes",
+                                  "value": "2048",
+                                  "offset": 160503,
+                                  "length": 2
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Dynamic Range Gain",
+                              "value": 0,
+                              "offset": 160504,
+                              "length": 2,
+                              "bitOffset": 3,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "Trim",
+                              "value": "none",
+                              "offset": 160505,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Subframe",
+                              "value": "2048 samples at 0, channels 1 2",
+                              "offset": 160505,
+                              "length": 4537,
+                              "children": [
+                                {
+                                  "name": "Is Seekable Subframe",
+                                  "value": false,
+                                  "offset": 160505,
+                                  "length": 1,
+                                  "bitOffset": 4,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Is Raw PCM Subframe",
+                                  "value": false,
+                                  "offset": 160505,
+                                  "length": 1,
+                                  "bitOffset": 5,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Coded Channels",
+                                  "value": "yes, yes",
+                                  "offset": 160505,
+                                  "length": 1,
+                                  "bitOffset": 6,
+                                  "bitLength": 2
+                                },
+                                {
+                                  "name": "LPC Filter",
+                                  "value": "none",
+                                  "offset": 160506,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Zero Low Bits",
+                                  "value": 0,
+                                  "unit": "bits",
+                                  "offset": 160506,
+                                  "length": 1,
+                                  "bitOffset": 1,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Residuals (channel 1)",
+                                  "value": "2048 residuals, 0 escapes",
+                                  "offset": 160506,
+                                  "length": 2132,
+                                  "bitOffset": 2,
+                                  "bitLength": 17052
+                                },
+                                {
+                                  "name": "Residuals (channel 2)",
+                                  "value": "2048 residuals, 0 escapes",
+                                  "offset": 162637,
+                                  "length": 2405,
+                                  "bitOffset": 6,
+                                  "bitLength": 19233
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Has More Frames",
+                              "value": true,
+                              "offset": 165041,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "kind": "Frame",
+                          "value": "1 subframe, 36364 bits",
+                          "offset": 165042,
+                          "length": 4580,
+                          "ranges": [
+                            {
+                              "offset": 165042,
+                              "length": 867
+                            },
+                            {
+                              "offset": 165942,
+                              "length": 3680
+                            }
+                          ],
+                          "children": [
+                            {
+                              "name": "Tile Header",
+                              "value": "1 subframe",
+                              "offset": 165042,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 7,
+                              "children": [
+                                {
+                                  "name": "Channel 1 Subframes",
+                                  "value": "2048",
+                                  "offset": 165042,
+                                  "length": 1
+                                },
+                                {
+                                  "name": "Channel 2 Subframes",
+                                  "value": "2048",
+                                  "offset": 165042,
+                                  "length": 1
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Dynamic Range Gain",
+                              "value": 0,
+                              "offset": 165042,
+                              "length": 2,
+                              "bitOffset": 7,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "Trim",
+                              "value": "none",
+                              "offset": 165043,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Subframe",
+                              "value": "2048 samples at 0, channels 1 2",
+                              "offset": 165044,
+                              "length": 4578,
+                              "ranges": [
+                                {
+                                  "offset": 165044,
+                                  "length": 865
+                                },
+                                {
+                                  "offset": 165942,
+                                  "length": 3680
+                                }
+                              ],
+                              "children": [
+                                {
+                                  "name": "Is Seekable Subframe",
+                                  "value": false,
+                                  "offset": 165044,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Is Raw PCM Subframe",
+                                  "value": false,
+                                  "offset": 165044,
+                                  "length": 1,
+                                  "bitOffset": 1,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Coded Channels",
+                                  "value": "yes, yes",
+                                  "offset": 165044,
+                                  "length": 1,
+                                  "bitOffset": 2,
+                                  "bitLength": 2
+                                },
+                                {
+                                  "name": "LPC Filter",
+                                  "value": "none",
+                                  "offset": 165044,
+                                  "length": 1,
+                                  "bitOffset": 4,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Zero Low Bits",
+                                  "value": 0,
+                                  "unit": "bits",
+                                  "offset": 165044,
+                                  "length": 1,
+                                  "bitOffset": 5,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Residuals (channel 1)",
+                                  "value": "2048 residuals, 0 escapes",
+                                  "offset": 165044,
+                                  "length": 2187,
+                                  "ranges": [
+                                    {
+                                      "offset": 165044,
+                                      "length": 865
+                                    },
+                                    {
+                                      "offset": 165942,
+                                      "length": 1289
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Residuals (channel 2)",
+                                  "value": "2048 residuals, 0 escapes",
+                                  "offset": 167230,
+                                  "length": 2392,
+                                  "bitOffset": 7,
+                                  "bitLength": 19123
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Has More Frames",
+                              "value": false,
+                              "offset": 169621,
                               "length": 1,
                               "bitOffset": 2,
-                              "bitLength": 3
+                              "bitLength": 1
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "kind": "Frame",
+                          "value": "1 subframe, 36150 bits",
+                          "offset": 169621,
+                          "length": 4520,
+                          "children": [
+                            {
+                              "name": "Tile Header",
+                              "value": "1 subframe",
+                              "offset": 169621,
+                              "length": 2,
+                              "bitOffset": 3,
+                              "bitLength": 7,
+                              "children": [
+                                {
+                                  "name": "Channel 1 Subframes",
+                                  "value": "2048",
+                                  "offset": 169621,
+                                  "length": 2
+                                },
+                                {
+                                  "name": "Channel 2 Subframes",
+                                  "value": "2048",
+                                  "offset": 169621,
+                                  "length": 2
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Dynamic Range Gain",
+                              "value": 0,
+                              "offset": 169622,
+                              "length": 2,
+                              "bitOffset": 2,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "Trim",
+                              "value": "none",
+                              "offset": 169623,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Subframe",
+                              "value": "2048 samples at 0, channels 1 2",
+                              "offset": 169623,
+                              "length": 4517,
+                              "children": [
+                                {
+                                  "name": "Is Seekable Subframe",
+                                  "value": false,
+                                  "offset": 169623,
+                                  "length": 1,
+                                  "bitOffset": 3,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Is Raw PCM Subframe",
+                                  "value": false,
+                                  "offset": 169623,
+                                  "length": 1,
+                                  "bitOffset": 4,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Coded Channels",
+                                  "value": "yes, yes",
+                                  "offset": 169623,
+                                  "length": 1,
+                                  "bitOffset": 5,
+                                  "bitLength": 2
+                                },
+                                {
+                                  "name": "LPC Filter",
+                                  "value": "none",
+                                  "offset": 169623,
+                                  "length": 1,
+                                  "bitOffset": 7,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Zero Low Bits",
+                                  "value": 0,
+                                  "unit": "bits",
+                                  "offset": 169624,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Residuals (channel 1)",
+                                  "value": "2048 residuals, 0 escapes",
+                                  "offset": 169624,
+                                  "length": 2143,
+                                  "bitOffset": 1,
+                                  "bitLength": 17140
+                                },
+                                {
+                                  "name": "Residuals (channel 2)",
+                                  "value": "2048 residuals, 0 escapes",
+                                  "offset": 171766,
+                                  "length": 2374,
+                                  "bitOffset": 5,
+                                  "bitLength": 18987
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Has More Frames",
+                              "value": true,
+                              "offset": 174140,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 1
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "kind": "Frame",
+                          "value": "1 subframe, 36133 bits",
+                          "offset": 174140,
+                          "length": 4517,
+                          "children": [
+                            {
+                              "name": "Tile Header",
+                              "value": "1 subframe",
+                              "offset": 174140,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 7,
+                              "children": [
+                                {
+                                  "name": "Channel 1 Subframes",
+                                  "value": "2048",
+                                  "offset": 174140,
+                                  "length": 1
+                                },
+                                {
+                                  "name": "Channel 2 Subframes",
+                                  "value": "2048",
+                                  "offset": 174140,
+                                  "length": 1
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Dynamic Range Gain",
+                              "value": 0,
+                              "offset": 174141,
+                              "length": 1
+                            },
+                            {
+                              "name": "Trim",
+                              "value": "none",
+                              "offset": 174142,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Subframe",
+                              "value": "2048 samples at 0, channels 1 2",
+                              "offset": 174142,
+                              "length": 4515,
+                              "children": [
+                                {
+                                  "name": "Is Seekable Subframe",
+                                  "value": false,
+                                  "offset": 174142,
+                                  "length": 1,
+                                  "bitOffset": 1,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Is Raw PCM Subframe",
+                                  "value": false,
+                                  "offset": 174142,
+                                  "length": 1,
+                                  "bitOffset": 2,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Coded Channels",
+                                  "value": "yes, yes",
+                                  "offset": 174142,
+                                  "length": 1,
+                                  "bitOffset": 3,
+                                  "bitLength": 2
+                                },
+                                {
+                                  "name": "LPC Filter",
+                                  "value": "none",
+                                  "offset": 174142,
+                                  "length": 1,
+                                  "bitOffset": 5,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Zero Low Bits",
+                                  "value": 0,
+                                  "unit": "bits",
+                                  "offset": 174142,
+                                  "length": 1,
+                                  "bitOffset": 6,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Residuals (channel 1)",
+                                  "value": "2048 residuals, 0 escapes",
+                                  "offset": 174142,
+                                  "length": 2135,
+                                  "bitOffset": 7,
+                                  "bitLength": 17071
+                                },
+                                {
+                                  "name": "Residuals (channel 2)",
+                                  "value": "2048 residuals, 0 escapes",
+                                  "offset": 176276,
+                                  "length": 2381,
+                                  "bitOffset": 6,
+                                  "bitLength": 19039
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Has More Frames",
+                              "value": true,
+                              "offset": 178656,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "kind": "Frame",
+                          "value": "1 subframe, 36087 bits",
+                          "offset": 178656,
+                          "length": 4546,
+                          "ranges": [
+                            {
+                              "offset": 178656,
+                              "length": 659
+                            },
+                            {
+                              "offset": 179348,
+                              "length": 3854
+                            }
+                          ],
+                          "children": [
+                            {
+                              "name": "Tile Header",
+                              "value": "1 subframe",
+                              "offset": 178656,
+                              "length": 2,
+                              "bitOffset": 6,
+                              "bitLength": 7,
+                              "children": [
+                                {
+                                  "name": "Channel 1 Subframes",
+                                  "value": "2048",
+                                  "offset": 178656,
+                                  "length": 2
+                                },
+                                {
+                                  "name": "Channel 2 Subframes",
+                                  "value": "2048",
+                                  "offset": 178656,
+                                  "length": 2
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Dynamic Range Gain",
+                              "value": 0,
+                              "offset": 178657,
+                              "length": 2,
+                              "bitOffset": 5,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "Trim",
+                              "value": "none",
+                              "offset": 178658,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Subframe",
+                              "value": "2048 samples at 0, channels 1 2",
+                              "offset": 178658,
+                              "length": 4544,
+                              "ranges": [
+                                {
+                                  "offset": 178658,
+                                  "length": 657
+                                },
+                                {
+                                  "offset": 179348,
+                                  "length": 3854
+                                }
+                              ],
+                              "children": [
+                                {
+                                  "name": "Is Seekable Subframe",
+                                  "value": false,
+                                  "offset": 178658,
+                                  "length": 1,
+                                  "bitOffset": 6,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Is Raw PCM Subframe",
+                                  "value": false,
+                                  "offset": 178658,
+                                  "length": 1,
+                                  "bitOffset": 7,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Coded Channels",
+                                  "value": "yes, yes",
+                                  "offset": 178659,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 2
+                                },
+                                {
+                                  "name": "LPC Filter",
+                                  "value": "none",
+                                  "offset": 178659,
+                                  "length": 1,
+                                  "bitOffset": 2,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Zero Low Bits",
+                                  "value": 0,
+                                  "unit": "bits",
+                                  "offset": 178659,
+                                  "length": 1,
+                                  "bitOffset": 3,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Residuals (channel 1)",
+                                  "value": "2048 residuals, 0 escapes",
+                                  "offset": 178659,
+                                  "length": 2159,
+                                  "ranges": [
+                                    {
+                                      "offset": 178659,
+                                      "length": 656
+                                    },
+                                    {
+                                      "offset": 179348,
+                                      "length": 1470
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Residuals (channel 2)",
+                                  "value": "2048 residuals, 0 escapes",
+                                  "offset": 180817,
+                                  "length": 2385,
+                                  "bitOffset": 5,
+                                  "bitLength": 19070
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Has More Frames",
+                              "value": false,
+                              "offset": 183201,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 1
                             }
                           ]
                         },
@@ -10965,10 +13646,10 @@
           "front right"
         ],
         "channelLayoutName": "stereo",
-        "samples": 73864,
-        "lostSamples": 28672,
-        "duration": 1.674920634920635,
-        "averageBitrate": 958.254359363154,
+        "samples": 88200,
+        "lostSamples": 4096,
+        "duration": 2,
+        "averageBitrate": 802.5,
         "isVbr": true,
         "playbackGroup": 1,
         "writer": "Windows Media Format SDK 12.0.26100.33438",
@@ -10996,12 +13677,30 @@
               60144,
               64703,
               69249,
+              73817,
+              78337,
+              82839,
+              87381,
+              92059,
+              96669,
               101290,
-              105851,
+              105852,
+              110400,
+              114960,
+              119494,
+              124017,
               128547,
-              133082,
+              133038,
+              137542,
+              142054,
+              146728,
+              151328,
               155941,
-              160876,
+              160503,
+              165042,
+              169621,
+              174140,
+              178656,
               183201,
               187868,
               192485,
@@ -11024,12 +13723,30 @@
               785.337451171875,
               783.07646484375,
               781.030810546875,
-              785.681982421875,
+              778.68369140625,
+              775.53984375,
               0,
-              781.332275390625,
+              805.72939453125,
+              794.18759765625,
               0,
-              850.130859375,
-              0,
+              785.87578125,
+              783.50712890625,
+              779.6957519531251,
+              780.944677734375,
+              779.178955078125,
+              774.54931640625,
+              773.644921875,
+              775.948974609375,
+              771.4054687500001,
+              805.0833984375,
+              792.421875,
+              788.868896484375,
+              785.91884765625,
+              781.8275390625,
+              783.0333984375001,
+              778.42529296875,
+              778.059228515625,
+              777.068701171875,
               803.963671875,
               795.39345703125,
               788.58896484375,
@@ -11048,8 +13765,8 @@
               1
             ],
             "values": [
-              791.3,
-              632.1
+              787.7,
+              755.5
             ]
           },
           {
@@ -11074,12 +13791,30 @@
               60144,
               64703,
               69249,
+              73817,
+              78337,
+              82839,
+              87381,
+              92059,
+              96669,
               101290,
-              105851,
+              105852,
+              110400,
+              114960,
+              119494,
+              124017,
               128547,
-              133082,
+              133038,
+              137542,
+              142054,
+              146728,
+              151328,
               155941,
-              160876,
+              160503,
+              165042,
+              169621,
+              174140,
+              178656,
               183201,
               187868,
               192485,
@@ -11102,12 +13837,30 @@
               55.7,
               55.5,
               55.3,
+              55.2,
+              55,
+              0,
+              57.1,
+              56.3,
+              0,
               55.7,
-              0,
+              55.5,
+              55.3,
+              55.3,
+              55.2,
+              54.9,
+              54.8,
+              55,
+              54.7,
+              57,
+              56.2,
+              55.9,
+              55.7,
               55.4,
-              0,
-              60.2,
-              0,
+              55.5,
+              55.2,
+              55.1,
+              55.1,
               57,
               56.4,
               55.9,
@@ -11126,8 +13879,8 @@
               1
             ],
             "values": [
-              56.1,
-              44.8
+              55.8,
+              53.5
             ]
           },
           {
@@ -11151,9 +13904,28 @@
               60144,
               64703,
               69249,
+              73817,
+              78337,
+              87381,
+              92059,
               101290,
+              105852,
+              110400,
+              114960,
+              119494,
+              124017,
               128547,
+              133038,
+              137542,
+              142054,
+              146728,
+              151328,
               155941,
+              160503,
+              165042,
+              169621,
+              174140,
+              178656,
               183201,
               187868,
               192485,
@@ -11161,6 +13933,25 @@
               201651
             ],
             "values": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
               0,
               0,
               0,
@@ -11199,12 +13990,20 @@
               },
               {
                 "name": "Mid/side stereo",
-                "count": 3
+                "count": 5
               }
             ],
-            "total": 3,
+            "total": 5,
             "xSeries": "Bitrate",
             "runs": [
+              [
+                1,
+                1
+              ],
+              [
+                null,
+                8
+              ],
               [
                 1,
                 1
@@ -11227,6 +14026,14 @@
               ],
               [
                 null,
+                8
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                null,
                 4
               ]
             ]
@@ -11238,7 +14045,7 @@
             "categories": [
               {
                 "name": "2048 samples",
-                "count": 23
+                "count": 44
               },
               {
                 "name": "1024 samples",
@@ -11246,7 +14053,7 @@
               },
               {
                 "name": "512 samples",
-                "count": 1
+                "count": 0
               },
               {
                 "name": "256 samples",
@@ -11254,57 +14061,21 @@
               },
               {
                 "name": "128 samples",
-                "count": 1
+                "count": 0
               }
             ],
-            "total": 25,
+            "total": 44,
             "xSeries": "Bitrate",
             "valueCounts": [
               [
                 1,
-                16
-              ],
-              [
-                0,
-                1
-              ],
-              [
-                1,
-                1
-              ],
-              [
-                2,
-                1
-              ],
-              [
-                1,
-                1
-              ],
-              [
-                0,
-                1
-              ],
-              [
-                1,
-                5
+                44
               ]
             ],
             "runs": [
               [
                 0,
-                17
-              ],
-              [
-                2,
-                1
-              ],
-              [
-                4,
-                1
-              ],
-              [
-                0,
-                6
+                44
               ]
             ]
           }
@@ -11314,8 +14085,23 @@
     "findings": [
       {
         "severity": "Warning",
+        "code": "wma.frame-invalid",
+        "message": "2 frames are invalid: it needs more bits than it has; FFmpeg's decoder does not detect it: it reads what lies past the bits it kept, outputs the frame whole and reads no more frames from them, where Microsoft's decoder does not output it. The first is at 0x14397.",
+        "offset": 82839,
+        "length": 2634,
+        "path": [
+          0,
+          1,
+          7,
+          3,
+          17
+        ],
+        "count": 2
+      },
+      {
+        "severity": "Warning",
         "code": "wma.packet-sequence",
-        "message": "2 packets' sequence numbers do not follow the packet before (the first is 11 for 6); a decoder takes packets to be lost and drops the frames that start in the packet before it.",
+        "message": "2 packets' sequence numbers do not follow the packet before (the first is 11 for 6); a decoder takes packets to be lost and drops the frame that crosses into it.",
         "offset": 85504,
         "length": 13375,
         "path": [
@@ -11326,21 +14112,6 @@
           6
         ],
         "count": 2
-      },
-      {
-        "severity": "Warning",
-        "code": "wma.frame-invalid",
-        "message": "3 frames are invalid: its tile header lays out subframes the stream cannot have; a decoder drops the rest of its run and, where it is not the first frame of the run, the start of the packet that arrived with it. The first is at 0x19D7B.",
-        "offset": 105851,
-        "length": 3,
-        "path": [
-          0,
-          1,
-          7,
-          3,
-          16
-        ],
-        "count": 3
       }
     ]
   }

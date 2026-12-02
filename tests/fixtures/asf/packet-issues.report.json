@@ -3419,6 +3419,18 @@
       },
       {
         "severity": "Warning",
+        "code": "asf.object-missing",
+        "message": "3 media object numbers of stream 1 skip ahead, so media objects are missing from the file; the objects after the gap are handed to the codec's parser flagged as following a loss.",
+        "offset": 276,
+        "length": 2354,
+        "path": [
+          0,
+          1
+        ],
+        "count": 3
+      },
+      {
+        "severity": "Warning",
         "code": "asf.padding-length",
         "message": "The packet at 0x246 states more padding than the packet holds after its header.",
         "offset": 582,

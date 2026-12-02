@@ -59,6 +59,7 @@ internal sealed class ProFrameDecoder : IFrameDecoder
     private readonly List<Subframe> _subframes = [];
     private IPcmSink? _sink;
     private bool _lostBefore;
+    private long _lastFirstSample = -1;
     private bool _followsFailedUnit;
     private bool _hasLast;
     private int _from;
@@ -211,8 +212,10 @@ internal sealed class ProFrameDecoder : IFrameDecoder
             throw;
         }
 
+        int tail = 0;
         if (follows)
         {
+            tail = FlushBeforeGap();
             Reset();
         }
 
@@ -263,9 +266,52 @@ internal sealed class ProFrameDecoder : IFrameDecoder
             Array.Clear(_accumulation[c], _frame, _frame);
         }
 
-        int written = Emit(frame.FirstSample, _from, _to);
+        _lastFirstSample = frame.FirstSample;
+        int written = Emit(frame.FirstSample, _from, _to) + tail;
         Array.Copy(_marks, _frame, _marks, 0, _frame);
         Array.Clear(_marks, _frame, _frame);
+        return written;
+    }
+
+    // Where a frame follows a gap, the part of the last overlap that no subframe changes any more is written after the last frame before the gap, as at the end of the stream:
+    // Microsoft's decoder outputs every value that is complete (docs/design/wma-pro-decoding.md, "What crosses a lost frame").
+    private int FlushBeforeGap()
+    {
+        if (!_hasLast || _lastFirstSample < 0)
+        {
+            return 0;
+        }
+
+        _hasLast = false;
+        int longest = 0;
+        for (int c = 0; c < _channels; c++)
+        {
+            longest = Math.Max(longest, _tailLength[c]);
+        }
+
+        int count = (_frame - longest) / 2;
+        if (count <= 0)
+        {
+            return 0;
+        }
+
+        _context.AddWork(DecodeWork.ForSample(4) * count * _channels);
+        for (int c = 0; c < _channels; c++)
+        {
+            Array.Copy(_accumulation[c], 0, _planar, c * _frame, _frame);
+        }
+
+        byte[] saved = (byte[])_marks.Clone();
+        Array.Clear(_marks);
+
+        // The tail is the end of the last frame's overlap: where that frame failed its checksum, what depends on it is left out of the measurements.
+        if (_followsFailedUnit)
+        {
+            Mark(0, count, 2);
+        }
+
+        int written = Emit(_lastFirstSample + _frame, 0, count);
+        saved.CopyTo(_marks, 0);
         return written;
     }
 
@@ -288,6 +334,11 @@ internal sealed class ProFrameDecoder : IFrameDecoder
         for (int c = 0; c < _channels; c++)
         {
             Array.Copy(_accumulation[c], 0, _planar, c * _frame, _frame);
+        }
+
+        if (_followsFailedUnit)
+        {
+            Mark(0, count, 2);
         }
 
         return Emit(frame.FirstSample, 0, count);

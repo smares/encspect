@@ -90,7 +90,9 @@ public class WmaLosslessDecoderTests
         Assert.All(wide.Runs.SelectMany(r => r.Values), v => Assert.InRange(v, -(1 << 23), (1 << 23) - 1));
     }
 
-    // After the gap the decoder withholds whole frames up to the next seekable subframe; from there the output equals the undamaged file's (frame 39 of it here).
+    // The frames the packets before the gap finished are written (frames 0 to 16 of the undamaged file); the packet with the changed sequence number holds a seekable frame, so
+    // from it the output equals the undamaged file's (frames 18 and 19), the frames after it are withheld up to the next seekable packet, and from there the output equals
+    // the undamaged file's again (frame 30 on). Microsoft's decoder writes exactly these frames (development.md, "WMA Lossless decoding").
     [Fact]
     public void AfterAGapTheFramesUpToTheNextSeekableSubframeAreWithheld()
     {
@@ -99,13 +101,56 @@ public class WmaLosslessDecoderTests
         StreamInfo stream = Assert.Single(report.Streams);
 
         List<(long First, int[] Samples)> stretches = sink.Stretches();
-        Assert.Equal(2, stretches.Count);
+        Assert.Equal(3, stretches.Count);
         int[] undamaged = whole.Stretches()[0].Samples;
-        Assert.Equal(undamaged.Take(30_720), stretches[0].Samples);
-        Assert.Equal(undamaged.Skip(39 * 2048).Take(8_328), stretches[1].Samples);
+        Assert.Equal(undamaged.Take(17 * 2048), stretches[0].Samples);
+        Assert.Equal(undamaged.Skip(18 * 2048).Take(2 * 2048), stretches[1].Samples);
+        Assert.Equal(undamaged.Skip(30 * 2048), stretches[2].Samples);
         Assert.True(stream.Measurements!.WithheldSamples > 0);
         Assert.Equal(stream.Measurements.WithheldSamples, stream.Measurements.WithheldByReason[WithholdReason.AfterGap]);
         Assert.DoesNotContain(report.Findings, f => f.Code is "decode.failed" or "parse.failed" or "measure.failed");
+    }
+
+    // An invalid frame that goes on from the packet before: Microsoft's decoder restarts at the next packet whose seekable bit is set and writes the undamaged file's
+    // frames from its first frame (9 here), bit for bit (the Windows run 46742264741 and the cross-check); the frames in between are lost, not read from bits that are no frame start.
+    [Fact]
+    public void AfterAnInvalidFrameTheOutputResumesAtTheNextSeekablePacket()
+    {
+        (Report report, Collect sink) = Decode(Read("asf/derived-windows-wma92lossless-stereo-44k-16-header-damaged.asf"));
+        (_, Collect whole) = Decode(Read("asf/external-windows-wma92lossless-stereo-44k-16.wma"));
+        List<(long First, int[] Samples)> stretches = sink.Stretches();
+        int[] undamaged = whole.Stretches()[0].Samples;
+        Assert.Equal(2, stretches.Count);
+        Assert.Equal(undamaged.Take(5 * 2048), stretches[0].Samples);
+        Assert.Equal(undamaged.Skip(9 * 2048), stretches[1].Samples);
+        Assert.DoesNotContain(report.Findings, f => f.Code is "decode.failed" or "parse.failed");
+    }
+
+    // Two losses in one file: a changed sequence number (packet 3) and an invalid crossing frame later (packet 13). Each resumes at the next packet with a seekable bit, so the output ends
+    // with the undamaged file's frames from 39 on, as the file with the second damage alone does.
+    [Fact]
+    public void AnEarlierLossDoesNotStopTheRestartAfterALaterOne()
+    {
+        (_, Collect sink) = Decode(Read("asf/derived-windows-wma92lossless-stereo-44k-16-two-damages.asf"));
+        (_, Collect whole) = Decode(Read("asf/external-windows-wma92lossless-stereo-44k-16.wma"));
+        List<(long First, int[] Samples)> stretches = sink.Stretches();
+        int[] undamaged = whole.Stretches()[0].Samples;
+        Assert.Equal(undamaged.Skip(39 * 2048), stretches[^1].Samples);
+        Assert.Equal(undamaged.Take(3 * 2048), stretches[0].Samples.Take(3 * 2048));
+    }
+
+    // A changed sequence number in a packet with no seekable frame (the ninth): the decoder waits for the next packet that has one, which is the one after the next (frame 30), where
+    // the output equals the undamaged file's (Microsoft's decoder resumes there too, the Windows run of the committed file).
+    [Fact]
+    public void AfterAGapInAPacketWithoutASeekableFrameTheNextSeekablePacketIsUsed()
+    {
+        (_, Collect sink) = Decode(Read("asf/derived-windows-wma92lossless-stereo-44k-16-sequence-late.asf"));
+        (_, Collect whole) = Decode(Read("asf/external-windows-wma92lossless-stereo-44k-16.wma"));
+        List<(long First, int[] Samples)> stretches = sink.Stretches();
+        int[] undamaged = whole.Stretches()[0].Samples;
+        Assert.Equal(2, stretches.Count);
+        Assert.Equal(undamaged.Take(23 * 2048), stretches[0].Samples);
+        Assert.Equal(undamaged.Skip(30 * 2048), stretches[1].Samples);
     }
 
     // Damage anywhere never throws, and what is written is a whole number of frames' samples at frame positions.

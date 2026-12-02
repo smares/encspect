@@ -350,7 +350,7 @@ public sealed partial class AsfParser
 
             if (outsideOffsets > 0)
             {
-                state.Findings.AddNow(Severity.Warning, "asf.index-offset", $"{Counts.Of(outsideOffsets, "offset", "offsets")} of the {name} point past the data packets.", node, (int)Math.Min(outsideOffsets, int.MaxValue));
+                state.Findings.AddNow(Severity.Warning, "asf.index-offset", $"{Counts.Of(outsideOffsets, "offset", "offsets")} of the {name} {(outsideOffsets == 1 ? "points" : "point")} past the data packets.", node, (int)Math.Min(outsideOffsets, int.MaxValue));
             }
 
             if (unalignedOffsets > 0)

@@ -103,8 +103,16 @@ internal sealed class VoiceStream
             _findings.Add(Severity.Info, "wma.packet-long", () => _packetNode(first), count => LongMessage(align, lead, count));
         }
 
-        _dropped = false;
+        // A media object the file or the container cut is no input for Microsoft's decoder (the Windows run 46788211560: the cut last object gives no samples, where the
+        // objects before it give theirs): none of its packets is read, and the superframe in progress is lost with it.
+        _dropped = mediaObject.IsCut;
         _pending = -1;
+        if (mediaObject.FollowsGap)
+        {
+            // Media objects lie missing before this one (asf.object-missing and the container's other losses): what the decoder holds is from before the loss.
+            Feed?.Gap();
+        }
+
         try
         {
             int start = 0;
