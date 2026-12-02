@@ -18,6 +18,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     private const int StereoUnits = 1;
     private const int LongTransformUnits = 22;
     private const int ShortTransformUnits = 16;
+    private const int OddFactorUnits = 3;
 
     // The noise level of noise_level 1 to 7, 2^((n - 14) / 3) (ISO/IEC 23003-3 7.2; libxaac's ixheaacd_pow_14_3 holds it scaled).
     private static readonly float[] NoiseLevels = BuildNoiseLevels();
@@ -304,6 +305,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             units += (long)OverlapUnits * _lines;
             units += (long)DequantizeUnits * coded;
             units += (long)(isShort ? ShortTransformUnits : LongTransformUnits) * _lines;
+            units += (long)OddFactorUnits * OddFactor(isShort ? _shortLines : _lines) * _lines;
             if (slot[BlockRecord.Kind] is BlockRecord.KindPairFirst or BlockRecord.KindPairSecond)
             {
                 units += (long)StereoUnits * coded;
@@ -329,6 +331,13 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         }
 
         _context.AddWork(units);
+    }
+
+    // The odd factor of the FFT length of a transform of lines coefficients (3 for 768 and 96, 1 for 1,024 and 128), which InverseMdct combines by direct sums.
+    private static int OddFactor(int lines)
+    {
+        int half = lines / 2;
+        return half / (half & -half);
     }
 
     // One access unit's channel streams, from slot first on, in the order of the elements.
