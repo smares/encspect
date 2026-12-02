@@ -57,6 +57,17 @@ public class WmaLosslessPacketTests
         Assert.DoesNotContain(report.Findings, f => f.Code is "parse.failed" or "decode.failed");
     }
 
+    // Block alignment 1: every media object holds 8 bits and its header needs 10, so the packet is read past its end (a media object of that size is no short
+    // object: it is as long as the block alignment).
+    [Fact]
+    public void ObjectsOfOneByteGiveAnOverreadFinding()
+    {
+        List<byte[]> objects = [.. Enumerable.Range(0, 20).Select(i => new byte[] { (byte)(i << 4) })];
+        CodecContext context = LosslessBuilder.Run(objects, 2, 1);
+        Finding finding = Assert.Single(context.Findings, f => f.Code == "wma.packet-overread");
+        Assert.Equal(20, finding.Count);
+    }
+
     // Packet 2 of the 5.1 fixture states sequence number 3: the frame that goes on from packet 1 is lost, and the bits that finish the frame
     // before in packet 3 are the end of a frame whose start was lost. A decoder reads them as a frame and outputs the same samples (ffmpeg: 5,568);
     // Encspect lists them as no frame.

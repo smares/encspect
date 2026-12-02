@@ -42,6 +42,7 @@ public class WmaFindingTests
         ["wma.lossless-spliced"] = () => FromStream(WmaStream.LoadLossless(), s => s.Objects[3][0] |= 0x04, new WmaLosslessParser()),
         ["wma.packet-long"] = () => FromStream(WmaStream.LoadPro(), s => s.Objects[1] = [.. s.Objects[1], .. new byte[50]], new WmaProParser()),
         ["wma.packet-sequence"] = () => FromStream(WmaStream.LoadPro(), s => s.Objects[2][0] = (byte)((s.Objects[2][0] & 0x0F) | 0xA0), new WmaProParser()),
+        ["wma.packet-overread"] = () => LosslessBuilder.Run([.. Enumerable.Range(0, 20).Select(i => new byte[] { (byte)(i << 4) })], 2, 1).Findings,
         ["wma.packet-short"] = () => FromStream(WmaStream.LoadPro(), s => s.Objects[2] = s.Objects[2][..100], new WmaProParser()),
         ["wma.records-limit"] = () => FromStream(WmaStream.LoadPro(), s => (s.Format, s.Objects) = (s.Format with { BlockAlign = 64 }, [.. Enumerable.Range(0, 262_144 + 3).Select(_ => new byte[64])]), new WmaProParser()),
         ["wma.no-format"] = () => Run(new WmaProParser(), Load(Pro, 0x0162).Objects, (Stream?)null),

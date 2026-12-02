@@ -378,6 +378,28 @@ internal sealed class WmaPacketReader
                     : $"{count} media objects hold more bytes than the block alignment of {p.BlockAlignment}; a decoder reads them as further packets of {p.BlockAlignment} bytes, which this parser does not.");
         }
 
+        if (_isLossless && packetBits < p.HeaderBits)
+        {
+            long overreadOffset = packet.FileStart;
+            record.Kind = PacketKind.Short;
+            Data.Packets.Add(record);
+            // The run it does not touch stays held where its count reads as 0; a count above 0 saves a negative length, which empties the buffer.
+            packet.Span[..length].CopyTo(_packetBuffer);
+            Array.Clear(_packetBuffer, length, _packetBuffer.Length - length);
+            var header = new Bits(_packetBuffer, p.HeaderBits) { Position = 6 };
+            if (header.Read(p.CountWidth) > 0)
+            {
+                ClearSaved();
+            }
+
+            _findings.Add(Severity.Warning, "wma.packet-overread", () => PacketNode(index), count =>
+                count == 1
+                    ? $"A unit of the stream's data holds fewer bits than the {p.HeaderBits} of a packet's header; a decoder reads past its end and counts a loss ({DecoderFile}). It is at 0x{WmaText.Hex(overreadOffset)}."
+                    : $"{count} units of the stream's data hold fewer bits than the {p.HeaderBits} of a packet's header; a decoder reads past their ends and counts a loss ({DecoderFile}). The first is at 0x{WmaText.Hex(overreadOffset)}.");
+            MarkLoss();
+            return;
+        }
+
         if (length == p.BlockAlignment)
         {
             FullPackets++;
