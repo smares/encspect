@@ -5,7 +5,7 @@ using Encspect.Host.Measurement;
 namespace Encspect.Tests.Measurement;
 
 // Ultrasonic Band Power is a power on the scale where a full-scale sine reads 0 dB, so a signal reads alike at every sample rate (docs/design/spectral-analysis.md,
-// "As built: Ultrasonic Band Power"): a bin-centered sine of amplitude 0.9 at a quarter of the sample rate, whose power is 0.405 (-3.9 dB), at 96 and at 192 kHz.
+// "As built: Ultrasonic Band Power"): a bin-centered sine of amplitude 0.9 at a quarter of the sample rate, which reads 20 log 0.9 = -0.9 dB as a full-scale sine reads 0 dB, at 96 and at 192 kHz.
 public class UltrasonicBandPowerTests
 {
     private static UltrasonicBand Band(int rate, int fromHertz)
@@ -36,6 +36,6 @@ public class UltrasonicBandPowerTests
         int high = Band(192_000, 40_000).CombinedTenths;
 
         Assert.InRange(Math.Abs(low - high), 0, 1);
-        Assert.InRange(low, -42, -36);
+        Assert.InRange(low, -12, -6);
     }
 }
