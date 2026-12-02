@@ -438,7 +438,9 @@ def findings(tag, frame_offset, cut=True, audio_header=None):
         result.append(("mpeg-audio.xing-toc-decreasing", at))
     lame = tag.get("lame")
     if lame:
-        if lame["tag_crc"] != lame["tag_crc_computed"]:
+        if lame["tag_crc"] == 0 and lame["tag_crc_computed"] != 0:
+            result.append(("mpeg-audio.lame-tag-crc-not-set", at))
+        elif lame["tag_crc"] != lame["tag_crc_computed"]:
             if lame["tag_crc"] == lame["tag_crc_ffmpeg"]:
                 result.append(("mpeg-audio.lame-tag-crc-ffmpeg", at))
             else:
@@ -449,6 +451,8 @@ def findings(tag, frame_offset, cut=True, audio_header=None):
             result.append(("mpeg-audio.music-length-short", f"music length of {lame['music_length']} bytes"))
         elif lame["music_crc_computed"] is None:
             result.append(("mpeg-audio.music-crc-not-verified", at) if cut else ("mpeg-audio.music-length-long", f"music length of {lame['music_length']} bytes"))
+        elif lame["music_crc"] == 0 and lame["music_crc_computed"] != 0:
+            result.append(("mpeg-audio.music-crc-not-set", at))
         elif lame["music_crc"] != lame["music_crc_computed"]:
             # With --nogap, LAME continues the music CRC from the previous file.
             result.append(("mpeg-audio.music-crc-nogap" if lame["flags"] & 0x80 else "mpeg-audio.music-crc-mismatch", at))

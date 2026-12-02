@@ -362,6 +362,23 @@ def lame_tag_crc_mismatch():
 
 
 @fixture
+def lame_tag_crc_not_set():
+    audio = vbr_audio([128, 160, 96, 192, 128], rate=48000, mode="Joint stereo")
+    f = VbrFixture("lame-tag-crc-not-set", "A LAME tag whose CRC field is 0, as a writer leaves it that computes none: the report says the tag "
+                   "states no CRC, where a CRC that fails is a warning, and the tag still names its encoder with the confidence a valid CRC gives.",
+                   encoder=encoder("LAME 3.100", "High"))
+    return f.add_stream(xing_frame(audio, lame=LAME_VBR, tag_crc=lambda data, end: 0), audio)
+
+
+@fixture
+def lame_music_crc_not_set():
+    audio = mpeg.stream(8, bitrate=96, rate=32000, mode="Mono")
+    f = VbrFixture("lame-music-crc-not-set", "A LAME tag whose music CRC is 0, as a writer leaves it that computes none: the report says the "
+                   "tag states no music CRC, and the audio is not reported as changed.", encoder=encoder("LAME 3.100", "High"))
+    return f.add_stream(xing_frame(audio, tag_id="Info", bitrate=96, lame=dict(LAME_CBR, bitrate=96, preset_surround=96), music_crc=0), audio)
+
+
+@fixture
 def lame_music_crc_mismatch():
     audio = mpeg.stream(8, bitrate=96, rate=32000, mode="Mono")
     f = VbrFixture("lame-music-crc-mismatch", "A LAME tag whose music CRC does not match the frames after it, as after MP3Gain "

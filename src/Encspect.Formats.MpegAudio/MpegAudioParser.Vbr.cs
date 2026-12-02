@@ -73,6 +73,12 @@ public sealed partial class MpegAudioParser
             }
         }
 
+        if (vbr.HasLameTag && !vbr.IsTagCrcSet)
+        {
+            findings.Add(Severity.Info, "mpeg-audio.lame-tag-crc-not-set", node, count =>
+                $"The LAME tag of {Frames(count)} states no CRC (the field is 0), so its fields are not checked; the first at {state.Findings.At(position)}.");
+        }
+
         if (midStream)
         {
             findings.Add(Severity.Warning, "mpeg-audio.vbr-header-mid-stream", node, count =>
@@ -220,6 +226,13 @@ public sealed partial class MpegAudioParser
             state.Build.MusicCrcs[position] = crc;
             if (crc == vbr.StoredMusicCrc)
             {
+                continue;
+            }
+
+            if (vbr.StoredMusicCrc == 0)
+            {
+                state.Findings.Add(Severity.Info, "mpeg-audio.music-crc-not-set", node, count =>
+                    $"The LAME tag of {Frames(count)} states no music CRC (the field is 0), so the audio is not checked against it; the first at {state.Findings.At(position)}.");
                 continue;
             }
 

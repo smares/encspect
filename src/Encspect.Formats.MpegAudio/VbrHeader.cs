@@ -118,7 +118,10 @@ internal sealed class VbrHeader
     // zero, wherever the tag starts. Only in an MPEG-1 stereo frame are those the bytes before it.
     public int FfmpegTagCrc { get; private set; }
 
-    public bool IsTagCrcValid => StoredTagCrc == ComputedTagCrc;
+    // A stored 0 states no CRC (a writer that does not compute one); only a CRC that is not 0 can fail.
+    public bool IsTagCrcSet => StoredTagCrc != 0 || ComputedTagCrc == 0;
+
+    public bool IsTagCrcValid => !IsTagCrcSet || StoredTagCrc == ComputedTagCrc;
 
     // The tag's stereo mode (0 mono to 7 undefined) and source sample rate band (0 32 kHz or lower,
     // 1 44.1, 2 48, 3 higher), from its misc byte.

@@ -199,8 +199,8 @@ internal static class Explain
     public const string Preset = "The LAME preset used, such as V2 or a bitrate; None when no preset was named.";
     public const string SettingsMatch = "LAME 3.90 to 3.92 leave out the preset, so this names the preset whose settings this tag holds.";
     public const string MusicLength = "Bytes from the start of this frame to the end of the audio, which the music CRC covers.";
-    public const string MusicCrc = "A CRC-16 of the audio frames after this one, up to the music length (polynomial 0x8005, bits reflected, initial value 0, which is not the MPEG frame CRC). Where it no longer matches, the audio changed after encoding.";
-    public const string TagCrc = "A CRC-16 of the frame's bytes before this field (polynomial 0x8005, bits reflected, initial value 0, which is not the MPEG frame CRC), which shows whether the tag itself is intact.";
+    public const string MusicCrc = "A CRC-16 of the audio frames after this one, up to the music length (polynomial 0x8005, bits reflected, initial value 0, which is not the MPEG frame CRC). Where it no longer matches, the audio changed after encoding; a field of 0 states no CRC.";
+    public const string TagCrc = "A CRC-16 of the frame's bytes before this field (polynomial 0x8005, bits reflected, initial value 0, which is not the MPEG frame CRC), which shows whether the tag itself is intact. A field of 0 states no CRC.";
     public const string ComputedTagCrc = "The CRC the analyzer computed over the same bytes.";
 
     public const string Vbri = "Fraunhofer's VBRI header: byte and frame counts and a seek table, 36 bytes into the frame.";
