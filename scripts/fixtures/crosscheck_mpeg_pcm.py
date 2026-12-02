@@ -223,9 +223,9 @@ def minimp3_reference(binary, path, work, frame_offsets=None):
     """(raw bytes of the floats at the analyzer's positions, channels, skipped position ranges), or None where minimp3 decodes nothing.
 
     frame_offsets are the byte offsets of the analyzer's frames (the PcmDump manifest's frameOffsets): a frame of minimp3's takes the position of the analyzer's frame at the same
-    offset (the rank among its audio frames times the frame's samples), so where minimp3 skips frames before the analyzer's first, or between its frames, the outputs stay aligned.
-    A frame minimp3 lists that the analyzer has no frame at is left out; a position of the analyzer's frames that minimp3 lists no frame for is zeros and skipped. Without
-    frame_offsets the frames are counted from the first listed one."""
+    offset (the rank among its audio frames times the frame's samples), so where minimp3 skips frames before the analyzer's first, the outputs stay aligned; the frames after it
+    follow one another as minimp3 lists them. A frame minimp3 lists that the analyzer has no frame at is left out, and the positions before the first frame placed are zeros and
+    skipped. Without frame_offsets the frames are counted from the first listed one."""
     target = work / "minimp3.f32"
     frames = minimp3_tool.decode_pcm(binary, path, target)
     decoded = [f for f in frames if f["samples"]]
@@ -244,7 +244,7 @@ def minimp3_reference(binary, path, work, frame_offsets=None):
         ranks = {offset: rank for rank, offset in enumerate(audio)}
     for number, frame in enumerate(frames):
         count = frame["samples"] * frame["channels"] * 4
-        if ranks is not None and not (number == 0 and frame["samples"] and is_header_frame(data, frame["offset"], frame["bytes"])):
+        if ranks is not None and not out and not (number == 0 and frame["samples"] and is_header_frame(data, frame["offset"], frame["bytes"])):
             nominal = 384 if frame["layer"] == 1 else 576 if frame["layer"] == 3 and frame["hz"] < 32000 else 1152
             rank = ranks.get(frame["offset"])
             if rank is None:
@@ -271,6 +271,8 @@ def minimp3_reference(binary, path, work, frame_offsets=None):
         out += raw[cursor:cursor + count]
         cursor += count
         position += frame["samples"]
+    if ranks is not None and not any(f["offset"] in ranks for f in decoded):
+        return minimp3_reference(binary, path, work)  # none of minimp3's frames is one of the stream's (a file of several streams): counted from its first frame
     return bytes(out), channels, skipped, decoded[0]["layer"], decoded[0]["hz"]
 
 
@@ -306,7 +308,13 @@ MINIMP3_RANGES = {
 # frame) and the output it withholds after a gap or an unavailable frame. Pinned, so that a change in what is withheld fails here, B2's return (nothing withheld after an
 # unavailable frame) included; each span is also held to the rules: whole frames, then at most the withheld span (1,056 samples in Layer III, 480 in Layers I and II).
 ONLY_IN_MINIMP3 = {
-    "damaged-bitrate.mp3": [[3456, 4608]],
+    # With the frames placed by byte offset (the plan's item 17), the frames minimp3 decodes where the analyzer withholds the output after a gap show: the one frame after the junk
+    # (1,056 samples withheld) in each chain.
+    "sync-lost.mp3": [[5760, 6816]],
+    "lame-after-gap.mp3": [[5760, 6816], [11520, 12672]],
+    "lame-mid-stream-junk-after.mp3": [[5760, 6816], [11520, 12672]],
+    "zero-bytes-between-chains.mp3": [[4608, 5664], [9216, 10272]],
+    "damaged-bitrate.mp3": [[3456, 5664]],
     "external-nero-rom-mp3pro-vbr-low.mp3": [[221184, 222336]],
     "external-blade080-stereo.mp3": [[69120, 73632], [87552, 88704]],
     "external-blade082-stereo.mp3": [[87552, 88704]],
@@ -318,7 +326,7 @@ ONLY_IN_MINIMP3 = {
     "reservoir-cut-start.mp3": [[0, 2208]],
     "reservoir-splice.mp3": [[4608, 6816]],
     "side-info-invalid.mp3": [[1152, 3360], [3456, 5664]],
-    "sync-inside-header.mp3": [[5760, 6912]],
+    "sync-inside-header.mp3": [[5760, 7968]],
     "truncated-last-frame.mp3": [[5760, 6912]],
     "lame-joined-other-version.mp3": [[11520, 12672]],
     "lame-mid-stream.mp3": [[11520, 12672]],
