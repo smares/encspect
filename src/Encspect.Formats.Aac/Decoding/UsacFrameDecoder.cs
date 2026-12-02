@@ -333,11 +333,12 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         _context.AddWork(units);
     }
 
-    // The odd factor of the FFT length of a transform of lines coefficients (3 for 768 and 96, 1 for 1,024 and 128), which InverseMdct combines by direct sums.
+    // The odd factor of the FFT length of a transform of lines coefficients (3 for 768 and 96, 0 for 1,024 and 128), which InverseMdct combines by direct sums.
     private static int OddFactor(int lines)
     {
         int half = lines / 2;
-        return half / (half & -half);
+        int odd = half / (half & -half);
+        return odd > 1 ? odd : 0;
     }
 
     // One access unit's channel streams, from slot first on, in the order of the elements.

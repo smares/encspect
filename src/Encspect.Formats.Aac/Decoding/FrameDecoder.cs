@@ -664,7 +664,8 @@ internal sealed class FrameDecoder : IFrameDecoder
     private static int OddFactor(int lines)
     {
         int half = lines / 2;
-        return half / (half & -half);
+        int odd = half / (half & -half);
+        return odd > 1 ? odd : 0;
     }
 
     // A channel stream with no quantized value, no noise substitution and no intensity stereo reconstructs to nothing.
