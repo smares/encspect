@@ -127,7 +127,7 @@ def main():
     parser.add_argument("--rate", type=int, default=44100)
     parser.add_argument("--bits", type=int, default=16)
     parser.add_argument("--seconds", type=float, default=3)
-    parser.add_argument("--kind", choices=("tones", "quiet", "clicks", "speech"), default="tones")
+    parser.add_argument("--kind", choices=("tones", "quiet", "clicks", "speech", "noise", "silence"), default="tones")
     args = parser.parse_args()
     write(pathlib.Path(args.output), args.rate, args.channels, args.bits, args.seconds, args.kind)
     return 0
