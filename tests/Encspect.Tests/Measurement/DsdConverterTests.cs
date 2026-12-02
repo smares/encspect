@@ -302,6 +302,29 @@ public class DsdConverterTests
         Assert.DoesNotContain(capture.Withheld, w => w.Reason == WithholdReason.AfterGap);
     }
 
+    // Memory is bounded whatever the stream's length: after the stages are made, a long stream allocates nothing more.
+    [Fact]
+    public void TheConverterAllocatesNothingWhileItRunsWhateverTheLengthOfTheStream()
+    {
+        DsdPlan plan = Plan(22_579_200);
+        byte[] bytes = Noise(1 << 16, 3);
+        int[] planar = bytes.Select(b => (int)b).ToArray();
+        var converter = new DsdConverter(plan, 2, CancellationToken.None, (_, _, _) => { }, _ => true, _ => true);
+        int[] two = [.. planar, .. planar];
+        long position = 0;
+        converter.Write(position, planar.Length, planar.Length, two);
+        position += planar.Length;
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        for (int i = 0; i < 64; i++)
+        {
+            converter.Write(position, planar.Length, planar.Length, two);
+            position += planar.Length;
+        }
+
+        Assert.InRange(GC.GetAllocatedBytesForCurrentThread() - before, 0, 1024);
+        Assert.InRange(plan.StateBytes, 1, 128 * 1024);
+    }
+
     [Fact]
     public void TheWorkChargedIsTheTapsOfTheStagesForEveryByteOfEveryChannel()
     {
