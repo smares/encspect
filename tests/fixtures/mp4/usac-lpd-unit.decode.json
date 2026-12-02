@@ -1,0 +1,17 @@
+{
+  "streams": [
+    {
+      "decoding": "Decoded",
+      "decodedSamples": 1024,
+      "pcmSha256": "3380ad19e3911e48157434aa31124c1a2e0b5e790b85c333563bcbe236ce842f"
+    }
+  ],
+  "findings": [
+    {
+      "code": "decode.lpd-not-decoded",
+      "severity": "Info",
+      "count": 1,
+      "message": "An access unit of the linear prediction domain core is not decoded yet: its samples are withheld (mode transition) and the unit after it decodes as after a gap."
+    }
+  ]
+}

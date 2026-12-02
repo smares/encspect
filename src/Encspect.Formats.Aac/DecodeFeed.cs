@@ -293,7 +293,7 @@ internal sealed class DecodeFeed
         _config = _config with { Layout = stereo ? ChannelLayouts.Stereo : _config.Layout is { } layout && layout.Count == _store.Slots ? layout : null, IsPsSignaled = stereo };
         if (_config.Usac is not null && _config.Refusal is null && !_store.IsOverflow)
         {
-            // A stream that opens with the linear prediction domain core is refused as a whole; one that turns to it later has those units fail (decode.frame-invalid).
+            // A stream that opens with the linear prediction domain core is refused as a whole; one that turns to it later has those units withheld as a mode transition, with decode.lpd-not-decoded (UsacFrameDecoder).
             for (int slot = 0; slot < _store.Slots; slot++)
             {
                 if (_store.At(slot)[BlockRecord.UsacCoreMode] != 0)

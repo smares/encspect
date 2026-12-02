@@ -144,7 +144,9 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         SampleBuffers lent = _context.LentBuffers;
         if (!frame.IsWalked || lent.IsEmpty)
         {
-            _context.AddFinding(Severity.Info, "decode.frame-too-large", $"The access unit at 0x{frame.Bytes.FileStart:X} could hold more channel streams than the host lends buffers for, so it is not decoded.");
+            _context.AddFinding(Severity.Info, "decode.frame-too-large", frame.IsWalked
+                ? $"The access unit at 0x{frame.Bytes.FileStart:X} holds more channel streams than the host lends buffers for, so it is not decoded."
+                : $"The access unit at 0x{frame.Bytes.FileStart:X} was not read to its end (it holds more channel streams than the walk stores or breaks its syntax), so it is not decoded.");
             _lostBefore = true;
             return 0;
         }
@@ -155,7 +157,8 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         {
             _context.AddWork(DecodeWork.ForSample(4) * _lines * _channels);
             _lostBefore = true;
-            _context.Withhold(frame.FirstSample, _lines, WithholdReason.AfterGap);
+            _context.AddFinding(Severity.Info, "decode.lpd-not-decoded", "An access unit of the linear prediction domain core is not decoded yet: its samples are withheld (mode transition) and the unit after it decodes as after a gap.");
+            _context.Withhold(frame.FirstSample, _lines, WithholdReason.ModeTransition);
             return 0;
         }
 
@@ -351,18 +354,14 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     // A pair of channel streams (ixheaacd_core_coder_data): the downmix of the previous frame for complex prediction, TNS before or after the stereo tools, and the stereo tool.
     private void Pair(int ch, ReadOnlySpan<int> first, ReadOnlySpan<int> second)
     {
+        PreviousDownmix(ch, first);
         bool onLeftRight = (first[BlockRecord.UsacStereo] & BlockRecord.UsacFlagTnsOnLeftRight) != 0;
         int mask = first[BlockRecord.MsMask];
         bool isShort = first[BlockRecord.WindowSequence] == 2;
         int bins = isShort ? _shortLines : _lines;
-        float factor = (first[BlockRecord.UsacStereo] & BlockRecord.UsacFlagPredictionDirection) != 0 ? -1f : 1f;
         int offset = _lines - bins;
         float[] savedLeft = _saved[ch];
         float[] savedRight = _saved[ch + 1];
-        for (int i = 0; i < bins; i++)
-        {
-            _dmxPrevious[i] = (savedLeft[offset + i] + (factor * savedRight[offset + i])) * 0.5f;
-        }
 
         if (!onLeftRight)
         {
@@ -387,6 +386,21 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
 
         _spectrum[ch].AsSpan(offset, bins).CopyTo(savedLeft.AsSpan(offset, bins));
         _spectrum[ch + 1].AsSpan(offset, bins).CopyTo(savedRight.AsSpan(offset, bins));
+    }
+
+    // The previous frame's downmix, with the current frame's prediction direction (ixheaacd_cplx_prev_mdct_dmx).
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    private void PreviousDownmix(int ch, ReadOnlySpan<int> first)
+    {
+        int bins = first[BlockRecord.WindowSequence] == 2 ? _shortLines : _lines;
+        float factor = (first[BlockRecord.UsacStereo] & BlockRecord.UsacFlagPredictionDirection) != 0 ? -1f : 1f;
+        int offset = _lines - bins;
+        float[] savedLeft = _saved[ch];
+        float[] savedRight = _saved[ch + 1];
+        for (int i = 0; i < bins; i++)
+        {
+            _dmxPrevious[i] = (savedLeft[offset + i] + (factor * savedRight[offset + i])) * 0.5f;
+        }
     }
 
     private void ApplyTns(int ch, ReadOnlySpan<int> slot)
@@ -603,9 +617,8 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
                         continue;
                     }
 
-                    int packed = alphas[(g * 64) + sfb];
-                    float alphaRe = (short)(packed & 0xFFFF) * 0.1f;
-                    float alphaIm = (packed >> 16) * 0.1f;
+                    float alphaRe = alphas[(g * 64) + sfb] * 0.1f;
+                    float alphaIm = first[BlockRecord.UsacAlphaImaginary + (g * 32) + (sfb >> 1)] * 0.1f;
                     for (int k = baseIndex + offsets[sfb]; k < baseIndex + offsets[sfb + 1]; k++)
                     {
                         float mid = left[k];
@@ -747,6 +760,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
 
     // The filter bank of one channel: the inverse MDCT, the window of the sequence (long, start, stop, stop-start or eight short) with the shapes of this and the previous frame, and the
     // overlap-add with the second half of the frame before (ixheaacd_fd_frm_dec).
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void Synthesize(int ch, ReadOnlySpan<int> slot)
     {
         Span<float> output = _planar.AsSpan(ch * _lines, _lines);

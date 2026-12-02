@@ -671,9 +671,17 @@ internal sealed partial class BlockReader
 
         if (!packed.IsEmpty)
         {
-            for (int i = 0; i < ics.Groups * 64; i++)
+            Span<int> imaginary = UsacSlot(ics, BlockRecord.UsacAlphaImaginary, 256);
+            for (int g = 0; g < ics.Groups; g++)
             {
-                packed[i] = (alphaRe[i] & 0xFFFF) | (alphaIm[i] << 16);
+                for (int sfb = 0; sfb < 64; sfb++)
+                {
+                    packed[(g * 64) + sfb] = alphaRe[(g * 64) + sfb];
+                    if ((sfb & 1) == 0)
+                    {
+                        imaginary[(g * 32) + (sfb >> 1)] = alphaIm[(g * 64) + sfb];
+                    }
+                }
             }
         }
 
