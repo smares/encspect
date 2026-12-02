@@ -107,6 +107,15 @@ public sealed class AboutTests
             Assert.NotNull(version.TextLayout);
             Assert.True(version.Bounds.Width >= version.TextLayout.WidthIncludingTrailingWhitespace, $"The version needs {version.TextLayout.WidthIncludingTrailingWhitespace:F0} px, it has {version.Bounds.Width:F0}.");
 
+            // Every commit hash fits: the widest one of each hex character, at the length the line shows.
+            string release = ReportJsonWriter.ToolVersion.Split('+')[0];
+            foreach (char c in "0123456789abcdef")
+            {
+                version.Text = AboutWindow.VersionLineFor(release + "+" + new string(c, 40));
+                window.UpdateLayout();
+                Assert.True(version.Bounds.Width >= version.TextLayout!.WidthIncludingTrailingWhitespace, $"\"{version.Text}\" needs {version.TextLayout.WidthIncludingTrailingWhitespace:F0} px, it has {version.Bounds.Width:F0}.");
+            }
+
             window.Close();
         }
         finally
