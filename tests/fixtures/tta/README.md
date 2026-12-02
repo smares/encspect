@@ -1,0 +1,239 @@
+# Fixtures in `tta`
+
+Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. A new fixture needs a `description` in its manifest, and this file is regenerated (`python3 scripts/fixtures/make_fixture_readmes.py`).
+
+TTA.
+
+Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_tta_fixtures.py`, `make_external_tta_fixtures.py`.
+
+- Fixtures: 71.
+- With a manifest: 71, of which without a description: 28.
+- Without a manifest: 0.
+
+Back to the [index of the folders](../README.md).
+
+## Hand-built (43)
+
+- [`built-audio-format-0.tta`](built-audio-format-0.tta): TTA; hand-built.
+  - Audio format 0, which the description does not define and FFmpeg reads as it reads 1.
+  - Alongside: [manifest](built-audio-format-0.expected.json), [report](built-audio-format-0.report.json), [decode golden](built-audio-format-0.decode.json).
+- [`built-audio-format-2.tta`](built-audio-format-2.tta): TTA; hand-built.
+  - Audio format 2, which FFmpeg reads as an encrypted stream; the CRC-32s hold.
+  - Alongside: [manifest](built-audio-format-2.expected.json), [report](built-audio-format-2.report.json), [decode golden](built-audio-format-2.decode.json).
+- [`built-audio-format-3.tta`](built-audio-format-3.tta): TTA; hand-built.
+  - Audio format 3, which FFmpeg refuses.
+  - Alongside: [manifest](built-audio-format-3.expected.json), [report](built-audio-format-3.report.json), [decode golden](built-audio-format-3.decode.json).
+- [`built-bits-12.tta`](built-bits-12.tta): TTA; hand-built.
+  - A header of 12 bits per sample, which the description does not name.
+  - Alongside: [manifest](built-bits-12.expected.json), [report](built-bits-12.report.json), [decode golden](built-bits-12.decode.json).
+- [`built-channels-zero.tta`](built-channels-zero.tta): TTA; hand-built.
+  - A header of 0 channels.
+  - Alongside: [manifest](built-channels-zero.expected.json), [report](built-channels-zero.report.json), [decode golden](built-channels-zero.decode.json).
+- [`built-crc-only-frames.tta`](built-crc-only-frames.tta): TTA; hand-built.
+  - Frames of 4 bytes, the CRC-32 of no coded bytes (0).
+  - Alongside: [manifest](built-crc-only-frames.expected.json), [report](built-crc-only-frames.report.json), [decode golden](built-crc-only-frames.decode.json).
+- [`built-cut-after-frame.tta`](built-cut-after-frame.tta): TTA; hand-built.
+  - The file ends after the first frame, so two frames the seek table lists are missing.
+  - Alongside: [manifest](built-cut-after-frame.expected.json), [report](built-cut-after-frame.report.json), [decode golden](built-cut-after-frame.decode.json).
+- [`built-cut-after-table.tta`](built-cut-after-table.tta): TTA; hand-built.
+  - The file ends after the seek table.
+  - Alongside: [manifest](built-cut-after-table.expected.json), [report](built-cut-after-table.report.json), [decode golden](built-cut-after-table.decode.json).
+- [`built-cut-in-header.tta`](built-cut-in-header.tta): TTA; hand-built.
+  - The file ends ten bytes into the header.
+  - Alongside: [manifest](built-cut-in-header.expected.json), [report](built-cut-in-header.report.json), [decode golden](built-cut-in-header.decode.json).
+- [`built-cut-in-table.tta`](built-cut-in-table.tta): TTA; hand-built.
+  - The file ends in the second entry of the seek table.
+  - Alongside: [manifest](built-cut-in-table.expected.json), [report](built-cut-in-table.report.json), [decode golden](built-cut-in-table.decode.json).
+- [`built-cut-in-table-crc.tta`](built-cut-in-table-crc.tta): TTA; hand-built.
+  - The file ends two bytes into the seek table's CRC-32.
+  - Alongside: [manifest](built-cut-in-table-crc.expected.json), [report](built-cut-in-table-crc.report.json), [decode golden](built-cut-in-table-crc.decode.json).
+- [`built-cut-mid-frame.tta`](built-cut-mid-frame.tta): TTA; hand-built.
+  - The file ends in the middle of the second frame.
+  - Alongside: [manifest](built-cut-mid-frame.expected.json), [report](built-cut-mid-frame.report.json), [decode golden](built-cut-mid-frame.decode.json).
+- [`built-frame-crc-changed.tta`](built-frame-crc-changed.tta): TTA; hand-built.
+  - The stored CRC-32 of the second frame of external-8000-mono.tta differs by one bit. The coded samples are the encoder's, so the frame decodes, and the measurements leave it out.
+  - Alongside: [manifest](built-frame-crc-changed.expected.json), [report](built-frame-crc-changed.report.json), [decode golden](built-frame-crc-changed.decode.json), [measurements](built-frame-crc-changed.measure.json).
+- [`built-frame-crc-changed-every-frame.tta`](built-frame-crc-changed-every-frame.tta): TTA; hand-built.
+  - The stored CRC-32 of every frame of external-8000-mono.tta differs by one bit: every frame decodes and fails its CRC-32, so nothing is measured.
+  - Alongside: [manifest](built-frame-crc-changed-every-frame.expected.json), [report](built-frame-crc-changed-every-frame.report.json), [decode golden](built-frame-crc-changed-every-frame.decode.json), [measurements](built-frame-crc-changed-every-frame.measure.json).
+- [`built-frame-crc-fails.tta`](built-frame-crc-fails.tta): TTA; hand-built.
+  - One bit of the second frame's coded bytes differs, so its CRC-32 fails.
+  - Alongside: [manifest](built-frame-crc-fails.expected.json), [report](built-frame-crc-fails.report.json), [decode golden](built-frame-crc-fails.decode.json).
+- [`built-frame-crc-fails-every-frame.tta`](built-frame-crc-fails-every-frame.tta): TTA; hand-built.
+  - The stored CRC-32 of every frame differs by one bit.
+  - Alongside: [manifest](built-frame-crc-fails-every-frame.expected.json), [report](built-frame-crc-fails-every-frame.report.json), [decode golden](built-frame-crc-fails-every-frame.decode.json).
+- [`built-header-crc-fails.tta`](built-header-crc-fails.tta): TTA; hand-built.
+  - The CRC-32 of the header differs by one bit; the fields are intact.
+  - Alongside: [manifest](built-header-crc-fails.expected.json), [report](built-header-crc-fails.report.json), [decode golden](built-header-crc-fails.decode.json).
+- [`built-header-samples-too-many.tta`](built-header-samples-too-many.tta): TTA; hand-built.
+  - The header counts 300,000 samples, with its CRC-32 right: the seek table is read as seven entries, which take bytes of the first frames, and the data ends before the frames they give.
+  - Alongside: [manifest](built-header-samples-too-many.expected.json), [report](built-header-samples-too-many.report.json), [decode golden](built-header-samples-too-many.decode.json).
+- [`built-huge-sample-count.tta`](built-huge-sample-count.tta): TTA; hand-built.
+  - A header that counts 4,294,967,295 samples (93,206 frames) over a file of a few frames: the seek table is cut off after the entries the data holds.
+  - Alongside: [manifest](built-huge-sample-count.expected.json), [report](built-huge-sample-count.report.json), [decode golden](built-huge-sample-count.decode.json).
+- [`built-id3v1-lookalike-in-last-frame.tta`](built-id3v1-lookalike-in-last-frame.tta): TTA; hand-built.
+  - The bytes 128 from the end, inside the last frame, are "TAG" and 125 more: the seek table says the frame holds them, so they are no ID3v1 tag.
+  - Alongside: [manifest](built-id3v1-lookalike-in-last-frame.expected.json), [report](built-id3v1-lookalike-in-last-frame.report.json), [decode golden](built-id3v1-lookalike-in-last-frame.decode.json).
+- [`built-last-frame-one-sample.tta`](built-last-frame-one-sample.tta): TTA; hand-built.
+  - At 32,000 Hz a frame holds 33,436 samples (33,436.7 truncated): 66,873 samples are two whole frames and one sample.
+  - Alongside: [manifest](built-last-frame-one-sample.expected.json), [report](built-last-frame-one-sample.report.json), [decode golden](built-last-frame-one-sample.decode.json).
+- [`built-leading-id3v2.tta`](built-leading-id3v2.tta): TTA; hand-built.
+  - An ID3v2 tag before the header.
+  - Alongside: [manifest](built-leading-id3v2.expected.json), [report](built-leading-id3v2.report.json), [decode golden](built-leading-id3v2.decode.json).
+- [`built-leading-id3v2-trailing-ape.tta`](built-leading-id3v2-trailing-ape.tta): TTA; hand-built.
+  - An ID3v2 tag before the header and an APEv2 tag after the last frame.
+  - Alongside: [manifest](built-leading-id3v2-trailing-ape.expected.json), [report](built-leading-id3v2-trailing-ape.report.json), [decode golden](built-leading-id3v2-trailing-ape.decode.json).
+- [`built-many-small-frames.tta`](built-many-small-frames.tta): TTA; hand-built.
+  - 1,500 frames of 4 bytes each, 8,359 samples apiece: more than the report lists in one block of children.
+  - Alongside: [manifest](built-many-small-frames.expected.json), [report](built-many-small-frames.report.json), [decode golden](built-many-small-frames.decode.json).
+- [`built-minimal-mono-8.tta`](built-minimal-mono-8.tta): TTA; hand-built.
+  - One frame of 8-bit mono at 8,000 Hz: 8,359 samples, a whole frame.
+  - Alongside: [manifest](built-minimal-mono-8.expected.json), [report](built-minimal-mono-8.report.json), [decode golden](built-minimal-mono-8.decode.json).
+- [`built-no-samples.tta`](built-no-samples.tta): TTA; hand-built.
+  - A header that counts no samples, and a seek table of its CRC-32 alone.
+  - Alongside: [manifest](built-no-samples.expected.json), [report](built-no-samples.report.json), [decode golden](built-no-samples.decode.json).
+- [`built-sample-rate-zero.tta`](built-sample-rate-zero.tta): TTA; hand-built.
+  - A sample rate of 0: the length of a frame, and so the size of the seek table, is undefined; the rest is not read.
+  - Alongside: [manifest](built-sample-rate-zero.expected.json), [report](built-sample-rate-zero.report.json), [decode golden](built-sample-rate-zero.decode.json).
+- [`built-seek-entry-too-large.tta`](built-seek-entry-too-large.tta): TTA; hand-built.
+  - The last entry of the seek table is 1,000 bytes too large, with the table's CRC-32 right: the last frame is cut by the end of the data.
+  - Alongside: [manifest](built-seek-entry-too-large.expected.json), [report](built-seek-entry-too-large.report.json), [decode golden](built-seek-entry-too-large.decode.json).
+- [`built-seek-entry-too-small.tta`](built-seek-entry-too-small.tta): TTA; hand-built.
+  - The second entry of the seek table is 3 bytes, less than a frame's CRC-32, with the table's CRC-32 right.
+  - Alongside: [manifest](built-seek-entry-too-small.expected.json), [report](built-seek-entry-too-small.report.json), [decode golden](built-seek-entry-too-small.decode.json).
+- [`built-seek-table-crc-fails.tta`](built-seek-table-crc-fails.tta): TTA; hand-built.
+  - The CRC-32 of the seek table differs by one bit; the entries are intact.
+  - Alongside: [manifest](built-seek-table-crc-fails.expected.json), [report](built-seek-table-crc-fails.report.json), [decode golden](built-seek-table-crc-fails.decode.json).
+- [`built-seek-table-past-end.tta`](built-seek-table-past-end.tta): TTA; hand-built.
+  - Every entry of the seek table is 1,000,000 bytes, with the table's CRC-32 right: the first frame is cut and the others lie past the end.
+  - Alongside: [manifest](built-seek-table-past-end.expected.json), [report](built-seek-table-past-end.report.json), [decode golden](built-seek-table-past-end.decode.json).
+- [`built-seek-table-short-of-data.tta`](built-seek-table-short-of-data.tta): TTA; hand-built.
+  - The last entry of the seek table is 50 bytes too small, with the table's CRC-32 right: the last frame ends early, and 50 bytes follow it.
+  - Alongside: [manifest](built-seek-table-short-of-data.expected.json), [report](built-seek-table-short-of-data.report.json), [decode golden](built-seek-table-short-of-data.decode.json).
+- [`built-seek-tag-between-frames.tta`](built-seek-tag-between-frames.tta): TTA; hand-built.
+  - As seek-tag-inside-stream, with the seek table's CRC-32 damaged, so the stream states no end: the second tag is found and the stream is read up to it, and the bytes after it are not read.
+  - Alongside: [manifest](built-seek-tag-between-frames.expected.json), [report](built-seek-tag-between-frames.report.json), [decode golden](built-seek-tag-between-frames.decode.json).
+- [`built-seek-tag-inside-stream.tta`](built-seek-tag-inside-stream.tta): TTA; hand-built.
+  - An ID3v2.4 tag whose SEEK frame points at a second ID3v2 tag after the second frame. The seek table puts the second tag inside the stream, whose frames after it are then misplaced, so the host does not look for a tag there.
+  - Alongside: [manifest](built-seek-tag-inside-stream.expected.json), [report](built-seek-tag-inside-stream.report.json), [decode golden](built-seek-tag-inside-stream.decode.json).
+- [`built-signature-only.tta`](built-signature-only.tta): TTA; hand-built.
+  - The file is the signature TTA1.
+  - Alongside: [manifest](built-signature-only.expected.json), [report](built-signature-only.report.json), [decode golden](built-signature-only.decode.json).
+- [`built-six-channels-24.tta`](built-six-channels-24.tta): TTA; hand-built.
+  - 24-bit audio in six channels at 48,000 Hz, two frames.
+  - Alongside: [manifest](built-six-channels-24.expected.json), [report](built-six-channels-24.report.json), [decode golden](built-six-channels-24.decode.json).
+- [`built-three-frames.tta`](built-three-frames.tta): TTA; hand-built.
+  - Three frames of 44,100 Hz stereo: 46,080 samples in each of the first two and 7,840 in the last.
+  - Alongside: [manifest](built-three-frames.expected.json), [report](built-three-frames.report.json), [decode golden](built-three-frames.decode.json).
+- [`built-trailing-ape.tta`](built-trailing-ape.tta): TTA; hand-built.
+  - An APEv2 tag after the last frame.
+  - Alongside: [manifest](built-trailing-ape.expected.json), [report](built-trailing-ape.report.json), [decode golden](built-trailing-ape.decode.json).
+- [`built-trailing-ape-and-id3v1.tta`](built-trailing-ape-and-id3v1.tta): TTA; hand-built.
+  - An APEv2 tag and an ID3v1 tag after the last frame.
+  - Alongside: [manifest](built-trailing-ape-and-id3v1.expected.json), [report](built-trailing-ape-and-id3v1.report.json), [decode golden](built-trailing-ape-and-id3v1.decode.json).
+- [`built-trailing-id3v1.tta`](built-trailing-id3v1.tta): TTA; hand-built.
+  - An ID3v1 tag after the last frame.
+  - Alongside: [manifest](built-trailing-id3v1.expected.json), [report](built-trailing-id3v1.report.json), [decode golden](built-trailing-id3v1.decode.json).
+- [`built-trailing-junk.tta`](built-trailing-junk.tta): TTA; hand-built.
+  - Twenty bytes after the last frame that are no tag.
+  - Alongside: [manifest](built-trailing-junk.expected.json), [report](built-trailing-junk.report.json), [decode golden](built-trailing-junk.decode.json).
+- [`built-tta2.tta`](built-tta2.tta): TTA; hand-built.
+  - A stream that begins with the signature TTA2, a header laid out as the format description gives it and the frames of the first version: the second version, which is not read.
+  - Alongside: [manifest](built-tta2.expected.json), [report](built-tta2.report.json), [decode golden](built-tta2.decode.json).
+- [`built-whole-frames.tta`](built-whole-frames.tta): TTA; hand-built.
+  - Two whole frames: the samples are a multiple of the frame length.
+  - Alongside: [manifest](built-whole-frames.expected.json), [report](built-whole-frames.report.json), [decode golden](built-whole-frames.decode.json).
+
+## Written by an encoder (28)
+
+- [`external-11025-stereo.tta`](external-11025-stereo.tta): TTA; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-11025-stereo.expected.json), [report](external-11025-stereo.report.json), [decode golden](external-11025-stereo.decode.json), [measurements](external-11025-stereo.measure.json).
+- [`external-16-3ch.tta`](external-16-3ch.tta): TTA; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-16-3ch.expected.json), [report](external-16-3ch.report.json), [decode golden](external-16-3ch.decode.json), [measurements](external-16-3ch.measure.json).
+- [`external-16-6ch.tta`](external-16-6ch.tta): TTA; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-16-6ch.expected.json), [report](external-16-6ch.report.json), [decode golden](external-16-6ch.decode.json), [measurements](external-16-6ch.measure.json).
+- [`external-16-8ch.tta`](external-16-8ch.tta): TTA; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-16-8ch.expected.json), [report](external-16-8ch.report.json), [decode golden](external-16-8ch.decode.json), [measurements](external-16-8ch.measure.json).
+- [`external-16-loud-noise.tta`](external-16-loud-noise.tta): TTA; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-16-loud-noise.expected.json), [report](external-16-loud-noise.report.json), [decode golden](external-16-loud-noise.decode.json), [measurements](external-16-loud-noise.measure.json).
+- [`external-16-mono.tta`](external-16-mono.tta): TTA; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-16-mono.expected.json), [report](external-16-mono.report.json), [decode golden](external-16-mono.decode.json), [measurements](external-16-mono.measure.json).
+- [`external-16-silent.tta`](external-16-silent.tta): TTA; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-16-silent.expected.json), [report](external-16-silent.report.json), [decode golden](external-16-silent.decode.json), [measurements](external-16-silent.measure.json).
+- [`external-16-stereo.tta`](external-16-stereo.tta): TTA; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-16-stereo.expected.json), [report](external-16-stereo.report.json), [decode golden](external-16-stereo.decode.json), [measurements](external-16-stereo.measure.json).
+- [`external-16-stereo-bitexact.tta`](external-16-stereo-bitexact.tta): TTA; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-16-stereo-bitexact.expected.json), [report](external-16-stereo-bitexact.report.json), [decode golden](external-16-stereo-bitexact.decode.json), [measurements](external-16-stereo-bitexact.measure.json).
+- [`external-16-stereo-one-frame.tta`](external-16-stereo-one-frame.tta): TTA; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-16-stereo-one-frame.expected.json), [report](external-16-stereo-one-frame.report.json), [decode golden](external-16-stereo-one-frame.decode.json), [measurements](external-16-stereo-one-frame.measure.json).
+- [`external-16-stereo-tags.tta`](external-16-stereo-tags.tta): TTA; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-16-stereo-tags.expected.json), [report](external-16-stereo-tags.report.json), [decode golden](external-16-stereo-tags.decode.json), [measurements](external-16-stereo-tags.measure.json).
+- [`external-16-stereo-whole-frames.tta`](external-16-stereo-whole-frames.tta): TTA; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-16-stereo-whole-frames.expected.json), [report](external-16-stereo-whole-frames.report.json), [decode golden](external-16-stereo-whole-frames.decode.json), [measurements](external-16-stereo-whole-frames.measure.json).
+- [`external-192000-mono.tta`](external-192000-mono.tta): TTA; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-192000-mono.expected.json), [report](external-192000-mono.report.json), [decode golden](external-192000-mono.decode.json), [measurements](external-192000-mono.measure.json).
+- [`external-22050-stereo.tta`](external-22050-stereo.tta): TTA; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-22050-stereo.expected.json), [report](external-22050-stereo.report.json), [decode golden](external-22050-stereo.decode.json), [measurements](external-22050-stereo.measure.json).
+- [`external-24-stereo.tta`](external-24-stereo.tta): TTA; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-24-stereo.expected.json), [report](external-24-stereo.report.json), [decode golden](external-24-stereo.decode.json), [measurements](external-24-stereo.measure.json).
+- [`external-24-stereo-loud-noise.tta`](external-24-stereo-loud-noise.tta): TTA; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-24-stereo-loud-noise.expected.json), [report](external-24-stereo-loud-noise.report.json), [decode golden](external-24-stereo-loud-noise.decode.json), [measurements](external-24-stereo-loud-noise.measure.json).
+- [`external-32000-stereo-last-frame-one-sample.tta`](external-32000-stereo-last-frame-one-sample.tta): TTA; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-32000-stereo-last-frame-one-sample.expected.json), [report](external-32000-stereo-last-frame-one-sample.report.json), [decode golden](external-32000-stereo-last-frame-one-sample.decode.json), [measurements](external-32000-stereo-last-frame-one-sample.measure.json).
+- [`external-8-stereo.tta`](external-8-stereo.tta): TTA; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-8-stereo.expected.json), [report](external-8-stereo.report.json), [decode golden](external-8-stereo.decode.json), [measurements](external-8-stereo.measure.json).
+- [`external-8000-mono.tta`](external-8000-mono.tta): TTA; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-8000-mono.expected.json), [report](external-8000-mono.report.json), [decode golden](external-8000-mono.decode.json), [measurements](external-8000-mono.measure.json).
+- [`external-96000-mono.tta`](external-96000-mono.tta): TTA; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - No description yet.
+  - Alongside: [manifest](external-96000-mono.expected.json), [report](external-96000-mono.report.json), [decode golden](external-96000-mono.decode.json), [measurements](external-96000-mono.measure.json).
+- [`external-libtta-16-6ch.tta`](external-libtta-16-6ch.tta): TTA; encoder: libtta-c 2.3 (tta console program built from libtta-c-2.3.tar.gz, SHA-256 68ba6db2d494dcd4aa6832a40952b88a3d50ca1174ab0ef1e091db16992303c7).
+  - No description yet.
+  - Alongside: [manifest](external-libtta-16-6ch.expected.json), [report](external-libtta-16-6ch.report.json), [decode golden](external-libtta-16-6ch.decode.json), [measurements](external-libtta-16-6ch.measure.json).
+- [`external-libtta-16-loud-noise.tta`](external-libtta-16-loud-noise.tta): TTA; encoder: libtta-c 2.3 (tta console program built from libtta-c-2.3.tar.gz, SHA-256 68ba6db2d494dcd4aa6832a40952b88a3d50ca1174ab0ef1e091db16992303c7).
+  - No description yet.
+  - Alongside: [manifest](external-libtta-16-loud-noise.expected.json), [report](external-libtta-16-loud-noise.report.json), [decode golden](external-libtta-16-loud-noise.decode.json), [measurements](external-libtta-16-loud-noise.measure.json).
+- [`external-libtta-16-mono-24000-last-frame-one-sample.tta`](external-libtta-16-mono-24000-last-frame-one-sample.tta): TTA; encoder: libtta-c 2.3 (tta console program built from libtta-c-2.3.tar.gz, SHA-256 68ba6db2d494dcd4aa6832a40952b88a3d50ca1174ab0ef1e091db16992303c7).
+  - No description yet.
+  - Alongside: [manifest](external-libtta-16-mono-24000-last-frame-one-sample.expected.json), [report](external-libtta-16-mono-24000-last-frame-one-sample.report.json), [decode golden](external-libtta-16-mono-24000-last-frame-one-sample.decode.json), [measurements](external-libtta-16-mono-24000-last-frame-one-sample.measure.json).
+- [`external-libtta-16-mono-44100-whole-frames.tta`](external-libtta-16-mono-44100-whole-frames.tta): TTA; encoder: libtta-c 2.3 (tta console program built from libtta-c-2.3.tar.gz, SHA-256 68ba6db2d494dcd4aa6832a40952b88a3d50ca1174ab0ef1e091db16992303c7).
+  - No description yet.
+  - Alongside: [manifest](external-libtta-16-mono-44100-whole-frames.expected.json), [report](external-libtta-16-mono-44100-whole-frames.report.json), [decode golden](external-libtta-16-mono-44100-whole-frames.decode.json), [measurements](external-libtta-16-mono-44100-whole-frames.measure.json).
+- [`external-libtta-16-stereo-32000-last-frame-one-sample.tta`](external-libtta-16-stereo-32000-last-frame-one-sample.tta): TTA; encoder: libtta-c 2.3 (tta console program built from libtta-c-2.3.tar.gz, SHA-256 68ba6db2d494dcd4aa6832a40952b88a3d50ca1174ab0ef1e091db16992303c7).
+  - No description yet.
+  - Alongside: [manifest](external-libtta-16-stereo-32000-last-frame-one-sample.expected.json), [report](external-libtta-16-stereo-32000-last-frame-one-sample.report.json), [decode golden](external-libtta-16-stereo-32000-last-frame-one-sample.decode.json), [measurements](external-libtta-16-stereo-32000-last-frame-one-sample.measure.json).
+- [`external-libtta-16-stereo-password.tta`](external-libtta-16-stereo-password.tta): TTA; encoder: libtta-c 2.3 (tta console program built from libtta-c-2.3.tar.gz, SHA-256 68ba6db2d494dcd4aa6832a40952b88a3d50ca1174ab0ef1e091db16992303c7).
+  - No description yet.
+  - Alongside: [manifest](external-libtta-16-stereo-password.expected.json), [report](external-libtta-16-stereo-password.report.json), [decode golden](external-libtta-16-stereo-password.decode.json), [measurements](external-libtta-16-stereo-password.measure.json).
+- [`external-libtta-24-stereo.tta`](external-libtta-24-stereo.tta): TTA; encoder: libtta-c 2.3 (tta console program built from libtta-c-2.3.tar.gz, SHA-256 68ba6db2d494dcd4aa6832a40952b88a3d50ca1174ab0ef1e091db16992303c7).
+  - No description yet.
+  - Alongside: [manifest](external-libtta-24-stereo.expected.json), [report](external-libtta-24-stereo.report.json), [decode golden](external-libtta-24-stereo.decode.json), [measurements](external-libtta-24-stereo.measure.json).
+- [`external-libtta-24-stereo-lossywav.tta`](external-libtta-24-stereo-lossywav.tta): TTA; encoder: libtta-c 2.3 (tta console program built from libtta-c-2.3.tar.gz, SHA-256 68ba6db2d494dcd4aa6832a40952b88a3d50ca1174ab0ef1e091db16992303c7).
+  - No description yet.
+  - Alongside: [manifest](external-libtta-24-stereo-lossywav.expected.json), [report](external-libtta-24-stereo-lossywav.report.json), [decode golden](external-libtta-24-stereo-lossywav.decode.json), [measurements](external-libtta-24-stereo-lossywav.measure.json).
+
+## Other files
+
+JSON files that belong to no fixture of this folder:
+
+- [`golden-changes.json`](golden-changes.json)
+- [`official-decoders.json`](official-decoders.json)

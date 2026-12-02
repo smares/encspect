@@ -756,6 +756,7 @@ The folder is flat, since the scripts import each other by module name. The pref
 - `fetch_*.py`, `*_specs.py` and `*_sources.py`: download pinned samples, specifications and reference sources; `*_tool.py` downloads or builds an encoder or checker, and `downloads.py` is the pinned-download helper they share.
 - `import_*.py`: copies the files an encoding job on another platform produced into `tests/fixtures`.
 - `compare_*.py`, `official_*.py` and `derive_variants.py`: the cross-checks by the formats' official decoders.
+- `make_fixture_readmes.py` writes the README of every fixture folder (below); `fixtures_without_description.json` is the list its check holds.
 - Files without a prefix are shared helpers, C sources of the checking tools, or `macos/` and `windows/` for the scripts that run on those platforms.
 
 - **MPEG-specific checks of the coding series:**
@@ -786,6 +787,15 @@ The folder is flat, since the scripts import each other by module name. The pref
   - `vorbis-end-trimming-large` is compared with oggdec's samples, which libvorbis cuts at the last packet's; `speex-ignored-bits` with speexdec's samples and bitrates, which show it never reads the bits after the header's frames.
   - Every stream's manifest entry holds its playback group (the chain link), which `OggFixtureTests` compares.
   - `MemoryTests` bounds a multistream Opus file whose framing breaks, half a million empty Vorbis comments and 100,000 logical streams; `ComplexityTests` times junk dense in capture patterns, candidates that each follow the next, and 300,000 logical streams.
+
+### Fixture READMEs
+
+- `python3 scripts/fixtures/make_fixture_readmes.py` writes the index README of `tests/fixtures` (the folders, with their fixture counts) and a README in every folder that holds fixtures. Commit the result with the fixture.
+- Each entry lists the media file, its format (from the extension), where it comes from, the manifest's `description` and links to its manifest, goldens and provenance record.
+- Where it comes from is read, never guessed: the manifest's `encoder` (a tool, a command or a `built` note), its top-level `tool`, its `derived` record (the source file, the tool and the note) and the fixture's provenance record, else the name prefix (`built-`, `derived-`, `external-`, `apple-`), else "origin not recorded". The scripts of a folder are those of the table above, or the ones whose docstring names the folder.
+- A fixture is the media files that share a name in a folder. Files with no manifest are listed by name; only `fuzz`, `ogg/fuzz` and the `damaged-units` folders may hold them, and the 51 elsewhere that had none on 2026-12-01 are on `scripts/fixtures/fixtures_without_manifest.json`, which only shrinks like the other list.
+- A new fixture needs a `description` in its manifest. `--check` (the `documentation and pipeline scripts` job) fails on a README that differs from what the script writes, and on a fixture with no description that is not on `scripts/fixtures/fixtures_without_description.json`. In CI it runs with `--base HEAD^1 --from-git`: a list entry the base commit lacks fails, so the lists can only shrink, and the file names come from git, so the job checks out only the manifests, provenance records and READMEs. That list holds the fixtures that had none on 2026-12-01 and only shrinks: delete an entry when its fixture gets a description (the script drops it when it writes).
+- Tests and tools that list `tests/fixtures` skip the READMEs.
 
 ### MediaInfo
 

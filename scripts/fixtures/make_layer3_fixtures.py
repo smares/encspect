@@ -1491,7 +1491,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for path in OUT.glob("*"):
         # The files of make_layer3_derived_fixtures.py (derived-*) stay.
-        if not path.name.endswith((".report.json", ".decode.json", ".measure.json")) and path.name != "golden-changes.json" and not path.name.startswith("derived-"):
+        if not path.name.endswith((".report.json", ".decode.json", ".measure.json")) and path.name not in ("golden-changes.json", "README.md") and not path.name.startswith("derived-"):
             path.unlink()
     names = set()
     for build in FIXTURES:

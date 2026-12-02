@@ -52,7 +52,7 @@ internal static class CorruptFiles
         foreach (string family in new[] { "dts", "ac3", "matroska", "musepack", "flac", "monkeys-audio", "optimfrog", "tak", "tta", "alac", "truehd", "wavpack", "wav", "aiff", "asf" })
         {
             foreach (string path in Directory.EnumerateFiles(Path.Combine(Fixtures.FixtureDirectory, family), "*", SearchOption.TopDirectoryOnly).Order(StringComparer.Ordinal)
-                .Where(p => !p.EndsWith(".json", StringComparison.Ordinal)))
+                .Where(p => !p.EndsWith(".json", StringComparison.Ordinal) && Path.GetFileName(p) != "README.md"))
             {
                 yield return $"{family}/{Path.GetFileName(path)}";
             }
@@ -64,7 +64,7 @@ internal static class CorruptFiles
             string relative = Path.GetRelativePath(Fixtures.FixtureDirectory, directory).Replace('\\', '/');
             if (Path.GetFileName(directory) is "sample-kit" or "damaged-units" || relative == "aac/apple")
             {
-                foreach (string path in Directory.EnumerateFiles(directory, "*", SearchOption.TopDirectoryOnly).Order(StringComparer.Ordinal).Where(p => !p.EndsWith(".json", StringComparison.Ordinal)))
+                foreach (string path in Directory.EnumerateFiles(directory, "*", SearchOption.TopDirectoryOnly).Order(StringComparer.Ordinal).Where(p => !p.EndsWith(".json", StringComparison.Ordinal) && Path.GetFileName(p) != "README.md"))
                 {
                     yield return $"{relative}/{Path.GetFileName(path)}";
                 }

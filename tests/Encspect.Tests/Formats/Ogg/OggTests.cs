@@ -374,7 +374,7 @@ public class OggTests
     public static TheoryData<string> FuzzFindings()
     {
         var data = new TheoryData<string>();
-        foreach (string path in Directory.EnumerateFiles(Path.Combine(Fixtures.FixtureDirectory, "ogg", "fuzz")).Order(StringComparer.Ordinal))
+        foreach (string path in Directory.EnumerateFiles(Path.Combine(Fixtures.FixtureDirectory, "ogg", "fuzz"), "*.bin").Order(StringComparer.Ordinal))
         {
             data.Add(Path.GetFileName(path));
         }
