@@ -62,7 +62,7 @@ class Tree:
 
 
 class SortedTree:
-    """The same code for lengths that never decrease, as a table of (length, code) pairs: the leftmost free node of each length is the one after the previous codeword, shifted
+    """The same code for lengths that never decrease, as a table keyed by the code with a one bit above its length (an integer key, a fifth of a tuple's memory): the leftmost free node of each length is the one after the previous codeword, shifted
     left by the growth in length. Books of millions of entries use it; the node walk above is quadratic in the entries."""
 
     def __init__(self, lengths):
@@ -77,9 +77,9 @@ class SortedTree:
             previous = length
             if code >> length:
                 raise ValueError("overpopulated")
-            self.table[(length, code)] = entry
+            self.table[code | 1 << length] = entry
             code += 1
-        self.root = [None, None, self.table.get((1, 0)) if self.single else None]
+        self.root = [None, None, self.table.get(2) if self.single else None]
 
     def decode(self, reader):
         if self.single:
@@ -97,7 +97,7 @@ class SortedTree:
                 return None
             code = code << 1 | bit
             length += 1
-            entry = self.table.get((length, code))
+            entry = self.table.get(code | 1 << length)
             if entry is not None:
                 return entry
             if length >= self.longest:
