@@ -29,8 +29,8 @@ public sealed record DecodeSetup
     // How the samples of a PCM data chunk are laid out (WAV, Wave64, AIFF), for the decoder "pcm"; null for every other coding.
     public PcmCoding? Pcm { get; init; }
 
-    // True where the stream decodes to DSD, for which the decoder declares no PCM output; the measurements then say so, also when the
-    // decoding stopped before the first block.
+    // True where the stream decodes to DSD, whose unit is the byte of eight 1-bit samples of one channel (SampleFormat.Dsd, BitsPerSample 8); the measurements convert it
+    // to PCM (docs/design/dsd-to-pcm.md).
     public bool IsDsd { get; init; }
 
     // True where the stream's decoded audio is a lossy coding's output (a WavPack hybrid file without its correction

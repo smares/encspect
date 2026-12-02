@@ -141,6 +141,11 @@ jobs:
       - name: Check the fixture READMEs and the descriptions of new fixtures
         run: python3 scripts/fixtures/make_fixture_readmes.py --check --from-git --base HEAD^1
 
+      - name: Check the tables of the DSD to PCM filters
+        run: |
+          sudo apt-get install -y python3-numpy
+          python3 scripts/dsd_filters.py --check
+
       - name: Test the change filter and the verdict
         run: |
           python3 scripts/ci/test_check_docs.py
@@ -1263,7 +1268,7 @@ jobs:
       - name: Install wavpack, ffmpeg and mediainfo
         run: |
           sudo apt-get update
-          sudo apt-get install -y wavpack ffmpeg mediainfo build-essential
+          sudo apt-get install -y wavpack ffmpeg mediainfo build-essential python3-numpy
 
       - name: Cross-check the WavPack fixtures
         run: python3 scripts/fixtures/crosscheck_wavpack_fixtures.py
@@ -1271,6 +1276,10 @@ jobs:
       # libwavpack 5.6.0 built with its legacy decoder from the pinned source; wvunpack 5.9.0 must refuse these files, FFmpeg and MediaInfo must not name them WavPack.
       - name: Cross-check the WavPack fixtures of versions 1 to 3
         run: python3 scripts/fixtures/crosscheck_wavpack_legacy_fixtures.py
+
+      # wvunpack --raw-pcm and FFmpeg convert the two DSD fixtures of the modulator; the analyzer's conversion is held to the same figures (docs/design/dsd-to-pcm.md).
+      - name: Cross-check the DSD to PCM conversion
+        run: python3 scripts/fixtures/crosscheck_wavpack_dsd_pcm.py
 
       # What a job downloaded is kept whether it passes or not. A passing job saves the week's key (unless that key was restored
       # exactly); a failing or canceled one, which would otherwise lose its downloads, saves under a key of its own with the run ID

@@ -470,9 +470,9 @@ internal sealed class DecodeSession : IDecodeSession
         {
             record = new StreamMeasurements { Status = MeasurementStatus.NotPossible, Reason = _notPossible?.TrimEnd('.') };
         }
-        else if (!_isFailed && ((_setup.IsDsd && _status is DecodeStatus.Decoded or DecodeStatus.Stopped) || (_status == DecodeStatus.Decoded && _decodedSamples > 0)))
+        else if (!_isFailed && _status == DecodeStatus.Decoded && _decodedSamples > 0)
         {
-            record = new StreamMeasurements { Status = MeasurementStatus.NotPossible, Reason = "the stream decodes to DSD, which is not measured" };
+            record = new StreamMeasurements { Status = MeasurementStatus.NotPossible, Reason = "the decoder wrote no audio to measure" };
         }
         else if (_status == DecodeStatus.Decoded && _setup.Samples is 0 && _framesDecoded == 0 && _framesNotDecoded == 0 && !_isEnded && !_isFailed && !run.IsStopRequested && !run.IsOutOfBudget && !run.HasSinkFailure)
         {

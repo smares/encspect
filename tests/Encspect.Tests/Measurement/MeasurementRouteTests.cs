@@ -93,7 +93,7 @@ public class MeasurementRouteTests
         Report report = Analyze(new DecodeRouteTests.FrameParser(), [new EmittingDecoder(null, Silence)]);
 
         StreamMeasurements m = Assert.Single(report.Streams).Measurements!;
-        Assert.Equal((MeasurementStatus.NotPossible, "the stream decodes to DSD, which is not measured"), (m.Status, m.Reason));
+        Assert.Equal((MeasurementStatus.NotPossible, "the decoder wrote no audio to measure"), (m.Status, m.Reason));
         Assert.Empty(report.Findings);
     }
 

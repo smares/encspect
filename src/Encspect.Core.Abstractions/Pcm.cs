@@ -14,6 +14,10 @@ public enum SampleFormat
 
     // IEEE 754 double precision (WAV and AIFF-C floats of 64 bits).
     Float64,
+
+    // DSD: one element of Integers is a byte of eight 1-bit samples of one channel, 0 to 255, the first sample in time in the most significant bit. Every count of a block
+    // (Length, Position, Stride) and the format's SampleRate are in these bytes (SampleRate is the bit rate over 8, BitsPerSample 8); docs/design/dsd-to-pcm.md.
+    Dsd,
 }
 
 public sealed record PcmFormat(int SampleRate, int Channels, int BitsPerSample, SampleFormat Format)
@@ -42,6 +46,15 @@ public readonly ref struct PcmBlock
         : this(position, length, channels, stride, SampleFormat.Float64, doubles.Length)
     {
         Doubles = doubles;
+    }
+
+    // A block of DSD bytes (SampleFormat.Dsd): one element of bytes per byte of eight samples.
+    public static PcmBlock FromDsd(long position, int length, int channels, int stride, ReadOnlySpan<int> bytes) => new(position, length, channels, stride, bytes, SampleFormat.Dsd);
+
+    private PcmBlock(long position, int length, int channels, int stride, ReadOnlySpan<int> integers, SampleFormat format)
+        : this(position, length, channels, stride, format, integers.Length)
+    {
+        Integers = integers;
     }
 
     private PcmBlock(long position, int length, int channels, int stride, SampleFormat format, int spanLength)
@@ -130,6 +143,7 @@ public static class CanonicalPcm
         switch (block.Format)
         {
             case SampleFormat.Integer:
+            case SampleFormat.Dsd:
                 ReadOnlySpan<int> integers = block.Integers;
                 if (width is 2 or 3 or 4 && length > 0 && channels > 0 && ((long)(channels - 1) * stride) + length <= integers.Length)
                 {

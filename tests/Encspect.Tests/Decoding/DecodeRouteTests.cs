@@ -1134,7 +1134,7 @@ public class DecodeRouteTests
     }
 
     [Fact]
-    public void ADsdStreamStoppedBeforeItsFirstBlockIsNotMeasuredBecauseOfDsd()
+    public void ADsdStreamStoppedBeforeItsFirstBlockIsStoppedLikeAnyOther()
     {
         using var stop = new CancellationTokenSource();
         stop.Cancel();
@@ -1143,8 +1143,7 @@ public class DecodeRouteTests
         Report report = Analyze(new FrameParser { IsDsd = true, BitsPerSample = 8 }, [new ScriptedDecoder()], options);
 
         StreamMeasurements measurements = Assert.Single(report.Streams).Measurements!;
-        Assert.Equal(MeasurementStatus.NotPossible, measurements.Status);
-        Assert.Contains("DSD", measurements.Reason);
+        Assert.Equal(MeasurementStatus.Stopped, measurements.Status);
     }
 
     [Fact]

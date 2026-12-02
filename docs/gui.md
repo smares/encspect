@@ -293,6 +293,10 @@ The form "Frame Map" draws every unit of a series (a frame, packet or block; the
   - **Against a small map:** the bytes of a map of 30,000 units (20,000 for the split squares) are subtracted; the difference was under 120 KB, and a per-unit array would add at least 2 MB, so the test fails above 512 KB. This cancels anything allocated for each square drawn, since both maps draw the same squares.
   - **Per frame, absolute:** one frame (an invalidation, a render and a capture) allocated 94 to 95 KB for the numeric map and 145 to 149 KB for the split squares in four runs, whatever the number of units; the test fails above 128 KB and 192 KB (about a third of margin). A `double[4]` for each square drawn, planted as a check, brought them to 290 KB and 345 KB, which the relative bound missed and this one catches.
 
+## Not shown yet
+
+- **DSD conversion and Ultrasonic Band Power:** the audio panels show neither the conversion record of a converted DSD stream (the line "converted from DSD64 to 176.4 kHz, passband to 80 kHz" is in the text of the `Measured` line, which the GUI shows as it does for any stream) as a figure of its own, nor the Ultrasonic Band Power line, which the text report and the JSON have ([dsd-to-pcm.md](design/dsd-to-pcm.md#as-built)). Queued in the plan with the DSD to PCM item.
+
 ## About
 
 "About Encspect" shows what build this is.

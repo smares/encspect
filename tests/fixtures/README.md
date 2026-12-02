@@ -50,6 +50,6 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. Every fol
 - [`truehd`](truehd/README.md): 70 fixtures, 39 without a description. Dolby TrueHD and MLP.
 - [`tta`](tta/README.md): 71 fixtures, 28 without a description. TTA.
 - [`wav`](wav/README.md): 259 fixtures, 259 without a description. WAV, Wave64 and AIFF.
-- [`wavpack`](wavpack/README.md): 199 fixtures, 101 without a description. WavPack.
-- [`wavpack/damaged-units`](wavpack/damaged-units/README.md): 1 fixture. Files whose stored checksum of one unit was changed, so that unit fails its check while its data stays intact (docs/design/damaged-units.md).
+- [`wavpack`](wavpack/README.md): 201 fixtures, 101 without a description. WavPack.
+- [`wavpack/damaged-units`](wavpack/damaged-units/README.md): 2 fixtures. Files whose stored checksum of one unit was changed, so that unit fails its check while its data stays intact (docs/design/damaged-units.md).
 - [`wavpack/legacy`](wavpack/legacy/README.md): 159 fixtures, 155 without a description. WavPack 1 to 3 (and 4.31).
