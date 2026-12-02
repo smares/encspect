@@ -367,6 +367,12 @@
                   "value": "Scalefactor scaling and short blocks but no scfsi in any frame, as Fraunhofer's encoders write them",
                   "offset": 2337,
                   "length": 188350
+                },
+                {
+                  "name": "Evidence",
+                  "value": "Encspect's test file of Uzura3 0.4b (MPEG-1 at 48 kHz, with mixed blocks) matches these habits too",
+                  "offset": 2337,
+                  "length": 188350
                 }
               ]
             },
@@ -236298,7 +236304,7 @@
       {
         "severity": "Warning",
         "code": "mpeg-audio.main-data-begin-exceeds-buffer",
-        "message": "6 frames reach back further for main data than the decoder buffer of ISO/IEC 11172-3 allows, which holds one frame at the highest bitrate: the first at 0x2814 has a main_data_begin of 511 bytes where at most 418 are allowed. Encoders such as LAME exceed it, and decoders accept it.",
+        "message": "6 frames reach back further for main data than the analyzer reads the decoder buffer of ISO/IEC 11172-3 as allowing (one frame at the highest bitrate at the stream's sampling frequency: the text sets 7,680 bits and says only that the buffer \"should be constrained\" below 48 kHz): the first at 0x2814 has a main_data_begin of 511 bytes where at most 418 are allowed. Encoders such as LAME exceed it, and decoders accept it.",
         "offset": 10264,
         "length": 2,
         "path": [

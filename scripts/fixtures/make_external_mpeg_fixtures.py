@@ -703,7 +703,7 @@ FIXTURES = [
     ("external-uzura-short-and-mixed-clicks", ".mp3", 44100, 2, ["uzura3", "-sm"],
      dict(version="1", layer=3, sample_rate=44100, channel_mode="Joint stereo", bitrate=128, info_frame=False, channel_mode_changes=True, guessenc_skips_frames=True, program=UZURA_PROGRAM, signal="clicks")),
     ("external-uzura-mixed-48k", ".mp3", 48000, 2, ["uzura3", "-m"],
-     dict(version="1", layer=3, sample_rate=48000, channel_mode="Joint stereo", bitrate=128, info_frame=False, guessenc_skips_frames=True, program=UZURA_PROGRAM, signal="music")),
+     dict(version="1", layer=3, sample_rate=48000, channel_mode="Joint stereo", bitrate=128, info_frame=False, program=UZURA_PROGRAM, signal="music")),
     ("external-m3e-cbr", ".mp3", 44100, 2, ["m3ec", "-b", "128"],
      dict(version="1", layer=3, sample_rate=44100, channel_mode="Joint stereo", bitrate=128, info_frame=False, signal="clicks")),
     ("external-m3e-vbr", ".mp3", 44100, 2, ["m3ec", "-v", "1"],

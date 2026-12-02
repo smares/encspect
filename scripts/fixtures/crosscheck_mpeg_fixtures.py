@@ -1153,9 +1153,12 @@ M3E_NAMED = ("Lame (old) or m3e", "EncSpot's guess for M3E's frames is old LAME 
 M3E_VBR_NAMED = ("Lame (old) or m3e", "EncSpot's guess for M3E's frames is old LAME or M3E; the analyzer names M3E from the version text its VBR modes write after the Xing header")
 ACM_NAMED = ("FhG (ACM or producer pro)", "EncSpot names the Fraunhofer ACM codec's frames, which the analyzer's Fraunhofer rule leaves unnamed for MPEG-2, where "
              "scfsi, the habit its rule excludes, does not exist")
+UZURA_GUESS = ("EncSpot guesses from the habits of the frames of Uzura3 0.4b; none of the analyzer's habit rules matches this file (it uses no scalefactor scaling), so it names none")
 ENCSPOT_ENCODER_DIFFERENCES = {
     "derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length": ("FhG (fastenc, low quality mode)", "EncSpot guesses from the habits of the frames; the analyzer names an encoder here only from "
                                                                      "the mp3PRO signature, which is no longer in the ancillary data of every frame (frame 300's is cut to one byte), so it names none"),
+    "external-uzura-mixed-clicks": ("FhG (fastenc or mp3enc)", UZURA_GUESS),
+    "external-uzura-short-and-mixed-clicks": ("QDesign", UZURA_GUESS),
     "external-lame320w-cbr": ("Gogo (before 3.0)", PRE_380_CBR),
     "external-lame334w-cbr": ("Gogo (before 3.0)", PRE_380_CBR),
     "external-lame357w-cbr": ("Gogo (before 3.0)", PRE_380_CBR),
