@@ -59,9 +59,40 @@ internal sealed class BlockLog
             case 39:
                 return config.EpConfig != 0 ? $"ER AAC with epConfig {config.EpConfig} (the error protection tool) is not decoded"
                     : StreamSetup.CanRead(config) ? null : "The channel configuration of the ER AAC stream names no elements of er_raw_data_block_eld (ISO/IEC 14496-3 Table 4.75)";
+            case 42:
+                return UsacRefusal(config);
             default:
                 return "Only AAC Main, LC and LTP with frames of 1,024 samples are decoded";
         }
+    }
+
+    // What xHE-AAC the decoder takes: the frequency domain core (docs/design/usac.md, pull request 2); eSBR, MPEG Surround 2-1-2, time-warped MDCT and the linear prediction domain core wait.
+    private static string? UsacRefusal(AacConfig config)
+    {
+        if (!UsacSetup.CanRead(config))
+        {
+            return "The configuration of the xHE-AAC stream gives no core frame length, sample rate or element list that its access units can be decoded with";
+        }
+
+        if (config.UsacSbrRatio is > 0)
+        {
+            return "xHE-AAC with eSBR is not decoded yet";
+        }
+
+        foreach (UsacElementLayout element in config.UsacLayout!.Elements)
+        {
+            if (element is { Kind: "CPE", StereoConfigIndex: > 0 })
+            {
+                return "xHE-AAC with MPEG Surround 2-1-2 is not decoded yet";
+            }
+
+            if (element.TimeWarpedMdct)
+            {
+                return "xHE-AAC with time-warped MDCT is not decoded (libxaac refuses it and no conformance stream codes it)";
+            }
+        }
+
+        return null;
     }
 
     // SBR that works at the core's rate (the extension rate equals the core's, so SBR fills the band up to half of it): not decoded.
@@ -71,6 +102,13 @@ internal sealed class BlockLog
     public static DecodeFeed CreateFeed(AnalysisContext context, Node stream, AacConfig config, IReadOnlyList<Speaker>? layout = null, string? refusal = null)
     {
         string? reason = refusal ?? Refusal(config);
+        UsacSetup? usac = config.IsUsac && UsacSetup.CanRead(config) ? new UsacSetup(config, config.UsacLayout!) : null;
+        if (usac is not null)
+        {
+            return new(context, stream, new DecodeConfig(config.ObjectType, usac.CoreSampleRate, usac.RateIndex, usac.OutputFrameLength, false, false, layout ?? config.OutputLayout, reason, true, false, true, usac),
+                reason is null, usac.ChannelStreams);
+        }
+
         return new(context, stream, new DecodeConfig(config.ObjectType, config.CoreSampleRate, StreamSetup.SampleRateIndex(config.CoreSampleRate), config.CoreFrameLength,
             config.Sbr == true, config.Ps == true, layout ?? config.OutputLayout, reason, config.Ps == false, IsDownsampled(config), config.Sbr == false), reason is null, config.Channels ?? 1);
     }

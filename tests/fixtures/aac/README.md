@@ -42,10 +42,10 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](apple-lc-m4a-cbr-st44.expected.json), [report](apple-lc-m4a-cbr-st44.report.json), [decode golden](apple-lc-m4a-cbr-st44.decode.json), [provenance](apple-lc-m4a-cbr-st44.provenance.json).
 - [`exhale.m4a`](exhale.m4a): MP4; encoder: `{exhale} 3 {in} {out}`.
   - {exhale} 3 {in} {out} on 1.5 s of a 440/660 Hz tone.
-  - Alongside: [manifest](exhale.expected.json), [report](exhale.report.json).
+  - Alongside: [manifest](exhale.expected.json), [report](exhale.report.json), [decode golden](exhale.decode.json).
 - [`exhale-sbr.m4a`](exhale-sbr.m4a): MP4; encoder: `{exhale} b {in} {out}`.
   - {exhale} b {in} {out} on 1.5 s of a 440/660 Hz tone.
-  - Alongside: [manifest](exhale-sbr.expected.json), [report](exhale-sbr.report.json).
+  - Alongside: [manifest](exhale-sbr.expected.json), [report](exhale-sbr.report.json), [decode golden](exhale-sbr.decode.json).
 - [`faac.m4a`](faac.m4a): MP4; encoder: `faac -o {out} {in}`.
   - faac -o {out} {in} on 1.5 s of a 440/660 Hz tone.
   - Alongside: [manifest](faac.expected.json), [report](faac.report.json), [decode golden](faac.decode.json).
@@ -189,34 +189,34 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](mp4box-mux.expected.json), [report](mp4box-mux.report.json), [decode golden](mp4box-mux.decode.json).
 - [`xaac-esbr-2-1.m4a`](xaac-esbr-2-1.m4a): MP4; encoder: `xaacenc -aot:42 -usac:1 -ccfl_idx:3 -br:48000 -nf:1 -pvc_enc:1 -harmonic_sbr:1 -inter_tes_enc:1`.
   - xaacenc -aot:42 -usac:1 -ccfl_idx:3 -br:48000 -nf:1 -pvc_enc:1 -harmonic_sbr:1 -inter_tes_enc:1 on 1.5 s of a 440/660 Hz tone.
-  - Alongside: [manifest](xaac-esbr-2-1.expected.json), [report](xaac-esbr-2-1.report.json).
+  - Alongside: [manifest](xaac-esbr-2-1.expected.json), [report](xaac-esbr-2-1.report.json), [decode golden](xaac-esbr-2-1.decode.json).
 - [`xaac-esbr-4-1.m4a`](xaac-esbr-4-1.m4a): MP4; encoder: `xaacenc -aot:42 -usac:1 -ccfl_idx:4 -br:32000 -nf:1 -harmonic_sbr:1`.
   - xaacenc -aot:42 -usac:1 -ccfl_idx:4 -br:32000 -nf:1 -harmonic_sbr:1 on 1.5 s of a 440/660 Hz tone.
-  - Alongside: [manifest](xaac-esbr-4-1.expected.json), [report](xaac-esbr-4-1.report.json).
+  - Alongside: [manifest](xaac-esbr-4-1.expected.json), [report](xaac-esbr-4-1.report.json), [decode golden](xaac-esbr-4-1.decode.json).
 - [`xaac-esbr-8-3.m4a`](xaac-esbr-8-3.m4a): MP4; encoder: `xaacenc -aot:42 -usac:1 -ccfl_idx:2 -br:48000 -nf:1 -harmonic_sbr:1`.
   - xaacenc -aot:42 -usac:1 -ccfl_idx:2 -br:48000 -nf:1 -harmonic_sbr:1 on 1.5 s of a 440/660 Hz tone.
-  - Alongside: [manifest](xaac-esbr-8-3.expected.json), [report](xaac-esbr-8-3.report.json).
+  - Alongside: [manifest](xaac-esbr-8-3.expected.json), [report](xaac-esbr-8-3.report.json), [decode golden](xaac-esbr-8-3.decode.json).
 - [`xaac-fd-1024.m4a`](xaac-fd-1024.m4a): MP4; encoder: `xaacenc -aot:42 -usac:1 -ccfl_idx:1 -esbr:0 -br:64000 -nf:1 -tns:1 -cmpx_pred:1`.
   - xaacenc -aot:42 -usac:1 -ccfl_idx:1 -esbr:0 -br:64000 -nf:1 -tns:1 -cmpx_pred:1 on 1.5 s of a 440/660 Hz tone.
-  - Alongside: [manifest](xaac-fd-1024.expected.json), [report](xaac-fd-1024.report.json).
+  - Alongside: [manifest](xaac-fd-1024.expected.json), [report](xaac-fd-1024.report.json), [decode golden](xaac-fd-1024.decode.json).
 - [`xaac-fd-768.m4a`](xaac-fd-768.m4a): MP4; encoder: `xaacenc -aot:42 -usac:1 -ccfl_idx:0 -esbr:0 -br:64000 -nf:1 -tns:1`.
   - xaacenc -aot:42 -usac:1 -ccfl_idx:0 -esbr:0 -br:64000 -nf:1 -tns:1 on 1.5 s of a 440/660 Hz tone.
-  - Alongside: [manifest](xaac-fd-768.expected.json), [report](xaac-fd-768.report.json).
+  - Alongside: [manifest](xaac-fd-768.expected.json), [report](xaac-fd-768.report.json), [decode golden](xaac-fd-768.decode.json).
 - [`xaac-fd-mono.m4a`](xaac-fd-mono.m4a): MP4; encoder: `xaacenc -aot:42 -usac:1 -ccfl_idx:1 -esbr:0 -br:32000 -nf:1 -tns:1`.
   - xaacenc -aot:42 -usac:1 -ccfl_idx:1 -esbr:0 -br:32000 -nf:1 -tns:1 on 1.5 s of a 440/660 Hz tone.
-  - Alongside: [manifest](xaac-fd-mono.expected.json), [report](xaac-fd-mono.report.json).
+  - Alongside: [manifest](xaac-fd-mono.expected.json), [report](xaac-fd-mono.report.json), [decode golden](xaac-fd-mono.decode.json).
 - [`xaac-lpd.m4a`](xaac-lpd.m4a): MP4; encoder: `xaacenc -aot:42 -usac:2 -ccfl_idx:1 -br:24000`.
   - xaacenc -aot:42 -usac:2 -ccfl_idx:1 -br:24000 on 1.5 s of a 440/660 Hz tone.
-  - Alongside: [manifest](xaac-lpd.expected.json), [report](xaac-lpd.report.json).
+  - Alongside: [manifest](xaac-lpd.expected.json), [report](xaac-lpd.report.json), [decode golden](xaac-lpd.decode.json).
 - [`xaac-mps212.m4a`](xaac-mps212.m4a): MP4; encoder: `xaacenc -aot:42 -usac:1 -mps:1 -ccfl_idx:3 -br:24000 -harmonic_sbr:1`.
   - xaacenc -aot:42 -usac:1 -mps:1 -ccfl_idx:3 -br:24000 -harmonic_sbr:1 on 1.5 s of a 440/660 Hz tone.
-  - Alongside: [manifest](xaac-mps212.expected.json), [report](xaac-mps212.report.json).
+  - Alongside: [manifest](xaac-mps212.expected.json), [report](xaac-mps212.report.json), [decode golden](xaac-mps212.decode.json).
 - [`xaac-random-access.m4a`](xaac-random-access.m4a): MP4; encoder: `xaacenc -aot:42 -usac:1 -ccfl_idx:3 -br:48000 -rap:500`.
   - xaacenc -aot:42 -usac:1 -ccfl_idx:3 -br:48000 -rap:500 on 1.5 s of a 440/660 Hz tone.
-  - Alongside: [manifest](xaac-random-access.expected.json), [report](xaac-random-access.report.json).
+  - Alongside: [manifest](xaac-random-access.expected.json), [report](xaac-random-access.report.json), [decode golden](xaac-random-access.decode.json).
 - [`xaac-switched.m4a`](xaac-switched.m4a): MP4; encoder: `xaacenc -aot:42 -usac:0 -ccfl_idx:3 -br:32000`.
   - xaacenc -aot:42 -usac:0 -ccfl_idx:3 -br:32000 on 1.5 s of a 440/660 Hz tone.
-  - Alongside: [manifest](xaac-switched.expected.json), [report](xaac-switched.report.json).
+  - Alongside: [manifest](xaac-switched.expected.json), [report](xaac-switched.report.json), [decode golden](xaac-switched.decode.json).
 
 ## Other files
 
