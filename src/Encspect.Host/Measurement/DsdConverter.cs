@@ -345,6 +345,12 @@ internal sealed class DsdConverter
     private long _nextOutput;
     private WithholdReason _leftReason = WithholdReason.FilterEdge;
 
+    // The left edge of the open segment, withheld when its first output is made or the segment ends, whichever comes first, so that it never reaches past the segment's end.
+    private bool _hasLeftEdge;
+    private long _leftBegin;
+    private long _leftFirst;
+    private WithholdReason _leftEdgeReason;
+
     public DsdConverter(DsdPlan plan, int channels, CancellationToken token, Action<long, long, WithholdReason> withhold, Func<PcmBlock, bool> emit, Func<long, bool> charge)
     {
         _plan = plan;
@@ -412,6 +418,7 @@ internal sealed class DsdConverter
             _expected += count;
             if (made > 0)
             {
+                FlushLeftEdge(_nextOutput);
                 long at = _nextOutput;
                 _nextOutput += made;
                 if (!_emit(new PcmBlock(at, made, _channels, made, _floats.AsSpan(0, made * _channels))))
@@ -429,7 +436,8 @@ internal sealed class DsdConverter
     {
         if (_isOpen)
         {
-            Close(WithholdReason.ChecksumFailed);
+            // Next to the failed unit the open segment's last outputs depend on it; before a gap that comes first they only lack bytes.
+            Close(first == _expected ? WithholdReason.ChecksumFailed : WithholdReason.FilterEdge);
         }
 
         long from = OutputAtOrAfter(first);
@@ -468,9 +476,22 @@ internal sealed class DsdConverter
         long first = _chains[0].NextOutput;
         long begin = OutputAtOrAfter(position);
         _nextOutput = first;
-        if (first > begin)
+        (_hasLeftEdge, _leftBegin, _leftFirst, _leftEdgeReason) = (first > begin, begin, first, leftReason);
+    }
+
+    // Withholds the open segment's left edge up to the first output made, or to where the segment ends.
+    private void FlushLeftEdge(long upTo)
+    {
+        if (!_hasLeftEdge)
         {
-            _withhold(begin, first - begin, leftReason);
+            return;
+        }
+
+        _hasLeftEdge = false;
+        long end = Math.Min(_leftFirst, upTo);
+        if (end > _leftBegin)
+        {
+            _withhold(_leftBegin, end - _leftBegin, _leftEdgeReason);
         }
     }
 
@@ -479,7 +500,14 @@ internal sealed class DsdConverter
     {
         _isOpen = false;
         long end = OutputAtOrAfter(_fedEnd);
+        FlushLeftEdge(end);
         long from = Math.Max(_nextOutput, OutputAtOrAfter(_segmentStart));
+        if (_nextOutput == _leftFirst)
+        {
+            // Nothing was made: the left edge took the outputs up to the first one that could be, and the right edge starts there.
+            from = Math.Max(from, Math.Min(_leftFirst, end));
+        }
+
         if (end > from)
         {
             _withhold(from, end - from, rightReason);

@@ -286,6 +286,34 @@ public class DsdConverterTests
     }
 
     [Fact]
+    public void ASegmentShorterThanTheFiltersReachWithholdsNothingPastItsEnd()
+    {
+        DsdPlan plan = Plan();
+        byte[] bytes = Noise(9000, 9);
+        var capture = new Capture(plan, 1);
+        capture.Write(0, [bytes], 0, 100);
+        capture.Write(0, [bytes], 5000, 3000);
+        capture.Converter.End();
+        long end = (100 + plan.BytesPerOutput - 1) / plan.BytesPerOutput;
+        Assert.All(capture.Withheld.Where(w => w.First < end), w => Assert.True(w.First + w.Count <= end, $"{w} reaches past the segment"));
+        Assert.Equal(end, capture.Withheld.Where(w => w.First < end).Sum(w => w.Count));
+    }
+
+    [Fact]
+    public void AGapThenAFailedUnitLabelsTheEdgeBeforeTheGapAsFilterEdge()
+    {
+        DsdPlan plan = Plan();
+        byte[] bytes = Noise(12000, 10);
+        var capture = new Capture(plan, 1);
+        capture.Write(0, [bytes], 0, 3000);
+        capture.Converter.Damage(5000, 6000);
+        capture.Write(0, [bytes], 6000, 3000);
+        capture.Converter.End();
+        Assert.Contains(capture.Withheld, w => w.Reason == WithholdReason.FilterEdge && w.First * plan.BytesPerOutput < 3000 && w.First * plan.BytesPerOutput > 2500);
+        Assert.DoesNotContain(capture.Withheld, w => w.Reason == WithholdReason.ChecksumFailed && w.First * plan.BytesPerOutput < 3000);
+    }
+
+    [Fact]
     public void AFailedUnitWithholdsItsOutputsAndTheOnesNextToItAsChecksumFailed()
     {
         DsdPlan plan = Plan();
