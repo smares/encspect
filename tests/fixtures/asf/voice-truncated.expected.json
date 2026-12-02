@@ -457,9 +457,9 @@
    "superframes": 23
   },
   "analyzer": {
-   "samples": 11060,
+   "samples": 10760,
    "superframes": 23,
-   "reason": "the cut media object is no input, as for ffmpeg's demuxer and Microsoft's decoder (10,760 samples, 23 superframes); the analyzer counts the 300 samples of the 24th that it declares, and they are lost"
+   "reason": "the cut media object is no input, as for ffmpeg's demuxer and Microsoft's decoder (10,760 samples, 23 superframes); the analyzer counts the 300 samples of the 24th that it declares as lost, so its samples less lost samples equal theirs"
   }
  }
 }

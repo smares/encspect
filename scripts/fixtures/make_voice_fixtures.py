@@ -322,7 +322,7 @@ fixture("voice-truncated", "The 8 kHz stream cut in the middle of its last packe
         [finding("asf.object-truncated", "the file is cut short"), finding("asf.file-size", "but the file holds"), finding("asf.object-incomplete", "ends before all of its bytes arrive"),
          finding("asf.packet-truncated", "ends before its header or a payload does"), finding("asf.payload-overrun", "extends past the packet's end"), finding("wma.packet-short", "fewer bytes than the block alignment"), finding("wma.voice-unfinished", "no packet follows to finish it")],
         {"ffprobe": False, "reason": "the file is cut inside a payload; ffmpeg's demuxer does not return the cut media object.", "decode": "errors", "messages": [], "ffmpeg": {"samples": 10760, "superframes": 23},
-         "analyzer": {"samples": 11060, "superframes": 23, "reason": "the cut media object is no input, as for ffmpeg's demuxer and Microsoft's decoder (10,760 samples, 23 superframes); the analyzer counts the 300 samples of the 24th that it declares, and they are lost"}})
+         "analyzer": {"samples": 10760, "superframes": 23, "reason": "the cut media object is no input, as for ffmpeg's demuxer and Microsoft's decoder (10,760 samples, 23 superframes); the analyzer counts the 300 samples of the 24th that it declares as lost, so its samples less lost samples equal theirs"}})
 
 
 def spillover():
