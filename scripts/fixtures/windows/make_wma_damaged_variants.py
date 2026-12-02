@@ -169,6 +169,8 @@ VARIANTS = [
      "external-windows-wmavoice-cbr-mono-16k-16-speech.wma cut 300 bytes into its last media object."),
     ("derived-windows-wmavoice-mono-16k-16-speech-damaged", VOICE16, lambda raw: overwrite(raw, 6, 100, 80),
      "external-windows-wmavoice-cbr-mono-16k-16-speech.wma with 80 bytes of its seventh media object overwritten with 0xFF from byte 100 on."),
+    ("derived-windows-wma92lossless-stereo-44k-16-two-damages", LOSSLESS, lambda raw: overwrite(set_sequence(raw, 3, 5), 12, 20, 4),
+     "external-windows-wma92lossless-stereo-44k-16.wma with the sequence number of its fourth media object changed and 4 bytes of its thirteenth overwritten with 0xFF from byte 20 on: two losses in one file."),
     ("derived-windows-wma92lossless-stereo-44k-16-frame-damaged", LOSSLESS, lambda raw: overwrite(raw, 2, 1000, 300),
      "external-windows-wma92lossless-stereo-44k-16.wma with 300 bytes of its third media object overwritten with 0xFF from byte 1,000 on: a frame that decodes to values past the sample size."),
 ]
@@ -195,7 +197,7 @@ def probes():
 
 def provenance(name, source, description, data, source_provenance):
     return {
-        "description": description + " Not an encoder's output (decoded by Windows in run 46756034959 of windows-wma-decode.yml).",
+        "description": description + " Not an encoder's output (decoded by Windows in run " + ("46788211560" if "wmavoice" in name or name.endswith("lossless-stereo-44k-16-header-damaged") else "46756034959") + " of windows-wma-decode.yml).",
         "bytes": len(data),
         "sha256": hashlib.sha256(data).hexdigest(),
         "reproducible": True,

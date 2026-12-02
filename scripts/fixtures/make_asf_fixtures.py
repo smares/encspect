@@ -638,6 +638,9 @@ voice_damaged(_V16 + "-object-short", [finding("asf.object-incomplete", "handed 
 voice_damaged(_V16 + "-object-cut", [*_CUT, finding("asf.object-incomplete", "handed to the codec's parser"), _PAD, finding("wma.packet-short", "fewer bytes than the block alignment")], "the file is cut inside a media object.")
 voice_damaged(_V16 + "-damaged", [finding("wma.voice-spillover-orphan", "spillover bits"), _PAD, finding("wma.voice-sample-count", "more samples than the 480")], "bytes of a media object are overwritten on purpose.")
 
+damaged_fixture("derived-windows-wma92lossless-stereo-44k-16-two-damages",
+                [finding("wma.packet-sequence", "do not follow the packet before"), finding("wma.frame-invalid", "needs more bits than it has")],
+                "a sequence number is changed and bytes are overwritten on purpose.")
 damaged_fixture("derived-windows-wma92lossless-stereo-44k-16-frame-damaged",
                 [finding("wma.frame-invalid", "tile header lays out subframes")],
                 "bytes of a media object are overwritten on purpose.")

@@ -126,6 +126,19 @@ public class WmaLosslessDecoderTests
         Assert.DoesNotContain(report.Findings, f => f.Code is "decode.failed" or "parse.failed");
     }
 
+    // Two losses in one file: a changed sequence number (packet 3) and an invalid crossing frame later (packet 13). Each resumes at the next packet with a seekable bit, so the output ends
+    // with the undamaged file's frames from 39 on, as the file with the second damage alone does.
+    [Fact]
+    public void AnEarlierLossDoesNotStopTheRestartAfterALaterOne()
+    {
+        (_, Collect sink) = Decode(Read("asf/derived-windows-wma92lossless-stereo-44k-16-two-damages.asf"));
+        (_, Collect whole) = Decode(Read("asf/external-windows-wma92lossless-stereo-44k-16.wma"));
+        List<(long First, int[] Samples)> stretches = sink.Stretches();
+        int[] undamaged = whole.Stretches()[0].Samples;
+        Assert.Equal(undamaged.Skip(39 * 2048), stretches[^1].Samples);
+        Assert.Equal(undamaged.Take(3 * 2048), stretches[0].Samples.Take(3 * 2048));
+    }
+
     // Damage anywhere never throws, and what is written is a whole number of frames' samples at frame positions.
     [Theory]
     [InlineData(3_000)]

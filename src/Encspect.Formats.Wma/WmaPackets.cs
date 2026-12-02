@@ -973,7 +973,7 @@ internal sealed class WmaPacketReader
             _isDeclaredStart = false;
             isPreviousValid = result.IsValid;
             isFirst = false;
-            if (!isFlush && result.Fault == (int)LosslessFault.NeedsMoreBits && !_hasRefusal && Losses == 0 && !isTrimRejected)
+            if (!isFlush && result.Fault == (int)LosslessFault.NeedsMoreBits && !_hasRefusal && !_isLoss && !_isWaitingForSeekable && !isTrimRejected)
             {
                 // The bits that finish the last frame of a run came with the packet that is read: a frame that still runs out of them is damaged, and Microsoft's decoder
                 // restarts at the next packet whose seekable bit is set.
