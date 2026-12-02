@@ -48,7 +48,7 @@ Back to the [index of the folders](../README.md).
   - No description yet.
   - Alongside: [manifest](built-aifc-gsm.expected.json), [report](built-aifc-gsm.report.json).
 - [`built-aifc-gsm-bad-magic.aifc`](built-aifc-gsm-bad-magic.aifc): AIFF-C; hand-built.
-  - AIFF-C GSM, mono, five frames of which the third lacks the magic nibble 0xD, and 20 bytes of a sixth. It tests that the frame without the magic is silence that leaves the filters' state as it was (libgsm refuses it) and that the partial frame is not decoded.
+  - AIFF-C GSM, mono, five frames of which the third lacks the magic nibble 0xD, and 20 bytes of a sixth. It tests that the frame without the magic is lost (libgsm refuses it: a finding, no output, the filters reset) with the two frames after it decoded and withheld, and that the partial frame is not decoded.
   - Alongside: [manifest](built-aifc-gsm-bad-magic.expected.json), [report](built-aifc-gsm-bad-magic.report.json), [decode golden](built-aifc-gsm-bad-magic.decode.json).
 - [`built-aifc-gsm-random-mono.aifc`](built-aifc-gsm-random-mono.aifc): AIFF-C; hand-built.
   - AIFF-C GSM, mono, six frames of 33 bytes of seeded random bits behind the magic nibble. It tests the decoder against libgsm 1.0.19 (FFmpeg's libgsm decoder on the frames as a raw .gsm file) and the model.

@@ -1,0 +1,16 @@
+{
+  "verification": {
+    "decoding": "NotPossible",
+    "decodedSamples": 0,
+    "isVerified": null,
+    "checksums": []
+  },
+  "findings": [
+    {
+      "code": "decode.not-possible",
+      "severity": "Info",
+      "count": 1,
+      "message": "The stream was not decoded: The coding is ADPCM or GSM 6.10 under the extensible format tag, whose blocks the decoders do not take."
+    }
+  ]
+}

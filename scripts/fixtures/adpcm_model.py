@@ -253,11 +253,19 @@ def gsm(data, wav49):
     decoder = Gsm()
     out = []
     if not wav49:
+        # A frame without the magic nibble 0xD is lost (libgsm refuses it): its samples are not output, the filters' state goes with it, and the five frames after it are decoded
+        # and withheld (not output either).
+        skip = 0
         for p in range(0, len(data) - 32, 33):
             if data[p] >> 4 != 0xD:
-                out += [0] * 160
+                decoder = Gsm()
+                skip = 5
                 continue
-            out += decoder.frame(gsm_parameters(data[p:p + 33], 4, False))
+            frame = decoder.frame(gsm_parameters(data[p:p + 33], 4, False))
+            if skip:
+                skip -= 1
+            else:
+                out += frame
         return [out]
     for p in range(0, len(data), 65):
         block = data[p:p + 65]

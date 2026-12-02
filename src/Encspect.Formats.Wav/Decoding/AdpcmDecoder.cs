@@ -19,6 +19,11 @@ public sealed class AdpcmDecoder : IDecoder
         ArgumentNullException.ThrowIfNull(context);
 
         BlockCoding coding = context.Setup.Block ?? throw new InvalidDataException("The stream does not state how its blocks are laid out");
+        if (coding.Refusal is { } refusal)
+        {
+            throw new InvalidDataException(refusal);
+        }
+
         if (coding.Kind is BlockKind.Gsm610 or BlockKind.Gsm610Wav49)
         {
             throw new InvalidDataException("The coding is not an ADPCM coding");

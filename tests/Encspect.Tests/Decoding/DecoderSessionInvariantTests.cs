@@ -124,7 +124,6 @@ public class DecoderSessionInvariantTests
         ["wav/built-format-14-bytes-pcm.wav"] = NotDescribable,
         ["wav/built-wavl-list-without-fact.wav"] = NotDescribable,
         ["wav/built-wavl-list.wav"] = NotDescribable,
-        ["wav/built-extensible-samples-per-block.wav"] = "an ADPCM coding under the extensible format tag, whose blocks the decoders do not take (BlockRoute starts a session for the plain format chunk only)",
         ["aiff/built-aifc-gsm.aifc"] = "GSM 6.10 of two channels, which the coding does not have (the decoder takes one), so no session starts",
         ["wav/built-zero-bits.wav"] = NotDescribable,
         ["matroska/acm-pcm-layout.mka"] = NotDescribable,

@@ -97,12 +97,12 @@ public class BlockDecoderTests
         return [.. file];
     }
 
-    private static (Report Report, CollectingSink Sink) Decode(string name, byte[] data)
+    private static (Report Report, CollectingSink Sink) Decode(string name, byte[] data, bool measures = false, bool allowInvalid = false)
     {
         var sink = new CollectingSink();
-        var options = new AnalysisOptions { Decoding = new DecodeOptions { MaxWork = 1 << 30, Output = _ => sink } };
+        var options = new AnalysisOptions { Decoding = new DecodeOptions { MaxWork = 1 << 30, Output = _ => sink, Measure = measures ? new MeasureOptions() : null } };
         Report report = Analyzer.CreateDefault().Analyze(name, new MemoryStream(data), options);
-        Assert.True(!report.Findings.Any(f => f.Code is "parse.failed" or "decode.failed" or "decode.frame-invalid"), string.Join("; ", report.Findings.Where(f => f.Code is "parse.failed" or "decode.failed" or "decode.frame-invalid").Select(f => f.Code + " " + f.Message)));
+        Assert.True(!report.Findings.Any(f => f.Code is "parse.failed" or "decode.failed" || (f.Code == "decode.frame-invalid" && !measures && !allowInvalid)), string.Join("; ", report.Findings.Where(f => f.Code is "parse.failed" or "decode.failed" or "decode.frame-invalid").Select(f => f.Code + " " + f.Message)));
         return (report, sink);
     }
 
@@ -242,22 +242,26 @@ public class BlockDecoderTests
         Assert.Equal(613408, sink.Channels[0].Sum(Math.Abs));
     }
 
+    // libgsm refuses a frame without the magic nibble. The frame's 160 samples are lost (no output, a jump), the filters' state goes with it (the decoder resets), and the five frames after it are
+    // withheld from the measurements as after a gap, so that audio decoded on a state that is not the encoder's is not measured.
     [Fact]
-    public void A_GSM_frame_without_the_magic_nibble_is_silence_and_leaves_the_state_alone()
+    public void A_GSM_frame_without_the_magic_nibble_is_lost_and_the_frames_after_it_are_withheld()
     {
         byte[] good = [0xD3, .. Enumerable.Range(0, 32).Select(i => (byte)((i * 53) + 7))];
         byte[] bad = [0x03, .. Enumerable.Range(0, 32).Select(i => (byte)((i * 53) + 7))];
-        (_, CollectingSink withBad) = Decode("bad.aifc", Aifc("GSM ", 1, [.. good, .. bad, .. good]));
-        (_, CollectingSink without) = Decode("good.aifc", Aifc("GSM ", 1, [.. good, .. good]));
+        (Report report, CollectingSink sink) = Decode("bad.aifc", Aifc("GSM ", 1, [.. good, .. bad, .. good, .. good, .. good, .. good, .. good, .. good, .. good]), measures: true);
 
-        Assert.Equal(480, withBad.Channels[0].Count);
-        Assert.All(withBad.Channels[0].Skip(160).Take(160), s => Assert.Equal(0, s));
-        Assert.Equal(without.Channels[0].Skip(160), withBad.Channels[0].Skip(320));
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "decode.frame-invalid");
+        Assert.Equal(1, finding.Count);
+        // One frame before the lost one, five withheld after it, two written.
+        Assert.Equal(480, sink.Channels[0].Count);
+        StreamInfo stream = Assert.Single(report.Streams);
+        Assert.Equal(800, stream.Measurements!.WithheldSamples);
+        Assert.Equal(800, stream.Measurements.WithheldByReason.AfterGap);
     }
 
     [Theory]
     [InlineData(2, 1)] // Microsoft ADPCM of three channels
-    [InlineData(0x11, 0)] // IMA ADPCM at 8 bits
     [InlineData(0x31, 2)] // GSM 6.10 of two channels
     public void A_layout_the_decoders_do_not_take_starts_no_session_and_is_no_error(int tag, int variant)
     {
@@ -265,13 +269,43 @@ public class BlockDecoderTests
         byte[] file = (tag, variant) switch
         {
             (2, _) => Wav(2, 3, 100, 4, MsExtra(100), data),
-            (0x11, _) => Wav(0x11, 1, 8, 8, BitConverter.GetBytes((ushort)9), data),
             _ => Wav(0x31, 2, 65, 0, BitConverter.GetBytes((ushort)320), data),
         };
         (Report report, CollectingSink sink) = Decode("layout.wav", file);
 
         Assert.Empty(sink.Channels);
         Assert.DoesNotContain(report.Streams, s => s.Verification is { Decoding: DecodeStatus.Decoded });
+    }
+
+    // The extensible format tag and IMA ADPCM of 3 or 5 bits name a coding of the family that the decoders do not take: the session starts and the decoder refuses it, with the reason.
+    [Theory]
+    [InlineData(3)]
+    [InlineData(5)]
+    [InlineData(8)]
+    public void IMA_ADPCM_of_another_width_than_4_bits_is_refused_with_its_reason(int bits)
+    {
+        Report report = Analyze("wide.wav", Wav(0x11, 1, 8, (ushort)bits, BitConverter.GetBytes((ushort)9), new byte[64]));
+
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "decode.not-possible");
+        Assert.Contains($"IMA ADPCM of {bits} bits", finding.Message, StringComparison.Ordinal);
+        Assert.Equal(DecodeStatus.NotPossible, Assert.Single(report.Streams).Verification!.Decoding);
+    }
+
+    [Fact]
+    public void ADPCM_under_the_extensible_format_tag_is_refused_with_its_reason()
+    {
+        // wValidBitsPerSample, the channel mask and the sub-format GUID of format tag 0x0011 (IMA ADPCM) on Microsoft's base GUID.
+        byte[] extra = [4, 0, 0, 0, 0, 0, 0x11, 0, 0, 0, 0, 0, 0x10, 0, 0x80, 0, 0, 0xAA, 0, 0x38, 0x9B, 0x71];
+        Report report = Analyze("extensible.wav", Wav(0xFFFE, 1, 8, 4, extra, new byte[64]));
+
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "decode.not-possible");
+        Assert.Contains("extensible format tag", finding.Message, StringComparison.Ordinal);
+    }
+
+    private static Report Analyze(string name, byte[] data)
+    {
+        var options = new AnalysisOptions { Decoding = new DecodeOptions { MaxWork = 1 << 30, Output = _ => new CollectingSink() } };
+        return Analyzer.CreateDefault().Analyze(name, new MemoryStream(data), options);
     }
 
     [Fact]
@@ -290,8 +324,9 @@ public class BlockDecoderTests
         ];
         foreach (byte[] file in files)
         {
-            (Report report, CollectingSink sink) = Decode("noise.wav", file);
-            Assert.True(sink.Channels.Length > 0, $"File {Array.IndexOf(files, file)} decoded nothing.");
+            (Report report, CollectingSink sink) = Decode("noise.wav", file, allowInvalid: true);
+            // Random bytes carry the magic nibble of a GSM frame in one frame of 16, so that file may write nothing.
+            Assert.True(sink.Channels.Length > 0 || Array.IndexOf(files, file) == files.Length - 1, $"File {Array.IndexOf(files, file)} decoded nothing.");
             Assert.All(sink.Channels, c => Assert.All(c, s => Assert.InRange(s, short.MinValue, short.MaxValue)));
         }
     }
@@ -318,7 +353,7 @@ public class BlockDecoderTests
             ];
             foreach (byte[] file in files)
             {
-                (_, CollectingSink sink) = Decode("cut.wav", file);
+                (_, CollectingSink sink) = Decode("cut.wav", file, allowInvalid: true);
                 Assert.All(sink.Channels, c => Assert.All(c, s => Assert.InRange(s, short.MinValue, short.MaxValue)));
             }
         }

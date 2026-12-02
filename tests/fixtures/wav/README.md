@@ -199,7 +199,7 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](built-extensible-mpeg2-audio.expected.json), [report](built-extensible-mpeg2-audio.report.json).
 - [`built-extensible-samples-per-block.wav`](built-extensible-samples-per-block.wav): WAV; hand-built.
   - No description yet.
-  - Alongside: [manifest](built-extensible-samples-per-block.expected.json), [report](built-extensible-samples-per-block.report.json).
+  - Alongside: [manifest](built-extensible-samples-per-block.expected.json), [report](built-extensible-samples-per-block.report.json), [decode golden](built-extensible-samples-per-block.decode.json).
 - [`built-extensible-unknown-sub-format.wav`](built-extensible-unknown-sub-format.wav): WAV; hand-built.
   - No description yet.
   - Alongside: [manifest](built-extensible-unknown-sub-format.expected.json), [report](built-extensible-unknown-sub-format.report.json).

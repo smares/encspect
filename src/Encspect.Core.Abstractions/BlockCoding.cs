@@ -42,6 +42,10 @@ public sealed record BlockCoding
     // Microsoft ADPCM's coefficient pairs (coefficient 1 and coefficient 2, scaled by 256) as the format chunk lists them; empty for the other kinds.
     public IReadOnlyList<(int First, int Second)> Coefficients { get; init; } = [];
 
+    // Set where the file states a coding of this family that the decoders do not take (the extensible format tag, IMA ADPCM of 3 or 5 bits): the decoder refuses the session with
+    // this reason (decode.not-possible), where a layout that is only inconsistent starts no session.
+    public string? Refusal { get; init; }
+
     public string CodecId => Kind is BlockKind.Gsm610 or BlockKind.Gsm610Wav49 ? GsmCodecId : AdpcmCodecId;
 
     // The samples of each channel that the given bytes of data decode to: whole blocks, and for a last block that the data cuts short, what its header and whole groups of codes

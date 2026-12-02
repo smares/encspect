@@ -532,7 +532,14 @@ def block_decoding(riff, fmt, chunk, data, base, wavl_bytes, silent):
     spread over a wavl list, the extensible format, a width other than 4 bits for ADPCM, no extra fields or a block alignment that is not a whole number of the coding's groups."""
     tag, channels, align, bits = fmt["tag"], fmt["channels"], fmt["align"], fmt["bits"]
     extra = fmt.get("extra")
-    if chunk.get("in_wavl") or wavl_bytes or silent or riff["big"] or extra is None or len(extra) < 2 or fmt["coding"] != tag:
+    if chunk.get("in_wavl") or wavl_bytes or silent or riff["big"]:
+        return None
+    # A session the decoder refuses with its reason: ADPCM or GSM 6.10 under the extensible format tag, and IMA ADPCM of a width other than 4 bits.
+    if tag == 0xFFFE and fmt["coding"] in (2, 0x11, 0x31):
+        return {"not_possible": "the coding is ADPCM or GSM 6.10 under the extensible format tag, whose blocks the decoders do not take"}
+    if tag == 0x11 and extra is not None and len(extra) >= 2 and bits != 4:
+        return {"not_possible": f"the coding is IMA ADPCM of {bits} bits a sample, where the decoder takes 4"}
+    if extra is None or len(extra) < 2 or fmt["coding"] != tag:
         return None
     coefficients = ()
     if tag == 2 and bits == 4 and channels in (1, 2) and align >= 7 * channels and len(extra) >= 4:

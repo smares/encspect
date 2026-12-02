@@ -1,5 +1,5 @@
 {
- "description": "AIFF-C GSM, mono, five frames of which the third lacks the magic nibble 0xD, and 20 bytes of a sixth. It tests that the frame without the magic is silence that leaves the filters' state as it was (libgsm refuses it) and that the partial frame is not decoded.",
+ "description": "AIFF-C GSM, mono, five frames of which the third lacks the magic nibble 0xD, and 20 bytes of a sixth. It tests that the frame without the magic is lost (libgsm refuses it: a finding, no output, the filters reset) with the two frames after it decoded and withheld, and that the partial frame is not decoded.",
  "length": 260,
  "container": {
   "id": "FORM",
@@ -43,8 +43,8 @@
   "average_bitrate": null,
   "type": "GSM ",
   "pcm": {
-   "samples": 800,
-   "md5": "d03c7ac295774fb09292d7e67bc4586b",
+   "samples": 320,
+   "md5": "fb9fe420d1018f3d12eb6b2f63485bd7",
    "bits": 16,
    "format": "integer"
   }

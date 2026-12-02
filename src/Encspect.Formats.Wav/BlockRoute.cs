@@ -10,7 +10,7 @@ internal static class BlockRoute
     // that is not a whole number of the coding's groups, or samples that hold another stream.
     public static BlockCoding? CodingOf(State s, WaveFormat format)
     {
-        if (s.Burst is not null || s.CarriedCodec is not null || s.WavlList is not null || s.SilentSamples != 0 || s.Data is null || s.IsBigEndian || format.Block is not { } extra || format.IsExtensible)
+        if (s.Burst is not null || s.CarriedCodec is not null || s.WavlList is not null || s.SilentSamples != 0 || s.Data is null || s.IsBigEndian)
         {
             return null;
         }
@@ -18,6 +18,22 @@ internal static class BlockRoute
         int channels = format.Channels;
         int align = format.BlockAlign;
         int rate = (int)Math.Min(format.SampleRate, int.MaxValue);
+        if (format.IsExtensible && format.CodingTag is FormatTags.MicrosoftAdpcm or FormatTags.ImaAdpcm or FormatTags.Gsm610)
+        {
+            return Refused(format.CodingTag, channels, rate, align, "The coding is ADPCM or GSM 6.10 under the extensible format tag, whose blocks the decoders do not take");
+        }
+
+        if (format.Block is not { } extra || format.IsExtensible)
+        {
+            return null;
+        }
+
+        if (format.Tag == FormatTags.ImaAdpcm && format.Bits != 4)
+        {
+            int width = format.Bits;
+            return Refused(format.Tag, channels, rate, align, $"The coding is IMA ADPCM of {width} bits a sample, where the decoder takes 4");
+        }
+
         switch (format.Tag)
         {
             case FormatTags.MicrosoftAdpcm when format.Bits == 4 && channels is 1 or 2 && align >= 7 * channels && extra.Pairs.Count > 0:
@@ -45,6 +61,17 @@ internal static class BlockRoute
                 return null;
         }
     }
+
+    // A session that the decoder refuses with the reason (decode.not-possible), for the codings of the family that are named and not taken.
+    private static BlockCoding Refused(int tag, int channels, int rate, int align, string reason) => new()
+    {
+        Kind = tag switch { FormatTags.MicrosoftAdpcm => BlockKind.MicrosoftAdpcm, FormatTags.ImaAdpcm => BlockKind.ImaWav, _ => BlockKind.Gsm610Wav49 },
+        Channels = channels,
+        SampleRate = rate,
+        BlockBytes = align,
+        SamplesPerBlock = 1,
+        Refusal = reason,
+    };
 
     // Starts the session, feeds it the blocks and finishes it with no checksum (the codings store none); null where there is no layout.
     public static StreamVerification? Run(State s, WaveFormat format, DataChunk data)

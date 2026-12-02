@@ -22,6 +22,11 @@ public sealed class Gsm610Decoder : IDecoder
         ArgumentNullException.ThrowIfNull(context);
 
         BlockCoding coding = context.Setup.Block ?? throw new InvalidDataException("The stream does not state how its blocks are laid out");
+        if (coding.Refusal is { } refusal)
+        {
+            throw new InvalidDataException(refusal);
+        }
+
         if (coding.Kind is not (BlockKind.Gsm610 or BlockKind.Gsm610Wav49))
         {
             throw new InvalidDataException("The coding is not GSM 6.10");
@@ -81,16 +86,29 @@ public sealed class Gsm610Decoder : IDecoder
             _format = new PcmFormat(coding.SampleRate, 1, 16, SampleFormat.Integer);
         }
 
+        // The frames after a lost one whose output the decoder withholds: the long-term predictor reaches back 120 samples, with a gain that can be 1, and the short-term filter has no
+        // finite memory, so the state a lost frame leaves cannot be rebuilt. Measured on the fixtures (the decoder reset at a lost frame against the decoder that kept the state), the
+        // largest difference of a frame falls under 1 % of full scale (about 330 of 32,768) from the fifth frame on (docs/design/lossy-decoders.md, "As built: ADPCM and GSM 6.10").
+        private const int WithheldFrames = 5;
+
+        private int _withheldFrames;
+
+        private void Reset()
+        {
+            Array.Clear(_history);
+            Array.Clear(_lar);
+            Array.Clear(_v);
+            _lastLar = 0;
+            _lag = 40;
+            _emphasis = 0;
+            _withheldFrames = WithheldFrames;
+        }
+
         public int Decode(in CodedFrame frame)
         {
             if (frame.FollowsGap)
             {
-                Array.Clear(_history);
-                Array.Clear(_lar);
-                Array.Clear(_v);
-                _lastLar = 0;
-                _lag = 40;
-                _emphasis = 0;
+                Reset();
             }
 
             ReadOnlySpan<byte> bytes = frame.Bytes.Span;
@@ -113,61 +131,91 @@ public sealed class Gsm610Decoder : IDecoder
             }
 
             Span<int> parameters = stackalloc int[76];
+            long position = frame.FirstSample;
+            long runPosition = position;
+            int filled = 0;
             int written = 0;
+            int invalid = 0;
             int frames = 0;
-            if (_coding.Kind == BlockKind.Gsm610)
+            int step = _coding.Kind == BlockKind.Gsm610 ? 33 : 65;
+            for (int p = 0; p < bytes.Length; p += step)
             {
-                for (int p = 0; p + 33 <= bytes.Length; p += 33)
+                int available = Math.Min(step, bytes.Length - p);
+                if (available < 33)
                 {
-                    if ((bytes[p] >> 4) != 0xD)
+                    break;
+                }
+
+                ReadOnlySpan<byte> block = bytes.Slice(p, available);
+                int inBlock = _coding.Kind == BlockKind.Gsm610 || available < 65 ? 1 : 2;
+                for (int f = 0; f < inBlock; f++)
+                {
+                    if (_coding.Kind == BlockKind.Gsm610)
                     {
-                        // libgsm refuses a frame whose first nibble is not 0xD and leaves its output alone; the decoder writes the frame as silence from a state that stays as it was.
-                        Array.Clear(_samples, written, 160);
+                        // libgsm refuses a frame whose first nibble is not 0xD (the magic of the format). Its 160 samples are lost (a gap in the output), the filters' state is gone with it, and
+                        // the decoder withholds the frames after it.
+                        if ((block[0] >> 4) != 0xD)
+                        {
+                            Flush(ref filled, runPosition, ref written);
+                            invalid++;
+                            Reset();
+                            position += 160;
+                            continue;
+                        }
+
+                        Unpack(block, 4, false, parameters);
                     }
                     else
                     {
-                        Unpack(bytes.Slice(p, 33), 4, false, parameters);
-                        Synthesize(parameters, written);
+                        Unpack(block, f * 260, true, parameters);
                     }
 
-                    written += 160;
-                    if ((++frames & 63) == 0)
+                    Synthesize(parameters, filled);
+                    if (_withheldFrames > 0)
                     {
-                        _context.CancellationToken.ThrowIfCancellationRequested();
+                        _withheldFrames--;
+                        Flush(ref filled, runPosition, ref written);
+                        _context.Withhold(position, 160, WithholdReason.AfterGap);
                     }
+                    else
+                    {
+                        if (filled == 0)
+                        {
+                            runPosition = position;
+                        }
+
+                        filled += 160;
+                    }
+
+                    position += 160;
+                }
+
+                if ((++frames & 63) == 0)
+                {
+                    _context.CancellationToken.ThrowIfCancellationRequested();
                 }
             }
-            else
+
+            Flush(ref filled, runPosition, ref written);
+            if (invalid > 0)
             {
-                for (int p = 0; p < bytes.Length; p += 65)
-                {
-                    int available = Math.Min(65, bytes.Length - p);
-                    if (available < 33)
-                    {
-                        break;
-                    }
+                _context.AddFinding(Severity.Warning, "decode.frame-invalid", $"{Counts.Of(invalid, "frame", "frames")} of GSM 6.10 did not start with the magic nibble 0xD, so {(invalid == 1 ? "it was" : "they were")} not decoded; the {WithheldFrames} frames after {(invalid == 1 ? "it are" : "each run of them are")} withheld from the measurements.", frame.Node, invalid);
+            }
 
-                    ReadOnlySpan<byte> block = bytes.Slice(p, available);
-                    Unpack(block, 0, true, parameters);
-                    Synthesize(parameters, written);
-                    written += 160;
-                    if (available >= 65)
-                    {
-                        Unpack(block, 260, true, parameters);
-                        Synthesize(parameters, written);
-                        written += 160;
-                    }
+            return written;
+        }
 
-                    if ((++frames & 63) == 0)
-                    {
-                        _context.CancellationToken.ThrowIfCancellationRequested();
-                    }
-                }
+        private void Flush(ref int filled, long position, ref int written)
+        {
+            if (filled == 0)
+            {
+                return;
             }
 
             _sink ??= _context.DeclareOutput(_format);
-            _sink.Write(new PcmBlock(frame.FirstSample, written, 1, written, _samples.AsSpan(0, written)));
-            return written;
+            _sink.Write(new PcmBlock(position, filled, 1, filled, _samples.AsSpan(0, filled)));
+            written += filled;
+            filled = 0;
         }
 
         public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end) => [];

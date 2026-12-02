@@ -49,7 +49,7 @@ def default_files():
         for path in sorted(FIXTURES.glob(pattern)):
             manifest = manifest_of(path)
             stream = (manifest or {}).get("stream") or {}
-            if isinstance(stream, dict) and "pcm" in stream and kind_of(path, manifest) is not None:
+            if isinstance(stream, dict) and "pcm" in stream and "not_possible" not in stream["pcm"] and kind_of(path, manifest) is not None:
                 out.append(path)
     return out
 
@@ -133,8 +133,8 @@ def check(path, pcmdump, ffmpeg, sox, base, number):
         problems.append(f"the analyzer's samples hash to {hashlib.md5(mine_raw).hexdigest()}, the model's {wanted['md5']}")
     external = path.name.startswith("external-")
     if not external and kind in ("gsm-wav49", "gsm"):
-        # The built files hold random frames that reach the saturations: libgsm decodes them too. A frame without the magic nibble is one libgsm refuses and the analyzer writes as
-        # silence, so that file is held to the model only.
+        # The built files hold random frames that reach the saturations: libgsm decodes them too. A frame without the magic nibble is one libgsm refuses and the analyzer loses (no output, a gap, the five frames
+        # after it withheld), so that file is held to the model only.
         if "bad-magic" in path.name:
             return problems, ["model only (a frame without the magic nibble, which libgsm refuses)"]
         source = path
