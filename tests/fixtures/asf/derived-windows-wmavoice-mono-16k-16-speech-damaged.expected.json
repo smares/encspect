@@ -660,6 +660,14 @@
   {
    "code": "wma.voice-spillover-orphan",
    "contains": "spillover bits"
+  },
+  {
+   "code": "wma.voice-superframe-padding",
+   "contains": "end before the bits the packets give them"
+  },
+  {
+   "code": "wma.voice-sample-count",
+   "contains": "more samples than the 480"
   }
  ],
  "crosscheck": {

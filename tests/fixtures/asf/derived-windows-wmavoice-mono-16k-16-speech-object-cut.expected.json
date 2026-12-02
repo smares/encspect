@@ -667,12 +667,20 @@
    "contains": "the file is cut short"
   },
   {
+   "code": "asf.packet-truncated",
+   "contains": "ends before its header or a payload does"
+  },
+  {
    "code": "asf.object-incomplete",
    "contains": "handed to the codec's parser"
   },
   {
-   "code": "asf.packet-truncated",
-   "contains": "ends before its header or a payload does"
+   "code": "wma.voice-superframe-padding",
+   "contains": "end before the bits the packets give them"
+  },
+  {
+   "code": "wma.packet-short",
+   "contains": "fewer bytes than the block alignment"
   }
  ],
  "crosscheck": {

@@ -801,12 +801,16 @@
    "contains": "the file is cut short"
   },
   {
-   "code": "asf.object-incomplete",
-   "contains": "handed to the codec's parser"
-  },
-  {
    "code": "asf.packet-truncated",
    "contains": "ends before its header or a payload does"
+  },
+  {
+   "code": "wma.voice-unfinished",
+   "contains": "no packet follows to finish it"
+  },
+  {
+   "code": "asf.payload-empty",
+   "contains": "empty payload"
   }
  ],
  "crosscheck": {

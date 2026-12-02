@@ -621,14 +621,22 @@ def voice_damaged(name, findings, reason):
     damaged_fixture(name, findings, reason)
 
 
-for rate, label in (("8k-5", "8k-5"), ("16k-16", "16k-16")):
-    base = f"derived-windows-wmavoice-mono-{label}-speech"
-    f = lambda code, text: finding(code, text)
-    voice_damaged(base + "-object-lost", [f("asf.object-missing", "skips ahead"), f("wma.voice-packet-sequence", "does not follow the packet before")], "a media object is missing from the file.")
-    voice_damaged(base + "-object-short", [f("asf.object-incomplete", "handed to the codec's parser"), f("wma.voice-packet-sequence", "does not follow the packet before")], "a media object arrives short.")
-    voice_damaged(base + "-object-cut", [f("asf.file-size", "but the file holds"), f("asf.object-truncated", "the file is cut short"), f("asf.object-incomplete", "handed to the codec's parser"),
-                                          f("asf.packet-truncated", "ends before its header or a payload does")], "the file is cut inside a media object.")
-    voice_damaged(base + "-damaged", [f("wma.voice-spillover-orphan", "spillover bits")], "bytes of a media object are overwritten on purpose.")
+_V8 = "derived-windows-wmavoice-mono-8k-5-speech"
+_V16 = "derived-windows-wmavoice-mono-16k-16-speech"
+_SEQ = finding("wma.voice-packet-sequence", "does not follow the packet before")
+_PAD = finding("wma.voice-superframe-padding", "end before the bits the packets give them")
+_TYPE = finding("wma.voice-frame-type", "frame type table gives no type")
+_MUSIC = [finding("wma.voice-music", "it holds music"), finding("wma.voice-spillover-after-music", "spillover bits")]
+_EMPTY = finding("asf.payload-empty", "empty payload")
+_CUT = [finding("asf.file-size", "but the file holds"), finding("asf.object-truncated", "the file is cut short"), finding("asf.packet-truncated", "ends before its header or a payload does")]
+voice_damaged(_V8 + "-object-lost", [_SEQ, _TYPE, *_MUSIC], "a media object is missing from the file.")
+voice_damaged(_V8 + "-object-short", [_SEQ, _TYPE, _EMPTY, *_MUSIC], "a media object arrives short.")
+voice_damaged(_V8 + "-object-cut", [*_CUT, finding("wma.voice-unfinished", "no packet follows to finish it"), _EMPTY], "the file is cut inside a media object.")
+voice_damaged(_V8 + "-damaged", [finding("wma.voice-spillover-orphan", "spillover bits"), _TYPE], "bytes of a media object are overwritten on purpose.")
+voice_damaged(_V16 + "-object-lost", [finding("asf.object-missing", "skips ahead"), _SEQ, _PAD], "a media object is missing from the file.")
+voice_damaged(_V16 + "-object-short", [finding("asf.object-incomplete", "handed to the codec's parser"), _SEQ, _PAD, finding("wma.packet-short", "fewer bytes than the block alignment")], "a media object arrives short.")
+voice_damaged(_V16 + "-object-cut", [*_CUT, finding("asf.object-incomplete", "handed to the codec's parser"), _PAD, finding("wma.packet-short", "fewer bytes than the block alignment")], "the file is cut inside a media object.")
+voice_damaged(_V16 + "-damaged", [finding("wma.voice-spillover-orphan", "spillover bits"), _PAD, finding("wma.voice-sample-count", "more samples than the 480")], "bytes of a media object are overwritten on purpose.")
 
 damaged_fixture("derived-windows-wma92lossless-stereo-44k-16-frame-damaged",
                 [finding("wma.frame-invalid", "tile header lays out subframes")],

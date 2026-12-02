@@ -793,12 +793,24 @@
  },
  "findings": [
   {
-   "code": "asf.object-incomplete",
-   "contains": "handed to the codec's parser"
-  },
-  {
    "code": "wma.voice-packet-sequence",
    "contains": "does not follow the packet before"
+  },
+  {
+   "code": "wma.voice-frame-type",
+   "contains": "frame type table gives no type"
+  },
+  {
+   "code": "asf.payload-empty",
+   "contains": "empty payload"
+  },
+  {
+   "code": "wma.voice-music",
+   "contains": "it holds music"
+  },
+  {
+   "code": "wma.voice-spillover-after-music",
+   "contains": "spillover bits"
   }
  ],
  "crosscheck": {
