@@ -1,0 +1,58 @@
+{
+ "description": "AIFF-C ima4, mono, four packets whose headers state step indexes 5, 88, 89 and 127. It tests the finding for a step index past 88 (two packets) and that the decoder takes it as 88.",
+ "length": 214,
+ "container": {
+  "id": "FORM",
+  "form": "AIFC",
+  "size": 206,
+  "end": 214
+ },
+ "chunks": [
+  {
+   "id": "FVER",
+   "offset": 12,
+   "end": 24,
+   "size": 4,
+   "length": 4
+  },
+  {
+   "id": "COMM",
+   "offset": 24,
+   "end": 62,
+   "size": 30,
+   "length": 30
+  },
+  {
+   "id": "SSND",
+   "offset": 62,
+   "end": 214,
+   "size": 144,
+   "length": 144
+  }
+ ],
+ "stream": {
+  "codec": "IMA ADPCM",
+  "sample_rate": 22050,
+  "channels": 1,
+  "bits": null,
+  "samples": 256,
+  "duration": 0.011609977324263039,
+  "layout": [
+   "front center"
+  ],
+  "average_bitrate": 93.7125,
+  "type": "ima4",
+  "pcm": {
+   "samples": 256,
+   "md5": "9d5ca634b1523c0bf87ea776811c531c",
+   "bits": 16,
+   "format": "integer"
+  }
+ },
+ "findings": [
+  {
+   "code": "aiff.ima4-step-index-invalid",
+   "count": 2
+  }
+ ]
+}

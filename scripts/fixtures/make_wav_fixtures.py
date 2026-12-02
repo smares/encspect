@@ -214,9 +214,28 @@ def random_gsm_blocks(seed, count, cut=0):
 fixture("built-ms-adpcm-random-stereo", riff([chunk("fmt ", fmt_body(2, 2, 22050, 4, 512, 22050 * 512 // 500, ms_extra)), chunk("fact", struct.pack("<I", 1012)), chunk("data", random_ms_blocks(1, 2, 512, 4))]), ["wav.coding-not-analyzed"], codec="Microsoft ADPCM")
 fixture("built-ms-adpcm-random-mono-cut-block", riff([chunk("fmt ", fmt_body(2, 1, 11025, 4, 256, 11025 * 256 // 500, struct.pack("<HH", 500, 7) + b"".join(struct.pack("<hh", *c) for c in ms_coefficients))), chunk("fact", struct.pack("<I", 2000)), chunk("data", random_ms_blocks(2, 1, 256, 4, cut=101))]), ["wav.coding-not-analyzed"], codec="Microsoft ADPCM")
 fixture("built-ms-adpcm-coefficient-sets", riff([chunk("fmt ", fmt_body(2, 2, 8000, 4, 256, 8000 * 256 // 500, struct.pack("<HH", 500, 9) + b"".join(struct.pack("<hh", *c) for c in [*ms_coefficients, (32767, -32768), (-32768, 32767)]))), chunk("fact", struct.pack("<I", 500)), chunk("data", random_ms_blocks(3, 2, 256, 2))]), ["wav.coding-not-analyzed"], codec="Microsoft ADPCM")
+def ms_blocks_with_predictors(seed, channels, align, count, predictors):
+    """random_ms_blocks with the predictor index of every block and channel set from predictors (cycled)."""
+    data = bytearray(random_ms_blocks(seed, channels, align, count))
+    for b in range(count):
+        for c in range(channels):
+            data[b * align + c] = predictors[(b * channels + c) % len(predictors)]
+    return bytes(data)
+
+
+def ms_delta_growth(align=256):
+    """One block of Microsoft ADPCM whose codes of 7 (and then of 1 and 15) drive the delta up to the cap: the black-box probe of docs/formats/wav.md."""
+    growth = 20
+    block = bytes([0]) + struct.pack("<hhh", 16, 0, 0) + bytes([0x77] * growth) + bytes([0x1F] * (align - 7 - growth))
+    return block
+
+
+fixture("built-ms-adpcm-predictor-past-sets", riff([chunk("fmt ", fmt_body(2, 2, 8000, 4, 256, 8000 * 256 // 500, ms_extra)), chunk("fact", struct.pack("<I", 500)), chunk("data", ms_blocks_with_predictors(10, 2, 256, 3, [0, 6, 7, 200, 3, 255]))]), [("wav.adpcm-predictor-invalid", 2), "wav.coding-not-analyzed"], codec="Microsoft ADPCM")
+fixture("built-ms-adpcm-delta-capped", riff([chunk("fmt ", fmt_body(2, 1, 8000, 4, 256, 8000 * 256 // 500, struct.pack("<HH", 500, 7) + b"".join(struct.pack("<hh", *c) for c in ms_coefficients))), chunk("fact", struct.pack("<I", 500)), chunk("data", ms_delta_growth())]), ["wav.coding-not-analyzed"], codec="Microsoft ADPCM")
+
 fixture("built-ima-adpcm-random-stereo", riff([chunk("fmt ", fmt_body(0x11, 2, 22050, 4, 512, 22050 * 512 // 505, struct.pack("<H", 1017))), chunk("fact", struct.pack("<I", 4068)), chunk("data", random_ima_blocks(4, 2, 512, 4))]), ["wav.coding-not-analyzed"], codec="IMA ADPCM")
 fixture("built-ima-adpcm-random-mono-cut-block", riff([chunk("fmt ", fmt_body(0x11, 1, 11025, 4, 256, 5612, struct.pack("<H", 505))), chunk("fact", struct.pack("<I", 1500)), chunk("data", random_ima_blocks(5, 1, 256, 3, cut=70))]), ["wav.coding-not-analyzed"], codec="IMA ADPCM")
-fixture("built-ima-adpcm-step-index-past-88", riff([chunk("fmt ", fmt_body(0x11, 1, 8000, 4, 128, 4000, struct.pack("<H", 249))), chunk("fact", struct.pack("<I", 498)), chunk("data", random_ima_blocks(6, 1, 128, 2, indexes=(89, 200, 255)))]), ["wav.coding-not-analyzed"], codec="IMA ADPCM")
+fixture("built-ima-adpcm-step-index-past-88", riff([chunk("fmt ", fmt_body(0x11, 1, 8000, 4, 128, 4000, struct.pack("<H", 249))), chunk("fact", struct.pack("<I", 498)), chunk("data", random_ima_blocks(6, 1, 128, 2, indexes=(89, 200, 255)))]), [("wav.ima-step-index-invalid", 2), "wav.coding-not-analyzed"], codec="IMA ADPCM")
 fixture("built-ima-adpcm-three-channels", riff([chunk("fmt ", fmt_body(0x11, 3, 8000, 4, 384, 8000 * 384 // 125, struct.pack("<H", 125))), chunk("fact", struct.pack("<I", 250)), chunk("data", random_ima_blocks(7, 3, 384, 2))]), ["wav.coding-not-analyzed"], codec="IMA ADPCM")
 fixture("built-gsm-610-random", riff([chunk("fmt ", fmt_body(0x31, 1, 8000, 0, 65, 1625, struct.pack("<H", 320))), chunk("fact", struct.pack("<I", 1920)), chunk("data", random_gsm_blocks(8, 6))]), ["wav.coding-not-analyzed"], codec="GSM 6.10")
 fixture("built-gsm-610-random-cut-block", riff([chunk("fmt ", fmt_body(0x31, 1, 8000, 0, 65, 1625, struct.pack("<H", 320))), chunk("fact", struct.pack("<I", 1000)), chunk("data", random_gsm_blocks(9, 3, cut=20))]), ["wav.coding-not-analyzed"], codec="GSM 6.10")

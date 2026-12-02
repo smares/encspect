@@ -93,6 +93,8 @@ public sealed class AdpcmDecoder : IDecoder
         private readonly PcmFormat _format;
         private IPcmSink? _sink;
         private int[] _samples = [];
+        private bool _cappedBlock;
+        private int _cappedBlocks;
 
         public BlockDecoder(DecodeContext context, BlockCoding coding)
         {
@@ -130,18 +132,30 @@ public sealed class AdpcmDecoder : IDecoder
             while (written < count)
             {
                 ReadOnlySpan<byte> data = bytes.Slice(block * _coding.BlockBytes, Math.Min(_coding.BlockBytes, bytes.Length - (block * _coding.BlockBytes)));
+                _cappedBlock = false;
                 int samples = _coding.Kind switch
                 {
                     BlockKind.MicrosoftAdpcm => Microsoft(data, written, stride),
                     BlockKind.ImaWav => ImaWav(data, written, stride),
                     _ => ImaQuickTime(data, written, stride),
                 };
+                if (_cappedBlock)
+                {
+                    _cappedBlocks++;
+                }
+
                 written += samples;
                 block++;
                 if ((block & 255) == 0)
                 {
                     _context.CancellationToken.ThrowIfCancellationRequested();
                 }
+            }
+
+            if (_cappedBlocks > 0)
+            {
+                _context.AddFinding(Severity.Warning, "wav.adpcm-delta-capped", $"A block of Microsoft ADPCM drove its delta to the cap of {MaxDelta:N0}, which no encoder does; the decoder keeps it there.", frame.Node, _cappedBlocks);
+                _cappedBlocks = 0;
             }
 
             _sink ??= _context.DeclareOutput(_format);
@@ -220,12 +234,19 @@ public sealed class AdpcmDecoder : IDecoder
             return n - at;
         }
 
-        private static int MicrosoftSample(int code, ref int delta, ref int sample1, ref int sample2, int c1, int c2)
+        // The prediction is computed in 64 bits: crafted coefficient pairs of -32768 with samples of -32768 overflow 32.
+        private int MicrosoftSample(int code, ref int delta, ref int sample1, ref int sample2, int c1, int c2)
         {
-            int predicted = ((sample1 * c1) + (sample2 * c2)) / 256;
+            long predicted = (((long)sample1 * c1) + ((long)sample2 * c2)) / 256;
             int signed = code >= 8 ? code - 16 : code;
-            int value = Math.Clamp(predicted + (signed * delta), short.MinValue, short.MaxValue);
-            delta = Math.Clamp((Adaptation[code] * delta) >> 8, 16, MaxDelta);
+            int value = (int)Math.Clamp(predicted + ((long)signed * delta), short.MinValue, short.MaxValue);
+            int adapted = (Adaptation[code] * delta) >> 8;
+            if (adapted > MaxDelta)
+            {
+                _cappedBlock = true;
+            }
+
+            delta = Math.Clamp(adapted, 16, MaxDelta);
             sample2 = sample1;
             sample1 = value;
             return value;

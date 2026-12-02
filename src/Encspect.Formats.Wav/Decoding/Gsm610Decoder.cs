@@ -197,7 +197,7 @@ public sealed class Gsm610Decoder : IDecoder
             Flush(ref filled, runPosition, ref written);
             if (invalid > 0)
             {
-                _context.AddFinding(Severity.Warning, "decode.frame-invalid", $"{Counts.Of(invalid, "frame", "frames")} of GSM 6.10 did not start with the magic nibble 0xD, so {(invalid == 1 ? "it was" : "they were")} not decoded; the {WithheldFrames} frames after {(invalid == 1 ? "it are" : "each run of them are")} withheld from the measurements.", frame.Node, invalid);
+                _context.AddFinding(Severity.Warning, "decode.frame-invalid", $"A frame of GSM 6.10 did not start with the magic nibble 0xD, so it was not decoded; the {WithheldFrames} frames after it are withheld from the measurements.", frame.Node, invalid);
             }
 
             return written;

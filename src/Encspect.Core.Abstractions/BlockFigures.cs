@@ -3,7 +3,7 @@ using System.Globalization;
 namespace Encspect.Core;
 
 // The figures of the blocks of Microsoft ADPCM and the frames of GSM 6.10 that the syntax shows without decoding (the entropy pass of these codings, docs/design/coding-graphs.md,
-// "WAV and AIFF"): the predictor each Microsoft ADPCM block chooses, and the long-term gain, the long-term lag, the grid position and the coded maximum of each GSM 6.10 subframe. The
+// "WAV and AIFF"): the predictor each Microsoft ADPCM block chooses, and the long-term gain, the pitch (the long-term lag), the grid position and the coded block amplitude of each GSM 6.10 subframe. The
 // WAV and AIFF parsers share it. IMA ADPCM's step index follows the signal's level, which the measurements show, so it has no figure here.
 //
 // Memory: one byte for each value of the first MaxSeriesUnits units (and 8 bytes of x for each of them), then counters alone.
@@ -22,8 +22,6 @@ public sealed class BlockFigures
         new("Gain 3", "The long-term predictor repeats the residual of one lag back at full amplitude (Table 4.3b: 32,767 of 32,768)."),
     ];
 
-    private static readonly Category[] Lags = BuildLags();
-
     private static readonly Category[] Grids =
     [
         new("Grid 0", "The 13 pulses of the subframe sit at positions 0, 3, 6 and so on of its 40 samples (ETSI GSM 06.10 section 4.2.17)."),
@@ -39,16 +37,25 @@ public sealed class BlockFigures
     private readonly string? _gsmTopic;
     private readonly UnitCategoryTally? _predictors;
     private readonly UnitCategoryTally? _gains;
-    private readonly UnitCategoryTally? _lags;
     private readonly UnitCategoryTally? _grids;
     private readonly UnitCategoryTally? _amplitudes;
     private readonly XList _x = new();
+    private byte[]? _predictorCodes;
+    private readonly List<double> _pitchX = [];
+    private readonly List<double> _pitchY = [];
+    private int _shortest = int.MaxValue;
+    private int _longest;
 
     private BlockFigures(BlockCoding coding, string? adpcmTopic, string? gsmTopic)
     {
         _coding = coding;
         _adpcmTopic = adpcmTopic;
         _gsmTopic = gsmTopic;
+        if (coding.Kind is BlockKind.ImaWav or BlockKind.ImaQuickTime)
+        {
+            return;
+        }
+
         if (coding.Kind == BlockKind.MicrosoftAdpcm)
         {
             _predictors = new UnitCategoryTally("Block Predictors", Predictors, "block and channel", GraphConcept.Prediction, isVariable: true);
@@ -56,15 +63,29 @@ public sealed class BlockFigures
         else
         {
             _gains = new UnitCategoryTally("Long-Term Gains", Gains, "subframe", GraphConcept.Prediction, isVariable: true);
-            _lags = new UnitCategoryTally("Long-Term Lags", Lags, "subframe", GraphConcept.Prediction, isVariable: true);
             _grids = new UnitCategoryTally("RPE Grid Positions", Grids, "subframe", GraphConcept.None, isVariable: true);
             _amplitudes = new UnitCategoryTally("Block Amplitudes", Amplitudes, "subframe", GraphConcept.None, isVariable: true);
         }
     }
 
-    // The figures for a layout, or null for the codings that have none (IMA ADPCM) and for a refused layout.
+    // The figures for a layout, or null for a refused one. IMA ADPCM has no figure to show; its walk only counts the headers that state a step index past 88.
     public static BlockFigures? For(BlockCoding coding, string? adpcmTopic, string? gsmTopic) =>
-        coding.Refusal is null && coding.Kind is BlockKind.MicrosoftAdpcm or BlockKind.Gsm610 or BlockKind.Gsm610Wav49 ? new BlockFigures(coding, adpcmTopic, gsmTopic) : null;
+        coding.Refusal is null ? new BlockFigures(coding, adpcmTopic, gsmTopic) : null;
+
+    // The blocks (the headers of ima4) whose header states a field the format does not allow: a Microsoft ADPCM predictor index past the format chunk's list, or an IMA step index past 88.
+    // The decoders take the last pair and the last step; the parsers report them (wav.adpcm-predictor-invalid, wav.ima-step-index-invalid, aiff.ima4-step-index-invalid).
+    public long InvalidBlocks { get; private set; }
+
+    // The byte offset of the first of them.
+    public long FirstInvalidOffset { get; private set; }
+
+    private void Invalid(long offset)
+    {
+        if (InvalidBlocks++ == 0)
+        {
+            FirstInvalidOffset = offset;
+        }
+    }
 
     // Reads the blocks of bytes bytes that start at start in the reader's file; a last block that the data cuts short counts as far as its header or its whole frames go.
     public void Walk(ByteReader reader, long start, long bytes)
@@ -80,7 +101,6 @@ public sealed class BlockFigures
         byte[] block = new byte[size];
         Span<int> values = stackalloc int[Gsm610Syntax.Values];
         Span<byte> codes = stackalloc byte[Gsm610Syntax.Subframes];
-        Span<byte> lags = stackalloc byte[Gsm610Syntax.Subframes];
         Span<byte> grids = stackalloc byte[Gsm610Syntax.Subframes];
         Span<byte> amplitudes = stackalloc byte[Gsm610Syntax.Subframes];
         long count = 0;
@@ -95,6 +115,34 @@ public sealed class BlockFigures
             reader.Position = start + at;
             reader.Read(block.AsSpan(0, length));
             ReadOnlySpan<byte> data = block.AsSpan(0, length);
+            if (_coding.Kind == BlockKind.ImaWav)
+            {
+                for (int c = 0; c < _coding.Channels && (4 * c) + 3 < length; c++)
+                {
+                    if (data[(4 * c) + 2] > 88)
+                    {
+                        Invalid(start + at);
+                        break;
+                    }
+                }
+
+                continue;
+            }
+
+            if (_coding.Kind == BlockKind.ImaQuickTime)
+            {
+                for (int c = 0; c < _coding.Channels && (34 * c) + 1 < length; c++)
+                {
+                    if ((data[34 * c] << 8 | data[(34 * c) + 1]) % 128 > 88)
+                    {
+                        Invalid(start + at);
+                        break;
+                    }
+                }
+
+                continue;
+            }
+
             if (_coding.Kind == BlockKind.MicrosoftAdpcm)
             {
                 int channels = _coding.Channels;
@@ -103,10 +151,18 @@ public sealed class BlockFigures
                     continue;
                 }
 
-                var predictors = new byte[channels];
+                var predictors = _predictorCodes ??= new byte[channels];
+                bool invalid = false;
                 for (int c = 0; c < channels; c++)
                 {
-                    predictors[c] = (byte)(data[c] < _coding.Coefficients.Count && data[c] < Predictors.Length - 1 ? data[c] : Predictors.Length - 1);
+                    bool valid = data[c] < _coding.Coefficients.Count;
+                    invalid |= !valid;
+                    predictors[c] = (byte)(!valid ? Predictors.Length - 1 : Math.Min((int)data[c], Predictors.Length - 2));
+                }
+
+                if (invalid)
+                {
+                    Invalid(start + at);
                 }
 
                 AddUnit(_predictors!, predictors);
@@ -134,19 +190,34 @@ public sealed class BlockFigures
                 for (int j = 0; j < Gsm610Syntax.Subframes; j++)
                 {
                     int b = Gsm610Syntax.SubframeStart + (j * Gsm610Syntax.SubframeValues);
-                    int lag = values[b];
-                    lags[j] = (byte)(lag is < 40 or > 120 ? Lags.Length - 1 : (lag - 40) / 10);
+                    AddPitch(start + at + (f * 32.5), values[b]);
                     codes[j] = (byte)values[b + 1];
                     grids[j] = (byte)values[b + 2];
                     amplitudes[j] = (byte)(values[b + 3] >> 3);
                 }
 
                 AddUnit(_gains!, codes);
-                AddUnit(_lags!, lags);
                 AddUnit(_grids!, grids);
                 AddUnit(_amplitudes!, amplitudes);
                 _x.AddIfRoom(start + at + (f * 32.5));
             }
+        }
+    }
+
+    // The long-term lag of a subframe, the pitch in samples (WMA Voice's "Pitch"): a lag outside 40 to 120 is not used by the decoder and is no pitch.
+    private void AddPitch(double x, int lag)
+    {
+        if (lag is < 40 or > 120)
+        {
+            return;
+        }
+
+        _shortest = Math.Min(_shortest, lag);
+        _longest = Math.Max(_longest, lag);
+        if (_pitchX.Count < MaxSeriesUnits)
+        {
+            _pitchX.Add(x);
+            _pitchY.Add(lag);
         }
     }
 
@@ -171,12 +242,18 @@ public sealed class BlockFigures
         _nodes.Clear();
         Add(_predictors, statistics, cover, "How many blocks, in each channel, use each pair of prediction coefficients of the format chunk's list: the block header's predictor index (Microsoft's ADPCM format).", _adpcmTopic, "block", "blocks");
         Add(_gains, statistics, cover, "How many subframes of 40 samples use each of the four long-term gains (ETSI GSM 06.10 Table 1.1, the 2-bit field bc).", _gsmTopic, "subframe", "subframes");
-        Add(_lags, statistics, cover, "How many subframes use a long-term lag in each band of ten samples, from 40 to 120 (the 7-bit field Nc); a lag outside that range is not used, and the decoder keeps the previous one.", _gsmTopic, "subframe", "subframes");
+        if (_longest > 0)
+        {
+            statistics.Add(cover("Shortest Pitch", NodeValue.Integer(_shortest, "samples"), "The shortest pitch any subframe of the stream sends, in samples: the lag of its long-term predictor, 40 to 120 (the 7-bit field Nc, ETSI GSM 06.10 section 4.2.11). A lag outside that range is not used and counts for no pitch.", _gsmTopic));
+            _pitchAnchor = statistics.Add(cover("Longest Pitch", NodeValue.Integer(_longest, "samples"), "The longest pitch any subframe of the stream sends, in samples, counted as the shortest pitch is.", _gsmTopic));
+        }
+
         Add(_grids, statistics, cover, "How many subframes place their 13 pulses at each of the four grid positions (the 2-bit field Mc).", _gsmTopic, "subframe", "subframes");
-        Add(_amplitudes, statistics, cover, "How many subframes have a coded block maximum in each group of eight values of its 6 bits (the field xmaxc, whose top three bits are an exponent group).", _gsmTopic, "subframe", "subframes");
+        Add(_amplitudes, statistics, cover, "How many subframes have a coded block amplitude in each group of eight values of its 6 bits (the field xmaxc, whose top three bits are an exponent group).", _gsmTopic, "subframe", "subframes");
     }
 
     private readonly Dictionary<UnitCategoryTally, Node> _nodes = [];
+    private Node? _pitchAnchor;
 
     private void Add(UnitCategoryTally? tally, Node statistics, Func<string, NodeValue?, string, string?, Node> cover, string description, string? topic, string unit, string plural)
     {
@@ -185,6 +262,16 @@ public sealed class BlockFigures
             _nodes[tally] = node;
         }
     }
+
+    // The numeric series of the pitch of each subframe that sends one, at its frame's offset (the four subframes of a frame share the x), as WMA Voice's "Pitch": null where no subframe
+    // sends one.
+    public Series? BuildPitch() => _pitchAnchor is null || _pitchX.Count == 0
+        ? null
+        : new Series("Pitch", "samples", SeriesAxis.FrameOffset, _pitchX.ToArray(), _pitchY.ToArray(), _pitchAnchor)
+        {
+            Description = "The pitch of each subframe that sends one, in samples: the lag of the long-term predictor, 40 to 120. The four subframes of a frame share its offset; a subframe whose lag is outside that range sends none.",
+            Quantity = "Pitch",
+        };
 
     // The category series that equal the tallies, in the order of the tally nodes.
     public IReadOnlyList<CategorySeries> Build()
@@ -203,29 +290,18 @@ public sealed class BlockFigures
         return series;
     }
 
+    // The coefficient sets 0 to 252 each have a category, the sets 253 to 255 (the format chunk's list holds up to 256 pairs, the decoder keeps them all) share one, and an index past the
+    // list has its own: 255 categories, the most a series has.
     private static Category[] BuildPredictors()
     {
-        var categories = new Category[BlockCoding.MaxCoefficientPairs - 1];
-        for (int i = 0; i < categories.Length - 1; i++)
+        var categories = new Category[CategorySeries.MaxCategories];
+        for (int i = 0; i < categories.Length - 2; i++)
         {
             categories[i] = new Category("Coefficient Set " + i.ToString(CultureInfo.InvariantCulture), "The block predicts each sample from the two before it with the pair of coefficients at this index of the format chunk's list (Microsoft's ADPCM format).");
         }
 
-        categories[^1] = new Category("Past The Listed Sets", "The block's predictor index is past the format chunk's list, which the format does not allow; the decoder takes the last pair.") { IsReserved = true };
-        return categories;
-    }
-
-    private static Category[] BuildLags()
-    {
-        var categories = new Category[9];
-        for (int i = 0; i < 8; i++)
-        {
-            int low = 40 + (i * 10);
-            int high = i == 7 ? 120 : low + 9;
-            categories[i] = new Category($"{low} To {high} Samples", $"The long-term lag of the subframe is {low} to {high} samples: how far back the predictor looks in the reconstructed residual (ETSI GSM 06.10 section 4.2.11).");
-        }
-
-        categories[8] = new Category("Not Used", "The lag field holds a value outside 40 to 120, which the decoder replaces with the previous subframe's lag.") { IsReserved = true };
+        categories[^2] = new Category("Coefficient Sets 253 To 255", "The block predicts each sample from the two before it with the pair of coefficients at index 253, 254 or 255 of the format chunk's list, which holds that many pairs.");
+        categories[^1] = new Category("Past The Listed Sets", "The block's predictor index is past the format chunk's list, which the format does not allow; the decoder takes the last pair (wav.adpcm-predictor-invalid).") { IsReserved = true };
         return categories;
     }
 
@@ -234,7 +310,7 @@ public sealed class BlockFigures
         var categories = new Category[8];
         for (int i = 0; i < 8; i++)
         {
-            categories[i] = new Category($"Maximum {i * 8} To {(i * 8) + 7}", $"The coded block maximum of the subframe (xmaxc) is {i * 8} to {(i * 8) + 7}: its top three bits, the exponent group, are {i} (ETSI GSM 06.10 section 4.2.15).");
+            categories[i] = new Category($"Amplitude {i * 8} To {(i * 8) + 7}", $"The coded block amplitude of the subframe (xmaxc) is {i * 8} to {(i * 8) + 7}: its top three bits, the exponent group, are {i} (ETSI GSM 06.10 section 4.2.15).");
         }
 
         return categories;

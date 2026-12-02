@@ -152,6 +152,7 @@ internal static class Summary
 
         var statistics = new Node("Statistics", node.Offset, node.Length) { Kind = NodeKind.Statistics, Description = Explain.Statistics };
         IReadOnlyList<CategorySeries> categorySeries = [];
+        Series? pitch = null;
         statistics.Add(Cover("Codec", codec, Explain.StatCodec, Topics.Compression));
         if (s.IsAifc)
         {
@@ -191,12 +192,19 @@ internal static class Summary
             statistics.Add(Cover("Average Bitrate", NodeValue.Decimal(bitrate.Value, 1, "kbps"), Explain.StatBitrate));
         }
 
-        // The syntax of GSM 6.10's frames, which the decoder reads (Core.Abstractions' BlockFigures); ima4 has no figure.
+        // The syntax of GSM 6.10's frames and ima4's packet headers, which the decoders read (Core.Abstractions' BlockFigures); ima4 has no figure to show, only fields to check.
         if (BlockCodingOf(common, type) is { } blocks && BlockBytesOf(s, blocks) is var (blockStart, blockBytes) && BlockFigures.For(blocks, null, Topics.Gsm610) is { } figures)
         {
             figures.Walk(s.Reader.Slice(blockStart, blockBytes), blockStart, blockBytes);
             figures.AddTo(statistics, Cover);
             categorySeries = figures.Build();
+            pitch = figures.BuildPitch();
+            for (long i = 0; i < figures.InvalidBlocks; i++)
+            {
+                long first = figures.FirstInvalidOffset;
+                s.Findings.Add(Severity.Warning, "aiff.ima4-step-index-invalid", s.Sound!.Node, count =>
+                    $"{Counts.Of(count, "block", "blocks")} of ima4 hold a packet whose header states a step index past 88, the last of the step table, the first at 0x{first:X}; the decoder takes 88.");
+            }
         }
 
         node.Add(statistics);
@@ -206,6 +214,7 @@ internal static class Summary
             Nodes = [node],
             Verification = verification,
             CategorySeries = categorySeries,
+            Series = pitch is null ? [] : [pitch],
             Codec = codec,
             SampleRate = common.IsRateValid ? (int)Math.Min(Math.Round(common.SampleRate), int.MaxValue) : 0,
             Channels = common.Channels,

@@ -6,13 +6,13 @@ WAV, Wave64 and AIFF.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_wav_fixtures.py`, `make_aiff_fixtures.py`, `make_external_wav_fixtures.py`, `make_external_aiff_fixtures.py`, `import_lossywav_fixtures.py`.
 
-- Fixtures: 273.
-- With a manifest: 273, of which without a description: 259.
+- Fixtures: 275.
+- With a manifest: 275, of which without a description: 259.
 - Without a manifest: 0.
 
 Back to the [index of the folders](../README.md).
 
-## Hand-built (215)
+## Hand-built (217)
 
 - [`built-adm-in-bxml-without-chna.wav`](built-adm-in-bxml-without-chna.wav): WAV; hand-built.
   - No description yet.
@@ -413,6 +413,12 @@ Back to the [index of the folders](../README.md).
 - [`built-ms-adpcm-coefficient-sets.wav`](built-ms-adpcm-coefficient-sets.wav): WAV; hand-built.
   - Microsoft ADPCM, stereo, whose format chunk lists nine pairs of coefficients, the last two the extremes of 16 bits (32767, -32768 and -32768, 32767), and two blocks of seeded random codes. It tests that the decoder uses the file's pairs, not the standard seven, and clamps its prediction.
   - Alongside: [manifest](built-ms-adpcm-coefficient-sets.expected.json), [report](built-ms-adpcm-coefficient-sets.report.json), [decode golden](built-ms-adpcm-coefficient-sets.decode.json).
+- [`built-ms-adpcm-delta-capped.wav`](built-ms-adpcm-delta-capped.wav): WAV; hand-built.
+  - Microsoft ADPCM, mono, one block of 256 bytes: 20 bytes of the code 7, which drive the delta up, then alternating codes 1 and 15. It tests that the decoder saturates the delta at 2,796,202 (the black-box probe of docs/formats/wav.md, equal to FFmpeg 6.1.1's samples) and reports it (wav.adpcm-delta-capped).
+  - Alongside: [manifest](built-ms-adpcm-delta-capped.expected.json), [report](built-ms-adpcm-delta-capped.report.json), [decode golden](built-ms-adpcm-delta-capped.decode.json).
+- [`built-ms-adpcm-predictor-past-sets.wav`](built-ms-adpcm-predictor-past-sets.wav): WAV; hand-built.
+  - Microsoft ADPCM, stereo, three blocks of 256 bytes whose headers name predictor indexes 0, 6, 7, 200, 3 and 255, where the format chunk lists seven pairs of coefficients. It tests the finding for a predictor past the list (two blocks), the decoder taking the last pair and the "Past The Listed Sets" entry of the predictor tally.
+  - Alongside: [manifest](built-ms-adpcm-predictor-past-sets.expected.json), [report](built-ms-adpcm-predictor-past-sets.report.json), [decode golden](built-ms-adpcm-predictor-past-sets.decode.json).
 - [`built-ms-adpcm-random-mono-cut-block.wav`](built-ms-adpcm-random-mono-cut-block.wav): WAV; hand-built.
   - Microsoft ADPCM, mono, four blocks of 256 bytes of seeded random codes, the data cut 101 bytes short of the last block. It tests that a cut last block decodes as far as it goes (its header and the whole bytes of codes).
   - Alongside: [manifest](built-ms-adpcm-random-mono-cut-block.expected.json), [report](built-ms-adpcm-random-mono-cut-block.report.json), [decode golden](built-ms-adpcm-random-mono-cut-block.decode.json).

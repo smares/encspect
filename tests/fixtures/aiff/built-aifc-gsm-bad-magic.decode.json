@@ -5,12 +5,13 @@
     "isVerified": null,
     "checksums": []
   },
+  "pcmSha256": "f813474aaaa11feca3696769692adcfb38dc4a663fb7ea9a77a19c53804ddcdb",
   "findings": [
     {
       "code": "decode.frame-invalid",
       "severity": "Warning",
       "count": 1,
-      "message": "1 frame of GSM 6.10 did not start with the magic nibble 0xD, so it was not decoded; the 5 frames after it are withheld from the measurements."
+      "message": "A frame of GSM 6.10 did not start with the magic nibble 0xD, so it was not decoded; the 5 frames after it are withheld from the measurements."
     }
   ]
 }

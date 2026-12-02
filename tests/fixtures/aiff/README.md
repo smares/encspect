@@ -6,13 +6,13 @@ WAV, Wave64 and AIFF.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_wav_fixtures.py`, `make_aiff_fixtures.py`, `make_external_wav_fixtures.py`, `make_external_aiff_fixtures.py`, `import_lossywav_fixtures.py`.
 
-- Fixtures: 129.
-- With a manifest: 129, of which without a description: 122.
+- Fixtures: 130.
+- With a manifest: 130, of which without a description: 122.
 - Without a manifest: 0.
 
 Back to the [index of the folders](../README.md).
 
-## Hand-built (106)
+## Hand-built (107)
 
 - [`built-12-bit.aiff`](built-12-bit.aiff): AIFF; hand-built.
   - No description yet.
@@ -65,6 +65,9 @@ Back to the [index of the folders](../README.md).
 - [`built-aifc-ima4-random-three-channels-cut-packet.aifc`](built-aifc-ima4-random-three-channels-cut-packet.aifc): AIFF-C; hand-built.
   - AIFF-C ima4 with three channels, two packets a channel, the sound data cut 50 bytes short. It tests that only whole packets are decoded.
   - Alongside: [manifest](built-aifc-ima4-random-three-channels-cut-packet.expected.json), [report](built-aifc-ima4-random-three-channels-cut-packet.report.json), [decode golden](built-aifc-ima4-random-three-channels-cut-packet.decode.json).
+- [`built-aifc-ima4-step-index-past-88.aifc`](built-aifc-ima4-step-index-past-88.aifc): AIFF-C; hand-built.
+  - AIFF-C ima4, mono, four packets whose headers state step indexes 5, 88, 89 and 127. It tests the finding for a step index past 88 (two packets) and that the decoder takes it as 88.
+  - Alongside: [manifest](built-aifc-ima4-step-index-past-88.expected.json), [report](built-aifc-ima4-step-index-past-88.report.json), [decode golden](built-aifc-ima4-step-index-past-88.decode.json).
 - [`built-aifc-in24.aifc`](built-aifc-in24.aifc): AIFF-C; hand-built.
   - No description yet.
   - Alongside: [manifest](built-aifc-in24.expected.json), [report](built-aifc-in24.report.json), [decode golden](built-aifc-in24.decode.json).

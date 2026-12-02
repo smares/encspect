@@ -135,6 +135,7 @@ public class SamplesDefinitionTests
     private static readonly Dictionary<string, string> InvariantExceptions = new()
     {
         #region ADPCM and GSM 6.10
+        ["wav/built-ms-adpcm-predictor-past-sets.decode.json"] = Reasons.blocks,
         ["aiff/built-aifc-gsm-bad-magic.decode.json"] = Reasons.blocks,
         ["aiff/built-aifc-gsm-random-mono.decode.json"] = Reasons.blocks,
         ["wav/built-fact-missing-compressed.decode.json"] = Reasons.blocks,
@@ -241,6 +242,7 @@ public class SamplesDefinitionTests
     private static readonly Dictionary<string, string> EqualityExceptions = new()
     {
         #region ADPCM and GSM 6.10
+        ["wav/built-ms-adpcm-predictor-past-sets.decode.json"] = Reasons.blocks,
         ["aiff/built-aifc-gsm-bad-magic.decode.json"] = Reasons.blocks,
         ["aiff/built-aifc-gsm-random-mono.decode.json"] = Reasons.blocks,
         ["wav/built-fact-missing-compressed.decode.json"] = Reasons.blocks,

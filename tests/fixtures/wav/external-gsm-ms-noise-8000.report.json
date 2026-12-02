@@ -318,61 +318,18 @@
                       ]
                     },
                     {
-                      "name": "Long-Term Lags",
-                      "value": 56,
-                      "unit": "subframes",
+                      "name": "Shortest Pitch",
+                      "value": 40,
+                      "unit": "samples",
                       "offset": 86,
-                      "length": 464,
-                      "children": [
-                        {
-                          "name": "40 To 49 Samples",
-                          "value": "9 subframes (16.1%)",
-                          "offset": 86,
-                          "length": 464
-                        },
-                        {
-                          "name": "50 To 59 Samples",
-                          "value": "6 subframes (10.7%)",
-                          "offset": 86,
-                          "length": 464
-                        },
-                        {
-                          "name": "60 To 69 Samples",
-                          "value": "3 subframes (5.4%)",
-                          "offset": 86,
-                          "length": 464
-                        },
-                        {
-                          "name": "70 To 79 Samples",
-                          "value": "7 subframes (12.5%)",
-                          "offset": 86,
-                          "length": 464
-                        },
-                        {
-                          "name": "80 To 89 Samples",
-                          "value": "6 subframes (10.7%)",
-                          "offset": 86,
-                          "length": 464
-                        },
-                        {
-                          "name": "90 To 99 Samples",
-                          "value": "7 subframes (12.5%)",
-                          "offset": 86,
-                          "length": 464
-                        },
-                        {
-                          "name": "100 To 109 Samples",
-                          "value": "8 subframes (14.3%)",
-                          "offset": 86,
-                          "length": 464
-                        },
-                        {
-                          "name": "110 To 120 Samples",
-                          "value": "10 subframes (17.9%)",
-                          "offset": 86,
-                          "length": 464
-                        }
-                      ]
+                      "length": 464
+                    },
+                    {
+                      "name": "Longest Pitch",
+                      "value": 119,
+                      "unit": "samples",
+                      "offset": 86,
+                      "length": 464
                     },
                     {
                       "name": "RPE Grid Positions",
@@ -415,25 +372,25 @@
                       "length": 464,
                       "children": [
                         {
-                          "name": "Maximum 0 To 7",
+                          "name": "Amplitude 0 To 7",
                           "value": "3 subframes (5.4%)",
                           "offset": 86,
                           "length": 464
                         },
                         {
-                          "name": "Maximum 24 To 31",
+                          "name": "Amplitude 24 To 31",
                           "value": "2 subframes (3.6%)",
                           "offset": 86,
                           "length": 464
                         },
                         {
-                          "name": "Maximum 48 To 55",
+                          "name": "Amplitude 48 To 55",
                           "value": "2 subframes (3.6%)",
                           "offset": 86,
                           "length": 464
                         },
                         {
-                          "name": "Maximum 56 To 63",
+                          "name": "Amplitude 56 To 63",
                           "value": "49 subframes (87.5%)",
                           "offset": 86,
                           "length": 464
@@ -491,7 +448,130 @@
         "isVbr": false,
         "writer": "FFmpeg (Lavf60.16.100)",
         "writerConfidence": "Low",
-        "series": [],
+        "series": [
+          {
+            "name": "Pitch",
+            "unit": "samples",
+            "axis": "frameOffset",
+            "quantity": "Pitch",
+            "x": [
+              94,
+              94,
+              94,
+              94,
+              126.5,
+              126.5,
+              126.5,
+              126.5,
+              159,
+              159,
+              159,
+              159,
+              191.5,
+              191.5,
+              191.5,
+              191.5,
+              224,
+              224,
+              224,
+              224,
+              256.5,
+              256.5,
+              256.5,
+              256.5,
+              289,
+              289,
+              289,
+              289,
+              321.5,
+              321.5,
+              321.5,
+              321.5,
+              354,
+              354,
+              354,
+              354,
+              386.5,
+              386.5,
+              386.5,
+              386.5,
+              419,
+              419,
+              419,
+              419,
+              451.5,
+              451.5,
+              451.5,
+              451.5,
+              484,
+              484,
+              484,
+              484,
+              516.5,
+              516.5,
+              516.5,
+              516.5
+            ],
+            "values": [
+              40,
+              41,
+              78,
+              115,
+              85,
+              114,
+              117,
+              91,
+              83,
+              90,
+              78,
+              82,
+              54,
+              66,
+              115,
+              93,
+              80,
+              79,
+              117,
+              113,
+              91,
+              106,
+              43,
+              85,
+              58,
+              87,
+              63,
+              107,
+              42,
+              59,
+              111,
+              53,
+              96,
+              106,
+              75,
+              45,
+              54,
+              76,
+              55,
+              119,
+              108,
+              42,
+              109,
+              75,
+              100,
+              48,
+              102,
+              99,
+              46,
+              65,
+              114,
+              40,
+              93,
+              102,
+              72,
+              119
+            ]
+          }
+        ],
         "categorySeries": [
           {
             "name": "Long-Term Gains",
@@ -606,287 +686,6 @@
               [
                 0,
                 6
-              ]
-            ]
-          },
-          {
-            "name": "Long-Term Lags",
-            "concept": "prediction",
-            "valueLabel": "subframe",
-            "categories": [
-              {
-                "name": "40 To 49 Samples",
-                "count": 9
-              },
-              {
-                "name": "50 To 59 Samples",
-                "count": 6
-              },
-              {
-                "name": "60 To 69 Samples",
-                "count": 3
-              },
-              {
-                "name": "70 To 79 Samples",
-                "count": 7
-              },
-              {
-                "name": "80 To 89 Samples",
-                "count": 6
-              },
-              {
-                "name": "90 To 99 Samples",
-                "count": 7
-              },
-              {
-                "name": "100 To 109 Samples",
-                "count": 8
-              },
-              {
-                "name": "110 To 120 Samples",
-                "count": 10
-              },
-              {
-                "name": "Not Used",
-                "count": 0,
-                "isReserved": true
-              }
-            ],
-            "total": 56,
-            "x": [
-              94,
-              126.5,
-              159,
-              191.5,
-              224,
-              256.5,
-              289,
-              321.5,
-              354,
-              386.5,
-              419,
-              451.5,
-              484,
-              516.5
-            ],
-            "valueCounts": [
-              [
-                4,
-                14
-              ]
-            ],
-            "runs": [
-              [
-                0,
-                2
-              ],
-              [
-                3,
-                1
-              ],
-              [
-                7,
-                1
-              ],
-              [
-                4,
-                1
-              ],
-              [
-                7,
-                2
-              ],
-              [
-                5,
-                1
-              ],
-              [
-                4,
-                1
-              ],
-              [
-                5,
-                1
-              ],
-              [
-                3,
-                1
-              ],
-              [
-                4,
-                1
-              ],
-              [
-                1,
-                1
-              ],
-              [
-                2,
-                1
-              ],
-              [
-                7,
-                1
-              ],
-              [
-                5,
-                1
-              ],
-              [
-                4,
-                1
-              ],
-              [
-                3,
-                1
-              ],
-              [
-                7,
-                2
-              ],
-              [
-                5,
-                1
-              ],
-              [
-                6,
-                1
-              ],
-              [
-                0,
-                1
-              ],
-              [
-                4,
-                1
-              ],
-              [
-                1,
-                1
-              ],
-              [
-                4,
-                1
-              ],
-              [
-                2,
-                1
-              ],
-              [
-                6,
-                1
-              ],
-              [
-                0,
-                1
-              ],
-              [
-                1,
-                1
-              ],
-              [
-                7,
-                1
-              ],
-              [
-                1,
-                1
-              ],
-              [
-                5,
-                1
-              ],
-              [
-                6,
-                1
-              ],
-              [
-                3,
-                1
-              ],
-              [
-                0,
-                1
-              ],
-              [
-                1,
-                1
-              ],
-              [
-                3,
-                1
-              ],
-              [
-                1,
-                1
-              ],
-              [
-                7,
-                1
-              ],
-              [
-                6,
-                1
-              ],
-              [
-                0,
-                1
-              ],
-              [
-                6,
-                1
-              ],
-              [
-                3,
-                1
-              ],
-              [
-                6,
-                1
-              ],
-              [
-                0,
-                1
-              ],
-              [
-                6,
-                1
-              ],
-              [
-                5,
-                1
-              ],
-              [
-                0,
-                1
-              ],
-              [
-                2,
-                1
-              ],
-              [
-                7,
-                1
-              ],
-              [
-                0,
-                1
-              ],
-              [
-                5,
-                1
-              ],
-              [
-                6,
-                1
-              ],
-              [
-                3,
-                1
-              ],
-              [
-                7,
-                1
               ]
             ]
           },
@@ -1114,35 +913,35 @@
             "valueLabel": "subframe",
             "categories": [
               {
-                "name": "Maximum 0 To 7",
+                "name": "Amplitude 0 To 7",
                 "count": 3
               },
               {
-                "name": "Maximum 8 To 15",
+                "name": "Amplitude 8 To 15",
                 "count": 0
               },
               {
-                "name": "Maximum 16 To 23",
+                "name": "Amplitude 16 To 23",
                 "count": 0
               },
               {
-                "name": "Maximum 24 To 31",
+                "name": "Amplitude 24 To 31",
                 "count": 2
               },
               {
-                "name": "Maximum 32 To 39",
+                "name": "Amplitude 32 To 39",
                 "count": 0
               },
               {
-                "name": "Maximum 40 To 47",
+                "name": "Amplitude 40 To 47",
                 "count": 0
               },
               {
-                "name": "Maximum 48 To 55",
+                "name": "Amplitude 48 To 55",
                 "count": 2
               },
               {
-                "name": "Maximum 56 To 63",
+                "name": "Amplitude 56 To 63",
                 "count": 49
               }
             ],
@@ -1203,7 +1002,7 @@
       {
         "severity": "Info",
         "code": "wav.coding-not-analyzed",
-        "message": "The coding is GSM 6.10, which the analyzer has no parser for; the audio is reported by the figures the file states.",
+        "message": "The coding is GSM 6.10, which the analyzer has no parser for: its blocks are read for the figures of the stream and decoded for the measurements, and the rest of the audio is reported by the figures the file states.",
         "offset": 86,
         "length": 464,
         "path": [

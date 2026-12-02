@@ -1353,7 +1353,7 @@
                 "count": 0
               },
               {
-                "name": "Coefficient Set 253",
+                "name": "Coefficient Sets 253 To 255",
                 "count": 0
               },
               {
@@ -1386,7 +1386,7 @@
       {
         "severity": "Info",
         "code": "wav.coding-not-analyzed",
-        "message": "The coding is Microsoft ADPCM, which the analyzer has no parser for; the audio is reported by the figures the file states.",
+        "message": "The coding is Microsoft ADPCM, which the analyzer has no parser for: its blocks are read for the figures of the stream and decoded for the measurements, and the rest of the audio is reported by the figures the file states.",
         "offset": 82,
         "length": 1032,
         "path": [

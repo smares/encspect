@@ -134,7 +134,10 @@ internal static class DataChunks
         {
             if (format.CodingName is { } name && name is not ("unknown" or "extensible"))
             {
-                s.Findings.Add(Severity.Info, "wav.coding-not-analyzed", data.Node, _ => $"The coding is {name}, which the analyzer has no parser for; the audio is reported by the figures the file states.");
+                bool isDecoded = BlockRoute.CodingOf(s, format) is { Refusal: null };
+                s.Findings.Add(Severity.Info, "wav.coding-not-analyzed", data.Node, _ => isDecoded
+                    ? $"The coding is {name}, which the analyzer has no parser for: its blocks are read for the figures of the stream and decoded for the measurements, and the rest of the audio is reported by the figures the file states."
+                    : $"The coding is {name}, which the analyzer has no parser for; the audio is reported by the figures the file states.");
             }
             else if (format.IsExtensible && format.SubFormat is null)
             {
@@ -200,6 +203,27 @@ internal static class DataChunks
             int found = stream.SampleRate;
             s.Findings.Add(Severity.Warning, "wav.format-differs-from-stream", s.FormatChunkNode ?? s.Container, _ =>
                 $"The fmt chunk states a sample rate of {stated} Hz, but the {stream.Codec} stream has {found} Hz.");
+        }
+    }
+
+    // The blocks whose headers state a field the format does not allow (BlockFigures.InvalidBlocks): the decoders take the last pair of coefficients and the last step.
+    private static void ReportInvalidFields(State s, WaveFormat format, DataChunk data, BlockFigures figures)
+    {
+        long first = figures.FirstInvalidOffset;
+        int sets = format.Block?.Pairs.Count ?? 0;
+        string code = format.Tag == FormatTags.MicrosoftAdpcm ? "wav.adpcm-predictor-invalid" : "wav.ima-step-index-invalid";
+        for (long i = 0; i < figures.InvalidBlocks; i++)
+        {
+            if (format.Tag == FormatTags.MicrosoftAdpcm)
+            {
+                s.Findings.Add(Severity.Warning, code, data.Node, count =>
+                    $"{Counts.Of(count, "block", "blocks")} of Microsoft ADPCM name a predictor past the list of {Counts.Of(sets, "pair", "pairs")} of coefficients in the fmt chunk, the first at 0x{first:X}; the decoder takes the last pair.");
+            }
+            else
+            {
+                s.Findings.Add(Severity.Warning, code, data.Node, count =>
+                    $"{Counts.Of(count, "block", "blocks")} of IMA ADPCM state a step index past 88, the last of the step table, the first at 0x{first:X}; the decoder takes 88.");
+            }
         }
     }
 
@@ -269,6 +293,7 @@ internal static class DataChunks
         {
             figures.Walk(s.Reader.Slice(data.Start, data.Available), data.Start, data.Available);
             figures.AddTo(statistics, Cover);
+            ReportInvalidFields(s, format, data, figures);
         }
 
         node.Add(statistics);
@@ -293,6 +318,7 @@ internal static class DataChunks
             Nodes = [node],
             Verification = verification,
             CategorySeries = figures?.Build() ?? [],
+            Series = figures?.BuildPitch() is { } pitch ? [pitch] : [],
             Codec = CodecName(format),
             SampleRate = (int)Math.Min(rate, int.MaxValue),
             Channels = channels,

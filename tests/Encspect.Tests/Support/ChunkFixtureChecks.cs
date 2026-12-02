@@ -208,10 +208,15 @@ internal static class ChunkFixtureChecks
             return;
         }
 
+        // The lossy codings of blocks (ADPCM, GSM 6.10) hold the hash of their output as the other lossy decoders' goldens do (pcmSha256, docs/design/lossy-decoders.md, decision 14).
         var sink = new PcmHashingSink();
+        var hashSink = new PcmHashSink();
         using FileStream file = File.OpenRead(Path.Combine(Fixtures.FixtureDirectory, name));
-        Report report = Analyzer.CreateDefault().Analyze(Path.GetFileName(name), file, new AnalysisOptions { Decoding = new DecodeOptions { Output = sink.Declare } });
-        string actual = DecoderFixtureTests.Golden(report);
+        Report report = Analyzer.CreateDefault().Analyze(Path.GetFileName(name), file, new AnalysisOptions
+        {
+            Decoding = new DecodeOptions { Output = decoded => { hashSink.Format(decoded.Format); return new TeeSink(sink.Declare(decoded), hashSink); } },
+        });
+        string actual = report.Streams.Any(s => s.Verification is { IsLossy: true }) ? DecoderFixtureTests.Golden(report, hashSink.Hash()) : DecoderFixtureTests.Golden(report);
         if (Fixtures.UpdateGolden)
         {
             File.WriteAllText(path, actual);
@@ -275,5 +280,20 @@ internal static class ChunkFixtureChecks
         Assert.Equal(stream.GetProperty("sample_rate").GetInt32(), sink.SampleRate);
         Assert.Equal(stream.GetProperty("channels").GetInt32(), sink.Channels);
         Assert.Equal(1, sink.Declared);
+    }
+
+    private sealed class TeeSink(IPcmSink first, IPcmSink second) : IPcmSink
+    {
+        public void Write(PcmBlock block)
+        {
+            first.Write(block);
+            second.Write(block);
+        }
+
+        public void End(long samples)
+        {
+            first.End(samples);
+            second.End(samples);
+        }
     }
 }

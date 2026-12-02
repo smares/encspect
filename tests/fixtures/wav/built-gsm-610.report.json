@@ -246,21 +246,6 @@
                       ]
                     },
                     {
-                      "name": "Long-Term Lags",
-                      "value": 16,
-                      "unit": "subframes",
-                      "offset": 52,
-                      "length": 138,
-                      "children": [
-                        {
-                          "name": "Not Used",
-                          "value": "16 subframes (100.0%)",
-                          "offset": 52,
-                          "length": 138
-                        }
-                      ]
-                    },
-                    {
                       "name": "RPE Grid Positions",
                       "value": 16,
                       "unit": "subframes",
@@ -283,7 +268,7 @@
                       "length": 138,
                       "children": [
                         {
-                          "name": "Maximum 0 To 7",
+                          "name": "Amplitude 0 To 7",
                           "value": "16 subframes (100.0%)",
                           "offset": 52,
                           "length": 138
@@ -364,69 +349,6 @@
             ]
           },
           {
-            "name": "Long-Term Lags",
-            "concept": "prediction",
-            "valueLabel": "subframe",
-            "categories": [
-              {
-                "name": "40 To 49 Samples",
-                "count": 0
-              },
-              {
-                "name": "50 To 59 Samples",
-                "count": 0
-              },
-              {
-                "name": "60 To 69 Samples",
-                "count": 0
-              },
-              {
-                "name": "70 To 79 Samples",
-                "count": 0
-              },
-              {
-                "name": "80 To 89 Samples",
-                "count": 0
-              },
-              {
-                "name": "90 To 99 Samples",
-                "count": 0
-              },
-              {
-                "name": "100 To 109 Samples",
-                "count": 0
-              },
-              {
-                "name": "110 To 120 Samples",
-                "count": 0
-              },
-              {
-                "name": "Not Used",
-                "count": 16,
-                "isReserved": true
-              }
-            ],
-            "total": 16,
-            "x": [
-              60,
-              92.5,
-              125,
-              157.5
-            ],
-            "valueCounts": [
-              [
-                4,
-                4
-              ]
-            ],
-            "runs": [
-              [
-                8,
-                16
-              ]
-            ]
-          },
-          {
             "name": "RPE Grid Positions",
             "valueLabel": "subframe",
             "categories": [
@@ -472,35 +394,35 @@
             "valueLabel": "subframe",
             "categories": [
               {
-                "name": "Maximum 0 To 7",
+                "name": "Amplitude 0 To 7",
                 "count": 16
               },
               {
-                "name": "Maximum 8 To 15",
+                "name": "Amplitude 8 To 15",
                 "count": 0
               },
               {
-                "name": "Maximum 16 To 23",
+                "name": "Amplitude 16 To 23",
                 "count": 0
               },
               {
-                "name": "Maximum 24 To 31",
+                "name": "Amplitude 24 To 31",
                 "count": 0
               },
               {
-                "name": "Maximum 32 To 39",
+                "name": "Amplitude 32 To 39",
                 "count": 0
               },
               {
-                "name": "Maximum 40 To 47",
+                "name": "Amplitude 40 To 47",
                 "count": 0
               },
               {
-                "name": "Maximum 48 To 55",
+                "name": "Amplitude 48 To 55",
                 "count": 0
               },
               {
-                "name": "Maximum 56 To 63",
+                "name": "Amplitude 56 To 63",
                 "count": 0
               }
             ],
@@ -531,7 +453,7 @@
       {
         "severity": "Info",
         "code": "wav.coding-not-analyzed",
-        "message": "The coding is GSM 6.10, which the analyzer has no parser for; the audio is reported by the figures the file states.",
+        "message": "The coding is GSM 6.10, which the analyzer has no parser for: its blocks are read for the figures of the stream and decoded for the measurements, and the rest of the audio is reported by the figures the file states.",
         "offset": 52,
         "length": 138,
         "path": [

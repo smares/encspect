@@ -136,6 +136,16 @@ def random_gsm_frames(seed, frames, bad=()):
 
 fixture("built-aifc-ima4-random-mono", aifc([chunk("COMM", comm(1, 3, 16, 22050, "ima4", "IMA 4:1")), chunk("SSND", ssnd(random_ima4(1, 1, 3)))]), extension="aifc")
 fixture("built-aifc-ima4-random-stereo", aifc([chunk("COMM", comm(2, 4, 16, 44100, "ima4", "IMA 4:1")), chunk("SSND", ssnd(random_ima4(2, 2, 4)))]), extension="aifc")
+def ima4_with_indexes(indexes, channels=1):
+    import random
+    rng = random.Random(0x1A4)
+    out = b""
+    for i, index in enumerate(indexes):
+        out += struct.pack(">H", ((i * 977 + 5) << 7 & 0xFF80) | index) + bytes(rng.randrange(256) for _ in range(32))
+    return out
+
+
+fixture("built-aifc-ima4-step-index-past-88", aifc([chunk("COMM", comm(1, 4, 16, 22050, "ima4", "IMA 4:1")), chunk("SSND", ssnd(ima4_with_indexes([5, 88, 89, 127])))]), [("aiff.ima4-step-index-invalid", 2)], extension="aifc")
 fixture("built-aifc-ima4-random-three-channels-cut-packet", aifc([chunk("COMM", comm(3, 2, 16, 22050, "ima4", "IMA 4:1")), chunk("SSND", ssnd(random_ima4(3, 3, 2)[:-50]))]), [], extension="aifc")
 fixture("built-aifc-gsm-random-mono", aifc([chunk("COMM", comm(1, 6, 16, 8000, "GSM ", "GSM")), chunk("SSND", ssnd(random_gsm_frames(4, 6)))]), ["aiff.length-unknown"], extension="aifc")
 fixture("built-aifc-gsm-bad-magic", aifc([chunk("COMM", comm(1, 5, 16, 8000, "GSM ", "GSM")), chunk("SSND", ssnd(random_gsm_frames(5, 5, bad=(2,)) + bytes(20)))]), ["aiff.length-unknown"], extension="aifc")
