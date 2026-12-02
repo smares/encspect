@@ -173,7 +173,6 @@ internal sealed class FrameDecoder : IFrameDecoder
         int granules = granuleChannels / channels;
         bool isMidSide = header.ChannelModeBits == 1 && (header.ModeExtension & 2) != 0;
         bool isIntensity = header.ChannelModeBits == 1 && (header.ModeExtension & 1) != 0;
-        bool isEightKilohertz = header.VersionBits == 0 && header.SampleRateIndex == 2;
         Span<float> lines = _lines;
         for (int g = 0; g < granules; g++)
         {
@@ -208,12 +207,19 @@ internal sealed class FrameDecoder : IFrameDecoder
             {
                 ref readonly GranuleSyntax gr = ref _granules[(g * channels) + ch];
                 Span<float> channelLines = lines.Slice(576 * ch, 576);
-                int longBands = (gr.MixedBlock != 0 ? 2 : 0) << (isEightKilohertz ? 1 : 0);
+                int longBands = gr.MixedBlock != 0 ? 2 : 0;
                 int antialiasBands = 31;
                 if (gr.ShortBandCount != 0)
                 {
                     antialiasBands = longBands - 1;
-                    Layer3Kernels.Reorder(channelLines[(longBands * 18)..], _reorder, Layer3Syntax.BandWidths(gr)[gr.LongBandCount..]);
+                    ReadOnlySpan<byte> widths = Layer3Syntax.BandWidths(gr);
+                    int reorderFrom = 0;
+                    for (int band = 0; band < gr.LongBandCount; band++)
+                    {
+                        reorderFrom += widths[band];
+                    }
+
+                    Layer3Kernels.Reorder(channelLines[reorderFrom..], _reorder, widths[gr.LongBandCount..]);
                 }
 
                 Layer3Kernels.Antialias(channelLines, antialiasBands);
