@@ -1084,7 +1084,7 @@ public class MeasurementFixtureTests
 
     // The fixtures whose goldens keep their rows and grids whole; every other golden holds the SHA-256 of them (the rows are held to the model's within
     // 0.1 dB by TheMeasurementsAgreeWithTheModelOfTheFile, so a golden needs only to notice a change).
-    private static readonly string[] WholeGoldens = ["synthetic-sine-bin-center", "synthetic-lines-16000-44100", "synthetic-surround-5-1-wideband-lfe", "lossy-lame-b64"];
+    private static readonly string[] WholeGoldens = ["external-dsd-64-modulator-2s", "synthetic-sine-bin-center", "synthetic-lines-16000-44100", "synthetic-surround-5-1-wideband-lfe", "lossy-lame-b64"];
 
     // What measuring adds: the measurements as the JSON writer gives them, with the rows and grids replaced by their SHA-256 (but for four
     // fixtures), and the measure findings.
