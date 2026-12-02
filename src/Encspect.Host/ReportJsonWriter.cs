@@ -1224,23 +1224,23 @@ public static class ReportJsonWriter
         WriteFigure(writer, "dcOffsetLevel", "dBFS", c => WriteLevel(writer, c.DcOffsetTenths), levels, explain ? MeasurementText.DcOffsetDescription : null, MeasurementText.DcOffsetTopic);
         if (levels.HasBitDepthAndClipping)
         {
-        WriteGroup(writer, "clipping", levels, explain ? MeasurementText.ClippingDescription : null, MeasurementText.ClippingTopic, (w, c) =>
-        {
-            w.WriteNumber("runs", c.ClippingRuns);
-            w.WriteNumber("samples", c.ClippedSamples);
-            w.WriteNumber("longestRun", c.LongestClippingRun);
-        }, w =>
-        {
-            w.WriteNumber("minimumRunLength", MeasurementLimits.MinimumClippingRun);
-            if (levels.ClippingBitsInUse is { } bitsInUse)
+            WriteGroup(writer, "clipping", levels, explain ? MeasurementText.ClippingDescription : null, MeasurementText.ClippingTopic, (w, c) =>
             {
-                w.WriteNumber("bitsInUse", bitsInUse);
-            }
-            else
+                w.WriteNumber("runs", c.ClippingRuns);
+                w.WriteNumber("samples", c.ClippedSamples);
+                w.WriteNumber("longestRun", c.LongestClippingRun);
+            }, w =>
             {
-                w.WriteNull("bitsInUse");
-            }
-        });
+                w.WriteNumber("minimumRunLength", MeasurementLimits.MinimumClippingRun);
+                if (levels.ClippingBitsInUse is { } bitsInUse)
+                {
+                    w.WriteNumber("bitsInUse", bitsInUse);
+                }
+                else
+                {
+                    w.WriteNull("bitsInUse");
+                }
+            });
         }
 
         bool isSilenceMeasured = levels.MinimumSilentStretch > 0;
@@ -1266,27 +1266,27 @@ public static class ReportJsonWriter
         WriteFigure(writer, "zeroSamples", "samples", c => writer.WriteNumberValue(c.ZeroSamples), levels, explain ? MeasurementText.ZeroSamplesDescription : null, MeasurementText.DigitalSilenceTopic);
         if (levels.HasBitDepthAndClipping)
         {
-        WriteGroup(writer, "bitDepth", levels, explain ? (levels.Format == SampleFormat.Integer ? MeasurementText.LowBitsUnusedDescription : MeasurementText.HasOnly16BitValuesDescription + " " + MeasurementText.HasOnly24BitValuesDescription) : null, MeasurementText.BitDepthUsageTopic, (w, c) =>
-        {
-            if (levels.Format == SampleFormat.Integer)
+            WriteGroup(writer, "bitDepth", levels, explain ? (levels.Format == SampleFormat.Integer ? MeasurementText.LowBitsUnusedDescription : MeasurementText.HasOnly16BitValuesDescription + " " + MeasurementText.HasOnly24BitValuesDescription) : null, MeasurementText.BitDepthUsageTopic, (w, c) =>
             {
-                if (c.LowBitsUnused is { } unused)
+                if (levels.Format == SampleFormat.Integer)
                 {
-                    w.WriteNumber("lowBitsUnused", unused);
+                    if (c.LowBitsUnused is { } unused)
+                    {
+                        w.WriteNumber("lowBitsUnused", unused);
+                    }
+                    else
+                    {
+                        w.WriteNull("lowBitsUnused");
+                    }
+
+                    w.WriteNumber("highestMagnitude", c.HighestMagnitude);
                 }
                 else
                 {
-                    w.WriteNull("lowBitsUnused");
+                    w.WriteBoolean("hasOnly16BitValues", c.HasOnly16BitValues);
+                    w.WriteBoolean("hasOnly24BitValues", c.HasOnly24BitValues);
                 }
-
-                w.WriteNumber("highestMagnitude", c.HighestMagnitude);
-            }
-            else
-            {
-                w.WriteBoolean("hasOnly16BitValues", c.HasOnly16BitValues);
-                w.WriteBoolean("hasOnly24BitValues", c.HasOnly24BitValues);
-            }
-        }, null);
+            }, null);
         }
 
         if (levels.Spans is { } spans)
