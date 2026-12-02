@@ -6,13 +6,13 @@ WAV, Wave64 and AIFF.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_wav_fixtures.py`, `make_aiff_fixtures.py`, `make_external_wav_fixtures.py`, `make_external_aiff_fixtures.py`, `import_lossywav_fixtures.py`.
 
-- Fixtures: 130.
-- With a manifest: 130, of which without a description: 122.
+- Fixtures: 132.
+- With a manifest: 132, of which without a description: 122.
 - Without a manifest: 0.
 
 Back to the [index of the folders](../README.md).
 
-## Hand-built (107)
+## Hand-built (109)
 
 - [`built-12-bit.aiff`](built-12-bit.aiff): AIFF; hand-built.
   - No description yet.
@@ -56,6 +56,12 @@ Back to the [index of the folders](../README.md).
 - [`built-aifc-ima4.aifc`](built-aifc-ima4.aifc): AIFF-C; hand-built.
   - No description yet.
   - Alongside: [manifest](built-aifc-ima4.expected.json), [report](built-aifc-ima4.report.json), [decode golden](built-aifc-ima4.decode.json).
+- [`built-aifc-ima4-count-past-data.aifc`](built-aifc-ima4-count-past-data.aifc): AIFF-C; hand-built.
+  - AIFF-C ima4, mono, a Common Chunk that states 8 packets and a sound chunk of 4. It tests that a count past what the sound data holds is reported (aiff.sound-data-short) and the packets it holds are counted.
+  - Alongside: [manifest](built-aifc-ima4-count-past-data.expected.json), [report](built-aifc-ima4-count-past-data.report.json), [decode golden](built-aifc-ima4-count-past-data.decode.json).
+- [`built-aifc-ima4-count-short.aifc`](built-aifc-ima4-count-short.aifc): AIFF-C; hand-built.
+  - AIFF-C ima4, mono, a Common Chunk that states 2 packets and a sound chunk of 4. It tests that the count is the trimmed stage: the two packets past it are decoded and the measurements leave them out (a Coded Samples figure shows the 256 the packets hold).
+  - Alongside: [manifest](built-aifc-ima4-count-short.expected.json), [report](built-aifc-ima4-count-short.report.json), [decode golden](built-aifc-ima4-count-short.decode.json).
 - [`built-aifc-ima4-random-mono.aifc`](built-aifc-ima4-random-mono.aifc): AIFF-C; hand-built.
   - AIFF-C ima4, mono, three packets of 34 bytes of seeded random codes behind headers of 9-bit predictors and step indexes (some past 88). It tests the decoder's samples against adpcm_model.py.
   - Alongside: [manifest](built-aifc-ima4-random-mono.expected.json), [report](built-aifc-ima4-random-mono.report.json), [decode golden](built-aifc-ima4-random-mono.decode.json).

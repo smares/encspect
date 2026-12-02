@@ -6,13 +6,13 @@ WAV, Wave64 and AIFF.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_wav_fixtures.py`, `make_aiff_fixtures.py`, `make_external_wav_fixtures.py`, `make_external_aiff_fixtures.py`, `import_lossywav_fixtures.py`.
 
-- Fixtures: 275.
-- With a manifest: 275, of which without a description: 259.
+- Fixtures: 280.
+- With a manifest: 280, of which without a description: 259.
 - Without a manifest: 0.
 
 Back to the [index of the folders](../README.md).
 
-## Hand-built (217)
+## Hand-built (222)
 
 - [`built-adm-in-bxml-without-chna.wav`](built-adm-in-bxml-without-chna.wav): WAV; hand-built.
   - No description yet.
@@ -236,6 +236,12 @@ Back to the [index of the folders](../README.md).
 - [`built-gsm-610.wav`](built-gsm-610.wav): WAV; hand-built.
   - No description yet.
   - Alongside: [manifest](built-gsm-610.expected.json), [report](built-gsm-610.report.json), [decode golden](built-gsm-610.decode.json).
+- [`built-gsm-610-fact-missing.wav`](built-gsm-610-fact-missing.wav): WAV; hand-built.
+  - GSM 6.10 in WAVE, two blocks of 65 bytes and no fact chunk. It tests that without a count nothing is trimmed and that wav.fact-missing says so.
+  - Alongside: [manifest](built-gsm-610-fact-missing.expected.json), [report](built-gsm-610-fact-missing.report.json), [decode golden](built-gsm-610-fact-missing.decode.json).
+- [`built-gsm-610-fact-past-blocks.wav`](built-gsm-610-fact-past-blocks.wav): WAV; hand-built.
+  - GSM 6.10 in WAVE, two blocks of 65 bytes (640 samples) with a fact chunk that states 5,000. It tests that a count past what the blocks hold is reported (wav.fact-samples-mismatch) and trims nothing.
+  - Alongside: [manifest](built-gsm-610-fact-past-blocks.expected.json), [report](built-gsm-610-fact-past-blocks.report.json), [decode golden](built-gsm-610-fact-past-blocks.decode.json).
 - [`built-gsm-610-random.wav`](built-gsm-610-random.wav): WAV; hand-built.
   - GSM 6.10 in WAVE, six blocks of 65 bytes (two frames each) of seeded random bits, which reach every lag, gain, grid and maximum the 260 bits can state and the saturations of the filters. It tests the decoder against libgsm 1.0.19 (through FFmpeg's libgsm_ms decoder) and the model.
   - Alongside: [manifest](built-gsm-610-random.expected.json), [report](built-gsm-610-random.report.json), [decode golden](built-gsm-610-random.decode.json).
@@ -371,6 +377,9 @@ Back to the [index of the folders](../README.md).
 - [`built-ima-adpcm.wav`](built-ima-adpcm.wav): WAV; hand-built.
   - No description yet.
   - Alongside: [manifest](built-ima-adpcm.expected.json), [report](built-ima-adpcm.report.json), [decode golden](built-ima-adpcm.decode.json).
+- [`built-ima-adpcm-fact-past-blocks.wav`](built-ima-adpcm-fact-past-blocks.wav): WAV; hand-built.
+  - IMA ADPCM in WAVE, mono, two blocks of 256 bytes (1,010 samples) with a fact chunk that states 5,000. It tests that a count past what the blocks hold is reported (wav.fact-samples-mismatch) and trims nothing.
+  - Alongside: [manifest](built-ima-adpcm-fact-past-blocks.expected.json), [report](built-ima-adpcm-fact-past-blocks.report.json), [decode golden](built-ima-adpcm-fact-past-blocks.decode.json).
 - [`built-ima-adpcm-random-mono-cut-block.wav`](built-ima-adpcm-random-mono-cut-block.wav): WAV; hand-built.
   - IMA ADPCM in WAVE, mono, three blocks of 256 bytes of seeded random codes, the data cut 70 bytes short of the last block. It tests that a cut last block decodes its header and its whole groups of codes.
   - Alongside: [manifest](built-ima-adpcm-random-mono-cut-block.expected.json), [report](built-ima-adpcm-random-mono-cut-block.report.json), [decode golden](built-ima-adpcm-random-mono-cut-block.decode.json).
@@ -416,6 +425,12 @@ Back to the [index of the folders](../README.md).
 - [`built-ms-adpcm-delta-capped.wav`](built-ms-adpcm-delta-capped.wav): WAV; hand-built.
   - Microsoft ADPCM, mono, one block of 256 bytes: 20 bytes of the code 7, which drive the delta up, then alternating codes 1 and 15. It tests that the decoder saturates the delta at 2,796,202 (the black-box probe of docs/formats/wav.md, equal to FFmpeg 6.1.1's samples) and reports it (wav.adpcm-delta-capped).
   - Alongside: [manifest](built-ms-adpcm-delta-capped.expected.json), [report](built-ms-adpcm-delta-capped.report.json), [decode golden](built-ms-adpcm-delta-capped.decode.json).
+- [`built-ms-adpcm-fact-missing.wav`](built-ms-adpcm-fact-missing.wav): WAV; hand-built.
+  - Microsoft ADPCM, mono, two blocks of 256 bytes and no fact chunk. It tests that without a count nothing is trimmed (the padding of the last block is measured as audio) and that wav.fact-missing says so.
+  - Alongside: [manifest](built-ms-adpcm-fact-missing.expected.json), [report](built-ms-adpcm-fact-missing.report.json), [decode golden](built-ms-adpcm-fact-missing.decode.json).
+- [`built-ms-adpcm-fact-past-blocks.wav`](built-ms-adpcm-fact-past-blocks.wav): WAV; hand-built.
+  - Microsoft ADPCM, mono, two blocks of 256 bytes (1,000 samples) with a fact chunk that states 5,000. It tests that a count past what the blocks hold is reported (wav.fact-samples-mismatch) and trims nothing: the decoded stage is what the blocks hold.
+  - Alongside: [manifest](built-ms-adpcm-fact-past-blocks.expected.json), [report](built-ms-adpcm-fact-past-blocks.report.json), [decode golden](built-ms-adpcm-fact-past-blocks.decode.json).
 - [`built-ms-adpcm-predictor-past-sets.wav`](built-ms-adpcm-predictor-past-sets.wav): WAV; hand-built.
   - Microsoft ADPCM, stereo, three blocks of 256 bytes whose headers name predictor indexes 0, 6, 7, 200, 3 and 255, where the format chunk lists seven pairs of coefficients. It tests the finding for a predictor past the list (two blocks), the decoder taking the last pair and the "Past The Listed Sets" entry of the predictor tally.
   - Alongside: [manifest](built-ms-adpcm-predictor-past-sets.expected.json), [report](built-ms-adpcm-predictor-past-sets.report.json), [decode golden](built-ms-adpcm-predictor-past-sets.decode.json).

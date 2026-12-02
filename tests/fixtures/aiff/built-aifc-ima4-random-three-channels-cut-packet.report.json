@@ -294,6 +294,19 @@
         "series": []
       }
     ],
-    "findings": []
+    "findings": [
+      {
+        "severity": "Warning",
+        "code": "aiff.sound-data-short",
+        "message": "The Common Chunk states 2 packets of 64 samples, but the sound data holds room for 1; the packets it holds are counted.",
+        "offset": 62,
+        "length": 170,
+        "path": [
+          0,
+          5
+        ],
+        "count": 1
+      }
+    ]
   }
 ]

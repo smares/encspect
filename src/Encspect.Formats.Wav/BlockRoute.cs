@@ -62,6 +62,10 @@ internal static class BlockRoute
         }
     }
 
+    // The position the fact chunk's count trims the decoded stage to, or null where it trims nothing: no fact chunk, or a count the blocks do not exceed.
+    public static long? FactTrim(State s, BlockCoding coding) =>
+        s.FactNode is not null && s.Data is { } data && s.FactSamples64 < (ulong)coding.SamplesIn(data.Available) ? (long)s.FactSamples64 : null;
+
     // A session that the decoder refuses with the reason (decode.not-possible), for the codings of the family that are named and not taken.
     private static BlockCoding Refused(int tag, int channels, int rate, int align, string reason) => new()
     {
@@ -90,6 +94,13 @@ internal static class BlockRoute
             Block = coding,
             IsLossy = true,
         });
+        // The fact chunk's count is the trimmed stage: the padding of the last block (the positions from the count on) is decoded and written, and the measurements leave it out as trimmed
+        // samples (docs/design/lossy-decoders.md, decision 8). A count that the blocks do not reach trims nothing, and a file without a fact chunk trims nothing.
+        if (FactTrim(s, coding) is { } trimmed)
+        {
+            session.Trim(0, trimmed);
+        }
+
         if (session.IsDecoding)
         {
             BlockFeed.Run(session, s.Reader.Slice(data.Start, data.Available), data.Start, data.Available, coding, data.Node);

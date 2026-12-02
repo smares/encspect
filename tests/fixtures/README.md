@@ -16,7 +16,7 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. Every fol
 - [`ac3`](ac3/README.md): 107 fixtures. AC-3 and E-AC-3.
 - [`ac3/damaged-units`](ac3/damaged-units/README.md): 1 fixture. Files whose stored checksum of one unit was changed, so that unit fails its check while its data stays intact (docs/design/damaged-units.md).
 - [`ac3/sample-kit`](ac3/sample-kit/README.md): 1 fixture. A selection of the files of a private sample kit, imported without running an encoder.
-- [`aiff`](aiff/README.md): 130 fixtures, 122 without a description. WAV, Wave64 and AIFF.
+- [`aiff`](aiff/README.md): 132 fixtures, 122 without a description. WAV, Wave64 and AIFF.
 - [`alac`](alac/README.md): 107 fixtures, 35 without a description. ALAC.
 - [`alac/sample-kit`](alac/sample-kit/README.md): 1 fixture. A selection of the files of a private sample kit, imported without running an encoder.
 - [`asf`](asf/README.md): 197 fixtures. ASF and WMA.
@@ -49,7 +49,7 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. Every fol
 - [`tak`](tak/README.md): 55 fixtures, 55 without a description. TAK.
 - [`truehd`](truehd/README.md): 70 fixtures, 39 without a description. Dolby TrueHD and MLP.
 - [`tta`](tta/README.md): 71 fixtures, 28 without a description. TTA.
-- [`wav`](wav/README.md): 275 fixtures, 259 without a description. WAV, Wave64 and AIFF.
+- [`wav`](wav/README.md): 280 fixtures, 259 without a description. WAV, Wave64 and AIFF.
 - [`wavpack`](wavpack/README.md): 199 fixtures, 101 without a description. WavPack.
 - [`wavpack/damaged-units`](wavpack/damaged-units/README.md): 1 fixture. Files whose stored checksum of one unit was changed, so that unit fails its check while its data stays intact (docs/design/damaged-units.md).
 - [`wavpack/legacy`](wavpack/legacy/README.md): 159 fixtures, 155 without a description. WavPack 1 to 3 (and 4.31).

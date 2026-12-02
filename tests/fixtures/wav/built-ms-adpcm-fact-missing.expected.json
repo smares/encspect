@@ -1,0 +1,51 @@
+{
+ "description": "Microsoft ADPCM, mono, two blocks of 256 bytes and no fact chunk. It tests that without a count nothing is trimmed (the padding of the last block is measured as audio) and that wav.fact-missing says so.",
+ "length": 590,
+ "container": {
+  "id": "RIFF",
+  "size": 582,
+  "end": 590
+ },
+ "chunks": [
+  {
+   "id": "fmt ",
+   "offset": 12,
+   "end": 70,
+   "size": 50,
+   "length": 50
+  },
+  {
+   "id": "data",
+   "offset": 70,
+   "end": 590,
+   "size": 512,
+   "length": 512
+  }
+ ],
+ "stream": {
+  "codec": "Microsoft ADPCM",
+  "sample_rate": 11025,
+  "channels": 1,
+  "bits": null,
+  "samples": 0,
+  "duration": 0.0,
+  "layout": [
+   "front center"
+  ],
+  "average_bitrate": 45.152,
+  "pcm": {
+   "samples": 1000,
+   "md5": "a2c7cb47edeaff66a476864582037c3b",
+   "bits": 16,
+   "format": "integer"
+  }
+ },
+ "findings": [
+  {
+   "code": "wav.fact-missing"
+  },
+  {
+   "code": "wav.coding-not-analyzed"
+  }
+ ]
+}

@@ -1,0 +1,58 @@
+{
+ "description": "IMA ADPCM in WAVE, mono, two blocks of 256 bytes (1,010 samples) with a fact chunk that states 5,000. It tests that a count past what the blocks hold is reported (wav.fact-samples-mismatch) and trims nothing.",
+ "length": 572,
+ "container": {
+  "id": "RIFF",
+  "size": 564,
+  "end": 572
+ },
+ "chunks": [
+  {
+   "id": "fmt ",
+   "offset": 12,
+   "end": 40,
+   "size": 20,
+   "length": 20
+  },
+  {
+   "id": "fact",
+   "offset": 40,
+   "end": 52,
+   "size": 4,
+   "length": 4
+  },
+  {
+   "id": "data",
+   "offset": 52,
+   "end": 572,
+   "size": 512,
+   "length": 512
+  }
+ ],
+ "stream": {
+  "codec": "IMA ADPCM",
+  "sample_rate": 11025,
+  "channels": 1,
+  "bits": null,
+  "samples": 5000,
+  "duration": 0.45351473922902497,
+  "layout": [
+   "front center"
+  ],
+  "average_bitrate": 9.03168,
+  "pcm": {
+   "samples": 1010,
+   "md5": "dc68e5e81c88b49feb9c55bb8b1449d3",
+   "bits": 16,
+   "format": "integer"
+  }
+ },
+ "findings": [
+  {
+   "code": "wav.fact-samples-mismatch"
+  },
+  {
+   "code": "wav.coding-not-analyzed"
+  }
+ ]
+}

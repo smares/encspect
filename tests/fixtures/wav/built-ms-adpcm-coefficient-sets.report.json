@@ -185,7 +185,7 @@
             },
             {
               "name": "Fact Chunk",
-              "value": 500,
+              "value": 480,
               "unit": "samples",
               "offset": 78,
               "length": 12,
@@ -205,7 +205,7 @@
                 },
                 {
                   "name": "Sample Length",
-                  "value": 500,
+                  "value": 480,
                   "unit": "samples",
                   "offset": 86,
                   "length": 4
@@ -247,28 +247,28 @@
                     },
                     {
                       "name": "Samples",
-                      "value": 500,
+                      "value": 480,
                       "unit": "samples",
                       "offset": 90,
                       "length": 520
                     },
                     {
                       "name": "Duration",
-                      "value": 0.0625,
+                      "value": 0.06,
                       "unit": "s",
                       "offset": 90,
                       "length": 520
                     },
                     {
                       "name": "Container Duration",
-                      "value": 0.0625,
+                      "value": 0.06,
                       "unit": "s",
                       "offset": 90,
                       "length": 520
                     },
                     {
                       "name": "Container Samples",
-                      "value": 500,
+                      "value": 480,
                       "unit": "samples",
                       "offset": 90,
                       "length": 520
@@ -295,8 +295,15 @@
                     },
                     {
                       "name": "Average Bitrate",
-                      "value": 65.536,
+                      "value": 68.26666666666667,
                       "unit": "kbps",
+                      "offset": 90,
+                      "length": 520
+                    },
+                    {
+                      "name": "Coded Samples",
+                      "value": 488,
+                      "unit": "samples",
                       "offset": 90,
                       "length": 520
                     },
@@ -353,9 +360,9 @@
           "front right"
         ],
         "channelLayoutName": "stereo",
-        "samples": 500,
-        "duration": 0.0625,
-        "averageBitrate": 65.536,
+        "samples": 480,
+        "duration": 0.06,
+        "averageBitrate": 68.26666666666667,
         "isVbr": false,
         "series": [],
         "categorySeries": [

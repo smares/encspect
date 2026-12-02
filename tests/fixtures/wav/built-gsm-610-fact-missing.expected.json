@@ -1,0 +1,51 @@
+{
+ "description": "GSM 6.10 in WAVE, two blocks of 65 bytes and no fact chunk. It tests that without a count nothing is trimmed and that wav.fact-missing says so.",
+ "length": 178,
+ "container": {
+  "id": "RIFF",
+  "size": 170,
+  "end": 178
+ },
+ "chunks": [
+  {
+   "id": "fmt ",
+   "offset": 12,
+   "end": 40,
+   "size": 20,
+   "length": 20
+  },
+  {
+   "id": "data",
+   "offset": 40,
+   "end": 178,
+   "size": 130,
+   "length": 130
+  }
+ ],
+ "stream": {
+  "codec": "GSM 6.10",
+  "sample_rate": 8000,
+  "channels": 1,
+  "bits": null,
+  "samples": 0,
+  "duration": 0.0,
+  "layout": [
+   "front center"
+  ],
+  "average_bitrate": 13.0,
+  "pcm": {
+   "samples": 640,
+   "md5": "a6a2e836b18054250826a719b158f7a8",
+   "bits": 16,
+   "format": "integer"
+  }
+ },
+ "findings": [
+  {
+   "code": "wav.fact-missing"
+  },
+  {
+   "code": "wav.coding-not-analyzed"
+  }
+ ]
+}

@@ -65,6 +65,7 @@ internal static class Summary
         // numSampleFrames counts compressed sample frames: packets of PacketSamples samples for ima4, ACE and MACE, and none is known for other packed codings.
         long? statedSamples = frameBytes is > 0 ? frames : type is { PacketSamples: > 0 } counted ? frames * counted.PacketSamples : null;
         long dataBytes = 0;
+        long? codedSamples = null;
         bool isLengthKnown = true;
         if (s.Sound is { } sound)
         {
@@ -109,7 +110,19 @@ internal static class Summary
         {
             if (type is { PacketSamples: > 0 } packed)
             {
-                long packets = Math.Min(frames, s.Sound is null ? frames : dataBytes / ((long)packed.PacketBytesPerChannel * common.Channels));
+                long held = s.Sound is null ? frames : dataBytes / ((long)packed.PacketBytesPerChannel * common.Channels);
+                long packets = Math.Min(frames, held);
+                if (s.Sound is not null && held < frames)
+                {
+                    long stated = frames;
+                    s.Findings.Add(Severity.Warning, "aiff.sound-data-short", s.Sound.Node, _ =>
+                        $"The Common Chunk states {Counts.Of(stated, "packet", "packets")} of {Counts.Of(packed.PacketSamples, "sample", "samples")}, but the sound data holds room for {held}; the packets it holds are counted.");
+                }
+                else if (s.Sound is not null && held > frames && frames > 0)
+                {
+                    codedSamples = held * packed.PacketSamples;
+                }
+
                 frames = packets * packed.PacketSamples;
             }
             else
@@ -160,6 +173,11 @@ internal static class Summary
         }
 
         statistics.Add(Cover("Sample Frames", NodeValue.Integer(frames, "sample frames", "sample frame"), Explain.StatSampleFrames, Topics.PcmSamples));
+        if (codedSamples is { } coded)
+        {
+            statistics.Add(Cover("Coded Samples", NodeValue.Integer(coded, "samples", "sample"), Explain.StatCodedSamples, Topics.Compression));
+        }
+
         statistics.Add(Cover("Duration", NodeValue.Decimal(duration, 3, "s"), Explain.StatDuration));
         if (common.IsRateValid && common.SampleRate > 0 && statedSamples is { } containerSamples)
         {
@@ -335,6 +353,13 @@ internal static class Summary
             Block = coding,
             IsLossy = true,
         });
+        // The Common Chunk's count of packets is the trimmed stage of ima4: packets the sound data holds past it are padding that the measurements leave out. For "GSM " no source read says
+        // what the count counts, so nothing is trimmed.
+        if (type?.Id == "ima4" && common.Frames > 0 && common.Frames * 64 < coding.SamplesIn(available))
+        {
+            session.Trim(0, common.Frames * 64);
+        }
+
         if (session.IsDecoding)
         {
             BlockFeed.Run(session, s.Reader.Slice(start, available), start, available, coding, sound.Node);

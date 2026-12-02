@@ -135,21 +135,11 @@ public class SamplesDefinitionTests
     private static readonly Dictionary<string, string> InvariantExceptions = new()
     {
         #region ADPCM and GSM 6.10
-        ["wav/built-ms-adpcm-predictor-past-sets.decode.json"] = Reasons.blocks,
+        ["wav/built-gsm-610-fact-missing.decode.json"] = Reasons.blocks,
+        ["wav/built-ms-adpcm-fact-missing.decode.json"] = Reasons.blocks,
         ["aiff/built-aifc-gsm-bad-magic.decode.json"] = Reasons.blocks,
         ["aiff/built-aifc-gsm-random-mono.decode.json"] = Reasons.blocks,
         ["wav/built-fact-missing-compressed.decode.json"] = Reasons.blocks,
-        ["wav/built-ima-adpcm-three-channels.decode.json"] = Reasons.blocks,
-        ["wav/built-ms-adpcm-random-stereo.decode.json"] = Reasons.blocks,
-        ["wav/built-ms-adpcm.decode.json"] = Reasons.blocks,
-        ["wav/external-adpcm-ima-noise-mono-22050.decode.json"] = Reasons.blocks,
-        ["wav/external-adpcm-ima-noise-stereo-8000.decode.json"] = Reasons.blocks,
-        ["wav/external-adpcm-ima.decode.json"] = Reasons.blocks,
-        ["wav/external-adpcm-ms-noise-mono-11025.decode.json"] = Reasons.blocks,
-        ["wav/external-adpcm-ms.decode.json"] = Reasons.blocks,
-        ["wav/external-gsm-ms-noise-8000.decode.json"] = Reasons.blocks,
-        ["wav/external-gsm-ms.decode.json"] = Reasons.blocks,
-        ["wav/external-w64-adpcm-ima.decode.json"] = Reasons.blocks,
         #endregion
 
         #region Monkey's Audio
@@ -242,26 +232,14 @@ public class SamplesDefinitionTests
     private static readonly Dictionary<string, string> EqualityExceptions = new()
     {
         #region ADPCM and GSM 6.10
-        ["wav/built-ms-adpcm-predictor-past-sets.decode.json"] = Reasons.blocks,
+        ["wav/built-ms-adpcm-fact-past-blocks.decode.json"] = Reasons.blocks,
+        ["wav/built-ms-adpcm-fact-missing.decode.json"] = Reasons.blocks,
+        ["wav/built-ima-adpcm-fact-past-blocks.decode.json"] = Reasons.blocks,
+        ["wav/built-gsm-610-fact-past-blocks.decode.json"] = Reasons.blocks,
+        ["wav/built-gsm-610-fact-missing.decode.json"] = Reasons.blocks,
         ["aiff/built-aifc-gsm-bad-magic.decode.json"] = Reasons.blocks,
         ["aiff/built-aifc-gsm-random-mono.decode.json"] = Reasons.blocks,
         ["wav/built-fact-missing-compressed.decode.json"] = Reasons.blocks,
-        ["wav/built-gsm-610-random-cut-block.decode.json"] = Reasons.blocks,
-        ["wav/built-ima-adpcm-random-mono-cut-block.decode.json"] = Reasons.blocks,
-        ["wav/built-ima-adpcm-random-stereo.decode.json"] = Reasons.blocks,
-        ["wav/built-ima-adpcm-three-channels.decode.json"] = Reasons.blocks,
-        ["wav/built-ms-adpcm-coefficient-sets.decode.json"] = Reasons.blocks,
-        ["wav/built-ms-adpcm-random-mono-cut-block.decode.json"] = Reasons.blocks,
-        ["wav/built-ms-adpcm-random-stereo.decode.json"] = Reasons.blocks,
-        ["wav/built-ms-adpcm.decode.json"] = Reasons.blocks,
-        ["wav/external-adpcm-ima-noise-mono-22050.decode.json"] = Reasons.blocks,
-        ["wav/external-adpcm-ima-noise-stereo-8000.decode.json"] = Reasons.blocks,
-        ["wav/external-adpcm-ima.decode.json"] = Reasons.blocks,
-        ["wav/external-adpcm-ms-noise-mono-11025.decode.json"] = Reasons.blocks,
-        ["wav/external-adpcm-ms.decode.json"] = Reasons.blocks,
-        ["wav/external-gsm-ms-noise-8000.decode.json"] = Reasons.blocks,
-        ["wav/external-gsm-ms.decode.json"] = Reasons.blocks,
-        ["wav/external-w64-adpcm-ima.decode.json"] = Reasons.blocks,
         #endregion
 
         #region FLAC
@@ -359,7 +337,7 @@ public class SamplesDefinitionTests
     private static class Reasons
     {
         public const string blocks =
-            "the codings of blocks (ADPCM, GSM 6.10) state their samples by the fact chunk or none (a WAVE file's Samples, an AIFF-C GSM file has no length), where the decoder writes every whole sample of the blocks the data holds, the padding of the last block and a cut block's whole samples included";
+            "the codings of blocks (ADPCM, GSM 6.10) state their samples by the fact chunk or none (a WAVE file's Samples, an AIFF-C GSM file has no length), where the decoder writes every whole sample of the blocks the data holds: a file without a fact chunk states none, and a count past what the blocks hold is not reached";
 
         public const string aacdiscardpadding =
             "Matroska's DiscardPadding trims the stream's samples, which is all the AAC report states (it has no Coded Samples figure), while the decoder decodes the coded stage";

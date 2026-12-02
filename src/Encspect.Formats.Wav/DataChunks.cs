@@ -85,6 +85,15 @@ internal static class DataChunks
                 $"The fact chunk states {fact} samples, but the audio holds {Counts.Of(counted, "sample frame", "sample frames")}.");
         }
 
+        // The blocks of ADPCM and GSM 6.10 hold at least the fact chunk's count (the last block's padding is the rest); a count past what they hold means the file lost blocks or the chunk lies.
+        if (!isLinear && s.FactNode is not null && !data.IsSizeUnknown && BlockRoute.CodingOf(s, format) is { Refusal: null } held && s.FactSamples64 > (ulong)held.SamplesIn(data.Available))
+        {
+            ulong fact = s.FactSamples64;
+            long coded = held.SamplesIn(data.Available);
+            s.Findings.Add(Severity.Warning, "wav.fact-samples-mismatch", s.FactNode, _ =>
+                $"The fact chunk states {fact} samples, but the blocks of the data chunk hold {Counts.Of(coded, "sample", "samples")}; the decoded stage is what the blocks hold.", "blocks");
+        }
+
         if (s.Burst is { Type.Codec: null } unread)
         {
             Iec61937Route.AddUnanalyzed(s, format, data, unread);
@@ -289,6 +298,11 @@ internal static class DataChunks
 
         // The syntax of Microsoft ADPCM's and GSM 6.10's blocks that the decoders read (Core.Abstractions' BlockFigures).
         BlockFigures? figures = BlockRoute.CodingOf(s, format) is { } blocks ? BlockFigures.For(blocks, Topics.Adpcm, Topics.Gsm610) : null;
+        if (BlockRoute.CodingOf(s, format) is { Refusal: null } trimmedCoding && BlockRoute.FactTrim(s, trimmedCoding) is not null)
+        {
+            statistics.Add(Cover("Coded Samples", NodeValue.Integer(trimmedCoding.SamplesIn(data.Available), "samples", "sample"), Explain.StatCodedSamples, Topics.WaveCompressed));
+        }
+
         if (figures is not null)
         {
             figures.Walk(s.Reader.Slice(data.Start, data.Available), data.Start, data.Available);

@@ -308,6 +308,24 @@ public class BlockDecoderTests
         return Analyzer.CreateDefault().Analyze(name, new MemoryStream(data), options);
     }
 
+    // The fact chunk's count is the trimmed stage: the sink gets every sample of the blocks (the padding of the last block included), and the measurements leave the positions from the count on out as
+    // trimmed samples. A file without a fact chunk, and one whose count the blocks do not reach, trim nothing.
+    [Theory]
+    [InlineData("wav/external-adpcm-ms.wav", 11025, 11132)]
+    [InlineData("wav/external-adpcm-ima.wav", 11025, 11187)]
+    [InlineData("wav/external-gsm-ms.wav", 2000, 2240)]
+    [InlineData("wav/built-ms-adpcm-fact-missing.wav", 0, 1000)]
+    [InlineData("wav/built-ima-adpcm-fact-past-blocks.wav", 0, 1010)]
+    public void The_fact_chunks_count_is_trimmed_from_the_measurements_and_not_from_the_output(string name, long trimmedTo, long decoded)
+    {
+        (Report report, CollectingSink sink) = Decode(name, File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, name)), measures: true);
+
+        StreamInfo stream = Assert.Single(report.Streams);
+        Assert.Equal(decoded, sink.Channels[0].Count);
+        Assert.Equal(trimmedTo == 0 ? 0 : decoded - trimmedTo, stream.Measurements!.TrimmedSamples);
+        Assert.Equal(trimmedTo == 0 ? decoded : trimmedTo, stream.Measurements.Samples);
+    }
+
     [Fact]
     public void Random_bytes_decode_without_an_error_in_every_coding()
     {

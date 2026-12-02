@@ -115,7 +115,7 @@
             },
             {
               "name": "Fact Chunk",
-              "value": 1000,
+              "value": 790,
               "unit": "samples",
               "offset": 40,
               "length": 12,
@@ -135,7 +135,7 @@
                 },
                 {
                   "name": "Sample Length",
-                  "value": 1000,
+                  "value": 790,
                   "unit": "samples",
                   "offset": 48,
                   "length": 4
@@ -183,28 +183,28 @@
                     },
                     {
                       "name": "Samples",
-                      "value": 1000,
+                      "value": 790,
                       "unit": "samples",
                       "offset": 52,
                       "length": 184
                     },
                     {
                       "name": "Duration",
-                      "value": 0.125,
+                      "value": 0.09875,
                       "unit": "s",
                       "offset": 52,
                       "length": 184
                     },
                     {
                       "name": "Container Duration",
-                      "value": 0.125,
+                      "value": 0.09875,
                       "unit": "s",
                       "offset": 52,
                       "length": 184
                     },
                     {
                       "name": "Container Samples",
-                      "value": 1000,
+                      "value": 790,
                       "unit": "samples",
                       "offset": 52,
                       "length": 184
@@ -231,8 +231,15 @@
                     },
                     {
                       "name": "Average Bitrate",
-                      "value": 11.2,
+                      "value": 14.177215189873417,
                       "unit": "kbps",
+                      "offset": 52,
+                      "length": 184
+                    },
+                    {
+                      "name": "Coded Samples",
+                      "value": 800,
+                      "unit": "samples",
                       "offset": 52,
                       "length": 184
                     },
@@ -398,9 +405,9 @@
           "front center"
         ],
         "channelLayoutName": "mono",
-        "samples": 1000,
-        "duration": 0.125,
-        "averageBitrate": 11.2,
+        "samples": 790,
+        "duration": 0.09875,
+        "averageBitrate": 14.177215189873417,
         "isVbr": false,
         "series": [
           {
