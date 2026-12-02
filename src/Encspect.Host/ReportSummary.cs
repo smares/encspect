@@ -190,7 +190,7 @@ public sealed record ReportSummary(
             ReplicatedBandsFrom = first?.Measurements?.Spectrum?.ReplicatedBands is { IsFound: true } replicated ? replicated.FromFrequency : null,
             SpectralHolesTenths = first?.Measurements?.Spectrum?.Holes is { CellsWithSignal: > 0 } holes ? holes.ShareTenths : null,
             SamplePeakTenths = first?.Measurements?.Levels?.Stream.SamplePeakTenths is { } peak && peak != MeasurementLimits.NoLevel ? peak : null,
-            ClippingRuns = first?.Measurements?.Levels?.Stream.ClippingRuns,
+            ClippingRuns = first?.Measurements?.Levels is { HasBitDepthAndClipping: true } clipped ? clipped.Stream.ClippingRuns : null,
             SilentStretches = first?.Measurements?.Levels is { MinimumSilentStretch: > 0 } silence ? silence.Stream.SilentStretches : null,
             LowBitsChanges = first?.Measurements?.Levels?.Spans?.Changes,
             LowBitsGrid = first?.Measurements?.Levels?.Spans is { Grid: > 0 } spans ? spans.Grid : null,

@@ -34,6 +34,14 @@ def main():
     OUT.mkdir(exist_ok=True)
     (OUT / "set-block-checksum-changed.wv").write_bytes(data)
 
+    # The DSD64 file of the modulator with the CRC of the decoded audio in the header of its middle block changed (the block's checksum then fails too): one set of
+    # 8,192 bytes of each channel fails, which the converter withholds with the outputs next to it (docs/design/dsd-to-pcm.md).
+    dsd = bytearray((ROOT / "tests" / "fixtures" / "wavpack" / "external-dsd-64-modulator-2s.wv").read_bytes())
+    start, _ = list(blocks(dsd))[len(list(blocks(dsd))) // 2]
+    crc = struct.unpack_from("<I", dsd, start + 28)[0]
+    struct.pack_into("<I", dsd, start + 28, crc ^ 0x00FF00FF)
+    (OUT / "dsd-modulator-block-crc-changed.wv").write_bytes(dsd)
+
 
 if __name__ == "__main__":
     main()

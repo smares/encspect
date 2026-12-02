@@ -38,7 +38,7 @@ public class AacDecoderFixtureTests
 
     private static bool HasDecodedAac(string name) => Fixtures.AnalyzeMpeg(name).Streams.Any(s => IsAac(s.Codec));
 
-    private static bool IsAac(string? codec) => codec is "AAC LC" or "AAC Main" or "AAC LTP" or "ER AAC LC" or "ER AAC LTP" or "ER AAC LD" or "ER AAC ELD" or "ER AAC ELD with SBR" || codec?.StartsWith("HE-AAC", StringComparison.Ordinal) == true;
+    private static bool IsAac(string? codec) => codec is "xHE-AAC (USAC)" or "AAC LC" or "AAC Main" or "AAC LTP" or "ER AAC LC" or "ER AAC LTP" or "ER AAC LD" or "ER AAC ELD" or "ER AAC ELD with SBR" || codec?.StartsWith("HE-AAC", StringComparison.Ordinal) == true;
 
     private static (Report Report, List<PcmHashSink> Sinks) Decode(string name)
     {

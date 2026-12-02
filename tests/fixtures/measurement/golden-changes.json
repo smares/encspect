@@ -14,14 +14,14 @@
     "tests/fixtures/truehd/",
     "tests/fixtures/wavpack/"
   ],
-  "reason": "Replicated bands (0.5 item 2, Step 9 of spectral-analysis.md): every measurement golden gains spectrum.replicatedBands (the figure with its grid bands and stretches, or why none is found); no existing figure changes. The same key is in the goldens of the other formats' folders, which this one file covers. The goldens were regenerated on main after the Nyquist edge change.",
+  "reason": "Ultrasonic Band Power (0.5, the DSD to PCM design): every measurement golden of a stream whose search reaches 40 kHz or more gains spectrum.ultrasonicBandPower; no existing figure changes. The same key is in the goldens of the other formats' folders, which this one file covers.",
   "added": [
     {
       "scope": "measurement",
       "path": [
         "spectrum"
       ],
-      "key": "replicatedBands"
+      "key": "ultrasonicBandPower"
     }
   ]
 }

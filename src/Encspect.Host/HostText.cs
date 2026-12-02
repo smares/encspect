@@ -36,4 +36,6 @@ internal static class Topics
     public const string Loudness = "loudness";
     public const string LoudnessRange = "loudness-range";
     public const string TruePeak = "sample-peak-and-true-peak";
+    public const string UltrasonicBandPower = "ultrasonic-band-power";
+    public const string DsdToPcm = "dsd-to-pcm";
 }

@@ -126,6 +126,11 @@ public static class CodingText
     // Null where the text report has nothing to add to what "Measured:" says.
     private static string? Absence(StreamMeasurements m, MeasurementFigure figure, bool placeholders)
     {
+        if (figure == MeasurementFigure.LowBitsUnused && m.Status is not (MeasurementStatus.NotPossible or MeasurementStatus.Failed) && m.Conversion is not null)
+        {
+            return "not measured for converted DSD";
+        }
+
         if (figure == MeasurementFigure.LowBitsUnused && m.Status is not (MeasurementStatus.NotPossible or MeasurementStatus.Failed) && m.Levels is { } levels && levels.Format != SampleFormat.Integer)
         {
             return "not defined for floating-point samples";

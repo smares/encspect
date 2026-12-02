@@ -61,6 +61,57 @@ class Tree:
         return node[2]
 
 
+class SortedTree:
+    """The same code for lengths that never decrease, as a table keyed by the code with a one bit above its length (an integer key, a fifth of a tuple's memory): the leftmost free node of each length is the one after the previous codeword, shifted
+    left by the growth in length. Books of millions of entries use it; the node walk above is quadratic in the entries."""
+
+    def __init__(self, lengths):
+        self.single = sum(1 for l in lengths if l) == 1 and max(lengths) == 1
+        self.longest = max(lengths)
+        self.table = {}
+        code, previous = 0, 0
+        for entry, length in enumerate(lengths):
+            if not length:
+                continue
+            code <<= length - previous
+            previous = length
+            if code >> length:
+                raise ValueError("overpopulated")
+            self.table[code | 1 << length] = entry
+            code += 1
+        self.root = [None, None, self.table.get(2) if self.single else None]
+
+    def decode(self, reader):
+        if self.single:
+            try:
+                reader.read(1)
+            except EOFError:
+                return None
+            return self.root[2]
+        code = length = 0
+        while True:
+            try:
+                bit = reader.read(1)
+            except EOFError:
+                reader.position = reader.length
+                return None
+            code = code << 1 | bit
+            length += 1
+            entry = self.table.get(code | 1 << length)
+            if entry is not None:
+                return entry
+            if length >= self.longest:
+                reader.position = reader.length
+                return None
+
+
+def make_tree(lengths):
+    """The sorted table for a long book whose entries all have lengths that never decrease (an ordered book), the node walk otherwise."""
+    if len(lengths) > 4096 and all(lengths) and all(a <= b for a, b in zip(lengths, lengths[1:])):
+        return SortedTree(lengths)
+    return Tree(lengths)
+
+
 class Setup:
     def __init__(self, packet, channels):
         r = BitReader(packet, 56)
@@ -97,7 +148,7 @@ class Setup:
                 else:
                     values = entries * dimensions
                 r.position += values * bits
-            self.books.append((dimensions, entries, Tree(lengths), sum(1 for l in lengths if l)))
+            self.books.append((dimensions, entries, make_tree(lengths), sum(1 for l in lengths if l)))
         for _ in range(r.read(6) + 1):
             r.read(16)
         self.floors = []

@@ -775,6 +775,79 @@ def vorbis_setup_rich():
     f.write()
 
 
+def vorbis_codebook_millions():
+    # A codebook of 6,291,456 entries (2^21 of 22 bits and 2^22 of 23), more than the 4 Mi the analyzer once took and less than the 2^23 - 1 libvorbis accepts for a
+    # book of one dimension; its lookup of type 1 makes the setup header 768 KiB, so that the entries per byte of the header stay within the analyzer's bound. Residue 0
+    # (type 1, partition size 256) reads it for the long blocks' partitions of class 1, with entries chosen over the whole book.
+    first, second = 1 << 21, 1 << 22
+    entries = first + second
+    rng = random.Random(0x6D69)
+
+    def books(w):
+        w.put(1, 8)
+        v.codebook(w, 1, [1, 1], lookup=(1, 0.0, 1.0, 1, 0, [0, 1]))
+        lengths = [22] * first + [23] * second
+        v.codebook(w, 1, lengths, ordered=True, lookup=(1, -1.0, 1.0, 1, 0, [rng.getrandbits(1) for _ in range(entries)]))
+
+    def residues(w):
+        w.put(0, 6)
+        w.put(1, 16)
+        w.put(0, 24)
+        w.put(1024, 24)
+        w.put(255, 24)
+        w.put(1, 6)           # two classifications
+        w.put(0, 8)           # classbook 0
+        w.put(0, 3)           # class 0 has no book
+        w.put(0, 1)
+        w.put(1, 3)           # class 1 reads book 1 in its first stage
+        w.put(0, 1)
+        w.put(1, 8)
+
+    def codeword(w, entry):
+        code, length = (entry, 22) if entry < first else (entry + first, 23)
+        for bit in range(length - 1, -1, -1):
+            w.put((code >> bit) & 1, 1)
+
+    setup = v.vorbis_setup(1, books=books, residues=residues)
+    blocks = [1] * 12 + [0, 0] + [1] * 6
+    audio = []
+    for i, flag in enumerate(blocks):
+        w = v.BitWriter()
+        w.put(0, 1)
+        w.put(flag, 1)
+        if flag:
+            w.put(blocks[i - 1] if i else 1, 1)
+            w.put(blocks[i + 1] if i + 1 < len(blocks) else 1, 1)
+        w.put(1, 1)           # floor 1 nonzero: two posts
+        w.put(90, 8)
+        w.put(60, 8)
+        if flag:
+            for _ in range(4):
+                if rng.random() < 0.75:
+                    w.put(1, 1)
+                    for _ in range(256):
+                        codeword(w, rng.choice((rng.randrange(entries), rng.randrange(entries - 8, entries), rng.randrange(first - 8, first + 8))))
+                else:
+                    w.put(0, 1)
+        audio.append(w.bytes() + bytes(2))
+    packets, granules = vorbis_stream(1, 44100, blocks, setup=setup, audio=audio, end_trim=100)
+    segments = [len(m.lacing_of(len(p))) for p in packets]
+    header = segments[1] + segments[2]
+    cuts = [segments[0]] + [255] * (header // 255) + ([header % 255] if header % 255 else [])
+    index = 3
+    while index < len(packets):
+        cuts.append(sum(segments[index:index + 8]))
+        index += 8
+    f = single("vorbis-codebook-millions", packets, granules, cuts, serial=0x0B0B0041, codec="Vorbis")
+    f.description = ("A mono Vorbis stream whose setup header holds one codebook of 6,291,456 entries (2^21 codewords of 22 bits and 2^22 of 23 bits, one dimension, a lookup of "
+                     "type 1 with 1-bit values), which a type 1 residue reads for the long blocks. It tests the entry bound of a setup (8 Mi entries in all, raised from 4 Mi): the "
+                     "analyzer walks and decodes the stream, and libvorbis 1.3.7 decodes it to the same samples when its stack is raised (it builds the table with alloca). FFmpeg "
+                     "6.1.1 refuses the book.")
+    f.crosscheck["skip"]["ffprobe"] = ("ffmpeg 6.1.1's native Vorbis decoder refuses this codebook of 6,291,456 entries (\"Codebook has too many entries\"), which libvorbis 1.3.7 "
+                                       "decodes with a stack of more than 48 MiB (its decoding table is built with alloca), so the cross-checks raise the stack of libvorbis and oggdec")
+    f.write()
+
+
 def vorbis_vendors():
     # Vendor strings of aoTuV's and Lancer's form that no known release writes: an aoTuV version
     # the analyzer does not list, and the vendor string of Lancer's SSE3 build, which its binary
@@ -1206,7 +1279,7 @@ def opus_cut_last_packet():
 
 FIXTURES = [
     vorbis_mono, vorbis_writer_claims_differ, vorbis_encoder_other_format, vorbis_encoder_vendor_wins, vorbis_encoder_fields, vorbis_stereo, vorbis_surround, vorbis_start_offset, vorbis_start_trim, vorbis_end_trim_large, vorbis_granule_errors, vorbis_packet_repeated, vorbis_granule_midstream, vorbis_granule_extreme, vorbis_empty_carrier, vorbis_end_page_repeated, vorbis_eos_then_eos, vorbis_eos_mid_then_more, vorbis_first_extreme, vorbis_skip_before_first, vorbis_skip_then_small, vorbis_short_start_trim, vorbis_packet_errors,
-    vorbis_ident_invalid, vorbis_header_layout, vorbis_setup_truncated, vorbis_setup_invalid, vorbis_setup_rich, vorbis_vendors,
+    vorbis_ident_invalid, vorbis_header_layout, vorbis_setup_truncated, vorbis_setup_invalid, vorbis_setup_rich, vorbis_codebook_millions, vorbis_vendors,
     opus_toc_configs, opus_cbr, opus_multistream, opus_family255, opus_ambisonics2, opus_ambisonics3, opus_ambisonics3_counts, opus_ambisonics3_dense, opus_head_invalid, opus_granules,
     opus_packets_corrupt, opus_writer_claims_differ, opus_encoder_other_format, opus_encoder_vendor_wins, opus_encoder_fields, opus_tags_variants,
     vorbis_cut_last_packet, opus_cut_last_packet,

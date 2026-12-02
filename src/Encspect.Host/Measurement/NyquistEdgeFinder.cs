@@ -55,7 +55,7 @@ internal static class NyquistEdgeFinder
 
     private static NyquistEdge? Test(ReadOnlySpan<long> prefix, CutoffCounters counters, CutoffGeometry geometry, int w, int rate)
     {
-        const int top = CutoffGeometry.TopRow;
+        int top = geometry.SearchTop;
         long binsRate = (long)geometry.BinsPerRow * geometry.SampleRate;
         long size = geometry.FftSize;
 
@@ -73,7 +73,7 @@ internal static class NyquistEdgeFinder
         int best = -1;
         long bestNumerator = 0;
         long bestDenominator = 1;
-        for (int k = geometry.FirstCandidate; k <= CutoffGeometry.LastCandidate; k++)
+        for (int k = geometry.FirstCandidate; k <= geometry.SearchLast; k++)
         {
             long boundary = k + 1;
             if (ToleranceDenominator * boundary * binsRate < ToleranceNumerator * (long)rate * size)
@@ -86,7 +86,7 @@ internal static class NyquistEdgeFinder
                 break;
             }
 
-            (long numerator, long denominator) = Step(prefix, k, w);
+            (long numerator, long denominator) = Step(prefix, k, w, top);
             if (best < 0 || numerator * bestDenominator > bestNumerator * denominator)
             {
                 best = k;
@@ -106,7 +106,7 @@ internal static class NyquistEdgeFinder
             return null;
         }
 
-        (long underNumerator, long underDenominator) = Step(prefix, best - 1, w);
+        (long underNumerator, long underDenominator) = Step(prefix, best - 1, w, top);
         if (underNumerator * bestDenominator >= bestNumerator * underDenominator)
         {
             return null;
@@ -114,7 +114,7 @@ internal static class NyquistEdgeFinder
 
         if (best + 1 < top)
         {
-            (long overNumerator, long overDenominator) = Step(prefix, best + 1, w);
+            (long overNumerator, long overDenominator) = Step(prefix, best + 1, w, top);
             if (overNumerator * bestDenominator > bestNumerator * overDenominator)
             {
                 return null;
@@ -165,9 +165,9 @@ internal static class NyquistEdgeFinder
     }
 
     // The cutoff's step at the boundary above row k: the mean of the W rows under it against the mean of the W rows over it, clipped at the top row.
-    private static (long Numerator, long Denominator) Step(ReadOnlySpan<long> prefix, int k, int w)
+    private static (long Numerator, long Denominator) Step(ReadOnlySpan<long> prefix, int k, int w, int top)
     {
-        int high = Math.Min(k + w, CutoffGeometry.TopRow);
+        int high = Math.Min(k + w, top);
         int above = high - k;
         long under = prefix[k + 1] - prefix[k - w + 1];
         long over = prefix[high + 1] - prefix[k + 1];

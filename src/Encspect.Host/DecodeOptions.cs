@@ -19,6 +19,11 @@ public sealed class DecodeOptions
     // the format parser has returned.
     public Func<DecodedStream, IPcmSink?>? Output { get; init; }
 
+    // Whether the sink Output returns gets the blocks of a DSD stream (SampleFormat.Dsd: bytes of eight 1-bit samples). Off (the default): it gets none, and
+    // Output is not asked for such a stream, so a sink written for PCM never sees a format it does not know; the measurements read the DSD either way. A
+    // sink that sets it must take the format or throw (which ends the decoding as any sink failure does). See docs/design/dsd-to-pcm.md.
+    public bool WriteDsd { get; init; }
+
     // The analysis's work budget in work units (DecodeWork), shared by all its sessions; null for the default (see
     // MinimumWork). Tests and the fuzzer lower it. An option of the call, not a setting.
     public long? MaxWork { get; init; }

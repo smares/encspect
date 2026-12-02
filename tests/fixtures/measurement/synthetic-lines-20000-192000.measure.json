@@ -166,6 +166,24 @@
           "values": "sha256:0387185be5c380bb2dcde786e42b7700d8d2485a5180fd75257f76251c9075e6"
         }
       },
+      "ultrasonicBandPower": {
+        "unit": "dB",
+        "valuesPerUnit": 10,
+        "bands": [
+          {
+            "fromHertz": 20000,
+            "toHertz": 40000,
+            "combined": -635,
+            "perChannel": [-635]
+          },
+          {
+            "fromHertz": 40000,
+            "toHertz": 80000,
+            "combined": -1453,
+            "perChannel": [-1453]
+          }
+        ]
+      },
       "midSide": null,
       "coherence": null,
       "nyquistEdges": [],

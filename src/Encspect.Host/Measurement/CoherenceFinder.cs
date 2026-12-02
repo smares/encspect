@@ -56,7 +56,7 @@ internal static class CoherenceFinder
 
         int rowCount = MeasurementLimits.Rows;
         int w = geometry.BandRows;
-        int top = CutoffGeometry.TopRow;
+        int top = geometry.SearchTop;
         var rows = new short[rowCount];
         for (int r = 0; r < rowCount; r++)
         {
@@ -84,7 +84,7 @@ internal static class CoherenceFinder
         bool Band(int e) => IsCoherent(scr[e - w + 1] - scr[e + 1], sci[e - w + 1] - sci[e + 1], sl[e - w + 1] - sl[e + 1], sr[e - w + 1] - sr[e + 1]);
 
         // The range is the holes': to the cutoff's edge where found, else the spectral bandwidth's content, else row 505.
-        int last = CutoffGeometry.LastCandidate;
+        int last = geometry.SearchLast;
         if (cutoff.IsFound && geometry.RowOfUpperEdge(cutoff.Frequency) is >= 0 and var edge)
         {
             last = Math.Min(last, edge);
@@ -97,7 +97,7 @@ internal static class CoherenceFinder
         var shares = new short[rowCount];
         Array.Fill(shares, MeasurementLimits.NoPower);
         int firstRow = w - 1;
-        for (int r = firstRow; r <= CutoffGeometry.LastCandidate; r++)
+        for (int r = firstRow; r <= geometry.SearchLast; r++)
         {
             (int withSignal, int coherent) = CutoffFinder.Frames(counters.All, r, counters.Coherent, countsSilence: false);
             if (withSignal > 0)

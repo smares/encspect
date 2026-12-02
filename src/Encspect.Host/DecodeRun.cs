@@ -139,7 +139,8 @@ internal sealed class DecodeRun : IDisposable
     public GuardedSink OpenSink(DecodedStream stream)
     {
         IPcmSink? target = null;
-        if (Options.Output is { } output && !HasSinkFailure)
+        bool isDsd = stream.Format.Format == SampleFormat.Dsd;
+        if (Options.Output is { } output && !HasSinkFailure && (!isDsd || Options.WriteDsd))
         {
             try
             {
@@ -166,6 +167,10 @@ internal sealed class DecodeRun : IDisposable
             else if (format.Channels < 1)
             {
                 refusal = "the stream has no channels";
+            }
+            else if (isDsd && DsdPlan.TryCreate(format.SampleRate * 8L, out string? dsdReason) is null)
+            {
+                refusal = dsdReason;
             }
             else
             {

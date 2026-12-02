@@ -1134,7 +1134,7 @@ public class DecodeRouteTests
     }
 
     [Fact]
-    public void ADsdStreamStoppedBeforeItsFirstBlockIsNotMeasuredBecauseOfDsd()
+    public void ADsdStreamStoppedBeforeItsFirstBlockIsStoppedLikeAnyOther()
     {
         using var stop = new CancellationTokenSource();
         stop.Cancel();
@@ -1143,8 +1143,7 @@ public class DecodeRouteTests
         Report report = Analyze(new FrameParser { IsDsd = true, BitsPerSample = 8 }, [new ScriptedDecoder()], options);
 
         StreamMeasurements measurements = Assert.Single(report.Streams).Measurements!;
-        Assert.Equal(MeasurementStatus.NotPossible, measurements.Status);
-        Assert.Contains("DSD", measurements.Reason);
+        Assert.Equal(MeasurementStatus.Stopped, measurements.Status);
     }
 
     [Fact]
@@ -1782,7 +1781,7 @@ public class DecodeRouteTests
     [Fact]
     public void ADefaultAnalyzerSaysSoWhenDecodingIsAskedForAndNoDecoderHasTheCodec()
     {
-        Assert.Equal(["flac", "wavpack", "monkeys-audio", "alac", "tta", "tak", "truehd", "mlp", "pcm", "mpeg-audio", "vorbis", "opus", "musepack", "speex", "dts", "ac-3", "e-ac-3", "aac", "wma", "wma-pro", "wma-lossless", "wma-voice"], DefaultParsers.Decoders.Select(d => d.Id));
+        Assert.Equal(["flac", "wavpack", "monkeys-audio", "alac", "tta", "tak", "truehd", "mlp", "pcm", "mpeg-audio", "vorbis", "opus", "musepack", "speex", "dts", "ac-3", "e-ac-3", "aac", "usac", "wma", "wma-pro", "wma-lossless", "wma-voice"], DefaultParsers.Decoders.Select(d => d.Id));
         Report report = Analyze(new FrameParser(), DefaultParsers.Decoders, Verify);
         Assert.Contains(report.Findings, f => f.Code == "decode.no-decoder");
     }

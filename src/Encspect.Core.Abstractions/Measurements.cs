@@ -8,7 +8,7 @@ public sealed record StreamMeasurements
 {
     public required MeasurementStatus Status { get; init; }
 
-    // Why less than was asked was measured, as text for the front ends ("the stream decodes to DSD", "no decoder for <codec>"); null
+    // Why less than was asked was measured, as text for the front ends ("the DSD rate does not convert to a whole output rate", "no decoder for <codec>"); null
     // where everything asked was measured.
     public string? Reason { get; init; }
 
@@ -83,6 +83,11 @@ public sealed record StreamMeasurements
     // Float samples that were NaN or infinite; they were measured as 0.
     public long NonFiniteSamples { get; init; }
 
+    // What the host converted the stream's samples with before measuring them (DSD to PCM); null for every other stream. Every figure of the record is a
+    // figure of the converted samples: Samples, the lost and withheld samples and the positions count at the output rate, and the bit-depth usage and the
+    // clipping runs of the levels do not apply.
+    public DsdConversion? Conversion { get; init; }
+
     public SpectrumFigures? Spectrum { get; init; }
 
     public LevelFigures? Levels { get; init; }
@@ -94,6 +99,27 @@ public sealed record StreamMeasurements
     public SpectrogramGrid? Spectrogram { get; init; }
 
     public WaveformGrid? Waveform { get; init; }
+}
+
+// The conversion of a DSD stream to the PCM the measurements read (docs/design/dsd-to-pcm.md): the source, the output, the passband and the filter.
+public sealed record DsdConversion
+{
+    // The DSD bit rate in hertz (2,822,400 for DSD64) and the rate of the converted samples.
+    public long SourceBitRate { get; init; }
+
+    public int OutputRate { get; init; }
+
+    // The total decimation: the bit rate over the output rate.
+    public int Decimation { get; init; }
+
+    // Whole hertz: the passband's edge, above which the converter's transition and the aliases mirrored from above lie.
+    public int PassbandHertz { get; init; }
+
+    // The attenuation in tenths of a dB that the filter's composite reaches over every band that folds into the passband, rounded down.
+    public int StopbandTenths { get; init; }
+
+    // The version of the filter ("dsd-pcm 1"); a later filter changes it and the goldens together.
+    public string FilterVersion { get; init; } = string.Empty;
 }
 
 public enum MeasurementStatus
@@ -108,7 +134,7 @@ public enum MeasurementStatus
     // blocks first); the figures cover what the decoder delivered, which Reason counts against the samples decoded.
     Incomplete,
 
-    // Nothing, or less than asked, can be measured: no decoder, DSD, a rate of 0 Hz, a configuration the decoder refused, the
+    // Nothing, or less than asked, can be measured: no decoder, a DSD rate that does not convert, a rate of 0 Hz, a configuration the decoder refused, the
     // memory bound of the measurements.
     NotPossible,
 
@@ -207,6 +233,10 @@ public sealed record LevelFigures
     // The shortest stretch of sample frames that counts as digital silence, in samples (10 ms at the stream's rate, rounded up), or 0 where the stream states
     // no sample rate and the stretch figures are not measured.
     public int MinimumSilentStretch { get; init; }
+
+    // False for a converted stream (DSD to PCM): its bit-depth usage and clipping runs would describe the converter's rounding and scale, so they are not measured and
+    // their fields hold nothing.
+    public bool HasBitDepthAndClipping { get; init; } = true;
 }
 
 // The low bits that are 0 in every sample of a span of 32 consecutive samples of one channel (the low-bits-per-span topic), counted over the
@@ -363,8 +393,31 @@ public sealed record SpectrumFigures
     // The replicated bands of the combined spectrum (see the replicated-bands topic); null where the kind is not measured.
     public ReplicatedBandsFigures? ReplicatedBands { get; init; }
 
+    // The power of the average spectrum summed over the rows of 20 to 40 kHz and of 40 to 80 kHz (see the ultrasonic-band-power topic); null where the stream's search does not reach the
+    // first band.
+    public UltrasonicBandPower? UltrasonicBandPower { get; init; }
+
     // True where only the replicated bands were asked for: the transform ran, but the figures above (the spectra, cutoffs, holes, coherence) are not reported.
     public bool IsReplicatedBandsOnly { get; init; }
+}
+
+// The band power of the average spectrum above 20 kHz, in the bands the stream's search reaches: the sum of the rows' mean power, each row counted with the part of it inside
+// the band, in tenths of a dB on the spectrum's scale (MeasurementLimits.NoLevel for a band without power).
+public sealed record UltrasonicBandPower
+{
+    public IReadOnlyList<UltrasonicBand> Bands { get; init; } = [];
+}
+
+public sealed record UltrasonicBand
+{
+    public int LowHertz { get; init; }
+
+    public int HighHertz { get; init; }
+
+    // The combined spectrum (all channels but the LFE), then each measured channel.
+    public int CombinedTenths { get; init; } = MeasurementLimits.NoLevel;
+
+    public IReadOnlyList<int> ChannelTenths { get; init; } = [];
 }
 
 // Why no replicated bands are found.

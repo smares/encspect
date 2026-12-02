@@ -6,8 +6,8 @@ Ogg, Speex, Vorbis, Opus.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_ogg_fixtures.py`, `make_vorbis_opus_fixtures.py`, `make_external_ogg_fixtures.py`, `make_external_vorbis_opus_fixtures.py`.
 
-- Fixtures: 164.
-- With a manifest: 164, of which without a description: 164.
+- Fixtures: 165.
+- With a manifest: 165, of which without a description: 164.
 - Without a manifest: 0.
 
 Subfolders: [`damaged-units`](damaged-units/README.md), [`fuzz`](fuzz/README.md), [`sample-kit`](sample-kit/README.md).
@@ -251,7 +251,7 @@ Back to the [index of the folders](../README.md).
   - No description yet.
   - Alongside: [manifest](external-speexenc-wb-vbr.expected.json), [report](external-speexenc-wb-vbr.report.json), [decode golden](external-speexenc-wb-vbr.decode.json).
 
-## Origin not recorded (86)
+## Origin not recorded (87)
 
 - [`bad-crc.spx`](bad-crc.spx): Ogg Speex; origin not recorded.
   - No description yet.
@@ -418,6 +418,9 @@ Back to the [index of the folders](../README.md).
 - [`unknown-codec.ogg`](unknown-codec.ogg): Ogg; origin not recorded.
   - No description yet.
   - Alongside: [manifest](unknown-codec.expected.json), [report](unknown-codec.report.json), [decode golden](unknown-codec.decode.json).
+- [`vorbis-codebook-millions.ogg`](vorbis-codebook-millions.ogg): Ogg; origin not recorded.
+  - A mono Vorbis stream whose setup header holds one codebook of 6,291,456 entries (2^21 codewords of 22 bits and 2^22 of 23 bits, one dimension, a lookup of type 1 with 1-bit values), which a type 1 residue reads for the long blocks. It tests the entry bound of a setup (8 Mi entries in all, raised from 4 Mi): the analyzer walks and decodes the stream, and libvorbis 1.3.7 decodes it to the same samples when its stack is raised (it builds the table with alloca). FFmpeg 6.1.1 refuses the book.
+  - Alongside: [manifest](vorbis-codebook-millions.expected.json), [report](vorbis-codebook-millions.report.json), [decode golden](vorbis-codebook-millions.decode.json).
 - [`vorbis-cut-last-packet.ogg`](vorbis-cut-last-packet.ogg): Ogg; origin not recorded.
   - No description yet.
   - Alongside: [manifest](vorbis-cut-last-packet.expected.json), [report](vorbis-cut-last-packet.report.json), [decode golden](vorbis-cut-last-packet.decode.json).

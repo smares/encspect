@@ -518,6 +518,11 @@ def main(argv=None):
                 else:
                     print(f"ok   {path.name} (libxaac, from sample {lag}: RMS {rms:.2f} LSB, largest {largest}" + (f"; {reason})" if reason else ")"))
                 continue
+            if stream.get("streamCodec", "").startswith("xHE-AAC"):
+                # The analyzer decodes the frequency domain core of this xHE-AAC stream: crosscheck_usac_pcm.py compares it with ISO's reference waveforms and libxaac.
+                hand_over += 1
+                print(f"ok   {path.name} (decoded as {stream['streamCodec']}: compared by crosscheck_usac_pcm.py)")
+                continue
             if stream.get("streamCodec", "").startswith("HE-AAC"):
                 # The analyzer decodes SBR (and parametric stereo) for this stream: its output is not the core's, and crosscheck_he_aac_pcm.py compares it.
                 hand_over += 1
