@@ -459,6 +459,10 @@ FIXTURES = [
     # LAME 3.94 beta 1 computes ReplayGain against 83 dB.
     ("external-lame394b-vbr", ".mp3", 44100, 2, ["lame-3.94b1", "--quiet", "-V", "2"],
      dict(version="1", layer=3, sample_rate=44100, channel_mode="Joint stereo", bitrate=None, info_frame=True, signal="music")),
+    # --clipdetect stores the peak sample in the tag (LAME 3.94 beta 1's help text), as an unsigned fixed-point number with 23 fraction bits;
+    # LAME 3.90 to 3.93.1 have no ReplayGain or peak and write zeros there.
+    ("external-lame394b-clipdetect", ".mp3", 44100, 2, ["lame-3.94b1", "--quiet", "-V", "2", "--clipdetect"],
+     dict(version="1", layer=3, sample_rate=44100, channel_mode="Joint stereo", bitrate=None, info_frame=True, signal="music")),
     ("external-lame394b-no-info", ".mp3", 44100, 2, ["lame-3.94b1", "--quiet", "-t", "-b", "128"],
      dict(version="1", layer=3, sample_rate=44100, channel_mode="Joint stereo", bitrate=128, info_frame=False, signal="music")),
     # LAME writes its version into the tag ("LAME3.98b", "L3.99a12", "LAME3.99r") and whole into the

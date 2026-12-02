@@ -6,15 +6,15 @@ MPEG audio.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mpeg_fixtures.py`, `make_layer2_fixtures.py`, `make_layer3_fixtures.py`, `make_layer3_derived_fixtures.py`, `make_vbr_fixtures.py`, `make_stats_fixtures.py`, `make_external_mpeg_fixtures.py`.
 
-- Fixtures: 243.
-- With a manifest: 243, of which without a description: 0.
+- Fixtures: 244.
+- With a manifest: 244, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`damaged-units`](damaged-units/README.md), [`layer2`](layer2/README.md), [`layer3`](layer3/README.md), [`music`](music/README.md), [`sample-kit`](sample-kit/README.md), [`stats`](stats/README.md), [`vbr`](vbr/README.md).
 
 Back to the [index of the folders](../README.md).
 
-## Written by an encoder (181)
+## Written by an encoder (182)
 
 - [`external-8hz-48k.mp3`](external-8hz-48k.mp3): MPEG audio; encoder: `8hz-mp3 -b 160`.
   - 8hz-mp3 -b 160 on 2 s of tones, noise with clicks and a chord, 48000 Hz, 2 channels.
@@ -394,6 +394,9 @@ Back to the [index of the folders](../README.md).
 - [`external-lame393-alt-standard.mp3`](external-lame393-alt-standard.mp3): MPEG audio; encoder: `lame-3.93.1 --quiet --alt-preset standard`.
   - lame-3.93.1 --quiet --alt-preset standard on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
   - Alongside: [manifest](external-lame393-alt-standard.expected.json), [report](external-lame393-alt-standard.report.json), [decode golden](external-lame393-alt-standard.decode.json).
+- [`external-lame394b-clipdetect.mp3`](external-lame394b-clipdetect.mp3): MPEG audio; encoder: `lame-3.94b1 --quiet -V 2 --clipdetect`.
+  - lame-3.94b1 --quiet -V 2 --clipdetect on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame394b-clipdetect.expected.json), [report](external-lame394b-clipdetect.report.json), [decode golden](external-lame394b-clipdetect.decode.json).
 - [`external-lame394b-no-info.mp3`](external-lame394b-no-info.mp3): MPEG audio; encoder: `lame-3.94b1 --quiet -t -b 128`.
   - lame-3.94b1 --quiet -t -b 128 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
   - Alongside: [manifest](external-lame394b-no-info.expected.json), [report](external-lame394b-no-info.report.json), [decode golden](external-lame394b-no-info.decode.json).

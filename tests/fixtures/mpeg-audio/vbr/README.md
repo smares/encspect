@@ -6,15 +6,15 @@ MPEG audio.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_vbr_fixtures.py`.
 
-- Fixtures: 58.
-- With a manifest: 58, of which without a description: 0.
+- Fixtures: 59.
+- With a manifest: 59, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`mpeg-audio`](../README.md).
 
 Back to the [index of the folders](../../README.md).
 
-## Origin not recorded (58)
+## Origin not recorded (59)
 
 - [`info-junk-after.mp3`](info-junk-after.mp3): MPEG audio; origin not recorded.
   - An Info header frame, 100 bytes that are not audio, then CBR audio frames.
@@ -70,6 +70,9 @@ Back to the [index of the folders](../../README.md).
 - [`lame-protected.mp3`](lame-protected.mp3): MPEG audio; origin not recorded.
   - A CRC-protected stream: LAME writes Info 36 bytes into the frame, as without a CRC, so its first two bytes are the last two of the side information the frame CRC covers.
   - Alongside: [manifest](lame-protected.expected.json), [report](lame-protected.report.json), [decode golden](lame-protected.decode.json).
+- [`lame-settings-differ.mp3`](lame-settings-differ.mp3): MPEG audio; origin not recorded.
+  - A LAME tag that states the mono stereo mode and a source sample rate of 48 kHz, in front of 44.1 kHz joint stereo frames: the settings the encoder recorded differ from what the frames show (a writer that leaves the bytes zero, or a resampled source), so the report says what each states.
+  - Alongside: [manifest](lame-settings-differ.expected.json), [report](lame-settings-differ.report.json), [decode golden](lame-settings-differ.decode.json).
 - [`lame-signature.mp3`](lame-signature.mp3): MPEG audio; origin not recorded.
   - No VBR header, but every frame's ancillary data starts with "LAME3.99r" on a byte boundary, as LAME pads unused bits; the 3.99 release whose patch level that does not say.
   - Alongside: [manifest](lame-signature.expected.json), [report](lame-signature.report.json), [decode golden](lame-signature.decode.json).
