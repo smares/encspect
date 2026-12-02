@@ -70,6 +70,8 @@ def raise_stack():
 def decode_pcm(binary, path, output):
     """Decodes path with libvorbis to the file output (interleaved float32) and returns (the packets, one dict each, and the stream's channels and rate)."""
     result = subprocess.run([str(binary), str(path), str(output)], capture_output=True, text=True, preexec_fn=raise_stack)
+    if result.returncode < 0:
+        raise SystemExit(f"libvorbis's harness was ended by signal {-result.returncode} on {path}")
     if result.returncode != 0:
         return None
     lines = [json.loads(line) for line in result.stdout.splitlines()]

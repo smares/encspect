@@ -59,6 +59,7 @@ import tempfile
 
 import channel_layouts
 import mediainfo_tool as mi
+import vorbis_tool
 import ogg_model as m
 import tool_versions
 import vorbis_opus_model as vo
@@ -77,7 +78,11 @@ ENVIRONMENT = {**__import__("os").environ, "LC_ALL": "C.UTF-8"}
 
 
 def run(arguments):
-    return subprocess.run(arguments, capture_output=True, env=ENVIRONMENT)
+    # A raised stack, for oggdec: libvorbis builds the decoding table of a book of millions of entries with alloca (vorbis_tool.raise_stack). A tool that a signal ends is a failure.
+    result = subprocess.run(arguments, capture_output=True, env=ENVIRONMENT, preexec_fn=vorbis_tool.raise_stack)
+    if result.returncode < 0:
+        raise SystemExit(f"{arguments[0]} was ended by signal {-result.returncode} on {arguments[-1]}")
+    return result
 
 
 def oggz_validate(path):

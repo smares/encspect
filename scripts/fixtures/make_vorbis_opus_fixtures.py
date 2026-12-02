@@ -840,7 +840,7 @@ def vorbis_codebook_millions():
         index += 8
     f = single("vorbis-codebook-millions", packets, granules, cuts, serial=0x0B0B0041, codec="Vorbis")
     f.crosscheck["skip"]["ffprobe"] = ("ffmpeg 6.1.1's native Vorbis decoder refuses this codebook of 6,291,456 entries (\"Codebook has too many entries\"), which libvorbis 1.3.7 "
-                                       "decodes with a stack of more than 48 MiB (its decoding table is built with alloca); the cross-check raises the stack)")
+                                       "decodes with a stack of more than 48 MiB (its decoding table is built with alloca), so the cross-checks raise the stack of libvorbis and oggdec")
     f.write()
 
 
