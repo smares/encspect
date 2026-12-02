@@ -199,9 +199,10 @@ public class PcmMalformedInputTests
     }
 
     [Fact]
-    public void AnAiffOfPackedSamplesOrOfAnUnknownTypeStartsNoSession()
+    public void AnAiffOfPackedSamplesWithoutADecoderOrOfAnUnknownTypeStartsNoSession()
     {
-        foreach (string type in new[] { "ima4", "abcd" })
+        // ima4 and GSM have the decoders adpcm and gsm610 (BlockDecoderTests); the packed codings ACE and MACE do not.
+        foreach (string type in new[] { "MAC3", "ACE2", "abcd" })
         {
             StreamInfo stream = Assert.Single(Analyze("packed.aifc", Aiff(2, 10, 16, Noise(680), type: type)).Streams);
             Assert.Null(stream.Verification);
