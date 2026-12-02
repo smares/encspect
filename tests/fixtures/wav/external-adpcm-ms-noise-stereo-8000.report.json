@@ -1461,19 +1461,6 @@
         ]
       }
     ],
-    "findings": [
-      {
-        "severity": "Info",
-        "code": "wav.coding-not-analyzed",
-        "message": "The coding is Microsoft ADPCM, which the analyzer has no parser for: its blocks are read for the figures of the stream and decoded for the measurements, and the rest of the audio is reported by the figures the file states.",
-        "offset": 116,
-        "length": 2056,
-        "path": [
-          0,
-          6
-        ],
-        "count": 1
-      }
-    ]
+    "findings": []
   }
 ]

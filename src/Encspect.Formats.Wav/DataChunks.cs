@@ -152,10 +152,11 @@ internal static class DataChunks
         {
             if (format.CodingName is { } name && name is not ("unknown" or "extensible"))
             {
-                bool isDecoded = BlockRoute.CodingOf(s, format) is { Refusal: null };
-                s.Findings.Add(Severity.Info, "wav.coding-not-analyzed", data.Node, _ => isDecoded
-                    ? $"The coding is {name}, which the analyzer has no parser for: its blocks are read for the figures of the stream and decoded for the measurements, and the rest of the audio is reported by the figures the file states."
-                    : $"The coding is {name}, which the analyzer has no parser for; the audio is reported by the figures the file states.");
+                // Microsoft ADPCM, IMA ADPCM and GSM 6.10 have no parser, but their blocks are walked and decoded (BlockRoute), so the stream is analyzed and the finding does not apply.
+                if (BlockRoute.CodingOf(s, format) is not { Refusal: null })
+                {
+                    s.Findings.Add(Severity.Info, "wav.coding-not-analyzed", data.Node, _ => $"The coding is {name}, which the analyzer has no parser for; the audio is reported by the figures the file states.");
+                }
             }
             else if (format.IsExtensible && format.SubFormat is null)
             {

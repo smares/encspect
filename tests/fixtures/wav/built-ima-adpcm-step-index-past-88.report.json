@@ -264,18 +264,6 @@
     ],
     "findings": [
       {
-        "severity": "Info",
-        "code": "wav.coding-not-analyzed",
-        "message": "The coding is IMA ADPCM, which the analyzer has no parser for: its blocks are read for the figures of the stream and decoded for the measurements, and the rest of the audio is reported by the figures the file states.",
-        "offset": 52,
-        "length": 264,
-        "path": [
-          0,
-          5
-        ],
-        "count": 1
-      },
-      {
         "severity": "Warning",
         "code": "wav.ima-step-index-invalid",
         "message": "2 blocks of IMA ADPCM state a step index past 88, the last of the step table, the first at 0x3C; the decoder takes 88.",
