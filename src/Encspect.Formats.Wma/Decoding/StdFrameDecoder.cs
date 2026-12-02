@@ -260,6 +260,13 @@ internal sealed class StdFrameDecoder : IFrameDecoder
 
         byte[] saved = (byte[])_marks.Clone();
         Array.Clear(_marks);
+
+        // The tail is the end of the last frame's overlap: where that frame failed its checksum, what depends on it is left out of the measurements.
+        if (_followsFailedUnit)
+        {
+            Mark(0, own, 2);
+        }
+
         int written = Emit(_lastFirstSample + _frame, own);
         saved.CopyTo(_marks, 0);
         return written;
@@ -284,6 +291,11 @@ internal sealed class StdFrameDecoder : IFrameDecoder
         for (int c = 0; c < _channels; c++)
         {
             Array.Copy(_overlap[c], 0, _planar, c * _frame, _frame);
+        }
+
+        if (_followsFailedUnit)
+        {
+            Mark(0, count, 2);
         }
 
         return Emit(frame.FirstSample, count);
