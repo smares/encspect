@@ -1529,7 +1529,7 @@ jobs:
         run: python3 scripts/fixtures/crosscheck_alac_pcm.py
 
   wav-crosscheck:
-    name: WAV and AIFF fixtures agree with FFmpeg and MediaInfo
+    name: WAV and AIFF fixtures agree with FFmpeg and MediaInfo, and the ADPCM and GSM 6.10 PCM with FFmpeg, libgsm and SoX
     runs-on: ubuntu-26.04
     needs: changes
     if: needs.changes.outputs.wav-crosscheck == 'true'
@@ -1548,6 +1548,20 @@ jobs:
 
       - name: Cross-check the WAV and AIFF fixtures
         run: python3 scripts/fixtures/crosscheck_wav_fixtures.py
+
+      # The decoded PCM of the ADPCM and GSM 6.10 fixtures against FFmpeg's, libgsm's (through FFmpeg's libgsm decoders) and SoX's, black boxes all.
+      - name: Install SoX
+        run: sudo apt-get install -y sox
+
+      - uses: ./.github/actions/setup-dotnet
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build the PCM dump tool
+        run: dotnet build --configuration Release tests/Encspect.PcmDump
+
+      - name: Compare the decoded PCM of the ADPCM and GSM 6.10 fixtures
+        run: python3 scripts/fixtures/crosscheck_adpcm_gsm_pcm.py
 
   asf-crosscheck:
     name: ASF and WMA fixtures agree with ffprobe, ffmpeg and MediaInfo, and the WMA tables with FFmpeg

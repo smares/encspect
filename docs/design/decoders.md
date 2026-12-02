@@ -133,7 +133,7 @@ Why the compiled assembly and not the source:
 
 - The host references every format project already, so it lists the decoders itself: `DefaultParsers.Decoders` holds `new Encspect.Formats.Flac.Decoding.FlacDecoder()` and the others, next to `Codecs`. The parser is never asked for its decoder and does not know one exists.
 - A decoder class is public, as the parser classes the host constructs are (`new Mp4Parser()`); the parser internals it calls stay internal.
-- A decoder implements `IDecoder` (below), whose `Id` is the codec ID the parsers route by: `flac`, `monkeys-audio`, `wavpack`, `truehd`, `mlp`, `pcm` (WAV, Wave64 and AIFF, with the measurements), `alac`, and later `tta`, `wma-lossless`.
+- A decoder implements `IDecoder` (below), whose `Id` is the codec ID the parsers route by: `flac`, `monkeys-audio`, `wavpack`, `truehd`, `mlp`, `pcm` (WAV, Wave64 and AIFF, with the measurements), `adpcm` and `gsm610` (Microsoft ADPCM, IMA ADPCM and GSM 6.10 in WAV and AIFF-C; [As built](lossy-decoders.md#as-built-adpcm-and-gsm-610)), `alac`, and later `tta`, `wma-lossless`.
 - A raw format parser uses the same ID for its coding: the FLAC format parser and the FLAC codec parser that Ogg, MP4 and Matroska reach both start sessions with `flac`.
 - `Analyzer` gets a constructor that takes the decoders after the codec parsers; `Analyzer.CreateDefault()` passes `DefaultParsers.Decoders`. Two decoders with one ID are an `ArgumentException`, as two codec parsers are.
 - Decoders stay optional where it counts, at run time:

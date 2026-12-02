@@ -145,7 +145,7 @@ The most common formats without a free specification are decoded, from permissiv
 9. **Decoding limits that need no new source:** each part with its fixtures.
    - **Opus mapping family 3:** Done (#419). Decoding through the Ambisonics demixing matrix ([as built](design/lossy-decoders.md#as-built-opus)).
    - **The Vorbis codebook limit:** Planned. Raised toward libvorbis's only if a real file needs it ([vorbis.md](formats/vorbis.md#not-covered)).
-   - **ADPCM and GSM 6.10 in WAV and AIFF:** Planned. Decoders from the published descriptions, with files FFmpeg writes ([wav.md](formats/wav.md#what-is-not-covered)).
+   - **ADPCM and GSM 6.10 in WAV and AIFF:** In progress. The decoders `adpcm` (Microsoft ADPCM, IMA ADPCM in WAVE and as AIFF-C `ima4`) and `gsm610` (GSM 6.10 in WAVE and as AIFF-C `GSM `), checked sample for sample against FFmpeg's, SoX's and libgsm's decoders ([wav.md](formats/wav.md#adpcm-and-gsm-610)). Their entropy-pass figures and graphs are item 18.
    - **DSD to PCM:** Planned. A conversion for WavPack DSD that the DSF and DSDIFF items reuse, designed first ([wavpack.md](formats/wavpack.md#not-covered)).
 10. **Finding coverage and the test gaps of the 0.4 gate:** Planned. An input for each code not yet covered, the cross-checks' remaining skips as pinned lists, and withheld and gap counts in the lossy decode goldens ([development.md](development.md#fixtures-and-cross-checks)).
     - **The first node of every stream:** Planned. Every container gives the node a stream starts at the Kind Stream, also where it falls back ([development.md](development.md#fixtures-and-cross-checks)).
@@ -159,6 +159,7 @@ The most common formats without a free specification are decoded, from permissiv
 15. **An audit of every citation of copyleft source:** Done (#428, #429). Each citation names a specification, a permissive source or a tool run as a black box, or follows a clean-room description ([mp4-protection-format.md](design/mp4-protection-format.md)).
 16. **Zero bytes between MPEG frames:** Done (#448). They stay junk like any other bytes and break the chain, decided by the lead (2026-12-01) ([mpeg-audio.md](formats/mpeg-audio.md#frames-and-sync)); the descriptions of `reservoir-across-gap` (what FFmpeg, minimp3 and libmad do) and of `reservoir-iso-buffer` (LAME 3.20 to 4.0) are corrected.
 17. **Cross-check alignment of minimp3 after skipped leading frames:** Planned. `crosscheck_mpeg_pcm.py` counts the positions of minimp3's output from its first listed frame, so where minimp3 skips frames before the analyzer's first (`reservoir-across-gap`), the two outputs are shifted and two such files pass only because their frames repeat; the frame offsets of the analyzer's decoded frames (`tests/Encspect.PcmDump` manifest) let the script align both by offset.
+18. **Entropy-pass figures and coding graphs of ADPCM and GSM 6.10:** Planned. The WAV and AIFF parsers walk the blocks they now hand to the decoders `adpcm` and `gsm610` and give the rows of the survey ([coding-graphs.md](design/coding-graphs.md#wav-and-aiff)): Microsoft ADPCM's predictor index and delta, IMA's step index at the block starts, and GSM 6.10's lag, gain, grid and block amplitude.
 
 ### After 0.5
 

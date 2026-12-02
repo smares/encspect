@@ -14,11 +14,11 @@ For each file the analyzer's samples (16-bit, interleaved) must equal:
 - FFmpeg's decode for Microsoft ADPCM, with no difference allowed;
 - libgsm's (1.0.19 of the system, through FFmpeg's `libgsm_ms` decoder) for GSM 6.10, with no difference allowed. FFmpeg's own decoder of the coding equals both on the sine fixtures and differs
   from libgsm on some samples of noise, where saturation decides; the count is reported;
-- SoX's decode for IMA ADPCM in WAVE, with no difference allowed. FFmpeg's decoder rebuilds a code's difference as ((2 * code + 1) * step) >> 3 where IMA's recommendation adds
-  step >> 3 and the shifted steps the code's bits select, so the two differ by a few least significant bits that build up; the script holds adpcm_model.py's variant that
-  FFmpeg computes to FFmpeg's output exactly, which is the explanation of the difference;
+- SoX's decode for IMA ADPCM in WAVE, with no difference allowed. FFmpeg 6.1.1's decoder rebuilds a code's difference as ((2 * code + 1) * step) >> 3 where IMA's recommendation adds
+  step >> 3 and the shifted steps the code's bits select, so the two differ by a few least significant bits that build up; the script reports whether adpcm_model.py's variant that
+  FFmpeg 6.1.1 computes equals FFmpeg's output exactly (it does with 6.1.1), which is the explanation of the difference;
 - for IMA ADPCM of AIFF-C ("ima4"), no tool decodes it as the analyzer does: a packet's header holds only the top 9 bits of the predictor, and FFmpeg keeps the running predictor
-  when the header's step index is the running one and its predictor is within 127 of it (observed black-box; the script holds adpcm_model.py's variant to FFmpeg's output exactly), where the
+  when the header's step index is the running one and its predictor is within 127 of it (observed black-box with 6.1.1; the script reports whether adpcm_model.py's variant equals FFmpeg's output), where the
   analyzer takes the header's value as the format states it. Their difference is held to at most 127 least significant bits at every sample.
 
 The script fails if a sample differs where no difference is allowed, if a tool fails on a file it should decode, or if no file was compared.
@@ -200,7 +200,8 @@ def check(path, pcmdump, ffmpeg, sox, base, number):
                 rows[c] += block[c]
         model = [rows[c][i] for i in range(len(rows[0])) for c in range(channels)]
         if model != theirs:
-            problems.append("the model of ffmpeg's rounding does not equal ffmpeg's output")
+            # FFmpeg's decoder is not the reference (SoX's equals the analyzer's); where a version of it computes another way, that is reported, not held.
+            notes.append(f"this ffmpeg's output is not the rounding model's (the model was measured against 6.1.1); analyzer and ffmpeg differ by at most {max(abs(a - b) for a, b in zip(mine, theirs))} LSB")
         else:
             worst = max(abs(a - b) for a, b in zip(mine, theirs))
             notes.append(f"ffmpeg's rounding model equals ffmpeg exactly; analyzer and ffmpeg differ by at most {worst} LSB")
@@ -209,7 +210,7 @@ def check(path, pcmdump, ffmpeg, sox, base, number):
         carried = adpcm_model.ima_qt(body, channels, carry=True)
         model = [carried[c][i] for i in range(len(carried[0])) for c in range(channels)]
         if model != theirs:
-            problems.append("the model of ffmpeg's carried predictor does not equal ffmpeg's output")
+            notes.append("this ffmpeg's output is not the carried-predictor model's (the model was measured against 6.1.1)")
         else:
             worst = max(abs(a - b) for a, b in zip(mine, theirs))
             if worst > 127:

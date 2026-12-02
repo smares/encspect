@@ -84,14 +84,23 @@ The AIFF parser starts a `pcm` session (the decoder is the one WAV uses, describ
 
 - **Types decoded:** `NONE` and `twos` (big-endian signed integers of 1 to 32 bits, in the whole bytes that hold the sample size), `sowt` (little-endian), `in24` and `in32`, `raw ` (unsigned 8 bits), `fl32` and `fl64` (big-endian floats), and `alaw` and `ulaw` (8 bits, expanded to 16-bit integers).
 - **Sample points are left-justified in their bytes with the rest zero** (AIFF 1.3, "Sample Points", read for this) and are output as stored, whatever the sample size says: a 12-bit file's samples are the 16-bit values stored, and its bit-depth usage shows the low bits that are never set (in `built-12-bit.aiff`, which pads at the low end: 4).
-- **No session** for the packed codings (`ima4`, `GSM `, ACE, MACE), an unlisted type, a sample size of 0 for the types that follow it, or a file with no Sound Data Chunk. A sample size over 32 bits starts a session the decoder refuses (`decode.not-possible`), as for WAV; `sowt` is read at the stated width (24 and 32 bits too, where FFmpeg 6.1.1 reads 16).
+- **No session** for the packed codings ACE and MACE (`ima4` and `GSM ` have the decoders below), an unlisted type, a sample size of 0 for the types that follow it, or a file with no Sound Data Chunk. A sample size over 32 bits starts a session the decoder refuses (`decode.not-possible`), as for WAV; `sowt` is read at the stated width (24 and 32 bits too, where FFmpeg 6.1.1 reads 16).
 - The sample frames are the Common Chunk's count, cut to those the sound data holds (`aiff.sound-data-short`); bytes after them are not decoded (`aiff.sound-data-extra`), where FFmpeg decodes them.
 - The report shows no verification, as for WAV; `--verify` alone reads no samples.
+
+## ADPCM and GSM 6.10
+
+AIFF-C's `ima4` and `GSM ` go to the decoders `adpcm` and `gsm610` that WAV uses ([wav.md](wav.md#adpcm-and-gsm-610)); like `pcm` they store no checksum, so a session opens only for measurements or output.
+
+- **`ima4`** (QuickTime's IMA 4:1): a packet of 34 bytes for each channel holds 64 samples, the packets of the channels one after another. A packet starts with 16 bits, big-endian: the top 9 bits are the top 9 bits of the predictor and the low 7 the step index (past 88 is taken as 88); then 32 bytes of 64 codes, the low nibble first. Every whole packet of the sound data is decoded, of one or more channels.
+- **`GSM `**: frames of 33 bytes of one channel, each 160 samples, the first nibble the magic 0xD and then the 260 bits most significant bit first. Every whole frame of the sound data is decoded, whatever the Common Chunk's count says (what it counts for this type is not stated by a source read; the stream still has no length, `aiff.length-unknown`). A frame whose first nibble is not 0xD is silence and changes no state. Two or more channels start no session.
+- **A header's low bits:** the predictor of an `ima4` packet has 9 bits, so the decoder starts every packet from the header's value, as the format states it. FFmpeg 6.1.1 keeps the running predictor when a packet's step index is the running one and its predictor is within 127 of it, which reproduces what the encoder tracked; the two differ by at most 127 least significant bits at each packet's start and the difference builds up within the packet (`external-ima4-*`: [development.md](../development.md#adpcm-and-gsm-610-decoding)). Which one Apple's decoder computes is not known. Open decision for the lead.
+- **Not covered:** a count of sample frames for `GSM ` (above), and `ima4` of unusual packets (a packet size other than 34 bytes a channel).
 
 ## What is not covered
 
 - A check of the samples: AIFF stores no checksum.
-- The contents of the packed codings (IMA, GSM, ACE and MACE blocks).
+- The contents of the packed codings ACE and MACE (the blocks of `ima4` and `GSM ` are decoded, above).
 - Other chunks Apple's tools add: they are listed by their ID and size. The coordinates of a channel description are shown, not interpreted, and `CHAN` chunks written by Apple's tools were not checked, and nothing read says that Apple's tools write the chunk into AIFF files.
 - sox was not used for the cross-check.
 
