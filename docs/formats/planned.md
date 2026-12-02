@@ -196,13 +196,14 @@ The details of the plan's items after 0.5 that are not formats and have no desig
 - **Checks:** the encodes cross-checked against FFmpeg, mpg123, libmad and minimp3 as the other encoders' are, with the differences explained; the encoders named where their traits allow it.
 - **Fixtures:** their licenses and whether their output may be committed are checked when the item starts.
 
-### TAK 1.0 and 1.1.1 fixtures
+### TAK 1.0 and 1.1.1 fixtures and the codec 0 decoder
 
 - **What:** files written by Takc 1.0 (2007-01-23), the first TAK release, from Encspect's own signals at its presets Turbo to Extra (`-p0` to `-p4`). They are codec 0 ("Integer 24 bit (TAK 1.0)"), which Encspect reads to the header and names "TAK 1.0" with medium confidence when no encoder info object is present; today one real file backs that ([tak.md](tak.md)).
 - **And 1.1.1:** TAK 1.1.1 Beta 1 (2009-02-14), the one other old release the lead found, whose encodes test that the last frame info object came with 1.1.1 ([tak.md](tak.md)), and whose decoder library is a second black-box reader of the files.
 - **Source:** the two old TAK archives the lead found (1.0 is the only one still attached on Hydrogenaudio), kept in the private repository next to TAK 2.3.3 and pinned by SHA-256; the TAK workflow reaches it with the private repository's read-only token.
 - **Terms:** freeware for private, non-commercial, educational and scientific use, as TAK 2.3.3: the files Takc writes are committed, the archive is not.
 - **Checks:** the header fields, the seek table and the last frame without the last frame info object (that came with 1.1.1), Takc 1.0's own test decode (`-t`), and FFmpeg's reading of the files.
+- **Then the codec 0 decoder** (the lead, 2026-12-01): the clean-room description of TAK's coded samples ([tak-format.md](../design/tak-format.md)) extended to codec 0 by an agent who reads FFmpeg's decoder (first finding out how far it decodes TAK 1.0 files), implemented by another who has not; cross-checked against TAK 2.3.3's decoder library and the 1.1.1 library as black boxes, and FFmpeg where it decodes the files. Codecs 1 and 3 stay not planned until files exist ([plan.md](../plan.md#not-planned)).
 
 ### A shorter development page
 
