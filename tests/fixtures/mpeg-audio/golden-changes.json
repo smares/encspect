@@ -43,5 +43,21 @@
    "scope": "finding",
    "code": "mpeg-audio.lame-settings-differ"
   }
+ ],
+ "changed": [
+  {
+   "goldens": [
+    "tests/fixtures/mpeg-audio/vbr/lame-every-field.report.json"
+   ],
+   "path": [
+    "MPEG Audio",
+    "Frame",
+    "LAME Tag",
+    "MP3 Gain"
+   ],
+   "fields": [
+    "value"
+   ]
+  }
  ]
 }
