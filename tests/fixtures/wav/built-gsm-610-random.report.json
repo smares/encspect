@@ -229,6 +229,192 @@
                       "unit": "kbps",
                       "offset": 52,
                       "length": 398
+                    },
+                    {
+                      "name": "Long-Term Gains",
+                      "value": 48,
+                      "unit": "subframes",
+                      "offset": 52,
+                      "length": 398,
+                      "children": [
+                        {
+                          "name": "Gain 0",
+                          "value": "9 subframes (18.8%)",
+                          "offset": 52,
+                          "length": 398
+                        },
+                        {
+                          "name": "Gain 1",
+                          "value": "13 subframes (27.1%)",
+                          "offset": 52,
+                          "length": 398
+                        },
+                        {
+                          "name": "Gain 2",
+                          "value": "9 subframes (18.8%)",
+                          "offset": 52,
+                          "length": 398
+                        },
+                        {
+                          "name": "Gain 3",
+                          "value": "17 subframes (35.4%)",
+                          "offset": 52,
+                          "length": 398
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Long-Term Lags",
+                      "value": 48,
+                      "unit": "subframes",
+                      "offset": 52,
+                      "length": 398,
+                      "children": [
+                        {
+                          "name": "40 To 49 Samples",
+                          "value": "6 subframes (12.5%)",
+                          "offset": 52,
+                          "length": 398
+                        },
+                        {
+                          "name": "50 To 59 Samples",
+                          "value": "4 subframes (8.3%)",
+                          "offset": 52,
+                          "length": 398
+                        },
+                        {
+                          "name": "60 To 69 Samples",
+                          "value": "2 subframes (4.2%)",
+                          "offset": 52,
+                          "length": 398
+                        },
+                        {
+                          "name": "70 To 79 Samples",
+                          "value": "2 subframes (4.2%)",
+                          "offset": 52,
+                          "length": 398
+                        },
+                        {
+                          "name": "80 To 89 Samples",
+                          "value": "4 subframes (8.3%)",
+                          "offset": 52,
+                          "length": 398
+                        },
+                        {
+                          "name": "90 To 99 Samples",
+                          "value": "5 subframes (10.4%)",
+                          "offset": 52,
+                          "length": 398
+                        },
+                        {
+                          "name": "100 To 109 Samples",
+                          "value": "5 subframes (10.4%)",
+                          "offset": 52,
+                          "length": 398
+                        },
+                        {
+                          "name": "110 To 120 Samples",
+                          "value": "3 subframes (6.2%)",
+                          "offset": 52,
+                          "length": 398
+                        },
+                        {
+                          "name": "Not Used",
+                          "value": "17 subframes (35.4%)",
+                          "offset": 52,
+                          "length": 398
+                        }
+                      ]
+                    },
+                    {
+                      "name": "RPE Grid Positions",
+                      "value": 48,
+                      "unit": "subframes",
+                      "offset": 52,
+                      "length": 398,
+                      "children": [
+                        {
+                          "name": "Grid 0",
+                          "value": "15 subframes (31.2%)",
+                          "offset": 52,
+                          "length": 398
+                        },
+                        {
+                          "name": "Grid 1",
+                          "value": "11 subframes (22.9%)",
+                          "offset": 52,
+                          "length": 398
+                        },
+                        {
+                          "name": "Grid 2",
+                          "value": "11 subframes (22.9%)",
+                          "offset": 52,
+                          "length": 398
+                        },
+                        {
+                          "name": "Grid 3",
+                          "value": "11 subframes (22.9%)",
+                          "offset": 52,
+                          "length": 398
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Block Amplitudes",
+                      "value": 48,
+                      "unit": "subframes",
+                      "offset": 52,
+                      "length": 398,
+                      "children": [
+                        {
+                          "name": "Maximum 0 To 7",
+                          "value": "4 subframes (8.3%)",
+                          "offset": 52,
+                          "length": 398
+                        },
+                        {
+                          "name": "Maximum 8 To 15",
+                          "value": "2 subframes (4.2%)",
+                          "offset": 52,
+                          "length": 398
+                        },
+                        {
+                          "name": "Maximum 16 To 23",
+                          "value": "8 subframes (16.7%)",
+                          "offset": 52,
+                          "length": 398
+                        },
+                        {
+                          "name": "Maximum 24 To 31",
+                          "value": "4 subframes (8.3%)",
+                          "offset": 52,
+                          "length": 398
+                        },
+                        {
+                          "name": "Maximum 32 To 39",
+                          "value": "7 subframes (14.6%)",
+                          "offset": 52,
+                          "length": 398
+                        },
+                        {
+                          "name": "Maximum 40 To 47",
+                          "value": "8 subframes (16.7%)",
+                          "offset": 52,
+                          "length": 398
+                        },
+                        {
+                          "name": "Maximum 48 To 55",
+                          "value": "12 subframes (25.0%)",
+                          "offset": 52,
+                          "length": 398
+                        },
+                        {
+                          "name": "Maximum 56 To 63",
+                          "value": "3 subframes (6.2%)",
+                          "offset": 52,
+                          "length": 398
+                        }
+                      ]
                     }
                   ]
                 }
@@ -259,7 +445,824 @@
         "duration": 0.24,
         "averageBitrate": 13,
         "isVbr": false,
-        "series": []
+        "series": [],
+        "categorySeries": [
+          {
+            "name": "Long-Term Gains",
+            "concept": "prediction",
+            "valueLabel": "subframe",
+            "categories": [
+              {
+                "name": "Gain 0",
+                "count": 9
+              },
+              {
+                "name": "Gain 1",
+                "count": 13
+              },
+              {
+                "name": "Gain 2",
+                "count": 9
+              },
+              {
+                "name": "Gain 3",
+                "count": 17
+              }
+            ],
+            "total": 48,
+            "x": [
+              60,
+              92.5,
+              125,
+              157.5,
+              190,
+              222.5,
+              255,
+              287.5,
+              320,
+              352.5,
+              385,
+              417.5
+            ],
+            "valueCounts": [
+              [
+                4,
+                12
+              ]
+            ],
+            "runs": [
+              [
+                2,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                2
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                3,
+                2
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                3,
+                2
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                3,
+                5
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                3,
+                3
+              ],
+              [
+                2,
+                1
+              ]
+            ]
+          },
+          {
+            "name": "Long-Term Lags",
+            "concept": "prediction",
+            "valueLabel": "subframe",
+            "categories": [
+              {
+                "name": "40 To 49 Samples",
+                "count": 6
+              },
+              {
+                "name": "50 To 59 Samples",
+                "count": 4
+              },
+              {
+                "name": "60 To 69 Samples",
+                "count": 2
+              },
+              {
+                "name": "70 To 79 Samples",
+                "count": 2
+              },
+              {
+                "name": "80 To 89 Samples",
+                "count": 4
+              },
+              {
+                "name": "90 To 99 Samples",
+                "count": 5
+              },
+              {
+                "name": "100 To 109 Samples",
+                "count": 5
+              },
+              {
+                "name": "110 To 120 Samples",
+                "count": 3
+              },
+              {
+                "name": "Not Used",
+                "count": 17,
+                "isReserved": true
+              }
+            ],
+            "total": 48,
+            "x": [
+              60,
+              92.5,
+              125,
+              157.5,
+              190,
+              222.5,
+              255,
+              287.5,
+              320,
+              352.5,
+              385,
+              417.5
+            ],
+            "valueCounts": [
+              [
+                4,
+                12
+              ]
+            ],
+            "runs": [
+              [
+                6,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                5,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                5,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                8,
+                4
+              ],
+              [
+                6,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                5,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                8,
+                2
+              ],
+              [
+                7,
+                1
+              ],
+              [
+                4,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                8,
+                1
+              ],
+              [
+                4,
+                1
+              ],
+              [
+                6,
+                1
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                4,
+                1
+              ],
+              [
+                8,
+                1
+              ],
+              [
+                5,
+                1
+              ],
+              [
+                6,
+                1
+              ],
+              [
+                8,
+                2
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                8,
+                1
+              ],
+              [
+                4,
+                1
+              ],
+              [
+                8,
+                4
+              ],
+              [
+                7,
+                1
+              ],
+              [
+                8,
+                1
+              ],
+              [
+                5,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                7,
+                1
+              ],
+              [
+                8,
+                1
+              ],
+              [
+                6,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                3,
+                1
+              ]
+            ]
+          },
+          {
+            "name": "RPE Grid Positions",
+            "valueLabel": "subframe",
+            "categories": [
+              {
+                "name": "Grid 0",
+                "count": 15
+              },
+              {
+                "name": "Grid 1",
+                "count": 11
+              },
+              {
+                "name": "Grid 2",
+                "count": 11
+              },
+              {
+                "name": "Grid 3",
+                "count": 11
+              }
+            ],
+            "total": 48,
+            "x": [
+              60,
+              92.5,
+              125,
+              157.5,
+              190,
+              222.5,
+              255,
+              287.5,
+              320,
+              352.5,
+              385,
+              417.5
+            ],
+            "valueCounts": [
+              [
+                4,
+                12
+              ]
+            ],
+            "runs": [
+              [
+                0,
+                1
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                3,
+                2
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                1,
+                5
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                3,
+                2
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                0,
+                2
+              ]
+            ]
+          },
+          {
+            "name": "Block Amplitudes",
+            "valueLabel": "subframe",
+            "categories": [
+              {
+                "name": "Maximum 0 To 7",
+                "count": 4
+              },
+              {
+                "name": "Maximum 8 To 15",
+                "count": 2
+              },
+              {
+                "name": "Maximum 16 To 23",
+                "count": 8
+              },
+              {
+                "name": "Maximum 24 To 31",
+                "count": 4
+              },
+              {
+                "name": "Maximum 32 To 39",
+                "count": 7
+              },
+              {
+                "name": "Maximum 40 To 47",
+                "count": 8
+              },
+              {
+                "name": "Maximum 48 To 55",
+                "count": 12
+              },
+              {
+                "name": "Maximum 56 To 63",
+                "count": 3
+              }
+            ],
+            "total": 48,
+            "x": [
+              60,
+              92.5,
+              125,
+              157.5,
+              190,
+              222.5,
+              255,
+              287.5,
+              320,
+              352.5,
+              385,
+              417.5
+            ],
+            "valueCounts": [
+              [
+                4,
+                12
+              ]
+            ],
+            "runs": [
+              [
+                2,
+                1
+              ],
+              [
+                6,
+                3
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                5,
+                2
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                4,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                6,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                4,
+                1
+              ],
+              [
+                6,
+                1
+              ],
+              [
+                5,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                4,
+                1
+              ],
+              [
+                6,
+                2
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                7,
+                1
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                5,
+                1
+              ],
+              [
+                4,
+                1
+              ],
+              [
+                5,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                6,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                5,
+                1
+              ],
+              [
+                6,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                6,
+                2
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                4,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                5,
+                2
+              ],
+              [
+                7,
+                1
+              ],
+              [
+                6,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                4,
+                1
+              ],
+              [
+                7,
+                1
+              ],
+              [
+                4,
+                1
+              ]
+            ]
+          }
+        ]
       }
     ],
     "findings": [

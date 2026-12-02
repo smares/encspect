@@ -229,6 +229,66 @@
                       "unit": "kbps",
                       "offset": 52,
                       "length": 138
+                    },
+                    {
+                      "name": "Long-Term Gains",
+                      "value": 16,
+                      "unit": "subframes",
+                      "offset": 52,
+                      "length": 138,
+                      "children": [
+                        {
+                          "name": "Gain 0",
+                          "value": "16 subframes (100.0%)",
+                          "offset": 52,
+                          "length": 138
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Long-Term Lags",
+                      "value": 16,
+                      "unit": "subframes",
+                      "offset": 52,
+                      "length": 138,
+                      "children": [
+                        {
+                          "name": "Not Used",
+                          "value": "16 subframes (100.0%)",
+                          "offset": 52,
+                          "length": 138
+                        }
+                      ]
+                    },
+                    {
+                      "name": "RPE Grid Positions",
+                      "value": 16,
+                      "unit": "subframes",
+                      "offset": 52,
+                      "length": 138,
+                      "children": [
+                        {
+                          "name": "Grid 0",
+                          "value": "16 subframes (100.0%)",
+                          "offset": 52,
+                          "length": 138
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Block Amplitudes",
+                      "value": 16,
+                      "unit": "subframes",
+                      "offset": 52,
+                      "length": 138,
+                      "children": [
+                        {
+                          "name": "Maximum 0 To 7",
+                          "value": "16 subframes (100.0%)",
+                          "offset": 52,
+                          "length": 138
+                        }
+                      ]
                     }
                   ]
                 }
@@ -259,7 +319,212 @@
         "duration": 0.08,
         "averageBitrate": 13,
         "isVbr": false,
-        "series": []
+        "series": [],
+        "categorySeries": [
+          {
+            "name": "Long-Term Gains",
+            "concept": "prediction",
+            "valueLabel": "subframe",
+            "categories": [
+              {
+                "name": "Gain 0",
+                "count": 16
+              },
+              {
+                "name": "Gain 1",
+                "count": 0
+              },
+              {
+                "name": "Gain 2",
+                "count": 0
+              },
+              {
+                "name": "Gain 3",
+                "count": 0
+              }
+            ],
+            "total": 16,
+            "x": [
+              60,
+              92.5,
+              125,
+              157.5
+            ],
+            "valueCounts": [
+              [
+                4,
+                4
+              ]
+            ],
+            "runs": [
+              [
+                0,
+                16
+              ]
+            ]
+          },
+          {
+            "name": "Long-Term Lags",
+            "concept": "prediction",
+            "valueLabel": "subframe",
+            "categories": [
+              {
+                "name": "40 To 49 Samples",
+                "count": 0
+              },
+              {
+                "name": "50 To 59 Samples",
+                "count": 0
+              },
+              {
+                "name": "60 To 69 Samples",
+                "count": 0
+              },
+              {
+                "name": "70 To 79 Samples",
+                "count": 0
+              },
+              {
+                "name": "80 To 89 Samples",
+                "count": 0
+              },
+              {
+                "name": "90 To 99 Samples",
+                "count": 0
+              },
+              {
+                "name": "100 To 109 Samples",
+                "count": 0
+              },
+              {
+                "name": "110 To 120 Samples",
+                "count": 0
+              },
+              {
+                "name": "Not Used",
+                "count": 16,
+                "isReserved": true
+              }
+            ],
+            "total": 16,
+            "x": [
+              60,
+              92.5,
+              125,
+              157.5
+            ],
+            "valueCounts": [
+              [
+                4,
+                4
+              ]
+            ],
+            "runs": [
+              [
+                8,
+                16
+              ]
+            ]
+          },
+          {
+            "name": "RPE Grid Positions",
+            "valueLabel": "subframe",
+            "categories": [
+              {
+                "name": "Grid 0",
+                "count": 16
+              },
+              {
+                "name": "Grid 1",
+                "count": 0
+              },
+              {
+                "name": "Grid 2",
+                "count": 0
+              },
+              {
+                "name": "Grid 3",
+                "count": 0
+              }
+            ],
+            "total": 16,
+            "x": [
+              60,
+              92.5,
+              125,
+              157.5
+            ],
+            "valueCounts": [
+              [
+                4,
+                4
+              ]
+            ],
+            "runs": [
+              [
+                0,
+                16
+              ]
+            ]
+          },
+          {
+            "name": "Block Amplitudes",
+            "valueLabel": "subframe",
+            "categories": [
+              {
+                "name": "Maximum 0 To 7",
+                "count": 16
+              },
+              {
+                "name": "Maximum 8 To 15",
+                "count": 0
+              },
+              {
+                "name": "Maximum 16 To 23",
+                "count": 0
+              },
+              {
+                "name": "Maximum 24 To 31",
+                "count": 0
+              },
+              {
+                "name": "Maximum 32 To 39",
+                "count": 0
+              },
+              {
+                "name": "Maximum 40 To 47",
+                "count": 0
+              },
+              {
+                "name": "Maximum 48 To 55",
+                "count": 0
+              },
+              {
+                "name": "Maximum 56 To 63",
+                "count": 0
+              }
+            ],
+            "total": 16,
+            "x": [
+              60,
+              92.5,
+              125,
+              157.5
+            ],
+            "valueCounts": [
+              [
+                4,
+                4
+              ]
+            ],
+            "runs": [
+              [
+                0,
+                16
+              ]
+            ]
+          }
+        ]
       }
     ],
     "findings": [

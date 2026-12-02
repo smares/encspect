@@ -263,6 +263,14 @@ internal static class DataChunks
             statistics.Add(Cover("Average Bitrate", NodeValue.Decimal(bitrate.Value, 1, "kbps"), Explain.StatBitrate));
         }
 
+        // The syntax of Microsoft ADPCM's and GSM 6.10's blocks that the decoders read (Core.Abstractions' BlockFigures).
+        BlockFigures? figures = BlockRoute.CodingOf(s, format) is { } blocks ? BlockFigures.For(blocks, Topics.Adpcm, Topics.Gsm610) : null;
+        if (figures is not null)
+        {
+            figures.Walk(s.Reader.Slice(data.Start, data.Available), data.Start, data.Available);
+            figures.AddTo(statistics, Cover);
+        }
+
         node.Add(statistics);
 
         Node? writer = WriterDetection.Detect(context.EncoderClaims, (name, value, description) => Cover(name, value, description, ClaimRoles.TopicOf(name)),
@@ -284,6 +292,7 @@ internal static class DataChunks
         {
             Nodes = [node],
             Verification = verification,
+            CategorySeries = figures?.Build() ?? [],
             Codec = CodecName(format),
             SampleRate = (int)Math.Min(rate, int.MaxValue),
             Channels = channels,

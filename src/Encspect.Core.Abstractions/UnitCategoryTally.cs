@@ -37,6 +37,17 @@ public sealed class UnitCategoryTally(string name, IReadOnlyList<Category> categ
         Total++;
     }
 
+    // The values of one unit counted in the tally and left out of the series (a parser that lists only the first units of a very long stream); the layout is variable.
+    public void CountAll(ReadOnlySpan<byte> codes)
+    {
+        foreach (byte code in codes)
+        {
+            _counts[code]++;
+        }
+
+        Total += codes.Length;
+    }
+
     // One unit of a variable layout: any number of values, none for a unit without any.
     public void AddAll(ReadOnlySpan<byte> codes)
     {
@@ -81,5 +92,16 @@ public sealed class UnitCategoryTally(string name, IReadOnlyList<Category> categ
         }
 
         return _builder.Build(bitrate.X, bitrate, anchor, description, topic, time);
+    }
+
+    // The series over x, the byte offset of each unit, where the stream has no numeric series to share them with (a parser whose units have no bitrate of their own).
+    public CategorySeries? Build(ReadOnlyMemory<double> x, Node anchor, string description, string? topic)
+    {
+        if (Total == 0 || _builder.Count != x.Length)
+        {
+            return null;
+        }
+
+        return _builder.Build(x, null, anchor, description, topic, null);
     }
 }

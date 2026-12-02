@@ -151,6 +151,7 @@ internal static class Summary
             new(name, node.Offset, node.Length, value) { Description = description, Topic = topic };
 
         var statistics = new Node("Statistics", node.Offset, node.Length) { Kind = NodeKind.Statistics, Description = Explain.Statistics };
+        IReadOnlyList<CategorySeries> categorySeries = [];
         statistics.Add(Cover("Codec", codec, Explain.StatCodec, Topics.Compression));
         if (s.IsAifc)
         {
@@ -190,12 +191,21 @@ internal static class Summary
             statistics.Add(Cover("Average Bitrate", NodeValue.Decimal(bitrate.Value, 1, "kbps"), Explain.StatBitrate));
         }
 
+        // The syntax of GSM 6.10's frames, which the decoder reads (Core.Abstractions' BlockFigures); ima4 has no figure.
+        if (BlockCodingOf(common, type) is { } blocks && BlockBytesOf(s, blocks) is var (blockStart, blockBytes) && BlockFigures.For(blocks, null, Topics.Gsm610) is { } figures)
+        {
+            figures.Walk(s.Reader.Slice(blockStart, blockBytes), blockStart, blockBytes);
+            figures.AddTo(statistics, Cover);
+            categorySeries = figures.Build();
+        }
+
         node.Add(statistics);
         StreamVerification? verification = DecodePcm(s, common, type, frames, frameBytes, layout) ?? DecodeBlocks(s, common, type);
         context.AddStream(new StreamInfo
         {
             Nodes = [node],
             Verification = verification,
+            CategorySeries = categorySeries,
             Codec = codec,
             SampleRate = common.IsRateValid ? (int)Math.Min(Math.Round(common.SampleRate), int.MaxValue) : 0,
             Channels = common.Channels,
@@ -265,22 +275,27 @@ internal static class Summary
     // The packed codings that have a decoder: "ima4", packets of 34 bytes for each channel that hold 64 samples (QuickTime File Format, IMA 4:1), and "GSM ", frames of 33 bytes that
     // hold 160 samples, of one channel. Every whole packet or frame of the sound data is decoded, whatever the Common Chunk's count says: for "GSM " no source read says what that
     // counts, so the decoder reads the data as far as it goes.
-    private static StreamVerification? DecodeBlocks(State s, CommonChunk common, AifcType? type)
+    private static BlockCoding? BlockCodingOf(CommonChunk common, AifcType? type)
     {
-        if (type is null || s.Sound is not { } sound || common.Channels < 1)
+        if (type is null || common.Channels < 1)
         {
             return null;
         }
 
         int channels = common.Channels;
         int rate = common.IsRateValid ? (int)Math.Min(Math.Round(common.SampleRate), int.MaxValue) : 0;
-        BlockCoding? coding = type.Id switch
+        return type.Id switch
         {
             "ima4" => new BlockCoding { Kind = BlockKind.ImaQuickTime, Channels = channels, SampleRate = rate, BlockBytes = 34 * channels, SamplesPerBlock = 64 },
             "GSM " when channels == 1 => new BlockCoding { Kind = BlockKind.Gsm610, Channels = 1, SampleRate = rate, BlockBytes = 33, SamplesPerBlock = 160 },
             _ => null,
         };
-        if (coding is null)
+    }
+
+    // The whole blocks of the sound data: where they start and how many bytes they take, or null where the data holds none.
+    private static (long Start, long Bytes)? BlockBytesOf(State s, BlockCoding coding)
+    {
+        if (s.Sound is not { } sound)
         {
             return null;
         }
@@ -292,11 +307,20 @@ internal static class Summary
             return null;
         }
 
-        available -= available % coding.BlockBytes;
+        return (start, available - (available % coding.BlockBytes));
+    }
+
+    private static StreamVerification? DecodeBlocks(State s, CommonChunk common, AifcType? type)
+    {
+        if (BlockCodingOf(common, type) is not { } coding || s.Sound is not { } sound || BlockBytesOf(s, coding) is not var (start, available))
+        {
+            return null;
+        }
+
         IDecodeSession session = s.Context.StartDecoding(coding.CodecId, new DecodeSetup
         {
             Stream = sound.Node,
-            Channels = channels,
+            Channels = coding.Channels,
             BitsPerSample = 16,
             Samples = coding.SamplesIn(available),
             Block = coding,

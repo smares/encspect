@@ -95,6 +95,7 @@ AIFF-C's `ima4` and `GSM ` go to the decoders `adpcm` and `gsm610` that WAV uses
 - **`ima4`** (QuickTime's IMA 4:1): a packet of 34 bytes for each channel holds 64 samples, the packets of the channels one after another. A packet starts with 16 bits, big-endian: the top 9 bits are the top 9 bits of the predictor and the low 7 the step index (past 88 is taken as 88); then 32 bytes of 64 codes, the low nibble first. Every whole packet of the sound data is decoded, of one or more channels.
 - **`GSM `**: frames of 33 bytes of one channel, each 160 samples, the first nibble the magic 0xD and then the 260 bits most significant bit first. Every whole frame of the sound data is decoded, whatever the Common Chunk's count says (what it counts for this type is not stated by a source read; the stream still has no length, `aiff.length-unknown`). A frame whose first nibble is not 0xD is lost (`decode.frame-invalid`, no output, a gap), and the five frames after it are withheld from the measurements ([wav.md](wav.md#adpcm-and-gsm-610)). Two or more channels start no session.
 - **A header's low bits:** the predictor of an `ima4` packet has 9 bits, so the decoder starts every packet from the header's value, as the format states it. FFmpeg 6.1.1 keeps the running predictor when a packet's step index is the running one and its predictor is within 127 of it, which reproduces what the encoder tracked; the two differ by at most 127 least significant bits at each packet's start and the difference builds up within the packet (`external-ima4-*`: [development.md](../development.md#adpcm-and-gsm-610-decoding)). Which one Apple's decoder computes is not known. Open decision for the lead.
+- **Figures:** `GSM ` frames give the statistics and series of GSM 6.10 as in WAV ([wav.md](wav.md#adpcm-and-gsm-610)): "Long-Term Gains", "Long-Term Lags", "RPE Grid Positions" and "Block Amplitudes"; `ima4` has none.
 - **Not covered:** a count of sample frames for `GSM ` (above), and `ima4` of unusual packets (a packet size other than 34 bytes a channel).
 
 ## What is not covered
@@ -110,5 +111,5 @@ See "WAV and AIFF" in [development.md](../development.md).
 
 ## Articles
 
-- **Articles:** `aiff-container`, `aiff-common-chunk`, `extended-sample-rate`, `aiff-sound-data`, `aiff-c-compression`, `aiff-markers-and-loops`.
+- **Articles:** `aiff-container`, `aiff-common-chunk`, `extended-sample-rate`, `aiff-sound-data`, `aiff-c-compression`, `gsm-610`, `aiff-markers-and-loops`.
 - **Shared with other formats:** `channel-layouts`, `id3v2-in-chunks`.

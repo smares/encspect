@@ -61,8 +61,6 @@ public sealed class Gsm610Decoder : IDecoder
 
     private static readonly int[] Mantissas = [18431, 20479, 22527, 24575, 26623, 28671, 30719, 32767];
 
-    private static readonly int[] LarWidths = [6, 6, 5, 5, 4, 4, 3, 3];
-
     private sealed class FrameDecoder : IFrameDecoder
     {
         private readonly DecodeContext _context;
@@ -163,11 +161,11 @@ public sealed class Gsm610Decoder : IDecoder
                             continue;
                         }
 
-                        Unpack(block, 4, false, parameters);
+                        Gsm610Syntax.Unpack(block, 4, false, parameters);
                     }
                     else
                     {
-                        Unpack(block, f * 260, true, parameters);
+                        Gsm610Syntax.Unpack(block, f * 260, true, parameters);
                     }
 
                     Synthesize(parameters, filled);
@@ -219,51 +217,6 @@ public sealed class Gsm610Decoder : IDecoder
         }
 
         public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end) => [];
-
-        // The 260 bits of a frame in the order of ETSI 06.10 Table 1.1: the eight log-area ratios, then four times the lag (7), the gain (2), the grid (2), the maximum (6) and 13
-        // pulses (3 each). The standard frame holds them most significant bit first after its magic nibble; the WAVE block holds two frames' bits back to back, least significant
-        // bit of each byte first.
-        private static void Unpack(ReadOnlySpan<byte> data, int start, bool leastSignificantFirst, Span<int> parameters)
-        {
-            int bit = start;
-            int k = 0;
-            for (int i = 0; i < 8; i++)
-            {
-                parameters[k++] = Read(data, ref bit, LarWidths[i], leastSignificantFirst);
-            }
-
-            for (int j = 0; j < 4; j++)
-            {
-                parameters[k++] = Read(data, ref bit, 7, leastSignificantFirst);
-                parameters[k++] = Read(data, ref bit, 2, leastSignificantFirst);
-                parameters[k++] = Read(data, ref bit, 2, leastSignificantFirst);
-                parameters[k++] = Read(data, ref bit, 6, leastSignificantFirst);
-                for (int i = 0; i < 13; i++)
-                {
-                    parameters[k++] = Read(data, ref bit, 3, leastSignificantFirst);
-                }
-            }
-        }
-
-        private static int Read(ReadOnlySpan<byte> data, ref int bit, int width, bool leastSignificantFirst)
-        {
-            int value = 0;
-            for (int i = 0; i < width; i++, bit++)
-            {
-                int index = bit >> 3;
-                int b = index < data.Length ? (leastSignificantFirst ? (data[index] >> (bit & 7)) & 1 : (data[index] >> (7 - (bit & 7))) & 1) : 0;
-                if (leastSignificantFirst)
-                {
-                    value |= b << i;
-                }
-                else
-                {
-                    value = (value << 1) | b;
-                }
-            }
-
-            return value;
-        }
 
         // Gsm_Decoder (decode.c): four subframes of RPE decoding and long-term synthesis, the short-term synthesis filter, then the de-emphasis.
         private void Synthesize(ReadOnlySpan<int> p, int at)
