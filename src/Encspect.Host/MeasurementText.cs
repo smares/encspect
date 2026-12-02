@@ -32,6 +32,7 @@ public enum MeasurementFigure
     Clipping,
     DigitalSilence,
     ZeroSamples,
+    UltrasonicBandPower,
     HasOnly16BitValues,
     HasOnly24BitValues,
     LowBitsUnused,
@@ -205,6 +206,11 @@ public static class MeasurementText
             {
                 lines.Add(new MeasurementLine(MeasurementFigure.SpectralHoles, "Spectral Holes", Holes(spectrum.Holes, spectrum.MidSide), SpectralHolesDescription, SpectralHolesTopic));
             }
+
+            if (spectrum.UltrasonicBandPower is { } ultrasonic)
+            {
+                lines.Add(new MeasurementLine(MeasurementFigure.UltrasonicBandPower, "Ultrasonic Band Power", UltrasonicText(ultrasonic, m), UltrasonicBandPowerDescription, UltrasonicBandPowerTopic));
+            }
         }
 
         if (m.Levels is { } levels && m.Status != MeasurementStatus.Failed)
@@ -301,12 +307,30 @@ public static class MeasurementText
         lines.Add(new MeasurementLine(MeasurementFigure.RmsLevel, "RMS Level", $"{Tenths(stream.RmsTenths)} dBFS{PerChannel(names, channels.Select(c => Tenths(c.RmsTenths)))}", RmsDescription, LevelsTopic));
         lines.Add(new MeasurementLine(MeasurementFigure.DcOffset, "DC Offset", $"{Percent(stream.DcOffsetMicropercent)}% of full scale ({Tenths(stream.DcOffsetTenths)} dBFS{PerChannelInside(names, channels.Select(c => Percent(c.DcOffsetMicropercent) + "%"))})", DcOffsetDescription, DcOffsetTopic));
 
+        if (!levels.HasBitDepthAndClipping)
+        {
+            AddDigitalSilence(lines, m, levels, stream, channels, names);
+            return;
+        }
+
         string what = levels.ClippingBitsInUse is { } inUse && inUse != levels.BitsPerSample ? (isFloat ? $"at the extremes of the {inUse}-bit grid" : $"at the extremes of the {inUse} bits in use") : isFloat ? "at or beyond full scale" : "at full scale";
         string clipping = stream.ClippingRuns == 0
             ? "none"
             : $"{Plural(stream.ClippingRuns, "run", "runs")} of {MeasurementLimits.MinimumClippingRun} or more samples {what}, {Plural(stream.ClippedSamples, "sample", "samples")}, the longest {Grouped(stream.LongestClippingRun)}{PerChannel(names, channels.Select(c => Plural(c.ClippingRuns, "run", "runs")))}";
         lines.Add(new MeasurementLine(MeasurementFigure.Clipping, "Clipping", clipping, ClippingDescription, ClippingTopic));
 
+        AddDigitalSilence(lines, m, levels, stream, channels, names);
+        if (isFloat)
+        {
+            AddFloatBitDepth(lines, stream, channels, names);
+            return;
+        }
+
+        AddIntegerBitDepth(lines, levels, stream, channels, names);
+    }
+
+    private static void AddDigitalSilence(List<MeasurementLine> lines, StreamMeasurements m, LevelFigures levels, ChannelLevels stream, IReadOnlyList<ChannelLevels> channels, List<string> names)
+    {
         string silence = levels.MinimumSilentStretch == 0
             ? "not measured (the stream states no sample rate)"
             : stream.SilentStretches == 0
@@ -316,14 +340,18 @@ public static class MeasurementText
 
         string zeros = $"{Plural(stream.ZeroSamples, "sample", "samples")}{(channels.Any(c => c.ZeroSamples != channels[0].ZeroSamples) ? PerChannel(names, channels.Select(c => Plural(c.ZeroSamples, "sample", "samples"))) : string.Empty)}";
         lines.Add(new MeasurementLine(MeasurementFigure.ZeroSamples, "Zero Samples", zeros, ZeroSamplesDescription, DigitalSilenceTopic));
+    }
 
-        if (isFloat)
+    private static void AddFloatBitDepth(List<MeasurementLine> lines, ChannelLevels stream, IReadOnlyList<ChannelLevels> channels, List<string> names)
+    {
         {
             lines.Add(new MeasurementLine(MeasurementFigure.HasOnly16BitValues, "Has Only 16-Bit Values", YesNo(stream.HasOnly16BitValues, channels.Select(c => c.HasOnly16BitValues), names), HasOnly16BitValuesDescription, BitDepthUsageTopic));
             lines.Add(new MeasurementLine(MeasurementFigure.HasOnly24BitValues, "Has Only 24-Bit Values", YesNo(stream.HasOnly24BitValues, channels.Select(c => c.HasOnly24BitValues), names), HasOnly24BitValuesDescription, BitDepthUsageTopic));
-            return;
         }
+    }
 
+    private static void AddIntegerBitDepth(List<MeasurementLine> lines, LevelFigures levels, ChannelLevels stream, IReadOnlyList<ChannelLevels> channels, List<string> names)
+    {
         string bits = stream.LowBitsUnused is { } unused
             ? $"{unused} of {levels.BitsPerSample}, the highest magnitude {Grouped(stream.HighestMagnitude)}"
             : "not defined (every sample is 0)";
@@ -439,6 +467,34 @@ public static class MeasurementText
     public static string Percent(long micropercent) =>
         (micropercent / 1_000_000m).ToString("0.######", CultureInfo.InvariantCulture);
 
+    public const string UltrasonicBandPowerDescription = "The power of the average spectrum summed over the rows of 20 to 40 kHz and of 40 to 80 kHz, each row counted with the part of it inside the band, in decibels on the spectrum's own scale, for the combined spectrum and each channel. A band is given where the top of the search (for converted DSD, the edge of the passband) reaches its upper edge. It is a figure of the decoded audio, not a statement about where it came from.";
+
+    public const string UltrasonicBandPowerTopic = Topics.UltrasonicBandPower;
+
+    public const string ConversionDescription = "What the host converted the stream's samples with before measuring them: the DSD bit rate, the output rate, the edge of the passband and the filter's version. Every figure of the stream is a figure of the converted samples.";
+
+    public const string ConversionTopic = Topics.DsdToPcm;
+
+    public static string UltrasonicText(UltrasonicBandPower power, StreamMeasurements m) =>
+        string.Join(", ", power.Bands.Select(b => $"{b.LowHertz / 1000} to {b.HighHertz / 1000} kHz {Level(b.CombinedTenths)} dB{PerChannel(ChannelNames(m, b.ChannelTenths.Count), b.ChannelTenths.Select(t => Level(t)))}"));
+
+    private static string Level(int tenths) => tenths == MeasurementLimits.NoLevel ? "no power" : Tenths(tenths);
+
+    // "converted from DSD64 to 176.4 kHz, passband to 80 kHz"
+    public static string ConversionText(DsdConversion c)
+    {
+        string name = c.SourceBitRate % 44_100 == 0 ? $"DSD{c.SourceBitRate / 44_100}"
+            : c.SourceBitRate % 48_000 == 0 ? $"DSD{c.SourceBitRate / 48_000} (48 kHz family)"
+            : $"{Grouped(c.SourceBitRate)} Hz DSD";
+        return $"converted from {name} to {Kilohertz(c.OutputRate)}, passband to {Kilohertz(c.PassbandHertz)}";
+    }
+
+    private static string Kilohertz(int hertz)
+    {
+        int tenths = (hertz + 50) / 100;
+        return tenths % 10 == 0 ? $"{tenths / 10} kHz" : $"{tenths / 10}.{tenths % 10} kHz";
+    }
+
     private static string Header(StreamMeasurements m, bool isLossy)
     {
         if (m.Status == MeasurementStatus.NotPossible)
@@ -460,7 +516,7 @@ public static class MeasurementText
         string channels = m.Channels == m.ChannelsMeasured
             ? Counts.Of(m.Channels, "channel", "channels")
             : $"{Counts.Of(m.Channels, "channel", "channels")} ({m.ChannelsMeasured} measured)";
-        string text = $"{duration}{(isLossy ? " (lossy stream)" : string.Empty)} of {channels}";
+        string text = $"{duration}{(isLossy ? " (lossy stream)" : string.Empty)} of {channels}{(m.Conversion is { } conversion ? "; " + ConversionText(conversion) : string.Empty)}";
         if (m.Gaps > 0 && (m.LostSamples > 0 || m.WithheldSamples == 0))
         {
             text += $"; {Counts.Of(m.Gaps, "gap", "gaps")} skipped {Counts.Of(m.LostSamples, "sample", "samples")}";

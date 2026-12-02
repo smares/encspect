@@ -799,6 +799,25 @@ public static class ReportJsonWriter
 
         writer.WriteNumber("gaps", m.Gaps);
         writer.WriteNumber("sampleRate", m.SampleRate);
+        if (m.Conversion is { } conversion)
+        {
+            writer.WriteStartObject("conversion");
+            writer.WriteString("from", "dsd");
+            writer.WriteNumber("sourceBitRate", conversion.SourceBitRate);
+            writer.WriteNumber("outputRate", conversion.OutputRate);
+            writer.WriteNumber("decimation", conversion.Decimation);
+            writer.WriteNumber("passbandHertz", conversion.PassbandHertz);
+            writer.WriteNumber("stopbandDb", conversion.StopbandTenths / 10m);
+            writer.WriteString("filterVersion", conversion.FilterVersion);
+            if (explain)
+            {
+                writer.WriteString("description", MeasurementText.ConversionDescription);
+                writer.WriteString("topic", MeasurementText.ConversionTopic);
+            }
+
+            writer.WriteEndObject();
+        }
+
         writer.WriteNumber("channels", m.Channels);
         writer.WriteNumber("channelsMeasured", m.ChannelsMeasured);
         if (m.ChannelLayout is { } layout)
@@ -887,6 +906,45 @@ public static class ReportJsonWriter
             writer.WriteEndArray();
             WritePartialCutoff(writer, "partialCutoff", spectrum.PartialCutoff, explain);
             WriteHoles(writer, "holes", spectrum.Holes, explain ? MeasurementText.SpectralHolesDescription : null);
+            if (spectrum.UltrasonicBandPower is { } ultrasonic)
+            {
+                writer.WriteStartObject("ultrasonicBandPower");
+                writer.WriteString("unit", "dB");
+                writer.WriteNumber("valuesPerUnit", 10);
+                if (explain)
+                {
+                    writer.WriteString("description", MeasurementText.UltrasonicBandPowerDescription);
+                    writer.WriteString("topic", MeasurementText.UltrasonicBandPowerTopic);
+                }
+
+                writer.WriteStartArray("bands");
+                foreach (UltrasonicBand band in ultrasonic.Bands)
+                {
+                    writer.WriteStartObject();
+                    writer.WriteNumber("fromHertz", band.LowHertz);
+                    writer.WriteNumber("toHertz", band.HighHertz);
+                    WriteNullableTenths(writer, "combined", band.CombinedTenths);
+                    writer.WriteStartArray("perChannel");
+                    foreach (int tenths in band.ChannelTenths)
+                    {
+                        if (tenths == MeasurementLimits.NoLevel)
+                        {
+                            writer.WriteNullValue();
+                        }
+                        else
+                        {
+                            writer.WriteNumberValue(tenths);
+                        }
+                    }
+
+                    writer.WriteEndArray();
+                    writer.WriteEndObject();
+                }
+
+                writer.WriteEndArray();
+                writer.WriteEndObject();
+            }
+
             if (spectrum.MidSide is { } midSide)
             {
                 writer.WriteStartObject("midSide");
@@ -1134,6 +1192,18 @@ public static class ReportJsonWriter
         writer.WriteEndObject();
     }
 
+    private static void WriteNullableTenths(Utf8JsonWriter writer, string name, int tenths)
+    {
+        if (tenths == MeasurementLimits.NoLevel)
+        {
+            writer.WriteNull(name);
+        }
+        else
+        {
+            writer.WriteNumber(name, tenths);
+        }
+    }
+
     private static void WriteLevels(Utf8JsonWriter writer, LevelFigures levels, bool explain)
     {
         writer.WriteStartObject("levels");
@@ -1152,6 +1222,8 @@ public static class ReportJsonWriter
         WriteFigure(writer, "rms", "dBFS", c => WriteLevel(writer, c.RmsTenths), levels, explain ? MeasurementText.RmsDescription : null, MeasurementText.LevelsTopic);
         WriteFigure(writer, "dcOffset", "%", c => writer.WriteNumberValue(c.DcOffsetMicropercent / 1_000_000m), levels, explain ? MeasurementText.DcOffsetDescription : null, MeasurementText.DcOffsetTopic);
         WriteFigure(writer, "dcOffsetLevel", "dBFS", c => WriteLevel(writer, c.DcOffsetTenths), levels, explain ? MeasurementText.DcOffsetDescription : null, MeasurementText.DcOffsetTopic);
+        if (levels.HasBitDepthAndClipping)
+        {
         WriteGroup(writer, "clipping", levels, explain ? MeasurementText.ClippingDescription : null, MeasurementText.ClippingTopic, (w, c) =>
         {
             w.WriteNumber("runs", c.ClippingRuns);
@@ -1169,6 +1241,8 @@ public static class ReportJsonWriter
                 w.WriteNull("bitsInUse");
             }
         });
+        }
+
         bool isSilenceMeasured = levels.MinimumSilentStretch > 0;
         WriteGroup(writer, "digitalSilence", levels, explain ? MeasurementText.DigitalSilenceDescription : null, MeasurementText.DigitalSilenceTopic, (w, c) =>
         {
@@ -1190,6 +1264,8 @@ public static class ReportJsonWriter
             }
         });
         WriteFigure(writer, "zeroSamples", "samples", c => writer.WriteNumberValue(c.ZeroSamples), levels, explain ? MeasurementText.ZeroSamplesDescription : null, MeasurementText.DigitalSilenceTopic);
+        if (levels.HasBitDepthAndClipping)
+        {
         WriteGroup(writer, "bitDepth", levels, explain ? (levels.Format == SampleFormat.Integer ? MeasurementText.LowBitsUnusedDescription : MeasurementText.HasOnly16BitValuesDescription + " " + MeasurementText.HasOnly24BitValuesDescription) : null, MeasurementText.BitDepthUsageTopic, (w, c) =>
         {
             if (levels.Format == SampleFormat.Integer)
@@ -1211,6 +1287,8 @@ public static class ReportJsonWriter
                 w.WriteBoolean("hasOnly24BitValues", c.HasOnly24BitValues);
             }
         }, null);
+        }
+
         if (levels.Spans is { } spans)
         {
             WriteSpans(writer, spans, levels.Channels.Count, explain);

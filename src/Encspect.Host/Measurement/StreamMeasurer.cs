@@ -138,15 +138,53 @@ internal sealed class StreamMeasurer
     private bool _isStopped;
     private bool _isLoudnessCharged;
     private long _nonFinite;
+    private readonly DsdConverter? _dsd;
+    private readonly DsdConversion? _conversion;
+    private long _dsdExpected;
+    private bool _hasDsdBlock;
 
-    public StreamMeasurer(PcmFormat format, MeasureOptions options, CancellationToken token, Func<long, bool> charge)
+    // The format the measurements read: the declared one, or for DSD the PCM the host's converter makes of it (docs/design/dsd-to-pcm.md).
+    internal static PcmFormat Converted(PcmFormat declared, out DsdPlan? plan)
     {
+        plan = null;
+        if (declared.Format != SampleFormat.Dsd)
+        {
+            return declared;
+        }
+
+        plan = DsdPlan.TryCreate(declared.SampleRate * 8L, out string? reason) ?? throw new InvalidOperationException(reason);
+        return new PcmFormat(plan.OutputRate, declared.Channels, 32, SampleFormat.Float32) { ChannelLayout = declared.ChannelLayout };
+    }
+
+    public StreamMeasurer(PcmFormat declared, MeasureOptions options, CancellationToken token, Func<long, bool> charge)
+    {
+        PcmFormat format = Converted(declared, out DsdPlan? plan);
         _format = format;
         _token = token;
         _charge = charge;
         _probe = options.Probe;
         _channels = format.Channels;
         _measured = Math.Min(format.Channels, MeasurementLimits.MaxChannels);
+        if (plan is not null)
+        {
+            _conversion = plan.Record();
+            _dsd = new DsdConverter(plan, _measured, token, WithholdFromConverter, block =>
+            {
+                Process(block);
+                return !_isStopped;
+            }, units =>
+            {
+                if (_charge(units))
+                {
+                    return true;
+                }
+
+                IsLimited = true;
+                _isStopped = true;
+                return false;
+            });
+        }
+
         MeasurementKinds kinds = options.Include ?? MeasurementSets.All;
         _isMeasuringSpectrum = (kinds & (MeasurementKinds.Spectrum | MeasurementKinds.ReplicatedBands)) != 0 && format.SampleRate > 0;
         _isReportingSpectrum = (kinds & MeasurementKinds.Spectrum) != 0 && format.SampleRate > 0;
@@ -208,7 +246,7 @@ internal sealed class StreamMeasurer
 
         (_pairLeft, _pairRight) = FindPair(format.ChannelLayout, _measured);
         _plan = new FftPlan(FftPlan.SizeFor(format.SampleRate));
-        _geometry = new CutoffGeometry(format.SampleRate, _plan.Size);
+        _geometry = new CutoffGeometry(format.SampleRate, _plan.Size, plan?.PassbandHertz ?? 0);
         _hop = _plan.Size / 2;
         _weight = SpectrumWeights[BitOperationsLog2(_plan.Size) - 10] + 1;
         _replicationUnits = _isMeasuringReplicatedBands ? ReplicationWeights[BitOperationsLog2(_plan.Size) - 10] : 0;
@@ -231,7 +269,7 @@ internal sealed class StreamMeasurer
 
         for (int r = 0; r < MeasurementLimits.Rows; r++)
         {
-            _highs[r] = Math.Min(r + _geometry.BandRows, CutoffGeometry.TopRow);
+            _highs[r] = Math.Min(r + _geometry.BandRows, _geometry.SearchTop);
             _aboveRows[r] = _highs[r] - r;
         }
 
@@ -287,10 +325,17 @@ internal sealed class StreamMeasurer
     internal ReplicatedBandsCounters? ReplicatedCounterSet => _replicated;
 
     // The state of a stream of this format, in bytes, for the memory bound (decided before anything is allocated).
-    public static long EstimateBytes(PcmFormat format, MeasureOptions options)
+    public static long EstimateBytes(PcmFormat declared, MeasureOptions options)
     {
+        PcmFormat format = Converted(declared, out DsdPlan? plan);
         int measured = Math.Min(format.Channels, MeasurementLimits.MaxChannels);
         long bytes = (64 * 1024) + (3L * MaxPendingSpans * 24);
+        if (plan is not null)
+        {
+            // Each converted channel's stages, and the output blocks of one chunk.
+            bytes += (long)measured * (plan.StateBytes + (4L * ((DsdPlan.ChunkBytes / plan.BytesPerOutput) + 2)));
+        }
+
         MeasurementKinds kinds = options.Include ?? MeasurementSets.All;
         bool isMeasuringSpectrum = (kinds & (MeasurementKinds.Spectrum | MeasurementKinds.ReplicatedBands)) != 0 && format.SampleRate > 0;
         if ((kinds & MeasurementKinds.Levels) != 0)
@@ -353,7 +398,7 @@ internal sealed class StreamMeasurer
             if ((kinds & MeasurementKinds.ReplicatedBands) != 0)
             {
                 // The counters of the replicated bands, the frame's rows, and the figure's bands (a record of about 48 bytes each).
-                bytes += ReplicatedBandsCounters.Bytes(new CutoffGeometry(format.SampleRate, size)) + (48L * rows);
+                bytes += ReplicatedBandsCounters.Bytes(new CutoffGeometry(format.SampleRate, size, plan?.PassbandHertz ?? 0)) + (48L * rows);
             }
         }
 
@@ -414,6 +459,11 @@ internal sealed class StreamMeasurer
     // reason, and the rest of the jump as lost.
     public void Withhold(long firstSample, long samples, WithholdReason reason)
     {
+        if (_dsd is not null && firstSample >= 0 && samples > 0 && !_isFromConverter)
+        {
+            (firstSample, samples) = ToOutputs(firstSample, samples);
+        }
+
         if (_isStopped || samples <= 0 || firstSample < 0 || !Enum.IsDefined(reason))
         {
             return;
@@ -454,6 +504,11 @@ internal sealed class StreamMeasurer
     // measurer counts the spans it cannot keep.
     public void WithholdPastTheCap(long samples, WithholdReason reason)
     {
+        if (_dsd is not null && samples > 0)
+        {
+            samples = (samples + _dsd.Plan.BytesPerOutput - 1) / _dsd.Plan.BytesPerOutput;
+        }
+
         if (_isStopped || samples <= 0 || !Enum.IsDefined(reason))
         {
             return;
@@ -468,6 +523,12 @@ internal sealed class StreamMeasurer
     // measuring has not begun, and from the end on is not measured; the leading trim only holds before the first measured sample.
     public void Trim(long firstPosition, long endPosition)
     {
+        if (_dsd is not null)
+        {
+            firstPosition = _dsd.OutputAtOrAfter(firstPosition);
+            endPosition = endPosition == long.MaxValue ? endPosition : _dsd.OutputAtOrAfter(endPosition);
+        }
+
         // Blocks past the current end are already counted as trimmed and the next measured block would follow the measured ones as if nothing lay
         // between: once the end has been passed it can only stay or shrink. The start only matters before the measuring begins.
         long end = _hasReceived && _received > _trimEnd ? Math.Min(_trimEnd, endPosition) : endPosition;
@@ -506,6 +567,11 @@ internal sealed class StreamMeasurer
     // of a block inside it is not measured and is counted as trimmed, inner where measured samples follow it and trailing where none does.
     public void TrimInner(long firstPosition, long samples)
     {
+        if (_dsd is not null && firstPosition >= 0 && samples > 0)
+        {
+            (firstPosition, samples) = ToOutputs(firstPosition, samples);
+        }
+
         if (_isStopped || samples <= 0 || firstPosition < 0)
         {
             return;
@@ -520,6 +586,31 @@ internal sealed class StreamMeasurer
         }
 
         _innerTrims.Add((first, end));
+    }
+
+    // The converter's own withheld spans are in outputs already; the decoder's are in bytes of DSD.
+    private bool _isFromConverter;
+
+    private void WithholdFromConverter(long first, long samples, WithholdReason reason)
+    {
+        _isFromConverter = true;
+        try
+        {
+            Withhold(first, samples, reason);
+        }
+        finally
+        {
+            _isFromConverter = false;
+        }
+    }
+
+    // The outputs whose bytes lie in [first, first + samples).
+    private (long First, long Samples) ToOutputs(long first, long samples)
+    {
+        long end = first > long.MaxValue - samples ? long.MaxValue : first + samples;
+        long from = _dsd!.OutputAtOrAfter(first);
+        long to = end == long.MaxValue ? long.MaxValue : _dsd.OutputAtOrAfter(end);
+        return (from, Math.Max(0, to - from));
     }
 
     // Takes the pending spans' overlap with [from, to) into the totals and returns it; the spans stay.
@@ -564,7 +655,11 @@ internal sealed class StreamMeasurer
 
         try
         {
-            if (_damaged.Count == 0 || block.Length == 0)
+            if (_dsd is not null && block.Format == SampleFormat.Dsd)
+            {
+                WriteDsd(block);
+            }
+            else if (_damaged.Count == 0 || block.Length == 0)
             {
                 Process(block);
             }
@@ -578,6 +673,91 @@ internal sealed class StreamMeasurer
             Failure = ex;
             _isStopped = true;
         }
+    }
+
+    // A block of DSD bytes: the parts outside the failed units go to the converter, which hands its PCM to Process; a failed unit ends the converter's segment.
+    private void WriteDsd(PcmBlock block)
+    {
+        _probe?.Invoke("block");
+        if (block.Channels != _channels)
+        {
+            HasFormatChanged = true;
+            StopPosition = _samples;
+            _isStopped = true;
+            return;
+        }
+
+        if (_hasDsdBlock && block.Position < _dsdExpected)
+        {
+            HasPositionJumped = true;
+            StopPosition = block.Position;
+            _isStopped = true;
+            return;
+        }
+
+        _hasDsdBlock = true;
+        long start = block.Position;
+        long end = start + block.Length;
+        _dsdExpected = end;
+        int drop = 0;
+        while (drop < _damaged.Count && _damaged[drop].End <= start)
+        {
+            drop++;
+        }
+
+        if (drop > 0)
+        {
+            _damaged.RemoveRange(0, drop);
+        }
+
+        int at = 0;
+        foreach ((long first, long spanEnd) in _damaged)
+        {
+            if (first >= end)
+            {
+                break;
+            }
+
+            int a = (int)Math.Max(at, Math.Clamp(first - start, 0, block.Length));
+            int b = (int)Math.Clamp(spanEnd - start, a, block.Length);
+            if (a > at && !FeedDsd(block, at, a - at))
+            {
+                return;
+            }
+
+            if (b > a)
+            {
+                _dsd!.Damage(start + a, start + b);
+            }
+
+            at = b;
+        }
+
+        if (at < block.Length)
+        {
+            FeedDsd(block, at, block.Length - at);
+        }
+    }
+
+    private bool FeedDsd(PcmBlock block, int from, int length)
+    {
+        if (_isStopped)
+        {
+            return false;
+        }
+
+        if (!_dsd!.Write(block.Position + from, length, block.Stride, block.Integers[from..]))
+        {
+            if (_token.IsCancellationRequested)
+            {
+                IsCanceled = true;
+            }
+
+            _isStopped = true;
+            return false;
+        }
+
+        return !_isStopped;
     }
 
     // The parts of the block outside the withheld written spans are processed as blocks of their own; each span part joins the pending spans
@@ -698,7 +878,7 @@ internal sealed class StreamMeasurer
             return;
         }
 
-        if (block.Channels != _channels || block.Format != _format.Format)
+        if (block.Channels != (_dsd is null ? _channels : _measured) || block.Format != _format.Format)
         {
             HasFormatChanged = true;
             StopPosition = _samples;
@@ -1396,8 +1576,8 @@ internal sealed class StreamMeasurer
         ref double sfx = ref MemoryMarshal.GetArrayDataReference(suffix);
         ref double source = ref MemoryMarshal.GetReference(rows);
         double sum = 0;
-        Unsafe.Add(ref sfx, CutoffGeometry.TopRow + 1) = 0;
-        for (int r = CutoffGeometry.TopRow; r >= 0; r--)
+        Unsafe.Add(ref sfx, _geometry.SearchTop + 1) = 0;
+        for (int r = _geometry.SearchTop; r >= 0; r--)
         {
             sum += Unsafe.Add(ref source, r);
             Unsafe.Add(ref sfx, r) = sum;
@@ -1405,7 +1585,7 @@ internal sealed class StreamMeasurer
 
         int w = _geometry.BandRows;
         int first = _geometry.FirstCandidate;
-        int last = CutoffGeometry.LastCandidate;
+        int last = _geometry.SearchLast;
         double inverseBand = _inverseBand;
         double ratio = _ratioTimesBand;
         ref int all = ref MemoryMarshal.GetArrayDataReference(counters.All);
@@ -1434,7 +1614,7 @@ internal sealed class StreamMeasurer
             }
 
             // The ceiling: the band under the row against the mean of every row above it, up to the top of the search (rows r + 1 to 506).
-            if (ceilingCounts is not null && under > 0 && under * (CutoffGeometry.TopRow - r) >= ceilingRatio * Unsafe.Add(ref sfx, r + 1))
+            if (ceilingCounts is not null && under > 0 && under * (_geometry.SearchTop - r) >= ceilingRatio * Unsafe.Add(ref sfx, r + 1))
             {
                 Unsafe.Add(ref ceiling, cell)++;
             }
@@ -1463,7 +1643,7 @@ internal sealed class StreamMeasurer
         double[] sr = _coherenceSuffix[1];
         double[] scr = _coherenceSuffix[2];
         double[] sci = _coherenceSuffix[3];
-        int top = CutoffGeometry.TopRow;
+        int top = _geometry.SearchTop;
         sl[top + 1] = 0;
         sr[top + 1] = 0;
         scr[top + 1] = 0;
@@ -1480,7 +1660,7 @@ internal sealed class StreamMeasurer
         double inverseBand = _inverseBand;
         int[] all = counters.All;
         int[] coherent = counters.Coherent;
-        for (int r = w - 1; r <= CutoffGeometry.LastCandidate; r++)
+        for (int r = w - 1; r <= _geometry.SearchLast; r++)
         {
             double underLeft = sl[r - w + 1] - sl[r + 1];
             double underRight = sr[r - w + 1] - sr[r + 1];
@@ -1537,6 +1717,11 @@ internal sealed class StreamMeasurer
     // them handed to the decoding. A lost first or last unit lies outside the blocks, so without the span it would be in no figure.
     public void SetCodedRange(long start, long end)
     {
+        if (_dsd is not null)
+        {
+            (start, end) = (_dsd.OutputAtOrAfter(start), _dsd.OutputAtOrAfter(end));
+        }
+
         (_hasCodedRange, _codedStart, _codedEnd) = (end > start, start, end);
     }
 
@@ -1544,6 +1729,10 @@ internal sealed class StreamMeasurer
     public StreamMeasurements Result(MeasurementStatus status, string? reason)
     {
         _probe?.Invoke("result");
+        if (!_isStopped)
+        {
+            _dsd?.End();
+        }
 
         // The units before the first block and after the last are lost only where the decoding reached the stream's end: a stream that was
         // stopped has unmeasured samples, which are not lost ones.
@@ -1608,6 +1797,7 @@ internal sealed class StreamMeasurer
             ChannelLayout = _format.ChannelLayout is { } layout ? [.. layout.Take(_measured)] : null,
             Channels = _channels,
             ChannelsMeasured = _measured,
+            Conversion = _conversion,
             HasClampedSamples = HasClamped,
             NonFiniteSamples = _nonFinite,
         };
@@ -1616,7 +1806,7 @@ internal sealed class StreamMeasurer
             return record;
         }
 
-        record = record with { Levels = _levels?.Build(), Loudness = BuildLoudness(), TruePeak = BuildTruePeak() };
+        record = record with { Levels = WithoutBitDepthAndClipping(_levels?.Build()), Loudness = BuildLoudness(), TruePeak = BuildTruePeak() };
         if (!_isMeasuringSpectrum)
         {
             return record;
@@ -1719,6 +1909,7 @@ internal sealed class StreamMeasurer
                 Holes = CutoffFinder.FindHoles(_counters.Length > 0 ? _counters[_measured] : null, _geometry, cutoff, combinedBandwidth),
                 MidSide = midSide,
                 Coherence = coherenceFigures,
+                UltrasonicBandPower = BuildUltrasonicBandPower(),
                 IsNyquistEdgeSearched = NyquistEdgeFinder.IsSearched(_geometry, combinedCounters),
                 NyquistEdges = NyquistEdgeFinder.Find(combinedFine, combinedCounters, _geometry),
                 ReplicatedBands = replicatedFigures,
@@ -1726,6 +1917,62 @@ internal sealed class StreamMeasurer
             Spectrogram = Grid(),
             Waveform = Wave(),
         };
+    }
+
+    // Bit-depth usage and clipping runs would describe the converter's rounding and scale, so a converted stream has none (docs/design/dsd-to-pcm.md, decision 7).
+    private LevelFigures? WithoutBitDepthAndClipping(LevelFigures? levels)
+    {
+        if (levels is null || _conversion is null)
+        {
+            return levels;
+        }
+
+        static ChannelLevels Strip(ChannelLevels c) => c with { ClippingRuns = 0, ClippedSamples = 0, LongestClippingRun = 0, LowBitsUnused = null, HighestMagnitude = 0, HasOnly16BitValues = false, HasOnly24BitValues = false };
+        return levels with { Stream = Strip(levels.Stream), Channels = [.. levels.Channels.Select(Strip)], Spans = null, ClippingBitsInUse = null, HasBitDepthAndClipping = false };
+    }
+
+    // The band power of the average spectrum over 20 to 40 kHz and 40 to 80 kHz, in the bands whose upper edge the search reaches: the top of the passband for a converted stream.
+    private UltrasonicBandPower? BuildUltrasonicBandPower()
+    {
+        int reach = _conversion is { } conversion ? conversion.PassbandHertz : _geometry.Hertz(_geometry.SearchTop + 1);
+        var bands = new List<UltrasonicBand>();
+        foreach ((int low, int high) in new[] { (20_000, 40_000), (40_000, 80_000) })
+        {
+            if (high > reach)
+            {
+                continue;
+            }
+
+            double lowRow = low * 1024.0 / _format.SampleRate;
+            double highRow = high * 1024.0 / _format.SampleRate;
+            int[] channelTenths = new int[_measured];
+            for (int set = 0; set <= _measured; set++)
+            {
+                double sum = 0;
+                ReadOnlySpan<double> rows = _average.AsSpan(set * MeasurementLimits.Rows, MeasurementLimits.Rows);
+                for (int r = (int)lowRow; r < MeasurementLimits.Rows && r < highRow; r++)
+                {
+                    double overlap = Math.Min(highRow, r + 1.0) - Math.Max(lowRow, r);
+                    if (overlap > 0)
+                    {
+                        sum += overlap * rows[r];
+                    }
+                }
+
+                double power = _frames == 0 ? 0 : sum / _frames;
+                int tenths = power <= 0 ? MeasurementLimits.NoLevel : DetMath.Tenths(power);
+                if (set < _measured)
+                {
+                    channelTenths[set] = tenths;
+                }
+                else
+                {
+                    bands.Add(new UltrasonicBand { LowHertz = low, HighHertz = high, CombinedTenths = tenths, ChannelTenths = channelTenths });
+                }
+            }
+        }
+
+        return bands.Count == 0 ? null : new UltrasonicBandPower { Bands = bands };
     }
 
     private LoudnessFigures? BuildLoudness() =>
