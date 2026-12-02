@@ -6,8 +6,8 @@ WavPack.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_wavpack_fixtures.py`, `make_external_wavpack_fixtures.py`, `wavpack_decode.py`.
 
-- Fixtures: 199.
-- With a manifest: 190, of which without a description: 101.
+- Fixtures: 201.
+- With a manifest: 192, of which without a description: 101.
 - Without a manifest: 9.
 
 Subfolders: [`damaged-units`](damaged-units/README.md), [`legacy`](legacy/README.md).
@@ -105,28 +105,28 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](built-decorr-terms-invalid.expected.json), [report](built-decorr-terms-invalid.report.json), [decode golden](built-decorr-terms-invalid.decode.json).
 - [`built-dsd-fast-history-only.wv`](built-dsd-fast-history-only.wv): WavPack; hand-built.
   - The first DSD block in the fast mode with data that ends right after the history bits.
-  - Alongside: [manifest](built-dsd-fast-history-only.expected.json), [report](built-dsd-fast-history-only.report.json), [decode golden](built-dsd-fast-history-only.decode.json).
+  - Alongside: [manifest](built-dsd-fast-history-only.expected.json), [report](built-dsd-fast-history-only.report.json), [decode golden](built-dsd-fast-history-only.decode.json), [measurements](built-dsd-fast-history-only.measure.json).
 - [`built-dsd-high-rate-step.wv`](built-dsd-high-rate-step.wv): WavPack; hand-built.
   - The rate step of the high mode in the DSD block of the first block set to 19, not the 20 libwavpack takes.
-  - Alongside: [manifest](built-dsd-high-rate-step.expected.json), [report](built-dsd-high-rate-step.report.json), [decode golden](built-dsd-high-rate-step.decode.json).
+  - Alongside: [manifest](built-dsd-high-rate-step.expected.json), [report](built-dsd-high-rate-step.report.json), [decode golden](built-dsd-high-rate-step.decode.json), [measurements](built-dsd-high-rate-step.measure.json).
 - [`built-dsd-high-short.wv`](built-dsd-high-short.wv): WavPack; hand-built.
   - The DSD block of the first block of a high mode file cut to the mode and 8 bytes: the mode needs 20 for a stereo block.
-  - Alongside: [manifest](built-dsd-high-short.expected.json), [report](built-dsd-high-short.report.json), [decode golden](built-dsd-high-short.decode.json).
+  - Alongside: [manifest](built-dsd-high-short.expected.json), [report](built-dsd-high-short.report.json), [decode golden](built-dsd-high-short.decode.json), [measurements](built-dsd-high-short.measure.json).
 - [`built-dsd-invalid.wv`](built-dsd-invalid.wv): WavPack; hand-built.
   - The DSD block of the first block with a mode of 2.
-  - Alongside: [manifest](built-dsd-invalid.expected.json), [report](built-dsd-invalid.report.json), [decode golden](built-dsd-invalid.decode.json).
+  - Alongside: [manifest](built-dsd-invalid.expected.json), [report](built-dsd-invalid.report.json), [decode golden](built-dsd-invalid.decode.json), [measurements](built-dsd-invalid.measure.json).
 - [`built-dsd-md5-changed.wv`](built-dsd-md5-changed.wv): WavPack; hand-built.
   - The MD5 digest in the last block of a DSD file changed and the block checksum worked out again.
-  - Alongside: [manifest](built-dsd-md5-changed.expected.json), [report](built-dsd-md5-changed.report.json), [decode golden](built-dsd-md5-changed.decode.json).
+  - Alongside: [manifest](built-dsd-md5-changed.expected.json), [report](built-dsd-md5-changed.report.json), [decode golden](built-dsd-md5-changed.decode.json), [measurements](built-dsd-md5-changed.measure.json).
 - [`built-dsd-rate-overflow.wv`](built-dsd-rate-overflow.wv): WavPack; hand-built.
   - A DSD file of 2,147,483,647 Hz with a rate power of 31, whose bit rate overflows 32 bits.
-  - Alongside: [manifest](built-dsd-rate-overflow.expected.json), [report](built-dsd-rate-overflow.report.json), [decode golden](built-dsd-rate-overflow.decode.json).
+  - Alongside: [manifest](built-dsd-rate-overflow.expected.json), [report](built-dsd-rate-overflow.report.json), [decode golden](built-dsd-rate-overflow.decode.json), [measurements](built-dsd-rate-overflow.measure.json).
 - [`built-dsd-stored-mode.wv`](built-dsd-stored-mode.wv): WavPack; hand-built.
   - The first DSD block in the stored mode with exactly the bytes it counts.
-  - Alongside: [manifest](built-dsd-stored-mode.expected.json), [report](built-dsd-stored-mode.report.json), [decode golden](built-dsd-stored-mode.decode.json).
+  - Alongside: [manifest](built-dsd-stored-mode.expected.json), [report](built-dsd-stored-mode.report.json), [decode golden](built-dsd-stored-mode.decode.json), [measurements](built-dsd-stored-mode.measure.json).
 - [`built-dsd-stored-size.wv`](built-dsd-stored-size.wv): WavPack; hand-built.
   - The first DSD block in the stored mode with 37 bytes of audio, not the bytes it counts.
-  - Alongside: [manifest](built-dsd-stored-size.expected.json), [report](built-dsd-stored-size.report.json), [decode golden](built-dsd-stored-size.decode.json).
+  - Alongside: [manifest](built-dsd-stored-size.expected.json), [report](built-dsd-stored-size.report.json), [decode golden](built-dsd-stored-size.decode.json), [measurements](built-dsd-stored-size.measure.json).
 - [`built-dummy-and-large-subblocks.wv`](built-dummy-and-large-subblocks.wv): WavPack; hand-built.
   - A dummy sub-block and a large, odd-sized one in the first block.
   - Alongside: [manifest](built-dummy-and-large-subblocks.expected.json), [report](built-dummy-and-large-subblocks.report.json), [decode golden](built-dummy-and-large-subblocks.decode.json).
@@ -284,32 +284,38 @@ Back to the [index of the folders](../README.md).
   - The decorrelation terms left out of the second block, which keeps its weights and samples.
   - Alongside: [manifest](built-weights-without-terms.expected.json), [report](built-weights-without-terms.report.json), [decode golden](built-weights-without-terms.decode.json).
 
-## Written by an encoder (101)
+## Written by an encoder (103)
 
 - [`external-apev2-tag.wv`](external-apev2-tag.wv): WavPack; encoder: wavpack 5.6.0.
   - No description yet.
   - Alongside: [manifest](external-apev2-tag.expected.json), [report](external-apev2-tag.report.json), [decode golden](external-apev2-tag.decode.json).
 - [`external-dsd-128.wv`](external-dsd-128.wv): WavPack; encoder: wavpack 5.6.0.
   - No description yet.
-  - Alongside: [manifest](external-dsd-128.expected.json), [report](external-dsd-128.report.json), [decode golden](external-dsd-128.decode.json).
+  - Alongside: [manifest](external-dsd-128.expected.json), [report](external-dsd-128.report.json), [decode golden](external-dsd-128.decode.json), [measurements](external-dsd-128.measure.json).
+- [`external-dsd-128-modulator-2s.wv`](external-dsd-128-modulator-2s.wv): WavPack; encoder: wavpack 5.6.0.
+  - The same two seconds at DSD128 (5,644,800 Hz): the conversion's total decimation is 32 and its output rate is the same 176.4 kHz.
+  - Alongside: [manifest](external-dsd-128-modulator-2s.expected.json).
 - [`external-dsd-64.wv`](external-dsd-64.wv): WavPack; encoder: wavpack 5.6.0.
   - No description yet.
-  - Alongside: [manifest](external-dsd-64.expected.json), [report](external-dsd-64.report.json), [decode golden](external-dsd-64.decode.json).
+  - Alongside: [manifest](external-dsd-64.expected.json), [report](external-dsd-64.report.json), [decode golden](external-dsd-64.decode.json), [measurements](external-dsd-64.measure.json).
 - [`external-dsd-64-high.wv`](external-dsd-64-high.wv): WavPack; encoder: wavpack 5.6.0.
   - No description yet.
-  - Alongside: [manifest](external-dsd-64-high.expected.json), [report](external-dsd-64-high.report.json), [decode golden](external-dsd-64-high.decode.json).
+  - Alongside: [manifest](external-dsd-64-high.expected.json), [report](external-dsd-64-high.report.json), [decode golden](external-dsd-64-high.decode.json), [measurements](external-dsd-64-high.measure.json).
 - [`external-dsd-64-high-md5.wv`](external-dsd-64-high-md5.wv): WavPack; encoder: wavpack 5.6.0.
   - No description yet.
-  - Alongside: [manifest](external-dsd-64-high-md5.expected.json), [report](external-dsd-64-high-md5.report.json), [decode golden](external-dsd-64-high-md5.decode.json).
+  - Alongside: [manifest](external-dsd-64-high-md5.expected.json), [report](external-dsd-64-high-md5.report.json), [decode golden](external-dsd-64-high-md5.decode.json), [measurements](external-dsd-64-high-md5.measure.json).
 - [`external-dsd-64-md5.wv`](external-dsd-64-md5.wv): WavPack; encoder: wavpack 5.6.0.
   - No description yet.
-  - Alongside: [manifest](external-dsd-64-md5.expected.json), [report](external-dsd-64-md5.report.json), [decode golden](external-dsd-64-md5.decode.json).
+  - Alongside: [manifest](external-dsd-64-md5.expected.json), [report](external-dsd-64-md5.report.json), [decode golden](external-dsd-64-md5.decode.json), [measurements](external-dsd-64-md5.measure.json).
+- [`external-dsd-64-modulator-2s.wv`](external-dsd-64-modulator-2s.wv): WavPack; encoder: wavpack 5.6.0.
+  - Two seconds of stereo DSD64 from a fifth-order one-bit sigma-delta modulator of the project's own: a 1 kHz sine at -6 dB of full modulation (left) and two tones, 1 kHz and 7 kHz (right), a stretch of 0x55, the sine 40 dB quieter and noise limited to 20 kHz. The file the DSD to PCM conversion is measured on (docs/design/dsd-to-pcm.md).
+  - Alongside: [manifest](external-dsd-64-modulator-2s.expected.json).
 - [`external-dsd-64-mono.wv`](external-dsd-64-mono.wv): WavPack; encoder: wavpack 5.6.0.
   - No description yet.
-  - Alongside: [manifest](external-dsd-64-mono.expected.json), [report](external-dsd-64-mono.report.json), [decode golden](external-dsd-64-mono.decode.json).
+  - Alongside: [manifest](external-dsd-64-mono.expected.json), [report](external-dsd-64-mono.report.json), [decode golden](external-dsd-64-mono.decode.json), [measurements](external-dsd-64-mono.measure.json).
 - [`external-dsd-64-mono-md5.wv`](external-dsd-64-mono-md5.wv): WavPack; encoder: wavpack 5.6.0.
   - No description yet.
-  - Alongside: [manifest](external-dsd-64-mono-md5.expected.json), [report](external-dsd-64-mono-md5.report.json), [decode golden](external-dsd-64-mono-md5.decode.json).
+  - Alongside: [manifest](external-dsd-64-mono-md5.expected.json), [report](external-dsd-64-mono-md5.report.json), [decode golden](external-dsd-64-mono-md5.decode.json), [measurements](external-dsd-64-mono-md5.measure.json).
 - [`external-ffmpeg-16-stereo.wv`](external-ffmpeg-16-stereo.wv): WavPack; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-ffmpeg-16-stereo.expected.json), [report](external-ffmpeg-16-stereo.report.json), [decode golden](external-ffmpeg-16-stereo.decode.json).

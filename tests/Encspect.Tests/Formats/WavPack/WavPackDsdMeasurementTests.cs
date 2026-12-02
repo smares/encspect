@@ -25,9 +25,9 @@ public class WavPackDsdMeasurementTests
         "wavpack/built-dsd-md5-changed.wv",
         "wavpack/built-dsd-rate-overflow.wv",
         "wavpack/built-dsd-stored-size.wv",
-        "wavpack/dsd/modulator-dsd64-2s.wv",
-        "wavpack/dsd/modulator-dsd128-2s.wv",
-        "wavpack/dsd/modulator-dsd64-2s-block-checksum-changed.wv",
+        "wavpack/external-dsd-64-modulator-2s.wv",
+        "wavpack/external-dsd-128-modulator-2s.wv",
+        "wavpack/damaged-units/dsd-modulator-block-crc-changed.wv",
     };
 
     private static Report Analyze(string name, DecodeOptions? options = null, IPcmSink? sink = null)
@@ -65,7 +65,7 @@ public class WavPackDsdMeasurementTests
     [Fact]
     public void TheSearchedFiguresStopAtThePassbandsEdge()
     {
-        foreach (string name in new[] { "wavpack/external-dsd-64.wv", "wavpack/external-dsd-128.wv", "wavpack/dsd/modulator-dsd64-2s.wv" })
+        foreach (string name in new[] { "wavpack/external-dsd-64.wv", "wavpack/external-dsd-128.wv", "wavpack/external-dsd-64-modulator-2s.wv" })
         {
             StreamMeasurements m = Analyze(name).Streams.Single().Measurements!;
             SpectrumFigures spectrum = m.Spectrum!;
@@ -100,7 +100,7 @@ public class WavPackDsdMeasurementTests
     [Fact]
     public void BitDepthUsageAndClippingRunsAreLeftOutAndDigitalSilenceIsMeasured()
     {
-        StreamMeasurements m = Analyze("wavpack/dsd/modulator-dsd64-2s.wv").Streams.Single().Measurements!;
+        StreamMeasurements m = Analyze("wavpack/external-dsd-64-modulator-2s.wv").Streams.Single().Measurements!;
         LevelFigures levels = m.Levels!;
 
         Assert.False(levels.HasBitDepthAndClipping);
@@ -143,7 +143,7 @@ public class WavPackDsdMeasurementTests
     [Fact]
     public void AFailedSetWithholdsItsOutputsAndTheOnesNextToItAsChecksumFailed()
     {
-        Report report = Analyze("wavpack/dsd/modulator-dsd64-2s-block-checksum-changed.wv");
+        Report report = Analyze("wavpack/damaged-units/dsd-modulator-block-crc-changed.wv");
         StreamMeasurements m = report.Streams.Single().Measurements!;
 
         Assert.Equal(1, report.Streams.Single().Verification!.Checksums.Sum(c => c.Failed) > 0 ? 1 : 0);
@@ -158,7 +158,7 @@ public class WavPackDsdMeasurementTests
     [Fact]
     public void ABudgetThatRunsOutStopsTheConversionAndSaysSo()
     {
-        Report report = Analyze("wavpack/dsd/modulator-dsd64-2s.wv", new DecodeOptions { Measure = new MeasureOptions { MaxWork = 1 << 20 } });
+        Report report = Analyze("wavpack/external-dsd-64-modulator-2s.wv", new DecodeOptions { Measure = new MeasureOptions { MaxWork = 1 << 20 } });
         StreamMeasurements m = report.Streams.Single().Measurements!;
 
         Assert.Equal(MeasurementStatus.Stopped, m.Status);

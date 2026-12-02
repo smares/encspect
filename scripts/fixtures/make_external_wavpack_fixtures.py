@@ -110,6 +110,9 @@ FIXTURES = {
     "dsd-64-high": (("dsf", 2822400, 2, 65536), ["-h", "--blocksize=8192"], ["wv"]),
     "dsd-64-mono": (("dsf", 2822400, 1, 32768), [], ["wv"]),
     "dsd-128": (("dsf", 5644800, 2, 32768), [], ["wv"]),
+    # 2 s of stereo DSD from a fifth-order one-bit modulator (wavpack_dsd_signal.py): the sine at -6 dB, two tones, a stretch of 0x55, the sine 40 dB quieter and noise limited to 20 kHz.
+    "dsd-64-modulator-2s": (("dsd-modulator", 2822400, 2, 2), ["--blocksize=8192"], ["wv"]),
+    "dsd-128-modulator-2s": (("dsd-modulator", 5644800, 2, 2), ["--blocksize=8192"], ["wv"]),
     "dsd-64-md5": (("dsf", 2822400, 2, 65536), ["-m", "--blocksize=8192"], ["wv"]),
     "dsd-64-high-md5": (("dsf", 2822400, 2, 65536), ["-m", "-h", "--blocksize=8192"], ["wv"]),
     "dsd-64-mono-md5": (("dsf", 2822400, 1, 32768), ["-m"], ["wv"]),
@@ -188,6 +191,11 @@ def make_input(spec, work):
     elif kind == "caf":
         data = sig.caf(*p)
         name = "in.caf"
+    elif kind == "dsd-modulator":
+        import wavpack_dsd_signal as dsd_sig
+        rate, channels, seconds = p
+        data = dsd_sig.dsf(rate, dsd_sig.modulate(rate, seconds, channels))
+        name = "in.dsf"
     else:
         data = sig.dsf(*p)
         name = "in.dsf"
@@ -199,6 +207,12 @@ def make_input(spec, work):
 # Main files whose test looks for a correction file and finds none: the one written with -c whose .wvc was not kept (missing), and the one written without
 # -c (the encoder wrote none). The other hybrid files are analyzed from a stream, which has no folder, so their pair is unchecked.
 NO_CORRECTION_FILE = {"hybrid-b4-correction-md5", "hybrid-b4-md5"}
+
+
+DESCRIPTIONS = {
+    "dsd-64-modulator-2s": "Two seconds of stereo DSD64 from a fifth-order one-bit sigma-delta modulator of the project's own: a 1 kHz sine at -6 dB of full modulation (left) and two tones, 1 kHz and 7 kHz (right), a stretch of 0x55, the sine 40 dB quieter and noise limited to 20 kHz. The file the DSD to PCM conversion is measured on (docs/design/dsd-to-pcm.md).",
+    "dsd-128-modulator-2s": "The same two seconds at DSD128 (5,644,800 Hz): the conversion's total decimation is 32 and its output rate is the same 176.4 kHz.",
+}
 
 
 def encoder_version():
@@ -242,7 +256,7 @@ def encode_ffmpeg(name, spec, work):
 def describe(spec):
     kind, *p = spec
     names = {"wav": ["rate", "channels", "bits", "samples", "channel_mask"], "lossywav": ["rate", "channels", "bits", "samples"], "silence-16-in-24": ["rate", "channels", "samples"], "wav-identical": ["rate", "bits", "samples"], "wav-extremes": ["rate", "channels", "bits", "samples"], "float": ["rate", "channels", "samples"], "aiff": ["rate", "channels", "samples", "bits"],
-             "caf": ["rate", "channels", "samples", "bits", "layout_tag"], "dsf": ["rate", "channels", "bytes_per_channel"]}[kind]
+             "caf": ["rate", "channels", "samples", "bits", "layout_tag"], "dsf": ["rate", "channels", "bytes_per_channel"], "dsd-modulator": ["rate", "channels", "seconds"]}[kind]
     result = {"kind": kind}
     for key, value in zip(names, p):
         if isinstance(value, int):
@@ -320,6 +334,8 @@ def main():
                 elif kind == "wv" and name in NO_CORRECTION_FILE:
                     companion = m.MISSING
                 manifest = build_manifest(path, note, findings, companion)
+                if name in DESCRIPTIONS:
+                    manifest["description"] = DESCRIPTIONS[name]
                 if isinstance(companion, bytes):
                     manifest["companion"] = produced["wvc"].name
                 elif companion is m.MISSING:
