@@ -1,5 +1,5 @@
 {
- "description": "The 8 kHz stream cut in the middle of its last packet: the container hands the incomplete media object over as it is, flagged cut, and the superframe that began in the packet before is finished by the bytes it holds.",
+ "description": "The 8 kHz stream cut in the middle of its last packet: the container hands the incomplete media object over as it is, flagged cut, and it is no input for the decoder: the superframe that began in the packet before is not finished.",
  "format": "ASF",
  "length": 2474,
  "objects": [
@@ -441,6 +441,10 @@
   {
    "code": "wma.packet-short",
    "contains": "fewer bytes than the block alignment"
+  },
+  {
+   "code": "wma.voice-unfinished",
+   "contains": "no packet follows to finish it"
   }
  ],
  "crosscheck": {
@@ -453,9 +457,9 @@
    "superframes": 23
   },
   "analyzer": {
-   "samples": 11060,
-   "superframes": 24,
-   "reason": "ffmpeg's demuxer does not return the cut media object, so its decoder reads 23 superframes; the analyzer reads the 24th from the bytes the cut object holds and counts its 300 samples"
+   "samples": 10760,
+   "superframes": 23,
+   "reason": "the cut media object is no input, as for ffmpeg's demuxer and Microsoft's decoder (10,760 samples, 23 superframes); the analyzer counts the 300 samples of the 24th that it declares as lost, so its samples less lost samples equal theirs"
   }
  }
 }

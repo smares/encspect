@@ -801,7 +801,9 @@ internal sealed partial class BlockReader
                 u.Add(_where.Bits("Length", lengthAt, unitStart, NodeValue.Integer(unitLength, "bytes", "byte"), Explain.UsacPreRollUnitLength));
             }
 
+            _usacUnit = i + 1;
             UsacNestedUnit(ref bits, u, unitStart, unitEnd, preRollState);
+            _usacUnit = 0;
             if (parentOf(n) is { } holder)
             {
                 Close(holder, u!, "Pre-Roll Access Unit", lengthAt, unitEnd, NodeValue.Integer(unitLength, "bytes", "byte"), Explain.UsacPreRollUnit, Topics.PreRoll);
@@ -836,6 +838,7 @@ internal sealed partial class BlockReader
         int elementCount = _elementCount;
         int elementIds = _elementIds;
         int saved = bits.Narrow(end);
+        int slots = _store?.Slots ?? 0;
         _tally = null;
         _recorder = null;
         _usacState = preRollState;
@@ -846,6 +849,7 @@ internal sealed partial class BlockReader
         catch (Exception e) when (e is BlockError or BlockOverrun)
         {
             _tally = tally;
+            _store?.Truncate(slots);
             Soft("aac.usac-preroll-unit-invalid", "an audio pre-roll element whose access unit breaks the syntax", start, Math.Min(end, bits.Original), null);
         }
         finally

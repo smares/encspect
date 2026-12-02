@@ -216,6 +216,7 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
         _ when name.StartsWith("ac3", StringComparison.Ordinal) => new Ac3Decoder(),
         _ when name.StartsWith("eac3", StringComparison.Ordinal) => new Eac3Decoder(),
         _ when name.StartsWith("aac", StringComparison.Ordinal) => new Encspect.Formats.Aac.Decoding.AacDecoder(),
+        _ when name.StartsWith("usac", StringComparison.Ordinal) => new Encspect.Formats.Aac.Decoding.UsacDecoder(),
         _ when name.StartsWith("wma-voice", StringComparison.Ordinal) => new Encspect.Formats.Wma.Decoding.WmaVoiceDecoder(),
         _ when name.StartsWith("wma-lossless", StringComparison.Ordinal) => new Encspect.Formats.Wma.Decoding.Lossless.WmaLosslessDecoder(),
         _ when name.StartsWith("wma-pro", StringComparison.Ordinal) => new Encspect.Formats.Wma.Decoding.WmaProDecoder(),
@@ -244,6 +245,7 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
         _ when name.StartsWith("ac3", StringComparison.Ordinal) => ".ac3",
         _ when name.StartsWith("eac3", StringComparison.Ordinal) => ".eac3",
         _ when name.StartsWith("aac", StringComparison.Ordinal) => ".aac",
+        _ when name.StartsWith("usac", StringComparison.Ordinal) => ".m4a",
         _ when name.StartsWith("wma", StringComparison.Ordinal) => ".wma",
         _ when name.StartsWith("truehd", StringComparison.Ordinal) => ".thd",
         _ when name.StartsWith("mlp", StringComparison.Ordinal) => ".mlp",
@@ -488,6 +490,20 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
         })
         {
             Add("aac-" + label, () => new Case("aac-" + label, AacCases.Repeated(file)));
+        }
+
+        // xHE-AAC's frequency domain core: libxaac's encoder in stereo with complex prediction, noise filling and TNS (1,024 and 768 lines), mono, exhale's stereo, a pair of short windows
+        // and a stream of silence (the hand-built units code zero bits). Each case repeats the access units of the MP4 file.
+        foreach ((string label, string folder, string file) in new[]
+        {
+            ("fd-stereo", "aac", "xaac-fd-1024.m4a"),
+            ("fd-768", "aac", "xaac-fd-768.m4a"),
+            ("fd-mono", "aac", "xaac-fd-mono.m4a"),
+            ("fd-exhale", "aac", "exhale.m4a"),
+            ("fd-silent", "mp4", "xhe-aac-exhale-layout.m4a"),
+        })
+        {
+            Add("usac-" + label, () => new Case("usac-" + label, AacCases.RepeatedMp4(file, Target, folder, isUsac: true)));
         }
 
         // ER AAC LC, LTP and LD, and AAC LC, LTP and HE-AAC with frames of 960 samples: the hand-built MP4 files that code every tool (virtual codebooks, RVLC with escapes, reordered spectral data, in pairs with a common window and in
@@ -1526,10 +1542,10 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
         }
 
         // The access units of an MP4 fixture of one AAC track, repeated in one chunk until the decoding charges about Target units.
-        public static byte[] RepeatedMp4(string fixture, long target = Target)
+        public static byte[] RepeatedMp4(string fixture, long target = Target, string folder = "mp4", bool isUsac = false)
         {
-            byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mp4", fixture));
-            long perCopy = Math.Max(1, Units(file));
+            byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, folder, fixture));
+            long perCopy = Math.Max(1, Units(file, isUsac));
             int copies = (int)Math.Clamp(target / perCopy, 2, 1 << 16);
             return RepeatedMp4(file, copies).File;
         }
@@ -1612,9 +1628,9 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
             return (entry, units);
         }
 
-        public static long Units(byte[] file)
+        public static long Units(byte[] file, bool isUsac = false)
         {
-            var counting = new CountingDecoder(new Encspect.Formats.Aac.Decoding.AacDecoder());
+            var counting = new CountingDecoder(isUsac ? new Encspect.Formats.Aac.Decoding.UsacDecoder() : new Encspect.Formats.Aac.Decoding.AacDecoder());
             var analyzer = new Analyzer(DefaultParsers.Tags, DefaultParsers.Formats, DefaultParsers.Codecs, [counting]);
             using var stream = new MemoryStream(file, writable: false);
             analyzer.Analyze("probe.aac", stream, new AnalysisOptions { Decoding = new DecodeOptions { MaxWork = long.MaxValue, Output = _ => new NullSink() } });

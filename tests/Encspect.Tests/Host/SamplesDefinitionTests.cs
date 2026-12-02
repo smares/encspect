@@ -317,11 +317,13 @@ public class SamplesDefinitionTests
         ["wavpack/built-dsd-md5-changed.decode.json"] = Reasons.wavpackdsd,
         ["wavpack/built-dsd-rate-overflow.decode.json"] = Reasons.wavpackdsd,
         ["wavpack/built-dsd-stored-mode.decode.json"] = Reasons.wavpackdsd,
+        ["wavpack/external-dsd-128-modulator-2s.decode.json"] = Reasons.wavpackdsd,
         ["wavpack/external-dsd-128.decode.json"] = Reasons.wavpackdsd,
         ["wavpack/external-dsd-64-high-md5.decode.json"] = Reasons.wavpackdsd,
         ["wavpack/external-dsd-64-high.decode.json"] = Reasons.wavpackdsd,
         ["wavpack/external-dsd-64-md5.decode.json"] = Reasons.wavpackdsd,
         ["wavpack/external-dsd-64-mono-md5.decode.json"] = Reasons.wavpackdsd,
+        ["wavpack/external-dsd-64-modulator-2s.decode.json"] = Reasons.wavpackdsd,
         ["wavpack/external-dsd-64-mono.decode.json"] = Reasons.wavpackdsd,
         ["wavpack/external-dsd-64.decode.json"] = Reasons.wavpackdsd,
         #endregion
@@ -554,13 +556,13 @@ public class SamplesDefinitionTests
         // The container hands a cut media object over flagged cut, and the codec parser counts what the bytes present declare: the cut Voice
         // object finishes the superframe before it, the frames a cut standard object declares by its first byte are lost, and so is the Lossless
         // frame that starts at a declared start and runs past the cut.
-        { "asf/voice-truncated.asf", 11060, 0 },
-        { "asf/derived-windows-wma92-stereo-44k-128-object-cut.asf", 135168, 6144 },
-        { "asf/derived-windows-wma92lossless-stereo-44k-16-object-cut.asf", 88064, 2048 },
+        { "asf/voice-truncated.asf", 11060, 300 },
+        { "asf/derived-windows-wma92-stereo-44k-128-object-cut.asf", 133120, 4096 },
+        { "asf/derived-windows-wma92lossless-stereo-44k-16-object-cut.asf", 88064, 4096 },
         // Damage: an invalid standard frame and the frames its superframe declares after it; the Lossless frames that start where a packet's header
         // points or after a valid frame and cannot be used after a lost packet.
         { "asf/derived-windows-wma92-stereo-44k-128-damaged.asf", 133120, 14336 },
-        { "asf/derived-windows-wma92lossless-stereo-44k-16-damaged.asf", 73864, 28672 },
+        { "asf/derived-windows-wma92lossless-stereo-44k-16-damaged.asf", 88200, 4096 },
         { "asf/voice-invalid-superframes.asf", 11520, 1440 },
         { "asf/voice-object-not-whole.asf", 8160, 480 },
         { "asf/voice-spillover.asf", 8160, 960 },

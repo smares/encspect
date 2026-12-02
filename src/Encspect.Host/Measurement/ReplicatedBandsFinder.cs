@@ -37,6 +37,8 @@ internal sealed class ReplicatedBandsCounters
     // Frames with signal in both bands, and those that match, by shift and band (index shift * bands + band, so that the bands of one shift lie together).
     public readonly int[] Frames;
 
+    private readonly int _last;
+
     public readonly int[] Matches;
 
     // Per band, the frames in which it had signal, before the gate (the reason of a steady signal is told from no signal by them).
@@ -45,6 +47,7 @@ internal sealed class ReplicatedBandsCounters
     public ReplicatedBandsCounters(CutoffGeometry geometry)
     {
         _bandRows = RowsOf(geometry);
+        _last = geometry.SearchLast;
         _step = Math.Max(1, _bandRows / 4);
         long rate = geometry.SampleRate;
         _firstShift = (int)Math.Max(1, ((150L * 1024) + (rate / 2)) / rate);
@@ -86,7 +89,7 @@ internal sealed class ReplicatedBandsCounters
     {
         int w = RowsOf(geometry);
         int step = Math.Max(1, w / 4);
-        int last = CutoffGeometry.LastCandidate;
+        int last = geometry.SearchLast;
         return last - (w - 1) >= w ? ((last - (w - 1) - w) / step) + 1 : 0;
     }
 
@@ -165,7 +168,7 @@ internal sealed class ReplicatedBandsCounters
         _hasPrevious = true;
 
         // A source band is a band of W rows from row q = 1 up to the last band's start.
-        int top = CutoffGeometry.LastCandidate;
+        int top = _last;
         for (int q = 1; q + w - 1 <= top; q++)
         {
             sourceOk[q] = power[q + w] - power[q] >= floor;
@@ -314,7 +317,7 @@ internal static class ReplicatedBandsFinder
         }
 
         // The range is the holes' and the coherence's: to the cutoff's edge where found, else the spectral bandwidth's content, else row 505.
-        int last = CutoffGeometry.LastCandidate;
+        int last = geometry.SearchLast;
         if (cutoff.IsFound && geometry.RowOfUpperEdge(cutoff.Frequency) is >= 0 and var edge)
         {
             last = Math.Min(last, edge);

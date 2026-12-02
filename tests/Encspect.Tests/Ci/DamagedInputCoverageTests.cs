@@ -50,6 +50,7 @@ public sealed class DamagedInputCoverageTests
         ["musepack"] = "musepack/",
         ["dts"] = "dts/",
         ["aac"] = "aac/",
+        ["usac"] = "aac/",
         ["wma"] = "asf/",
         ["wma-pro"] = "asf/",
         ["wma-lossless"] = "asf/",

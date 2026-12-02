@@ -39,6 +39,8 @@ public sealed partial class AsfParser
         int total = 0;
         bool followsGap = false;
         bool objectGap = false;
+        uint previousNumber = 0;
+        bool hasPrevious = false;
 
         while (position < end)
         {
@@ -117,6 +119,17 @@ public sealed partial class AsfParser
                         followsGap = true;
                         continue;
                     }
+
+                    // A media object number that skips forward means media objects the file does not hold: a loss before this object.
+                    if (hasPrevious && payload.ObjectNumber > previousNumber + 1)
+                    {
+                        findings?.Add(Severity.Warning, "asf.object-missing", streamNumber, anchor, n =>
+                            $"{(n == 1 ? "A media object number of stream" : $"{n} media object numbers of stream")} {streamNumber} {(n == 1 ? "skips" : "skip")} ahead, so media objects are missing from the file; {(n == 1 ? "the object" : "the objects")} after the gap {(n == 1 ? "is" : "are")} handed to the codec's parser flagged as following a loss.");
+                        followsGap = true;
+                    }
+
+                    previousNumber = payload.ObjectNumber;
+                    hasPrevious = true;
 
                     // A loss that happens while the object is open belongs to the next one.
                     objectGap = followsGap;

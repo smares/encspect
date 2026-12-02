@@ -213,6 +213,15 @@ This gives WMA Lossless the treatment that "What each decoder withholds after a 
 - **The alternative** is TrueHD's ([decoders.md](decoders.md#as-built-in-step-3-truehd-and-mlp)): the parser stops handing frames to the decoder until the next seekable subframe and counts them as lost samples. It changes the parser's figures of damaged streams (today the walk reads those frames with the stale sums, as FFmpeg does, and counts their samples), so this text recommends the withheld span, which leaves the parser as it is.
 - **The start of the stream:** a frame before the first accepted seekable subframe whose subframes are not all raw PCM cannot be decoded and has no output; the parser treats it as not readable yet ([Validity rules and damage](wma-lossless-format.md#validity-rules-and-damage)).
 
+### Microsoft's decoder after a loss
+
+Settled by black-box runs (runs 46330855047, 46742264741 and 46756034959 of `windows-wma-decode.yml`, [asf-wma.md](../formats/asf-wma.md#damaged-input-and-microsofts-decoder)); the decoder follows them, and its output equals Microsoft's bit for bit on the files named there:
+
+- **Frames before a loss are decoded.** Microsoft's decoder decodes a frame as soon as its bits are complete: the frames the packets before a gap finished are output (FFmpeg decodes a run when the next packet arrives and drops it at a gap, 2 frames more lost). Only the frame that goes on across the gap is lost, and the bits that finish it in the packet after the gap are dropped.
+- **After the loss it waits for a packet whose seekable bit is set** and decodes from its first frame start; the packets before it are not decoded. With the frames the files hold, the first frame of such a packet is the seekable one, so this is the rule above (the first frame whose first subframe is seekable), except that the frame whose start lies in a lost packet is never completed. One wrong sequence number is two gaps (the packet itself and the one after it), as in FFmpeg.
+- **A media object shorter than the block alignment is no input** (a cut object, or one the next object cuts off): no output for it, the frame that goes on in it is lost, and the loss is the same as a gap; as the last object it leaves the frames before it as they are (FFmpeg decodes the cut frame from zero bits and outputs it whole).
+- **The output is saturated to the sample size** where the values of a damaged frame lie outside it (the decoder wrapped them before). Of the 65,672 samples of the file with 300 overwritten bytes 45 still differ, in the frame the bytes hit.
+
 ### Frames the decoder cannot decode
 
 Each gets no output (`decode.frame-invalid` where the parser reports none), clears "ready" and starts a withheld span as a gap does:

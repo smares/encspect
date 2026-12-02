@@ -65,9 +65,9 @@ public sealed class DecodeContext
     {
         ArgumentOutOfRangeException.ThrowIfNegative(firstSample);
         ArgumentOutOfRangeException.ThrowIfNegative(samples);
-        if (!Enum.IsDefined(reason) || reason == WithholdReason.ChecksumFailed)
+        if (!Enum.IsDefined(reason) || reason is WithholdReason.ChecksumFailed or WithholdReason.FilterEdge)
         {
-            // ChecksumFailed is for output that is written: WithholdFromMeasurements.
+            // ChecksumFailed is for output that is written: WithholdFromMeasurements; FilterEdge is the host converter's own.
             throw new ArgumentOutOfRangeException(nameof(reason));
         }
 

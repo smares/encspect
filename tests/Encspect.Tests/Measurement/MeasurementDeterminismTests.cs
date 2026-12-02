@@ -43,6 +43,10 @@ public class MeasurementDeterminismTests
         return Convert.ToHexStringLower(hash.GetHashAndReset());
     }
 
+    // The DSD to PCM converter's raw output is exact integers (docs/design/dsd-to-pcm.md, "Determinism"): the same on every platform, block cut and vector width.
+    [Fact]
+    public void TheDsdConverterRawOutputIsPinned() => Assert.Equal("776c98de98e5c428bcbf64713634a90c784db1a7c24b6670cf6b58931e2a6dcc", DsdConverterTests.RawOutputHash());
+
     // Every field of the levels of a stream, as text: integers are exact and the float sums are made in a fixed order, so the text is the same on
     // every platform.
     private static string LevelsText(LevelFigures levels)

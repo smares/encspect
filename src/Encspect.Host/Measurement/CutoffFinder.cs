@@ -55,7 +55,8 @@ internal sealed class CutoffCounters
 // The geometry the search needs, from the sample rate and the FFT size, in integers.
 internal readonly struct CutoffGeometry
 {
-    public CutoffGeometry(int sampleRate, int fftSize)
+    // A positive passbandHertz is the edge of a converted stream's passband (docs/design/dsd-to-pcm.md, decision 7): the search then stops at the last row wholly under it.
+    public CutoffGeometry(int sampleRate, int fftSize, int passbandHertz = 0)
     {
         SampleRate = sampleRate;
         FftSize = fftSize;
@@ -67,8 +68,24 @@ internal readonly struct CutoffGeometry
         BandRows = (int)Math.Max(1, ((2000L * fftSize) + rowHertzTimesSize) / (2 * rowHertzTimesSize));
         long first = ((2000L * fftSize) + rowHertzTimesSize - 1) / rowHertzTimesSize;
         FirstCandidate = (int)Math.Max(BandRows - 1, first - 1);
+        int top = TopRow;
+        if (passbandHertz > 0)
+        {
+            while (top > 0 && Hertz(top + 1) > passbandHertz)
+            {
+                top--;
+            }
+        }
+
+        SearchTop = top;
     }
 
+    // The highest row the search reaches in this stream: TopRow, or the last row wholly under a converted stream's passband edge; and the last candidate row, one under it.
+    public int SearchTop { get; }
+
+    public int SearchLast => SearchTop - 1;
+
+    // The defaults of a stream that is not converted (SearchLast and SearchTop are the ones in force).
     public const int LastCandidate = 505;
 
     // The highest row the search reaches: the last row that starts below 99 % of Nyquist (506 / 1,024 < 0.495), so the bands above a
@@ -165,9 +182,9 @@ internal static class CutoffFinder
         int best = -1;
         long bestNumerator = 0;
         long bestDenominator = 1;
-        for (int r = geometry.FirstCandidate; r <= CutoffGeometry.LastCandidate; r++)
+        for (int r = geometry.FirstCandidate; r <= geometry.SearchLast; r++)
         {
-            int high = Math.Min(r + w, CutoffGeometry.TopRow);
+            int high = Math.Min(r + w, geometry.SearchTop);
             int above = high - r;
             long under = prefix[r + 1] - prefix[r - w + 1];
             long over = prefix[high + 1] - prefix[r + 1];
@@ -202,7 +219,7 @@ internal static class CutoffFinder
         // shows a step while the band under the row still reaches its signal), so the edge is the lowest row of the band under it; where the
         // shift is not exact the clamp to the step's row decides.
         int last = best;
-        while (last < CutoffGeometry.LastCandidate)
+        while (last < geometry.SearchLast)
         {
             (int signalNext, int showingNext) = Frames(counters, last + 1, counters.Show);
             if (signalNext == 0 || 2L * showingNext < signalNext)
@@ -248,7 +265,7 @@ internal static class CutoffFinder
 
         int rowCount = MeasurementLimits.Rows;
         int w = geometry.BandRows;
-        int top = CutoffGeometry.TopRow;
+        int top = geometry.SearchTop;
         Span<long> prefix = stackalloc long[rowCount + 1];
         for (int r = 0; r < rowCount; r++)
         {
@@ -301,7 +318,7 @@ internal static class CutoffFinder
 
         int rowCount = MeasurementLimits.Rows;
         int w = geometry.BandRows;
-        int top = CutoffGeometry.TopRow;
+        int top = geometry.SearchTop;
         Span<long> prefix = stackalloc long[rowCount + 1];
         for (int r = 0; r < rowCount; r++)
         {
@@ -356,7 +373,7 @@ internal static class CutoffFinder
         }
 
         int first = geometry.FirstCandidate;
-        int last = CutoffGeometry.LastCandidate;
+        int last = geometry.SearchLast;
         var showing = new int[last + 1];
         int best = first;
         for (int r = first; r <= last; r++)
@@ -391,7 +408,7 @@ internal static class CutoffFinder
         }
 
         int first = geometry.FirstHoleRow;
-        int last = CutoffGeometry.LastCandidate;
+        int last = geometry.SearchLast;
         if (cutoff.IsFound && geometry.RowOfUpperEdge(cutoff.Frequency) is >= 0 and var edge)
         {
             last = Math.Min(last, edge);
@@ -405,7 +422,7 @@ internal static class CutoffFinder
         Array.Fill(shares, MeasurementLimits.NoPower);
         long holeCells = 0;
         long cells = 0;
-        for (int r = first; r <= CutoffGeometry.LastCandidate; r++)
+        for (int r = first; r <= geometry.SearchLast; r++)
         {
             (int withSignal, int count) = Frames(counters, r, holes, countsSilence: false);
             if (withSignal > 0)

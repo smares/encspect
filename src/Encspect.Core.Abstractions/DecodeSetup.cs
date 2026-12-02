@@ -32,8 +32,8 @@ public sealed record DecodeSetup
     // How the blocks of an ADPCM or GSM 6.10 data chunk are laid out (WAV, AIFF-C), for the decoders "adpcm" and "gsm610"; null for every other coding.
     public BlockCoding? Block { get; init; }
 
-    // True where the stream decodes to DSD, for which the decoder declares no PCM output; the measurements then say so, also when the
-    // decoding stopped before the first block.
+    // True where the stream decodes to DSD, whose unit is the byte of eight 1-bit samples of one channel (SampleFormat.Dsd, BitsPerSample 8); the measurements convert it
+    // to PCM (docs/design/dsd-to-pcm.md).
     public bool IsDsd { get; init; }
 
     // True where the stream's decoded audio is a lossy coding's output (a WavPack hybrid file without its correction

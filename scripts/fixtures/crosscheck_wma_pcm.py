@@ -52,6 +52,7 @@ import array
 import json
 import math
 import pathlib
+import re
 import shlex
 import subprocess
 import sys
@@ -69,10 +70,9 @@ RMS_BOUND = 2.0 ** -15 / math.sqrt(12)
 MAX_BOUND = 2.0 ** -14
 
 # WMA Lossless (docs/design/wma-lossless-decoding.md): integers, so the comparison is bit for bit. The committed Windows files, the Matroska remux and the object-cut file (whose last frames
-# ffmpeg writes whole, past the data) are compared with ffmpeg's and Microsoft's samples over the samples both write. The damaged file differs from both on purpose: its frames after the gap.
+# ffmpeg writes whole, past the data) are compared with ffmpeg's and Microsoft's samples over the samples both write. The damaged-input files are compared apart (DAMAGED, below).
 LOSSLESS_PATTERNS = ["external-windows-wma92lossless-*.wma", "derived-windows-wma92lossless-*.asf"]
 LOSSLESS_EXTRA = [ROOT / "tests" / "fixtures" / "matroska" / "external-ffmpeg-acm-wma-lossless.mka"]
-LOSSLESS_DAMAGED = "derived-windows-wma92lossless-stereo-44k-16-damaged.asf"
 LOSSLESS_ORIGINAL = "external-windows-wma92lossless-stereo-44k-16.wma"
 
 # WMA Voice (docs/design/wma-voice-decoding.md, docs/formats/asf-wma.md): ffmpeg 6.1.1 decodes the files to 32-bit floats and the analyzer's samples must agree with them to VOICE_FFMPEG_DB (the
@@ -88,7 +88,7 @@ VOICE_FFMPEG_DB = 80.0
 VOICE_PUBLIC_DB = 65.0
 VOICE_PUBLIC = {sample["file"] for sample in json.loads((ROOT / "tests" / "conformance" / "wmavoice-samples.json").read_text())["samples"]}
 VOICE_MICROSOFT_DB = 14.0
-VOICE_PATTERNS = ["external-windows-wmavoice-*.wma", "voice-*.asf"]
+VOICE_PATTERNS = ["external-windows-wmavoice-*.wma", "voice-*.asf", "derived-windows-wmavoice-*.asf"]
 
 PRO_PATTERNS = ["external-windows-wma10pro-*.wma", "derived-windows-wma10pro-*.asf"]
 
@@ -115,7 +115,7 @@ FFMPEG_DIFFERENCES = {
     "external-windows-wma10pro-vbr-5.1-48k-q50.wma": MATRIX_ANGLES,
 }
 
-PATTERNS = ["external-ffmpeg-wmav*.wma", "external-windows-wma92-[cv]*.wma", "external-remux-ffmpeg-wma92-*.wma", "derived-ffmpeg-wmav2-*.asf", "sample-kit/external-wme9-*.wma"]
+PATTERNS = ["derived-windows-wma92-stereo-44k-128-*.asf", "external-ffmpeg-wmav*.wma", "external-windows-wma92-[cv]*.wma", "external-remux-ffmpeg-wma92-*.wma", "derived-ffmpeg-wmav2-*.asf", "sample-kit/external-wme9-*.wma"]
 
 # The files that code noise substitution, whose output Microsoft's decoder cannot reproduce sample by sample.
 NOISE_PREFIXES = ("external-ffmpeg-wmav1-mono-22k", "external-ffmpeg-wmav2-stereo-44k-32k", "derived-ffmpeg-wmav2-noise", "external-windows-wma92-cbr-stereo-22k-20-sdk", "external-windows-wma92-cbr-stereo-44k-32-sdk",
@@ -149,6 +149,22 @@ DIFFERENCES = {
     "music-44k-stereo-wma9-cbr-16_16_2.wma": "line spectral pairs in short blocks",
     "music-44k-stereo-wma9-cbr-20_16_2.wma": "line spectral pairs in short blocks",
     "music-44k-stereo-moviemaker-16.wma": "line spectral pairs in short blocks",
+}
+
+
+# Damaged-input files (docs/development.md, "Damaged input"): the committed fixtures cut, shortened, lost, changed or overwritten from Windows files. Microsoft's decoder writes the samples it
+# decodes one after the other, and the analyzer writes them at their positions, so the runs of the analyzer end to end are compared with Microsoft's output: the sample counts must be
+# equal and the samples too (bit for bit for Lossless, within the bounds above for the others). DAMAGED_EXPLAINED lists the files that differ, each as (kind, index, count, reason): "analyzer"
+# and "microsoft" name who writes `count` samples at `index` (of the samples end to end) that the other does not; "values" says that exactly `count` samples differ. The samples are left out, or
+# counted, before the comparison, and an entry that no longer differs in the way it lists fails the run (the stale-entry rule).
+DAMAGED = re.compile(r"^derived-windows-wma(92|10pro|92lossless)-.*-(object-cut|object-lost|object-short|damaged|sequence-changed|sequence-late|two-damages)\.asf$")
+DAMAGED_EXPLAINED = {
+    "derived-windows-wma92-stereo-44k-128-damaged.asf": ("microsoft", 60160, 2176, "Microsoft's decoder decodes the frame that goes on in the damaged object, whose last 86 bits are overwritten; the analyzer takes a coefficient run past the end of the block as an invalid frame"),
+    "derived-windows-wma92-stereo-44k-128-object-lost.asf": ("analyzer", 25472, 896, "after the third media object is missing (or short) Microsoft's decoder withholds the first 896 samples the analyzer writes of the frames after it (after the seventh it does not, nor after an invalid frame)"),
+    "derived-windows-wma10pro-stereo-44k-128-sequence-changed.asf": ("analyzer", 95936, 960, "after the second gap Microsoft's decoder resumes at 103,360 of the undamaged decode and the analyzer at 102,400: its 960 extra samples equal the undamaged decode"),
+    "derived-windows-wma92lossless-stereo-44k-16-two-damages.asf": ("microsoft", 55296, 2048, "as -header-damaged, after an earlier loss (the changed sequence number): Microsoft's decoder writes the garbage frame of the damaged crossing frame, which the analyzer loses; everything else, the restart at the seekable packet included, is equal"),
+    "derived-windows-wma92lossless-stereo-44k-16-header-damaged.asf": ("microsoft", 10240, 2048, "Microsoft's decoder writes the frame that goes on in the overwritten bytes as a garbage frame, and the analyzer loses it; the frames from the next packet with a seekable bit equal the undamaged decode in both"),
+    "derived-windows-wma92lossless-stereo-44k-16-frame-damaged.asf": ("values", 0, 45, "45 samples of a frame decoded from overwritten bytes differ, whose values lie far outside the sample size: the decoders limit them at other stages"),
 }
 
 
@@ -333,35 +349,15 @@ def check_lossless(path, args, work):
     messages = []
     failed = False
     runs = stream["runs"]
-    if path.name == LOSSLESS_DAMAGED:
-        # The frames before the gap equal the undamaged file's; after it the decoder waits for the next seekable subframe, so the second run equals the undamaged file's frames from one of them.
-        original = FIXTURES / LOSSLESS_ORIGINAL
-        other = pathlib.Path(tempfile.mkdtemp(dir=work))
-        subprocess.run([*shlex.split(args.pcmdump), str(other), str(original)], check=True, capture_output=True)
-        meta = json.loads(next(other.glob("*.pcm.json")).read_text())["streams"][0]
-        whole = read_integers(other / meta["pcm"], bits).reshape(-1, channels)
-        at = 0
-        for start, count in runs:
-            segment = mine[at:at + count]
-            frames = [k for k in range(0, len(whole) // 2048) if np.array_equal(segment, whole[k * 2048:k * 2048 + count])]
-            print(f"{path.name}: run of {count} samples at {start} equals the undamaged file's from frame {frames[0] if frames else 'none'}")
-            if not frames:
-                messages.append(f"the run at {start} equals no frame of the undamaged file")
-                failed = True
-            at += count
-        if len(runs) < 2 or runs[0][0] != 0:
-            messages.append(f"the runs are {runs}, not one that starts at 0 and one after the gap")
-            failed = True
-    else:
-        reference = lossless_reference(path, bits, channels, work)
-        n = min(len(mine), len(reference))
-        holds = len(runs) == 1 and runs[0][0] == 0 and np.array_equal(mine[:n], reference[:n])
-        print(f"{path.name}: {len(mine)} samples, {n} against ffmpeg: {'equal' if holds else 'DIFFERENT'}")
-        if not holds:
-            messages.append("differs from ffmpeg or does not start at 0")
-            failed = True
+    reference = lossless_reference(path, bits, channels, work)
+    n = min(len(mine), len(reference))
+    holds = len(runs) == 1 and runs[0][0] == 0 and np.array_equal(mine[:n], reference[:n])
+    print(f"{path.name}: {len(mine)} samples, {n} against ffmpeg: {'equal' if holds else 'DIFFERENT'}")
+    if not holds:
+        messages.append("differs from ffmpeg or does not start at 0")
+        failed = True
     source = lossless_source(path)
-    if source is not None and path.name != LOSSLESS_DAMAGED:
+    if source is not None:
         # Where the encoder was given a signal of wma_signals.py, the decoded samples are the signal: sample-identical over the whole length.
         rate, rate_channels, rate_bits, seconds, kind = source
         expected = np.array(list(wma_signals.samples(rate, rate_channels, rate_bits, seconds, kind)), dtype=np.int64).reshape(-1, rate_channels)
@@ -376,20 +372,14 @@ def check_lossless(path, args, work):
         if not pcm.exists():
             return messages + [f"has no record of Microsoft's decoder in {args.microsoft}"], failed
         theirs = np.rint(np.array(read_floats(pcm)) * (1 << (bits - 1))).astype(np.int64).reshape(-1, channels)
-        if path.name == LOSSLESS_DAMAGED:
-            print(f"  Microsoft's decoder gives {len(theirs)} samples, the analyzer {len(mine)}: Microsoft resumes at other frames after the gap (open, docs/formats/asf-wma.md)")
-        else:
-            n = min(len(theirs), len(mine))
-            equal = np.array_equal(theirs[:n], mine[:n])
-            print(f"  against Microsoft's decoder: {len(theirs)} samples, the analyzer {len(mine)}; the first {n} {'equal' if equal else 'DIFFER'}")
-            if not equal or (len(theirs) != len(mine) and path.name not in LOSSLESS_COUNTS):
-                messages.append("failed: Microsoft's decoder differs")
-                failed = True
+        n = min(len(theirs), len(mine))
+        equal = np.array_equal(theirs[:n], mine[:n])
+        print(f"  against Microsoft's decoder: {len(theirs)} samples, the analyzer {len(mine)}; the first {n} {'equal' if equal else 'DIFFER'}")
+        if not equal or len(theirs) != len(mine):
+            messages.append("failed: Microsoft's decoder differs")
+            failed = True
     return messages, failed
 
-
-# Files whose sample counts Microsoft's decoder and the analyzer differ on, with the reason (the analyzer writes the frames its walk reads; docs/formats/asf-wma.md plans Microsoft's damaged-input rules).
-LOSSLESS_COUNTS = {"derived-windows-wma92lossless-stereo-44k-16-object-cut.asf": "the frame the cut object's last packet ends in (Microsoft drops it, the analyzer writes it)"}
 
 
 def decibels(reference, difference):
@@ -443,7 +433,120 @@ def check_voice(path, args, work):
     return messages, failed
 
 
+# Damaged-input WMA Voice files (docs/formats/asf-wma.md, "Damaged input and Microsoft's decoder"): the analyzer's samples end to end against the samples of the decoder DMO of
+# `wmspdmod.dll` fed the media objects one at a time (`wma-decode-probe` writes them to dmo-pcm/ of the run's artifact; the Source Reader stops at the first damaged object of some of
+# them and its totals change between Windows builds). Where the counts are equal the analyzer's samples must be within VOICE_MICROSOFT_DB of the decoder's at 16 bits before the
+# first gap; where they differ the file has an entry here, (Microsoft's count, the analyzer's count, reason), and the run fails if the counts are no longer those (the stale-entry rule).
+VOICE_DAMAGED = re.compile(r"^(derived-windows-wmavoice-.*-(object-lost|object-short|object-cut|damaged)|voice-(object-.*|invalid-superframes|truncated))\.asf$")
+VOICE_DAMAGED_WITHHELD = "the analyzer withholds the superframes after a gap (ceil(0.65 R / 480) of them) where Microsoft's decoder writes its own recovery, which equals its undamaged output after 5.3 superframes at 8 kHz and 8.5 at 16 kHz (it ends in the sixth and the ninth); and the object it fails is not the one FFmpeg's rules drop"
+VOICE_DAMAGED_HANDBUILT = "a hand-built file of random fields: Microsoft's decoder fails and skips other objects than FFmpeg's rules do (the analyzer follows FFmpeg's), and the values are not compared"
+VOICE_DAMAGED_SHORT = "the decoder DMO answers 0x80040204 (not accepting) to every input after a short object, which is a state of the probe's feeding (its output was not drained or no discontinuity was sent), not evidence of a Microsoft rule; the Source Reader reads on, and the analyzer keeps FFmpeg's rules"
+VOICE_DAMAGED_EXPLAINED = {
+    "derived-windows-wmavoice-mono-16k-16-speech-damaged.asf": (90720, 81120, VOICE_DAMAGED_WITHHELD),
+    "derived-windows-wmavoice-mono-16k-16-speech-object-cut.asf": (91200, 90720, VOICE_DAMAGED_WITHHELD),
+    "derived-windows-wmavoice-mono-16k-16-speech-object-lost.asf": (90720, 80640, VOICE_DAMAGED_WITHHELD),
+    "derived-windows-wmavoice-mono-16k-16-speech-object-short.asf": (27840, 80640, VOICE_DAMAGED_SHORT),
+    "derived-windows-wmavoice-mono-8k-5-speech-damaged.asf": (46080, 41280, VOICE_DAMAGED_WITHHELD),
+    "derived-windows-wmavoice-mono-8k-5-speech-object-lost.asf": (46080, 38880, VOICE_DAMAGED_WITHHELD),
+    "derived-windows-wmavoice-mono-8k-5-speech-object-short.asf": (11040, 38880, VOICE_DAMAGED_SHORT),
+    "voice-object-dropped-blocks.asf": (3840, 2400, VOICE_DAMAGED_HANDBUILT),
+    "voice-object-dropped.asf": (7200, 2400, VOICE_DAMAGED_HANDBUILT),
+    "voice-object-headerless-start.asf": (0, 4800, VOICE_DAMAGED_HANDBUILT),
+    "voice-object-skip-kept.asf": (480, 0, VOICE_DAMAGED_HANDBUILT),
+    "voice-object-start-in-lead.asf": (960, 2880, VOICE_DAMAGED_HANDBUILT),
+    "voice-object-superframe-in-lead.asf": (960, 2880, VOICE_DAMAGED_HANDBUILT),
+    "voice-invalid-superframes.asf": (7680, 3360, VOICE_DAMAGED_HANDBUILT),
+}
+
+
+def check_voice_damaged(path, args, work):
+    import numpy as np
+
+    folder = pathlib.Path(tempfile.mkdtemp(dir=work))
+    subprocess.run([*shlex.split(args.pcmdump), str(folder), str(path)], check=True, capture_output=True)
+    streams = json.loads(next(folder.glob("*.pcm.json")).read_text())["streams"]
+    mine = np.fromfile(folder / streams[0]["pcm"], dtype="<f4").astype(np.float64) if streams else np.zeros(0)
+    quantized = np.clip(np.rint(mine * 32768), -32768, 32767)
+    runs = streams[0]["runs"] if streams else []
+    print(f"{path.name}: {len(mine)} samples in runs {runs[:4]}{' ...' if len(runs) > 4 else ''}")
+    if not args.microsoft_direct:
+        return [], False
+    pcm = pathlib.Path(args.microsoft_direct) / "dmo-pcm" / (path.name + ".s16")
+    if not pcm.exists():
+        return [f"has no record of the decoder DMO in {args.microsoft_direct}"], True
+    theirs = np.fromfile(pcm, dtype="<i2").astype(np.float64)
+    known = VOICE_DAMAGED_EXPLAINED.get(path.name)
+    counts = (len(theirs), len(mine))
+    if known is not None:
+        ok = counts == (known[0], known[1])
+        print(f"  against the decoder DMO: Microsoft {counts[0]} samples, the analyzer {counts[1]}: {'differs as listed' if ok else 'DOES NOT DIFFER AS LISTED'} ({known[2]})")
+        return ([] if ok else ["is listed as different and the counts are not those listed: update VOICE_DAMAGED_EXPLAINED"]), not ok
+    if counts[0] != counts[1]:
+        return [f"failed: the decoder DMO gives {counts[0]} samples, the analyzer {counts[1]}"], True
+    first = runs[0][1] if len(runs) > 1 else len(mine)
+    figure = decibels(theirs[:first], quantized[:first] - theirs[:first]) if first else 0.0
+    print(f"  against the decoder DMO: {counts[0]} samples equal in number, {figure:.1f} dB before the first gap")
+    # The hand-built files hold random fields, whose samples the decoders do not agree on (the figures decide nothing); the Windows files are held to the bound.
+    if first and figure < VOICE_MICROSOFT_DB and path.name.startswith("derived-windows-"):
+        return [f"failed: {figure:.1f} dB is below {VOICE_MICROSOFT_DB} dB"], True
+    return [], False
+
+
+def check_damaged(path, args, work):
+    """A damaged-input file: the analyzer's samples against Microsoft's decoder's, which writes what it decodes with no gap."""
+    folder = pathlib.Path(tempfile.mkdtemp(dir=work))
+    subprocess.run([*shlex.split(args.pcmdump), str(folder), str(path)], check=True, capture_output=True)
+    stream = json.loads(next(folder.glob("*.pcm.json")).read_text())["streams"][0]
+    channels = stream["channels"]
+    isLossless = "wma92lossless" in path.name
+    if isLossless:
+        bits = stream["bitsPerSample"]
+        raw = array.array("h" if bits == 16 else "i")
+        raw.frombytes((folder / stream["pcm"]).read_bytes())
+        mine = array.array("f", (v / (1 << (bits - 1)) for v in raw))
+    else:
+        mine = read_floats(folder / stream["pcm"])
+    print(f"{path.name}: {len(mine) // channels} samples in runs {stream['runs'][:4]}{' ...' if len(stream['runs']) > 4 else ''}")
+    if not args.microsoft:
+        return [], False
+    pcm = pathlib.Path(args.microsoft) / (path.name + ".f32")
+    if not pcm.exists():
+        return [f"has no record of Microsoft's decoder in {args.microsoft}"], True
+    theirs = read_floats(pcm)
+    messages = []
+    failed = False
+    known = DAMAGED_EXPLAINED.get(path.name)
+    if known is not None:
+        kind, at, count, reason = known
+        left, right = mine, theirs
+        if kind == "analyzer":
+            left = mine[:at * channels] + mine[(at + count) * channels:]
+        elif kind == "microsoft":
+            right = theirs[:at * channels] + theirs[(at + count) * channels:]
+        if len(left) != len(right):
+            return ["is listed as different and the sample counts are not those listed: update DAMAGED_EXPLAINED"], True
+        values = sum(1 for i in range(0, len(left), channels) if any(left[i + c] != right[i + c] for c in range(channels))) if kind == "values" else 0
+        figures = channel_figures(left, right, channels, len(left) // channels)
+        holds = (kind == "values" and values == count) or (kind != "values" and max(f[0] for f in figures) <= RMS_BOUND and max(f[1] for f in figures) <= MAX_BOUND)
+        print(f"  against Microsoft's decoder: {len(theirs) // channels} samples, the analyzer {len(mine) // channels}; {'differs as listed' if holds else 'DOES NOT DIFFER AS LISTED'} ({reason})")
+        return ([] if holds else ["is listed as different and does not differ in the way listed: update DAMAGED_EXPLAINED"]), not holds
+    if len(mine) != len(theirs):
+        return [f"failed: Microsoft's decoder gives {len(theirs) // channels} samples, the analyzer {len(mine) // channels}"], True
+    figures = channel_figures(mine, theirs, channels, len(theirs) // channels)
+    rms = max(f[0] for f in figures)
+    largest = max(f[1] for f in figures)
+    holds = (rms == 0 and largest == 0) if isLossless else (rms <= RMS_BOUND and largest <= MAX_BOUND)
+    print(f"  against Microsoft's decoder: {len(theirs) // channels} samples, RMS {rms:.2e}, largest {largest:.2e}: {'equal' if holds else 'DIFFERENT'}")
+    if not holds:
+        messages.append("failed: Microsoft's decoder differs")
+    return messages, not holds
+
+
 def check(path, args, work):
+    if VOICE_DAMAGED.match(path.name):
+        return check_voice_damaged(path, args, work)
+    if DAMAGED.match(path.name):
+        return check_damaged(path, args, work)
     if "wmavoice" in path.name or path.name.startswith("voice-") or path.name in VOICE_PUBLIC:
         return check_voice(path, args, work)
     if "wma92lossless" in path.name or "wma-lossless" in path.name:
@@ -547,6 +650,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--pcmdump", default=DEFAULT_PCMDUMP)
     parser.add_argument("--microsoft", help="the folder of a Windows run's PCM files")
+    parser.add_argument("--microsoft-direct", help="the folder of a Windows run's artifact with dmo-pcm/, the decoder DMO's samples of the Voice files")
     parser.add_argument("--samples", help="the folder wma1_microsoft_samples.py downloaded the files of Microsoft's version 1 encoder into")
     parser.add_argument("--samples-only", action="store_true", help="with --samples: compare those files only, not the fixtures")
     parser.add_argument("--strict", action="store_true", help="fail where Microsoft's decoder differs beyond the bounds")

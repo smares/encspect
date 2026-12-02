@@ -79,15 +79,17 @@ public class WmaLosslessTests
 
     // Changing the sequence number of packet 5 loses 6 frames (12,288 samples) in ffmpeg 6.1.1 (the description's black-box check): the frames that
     // start in packet 4, dropped when packet 5 shows the gap, and those that start in packet 5, dropped when packet 6 does not follow either.
+    // Microsoft's decoder has decoded the frames the packets before a gap finished, so it loses only the frame that goes on across each of the two gaps
+    // (the Windows run, development.md, "Damaged input"), and so does the reader; the decoder then withholds the frames up to the next seekable subframe.
     [Fact]
-    public void AWrongSequenceNumberCostsTheFramesOfThePacketsAround()
+    public void AWrongSequenceNumberCostsTheFrameThatGoesOnAcrossEachGap()
     {
         WmaStream stream = WmaStream.LoadLossless();
         stream.Objects[5][0] = (byte)((stream.Objects[5][0] & 0x0F) | 0xF0);
         CodecContext context = stream.RunLossless();
         Finding gap = Assert.Single(context.Findings, f => f.Code == "wma.packet-sequence");
         Assert.Equal(2, gap.Count);
-        Assert.Equal(88200 - 12288, context.Streams[0].Samples - context.Streams[0].LostSamples);
+        Assert.Equal(88200 - 6144, context.Streams[0].Samples - context.Streams[0].LostSamples);
     }
 
     [Fact]
@@ -109,8 +111,10 @@ public class WmaLosslessTests
         CodecContext context = stream.RunLossless();
         Assert.Contains(context.Findings, f => f.Code == "wma.packet-short");
         Assert.DoesNotContain(context.Findings, f => f.Code == "parse.failed");
-        // The cut frame runs past its bits and is output whole, as a decoder does (ffmpeg: 43 frames, 88,064 samples).
-        Assert.Equal(88_064, context.Streams[0].Samples);
+        // The frame that goes on in the cut packet is lost, and the packet is read as far as it goes: Microsoft's decoder takes the cut packet as no input and
+        // outputs 41 frames, where ffmpeg outputs the cut frame whole (43 frames, 88,064 samples).
+        Assert.Equal(86_016, context.Streams[0].Samples);
+        Assert.Equal(83_968, context.Streams[0].Samples - context.Streams[0].LostSamples);
         Assert.Contains(context.Findings, f => f.Code == "wma.frame-invalid");
     }
 

@@ -63,6 +63,24 @@ internal static class BlockRecord
     public const int PredictionPresent = 1;
     public const int PredictionReset = 2;
 
+    // USAC channel streams (docs/design/usac.md): the noise level in bits 0 to 7 and the noise offset above, the pair's stereo tools in the first slot (bit 0 prediction direction, bit 1
+    // complex coefficients, bit 2 previous frame, bit 3 TNS on left and right), the pair's max_sfb_ste, the core mode (0 FD, 1 LPD), the unit the slot belongs to (0 the access unit,
+    // above 0 the pre-roll access units in order) and whether a decoder is rebuilt with this unit. The real parts of the prediction coefficients are
+    // full ints in the place of the codebooks (the imaginary ones after the prediction data), the used flags (mid/side or complex prediction) in that of the mid/side flags; both per group g and band sfb at g * 64 + sfb.
+    public const int UsacNoise = 24;
+    public const int UsacStereo = 25;
+    public const int UsacMaxSfbSte = 26;
+    public const int UsacCoreMode = 27;
+    public const int UsacUnit = 28;
+    public const int UsacRebuild = 29;
+    public const int UsacFlagPredictionDirection = 1;
+    public const int UsacFlagComplexCoefficients = 2;
+    public const int UsacFlagPreviousFrame = 4;
+    public const int UsacFlagTnsOnLeftRight = 8;
+
+    // The imaginary parts of complex prediction's coefficients (the real parts are in the place of the codebooks, as full ints), for the band pair that starts at sfb in group g at g * 32 + sfb / 2.
+    public const int UsacAlphaImaginary = Prediction + PredictionInts;
+
     public const int KindSingle = 1;
     public const int KindPairFirst = 2;
     public const int KindPairSecond = 3;
@@ -131,6 +149,9 @@ internal sealed class RecordStore
 
         return _data.AsSpan(0, (channelSlots + SbrCount) * BlockRecord.Stride);
     }
+
+    // Drops the slots after the first slots: a unit that broke its syntax leaves none.
+    public void Truncate(int slots) => Slots = Math.Min(Slots, slots);
 
     public void Reset()
     {

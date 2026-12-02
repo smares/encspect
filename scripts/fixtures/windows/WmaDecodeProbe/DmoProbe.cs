@@ -15,6 +15,10 @@ public static class DmoProbe
 
     private static Guid SubtypeOf(int tag) => new($"{tag:x8}-0000-0010-8000-00AA00389B71");
 
+    // Where the decoder's output samples (16-bit integers, as the decoder writes them) of a Voice stream go, when the probe is asked for them: the damaged Voice files are compared
+    // sample by sample with the analyzer's, and the Source Reader stops at the first damaged object where the decoder does not.
+    public static string? PcmPath { get; set; }
+
     public static void Run(string path, Dictionary<string, object?> record, bool withTimestamps = true)
     {
         var asf = AsfReader.ReadHeader(path);
@@ -164,6 +168,7 @@ public static class DmoProbe
         }
 
         using var outBuffer = new NativeMediaBuffer((uint)Math.Clamp((long)outSize * 4, 1L << 20, 64L << 20));
+        using Stream? pcm = PcmPath != null && asf.FormatTag == 0x000A ? File.Create(PcmPath) : null;
         long total = 0;
         var timer = System.Diagnostics.Stopwatch.StartNew();
         // The DMO may keep an input buffer past the call that handed it over, so a buffer is freed only
@@ -198,12 +203,12 @@ public static class DmoProbe
                     long time = withTimestamps ? obj.PresentationTimeMs * 10000 : 0;
                     int hr = dmo.ProcessInput(0, input, flags, time, 0);
                     entry["processInputHresult"] = Format.Hr(hr);
-                    frames = Drain(dmo, outBuffer, outAlign, outputs);
+                    frames = Drain(dmo, outBuffer, outAlign, outputs, pcm);
                     if (hr == unchecked((int)0x80040204)) // DMO_E_NOTACCEPTING: the output had to be drained first
                     {
                         int retry = dmo.ProcessInput(0, input, flags, time, 0);
                         entry["retryHresult"] = Format.Hr(retry);
-                        frames += Drain(dmo, outBuffer, outAlign, outputs);
+                        frames += Drain(dmo, outBuffer, outAlign, outputs, pcm);
                     }
                 }
 
@@ -221,7 +226,7 @@ public static class DmoProbe
             var tail = new Dictionary<string, object?>();
             var tailOutputs = new List<Dictionary<string, object?>>();
             tail["discontinuityHresult"] = Format.Hr(dmo.Discontinuity(0));
-            long tailFrames = Drain(dmo, outBuffer, outAlign, tailOutputs);
+            long tailFrames = Drain(dmo, outBuffer, outAlign, tailOutputs, pcm);
             tail["outputs"] = tailOutputs;
             tail["frames"] = tailFrames;
             total += tailFrames;
@@ -247,7 +252,7 @@ public static class DmoProbe
     }
 
     // Calls ProcessOutput until the decoder has nothing more for what it was given.
-    private static long Drain(IMediaObject dmo, NativeMediaBuffer buffer, int align, List<Dictionary<string, object?>> outputs)
+    private static long Drain(IMediaObject dmo, NativeMediaBuffer buffer, int align, List<Dictionary<string, object?>> outputs, Stream? pcm = null)
     {
         long frames = 0;
         IntPtr pointer = Marshal.GetComInterfaceForObject(buffer, typeof(IMediaBuffer));
@@ -259,6 +264,11 @@ public static class DmoProbe
                 var data = new DmoOutputBuffer { Buffer = pointer };
                 int hr = dmo.ProcessOutput(0, 1, ref data, out _);
                 long n = buffer.Length / align;
+                if (pcm != null && buffer.Length > 0)
+                {
+                    pcm.Write(buffer.Bytes());
+                }
+
                 if (hr != 1 || buffer.Length > 0 || data.Status != 0)
                 {
                     outputs.Add(new Dictionary<string, object?>

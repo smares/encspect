@@ -172,7 +172,12 @@ internal static class UsacArithmetic
             {
                 if (values[(2 * i) + k] != 0)
                 {
-                    bits.Skip(1);
+                    // A sign bit of 1 is positive, 0 negative (ixheaacd_arth_decoding_level2).
+                    if (!bits.ReadBit())
+                    {
+                        values[(2 * i) + k] = -values[(2 * i) + k];
+                    }
+
                     nonZero++;
                     last = (2 * i) + k + 1;
                 }

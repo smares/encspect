@@ -28,6 +28,9 @@ internal sealed partial class BlockReader
 
     private int _usacPairMask = -1;
 
+    // Which unit of the access unit's record the slots now begun belong to: 0 for the unit itself, the pre-roll access units from 1 in the order they are read.
+    private int _usacUnit;
+
     // Per channel stream of the stream: the arithmetic coder's context (it crosses access units and the two cores).
     private sealed class UsacState
     {
@@ -36,6 +39,7 @@ internal sealed partial class BlockReader
             Headers = new SbrHeader?[setup.Elements.Count];
             Arith = new UsacArithmetic.State[setup.ChannelStreams];
             Stale = new bool[setup.ChannelStreams];
+            AlphaPrevious = new int[2 * 64];
             for (int i = 0; i < Arith.Length; i++)
             {
                 Arith[i] = new UsacArithmetic.State();
@@ -46,6 +50,9 @@ internal sealed partial class BlockReader
 
         // The channel streams whose arithmetic coder's context a unit after a gap has not yet reset.
         public bool[] Stale { get; }
+
+        // The complex prediction coefficients of the unit before (real, then imaginary, per band), which the time-differential coding refers to (ixheaacd_cplx_pred_data).
+        public int[] AlphaPrevious { get; }
 
         // The header of each element with SBR, which holds until the element sends another.
         public SbrHeader?[] Headers { get; }
@@ -60,6 +67,12 @@ internal sealed partial class BlockReader
         public int MaxSfb { get; set; }
 
         public int Groups { get; set; } = 1;
+
+        public int Slot { get; set; } = -1;
+
+        public int NoiseOffset { get; set; }
+
+        public bool IsNoiseFilling { get; set; }
 
         public int[] GroupLength { get; } = new int[8];
 
@@ -242,6 +255,61 @@ internal sealed partial class BlockReader
         channel += coreChannels;
     }
 
+    // The slot of the channel stream in the record the decoder takes (BlockRecord), where the walk stores values.
+    private void UsacBeginSlot(UsacIcs ics, string elementKind, int index, int channels, int coreMode)
+    {
+        ics.Slot = -1;
+        if (_store is null)
+        {
+            return;
+        }
+
+        int kind = elementKind == "LFE" ? BlockRecord.KindLfe : channels == 2 ? (index == 0 ? BlockRecord.KindPairFirst : BlockRecord.KindPairSecond) : BlockRecord.KindSingle;
+        ics.Slot = _store.Begin(kind, _usacIndependent ? 1 : 0);
+        if (ics.Slot < 0)
+        {
+            return;
+        }
+
+        Span<int> record = _store.At(ics.Slot);
+        record.Slice(BlockRecord.Codebooks, 3 * 512).Clear();
+        record[BlockRecord.UsacCoreMode] = coreMode;
+        record[BlockRecord.UsacUnit] = _usacUnit;
+        record[BlockRecord.UsacRebuild] = _prerollSwitch ? 1 : 0;
+    }
+
+    private Span<int> UsacSlot(UsacIcs ics, int at, int length) => _store is not null && ics.Slot >= 0 ? _store.At(ics.Slot).Slice(at, length) : default;
+
+    // What a channel stream's ics_info and gains say, in the record.
+    private void UsacStoreIcs(UsacIcs ics, int channelOfPair)
+    {
+        if (_store is null || ics.Slot < 0)
+        {
+            return;
+        }
+
+        Span<int> record = _store.At(ics.Slot);
+        record[BlockRecord.WindowSequence] = ics.Sequence;
+        record[BlockRecord.WindowShape] = ics.Shape;
+        record[BlockRecord.MaxSfb] = ics.MaxSfb;
+        record[BlockRecord.Groups] = ics.Groups;
+        int lengths = 0;
+        for (int g = 0; g < ics.Groups; g++)
+        {
+            lengths |= ics.GroupLength[g] << (4 * g);
+        }
+
+        record[BlockRecord.GroupLengths] = lengths;
+        record[BlockRecord.GlobalGain] = ics.GlobalGain;
+        record[BlockRecord.UsacNoise] = ics.NoiseLevel | (ics.NoiseOffset << 8) | (ics.IsNoiseFilling ? 1 << 16 : 0);
+        if (ics.HasTns)
+        {
+            record[BlockRecord.Flags] |= BlockRecord.FlagTns;
+        }
+
+        _ = channelOfPair;
+    }
+
     // UsacCoreCoderData (Table 25): core_mode of each channel, for a pair of two FD channels the shared tools, then each channel's FD or LPD stream.
     private void UsacCoreCoderData(ref AacBits bits, Node? n, UsacElementLayout layout, int channels, bool isLfe, int firstChannel)
     {
@@ -257,6 +325,11 @@ internal sealed partial class BlockReader
             int at = bits.Original;
             coreMode[ch] = bits.ReadBit() ? 1 : 0;
             Field(n, "Core Mode", at, at + 1, coreMode[ch] == 0 ? "0 (FD)" : "1 (LPD)", Explain.UsacCoreMode, Topics.Usac);
+        }
+
+        for (int ch = 0; ch < channels; ch++)
+        {
+            UsacBeginSlot(_usacIcs[ch], layout.Kind, ch, channels, coreMode[ch]);
         }
 
         bool bothFd = channels == 2 && coreMode[0] == 0 && coreMode[1] == 0;
@@ -311,11 +384,14 @@ internal sealed partial class BlockReader
             if (tnsActive)
             {
                 commonTns = commonWindow && UsacFlag(ref bits, n, "HasCommonTns", Explain.UsacCommonTns, Topics.Tns);
-                UsacFlag(ref bits, n, "HasTnsOnLeftRight", Explain.UsacTnsOnLeftRight, Topics.Tns);
+                if (UsacFlag(ref bits, n, "HasTnsOnLeftRight", Explain.UsacTnsOnLeftRight, Topics.Tns) && _store is not null && first.Slot >= 0)
+                {
+                    _store.At(first.Slot)[BlockRecord.UsacStereo] |= BlockRecord.UsacFlagTnsOnLeftRight;
+                }
                 if (commonTns)
                 {
                     bool short0 = first.IsShort;
-                    UsacTnsData(ref bits, n, short0, first.SfbPerWindow, first.Windows);
+                    UsacTnsData(ref bits, n, short0, first.SfbPerWindow, first.Windows, first, second);
                     tnsData0 = tnsData1 = 2;
                 }
                 else
@@ -334,6 +410,11 @@ internal sealed partial class BlockReader
                         tnsData0 = 1 - present;
                     }
                 }
+            }
+
+            if (!commonWindow)
+            {
+                Array.Clear(_usacState!.AlphaPrevious);
             }
 
             if (_tally is not null && commonWindow)
@@ -381,11 +462,17 @@ internal sealed partial class BlockReader
         if (mask == 1)
         {
             int start = bits.Original;
+            Span<int> used = UsacSlot(first, BlockRecord.MidSide, 512);
             for (int g = 0; g < first.Groups; g++)
             {
                 for (int sfb = 0; sfb < maxSfbSte; sfb++)
                 {
-                    usedBands += bits.ReadBit() ? 1 : 0;
+                    bool flag = bits.ReadBit();
+                    usedBands += flag ? 1 : 0;
+                    if (!used.IsEmpty)
+                    {
+                        used[(g * 64) + sfb] = flag ? 1 : 0;
+                    }
                 }
             }
 
@@ -397,10 +484,30 @@ internal sealed partial class BlockReader
         else if (mask == 2)
         {
             usedBands = totalBands;
+            Span<int> used = UsacSlot(first, BlockRecord.MidSide, 512);
+            for (int g = 0; g < first.Groups && !used.IsEmpty; g++)
+            {
+                for (int sfb = 0; sfb < maxSfbSte; sfb++)
+                {
+                    used[(g * 64) + sfb] = 1;
+                }
+            }
         }
         else if (mask == 3)
         {
             usedBands = UsacComplexPrediction(ref bits, n, first, maxSfbSte);
+        }
+
+        if (mask != 3)
+        {
+            Array.Clear(_usacState!.AlphaPrevious);
+        }
+
+        if (_store is not null && first.Slot >= 0)
+        {
+            Span<int> record = _store.At(first.Slot);
+            record[BlockRecord.MsMask] = mask;
+            record[BlockRecord.UsacMaxSfbSte] = maxSfbSte;
         }
 
         if (_tally is not null)
@@ -471,43 +578,116 @@ internal sealed partial class BlockReader
             used += flags[i] ? 1 : 0;
         }
 
+        Span<int> usedFlags = UsacSlot(ics, BlockRecord.MidSide, 512);
+        if (!usedFlags.IsEmpty)
+        {
+            for (int g = 0; g < ics.Groups; g++)
+            {
+                for (int sfb = 0; sfb < maxSfbSte; sfb++)
+                {
+                    usedFlags[(g * 64) + sfb] = flags[(g * 64) + sfb] ? 1 : 0;
+                }
+            }
+        }
+
         int direction = bits.Original;
         bool predictFromSecond = bits.ReadBit();
         Field(c, "Prediction Direction", direction, direction + 1, predictFromSecond ? "1 (first channel from the second)" : "0 (second channel from the first)", Explain.UsacCplxPredDirection, Topics.ComplexPrediction);
         int at = bits.Original;
         bool complexCoef = bits.ReadBit();
+        bool usePrevious = false;
         Field(c, "HasComplexCoefficients", at, at + 1, NodeValue.Boolean(complexCoef), Explain.UsacCplxCoef, Topics.ComplexPrediction);
         if (complexCoef && !_usacIndependent)
         {
             at = bits.Original;
             bool previous = bits.ReadBit();
+            usePrevious = previous;
             Field(c, "UsesPreviousFrame", at, at + 1, NodeValue.Boolean(previous), Explain.UsacCplxUsePrevious, Topics.ComplexPrediction);
         }
 
+        bool deltaTime = false;
         if (!_usacIndependent)
         {
             at = bits.Original;
             bool delta = bits.ReadBit();
+            deltaTime = delta;
             Field(c, "HasTimeDifferentialCoding", at, at + 1, NodeValue.Boolean(delta), Explain.UsacCplxDelta, Topics.ComplexPrediction);
         }
 
         int alphaStart = bits.Original;
         int alphas = 0;
+        Span<int> packed = UsacSlot(ics, BlockRecord.Codebooks, 512);
+        int[] previousAlpha = _usacState!.AlphaPrevious;
+        Span<int> alphaRe = stackalloc int[ics.Groups * 64];
+        Span<int> alphaIm = stackalloc int[ics.Groups * 64];
         for (int g = 0; g < ics.Groups; g++)
         {
             for (int sfb = 0; sfb < maxSfbSte; sfb += 2)
             {
+                int lastRe = 0;
+                int lastIm = 0;
+                if (deltaTime)
+                {
+                    lastRe = previousAlpha[sfb];
+                    lastIm = previousAlpha[64 + sfb];
+                }
+                else if (sfb > 0)
+                {
+                    lastRe = alphaRe[(g * 64) + sfb - 1];
+                    lastIm = alphaIm[(g * 64) + sfb - 1];
+                }
+
+                int re = 0;
+                int im = 0;
                 if (flags[(g * 64) + sfb])
                 {
-                    Codebooks.Scalefactor.Decode(ref bits);
+                    re = lastRe - (Codebooks.Scalefactor.Decode(ref bits) - 60);
                     alphas++;
                     if (complexCoef)
                     {
-                        Codebooks.Scalefactor.Decode(ref bits);
+                        im = lastIm - (Codebooks.Scalefactor.Decode(ref bits) - 60);
                         alphas++;
                     }
                 }
+
+                alphaRe[(g * 64) + sfb] = re;
+                alphaIm[(g * 64) + sfb] = im;
+                if (sfb + 1 < maxSfbSte)
+                {
+                    alphaRe[(g * 64) + sfb + 1] = re;
+                    alphaIm[(g * 64) + sfb + 1] = im;
+                }
+
+                previousAlpha[sfb] = re;
+                previousAlpha[64 + sfb] = im;
             }
+
+            for (int sfb = maxSfbSte; sfb < 64; sfb++)
+            {
+                previousAlpha[sfb] = 0;
+                previousAlpha[64 + sfb] = 0;
+            }
+        }
+
+        if (!packed.IsEmpty)
+        {
+            Span<int> imaginary = UsacSlot(ics, BlockRecord.UsacAlphaImaginary, 256);
+            for (int g = 0; g < ics.Groups; g++)
+            {
+                for (int sfb = 0; sfb < 64; sfb++)
+                {
+                    packed[(g * 64) + sfb] = alphaRe[(g * 64) + sfb];
+                    if ((sfb & 1) == 0)
+                    {
+                        imaginary[(g * 32) + (sfb >> 1)] = alphaIm[(g * 64) + sfb];
+                    }
+                }
+            }
+        }
+
+        if (_store is not null && ics.Slot >= 0)
+        {
+            _store.At(ics.Slot)[BlockRecord.UsacStereo] |= (predictFromSecond ? BlockRecord.UsacFlagPredictionDirection : 0) | (complexCoef ? BlockRecord.UsacFlagComplexCoefficients : 0) | (usePrevious ? BlockRecord.UsacFlagPreviousFrame : 0);
         }
 
         if (c is not null && alphas > 0)
@@ -622,12 +802,14 @@ internal sealed partial class BlockReader
             ics.GlobalGain = (int)bits.Read(8);
             Field(n, "Global Gain", at, at + 8, NodeValue.Integer(ics.GlobalGain), Explain.GlobalGain);
             ics.NoiseLevel = 0;
+            ics.NoiseOffset = 0;
+            ics.IsNoiseFilling = layout.NoiseFilling;
             if (layout.NoiseFilling)
             {
                 at = bits.Original;
                 ics.NoiseLevel = (int)bits.Read(UsacNoiseLevelBits);
                 Field(n, "Noise Level", at, at + UsacNoiseLevelBits, NodeValue.Integer(ics.NoiseLevel), Explain.UsacNoiseLevel, Topics.NoiseFilling);
-                UsacInt(ref bits, n, "Noise Offset", UsacNoiseOffsetBits, Explain.UsacNoiseOffset, Topics.NoiseFilling);
+                ics.NoiseOffset = UsacInt(ref bits, n, "Noise Offset", UsacNoiseOffsetBits, Explain.UsacNoiseOffset, Topics.NoiseFilling);
             }
 
             if (!commonWindow)
@@ -654,9 +836,20 @@ internal sealed partial class BlockReader
             }
             else
             {
+                Span<int> stored = UsacSlot(ics, BlockRecord.ScaleFactors, 512);
+                int factor = ics.GlobalGain;
+                if (!stored.IsEmpty && bands > 0)
+                {
+                    stored[0] = factor;
+                }
+
                 for (int band = 1; band < bands; band++)
                 {
-                    Codebooks.Scalefactor.Decode(ref bits);
+                    factor += Codebooks.Scalefactor.Decode(ref bits) - 60;
+                    if (!stored.IsEmpty)
+                    {
+                        stored[((band / ics.MaxSfb) * 64) + (band % ics.MaxSfb)] = factor;
+                    }
                 }
 
                 int length = bits.Original - scaleStart;
@@ -669,7 +862,7 @@ internal sealed partial class BlockReader
 
             if (tnsPresent == 1)
             {
-                UsacTnsData(ref bits, n, ics.IsShort, ics.SfbPerWindow, ics.Windows);
+                UsacTnsData(ref bits, n, ics.IsShort, ics.SfbPerWindow, ics.Windows, ics, null);
             }
 
             ics.HasTns = tnsPresent != 0;
@@ -690,6 +883,7 @@ internal sealed partial class BlockReader
                 UsacFacData(ref bits, n, ics.IsShort ? usac.CoreFrameLength / 16 : usac.CoreFrameLength / 8, true);
             }
 
+            UsacStoreIcs(ics, indexInElement);
             if (_tally is not null)
             {
                 UsacCountStream(ics, channel);
@@ -726,9 +920,10 @@ internal sealed partial class BlockReader
             int last = 0;
             if (ics.Lines > 0)
             {
+                Span<int> stored = UsacSlot(ics, BlockRecord.Spectrum, 1024);
                 for (int window = 0; window < ics.Windows; window++)
                 {
-                    UsacArithmetic.Result result = UsacArithmetic.Decode(ref bits, state, ics.Lines / 2, presentLength / 2, []);
+                    UsacArithmetic.Result result = UsacArithmetic.Decode(ref bits, state, ics.Lines / 2, presentLength / 2, stored.IsEmpty ? [] : stored.Slice(window * presentLength, presentLength));
                     nonZero += result.NonZero;
                     escapes += result.Escaped;
                     last = Math.Max(last, result.LastLine);
@@ -770,8 +965,10 @@ internal sealed partial class BlockReader
     }
 
     // tns_data of the FD core (ixheaacd_read_tns_u): per window up to n_filt filters, each with its band range, order, direction and coefficients.
-    private void UsacTnsData(ref AacBits bits, Node? parent, bool isShort, int sfbPerWindow, int windows)
+    private void UsacTnsData(ref AacBits bits, Node? parent, bool isShort, int sfbPerWindow, int windows, UsacIcs target, UsacIcs? second)
     {
+        int firstSlot = _store is not null ? target.Slot : -1;
+        int secondSlot = _store is not null && second is not null ? second.Slot : -1;
         int start = bits.Original;
         int filterBits = isShort ? 1 : 2;
         int startBits = isShort ? 4 : 6;
@@ -788,15 +985,60 @@ internal sealed partial class BlockReader
             int resolution = bits.ReadBit() ? 4 : 3;
             for (int f = 0; f < count; f++)
             {
-                bits.Skip(startBits);
+                int length = (int)bits.Read(startBits);
                 int order = (int)bits.Read(orderBits);
                 filters++;
+                int downward = 0;
+                int compress = 0;
+                int coefficientBits = 0;
                 if (order != 0)
                 {
-                    bits.Skip(1);
-                    int compress = bits.ReadBit() ? 1 : 0;
-                    bits.Skip(order * (resolution - compress));
+                    downward = bits.ReadBit() ? 1 : 0;
+                    compress = bits.ReadBit() ? 1 : 0;
+                    coefficientBits = resolution - compress;
                 }
+
+                for (int slotIndex = 0; slotIndex < 2; slotIndex++)
+                {
+                    int slot = slotIndex == 0 ? firstSlot : secondSlot;
+                    if (slot < 0)
+                    {
+                        continue;
+                    }
+
+                    Span<int> record = _store!.At(slot);
+                    int at = BlockRecord.Tns + (record[BlockRecord.TnsFilters] * BlockRecord.TnsFilterInts);
+                    if (record[BlockRecord.TnsFilters] < BlockRecord.TnsMaxFilters)
+                    {
+                        record[at] = window;
+                        record[at + 1] = length;
+                        record[at + 2] = order;
+                        record[at + 3] = downward;
+                        record[at + 4] = resolution;
+                        record[at + 5] = compress;
+                    }
+
+                    record[BlockRecord.TnsFilters]++;
+                }
+
+                for (int i = 0; i < order; i++)
+                {
+                    int value = (int)bits.Read(coefficientBits);
+                    for (int slotIndex = 0; slotIndex < 2; slotIndex++)
+                    {
+                        int slot = slotIndex == 0 ? firstSlot : secondSlot;
+                        if (slot >= 0 && i < BlockRecord.TnsMaxCoefficients)
+                        {
+                            Span<int> record = _store!.At(slot);
+                            int index = record[BlockRecord.TnsFilters] - 1;
+                            if (index < BlockRecord.TnsMaxFilters)
+                            {
+                                record[BlockRecord.Tns + (index * BlockRecord.TnsFilterInts) + 6 + i] = value;
+                            }
+                        }
+                    }
+                }
+
             }
         }
 

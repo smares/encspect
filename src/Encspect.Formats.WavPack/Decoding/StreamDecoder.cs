@@ -43,6 +43,7 @@ internal sealed class StreamDecoder : IFrameDecoder, ICorrectionDecoder
     // What the stream says about itself, settled by the first blocks as libwavpack settles it when it opens a file.
     private bool _hasAudio;
     private bool _isDsd;
+    private int _dsdShift;
     private bool _isFloat;
     private int _bytesPerSample;
     private int _sampleRate;
@@ -191,6 +192,11 @@ internal sealed class StreamDecoder : IFrameDecoder, ICorrectionDecoder
             _isDsd = header.IsDsd;
             _isFloat = header.IsFloat;
             _bytesPerSample = _isDsd ? 1 : header.BytesPerSample;
+            if (_isDsd && _contents.Dsd.Length >= 1)
+            {
+                _dsdShift = Math.Min((int)data[_contents.Dsd.Start], 31);
+            }
+
             if (_sampleRate == 0)
             {
                 _sampleRate = header.SampleRate != 0 ? header.SampleRate : 44100;
@@ -459,20 +465,21 @@ internal sealed class StreamDecoder : IFrameDecoder, ICorrectionDecoder
             _context.WithholdFromMeasurements(_setPosition, samples);
         }
 
-        if (!_isDsd)
+        if (_sink is null)
         {
-            if (_sink is null)
+            // DSD: the unit is the byte of eight samples of one channel, so the rate is the bit rate over 8 (the stream's rate times its rate step).
+            int rate = _isDsd ? (int)Math.Min(int.MaxValue, (long)_sampleRate << _dsdShift) : _sampleRate;
+            _sink = _context.DeclareOutput(new PcmFormat(rate, _channels, _isDsd ? 8 : _isFloat ? 32 : _bytesPerSample * 8, _isDsd ? SampleFormat.Dsd : _isFloat ? SampleFormat.Float32 : SampleFormat.Integer)
             {
-                _sink = _context.DeclareOutput(new PcmFormat(_sampleRate, _channels, _isFloat ? 32 : _bytesPerSample * 8, _isFloat ? SampleFormat.Float32 : SampleFormat.Integer)
-                {
-                    ChannelLayout = ChannelLayouts.FromWaveMask(_channelInfo?.Mask ?? (uint)(0x5 - Math.Min(_channels, 2)), _channels),
-                });
-            }
+                ChannelLayout = ChannelLayouts.FromWaveMask(_channelInfo?.Mask ?? (uint)(0x5 - Math.Min(_channels, 2)), _channels),
+            });
+        }
 
-            _sink.Write(_isFloat
+        _sink.Write(_isDsd
+            ? PcmBlock.FromDsd(_setPosition, samples, _channels, samples, planes)
+            : _isFloat
                 ? new PcmBlock(_setPosition, samples, _channels, samples, System.Runtime.InteropServices.MemoryMarshal.Cast<int, float>(planes))
                 : new PcmBlock(_setPosition, samples, _channels, samples, planes));
-        }
 
         // The MD5 sits in the last block, so every set is hashed as it comes; a lossy stream has no MD5 to compare.
         if (!_context.Setup.IsLossy && !_sawHybrid)
