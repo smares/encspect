@@ -8,7 +8,9 @@ FuzzRegressionTests analyzes within 20 s each and crosscheck_vorbis_pcm.py also 
   bounded by the packet's bytes);
 - vorbis-setup-states-millions-of-entries-chained.bin: 64 chained streams whose 218-byte setup headers each state a codebook of 4,194,302 entries (the tables cost 0.37 s each);
 - vorbis-setup-codebooks-past-the-entry-bound.bin: a setup header of 768 KiB whose two codebooks of 6,291,456 entries each (12,582,912 in all) pass the 8 Mi entries the analyzer
-  takes in a setup, though the header is large enough to pay for them by the byte (libvorbis accepts both books, with the stack its table building needs).
+  takes in a setup, though the header is large enough to pay for them by the byte (libvorbis accepts both books, with the stack its table building needs);
+- vorbis-setup-codebooks-at-the-entry-bound.bin and vorbis-setup-codebooks-one-past-the-entry-bound.bin: two books that state 2^23 and 2^23 + 1 entries in all, the first decoded and the
+  second not (the bound counts with ">", as the test holds).
 
     make_vorbis_stress_fixtures.py [--check]
 """
@@ -148,12 +150,36 @@ def past_the_bound():
     return pages(7, packets, [0, 0, 0, 0, 128], cuts + [2])
 
 
+def at_the_bound(extra):
+    """Two ordered books that state 2^23 + extra entries in all: one of 2^20 entries of 20 bits, whose lookup of 1-bit values makes the header (131,072 bytes) pay for the entries at 64 a
+    byte, and a book of 22 and 23 bits for the rest. The analyzer takes 2^23 entries in a setup, so extra 0 is decoded and extra 1 is not."""
+    first = 1 << 20
+    second = (1 << 23) - first + extra
+    short = (1 << 23) - second            # entries of 22 bits; the 23-bit ones fill the rest of the code
+    lengths = [22] * short + [23] * (second - short)
+    rng = random.Random(0x6D6B + extra)
+
+    def books(w):
+        w.put(1, 8)
+        v.codebook(w, 1, [20] * first, ordered=True, lookup=(1, -1.0, 1.0, 1, 0, [rng.getrandbits(1) for _ in range(first)]))
+        v.codebook(w, 1, lengths, ordered=True)
+
+    setup = v.vorbis_setup(1, books=books)
+    packets = [v.vorbis_identification(1, 44100, (8, 11), (0, 0, 0)), v.vorbis_comment_header(b"test", []), setup, bytes([0]), bytes([0])]
+    segments = [len(ogg_model.lacing_of(len(p))) for p in packets]
+    header = segments[1] + segments[2]
+    cuts = [segments[0]] + [255] * (header // 255) + ([header % 255] if header % 255 else [])
+    return pages(7, packets, [0, 0, 0, 0, 128], cuts + [2])
+
+
 FILES = {
     "vorbis-residue-book-without-dimensions.bin": dimensionless,
     "vorbis-two-mappings-different-muxes.bin": muxes,
     "vorbis-partitions-without-books-255-channels.bin": partitions,
     "vorbis-setup-states-millions-of-entries-chained.bin": millions,
     "vorbis-setup-codebooks-past-the-entry-bound.bin": past_the_bound,
+    "vorbis-setup-codebooks-at-the-entry-bound.bin": lambda: at_the_bound(0),
+    "vorbis-setup-codebooks-one-past-the-entry-bound.bin": lambda: at_the_bound(1),
 }
 
 

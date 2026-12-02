@@ -221,6 +221,19 @@ public class VorbisDecoderTests
         Assert.DoesNotContain(refused.Streams, s => s.Verification is not null);
     }
 
+    // The bound counts with "more than 2^23": two books that state exactly 2^23 entries are decoded, and 2^23 + 1 are not, though the header pays for both by the byte.
+    [Fact]
+    public void The_entry_bound_of_a_setup_is_2_to_the_23()
+    {
+        Report at = Analyzer.CreateDefault().Analyze("at.ogg", new MemoryStream(File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "fuzz", "vorbis-setup-codebooks-at-the-entry-bound.bin"))));
+        Report past = Analyzer.CreateDefault().Analyze("past.ogg", new MemoryStream(File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "fuzz", "vorbis-setup-codebooks-one-past-the-entry-bound.bin"))));
+
+        Assert.DoesNotContain(at.Findings, f => f.Code is "vorbis.setup-too-large" or "decode.failed" or "parse.failed");
+        Assert.NotNull(Assert.Single(at.Streams).Verification);
+        Assert.Single(past.Findings, f => f.Code == "vorbis.setup-too-large");
+        Assert.DoesNotContain(past.Streams, s => s.Verification is not null);
+    }
+
     // The tables of a book of 6,291,456 entries are built in place (review of the 8 Mi bound): the analysis of the fixture, which reads the book, builds its tables and decodes with them,
     // allocates 21 bytes for each entry (the lengths, the codewords, the sorted codes, entries and lengths, the multiplicands and the vectors), and the test allows 32; its peak working set was
     // measured at 18 bytes an entry above the runtime's (docs/formats/vorbis.md).
