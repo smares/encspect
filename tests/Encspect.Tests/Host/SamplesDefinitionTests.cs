@@ -298,11 +298,13 @@ public class SamplesDefinitionTests
         ["wavpack/built-dsd-md5-changed.decode.json"] = Reasons.wavpackdsd,
         ["wavpack/built-dsd-rate-overflow.decode.json"] = Reasons.wavpackdsd,
         ["wavpack/built-dsd-stored-mode.decode.json"] = Reasons.wavpackdsd,
+        ["wavpack/external-dsd-128-modulator-2s.decode.json"] = Reasons.wavpackdsd,
         ["wavpack/external-dsd-128.decode.json"] = Reasons.wavpackdsd,
         ["wavpack/external-dsd-64-high-md5.decode.json"] = Reasons.wavpackdsd,
         ["wavpack/external-dsd-64-high.decode.json"] = Reasons.wavpackdsd,
         ["wavpack/external-dsd-64-md5.decode.json"] = Reasons.wavpackdsd,
         ["wavpack/external-dsd-64-mono-md5.decode.json"] = Reasons.wavpackdsd,
+        ["wavpack/external-dsd-64-modulator-2s.decode.json"] = Reasons.wavpackdsd,
         ["wavpack/external-dsd-64-mono.decode.json"] = Reasons.wavpackdsd,
         ["wavpack/external-dsd-64.decode.json"] = Reasons.wavpackdsd,
         #endregion

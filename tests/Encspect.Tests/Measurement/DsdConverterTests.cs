@@ -497,8 +497,8 @@ public class DsdConverterTests
         Assert.All(expected.Values, v => Assert.True(Math.Abs(v) < (1L << 29)));
     }
 
-    [Fact]
-    public void TheRawOutputOfTheConverterIsPinned()
+    // The hash of the outputs (as float bits) of two channels of linear congruential noise at DSD64 and DSD512, which MeasurementDeterminismTests pins.
+    internal static string RawOutputHash()
     {
         // The hash of the outputs (as integers at 2^26) of two channels of linear congruential noise at DSD64 and DSD512; the same on every platform and in the NativeAOT build.
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
@@ -518,6 +518,6 @@ public class DsdConverterTests
             }
         }
 
-        Assert.Equal("776c98de98e5c428bcbf64713634a90c784db1a7c24b6670cf6b58931e2a6dcc", Convert.ToHexStringLower(hash.GetHashAndReset()));
+        return Convert.ToHexStringLower(hash.GetHashAndReset());
     }
 }
