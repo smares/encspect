@@ -4,13 +4,13 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. A new fix
 
 Inputs the fuzzer (`tests/Encspect.Fuzz`) once failed on, kept as regression inputs of `FuzzRegressionTests`; the name starts with the format. Covers several formats and has no manifests.
 
-- Fixtures: 88.
+- Fixtures: 93.
 - With a manifest: 0, of which without a description: 0.
-- Without a manifest: 88.
+- Without a manifest: 93.
 
 Back to the [index of the folders](../README.md).
 
-## Files without a manifest (88)
+## Files without a manifest (93)
 
 - [`aac-eld-sbr-border-beyond-slots.bin`](aac-eld-sbr-border-beyond-slots.bin): Raw bytes; no manifest.
 - [`aac-ps-border-past-the-last-slot.bin`](aac-ps-border-past-the-last-slot.bin): Raw bytes; no manifest.
@@ -89,6 +89,11 @@ Back to the [index of the folders](../README.md).
 - [`usac-preroll-position-node.bin`](usac-preroll-position-node.bin): Raw bytes; no manifest.
 - [`vorbis-partitions-without-books-255-channels.bin`](vorbis-partitions-without-books-255-channels.bin): Raw bytes; no manifest.
 - [`vorbis-residue-book-without-dimensions.bin`](vorbis-residue-book-without-dimensions.bin): Raw bytes; no manifest.
+- [`vorbis-setup-codebooks-at-the-entry-bound.bin`](vorbis-setup-codebooks-at-the-entry-bound.bin): Raw bytes; no manifest.
+- [`vorbis-setup-codebooks-one-past-the-entry-bound.bin`](vorbis-setup-codebooks-one-past-the-entry-bound.bin): Raw bytes; no manifest.
+- [`vorbis-setup-codebooks-past-the-entry-bound.bin`](vorbis-setup-codebooks-past-the-entry-bound.bin): Raw bytes; no manifest.
+- [`vorbis-setup-lookup-values-at-the-bound.bin`](vorbis-setup-lookup-values-at-the-bound.bin): Raw bytes; no manifest.
+- [`vorbis-setup-lookup-values-one-past-the-bound.bin`](vorbis-setup-lookup-values-one-past-the-bound.bin): Raw bytes; no manifest.
 - [`vorbis-setup-states-millions-of-entries-chained.bin`](vorbis-setup-states-millions-of-entries-chained.bin): Raw bytes; no manifest.
 - [`vorbis-two-mappings-different-muxes.bin`](vorbis-two-mappings-different-muxes.bin): Raw bytes; no manifest.
 - [`wavpack-id3v2-seek-tag-between-blocks.bin`](wavpack-id3v2-seek-tag-between-blocks.bin): Raw bytes; no manifest.

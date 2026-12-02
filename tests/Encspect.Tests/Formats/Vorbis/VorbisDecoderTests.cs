@@ -207,6 +207,62 @@ public class VorbisDecoderTests
         Assert.DoesNotContain(large.Streams, s => s.Verification is not null);
     }
 
+    // A codebook of 6,291,456 entries (more than the 4 Mi the analyzer once took, fewer than the 2^23 - 1 libvorbis takes in a book of one dimension) in a header that pays for it by the byte is walked
+    // and decoded; two such books pass the 8 Mi the analyzer takes in a setup and are reported as the setup that states too many.
+    [Fact]
+    public void A_codebook_past_4_Mi_entries_is_decoded_and_two_of_them_past_8_Mi_are_not()
+    {
+        Report accepted = Analyzer.CreateDefault().Analyze("books.ogg", new MemoryStream(File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "ogg", "vorbis-codebook-millions.ogg"))));
+        Report refused = Analyzer.CreateDefault().Analyze("books.ogg", new MemoryStream(File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "fuzz", "vorbis-setup-codebooks-past-the-entry-bound.bin"))));
+
+        Assert.DoesNotContain(accepted.Findings, f => f.Code is "vorbis.setup-too-large" or "decode.failed" or "parse.failed");
+        Assert.NotNull(Assert.Single(accepted.Streams).Verification);
+        Assert.Single(refused.Findings, f => f.Code == "vorbis.setup-too-large");
+        Assert.DoesNotContain(refused.Streams, s => s.Verification is not null);
+    }
+
+    // The bound counts with "more than 2^23": two books that state exactly 2^23 entries are decoded, and 2^23 + 1 are not, though the header pays for both by the byte.
+    [Fact]
+    public void The_entry_bound_of_a_setup_is_2_to_the_23()
+    {
+        Report at = Analyzer.CreateDefault().Analyze("at.ogg", new MemoryStream(File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "fuzz", "vorbis-setup-codebooks-at-the-entry-bound.bin"))));
+        Report past = Analyzer.CreateDefault().Analyze("past.ogg", new MemoryStream(File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "fuzz", "vorbis-setup-codebooks-one-past-the-entry-bound.bin"))));
+
+        Assert.DoesNotContain(at.Findings, f => f.Code is "vorbis.setup-too-large" or "decode.failed" or "parse.failed");
+        Assert.NotNull(Assert.Single(at.Streams).Verification);
+        Assert.Single(past.Findings, f => f.Code == "vorbis.setup-too-large");
+        Assert.DoesNotContain(past.Streams, s => s.Verification is not null);
+    }
+
+    // The lookup values of a setup's codebooks are held in memory (4 bytes each) and a header pays for each with one bit, so they have a bound of their own: 2^23 in all are decoded,
+    // 2^23 + 1 are refused, though the entries they come with are within what the header's bytes pay for.
+    [Fact]
+    public void The_lookup_values_of_a_setup_are_bound_to_2_to_the_23()
+    {
+        Report at = Analyzer.CreateDefault().Analyze("at.ogg", new MemoryStream(File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "fuzz", "vorbis-setup-lookup-values-at-the-bound.bin"))));
+        Report past = Analyzer.CreateDefault().Analyze("past.ogg", new MemoryStream(File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "fuzz", "vorbis-setup-lookup-values-one-past-the-bound.bin"))));
+
+        Assert.DoesNotContain(at.Findings, f => f.Code is "vorbis.setup-too-large" or "decode.failed" or "parse.failed");
+        Assert.NotNull(Assert.Single(at.Streams).Verification);
+        Assert.Single(past.Findings, f => f.Code == "vorbis.setup-too-large");
+        Assert.DoesNotContain(past.Streams, s => s.Verification is not null);
+    }
+
+    // The tables of a book of 6,291,456 entries are built in place (review of the 8 Mi bound): the analysis of the fixture, which reads the book, builds its tables and decodes with them,
+    // allocates 21 bytes for each entry (the lengths, the codewords, the sorted codes, entries and lengths, the multiplicands and the vectors), and the test allows 24, so that the sort's old arrays (about 34) cannot come back unnoticed; its peak working set was
+    // measured at 18 bytes an entry above the runtime's (docs/formats/vorbis.md).
+    [Fact]
+    public void A_book_of_millions_of_entries_allocates_a_bounded_number_of_bytes_an_entry()
+    {
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "ogg", "vorbis-codebook-millions.ogg"));
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        Report report = Analyzer.CreateDefault().Analyze("books.ogg", new MemoryStream(data), new AnalysisOptions { Decoding = new DecodeOptions { MaxWork = long.MaxValue } });
+        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+        Assert.NotNull(Assert.Single(report.Streams).Verification);
+        Assert.True(allocated < 24L * 6_291_456, $"The analysis allocated {allocated / 6_291_456.0:F1} bytes for each entry of the book.");
+    }
+
     // A packet that names more partitions than its bits can pay for is read as ended where the budget runs out, so its walk costs what its bytes allow.
     [Fact]
     public void A_packet_with_partitions_without_books_is_walked_in_time_bounded_by_its_bytes()
