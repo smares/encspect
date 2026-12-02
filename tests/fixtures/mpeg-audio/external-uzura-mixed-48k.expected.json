@@ -12,7 +12,6 @@
   "channel_mode": "Joint stereo",
   "bitrate": 128,
   "info_frame": false,
-  "guessenc_skips_frames": true,
   "trailing_byte": true,
   "program": "Uzura3 0.4b under Wine: uzura3.exe (SHA-256 e8a58ea11df48f814783ed9f2429e60131766cac869e8b7c004eaf573b79511c) from uzura3.zip of rarewares.org (SHA-256 22b4bf9aa77547d9c0af49a35ea0efb1c2dcd1dabc23c56e8d845dada9e616e3)",
   "signal": "music"
@@ -6923,6 +6922,35 @@
    ]
   }
  ],
+ "mp3guessenc": {
+  "blocks": {
+   "long": 268,
+   "switch": 40,
+   "short": 0,
+   "mixed": 28
+  },
+  "mode_extensions": {
+   "2": 84
+  },
+  "global_gain": {
+   "0": [
+    0,
+    193
+   ],
+   "1": [
+    0,
+    196
+   ]
+  },
+  "ancillary": [
+   8233,
+   1,
+   348
+  ],
+  "max_main_data_begin": 0,
+  "scalefac_scale_used": true,
+  "scfsi_used": false
+ },
  "vbr_header": null,
  "detected_encoder": {
   "name": "Fraunhofer",

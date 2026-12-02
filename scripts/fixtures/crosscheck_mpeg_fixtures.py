@@ -147,7 +147,8 @@ def ffprobe_packets(path):
         text=True,
         check=True,
     )
-    return [(int(p["pos"]), int(p["size"])) for p in json.loads(result.stdout).get("packets", [])]
+    # ffprobe 6.1.1 and 8.0.1 list the one byte Uzura3 ends its files with (0x0a, no frame) as a packet; the manifests hold frames only, and no frame is shorter than its four header bytes.
+    return [(int(p["pos"]), int(p["size"])) for p in json.loads(result.stdout).get("packets", []) if int(p["size"]) >= 4]
 
 
 def ffprobe_stream(path):

@@ -697,14 +697,14 @@ FIXTURES = [
      dict(version="2.5", layer=3, sample_rate=8000, channel_mode="Joint stereo", bitrate=64, info_frame=True, program=OXIDEAV_PROGRAM, signal="music")),
     ("external-oxideav-mixed-22k", ".mp3", 22050, 2, ["oxideav-mp3", "64", "mixed"],
      dict(version="2", layer=3, sample_rate=22050, channel_mode="Joint stereo", bitrate=64, info_frame=True, program=OXIDEAV_PROGRAM, signal="music")),
-    # Uzura3 0.4b (2002), a Fortran encoder under Wine, MPEG-1 only (mp3guessenc leaves the last frame out of its statistics, 4 granules, so they are not compared): the first test files of an encoder that writes mixed blocks (-m: every granule of short type is mixed; -sm, the default:
+    # Uzura3 0.4b (2002), a Fortran encoder under Wine, MPEG-1 only (mp3guessenc leaves the last frame out of its statistics in the two clicks files, so these are not compared): the first test files of an encoder that writes mixed blocks (-m: every granule of short type is mixed; -sm, the default:
     # both). The "clicks" signal gives it short blocks at 44.1 kHz; the "music" file at 48 kHz carries 28 granules of mixed blocks among 336.
     ("external-uzura-mixed-clicks", ".mp3", 44100, 2, ["uzura3", "-m"],
      dict(version="1", layer=3, sample_rate=44100, channel_mode="Joint stereo", bitrate=128, info_frame=False, channel_mode_changes=True, guessenc_skips_frames=True, trailing_byte=True, program=UZURA_PROGRAM, signal="clicks")),
     ("external-uzura-short-and-mixed-clicks", ".mp3", 44100, 2, ["uzura3", "-sm"],
      dict(version="1", layer=3, sample_rate=44100, channel_mode="Joint stereo", bitrate=128, info_frame=False, channel_mode_changes=True, guessenc_skips_frames=True, trailing_byte=True, program=UZURA_PROGRAM, signal="clicks")),
     ("external-uzura-mixed-48k", ".mp3", 48000, 2, ["uzura3", "-m"],
-     dict(version="1", layer=3, sample_rate=48000, channel_mode="Joint stereo", bitrate=128, info_frame=False, guessenc_skips_frames=True, trailing_byte=True, program=UZURA_PROGRAM, signal="music")),
+     dict(version="1", layer=3, sample_rate=48000, channel_mode="Joint stereo", bitrate=128, info_frame=False, trailing_byte=True, program=UZURA_PROGRAM, signal="music")),
     ("external-m3e-cbr", ".mp3", 44100, 2, ["m3ec", "-b", "128"],
      dict(version="1", layer=3, sample_rate=44100, channel_mode="Joint stereo", bitrate=128, info_frame=False, signal="clicks")),
     ("external-m3e-vbr", ".mp3", 44100, 2, ["m3ec", "-v", "1"],
