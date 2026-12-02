@@ -356,6 +356,7 @@ internal sealed class WmaPacketReader
             if (_isLossless)
             {
                 FlushRunAtLoss();
+                _isWaitingForSeekable = true;
             }
 
             if (packet.IsCut && record.HasHeader)
@@ -455,6 +456,12 @@ internal sealed class WmaPacketReader
         _hasSequence = true;
         bool isDropped = _isLoss || isGap;
         _isLoss = false;
+        if (isGap && _isLossless)
+        {
+            // After a gap Microsoft's decoder waits for the next packet whose seekable bit is set, this one included.
+            _isWaitingForSeekable = true;
+        }
+
         if (_isWaitingForSeekable && _isLossless)
         {
             isDropped = true;

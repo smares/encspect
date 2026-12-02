@@ -6,8 +6,8 @@ ASF and WMA.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_asf_fixtures.py`, `make_voice_fixtures.py`, `make_external_asf_fixtures.py`, `import_windows_wma_fixtures.py`.
 
-- Fixtures: 217.
-- With a manifest: 217, of which without a description: 0.
+- Fixtures: 218.
+- With a manifest: 218, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`sample-kit`](sample-kit/README.md).
@@ -197,7 +197,7 @@ Back to the [index of the folders](../README.md).
   - Encoded by the Windows Media Format SDK writer (wmvcore.dll) as Windows Media Audio Voice 9, CBR, "8 kbps, 8 kHz, mono".
   - Alongside: [manifest](external-windows-wmavoice-cbr-mono-8k-8-speech.expected.json), [report](external-windows-wmavoice-cbr-mono-8k-8-speech.report.json), [decode golden](external-windows-wmavoice-cbr-mono-8k-8-speech.decode.json), [provenance](external-windows-wmavoice-cbr-mono-8k-8-speech.provenance.json).
 
-## Derived from other files (29)
+## Derived from other files (30)
 
 - [`derived-ffmpeg-wmav2-noise-control.asf`](derived-ffmpeg-wmav2-noise-control.asf): ASF; derived from `external-ffmpeg-wmav2-stereo-44k-32k.wma` by `scripts/fixtures/make_wma_noise_fixtures.py`. Not an encoder's output: the source file with superframes 12 to 31 replaced by hand-built frames.
   - The same file with the same frames and no band flagged: the coefficient's line is 829. Not an encoder's output.
@@ -259,9 +259,12 @@ Back to the [index of the folders](../README.md).
 - [`derived-windows-wma92lossless-stereo-44k-16-object-short.asf`](derived-windows-wma92lossless-stereo-44k-16-object-short.asf): ASF; derived from `external-windows-wma92lossless-stereo-44k-16.wma` by `scripts/fixtures/windows/make_wma_damaged_variants.py`. Not an encoder's output: the source's bytes with a cut or damage added.
   - external-windows-wma92lossless-stereo-44k-16.wma with the last 1,000 bytes of its thirteenth media object made padding: the next object cuts it off.
   - Alongside: [manifest](derived-windows-wma92lossless-stereo-44k-16-object-short.expected.json), [report](derived-windows-wma92lossless-stereo-44k-16-object-short.report.json), [decode golden](derived-windows-wma92lossless-stereo-44k-16-object-short.decode.json), [provenance](derived-windows-wma92lossless-stereo-44k-16-object-short.provenance.json).
+- [`derived-windows-wma92lossless-stereo-44k-16-sequence-late.asf`](derived-windows-wma92lossless-stereo-44k-16-sequence-late.asf): ASF; derived from `external-windows-wma92lossless-stereo-44k-16.wma` by `scripts/fixtures/windows/make_wma_damaged_variants.py`. Not an encoder's output: the source's bytes with a cut or damage added.
+  - external-windows-wma92lossless-stereo-44k-16.wma with the sequence number of its ninth media object changed, a packet that holds no seekable frame: the decoder waits for the next packet that does.
+  - Alongside: [manifest](derived-windows-wma92lossless-stereo-44k-16-sequence-late.expected.json), [provenance](derived-windows-wma92lossless-stereo-44k-16-sequence-late.provenance.json).
 - [`derived-windows-wma92lossless-stereo-44k-16-two-damages.asf`](derived-windows-wma92lossless-stereo-44k-16-two-damages.asf): ASF; derived from `external-windows-wma92lossless-stereo-44k-16.wma` by `scripts/fixtures/windows/make_wma_damaged_variants.py`. Not an encoder's output: the source's bytes with a cut or damage added.
   - external-windows-wma92lossless-stereo-44k-16.wma with the sequence number of its fourth media object changed and 4 bytes of its thirteenth overwritten with 0xFF from byte 20 on: two losses in one file.
-  - Alongside: [manifest](derived-windows-wma92lossless-stereo-44k-16-two-damages.expected.json), [report](derived-windows-wma92lossless-stereo-44k-16-two-damages.report.json), [provenance](derived-windows-wma92lossless-stereo-44k-16-two-damages.provenance.json).
+  - Alongside: [manifest](derived-windows-wma92lossless-stereo-44k-16-two-damages.expected.json), [report](derived-windows-wma92lossless-stereo-44k-16-two-damages.report.json), [decode golden](derived-windows-wma92lossless-stereo-44k-16-two-damages.decode.json), [provenance](derived-windows-wma92lossless-stereo-44k-16-two-damages.provenance.json).
 - [`derived-windows-wmavoice-mono-16k-16-speech-damaged.asf`](derived-windows-wmavoice-mono-16k-16-speech-damaged.asf): ASF; derived from `external-windows-wmavoice-cbr-mono-16k-16-speech.wma` by `scripts/fixtures/windows/make_wma_damaged_variants.py`. Not an encoder's output: the source's bytes with a cut or damage added.
   - external-windows-wmavoice-cbr-mono-16k-16-speech.wma with 80 bytes of its seventh media object overwritten with 0xFF from byte 100 on.
   - Alongside: [manifest](derived-windows-wmavoice-mono-16k-16-speech-damaged.expected.json), [report](derived-windows-wmavoice-mono-16k-16-speech-damaged.report.json), [decode golden](derived-windows-wmavoice-mono-16k-16-speech-damaged.decode.json), [provenance](derived-windows-wmavoice-mono-16k-16-speech-damaged.provenance.json).

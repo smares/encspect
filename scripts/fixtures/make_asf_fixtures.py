@@ -641,6 +641,9 @@ voice_damaged(_V16 + "-damaged", [finding("wma.voice-spillover-orphan", "spillov
 damaged_fixture("derived-windows-wma92lossless-stereo-44k-16-two-damages",
                 [finding("wma.packet-sequence", "do not follow the packet before"), finding("wma.frame-invalid", "needs more bits than it has")],
                 "a sequence number is changed and bytes are overwritten on purpose.")
+damaged_fixture("derived-windows-wma92lossless-stereo-44k-16-sequence-late",
+                [finding("wma.packet-sequence", "do not follow the packet before"), finding("wma.frame-invalid", "needs more bits than it has")],
+                "a sequence number is changed on purpose.")
 damaged_fixture("derived-windows-wma92lossless-stereo-44k-16-frame-damaged",
                 [finding("wma.frame-invalid", "tile header lays out subframes")],
                 "bytes of a media object are overwritten on purpose.")

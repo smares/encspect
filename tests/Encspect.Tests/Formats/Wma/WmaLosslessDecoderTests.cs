@@ -139,6 +139,20 @@ public class WmaLosslessDecoderTests
         Assert.Equal(undamaged.Take(3 * 2048), stretches[0].Samples.Take(3 * 2048));
     }
 
+    // A changed sequence number in a packet with no seekable frame (the ninth): the decoder waits for the next packet that has one, which is the one after the next (frame 30), where
+    // the output equals the undamaged file's (Microsoft's decoder resumes there too, the Windows run of the committed file).
+    [Fact]
+    public void AfterAGapInAPacketWithoutASeekableFrameTheNextSeekablePacketIsUsed()
+    {
+        (_, Collect sink) = Decode(Read("asf/derived-windows-wma92lossless-stereo-44k-16-sequence-late.asf"));
+        (_, Collect whole) = Decode(Read("asf/external-windows-wma92lossless-stereo-44k-16.wma"));
+        List<(long First, int[] Samples)> stretches = sink.Stretches();
+        int[] undamaged = whole.Stretches()[0].Samples;
+        Assert.Equal(2, stretches.Count);
+        Assert.Equal(undamaged.Take(23 * 2048), stretches[0].Samples);
+        Assert.Equal(undamaged.Skip(30 * 2048), stretches[1].Samples);
+    }
+
     // Damage anywhere never throws, and what is written is a whole number of frames' samples at frame positions.
     [Theory]
     [InlineData(3_000)]

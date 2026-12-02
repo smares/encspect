@@ -171,6 +171,8 @@ VARIANTS = [
      "external-windows-wmavoice-cbr-mono-16k-16-speech.wma with 80 bytes of its seventh media object overwritten with 0xFF from byte 100 on."),
     ("derived-windows-wma92lossless-stereo-44k-16-two-damages", LOSSLESS, lambda raw: overwrite(set_sequence(raw, 3, 5), 12, 20, 4),
      "external-windows-wma92lossless-stereo-44k-16.wma with the sequence number of its fourth media object changed and 4 bytes of its thirteenth overwritten with 0xFF from byte 20 on: two losses in one file."),
+    ("derived-windows-wma92lossless-stereo-44k-16-sequence-late", LOSSLESS, lambda raw: set_sequence(raw, 8, 5),
+     "external-windows-wma92lossless-stereo-44k-16.wma with the sequence number of its ninth media object changed, a packet that holds no seekable frame: the decoder waits for the next packet that does."),
     ("derived-windows-wma92lossless-stereo-44k-16-frame-damaged", LOSSLESS, lambda raw: overwrite(raw, 2, 1000, 300),
      "external-windows-wma92lossless-stereo-44k-16.wma with 300 bytes of its third media object overwritten with 0xFF from byte 1,000 on: a frame that decodes to values past the sample size."),
 ]
