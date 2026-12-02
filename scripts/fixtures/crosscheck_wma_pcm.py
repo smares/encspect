@@ -437,13 +437,13 @@ def check_voice(path, args, work):
 # them and its totals change between Windows builds). Where the counts are equal the analyzer's samples must be within VOICE_MICROSOFT_DB of the decoder's at 16 bits before the
 # first gap; where they differ the file has an entry here, (Microsoft's count, the analyzer's count, reason), and the run fails if the counts are no longer those (the stale-entry rule).
 VOICE_DAMAGED = re.compile(r"^(derived-windows-wmavoice-.*-(object-lost|object-short|object-cut|damaged)|voice-(object-.*|invalid-superframes|truncated))\.asf$")
-VOICE_DAMAGED_WITHHELD = "the analyzer withholds the superframes after a gap (ceil(0.65 R / 480) of them) where Microsoft's decoder writes its own recovery, which equals its undamaged output after 5 superframes at 8 kHz and 8 at 16 kHz; and the object it fails is not the one FFmpeg's rules drop"
+VOICE_DAMAGED_WITHHELD = "the analyzer withholds the superframes after a gap (ceil(0.65 R / 480) of them) where Microsoft's decoder writes its own recovery, which equals its undamaged output after 5.3 superframes at 8 kHz and 8.5 at 16 kHz (it ends in the sixth and the ninth); and the object it fails is not the one FFmpeg's rules drop"
 VOICE_DAMAGED_HANDBUILT = "a hand-built file of random fields: Microsoft's decoder fails and skips other objects than FFmpeg's rules do (the analyzer follows FFmpeg's), and the values are not compared"
-VOICE_DAMAGED_SHORT = "Microsoft's decoder stops writing after an object that is short (the Source Reader reads on), which the analyzer does not follow"
+VOICE_DAMAGED_SHORT = "the decoder DMO answers 0x80040204 (not accepting) to every input after a short object, which is a state of the probe's feeding (its output was not drained or no discontinuity was sent), not evidence of a Microsoft rule; the Source Reader reads on, and the analyzer keeps FFmpeg's rules"
 VOICE_DAMAGED_EXPLAINED = {
     "derived-windows-wmavoice-mono-16k-16-speech-damaged.asf": (90720, 81120, VOICE_DAMAGED_WITHHELD),
     "derived-windows-wmavoice-mono-16k-16-speech-object-cut.asf": (91200, 90720, VOICE_DAMAGED_WITHHELD),
-    "derived-windows-wmavoice-mono-16k-16-speech-object-lost.asf": (90720, 91200, VOICE_DAMAGED_WITHHELD),
+    "derived-windows-wmavoice-mono-16k-16-speech-object-lost.asf": (90720, 80640, VOICE_DAMAGED_WITHHELD),
     "derived-windows-wmavoice-mono-16k-16-speech-object-short.asf": (27840, 80640, VOICE_DAMAGED_SHORT),
     "derived-windows-wmavoice-mono-8k-5-speech-damaged.asf": (46080, 41280, VOICE_DAMAGED_WITHHELD),
     "derived-windows-wmavoice-mono-8k-5-speech-object-lost.asf": (46080, 38880, VOICE_DAMAGED_WITHHELD),
