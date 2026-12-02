@@ -26,6 +26,8 @@ import subprocess
 import sys
 import tempfile
 
+import vorbis_tool
+
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 FIXTURES = ROOT / "tests" / "fixtures"
@@ -77,7 +79,9 @@ def ffmpeg_samples(ffmpeg, path, channels):
 def oggdec_samples(path, channels):
     with tempfile.TemporaryDirectory() as temp:
         target = pathlib.Path(temp) / "out.raw"
-        result = subprocess.run(["oggdec", "--raw", "-o", str(target), str(path)], capture_output=True)
+        result = subprocess.run(["oggdec", "--raw", "-o", str(target), str(path)], capture_output=True, preexec_fn=vorbis_tool.raise_stack)
+        if result.returncode < 0:
+            raise SystemExit(f"oggdec was ended by signal {-result.returncode} on {path}")
         if result.returncode != 0 or not target.exists():
             return None
         return target.stat().st_size // (2 * channels)
