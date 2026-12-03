@@ -1,5 +1,5 @@
 {
- "description": "A LAME tag whose CRC field is 0, as a writer leaves it that computes none: the report says the tag states no CRC, where a CRC that fails is a warning, and the tag still names its encoder with the confidence a valid CRC gives.",
+ "description": "A LAME tag whose CRC field stores 0, where the bytes before it give another value: a CRC that fails like any other, so the report warns that the tag's fields may be damaged and says the stored value is 0.",
  "length": 2496,
  "crosscheck": true,
  "regions": [
@@ -210,17 +210,13 @@
  ],
  "findings": [
   {
-   "code": "mpeg-audio.lame-tag-crc-not-set",
+   "code": "mpeg-audio.lame-tag-crc-mismatch",
    "contains": "0x0"
-  },
-  {
-   "code": "mpeg-audio.lame-settings-differ",
-   "contains": "a source sample rate of 44.1 kHz, where the stream's sample rate is 48 kHz"
   }
  ],
  "detected_encoder": {
   "name": "LAME 3.100",
-  "confidence": "High"
+  "confidence": "Medium"
  },
  "silent": true,
  "vbr_header": {

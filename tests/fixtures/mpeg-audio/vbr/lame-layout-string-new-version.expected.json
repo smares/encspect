@@ -180,7 +180,7 @@
  "findings": [
   {
    "code": "mpeg-audio.lame-layout-differs",
-   "contains": "names LAME3.99r repacked, but its bytes hold only a version string, the layout of LAME before 3.90"
+   "contains": "names \"LAME3.99r repacked\", but its bytes hold only a version string, the layout of LAME before 3.90"
   }
  ],
  "detected_encoder": {

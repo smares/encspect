@@ -10434,18 +10434,6 @@
           3
         ],
         "count": 1
-      },
-      {
-        "severity": "Info",
-        "code": "mpeg-audio.lame-settings-differ",
-        "message": "The LAME tag of 1 frame states a source sample rate of 32 kHz or lower, where the stream's sample rate is 44.1 kHz; the first at 0x14. The tag records the encoder's settings and its input, which the frames do not always show.",
-        "offset": 20,
-        "length": 208,
-        "path": [
-          1,
-          3
-        ],
-        "count": 1
       }
     ]
   }

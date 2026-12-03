@@ -5,7 +5,7 @@
       "name": "encspect",
       "version": "(build)"
     },
-    "source": "lame-settings-differ.mp3",
+    "source": "lame-stereo-mode-differs.mp3",
     "root": {
       "name": "File",
       "value": "MPEG Audio",
@@ -1333,7 +1333,7 @@
                     },
                     {
                       "name": "Source Sample Rate",
-                      "value": 48,
+                      "value": 44.1,
                       "unit": "kHz",
                       "offset": 180,
                       "length": 1
@@ -1381,13 +1381,13 @@
                     },
                     {
                       "name": "Tag CRC",
-                      "value": 28295,
+                      "value": 21122,
                       "offset": 190,
                       "length": 2,
                       "children": [
                         {
                           "name": "Computed",
-                          "value": 28295,
+                          "value": 21122,
                           "offset": 190,
                           "length": 2
                         }
@@ -5433,8 +5433,8 @@
     "findings": [
       {
         "severity": "Info",
-        "code": "mpeg-audio.lame-settings-differ",
-        "message": "The LAME tag of 1 frame states the stereo mode mono, where the frames use joint stereo and a source sample rate of 48 kHz, where the stream's sample rate is 44.1 kHz; the first at 0x0. The tag records the encoder's settings and its input, which the frames do not always show.",
+        "code": "mpeg-audio.lame-stereo-mode-differs",
+        "message": "The LAME tag of 1 frame states the stereo mode mono, where the frames use joint stereo; the first at 0x0.",
         "offset": 0,
         "length": 417,
         "path": [

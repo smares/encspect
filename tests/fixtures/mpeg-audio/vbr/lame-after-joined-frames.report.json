@@ -4931,7 +4931,7 @@
                     },
                     {
                       "name": "Stereo Mode",
-                      "value": "Stereo",
+                      "value": "Joint stereo",
                       "offset": 2196,
                       "length": 1
                     },
@@ -4991,13 +4991,13 @@
                     },
                     {
                       "name": "Tag CRC",
-                      "value": 42685,
+                      "value": 19516,
                       "offset": 2206,
                       "length": 2,
                       "children": [
                         {
                           "name": "Computed",
-                          "value": 42685,
+                          "value": 19516,
                           "offset": 2206,
                           "length": 2
                         }
@@ -8856,18 +8856,6 @@
         "severity": "Info",
         "code": "mpeg-audio.stream-changed",
         "message": "The stream changes from MPEG-1 Layer III, 48000 Hz to MPEG-1 Layer III, 44100 Hz at 0x7E0.",
-        "offset": 2016,
-        "length": 417,
-        "path": [
-          0,
-          8
-        ],
-        "count": 1
-      },
-      {
-        "severity": "Info",
-        "code": "mpeg-audio.lame-settings-differ",
-        "message": "The LAME tag of 1 frame states the stereo mode stereo, where the frames use joint stereo; the first at 0x7E0. The tag records the encoder's settings and its input, which the frames do not always show.",
         "offset": 2016,
         "length": 417,
         "path": [

@@ -1402,7 +1402,7 @@
                     },
                     {
                       "name": "Stereo Mode",
-                      "value": "Stereo",
+                      "value": "Joint stereo",
                       "offset": 180,
                       "length": 1
                     },
@@ -1462,13 +1462,13 @@
                     },
                     {
                       "name": "Tag CRC",
-                      "value": 42685,
+                      "value": 19516,
                       "offset": 190,
                       "length": 2,
                       "children": [
                         {
                           "name": "Computed",
-                          "value": 42685,
+                          "value": 19516,
                           "offset": 190,
                           "length": 2
                         }
@@ -5377,7 +5377,7 @@
                     },
                     {
                       "name": "Stereo Mode",
-                      "value": "Stereo",
+                      "value": "Joint stereo",
                       "offset": 2986,
                       "length": 1
                     },
@@ -5437,13 +5437,13 @@
                     },
                     {
                       "name": "Tag CRC",
-                      "value": 42685,
+                      "value": 19516,
                       "offset": 2996,
                       "length": 2,
                       "children": [
                         {
                           "name": "Computed",
-                          "value": 42685,
+                          "value": 19516,
                           "offset": 2996,
                           "length": 2
                         }
@@ -8922,18 +8922,6 @@
       }
     ],
     "findings": [
-      {
-        "severity": "Info",
-        "code": "mpeg-audio.lame-settings-differ",
-        "message": "The LAME tag of 2 frames states the stereo mode stereo, where the frames use joint stereo; the first at 0x0. The tag records the encoder's settings and its input, which the frames do not always show.",
-        "offset": 0,
-        "length": 417,
-        "path": [
-          0,
-          2
-        ],
-        "count": 2
-      },
       {
         "severity": "Warning",
         "code": "mpeg-audio.sync-lost",

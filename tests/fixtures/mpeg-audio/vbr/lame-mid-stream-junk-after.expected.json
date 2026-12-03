@@ -174,7 +174,7 @@
     "LAME Tag/Encoder Delay": "576 samples",
     "LAME Tag/Encoder Padding": "1566 samples",
     "LAME Tag/Noise Shaping": "0",
-    "LAME Tag/Stereo Mode": "Stereo",
+    "LAME Tag/Stereo Mode": "Joint stereo",
     "LAME Tag/HasUnwiseSettings": "false",
     "LAME Tag/Source Sample Rate": "44.1 kHz",
     "LAME Tag/MP3 Gain": "+0.0 dB",
@@ -182,8 +182,8 @@
     "LAME Tag/Preset": "128 kbps",
     "LAME Tag/Music Length": "2506 bytes",
     "LAME Tag/Music CRC": "0xBEF5",
-    "LAME Tag/Tag CRC": "0xA6BD",
-    "LAME Tag/Tag CRC/Computed": "0xA6BD",
+    "LAME Tag/Tag CRC": "0x4C3C",
+    "LAME Tag/Tag CRC/Computed": "0x4C3C",
     "LAME Tag/Music CRC/Computed": "0x1960"
    }
   },
@@ -281,10 +281,6 @@
   }
  ],
  "findings": [
-  {
-   "code": "mpeg-audio.lame-settings-differ",
-   "contains": "the stereo mode stereo, where the frames use joint stereo"
-  },
   {
    "code": "mpeg-audio.sync-lost",
    "contains": "100 bytes"

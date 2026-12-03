@@ -217,12 +217,7 @@
    "reservoir_fill_over_time": "382"
   }
  ],
- "findings": [
-  {
-   "code": "mpeg-audio.lame-settings-differ",
-   "contains": "the stereo mode mono, where the frames use joint stereo and a source sample rate of 32 kHz or lower, where the stream's sample rate is 44.1 kHz"
-  }
- ],
+ "findings": [],
  "silent": true,
  "vbr_header": {
   "type": "Info",

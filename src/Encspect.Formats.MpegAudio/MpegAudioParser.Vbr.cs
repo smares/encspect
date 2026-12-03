@@ -68,23 +68,20 @@ public sealed partial class MpegAudioParser
             }
             else
             {
-                findings.Add(Severity.Warning, "mpeg-audio.lame-tag-crc-mismatch", node, count =>
-                    $"The LAME tag of {Frames(count)} fails its CRC check, so its fields may be damaged; the first at {state.Findings.At(position)}.");
+                int stored = vbr.StoredTagCrc;
+                int computed = vbr.ComputedTagCrc;
+                findings.Add(Severity.Warning, "mpeg-audio.lame-tag-crc-mismatch", node, count => stored == 0
+                    ? $"The LAME tag of {Frames(count)} stores a CRC of 0, where the bytes before it give 0x{computed:X4}, so its fields may be damaged; the first at {state.Findings.At(position)}."
+                    : $"The LAME tag of {Frames(count)} fails its CRC check, so its fields may be damaged; the first at {state.Findings.At(position)}.");
             }
         }
 
         if (vbr.LayoutDisagreesWithVersion)
         {
-            string named = (vbr.HasLameTag ? vbr.LameEncoder : vbr.EncoderString) ?? string.Empty;
+            string named = ((vbr.HasLameTag ? vbr.LameEncoder : vbr.EncoderString) ?? string.Empty).TrimEnd();
             string holds = vbr.HasLameTag ? "a LAME tag, the layout of LAME 3.90 and later" : "only a version string, the layout of LAME before 3.90";
             findings.Add(Severity.Info, "mpeg-audio.lame-layout-differs", node, count =>
-                $"The {vbr.Type} header of {Frames(count)} names {named}, but its bytes hold {holds}; they are read as they are laid out, the first at {state.Findings.At(position)}.");
-        }
-
-        if (vbr.HasLameTag && !vbr.IsTagCrcSet)
-        {
-            findings.Add(Severity.Info, "mpeg-audio.lame-tag-crc-not-set", node, count =>
-                $"The LAME tag of {Frames(count)} states no CRC (the field is 0), so its fields are not checked; the first at {state.Findings.At(position)}.");
+                $"The {vbr.Type} header of {Frames(count)} names \"{named}\", but its bytes hold {holds}; they are read as they are laid out, the first at {state.Findings.At(position)}.");
         }
 
         if (midStream)
@@ -99,12 +96,19 @@ public sealed partial class MpegAudioParser
         }
     }
 
-    // The tag's stereo mode and source sample rate against the first audio frame after it. The
-    // tag records what the encoder was given, so a resampled source differs and is only reported.
+    // The tag's stereo mode against the channel mode of the first audio frame after it. ffmpeg's tags ("Lavc", "Lavf") leave the field
+    // at 0, which would read as mono; the tag's source sample rate is LAME's input rate, which resampling changes, so it is not compared.
     private static void CheckLameSettings(StreamState state)
     {
+        int visited = 0;
         foreach ((int index, VbrHeader vbr) in state.LameTags)
         {
+            state.CheckCancellation(visited++);
+            if (vbr.LameEncoder.StartsWith("Lavc", StringComparison.Ordinal) || vbr.LameEncoder.StartsWith("Lavf", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
             Entry frame = state.Build.Frames[index];
             var tagHeader = new MpegHeader(frame.Header);
             MpegHeader? audio = null;
@@ -126,35 +130,20 @@ public sealed partial class MpegAudioParser
                 break;
             }
 
-            if (audio is not { } first)
-            {
-                continue;
-            }
-
-            string[] differences = [.. new[] { StereoModeDifference(vbr.StereoModeCode, first), SourceRateDifference(vbr.SourceRateCode, first.SampleRate) }.OfType<string>()];
-            if (differences.Length == 0)
+            if (audio is not { } first || StereoModeDifference(vbr.StereoModeCode, first) is not { } difference)
             {
                 continue;
             }
 
             long position = frame.Offset;
-            string text = string.Join(" and ", differences);
-            state.Findings.Add(Severity.Info, "mpeg-audio.lame-settings-differ", FindingNode(frame), count =>
-                $"The LAME tag of {Frames(count)} states {text}; the first at {state.Findings.At(position)}. The tag records the encoder's settings and its input, which the frames do not always show.");
+            state.Findings.Add(Severity.Info, "mpeg-audio.lame-stereo-mode-differs", FindingNode(frame), count =>
+                $"The LAME tag of {Frames(count)} states the stereo mode {difference}; the first at {state.Findings.At(position)}.");
         }
     }
 
     private static string? StereoModeDifference(int tagMode, MpegHeader audio)
     {
         // 0 mono, 1 stereo, 2 dual channel, 3 joint stereo, 4 forced mid/side, 5 auto, 6 intensity, 7 undefined.
-        string tagName = tagMode switch
-        {
-            0 => "mono",
-            1 => "stereo",
-            2 => "dual channel",
-            3 or 4 or 5 or 6 => "joint stereo",
-            _ => string.Empty,
-        };
         bool agrees = tagMode switch
         {
             0 => audio.ChannelModeBits == 3,
@@ -163,19 +152,7 @@ public sealed partial class MpegAudioParser
             3 or 4 or 5 or 6 => audio.ChannelModeBits is 0 or 1,
             _ => true,
         };
-        return agrees ? null : $"the stereo mode {tagName}, where the frames use {audio.ChannelMode.ToLowerInvariant()}";
-    }
-
-    private static string? SourceRateDifference(int tagBand, int streamRate)
-    {
-        int band = streamRate <= 32000 ? 0 : streamRate <= 44100 ? 1 : streamRate <= 48000 ? 2 : 3;
-        if (band == tagBand)
-        {
-            return null;
-        }
-
-        string[] names = ["a source sample rate of 32 kHz or lower", "a source sample rate of 44.1 kHz", "a source sample rate of 48 kHz", "a source sample rate above 48 kHz"];
-        return $"{names[tagBand]}, where the stream's sample rate is {streamRate / 1000.0:0.###} kHz";
+        return agrees ? null : $"{VbrHeader.StereoModeName(tagMode).ToLowerInvariant()}, where the frames use {audio.ChannelMode.ToLowerInvariant()}";
     }
 
     // The music CRC covers the bytes after the tag's frame up to the music length, counted from
@@ -237,13 +214,6 @@ public sealed partial class MpegAudioParser
                 continue;
             }
 
-            if (vbr.StoredMusicCrc == 0)
-            {
-                state.Findings.Add(Severity.Info, "mpeg-audio.music-crc-not-set", node, count =>
-                    $"The LAME tag of {Frames(count)} states no music CRC (the field is 0), so the audio is not checked against it; the first at {state.Findings.At(position)}.");
-                continue;
-            }
-
             if (vbr.IsNoGapContinuation)
             {
                 // Likely LAME's doing, but the CRC is wrong all the same, and an edit of the audio
@@ -253,8 +223,10 @@ public sealed partial class MpegAudioParser
             }
             else
             {
-                state.Findings.Add(Severity.Warning, "mpeg-audio.music-crc-mismatch", node, count =>
-                    $"The audio after the LAME tag of {Frames(count)} no longer matches the tag's music CRC: it changed after encoding, as MP3Gain and other editors change it. The first at {state.Findings.At(position)}.");
+                int stored = vbr.StoredMusicCrc;
+                state.Findings.Add(Severity.Warning, "mpeg-audio.music-crc-mismatch", node, count => stored == 0
+                    ? $"The LAME tag of {Frames(count)} stores a music CRC of 0, where the audio after it gives 0x{crc:X4}. The first at {state.Findings.At(position)}."
+                    : $"The audio after the LAME tag of {Frames(count)} no longer matches the tag's music CRC: it changed after encoding, as MP3Gain and other editors change it. The first at {state.Findings.At(position)}.");
             }
         }
     }
@@ -441,8 +413,9 @@ public sealed partial class MpegAudioParser
 
         if (vbr is { HasLameTag: true } && !IsFfmpeg(vbr.LameEncoder))
         {
-            Node tagEvidence = vbr.IsTagCrcValid ? Evidence(tagNode, "LAME tag") : Evidence(tagNode, "LAME tag, whose CRC fails");
-            string confidence = vbr.IsTagCrcValid ? "High" : "Medium";
+            Node tagEvidence = !vbr.IsTagCrcValid ? Evidence(tagNode, "LAME tag, whose CRC fails")
+                : vbr.LayoutDisagreesWithVersion ? Evidence(tagNode, "LAME tag, whose layout differs from its version") : Evidence(tagNode, "LAME tag");
+            string confidence = vbr.IsTagCrcValid && !vbr.LayoutDisagreesWithVersion ? "High" : "Medium";
             string text = vbr.LameEncoder.TrimEnd(' ');
             if (text.StartsWith("LAMEH", StringComparison.Ordinal))
             {

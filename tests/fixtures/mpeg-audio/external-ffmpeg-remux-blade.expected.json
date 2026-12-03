@@ -6479,12 +6479,7 @@
   "LAME Tag/Tag CRC/Computed": "0x2C55",
   "LAME Tag/Music CRC/Computed": "0xCB5A"
  },
- "vbr_findings": [
-  {
-   "code": "mpeg-audio.lame-settings-differ",
-   "contains": "the stereo mode mono, where the frames use stereo and a source sample rate of 32 kHz or lower, where the stream's sample rate is 44.1 kHz"
-  }
- ],
+ "vbr_findings": [],
  "vbr_header": {
   "type": "Info",
   "offset": 36,

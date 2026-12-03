@@ -28,13 +28,13 @@
               "children": [
                 {
                   "name": "Confidence",
-                  "value": "High",
+                  "value": "Medium",
                   "offset": 156,
                   "length": 36
                 },
                 {
                   "name": "Evidence",
-                  "value": "LAME tag",
+                  "value": "LAME tag, whose layout differs from its version",
                   "offset": 156,
                   "length": 36
                 }
@@ -4471,7 +4471,7 @@
           ]
         },
         "encoder": "LAME 3.88",
-        "encoderConfidence": "High",
+        "encoderConfidence": "Medium",
         "series": [
           {
             "name": "Bitrate",
@@ -4870,7 +4870,7 @@
       {
         "severity": "Info",
         "code": "mpeg-audio.lame-layout-differs",
-        "message": "The Xing header of 1 frame names LAME3.88 , but its bytes hold a LAME tag, the layout of LAME 3.90 and later; they are read as they are laid out, the first at 0x0.",
+        "message": "The Xing header of 1 frame names \"LAME3.88\", but its bytes hold a LAME tag, the layout of LAME 3.90 and later; they are read as they are laid out, the first at 0x0.",
         "offset": 0,
         "length": 417,
         "path": [

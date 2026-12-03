@@ -1908,12 +1908,7 @@
   "LAME Tag/Tag CRC/Computed": "0xF6A1",
   "LAME Tag/Music CRC/Computed": "0x0C5D"
  },
- "vbr_findings": [
-  {
-   "code": "mpeg-audio.lame-settings-differ",
-   "contains": "a source sample rate of 48 kHz, where the stream's sample rate is 44.1 kHz"
-  }
- ],
+ "vbr_findings": [],
  "vbr_header": {
   "type": "Info",
   "offset": 36,

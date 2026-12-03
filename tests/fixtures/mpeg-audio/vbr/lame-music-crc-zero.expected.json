@@ -1,5 +1,5 @@
 {
- "description": "A LAME tag whose music CRC is 0, as a writer leaves it that computes none: the report says the tag states no music CRC, and the audio is not reported as changed.",
+ "description": "A LAME tag whose music CRC is 0, where the audio after it gives another value: a mismatch like any other, with the stored value named as 0.",
  "length": 3888,
  "crosscheck": true,
  "regions": [
@@ -96,7 +96,7 @@
     "LAME Tag/Encoder Delay": "576 samples",
     "LAME Tag/Encoder Padding": "1566 samples",
     "LAME Tag/Noise Shaping": "0",
-    "LAME Tag/Stereo Mode": "Stereo",
+    "LAME Tag/Stereo Mode": "Mono",
     "LAME Tag/HasUnwiseSettings": "false",
     "LAME Tag/Source Sample Rate": "44.1 kHz",
     "LAME Tag/MP3 Gain": "+0.0 dB",
@@ -104,8 +104,8 @@
     "LAME Tag/Preset": "96 kbps",
     "LAME Tag/Music Length": "3888 bytes",
     "LAME Tag/Music CRC": "0x0000",
-    "LAME Tag/Tag CRC": "0x45B5",
-    "LAME Tag/Tag CRC/Computed": "0x45B5",
+    "LAME Tag/Tag CRC": "0x90F4",
+    "LAME Tag/Tag CRC/Computed": "0x90F4",
     "LAME Tag/Music CRC/Computed": "0x61EA"
    }
   },
@@ -232,12 +232,8 @@
  ],
  "findings": [
   {
-   "code": "mpeg-audio.music-crc-not-set",
+   "code": "mpeg-audio.music-crc-mismatch",
    "contains": "0x0"
-  },
-  {
-   "code": "mpeg-audio.lame-settings-differ",
-   "contains": "the stereo mode stereo, where the frames use mono and a source sample rate of 44.1 kHz, where the stream's sample rate is 32 kHz"
   }
  ],
  "detected_encoder": {
@@ -355,7 +351,7 @@
    224
   ],
   "quality": 57,
-  "after_fields": "4c414d45332e31303001aa0000000000000000146024061e4400006000000f30000045b5",
+  "after_fields": "4c414d45332e31303001aa0000000000000000146024061e4000006000000f30000090f4",
   "lame": {
    "offset": 141,
    "encoder": "LAME3.100",
@@ -369,14 +365,14 @@
    "bitrate": 96,
    "delay": 576,
    "padding": 1566,
-   "misc": 68,
+   "misc": 64,
    "mp3_gain": 0,
    "preset_surround": 96,
    "music_length": 3888,
    "music_crc": 0,
-   "tag_crc": 17845,
-   "tag_crc_computed": 17845,
-   "tag_crc_ffmpeg": 62001,
+   "tag_crc": 37108,
+   "tag_crc_computed": 37108,
+   "tag_crc_ffmpeg": 55140,
    "music_length_short": false,
    "music_crc_computed": 25066
   },

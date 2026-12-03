@@ -456,13 +456,11 @@ def findings(tag, frame_offset, cut=True, audio_header=None):
         result.append(("mpeg-audio.xing-toc-decreasing", at))
     if tag.get("layout_differs"):
         named = tag["lame"]["encoder"] if tag.get("lame") else tag.get("encoder_string", "")
-        result.append(("mpeg-audio.lame-layout-differs", f"names {named}, but its bytes hold " + (
+        result.append(("mpeg-audio.lame-layout-differs", f"names \"{named.rstrip()}\", but its bytes hold " + (
             "a LAME tag, the layout of LAME 3.90 and later" if tag.get("lame") else "only a version string, the layout of LAME before 3.90")))
     lame = tag.get("lame")
     if lame:
-        if lame["tag_crc"] == 0 and lame["tag_crc_computed"] != 0:
-            result.append(("mpeg-audio.lame-tag-crc-not-set", at))
-        elif lame["tag_crc"] != lame["tag_crc_computed"]:
+        if lame["tag_crc"] != lame["tag_crc_computed"]:
             if lame["tag_crc"] == lame["tag_crc_ffmpeg"]:
                 result.append(("mpeg-audio.lame-tag-crc-ffmpeg", at))
             else:
@@ -473,37 +471,29 @@ def findings(tag, frame_offset, cut=True, audio_header=None):
             result.append(("mpeg-audio.music-length-short", f"music length of {lame['music_length']} bytes"))
         elif lame["music_crc_computed"] is None:
             result.append(("mpeg-audio.music-crc-not-verified", at) if cut else ("mpeg-audio.music-length-long", f"music length of {lame['music_length']} bytes"))
-        elif lame["music_crc"] == 0 and lame["music_crc_computed"] != 0:
-            result.append(("mpeg-audio.music-crc-not-set", at))
         elif lame["music_crc"] != lame["music_crc_computed"]:
             # With --nogap, LAME continues the music CRC from the previous file.
             result.append(("mpeg-audio.music-crc-nogap" if lame["flags"] & 0x80 else "mpeg-audio.music-crc-mismatch", at))
         if audio_header is not None:
-            result += settings_findings(lame["misc"], audio_header)
+            result += settings_findings(lame["encoder"], lame["misc"], audio_header)
     return result
 
 
-SOURCE_RATE_STATEMENTS = ["a source sample rate of 32 kHz or lower", "a source sample rate of 44.1 kHz", "a source sample rate of 48 kHz",
-                "a source sample rate above 48 kHz"]
-STEREO_MODE_NAMES = {0: "mono", 1: "stereo", 2: "dual channel", 3: "joint stereo", 4: "joint stereo", 5: "joint stereo", 6: "joint stereo"}
+STEREO_MODE_TEXTS = ["mono", "stereo", "dual channel", "joint stereo", "forced mid/side stereo", "auto", "intensity stereo", "undefined"]
 FRAME_MODES = ["stereo", "joint stereo", "dual channel", "mono"]
 
 
-def settings_findings(misc, header):
-    """mpeg-audio.lame-settings-differ: the tag's stereo mode (bits 2 to 4 of its misc byte; 7 states nothing)
-    and source sample rate band (bits 6 and 7) against the frames' channel mode and sample rate."""
+def settings_findings(encoder, misc, header):
+    """mpeg-audio.lame-stereo-mode-differs: the tag's stereo mode (bits 2 to 4 of its misc byte; 7 states nothing) against the frames' channel
+    mode. ffmpeg's tags leave the field 0, and the source sample rate, which is LAME's input rate, is not compared."""
+    if encoder.startswith(("Lavc", "Lavf")):
+        return []
     mode_bits = header[3] >> 6
     mode = (misc >> 2) & 7
     agrees = {0: mode_bits == 3, 1: mode_bits == 0, 2: mode_bits == 2}.get(mode, mode_bits in (0, 1) if mode < 7 else True)
-    parts = []
-    if not agrees:
-        parts.append(f"the stereo mode {STEREO_MODE_NAMES[mode]}, where the frames use {FRAME_MODES[mode_bits]}")
-    version = (header[1] >> 3) & 3
-    rate = {3: [44100, 48000, 32000], 2: [22050, 24000, 16000], 0: [11025, 12000, 8000]}[version][(header[2] >> 2) & 3]
-    band = 0 if rate <= 32000 else 1 if rate <= 44100 else 2 if rate <= 48000 else 3
-    if band != misc >> 6:
-        parts.append(f"{SOURCE_RATE_STATEMENTS[misc >> 6]}, where the stream's sample rate is {rate / 1000:g} kHz")
-    return [("mpeg-audio.lame-settings-differ", " and ".join(parts))] if parts else []
+    if agrees:
+        return []
+    return [("mpeg-audio.lame-stereo-mode-differs", f"the stereo mode {STEREO_MODE_TEXTS[mode]}, where the frames use {FRAME_MODES[mode_bits]}")]
 
 
 # --- LAME's version ---------------------------------------------------------------------------

@@ -1,13 +1,234 @@
 {
  "goldens": [
-  "tests/fixtures/matroska/external-mkvmerge-mp3.report.json",
-  "tests/fixtures/matroska/external-mkvmerge450-mp3-header-stripped.report.json",
-  "tests/fixtures/matroska/external-mkvmerge590-mp3-header-stripped.report.json"
+  "tests/fixtures/matroska/",
+  "tests/fixtures/matroska/external-ffmpeg-flac.report.json",
+  "tests/fixtures/matroska/aac-legacy-mpeg2-main.report.json",
+  "tests/fixtures/matroska/aac-legacy-ltp.report.json",
+  "tests/fixtures/matroska/external-ffmpeg-acm-wma-pro.report.json"
  ],
  "added": [
   {
-   "scope": "finding",
-   "code": "mpeg-audio.lame-settings-differ"
+   "scope": "node",
+   "parent": [
+    "Matroska",
+    "Track 1 Frames"
+   ],
+   "name": "Compression Level"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Matroska",
+    "Track 1 Frames",
+    "Statistics"
+   ],
+   "name": "Compression Level"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Matroska",
+    "Track 1 Frames",
+    "Compression Level"
+   ],
+   "name": "Confidence"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Matroska",
+    "Track 1 Frames",
+    "Compression Level"
+   ],
+   "name": "Evidence",
+   "last": 8
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Matroska",
+    "Track 1 Frames",
+    "AAC",
+    "Statistics",
+    "Prediction"
+   ],
+   "name": "Prediction Bands",
+   "goldens": [
+    "tests/fixtures/matroska/aac-legacy-mpeg2-main.report.json"
+   ]
+  },
+  {
+   "scope": "stream",
+   "array": "series",
+   "name": "Prediction Bands",
+   "goldens": [
+    "tests/fixtures/matroska/aac-legacy-mpeg2-main.report.json"
+   ]
+  },
+  {
+   "scope": "stream",
+   "array": "categorySeries",
+   "name": "Prediction",
+   "goldens": [
+    "tests/fixtures/matroska/aac-legacy-mpeg2-main.report.json"
+   ]
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Matroska",
+    "Track 1 Frames",
+    "AAC",
+    "Statistics",
+    "Long-Term Prediction"
+   ],
+   "name": "Long-Term Prediction Bands",
+   "goldens": [
+    "tests/fixtures/matroska/aac-legacy-ltp.report.json"
+   ]
+  },
+  {
+   "scope": "stream",
+   "array": "categorySeries",
+   "name": "Long-Term Prediction",
+   "goldens": [
+    "tests/fixtures/matroska/aac-legacy-ltp.report.json"
+   ]
+  },
+  {
+   "scope": "stream",
+   "array": "series",
+   "name": "Long-Term Prediction Bands",
+   "goldens": [
+    "tests/fixtures/matroska/aac-legacy-ltp.report.json"
+   ]
+  },
+  {
+   "scope": "stream",
+   "array": "series",
+   "name": "Total Gain"
+  },
+  {
+   "scope": "stream",
+   "array": "series",
+   "name": "Total Gain Over Time"
+  },
+  {
+   "scope": "stream",
+   "array": "series",
+   "name": "Escape-Coded Coefficients"
+  },
+  {
+   "scope": "stream",
+   "array": "series",
+   "name": "Coded Bandwidth"
+  },
+  {
+   "scope": "stream",
+   "array": "series",
+   "name": "Coded Bandwidth Over Time"
+  },
+  {
+   "scope": "stream",
+   "array": "categorySeries",
+   "name": "Channel Subframes Reusing Scale Factors"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Matroska",
+    "Track 1 Frames",
+    "Windows Media Audio Professional",
+    "Statistics"
+   ],
+   "name": "Channel Subframes Reusing Scale Factors"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Matroska",
+    "Track 1 Frames",
+    "Windows Media Audio Professional",
+    "Statistics"
+   ],
+   "name": "Coded Bandwidth"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Matroska",
+    "Track 1 Frames",
+    "Windows Media Audio Professional",
+    "Statistics",
+    "Coded Bandwidth"
+   ],
+   "name": "Lowest"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Matroska",
+    "Track 1 Frames",
+    "Windows Media Audio Professional",
+    "Statistics",
+    "Coded Bandwidth"
+   ],
+   "name": "Most Common"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Matroska",
+    "Track 1 Frames",
+    "Windows Media Audio Professional",
+    "Statistics",
+    "Coded Bandwidth"
+   ],
+   "name": "Highest"
+  },
+  {
+   "scope": "stream",
+   "array": "series",
+   "name": "Escape-Coded Residuals"
+  },
+  {
+   "scope": "stream",
+   "array": "series",
+   "name": "Pitch"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Matroska",
+    "Track 1 Frames",
+    "Windows Media Audio Voice",
+    "Statistics"
+   ],
+   "name": "Shortest Pitch"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Matroska",
+    "Track 1 Frames",
+    "Windows Media Audio Voice",
+    "Statistics"
+   ],
+   "name": "Longest Pitch"
+  }
+ ],
+ "removed": [
+  {
+   "parent": [
+    "Matroska",
+    "Track 1 Frames",
+    "AAC",
+    "Statistics"
+   ],
+   "name": "Prediction",
+   "goldens": [
+    "tests/fixtures/matroska/aac-legacy-ltp.report.json"
+   ]
   }
  ]
 }

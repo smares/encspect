@@ -211,12 +211,12 @@
  "findings": [
   {
    "code": "mpeg-audio.lame-layout-differs",
-   "contains": "names LAME3.88 , but its bytes hold a LAME tag, the layout of LAME 3.90 and later"
+   "contains": "names \"LAME3.88\", but its bytes hold a LAME tag, the layout of LAME 3.90 and later"
   }
  ],
  "detected_encoder": {
   "name": "LAME 3.88",
-  "confidence": "High"
+  "confidence": "Medium"
  },
  "silent": true,
  "vbr_header": {

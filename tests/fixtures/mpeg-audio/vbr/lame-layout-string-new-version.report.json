@@ -4654,7 +4654,7 @@
       {
         "severity": "Info",
         "code": "mpeg-audio.lame-layout-differs",
-        "message": "The Xing header of 1 frame names LAME3.99r repacked, but its bytes hold only a version string, the layout of LAME before 3.90; they are read as they are laid out, the first at 0x0.",
+        "message": "The Xing header of 1 frame names \"LAME3.99r repacked\", but its bytes hold only a version string, the layout of LAME before 3.90; they are read as they are laid out, the first at 0x0.",
         "offset": 0,
         "length": 417,
         "path": [
