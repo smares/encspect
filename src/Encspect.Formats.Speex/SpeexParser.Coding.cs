@@ -16,7 +16,7 @@ public sealed partial class SpeexParser
         // exponent, and also the step of the gain of a layer of submode 1 (the amplitude exp(0.125 (q - 10)): 20 log10(e) / 8). The global gain's amplitude is exp(q / 3.5):
         // 20 log10(e) / 3.5 = 2.4816827537 dB for each step.
         private const long BalanceStep = 1_085_736_205;
-        private const long GlobalGainStep = 2_481_682_754;
+        private const long ExcitationGainStep = 2_481_682_754;
 
         private ChunkedList<FrameFigures>? _figures = new();
         private ChunkedList<StereoRequest>? _requests = new();
@@ -281,11 +281,11 @@ public sealed partial class SpeexParser
                     }
                 }
             }, ValueRange.Between(FigureLayout.PitchStart, 144)));
-            Add(NumericSeries("Global Gain", "dB", SeriesText.GlobalGain, "Global Gain", offsets, null, GraphConcept.None, (p, frame, f) =>
+            Add(NumericSeries("Excitation Gain", "dB", SeriesText.ExcitationGain, "Excitation Gain", offsets, null, GraphConcept.None, (p, frame, f) =>
             {
                 if (frame.Narrowband != 0)
                 {
-                    p.Add(Hundredths(f[FigureLayout.OpenLoopGain] * GlobalGainStep) / 100.0);
+                    p.Add(Hundredths(f[FigureLayout.OpenLoopGain] * ExcitationGainStep) / 100.0);
                 }
             }));
             Add(NumericSeries("Wideband Gain", "dB", SeriesText.WidebandGain, "Wideband Gain", offsets, null, GraphConcept.None, (p, frame, f) => HighGain(p, frame.Wideband, f, FigureLayout.WidebandGain)));

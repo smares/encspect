@@ -84,7 +84,7 @@ public class SpeexCodingSeriesTests
     {
         StreamInfo stream = Analyze(sign, exponent, 0);
         Assert.Equal("dB", stream.Series.Single(s => s.Name == "Stereo Balance").Unit);
-        Assert.Equal(expected, Values(stream, "Stereo Balance").Single(), 2);
+        Assert.Equal(expected, Values(stream, "Stereo Balance").Single());
     }
 
     [Theory]
@@ -98,9 +98,9 @@ public class SpeexCodingSeriesTests
     }
 
     [Fact]
-    public void The_global_gain_is_in_dB_from_its_index()
+    public void The_excitation_gain_is_in_dB_from_its_index()
     {
-        Series gain = Analyze(0, 0, 0).Series.Single(s => s.Name == "Global Gain");
+        Series gain = Analyze(0, 0, 0).Series.Single(s => s.Name == "Excitation Gain");
         Assert.Equal("dB", gain.Unit);
 
         // Index 9: 9 x 20 log10(e) / 3.5 = 22.335 dB.

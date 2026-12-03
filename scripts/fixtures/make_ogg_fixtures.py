@@ -380,8 +380,11 @@ def stereo_parameters():
 
     def bits(count):
         nonlocal state
-        state = (state * 1103515245 + 12345) & 0x7FFFFFFF
-        return (state >> 8) & ((1 << count) - 1)
+        value = 0
+        for _ in range((count + 15) // 16):
+            state = (state * 1103515245 + 12345) & 0x7FFFFFFF
+            value = (value << 16) | ((state >> 8) & 0xFFFF)
+        return value & ((1 << count) - 1)
 
     requests = [(0, 0, 0), (1, 4, 2), (0, 31, 3), (1, 31, 1), (0, 1, 0), (1, 8, 3)]
     audio = []
