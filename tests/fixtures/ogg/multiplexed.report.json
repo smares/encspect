@@ -369,6 +369,66 @@
                           "length": 1788
                         }
                       ]
+                    },
+                    {
+                      "name": "Narrowband Line Spectral Pairs, First Stage",
+                      "value": 1,
+                      "unit": "entries",
+                      "offset": 952,
+                      "length": 1788,
+                      "children": [
+                        {
+                          "name": "Index 0",
+                          "value": "30 frames (100.0%)",
+                          "offset": 952,
+                          "length": 1788
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Narrowband Line Spectral Pairs, Lower Half 1",
+                      "value": 1,
+                      "unit": "entries",
+                      "offset": 952,
+                      "length": 1788,
+                      "children": [
+                        {
+                          "name": "Index 0",
+                          "value": "30 frames (100.0%)",
+                          "offset": 952,
+                          "length": 1788
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Narrowband Line Spectral Pairs, Upper Half 1",
+                      "value": 1,
+                      "unit": "entries",
+                      "offset": 952,
+                      "length": 1788,
+                      "children": [
+                        {
+                          "name": "Index 0",
+                          "value": "30 frames (100.0%)",
+                          "offset": 952,
+                          "length": 1788
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Pitch Coding",
+                      "value": 1,
+                      "unit": "codings",
+                      "offset": 952,
+                      "length": 1788,
+                      "children": [
+                        {
+                          "name": "Coded Pitch",
+                          "value": "30 frames (100.0%)",
+                          "offset": 952,
+                          "length": 1788
+                        }
+                      ]
                     }
                   ]
                 },
@@ -2315,6 +2375,126 @@
                       "children": [
                         {
                           "name": "Submode 2 (112 bits)",
+                          "value": "30 frames (100.0%)",
+                          "offset": 395,
+                          "length": 2108
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Narrowband Line Spectral Pairs, First Stage",
+                      "value": 1,
+                      "unit": "entries",
+                      "offset": 395,
+                      "length": 2108,
+                      "children": [
+                        {
+                          "name": "Index 0",
+                          "value": "30 frames (100.0%)",
+                          "offset": 395,
+                          "length": 2108
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Narrowband Line Spectral Pairs, Lower Half 1",
+                      "value": 1,
+                      "unit": "entries",
+                      "offset": 395,
+                      "length": 2108,
+                      "children": [
+                        {
+                          "name": "Index 0",
+                          "value": "30 frames (100.0%)",
+                          "offset": 395,
+                          "length": 2108
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Narrowband Line Spectral Pairs, Lower Half 2",
+                      "value": 1,
+                      "unit": "entries",
+                      "offset": 395,
+                      "length": 2108,
+                      "children": [
+                        {
+                          "name": "Index 0",
+                          "value": "30 frames (100.0%)",
+                          "offset": 395,
+                          "length": 2108
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Narrowband Line Spectral Pairs, Upper Half 1",
+                      "value": 1,
+                      "unit": "entries",
+                      "offset": 395,
+                      "length": 2108,
+                      "children": [
+                        {
+                          "name": "Index 0",
+                          "value": "30 frames (100.0%)",
+                          "offset": 395,
+                          "length": 2108
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Narrowband Line Spectral Pairs, Upper Half 2",
+                      "value": 1,
+                      "unit": "entries",
+                      "offset": 395,
+                      "length": 2108,
+                      "children": [
+                        {
+                          "name": "Index 0",
+                          "value": "30 frames (100.0%)",
+                          "offset": 395,
+                          "length": 2108
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Wideband Line Spectral Pairs, Stage 1",
+                      "value": 1,
+                      "unit": "entries",
+                      "offset": 395,
+                      "length": 2108,
+                      "children": [
+                        {
+                          "name": "Index 0",
+                          "value": "30 frames (100.0%)",
+                          "offset": 395,
+                          "length": 2108
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Wideband Line Spectral Pairs, Stage 2",
+                      "value": 1,
+                      "unit": "entries",
+                      "offset": 395,
+                      "length": 2108,
+                      "children": [
+                        {
+                          "name": "Index 0",
+                          "value": "30 frames (100.0%)",
+                          "offset": 395,
+                          "length": 2108
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Pitch Coding",
+                      "value": 1,
+                      "unit": "codings",
+                      "offset": 395,
+                      "length": 2108,
+                      "children": [
+                        {
+                          "name": "Coded Pitch",
                           "value": "30 frames (100.0%)",
                           "offset": 395,
                           "length": 2108
@@ -7303,6 +7483,826 @@
             "values": [
               8
             ]
+          },
+          {
+            "name": "Pitch",
+            "unit": "samples",
+            "axis": "frameOffset",
+            "quantity": "Pitch",
+            "x": [
+              952,
+              952,
+              952,
+              952,
+              972,
+              972,
+              972,
+              972,
+              992,
+              992,
+              992,
+              992,
+              1012,
+              1012,
+              1012,
+              1012,
+              1032,
+              1032,
+              1032,
+              1032,
+              1052,
+              1052,
+              1052,
+              1052,
+              1072,
+              1072,
+              1072,
+              1072,
+              1092,
+              1092,
+              1092,
+              1092,
+              1112,
+              1112,
+              1112,
+              1112,
+              1132,
+              1132,
+              1132,
+              1132,
+              1746,
+              1746,
+              1746,
+              1746,
+              1766,
+              1766,
+              1766,
+              1766,
+              1786,
+              1786,
+              1786,
+              1786,
+              1806,
+              1806,
+              1806,
+              1806,
+              1826,
+              1826,
+              1826,
+              1826,
+              1846,
+              1846,
+              1846,
+              1846,
+              1866,
+              1866,
+              1866,
+              1866,
+              1886,
+              1886,
+              1886,
+              1886,
+              1906,
+              1906,
+              1906,
+              1906,
+              1926,
+              1926,
+              1926,
+              1926,
+              2540,
+              2540,
+              2540,
+              2540,
+              2560,
+              2560,
+              2560,
+              2560,
+              2580,
+              2580,
+              2580,
+              2580,
+              2600,
+              2600,
+              2600,
+              2600,
+              2620,
+              2620,
+              2620,
+              2620,
+              2640,
+              2640,
+              2640,
+              2640,
+              2660,
+              2660,
+              2660,
+              2660,
+              2680,
+              2680,
+              2680,
+              2680,
+              2700,
+              2700,
+              2700,
+              2700,
+              2720,
+              2720,
+              2720,
+              2720
+            ],
+            "values": [
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17
+            ]
+          },
+          {
+            "name": "Pitch Gain Index",
+            "unit": "index",
+            "axis": "frameOffset",
+            "quantity": "Pitch Gain Index",
+            "x": [
+              952,
+              952,
+              952,
+              952,
+              972,
+              972,
+              972,
+              972,
+              992,
+              992,
+              992,
+              992,
+              1012,
+              1012,
+              1012,
+              1012,
+              1032,
+              1032,
+              1032,
+              1032,
+              1052,
+              1052,
+              1052,
+              1052,
+              1072,
+              1072,
+              1072,
+              1072,
+              1092,
+              1092,
+              1092,
+              1092,
+              1112,
+              1112,
+              1112,
+              1112,
+              1132,
+              1132,
+              1132,
+              1132,
+              1746,
+              1746,
+              1746,
+              1746,
+              1766,
+              1766,
+              1766,
+              1766,
+              1786,
+              1786,
+              1786,
+              1786,
+              1806,
+              1806,
+              1806,
+              1806,
+              1826,
+              1826,
+              1826,
+              1826,
+              1846,
+              1846,
+              1846,
+              1846,
+              1866,
+              1866,
+              1866,
+              1866,
+              1886,
+              1886,
+              1886,
+              1886,
+              1906,
+              1906,
+              1906,
+              1906,
+              1926,
+              1926,
+              1926,
+              1926,
+              2540,
+              2540,
+              2540,
+              2540,
+              2560,
+              2560,
+              2560,
+              2560,
+              2580,
+              2580,
+              2580,
+              2580,
+              2600,
+              2600,
+              2600,
+              2600,
+              2620,
+              2620,
+              2620,
+              2620,
+              2640,
+              2640,
+              2640,
+              2640,
+              2660,
+              2660,
+              2660,
+              2660,
+              2680,
+              2680,
+              2680,
+              2680,
+              2700,
+              2700,
+              2700,
+              2700,
+              2720,
+              2720,
+              2720,
+              2720
+            ],
+            "values": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "name": "Innovation Gain Index",
+            "unit": "index",
+            "axis": "frameOffset",
+            "quantity": "Innovation Gain Index",
+            "x": [
+              952,
+              972,
+              992,
+              1012,
+              1032,
+              1052,
+              1072,
+              1092,
+              1112,
+              1132,
+              1746,
+              1766,
+              1786,
+              1806,
+              1826,
+              1846,
+              1866,
+              1886,
+              1906,
+              1926,
+              2540,
+              2560,
+              2580,
+              2600,
+              2620,
+              2640,
+              2660,
+              2680,
+              2700,
+              2720
+            ],
+            "values": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "name": "Gain Correction Index",
+            "unit": "index",
+            "axis": "frameOffset",
+            "quantity": "Gain Correction Index",
+            "x": [
+              952,
+              952,
+              952,
+              952,
+              972,
+              972,
+              972,
+              972,
+              992,
+              992,
+              992,
+              992,
+              1012,
+              1012,
+              1012,
+              1012,
+              1032,
+              1032,
+              1032,
+              1032,
+              1052,
+              1052,
+              1052,
+              1052,
+              1072,
+              1072,
+              1072,
+              1072,
+              1092,
+              1092,
+              1092,
+              1092,
+              1112,
+              1112,
+              1112,
+              1112,
+              1132,
+              1132,
+              1132,
+              1132,
+              1746,
+              1746,
+              1746,
+              1746,
+              1766,
+              1766,
+              1766,
+              1766,
+              1786,
+              1786,
+              1786,
+              1786,
+              1806,
+              1806,
+              1806,
+              1806,
+              1826,
+              1826,
+              1826,
+              1826,
+              1846,
+              1846,
+              1846,
+              1846,
+              1866,
+              1866,
+              1866,
+              1866,
+              1886,
+              1886,
+              1886,
+              1886,
+              1906,
+              1906,
+              1906,
+              1906,
+              1926,
+              1926,
+              1926,
+              1926,
+              2540,
+              2540,
+              2540,
+              2540,
+              2560,
+              2560,
+              2560,
+              2560,
+              2580,
+              2580,
+              2580,
+              2580,
+              2600,
+              2600,
+              2600,
+              2600,
+              2620,
+              2620,
+              2620,
+              2620,
+              2640,
+              2640,
+              2640,
+              2640,
+              2660,
+              2660,
+              2660,
+              2660,
+              2680,
+              2680,
+              2680,
+              2680,
+              2700,
+              2700,
+              2700,
+              2700,
+              2720,
+              2720,
+              2720,
+              2720
+            ],
+            "values": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
           }
         ],
         "categorySeries": [
@@ -7358,6 +8358,862 @@
             "runs": [
               [
                 3,
+                30
+              ]
+            ]
+          },
+          {
+            "name": "Narrowband Line Spectral Pairs, First Stage",
+            "valueLabel": "frame",
+            "categories": [
+              {
+                "name": "Index 0",
+                "count": 30
+              },
+              {
+                "name": "Index 1",
+                "count": 0
+              },
+              {
+                "name": "Index 2",
+                "count": 0
+              },
+              {
+                "name": "Index 3",
+                "count": 0
+              },
+              {
+                "name": "Index 4",
+                "count": 0
+              },
+              {
+                "name": "Index 5",
+                "count": 0
+              },
+              {
+                "name": "Index 6",
+                "count": 0
+              },
+              {
+                "name": "Index 7",
+                "count": 0
+              },
+              {
+                "name": "Index 8",
+                "count": 0
+              },
+              {
+                "name": "Index 9",
+                "count": 0
+              },
+              {
+                "name": "Index 10",
+                "count": 0
+              },
+              {
+                "name": "Index 11",
+                "count": 0
+              },
+              {
+                "name": "Index 12",
+                "count": 0
+              },
+              {
+                "name": "Index 13",
+                "count": 0
+              },
+              {
+                "name": "Index 14",
+                "count": 0
+              },
+              {
+                "name": "Index 15",
+                "count": 0
+              },
+              {
+                "name": "Index 16",
+                "count": 0
+              },
+              {
+                "name": "Index 17",
+                "count": 0
+              },
+              {
+                "name": "Index 18",
+                "count": 0
+              },
+              {
+                "name": "Index 19",
+                "count": 0
+              },
+              {
+                "name": "Index 20",
+                "count": 0
+              },
+              {
+                "name": "Index 21",
+                "count": 0
+              },
+              {
+                "name": "Index 22",
+                "count": 0
+              },
+              {
+                "name": "Index 23",
+                "count": 0
+              },
+              {
+                "name": "Index 24",
+                "count": 0
+              },
+              {
+                "name": "Index 25",
+                "count": 0
+              },
+              {
+                "name": "Index 26",
+                "count": 0
+              },
+              {
+                "name": "Index 27",
+                "count": 0
+              },
+              {
+                "name": "Index 28",
+                "count": 0
+              },
+              {
+                "name": "Index 29",
+                "count": 0
+              },
+              {
+                "name": "Index 30",
+                "count": 0
+              },
+              {
+                "name": "Index 31",
+                "count": 0
+              },
+              {
+                "name": "Index 32",
+                "count": 0
+              },
+              {
+                "name": "Index 33",
+                "count": 0
+              },
+              {
+                "name": "Index 34",
+                "count": 0
+              },
+              {
+                "name": "Index 35",
+                "count": 0
+              },
+              {
+                "name": "Index 36",
+                "count": 0
+              },
+              {
+                "name": "Index 37",
+                "count": 0
+              },
+              {
+                "name": "Index 38",
+                "count": 0
+              },
+              {
+                "name": "Index 39",
+                "count": 0
+              },
+              {
+                "name": "Index 40",
+                "count": 0
+              },
+              {
+                "name": "Index 41",
+                "count": 0
+              },
+              {
+                "name": "Index 42",
+                "count": 0
+              },
+              {
+                "name": "Index 43",
+                "count": 0
+              },
+              {
+                "name": "Index 44",
+                "count": 0
+              },
+              {
+                "name": "Index 45",
+                "count": 0
+              },
+              {
+                "name": "Index 46",
+                "count": 0
+              },
+              {
+                "name": "Index 47",
+                "count": 0
+              },
+              {
+                "name": "Index 48",
+                "count": 0
+              },
+              {
+                "name": "Index 49",
+                "count": 0
+              },
+              {
+                "name": "Index 50",
+                "count": 0
+              },
+              {
+                "name": "Index 51",
+                "count": 0
+              },
+              {
+                "name": "Index 52",
+                "count": 0
+              },
+              {
+                "name": "Index 53",
+                "count": 0
+              },
+              {
+                "name": "Index 54",
+                "count": 0
+              },
+              {
+                "name": "Index 55",
+                "count": 0
+              },
+              {
+                "name": "Index 56",
+                "count": 0
+              },
+              {
+                "name": "Index 57",
+                "count": 0
+              },
+              {
+                "name": "Index 58",
+                "count": 0
+              },
+              {
+                "name": "Index 59",
+                "count": 0
+              },
+              {
+                "name": "Index 60",
+                "count": 0
+              },
+              {
+                "name": "Index 61",
+                "count": 0
+              },
+              {
+                "name": "Index 62",
+                "count": 0
+              },
+              {
+                "name": "Index 63",
+                "count": 0
+              }
+            ],
+            "total": 30,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                30
+              ]
+            ],
+            "runs": [
+              [
+                0,
+                30
+              ]
+            ]
+          },
+          {
+            "name": "Narrowband Line Spectral Pairs, Lower Half 1",
+            "valueLabel": "frame",
+            "categories": [
+              {
+                "name": "Index 0",
+                "count": 30
+              },
+              {
+                "name": "Index 1",
+                "count": 0
+              },
+              {
+                "name": "Index 2",
+                "count": 0
+              },
+              {
+                "name": "Index 3",
+                "count": 0
+              },
+              {
+                "name": "Index 4",
+                "count": 0
+              },
+              {
+                "name": "Index 5",
+                "count": 0
+              },
+              {
+                "name": "Index 6",
+                "count": 0
+              },
+              {
+                "name": "Index 7",
+                "count": 0
+              },
+              {
+                "name": "Index 8",
+                "count": 0
+              },
+              {
+                "name": "Index 9",
+                "count": 0
+              },
+              {
+                "name": "Index 10",
+                "count": 0
+              },
+              {
+                "name": "Index 11",
+                "count": 0
+              },
+              {
+                "name": "Index 12",
+                "count": 0
+              },
+              {
+                "name": "Index 13",
+                "count": 0
+              },
+              {
+                "name": "Index 14",
+                "count": 0
+              },
+              {
+                "name": "Index 15",
+                "count": 0
+              },
+              {
+                "name": "Index 16",
+                "count": 0
+              },
+              {
+                "name": "Index 17",
+                "count": 0
+              },
+              {
+                "name": "Index 18",
+                "count": 0
+              },
+              {
+                "name": "Index 19",
+                "count": 0
+              },
+              {
+                "name": "Index 20",
+                "count": 0
+              },
+              {
+                "name": "Index 21",
+                "count": 0
+              },
+              {
+                "name": "Index 22",
+                "count": 0
+              },
+              {
+                "name": "Index 23",
+                "count": 0
+              },
+              {
+                "name": "Index 24",
+                "count": 0
+              },
+              {
+                "name": "Index 25",
+                "count": 0
+              },
+              {
+                "name": "Index 26",
+                "count": 0
+              },
+              {
+                "name": "Index 27",
+                "count": 0
+              },
+              {
+                "name": "Index 28",
+                "count": 0
+              },
+              {
+                "name": "Index 29",
+                "count": 0
+              },
+              {
+                "name": "Index 30",
+                "count": 0
+              },
+              {
+                "name": "Index 31",
+                "count": 0
+              },
+              {
+                "name": "Index 32",
+                "count": 0
+              },
+              {
+                "name": "Index 33",
+                "count": 0
+              },
+              {
+                "name": "Index 34",
+                "count": 0
+              },
+              {
+                "name": "Index 35",
+                "count": 0
+              },
+              {
+                "name": "Index 36",
+                "count": 0
+              },
+              {
+                "name": "Index 37",
+                "count": 0
+              },
+              {
+                "name": "Index 38",
+                "count": 0
+              },
+              {
+                "name": "Index 39",
+                "count": 0
+              },
+              {
+                "name": "Index 40",
+                "count": 0
+              },
+              {
+                "name": "Index 41",
+                "count": 0
+              },
+              {
+                "name": "Index 42",
+                "count": 0
+              },
+              {
+                "name": "Index 43",
+                "count": 0
+              },
+              {
+                "name": "Index 44",
+                "count": 0
+              },
+              {
+                "name": "Index 45",
+                "count": 0
+              },
+              {
+                "name": "Index 46",
+                "count": 0
+              },
+              {
+                "name": "Index 47",
+                "count": 0
+              },
+              {
+                "name": "Index 48",
+                "count": 0
+              },
+              {
+                "name": "Index 49",
+                "count": 0
+              },
+              {
+                "name": "Index 50",
+                "count": 0
+              },
+              {
+                "name": "Index 51",
+                "count": 0
+              },
+              {
+                "name": "Index 52",
+                "count": 0
+              },
+              {
+                "name": "Index 53",
+                "count": 0
+              },
+              {
+                "name": "Index 54",
+                "count": 0
+              },
+              {
+                "name": "Index 55",
+                "count": 0
+              },
+              {
+                "name": "Index 56",
+                "count": 0
+              },
+              {
+                "name": "Index 57",
+                "count": 0
+              },
+              {
+                "name": "Index 58",
+                "count": 0
+              },
+              {
+                "name": "Index 59",
+                "count": 0
+              },
+              {
+                "name": "Index 60",
+                "count": 0
+              },
+              {
+                "name": "Index 61",
+                "count": 0
+              },
+              {
+                "name": "Index 62",
+                "count": 0
+              },
+              {
+                "name": "Index 63",
+                "count": 0
+              }
+            ],
+            "total": 30,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                30
+              ]
+            ],
+            "runs": [
+              [
+                0,
+                30
+              ]
+            ]
+          },
+          {
+            "name": "Narrowband Line Spectral Pairs, Upper Half 1",
+            "valueLabel": "frame",
+            "categories": [
+              {
+                "name": "Index 0",
+                "count": 30
+              },
+              {
+                "name": "Index 1",
+                "count": 0
+              },
+              {
+                "name": "Index 2",
+                "count": 0
+              },
+              {
+                "name": "Index 3",
+                "count": 0
+              },
+              {
+                "name": "Index 4",
+                "count": 0
+              },
+              {
+                "name": "Index 5",
+                "count": 0
+              },
+              {
+                "name": "Index 6",
+                "count": 0
+              },
+              {
+                "name": "Index 7",
+                "count": 0
+              },
+              {
+                "name": "Index 8",
+                "count": 0
+              },
+              {
+                "name": "Index 9",
+                "count": 0
+              },
+              {
+                "name": "Index 10",
+                "count": 0
+              },
+              {
+                "name": "Index 11",
+                "count": 0
+              },
+              {
+                "name": "Index 12",
+                "count": 0
+              },
+              {
+                "name": "Index 13",
+                "count": 0
+              },
+              {
+                "name": "Index 14",
+                "count": 0
+              },
+              {
+                "name": "Index 15",
+                "count": 0
+              },
+              {
+                "name": "Index 16",
+                "count": 0
+              },
+              {
+                "name": "Index 17",
+                "count": 0
+              },
+              {
+                "name": "Index 18",
+                "count": 0
+              },
+              {
+                "name": "Index 19",
+                "count": 0
+              },
+              {
+                "name": "Index 20",
+                "count": 0
+              },
+              {
+                "name": "Index 21",
+                "count": 0
+              },
+              {
+                "name": "Index 22",
+                "count": 0
+              },
+              {
+                "name": "Index 23",
+                "count": 0
+              },
+              {
+                "name": "Index 24",
+                "count": 0
+              },
+              {
+                "name": "Index 25",
+                "count": 0
+              },
+              {
+                "name": "Index 26",
+                "count": 0
+              },
+              {
+                "name": "Index 27",
+                "count": 0
+              },
+              {
+                "name": "Index 28",
+                "count": 0
+              },
+              {
+                "name": "Index 29",
+                "count": 0
+              },
+              {
+                "name": "Index 30",
+                "count": 0
+              },
+              {
+                "name": "Index 31",
+                "count": 0
+              },
+              {
+                "name": "Index 32",
+                "count": 0
+              },
+              {
+                "name": "Index 33",
+                "count": 0
+              },
+              {
+                "name": "Index 34",
+                "count": 0
+              },
+              {
+                "name": "Index 35",
+                "count": 0
+              },
+              {
+                "name": "Index 36",
+                "count": 0
+              },
+              {
+                "name": "Index 37",
+                "count": 0
+              },
+              {
+                "name": "Index 38",
+                "count": 0
+              },
+              {
+                "name": "Index 39",
+                "count": 0
+              },
+              {
+                "name": "Index 40",
+                "count": 0
+              },
+              {
+                "name": "Index 41",
+                "count": 0
+              },
+              {
+                "name": "Index 42",
+                "count": 0
+              },
+              {
+                "name": "Index 43",
+                "count": 0
+              },
+              {
+                "name": "Index 44",
+                "count": 0
+              },
+              {
+                "name": "Index 45",
+                "count": 0
+              },
+              {
+                "name": "Index 46",
+                "count": 0
+              },
+              {
+                "name": "Index 47",
+                "count": 0
+              },
+              {
+                "name": "Index 48",
+                "count": 0
+              },
+              {
+                "name": "Index 49",
+                "count": 0
+              },
+              {
+                "name": "Index 50",
+                "count": 0
+              },
+              {
+                "name": "Index 51",
+                "count": 0
+              },
+              {
+                "name": "Index 52",
+                "count": 0
+              },
+              {
+                "name": "Index 53",
+                "count": 0
+              },
+              {
+                "name": "Index 54",
+                "count": 0
+              },
+              {
+                "name": "Index 55",
+                "count": 0
+              },
+              {
+                "name": "Index 56",
+                "count": 0
+              },
+              {
+                "name": "Index 57",
+                "count": 0
+              },
+              {
+                "name": "Index 58",
+                "count": 0
+              },
+              {
+                "name": "Index 59",
+                "count": 0
+              },
+              {
+                "name": "Index 60",
+                "count": 0
+              },
+              {
+                "name": "Index 61",
+                "count": 0
+              },
+              {
+                "name": "Index 62",
+                "count": 0
+              },
+              {
+                "name": "Index 63",
+                "count": 0
+              }
+            ],
+            "total": 30,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                30
+              ]
+            ],
+            "runs": [
+              [
+                0,
+                30
+              ]
+            ]
+          },
+          {
+            "name": "Pitch Coding",
+            "valueLabel": "frame",
+            "categories": [
+              {
+                "name": "Coded Pitch",
+                "count": 30
+              },
+              {
+                "name": "Open-Loop Pitch",
+                "count": 0
+              }
+            ],
+            "total": 30,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                30
+              ]
+            ],
+            "runs": [
+              [
+                0,
                 30
               ]
             ]
@@ -7471,6 +9327,1076 @@
             "values": [
               20.8
             ]
+          },
+          {
+            "name": "Pitch",
+            "unit": "samples",
+            "axis": "frameOffset",
+            "quantity": "Pitch",
+            "x": [
+              395,
+              395,
+              395,
+              395,
+              447,
+              447,
+              447,
+              447,
+              499,
+              499,
+              499,
+              499,
+              551,
+              551,
+              551,
+              551,
+              603,
+              603,
+              603,
+              603,
+              655,
+              655,
+              655,
+              655,
+              707,
+              707,
+              707,
+              707,
+              759,
+              759,
+              759,
+              759,
+              811,
+              811,
+              811,
+              811,
+              863,
+              863,
+              863,
+              863,
+              1189,
+              1189,
+              1189,
+              1189,
+              1241,
+              1241,
+              1241,
+              1241,
+              1293,
+              1293,
+              1293,
+              1293,
+              1345,
+              1345,
+              1345,
+              1345,
+              1397,
+              1397,
+              1397,
+              1397,
+              1449,
+              1449,
+              1449,
+              1449,
+              1501,
+              1501,
+              1501,
+              1501,
+              1553,
+              1553,
+              1553,
+              1553,
+              1605,
+              1605,
+              1605,
+              1605,
+              1657,
+              1657,
+              1657,
+              1657,
+              1983,
+              1983,
+              1983,
+              1983,
+              2035,
+              2035,
+              2035,
+              2035,
+              2087,
+              2087,
+              2087,
+              2087,
+              2139,
+              2139,
+              2139,
+              2139,
+              2191,
+              2191,
+              2191,
+              2191,
+              2243,
+              2243,
+              2243,
+              2243,
+              2295,
+              2295,
+              2295,
+              2295,
+              2347,
+              2347,
+              2347,
+              2347,
+              2399,
+              2399,
+              2399,
+              2399,
+              2451,
+              2451,
+              2451,
+              2451
+            ],
+            "values": [
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17,
+              17
+            ]
+          },
+          {
+            "name": "Pitch Gain Index",
+            "unit": "index",
+            "axis": "frameOffset",
+            "quantity": "Pitch Gain Index",
+            "x": [
+              395,
+              395,
+              395,
+              395,
+              447,
+              447,
+              447,
+              447,
+              499,
+              499,
+              499,
+              499,
+              551,
+              551,
+              551,
+              551,
+              603,
+              603,
+              603,
+              603,
+              655,
+              655,
+              655,
+              655,
+              707,
+              707,
+              707,
+              707,
+              759,
+              759,
+              759,
+              759,
+              811,
+              811,
+              811,
+              811,
+              863,
+              863,
+              863,
+              863,
+              1189,
+              1189,
+              1189,
+              1189,
+              1241,
+              1241,
+              1241,
+              1241,
+              1293,
+              1293,
+              1293,
+              1293,
+              1345,
+              1345,
+              1345,
+              1345,
+              1397,
+              1397,
+              1397,
+              1397,
+              1449,
+              1449,
+              1449,
+              1449,
+              1501,
+              1501,
+              1501,
+              1501,
+              1553,
+              1553,
+              1553,
+              1553,
+              1605,
+              1605,
+              1605,
+              1605,
+              1657,
+              1657,
+              1657,
+              1657,
+              1983,
+              1983,
+              1983,
+              1983,
+              2035,
+              2035,
+              2035,
+              2035,
+              2087,
+              2087,
+              2087,
+              2087,
+              2139,
+              2139,
+              2139,
+              2139,
+              2191,
+              2191,
+              2191,
+              2191,
+              2243,
+              2243,
+              2243,
+              2243,
+              2295,
+              2295,
+              2295,
+              2295,
+              2347,
+              2347,
+              2347,
+              2347,
+              2399,
+              2399,
+              2399,
+              2399,
+              2451,
+              2451,
+              2451,
+              2451
+            ],
+            "values": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "name": "Innovation Gain Index",
+            "unit": "index",
+            "axis": "frameOffset",
+            "quantity": "Innovation Gain Index",
+            "x": [
+              395,
+              447,
+              499,
+              551,
+              603,
+              655,
+              707,
+              759,
+              811,
+              863,
+              1189,
+              1241,
+              1293,
+              1345,
+              1397,
+              1449,
+              1501,
+              1553,
+              1605,
+              1657,
+              1983,
+              2035,
+              2087,
+              2139,
+              2191,
+              2243,
+              2295,
+              2347,
+              2399,
+              2451
+            ],
+            "values": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "name": "Gain Correction Index",
+            "unit": "index",
+            "axis": "frameOffset",
+            "quantity": "Gain Correction Index",
+            "x": [
+              395,
+              395,
+              395,
+              395,
+              447,
+              447,
+              447,
+              447,
+              499,
+              499,
+              499,
+              499,
+              551,
+              551,
+              551,
+              551,
+              603,
+              603,
+              603,
+              603,
+              655,
+              655,
+              655,
+              655,
+              707,
+              707,
+              707,
+              707,
+              759,
+              759,
+              759,
+              759,
+              811,
+              811,
+              811,
+              811,
+              863,
+              863,
+              863,
+              863,
+              1189,
+              1189,
+              1189,
+              1189,
+              1241,
+              1241,
+              1241,
+              1241,
+              1293,
+              1293,
+              1293,
+              1293,
+              1345,
+              1345,
+              1345,
+              1345,
+              1397,
+              1397,
+              1397,
+              1397,
+              1449,
+              1449,
+              1449,
+              1449,
+              1501,
+              1501,
+              1501,
+              1501,
+              1553,
+              1553,
+              1553,
+              1553,
+              1605,
+              1605,
+              1605,
+              1605,
+              1657,
+              1657,
+              1657,
+              1657,
+              1983,
+              1983,
+              1983,
+              1983,
+              2035,
+              2035,
+              2035,
+              2035,
+              2087,
+              2087,
+              2087,
+              2087,
+              2139,
+              2139,
+              2139,
+              2139,
+              2191,
+              2191,
+              2191,
+              2191,
+              2243,
+              2243,
+              2243,
+              2243,
+              2295,
+              2295,
+              2295,
+              2295,
+              2347,
+              2347,
+              2347,
+              2347,
+              2399,
+              2399,
+              2399,
+              2399,
+              2451,
+              2451,
+              2451,
+              2451
+            ],
+            "values": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "name": "Wideband Gain Index",
+            "unit": "index",
+            "axis": "frameOffset",
+            "quantity": "Wideband Gain Index",
+            "x": [
+              395,
+              395,
+              395,
+              395,
+              447,
+              447,
+              447,
+              447,
+              499,
+              499,
+              499,
+              499,
+              551,
+              551,
+              551,
+              551,
+              603,
+              603,
+              603,
+              603,
+              655,
+              655,
+              655,
+              655,
+              707,
+              707,
+              707,
+              707,
+              759,
+              759,
+              759,
+              759,
+              811,
+              811,
+              811,
+              811,
+              863,
+              863,
+              863,
+              863,
+              1189,
+              1189,
+              1189,
+              1189,
+              1241,
+              1241,
+              1241,
+              1241,
+              1293,
+              1293,
+              1293,
+              1293,
+              1345,
+              1345,
+              1345,
+              1345,
+              1397,
+              1397,
+              1397,
+              1397,
+              1449,
+              1449,
+              1449,
+              1449,
+              1501,
+              1501,
+              1501,
+              1501,
+              1553,
+              1553,
+              1553,
+              1553,
+              1605,
+              1605,
+              1605,
+              1605,
+              1657,
+              1657,
+              1657,
+              1657,
+              1983,
+              1983,
+              1983,
+              1983,
+              2035,
+              2035,
+              2035,
+              2035,
+              2087,
+              2087,
+              2087,
+              2087,
+              2139,
+              2139,
+              2139,
+              2139,
+              2191,
+              2191,
+              2191,
+              2191,
+              2243,
+              2243,
+              2243,
+              2243,
+              2295,
+              2295,
+              2295,
+              2295,
+              2347,
+              2347,
+              2347,
+              2347,
+              2399,
+              2399,
+              2399,
+              2399,
+              2451,
+              2451,
+              2451,
+              2451
+            ],
+            "values": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
           }
         ],
         "categorySeries": [
@@ -7570,6 +10496,1966 @@
             "runs": [
               [
                 3,
+                30
+              ]
+            ]
+          },
+          {
+            "name": "Narrowband Line Spectral Pairs, First Stage",
+            "valueLabel": "frame",
+            "categories": [
+              {
+                "name": "Index 0",
+                "count": 30
+              },
+              {
+                "name": "Index 1",
+                "count": 0
+              },
+              {
+                "name": "Index 2",
+                "count": 0
+              },
+              {
+                "name": "Index 3",
+                "count": 0
+              },
+              {
+                "name": "Index 4",
+                "count": 0
+              },
+              {
+                "name": "Index 5",
+                "count": 0
+              },
+              {
+                "name": "Index 6",
+                "count": 0
+              },
+              {
+                "name": "Index 7",
+                "count": 0
+              },
+              {
+                "name": "Index 8",
+                "count": 0
+              },
+              {
+                "name": "Index 9",
+                "count": 0
+              },
+              {
+                "name": "Index 10",
+                "count": 0
+              },
+              {
+                "name": "Index 11",
+                "count": 0
+              },
+              {
+                "name": "Index 12",
+                "count": 0
+              },
+              {
+                "name": "Index 13",
+                "count": 0
+              },
+              {
+                "name": "Index 14",
+                "count": 0
+              },
+              {
+                "name": "Index 15",
+                "count": 0
+              },
+              {
+                "name": "Index 16",
+                "count": 0
+              },
+              {
+                "name": "Index 17",
+                "count": 0
+              },
+              {
+                "name": "Index 18",
+                "count": 0
+              },
+              {
+                "name": "Index 19",
+                "count": 0
+              },
+              {
+                "name": "Index 20",
+                "count": 0
+              },
+              {
+                "name": "Index 21",
+                "count": 0
+              },
+              {
+                "name": "Index 22",
+                "count": 0
+              },
+              {
+                "name": "Index 23",
+                "count": 0
+              },
+              {
+                "name": "Index 24",
+                "count": 0
+              },
+              {
+                "name": "Index 25",
+                "count": 0
+              },
+              {
+                "name": "Index 26",
+                "count": 0
+              },
+              {
+                "name": "Index 27",
+                "count": 0
+              },
+              {
+                "name": "Index 28",
+                "count": 0
+              },
+              {
+                "name": "Index 29",
+                "count": 0
+              },
+              {
+                "name": "Index 30",
+                "count": 0
+              },
+              {
+                "name": "Index 31",
+                "count": 0
+              },
+              {
+                "name": "Index 32",
+                "count": 0
+              },
+              {
+                "name": "Index 33",
+                "count": 0
+              },
+              {
+                "name": "Index 34",
+                "count": 0
+              },
+              {
+                "name": "Index 35",
+                "count": 0
+              },
+              {
+                "name": "Index 36",
+                "count": 0
+              },
+              {
+                "name": "Index 37",
+                "count": 0
+              },
+              {
+                "name": "Index 38",
+                "count": 0
+              },
+              {
+                "name": "Index 39",
+                "count": 0
+              },
+              {
+                "name": "Index 40",
+                "count": 0
+              },
+              {
+                "name": "Index 41",
+                "count": 0
+              },
+              {
+                "name": "Index 42",
+                "count": 0
+              },
+              {
+                "name": "Index 43",
+                "count": 0
+              },
+              {
+                "name": "Index 44",
+                "count": 0
+              },
+              {
+                "name": "Index 45",
+                "count": 0
+              },
+              {
+                "name": "Index 46",
+                "count": 0
+              },
+              {
+                "name": "Index 47",
+                "count": 0
+              },
+              {
+                "name": "Index 48",
+                "count": 0
+              },
+              {
+                "name": "Index 49",
+                "count": 0
+              },
+              {
+                "name": "Index 50",
+                "count": 0
+              },
+              {
+                "name": "Index 51",
+                "count": 0
+              },
+              {
+                "name": "Index 52",
+                "count": 0
+              },
+              {
+                "name": "Index 53",
+                "count": 0
+              },
+              {
+                "name": "Index 54",
+                "count": 0
+              },
+              {
+                "name": "Index 55",
+                "count": 0
+              },
+              {
+                "name": "Index 56",
+                "count": 0
+              },
+              {
+                "name": "Index 57",
+                "count": 0
+              },
+              {
+                "name": "Index 58",
+                "count": 0
+              },
+              {
+                "name": "Index 59",
+                "count": 0
+              },
+              {
+                "name": "Index 60",
+                "count": 0
+              },
+              {
+                "name": "Index 61",
+                "count": 0
+              },
+              {
+                "name": "Index 62",
+                "count": 0
+              },
+              {
+                "name": "Index 63",
+                "count": 0
+              }
+            ],
+            "total": 30,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                30
+              ]
+            ],
+            "runs": [
+              [
+                0,
+                30
+              ]
+            ]
+          },
+          {
+            "name": "Narrowband Line Spectral Pairs, Lower Half 1",
+            "valueLabel": "frame",
+            "categories": [
+              {
+                "name": "Index 0",
+                "count": 30
+              },
+              {
+                "name": "Index 1",
+                "count": 0
+              },
+              {
+                "name": "Index 2",
+                "count": 0
+              },
+              {
+                "name": "Index 3",
+                "count": 0
+              },
+              {
+                "name": "Index 4",
+                "count": 0
+              },
+              {
+                "name": "Index 5",
+                "count": 0
+              },
+              {
+                "name": "Index 6",
+                "count": 0
+              },
+              {
+                "name": "Index 7",
+                "count": 0
+              },
+              {
+                "name": "Index 8",
+                "count": 0
+              },
+              {
+                "name": "Index 9",
+                "count": 0
+              },
+              {
+                "name": "Index 10",
+                "count": 0
+              },
+              {
+                "name": "Index 11",
+                "count": 0
+              },
+              {
+                "name": "Index 12",
+                "count": 0
+              },
+              {
+                "name": "Index 13",
+                "count": 0
+              },
+              {
+                "name": "Index 14",
+                "count": 0
+              },
+              {
+                "name": "Index 15",
+                "count": 0
+              },
+              {
+                "name": "Index 16",
+                "count": 0
+              },
+              {
+                "name": "Index 17",
+                "count": 0
+              },
+              {
+                "name": "Index 18",
+                "count": 0
+              },
+              {
+                "name": "Index 19",
+                "count": 0
+              },
+              {
+                "name": "Index 20",
+                "count": 0
+              },
+              {
+                "name": "Index 21",
+                "count": 0
+              },
+              {
+                "name": "Index 22",
+                "count": 0
+              },
+              {
+                "name": "Index 23",
+                "count": 0
+              },
+              {
+                "name": "Index 24",
+                "count": 0
+              },
+              {
+                "name": "Index 25",
+                "count": 0
+              },
+              {
+                "name": "Index 26",
+                "count": 0
+              },
+              {
+                "name": "Index 27",
+                "count": 0
+              },
+              {
+                "name": "Index 28",
+                "count": 0
+              },
+              {
+                "name": "Index 29",
+                "count": 0
+              },
+              {
+                "name": "Index 30",
+                "count": 0
+              },
+              {
+                "name": "Index 31",
+                "count": 0
+              },
+              {
+                "name": "Index 32",
+                "count": 0
+              },
+              {
+                "name": "Index 33",
+                "count": 0
+              },
+              {
+                "name": "Index 34",
+                "count": 0
+              },
+              {
+                "name": "Index 35",
+                "count": 0
+              },
+              {
+                "name": "Index 36",
+                "count": 0
+              },
+              {
+                "name": "Index 37",
+                "count": 0
+              },
+              {
+                "name": "Index 38",
+                "count": 0
+              },
+              {
+                "name": "Index 39",
+                "count": 0
+              },
+              {
+                "name": "Index 40",
+                "count": 0
+              },
+              {
+                "name": "Index 41",
+                "count": 0
+              },
+              {
+                "name": "Index 42",
+                "count": 0
+              },
+              {
+                "name": "Index 43",
+                "count": 0
+              },
+              {
+                "name": "Index 44",
+                "count": 0
+              },
+              {
+                "name": "Index 45",
+                "count": 0
+              },
+              {
+                "name": "Index 46",
+                "count": 0
+              },
+              {
+                "name": "Index 47",
+                "count": 0
+              },
+              {
+                "name": "Index 48",
+                "count": 0
+              },
+              {
+                "name": "Index 49",
+                "count": 0
+              },
+              {
+                "name": "Index 50",
+                "count": 0
+              },
+              {
+                "name": "Index 51",
+                "count": 0
+              },
+              {
+                "name": "Index 52",
+                "count": 0
+              },
+              {
+                "name": "Index 53",
+                "count": 0
+              },
+              {
+                "name": "Index 54",
+                "count": 0
+              },
+              {
+                "name": "Index 55",
+                "count": 0
+              },
+              {
+                "name": "Index 56",
+                "count": 0
+              },
+              {
+                "name": "Index 57",
+                "count": 0
+              },
+              {
+                "name": "Index 58",
+                "count": 0
+              },
+              {
+                "name": "Index 59",
+                "count": 0
+              },
+              {
+                "name": "Index 60",
+                "count": 0
+              },
+              {
+                "name": "Index 61",
+                "count": 0
+              },
+              {
+                "name": "Index 62",
+                "count": 0
+              },
+              {
+                "name": "Index 63",
+                "count": 0
+              }
+            ],
+            "total": 30,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                30
+              ]
+            ],
+            "runs": [
+              [
+                0,
+                30
+              ]
+            ]
+          },
+          {
+            "name": "Narrowband Line Spectral Pairs, Lower Half 2",
+            "valueLabel": "frame",
+            "categories": [
+              {
+                "name": "Index 0",
+                "count": 30
+              },
+              {
+                "name": "Index 1",
+                "count": 0
+              },
+              {
+                "name": "Index 2",
+                "count": 0
+              },
+              {
+                "name": "Index 3",
+                "count": 0
+              },
+              {
+                "name": "Index 4",
+                "count": 0
+              },
+              {
+                "name": "Index 5",
+                "count": 0
+              },
+              {
+                "name": "Index 6",
+                "count": 0
+              },
+              {
+                "name": "Index 7",
+                "count": 0
+              },
+              {
+                "name": "Index 8",
+                "count": 0
+              },
+              {
+                "name": "Index 9",
+                "count": 0
+              },
+              {
+                "name": "Index 10",
+                "count": 0
+              },
+              {
+                "name": "Index 11",
+                "count": 0
+              },
+              {
+                "name": "Index 12",
+                "count": 0
+              },
+              {
+                "name": "Index 13",
+                "count": 0
+              },
+              {
+                "name": "Index 14",
+                "count": 0
+              },
+              {
+                "name": "Index 15",
+                "count": 0
+              },
+              {
+                "name": "Index 16",
+                "count": 0
+              },
+              {
+                "name": "Index 17",
+                "count": 0
+              },
+              {
+                "name": "Index 18",
+                "count": 0
+              },
+              {
+                "name": "Index 19",
+                "count": 0
+              },
+              {
+                "name": "Index 20",
+                "count": 0
+              },
+              {
+                "name": "Index 21",
+                "count": 0
+              },
+              {
+                "name": "Index 22",
+                "count": 0
+              },
+              {
+                "name": "Index 23",
+                "count": 0
+              },
+              {
+                "name": "Index 24",
+                "count": 0
+              },
+              {
+                "name": "Index 25",
+                "count": 0
+              },
+              {
+                "name": "Index 26",
+                "count": 0
+              },
+              {
+                "name": "Index 27",
+                "count": 0
+              },
+              {
+                "name": "Index 28",
+                "count": 0
+              },
+              {
+                "name": "Index 29",
+                "count": 0
+              },
+              {
+                "name": "Index 30",
+                "count": 0
+              },
+              {
+                "name": "Index 31",
+                "count": 0
+              },
+              {
+                "name": "Index 32",
+                "count": 0
+              },
+              {
+                "name": "Index 33",
+                "count": 0
+              },
+              {
+                "name": "Index 34",
+                "count": 0
+              },
+              {
+                "name": "Index 35",
+                "count": 0
+              },
+              {
+                "name": "Index 36",
+                "count": 0
+              },
+              {
+                "name": "Index 37",
+                "count": 0
+              },
+              {
+                "name": "Index 38",
+                "count": 0
+              },
+              {
+                "name": "Index 39",
+                "count": 0
+              },
+              {
+                "name": "Index 40",
+                "count": 0
+              },
+              {
+                "name": "Index 41",
+                "count": 0
+              },
+              {
+                "name": "Index 42",
+                "count": 0
+              },
+              {
+                "name": "Index 43",
+                "count": 0
+              },
+              {
+                "name": "Index 44",
+                "count": 0
+              },
+              {
+                "name": "Index 45",
+                "count": 0
+              },
+              {
+                "name": "Index 46",
+                "count": 0
+              },
+              {
+                "name": "Index 47",
+                "count": 0
+              },
+              {
+                "name": "Index 48",
+                "count": 0
+              },
+              {
+                "name": "Index 49",
+                "count": 0
+              },
+              {
+                "name": "Index 50",
+                "count": 0
+              },
+              {
+                "name": "Index 51",
+                "count": 0
+              },
+              {
+                "name": "Index 52",
+                "count": 0
+              },
+              {
+                "name": "Index 53",
+                "count": 0
+              },
+              {
+                "name": "Index 54",
+                "count": 0
+              },
+              {
+                "name": "Index 55",
+                "count": 0
+              },
+              {
+                "name": "Index 56",
+                "count": 0
+              },
+              {
+                "name": "Index 57",
+                "count": 0
+              },
+              {
+                "name": "Index 58",
+                "count": 0
+              },
+              {
+                "name": "Index 59",
+                "count": 0
+              },
+              {
+                "name": "Index 60",
+                "count": 0
+              },
+              {
+                "name": "Index 61",
+                "count": 0
+              },
+              {
+                "name": "Index 62",
+                "count": 0
+              },
+              {
+                "name": "Index 63",
+                "count": 0
+              }
+            ],
+            "total": 30,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                30
+              ]
+            ],
+            "runs": [
+              [
+                0,
+                30
+              ]
+            ]
+          },
+          {
+            "name": "Narrowband Line Spectral Pairs, Upper Half 1",
+            "valueLabel": "frame",
+            "categories": [
+              {
+                "name": "Index 0",
+                "count": 30
+              },
+              {
+                "name": "Index 1",
+                "count": 0
+              },
+              {
+                "name": "Index 2",
+                "count": 0
+              },
+              {
+                "name": "Index 3",
+                "count": 0
+              },
+              {
+                "name": "Index 4",
+                "count": 0
+              },
+              {
+                "name": "Index 5",
+                "count": 0
+              },
+              {
+                "name": "Index 6",
+                "count": 0
+              },
+              {
+                "name": "Index 7",
+                "count": 0
+              },
+              {
+                "name": "Index 8",
+                "count": 0
+              },
+              {
+                "name": "Index 9",
+                "count": 0
+              },
+              {
+                "name": "Index 10",
+                "count": 0
+              },
+              {
+                "name": "Index 11",
+                "count": 0
+              },
+              {
+                "name": "Index 12",
+                "count": 0
+              },
+              {
+                "name": "Index 13",
+                "count": 0
+              },
+              {
+                "name": "Index 14",
+                "count": 0
+              },
+              {
+                "name": "Index 15",
+                "count": 0
+              },
+              {
+                "name": "Index 16",
+                "count": 0
+              },
+              {
+                "name": "Index 17",
+                "count": 0
+              },
+              {
+                "name": "Index 18",
+                "count": 0
+              },
+              {
+                "name": "Index 19",
+                "count": 0
+              },
+              {
+                "name": "Index 20",
+                "count": 0
+              },
+              {
+                "name": "Index 21",
+                "count": 0
+              },
+              {
+                "name": "Index 22",
+                "count": 0
+              },
+              {
+                "name": "Index 23",
+                "count": 0
+              },
+              {
+                "name": "Index 24",
+                "count": 0
+              },
+              {
+                "name": "Index 25",
+                "count": 0
+              },
+              {
+                "name": "Index 26",
+                "count": 0
+              },
+              {
+                "name": "Index 27",
+                "count": 0
+              },
+              {
+                "name": "Index 28",
+                "count": 0
+              },
+              {
+                "name": "Index 29",
+                "count": 0
+              },
+              {
+                "name": "Index 30",
+                "count": 0
+              },
+              {
+                "name": "Index 31",
+                "count": 0
+              },
+              {
+                "name": "Index 32",
+                "count": 0
+              },
+              {
+                "name": "Index 33",
+                "count": 0
+              },
+              {
+                "name": "Index 34",
+                "count": 0
+              },
+              {
+                "name": "Index 35",
+                "count": 0
+              },
+              {
+                "name": "Index 36",
+                "count": 0
+              },
+              {
+                "name": "Index 37",
+                "count": 0
+              },
+              {
+                "name": "Index 38",
+                "count": 0
+              },
+              {
+                "name": "Index 39",
+                "count": 0
+              },
+              {
+                "name": "Index 40",
+                "count": 0
+              },
+              {
+                "name": "Index 41",
+                "count": 0
+              },
+              {
+                "name": "Index 42",
+                "count": 0
+              },
+              {
+                "name": "Index 43",
+                "count": 0
+              },
+              {
+                "name": "Index 44",
+                "count": 0
+              },
+              {
+                "name": "Index 45",
+                "count": 0
+              },
+              {
+                "name": "Index 46",
+                "count": 0
+              },
+              {
+                "name": "Index 47",
+                "count": 0
+              },
+              {
+                "name": "Index 48",
+                "count": 0
+              },
+              {
+                "name": "Index 49",
+                "count": 0
+              },
+              {
+                "name": "Index 50",
+                "count": 0
+              },
+              {
+                "name": "Index 51",
+                "count": 0
+              },
+              {
+                "name": "Index 52",
+                "count": 0
+              },
+              {
+                "name": "Index 53",
+                "count": 0
+              },
+              {
+                "name": "Index 54",
+                "count": 0
+              },
+              {
+                "name": "Index 55",
+                "count": 0
+              },
+              {
+                "name": "Index 56",
+                "count": 0
+              },
+              {
+                "name": "Index 57",
+                "count": 0
+              },
+              {
+                "name": "Index 58",
+                "count": 0
+              },
+              {
+                "name": "Index 59",
+                "count": 0
+              },
+              {
+                "name": "Index 60",
+                "count": 0
+              },
+              {
+                "name": "Index 61",
+                "count": 0
+              },
+              {
+                "name": "Index 62",
+                "count": 0
+              },
+              {
+                "name": "Index 63",
+                "count": 0
+              }
+            ],
+            "total": 30,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                30
+              ]
+            ],
+            "runs": [
+              [
+                0,
+                30
+              ]
+            ]
+          },
+          {
+            "name": "Narrowband Line Spectral Pairs, Upper Half 2",
+            "valueLabel": "frame",
+            "categories": [
+              {
+                "name": "Index 0",
+                "count": 30
+              },
+              {
+                "name": "Index 1",
+                "count": 0
+              },
+              {
+                "name": "Index 2",
+                "count": 0
+              },
+              {
+                "name": "Index 3",
+                "count": 0
+              },
+              {
+                "name": "Index 4",
+                "count": 0
+              },
+              {
+                "name": "Index 5",
+                "count": 0
+              },
+              {
+                "name": "Index 6",
+                "count": 0
+              },
+              {
+                "name": "Index 7",
+                "count": 0
+              },
+              {
+                "name": "Index 8",
+                "count": 0
+              },
+              {
+                "name": "Index 9",
+                "count": 0
+              },
+              {
+                "name": "Index 10",
+                "count": 0
+              },
+              {
+                "name": "Index 11",
+                "count": 0
+              },
+              {
+                "name": "Index 12",
+                "count": 0
+              },
+              {
+                "name": "Index 13",
+                "count": 0
+              },
+              {
+                "name": "Index 14",
+                "count": 0
+              },
+              {
+                "name": "Index 15",
+                "count": 0
+              },
+              {
+                "name": "Index 16",
+                "count": 0
+              },
+              {
+                "name": "Index 17",
+                "count": 0
+              },
+              {
+                "name": "Index 18",
+                "count": 0
+              },
+              {
+                "name": "Index 19",
+                "count": 0
+              },
+              {
+                "name": "Index 20",
+                "count": 0
+              },
+              {
+                "name": "Index 21",
+                "count": 0
+              },
+              {
+                "name": "Index 22",
+                "count": 0
+              },
+              {
+                "name": "Index 23",
+                "count": 0
+              },
+              {
+                "name": "Index 24",
+                "count": 0
+              },
+              {
+                "name": "Index 25",
+                "count": 0
+              },
+              {
+                "name": "Index 26",
+                "count": 0
+              },
+              {
+                "name": "Index 27",
+                "count": 0
+              },
+              {
+                "name": "Index 28",
+                "count": 0
+              },
+              {
+                "name": "Index 29",
+                "count": 0
+              },
+              {
+                "name": "Index 30",
+                "count": 0
+              },
+              {
+                "name": "Index 31",
+                "count": 0
+              },
+              {
+                "name": "Index 32",
+                "count": 0
+              },
+              {
+                "name": "Index 33",
+                "count": 0
+              },
+              {
+                "name": "Index 34",
+                "count": 0
+              },
+              {
+                "name": "Index 35",
+                "count": 0
+              },
+              {
+                "name": "Index 36",
+                "count": 0
+              },
+              {
+                "name": "Index 37",
+                "count": 0
+              },
+              {
+                "name": "Index 38",
+                "count": 0
+              },
+              {
+                "name": "Index 39",
+                "count": 0
+              },
+              {
+                "name": "Index 40",
+                "count": 0
+              },
+              {
+                "name": "Index 41",
+                "count": 0
+              },
+              {
+                "name": "Index 42",
+                "count": 0
+              },
+              {
+                "name": "Index 43",
+                "count": 0
+              },
+              {
+                "name": "Index 44",
+                "count": 0
+              },
+              {
+                "name": "Index 45",
+                "count": 0
+              },
+              {
+                "name": "Index 46",
+                "count": 0
+              },
+              {
+                "name": "Index 47",
+                "count": 0
+              },
+              {
+                "name": "Index 48",
+                "count": 0
+              },
+              {
+                "name": "Index 49",
+                "count": 0
+              },
+              {
+                "name": "Index 50",
+                "count": 0
+              },
+              {
+                "name": "Index 51",
+                "count": 0
+              },
+              {
+                "name": "Index 52",
+                "count": 0
+              },
+              {
+                "name": "Index 53",
+                "count": 0
+              },
+              {
+                "name": "Index 54",
+                "count": 0
+              },
+              {
+                "name": "Index 55",
+                "count": 0
+              },
+              {
+                "name": "Index 56",
+                "count": 0
+              },
+              {
+                "name": "Index 57",
+                "count": 0
+              },
+              {
+                "name": "Index 58",
+                "count": 0
+              },
+              {
+                "name": "Index 59",
+                "count": 0
+              },
+              {
+                "name": "Index 60",
+                "count": 0
+              },
+              {
+                "name": "Index 61",
+                "count": 0
+              },
+              {
+                "name": "Index 62",
+                "count": 0
+              },
+              {
+                "name": "Index 63",
+                "count": 0
+              }
+            ],
+            "total": 30,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                30
+              ]
+            ],
+            "runs": [
+              [
+                0,
+                30
+              ]
+            ]
+          },
+          {
+            "name": "Wideband Line Spectral Pairs, Stage 1",
+            "valueLabel": "frame",
+            "categories": [
+              {
+                "name": "Index 0",
+                "count": 30
+              },
+              {
+                "name": "Index 1",
+                "count": 0
+              },
+              {
+                "name": "Index 2",
+                "count": 0
+              },
+              {
+                "name": "Index 3",
+                "count": 0
+              },
+              {
+                "name": "Index 4",
+                "count": 0
+              },
+              {
+                "name": "Index 5",
+                "count": 0
+              },
+              {
+                "name": "Index 6",
+                "count": 0
+              },
+              {
+                "name": "Index 7",
+                "count": 0
+              },
+              {
+                "name": "Index 8",
+                "count": 0
+              },
+              {
+                "name": "Index 9",
+                "count": 0
+              },
+              {
+                "name": "Index 10",
+                "count": 0
+              },
+              {
+                "name": "Index 11",
+                "count": 0
+              },
+              {
+                "name": "Index 12",
+                "count": 0
+              },
+              {
+                "name": "Index 13",
+                "count": 0
+              },
+              {
+                "name": "Index 14",
+                "count": 0
+              },
+              {
+                "name": "Index 15",
+                "count": 0
+              },
+              {
+                "name": "Index 16",
+                "count": 0
+              },
+              {
+                "name": "Index 17",
+                "count": 0
+              },
+              {
+                "name": "Index 18",
+                "count": 0
+              },
+              {
+                "name": "Index 19",
+                "count": 0
+              },
+              {
+                "name": "Index 20",
+                "count": 0
+              },
+              {
+                "name": "Index 21",
+                "count": 0
+              },
+              {
+                "name": "Index 22",
+                "count": 0
+              },
+              {
+                "name": "Index 23",
+                "count": 0
+              },
+              {
+                "name": "Index 24",
+                "count": 0
+              },
+              {
+                "name": "Index 25",
+                "count": 0
+              },
+              {
+                "name": "Index 26",
+                "count": 0
+              },
+              {
+                "name": "Index 27",
+                "count": 0
+              },
+              {
+                "name": "Index 28",
+                "count": 0
+              },
+              {
+                "name": "Index 29",
+                "count": 0
+              },
+              {
+                "name": "Index 30",
+                "count": 0
+              },
+              {
+                "name": "Index 31",
+                "count": 0
+              },
+              {
+                "name": "Index 32",
+                "count": 0
+              },
+              {
+                "name": "Index 33",
+                "count": 0
+              },
+              {
+                "name": "Index 34",
+                "count": 0
+              },
+              {
+                "name": "Index 35",
+                "count": 0
+              },
+              {
+                "name": "Index 36",
+                "count": 0
+              },
+              {
+                "name": "Index 37",
+                "count": 0
+              },
+              {
+                "name": "Index 38",
+                "count": 0
+              },
+              {
+                "name": "Index 39",
+                "count": 0
+              },
+              {
+                "name": "Index 40",
+                "count": 0
+              },
+              {
+                "name": "Index 41",
+                "count": 0
+              },
+              {
+                "name": "Index 42",
+                "count": 0
+              },
+              {
+                "name": "Index 43",
+                "count": 0
+              },
+              {
+                "name": "Index 44",
+                "count": 0
+              },
+              {
+                "name": "Index 45",
+                "count": 0
+              },
+              {
+                "name": "Index 46",
+                "count": 0
+              },
+              {
+                "name": "Index 47",
+                "count": 0
+              },
+              {
+                "name": "Index 48",
+                "count": 0
+              },
+              {
+                "name": "Index 49",
+                "count": 0
+              },
+              {
+                "name": "Index 50",
+                "count": 0
+              },
+              {
+                "name": "Index 51",
+                "count": 0
+              },
+              {
+                "name": "Index 52",
+                "count": 0
+              },
+              {
+                "name": "Index 53",
+                "count": 0
+              },
+              {
+                "name": "Index 54",
+                "count": 0
+              },
+              {
+                "name": "Index 55",
+                "count": 0
+              },
+              {
+                "name": "Index 56",
+                "count": 0
+              },
+              {
+                "name": "Index 57",
+                "count": 0
+              },
+              {
+                "name": "Index 58",
+                "count": 0
+              },
+              {
+                "name": "Index 59",
+                "count": 0
+              },
+              {
+                "name": "Index 60",
+                "count": 0
+              },
+              {
+                "name": "Index 61",
+                "count": 0
+              },
+              {
+                "name": "Index 62",
+                "count": 0
+              },
+              {
+                "name": "Index 63",
+                "count": 0
+              }
+            ],
+            "total": 30,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                30
+              ]
+            ],
+            "runs": [
+              [
+                0,
+                30
+              ]
+            ]
+          },
+          {
+            "name": "Wideband Line Spectral Pairs, Stage 2",
+            "valueLabel": "frame",
+            "categories": [
+              {
+                "name": "Index 0",
+                "count": 30
+              },
+              {
+                "name": "Index 1",
+                "count": 0
+              },
+              {
+                "name": "Index 2",
+                "count": 0
+              },
+              {
+                "name": "Index 3",
+                "count": 0
+              },
+              {
+                "name": "Index 4",
+                "count": 0
+              },
+              {
+                "name": "Index 5",
+                "count": 0
+              },
+              {
+                "name": "Index 6",
+                "count": 0
+              },
+              {
+                "name": "Index 7",
+                "count": 0
+              },
+              {
+                "name": "Index 8",
+                "count": 0
+              },
+              {
+                "name": "Index 9",
+                "count": 0
+              },
+              {
+                "name": "Index 10",
+                "count": 0
+              },
+              {
+                "name": "Index 11",
+                "count": 0
+              },
+              {
+                "name": "Index 12",
+                "count": 0
+              },
+              {
+                "name": "Index 13",
+                "count": 0
+              },
+              {
+                "name": "Index 14",
+                "count": 0
+              },
+              {
+                "name": "Index 15",
+                "count": 0
+              },
+              {
+                "name": "Index 16",
+                "count": 0
+              },
+              {
+                "name": "Index 17",
+                "count": 0
+              },
+              {
+                "name": "Index 18",
+                "count": 0
+              },
+              {
+                "name": "Index 19",
+                "count": 0
+              },
+              {
+                "name": "Index 20",
+                "count": 0
+              },
+              {
+                "name": "Index 21",
+                "count": 0
+              },
+              {
+                "name": "Index 22",
+                "count": 0
+              },
+              {
+                "name": "Index 23",
+                "count": 0
+              },
+              {
+                "name": "Index 24",
+                "count": 0
+              },
+              {
+                "name": "Index 25",
+                "count": 0
+              },
+              {
+                "name": "Index 26",
+                "count": 0
+              },
+              {
+                "name": "Index 27",
+                "count": 0
+              },
+              {
+                "name": "Index 28",
+                "count": 0
+              },
+              {
+                "name": "Index 29",
+                "count": 0
+              },
+              {
+                "name": "Index 30",
+                "count": 0
+              },
+              {
+                "name": "Index 31",
+                "count": 0
+              },
+              {
+                "name": "Index 32",
+                "count": 0
+              },
+              {
+                "name": "Index 33",
+                "count": 0
+              },
+              {
+                "name": "Index 34",
+                "count": 0
+              },
+              {
+                "name": "Index 35",
+                "count": 0
+              },
+              {
+                "name": "Index 36",
+                "count": 0
+              },
+              {
+                "name": "Index 37",
+                "count": 0
+              },
+              {
+                "name": "Index 38",
+                "count": 0
+              },
+              {
+                "name": "Index 39",
+                "count": 0
+              },
+              {
+                "name": "Index 40",
+                "count": 0
+              },
+              {
+                "name": "Index 41",
+                "count": 0
+              },
+              {
+                "name": "Index 42",
+                "count": 0
+              },
+              {
+                "name": "Index 43",
+                "count": 0
+              },
+              {
+                "name": "Index 44",
+                "count": 0
+              },
+              {
+                "name": "Index 45",
+                "count": 0
+              },
+              {
+                "name": "Index 46",
+                "count": 0
+              },
+              {
+                "name": "Index 47",
+                "count": 0
+              },
+              {
+                "name": "Index 48",
+                "count": 0
+              },
+              {
+                "name": "Index 49",
+                "count": 0
+              },
+              {
+                "name": "Index 50",
+                "count": 0
+              },
+              {
+                "name": "Index 51",
+                "count": 0
+              },
+              {
+                "name": "Index 52",
+                "count": 0
+              },
+              {
+                "name": "Index 53",
+                "count": 0
+              },
+              {
+                "name": "Index 54",
+                "count": 0
+              },
+              {
+                "name": "Index 55",
+                "count": 0
+              },
+              {
+                "name": "Index 56",
+                "count": 0
+              },
+              {
+                "name": "Index 57",
+                "count": 0
+              },
+              {
+                "name": "Index 58",
+                "count": 0
+              },
+              {
+                "name": "Index 59",
+                "count": 0
+              },
+              {
+                "name": "Index 60",
+                "count": 0
+              },
+              {
+                "name": "Index 61",
+                "count": 0
+              },
+              {
+                "name": "Index 62",
+                "count": 0
+              },
+              {
+                "name": "Index 63",
+                "count": 0
+              }
+            ],
+            "total": 30,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                30
+              ]
+            ],
+            "runs": [
+              [
+                0,
+                30
+              ]
+            ]
+          },
+          {
+            "name": "Pitch Coding",
+            "valueLabel": "frame",
+            "categories": [
+              {
+                "name": "Coded Pitch",
+                "count": 30
+              },
+              {
+                "name": "Open-Loop Pitch",
+                "count": 0
+              }
+            ],
+            "total": 30,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                30
+              ]
+            ],
+            "runs": [
+              [
+                0,
                 30
               ]
             ]
