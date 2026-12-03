@@ -396,6 +396,69 @@ public class AacPsPhaseTests
         Assert.True(Math.Abs(expected - measured) < 0.5, $"{baseband} Hz: expected {expected:F2}, measured {measured:F2}");
     }
 
+    // The series of the indexes holds, for each raw data block, the last envelope's indexes of the coded bands as the standard adds them up (8.4.2): the fixture codes (3 b + 5 e + 1) mod 8 for the inter-channel and
+    // (5 b + 3 e + 2) mod 8 for the overall phase difference of band b in envelope e, 11 bands and 2 envelopes, the first across frequency and the second across time.
+    [Fact]
+    public void TheSeriesOfPhaseIndexesHoldsTheLastEnvelopesIndexesOfEachBand()
+    {
+        Report report = Analyzer.CreateDefault().Analyze("ps-phase.aac", new MemoryStream(File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", "adts", "ps-phase.aac"))), new AnalysisOptions());
+        StreamInfo stream = report.Streams.Single();
+        CategorySeries ipd = stream.CategorySeries.Single(c => c.Name == "Inter-Channel Phase Differences");
+        CategorySeries opd = stream.CategorySeries.Single(c => c.Name == "Overall Phase Differences");
+        Assert.Equal(12, ipd.Count);
+        Assert.Equal(17, ipd.ValuesPerUnit);
+        Assert.Equal(8, ipd.Categories.Count);
+        Assert.Equal("Band 1", ipd.ValueNames[0]);
+        for (int unit = 0; unit < 12; unit++)
+        {
+            for (int band = 0; band < 17; band++)
+            {
+                Assert.Equal(band < 11 ? (byte)(((3 * band) + 6) % 8) : CategorySeries.None, ipd[unit, band]);
+                Assert.Equal(band < 11 ? (byte)(((5 * band) + 5) % 8) : CategorySeries.None, opd[unit, band]);
+            }
+        }
+
+        Node ipdNode = Fixtures.Resolve(stream.Nodes[0], "Statistics/SBR/Parametric Stereo/Inter-Channel Phase Differences").Single();
+        Assert.Equal(132, ipd.Total);
+        Assert.Equal("132 parameter bands", ipdNode.Value!.ToString());
+        Assert.Equal(ipd.Counts.Select(c => c), Enumerable.Range(0, 8).Select(k => 12L * Enumerable.Range(0, 11).Count(b => (((3 * b) + 6) % 8) == k)));
+    }
+
+    // The same in the 10- and 34-band resolutions, which code 5 and 17 bands, so that the bands above them have no value.
+    [Theory]
+    [InlineData("ps-phase-10-bands.m4a", 5)]
+    [InlineData("ps-phase-34-bands.m4a", 17)]
+    public void TheSeriesOfPhaseIndexesHasTheBandsOfTheResolution(string name, int bands)
+    {
+        Report report = Analyzer.CreateDefault().Analyze(name, new MemoryStream(File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mp4", name))), new AnalysisOptions());
+        StreamInfo stream = report.Streams.Single(s => s.CategorySeries.Any(c => c.Name == "Inter-Channel Phase Differences"));
+        CategorySeries ipd = stream.CategorySeries.Single(c => c.Name == "Inter-Channel Phase Differences");
+        CategorySeries opd = stream.CategorySeries.Single(c => c.Name == "Overall Phase Differences");
+        for (int unit = 0; unit < ipd.Count; unit++)
+        {
+            for (int band = 0; band < 17; band++)
+            {
+                Assert.Equal(band < bands ? (byte)(((3 * band) + 6) % 8) : CategorySeries.None, ipd[unit, band]);
+                Assert.Equal(band < bands ? (byte)(((5 * band) + 5) % 8) : CategorySeries.None, opd[unit, band]);
+            }
+        }
+    }
+
+    // A block without phase differences has no value in any row, and the next block's differences across time start from 0.
+    [Fact]
+    public void TheSeriesOfPhaseIndexesHasNoValuesForBlocksWithoutPhases()
+    {
+        Report report = Analyzer.CreateDefault().Analyze("ps-phase-then-none.aac", new MemoryStream(File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", "adts", "ps-phase-then-none.aac"))), new AnalysisOptions());
+        CategorySeries ipd = report.Streams.Single().CategorySeries.Single(c => c.Name == "Inter-Channel Phase Differences");
+        Assert.Equal(12, ipd.Count);
+        for (int unit = 0; unit < 12; unit++)
+        {
+            Assert.Equal(unit < 6 ? (byte)6 : CategorySeries.None, ipd[unit, 0]);
+        }
+
+        Assert.Equal(66, ipd.Total);
+    }
+
     private (float[] Re, float[] Im, PsDecoder Ps) RunWithMode(int iidMode, int ipd, int opd)
     {
         (float[] re, float[] im) = Run(iidMode, ipd, opd, mixB: false, frames: 5, out PsDecoder ps);

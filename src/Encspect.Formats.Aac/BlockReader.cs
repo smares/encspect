@@ -60,6 +60,7 @@ internal sealed partial class BlockReader
     private readonly List<byte> _lastLayout = [];
     private bool _hasLayout;
     private bool _hasPs;
+    private readonly PsPhaseIndices _phases = new();
     private bool _hasCoupling;
 
     public BlockReader(StreamSetup setup, CodingTally? tally, CodingRecorder? recorder = null)
@@ -242,6 +243,11 @@ internal sealed partial class BlockReader
         {
             _tally.Blocks++;
             _recorder?.Block(_hasSbr, _hasPs);
+            if (!_hasPs)
+            {
+                _phases.Restart();
+            }
+
             if (_setup.ExpectedSce >= 0 && (sce != _setup.ExpectedSce || cpe != _setup.ExpectedCpe || lfe != _setup.ExpectedLfe))
             {
                 _tally.Mismatched++;
@@ -322,6 +328,7 @@ internal sealed partial class BlockReader
             _tally.Blocks++;
             _tally.DamagedBlocks++;
             _recorder?.Block(false, false);
+            _phases.Restart();
         }
     }
 

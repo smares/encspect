@@ -340,7 +340,7 @@ public sealed class CategoryColumns
 public sealed class CategoryGraph : Graph, ISummaryGraph
 {
     // A strip of a fixed layout draws a row for each of this many values at most; more values share one row.
-    public const int MaxRows = 8;
+    public const int MaxRows = 17;
 
     private long[]? _intervalCounts;
     private long[]? _smoothed;

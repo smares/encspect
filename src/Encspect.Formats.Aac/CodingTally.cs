@@ -214,6 +214,20 @@ internal sealed class CodingTally
 
     public long[] PsPhaseCounts { get; } = new long[2];
 
+    // The indexes of the inter-channel and overall phase differences of the blocks that carry them, over their parameter bands (the last envelope of each block, as the series holds them).
+    public long[] PsIpdCounts { get; } = new long[8];
+
+    public long[] PsOpdCounts { get; } = new long[8];
+
+    public void PsPhases(PsPhaseIndices phases)
+    {
+        for (int i = 0; i < phases.Count; i++)
+        {
+            PsIpdCounts[phases.Ipd[i]]++;
+            PsOpdCounts[phases.Opd[i]]++;
+        }
+    }
+
     // The figures Sbr.ReadData states of a payload.
     public void SbrFigures(ReadOnlySpan<int> figures)
     {
