@@ -618,12 +618,13 @@ def ps_wide(w, iid_mode=2, icc_mode=2, varied=False):
     w.put(0, size * 8 - total)                       # bs_fill_bits
 
 
-def ps_phase(w, iid_mode, icc_mode, envelopes, overrun=False, no_iid=False):
+def ps_phase(w, iid_mode, icc_mode, envelopes, overrun=False, no_iid=False, flat=None):
     """The parametric stereo extension of the full decoder: intensity differences and coherences in the bands of iid_mode and icc_mode (0 to 2 coarse, 3 to 5 fine for the intensity
     differences and, for the coherences, mixing procedure Rb, Table 8.27), the first envelope coded across frequency and the others across time, and the extension with
     inter-channel and overall phase differences (8.4.2, Tables 8.10, 8.13 and 8.14): as many as nr_ipdopd_par names (5, 11 or 17), each envelope's own, the first across frequency
     and the others across time, as differences modulo 8. Every band has a value of its own, which the envelope changes. overrun declares the extension two bytes shorter than its data
-    (8.4.2: ps_extension_size); no_iid leaves the intensity differences out (enable_iid 0), which 8.4.2 does not allow with phase differences."""
+    (8.4.2: ps_extension_size); no_iid leaves the intensity differences out (enable_iid 0), which 8.4.2 does not allow with phase differences. flat = (ipd, opd) gives every band of every
+    envelope those indices and intensity differences and coherences of index 0, so that a tone meets one rotation in every band."""
     if no_iid:
         iid_mode = 0
     fine = iid_mode > 2
@@ -635,6 +636,11 @@ def ps_phase(w, iid_mode, icc_mode, envelopes, overrun=False, no_iid=False):
     icc = [[(b * 3 + (b >> 2) + e) % 8 for b in range(icc_bands)] for e in range(envelopes)]
     ipd = [[(b * 3 + e * 5 + 1) % 8 for b in range(phase_bands)] for e in range(envelopes)]
     opd = [[(b * 5 + e * 3 + 2) % 8 for b in range(phase_bands)] for e in range(envelopes)]
+    if flat is not None:
+        iid = [[0] * iid_bands for _ in range(envelopes)]
+        icc = [[0] * icc_bands for _ in range(envelopes)]
+        ipd = [[flat[0]] * phase_bands for _ in range(envelopes)]
+        opd = [[flat[1]] * phase_bands for _ in range(envelopes)]
     bits = []
     put = lambda v, n: bits.append((v, n))
 

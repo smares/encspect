@@ -542,7 +542,7 @@ def stereo_coding_elements():
 SBR_HEADER = {"amp_res": 1, "start": 5, "stop": 9, "xover": 0}
 
 
-def sbr_units(count, layout, ps=False, core=22050, coupled=False, crc=False, gain=100, low=(), env_start=40, alike=False):
+def sbr_units(count, layout, ps=False, core=22050, coupled=False, crc=False, gain=100, low=(), env_start=40, alike=False, line=None):
     """Blocks of a channel element at the core rate and an SBR fill element after it; every fourth carries the SBR header."""
     counts = M.sbr_bands(SBR_HEADER, 2 * core)
     out = []
@@ -551,7 +551,12 @@ def sbr_units(count, layout, ps=False, core=22050, coupled=False, crc=False, gai
         payload = M.sbr_payload(counts, header, pair=layout != "mono", coupled=coupled, ps=ps, crc=crc, env_start=env_start)
         fill = M.Element(M.FIL, payload=payload)
         if layout == "mono":
-            ics = channel(M.ONLY_LONG, 1, [[*low, (11, 4), (3, 16)]], gain=gain, seed=i, rate=core)
+            if line is not None:
+                band = line // 4
+                ics = channel(M.ONLY_LONG, 1, [[*([(0, band)] if band else []), (1, 1)]], gain=gain, seed=i, rate=core)
+                ics.values[(0, band)] = [1 if k == line % 4 else 0 for k in range(4)]
+            else:
+                ics = channel(M.ONLY_LONG, 1, [[*low, (11, 4), (3, 16)]], gain=gain, seed=i, rate=core)
             out.append(M.raw_data_block([M.Element(M.SCE, ics=ics), fill], rate_index=rate_index(core)))
         else:
             block, _ = pair_block(0, rate=core, extra=[fill], first=channel(M.ONLY_LONG, 1, [[(11, 4), (3, 16)]], seed=i, rate=core),
@@ -773,6 +778,18 @@ def mp4_fixtures():
              "MP4/mdat/Track 1 Samples/AAC/Access Unit/FIL/Extension Payload/SBR Data/Parametric Stereo Extension": "2 (EXT_ID_PS)"},
             [["aac.implicit-sbr", "and 12 carry the parametric stereo extension: the stream is HE-AAC v2"]],
             {"label": "LC AAC", "channels": 2, "rate": 44100}, ffprobe_profile="HE-AACv2"))
+    # Single MDCT lines (a tone each: 16, 38, 59, 81, 129 and 323 Hz at the core rate of 22050 Hz) under constant phase differences (inter-channel 2, overall 1: a quarter and an eighth of a turn) and
+    # no intensity differences or coherences, in segments of 16 blocks: what a decoder does to a tone in the lowest QMF channel, where the hybrid filter bank's conjugated sub subbands lie.
+    tones = (1, 3, 5, 7, 12, 30)
+    units = [b for line in tones for b, _ in sbr_units(16, "mono", ps=("phase", 1, 4, 2, False, False, (2, 1)), gain=135, line=line)]
+    out.append(mp4_fixture(
+        "ps-phase-tones", "Mono AAC LC at 22050 Hz in its configuration whose blocks code one MDCT line each (the lines 1, 3, 5, 7, 12 and 30, 16 blocks each: tones of 16, 38, 59, 81, 129 and 323 Hz), with the parametric "
+        "stereo extension of 20 bands, 2 envelopes, intensity differences and coherences of index 0 and the inter-channel and overall phase differences 2 and 1 in every band: HE-AAC v2, signaled only implicitly.",
+        asc(2, 22050, 1), 22050, 1, units, "HE-AAC v2", 44100, 2, "Parametric stereo",
+        {stats + "/SBR/Parametric Stereo": share(96, 96, "access unit"),
+         stats + "/SBR/Parametric Stereo/Parametric Stereo Phase/Phase differences": share(96, 96, "raw data block")},
+        [["aac.implicit-sbr", "and 96 carry the parametric stereo extension: the stream is HE-AAC v2"]],
+        {"label": "LC AAC", "channels": 2, "rate": 44100}, ffprobe_profile="HE-AACv2"))
     units = [b for b, _ in sbr_units(12, "mono", ps=("phase", 1, 4, 2), gain=135, low=((0, 8),))]
     out.append(mp4_fixture(
         "ps-phase-high-core", "Mono AAC LC at 22050 Hz in its configuration whose core has no line below about 690 Hz (the first eight scalefactor bands are empty), with the parametric stereo extension of ps-phase-20-bands.m4a: "
