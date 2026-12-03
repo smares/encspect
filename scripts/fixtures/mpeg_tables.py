@@ -52,6 +52,20 @@ def padded_rows(text, name, width):
     return out
 
 
+# The one table row that is not minimp3's: the mixed-block bands at 8 kHz (row 1). minimp3's row there (12, 12, 12, 4, 4, 4, 8, 8, 8, ...) puts the first short band
+# at 12 lines of each window, so it does not agree with the 8 kHz tables of its own long and short rows (six long bands of 12 lines, short band 3 at 24 lines of each window,
+# line 72). The row here is those two tables joined at line 72: the six long bands, then the short bands from the fourth. It is the one that FFmpeg 6.1.1 and mpg123 1.32.5
+# decode oxideav-mp3 0.1.4's 8 kHz mixed blocks cleanly with (3.4e-6 of full scale; the encoder's input is reconstructed to 0.03 to 0.07), see docs/formats/mpeg-audio.md,
+# "Mixed blocks at 8 kHz". MPEG-2.5 is in no ISO text.
+MIXED_8_KHZ = [12, 12, 12, 12, 12, 12, 12, 12, 12, 16, 16, 16, 20, 20, 20, 24, 24, 24, 28, 28, 28, 36, 36, 36, 2, 2, 2, 2, 2, 2, 2, 2, 2, 26, 26, 26, 0, 0, 0, 0]
+
+
+def mixed_rows(text):
+    values = padded_rows(text, "g_scf_mixed", 40)
+    values[40:80] = [str(v) for v in MIXED_8_KHZ]
+    return values
+
+
 def rows(values, width):
     for start in range(0, len(values), width):
         yield values[start:start + width]
@@ -90,7 +104,7 @@ def parser_file(text):
     out.append("")
     out.append(emit_ints("ShortBands", array(text, "g_scf_short"), "byte", "The short-block bands, each width three times (one per window), 40 entries a row.", 40))
     out.append("")
-    out.append(emit_ints("MixedBands", padded_rows(text, "g_scf_mixed", 40), "byte", "The mixed-block bands: the long bands below the switch point, then the short ones, 40 entries a row.", 40))
+    out.append(emit_ints("MixedBands", mixed_rows(text), "byte", "The mixed-block bands: the long bands below the switch point, then the short ones, 40 entries a row (row 1, 8 kHz, is not minimp3's: see mpeg_tables.py).", 40))
     out.append("")
     out.append(emit_ints("Partitions", array(text, "g_scf_partitions"), "byte", "The scalefactor band partitions, 28 entries a row for long, mixed and short blocks: first the MPEG-1 split into slen1 and slen2 bands (ISO/IEC 11172-3 2.4.2.7), then the six of MPEG-2 and 2.5 (ISO/IEC 13818-3 2.4.3.2, nr_of_sfb1 to nr_of_sfb4).", 28))
     out.append("")

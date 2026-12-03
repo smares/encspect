@@ -88,6 +88,8 @@ import fhg_acm_tool
 import fhg_tool
 import gogo_tool
 import hz8_mp3_tool
+import uzura_tool
+import oxideav_mp3_tool
 import lame_win_tool
 import m3e_tool
 import plugger_tool
@@ -180,7 +182,8 @@ def ffprobe_packets(path):
         text=True,
         check=True,
     )
-    return [[int(p["pos"]), int(p["size"])] for p in json.loads(result.stdout).get("packets", [])]
+    # Uzura3 ends its files with one byte (0x0a) that is no frame, which ffprobe lists as a packet of one byte: no frame is shorter than its four header bytes.
+    return [[int(p["pos"]), int(p["size"])] for p in json.loads(result.stdout).get("packets", []) if int(p["size"]) >= 4]
 
 
 def mpg123_frame_count(path, samples_per_frame, channels):
@@ -188,6 +191,9 @@ def mpg123_frame_count(path, samples_per_frame, channels):
     pcm = subprocess.run(["mpg123", "-q", "--no-gapless", "-s", str(path)], capture_output=True, check=True).stdout
     return len(pcm) // (samples_per_frame * channels * 2)
 
+
+OXIDEAV_PROGRAM = "oxideav-mp3 0.1.4, commit 9c8508ecef43080d155950c161bd7ab0dafff345, through scripts/fixtures/oxideav_mp3_encode.rs (force_mixed_blocks_for_testing: every granule is a mixed block)"
+UZURA_PROGRAM = "Uzura3 0.4b under Wine: uzura3.exe (SHA-256 e8a58ea11df48f814783ed9f2429e60131766cac869e8b7c004eaf573b79511c) from uzura3.zip of rarewares.org (SHA-256 22b4bf9aa77547d9c0af49a35ea0efb1c2dcd1dabc23c56e8d845dada9e616e3)"
 
 FIXTURES = [
     # name, extension, input rate, input channels, command (input and output appended), settings
@@ -459,6 +465,10 @@ FIXTURES = [
     # LAME 3.94 beta 1 computes ReplayGain against 83 dB.
     ("external-lame394b-vbr", ".mp3", 44100, 2, ["lame-3.94b1", "--quiet", "-V", "2"],
      dict(version="1", layer=3, sample_rate=44100, channel_mode="Joint stereo", bitrate=None, info_frame=True, signal="music")),
+    # --clipdetect stores the peak sample in the tag (LAME 3.94 beta 1's help text), as an unsigned fixed-point number with 23 fraction bits;
+    # LAME 3.90 to 3.93.1 have no ReplayGain or peak and write zeros there.
+    ("external-lame394b-clipdetect", ".mp3", 44100, 2, ["lame-3.94b1", "--quiet", "-V", "2", "--clipdetect"],
+     dict(version="1", layer=3, sample_rate=44100, channel_mode="Joint stereo", bitrate=None, info_frame=True, signal="music")),
     ("external-lame394b-no-info", ".mp3", 44100, 2, ["lame-3.94b1", "--quiet", "-t", "-b", "128"],
      dict(version="1", layer=3, sample_rate=44100, channel_mode="Joint stereo", bitrate=128, info_frame=False, signal="music")),
     # LAME writes its version into the tag ("LAME3.98b", "L3.99a12", "LAME3.99r") and whole into the
@@ -681,6 +691,24 @@ FIXTURES = [
      dict(version="1", layer=3, sample_rate=48000, channel_mode="Stereo", bitrate=160, info_frame=False, signal="music")),
     ("external-8hz-flags", ".mp3", 44100, 2, ["8hz-mp3", "-b", "192", "-c", "-o", "-crc"],
      dict(version="1", layer=3, sample_rate=44100, channel_mode="Stereo", bitrate=192, copyright=True, original=True, info_frame=False, signal="music")),
+    # oxideav-mp3 0.1.4 with its testing switch for mixed blocks: every granule mixed, at the MPEG-2 and MPEG-2.5 rates too, which no other encoder writes. Its coding of the mixed blocks of
+    # 8 kHz follows the decoders FFmpeg and mpg123 (docs/formats/mpeg-audio.md, "Mixed blocks at 8 kHz").
+    ("external-oxideav-mixed-8k", ".mp3", 8000, 2, ["oxideav-mp3", "64", "mixed"],
+     dict(version="2.5", layer=3, sample_rate=8000, channel_mode="Joint stereo", bitrate=64, info_frame=True, program=OXIDEAV_PROGRAM, signal="music")),
+    ("external-oxideav-mixed-8k-clicks", ".mp3", 8000, 2, ["oxideav-mp3", "64", "mixed"],
+     dict(version="2.5", layer=3, sample_rate=8000, channel_mode="Joint stereo", bitrate=64, info_frame=True, program=OXIDEAV_PROGRAM, signal="clicks")),
+    ("external-oxideav-long-8k", ".mp3", 8000, 2, ["oxideav-mp3", "64", "long"],
+     dict(version="2.5", layer=3, sample_rate=8000, channel_mode="Joint stereo", bitrate=64, info_frame=True, program=OXIDEAV_PROGRAM, signal="music")),
+    ("external-oxideav-mixed-22k", ".mp3", 22050, 2, ["oxideav-mp3", "64", "mixed"],
+     dict(version="2", layer=3, sample_rate=22050, channel_mode="Joint stereo", bitrate=64, info_frame=True, program=OXIDEAV_PROGRAM, signal="music")),
+    # Uzura3 0.4b (2002), a Fortran encoder under Wine, MPEG-1 only (mp3guessenc leaves the last frame out of its statistics in the two clicks files, so these are not compared): the first test files of an encoder that writes mixed blocks (-m: every granule of short type is mixed; -sm, the default:
+    # both). The "clicks" signal gives it short blocks at 44.1 kHz; the "music" file at 48 kHz carries 28 granules of mixed blocks among 336.
+    ("external-uzura-mixed-clicks", ".mp3", 44100, 2, ["uzura3", "-m"],
+     dict(version="1", layer=3, sample_rate=44100, channel_mode="Joint stereo", bitrate=128, info_frame=False, channel_mode_changes=True, guessenc_skips_frames=True, trailing_byte=True, program=UZURA_PROGRAM, signal="clicks")),
+    ("external-uzura-short-and-mixed-clicks", ".mp3", 44100, 2, ["uzura3", "-sm"],
+     dict(version="1", layer=3, sample_rate=44100, channel_mode="Joint stereo", bitrate=128, info_frame=False, channel_mode_changes=True, guessenc_skips_frames=True, trailing_byte=True, program=UZURA_PROGRAM, signal="clicks")),
+    ("external-uzura-mixed-48k", ".mp3", 48000, 2, ["uzura3", "-m"],
+     dict(version="1", layer=3, sample_rate=48000, channel_mode="Joint stereo", bitrate=128, info_frame=False, trailing_byte=True, program=UZURA_PROGRAM, signal="music")),
     ("external-m3e-cbr", ".mp3", 44100, 2, ["m3ec", "-b", "128"],
      dict(version="1", layer=3, sample_rate=44100, channel_mode="Joint stereo", bitrate=128, info_frame=False, signal="clicks")),
     ("external-m3e-vbr", ".mp3", 44100, 2, ["m3ec", "-v", "1"],
@@ -1020,7 +1048,7 @@ def granules(rows):
 # The encoders with no tag of their own whose streams only the traits of their frames can name: the analyzer's rules
 # in its order (MpegAudioParser.Traits.cs), which each head's fixtures are held to. 8hz-MP3's habits match BladeEnc's rule, and
 # Plugger's and M3E's can (the fixtures show which), and Fraunhofer's ACM codecs write the frames its rule names.
-TRAIT_HEADS = ("plugger", "plugger-pro", "8hz-mp3", "m3ec", "acmenc-1.9", "acmenc-3.3", "acmenc-3.4")
+TRAIT_HEADS = ("uzura3", "plugger", "plugger-pro", "8hz-mp3", "m3ec", "acmenc-1.9", "acmenc-3.3", "acmenc-3.4")
 
 
 def trait_encoder(command, settings, rows, path):
@@ -1075,6 +1103,9 @@ def detected_encoder(command, tag, settings, rows, path):
         if guessenc_tag_lines(path).get("Encoder string") != "GOGO":
             return None
         return {"name": "Gogo", "confidence": "Medium" if tag is not None and tag.get("quality") == int.from_bytes(b"GOGO", "big") else "Low"}
+    if command[0] == "oxideav-mp3":
+        # Its LAME tag holds "LAMEoxav1", which the analyzer shows as written: the tag names LAME, its version field the crate's own string.
+        return {"name": "LAME oxav1", "confidence": "High"}
     if command[0].startswith("lame-"):
         lame = tag.get("lame") if tag else None
         string = guessenc_tag_lines(path).get("Encoder string")
@@ -1221,7 +1252,7 @@ def describe_tag(path, command, manifest):
     if tag is not None:
         tag["frame_offset"] = start
         manifest["vbr_header_fields"] = vbr_tags.report_fields(tag)
-        manifest["vbr_findings"] = [{"code": code, "contains": contains} for code, contains in vbr_tags.findings(tag, start)]
+        manifest["vbr_findings"] = [{"code": code, "contains": contains} for code, contains in vbr_tags.findings(tag, start, audio_header=data[start + length : start + length + 4])]
         # ffprobe lists the frames after the header; LAME 3.94 beta 1 counts the header too.
         packets = manifest.get("ffprobe_packets")
         if packets and tag["type"] != "VBRI":
@@ -1274,6 +1305,12 @@ def encode(command, source, path, temp):
         return
     if command[0] == "8hz-mp3":
         hz8_mp3_tool.encode(HZ8_ENCODER[0], command[1:], source, path)
+        return
+    if command[0] == "oxideav-mp3":
+        oxideav_mp3_tool.encode(OXIDEAV_ENCODER[0], command[1:], source, path)
+        return
+    if command[0] == "uzura3":
+        uzura_tool.encode(UZURA_ENCODER[0], command[1:], source, path)
         return
     if command[0] == "m3ec":
         m3e_tool.encode(M3E_ENCODER[0], command[1:], source, path)
@@ -1330,6 +1367,10 @@ def write_manifest(name, path, rate, channels, command, settings, dumper):
         manifest["ffprobe_packets"] = ffprobe_packets(path)
         # Findings beyond the VBR header's that the analyzer must report.
         manifest["findings"] = ["mpeg-audio.frame-truncated"] if truncated_last(path, manifest["ffprobe_packets"]) else []
+        if settings.get("channel_mode_changes"):
+            manifest["findings"].append("mpeg-audio.channel-mode-changed")
+        if settings.get("trailing_byte"):
+            manifest["findings"].append("mpeg-audio.trailing-data")
         if settings["layer"] == 1:
             manifest["findings"] += layer1_findings(path, manifest["ffprobe_packets"])
     if "+bitexact" in command and "findings" in manifest:
@@ -1381,6 +1422,8 @@ MCTOOLAME_ENCODER = []
 PHILIPS_ENCODER = []
 PLUGGER_ENCODERS = {}
 HZ8_ENCODER = []
+UZURA_ENCODER = []
+OXIDEAV_ENCODER = []
 M3E_ENCODER = []
 FHG_ACM_DIRECTORY = []
 OLD_LAME = {}
@@ -1430,6 +1473,10 @@ def main(names):
         PLUGGER_ENCODERS.update(plugger_tool.fetch())
     if "8hz-mp3" in heads:
         HZ8_ENCODER.append(hz8_mp3_tool.fetch())
+    if "oxideav-mp3" in heads:
+        OXIDEAV_ENCODER.append(oxideav_mp3_tool.build())
+    if "uzura3" in heads:
+        UZURA_ENCODER.append(uzura_tool.fetch())
     if "m3ec" in heads:
         M3E_ENCODER.append(m3e_tool.fetch())
     if acm := sorted(h[len("acmenc-"):] for h in heads if h.startswith("acmenc-")):

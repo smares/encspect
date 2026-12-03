@@ -1,0 +1,768 @@
+{
+ "description": "oxideav-mp3 64 mixed on 0.5 s of a quiet 440/660 Hz tone with a click every 50 ms, 8000 Hz, 2 channels.",
+ "crosscheck": true,
+ "encoder": {
+  "command": [
+   "oxideav-mp3",
+   "64",
+   "mixed"
+  ],
+  "version": "2.5",
+  "layer": 3,
+  "sample_rate": 8000,
+  "channel_mode": "Joint stereo",
+  "bitrate": 64,
+  "info_frame": true,
+  "program": "oxideav-mp3 0.1.4, commit 9c8508ecef43080d155950c161bd7ab0dafff345, through scripts/fixtures/oxideav_mp3_encode.rs (force_mixed_blocks_for_testing: every granule is a mixed block)",
+  "signal": "clicks"
+ },
+ "ffprobe_packets": [
+  [
+   576,
+   576
+  ],
+  [
+   1152,
+   576
+  ],
+  [
+   1728,
+   576
+  ],
+  [
+   2304,
+   576
+  ],
+  [
+   2880,
+   576
+  ],
+  [
+   3456,
+   576
+  ],
+  [
+   4032,
+   576
+  ],
+  [
+   4608,
+   576
+  ],
+  [
+   5184,
+   576
+  ]
+ ],
+ "findings": [],
+ "minimp3_side_info": [
+  {
+   "offset": 0,
+   "reservoir": 0,
+   "main_data_begin": 0,
+   "granules": [
+    {
+     "part2_3_length": 0,
+     "big_values": 0,
+     "global_gain": 0,
+     "scalefac_compress": 0,
+     "block_type": 0,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      0,
+      0,
+      0
+     ],
+     "region0_count": 0,
+     "region1_count": 0
+    },
+    {
+     "part2_3_length": 0,
+     "big_values": 0,
+     "global_gain": 0,
+     "scalefac_compress": 0,
+     "block_type": 0,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      0,
+      0,
+      0
+     ],
+     "region0_count": 0,
+     "region1_count": 0
+    }
+   ]
+  },
+  {
+   "offset": 576,
+   "reservoir": 511,
+   "main_data_begin": 0,
+   "granules": [
+    {
+     "part2_3_length": 2135,
+     "big_values": 288,
+     "global_gain": 164,
+     "scalefac_compress": 0,
+     "block_type": 2,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      20,
+      20
+     ],
+     "mixed_block_flag": 1,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "part2_3_length": 2188,
+     "big_values": 288,
+     "global_gain": 131,
+     "scalefac_compress": 0,
+     "block_type": 2,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      22,
+      22
+     ],
+     "mixed_block_flag": 1,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "offset": 1152,
+   "reservoir": 14,
+   "main_data_begin": 0,
+   "granules": [
+    {
+     "part2_3_length": 1980,
+     "big_values": 282,
+     "global_gain": 174,
+     "scalefac_compress": 0,
+     "block_type": 2,
+     "scalefac_scale": 0,
+     "count1_table": 1,
+     "table_select": [
+      15,
+      15
+     ],
+     "mixed_block_flag": 1,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "part2_3_length": 2192,
+     "big_values": 262,
+     "global_gain": 134,
+     "scalefac_compress": 0,
+     "block_type": 2,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      22,
+      22
+     ],
+     "mixed_block_flag": 1,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "offset": 1728,
+   "reservoir": 33,
+   "main_data_begin": 0,
+   "granules": [
+    {
+     "part2_3_length": 2188,
+     "big_values": 280,
+     "global_gain": 173,
+     "scalefac_compress": 0,
+     "block_type": 2,
+     "scalefac_scale": 0,
+     "count1_table": 1,
+     "table_select": [
+      15,
+      15
+     ],
+     "mixed_block_flag": 1,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "part2_3_length": 2155,
+     "big_values": 278,
+     "global_gain": 129,
+     "scalefac_compress": 0,
+     "block_type": 2,
+     "scalefac_scale": 0,
+     "count1_table": 1,
+     "table_select": [
+      30,
+      30
+     ],
+     "mixed_block_flag": 1,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "offset": 2304,
+   "reservoir": 12,
+   "main_data_begin": 0,
+   "granules": [
+    {
+     "part2_3_length": 2091,
+     "big_values": 284,
+     "global_gain": 174,
+     "scalefac_compress": 0,
+     "block_type": 2,
+     "scalefac_scale": 0,
+     "count1_table": 1,
+     "table_select": [
+      15,
+      15
+     ],
+     "mixed_block_flag": 1,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "part2_3_length": 2175,
+     "big_values": 286,
+     "global_gain": 129,
+     "scalefac_compress": 0,
+     "block_type": 2,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      30,
+      30
+     ],
+     "mixed_block_flag": 1,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "offset": 2880,
+   "reservoir": 21,
+   "main_data_begin": 0,
+   "granules": [
+    {
+     "part2_3_length": 2079,
+     "big_values": 280,
+     "global_gain": 173,
+     "scalefac_compress": 0,
+     "block_type": 2,
+     "scalefac_scale": 0,
+     "count1_table": 1,
+     "table_select": [
+      15,
+      15
+     ],
+     "mixed_block_flag": 1,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "part2_3_length": 2151,
+     "big_values": 278,
+     "global_gain": 129,
+     "scalefac_compress": 0,
+     "block_type": 2,
+     "scalefac_scale": 0,
+     "count1_table": 1,
+     "table_select": [
+      30,
+      30
+     ],
+     "mixed_block_flag": 1,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "offset": 3456,
+   "reservoir": 26,
+   "main_data_begin": 0,
+   "granules": [
+    {
+     "part2_3_length": 2110,
+     "big_values": 286,
+     "global_gain": 174,
+     "scalefac_compress": 0,
+     "block_type": 2,
+     "scalefac_scale": 0,
+     "count1_table": 1,
+     "table_select": [
+      15,
+      15
+     ],
+     "mixed_block_flag": 1,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "part2_3_length": 2159,
+     "big_values": 280,
+     "global_gain": 129,
+     "scalefac_compress": 0,
+     "block_type": 2,
+     "scalefac_scale": 0,
+     "count1_table": 1,
+     "table_select": [
+      30,
+      30
+     ],
+     "mixed_block_flag": 1,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "offset": 4032,
+   "reservoir": 21,
+   "main_data_begin": 0,
+   "granules": [
+    {
+     "part2_3_length": 2125,
+     "big_values": 276,
+     "global_gain": 171,
+     "scalefac_compress": 0,
+     "block_type": 2,
+     "scalefac_scale": 0,
+     "count1_table": 1,
+     "table_select": [
+      24,
+      24
+     ],
+     "mixed_block_flag": 1,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "part2_3_length": 2136,
+     "big_values": 278,
+     "global_gain": 129,
+     "scalefac_compress": 0,
+     "block_type": 2,
+     "scalefac_scale": 0,
+     "count1_table": 1,
+     "table_select": [
+      30,
+      30
+     ],
+     "mixed_block_flag": 1,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "offset": 4608,
+   "reservoir": 22,
+   "main_data_begin": 0,
+   "granules": [
+    {
+     "part2_3_length": 2129,
+     "big_values": 268,
+     "global_gain": 168,
+     "scalefac_compress": 0,
+     "block_type": 2,
+     "scalefac_scale": 0,
+     "count1_table": 1,
+     "table_select": [
+      25,
+      25
+     ],
+     "mixed_block_flag": 1,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "part2_3_length": 2148,
+     "big_values": 278,
+     "global_gain": 138,
+     "scalefac_compress": 0,
+     "block_type": 2,
+     "scalefac_scale": 0,
+     "count1_table": 1,
+     "table_select": [
+      22,
+      22
+     ],
+     "mixed_block_flag": 1,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "offset": 5184,
+   "reservoir": 20,
+   "main_data_begin": 0,
+   "granules": [
+    {
+     "part2_3_length": 2179,
+     "big_values": 262,
+     "global_gain": 126,
+     "scalefac_compress": 0,
+     "block_type": 2,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      21,
+      21
+     ],
+     "mixed_block_flag": 1,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "part2_3_length": 2015,
+     "big_values": 262,
+     "global_gain": 121,
+     "scalefac_compress": 0,
+     "block_type": 2,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      21,
+      21
+     ],
+     "mixed_block_flag": 1,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  }
+ ],
+ "mp3guessenc": {
+  "blocks": {
+   "long": 0,
+   "switch": 0,
+   "short": 0,
+   "mixed": 18
+  },
+  "mode_extensions": {
+   "2": 9
+  },
+  "global_gain": {
+   "0": [
+    126,
+    174
+   ],
+   "1": [
+    121,
+    138
+   ]
+  },
+  "ancillary": [
+   199,
+   12,
+   33
+  ],
+  "max_main_data_begin": 0,
+  "scalefac_scale_used": false,
+  "scfsi_used": false
+ },
+ "vbr_header_fields": {
+  "Xing": "Info",
+  "Xing/Flags": "0x0000000F",
+  "Xing/Flags/HasFrameCount": "true",
+  "Xing/Flags/HasByteCount": "true",
+  "Xing/Flags/HasToc": "true",
+  "Xing/Flags/HasQuality": "true",
+  "Xing/Frame Count": "9",
+  "Xing/Byte Count": "5760",
+  "Xing/TOC": "100 entries",
+  "Xing/TOC/Entry 0": "0",
+  "Xing/TOC/Entry 1": "25",
+  "Xing/TOC/Entry 50": "128",
+  "Xing/TOC/Entry 99": "230",
+  "Xing/Quality": "0",
+  "LAME Tag": "LAMEoxav1",
+  "LAME Tag/Encoder": "LAMEoxav1",
+  "LAME Tag/Revision": "0",
+  "LAME Tag/VBR Method": "CBR",
+  "LAME Tag/Lowpass": "Unknown",
+  "LAME Tag/Peak": "Unknown",
+  "LAME Tag/Radio Replay Gain": "Not set",
+  "LAME Tag/Audiophile Replay Gain": "Not set",
+  "LAME Tag/Encoding Flags/UsesNsPsytune": "false",
+  "LAME Tag/Encoding Flags/UsesNsSafeJoint": "false",
+  "LAME Tag/Encoding Flags/IsNoGapContinued": "false",
+  "LAME Tag/Encoding Flags/IsNoGapContinuation": "false",
+  "LAME Tag/ATH Type": "0",
+  "LAME Tag/Bitrate": "64 kbps",
+  "LAME Tag/Encoder Delay": "528 samples",
+  "LAME Tag/Encoder Padding": "656 samples",
+  "LAME Tag/Noise Shaping": "0",
+  "LAME Tag/Stereo Mode": "Joint stereo",
+  "LAME Tag/HasUnwiseSettings": "false",
+  "LAME Tag/Source Sample Rate": "32 kHz or lower",
+  "LAME Tag/MP3 Gain": "+0.0 dB",
+  "LAME Tag/Surround": "None",
+  "LAME Tag/Preset": "None",
+  "LAME Tag/Music Length": "5760 bytes",
+  "LAME Tag/Music CRC": "0x01F7",
+  "LAME Tag/Tag CRC": "0x03D2",
+  "LAME Tag/Tag CRC/Computed": "0x03D2",
+  "LAME Tag/Music CRC/Computed": "0x01F7"
+ },
+ "vbr_findings": [],
+ "vbr_header": {
+  "type": "Info",
+  "offset": 21,
+  "truncated": false,
+  "flags": 15,
+  "frames": 9,
+  "bytes": 5760,
+  "toc": [
+   0,
+   25,
+   25,
+   25,
+   25,
+   25,
+   25,
+   25,
+   25,
+   25,
+   25,
+   25,
+   51,
+   51,
+   51,
+   51,
+   51,
+   51,
+   51,
+   51,
+   51,
+   51,
+   51,
+   76,
+   76,
+   76,
+   76,
+   76,
+   76,
+   76,
+   76,
+   76,
+   76,
+   76,
+   102,
+   102,
+   102,
+   102,
+   102,
+   102,
+   102,
+   102,
+   102,
+   102,
+   102,
+   128,
+   128,
+   128,
+   128,
+   128,
+   128,
+   128,
+   128,
+   128,
+   128,
+   128,
+   153,
+   153,
+   153,
+   153,
+   153,
+   153,
+   153,
+   153,
+   153,
+   153,
+   153,
+   179,
+   179,
+   179,
+   179,
+   179,
+   179,
+   179,
+   179,
+   179,
+   179,
+   179,
+   204,
+   204,
+   204,
+   204,
+   204,
+   204,
+   204,
+   204,
+   204,
+   204,
+   204,
+   230,
+   230,
+   230,
+   230,
+   230,
+   230,
+   230,
+   230,
+   230,
+   230,
+   230
+  ],
+  "quality": 0,
+  "after_fields": "4c414d456f786176310100000000000000000000402102900c0000000000168001f703d2",
+  "lame": {
+   "offset": 141,
+   "encoder": "LAMEoxav1",
+   "revision": 0,
+   "method": 1,
+   "lowpass": 0,
+   "peak": 0,
+   "radio_gain": 0,
+   "audiophile_gain": 0,
+   "flags": 0,
+   "bitrate": 64,
+   "delay": 528,
+   "padding": 656,
+   "misc": 12,
+   "mp3_gain": 0,
+   "preset_surround": 0,
+   "music_length": 5760,
+   "music_crc": 503,
+   "tag_crc": 978,
+   "tag_crc_computed": 978,
+   "tag_crc_ffmpeg": 24145,
+   "music_length_short": false,
+   "music_crc_computed": 503
+  },
+  "frame_offset": 0
+ },
+ "detected_encoder": {
+  "name": "LAME oxav1",
+  "confidence": "High"
+ },
+ "mp3guessenc_encoder_string": "LAMEoxav1",
+ "mp3guessenc_stream": {
+  "histogram": {
+   "64": [
+    9,
+    "100.0"
+   ]
+  },
+  "Length": "0:00:00.648",
+  "Data rate": "64.0 kbps",
+  "Number of frames": "9"
+ },
+ "mp3guessenc_guess": "Lame",
+ "enhancement": null,
+ "decoded_samples": {
+  "ffmpeg": 4000,
+  "mpg123": 4000
+ },
+ "statistics": {
+  "Statistics/Channel Modes": "1 mode",
+  "Statistics/Channel Modes/Joint stereo": "9 frames (100.0%)",
+  "Statistics/Stereo Coding": "9 frames",
+  "Statistics/Stereo Coding/Mid/side stereo": "9 frames (100.0%)",
+  "Statistics/Joint Stereo Modes": "9 frames",
+  "Statistics/Joint Stereo Modes/Mid/side stereo": "9 frames (100.0%)",
+  "Statistics/Bitrate Distribution/64 kbps/Unpadded": "9 frames of 576 bytes",
+  "Statistics/Block Usage": "18 granules",
+  "Statistics/Block Usage/Mixed": "18 granules (100.0%)",
+  "Statistics/Block Sizes": "18 granules",
+  "Statistics/Block Sizes/Mixed": "18 granules (100.0%)",
+  "Statistics/Global Gain/Channel 0/Minimum": "126",
+  "Statistics/Global Gain/Channel 0/Maximum": "174",
+  "Statistics/Global Gain/Channel 1/Minimum": "121",
+  "Statistics/Global Gain/Channel 1/Maximum": "138",
+  "Statistics/Channel Bit Share/Lowest": "47.5 %",
+  "Statistics/Channel Bit Share/Overall": "49.6 %",
+  "Statistics/Channel Bit Share/Highest": "52.0 %",
+  "Statistics/Ancillary Data": "199 bytes",
+  "Statistics/Ancillary Data/Share": "3.8 %",
+  "Statistics/Ancillary Data/Data Rate": "2.5 kbps",
+  "Statistics/Ancillary Data/Smallest Nonzero Amount": "12 bytes",
+  "Statistics/Ancillary Data/Largest Amount": "33 bytes",
+  "Statistics/UsesPadding": "false",
+  "Statistics/UsesScfsi": "false",
+  "Statistics/UsesScalefactorScaling": "false",
+  "Statistics/Scalefactor Scaling": "0.0 %",
+  "Statistics/Average Main Data Begin": "0.0 bytes",
+  "Statistics/Maximum Main Data Begin": "0 bytes"
+ }
+}

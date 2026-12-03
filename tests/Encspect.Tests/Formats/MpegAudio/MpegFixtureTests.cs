@@ -283,9 +283,23 @@ public class MpegFixtureTests
             expected["Header/Emphasis"] = emphasis.GetString()!;
         }
 
+        // An encoder that switches between joint stereo and stereo frames (Uzura3) states its first mode and "channel_mode_changes"; the finding is then required.
+        bool modeChanges = encoder.TryGetProperty("channel_mode_changes", out JsonElement changes) && changes.GetBoolean();
+        if (modeChanges)
+        {
+            expected.Remove("Header/Channel Mode");
+            Assert.Contains(report.Findings, f => f.Code == "mpeg-audio.channel-mode-changed");
+            Assert.Equal(encoder.GetProperty("channel_mode").GetString(), Fixtures.Resolve(audioFrames[0], "Header/Channel Mode").Single().Value?.ToString());
+            Assert.False(string.IsNullOrEmpty(report.Streams.Single().ChannelMode));
+        }
+
         // The stream's channel mode is its audio frames', whatever the VBR header frame states, and
         // a change of mode is one between audio frames.
-        Assert.Equal(encoder.GetProperty("channel_mode").GetString(), report.Streams.Single().ChannelMode);
+        if (!modeChanges)
+        {
+            Assert.Equal(encoder.GetProperty("channel_mode").GetString(), report.Streams.Single().ChannelMode);
+        }
+
         Assert.Equal(
             audioFrames.Select(f => Fixtures.Resolve(f, "Header/Channel Mode").FirstOrDefault()?.Value?.ToString()).Distinct().Count() > 1,
             report.Findings.Any(f => f.Code == "mpeg-audio.channel-mode-changed"));
@@ -330,6 +344,12 @@ public class MpegFixtureTests
         if (manifest.TryGetProperty("minimp3_side_info", out JsonElement minimp3))
         {
             Dictionary<long, Node> byOffset = frames.ToDictionary(f => f.Offset);
+            // minimp3 does not take the last frame where a byte that is no frame follows it (Uzura3 ends its files so).
+            if (report.Findings.Any(f => f.Code == "mpeg-audio.trailing-data"))
+            {
+                truncated.Add(frames[^1].Offset);
+            }
+
             // minimp3 decodes a VBR header frame as a silent frame, except in free format, where it
             // skips it; the report shows its header instead. It skips a truncated frame.
             Assert.Equal(

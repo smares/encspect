@@ -6,15 +6,15 @@ MPEG audio.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mpeg_fixtures.py`, `make_layer2_fixtures.py`, `make_layer3_fixtures.py`, `make_layer3_derived_fixtures.py`, `make_vbr_fixtures.py`, `make_stats_fixtures.py`, `make_external_mpeg_fixtures.py`.
 
-- Fixtures: 243.
-- With a manifest: 243, of which without a description: 0.
+- Fixtures: 251.
+- With a manifest: 251, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`damaged-units`](damaged-units/README.md), [`layer2`](layer2/README.md), [`layer3`](layer3/README.md), [`music`](music/README.md), [`sample-kit`](sample-kit/README.md), [`stats`](stats/README.md), [`vbr`](vbr/README.md).
 
 Back to the [index of the folders](../README.md).
 
-## Written by an encoder (181)
+## Written by an encoder (189)
 
 - [`external-8hz-48k.mp3`](external-8hz-48k.mp3): MPEG audio; encoder: `8hz-mp3 -b 160`.
   - 8hz-mp3 -b 160 on 2 s of tones, noise with clicks and a chord, 48000 Hz, 2 channels.
@@ -394,6 +394,9 @@ Back to the [index of the folders](../README.md).
 - [`external-lame393-alt-standard.mp3`](external-lame393-alt-standard.mp3): MPEG audio; encoder: `lame-3.93.1 --quiet --alt-preset standard`.
   - lame-3.93.1 --quiet --alt-preset standard on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
   - Alongside: [manifest](external-lame393-alt-standard.expected.json), [report](external-lame393-alt-standard.report.json), [decode golden](external-lame393-alt-standard.decode.json).
+- [`external-lame394b-clipdetect.mp3`](external-lame394b-clipdetect.mp3): MPEG audio; encoder: `lame-3.94b1 --quiet -V 2 --clipdetect`.
+  - lame-3.94b1 --quiet -V 2 --clipdetect on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame394b-clipdetect.expected.json), [report](external-lame394b-clipdetect.report.json), [decode golden](external-lame394b-clipdetect.decode.json).
 - [`external-lame394b-no-info.mp3`](external-lame394b-no-info.mp3): MPEG audio; encoder: `lame-3.94b1 --quiet -t -b 128`.
   - lame-3.94b1 --quiet -t -b 128 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
   - Alongside: [manifest](external-lame394b-no-info.expected.json), [report](external-lame394b-no-info.report.json), [decode golden](external-lame394b-no-info.decode.json).
@@ -481,6 +484,18 @@ Back to the [index of the folders](../README.md).
 - [`external-m3e-vbr4.mp3`](external-m3e-vbr4.mp3): MPEG audio; encoder: `m3ec -v 4`.
   - m3ec -v 4 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
   - Alongside: [manifest](external-m3e-vbr4.expected.json), [report](external-m3e-vbr4.report.json), [decode golden](external-m3e-vbr4.decode.json).
+- [`external-oxideav-long-8k.mp3`](external-oxideav-long-8k.mp3): MPEG audio; encoder: `oxideav-mp3 64 long`.
+  - oxideav-mp3 64 long on 2 s of tones, noise with clicks and a chord, 8000 Hz, 2 channels.
+  - Alongside: [manifest](external-oxideav-long-8k.expected.json), [report](external-oxideav-long-8k.report.json), [decode golden](external-oxideav-long-8k.decode.json).
+- [`external-oxideav-mixed-22k.mp3`](external-oxideav-mixed-22k.mp3): MPEG audio; encoder: `oxideav-mp3 64 mixed`.
+  - oxideav-mp3 64 mixed on 2 s of tones, noise with clicks and a chord, 22050 Hz, 2 channels.
+  - Alongside: [manifest](external-oxideav-mixed-22k.expected.json), [report](external-oxideav-mixed-22k.report.json), [decode golden](external-oxideav-mixed-22k.decode.json).
+- [`external-oxideav-mixed-8k.mp3`](external-oxideav-mixed-8k.mp3): MPEG audio; encoder: `oxideav-mp3 64 mixed`.
+  - oxideav-mp3 64 mixed on 2 s of tones, noise with clicks and a chord, 8000 Hz, 2 channels.
+  - Alongside: [manifest](external-oxideav-mixed-8k.expected.json), [report](external-oxideav-mixed-8k.report.json), [decode golden](external-oxideav-mixed-8k.decode.json).
+- [`external-oxideav-mixed-8k-clicks.mp3`](external-oxideav-mixed-8k-clicks.mp3): MPEG audio; encoder: `oxideav-mp3 64 mixed`.
+  - oxideav-mp3 64 mixed on 0.5 s of a quiet 440/660 Hz tone with a click every 50 ms, 8000 Hz, 2 channels.
+  - Alongside: [manifest](external-oxideav-mixed-8k-clicks.expected.json), [report](external-oxideav-mixed-8k-clicks.report.json), [decode golden](external-oxideav-mixed-8k-clicks.decode.json).
 - [`external-plugger-48k.mp3`](external-plugger-48k.mp3): MPEG audio; encoder: `plugger -b 160`.
   - plugger -b 160 on 2 s of tones, noise with clicks and a chord, 48000 Hz, 2 channels.
   - Alongside: [manifest](external-plugger-48k.expected.json), [report](external-plugger-48k.report.json), [decode golden](external-plugger-48k.decode.json).
@@ -541,6 +556,15 @@ Back to the [index of the folders](../README.md).
 - [`external-twolame-music.mp2`](external-twolame-music.mp2): MPEG audio Layer II; encoder: `twolame --quiet -b 192 -m s`.
   - twolame --quiet -b 192 -m s on 2 s of tones, noise with clicks and a chord, 48000 Hz, 2 channels.
   - Alongside: [manifest](external-twolame-music.expected.json), [report](external-twolame-music.report.json), [decode golden](external-twolame-music.decode.json).
+- [`external-uzura-mixed-48k.mp3`](external-uzura-mixed-48k.mp3): MPEG audio; encoder: `uzura3 -m`.
+  - uzura3 -m on 2 s of tones, noise with clicks and a chord, 48000 Hz, 2 channels.
+  - Alongside: [manifest](external-uzura-mixed-48k.expected.json), [report](external-uzura-mixed-48k.report.json), [decode golden](external-uzura-mixed-48k.decode.json).
+- [`external-uzura-mixed-clicks.mp3`](external-uzura-mixed-clicks.mp3): MPEG audio; encoder: `uzura3 -m`.
+  - uzura3 -m on 0.5 s of a quiet 440/660 Hz tone with a click every 50 ms, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-uzura-mixed-clicks.expected.json), [report](external-uzura-mixed-clicks.report.json), [decode golden](external-uzura-mixed-clicks.decode.json).
+- [`external-uzura-short-and-mixed-clicks.mp3`](external-uzura-short-and-mixed-clicks.mp3): MPEG audio; encoder: `uzura3 -sm`.
+  - uzura3 -sm on 0.5 s of a quiet 440/660 Hz tone with a click every 50 ms, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-uzura-short-and-mixed-clicks.expected.json), [report](external-uzura-short-and-mixed-clicks.report.json), [decode golden](external-uzura-short-and-mixed-clicks.decode.json).
 - [`external-xing-joint.mp3`](external-xing-joint.mp3): MPEG audio; encoder: `tompg -L3 -B64 -M1`.
   - tompg -L3 -B64 -M1 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
   - Alongside: [manifest](external-xing-joint.expected.json), [report](external-xing-joint.report.json), [decode golden](external-xing-joint.decode.json), [measurements](external-xing-joint.measure.json).

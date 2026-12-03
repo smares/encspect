@@ -68,9 +68,20 @@ public sealed partial class MpegAudioParser
             }
             else
             {
-                findings.Add(Severity.Warning, "mpeg-audio.lame-tag-crc-mismatch", node, count =>
-                    $"The LAME tag of {Frames(count)} fails its CRC check, so its fields may be damaged; the first at {state.Findings.At(position)}.");
+                int stored = vbr.StoredTagCrc;
+                int computed = vbr.ComputedTagCrc;
+                findings.Add(Severity.Warning, "mpeg-audio.lame-tag-crc-mismatch", node, count => stored == 0
+                    ? $"The LAME tag of {Frames(count)} stores a CRC of 0, where the bytes before it give 0x{computed:X4}, so its fields may be damaged; the first at {state.Findings.At(position)}."
+                    : $"The LAME tag of {Frames(count)} fails its CRC check, so its fields may be damaged; the first at {state.Findings.At(position)}.");
             }
+        }
+
+        if (vbr.LayoutDisagreesWithVersion)
+        {
+            string named = ((vbr.HasLameTag ? vbr.LameEncoder : vbr.EncoderString) ?? string.Empty).TrimEnd();
+            string holds = vbr.HasLameTag ? "a LAME tag, the layout of LAME 3.90 and later" : "only a version string, the layout of LAME before 3.90";
+            findings.Add(Severity.Info, "mpeg-audio.lame-layout-differs", node, count =>
+                $"The {vbr.Type} header of {Frames(count)} names \"{named}\", but its bytes hold {holds}; they are read as they are laid out, the first at {state.Findings.At(position)}.");
         }
 
         if (midStream)
@@ -83,6 +94,65 @@ public sealed partial class MpegAudioParser
         {
             state.LameTags.Add((index, vbr));
         }
+    }
+
+    // The tag's stereo mode against the channel mode of the first audio frame after it. ffmpeg's tags ("Lavc", "Lavf", or a LAME string it
+    // copies, recognized by settings that are all 0 or by its CRC) leave the field at 0, which would read as mono; the tag's source sample rate is LAME's input rate, which resampling changes, so it is not compared.
+    private static void CheckLameSettings(StreamState state)
+    {
+        int visited = 0;
+        foreach ((int index, VbrHeader vbr) in state.LameTags)
+        {
+            state.CheckCancellation(visited++);
+            if (IsFfmpeg(vbr.LameEncoder) || vbr.LeavesSettingsZero || (!vbr.IsTagCrcValid && vbr.StoredTagCrc == vbr.FfmpegTagCrc))
+            {
+                continue;
+            }
+
+            Entry frame = state.Build.Frames[index];
+            var tagHeader = new MpegHeader(frame.Header);
+            MpegHeader? audio = null;
+            for (int i = index + 1; i < state.Build.Frames.Count; i++)
+            {
+                Entry next = state.Build.Frames[i];
+                if (next.IsGap)
+                {
+                    continue;
+                }
+
+                var candidate = new MpegHeader(next.Header);
+                if (!next.IsVbrHeader && candidate.VersionBits == tagHeader.VersionBits && candidate.Layer == tagHeader.Layer
+                    && candidate.SampleRateIndex == tagHeader.SampleRateIndex)
+                {
+                    audio = candidate;
+                }
+
+                break;
+            }
+
+            if (audio is not { } first || StereoModeDifference(vbr.StereoModeCode, first) is not { } difference)
+            {
+                continue;
+            }
+
+            long position = frame.Offset;
+            state.Findings.Add(Severity.Info, "mpeg-audio.lame-stereo-mode-differs", FindingNode(frame), count =>
+                $"The LAME tag of {Frames(count)} states the stereo mode {difference}; the first at {state.Findings.At(position)}.");
+        }
+    }
+
+    private static string? StereoModeDifference(int tagMode, MpegHeader audio)
+    {
+        // 0 mono, 1 stereo, 2 dual channel, 3 joint stereo, 4 forced mid/side, 5 auto, 6 intensity, 7 undefined.
+        bool agrees = tagMode switch
+        {
+            0 => audio.ChannelModeBits == 3,
+            1 => audio.ChannelModeBits == 0,
+            2 => audio.ChannelModeBits == 2,
+            3 or 4 or 5 or 6 => audio.ChannelModeBits is 0 or 1,
+            _ => true,
+        };
+        return agrees ? null : $"{VbrHeader.StereoModeName(tagMode).ToLowerInvariant()}, where the frames use {audio.ChannelMode.ToLowerInvariant()}";
     }
 
     // The music CRC covers the bytes after the tag's frame up to the music length, counted from
@@ -153,8 +223,10 @@ public sealed partial class MpegAudioParser
             }
             else
             {
-                state.Findings.Add(Severity.Warning, "mpeg-audio.music-crc-mismatch", node, count =>
-                    $"The audio after the LAME tag of {Frames(count)} no longer matches the tag's music CRC: it changed after encoding, as MP3Gain and other editors change it. The first at {state.Findings.At(position)}.");
+                int stored = vbr.StoredMusicCrc;
+                state.Findings.Add(Severity.Warning, "mpeg-audio.music-crc-mismatch", node, count => stored == 0
+                    ? $"The LAME tag of {Frames(count)} stores a music CRC of 0, where the audio after it gives 0x{crc:X4}. The first at {state.Findings.At(position)}."
+                    : $"The audio after the LAME tag of {Frames(count)} no longer matches the tag's music CRC: it changed after encoding, as MP3Gain and other editors change it. The first at {state.Findings.At(position)}.");
             }
         }
     }
@@ -341,8 +413,9 @@ public sealed partial class MpegAudioParser
 
         if (vbr is { HasLameTag: true } && !IsFfmpeg(vbr.LameEncoder))
         {
-            Node tagEvidence = vbr.IsTagCrcValid ? Evidence(tagNode, "LAME tag") : Evidence(tagNode, "LAME tag, whose CRC fails");
-            string confidence = vbr.IsTagCrcValid ? "High" : "Medium";
+            Node tagEvidence = !vbr.IsTagCrcValid ? Evidence(tagNode, "LAME tag, whose CRC fails")
+                : vbr.LayoutDisagreesWithVersion ? Evidence(tagNode, "LAME tag, whose layout differs from its version") : Evidence(tagNode, "LAME tag");
+            string confidence = vbr.IsTagCrcValid && !vbr.LayoutDisagreesWithVersion ? "High" : "Medium";
             string text = vbr.LameEncoder.TrimEnd(' ');
             if (text.StartsWith("LAMEH", StringComparison.Ordinal))
             {

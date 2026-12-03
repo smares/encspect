@@ -31,14 +31,14 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. Every fol
 - [`measurement`](measurement/README.md): 215 fixtures. Signals, encoder-written lossy files decoded and stored as FLAC, and resampled files, each with the figures the measurements must give (`.measure.json`). Covers several formats.
 - [`monkeys-audio`](monkeys-audio/README.md): 175 fixtures, 175 without a description. Monkey's Audio.
 - [`mp4`](mp4/README.md): 321 fixtures. MP4 and AAC.
-- [`mpeg-audio`](mpeg-audio/README.md): 243 fixtures. MPEG audio.
+- [`mpeg-audio`](mpeg-audio/README.md): 251 fixtures. MPEG audio.
 - [`mpeg-audio/damaged-units`](mpeg-audio/damaged-units/README.md): 3 fixtures. Files whose stored checksum of one unit was changed, so that unit fails its check while its data stays intact (docs/design/damaged-units.md).
 - [`mpeg-audio/layer2`](mpeg-audio/layer2/README.md): 69 fixtures. MPEG audio.
-- [`mpeg-audio/layer3`](mpeg-audio/layer3/README.md): 41 fixtures. MPEG audio.
+- [`mpeg-audio/layer3`](mpeg-audio/layer3/README.md): 43 fixtures. MPEG audio.
 - [`mpeg-audio/music`](mpeg-audio/music/README.md): 1 fixture. MPEG audio.
 - [`mpeg-audio/sample-kit`](mpeg-audio/sample-kit/README.md): 14 fixtures. A selection of the files of a private sample kit, imported without running an encoder.
 - [`mpeg-audio/stats`](mpeg-audio/stats/README.md): 9 fixtures. MPEG audio.
-- [`mpeg-audio/vbr`](mpeg-audio/vbr/README.md): 58 fixtures. MPEG audio.
+- [`mpeg-audio/vbr`](mpeg-audio/vbr/README.md): 63 fixtures. MPEG audio.
 - [`musepack`](musepack/README.md): 100 fixtures, 100 without a description. Musepack.
 - [`ogg`](ogg/README.md): 166 fixtures, 164 without a description. Ogg, Speex, Vorbis, Opus.
 - [`ogg/damaged-units`](ogg/damaged-units/README.md): 3 fixtures. Files whose stored checksum of one unit was changed, so that unit fails its check while its data stays intact (docs/design/damaged-units.md).

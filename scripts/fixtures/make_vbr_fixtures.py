@@ -36,6 +36,12 @@ from make_mpeg_fixtures import Fixture, Frame
 OUT = pathlib.Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "mpeg-audio" / "vbr"
 
 
+def audio_header(fixture, audio):
+    """The four bytes of the first audio frame after a header frame."""
+    offset = fixture.frames[-len(audio)]["offset"]
+    return bytes(fixture.data[offset : offset + 4])
+
+
 class VbrFixture(Fixture):
     out = OUT
 
@@ -58,7 +64,7 @@ class VbrFixture(Fixture):
         tag["frame_offset"] = start
         self.layout[-len(audio) - 1]["header"] = tag
         self.headers.append(tag)
-        for code, contains in vbr_tags.findings(tag, start, cut_short(tag, self.frames[-len(audio) - 1 :])):
+        for code, contains in vbr_tags.findings(tag, start, cut_short(tag, self.frames[-len(audio) - 1 :]), audio_header(self, audio)):
             self.finding(code, contains)
         return self
 
@@ -76,7 +82,7 @@ class VbrFixture(Fixture):
         tag["frame_offset"] = start
         self.layout[-len(audio) - 1]["header"] = tag
         self.headers.append(tag)
-        for code, contains in vbr_tags.findings(tag, start, cut_short(tag, self.frames[-len(audio) - 1 :])):
+        for code, contains in vbr_tags.findings(tag, start, cut_short(tag, self.frames[-len(audio) - 1 :]), audio_header(self, audio)):
             self.finding(code, contains)
         return self
 
@@ -113,7 +119,7 @@ class VbrLayer3Fixture(Layer3Fixture):
         tag["frame_offset"] = start
         self.layout[-len(audio) - 1]["header"] = tag
         self.headers.append(tag)
-        for code, contains in vbr_tags.findings(tag, start, cut_short(tag, self.frames[-len(audio) - 1 :])):
+        for code, contains in vbr_tags.findings(tag, start, cut_short(tag, self.frames[-len(audio) - 1 :]), audio_header(self, audio)):
             self.finding(code, contains)
         return self
 
@@ -133,7 +139,7 @@ class VbrLayer3Fixture(Layer3Fixture):
         tag["frame_offset"] = start
         self.layout[-len(audio) - 1]["header"] = tag
         self.headers.append(tag)
-        for code, contains in vbr_tags.findings(tag, start, cut_short(tag, self.frames[-len(audio) - 1 :])):
+        for code, contains in vbr_tags.findings(tag, start, cut_short(tag, self.frames[-len(audio) - 1 :]), audio_header(self, audio)):
             self.finding(code, contains)
         return self
 
@@ -208,6 +214,9 @@ def xing_frame(audio, tag_id="Xing", bitrate=128, fields="FBTQ", quality=57, fra
         put(frame, offset, xing + after_xing)
         return frame
     arguments = dict(music_length=frame.length() + len(audio_bytes), music_crc=vbr_tags.crc16(audio_bytes))
+    # ffmpeg's tags ("Lavc", "Lavf") leave the byte 0.
+    if not lame.get("encoder", "").startswith(("Lavc", "Lavf")):
+        arguments["misc"] = default_misc(a)
     arguments.update(lame)
     if music_crc is not None:
         arguments["music_crc"] = music_crc
@@ -243,10 +252,16 @@ LAME_EVERY_FIELD = dict(
     flags=0x10 | 0x40 | 0x80 | 3, bitrate=128, delay=576, padding=1234,
     misc=2 | 1 << 2 | 1 << 5 | 2 << 6, mp3_gain=-2, preset_surround=2 << 11 | 1001,
 )
+# Without a "misc" the tag states the stereo mode of the frames it comes with (default_misc).
 LAME_VBR = dict(encoder="LAME3.100", method=4, lowpass=195, flags=0x10 | 0x20 | 5, bitrate=32, delay=576, padding=960,
-                misc=3 << 2 | 1 << 6, preset_surround=480)
+                preset_surround=480)
 LAME_CBR = dict(encoder="LAME3.100", method=1, lowpass=170, flags=0x10 | 4, bitrate=128, delay=576, padding=1566,
-                misc=1 << 2 | 1 << 6, preset_surround=128)
+                preset_surround=128)
+
+
+def default_misc(frame):
+    """The tag's misc byte for frames like frame: its stereo mode, a 44.1 kHz source, no noise shaping."""
+    return {"Stereo": 1, "Joint stereo": 3, "Dual channel": 2, "Mono": 0}[frame.mode] << 2 | 1 << 6
 
 
 # --- Xing and Info ----------------------------------------------------------------------------
@@ -349,6 +364,41 @@ def lame_tag_crc_mismatch():
     f = VbrFixture("lame-tag-crc-mismatch", "A LAME tag whose CRC does not match the bytes before it, so the tag may be damaged; "
                    "ffmpeg then ignores its encoder string and ReplayGain.", encoder=encoder("LAME 3.100", "Medium"))
     return f.add_stream(xing_frame(audio, lame=LAME_VBR, tag_crc=lambda data, end: vbr_tags.crc16(data[:end]) ^ 0x0100), audio)
+
+
+@fixture
+def lame_tag_crc_zero():
+    audio = vbr_audio([128, 160, 96, 192, 128], rate=48000, mode="Joint stereo")
+    f = VbrFixture("lame-tag-crc-zero", "A LAME tag whose CRC field stores 0, where the bytes before it give another value: a CRC that "
+                   "fails like any other, so the report warns that the tag's fields may be damaged and says the stored value is 0.",
+                   encoder=encoder("LAME 3.100", "Medium"))
+    return f.add_stream(xing_frame(audio, lame=LAME_VBR, tag_crc=lambda data, end: 0), audio)
+
+
+@fixture
+def lame_music_crc_zero():
+    audio = mpeg.stream(8, bitrate=96, rate=32000, mode="Mono")
+    f = VbrFixture("lame-music-crc-zero", "A LAME tag whose music CRC is 0, where the audio after it gives another value: a mismatch like any "
+                   "other, with the stored value named as 0.", encoder=encoder("LAME 3.100", "High"))
+    return f.add_stream(xing_frame(audio, tag_id="Info", bitrate=96, lame=dict(LAME_CBR, bitrate=96, preset_surround=96), music_crc=0), audio)
+
+
+@fixture
+def lame_layout_tag_old_version():
+    audio = vbr_audio([128, 160, 96, 192, 128], rate=44100, mode="Joint stereo")
+    f = VbrFixture("lame-layout-tag-old-version", "A Xing header whose bytes hold LAME's tag of 3.90 and later (a revision and VBR method after "
+                   "the nine bytes of version) under the version text \"LAME3.88 \", which names a release that wrote only a version string: "
+                   "the bytes decide, so the tag is read, and the report names both.", encoder=encoder("LAME 3.88", "Medium"))
+    return f.add_stream(xing_frame(audio, lame=dict(LAME_VBR, encoder="LAME3.88 ")), audio)
+
+
+@fixture
+def lame_layout_string_new_version():
+    audio = vbr_audio([128, 160, 96, 192, 128], rate=44100, mode="Joint stereo")
+    f = VbrFixture("lame-layout-string-new-version", "A Xing header followed by the text \"LAME3.99r repacked\", a version of 3.90 and later "
+                   "but laid out as a version string with printable text where the tag has its revision byte: the bytes decide, so no tag "
+                   "is read, and the report names both.", encoder=encoder("LAME 3.99r repacked", "Medium"))
+    return f.add_stream(xing_frame(audio, after_xing=b"LAME3.99r repacked"), audio)
 
 
 @fixture
@@ -782,6 +832,15 @@ def lame_version_differs():
     f.extra["mp3guessenc_encoder_string"] = "LAME3.98 (beta 8)"
     f.add_stream(xing_frame(frames, tag_id="Info", lame=dict(LAME_CBR, encoder="LAME3.99r")), frames)
     return f.finding("mpeg-audio.lame-version-differs", "LAME 3.99.x, but the version LAME wrote into the ancillary data names LAME 3.98 (beta 8)")
+
+
+@fixture
+def lame_stereo_mode_differs():
+    audio = vbr_audio([128, 128, 128, 128, 128, 128], rate=44100, mode="Joint stereo")
+    f = VbrFixture("lame-stereo-mode-differs", "A LAME tag that states the mono stereo mode in front of 44.1 kHz joint stereo frames: the "
+                   "report says what the tag states and what the frames use.", encoder=encoder("LAME 3.100", "High"))
+    f.add_stream(xing_frame(audio, tag_id="Info", lame=dict(LAME_CBR, misc=0 << 2 | 1 << 6)), audio)
+    return f
 
 
 # --- Header frames with junk after them ------------------------------------------------------

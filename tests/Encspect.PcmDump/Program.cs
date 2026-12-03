@@ -114,6 +114,18 @@ internal static class Program
             }
 
             writer.WriteEndArray();
+
+            // The byte offsets of the stream's frames in the file, in order: a script that aligns another decoder's output by byte offset needs the frames the analyzer counts, decoded or withheld.
+            writer.WriteStartArray("frameOffsets");
+            foreach (Node child in node.Children)
+            {
+                if (child.Kind == NodeKind.Frame)
+                {
+                    writer.WriteNumberValue(child.Offset);
+                }
+            }
+
+            writer.WriteEndArray();
             writer.WriteEndObject();
         }
     }

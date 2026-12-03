@@ -44,6 +44,7 @@ the committed files differ.
 from units import bits_text, bytes_text
 import json
 import pathlib
+import random
 import sys
 
 import ancillary_scan
@@ -782,6 +783,7 @@ def mpeg2_intensity():
             Granule(big_values=20 + i, global_gain=140 + i, scalefac_compress=right, block_type=block, mixed=mixed,
                     tables=(11, 8, 3), regions=(7 - i, i), subblock_gain=(0, i % 8, 2), quads=4, count1_table=i % 2),
         ]]))
+    f.finding("mpeg-audio.mixed-block-region-boundary", "mixed block")
     return f.add_frames(pack(frames_with_padding(specs, 64, 22050, version="2", mode="Joint stereo")))
 
 
@@ -797,6 +799,7 @@ def mpeg25_mono():
             Granule(big_values=30 + i, global_gain=180 + i, scalefac_compress=[0, 37, 222, 405, 503, 12][i], block_type=block,
                     mixed=mixed, tables=(16, 18, 21), regions=(3, 4), subblock_gain=(i, 7 - i, 1), quads=6, scalefac_scale=i % 2),
         ]]))
+    f.finding("mpeg-audio.mixed-block-region-boundary", "mixed block")
     return f.add_frames(pack(frames_with_padding(specs, 16, 8000, version="2.5", mode="Mono")))
 
 
@@ -1381,6 +1384,57 @@ def mixed_intensity_mpeg2():
         guessenc=False,
     )
     return f.add_frames(pack(mixed_intensity_frames("2", 22050, 64, MIXED_WINDOWS)))
+
+
+# --- The start of Huffman region 1 in mixed blocks (MPEG-2 and MPEG-2.5) ---------------------------
+
+TABLE2_PAIR = {(0, 0): "1", (0, 1): "010", (1, 0): "011", (1, 1): "001"}
+
+
+def mixed_region_frames(version, rate, bitrate, boundary, count=24, reference=False):
+    """Mono frames whose granules are mixed blocks of 100 pairs of the values 0 and 1 (about 60 percent ones, the same in every granule): the pairs below the line boundary are coded with Huffman
+    table 1 and the others with table 2, which gives (0, 1), (1, 0) and (1, 1) other codes. A decoder whose region 1 starts at that line reads the same values as it would from the all table 1 coding;
+    one whose region 1 starts elsewhere reads the bits of the pairs between the two lines with the wrong table and loses its place. reference: table 1 throughout (both regions select it),
+    which every decoder reads alike whatever its start of region 1 (boundary is then not used)."""
+    rnd = random.Random(5)
+    values = [1 if rnd.random() < 0.6 else 0 for _ in range(200)] + [0] * 376
+    data = Bits()
+    for i in range(100):
+        pair = (values[2 * i], values[2 * i + 1])
+        data.put_code((TABLE1_PAIR if reference or 2 * i < boundary else TABLE2_PAIR)[pair])
+        data.bits += [0] * sum(pair)
+    specs = []
+    for _ in range(count):
+        g = Granule(big_values=100, global_gain=170, scalefac_compress=0, block_type=SHORT, mixed=1, tables=(1, 1, 0) if reference else (1, 2, 0), subblock_gain=(0, 0, 0), part2_3_length=len(data.bits))
+        g.part2, g.data = [], list(data.bits)
+        specs.append(dict(granules=[[g]]))
+    return frames_with_padding(specs, bitrate, rate, version=version, mode="Mono")
+
+
+@fixture
+def mixed_region_boundary_mpeg2():
+    f = Layer3Fixture(
+        "mixed-region-boundary-mpeg2",
+        "MPEG-2 Layer III mono at 22050 Hz, mixed blocks of 100 pairs of 0 and 1 with Huffman table 1 below line 48 and table 2 above it: a decoder reads them as written only if its "
+        "region 1 starts at line 48 (the start is in neither ISO/IEC 13818-3 nor the bitstream; minimp3 and libmad use 48, FFmpeg and mpg123 36).",
+        silent=False,
+        guessenc=False,
+    )
+    f.finding("mpeg-audio.mixed-block-region-boundary", "mixed block")
+    return f.add_frames(pack(mixed_region_frames("2", 22050, 24, 48)))
+
+
+@fixture
+def mixed_region_boundary_mpeg25():
+    f = Layer3Fixture(
+        "mixed-region-boundary-mpeg25",
+        "MPEG-2.5 Layer III mono at 8000 Hz, mixed blocks of 100 pairs of 0 and 1 with Huffman table 1 below line 96 and table 2 above it: a decoder reads them as written only if its "
+        "region 1 starts at line 96 (the start is in neither ISO/IEC 13818-3 nor the bitstream; FFmpeg uses 72, minimp3 and libmad 64, mpg123 108).",
+        silent=False,
+        guessenc=False,
+    )
+    f.finding("mpeg-audio.mixed-block-region-boundary", "mixed block")
+    return f.add_frames(pack(mixed_region_frames("2.5", 8000, 16, 96)))
 
 
 # --- Intensity positions at the largest value their length codes (MPEG-2) --------------------

@@ -131,6 +131,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         DecideMultichannel(stream);
         stream.Feed.DecodeDeferred(stream);
         CheckMusicCrcs(stream);
+        CheckLameSettings(stream);
         foreach (RegionState region in stream.Regions)
         {
             ScanAncillary(stream, region);
@@ -577,6 +578,13 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
                 findings.Add(Severity.Warning, "mpeg-audio.huffman-overrun", FindingNode(frame), count =>
                     $"{Frames(count, "has", "have")} Huffman-coded values that run past the part2_3_length of their granule, the first at {findings.At(at)}.");
             }
+        }
+
+        if (vbr is null && isComplete && audioSideInfo is not null && !header.IsMpeg1 && HasUndecidedRegionBoundary(audioSideInfo))
+        {
+            long at = position;
+            findings.Add(Severity.Info, "mpeg-audio.mixed-block-region-boundary", FindingNode(frame), count =>
+                $"{Frames(count, "has", "have")} a mixed block of MPEG-2 or MPEG-2.5 whose two Huffman regions use different tables, where decoders place the start of region 1 at different lines (from 36 to 108, by decoder and sampling frequency), the first at {findings.At(at)}.");
         }
 
         build.Frames.Add(frame);
@@ -1242,8 +1250,11 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
 
         // The decoder's buffer holds one frame at the highest bitrate (bitrate_index 14) at the
         // stream's sample rate, so main_data_begin plus the frame's length may not exceed that
-        // frame's length, and main_data_begin is 0 at bitrate_index 14: ISO/IEC 11172-3's bit
-        // reservoir text. Only MPEG-1 is checked: LAME's --strictly-enforce-ISO applies the rule to MPEG-2 at 160 kbps,
+        // frame's length, and main_data_begin is 0 at bitrate_index 14. That limit is the analyzer's reading of
+        // ISO/IEC 11172-3 2.4.3.4.4: the text sets 7,680 bits (one frame at 320 kbps and 48 kHz) and says that
+        // the buffer "should be constrained" at the lower sampling frequencies, which is read as scaling with
+        // the sampling frequency (so the limit is larger than 7,680 bits at 44.1 and 32 kHz; it is not the
+        // text's rule there). Only MPEG-1 is checked: LAME's --strictly-enforce-ISO applies the rule to MPEG-2 at 160 kbps,
         // but that reading of ISO/IEC 13818-3 could not be confirmed.
         int mainDataBegin = info.MainDataBegin.Value;
         int buffer = new MpegHeader((info.Header.Raw & ~0xF200u) | (14u << 12)).FrameLength();
@@ -1251,7 +1262,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         {
             findings.Add(Severity.Warning, "mpeg-audio.main-data-begin-exceeds-buffer",
                 Layer3SideInfo.Span("Main Data Begin", offset, info.MainDataBegin.Bit, info.MainDataBegin.Bit + info.MainDataBegin.Length), count =>
-                    $"{Frames(count, "reaches", "reach")} back further for main data than the decoder buffer of ISO/IEC 11172-3 allows, which holds one frame at the highest bitrate: the first at {findings.At(position)} has a main_data_begin of {Counts.Of(mainDataBegin, "byte", "bytes")} where at most {Math.Max(buffer - frameLength, 0)} {Counts.Agree(Math.Max(buffer - frameLength, 0), "is", "are")} allowed. Encoders such as LAME exceed it, and decoders accept it.");
+                    $"{Frames(count, "reaches", "reach")} back further for main data than the analyzer's limit, one frame at the highest bitrate at the stream's own sampling frequency (ISO/IEC 11172-3 sets a buffer of 7,680 bits, one frame at 320 kbps and 48 kHz, and says only that it \"should be constrained\" at the lower sampling frequencies, which the analyzer reads as that scaling): the first at {findings.At(position)} has a main_data_begin of {Counts.Of(mainDataBegin, "byte", "bytes")} where at most {Math.Max(buffer - frameLength, 0)} {Counts.Agree(Math.Max(buffer - frameLength, 0), "is", "are")} allowed. Encoders such as LAME exceed it, and decoders accept it.");
         }
     }
 
@@ -1303,6 +1314,24 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         }
 
         return problems;
+    }
+
+    // A mixed block's region 1 starts at a line that the bitstream does not state (ISO/IEC 13818-3 gives none) and that decoders place at 36 to 108 by sampling frequency, so it matters only where
+    // the two regions use different tables and the big values reach past the first of those lines.
+    private static bool HasUndecidedRegionBoundary(Layer3SideInfo info)
+    {
+        foreach (Layer3Granule[] row in info.Granules)
+        {
+            foreach (Layer3Granule g in row)
+            {
+                if (g.IsShort && g.IsMixed && g.TableSelect.Length >= 2 && g.TableSelect[0].Value != g.TableSelect[1].Value && g.BigValues.Value * 2 > 36)
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     private static bool StereoBlockTypesDiffer(Layer3SideInfo info, Layer3Granule[] row) =>
