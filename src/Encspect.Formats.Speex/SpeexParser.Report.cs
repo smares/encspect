@@ -210,7 +210,7 @@ public sealed partial class SpeexParser
             if (_inBand > 0)
             {
                 Add("In-band Requests", NodeValue.Integer(_inBand), Explain.InBandRequests);
-                _stereoNode = node.Add("Stereo Parameters", start, length, NodeValue.Integer(_stereo), Explain.StereoParameters);
+                _stereoNode = node.Add("Stereo Parameters", start, length, NodeValue.Integer(_stereo), Explain.StereoParameters, Topics.ParametricStereo);
             }
 
             AddCodingStatistics(node);

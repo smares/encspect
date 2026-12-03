@@ -2,7 +2,7 @@
 id: parametric-stereo
 title: Parametric stereo (HE-AAC v2)
 related: sbr, intensity-stereo, mid-side-stereo, aac-object-types
-references: ISO/IEC 14496-3 1.6.2.1, 1.6.6.3, subpart 8 (parametric stereo)
+references: ISO/IEC 14496-3 1.6.2.1, 1.6.6.3, subpart 8 (parametric stereo); Speex manual, in-band signalling (code 9)
 ---
 
 **The problem.** At the lowest bitrates, even with [SBR](sbr) there are too few bits to code two channels.
@@ -16,3 +16,5 @@ references: ISO/IEC 14496-3 1.6.2.1, 1.6.6.3, subpart 8 (parametric stereo)
 **What Encspect decodes.** The full tool: 34 bands where a stream uses them (the baseline of levels 2 to 4 maps them to 20), both mixing procedures and the phase differences, which the baseline skips (8.A.4).
 
 **What you see.** HE-AAC v2 as the codec and Parametric stereo as the channel mode: the channel configuration says 1, mono, since the core codes one channel, and the stream reports two output channels. The PS extension's ID in the SBR data is found, so implicit PS turns the codec into HE-AAC v2 too, with an info finding. A single channel with SBR and no PS data is HE-AAC with one channel, which the decoder outputs on both. Only a bitstream of exactly one single channel element may contain PS data (the text after Table 1.12, 8.A.1), so a stream of more channels gets a finding instead.
+
+**In Speex**, a stereo stream codes one mono signal, and an in-band request before a frame gives a balance (a sign and a 5-bit exponent) and one of four energy ratios. The decoder splits the mono signal by them, until the next request. Stereo Balance and Stereo Energy Ratio show each request.

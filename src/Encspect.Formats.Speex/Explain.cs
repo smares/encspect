@@ -9,7 +9,7 @@ internal static class Topics
     public const string BitrateModes = "bitrate-modes";
     public const string EncoderDetection = "encoder-detection";
     public const string LineSpectralPairs = "line-spectral-pairs";
-    public const string IntensityStereo = "intensity-stereo";
+    public const string ParametricStereo = "parametric-stereo";
 }
 
 // What each Speex node is. Constants only, shared by every node of their kind: the header from the
