@@ -39,6 +39,8 @@ MKVMERGE = "mkvmerge"
 # between the output and the inputs for mkvmerge, which takes its options per file where they apply.
 NOT_READ = ("matroska.codec-not-analyzed", "frames are not analyzed yet")
 LAME_VS_MKVMERGE = ("mpeg-audio.writer-claim-differs", "Lavc60.31")
+# ffmpeg leaves the tag's stereo mode and source sample rate bytes at zero.
+FFMPEG_TAG_SETTINGS = ("mpeg-audio.lame-settings-differ", "states the stereo mode mono")
 VORBIS_VENDOR = ("vorbis.writer-claim-differs", "Lavf60.16.100")
 NOT_READ_ACM = ("matroska.codec-not-analyzed", "A_MS/ACM, format tag")
 
@@ -68,10 +70,10 @@ FIXTURES = {
     "external-mkvmerge-zlib-flac": ("mkvmerge", ["flac/external-16-6ch.flac"], ["--compression", "0:zlib"], [("FLAC", 48000, 6)], [], "mka"),
     "external-mkvmerge-zlib-wavpack": ("mkvmerge", ["wavpack/external-ffmpeg-51-16.wv"], ["--compression", "0:zlib"], [("WavPack", 48000, 6)], [("matroska.track-encoding-not-read", "zlib compression")], "mka"),
     # Old releases of mkvmerge, run under Wine (old_mkvmerge_tool.py), which strip the headers of MP3 and DTS (4.5.0 to 5.9.0) and of AC-3 (5.4.0 to 5.9.0) by default.
-    "external-mkvmerge450-mp3-header-stripped": ("mkvmerge-4.5.0", ["mpeg-audio/external-ffmpeg-cbr.mp3"], [], [("MPEG-1 Layer III", 44100, 2)], [LAME_VS_MKVMERGE], "mka"),
+    "external-mkvmerge450-mp3-header-stripped": ("mkvmerge-4.5.0", ["mpeg-audio/external-ffmpeg-cbr.mp3"], [], [("MPEG-1 Layer III", 44100, 2)], [LAME_VS_MKVMERGE, FFMPEG_TAG_SETTINGS], "mka"),
     "external-mkvmerge450-dts-header-stripped": ("mkvmerge-4.5.0", ["dts/external-ffmpeg-5.1-48k-768k.dts"], [], [("DTS", 48000, 6)], [], "mka"),
     "external-mkvmerge540-ac3-header-stripped": ("mkvmerge-5.4.0", ["ac3/external-ffmpeg-stereo-192k.ac3"], [], [("AC-3", 48000, 2)], [], "mka"),
-    "external-mkvmerge590-mp3-header-stripped": ("mkvmerge-5.9.0", ["mpeg-audio/external-ffmpeg-cbr.mp3"], [], [("MPEG-1 Layer III", 44100, 2)], [LAME_VS_MKVMERGE], "mka"),
+    "external-mkvmerge590-mp3-header-stripped": ("mkvmerge-5.9.0", ["mpeg-audio/external-ffmpeg-cbr.mp3"], [], [("MPEG-1 Layer III", 44100, 2)], [LAME_VS_MKVMERGE, FFMPEG_TAG_SETTINGS], "mka"),
     "external-mkvmerge590-dts-header-stripped": ("mkvmerge-5.9.0", ["dts/external-ffmpeg-5.1-48k-768k.dts"], [], [("DTS", 48000, 6)], [], "mka"),
     "external-mkvmerge590-ac3-header-stripped": ("mkvmerge-5.9.0", ["ac3/external-ffmpeg-stereo-192k.ac3"], [], [("AC-3", 48000, 2)], [], "mka"),
     "external-ffmpeg-pcm": ("ffmpeg", ["sine"], ["-c:a", "pcm_s16le"], [("PCM", 44100, 1)], [], "mka"),
@@ -105,7 +107,7 @@ FIXTURES = {
     "external-ffmpeg-encoding-tool": ("ffmpeg", ["ogg/external-ffmpeg-libopus.opus"], ["-c", "copy", "-metadata", "encoding_tool=HandBrake 1.7.2 2024011600"],
                                       [("Opus", 48000, 2)], [], "mka"),
     # The LAME tag ffmpeg's muxer wrote names ffmpeg; the Segment's WritingApp names mkvmerge.
-    "external-mkvmerge-mp3": ("mkvmerge", ["mpeg-audio/external-ffmpeg-cbr.mp3"], [], [("MPEG-1 Layer III", 44100, 2)], [("mpeg-audio.writer-claim-differs", "points to \"FFmpeg\"")], "mka"),
+    "external-mkvmerge-mp3": ("mkvmerge", ["mpeg-audio/external-ffmpeg-cbr.mp3"], [], [("MPEG-1 Layer III", 44100, 2)], [("mpeg-audio.writer-claim-differs", "points to \"FFmpeg\""), FFMPEG_TAG_SETTINGS], "mka"),
     "external-mkvmerge-aac": ("mkvmerge", ["aac/apple-lc-adts-cbr-st44.aac"], [], [("AAC", 44100, 2)], [], "mka"),
     "external-mkvmerge-aac-he": ("mkvmerge", ["aac/faac-2.2-he-adts.aac"], [], [("AAC", 44100, 2)], [], "mka"),
     "external-mkvmerge-ac3": ("mkvmerge", ["ac3/external-ffmpeg-5.1-448k.ac3"], [], [("AC-3", 48000, 6)], [], "mka"),
