@@ -332,7 +332,13 @@ internal sealed class VbrHeader
         }
 
         string text = Encoding.ASCII.GetString(_frame, position, 9).TrimEnd('\0');
-        if (IsOldLame(text) || !IsLameTagStart(text))
+        bool isLegacyLayout = !IsLameTagStart(text) || HasLegacyLayout(position, IsOldLame(text));
+        if (IsLameTagStart(text) && isLegacyLayout != IsOldLame(text))
+        {
+            LayoutDisagreesWithVersion = true;
+        }
+
+        if (isLegacyLayout)
         {
             int end = position;
             while (end < _frame.Length && end - position < 20 && _frame[end] is >= 32 and < 127)
@@ -347,6 +353,30 @@ internal sealed class VbrHeader
         {
             ReadLame(position, text);
         }
+    }
+
+    // True where the tag's own layout and the version its text names disagree: the layout is taken from the bytes.
+    public bool LayoutDisagreesWithVersion { get; private set; }
+
+    // LAME's tag layouts: before 3.90 the 20 bytes after the Xing fields held only a version string (printable text), from 3.90
+    // they hold the nine-byte version and then a byte of the tag's revision (high four bits, 0 or 1) and VBR method (low four bits);
+    // a printable ASCII byte there continues a string, which is not a revision. A byte of 0 with every later byte of the tag
+    // zero is a short string padded with zeros, or a tag that states nothing, which the version decides. Checked against Encspect's
+    // LAME files from 3.20 to 4.0 (docs/formats/mpeg-audio.md).
+    private bool HasLegacyLayout(int position, bool versionIsOld)
+    {
+        if (position + LameTagSize > _frame.Length)
+        {
+            return versionIsOld;
+        }
+
+        byte tenth = _frame[position + 9];
+        if (tenth is >= 0x20 and <= 0x7E)
+        {
+            return true;
+        }
+
+        return tenth == 0 && _frame.AsSpan(position + 10, LameTagSize - 10).IndexOfAnyExcept((byte)0) < 0 ? versionIsOld : false;
     }
 
     // The encoder strings readers take a LAME tag after: "LAME" (and Helix's "LAMEH"), "L" and a

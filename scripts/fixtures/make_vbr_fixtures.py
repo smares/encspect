@@ -379,6 +379,24 @@ def lame_music_crc_not_set():
 
 
 @fixture
+def lame_layout_tag_old_version():
+    audio = vbr_audio([128, 160, 96, 192, 128], rate=44100, mode="Joint stereo")
+    f = VbrFixture("lame-layout-tag-old-version", "A Xing header whose bytes hold LAME's tag of 3.90 and later (a revision and VBR method after "
+                   "the nine bytes of version) under the version text \"LAME3.88 \", which names a release that wrote only a version string: "
+                   "the bytes decide, so the tag is read, and the report names both.", encoder=encoder("LAME 3.88", "High"))
+    return f.add_stream(xing_frame(audio, lame=dict(LAME_VBR, encoder="LAME3.88 ")), audio)
+
+
+@fixture
+def lame_layout_string_new_version():
+    audio = vbr_audio([128, 160, 96, 192, 128], rate=44100, mode="Joint stereo")
+    f = VbrFixture("lame-layout-string-new-version", "A Xing header followed by the text \"LAME3.99r repacked\", a version of 3.90 and later "
+                   "but laid out as a version string with printable text where the tag has its revision byte: the bytes decide, so no tag "
+                   "is read, and the report names both.", encoder=encoder("LAME 3.99r repacked", "Medium"))
+    return f.add_stream(xing_frame(audio, after_xing=b"LAME3.99r repacked"), audio)
+
+
+@fixture
 def lame_music_crc_mismatch():
     audio = mpeg.stream(8, bitrate=96, rate=32000, mode="Mono")
     f = VbrFixture("lame-music-crc-mismatch", "A LAME tag whose music CRC does not match the frames after it, as after MP3Gain "

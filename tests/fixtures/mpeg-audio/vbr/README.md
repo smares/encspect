@@ -6,15 +6,15 @@ MPEG audio.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_vbr_fixtures.py`.
 
-- Fixtures: 61.
-- With a manifest: 61, of which without a description: 0.
+- Fixtures: 63.
+- With a manifest: 63, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`mpeg-audio`](../README.md).
 
 Back to the [index of the folders](../../README.md).
 
-## Origin not recorded (61)
+## Origin not recorded (63)
 
 - [`info-junk-after.mp3`](info-junk-after.mp3): MPEG audio; origin not recorded.
   - An Info header frame, 100 bytes that are not audio, then CBR audio frames.
@@ -37,6 +37,12 @@ Back to the [index of the folders](../../README.md).
 - [`lame-joined-other-version.mp3`](lame-joined-other-version.mp3): MPEG audio; origin not recorded.
   - Two LAME files joined, the second with a LAME 3.99 tag: the region holds frames of two encoders, so the first tag names its encoder with medium confidence.
   - Alongside: [manifest](lame-joined-other-version.expected.json), [report](lame-joined-other-version.report.json), [decode golden](lame-joined-other-version.decode.json).
+- [`lame-layout-string-new-version.mp3`](lame-layout-string-new-version.mp3): MPEG audio; origin not recorded.
+  - A Xing header followed by the text "LAME3.99r repacked", a version of 3.90 and later but laid out as a version string with printable text where the tag has its revision byte: the bytes decide, so no tag is read, and the report names both.
+  - Alongside: [manifest](lame-layout-string-new-version.expected.json), [report](lame-layout-string-new-version.report.json), [decode golden](lame-layout-string-new-version.decode.json).
+- [`lame-layout-tag-old-version.mp3`](lame-layout-tag-old-version.mp3): MPEG audio; origin not recorded.
+  - A Xing header whose bytes hold LAME's tag of 3.90 and later (a revision and VBR method after the nine bytes of version) under the version text "LAME3.88 ", which names a release that wrote only a version string: the bytes decide, so the tag is read, and the report names both.
+  - Alongside: [manifest](lame-layout-tag-old-version.expected.json), [report](lame-layout-tag-old-version.report.json), [decode golden](lame-layout-tag-old-version.decode.json).
 - [`lame-mid-stream.mp3`](lame-mid-stream.mp3): MPEG audio; origin not recorded.
   - Two LAME files concatenated without tags: the second Info frame sits in the middle of the stream, where decoders that only look at the first frame play it as a frame of silence.
   - Alongside: [manifest](lame-mid-stream.expected.json), [report](lame-mid-stream.report.json), [decode golden](lame-mid-stream.decode.json).

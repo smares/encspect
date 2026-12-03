@@ -73,6 +73,14 @@ public sealed partial class MpegAudioParser
             }
         }
 
+        if (vbr.LayoutDisagreesWithVersion)
+        {
+            string named = (vbr.HasLameTag ? vbr.LameEncoder : vbr.EncoderString) ?? string.Empty;
+            string holds = vbr.HasLameTag ? "a LAME tag, the layout of LAME 3.90 and later" : "only a version string, the layout of LAME before 3.90";
+            findings.Add(Severity.Info, "mpeg-audio.lame-layout-differs", node, count =>
+                $"The {vbr.Type} header of {Frames(count)} names {named}, but its bytes hold {holds}; they are read as they are laid out, the first at {state.Findings.At(position)}.");
+        }
+
         if (vbr.HasLameTag && !vbr.IsTagCrcSet)
         {
             findings.Add(Severity.Info, "mpeg-audio.lame-tag-crc-not-set", node, count =>

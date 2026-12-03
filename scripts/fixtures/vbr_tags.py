@@ -65,6 +65,19 @@ def is_old_lame(text):
     return text[6] < "9" and (len(text) == 8 or not text[8].isdigit())
 
 
+def has_legacy_layout(frame, position, version_is_old):
+    """Whether the bytes after the Xing fields hold LAME's version string of before 3.90 (printable text in the tenth byte) rather than the
+    tag of 3.90 and later (a revision and a VBR method there); a zero byte with the rest of the tag zero leaves it to the version."""
+    if position + LAME_TAG_SIZE > len(frame):
+        return version_is_old
+    tenth = frame[position + 9]
+    if 0x20 <= tenth <= 0x7E:
+        return True
+    if tenth == 0 and not any(frame[position + 10 : position + LAME_TAG_SIZE]):
+        return version_is_old
+    return False
+
+
 def is_lame_tag_start(text):
     """The encoder strings readers take a LAME tag after: "LAME" (Helix's "LAMEH" too) and "L" with a
     version, as LAME 3.99 alphas wrote it ("L3.99a12"), which MediaInfo accepts, and ffmpeg's "Lavc" and "Lavf", the only ones ffprobe 8.0 reads delay and padding
@@ -125,8 +138,13 @@ def read_xing(frame, offset, music):
     string = frame[position : position + 9]
     if len(string) == 9 and printable(string):
         text = string.rstrip(b"\0").decode("ascii")
-        # Text that does not start a LAME tag is kept as a string, as LAME before 3.90 wrote its version.
-        if is_old_lame(text) or not is_lame_tag_start(text):
+        # LAME before 3.90 wrote a version string where the tag's later versions hold a revision and a VBR method after the nine bytes of
+        # version: a printable byte there continues a string; a zero byte with every later byte of the tag zero is left to the version.
+        # Text that does not start a LAME tag is kept as a string.
+        legacy = not is_lame_tag_start(text) or has_legacy_layout(frame, position, is_old_lame(text))
+        if is_lame_tag_start(text) and legacy != is_old_lame(text):
+            tag["layout_differs"] = True
+        if legacy:
             end = position
             while end < len(frame) and end - position < 20 and 32 <= frame[end] < 127:
                 end += 1
@@ -436,6 +454,10 @@ def findings(tag, frame_offset, cut=True, audio_header=None):
         result.append(("mpeg-audio.vbri-version-unknown", f"version {tag['version']}"))
     if tag["type"] != "VBRI" and tag.get("toc") and any(b < a for a, b in zip(tag["toc"], tag["toc"][1:])):
         result.append(("mpeg-audio.xing-toc-decreasing", at))
+    if tag.get("layout_differs"):
+        named = tag["lame"]["encoder"] if tag.get("lame") else tag.get("encoder_string", "")
+        result.append(("mpeg-audio.lame-layout-differs", f"names {named}, but its bytes hold " + (
+            "a LAME tag, the layout of LAME 3.90 and later" if tag.get("lame") else "only a version string, the layout of LAME before 3.90")))
     lame = tag.get("lame")
     if lame:
         if lame["tag_crc"] == 0 and lame["tag_crc_computed"] != 0:
