@@ -120,6 +120,12 @@ internal sealed class VbrHeader
 
     public bool IsTagCrcValid => StoredTagCrc == ComputedTagCrc;
 
+    // A tag that states no settings: the VBR method, lowpass, flags, bitrate, misc byte and preset are all 0, as in the tags ffmpeg's muxer
+    // writes (also around a LAME encoder string it copies, where its CRC coincides with LAME's).
+    public bool LeavesSettingsZero => HasLameTag
+        && (_frame[LameOffset + 9] | _frame[LameOffset + 10] | _frame[LameOffset + 19] | _frame[LameOffset + 20] | _frame[LameOffset + 24]
+            | _frame[LameOffset + 26] | _frame[LameOffset + 27]) == 0;
+
     public static string StereoModeName(int code) => StereoModes[code];
 
     // The tag's stereo mode (0 mono to 7 undefined), from its misc byte.

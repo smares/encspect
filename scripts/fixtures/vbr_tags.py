@@ -475,7 +475,7 @@ def findings(tag, frame_offset, cut=True, audio_header=None):
             # With --nogap, LAME continues the music CRC from the previous file.
             result.append(("mpeg-audio.music-crc-nogap" if lame["flags"] & 0x80 else "mpeg-audio.music-crc-mismatch", at))
         if audio_header is not None:
-            result += settings_findings(lame["encoder"], lame["misc"], audio_header)
+            result += settings_findings(lame, audio_header)
     return result
 
 
@@ -483,11 +483,14 @@ STEREO_MODE_TEXTS = ["mono", "stereo", "dual channel", "joint stereo", "forced m
 FRAME_MODES = ["stereo", "joint stereo", "dual channel", "mono"]
 
 
-def settings_findings(encoder, misc, header):
+def settings_findings(lame, header):
     """mpeg-audio.lame-stereo-mode-differs: the tag's stereo mode (bits 2 to 4 of its misc byte; 7 states nothing) against the frames' channel
-    mode. ffmpeg's tags leave the field 0, and the source sample rate, which is LAME's input rate, is not compared."""
-    if encoder.startswith(("Lavc", "Lavf")):
+    mode. ffmpeg's tags (a Lavc or Lavf string, settings that are all 0, or its CRC) leave the field 0, and the source sample rate, which is LAME's input rate, is not compared."""
+    if lame["encoder"].startswith(("Lavc", "Lavf")) or not (lame["revision"] | lame["method"] | lame["lowpass"] | lame["flags"] | lame["bitrate"] | lame["misc"] | lame["preset_surround"]):
         return []
+    if lame["tag_crc"] != lame["tag_crc_computed"] and lame["tag_crc"] == lame["tag_crc_ffmpeg"]:
+        return []
+    misc = lame["misc"]
     mode_bits = header[3] >> 6
     mode = (misc >> 2) & 7
     agrees = {0: mode_bits == 3, 1: mode_bits == 0, 2: mode_bits == 2}.get(mode, mode_bits in (0, 1) if mode < 7 else True)

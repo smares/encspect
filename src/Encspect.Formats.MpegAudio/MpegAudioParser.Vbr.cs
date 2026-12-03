@@ -96,15 +96,15 @@ public sealed partial class MpegAudioParser
         }
     }
 
-    // The tag's stereo mode against the channel mode of the first audio frame after it. ffmpeg's tags ("Lavc", "Lavf") leave the field
-    // at 0, which would read as mono; the tag's source sample rate is LAME's input rate, which resampling changes, so it is not compared.
+    // The tag's stereo mode against the channel mode of the first audio frame after it. ffmpeg's tags ("Lavc", "Lavf", or a LAME string it
+    // copies, recognized by settings that are all 0 or by its CRC) leave the field at 0, which would read as mono; the tag's source sample rate is LAME's input rate, which resampling changes, so it is not compared.
     private static void CheckLameSettings(StreamState state)
     {
         int visited = 0;
         foreach ((int index, VbrHeader vbr) in state.LameTags)
         {
             state.CheckCancellation(visited++);
-            if (vbr.LameEncoder.StartsWith("Lavc", StringComparison.Ordinal) || vbr.LameEncoder.StartsWith("Lavf", StringComparison.Ordinal))
+            if (IsFfmpeg(vbr.LameEncoder) || vbr.LeavesSettingsZero || (!vbr.IsTagCrcValid && vbr.StoredTagCrc == vbr.FfmpegTagCrc))
             {
                 continue;
             }
