@@ -40,7 +40,7 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. Every fol
 - [`mpeg-audio/stats`](mpeg-audio/stats/README.md): 9 fixtures. MPEG audio.
 - [`mpeg-audio/vbr`](mpeg-audio/vbr/README.md): 58 fixtures. MPEG audio.
 - [`musepack`](musepack/README.md): 100 fixtures, 100 without a description. Musepack.
-- [`ogg`](ogg/README.md): 165 fixtures, 164 without a description. Ogg, Speex, Vorbis, Opus.
+- [`ogg`](ogg/README.md): 166 fixtures, 164 without a description. Ogg, Speex, Vorbis, Opus.
 - [`ogg/damaged-units`](ogg/damaged-units/README.md): 3 fixtures. Files whose stored checksum of one unit was changed, so that unit fails its check while its data stays intact (docs/design/damaged-units.md).
 - [`ogg/fuzz`](ogg/fuzz/README.md): 3 fixtures. Inputs the fuzzer once failed on in Ogg streams, kept as regression inputs. No manifests.
 - [`ogg/sample-kit`](ogg/sample-kit/README.md): 2 fixtures. A selection of the files of a private sample kit, imported without running an encoder.

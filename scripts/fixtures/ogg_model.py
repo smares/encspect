@@ -234,30 +234,33 @@ class BitWriter:
         return bytes(int("".join(map(str, bits[i:i + 8])), 2) for i in range(0, len(bits), 8))
 
 
-def speex_frame(writer, nb, wb=None, uwb=None, inband=()):
-    """One frame: in-band requests (ID, payload bits), the narrowband layer, then the wideband and
-    ultra-wideband layers where given; coded data is zero bits."""
+def speex_frame(writer, nb, wb=None, uwb=None, inband=(), data=None):
+    """One frame: in-band requests (an ID, or an ID and the payload's value), the narrowband layer,
+    then the wideband and ultra-wideband layers where given; coded data is zero bits, or the values
+    of data (a layer's value for each of the narrowband, wideband and ultra-wideband layers)."""
+    data = data or (0, 0, 0)
     for request in inband:
+        request, payload = request if isinstance(request, tuple) else (request, 0)
         writer.put(0, 1)
         writer.put(14, 4)
         writer.put(request, 4)
-        writer.put(0, INBAND_BITS[request])
+        writer.put(payload, INBAND_BITS[request])
     writer.put(0, 1)
     writer.put(nb, 4)
-    writer.put(0, NB_BITS[nb] - 5)
-    for submode, table in ((wb, WB_BITS), (uwb, UWB_BITS)):
+    writer.put(data[0], NB_BITS[nb] - 5)
+    for submode, table, value in ((wb, WB_BITS, data[1]), (uwb, UWB_BITS, data[2])):
         if submode is not None:
             writer.put(1, 1)
             writer.put(submode, 3)
-            writer.put(0, table[submode] - 4)
+            writer.put(value, table[submode] - 4)
 
 
 def speex_packet(frames, terminate=True):
-    """frames: (nb, wb, uwb, inband) tuples, the last two optional."""
+    """frames: (nb, wb, uwb, inband, data) tuples, the last three optional."""
     writer = BitWriter()
     for frame in frames:
-        frame = tuple(frame) + (None,) * (4 - len(frame))
-        speex_frame(writer, frame[0], frame[1], frame[2], frame[3] or ())
+        frame = tuple(frame) + (None,) * (5 - len(frame))
+        speex_frame(writer, frame[0], frame[1], frame[2], frame[3] or (), frame[4])
     if terminate:
         writer.terminate()
     return writer.bytes()
