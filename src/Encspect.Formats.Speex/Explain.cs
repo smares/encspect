@@ -8,6 +8,8 @@ internal static class Topics
     public const string GranulePosition = "granule-position";
     public const string BitrateModes = "bitrate-modes";
     public const string EncoderDetection = "encoder-detection";
+    public const string LineSpectralPairs = "line-spectral-pairs";
+    public const string IntensityStereo = "intensity-stereo";
 }
 
 // What each Speex node is. Constants only, shared by every node of their kind: the header from the
@@ -103,6 +105,14 @@ internal static class Explain
     public const string InBandRequests = "How many in-band requests, parameters and application data the frames carry (codes 14 and 13, Speex manual, section 5.5).";
     public const string StereoParameters = "How many of them are intensity stereo parameters (in-band code 9), which turn the mono frames into stereo.";
 
+    public const string LspIndexShare = "Frames that use this entry of the codebook, and their share of the frames that have this stage.";
+    public const string LspIndex = "Frames whose index for this stage picks this entry of its codebook of 64 (libspeex 1.2.1, quant_lsp.c).";
+    public const string PitchCoding = "How many frames of the narrowband layer send their pitch lag in each way: coded for each subframe (submodes 3 to 7), or as the frame's one open-loop value (submodes 1, 2 and 8).";
+    public const string PitchCoded = "Frames whose four subframes each code their pitch lag in 7 bits, from 17 to 144 samples (libspeex 1.2.1, nb_celp.c).";
+    public const string PitchOpenLoop = "Frames whose four subframes all use the frame's open-loop pitch, a 7-bit lag from 17 to 144 samples (libspeex 1.2.1, nb_celp.c).";
+    public const string StereoBalanceSeries = "The balance of each in-band stereo request, in dB: the energy of the left channel over the right channel's, from the request's sign and 5-bit exponent (the balance is exp(0.25 times the signed exponent), libspeex 1.2.1, stereo.c). Positive values are louder on the left. A stream with one channel decodes without applying it.";
+    public const string StereoEnergyRatioSeries = "The energy ratio of each in-band stereo request, in percent: one of four values the request's 2-bit index picks (25.0, 31.5, 39.7 and 50.0, libspeex 1.2.1, stereo.c), which sets, with the balance, how the mono frame's energy divides between the channels. A stream with one channel decodes without applying it.";
+
     public const string Encoder = "Which program encoded the stream, as the analyzer concludes from the evidence below.";
     public const string Confidence = "How sure the naming is: high when speexenc's vendor string and the header's version agree, medium for an encoder's name alone, low when only the library's version points to it.";
     public const string Evidence = "What points to the encoder, at the bytes it was found in.";
@@ -115,5 +125,21 @@ internal static class SeriesText
     public const string NarrowbandSubmodes = "The narrowband submode of each frame of an audio packet, which sets its bit allocation (Speex manual, table 9.1), as the tally of Narrowband Submodes counts them; a packet the container cut holds none.";
     public const string WidebandSubmodes = "The wideband layer's submode of each frame of an audio packet (Speex manual, table 10.1), or no layer where the frame has none, as the tally of Wideband Submodes counts them; a packet the container cut holds none.";
     public const string UltraWidebandSubmodes = "The ultra-wideband layer's submode of each frame of an audio packet (libspeex 1.2.1, speex_uwb_mode), or no layer where the frame has none, as the tally of Ultra-Wideband Submodes counts them; a packet the container cut holds none.";
+    public const string NarrowbandLspFirst = "The index of the first codebook that quantizes a narrowband frame's ten line spectral pairs, 64 vectors of ten values (libspeex 1.2.1, quant_lsp.c); a frame of submode 0 has none.";
+    public const string NarrowbandLspLow1 = "The index of the first codebook of 64 vectors of five values that refines the lower five of a narrowband frame's line spectral pairs (libspeex 1.2.1, quant_lsp.c); a frame of submode 0 has none.";
+    public const string NarrowbandLspLow2 = "The index of the second refinement of the lower five line spectral pairs of a narrowband frame, which the submodes of the full quantizer (5 to 7) send; the others have none.";
+    public const string NarrowbandLspHigh1 = "The index of the first codebook of 64 vectors of five values that refines the upper five of a narrowband frame's line spectral pairs (libspeex 1.2.1, quant_lsp.c); a frame of submode 0 has none.";
+    public const string NarrowbandLspHigh2 = "The index of the second refinement of the upper five line spectral pairs of a narrowband frame, which the submodes of the full quantizer (5 to 7) send; the others have none.";
+    public const string WidebandLsp1 = "The index of the first codebook of 64 vectors of eight values that quantizes the line spectral pairs of a frame's wideband layer (libspeex 1.2.1, quant_lsp.c); a layer of submode 0 has none.";
+    public const string WidebandLsp2 = "The index of the second codebook of 64 vectors of eight values that refines the line spectral pairs of a frame's wideband layer (libspeex 1.2.1, quant_lsp.c); a layer of submode 0 has none.";
+    public const string UltraWidebandLsp1 = "The index of the first codebook of 64 vectors of eight values that quantizes the line spectral pairs of a frame's ultra-wideband layer (libspeex 1.2.1, quant_lsp.c); a layer of submode 0 has none.";
+    public const string UltraWidebandLsp2 = "The index of the second codebook of 64 vectors of eight values that refines the line spectral pairs of a frame's ultra-wideband layer (libspeex 1.2.1, quant_lsp.c); a layer of submode 0 has none.";
+    public const string Pitch = "The pitch of each subframe of the narrowband layer, in samples: the lag of the long-term predictor, 17 to 144, coded for each subframe or the frame's open-loop value. The four subframes of a frame share its offset; a frame of submode 0 sends none.";
+    public const string PitchGainIndex = "The index of each subframe's three pitch predictor taps in their codebook, 32 entries in submodes 2 and 3 and 128 in submodes 4 to 7; a value compares between frames of the same kind of submode. The four subframes of a frame share its offset.";
+    public const string InnovationGainIndex = "The 5-bit index of each narrowband frame's global gain, which the subframes' gain corrections scale (the open-loop gain, libspeex 1.2.1, nb_celp.c); a frame of submode 0 sends none.";
+    public const string GainCorrectionIndex = "The index of each subframe's gain correction against the frame's global gain: 1 bit in submodes 3 and 4, 3 bits in submodes 5 to 7. The four subframes of a frame share its offset.";
+    public const string WidebandGainIndex = "The index of each subframe's gain in the wideband layer, 5 bits in submode 1 and 4 bits in submodes 2 to 4; its scale depends on the submode (libspeex 1.2.1, sb_celp.c). The four subframes of a frame share its offset.";
+    public const string UltraWidebandGainIndex = "The index of each subframe's gain in the ultra-wideband layer, 5 bits in submode 1 (libspeex 1.2.1, sb_celp.c). The four subframes of a frame share its offset.";
+    public const string PitchCoding = "Whether each narrowband frame sends its pitch lag coded for each subframe or as one open-loop value, as the tally of Pitch Coding counts them; a frame without either holds no value, and a packet the container cut holds none.";
     public const string BitrateOverTime = "The bitrate in each second of audio: the bits of the packets that start in it over their duration.";
 }

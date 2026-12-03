@@ -104,6 +104,17 @@ internal static class SpeexSyntax
 
     public const int SubframesPerFrame = 4;
 
+    // What a narrowband submode sends (0 for a submode that sends no speech data): the LSP indexes, the open-loop pitch, the pitch gain index of each subframe, the gain correction of each subframe.
+    public static int LspIndexes(int submode) => Narrowbands[submode].LspIndexes;
+
+    public static bool HasOpenLoopPitch(int submode) => submode != 0 && Narrowbands[submode].LbrPitch != -1;
+
+    public static bool HasCodedPitch(int submode) => submode != 0 && Narrowbands[submode].LbrPitch == -1;
+
+    public static bool HasPitchGain(int submode) => Narrowbands[submode].GainBits > 0;
+
+    public static bool HasGainCorrection(int submode) => Narrowbands[submode].HaveSubframeGain != 0;
+
     // The narrowband layer's parameters after the 5 bits of its header (nb_decode), into d, the layout's Narrowband part. Reads exactly NarrowbandBits[submode] - 5 bits.
     public static void ReadNarrowband(ref SpeexBits bits, int submode, scoped Span<int> d)
     {

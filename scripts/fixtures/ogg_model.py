@@ -284,6 +284,15 @@ def speex_header_fields(header):
 # walk() follows libspeex 1.2.1 (nb_decode and wb_skip_table of nb_celp.c, sb_decode of sb_celp.c, speex_inband_handler of speex_callbacks.c), and NB_BITS, WB_BITS, UWB_BITS and
 # INBAND_BITS are its tables (modes.c, modes_wb.c, speex_callbacks.c), Copyright (c) 2002-2008 Jean-Marc Valin and
 # Xiph.org Foundation and the other holders named in its COPYING, under the BSD 3-clause license. The license text is in THIRD-PARTY-NOTICES.md.
+# The LSP codebooks a narrowband submode's indexes pick from, by the slots of the full quantizer: the first stage, the lower half 1 and 2, the upper half 1 and 2
+# (the low-rate quantizer sends the first, the lower half 1 and the upper half 1).
+NB_LSP_ROLES = {0: [], 1: [0, 1, 3], 2: [0, 1, 3], 3: [0, 1, 3], 4: [0, 1, 3], 5: [0, 1, 2, 3, 4], 6: [0, 1, 2, 3, 4], 7: [0, 1, 2, 3, 4], 8: [0, 1, 3]}
+NB_LSP_NAMES = ["Narrowband Line Spectral Pairs, First Stage", "Narrowband Line Spectral Pairs, Lower Half 1", "Narrowband Line Spectral Pairs, Lower Half 2",
+                "Narrowband Line Spectral Pairs, Upper Half 1", "Narrowband Line Spectral Pairs, Upper Half 2"]
+HIGH_LSP_NAMES = [["Wideband Line Spectral Pairs, Stage 1", "Wideband Line Spectral Pairs, Stage 2"],
+                  ["Ultra-Wideband Line Spectral Pairs, Stage 1", "Ultra-Wideband Line Spectral Pairs, Stage 2"]]
+
+
 def walk(packet, mode, max_frames):
     """The frames libspeex decodes from a packet: [(prefix bits, nb, wb, uwb)], wb and uwb None where
     the frame has no such layer, then why the walk stopped ("end", "terminator", "limit",
@@ -293,6 +302,12 @@ def walk(packet, mode, max_frames):
 
     def bit(p):
         return (packet[p >> 3] >> (7 - (p & 7))) & 1 if p < total else 0
+
+    def peek(p, count):
+        value = 0
+        for i in range(count):
+            value = (value << 1) | bit(p + i)
+        return value
 
     def read(count):
         nonlocal position
@@ -346,8 +361,10 @@ def walk(packet, mode, max_frames):
             if position > total:
                 return frames, "overrun", inband, stereo
         prefix = position - 5 - start
+        nb_lsp = {role: peek(position + 6 * i, 6) for i, role in enumerate(NB_LSP_ROLES[m])}
         position += NB_BITS[m] - 5
         layers = []
+        high_lsp = []
         for table, present in ((WB_BITS, mode >= 1), (UWB_BITS, mode >= 2)):
             submode = None
             if present and position <= total and total - position > 0 and bit(position):
@@ -355,11 +372,14 @@ def walk(packet, mode, max_frames):
                 submode = read(3)
                 if table[submode] < 0:
                     return frames, "invalid", inband, stereo
+                high_lsp.append([peek(position, 6), peek(position + 6, 6)] if submode else None)
                 position += table[submode] - 4
+            else:
+                high_lsp.append(None)
             layers.append(submode)
         if position > total:
             return frames, "overrun", inband, stereo
-        frames.append((prefix, m, layers[0], layers[1]))
+        frames.append((prefix, m, layers[0], layers[1], (nb_lsp, high_lsp[0], high_lsp[1])))
 
 
 def frame_bits(frame):
@@ -371,7 +391,7 @@ def speexdec_bitrate(frame, mode, rate):
     """The bitrate speexdec -V prints for a frame (SPEEX_GET_BITRATE after decoding it): each layer's
     bits per frame over its own frame duration, an absent wideband layer counted as its 4 header
     bits, at the sampling rate the decoder was set to, halved for each lower band."""
-    _, nb, wb, uwb = frame
+    _, nb, wb, uwb = frame[:4]
     rates = [rate >> mode, rate >> (mode - 1) if mode >= 1 else 0, rate]
     total = rates[0] * NB_BITS[nb] // 160
     if mode >= 1:
@@ -439,6 +459,7 @@ def speex_expectations(header, packets, positions, gaps=(), cuts=()):
     has_time = valid_mode and rate > 0
 
     frames, sizes, counts = [], {}, [{}, {}, {}]
+    lsp_counts, pitch_counts = {}, {"Coded Pitch": 0, "Open-Loop Pitch": 0}
     inband = stereo = total_frames = total_bytes = 0
     ends, coded_so_far, lost = [], 0, 0
     whole_coded = 0
@@ -479,9 +500,21 @@ def speex_expectations(header, packets, positions, gaps=(), cuts=()):
         stereo += stereo_requests
         total_frames += len(found)
         for frame in found:
-            for layer, value in enumerate(frame[1:]):
+            for layer, value in enumerate(frame[1:4]):
                 key = value if value is not None else "absent"
                 counts[layer][key] = counts[layer].get(key, 0) + 1
+            nb_lsp, wb_lsp, uwb_lsp = frame[4]
+            for role, index in nb_lsp.items():
+                tally = lsp_counts.setdefault(NB_LSP_NAMES[role], {})
+                tally[index] = tally.get(index, 0) + 1
+            for layer, high in enumerate((wb_lsp, uwb_lsp)):
+                for stage, index in enumerate(high or []):
+                    tally = lsp_counts.setdefault(HIGH_LSP_NAMES[layer][stage], {})
+                    tally[index] = tally.get(index, 0) + 1
+            if frame[1] in (3, 4, 5, 6, 7):
+                pitch_counts["Coded Pitch"] += 1
+            elif frame[1] in (1, 2, 8):
+                pitch_counts["Open-Loop Pitch"] += 1
 
     coded = coded_so_far
     first_delay = delay = None
@@ -544,6 +577,19 @@ def speex_expectations(header, packets, positions, gaps=(), cuts=()):
     if inband:
         statistics["In-band Requests"] = str(inband)
         statistics["Stereo Parameters"] = str(stereo)
+    if valid_mode and total_frames:
+        for name in NB_LSP_NAMES + HIGH_LSP_NAMES[0] + HIGH_LSP_NAMES[1]:
+            tally = lsp_counts.get(name)
+            if tally:
+                statistics[name] = plural(len(tally), "entry", "entries")
+                for index in sorted(tally):
+                    statistics[f"{name}/Index {index}"] = share(tally[index], sum(tally.values()), "frame", "frames")
+        used = {k: v for k, v in pitch_counts.items() if v}
+        if used:
+            statistics["Pitch Coding"] = plural(len(used), "coding", "codings")
+            for name in ("Coded Pitch", "Open-Loop Pitch"):
+                if name in used:
+                    statistics[f"Pitch Coding/{name}"] = share(used[name], sum(used.values()), "frame", "frames")
 
     info = None if len(header) < 80 else {
         "codec": f"Speex {MODE_NAMES[mode].lower()}" if valid_mode else "Speex",
