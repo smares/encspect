@@ -70,6 +70,21 @@ public class AacGraphsTests
         window.Close();
     }
 
+    // The 17 parameter bands of the phase differences are 17 rows of the strip, a heat map of each band's index over time, with a row's name at its left.
+    [AvaloniaFact]
+    public void The_phase_differences_of_parametric_stereo_are_a_strip_of_seventeen_rows()
+    {
+        DetailWindow window = Open(Path.Combine(Fixtures.Directory, "aac", "adts", "ps-phase.aac"));
+        Choose(window, "Inter-Channel Phase Differences", GraphForm.Frames);
+        var graph = (CategoryGraph)window.Graph.Graph!;
+
+        Assert.Equal(17, graph.Series.ValuesPerUnit);
+        Assert.Equal(17, graph.Rows);
+        Assert.Equal(8, graph.Series.Categories.Count);
+        Assert.Contains(window.Model.Graphs.Choices, c => c.Title == "Overall Phase Differences");
+        window.Close();
+    }
+
     [AvaloniaFact]
     public void A_mono_file_has_no_stereo_coding()
     {
