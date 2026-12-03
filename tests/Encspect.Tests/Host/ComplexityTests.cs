@@ -835,7 +835,7 @@ public class ComplexityTests
 
     // MPEG-2 Layer III mono frames at 64 kbps and 24000 Hz, 192 bytes each, every one an Info frame
     // with a LAME tag; its music length reaches the end of the file or only its own frame. Without
-    // musicCrcs the music CRC stays a fixed wrong value (zero would state no CRC), since computing it here takes as long as the analyzer
+    // musicCrcs the music CRC stays zero, since computing it here takes as long as the analyzer
     // once did.
     private static byte[] LameFrames(int count, bool toEnd, bool musicCrcs)
     {
@@ -853,7 +853,7 @@ public class ComplexityTests
             BigEndian(frame[25..], music);
             "LAME3.100"u8.CopyTo(frame[Lame..]);
             BigEndian(frame[(Lame + 28)..], music);
-            int musicCrc = musicCrcs ? Crc(data.AsSpan((i + 1) * Length, music - Length)) : 0x1234;
+            int musicCrc = musicCrcs ? Crc(data.AsSpan((i + 1) * Length, music - Length)) : 0;
             frame[Lame + 32] = (byte)(musicCrc >> 8);
             frame[Lame + 33] = (byte)musicCrc;
             int tagCrc = Crc(frame[..(Lame + 34)]);

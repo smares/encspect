@@ -193,14 +193,14 @@ internal static class Explain
     public const string NoiseShaping = "The noise shaping mode of LAME's quantization, 0 to 3.";
     public const string StereoMode = "The stereo mode the encoder was set to, which the frame headers do not show, such as forced mid/side or auto.";
     public const string HasUnwiseSettings = "The LAME tag's 'unwise settings used' bit.";
-    public const string SourceSampleRate = "The sample rate of the audio the encoder was given, before any resampling.";
+    public const string SourceSampleRate = "The sample rate of the audio the encoder was given, in bands, before any resampling: the frames may use another rate. The analyzer reports the field as written.";
     public const string Mp3Gain = "A level change applied to every frame's global_gain after encoding, as MP3Gain records it. One step is one step of global_gain, a factor of 2^(1/4) in amplitude, 1.505 dB (ISO/IEC 11172-3 2.4.3.4.7.1); LAME's documentation rounds it to 1.5 dB.";
     public const string Surround = "The surround encoding of the source: none, Dolby Pro Logic, Pro Logic II or Ambisonic.";
     public const string Preset = "The LAME preset used, such as V2 or a bitrate; None when no preset was named.";
     public const string SettingsMatch = "LAME 3.90 to 3.92 leave out the preset, so this names the preset whose settings this tag holds.";
     public const string MusicLength = "Bytes from the start of this frame to the end of the audio, which the music CRC covers.";
-    public const string MusicCrc = "A CRC-16 of the audio frames after this one, up to the music length (polynomial 0x8005, bits reflected, initial value 0, which is not the MPEG frame CRC). Where it no longer matches, the audio changed after encoding; a field of 0 states no CRC.";
-    public const string TagCrc = "A CRC-16 of the frame's bytes before this field (polynomial 0x8005, bits reflected, initial value 0, which is not the MPEG frame CRC), which shows whether the tag itself is intact. A field of 0 states no CRC.";
+    public const string MusicCrc = "A CRC-16 of the audio frames after this one, up to the music length (polynomial 0x8005, bits reflected, initial value 0, which is not the MPEG frame CRC). Where it no longer matches, the audio changed after encoding.";
+    public const string TagCrc = "A CRC-16 of the frame's bytes before this field (polynomial 0x8005, bits reflected, initial value 0, which is not the MPEG frame CRC), which shows whether the tag itself is intact.";
     public const string ComputedTagCrc = "The CRC the analyzer computed over the same bytes.";
 
     public const string Vbri = "Fraunhofer's VBRI header: byte and frame counts and a seek table, 36 bytes into the frame.";

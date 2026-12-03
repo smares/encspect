@@ -68,8 +68,9 @@ def main():
         ("delay 0, padding 0", patched(data, delay=0, padding=0), (SAMPLES - DECODER_DELAY,) * 2),
         # A tag CRC that fails does not stop either tool from trimming.
         ("delay 100, padding 200, tag CRC wrong", patched(data, delay=100, padding=200, keep_crc=True), (SAMPLES - 100 - DECODER_DELAY,) * 2),
-        # FFmpeg trims only for an encoder string that starts "LAME", "Lavf" or "Lavc"; mpg123 trims for any text there.
+        # FFmpeg trims for encoder strings that start "LAME", "Lavf" or "Lavc" and not for the three others tried; mpg123 trims for all of them.
         ("encoder string Lavf", patched(data, encoder=b"Lavf\0\0\0\0\0"), (trimmed, trimmed)),
+        ("encoder string Lavc60.31", patched(data, encoder=b"Lavc60.31"), (trimmed, trimmed)),
         ("encoder string LAMEH5.24", patched(data, encoder=b"LAMEH5.24"), (trimmed, trimmed)),
         ("encoder string XXXX3.101", patched(data, encoder=b"XXXX3.101"), (SAMPLES, trimmed)),
         ("encoder string lame3.101", patched(data, encoder=b"lame3.101"), (SAMPLES, trimmed)),

@@ -58,9 +58,9 @@ Back to the [index of the folders](../../README.md).
 - [`lame-music-crc-mismatch.mp3`](lame-music-crc-mismatch.mp3): MPEG audio; origin not recorded.
   - A LAME tag whose music CRC does not match the frames after it, as after MP3Gain or any other edit of the audio data.
   - Alongside: [manifest](lame-music-crc-mismatch.expected.json), [report](lame-music-crc-mismatch.report.json), [decode golden](lame-music-crc-mismatch.decode.json).
-- [`lame-music-crc-not-set.mp3`](lame-music-crc-not-set.mp3): MPEG audio; origin not recorded.
-  - A LAME tag whose music CRC is 0, as a writer leaves it that computes none: the report says the tag states no music CRC, and the audio is not reported as changed.
-  - Alongside: [manifest](lame-music-crc-not-set.expected.json), [report](lame-music-crc-not-set.report.json), [decode golden](lame-music-crc-not-set.decode.json).
+- [`lame-music-crc-zero.mp3`](lame-music-crc-zero.mp3): MPEG audio; origin not recorded.
+  - A LAME tag whose music CRC is 0, where the audio after it gives another value: a mismatch like any other, with the stored value named as 0.
+  - Alongside: [manifest](lame-music-crc-zero.expected.json), [report](lame-music-crc-zero.report.json), [decode golden](lame-music-crc-zero.decode.json).
 - [`lame-music-length-long.mp3`](lame-music-length-long.mp3): MPEG audio; origin not recorded.
   - A LAME tag whose music length runs 1000 bytes past the end of the file, though the stream holds every frame and byte its Info header counts: the length is wrong, and the music CRC is not verified.
   - Alongside: [manifest](lame-music-length-long.expected.json), [report](lame-music-length-long.report.json), [decode golden](lame-music-length-long.decode.json).
@@ -79,9 +79,6 @@ Back to the [index of the folders](../../README.md).
 - [`lame-protected.mp3`](lame-protected.mp3): MPEG audio; origin not recorded.
   - A CRC-protected stream: LAME writes Info 36 bytes into the frame, as without a CRC, so its first two bytes are the last two of the side information the frame CRC covers.
   - Alongside: [manifest](lame-protected.expected.json), [report](lame-protected.report.json), [decode golden](lame-protected.decode.json).
-- [`lame-settings-differ.mp3`](lame-settings-differ.mp3): MPEG audio; origin not recorded.
-  - A LAME tag that states the mono stereo mode and a source sample rate of 48 kHz, in front of 44.1 kHz joint stereo frames: the settings the encoder recorded differ from what the frames show (a writer that leaves the bytes zero, or a resampled source), so the report says what each states.
-  - Alongside: [manifest](lame-settings-differ.expected.json), [report](lame-settings-differ.report.json), [decode golden](lame-settings-differ.decode.json).
 - [`lame-signature.mp3`](lame-signature.mp3): MPEG audio; origin not recorded.
   - No VBR header, but every frame's ancillary data starts with "LAME3.99r" on a byte boundary, as LAME pads unused bits; the 3.99 release whose patch level that does not say.
   - Alongside: [manifest](lame-signature.expected.json), [report](lame-signature.report.json), [decode golden](lame-signature.decode.json).
@@ -100,12 +97,15 @@ Back to the [index of the folders](../../README.md).
 - [`lame-signature-unaligned.mp3`](lame-signature-unaligned.mp3): MPEG audio; origin not recorded.
   - No VBR header; each granule codes three bits, so the ancillary data and the "LAME3.100" in it start 4 bits into a byte, where a byte-aligned search does not find it.
   - Alongside: [manifest](lame-signature-unaligned.expected.json), [report](lame-signature-unaligned.report.json), [decode golden](lame-signature-unaligned.decode.json).
+- [`lame-stereo-mode-differs.mp3`](lame-stereo-mode-differs.mp3): MPEG audio; origin not recorded.
+  - A LAME tag that states the mono stereo mode in front of 44.1 kHz joint stereo frames: the report says what the tag states and what the frames use.
+  - Alongside: [manifest](lame-stereo-mode-differs.expected.json), [report](lame-stereo-mode-differs.report.json), [decode golden](lame-stereo-mode-differs.decode.json).
 - [`lame-tag-crc-mismatch.mp3`](lame-tag-crc-mismatch.mp3): MPEG audio; origin not recorded.
   - A LAME tag whose CRC does not match the bytes before it, so the tag may be damaged; ffmpeg then ignores its encoder string and ReplayGain.
   - Alongside: [manifest](lame-tag-crc-mismatch.expected.json), [report](lame-tag-crc-mismatch.report.json), [decode golden](lame-tag-crc-mismatch.decode.json).
-- [`lame-tag-crc-not-set.mp3`](lame-tag-crc-not-set.mp3): MPEG audio; origin not recorded.
-  - A LAME tag whose CRC field is 0, as a writer leaves it that computes none: the report says the tag states no CRC, where a CRC that fails is a warning, and the tag still names its encoder with the confidence a valid CRC gives.
-  - Alongside: [manifest](lame-tag-crc-not-set.expected.json), [report](lame-tag-crc-not-set.report.json), [decode golden](lame-tag-crc-not-set.decode.json).
+- [`lame-tag-crc-zero.mp3`](lame-tag-crc-zero.mp3): MPEG audio; origin not recorded.
+  - A LAME tag whose CRC field stores 0, where the bytes before it give another value: a CRC that fails like any other, so the report warns that the tag's fields may be damaged and says the stored value is 0.
+  - Alongside: [manifest](lame-tag-crc-zero.expected.json), [report](lame-tag-crc-zero.report.json), [decode golden](lame-tag-crc-zero.decode.json).
 - [`lame-tag-lavf-alone.mp3`](lame-tag-lavf-alone.mp3): MPEG audio; origin not recorded.
   - An Info header and a LAME tag with ffmpeg's "Lavf" before frames that show no encoder's habits: a remux names no encoder, and nothing else does.
   - Alongside: [manifest](lame-tag-lavf-alone.expected.json), [report](lame-tag-lavf-alone.report.json), [decode golden](lame-tag-lavf-alone.decode.json).

@@ -120,13 +120,11 @@ internal sealed class VbrHeader
 
     public bool IsTagCrcValid => StoredTagCrc == ComputedTagCrc;
 
-    // The tag's stereo mode (0 mono to 7 undefined) and source sample rate band (0 32 kHz or lower,
-    // 1 44.1, 2 48, 3 higher), from its misc byte.
     public static string StereoModeName(int code) => StereoModes[code];
 
-    public int StereoModeCode => HasLameTag ? (_frame[LameOffset + 24] >> 2) & 7 : -1;
+    // The tag's stereo mode (0 mono to 7 undefined), from its misc byte.
 
-    public int SourceRateCode => HasLameTag ? _frame[LameOffset + 24] >> 6 : -1;
+    public int StereoModeCode => HasLameTag ? (_frame[LameOffset + 24] >> 2) & 7 : -1;
 
     // 0 when not set (Mp3 Info Tag, MusicLength: "not set / unknown / larger than 4G").
     public uint MusicLength { get; private set; }

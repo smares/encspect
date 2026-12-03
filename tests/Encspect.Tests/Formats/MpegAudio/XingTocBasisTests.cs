@@ -57,8 +57,8 @@ public class XingTocBasisTests
         int fits = 0;
         for (int k = 0; k < 100; k++)
         {
-            int centre = k * audio.Count / 100;
-            for (int j = Math.Max(0, centre - 1); j <= Math.Min(audio.Count - 1, centre + 1); j++)
+            int center = k * audio.Count / 100;
+            for (int j = Math.Max(0, center - 1); j <= Math.Min(audio.Count - 1, center + 1); j++)
             {
                 if (256 * (audio[j].Offset - origin) / total == toc[k])
                 {
