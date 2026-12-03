@@ -74,7 +74,9 @@ public class WmaFixtureTests
             Assert.Equal((long)Math.Round(stream.Duration * stream.SampleRate), stream.Samples);
         }
 
-        Assert.DoesNotContain(report.Findings, f => f.Severity != Severity.Info);
+        // MSAudio3752.exe writes a container without a Header Extension Object, so its files carry that one warning and nothing else.
+        string[] allowed = name.StartsWith("asf/external-msaudio-", StringComparison.Ordinal) ? ["asf.missing-header-extension"] : [];
+        Assert.DoesNotContain(report.Findings, f => f.Severity != Severity.Info && !allowed.Contains(f.Code));
         Assert.DoesNotContain(report.Findings, f => f.Code.StartsWith("parse.", StringComparison.Ordinal));
     }
 

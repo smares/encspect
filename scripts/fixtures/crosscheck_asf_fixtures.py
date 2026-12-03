@@ -163,6 +163,12 @@ MICROSOFT_STANDARD_SAMPLES = {
 }
 
 
+# Files whose golden report has a frame the analyzer reads as invalid ("the frame needs more bits than it has") that ffmpeg decodes, with what is known.
+ANALYZER_INVALID = {
+    "external-msaudio-wma1-stereo-44k-48": "frame 29 of a version 1 stereo file of Microsoft Audio Codec 4.00.0.3752; Microsoft's decoder has not read it yet (the Windows run is pending)",
+}
+
+
 def check_standard_frames(path, samples, problems):
     """For a stream of Windows Media Audio version 1 or 2 the analyzer reads the frames: the samples ffmpeg decodes (per channel) equal the
     golden report's valid frames less one times the frame length where the golden has "Coded Samples" (the frames it declares, the frame the last superframe announces included, times the frame length), else its samples less its lost ones;
@@ -178,7 +184,11 @@ def check_standard_frames(path, samples, problems):
     length = statistic_of(streams[0], "Frame Length")
     # ffmpeg decodes the frames the analyzer reads: the declared frames it counts and loses (lostSamples) are none of them.
     if coded is None:
-        if analyzed - lost != samples:
+        if path.stem in ANALYZER_INVALID:
+            # ffmpeg decodes every frame of the file, one the analyzer reads as invalid included; a change on either side fails.
+            if lost == 0 or analyzed != samples:
+                problems.append(f"the golden report has {analyzed} samples of which {lost} are lost, listed in ANALYZER_INVALID as lost with ffmpeg decoding {analyzed}; ffmpeg decodes {samples}")
+        elif analyzed - lost != samples:
             problems.append(f"the analyzer's golden report has {analyzed} samples of which {lost} are lost, ffmpeg decodes {samples}")
     else:
         frames, invalid = (statistic_of(streams[0], n) for n in ("Frames", "Invalid Frames"))
@@ -742,7 +752,7 @@ def main():
         path = next(DIRECTORY.glob(name + ".[aw][sm][fa]"), None)
         print(name)
         problems = []
-        if name.startswith(("external-ffmpeg-", "external-remux-ffmpeg-")):
+        if name.startswith(("external-ffmpeg-", "external-remux-ffmpeg-", "external-msaudio-")):
             check_external_ffmpeg(name, manifest, path, problems)
         else:
             check_hand_built(name, manifest, path, problems)

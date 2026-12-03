@@ -355,6 +355,27 @@ Microsoft's decoder was run on damaged copies of the committed Windows files (`w
   - The archive's `wmav_8.wma` has 24 superframes of music, and the packets after them state spillover with no start to finish (6,090 bits in all); its codec data bytes 0 to 17 are text ("indows Media C...").
   - The frame type tables: five occur, and every one gives groups 0 to 4 three types each and group 5 two, so no real file uses a code of 14 bits.
 
+## Observed in Microsoft's Audio Codec 4.00.0.3752 (1999)
+
+Three fixtures (`external-msaudio-wma1-stereo-44k-128`, `-stereo-44k-48` and `-mono-22k-12`) come from `MSAudio3752.exe`, a third-party command-line wrapper, with Microsoft Audio Codec 4.00.0.3752 (`MSAUD32.ACM`, April 1999, the codec of Microsoft's Audio redistributable as CDex keeps it) under Wine; `msaudio_tool.py` and `make_external_msaudio_fixtures.py` write them from two seconds of the `music` signal ([development.md](../development.md#wma-version-1-fixtures-of-microsoft-audio-codec-4000-3752)). What follows is observed in these three files, not a rule for the encoder.
+
+- **The container is the wrapper's, not the codec's:**
+  - Two header objects (the File Properties Object and the Stream Properties Object) and no Header Extension Object, so each file has `asf.missing-header-extension` (a warning, the only finding).
+  - Creation Date is 0 (not set), the File ID differs between runs, and the preroll is 3,100 ms in all three, with a play duration of 5.236 s for a send duration of 2.136 s.
+  - The stream has error correction type "audio spread" (span 1, virtual packet and chunk length equal to the block alignment, silence data length 1).
+  - Every data packet holds one media object with one block: the packet is 26 bytes more than the block alignment (305 for 279, 769 for 743, 96 for 70) and the Minimum and Maximum Data Packet Size are equal.
+  - No Simple Index Object, no tags and no metadata attributes.
+  - Two encodes of the same input differ only in the first 755 bytes (the header), so the fixtures are not marked reproducible.
+- **The codec's coding:**
+  - Version 1 (format tag 0x0160), 4 bytes of codec data. The encode options are 1 (exponent VLC, no bit reservoir, no variable block lengths) at 44.1 kHz stereo and 128 kbit/s, and 0 (scale factor exponents, no reservoir, no variable block lengths) at 44.1 kHz stereo and 48 kbit/s and at 22.05 kHz mono and 12 kbit/s. The profile list of the program gives the same options for the whole table: 1 at 44.1 and 48 kHz from 64 kbit/s, 0 elsewhere.
+  - One superframe is one block, and the block alignment is the profile's compressed block size; the frame length is 2,048 samples at 44.1 kHz and 1,024 at 22.05 kHz.
+  - The decoded sample count is 92,160 at 44.1 kHz (45 frames) and 46,080 at 22.05 kHz, both in ffprobe and in the analyzer's golden by the rule of "Reference for sample counts".
+  - Most stereo blocks of the 128 kbit/s file use mid/side coding (45 of 46); the 12 kbit/s mono file codes noise substitution in 43 of its 46 blocks.
+  - Each block's coded bits are followed by padding to the block alignment (`Padding` nodes of the superframes), whose last bytes are zero in the 128 kbit/s file.
+- **Profile list (`--list-profiles`, 49 profiles):** the table is sample rate, channels, nominal kbit/s, average bytes per second, compressed block bytes, PCM frames per block and encode options. 8 kHz: mono 8, 6 and 5, stereo 16 and 12 kbit/s. 11.025 kHz: mono 10 and 8, stereo 20 and 16. 16 kHz: mono 16, 12, 10 and 8, stereo 20 and 16. 22.05 kHz: mono 20, 16, 12 and 10, stereo 44, 40, 36, 32, 22 and 20. 32 kHz: mono and stereo 32. 44.1 kHz: mono 64, 48, 44, 40, 36, 32, 22, 20 and 16, stereo 160, 128, 96, 80, 64, 48, 44, 40, 36, 32 and 22. 48 kHz: stereo 160 and 128 and further rows the tool lists (`msaudio_tool.py --list-profiles`). The frame length is 512 PCM frames up to 16 kHz, 1,024 at 22.05 and 32 kHz and 2,048 at 44.1 and 48 kHz.
+- **Players and tools:** the wrapper's README reports that all 49 profiles decode with Microsoft's XP-era WMA decoder; Windows 10's player does not play a file of the wrapper's container (the lead's observation, not repeated here). ffprobe, ffmpeg and MediaInfo read the three fixtures ([development.md](../development.md#wma-version-1-fixtures-of-microsoft-audio-codec-4000-3752)).
+- **Encoder detection:** none yet. The analyzer names no encoder or writer for these files. Their padding is zero bytes, not ffmpeg's 'N', and their blocks are not superframes with several frames; what else the codec writes that the analyzer could use is open (see the pull request's notes).
+
 ## Not yet covered
 
 - Decoding of the music superframes of Voice and of the strengths 12 to 15 of its denoise filter; versions 1 and 2, Professional, Lossless and Voice are decoded ([Decoding](#decoding-versions-1-and-2), [Decoding](#decoding-professional), [Decoding](#decoding-lossless), [Decoding](#decoding-voice)).
