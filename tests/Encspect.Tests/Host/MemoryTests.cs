@@ -181,8 +181,9 @@ public sealed class MemoryTests(ITestOutputHelper output) : MemoryTestBase(outpu
     // 30 bytes in all on linux-x64, where macOS on arm64 measured 67 before the measurement
     // compacted the heap, and a peak of 30 to 50, where macOS on arm64 measured 80. The bounds
     // leave room for both and stay below what keeping a packet's bytes or node would cost (a peak
-    // of 125 on linux-x64). The coding graphs of a frame of submode 7, the most they hold (three numeric series of four subframes, one of a frame and the 5 LSP codebook
-    // series), add 150: 180 bytes kept and 232 peak on linux-x64, so the bounds are 200 and 260 (docs/design/coding-graphs.md, "Memory budget").
+    // of 125 on linux-x64). The coding graphs of a frame of submode 7, the most they hold (the pitch and the global gain as numeric series, the five LSP codebooks, the
+    // pitch gain and the gain correction as category series), add 100: 126 bytes kept and 161 peak on linux-x64. macOS on arm64 added 37 and 30 bytes to the 30 and 50 above,
+    // so the bounds, 220 and 260, leave that room and more (docs/design/coding-graphs.md, "Memory budget").
     [Fact]
     public void ManySpeexPacketsStayCompact()
     {
@@ -201,7 +202,7 @@ public sealed class MemoryTests(ITestOutputHelper output) : MemoryTestBase(outpu
 
         Assert.Equal(packets * 160L / 8000.0 - (40 / 8000.0), report.Streams.Single().Duration, 9);
         Output.WriteLine($"{kept / packets} bytes kept and {peak / packets} bytes peak per packet");
-        Assert.True(kept < packets * 200L, $"The report keeps {kept / packets} bytes per packet.");
+        Assert.True(kept < packets * 220L, $"The report keeps {kept / packets} bytes per packet.");
         Assert.True(peak < packets * 260L, $"The live heap grew by {peak / packets} bytes per packet.");
 
         // The submode series (docs/design/coding-graphs.md, "Memory budget"): a variable layout, so a code and a count byte for the one frame of a packet.
@@ -238,7 +239,7 @@ public sealed class MemoryTests(ITestOutputHelper output) : MemoryTestBase(outpu
 
         Assert.Equal(packets * 160L, report.Streams.Single().Verification!.DecodedSamples);
         Output.WriteLine($"{kept / packets} bytes kept and {peak / packets} bytes peak per packet with decoding");
-        Assert.True(kept < packets * 200L, $"The report keeps {kept / packets} bytes per packet.");
+        Assert.True(kept < packets * 220L, $"The report keeps {kept / packets} bytes per packet.");
         Assert.True(peak < packets * 260L, $"The live heap grew by {peak / packets} bytes per packet.");
         GC.KeepAlive(report);
     }

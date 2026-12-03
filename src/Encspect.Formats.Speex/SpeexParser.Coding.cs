@@ -12,8 +12,11 @@ public sealed partial class SpeexParser
         private const int PitchGainEntries = 128;
         private const int CorrectionEntries = 8;
 
-        // The balance's step: 10 * log10(e) / 4 dB for each step of the request's exponent (the balance is exp(0.25 * exponent), an energy ratio of the left channel to the right).
-        private const double BalanceStepDecibels = 1.0857362047581294;
+        // In billionths of a dB. The balance is exp(0.25 * exponent), an energy ratio of the left channel to the right: 10 log10(e) / 4 = 1.0857362048 dB for each step of its
+        // exponent, and also the step of the gain of a layer of submode 1 (the amplitude exp(0.125 (q - 10)): 20 log10(e) / 8). The global gain's amplitude is exp(q / 3.5):
+        // 20 log10(e) / 3.5 = 2.4816827537 dB for each step.
+        private const long BalanceStep = 1_085_736_205;
+        private const long GlobalGainStep = 2_481_682_754;
 
         private ChunkedList<FrameFigures>? _figures = new();
         private ChunkedList<StereoRequest>? _requests = new();
@@ -260,7 +263,7 @@ public sealed partial class SpeexParser
                     x[i] = offsets[_requests[i].Packet];
                 }
 
-                Add(StereoSeries("Stereo Balance", "dB", Explain.StereoBalanceSeries, x, r => Math.Floor((Balance(r.Code) * 100) + 0.5) / 100, null));
+                Add(StereoSeries("Stereo Balance", "dB", Explain.StereoBalanceSeries, x, r => Balance(r.Code), null));
                 Add(StereoSeries("Stereo Energy Ratio", "%", Explain.StereoEnergyRatioSeries, x, r => EnergyRatios[(r.Code >> 7) & 3], ValueRange.Between(25, 50)));
             }
 
@@ -278,16 +281,18 @@ public sealed partial class SpeexParser
                     }
                 }
             }, ValueRange.Between(FigureLayout.PitchStart, 144)));
-            Add(NumericSeries("Global Gain Index", "index", SeriesText.GlobalGainIndex, "Global Gain Index", offsets, null, GraphConcept.None, (p, frame, f) =>
+            Add(NumericSeries("Global Gain", "dB", SeriesText.GlobalGain, "Global Gain", offsets, null, GraphConcept.None, (p, frame, f) =>
             {
                 if (frame.Narrowband != 0)
                 {
-                    p.Add(f[FigureLayout.OpenLoopGain]);
+                    p.Add(Hundredths(f[FigureLayout.OpenLoopGain] * GlobalGainStep) / 100.0);
                 }
             }));
+            Add(NumericSeries("Wideband Gain", "dB", SeriesText.WidebandGain, "Wideband Gain", offsets, null, GraphConcept.None, (p, frame, f) => HighGain(p, frame.Wideband, f, FigureLayout.WidebandGain)));
+            Add(NumericSeries("Ultra-Wideband Gain", "dB", SeriesText.UltraWidebandGain, "Ultra-Wideband Gain", offsets, null, GraphConcept.None, (p, frame, f) => HighGain(p, frame.UltraWideband, f, FigureLayout.UltraWidebandGain)));
             Add(NumericSeries("Wideband Gain Index", "index", SeriesText.WidebandGainIndex, "Wideband Gain Index", offsets, null, GraphConcept.None, (p, frame, f) =>
             {
-                if (frame.Wideband is not (FrameRecord.Absent or 0))
+                if (frame.Wideband is >= 2 and <= 4)
                 {
                     for (int sub = 0; sub < SpeexSyntax.SubframesPerFrame; sub++)
                     {
@@ -295,24 +300,36 @@ public sealed partial class SpeexParser
                     }
                 }
             }));
-            Add(NumericSeries("Ultra-Wideband Gain Index", "index", SeriesText.UltraWidebandGainIndex, "Ultra-Wideband Gain Index", offsets, null, GraphConcept.None, (p, frame, f) =>
-            {
-                if (frame.UltraWideband is not (FrameRecord.Absent or 0))
-                {
-                    for (int sub = 0; sub < SpeexSyntax.SubframesPerFrame; sub++)
-                    {
-                        p.Add(f[FigureLayout.UltraWidebandGain + sub]);
-                    }
-                }
-            }));
             return series;
+        }
+
+        // A layer of submode 1 sends a gain q for each subframe, exp(0.125 (q - 10)) in amplitude (libspeex 1.2.1, sb_celp.c).
+        private static void HighGain(Points points, int submode, ReadOnlySpan<byte> figures, int at)
+        {
+            if (submode != 1)
+            {
+                return;
+            }
+
+            for (int sub = 0; sub < SpeexSyntax.SubframesPerFrame; sub++)
+            {
+                points.Add(Hundredths((figures[at + sub] - 10) * BalanceStep) / 100.0);
+            }
+        }
+
+        // A figure in hundredths of a dB from a step in billionths of a dB, in integers, rounded to the nearest with halves up.
+        private static long Hundredths(long billionths)
+        {
+            long numerator = billionths + 5_000_000;
+            long quotient = numerator / 10_000_000;
+            return numerator % 10_000_000 < 0 ? quotient - 1 : quotient;
         }
 
         // The energy ratios of the request's 2-bit index (libspeex 1.2.1, stereo.c e_ratio_quant), in percent.
         private static readonly double[] EnergyRatios = [25.0, 31.5, 39.7, 50.0];
 
         // A request's bits (SpeexLayout.Stereo): the sign at 1, the 5-bit exponent from 2.
-        private static double Balance(int code) => ((code & 2) != 0 ? -1 : 1) * ((code >> 2) & 31) * BalanceStepDecibels;
+        private static double Balance(int code) => Hundredths(((code & 2) != 0 ? -1 : 1) * ((code >> 2) & 31) * BalanceStep) / 100.0;
 
         private Series StereoSeries(string name, string unit, string description, double[] x, Func<StereoRequest, double> value, ValueRange? range)
         {

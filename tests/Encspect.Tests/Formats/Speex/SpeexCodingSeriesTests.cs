@@ -98,6 +98,44 @@ public class SpeexCodingSeriesTests
     }
 
     [Fact]
+    public void The_global_gain_is_in_dB_from_its_index()
+    {
+        Series gain = Analyze(0, 0, 0).Series.Single(s => s.Name == "Global Gain");
+        Assert.Equal("dB", gain.Unit);
+
+        // Index 9: 9 x 20 log10(e) / 3.5 = 22.335 dB.
+        Assert.Equal([22.34], gain.Values.ToArray());
+    }
+
+    [Fact]
+    public void The_gain_of_a_wideband_layer_of_submode_1_is_in_dB_from_its_index()
+    {
+        var bits = new Bits();
+
+        // A narrowband frame of submode 1 (43 bits, all zero data), then the wideband layer: its marker, submode 1, two LSP indexes and four 5-bit gains.
+        bits.Put(0, 1);
+        bits.Put(1, 4);
+        bits.Put(0, 38);
+        bits.Put(1, 1);
+        bits.Put(1, 3);
+        bits.Put(0, 12);
+        foreach (int q in new[] { 0, 10, 20, 31 })
+        {
+            bits.Put(q, 5);
+        }
+
+        var builder = new OggBuilder()
+            .Page(9, 0, 2, OggBuilder.SpeexHeader(16000, 1))
+            .Page(9, 0, 0, OggBuilder.VorbisComment("Encoded with Speex 1.2.1"))
+            .Page(9, 320 - 143, 4, bits.Bytes);
+        StreamInfo stream = Analyzer.CreateDefault().Analyze("speex.spx", new MemoryStream(builder.Bytes)).Streams.Single();
+
+        // (q - 10) x 20 log10(e) / 8 dB.
+        Assert.Equal([-10.86, 0.0, 10.86, 22.80], Values(stream, "Wideband Gain"));
+        Assert.DoesNotContain(stream.Series, s => s.Name == "Wideband Gain Index");
+    }
+
+    [Fact]
     public void The_pitch_gain_and_the_gain_correction_are_counted_by_index()
     {
         StreamInfo stream = Analyze(0, 0, 0);
