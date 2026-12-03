@@ -129,7 +129,6 @@ internal sealed class VbrHeader
     public static string StereoModeName(int code) => StereoModes[code];
 
     // The tag's stereo mode (0 mono to 7 undefined), from its misc byte.
-
     public int StereoModeCode => HasLameTag ? (_frame[LameOffset + 24] >> 2) & 7 : -1;
 
     // 0 when not set (Mp3 Info Tag, MusicLength: "not set / unknown / larger than 4G").
