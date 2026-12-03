@@ -6,8 +6,8 @@ Ogg, Speex, Vorbis, Opus.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_ogg_fixtures.py`, `make_vorbis_opus_fixtures.py`, `make_external_ogg_fixtures.py`, `make_external_vorbis_opus_fixtures.py`.
 
-- Fixtures: 165.
-- With a manifest: 165, of which without a description: 164.
+- Fixtures: 166.
+- With a manifest: 166, of which without a description: 164.
 - Without a manifest: 0.
 
 Subfolders: [`damaged-units`](damaged-units/README.md), [`fuzz`](fuzz/README.md), [`sample-kit`](sample-kit/README.md).
@@ -251,7 +251,7 @@ Back to the [index of the folders](../README.md).
   - No description yet.
   - Alongside: [manifest](external-speexenc-wb-vbr.expected.json), [report](external-speexenc-wb-vbr.report.json), [decode golden](external-speexenc-wb-vbr.decode.json).
 
-## Origin not recorded (87)
+## Origin not recorded (88)
 
 - [`bad-crc.spx`](bad-crc.spx): Ogg Speex; origin not recorded.
   - No description yet.
@@ -394,6 +394,9 @@ Back to the [index of the folders](../README.md).
 - [`speex-stereo-nframes.spx`](speex-stereo-nframes.spx): Ogg Speex; origin not recorded.
   - No description yet.
   - Alongside: [manifest](speex-stereo-nframes.expected.json), [report](speex-stereo-nframes.report.json), [decode golden](speex-stereo-nframes.decode.json).
+- [`speex-stereo-parameters.spx`](speex-stereo-parameters.spx): Ogg Speex; origin not recorded.
+  - Wideband stereo with nonzero balances of both signs, every energy ratio and random coded data in every submode: the stereo, line spectral pair, pitch and gain figures.
+  - Alongside: [manifest](speex-stereo-parameters.expected.json), [report](speex-stereo-parameters.report.json), [decode golden](speex-stereo-parameters.decode.json).
 - [`speex-ultra-wideband.spx`](speex-ultra-wideband.spx): Ogg Speex; origin not recorded.
   - No description yet.
   - Alongside: [manifest](speex-ultra-wideband.expected.json), [report](speex-ultra-wideband.report.json), [decode golden](speex-ultra-wideband.decode.json).

@@ -210,8 +210,10 @@ public sealed partial class SpeexParser
             if (_inBand > 0)
             {
                 Add("In-band Requests", NodeValue.Integer(_inBand), Explain.InBandRequests);
-                Add("Stereo Parameters", NodeValue.Integer(_stereo), Explain.StereoParameters);
+                _stereoNode = node.Add("Stereo Parameters", start, length, NodeValue.Integer(_stereo), Explain.StereoParameters, Topics.IntensityStereo);
             }
+
+            AddCodingStatistics(node);
 
             return distribution;
         }
@@ -316,7 +318,12 @@ public sealed partial class SpeexParser
                 .ToArray();
             var bitrate = new Series("Bitrate", "kbps", SeriesAxis.FrameOffset, offsets, bitrates) { Description = SeriesText.Bitrate, Concept = GraphConcept.BitDistribution, Quantity = "Bitrate" };
             List<Series> series = perSecond ? [bitrate, new("Bitrate Over Time", "kbps", SeriesAxis.Seconds, starts, rates, distribution) { Description = SeriesText.BitrateOverTime, Concept = GraphConcept.BitDistribution, Quantity = "Bitrate" }] : [bitrate];
-            return (series, SubmodeSeries(offsets, bitrate));
+            series.AddRange(CodingSeries(offsets));
+            List<CategorySeries> categories = SubmodeSeries(offsets, bitrate);
+            categories.AddRange(CodingCategories(offsets, bitrate));
+            _figures = null;
+            _requests = null;
+            return (series, categories);
         }
 
         // The submodes of each layer, one unit per packet with a value per frame it holds, as the tallies count frames; a packet the
