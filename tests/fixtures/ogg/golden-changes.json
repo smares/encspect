@@ -6,22 +6,12 @@
   {
    "scope": "stream",
    "array": "series",
-   "name": "Gain Correction Index"
-  },
-  {
-   "scope": "stream",
-   "array": "series",
-   "name": "Innovation Gain Index"
+   "name": "Global Gain"
   },
   {
    "scope": "stream",
    "array": "series",
    "name": "Pitch"
-  },
-  {
-   "scope": "stream",
-   "array": "series",
-   "name": "Pitch Gain Index"
   },
   {
    "scope": "stream",
@@ -36,7 +26,12 @@
   {
    "scope": "stream",
    "array": "series",
-   "name": "Ultra-Wideband Gain Index"
+   "name": "Ultra-Wideband Gain"
+  },
+  {
+   "scope": "stream",
+   "array": "series",
+   "name": "Wideband Gain"
   },
   {
    "scope": "stream",
@@ -46,6 +41,11 @@
   {
    "scope": "stream",
    "array": "categorySeries",
+   "name": "Gain Correction Index"
+  },
+  {
+   "scope": "stream",
+   "array": "categorySeries",
    "name": "Narrowband Line Spectral Pairs, First Stage"
   },
   {
@@ -76,6 +76,11 @@
   {
    "scope": "stream",
    "array": "categorySeries",
+   "name": "Pitch Gain Index"
+  },
+  {
+   "scope": "stream",
+   "array": "categorySeries",
    "name": "Ultra-Wideband Line Spectral Pairs, Stage 1"
   },
   {
@@ -92,6 +97,15 @@
    "scope": "stream",
    "array": "categorySeries",
    "name": "Wideband Line Spectral Pairs, Stage 2"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics"
+   ],
+   "name": "Gain Correction Index"
   },
   {
    "scope": "node",
@@ -154,6 +168,15 @@
     "Logical Stream",
     "Statistics"
    ],
+   "name": "Pitch Gain Index"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics"
+   ],
    "name": "Ultra-Wideband Line Spectral Pairs, Stage 1"
   },
   {
@@ -182,6 +205,86 @@
     "Statistics"
    ],
    "name": "Wideband Line Spectral Pairs, Stage 2"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Gain Correction Index"
+   ],
+   "name": "Index 0"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Gain Correction Index"
+   ],
+   "name": "Index 1"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Gain Correction Index"
+   ],
+   "name": "Index 2"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Gain Correction Index"
+   ],
+   "name": "Index 3"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Gain Correction Index"
+   ],
+   "name": "Index 4"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Gain Correction Index"
+   ],
+   "name": "Index 5"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Gain Correction Index"
+   ],
+   "name": "Index 6"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Gain Correction Index"
+   ],
+   "name": "Index 7"
   },
   {
    "scope": "node",
@@ -672,6 +775,676 @@
     "Pitch Coding"
    ],
    "name": "Open-Loop Pitch"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 0"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 1"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 10"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 101"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 102"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 108"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 11"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 110"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 115"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 116"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 118"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 121"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 122"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 126"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 13"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 14"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 15"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 16"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 17"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 18"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 19"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 2"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 20"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 21"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 22"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 23"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 24"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 25"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 26"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 27"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 28"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 29"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 3"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 30"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 31"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 33"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 39"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 4"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 40"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 41"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 44"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 45"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 46"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 47"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 48"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 5"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 51"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 57"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 58"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 61"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 62"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 63"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 65"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 66"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 67"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 69"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 7"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 70"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 77"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 79"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 80"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 85"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 88"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 9"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 92"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 93"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Gain Index"
+   ],
+   "name": "Index 97"
   },
   {
    "scope": "node",
