@@ -235,7 +235,7 @@ public sealed partial class SpeexParser
                     }
                 }
             }));
-            Add(NumericSeries("Innovation Gain Index", "index", SeriesText.InnovationGainIndex, "Innovation Gain Index", offsets, null, GraphConcept.None, (p, frame, f) =>
+            Add(NumericSeries("Global Gain Index", "index", SeriesText.GlobalGainIndex, "Global Gain Index", offsets, null, GraphConcept.None, (p, frame, f) =>
             {
                 if (frame.Narrowband != 0)
                 {

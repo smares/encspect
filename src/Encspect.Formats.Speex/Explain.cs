@@ -9,7 +9,7 @@ internal static class Topics
     public const string BitrateModes = "bitrate-modes";
     public const string EncoderDetection = "encoder-detection";
     public const string LineSpectralPairs = "line-spectral-pairs";
-    public const string ParametricStereo = "parametric-stereo";
+    public const string IntensityStereo = "intensity-stereo";
 }
 
 // What each Speex node is. Constants only, shared by every node of their kind: the header from the
@@ -111,7 +111,7 @@ internal static class Explain
     public const string PitchCoded = "Frames whose four subframes each code their pitch lag in 7 bits, from 17 to 144 samples (libspeex 1.2.1, nb_celp.c).";
     public const string PitchOpenLoop = "Frames whose four subframes all use the frame's open-loop pitch, a 7-bit lag from 17 to 144 samples (libspeex 1.2.1, nb_celp.c).";
     public const string StereoBalanceSeries = "The balance of each in-band stereo request, in dB: the energy of the left channel over the right channel's, from the request's sign and 5-bit exponent (the balance is exp(0.25 times the signed exponent), libspeex 1.2.1, stereo.c). Positive values are louder on the left. A stream with one channel decodes without applying it.";
-    public const string StereoEnergyRatioSeries = "The energy ratio of each in-band stereo request, in percent: one of four values the request's 2-bit index picks (25.0, 31.5, 39.7 and 50.0, libspeex 1.2.1, stereo.c), which sets, with the balance, how the mono frame's energy divides between the channels. A stream with one channel decodes without applying it.";
+    public const string StereoEnergyRatioSeries = "The energy ratio of each in-band stereo request, in percent: the energy of the mono mix over the sum of the two channels' energies, one of four values the request's 2-bit index picks (25.0, 31.5, 39.7 and 50.0, libspeex 1.2.1, stereo.c). A stream with one channel decodes without applying it.";
 
     public const string Encoder = "Which program encoded the stream, as the analyzer concludes from the evidence below.";
     public const string Confidence = "How sure the naming is: high when speexenc's vendor string and the header's version agree, medium for an encoder's name alone, low when only the library's version points to it.";
@@ -135,8 +135,8 @@ internal static class SeriesText
     public const string UltraWidebandLsp1 = "The index of the first codebook of 64 vectors of eight values that quantizes the line spectral pairs of a frame's ultra-wideband layer (libspeex 1.2.1, quant_lsp.c); a layer of submode 0 has none.";
     public const string UltraWidebandLsp2 = "The index of the second codebook of 64 vectors of eight values that refines the line spectral pairs of a frame's ultra-wideband layer (libspeex 1.2.1, quant_lsp.c); a layer of submode 0 has none.";
     public const string Pitch = "The pitch of each subframe of the narrowband layer, in samples: the lag of the long-term predictor, 17 to 144, coded for each subframe or the frame's open-loop value. The four subframes of a frame share its offset; a frame of submode 0 sends none.";
-    public const string PitchGainIndex = "The index of each subframe's three pitch predictor taps in their codebook, 32 entries in submodes 2 and 3 and 128 in submodes 4 to 7; a value compares between frames of the same kind of submode. The four subframes of a frame share its offset.";
-    public const string InnovationGainIndex = "The 5-bit index of each narrowband frame's global gain, which the subframes' gain corrections scale (the open-loop gain, libspeex 1.2.1, nb_celp.c); a frame of submode 0 sends none.";
+    public const string PitchGainIndex = "The index of each subframe's three pitch predictor taps in their codebook, 32 entries in submodes 2 to 4 and 128 in submodes 5 to 7; a value compares between frames of the same kind of submode. The four subframes of a frame share its offset.";
+    public const string GlobalGainIndex = "The 5-bit index of each narrowband frame's global excitation gain, which the subframes' gain corrections scale (ol_gain, libspeex 1.2.1, nb_celp.c); a frame of submode 0 sends none.";
     public const string GainCorrectionIndex = "The index of each subframe's gain correction against the frame's global gain: 1 bit in submodes 3 and 4, 3 bits in submodes 5 to 7. The four subframes of a frame share its offset.";
     public const string WidebandGainIndex = "The index of each subframe's gain in the wideband layer, 5 bits in submode 1 and 4 bits in submodes 2 to 4; its scale depends on the submode (libspeex 1.2.1, sb_celp.c). The four subframes of a frame share its offset.";
     public const string UltraWidebandGainIndex = "The index of each subframe's gain in the ultra-wideband layer, 5 bits in submode 1 (libspeex 1.2.1, sb_celp.c). The four subframes of a frame share its offset.";
