@@ -16,6 +16,7 @@ public sealed partial class SpeexParser
         private ChunkedList<FrameFigures>? _figures = new();
         private ChunkedList<StereoRequest>? _requests = new();
         private int[]? _fields;
+        private readonly List<double[]> _sharedX = [];
 
         // Frames of each LSP stage's index, and of the frames that send their pitch coded (0) or as the open-loop pitch (1).
         private readonly long[][] _lsp = [.. LspStages.All.Select(_ => new long[LspEntries])];
@@ -177,12 +178,29 @@ public sealed partial class SpeexParser
                 }
             }
 
-            return new Series(name, unit, SeriesAxis.FrameOffset, points.X!, points.Y!, anchor) { Description = description, Quantity = quantity, Concept = concept };
+            // Series over the same points share their x values, as the bitrate series' offsets are shared.
+            double[] x = points.X!;
+            foreach (double[] earlier in _sharedX)
+            {
+                if (earlier.AsSpan().SequenceEqual(x))
+                {
+                    x = earlier;
+                    break;
+                }
+            }
+
+            if (!ReferenceEquals(x, _sharedX.FirstOrDefault(e => ReferenceEquals(e, x))))
+            {
+                _sharedX.Add(x);
+            }
+
+            return new Series(name, unit, SeriesAxis.FrameOffset, x, points.Y!, anchor) { Description = description, Quantity = quantity, Concept = concept };
         }
 
         private List<Series> CodingSeries(double[] offsets)
         {
             var series = new List<Series>();
+            _sharedX.Add(offsets);
             void Add(Series? built)
             {
                 if (built is not null)

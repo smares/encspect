@@ -181,7 +181,8 @@ public sealed class MemoryTests(ITestOutputHelper output) : MemoryTestBase(outpu
     // 30 bytes in all on linux-x64, where macOS on arm64 measured 67 before the measurement
     // compacted the heap, and a peak of 30 to 50, where macOS on arm64 measured 80. The bounds
     // leave room for both and stay below what keeping a packet's bytes or node would cost (a peak
-    // of 125 on linux-x64).
+    // of 125 on linux-x64). The coding graphs of a frame of submode 7, the most they hold (three numeric series of four subframes, one of a frame and the 5 LSP codebook
+    // series), add 150: 180 bytes kept and 232 peak on linux-x64, so the bounds are 200 and 260 (docs/design/coding-graphs.md, "Memory budget").
     [Fact]
     public void ManySpeexPacketsStayCompact()
     {
@@ -200,13 +201,12 @@ public sealed class MemoryTests(ITestOutputHelper output) : MemoryTestBase(outpu
 
         Assert.Equal(packets * 160L / 8000.0 - (40 / 8000.0), report.Streams.Single().Duration, 9);
         Output.WriteLine($"{kept / packets} bytes kept and {peak / packets} bytes peak per packet");
-        Assert.True(kept < packets * 80L, $"The report keeps {kept / packets} bytes per packet.");
-        Assert.True(peak < packets * 110L, $"The live heap grew by {peak / packets} bytes per packet.");
+        Assert.True(kept < packets * 200L, $"The report keeps {kept / packets} bytes per packet.");
+        Assert.True(peak < packets * 260L, $"The live heap grew by {peak / packets} bytes per packet.");
 
         // The submode series (docs/design/coding-graphs.md, "Memory budget"): a variable layout, so a code and a count byte for the one frame of a packet.
         StreamInfo stream = Assert.Single(report.Streams);
-        CategorySeries submodes = Assert.Single(stream.CategorySeries);
-        Assert.Equal("Narrowband Submodes", submodes.Name);
+        CategorySeries submodes = stream.CategorySeries.Single(c => c.Name == "Narrowband Submodes");
         Assert.True(submodes.StorageBytes <= (packets * 2L) + (4L * ((packets / 1024) + 1)), $"The submode series keeps {submodes.StorageBytes / (double)packets} bytes per packet.");
         GC.KeepAlive(report);
     }
@@ -238,8 +238,8 @@ public sealed class MemoryTests(ITestOutputHelper output) : MemoryTestBase(outpu
 
         Assert.Equal(packets * 160L, report.Streams.Single().Verification!.DecodedSamples);
         Output.WriteLine($"{kept / packets} bytes kept and {peak / packets} bytes peak per packet with decoding");
-        Assert.True(kept < packets * 80L, $"The report keeps {kept / packets} bytes per packet.");
-        Assert.True(peak < packets * 110L, $"The live heap grew by {peak / packets} bytes per packet.");
+        Assert.True(kept < packets * 200L, $"The report keeps {kept / packets} bytes per packet.");
+        Assert.True(peak < packets * 260L, $"The live heap grew by {peak / packets} bytes per packet.");
         GC.KeepAlive(report);
     }
 

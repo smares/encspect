@@ -2,7 +2,7 @@
 id: intensity-stereo
 title: Intensity stereo
 related: joint-stereo, mid-side-stereo, inter-channel-coherence, subband-coding, musepack-sv7-stream
-references: ISO/IEC 11172-3 2.4.2.3 (mode_extension), 2.4.3.4.9.3 (Layer III decoding); ISO/IEC 13818-3 2.4.3.2; ISO/IEC 14496-3 4.6.8.2; ETSI TS 102 114 5.4.3, C.3.4 (DTS)
+references: ISO/IEC 11172-3 2.4.2.3 (mode_extension), 2.4.3.4.9.3 (Layer III decoding); ISO/IEC 13818-3 2.4.3.2; ISO/IEC 14496-3 4.6.8.2; ETSI TS 102 114 5.4.3, C.3.4 (DTS); libspeex 1.2.1 (stereo.c)
 ---
 
 **The problem.** At low bitrates there are not enough bits to code two full channels. Above a few kilohertz, ears place sounds mostly by how loud they are in each ear, not by the exact waveform, so the fine detail that differs between the channels adds little to where a sound seems to come from.
@@ -18,3 +18,5 @@ references: ISO/IEC 11172-3 2.4.2.3 (mode_extension), 2.4.3.4.9.3 (Layer III dec
 **In DTS**, a core channel can copy the subbands above its own active ones from an earlier channel, scaled by JOIN_SCALES (JOINX in the [audio coding header](dts-audio-coding-header)): the copy is by channel, not a direction for each band as above.
 
 **In Musepack**, SV4 to SV6 headers carry an intensity stereo flag, which libmpcdec 1.2.6 refuses.
+
+**In Speex**, a stream of two channels codes one mono signal, and an in-band request (code 9) before a frame gives the decoder a balance (the left channel's energy over the right's, from a sign and a 5-bit exponent) and an energy ratio (one of four values) to split it into left and right. The request holds until the next one. The Stereo Balance and Stereo Energy Ratio series show each request.

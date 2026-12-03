@@ -11,4 +11,4 @@ references: Speex manual, section 2.1; libspeex 1.2.1 (lsp.c, quant_lsp.c)
 
 **In Speex.** A narrowband frame holds its ten LSPs as the sum of an even spacing and the entries of three or five codebooks of 64 vectors (three at the low rates, five at the high). A wideband or ultra-wideband layer holds eight in two stages. The decoder interpolates the last frame's and this frame's LSPs for each subframe and turns them into filter coefficients.
 
-**What you see.** The frame's submode says whether it carries three or five codebook indexes; the report counts the bits, and the decoder uses the indexes.
+**What you see.** The frame's submode says whether it carries three or five codebook indexes; the report counts the bits, and the decoder uses the indexes. The line spectral pair series count how often each of the 64 entries of each codebook is picked.
