@@ -1,3 +1,4 @@
+using System.Numerics;
 using Encspect.Core;
 using Encspect.Formats.Aac;
 using Encspect.Formats.Aac.Decoding;
@@ -282,6 +283,117 @@ public class AacPsPhaseTests
         ps.Process(re, im, ahead, ahead, data, 64);
         Assert.True(Math.Abs(ps.LeftRe[(0 * 64) + 20]) < 0.1f);
         Assert.Equal(1f, ps.LeftRe[(31 * 64) + 20], 0.05f);
+    }
+
+
+    // The Type A filters of QMF channel 0 (8.6.4.3: G_q[n] = g0[n] exp(j 2 pi / Q (q + 1/2) (n - 6))) with the prototypes of Table 8.37 (Q = 8, the 10 and 20 band configurations) and Table 8.38 (Q = 12, the 34 band one).
+    private static readonly double[] PrototypeQ8 =
+    [
+        0.00746082949812, 0.02270420949825, 0.04546865930473, 0.07266113929591, 0.09885108575264, 0.11793710567217, 0.125,
+        0.11793710567217, 0.09885108575264, 0.07266113929591, 0.04546865930473, 0.02270420949825, 0.00746082949812,
+    ];
+
+    private static readonly double[] PrototypeQ12 =
+    [
+        0.04081179924692, 0.03812810994926, 0.05144908135699, 0.06399831151592, 0.07428313801106, 0.08100347892914, 0.08333333333333,
+        0.08100347892914, 0.07428313801106, 0.06399831151592, 0.05144908135699, 0.03812810994926, 0.04081179924692,
+    ];
+
+    // A tone in QMF channel 0 as a complex exponential of baseband frequency f (the QMF rate is 689.06 Hz at 44,100 Hz, so f lies within 344.5 Hz of 0), and the phases of one index each in every band. A steady tone has
+    // the real response sum g0[m] cos((w_q - theta)(m - 6)) in sub subband q, with theta = 2 pi f / rate. The sub subbands at negative frequencies are the ones Table 8.48 (k = 0 and 1, the sub subbands q = 6 and 7) and
+    // Table 8.49 (k = 9 to 11, q = 9 to 11) mark with the complex conjugate; the others (Q = 8: q = 0 to 5, the sub subbands 4 and 5 added to 3 and 2, Figure 8.20) do not. The matrices h11 = h12 = 1 (procedure Rb,
+    // intensity difference 0, coherence 1) take exp(j phi1) and exp(j phi2) (8.6.4.6.3.2: phi1 = opd, phi2 = opd - ipd), conjugated in the marked sub subbands, so that the left channel is exp(j phi1) P + exp(-j phi1) N
+    // and the right exp(j phi2) P + exp(-j phi2) N for P the response of the sub subbands without the conjugate and N that of the marked ones. Returns the right channel's phase against the left, in degrees.
+    private static double ExpectedRightAgainstLeft(bool wide, double theta, int ipd, int opd)
+    {
+        int count = wide ? 12 : 8;
+        double[] prototype = wide ? PrototypeQ12 : PrototypeQ8;
+        double plain = 0;
+        double conjugated = 0;
+        for (int q = 0; q < count; q++)
+        {
+            double w = 2 * Math.PI * (q + 0.5) / count;
+            double response = 0;
+            for (int m = 0; m < 13; m++)
+            {
+                response += prototype[m] * Math.Cos((w - theta) * (m - 6));
+            }
+
+            if (q >= (wide ? 9 : 6))
+            {
+                conjugated += response;
+            }
+            else
+            {
+                plain += response;
+            }
+        }
+
+        double phi1 = opd * Math.PI / 4;
+        double phi2 = (opd - ipd) * Math.PI / 4;
+        var left = (plain * Complex.FromPolarCoordinates(1, phi1)) + (conjugated * Complex.FromPolarCoordinates(1, -phi1));
+        var right = (plain * Complex.FromPolarCoordinates(1, phi2)) + (conjugated * Complex.FromPolarCoordinates(1, -phi2));
+        return (right / left).Phase * 180 / Math.PI;
+    }
+
+    private static double MeasuredRightAgainstLeft(bool wide, double theta, int ipd, int opd)
+    {
+        var ps = new PsDecoder();
+        int[] data = Data(wide ? 2 : 1, ipd, opd, mixB: true);
+        float[] ahead = new float[6 * 64];
+        float[] aheadIm = new float[6 * 64];
+        for (int frame = 0; frame < 8; frame++)
+        {
+            float[] re = new float[32 * 64];
+            float[] im = new float[32 * 64];
+            for (int slot = 0; slot < 32; slot++)
+            {
+                re[slot * 64] = (float)Math.Cos(theta * ((frame * 32) + slot));
+                im[slot * 64] = (float)Math.Sin(theta * ((frame * 32) + slot));
+            }
+
+            for (int slot = 0; slot < 6; slot++)
+            {
+                ahead[slot * 64] = (float)Math.Cos(theta * (((frame + 1) * 32) + slot));
+                aheadIm[slot * 64] = (float)Math.Sin(theta * (((frame + 1) * 32) + slot));
+            }
+
+            ps.Process(re, im, ahead, aheadIm, data, 64);
+        }
+
+        var total = Complex.Zero;
+        for (int slot = 16; slot < 32; slot++)
+        {
+            total += new Complex(ps.RightRe[slot * 64], ps.RightIm[slot * 64]) * Complex.Conjugate(new Complex(ps.LeftRe[slot * 64], ps.LeftIm[slot * 64]));
+        }
+
+        return total.Phase * 180 / Math.PI;
+    }
+
+    // Tones at the baseband frequencies of the sub subbands' centers and between them, below and above 0, where the conjugated sub subbands carry most of the energy (negative frequencies) and where they carry none: the
+    // rotation the standard gives differs from the ideal inter-channel phase (-ipd) by as much as 130 degrees at the lowest, so a missing, moved or doubled conjugate fails.
+    [Theory]
+    [InlineData(false, -150.0, 2, 1)]
+    [InlineData(false, -100.0, 2, 1)]
+    [InlineData(false, -50.0, 2, 1)]
+    [InlineData(false, -20.0, 2, 1)]
+    [InlineData(false, 20.0, 2, 1)]
+    [InlineData(false, 100.0, 2, 1)]
+    [InlineData(false, 150.0, 2, 1)]
+    [InlineData(false, -100.0, 4, 0)]
+    [InlineData(false, -50.0, 0, 1)]
+    [InlineData(true, -150.0, 2, 1)]
+    [InlineData(true, -80.0, 2, 1)]
+    [InlineData(true, -20.0, 2, 1)]
+    [InlineData(true, 20.0, 2, 1)]
+    [InlineData(true, 120.0, 2, 1)]
+    [InlineData(true, -60.0, 3, 0)]
+    public void TheConjugatedSubSubbandsRotateASingleToneAsTheStandardGives(bool wide, double baseband, int ipd, int opd)
+    {
+        double theta = 2 * Math.PI * baseband / (44100.0 / 64);
+        double expected = ExpectedRightAgainstLeft(wide, theta, ipd, opd);
+        double measured = MeasuredRightAgainstLeft(wide, theta, ipd, opd);
+        Assert.True(Math.Abs(expected - measured) < 0.5, $"{baseband} Hz: expected {expected:F2}, measured {measured:F2}");
     }
 
     private (float[] Re, float[] Im, PsDecoder Ps) RunWithMode(int iidMode, int ipd, int opd)
