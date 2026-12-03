@@ -6,15 +6,15 @@ MPEG audio.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_vbr_fixtures.py`.
 
-- Fixtures: 58.
-- With a manifest: 58, of which without a description: 0.
+- Fixtures: 63.
+- With a manifest: 63, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`mpeg-audio`](../README.md).
 
 Back to the [index of the folders](../../README.md).
 
-## Origin not recorded (58)
+## Origin not recorded (63)
 
 - [`info-junk-after.mp3`](info-junk-after.mp3): MPEG audio; origin not recorded.
   - An Info header frame, 100 bytes that are not audio, then CBR audio frames.
@@ -37,6 +37,12 @@ Back to the [index of the folders](../../README.md).
 - [`lame-joined-other-version.mp3`](lame-joined-other-version.mp3): MPEG audio; origin not recorded.
   - Two LAME files joined, the second with a LAME 3.99 tag: the region holds frames of two encoders, so the first tag names its encoder with medium confidence.
   - Alongside: [manifest](lame-joined-other-version.expected.json), [report](lame-joined-other-version.report.json), [decode golden](lame-joined-other-version.decode.json).
+- [`lame-layout-string-new-version.mp3`](lame-layout-string-new-version.mp3): MPEG audio; origin not recorded.
+  - A Xing header followed by the text "LAME3.99r repacked", a version of 3.90 and later but laid out as a version string with printable text where the tag has its revision byte: the bytes decide, so no tag is read, and the report names both.
+  - Alongside: [manifest](lame-layout-string-new-version.expected.json), [report](lame-layout-string-new-version.report.json), [decode golden](lame-layout-string-new-version.decode.json).
+- [`lame-layout-tag-old-version.mp3`](lame-layout-tag-old-version.mp3): MPEG audio; origin not recorded.
+  - A Xing header whose bytes hold LAME's tag of 3.90 and later (a revision and VBR method after the nine bytes of version) under the version text "LAME3.88 ", which names a release that wrote only a version string: the bytes decide, so the tag is read, and the report names both.
+  - Alongside: [manifest](lame-layout-tag-old-version.expected.json), [report](lame-layout-tag-old-version.report.json), [decode golden](lame-layout-tag-old-version.decode.json).
 - [`lame-mid-stream.mp3`](lame-mid-stream.mp3): MPEG audio; origin not recorded.
   - Two LAME files concatenated without tags: the second Info frame sits in the middle of the stream, where decoders that only look at the first frame play it as a frame of silence.
   - Alongside: [manifest](lame-mid-stream.expected.json), [report](lame-mid-stream.report.json), [decode golden](lame-mid-stream.decode.json).
@@ -52,6 +58,9 @@ Back to the [index of the folders](../../README.md).
 - [`lame-music-crc-mismatch.mp3`](lame-music-crc-mismatch.mp3): MPEG audio; origin not recorded.
   - A LAME tag whose music CRC does not match the frames after it, as after MP3Gain or any other edit of the audio data.
   - Alongside: [manifest](lame-music-crc-mismatch.expected.json), [report](lame-music-crc-mismatch.report.json), [decode golden](lame-music-crc-mismatch.decode.json).
+- [`lame-music-crc-zero.mp3`](lame-music-crc-zero.mp3): MPEG audio; origin not recorded.
+  - A LAME tag whose music CRC is 0, where the audio after it gives another value: a mismatch like any other, with the stored value named as 0.
+  - Alongside: [manifest](lame-music-crc-zero.expected.json), [report](lame-music-crc-zero.report.json), [decode golden](lame-music-crc-zero.decode.json).
 - [`lame-music-length-long.mp3`](lame-music-length-long.mp3): MPEG audio; origin not recorded.
   - A LAME tag whose music length runs 1000 bytes past the end of the file, though the stream holds every frame and byte its Info header counts: the length is wrong, and the music CRC is not verified.
   - Alongside: [manifest](lame-music-length-long.expected.json), [report](lame-music-length-long.report.json), [decode golden](lame-music-length-long.decode.json).
@@ -88,9 +97,15 @@ Back to the [index of the folders](../../README.md).
 - [`lame-signature-unaligned.mp3`](lame-signature-unaligned.mp3): MPEG audio; origin not recorded.
   - No VBR header; each granule codes three bits, so the ancillary data and the "LAME3.100" in it start 4 bits into a byte, where a byte-aligned search does not find it.
   - Alongside: [manifest](lame-signature-unaligned.expected.json), [report](lame-signature-unaligned.report.json), [decode golden](lame-signature-unaligned.decode.json).
+- [`lame-stereo-mode-differs.mp3`](lame-stereo-mode-differs.mp3): MPEG audio; origin not recorded.
+  - A LAME tag that states the mono stereo mode in front of 44.1 kHz joint stereo frames: the report says what the tag states and what the frames use.
+  - Alongside: [manifest](lame-stereo-mode-differs.expected.json), [report](lame-stereo-mode-differs.report.json), [decode golden](lame-stereo-mode-differs.decode.json).
 - [`lame-tag-crc-mismatch.mp3`](lame-tag-crc-mismatch.mp3): MPEG audio; origin not recorded.
   - A LAME tag whose CRC does not match the bytes before it, so the tag may be damaged; ffmpeg then ignores its encoder string and ReplayGain.
   - Alongside: [manifest](lame-tag-crc-mismatch.expected.json), [report](lame-tag-crc-mismatch.report.json), [decode golden](lame-tag-crc-mismatch.decode.json).
+- [`lame-tag-crc-zero.mp3`](lame-tag-crc-zero.mp3): MPEG audio; origin not recorded.
+  - A LAME tag whose CRC field stores 0, where the bytes before it give another value: a CRC that fails like any other, so the report warns that the tag's fields may be damaged and says the stored value is 0.
+  - Alongside: [manifest](lame-tag-crc-zero.expected.json), [report](lame-tag-crc-zero.report.json), [decode golden](lame-tag-crc-zero.decode.json).
 - [`lame-tag-lavf-alone.mp3`](lame-tag-lavf-alone.mp3): MPEG audio; origin not recorded.
   - An Info header and a LAME tag with ffmpeg's "Lavf" before frames that show no encoder's habits: a remux names no encoder, and nothing else does.
   - Alongside: [manifest](lame-tag-lavf-alone.expected.json), [report](lame-tag-lavf-alone.report.json), [decode golden](lame-tag-lavf-alone.decode.json).

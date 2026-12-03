@@ -472,6 +472,10 @@ GUESSENC_TAKES_HEADER_IN_JUNK = {
 }
 
 
+# Fixtures whose version text names the other layout than their bytes hold.
+GUESSENC_LAYOUT_BY_VERSION = {"lame-layout-tag-old-version", "lame-layout-string-new-version"}
+
+
 def check_vbr_header(path, manifest):
     """mp3guessenc, mpg123 and ffprobe must read the first frame's VBR header as the manifest records it."""
     tag = manifest["vbr_header"]
@@ -495,6 +499,11 @@ def check_vbr_header(path, manifest):
         # mp3guessenc stops at some leading tags, such as an ID3v2.4 tag with a SEEK frame, and
         # never reaches the header.
         pass
+    elif path.stem in GUESSENC_LAYOUT_BY_VERSION:
+        # mp3guessenc takes the tag or the version string by the version text, the analyzer by the bytes (docs/formats/mpeg-audio.md, "Which layout a header holds").
+        opposite = "no" if tag.get("lame") else "yes"
+        if guessenc.get("Lame tag") != opposite:
+            problems.append(f"mp3guessenc reports Lame tag {guessenc.get('Lame tag')!r}, the opposite of the layout expected {opposite!r}; drop the fixture from GUESSENC_LAYOUT_BY_VERSION")
     elif tag["truncated"]:
         if guessenc.get("detected") != ("VBRI" if tag["type"] == "VBRI" else "Xing"):
             problems.append("mp3guessenc does not find the truncated VBR header")

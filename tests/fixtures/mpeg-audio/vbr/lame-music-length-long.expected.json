@@ -102,7 +102,7 @@
     "LAME Tag/Encoder Delay": "576 samples",
     "LAME Tag/Encoder Padding": "1566 samples",
     "LAME Tag/Noise Shaping": "0",
-    "LAME Tag/Stereo Mode": "Stereo",
+    "LAME Tag/Stereo Mode": "Joint stereo",
     "LAME Tag/HasUnwiseSettings": "false",
     "LAME Tag/Source Sample Rate": "44.1 kHz",
     "LAME Tag/MP3 Gain": "+0.0 dB",
@@ -110,8 +110,8 @@
     "LAME Tag/Preset": "128 kbps",
     "LAME Tag/Music Length": "3919 bytes",
     "LAME Tag/Music CRC": "0xF3E5",
-    "LAME Tag/Tag CRC": "0x0F89",
-    "LAME Tag/Tag CRC/Computed": "0x0F89"
+    "LAME Tag/Tag CRC": "0xE508",
+    "LAME Tag/Tag CRC/Computed": "0xE508"
    }
   },
   {
@@ -337,7 +337,7 @@
    213
   ],
   "quality": 57,
-  "after_fields": "4c414d45332e31303001aa0000000000000000148024061e4400008000000f4ff3e50f89",
+  "after_fields": "4c414d45332e31303001aa0000000000000000148024061e4c00008000000f4ff3e5e508",
   "lame": {
    "offset": 156,
    "encoder": "LAME3.100",
@@ -351,14 +351,14 @@
    "bitrate": 128,
    "delay": 576,
    "padding": 1566,
-   "misc": 68,
+   "misc": 76,
    "mp3_gain": 0,
    "preset_surround": 128,
    "music_length": 3919,
    "music_crc": 62437,
-   "tag_crc": 3977,
-   "tag_crc_computed": 3977,
-   "tag_crc_ffmpeg": 3977,
+   "tag_crc": 58632,
+   "tag_crc_computed": 58632,
+   "tag_crc_ffmpeg": 58632,
    "music_length_short": false,
    "music_crc_computed": null
   },

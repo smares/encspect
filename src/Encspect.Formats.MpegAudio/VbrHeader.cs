@@ -120,6 +120,17 @@ internal sealed class VbrHeader
 
     public bool IsTagCrcValid => StoredTagCrc == ComputedTagCrc;
 
+    // A tag that states no settings: the VBR method, lowpass, flags, bitrate, misc byte and preset are all 0, as in the tags ffmpeg's muxer
+    // writes (also around a LAME encoder string it copies, where its CRC coincides with LAME's).
+    public bool LeavesSettingsZero => HasLameTag
+        && (_frame[LameOffset + 9] | _frame[LameOffset + 10] | _frame[LameOffset + 19] | _frame[LameOffset + 20] | _frame[LameOffset + 24]
+            | _frame[LameOffset + 26] | _frame[LameOffset + 27]) == 0;
+
+    public static string StereoModeName(int code) => StereoModes[code];
+
+    // The tag's stereo mode (0 mono to 7 undefined), from its misc byte.
+    public int StereoModeCode => HasLameTag ? (_frame[LameOffset + 24] >> 2) & 7 : -1;
+
     // 0 when not set (Mp3 Info Tag, MusicLength: "not set / unknown / larger than 4G").
     public uint MusicLength { get; private set; }
 
@@ -323,7 +334,13 @@ internal sealed class VbrHeader
         }
 
         string text = Encoding.ASCII.GetString(_frame, position, 9).TrimEnd('\0');
-        if (IsOldLame(text) || !IsLameTagStart(text))
+        bool isLegacyLayout = !IsLameTagStart(text) || HasLegacyLayout(position, IsOldLame(text));
+        if (IsLameTagStart(text) && isLegacyLayout != IsOldLame(text))
+        {
+            LayoutDisagreesWithVersion = true;
+        }
+
+        if (isLegacyLayout)
         {
             int end = position;
             while (end < _frame.Length && end - position < 20 && _frame[end] is >= 32 and < 127)
@@ -338,6 +355,30 @@ internal sealed class VbrHeader
         {
             ReadLame(position, text);
         }
+    }
+
+    // True where the tag's own layout and the version its text names disagree: the layout is taken from the bytes.
+    public bool LayoutDisagreesWithVersion { get; private set; }
+
+    // LAME's tag layouts: before 3.90 the 20 bytes after the Xing fields held only a version string (printable text), from 3.90
+    // they hold the nine-byte version and then a byte of the tag's revision (high four bits, 0 or 1) and VBR method (low four bits);
+    // a printable ASCII byte there continues a string, which is not a revision. A byte of 0 with every later byte of the tag
+    // zero is a short string padded with zeros, or a tag that states nothing, which the version decides. Checked against Encspect's
+    // LAME files from 3.20 to 4.0 (docs/formats/mpeg-audio.md).
+    private bool HasLegacyLayout(int position, bool versionIsOld)
+    {
+        if (position + LameTagSize > _frame.Length)
+        {
+            return versionIsOld;
+        }
+
+        byte tenth = _frame[position + 9];
+        if (tenth is >= 0x20 and <= 0x7E)
+        {
+            return true;
+        }
+
+        return tenth == 0 && _frame.AsSpan(position + 10, LameTagSize - 10).IndexOfAnyExcept((byte)0) < 0 ? versionIsOld : false;
     }
 
     // The encoder strings readers take a LAME tag after: "LAME" (and Helix's "LAMEH"), "L" and a
@@ -553,11 +594,12 @@ internal sealed class VbrHeader
             int rate => SourceRates[rate],
         }, Explain.SourceSampleRate));
 
-        // A sign bit and seven bits of 1.5 dB steps (Mp3 Info Tag, MP3 Gain: [10000001] = -1 = -1.5 dB).
+        // A sign bit and seven bits of steps of global_gain, each a factor of 2^(1/4) in amplitude:
+        // 20 log10(2) / 4 = 1.50515 dB (ISO/IEC 11172-3 2.4.3.4.7.1); the Mp3 Info Tag rounds it to 1.5 dB.
         int steps = b[p + 25] & 0x7F;
-        int tenths = steps * 15;
         bool negative = (b[p + 25] & 0x80) != 0 && steps != 0;
-        node.Add(Field("MP3 Gain", 25, 1, NodeValue.Decimal((negative ? -tenths : tenths) / 10.0, 1, "dB", showsSign: true), Explain.Mp3Gain, Topics.GlobalGain));
+        double decibels = steps * 1.5051499783;
+        node.Add(Field("MP3 Gain", 25, 1, NodeValue.Decimal(negative ? -decibels : decibels, 1, "dB", showsSign: true), Explain.Mp3Gain, Topics.GlobalGain));
 
         int presetSurround = UInt16At(p + 26);
         int surround = (presetSurround >> 11) & 7;

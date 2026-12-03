@@ -131,6 +131,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         DecideMultichannel(stream);
         stream.Feed.DecodeDeferred(stream);
         CheckMusicCrcs(stream);
+        CheckLameSettings(stream);
         foreach (RegionState region in stream.Regions)
         {
             ScanAncillary(stream, region);

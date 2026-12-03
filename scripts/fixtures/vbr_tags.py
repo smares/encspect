@@ -20,6 +20,7 @@ All values are kept raw here; report_fields() formats them the way the analyzer 
 from units import bytes_text
 import re
 import struct
+from decimal import ROUND_HALF_UP, Decimal
 
 XING_OFFSETS = {(True, False): 36, (True, True): 21, (False, False): 21, (False, True): 13}
 VBRI_OFFSET = 36
@@ -62,6 +63,19 @@ def is_old_lame(text):
     if not text.startswith("LAME3.") or len(text) < 8 or not text[6:8].isdigit():
         return False
     return text[6] < "9" and (len(text) == 8 or not text[8].isdigit())
+
+
+def has_legacy_layout(frame, position, version_is_old):
+    """Whether the bytes after the Xing fields hold LAME's version string of before 3.90 (printable text in the tenth byte) rather than the
+    tag of 3.90 and later (a revision and a VBR method there); a zero byte with the rest of the tag zero leaves it to the version."""
+    if position + LAME_TAG_SIZE > len(frame):
+        return version_is_old
+    tenth = frame[position + 9]
+    if 0x20 <= tenth <= 0x7E:
+        return True
+    if tenth == 0 and not any(frame[position + 10 : position + LAME_TAG_SIZE]):
+        return version_is_old
+    return False
 
 
 def is_lame_tag_start(text):
@@ -124,8 +138,13 @@ def read_xing(frame, offset, music):
     string = frame[position : position + 9]
     if len(string) == 9 and printable(string):
         text = string.rstrip(b"\0").decode("ascii")
-        # Text that does not start a LAME tag is kept as a string, as LAME before 3.90 wrote its version.
-        if is_old_lame(text) or not is_lame_tag_start(text):
+        # LAME before 3.90 wrote a version string where the tag's later versions hold a revision and a VBR method after the nine bytes of
+        # version: a printable byte there continues a string; a zero byte with every later byte of the tag zero is left to the version.
+        # Text that does not start a LAME tag is kept as a string.
+        legacy = not is_lame_tag_start(text) or has_legacy_layout(frame, position, is_old_lame(text))
+        if is_lame_tag_start(text) and legacy != is_old_lame(text):
+            tag["layout_differs"] = True
+        if legacy:
             end = position
             while end < len(frame) and end - position < 20 and 32 <= frame[end] < 127:
                 end += 1
@@ -151,7 +170,7 @@ def read_lame(frame, start, music):
         "delay": (b[21] << 4) | (b[22] >> 4),
         "padding": ((b[22] & 15) << 8) | b[23],
         "misc": b[24],
-        # A sign bit and seven bits of 1.5 dB steps (Mp3 Info Tag, MP3 Gain).
+        # A sign bit and seven bits of steps of global_gain, 20 log10(2) / 4 = 1.50515 dB each.
         "mp3_gain": -(b[25] & 0x7F) if b[25] & 0x80 else b[25],
         "preset_surround": struct.unpack(">H", b[26:28])[0],
         "music_length": struct.unpack(">I", b[28:32])[0],
@@ -349,7 +368,7 @@ def lame_fields(lame, quality):
         f"{p}/Stereo Mode": STEREO_MODES[(misc >> 2) & 7],
         f"{p}/HasUnwiseSettings": "true" if misc & 0x20 else "false",
         f"{p}/Source Sample Rate": SOURCE_RATES[misc >> 6],
-        f"{p}/MP3 Gain": f"{'-' if lame['mp3_gain'] < 0 else '+'}{abs(lame['mp3_gain']) * 3 // 2}.{abs(lame['mp3_gain']) * 15 % 10} dB",
+        f"{p}/MP3 Gain": f"{'-' if lame['mp3_gain'] < 0 else '+'}{(Decimal(abs(lame['mp3_gain'])) * Decimal('1.5051499783')).quantize(Decimal('0.1'), ROUND_HALF_UP)} dB",
         f"{p}/Surround": SURROUND.get((lame["preset_surround"] >> 11) & 7, f"Reserved ({(lame['preset_surround'] >> 11) & 7})"),
         f"{p}/Preset": preset_text(lame["preset_surround"] & 0x7FF),
         f"{p}/Music Length": f"{lame['music_length']} bytes" if lame["music_length"] else "Not set",
@@ -420,10 +439,11 @@ def old_preset(lame, quality):
     return OLD_PRESETS.get(key)
 
 
-def findings(tag, frame_offset, cut=True):
+def findings(tag, frame_offset, cut=True, audio_header=None):
     """The findings the analyzer reports about the tag: (code, text the message contains). cut says
     whether the stream after the tag holds less than its header counts, which explains a music
-    length that runs past the end of the file."""
+    length that runs past the end of the file. audio_header is the four bytes of the first audio frame
+    after the tag, which the tag's stereo mode and source sample rate are compared with."""
     result = []
     at = f"0x{frame_offset:X}"
     if tag["truncated"]:
@@ -434,6 +454,10 @@ def findings(tag, frame_offset, cut=True):
         result.append(("mpeg-audio.vbri-version-unknown", f"version {tag['version']}"))
     if tag["type"] != "VBRI" and tag.get("toc") and any(b < a for a, b in zip(tag["toc"], tag["toc"][1:])):
         result.append(("mpeg-audio.xing-toc-decreasing", at))
+    if tag.get("layout_differs"):
+        named = tag["lame"]["encoder"] if tag.get("lame") else tag.get("encoder_string", "")
+        result.append(("mpeg-audio.lame-layout-differs", f"names \"{named.rstrip()}\", but its bytes hold " + (
+            "a LAME tag, the layout of LAME 3.90 and later" if tag.get("lame") else "only a version string, the layout of LAME before 3.90")))
     lame = tag.get("lame")
     if lame:
         if lame["tag_crc"] != lame["tag_crc_computed"]:
@@ -450,7 +474,29 @@ def findings(tag, frame_offset, cut=True):
         elif lame["music_crc"] != lame["music_crc_computed"]:
             # With --nogap, LAME continues the music CRC from the previous file.
             result.append(("mpeg-audio.music-crc-nogap" if lame["flags"] & 0x80 else "mpeg-audio.music-crc-mismatch", at))
+        if audio_header is not None:
+            result += settings_findings(lame, audio_header)
     return result
+
+
+STEREO_MODE_TEXTS = ["mono", "stereo", "dual channel", "joint stereo", "forced mid/side stereo", "auto", "intensity stereo", "undefined"]
+FRAME_MODES = ["stereo", "joint stereo", "dual channel", "mono"]
+
+
+def settings_findings(lame, header):
+    """mpeg-audio.lame-stereo-mode-differs: the tag's stereo mode (bits 2 to 4 of its misc byte; 7 states nothing) against the frames' channel
+    mode. ffmpeg's tags (a Lavc or Lavf string, settings that are all 0, or its CRC) leave the field 0, and the source sample rate, which is LAME's input rate, is not compared."""
+    if lame["encoder"].startswith(("Lavc", "Lavf")) or not (lame["revision"] | lame["method"] | lame["lowpass"] | lame["flags"] | lame["bitrate"] | lame["misc"] | lame["preset_surround"]):
+        return []
+    if lame["tag_crc"] != lame["tag_crc_computed"] and lame["tag_crc"] == lame["tag_crc_ffmpeg"]:
+        return []
+    misc = lame["misc"]
+    mode_bits = header[3] >> 6
+    mode = (misc >> 2) & 7
+    agrees = {0: mode_bits == 3, 1: mode_bits == 0, 2: mode_bits == 2}.get(mode, mode_bits in (0, 1) if mode < 7 else True)
+    if agrees:
+        return []
+    return [("mpeg-audio.lame-stereo-mode-differs", f"the stereo mode {STEREO_MODE_TEXTS[mode]}, where the frames use {FRAME_MODES[mode_bits]}")]
 
 
 # --- LAME's version ---------------------------------------------------------------------------

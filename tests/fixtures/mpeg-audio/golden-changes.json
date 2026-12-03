@@ -16,6 +16,10 @@
       ],
       "name": "Evidence",
       "last": 1
+    },
+    {
+      "scope": "finding",
+      "code": "mpeg-audio.lame-stereo-mode-differs"
     }
   ],
   "changed": [
@@ -31,6 +35,51 @@
         "MPEG Audio",
         "Encoder",
         "Evidence"
+      ],
+      "fields": [
+        "value"
+      ]
+    },
+    {
+      "path": [
+        "MPEG Audio",
+        "Frame",
+        "LAME Tag",
+        "Stereo Mode"
+      ],
+      "fields": [
+        "value"
+      ]
+    },
+    {
+      "path": [
+        "MPEG Audio",
+        "Frame",
+        "LAME Tag",
+        "Tag CRC"
+      ],
+      "fields": [
+        "value"
+      ]
+    },
+    {
+      "path": [
+        "MPEG Audio",
+        "Frame",
+        "LAME Tag",
+        "Tag CRC",
+        "Computed"
+      ],
+      "fields": [
+        "value"
+      ]
+    },
+    {
+      "path": [
+        "MPEG Audio",
+        "Frame",
+        "LAME Tag",
+        "MP3 Gain"
       ],
       "fields": [
         "value"
