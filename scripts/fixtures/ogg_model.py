@@ -293,6 +293,29 @@ HIGH_LSP_NAMES = [["Wideband Line Spectral Pairs, Stage 1", "Wideband Line Spect
                   ["Ultra-Wideband Line Spectral Pairs, Stage 1", "Ultra-Wideband Line Spectral Pairs, Stage 2"]]
 
 
+# What a narrowband submode sends after its 5 header bits, in this order (modes.c, libspeex 1.2.1): the LSP indexes of 6 bits, the 7-bit open-loop pitch, the 4-bit pitch
+# coefficient of the forced-pitch submodes, the 5-bit global gain, 4 more bits in submode 1; then four subframes of the pitch bits, the pitch gain bits, the gain correction
+# bits and the shape bits. (lsp indexes, open-loop pitch, pitch coefficient, extra bits, pitch bits, pitch gain bits, correction bits, shape bits of a subframe)
+NB_LAYOUT = {1: (3, 1, 1, 4, 0, 0, 0, 0), 2: (3, 1, 0, 0, 0, 5, 0, 16), 3: (3, 0, 0, 0, 7, 5, 1, 20), 4: (3, 0, 0, 0, 7, 5, 1, 35),
+             5: (5, 0, 0, 0, 7, 7, 3, 48), 6: (5, 0, 0, 0, 7, 7, 3, 64), 7: (5, 0, 0, 0, 7, 7, 3, 96), 8: (3, 1, 1, 0, 0, 0, 0, 10)}
+for _m, (_l, _o, _c, _x, _p, _g, _k, _s) in NB_LAYOUT.items():
+    assert 5 + 6 * _l + 7 * _o + 4 * _c + 5 + _x + 4 * (_p + _g + _k + _s) == NB_BITS[_m]
+
+
+def nb_subframes(m, position, peek):
+    """The pitch gain and gain correction indexes of the four subframes of a narrowband frame whose parameters start at position."""
+    lsp, olpitch, coef, extra, pitch_bits, gain_bits, correction_bits, shape_bits = NB_LAYOUT[m]
+    at = position + 6 * lsp + 7 * olpitch + 4 * coef + 5 + extra
+    gains, corrections = [], []
+    for _ in range(4):
+        if gain_bits:
+            gains.append(peek(at + pitch_bits, gain_bits))
+        if correction_bits:
+            corrections.append(peek(at + pitch_bits + gain_bits, correction_bits))
+        at += pitch_bits + gain_bits + correction_bits + shape_bits
+    return gains, corrections
+
+
 def walk(packet, mode, max_frames):
     """The frames libspeex decodes from a packet: [(prefix bits, nb, wb, uwb)], wb and uwb None where
     the frame has no such layer, then why the walk stopped ("end", "terminator", "limit",
@@ -362,6 +385,7 @@ def walk(packet, mode, max_frames):
                 return frames, "overrun", inband, stereo
         prefix = position - 5 - start
         nb_lsp = {role: peek(position + 6 * i, 6) for i, role in enumerate(NB_LSP_ROLES[m])}
+        nb_gains = nb_subframes(m, position, peek) if m in NB_LAYOUT else ([], [])
         position += NB_BITS[m] - 5
         layers = []
         high_lsp = []
@@ -379,7 +403,7 @@ def walk(packet, mode, max_frames):
             layers.append(submode)
         if position > total:
             return frames, "overrun", inband, stereo
-        frames.append((prefix, m, layers[0], layers[1], (nb_lsp, high_lsp[0], high_lsp[1])))
+        frames.append((prefix, m, layers[0], layers[1], (nb_lsp, high_lsp[0], high_lsp[1], nb_gains)))
 
 
 def frame_bits(frame):
@@ -460,6 +484,7 @@ def speex_expectations(header, packets, positions, gaps=(), cuts=()):
 
     frames, sizes, counts = [], {}, [{}, {}, {}]
     lsp_counts, pitch_counts = {}, {"Coded Pitch": 0, "Open-Loop Pitch": 0}
+    gain_counts, correction_counts = {}, {}
     inband = stereo = total_frames = total_bytes = 0
     ends, coded_so_far, lost = [], 0, 0
     whole_coded = 0
@@ -503,7 +528,11 @@ def speex_expectations(header, packets, positions, gaps=(), cuts=()):
             for layer, value in enumerate(frame[1:4]):
                 key = value if value is not None else "absent"
                 counts[layer][key] = counts[layer].get(key, 0) + 1
-            nb_lsp, wb_lsp, uwb_lsp = frame[4]
+            nb_lsp, wb_lsp, uwb_lsp, (pitch_gains, corrections) = frame[4]
+            for index in pitch_gains:
+                gain_counts[index] = gain_counts.get(index, 0) + 1
+            for index in corrections:
+                correction_counts[index] = correction_counts.get(index, 0) + 1
             for role, index in nb_lsp.items():
                 tally = lsp_counts.setdefault(NB_LSP_NAMES[role], {})
                 tally[index] = tally.get(index, 0) + 1
@@ -584,6 +613,11 @@ def speex_expectations(header, packets, positions, gaps=(), cuts=()):
                 statistics[name] = plural(len(tally), "entry", "entries")
                 for index in sorted(tally):
                     statistics[f"{name}/Index {index}"] = share(tally[index], sum(tally.values()), "frame", "frames")
+        for name, tally in (("Pitch Gain Index", gain_counts), ("Gain Correction Index", correction_counts)):
+            if tally:
+                statistics[name] = plural(len(tally), "entry", "entries")
+                for index in sorted(tally):
+                    statistics[f"{name}/Index {index}"] = share(tally[index], sum(tally.values()), "subframe", "subframes")
         used = {k: v for k, v in pitch_counts.items() if v}
         if used:
             statistics["Pitch Coding"] = plural(len(used), "coding", "codings")

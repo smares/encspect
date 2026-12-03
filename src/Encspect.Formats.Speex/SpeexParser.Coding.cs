@@ -9,6 +9,8 @@ public sealed partial class SpeexParser
     private sealed partial class StreamState
     {
         private const int LspEntries = 64;
+        private const int PitchGainEntries = 128;
+        private const int CorrectionEntries = 8;
 
         // The balance's step: 10 * log10(e) / 4 dB for each step of the request's exponent (the balance is exp(0.25 * exponent), an energy ratio of the left channel to the right).
         private const double BalanceStepDecibels = 1.0857362047581294;
@@ -21,6 +23,10 @@ public sealed partial class SpeexParser
         // Frames of each LSP stage's index, and of the frames that send their pitch coded (0) or as the open-loop pitch (1).
         private readonly long[][] _lsp = [.. LspStages.All.Select(_ => new long[LspEntries])];
         private readonly long[] _pitchCoding = new long[2];
+        private readonly long[] _pitchGains = new long[PitchGainEntries];
+        private readonly long[] _corrections = new long[CorrectionEntries];
+        private Node? _pitchGainNode;
+        private Node? _correctionNode;
         private readonly Node?[] _lspNodes = new Node?[LspStages.All.Length];
         private Node? _pitchCodingNode;
         private Node? _stereoNode;
@@ -53,6 +59,19 @@ public sealed partial class SpeexParser
                     if (FigureLayout.HasStage(frame, LspStages.All[s]))
                     {
                         _lsp[s][bytes[LspStages.ByteOf(LspStages.All[s])]]++;
+                    }
+                }
+
+                for (int sub = 0; sub < SpeexSyntax.SubframesPerFrame; sub++)
+                {
+                    if (SpeexSyntax.HasPitchGain(frame.Narrowband))
+                    {
+                        _pitchGains[bytes[FigureLayout.PitchGain + sub]]++;
+                    }
+
+                    if (SpeexSyntax.HasGainCorrection(frame.Narrowband))
+                    {
+                        _corrections[bytes[FigureLayout.GainCorrection + sub]]++;
                     }
                 }
 
@@ -92,6 +111,9 @@ public sealed partial class SpeexParser
                 _lspNodes[s] = node;
             }
 
+            _pitchGainNode = Tally(statistics, "Pitch Gain Index", Explain.PitchGainTally, _pitchGains);
+            _correctionNode = Tally(statistics, "Gain Correction Index", Explain.GainCorrectionTally, _corrections);
+
             long pitches = _pitchCoding[0] + _pitchCoding[1];
             if (pitches > 0)
             {
@@ -108,13 +130,34 @@ public sealed partial class SpeexParser
             }
         }
 
+        private static Node? Tally(Node statistics, string name, string description, long[] counts)
+        {
+            long total = counts.Sum();
+            if (total == 0)
+            {
+                return null;
+            }
+
+            Node node = statistics.Add(name, statistics.Offset, statistics.Length, NodeValue.Integer(counts.Count(c => c > 0), "entries", "entry"), description, Topics.SpeexExcitation);
+            for (int index = 0; index < counts.Length; index++)
+            {
+                if (counts[index] > 0)
+                {
+                    node.Add(IndexName(index), statistics.Offset, statistics.Length, Share(counts[index], total, "subframe", "subframes"), Explain.IndexShare);
+                }
+            }
+
+            return node;
+        }
+
         private static readonly Category[] PitchCodings =
         [
             new("Coded Pitch", Explain.PitchCoded) { Topic = Topics.SpeexExcitation },
             new("Open-Loop Pitch", Explain.PitchOpenLoop) { Topic = Topics.SpeexExcitation },
         ];
 
-        private delegate byte FrameCoder(FrameRecord frame, ReadOnlySpan<byte> figures);
+        // Writes the codes a frame holds into the packet's, and returns how many.
+        private delegate int FrameCoder(FrameRecord frame, ReadOnlySpan<byte> figures, Span<byte> codes);
 
         private delegate void FrameEmitter(Points points, FrameRecord frame, ReadOnlySpan<byte> figures);
 
@@ -138,7 +181,7 @@ public sealed partial class SpeexParser
             }
         }
 
-        private Series? NumericSeries(string name, string unit, string description, string quantity, double[] offsets, Node? anchor, GraphConcept concept, FrameEmitter emit)
+        private Series? NumericSeries(string name, string unit, string description, string quantity, double[] offsets, Node? anchor, GraphConcept concept, FrameEmitter emit, ValueRange? range = null)
         {
             var points = new Points();
             for (int pass = 0; pass < 2; pass++)
@@ -189,12 +232,12 @@ public sealed partial class SpeexParser
                 }
             }
 
-            if (!ReferenceEquals(x, _sharedX.FirstOrDefault(e => ReferenceEquals(e, x))))
+            if (!_sharedX.Contains(x))
             {
                 _sharedX.Add(x);
             }
 
-            return new Series(name, unit, SeriesAxis.FrameOffset, x, points.Y!, anchor) { Description = description, Quantity = quantity, Concept = concept };
+            return new Series(name, unit, SeriesAxis.FrameOffset, x, points.Y!, anchor) { Description = description, Quantity = quantity, Concept = concept, DeclaredRange = range };
         }
 
         private List<Series> CodingSeries(double[] offsets)
@@ -209,9 +252,19 @@ public sealed partial class SpeexParser
                 }
             }
 
-            Add(StereoSeries("Stereo Balance", "dB", Explain.StereoBalanceSeries, offsets, r => Math.Round(Balance(r.Code), 2, MidpointRounding.ToEven)));
-            Add(StereoSeries("Stereo Energy Ratio", "%", Explain.StereoEnergyRatioSeries, offsets, r => EnergyRatios[(r.Code >> 7) & 3]));
-            Add(NumericSeries("Pitch", "samples", SeriesText.Pitch, "Pitch", offsets, null, GraphConcept.None, (p, frame, f) =>
+            if (_requests!.Count > 0)
+            {
+                var x = new double[_requests.Count];
+                for (int i = 0; i < x.Length; i++)
+                {
+                    x[i] = offsets[_requests[i].Packet];
+                }
+
+                Add(StereoSeries("Stereo Balance", "dB", Explain.StereoBalanceSeries, x, r => Math.Floor((Balance(r.Code) * 100) + 0.5) / 100, null));
+                Add(StereoSeries("Stereo Energy Ratio", "%", Explain.StereoEnergyRatioSeries, x, r => EnergyRatios[(r.Code >> 7) & 3], ValueRange.Between(25, 50)));
+            }
+
+            Add(NumericSeries("Pitch", "samples", SeriesText.Pitch, "Pitch", offsets, _pitchCodingNode, GraphConcept.None, (p, frame, f) =>
             {
                 for (int sub = 0; sub < SpeexSyntax.SubframesPerFrame; sub++)
                 {
@@ -224,32 +277,12 @@ public sealed partial class SpeexParser
                         p.Add(FigureLayout.PitchStart + f[FigureLayout.OpenLoopPitch]);
                     }
                 }
-            }));
-            Add(NumericSeries("Pitch Gain Index", "index", SeriesText.PitchGainIndex, "Pitch Gain Index", offsets, null, GraphConcept.None, (p, frame, f) =>
-            {
-                if (SpeexSyntax.HasPitchGain(frame.Narrowband))
-                {
-                    for (int sub = 0; sub < SpeexSyntax.SubframesPerFrame; sub++)
-                    {
-                        p.Add(f[FigureLayout.PitchGain + sub]);
-                    }
-                }
-            }));
+            }, ValueRange.Between(FigureLayout.PitchStart, 144)));
             Add(NumericSeries("Global Gain Index", "index", SeriesText.GlobalGainIndex, "Global Gain Index", offsets, null, GraphConcept.None, (p, frame, f) =>
             {
                 if (frame.Narrowband != 0)
                 {
                     p.Add(f[FigureLayout.OpenLoopGain]);
-                }
-            }));
-            Add(NumericSeries("Gain Correction Index", "index", SeriesText.GainCorrectionIndex, "Gain Correction Index", offsets, null, GraphConcept.None, (p, frame, f) =>
-            {
-                if (SpeexSyntax.HasGainCorrection(frame.Narrowband))
-                {
-                    for (int sub = 0; sub < SpeexSyntax.SubframesPerFrame; sub++)
-                    {
-                        p.Add(f[FigureLayout.GainCorrection + sub]);
-                    }
                 }
             }));
             Add(NumericSeries("Wideband Gain Index", "index", SeriesText.WidebandGainIndex, "Wideband Gain Index", offsets, null, GraphConcept.None, (p, frame, f) =>
@@ -281,28 +314,21 @@ public sealed partial class SpeexParser
         // A request's bits (SpeexLayout.Stereo): the sign at 1, the 5-bit exponent from 2.
         private static double Balance(int code) => ((code & 2) != 0 ? -1 : 1) * ((code >> 2) & 31) * BalanceStepDecibels;
 
-        private Series? StereoSeries(string name, string unit, string description, double[] offsets, Func<StereoRequest, double> value)
+        private Series StereoSeries(string name, string unit, string description, double[] x, Func<StereoRequest, double> value, ValueRange? range)
         {
-            if (_requests!.Count == 0)
+            var y = new double[x.Length];
+            for (int i = 0; i < y.Length; i++)
             {
-                return null;
+                y[i] = value(_requests![i]);
             }
 
-            var x = new double[_requests.Count];
-            var y = new double[_requests.Count];
-            for (int i = 0; i < x.Length; i++)
-            {
-                x[i] = offsets[_requests[i].Packet];
-                y[i] = value(_requests[i]);
-            }
-
-            return new Series(name, unit, SeriesAxis.FrameOffset, x, y, _stereoNode) { Description = description, Quantity = name, Concept = GraphConcept.StereoCoding };
+            return new Series(name, unit, SeriesAxis.FrameOffset, x, y, _stereoNode) { Description = description, Quantity = name, Concept = GraphConcept.StereoCoding, DeclaredRange = range };
         }
 
         private List<CategorySeries> CodingCategories(double[] offsets, Series bitrate)
         {
             var built = new List<CategorySeries>();
-            var codes = new byte[CategorySeries.MaxValuesPerUnit];
+            var codes = new byte[SpeexSyntax.SubframesPerFrame * 64];
             for (int s = 0; s < LspStages.All.Length; s++)
             {
                 if (_lspNodes[s] is not { } anchor)
@@ -319,19 +345,62 @@ public sealed partial class SpeexParser
 
                 int at = LspStages.ByteOf(stage);
                 built.Add(Frames(new CategorySeriesBuilder(stage.Name, categories, "frame"), offsets, bitrate, anchor, stage.Description, Topics.LineSpectralPairs, codes,
-                    (frame, figures) => FigureLayout.HasStage(frame, stage) ? figures[at] : CategorySeries.None));
+                    (frame, figures, codes) =>
+                    {
+                        codes[0] = FigureLayout.HasStage(frame, stage) ? figures[at] : CategorySeries.None;
+                        return 1;
+                    }));
             }
 
             if (_pitchCodingNode is { } pitch)
             {
                 built.Add(Frames(new CategorySeriesBuilder("Pitch Coding", PitchCodings, "frame"), offsets, bitrate, pitch, SeriesText.PitchCoding, Topics.SpeexExcitation, codes,
-                    (frame, _) => SpeexSyntax.HasCodedPitch(frame.Narrowband) ? (byte)0 : SpeexSyntax.HasOpenLoopPitch(frame.Narrowband) ? (byte)1 : CategorySeries.None));
+                    (frame, _, codes) =>
+                    {
+                        codes[0] = SpeexSyntax.HasCodedPitch(frame.Narrowband) ? (byte)0 : SpeexSyntax.HasOpenLoopPitch(frame.Narrowband) ? (byte)1 : CategorySeries.None;
+                        return 1;
+                    }));
+            }
+
+            if (_pitchGainNode is { } gain)
+            {
+                built.Add(Frames(new CategorySeriesBuilder("Pitch Gain Index", IndexCategories(PitchGainEntries, Explain.PitchGainIndexCategory), "subframe"), offsets, bitrate, gain, SeriesText.PitchGainIndex, Topics.SpeexExcitation, codes,
+                    (frame, figures, codes) => Subframes(SpeexSyntax.HasPitchGain(frame.Narrowband), figures, FigureLayout.PitchGain, codes)));
+            }
+
+            if (_correctionNode is { } correction)
+            {
+                built.Add(Frames(new CategorySeriesBuilder("Gain Correction Index", IndexCategories(CorrectionEntries, Explain.GainCorrectionIndexCategory), "subframe"), offsets, bitrate, correction, SeriesText.GainCorrectionIndex, Topics.SpeexExcitation, codes,
+                    (frame, figures, codes) => Subframes(SpeexSyntax.HasGainCorrection(frame.Narrowband), figures, FigureLayout.GainCorrection, codes)));
             }
 
             return built;
         }
 
-        // One unit per packet with a value per frame, a packet the container cut holding none, as the submodes' series are.
+        private static List<Category> IndexCategories(int count, string description)
+        {
+            var categories = new List<Category>(count);
+            for (int index = 0; index < count; index++)
+            {
+                categories.Add(new Category(IndexName(index), description) { Topic = Topics.SpeexExcitation });
+            }
+
+            return categories;
+        }
+
+        // The four subframes' values of a frame that has them.
+        private static int Subframes(bool has, ReadOnlySpan<byte> figures, int at, Span<byte> codes)
+        {
+            if (!has)
+            {
+                return 0;
+            }
+
+            figures.Slice(at, SpeexSyntax.SubframesPerFrame).CopyTo(codes);
+            return SpeexSyntax.SubframesPerFrame;
+        }
+
+        // One unit per packet with the values of its frames, a packet the container cut holding none, as the submodes' series are.
         private CategorySeries Frames(CategorySeriesBuilder builder, double[] offsets, Series bitrate, Node anchor, string description, string topic, byte[] codes, FrameCoder code)
         {
             for (int i = 0; i < _records.Packets.Count; i++)
@@ -341,15 +410,16 @@ public sealed partial class SpeexParser
                     context.CancellationToken.ThrowIfCancellationRequested();
                 }
 
-                int frames = _cutPackets.Contains(i) ? 0 : Math.Min(_records.FrameCount(i), codes.Length);
+                int frames = _cutPackets.Contains(i) ? 0 : Math.Min(_records.FrameCount(i), 64);
                 int first = _records.Packets[i].FirstFrame;
+                int count = 0;
                 for (int f = 0; f < frames; f++)
                 {
                     ReadOnlySpan<byte> figures = _figures![first + f];
-                    codes[f] = code(_records.Frames[first + f], figures);
+                    count += code(_records.Frames[first + f], figures, codes.AsSpan(count));
                 }
 
-                builder.Add(codes.AsSpan(0, frames));
+                builder.Add(codes.AsSpan(0, count));
             }
 
             return builder.Build(offsets, bitrate, anchor, description, topic);

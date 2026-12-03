@@ -106,6 +106,11 @@ internal static class Explain
     public const string StereoParameters = "How many of them are intensity stereo parameters (in-band code 9), which turn the mono frames into stereo.";
 
     public const string LspIndexShare = "Frames that use this entry of the codebook, and their share of the frames that have this stage.";
+    public const string IndexShare = "Subframes that use this entry of the codebook, and their share of the subframes that have this index.";
+    public const string PitchGainTally = "How many subframes pick each entry of the pitch predictor's tap codebook (32 entries in submodes 2 to 4, 128 in 5 to 7; libspeex 1.2.1, ltp.c).";
+    public const string GainCorrectionTally = "How many subframes pick each gain correction: 1 bit (2 entries) in submodes 3 and 4, 3 bits (8 entries) in 5 to 7 (libspeex 1.2.1, nb_celp.c).";
+    public const string PitchGainIndexCategory = "Subframes whose index picks this entry of the pitch predictor's tap codebook (libspeex 1.2.1, ltp.c).";
+    public const string GainCorrectionIndexCategory = "Subframes whose gain correction has this index (libspeex 1.2.1, nb_celp.c).";
     public const string LspIndex = "Frames whose index for this stage picks this entry of its codebook of 64 (libspeex 1.2.1, quant_lsp.c).";
     public const string PitchCoding = "How many frames of the narrowband layer send their pitch lag in each way: coded for each subframe (submodes 3 to 7), or as the frame's one open-loop value (submodes 1, 2 and 8).";
     public const string PitchCoded = "Frames whose four subframes each code their pitch lag in 7 bits, from 17 to 144 samples (libspeex 1.2.1, nb_celp.c).";
@@ -135,9 +140,9 @@ internal static class SeriesText
     public const string UltraWidebandLsp1 = "The index of the first codebook of 64 vectors of eight values that quantizes the line spectral pairs of a frame's ultra-wideband layer (libspeex 1.2.1, quant_lsp.c); a layer of submode 0 has none.";
     public const string UltraWidebandLsp2 = "The index of the second codebook of 64 vectors of eight values that refines the line spectral pairs of a frame's ultra-wideband layer (libspeex 1.2.1, quant_lsp.c); a layer of submode 0 has none.";
     public const string Pitch = "The pitch of each subframe of the narrowband layer, in samples: the lag of the long-term predictor, 17 to 144, coded for each subframe or the frame's open-loop value. The four subframes of a frame share its offset; a frame of submode 0 sends none.";
-    public const string PitchGainIndex = "The index of each subframe's three pitch predictor taps in their codebook, 32 entries in submodes 2 to 4 and 128 in submodes 5 to 7; a value compares between frames of the same kind of submode. The four subframes of a frame share its offset.";
+    public const string PitchGainIndex = "The index of each subframe's three pitch predictor taps in their codebook, 32 entries in submodes 2 to 4 and 128 in submodes 5 to 7; as the tally of Pitch Gain Index counts them. The four subframes of a frame are four values of its packet.";
     public const string GlobalGainIndex = "The 5-bit index of each narrowband frame's global excitation gain, which the subframes' gain corrections scale (ol_gain, libspeex 1.2.1, nb_celp.c); a frame of submode 0 sends none.";
-    public const string GainCorrectionIndex = "The index of each subframe's gain correction against the frame's global gain: 1 bit in submodes 3 and 4, 3 bits in submodes 5 to 7. The four subframes of a frame share its offset.";
+    public const string GainCorrectionIndex = "The index of each subframe's gain correction against the frame's global gain: 1 bit in submodes 3 and 4, 3 bits in submodes 5 to 7, as the tally of Gain Correction Index counts them. The four subframes of a frame are four values of its packet.";
     public const string WidebandGainIndex = "The index of each subframe's gain in the wideband layer, 5 bits in submode 1 and 4 bits in submodes 2 to 4; its scale depends on the submode (libspeex 1.2.1, sb_celp.c). The four subframes of a frame share its offset.";
     public const string UltraWidebandGainIndex = "The index of each subframe's gain in the ultra-wideband layer, 5 bits in submode 1 (libspeex 1.2.1, sb_celp.c). The four subframes of a frame share its offset.";
     public const string PitchCoding = "Whether each narrowband frame sends its pitch lag coded for each subframe or as one open-loop value, as the tally of Pitch Coding counts them; a frame without either holds no value, and a packet the container cut holds none.";

@@ -35806,6 +35806,10 @@
             "unit": "samples",
             "axis": "frameOffset",
             "quantity": "Pitch",
+            "declaredRange": {
+              "minimum": 17,
+              "maximum": 144
+            },
             "x": [
               1112,
               1112,
@@ -35836,10 +35840,10 @@
             ]
           },
           {
-            "name": "Innovation Gain Index",
+            "name": "Global Gain Index",
             "unit": "index",
             "axis": "frameOffset",
-            "quantity": "Innovation Gain Index",
+            "quantity": "Global Gain Index",
             "x": [
               1112,
               1118,

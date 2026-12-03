@@ -674,6 +674,36 @@
                       ]
                     },
                     {
+                      "name": "Pitch Gain Index",
+                      "value": 1,
+                      "unit": "entries",
+                      "offset": 215,
+                      "length": 1892,
+                      "children": [
+                        {
+                          "name": "Index 0",
+                          "value": "168 subframes (100.0%)",
+                          "offset": 215,
+                          "length": 1892
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Gain Correction Index",
+                      "value": 1,
+                      "unit": "entries",
+                      "offset": 215,
+                      "length": 1892,
+                      "children": [
+                        {
+                          "name": "Index 0",
+                          "value": "112 subframes (100.0%)",
+                          "offset": 215,
+                          "length": 1892
+                        }
+                      ]
+                    },
+                    {
                       "name": "Pitch Coding",
                       "value": 2,
                       "unit": "codings",
@@ -6522,6 +6552,10 @@
             "unit": "samples",
             "axis": "frameOffset",
             "quantity": "Pitch",
+            "declaredRange": {
+              "minimum": 17,
+              "maximum": 144
+            },
             "x": [
               215,
               215,
@@ -6864,356 +6898,10 @@
             ]
           },
           {
-            "name": "Pitch Gain Index",
+            "name": "Global Gain Index",
             "unit": "index",
             "axis": "frameOffset",
-            "quantity": "Pitch Gain Index",
-            "x": [
-              215,
-              215,
-              215,
-              215,
-              230,
-              230,
-              230,
-              230,
-              250,
-              250,
-              250,
-              250,
-              270,
-              270,
-              270,
-              270,
-              294,
-              294,
-              294,
-              294,
-              333,
-              333,
-              333,
-              333,
-              373,
-              373,
-              373,
-              373,
-              417,
-              417,
-              417,
-              417,
-              445,
-              445,
-              445,
-              445,
-              477,
-              477,
-              477,
-              477,
-              510,
-              510,
-              510,
-              510,
-              547,
-              547,
-              547,
-              547,
-              599,
-              599,
-              599,
-              599,
-              651,
-              651,
-              651,
-              651,
-              707,
-              707,
-              707,
-              707,
-              753,
-              753,
-              753,
-              753,
-              803,
-              803,
-              803,
-              803,
-              854,
-              854,
-              854,
-              854,
-              909,
-              909,
-              909,
-              909,
-              979,
-              979,
-              979,
-              979,
-              1096,
-              1096,
-              1096,
-              1096,
-              1170,
-              1170,
-              1170,
-              1170,
-              1185,
-              1185,
-              1185,
-              1185,
-              1205,
-              1205,
-              1205,
-              1205,
-              1225,
-              1225,
-              1225,
-              1225,
-              1249,
-              1249,
-              1249,
-              1249,
-              1288,
-              1288,
-              1288,
-              1288,
-              1328,
-              1328,
-              1328,
-              1328,
-              1372,
-              1372,
-              1372,
-              1372,
-              1400,
-              1400,
-              1400,
-              1400,
-              1432,
-              1432,
-              1432,
-              1432,
-              1465,
-              1465,
-              1465,
-              1465,
-              1502,
-              1502,
-              1502,
-              1502,
-              1554,
-              1554,
-              1554,
-              1554,
-              1606,
-              1606,
-              1606,
-              1606,
-              1662,
-              1662,
-              1662,
-              1662,
-              1708,
-              1708,
-              1708,
-              1708,
-              1758,
-              1758,
-              1758,
-              1758,
-              1809,
-              1809,
-              1809,
-              1809,
-              1864,
-              1864,
-              1864,
-              1864,
-              1963,
-              1963,
-              1963,
-              1963,
-              2033,
-              2033,
-              2033,
-              2033
-            ],
-            "values": [
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0
-            ]
-          },
-          {
-            "name": "Innovation Gain Index",
-            "unit": "index",
-            "axis": "frameOffset",
-            "quantity": "Innovation Gain Index",
+            "quantity": "Global Gain Index",
             "x": [
               215,
               230,
@@ -7259,240 +6947,6 @@
               2033
             ],
             "values": [
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0
-            ]
-          },
-          {
-            "name": "Gain Correction Index",
-            "unit": "index",
-            "axis": "frameOffset",
-            "quantity": "Gain Correction Index",
-            "x": [
-              417,
-              417,
-              417,
-              417,
-              445,
-              445,
-              445,
-              445,
-              477,
-              477,
-              477,
-              477,
-              510,
-              510,
-              510,
-              510,
-              547,
-              547,
-              547,
-              547,
-              599,
-              599,
-              599,
-              599,
-              651,
-              651,
-              651,
-              651,
-              707,
-              707,
-              707,
-              707,
-              753,
-              753,
-              753,
-              753,
-              803,
-              803,
-              803,
-              803,
-              854,
-              854,
-              854,
-              854,
-              909,
-              909,
-              909,
-              909,
-              979,
-              979,
-              979,
-              979,
-              1096,
-              1096,
-              1096,
-              1096,
-              1372,
-              1372,
-              1372,
-              1372,
-              1400,
-              1400,
-              1400,
-              1400,
-              1432,
-              1432,
-              1432,
-              1432,
-              1465,
-              1465,
-              1465,
-              1465,
-              1502,
-              1502,
-              1502,
-              1502,
-              1554,
-              1554,
-              1554,
-              1554,
-              1606,
-              1606,
-              1606,
-              1606,
-              1662,
-              1662,
-              1662,
-              1662,
-              1708,
-              1708,
-              1708,
-              1708,
-              1758,
-              1758,
-              1758,
-              1758,
-              1809,
-              1809,
-              1809,
-              1809,
-              1864,
-              1864,
-              1864,
-              1864,
-              1963,
-              1963,
-              1963,
-              1963,
-              2033,
-              2033,
-              2033,
-              2033
-            ],
-            "values": [
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
               0,
               0,
               0,
@@ -11120,6 +10574,602 @@
               [
                 0,
                 14
+              ]
+            ]
+          },
+          {
+            "name": "Pitch Gain Index",
+            "valueLabel": "subframe",
+            "categories": [
+              {
+                "name": "Index 0",
+                "count": 168
+              },
+              {
+                "name": "Index 1",
+                "count": 0
+              },
+              {
+                "name": "Index 2",
+                "count": 0
+              },
+              {
+                "name": "Index 3",
+                "count": 0
+              },
+              {
+                "name": "Index 4",
+                "count": 0
+              },
+              {
+                "name": "Index 5",
+                "count": 0
+              },
+              {
+                "name": "Index 6",
+                "count": 0
+              },
+              {
+                "name": "Index 7",
+                "count": 0
+              },
+              {
+                "name": "Index 8",
+                "count": 0
+              },
+              {
+                "name": "Index 9",
+                "count": 0
+              },
+              {
+                "name": "Index 10",
+                "count": 0
+              },
+              {
+                "name": "Index 11",
+                "count": 0
+              },
+              {
+                "name": "Index 12",
+                "count": 0
+              },
+              {
+                "name": "Index 13",
+                "count": 0
+              },
+              {
+                "name": "Index 14",
+                "count": 0
+              },
+              {
+                "name": "Index 15",
+                "count": 0
+              },
+              {
+                "name": "Index 16",
+                "count": 0
+              },
+              {
+                "name": "Index 17",
+                "count": 0
+              },
+              {
+                "name": "Index 18",
+                "count": 0
+              },
+              {
+                "name": "Index 19",
+                "count": 0
+              },
+              {
+                "name": "Index 20",
+                "count": 0
+              },
+              {
+                "name": "Index 21",
+                "count": 0
+              },
+              {
+                "name": "Index 22",
+                "count": 0
+              },
+              {
+                "name": "Index 23",
+                "count": 0
+              },
+              {
+                "name": "Index 24",
+                "count": 0
+              },
+              {
+                "name": "Index 25",
+                "count": 0
+              },
+              {
+                "name": "Index 26",
+                "count": 0
+              },
+              {
+                "name": "Index 27",
+                "count": 0
+              },
+              {
+                "name": "Index 28",
+                "count": 0
+              },
+              {
+                "name": "Index 29",
+                "count": 0
+              },
+              {
+                "name": "Index 30",
+                "count": 0
+              },
+              {
+                "name": "Index 31",
+                "count": 0
+              },
+              {
+                "name": "Index 32",
+                "count": 0
+              },
+              {
+                "name": "Index 33",
+                "count": 0
+              },
+              {
+                "name": "Index 34",
+                "count": 0
+              },
+              {
+                "name": "Index 35",
+                "count": 0
+              },
+              {
+                "name": "Index 36",
+                "count": 0
+              },
+              {
+                "name": "Index 37",
+                "count": 0
+              },
+              {
+                "name": "Index 38",
+                "count": 0
+              },
+              {
+                "name": "Index 39",
+                "count": 0
+              },
+              {
+                "name": "Index 40",
+                "count": 0
+              },
+              {
+                "name": "Index 41",
+                "count": 0
+              },
+              {
+                "name": "Index 42",
+                "count": 0
+              },
+              {
+                "name": "Index 43",
+                "count": 0
+              },
+              {
+                "name": "Index 44",
+                "count": 0
+              },
+              {
+                "name": "Index 45",
+                "count": 0
+              },
+              {
+                "name": "Index 46",
+                "count": 0
+              },
+              {
+                "name": "Index 47",
+                "count": 0
+              },
+              {
+                "name": "Index 48",
+                "count": 0
+              },
+              {
+                "name": "Index 49",
+                "count": 0
+              },
+              {
+                "name": "Index 50",
+                "count": 0
+              },
+              {
+                "name": "Index 51",
+                "count": 0
+              },
+              {
+                "name": "Index 52",
+                "count": 0
+              },
+              {
+                "name": "Index 53",
+                "count": 0
+              },
+              {
+                "name": "Index 54",
+                "count": 0
+              },
+              {
+                "name": "Index 55",
+                "count": 0
+              },
+              {
+                "name": "Index 56",
+                "count": 0
+              },
+              {
+                "name": "Index 57",
+                "count": 0
+              },
+              {
+                "name": "Index 58",
+                "count": 0
+              },
+              {
+                "name": "Index 59",
+                "count": 0
+              },
+              {
+                "name": "Index 60",
+                "count": 0
+              },
+              {
+                "name": "Index 61",
+                "count": 0
+              },
+              {
+                "name": "Index 62",
+                "count": 0
+              },
+              {
+                "name": "Index 63",
+                "count": 0
+              },
+              {
+                "name": "Index 64",
+                "count": 0
+              },
+              {
+                "name": "Index 65",
+                "count": 0
+              },
+              {
+                "name": "Index 66",
+                "count": 0
+              },
+              {
+                "name": "Index 67",
+                "count": 0
+              },
+              {
+                "name": "Index 68",
+                "count": 0
+              },
+              {
+                "name": "Index 69",
+                "count": 0
+              },
+              {
+                "name": "Index 70",
+                "count": 0
+              },
+              {
+                "name": "Index 71",
+                "count": 0
+              },
+              {
+                "name": "Index 72",
+                "count": 0
+              },
+              {
+                "name": "Index 73",
+                "count": 0
+              },
+              {
+                "name": "Index 74",
+                "count": 0
+              },
+              {
+                "name": "Index 75",
+                "count": 0
+              },
+              {
+                "name": "Index 76",
+                "count": 0
+              },
+              {
+                "name": "Index 77",
+                "count": 0
+              },
+              {
+                "name": "Index 78",
+                "count": 0
+              },
+              {
+                "name": "Index 79",
+                "count": 0
+              },
+              {
+                "name": "Index 80",
+                "count": 0
+              },
+              {
+                "name": "Index 81",
+                "count": 0
+              },
+              {
+                "name": "Index 82",
+                "count": 0
+              },
+              {
+                "name": "Index 83",
+                "count": 0
+              },
+              {
+                "name": "Index 84",
+                "count": 0
+              },
+              {
+                "name": "Index 85",
+                "count": 0
+              },
+              {
+                "name": "Index 86",
+                "count": 0
+              },
+              {
+                "name": "Index 87",
+                "count": 0
+              },
+              {
+                "name": "Index 88",
+                "count": 0
+              },
+              {
+                "name": "Index 89",
+                "count": 0
+              },
+              {
+                "name": "Index 90",
+                "count": 0
+              },
+              {
+                "name": "Index 91",
+                "count": 0
+              },
+              {
+                "name": "Index 92",
+                "count": 0
+              },
+              {
+                "name": "Index 93",
+                "count": 0
+              },
+              {
+                "name": "Index 94",
+                "count": 0
+              },
+              {
+                "name": "Index 95",
+                "count": 0
+              },
+              {
+                "name": "Index 96",
+                "count": 0
+              },
+              {
+                "name": "Index 97",
+                "count": 0
+              },
+              {
+                "name": "Index 98",
+                "count": 0
+              },
+              {
+                "name": "Index 99",
+                "count": 0
+              },
+              {
+                "name": "Index 100",
+                "count": 0
+              },
+              {
+                "name": "Index 101",
+                "count": 0
+              },
+              {
+                "name": "Index 102",
+                "count": 0
+              },
+              {
+                "name": "Index 103",
+                "count": 0
+              },
+              {
+                "name": "Index 104",
+                "count": 0
+              },
+              {
+                "name": "Index 105",
+                "count": 0
+              },
+              {
+                "name": "Index 106",
+                "count": 0
+              },
+              {
+                "name": "Index 107",
+                "count": 0
+              },
+              {
+                "name": "Index 108",
+                "count": 0
+              },
+              {
+                "name": "Index 109",
+                "count": 0
+              },
+              {
+                "name": "Index 110",
+                "count": 0
+              },
+              {
+                "name": "Index 111",
+                "count": 0
+              },
+              {
+                "name": "Index 112",
+                "count": 0
+              },
+              {
+                "name": "Index 113",
+                "count": 0
+              },
+              {
+                "name": "Index 114",
+                "count": 0
+              },
+              {
+                "name": "Index 115",
+                "count": 0
+              },
+              {
+                "name": "Index 116",
+                "count": 0
+              },
+              {
+                "name": "Index 117",
+                "count": 0
+              },
+              {
+                "name": "Index 118",
+                "count": 0
+              },
+              {
+                "name": "Index 119",
+                "count": 0
+              },
+              {
+                "name": "Index 120",
+                "count": 0
+              },
+              {
+                "name": "Index 121",
+                "count": 0
+              },
+              {
+                "name": "Index 122",
+                "count": 0
+              },
+              {
+                "name": "Index 123",
+                "count": 0
+              },
+              {
+                "name": "Index 124",
+                "count": 0
+              },
+              {
+                "name": "Index 125",
+                "count": 0
+              },
+              {
+                "name": "Index 126",
+                "count": 0
+              },
+              {
+                "name": "Index 127",
+                "count": 0
+              }
+            ],
+            "total": 168,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                4,
+                42
+              ]
+            ],
+            "runs": [
+              [
+                0,
+                168
+              ]
+            ]
+          },
+          {
+            "name": "Gain Correction Index",
+            "valueLabel": "subframe",
+            "categories": [
+              {
+                "name": "Index 0",
+                "count": 112
+              },
+              {
+                "name": "Index 1",
+                "count": 0
+              },
+              {
+                "name": "Index 2",
+                "count": 0
+              },
+              {
+                "name": "Index 3",
+                "count": 0
+              },
+              {
+                "name": "Index 4",
+                "count": 0
+              },
+              {
+                "name": "Index 5",
+                "count": 0
+              },
+              {
+                "name": "Index 6",
+                "count": 0
+              },
+              {
+                "name": "Index 7",
+                "count": 0
+              }
+            ],
+            "total": 112,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                0,
+                7
+              ],
+              [
+                4,
+                14
+              ],
+              [
+                0,
+                7
+              ],
+              [
+                4,
+                14
+              ]
+            ],
+            "runs": [
+              [
+                0,
+                112
               ]
             ]
           }
