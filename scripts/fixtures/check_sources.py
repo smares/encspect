@@ -51,6 +51,8 @@ import fhg_tool
 import flac_tool
 import gogo_tool
 import hz8_mp3_tool
+import oxideav_mp3_tool
+import uzura_tool
 import gpac_tool
 import helix_tool
 import lame_win_tool
@@ -138,6 +140,7 @@ def sources():
     yield "gogo3.12.zip", gogo_tool.SHA256, gogo_tool.ADDRESSES
     yield plugger_tool.ARCHIVE, plugger_tool.SHA256, plugger_tool.ADDRESSES
     yield hz8_mp3_tool.ARCHIVE, hz8_mp3_tool.SHA256, hz8_mp3_tool.ADDRESSES
+    yield uzura_tool.ARCHIVE, uzura_tool.SHA256, uzura_tool.ADDRESSES
     yield m3e_tool.ARCHIVE, m3e_tool.SHA256, m3e_tool.ADDRESSES
     yield fhg_acm_tool.ACMENC[0], fhg_acm_tool.ACMENC[1], [fhg_acm_tool.ACMENC[2]]
     for codec in fhg_acm_tool.CODECS.values():
@@ -203,6 +206,7 @@ def entries():
     yield "commit", libxaac_tool.NAME, f"commit:{libxaac_tool.COMMIT}", f"{libxaac_tool.REPOSITORY} {libxaac_tool.COMMIT}"
     yield "commit", helix_tool.A1_NAME, f"commit:{helix_tool.A1_COMMIT}", f"{helix_tool.A1_REPOSITORY} {helix_tool.A1_COMMIT}"
     yield "commit", lossywav_tool.NAME, f"commit:{lossywav_tool.COMMIT}", f"{lossywav_tool.REPOSITORY} {lossywav_tool.COMMIT}"
+    yield "commit", oxideav_mp3_tool.NAME, f"commit:{oxideav_mp3_tool.COMMIT}", f"{oxideav_mp3_tool.REPOSITORY} {oxideav_mp3_tool.COMMIT}"
     yield "commit", r8brain_tool.NAME, f"commit:{r8brain_tool.COMMIT}", f"{r8brain_tool.REPOSITORY} {r8brain_tool.COMMIT}"
 
 
@@ -387,6 +391,13 @@ def main():
     if wanted_entry(r8brain_tool.NAME, f"commit:{r8brain_tool.COMMIT}", r8brain_address):
         checked += 1
         for problem in r8brain_tool.commit_problems({r8brain_address}):
+            problems += 1
+            print(problem)
+    # oxideav-mp3, which writes the mixed blocks of the oxideav fixtures, is pinned by its commit (and its lock file, in oxideav_mp3_tool.py) the same way.
+    oxideav_address = f"{oxideav_mp3_tool.REPOSITORY} {oxideav_mp3_tool.COMMIT}"
+    if wanted_entry(oxideav_mp3_tool.NAME, f"commit:{oxideav_mp3_tool.COMMIT}", oxideav_address):
+        checked += 1
+        for problem in oxideav_mp3_tool.commit_problems({oxideav_address}):
             problems += 1
             print(problem)
     # The Helix A1 fork is pinned by its commit the same way.

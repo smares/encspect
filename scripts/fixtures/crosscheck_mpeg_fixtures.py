@@ -147,7 +147,8 @@ def ffprobe_packets(path):
         text=True,
         check=True,
     )
-    return [(int(p["pos"]), int(p["size"])) for p in json.loads(result.stdout).get("packets", [])]
+    # ffprobe 6.1.1 and 8.0.1 list the one byte Uzura3 ends its files with (0x0a, no frame) as a packet; the manifests hold frames only, and no frame is shorter than its four header bytes.
+    return [(int(p["pos"]), int(p["size"])) for p in json.loads(result.stdout).get("packets", []) if int(p["size"]) >= 4]
 
 
 def ffprobe_stream(path):
@@ -471,6 +472,10 @@ GUESSENC_TAKES_HEADER_IN_JUNK = {
 }
 
 
+# Fixtures whose version text names the other layout than their bytes hold.
+GUESSENC_LAYOUT_BY_VERSION = {"lame-layout-tag-old-version", "lame-layout-string-new-version"}
+
+
 def check_vbr_header(path, manifest):
     """mp3guessenc, mpg123 and ffprobe must read the first frame's VBR header as the manifest records it."""
     tag = manifest["vbr_header"]
@@ -494,6 +499,11 @@ def check_vbr_header(path, manifest):
         # mp3guessenc stops at some leading tags, such as an ID3v2.4 tag with a SEEK frame, and
         # never reaches the header.
         pass
+    elif path.stem in GUESSENC_LAYOUT_BY_VERSION:
+        # mp3guessenc takes the tag or the version string by the version text, the analyzer by the bytes (docs/formats/mpeg-audio.md, "Which layout a header holds").
+        opposite = "no" if tag.get("lame") else "yes"
+        if guessenc.get("Lame tag") != opposite:
+            problems.append(f"mp3guessenc reports Lame tag {guessenc.get('Lame tag')!r}, the opposite of the layout expected {opposite!r}; drop the fixture from GUESSENC_LAYOUT_BY_VERSION")
     elif tag["truncated"]:
         if guessenc.get("detected") != ("VBRI" if tag["type"] == "VBRI" else "Xing"):
             problems.append("mp3guessenc does not find the truncated VBR header")
@@ -1153,9 +1163,12 @@ M3E_NAMED = ("Lame (old) or m3e", "EncSpot's guess for M3E's frames is old LAME 
 M3E_VBR_NAMED = ("Lame (old) or m3e", "EncSpot's guess for M3E's frames is old LAME or M3E; the analyzer names M3E from the version text its VBR modes write after the Xing header")
 ACM_NAMED = ("FhG (ACM or producer pro)", "EncSpot names the Fraunhofer ACM codec's frames, which the analyzer's Fraunhofer rule leaves unnamed for MPEG-2, where "
              "scfsi, the habit its rule excludes, does not exist")
+UZURA_GUESS = ("EncSpot guesses from the habits of the frames of Uzura3 0.4b; none of the analyzer's habit rules matches this file (it uses no scalefactor scaling), so it names none")
 ENCSPOT_ENCODER_DIFFERENCES = {
     "derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length": ("FhG (fastenc, low quality mode)", "EncSpot guesses from the habits of the frames; the analyzer names an encoder here only from "
                                                                      "the mp3PRO signature, which is no longer in the ancillary data of every frame (frame 300's is cut to one byte), so it names none"),
+    "external-uzura-mixed-clicks": ("FhG (fastenc or mp3enc)", UZURA_GUESS),
+    "external-uzura-short-and-mixed-clicks": ("QDesign", UZURA_GUESS),
     "external-lame320w-cbr": ("Gogo (before 3.0)", PRE_380_CBR),
     "external-lame334w-cbr": ("Gogo (before 3.0)", PRE_380_CBR),
     "external-lame357w-cbr": ("Gogo (before 3.0)", PRE_380_CBR),

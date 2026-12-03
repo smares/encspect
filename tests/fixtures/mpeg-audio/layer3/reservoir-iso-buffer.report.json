@@ -3858,7 +3858,7 @@
       {
         "severity": "Warning",
         "code": "mpeg-audio.main-data-begin-exceeds-buffer",
-        "message": "2 frames reach back further for main data than the decoder buffer of ISO/IEC 11172-3 allows, which holds one frame at the highest bitrate: the first at 0x600 has a main_data_begin of 250 bytes where at most 192 are allowed. Encoders such as LAME exceed it, and decoders accept it.",
+        "message": "2 frames reach back further for main data than the analyzer's limit, one frame at the highest bitrate at the stream's own sampling frequency (ISO/IEC 11172-3 sets a buffer of 7,680 bits, one frame at 320 kbps and 48 kHz, and says only that it \"should be constrained\" at the lower sampling frequencies, which the analyzer reads as that scaling): the first at 0x600 has a main_data_begin of 250 bytes where at most 192 are allowed. Encoders such as LAME exceed it, and decoders accept it.",
         "offset": 1540,
         "length": 2,
         "path": [

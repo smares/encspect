@@ -1,12 +1,39 @@
 {
   "goldens": [
-    "tests/fixtures/mpeg-audio/"
+    "tests/fixtures/mpeg-audio/",
+    "tests/fixtures/asf/external-ffmpeg-mp3-vbr.report.json"
+  ],
+  "added": [
+    {
+      "scope": "finding",
+      "code": "mpeg-audio.mixed-block-region-boundary"
+    },
+    {
+      "scope": "node",
+      "parent": [
+        "MPEG Audio",
+        "Encoder"
+      ],
+      "name": "Evidence",
+      "last": 1
+    },
+    {
+      "scope": "finding",
+      "code": "mpeg-audio.lame-stereo-mode-differs"
+    }
   ],
   "changed": [
     {
+      "scope": "finding",
+      "code": "mpeg-audio.main-data-begin-exceeds-buffer",
+      "fields": [
+        "message"
+      ]
+    },
+    {
       "path": [
         "MPEG Audio",
-        "Writer",
+        "Encoder",
         "Evidence"
       ],
       "fields": [
@@ -14,10 +41,48 @@
       ]
     },
     {
-      "scope": "finding",
-      "code": "mpeg-audio.writer-claim-differs",
+      "path": [
+        "MPEG Audio",
+        "Frame",
+        "LAME Tag",
+        "Stereo Mode"
+      ],
       "fields": [
-        "message"
+        "value"
+      ]
+    },
+    {
+      "path": [
+        "MPEG Audio",
+        "Frame",
+        "LAME Tag",
+        "Tag CRC"
+      ],
+      "fields": [
+        "value"
+      ]
+    },
+    {
+      "path": [
+        "MPEG Audio",
+        "Frame",
+        "LAME Tag",
+        "Tag CRC",
+        "Computed"
+      ],
+      "fields": [
+        "value"
+      ]
+    },
+    {
+      "path": [
+        "MPEG Audio",
+        "Frame",
+        "LAME Tag",
+        "MP3 Gain"
+      ],
+      "fields": [
+        "value"
       ]
     }
   ]

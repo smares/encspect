@@ -459,7 +459,12 @@
    "reservoir_fill_over_time": "102"
   }
  ],
- "findings": [],
+ "findings": [
+  {
+   "code": "mpeg-audio.mixed-block-region-boundary",
+   "contains": "mixed block"
+  }
+ ],
  "silent": true,
  "mp3guessenc": {
   "blocks": {

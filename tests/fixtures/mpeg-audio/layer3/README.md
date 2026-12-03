@@ -6,8 +6,8 @@ MPEG audio.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_layer3_derived_fixtures.py`, `make_layer3_fixtures.py`.
 
-- Fixtures: 41.
-- With a manifest: 41, of which without a description: 0.
+- Fixtures: 43.
+- With a manifest: 43, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`mpeg-audio`](../README.md).
@@ -20,7 +20,7 @@ Back to the [index of the folders](../../README.md).
   - Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) with the part2_3_length of the second channel of frame 300 raised by 96 bits: its ancillary data become count1 quadruples, and the last one that fits has its code word inside part2_3_length and 2 of its 3 sign bits beyond it.
   - Alongside: [manifest](derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length.expected.json), [report](derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length.report.json), [decode golden](derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length.decode.json).
 
-## Origin not recorded (40)
+## Origin not recorded (42)
 
 - [`ancillary-streams-apart.mp3`](ancillary-streams-apart.mp3): MPEG audio; origin not recorded.
   - Five MPEG-2 Layer III frames at 22050 Hz and then five MPEG-1 frames at 44100 Hz, every ancillary segment starting 0xFF 0xFF. Each stream has fewer than the eight segments that detection needs, so neither is mp3PRO, though together they have ten.
@@ -43,6 +43,12 @@ Back to the [index of the folders](../../README.md).
 - [`main-data-overflow.mp3`](main-data-overflow.mp3): MPEG audio; origin not recorded.
   - MPEG-1 Layer III stereo where the third frame declares more main data (part2_3_length) than the reservoir and its own data hold.
   - Alongside: [manifest](main-data-overflow.expected.json), [report](main-data-overflow.report.json), [decode golden](main-data-overflow.decode.json).
+- [`mixed-region-boundary-mpeg2.mp3`](mixed-region-boundary-mpeg2.mp3): MPEG audio; origin not recorded.
+  - MPEG-2 Layer III mono at 22050 Hz, mixed blocks of 100 pairs of 0 and 1 with Huffman table 1 below line 48 and table 2 above it: a decoder reads them as written only if its region 1 starts at line 48 (the start is in neither ISO/IEC 13818-3 nor the bitstream; minimp3 and libmad use 48, FFmpeg and mpg123 36).
+  - Alongside: [manifest](mixed-region-boundary-mpeg2.expected.json), [report](mixed-region-boundary-mpeg2.report.json), [decode golden](mixed-region-boundary-mpeg2.decode.json).
+- [`mixed-region-boundary-mpeg25.mp3`](mixed-region-boundary-mpeg25.mp3): MPEG audio; origin not recorded.
+  - MPEG-2.5 Layer III mono at 8000 Hz, mixed blocks of 100 pairs of 0 and 1 with Huffman table 1 below line 96 and table 2 above it: a decoder reads them as written only if its region 1 starts at line 96 (the start is in neither ISO/IEC 13818-3 nor the bitstream; FFmpeg uses 72, minimp3 and libmad 64, mpg123 108).
+  - Alongside: [manifest](mixed-region-boundary-mpeg25.expected.json), [report](mixed-region-boundary-mpeg25.report.json), [decode golden](mixed-region-boundary-mpeg25.decode.json).
 - [`mp3-surround-signature.mp3`](mp3-surround-signature.mp3): MPEG audio; origin not recorded.
   - Twelve MPEG-1 Layer III frames at 44100 Hz whose ancillary data starts with the MP3 Surround signature: every first byte keeps the bits 0xCF, every second byte the bits 0x30.
   - Alongside: [manifest](mp3-surround-signature.expected.json), [report](mp3-surround-signature.report.json), [decode golden](mp3-surround-signature.decode.json).

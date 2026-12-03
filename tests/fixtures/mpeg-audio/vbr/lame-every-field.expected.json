@@ -277,7 +277,12 @@
    "reservoir_fill_over_time": "382"
   }
  ],
- "findings": [],
+ "findings": [
+  {
+   "code": "mpeg-audio.lame-stereo-mode-differs",
+   "contains": "the stereo mode stereo, where the frames use joint stereo"
+  }
+ ],
  "detected_encoder": {
   "name": "LAME 3.99.x",
   "confidence": "High"

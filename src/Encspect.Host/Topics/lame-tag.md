@@ -14,8 +14,10 @@ references: LAME tag specification (Gabriel Bouvigne), Mp3 Info Tag revision 1; 
 - an MP3 Gain field for later volume changes;
 - the music length and a CRC of the audio frames, and a CRC of the tag itself.
 
-**Two CRCs.** The tag CRC covers the frame up to the CRC field and shows whether the tag is intact; where it fails, readers such as ffmpeg ignore the tag's encoder string and ReplayGain. The music CRC covers the audio frames and shows whether the audio changed after encoding, as when MP3Gain edits the gains.
+**Two CRCs.** Both are CRC-16 with polynomial 0x8005 and reflected bits, not the CRC of MPEG frames. The tag CRC covers the frame up to the CRC field and shows whether the tag is intact; where it fails, readers such as ffmpeg ignore the tag's encoder string and ReplayGain. The music CRC covers the audio frames and shows whether the audio changed after encoding, as when MP3Gain edits the gains.
 
 **Other writers.** ffmpeg writes a LAME tag into the MP3s it creates, with "Lavc" or "Lavf" as its encoder string, and the Helix encoder writes one starting "LAMEH".
+
+**What the fields hold.** In Encspect's test files, LAME 3.100 writes the radio gain by default and the peak only with `--replaygain-accurate`, so the peak usually reads Unknown, and no LAME-written file sets the audiophile gain. ffmpeg's tag holds the delay and padding but zero in the other settings fields, which read as the values zero means (stereo mode "Mono", source rate "32 kHz or lower"). The analyzer does not treat them differently.
 
 **What you see.** All fields under LAME Tag, the tag's encoder string as evidence for the [encoder](encoder-detection), and findings where a CRC fails.
