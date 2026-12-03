@@ -19,7 +19,7 @@ internal sealed class DsdPlan
 
     // Work units of one lookup of the first stage. A lookup is a load from a 1 KiB table that the byte picks, with its address depending on the data, and costs about
     // twice a halfband tap's multiply and add: fitted to the converter's time at the five DSD rates on linux-x64, a lookup took 0.89 ns and a halfband unit 0.49 ns, with nothing left over
-    // per byte. The chains of DSD512 and DSD1024 are mostly lookups (11 of 30 units a byte at one unit each), which a weight of 1 charged too little.
+    // per byte. The chains of DSD512 and DSD1024 are a large share of lookups (11 of 30 units a byte at one unit each), which a weight of 1 charged too little.
     private const int LookupUnits = 2;
 
     private static readonly DsdPlan?[] Cache = new DsdPlan?[5];
