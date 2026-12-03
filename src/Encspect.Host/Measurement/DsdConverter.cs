@@ -17,6 +17,11 @@ internal sealed class DsdPlan
     // The most bytes of one channel taken at once, so that the stages' buffers stay small whatever a decoder's block holds.
     internal const int ChunkBytes = 4096;
 
+    // Work units of one lookup of the first stage. A lookup is a load from a 1 KiB table that the byte picks, with its address depending on the data, and costs about
+    // twice a halfband tap's multiply and add: fitted to the converter's time at the five DSD rates, a lookup took 0.89 ns and a halfband unit 0.49 ns, with nothing left over
+    // per byte. The chains of DSD512 and DSD1024 are mostly lookups (11 of 30 units a byte at one unit each), which a weight of 1 charged too little.
+    private const int LookupUnits = 2;
+
     private static readonly DsdPlan?[] Cache = new DsdPlan?[5];
 
     private DsdPlan(int k, long bitRate)
@@ -33,7 +38,7 @@ internal sealed class DsdPlan
         Sides = DsdTables.HalfbandSides[k - 4];
         StopbandTenths = DsdTables.StopbandMillidecibels[k - 4] / 100;
         int support = (FirstBytes - 1) / 2;
-        long numerator = (long)FirstBytes * (1 << (k - 3));
+        long numerator = (long)FirstBytes * LookupUnits * (1 << (k - 3));
         for (int s = 0; s < Sides.Length; s++)
         {
             int halfLength = (2 * Sides[s].Length) - 1;
@@ -76,7 +81,7 @@ internal sealed class DsdPlan
     // How many bytes to each side of the byte an output stands for its inputs reach.
     public int SupportBytes { get; }
 
-    // Work units for a byte of a channel, times 2^(k - 3): the first stage's lookups, and each halfband's nonzero taps over its input's bytes per sample.
+    // Work units for a byte of a channel, times 2^(k - 3): the first stage's lookups at LookupUnits each, and each halfband's nonzero taps over its input's bytes per sample.
     public long UnitsNumerator { get; }
 
     public long Units(long bytes, int channels)

@@ -360,8 +360,8 @@ public class DsdConverterTests
         byte[] bytes = Noise(8192, 1);
         var capture = new Capture(plan, 2);
         capture.Write(0, [bytes, bytes], 0, bytes.Length);
-        // 19 lookups a byte and the halfband's 103 nonzero taps over 2 bytes: 70.5 units a byte of a channel.
-        Assert.Equal(2L * ((8192L * ((19 * 2) + 103) + 1) / 2), capture.Charged);
+        // 19 lookups a byte at 2 units and the halfband's 103 nonzero taps over 2 bytes: 89.5 units a byte of a channel.
+        Assert.Equal(2L * ((8192L * ((19 * 2 * 2) + 103) + 1) / 2), capture.Charged);
     }
 
     [Theory]
