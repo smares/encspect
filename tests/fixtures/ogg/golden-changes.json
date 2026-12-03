@@ -1,35 +1,867 @@
 {
-  "goldens": [
-    "tests/fixtures/ogg/external-ffmpeg-libopus-bitexact.report.json",
-    "tests/fixtures/ogg/external-ffmpeg-libopus.report.json",
-    "tests/fixtures/ogg/external-ffmpeg-opus.report.json",
-    "tests/fixtures/ogg/external-libopus-stereo-celt-lowdelay.report.json",
-    "tests/fixtures/ogg/external-libopus-stereo-hybrid-20ms.report.json",
-    "tests/fixtures/ogg/external-opusenc-51.report.json",
-    "tests/fixtures/ogg/external-opusenc-96.report.json",
-    "tests/fixtures/ogg/external-opusenc-cvbr.report.json",
-    "tests/fixtures/ogg/external-opusenc-hard-cbr.report.json",
-    "tests/fixtures/ogg/external-opusenc-music-5ms.report.json",
-    "tests/fixtures/ogg/opus-ambisonics-family-2.report.json",
-    "tests/fixtures/ogg/opus-cut-last-packet.report.json",
-    "tests/fixtures/ogg/opus-encoder-fields.report.json",
-    "tests/fixtures/ogg/opus-encoder-other-format.report.json",
-    "tests/fixtures/ogg/opus-encoder-vendor-wins.report.json",
-    "tests/fixtures/ogg/opus-multistream-51.report.json",
-    "tests/fixtures/ogg/opus-packets-corrupt.report.json",
-    "tests/fixtures/ogg/opus-stereo-cbr.report.json",
-    "tests/fixtures/ogg/opus-tags-variants.report.json",
-    "tests/fixtures/ogg/opus-toc-configs.report.json",
-    "tests/fixtures/ogg/opus-writer-claims-differ.report.json"
-  ],
-  "changed": [
-    {
-      "scope": "stream",
-      "array": "series",
-      "name": "Intensity Stereo Bound",
-      "fields": [
-        "quantity"
-      ]
-    }
-  ]
+ "goldens": [
+  "tests/fixtures/ogg/"
+ ],
+ "added": [
+  {
+   "scope": "stream",
+   "array": "series",
+   "name": "Gain Correction Index"
+  },
+  {
+   "scope": "stream",
+   "array": "series",
+   "name": "Innovation Gain Index"
+  },
+  {
+   "scope": "stream",
+   "array": "series",
+   "name": "Pitch"
+  },
+  {
+   "scope": "stream",
+   "array": "series",
+   "name": "Pitch Gain Index"
+  },
+  {
+   "scope": "stream",
+   "array": "series",
+   "name": "Stereo Balance"
+  },
+  {
+   "scope": "stream",
+   "array": "series",
+   "name": "Stereo Energy Ratio"
+  },
+  {
+   "scope": "stream",
+   "array": "series",
+   "name": "Ultra-Wideband Gain Index"
+  },
+  {
+   "scope": "stream",
+   "array": "series",
+   "name": "Wideband Gain Index"
+  },
+  {
+   "scope": "stream",
+   "array": "categorySeries",
+   "name": "Narrowband Line Spectral Pairs, First Stage"
+  },
+  {
+   "scope": "stream",
+   "array": "categorySeries",
+   "name": "Narrowband Line Spectral Pairs, Lower Half 1"
+  },
+  {
+   "scope": "stream",
+   "array": "categorySeries",
+   "name": "Narrowband Line Spectral Pairs, Lower Half 2"
+  },
+  {
+   "scope": "stream",
+   "array": "categorySeries",
+   "name": "Narrowband Line Spectral Pairs, Upper Half 1"
+  },
+  {
+   "scope": "stream",
+   "array": "categorySeries",
+   "name": "Narrowband Line Spectral Pairs, Upper Half 2"
+  },
+  {
+   "scope": "stream",
+   "array": "categorySeries",
+   "name": "Pitch Coding"
+  },
+  {
+   "scope": "stream",
+   "array": "categorySeries",
+   "name": "Ultra-Wideband Line Spectral Pairs, Stage 1"
+  },
+  {
+   "scope": "stream",
+   "array": "categorySeries",
+   "name": "Ultra-Wideband Line Spectral Pairs, Stage 2"
+  },
+  {
+   "scope": "stream",
+   "array": "categorySeries",
+   "name": "Wideband Line Spectral Pairs, Stage 1"
+  },
+  {
+   "scope": "stream",
+   "array": "categorySeries",
+   "name": "Wideband Line Spectral Pairs, Stage 2"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics"
+   ],
+   "name": "Narrowband Line Spectral Pairs, First Stage"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics"
+   ],
+   "name": "Narrowband Line Spectral Pairs, Lower Half 1"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics"
+   ],
+   "name": "Narrowband Line Spectral Pairs, Lower Half 2"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics"
+   ],
+   "name": "Narrowband Line Spectral Pairs, Upper Half 1"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics"
+   ],
+   "name": "Narrowband Line Spectral Pairs, Upper Half 2"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics"
+   ],
+   "name": "Pitch Coding"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics"
+   ],
+   "name": "Ultra-Wideband Line Spectral Pairs, Stage 1"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics"
+   ],
+   "name": "Ultra-Wideband Line Spectral Pairs, Stage 2"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics"
+   ],
+   "name": "Wideband Line Spectral Pairs, Stage 1"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics"
+   ],
+   "name": "Wideband Line Spectral Pairs, Stage 2"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Narrowband Line Spectral Pairs, First Stage"
+   ],
+   "name": "Index 0"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Narrowband Line Spectral Pairs, First Stage"
+   ],
+   "name": "Index 28"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Narrowband Line Spectral Pairs, First Stage"
+   ],
+   "name": "Index 33"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Narrowband Line Spectral Pairs, First Stage"
+   ],
+   "name": "Index 46"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Narrowband Line Spectral Pairs, First Stage"
+   ],
+   "name": "Index 52"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Narrowband Line Spectral Pairs, First Stage"
+   ],
+   "name": "Index 57"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Narrowband Line Spectral Pairs, First Stage"
+   ],
+   "name": "Index 62"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Narrowband Line Spectral Pairs, Lower Half 1"
+   ],
+   "name": "Index 0"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Narrowband Line Spectral Pairs, Lower Half 1"
+   ],
+   "name": "Index 11"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Narrowband Line Spectral Pairs, Lower Half 1"
+   ],
+   "name": "Index 26"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Narrowband Line Spectral Pairs, Lower Half 1"
+   ],
+   "name": "Index 3"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Narrowband Line Spectral Pairs, Lower Half 1"
+   ],
+   "name": "Index 31"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Narrowband Line Spectral Pairs, Lower Half 1"
+   ],
+   "name": "Index 40"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Narrowband Line Spectral Pairs, Lower Half 1"
+   ],
+   "name": "Index 44"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Narrowband Line Spectral Pairs, Lower Half 1"
+   ],
+   "name": "Index 47"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Narrowband Line Spectral Pairs, Lower Half 1"
+   ],
+   "name": "Index 58"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Narrowband Line Spectral Pairs, Lower Half 2"
+   ],
+   "name": "Index 0"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Narrowband Line Spectral Pairs, Lower Half 2"
+   ],
+   "name": "Index 1"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Narrowband Line Spectral Pairs, Lower Half 2"
+   ],
+   "name": "Index 11"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Narrowband Line Spectral Pairs, Lower Half 2"
+   ],
+   "name": "Index 13"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Narrowband Line Spectral Pairs, Lower Half 2"
+   ],
+   "name": "Index 24"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Narrowband Line Spectral Pairs, Lower Half 2"
+   ],
+   "name": "Index 36"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Narrowband Line Spectral Pairs, Lower Half 2"
+   ],
+   "name": "Index 42"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Narrowband Line Spectral Pairs, Lower Half 2"
+   ],
+   "name": "Index 46"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Narrowband Line Spectral Pairs, Lower Half 2"
+   ],
+   "name": "Index 47"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Narrowband Line Spectral Pairs, Lower Half 2"
+   ],
+   "name": "Index 50"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Narrowband Line Spectral Pairs, Lower Half 2"
+   ],
+   "name": "Index 54"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Narrowband Line Spectral Pairs, Upper Half 1"
+   ],
+   "name": "Index 0"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Narrowband Line Spectral Pairs, Upper Half 1"
+   ],
+   "name": "Index 1"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Narrowband Line Spectral Pairs, Upper Half 1"
+   ],
+   "name": "Index 22"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Narrowband Line Spectral Pairs, Upper Half 1"
+   ],
+   "name": "Index 23"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Narrowband Line Spectral Pairs, Upper Half 1"
+   ],
+   "name": "Index 33"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Narrowband Line Spectral Pairs, Upper Half 1"
+   ],
+   "name": "Index 51"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Narrowband Line Spectral Pairs, Upper Half 1"
+   ],
+   "name": "Index 9"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Narrowband Line Spectral Pairs, Upper Half 2"
+   ],
+   "name": "Index 0"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Narrowband Line Spectral Pairs, Upper Half 2"
+   ],
+   "name": "Index 12"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Narrowband Line Spectral Pairs, Upper Half 2"
+   ],
+   "name": "Index 17"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Narrowband Line Spectral Pairs, Upper Half 2"
+   ],
+   "name": "Index 23"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Narrowband Line Spectral Pairs, Upper Half 2"
+   ],
+   "name": "Index 25"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Narrowband Line Spectral Pairs, Upper Half 2"
+   ],
+   "name": "Index 26"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Narrowband Line Spectral Pairs, Upper Half 2"
+   ],
+   "name": "Index 29"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Narrowband Line Spectral Pairs, Upper Half 2"
+   ],
+   "name": "Index 38"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Narrowband Line Spectral Pairs, Upper Half 2"
+   ],
+   "name": "Index 42"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Narrowband Line Spectral Pairs, Upper Half 2"
+   ],
+   "name": "Index 51"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Narrowband Line Spectral Pairs, Upper Half 2"
+   ],
+   "name": "Index 53"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Narrowband Line Spectral Pairs, Upper Half 2"
+   ],
+   "name": "Index 55"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Narrowband Line Spectral Pairs, Upper Half 2"
+   ],
+   "name": "Index 58"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Coding"
+   ],
+   "name": "Coded Pitch"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Pitch Coding"
+   ],
+   "name": "Open-Loop Pitch"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Ultra-Wideband Line Spectral Pairs, Stage 1"
+   ],
+   "name": "Index 0"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Ultra-Wideband Line Spectral Pairs, Stage 1"
+   ],
+   "name": "Index 14"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Ultra-Wideband Line Spectral Pairs, Stage 2"
+   ],
+   "name": "Index 0"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Ultra-Wideband Line Spectral Pairs, Stage 2"
+   ],
+   "name": "Index 54"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Ultra-Wideband Line Spectral Pairs, Stage 2"
+   ],
+   "name": "Index 6"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Ultra-Wideband Line Spectral Pairs, Stage 2"
+   ],
+   "name": "Index 63"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Wideband Line Spectral Pairs, Stage 1"
+   ],
+   "name": "Index 0"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Wideband Line Spectral Pairs, Stage 1"
+   ],
+   "name": "Index 14"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Wideband Line Spectral Pairs, Stage 1"
+   ],
+   "name": "Index 15"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Wideband Line Spectral Pairs, Stage 1"
+   ],
+   "name": "Index 46"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Wideband Line Spectral Pairs, Stage 1"
+   ],
+   "name": "Index 62"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Wideband Line Spectral Pairs, Stage 2"
+   ],
+   "name": "Index 0"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Wideband Line Spectral Pairs, Stage 2"
+   ],
+   "name": "Index 44"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Wideband Line Spectral Pairs, Stage 2"
+   ],
+   "name": "Index 48"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Wideband Line Spectral Pairs, Stage 2"
+   ],
+   "name": "Index 50"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Wideband Line Spectral Pairs, Stage 2"
+   ],
+   "name": "Index 54"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Wideband Line Spectral Pairs, Stage 2"
+   ],
+   "name": "Index 58"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Wideband Line Spectral Pairs, Stage 2"
+   ],
+   "name": "Index 6"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics",
+    "Wideband Line Spectral Pairs, Stage 2"
+   ],
+   "name": "Index 63"
+  }
+ ]
 }
