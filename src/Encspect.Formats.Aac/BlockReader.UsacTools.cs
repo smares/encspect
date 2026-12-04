@@ -839,17 +839,36 @@ internal sealed partial class BlockReader
         int elementIds = _elementIds;
         int saved = bits.Narrow(end);
         int slots = _store?.Slots ?? 0;
+        int cuts = _cuts.Count;
         _tally = null;
         _recorder = null;
         _usacState = preRollState;
         try
         {
-            UsacUnitBody(ref bits, nodes, start, true);
+            // A unit that broke its syntax when it was read first is stored whole, behind a marker (below): its bits are read again as they stand, so its elements before the break show as they do
+            // in the first reading, and the walk never looks for the cuts of an element that was not read to its end.
+            if (bits.IsSkeleton && bits.NextCutIs(CutKind.Lpd, 0))
+            {
+                bits.TakeCut();
+                AacBits raw = bits.RawFrom(start, end);
+                UsacUnitBody(ref raw, nodes, start, true);
+            }
+            else
+            {
+                UsacUnitBody(ref bits, nodes, start, true);
+            }
         }
         catch (Exception e) when (e is BlockError or BlockOverrun)
         {
             _tally = tally;
             _store?.Truncate(slots);
+            if (!bits.IsSkeleton)
+            {
+                // The marker: a cut of no bits and the kind of the ACELP and LPC data, which are never empty. The cuts the unit made before it broke are dropped, its bits stay in the skeleton.
+                _cuts.RemoveRange(cuts, _cuts.Count - cuts);
+                _cuts.Add(new BlockCut(CutKind.Lpd, start, 0, -1));
+            }
+
             Soft("aac.usac-preroll-unit-invalid", "an audio pre-roll element whose access unit breaks the syntax", start, Math.Min(end, bits.Original), null);
         }
         finally
