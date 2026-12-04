@@ -839,17 +839,32 @@ internal sealed partial class BlockReader
         int elementIds = _elementIds;
         int saved = bits.Narrow(end);
         int slots = _store?.Slots ?? 0;
+        int cuts = _cuts.Count;
         _tally = null;
         _recorder = null;
         _usacState = preRollState;
         try
         {
+            // A unit that broke its syntax when it was read first is stored as one cut over the whole unit (below): the walk of the stored skeleton ends it the same way.
+            if (bits.IsSkeleton && bits.NextCutIs(CutKind.Payload, end - start))
+            {
+                bits.TakeCut();
+                throw new BlockError("aac.usac-preroll-unit-invalid", "breaks the syntax", null);
+            }
+
             UsacUnitBody(ref bits, nodes, start, true);
         }
         catch (Exception e) when (e is BlockError or BlockOverrun)
         {
             _tally = tally;
             _store?.Truncate(slots);
+            if (!bits.IsSkeleton)
+            {
+                // The cuts of its elements before the break would not match the walk of the skeleton, which stops at the break without a cut for the element it broke in.
+                _cuts.RemoveRange(cuts, _cuts.Count - cuts);
+                _cuts.Add(new BlockCut(CutKind.Payload, start, end - start, -1));
+            }
+
             Soft("aac.usac-preroll-unit-invalid", "an audio pre-roll element whose access unit breaks the syntax", start, Math.Min(end, bits.Original), null);
         }
         finally

@@ -45,6 +45,18 @@ public class AacHeAacDamagedInputTests
         Assert.Contains(report.Findings, f => f.Code == "aac.ps-border-past-frame");
     }
 
+    // The fuzzer's input of seed 875208047, iteration 82583: an audio pre-roll access unit breaks its syntax in its second element, after the first element's cuts were stored. The skeleton of the
+    // block stopped at that element with no cut left for it (an IndexOutOfRangeException when its children were built); the broken unit is stored as one cut, and its children build.
+    [Fact]
+    public void ABrokenPreRollUnitBuildsItsChildren()
+    {
+        Report report = Decode("aac-usac-preroll-unit-breaks-after-an-element.bin");
+
+        Assert.DoesNotContain(report.Findings, f => f.Code is "parse.failed" or "decode.failed");
+        Assert.Contains(report.Findings, f => f.Code == "aac.usac-preroll-unit-invalid");
+        TestFiles.CheckInsideParents(report.Root);
+    }
+
     // Bits flipped in the parametric stereo extension's IPD and OPD, its size and its coded values: whatever they come to, the stream is analyzed and decoded without an unhandled exception.
     [Fact]
     public void DamagedPhaseDifferencesNeverFailTheAnalysisOrTheDecoder()
