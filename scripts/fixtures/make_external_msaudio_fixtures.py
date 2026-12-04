@@ -31,6 +31,7 @@ FIXTURES = [
     ("external-msaudio-wma1-stereo-44k-128", 44100, 2, 128),
     ("external-msaudio-wma1-stereo-44k-48", 44100, 2, 48),
     ("external-msaudio-wma1-mono-22k-12", 22050, 1, 12),
+    ("external-msaudio-wma1-mono-8k-8", 8000, 1, 8),
 ]
 
 

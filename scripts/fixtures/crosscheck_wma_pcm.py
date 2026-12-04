@@ -542,10 +542,10 @@ def check_damaged(path, args, work):
     return messages, not holds
 
 
-# Version 1 stereo files of Microsoft's own encoder (Microsoft Audio Codec 4.00.0.3752): the analyzer and ffmpeg differ from the first frames on (RMS 8 x 10^-3 in the first frames of the 128 kbit/s file,
+# Version 1 files of Microsoft's own encoder (Microsoft Audio Codec 4.00.0.3752): the analyzer and ffmpeg differ from the first frames on (RMS 8 x 10^-3 in the first frames of the 128 kbit/s file,
 # up to 4 x 10^-1 later; the 48 kbit/s file has a frame the analyzer reads as invalid and ffmpeg decodes). Which decoder is right is open until Microsoft's decoder's samples are compared
-# (the Windows run, `--microsoft`), so the figures are printed and no bound applies. The mono file of the same encoder agrees with ffmpeg to 10^-7 and is checked as the others.
-MICROSOFT_ENCODER_PENDING = {"external-msaudio-wma1-stereo-44k-128.wma", "external-msaudio-wma1-stereo-44k-48.wma"}
+# (the Windows run, `--microsoft`), so the figures are printed and no bound applies. The 8 kHz mono file (8 kbit/s, RMS 3.7 x 10^-2) differs the same way; the 22.05 kHz mono file agrees with ffmpeg to 10^-7 and is checked as the others.
+MICROSOFT_ENCODER_PENDING = {"external-msaudio-wma1-stereo-44k-128.wma", "external-msaudio-wma1-stereo-44k-48.wma", "external-msaudio-wma1-mono-8k-8.wma"}
 
 
 def check(path, args, work):
