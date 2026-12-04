@@ -300,7 +300,7 @@ public static class Program
 
         if (mode == "dmo" && File.Exists(json + ".s16"))
         {
-            // The decoder's samples of a Voice file, for crosscheck_wma_pcm.py --microsoft-direct.
+            // The decoder's samples of a Voice file or of a file of Microsoft's 1999 encoder (external-msaudio-*), for crosscheck_wma_pcm.py --microsoft-direct.
             string folder = Path.Combine(DmoPcmFolder ?? Path.GetTempPath(), "dmo-pcm");
             Directory.CreateDirectory(folder);
             File.Move(json + ".s16", Path.Combine(folder, Path.GetFileName(file) + ".s16"), true);
@@ -365,6 +365,7 @@ public static class Program
                 else
                 {
                     DmoProbe.PcmPath = mode == "dmo" ? jsonPath + ".s16" : null;
+                    DmoProbe.PcmForAnyFormat = Path.GetFileName(file).StartsWith("external-msaudio-", StringComparison.Ordinal);
                     DmoProbe.Run(file, record, withTimestamps: mode != "dmo-nots");
                 }
             }
