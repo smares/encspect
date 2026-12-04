@@ -118,18 +118,22 @@ FFMPEG_DIFFERENCES = {
 PATTERNS = ["derived-windows-wma92-stereo-44k-128-*.asf", "external-ffmpeg-wmav*.wma", "external-windows-wma92-[cv]*.wma", "external-remux-ffmpeg-wma92-*.wma", "derived-ffmpeg-wmav2-*.asf", "derived-ffmpeg-wmav1-noise-probe-*.asf", "sample-kit/external-wme9-*.wma"]
 
 # The files that code noise substitution, whose output Microsoft's decoder cannot reproduce sample by sample.
-NOISE_PREFIXES = ("external-ffmpeg-wmav1-mono-22k", "external-msaudio-wma1-mono-22k", "external-msaudio-v2-wma1-mono-22k", "external-ffmpeg-wmav2-stereo-44k-32k", "derived-ffmpeg-wmav2-noise", "derived-ffmpeg-wmav1-noise-probe", "external-windows-wma92-cbr-stereo-22k-20-sdk", "external-windows-wma92-cbr-stereo-44k-32-sdk",
-                  "external-windows-wma92-cbr-stereo-44k-48-sdk", "external-remux-ffmpeg-wma92-cbr-stereo-22k-20-sdk",
-                  *(f"external-wme9-wma9-{n}.wma" for n in ("cbr-5k-8k-mono", "cbr-6k-8k-mono", "cbr-8k-11k-mono", "cbr-10k-11k-mono", "cbr-10k-16k-mono", "cbr-12k-16k-mono", "cbr-16k-16k-mono",
-                                                          "cbr2pass-16k-16k-mono", "cbr-12k-8k-stereo", "cbr-16k-16k-stereo", "cbr-20k-16k-stereo")))
+# The files whose lines Microsoft's decoder writes differ from the analyzer's beyond the bounds, apart from the missing figure of the exponent index across block sizes
+# (docs/design/wma-standard-decoding.md, item 3 of "Points to settle against Microsoft's decoder"): they hold noise substitution too.
+NOISE_PREFIXES = ("external-windows-wma92-cbr-stereo-22k-20-sdk", "external-windows-wma92-cbr-stereo-44k-32-sdk", "external-remux-ffmpeg-wma92-cbr-stereo-22k-20-sdk")
 
 # Files whose output follows Microsoft's decoder where ffmpeg's differs (docs/design/wma-standard-decoding.md, "What Microsoft's output showed"), and the files of the private sample kit whose
 # line spectral pair exponents sit in short blocks: ffmpeg evaluates the curve at the angles of a block as long as the frame.
 LIMIT = "version 1 stereo codes fewer positions (Microsoft's coefficient limit)"
 CONVERSION = "a channel not coded when exponents are sent is converted (Microsoft's rule)"
 UNREAD = {"weird_al_yankovic_-_the_saga_begins.asf": "its audio is spread over packets, asf.audio-spread"}
+NOISE_GENERATOR = "the analyzer draws Microsoft's noise (wma-standard-decoding.md, \"The noise generator\"), which FFmpeg's decoder does not"
+NOISE_FFMPEG = ("derived-ffmpeg-wmav1-noise-probe-mono-22k.asf", "derived-ffmpeg-wmav2-noise-control.asf", "derived-ffmpeg-wmav2-noise-flagged-band.asf", "external-ffmpeg-wmav1-mono-22k-24k.wma",
+                "external-ffmpeg-wmav2-stereo-44k-32k.wma", "external-msaudio-wma1-mono-22k-12.wma", "external-msaudio-v2-wma1-mono-22k-12.wma", "external-wme9-wma9-cbr-10k-11k-mono.wma",
+                "external-wme9-wma9-cbr-12k-8k-stereo.wma", "external-wme9-wma9-cbr-5k-8k-mono.wma", "external-wme9-wma9-cbr-6k-8k-mono.wma", "external-wme9-wma9-cbr-8k-11k-mono.wma")
 MSAUDIO_FFMPEG = "FFmpeg's decoder differs from Microsoft's on the files of Microsoft's own version 1 encoder; the analyzer equals Microsoft's"
 DIFFERENCES = {
+    **{name: NOISE_GENERATOR for name in NOISE_FFMPEG},
     **{f"external-msaudio-{v}wma1-{n}.wma": MSAUDIO_FFMPEG for v in ("", "v2-") for n in ("stereo-44k-128", "stereo-44k-48", "mono-8k-8")},
     "external-ffmpeg-wmav1-stereo-44k-128k.wma": LIMIT,
     "external-ffmpeg-wmav1-stereo-44k-48k.wma": LIMIT,
@@ -624,6 +628,9 @@ def external(path, args, work):
     return messages, False
 
 
+MICROSOFT_STARTS_LATER = {"derived-ffmpeg-wmav1-noise-probe-mono-22k.asf"}
+
+
 def microsoft(path, mine, channels, args, frame):
     # The Source Reader refuses the first build's container (no Header Extension Object); its audio packets are the second build's, whose file it reads.
     # The 48 kbit/s stereo file is left out: the codec wrote another first packet in the two builds' files (docs/formats/asf-wma.md), so the second build's samples are not this file's.
@@ -636,8 +643,12 @@ def microsoft(path, mine, channels, args, frame):
     theirs = read_floats(pcm)
     # The files written by ffmpeg carry no start time, so Microsoft's output begins one frame before the analyzer's first sample; the Windows files' begin with it.
     lead = min((0, frame), key=lambda n: sum(f[0] for f in channel_figures(mine, theirs[n * channels:], channels, min(len(mine), len(theirs) - n * channels) // channels, 4 * frame)))
-    theirs = theirs[lead * channels:]
     note = []
+    if path.name in MICROSOFT_STARTS_LATER:
+        # Microsoft's decoder wrote no output for the first block of this file (every line of every block is noise, the probe of make_wma_noise_probe_fixtures.py): the analyzer's first block is left out.
+        mine = mine[frame * channels:]
+        lead = 0
+    theirs = theirs[lead * channels:]
     if lead:
         note.append(f"Microsoft's output starts {lead} samples before the analyzer's")
     if len(theirs) != len(mine):
