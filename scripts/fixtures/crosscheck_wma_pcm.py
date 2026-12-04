@@ -115,10 +115,10 @@ FFMPEG_DIFFERENCES = {
     "external-windows-wma10pro-vbr-5.1-48k-q50.wma": MATRIX_ANGLES,
 }
 
-PATTERNS = ["derived-windows-wma92-stereo-44k-128-*.asf", "external-ffmpeg-wmav*.wma", "external-windows-wma92-[cv]*.wma", "external-remux-ffmpeg-wma92-*.wma", "derived-ffmpeg-wmav2-*.asf", "sample-kit/external-wme9-*.wma"]
+PATTERNS = ["derived-windows-wma92-stereo-44k-128-*.asf", "external-ffmpeg-wmav*.wma", "external-windows-wma92-[cv]*.wma", "external-remux-ffmpeg-wma92-*.wma", "derived-ffmpeg-wmav2-*.asf", "derived-ffmpeg-wmav1-noise-probe-*.asf", "sample-kit/external-wme9-*.wma"]
 
 # The files that code noise substitution, whose output Microsoft's decoder cannot reproduce sample by sample.
-NOISE_PREFIXES = ("external-ffmpeg-wmav1-mono-22k", "external-msaudio-wma1-mono-22k", "external-msaudio-v2-wma1-mono-22k", "external-ffmpeg-wmav2-stereo-44k-32k", "derived-ffmpeg-wmav2-noise", "external-windows-wma92-cbr-stereo-22k-20-sdk", "external-windows-wma92-cbr-stereo-44k-32-sdk",
+NOISE_PREFIXES = ("external-ffmpeg-wmav1-mono-22k", "external-msaudio-wma1-mono-22k", "external-msaudio-v2-wma1-mono-22k", "external-ffmpeg-wmav2-stereo-44k-32k", "derived-ffmpeg-wmav2-noise", "derived-ffmpeg-wmav1-noise-probe", "external-windows-wma92-cbr-stereo-22k-20-sdk", "external-windows-wma92-cbr-stereo-44k-32-sdk",
                   "external-windows-wma92-cbr-stereo-44k-48-sdk", "external-remux-ffmpeg-wma92-cbr-stereo-22k-20-sdk",
                   *(f"external-wme9-wma9-{n}.wma" for n in ("cbr-5k-8k-mono", "cbr-6k-8k-mono", "cbr-8k-11k-mono", "cbr-10k-11k-mono", "cbr-10k-16k-mono", "cbr-12k-16k-mono", "cbr-16k-16k-mono",
                                                           "cbr2pass-16k-16k-mono", "cbr-12k-8k-stereo", "cbr-16k-16k-stereo", "cbr-20k-16k-stereo")))

@@ -23,6 +23,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "windows"))
 import make_wma_pro_no_length_prefix as no_prefix  # noqa: E402
 import make_wma_damaged_variants as damaged  # noqa: E402
 import make_wma_noise_fixtures as noise  # noqa: E402
+import make_wma_noise_probe_fixtures as probe  # noqa: E402
 
 OUT = pathlib.Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "asf"
 
@@ -649,6 +650,7 @@ damaged_fixture("derived-windows-wma92lossless-stereo-44k-16-frame-damaged",
                 "bytes of a media object are overwritten on purpose.")
 
 
+fixture(probe.NAME, probe.DESCRIPTION, probe.build, [], {"ffprobe": True})
 for variant, fixture_name in noise.NAMES.items():
     fixture(fixture_name, noise.DESCRIPTIONS[variant], lambda variant=variant: noise.build(variant), [], {"ffprobe": True, "wma_noise_line": 894 if variant == "flagged-band" else 829})
 
@@ -1053,6 +1055,8 @@ def main():
             source = json.loads((OUT / (variant[1][:-4] + ".provenance.json")).read_text(encoding="utf-8"))
             record = damaged.provenance(name, variant[1], variant[3], data, source)
             (OUT / f"{name}.provenance.json").write_text(json.dumps(record, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        elif name == probe.NAME:
+            derived = {"derived": {"from": probe.SOURCE, "tool": "scripts/fixtures/make_wma_noise_probe_fixtures.py", "note": "Not an encoder's output: the source file with every superframe replaced by a hand-built frame that codes no coefficient."}}
         elif name in noise.NAMES.values():
             derived = {"derived": {"from": noise.SOURCE, "tool": "scripts/fixtures/make_wma_noise_fixtures.py", "note": "Not an encoder's output: the source file with superframes 12 to 31 replaced by hand-built frames."}}
         elif name == LONG_OBJECTS:

@@ -6,8 +6,8 @@ ASF and WMA.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_asf_fixtures.py`, `make_voice_fixtures.py`, `make_external_asf_fixtures.py`, `make_external_msaudio_fixtures.py`, `import_windows_wma_fixtures.py`.
 
-- Fixtures: 226.
-- With a manifest: 226, of which without a description: 0.
+- Fixtures: 227.
+- With a manifest: 227, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`sample-kit`](sample-kit/README.md).
@@ -221,8 +221,11 @@ Back to the [index of the folders](../README.md).
   - Encoded by the Windows Media Format SDK writer (wmvcore.dll) as Windows Media Audio Voice 9, CBR, "8 kbps, 8 kHz, mono".
   - Alongside: [manifest](external-windows-wmavoice-cbr-mono-8k-8-speech.expected.json), [report](external-windows-wmavoice-cbr-mono-8k-8-speech.report.json), [decode golden](external-windows-wmavoice-cbr-mono-8k-8-speech.decode.json), [provenance](external-windows-wmavoice-cbr-mono-8k-8-speech.provenance.json).
 
-## Derived from other files (30)
+## Derived from other files (31)
 
+- [`derived-ffmpeg-wmav1-noise-probe-mono-22k.asf`](derived-ffmpeg-wmav1-noise-probe-mono-22k.asf): ASF; derived from `external-ffmpeg-wmav1-mono-22k-24k.wma` by `scripts/fixtures/make_wma_noise_probe_fixtures.py`. Not an encoder's output: the source file with every superframe replaced by a hand-built frame that codes no coefficient.
+  - The ffmpeg wmav1 file external-ffmpeg-wmav1-mono-22k-24k.wma (22.05 kHz mono, noise substitution) with every media object replaced by a frame that codes no coefficient: channel 1 coded at total gain 96, no band flagged, every exponent difference 0, so each line of each block is noise alone. Not an encoder's output.
+  - Alongside: [manifest](derived-ffmpeg-wmav1-noise-probe-mono-22k.expected.json), [report](derived-ffmpeg-wmav1-noise-probe-mono-22k.report.json), [decode golden](derived-ffmpeg-wmav1-noise-probe-mono-22k.decode.json).
 - [`derived-ffmpeg-wmav2-noise-control.asf`](derived-ffmpeg-wmav2-noise-control.asf): ASF; derived from `external-ffmpeg-wmav2-stereo-44k-32k.wma` by `scripts/fixtures/make_wma_noise_fixtures.py`. Not an encoder's output: the source file with superframes 12 to 31 replaced by hand-built frames.
   - The same file with the same frames and no band flagged: the coefficient's line is 829. Not an encoder's output.
   - Alongside: [manifest](derived-ffmpeg-wmav2-noise-control.expected.json), [report](derived-ffmpeg-wmav2-noise-control.report.json), [decode golden](derived-ffmpeg-wmav2-noise-control.decode.json).

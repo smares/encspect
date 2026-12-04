@@ -22,7 +22,10 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 ASF = ROOT / "tests" / "fixtures" / "asf"
 SOURCE = "external-ffmpeg-wmav1-mono-22k-24k.wma"
 LENGTH, RATE, SIZE = 1024, 22050, 139
-GAIN = 20
+GAIN = 95
+NAME = "derived-ffmpeg-wmav1-noise-probe-mono-22k"
+DESCRIPTION = ("The ffmpeg wmav1 file external-ffmpeg-wmav1-mono-22k-24k.wma (22.05 kHz mono, noise substitution) with every media object replaced by a frame that codes no coefficient: "
+               "channel 1 coded at total gain 96, no band flagged, every exponent difference 0, so each line of each block is noise alone. Not an encoder's output.")
 
 
 def table(name, text):
