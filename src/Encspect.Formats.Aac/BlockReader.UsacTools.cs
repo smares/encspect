@@ -845,14 +845,18 @@ internal sealed partial class BlockReader
         _usacState = preRollState;
         try
         {
-            // A unit that broke its syntax when it was read first is stored as one cut over the whole unit (below): the walk of the stored skeleton ends it the same way.
-            if (bits.IsSkeleton && bits.NextCutIs(CutKind.Payload, end - start))
+            // A unit that broke its syntax when it was read first is stored whole, behind a marker (below): its bits are read again as they stand, so its elements before the break show as they do
+            // in the first reading, and the walk never looks for the cuts of an element that was not read to its end.
+            if (bits.IsSkeleton && bits.NextCutIs(CutKind.Lpd, 0))
             {
                 bits.TakeCut();
-                throw new BlockError("aac.usac-preroll-unit-invalid", "breaks the syntax", null);
+                AacBits raw = bits.RawFrom(start, end);
+                UsacUnitBody(ref raw, nodes, start, true);
             }
-
-            UsacUnitBody(ref bits, nodes, start, true);
+            else
+            {
+                UsacUnitBody(ref bits, nodes, start, true);
+            }
         }
         catch (Exception e) when (e is BlockError or BlockOverrun)
         {
@@ -860,9 +864,9 @@ internal sealed partial class BlockReader
             _store?.Truncate(slots);
             if (!bits.IsSkeleton)
             {
-                // The cuts of its elements before the break would not match the walk of the skeleton, which stops at the break without a cut for the element it broke in.
+                // The marker: a cut of no bits and the kind of the ACELP and LPC data, which are never empty. The cuts the unit made before it broke are dropped, its bits stay in the skeleton.
                 _cuts.RemoveRange(cuts, _cuts.Count - cuts);
-                _cuts.Add(new BlockCut(CutKind.Payload, start, end - start, -1));
+                _cuts.Add(new BlockCut(CutKind.Lpd, start, 0, -1));
             }
 
             Soft("aac.usac-preroll-unit-invalid", "an audio pre-roll element whose access unit breaks the syntax", start, Math.Min(end, bits.Original), null);

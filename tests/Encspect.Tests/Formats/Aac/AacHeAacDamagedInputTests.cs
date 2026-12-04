@@ -46,7 +46,7 @@ public class AacHeAacDamagedInputTests
     }
 
     // The fuzzer's input of seed 875208047, iteration 82583: an audio pre-roll access unit breaks its syntax in its second element, after the first element's cuts were stored. The skeleton of the
-    // block stopped at that element with no cut left for it (an IndexOutOfRangeException when its children were built); the broken unit is stored as one cut, and its children build.
+    // block stopped at that element with no cut left for it (an IndexOutOfRangeException when its children were built); a unit that broke is now stored whole behind a marker, and its children build as the first reading saw them.
     [Fact]
     public void ABrokenPreRollUnitBuildsItsChildren()
     {

@@ -192,6 +192,14 @@ internal ref struct AacBits
 
     public readonly bool HasCut => _cut < _cuts.Length;
 
+    // A reader of the original bits from start to end, none of which a cut lies inside, that numbers them as the skeleton's reader does.
+    public readonly AacBits RawFrom(int start, int end)
+    {
+        var window = new AacBits(_data, start - Skipped, end - Skipped);
+        window.Skipped = Skipped;
+        return window;
+    }
+
     // Whether the next cut is of the kind and the length, without taking it.
     public readonly bool NextCutIs(CutKind kind, int length)
     {
