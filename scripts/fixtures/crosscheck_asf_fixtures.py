@@ -165,7 +165,8 @@ MICROSOFT_STANDARD_SAMPLES = {
 
 # Files whose golden report has a frame the analyzer reads as invalid ("the frame needs more bits than it has") that ffmpeg decodes, with what is known.
 ANALYZER_INVALID = {
-    "external-msaudio-wma1-stereo-44k-48": "frame 29 of a version 1 stereo file of Microsoft Audio Codec 4.00.0.3752; Microsoft's decoder has not read it yet (the Windows run is pending)",
+    "external-msaudio-wma1-stereo-44k-48": "frame 29 of a version 1 stereo file of Microsoft Audio Codec 4.00.0.3752; Microsoft's decoder object decodes it (Windows run 47242874771)",
+    "external-msaudio-v2-wma1-stereo-44k-48": "the same file in the second build's container",
 }
 
 

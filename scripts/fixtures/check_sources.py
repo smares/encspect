@@ -142,7 +142,8 @@ def sources():
     yield plugger_tool.ARCHIVE, plugger_tool.SHA256, plugger_tool.ADDRESSES
     yield hz8_mp3_tool.ARCHIVE, hz8_mp3_tool.SHA256, hz8_mp3_tool.ADDRESSES
     yield uzura_tool.ARCHIVE, uzura_tool.SHA256, uzura_tool.ADDRESSES
-    yield msaudio_tool.ARCHIVE, msaudio_tool.SHA256, msaudio_tool.ADDRESSES
+    for _version in msaudio_tool.VERSIONS.values():
+        yield _version["archive"], _version["sha256"], _version["addresses"]
     yield "wmaudioredist.exe", msaudio_tool.REDISTRIBUTABLE_SHA256, [msaudio_tool.REDISTRIBUTABLE]
     yield m3e_tool.ARCHIVE, m3e_tool.SHA256, m3e_tool.ADDRESSES
     yield fhg_acm_tool.ACMENC[0], fhg_acm_tool.ACMENC[1], [fhg_acm_tool.ACMENC[2]]
