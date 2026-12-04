@@ -430,7 +430,9 @@ jobs:
     needs: changes
     if: needs.changes.outputs.unit-tests == 'true'
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
+    # The memory shards get 85: their test steps take up to 41 minutes after up to 8 of restore and build, and a hang in a late test must trip --blame-hang-timeout (30 minutes)
+    # before the job limit, which cancels the job and so uploads nothing (8 + 41 + 30 plus the dump).
+    timeout-minutes: ${{ startsWith(matrix.shard, 'memory-') && 85 || 60 }}
     strategy:
       fail-fast: false
       matrix:

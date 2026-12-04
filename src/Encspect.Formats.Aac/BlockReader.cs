@@ -1810,11 +1810,6 @@ internal sealed partial class BlockReader
 
     private int Cut(ref AacBits bits, CutKind kind)
     {
-        if (!bits.HasCut)
-        {
-            throw new BlockError("aac.store-mismatch", "was stored inconsistently", null);
-        }
-
         (CutKind found, int length, _) = bits.TakeCut();
         return found == kind ? length : throw new BlockError("aac.store-mismatch", "was stored inconsistently", null);
     }
