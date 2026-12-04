@@ -458,9 +458,15 @@ jobs:
         # --blame names the test that was running when the test host crashed (Sequence_*.xml next to the results, kept by the artifact below):
         # without it, the crash of the corrupt-c shard (then the Monkey's Audio and WAV classes, now corrupt-b) on main (run 43227012361, attempt 1) named no test and did not recur. No dump.
         # The timing shards also print their tests' output (the ratios to the reference) on success, so that a platform's figure is in the log before it fails.
+        # The memory shards run their tests one at a time and have each stalled once until the job's time limit with nothing in the log (memory-b on Linux, memory-c on macOS Intel):
+        # a test that makes no progress for 30 minutes (their slowest, DecodingManyDtsFramesHoldsNothingPerFrame, takes about 10 on a loaded 4-core machine) stops the test host, which
+        # names that test in Sequence_*.xml and saves a mini dump, both in the folder the failed-results artifact keeps.
         run: |
           extra=()
-          case "${{ matrix.shard }}" in timing-*) extra=(--logger "console;verbosity=detailed") ;; esac
+          case "${{ matrix.shard }}" in
+            timing-*) extra=(--logger "console;verbosity=detailed") ;;
+            memory-*) extra=(--blame-hang-timeout 30m --blame-hang-dump-type mini) ;;
+          esac
           dotnet test tests/Encspect.Tests --no-build --configuration Release --blame --filter "$SHARD_FILTER" "${extra[@]}" --logger "trx;LogFileName=${{ matrix.shard }}.trx" --results-directory "${{ runner.temp }}/trx"
 
       # The measurements' kernels (the FFT's Vector128 butterflies) must give the same bits on every path, which their determinism and fixture
