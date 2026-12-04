@@ -118,7 +118,7 @@ FFMPEG_DIFFERENCES = {
 PATTERNS = ["derived-windows-wma92-stereo-44k-128-*.asf", "external-ffmpeg-wmav*.wma", "external-windows-wma92-[cv]*.wma", "external-remux-ffmpeg-wma92-*.wma", "derived-ffmpeg-wmav2-*.asf", "sample-kit/external-wme9-*.wma"]
 
 # The files that code noise substitution, whose output Microsoft's decoder cannot reproduce sample by sample.
-NOISE_PREFIXES = ("external-ffmpeg-wmav1-mono-22k", "external-ffmpeg-wmav2-stereo-44k-32k", "derived-ffmpeg-wmav2-noise", "external-windows-wma92-cbr-stereo-22k-20-sdk", "external-windows-wma92-cbr-stereo-44k-32-sdk",
+NOISE_PREFIXES = ("external-ffmpeg-wmav1-mono-22k", "external-msaudio-wma1-mono-22k", "external-msaudio-v2-wma1-mono-22k", "external-ffmpeg-wmav2-stereo-44k-32k", "derived-ffmpeg-wmav2-noise", "external-windows-wma92-cbr-stereo-22k-20-sdk", "external-windows-wma92-cbr-stereo-44k-32-sdk",
                   "external-windows-wma92-cbr-stereo-44k-48-sdk", "external-remux-ffmpeg-wma92-cbr-stereo-22k-20-sdk",
                   *(f"external-wme9-wma9-{n}.wma" for n in ("cbr-5k-8k-mono", "cbr-6k-8k-mono", "cbr-8k-11k-mono", "cbr-10k-11k-mono", "cbr-10k-16k-mono", "cbr-12k-16k-mono", "cbr-16k-16k-mono",
                                                           "cbr2pass-16k-16k-mono", "cbr-12k-8k-stereo", "cbr-16k-16k-stereo", "cbr-20k-16k-stereo")))
@@ -128,7 +128,9 @@ NOISE_PREFIXES = ("external-ffmpeg-wmav1-mono-22k", "external-ffmpeg-wmav2-stere
 LIMIT = "version 1 stereo codes fewer positions (Microsoft's coefficient limit)"
 CONVERSION = "a channel not coded when exponents are sent is converted (Microsoft's rule)"
 UNREAD = {"weird_al_yankovic_-_the_saga_begins.asf": "its audio is spread over packets, asf.audio-spread"}
+MSAUDIO_FFMPEG = "FFmpeg's decoder differs from Microsoft's on the files of Microsoft's own version 1 encoder; the analyzer equals Microsoft's"
 DIFFERENCES = {
+    **{f"external-msaudio-{v}wma1-{n}.wma": MSAUDIO_FFMPEG for v in ("", "v2-") for n in ("stereo-44k-128", "stereo-44k-48", "mono-8k-8")},
     "external-ffmpeg-wmav1-stereo-44k-128k.wma": LIMIT,
     "external-ffmpeg-wmav1-stereo-44k-48k.wma": LIMIT,
     "external-remux-ffmpeg-wma92-cbr-stereo-22k-20-sdk.wma": CONVERSION,
@@ -542,15 +544,7 @@ def check_damaged(path, args, work):
     return messages, not holds
 
 
-# Version 1 files of Microsoft's own encoder (Microsoft Audio Codec 4.00.0.3752): the analyzer and ffmpeg differ from the first frames on (RMS 8 x 10^-3 in the first frames of the 128 kbit/s file,
-# up to 4 x 10^-1 later; the 48 kbit/s file has a frame the analyzer reads as invalid and ffmpeg decodes). Which decoder is right is open until Microsoft's decoder's samples are compared
-# (the Windows run, `--microsoft`), so the figures are printed and no bound applies. The 8 kHz mono file (8 kbit/s, RMS 3.7 x 10^-2) differs the same way; the 22.05 kHz mono file agrees with ffmpeg to 10^-7 and is checked as the others.
-MICROSOFT_ENCODER_PENDING = {f"external-msaudio-{v}wma1-{n}.wma" for v in ("", "v2-") for n in ("stereo-44k-128", "stereo-44k-48", "mono-8k-8")}
-
-
 def check(path, args, work):
-    if path.name in MICROSOFT_ENCODER_PENDING:
-        return external(path, args, work)
     if VOICE_DAMAGED.match(path.name):
         return check_voice_damaged(path, args, work)
     if DAMAGED.match(path.name):
@@ -631,7 +625,12 @@ def external(path, args, work):
 
 
 def microsoft(path, mine, channels, args, frame):
-    pcm = pathlib.Path(args.microsoft) / (path.name + ".f32")
+    # The Source Reader refuses the first build's container (no Header Extension Object); its audio packets are the second build's, whose file it reads.
+    # The 48 kbit/s stereo file is left out: the codec wrote another first packet in the two builds' files (docs/formats/asf-wma.md), so the second build's samples are not this file's.
+    if path.name == "external-msaudio-wma1-stereo-44k-48.wma":
+        return ["not compared with Microsoft's samples (the Source Reader refuses it; see the comment above)"]
+    twin = path.name.replace("external-msaudio-wma1-", "external-msaudio-v2-wma1-")
+    pcm = pathlib.Path(args.microsoft) / (twin + ".f32")
     if not pcm.exists():
         return [f"has no record of Microsoft's decoder in {args.microsoft}"]
     theirs = read_floats(pcm)

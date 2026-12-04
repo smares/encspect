@@ -74,19 +74,8 @@ public class WmaFixtureTests
             Assert.Equal((long)Math.Round(stream.Duration * stream.SampleRate), stream.Samples);
         }
 
-        // MSAudio3752.exe (version 1) writes a container without a Header Extension Object, so its files carry that warning; version 2 writes it. The 48 kbit/s stereo files have a frame the analyzer
-        // reads as invalid that ffmpeg decodes (crosscheck_asf_fixtures.py, ANALYZER_INVALID), which Microsoft's decoder has not confirmed yet.
-        List<string> allowed = [];
-        if (name.StartsWith("asf/external-msaudio-wma1-", StringComparison.Ordinal))
-        {
-            allowed.Add("asf.missing-header-extension");
-        }
-
-        if (name.StartsWith("asf/external-msaudio-", StringComparison.Ordinal) && name.EndsWith("stereo-44k-48.wma", StringComparison.Ordinal))
-        {
-            allowed.Add("wma.frame-invalid");
-        }
-
+        // MSAudio3752.exe (version 1) writes a container without a Header Extension Object, so its files carry that warning; version 2 writes it.
+        string[] allowed = name.StartsWith("asf/external-msaudio-wma1-", StringComparison.Ordinal) ? ["asf.missing-header-extension"] : [];
         Assert.DoesNotContain(report.Findings, f => f.Severity != Severity.Info && !allowed.Contains(f.Code));
         Assert.DoesNotContain(report.Findings, f => f.Code.StartsWith("parse.", StringComparison.Ordinal));
     }
