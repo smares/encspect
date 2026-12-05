@@ -136,10 +136,14 @@ Each line of a coded channel takes the next noise value r, in line order from li
 
 ### The noise generator
 
-- A table of 8,192 values: a 32-bit state starts at 1, and for each entry becomes state × 314,159 + 1 modulo 2^32; the entry is the state read as a signed 32-bit integer times √3 × a / 2^31. The values are uniform on (−√3 a, √3 a), with a root mean square of a.
-- a = 0.02 for streams with scale factor codes and 0.04 for streams with line spectral pairs.
-- The noise position starts at 0 with the stream, advances by one per value taken, wraps from 8,191 to 0, and is never reset; blocks and channels without coded lines take none.
-- Microsoft's generator is not known; a decoder that follows this one cannot match Microsoft's output in noise-substituted lines, only their level.
+Microsoft's generator, found from its output (run 47448077179: `derived-ffmpeg-wmav1-noise-probe-mono-22k`, a file whose frames code no coefficient, so that every line of every block is noise alone, and the files of the fixtures that code noise; 40,960 values compared, 5 x 10^-8 largest difference):
+
+- A 32-bit state starts at 0x80000000 and, for each noise value, becomes state × 1,664,525 + 1,013,904,223 modulo 2^32.
+- The value is the step between the new state and the one before it, over 2^32 and scaled: r = 2.5 × a × (state_n − state_(n−1)) / 2^32, with the signed difference of the two unsigned states taken as it is (no wrap). The first value takes the seed as its predecessor.
+- a = 0.02 for streams with scale factor codes and 0.04 for streams with line spectral pairs. So a value is the difference of two uniform numbers, triangular on (−2.5 a, 2.5 a), with a root mean square of a × 2.5 / √6 = 1.02 a; consecutive values share a state and correlate at −0.5.
+- The value counter starts at the start of the stream, advances by one per value taken (L values per coded channel and block, channel 1 before channel 2, in the line order of the table above), does not wrap and is never reset; blocks and channels without coded lines take none. The flagged high bands divide by a (the nominal amplitude above), not by the root mean square.
+- This replaces FFmpeg's generator (a table of 8,192 values, a state starting at 1 and becoming state × 314,159 + 1, each entry the state read as signed times √3 × a / 2^31, uniform with a root mean square of a, wrapping), which this text described until 2026-12-05. With Microsoft's generator the noise files equal Microsoft's output (item 9 of [What Microsoft's output showed](#what-microsofts-output-showed)).
+- What was ruled out on the way: FFmpeg's table at any offset, step and direction (correlation at the level of chance); a short period (no repeat in 40,960 values); a quantum of the values (none from 10^-7 to 10^-4); common multipliers other than 1,664,525 as a relation between consecutive differences. The multiplier, the increment and the seed were found by solving for a state from the measured value and testing the next six.
 
 ## Mid/side stereo
 
@@ -238,25 +242,25 @@ Run 45947146147 of `windows-wma-decode.yml` (Windows Server 2025, the Source Rea
 3. **The exponent index where e > k** (item 3 of [Points to settle](#points-to-settle-against-microsofts-decoder)): not settled. The two rules differ only with noise substitution, where Microsoft's noise differs too, and its lines differ from both rules by more than the rules differ from each other.
 4. **Version 1's exponent of line x − 3** (item 2 there): settled by Microsoft's own version 1 encoder file: Microsoft uses line x. The file has one exponent per band varying from block to block, which ffmpeg's encoder files lack.
 5. **The start of a stream without the bit reservoir:** Microsoft drops F, not 2F ([The output of a stream](#the-output-of-a-stream)); with that, every frame of the 5 ffmpeg-encoded version 2 fixtures without noise substitution and of `derived-ffmpeg-wmav2-tool-name-lavc.asf` equals Microsoft's, and the files with noise substitution match best at the same delay.
-6. **Noise substitution:** the fixtures with flagged bands or noise-filled lines differ from Microsoft's in those lines, as [The noise generator](#the-noise-generator) expects.
+6. **Noise substitution:** before 2026-12-05 the fixtures with flagged bands or noise-filled lines differed from Microsoft's in those lines (this text then used FFmpeg's generator). With [The noise generator](#the-noise-generator) found, they equal Microsoft's: 8 x 10^-8 to 1.7 x 10^-7 RMS for the ffmpeg-encoded and the two Windows files that do not reuse a shorter block's exponents, 0.8 to 1.5 x 10^-6 for the 11 files of the kit; the three Windows files that reuse them (item 3 of [Points to settle](#points-to-settle-against-microsofts-decoder)) differ by 6 x 10^-4 to 1.5 x 10^-3.
 7. **Line spectral pairs:** no committed fixture has them, so items 1, 4 and 5 of [Points to settle](#points-to-settle-against-microsofts-decoder) are still open; the kit's 14 files would settle them.
 
 8. **Version 1 files of Microsoft's own encoder** (run 46099254803 of `windows-wma-decode.yml`, the three files of `tests/conformance/wma1-microsoft-samples.json`, downloaded, never committed; Microsoft's samples equal the analyzer's counts):
    - `wandue_project_-_king_of_my_castle.asf` (44.1 kHz stereo, scale factor exponents, no noise substitution, cut short): Microsoft's output equals the analyzer's to 3.5 x 10^-8 RMS (largest 6.9 x 10^-7) once the exponent of line x is used (item 4 of this list); with FFmpeg's line x - 3 it is 1.4 x 10^-2. So the exponent offset is settled. The file's walk includes the coefficient limit of version 1 stereo and equals Microsoft's over every frame; whether any frame of it codes past the limit was not measured, so it neither confirms nor refutes the limit's size, which stays as the two ffmpeg-encoded files found it. FFmpeg's output differs from Microsoft's there by 1.4 x 10^-2 RMS.
-   - `chrisrock-nosex.asf` (16 kHz mono, line spectral pairs, noise substitution in 99.5 % of its blocks): 1.9 x 10^-2 RMS from Microsoft's, which is the noise (Microsoft's generator is not known); no figure here settles anything.
+   - `chrisrock-nosex.asf` (16 kHz mono, line spectral pairs, noise substitution in 99.5 % of its blocks): 1.9 x 10^-2 RMS from Microsoft's with FFmpeg's generator, before [The noise generator](#the-noise-generator) was found; the file was not decoded again after it.
    - `weird_al_yankovic_-_the_saga_begins.asf` (22 kHz stereo, audio spread over packets): Microsoft's decoder reads it (7,402,496 samples per channel), the analyzer does not (`asf.audio-spread`).
    - All three have the bit reservoir off and no variable block lengths, so they say nothing about version 1 with variable block lengths, which stays not determined.
 
 9. **Version 1 files of Microsoft's 1999 encoder, Microsoft Audio Codec 4.00.0.3752** (run 47414442011 of `windows-wma-decode.yml`: the decoder object's samples of the version 1 files and the Source Reader's of the version 2 files, `external-msaudio-*`; the audio packets of the two builds are the same):
    - `stereo-44k-128` (options 1, scale factor codes) and `mono-8k-8` (options 0, line spectral pairs, 512-sample frames, no noise substitution) equal Microsoft's output to 6.9 x 10^-8 and 3.1 x 10^-6 RMS; FFmpeg's decoder differs from it by 4.3 x 10^-2 and 3.7 x 10^-2 RMS (the cause is not examined here: this text is not to be read against FFmpeg's source).
    - `stereo-44k-48` (options 0, line spectral pairs): the limit of [Coefficient values](#coefficient-values) does not apply. Microsoft has coefficients at lines 1,861 to 1,863 in both channels. Without the limit the file equals Microsoft's to 1.3 x 10^-6 RMS, all 46 frames read, 92,160 samples (as Microsoft). The rule was found by comparing the lines of Microsoft's output (a forward transform of its samples per block) with the analyzer's: the mid channel equal everywhere but at lines 1,861 and up, and the side channel, read from the byte after the mid channel's end, wrong from the first loud frame on.
-   - `mono-22k-12` (options 0, noise substitution in 43 of 46 blocks): the coded lines equal Microsoft's, and the noise differs (RMS 2.45 x 10^-2 against 0.2 of signal, from the loud blocks only; the quiet blocks differ by 10^-4): Microsoft's noise generator is not known (below).
+   - `mono-22k-12` (options 0, noise substitution in 43 of 46 blocks): with FFmpeg's generator the coded lines equalled Microsoft's and the noise differed (RMS 2.45 x 10^-2); with Microsoft's generator the file equals Microsoft's to 1.7 x 10^-6 RMS (largest 8.5 x 10^-6).
 
 ## Not determined
 
 - **Version 1 with variable block lengths:** besides the band lists of [wma-standard-format.md](wma-standard-format.md#not-determined), sizes other than 0 have no high bands, so with noise substitution FFmpeg writes the lines from s to S_k and then the noise of the lines from E_k on directly after them, and the lines between are left from an earlier block. No file of this kind is at hand.
 - **Version 2 at 49,048 Hz and above:** where a size's band list stops short of E_k, its high bands do too, and the same shift occurs. No file is at hand.
-- **Microsoft's noise generator and its noise amplitude a.** Only the level of noise-substituted lines can be compared.
+- **Microsoft's noise level of the flagged bands against a:** the flagged bands divide by the nominal a (0.02 or 0.04), which the files that flag bands (`mono-22k-12`, the kit) confirm to 10^-6; whether the constant is 2.5 × a or comes from elsewhere is not known.
 - Whether the previous size read after a reset can differ from the block before in a real file, and what Microsoft does then.
 
 ## Implementer's sources
