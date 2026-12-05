@@ -23,7 +23,7 @@ internal static partial class Sbr
     // read, or null. With a record, the values are stored in it as SbrRecord lays them out (the header's fields are the caller's).
     // Plain is whether the data uses none of the optional coding tools an encoder may choose: no extra data bits, no channel coupling, only FIXFIX and VARFIX frame classes, no
     // envelope or noise floor coded across time, no sinusoids and no extended data (see FaacSbr).
-    public static (int PsAt, string? Error, bool Plain) ReadData(ref AacBits bits, SbrHeader header, bool pair, Span<int> output = default, Span<int> psState = default, scoped Span<int> figures = default)
+    public static (int PsAt, string? Error, bool Plain) ReadData(ref AacBits bits, SbrHeader header, bool pair, Span<int> output = default, Span<int> psState = default, scoped Span<int> figures = default, PsPhaseIndices? phases = null)
     {
         bool plain = true;
         SbrBands bands = header.Bands!.Value;
@@ -175,6 +175,10 @@ internal static partial class Sbr
             figures[FigurePsMixing] = hasPs ? record[SbrRecord.Ps + SbrRecord.PsMixingB] : -1;
             figures[FigurePsPhase] = hasPs ? record[SbrRecord.Ps + SbrRecord.PsEnableIpdopd] : -1;
             figures[FigurePsIssues] = hasPs ? record[SbrRecord.Ps + SbrRecord.PsIssues] : -1;
+            if (hasPs)
+            {
+                phases?.Add(record.Slice(SbrRecord.Ps));
+            }
         }
 
         return (ps, null, plain);

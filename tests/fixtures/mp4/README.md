@@ -6,8 +6,8 @@ MP4 and AAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`, `aac_block_fixtures.py`, `make_protection_fixtures.py`, `make_external_aac_fixtures.py`, `make_external_protection_fixtures.py`, `make_external_mp4_fixtures.py`, `make_external_mpeg_in_mp4_fixtures.py`, `import_macos_aac_fixtures.py`.
 
-- Fixtures: 321.
-- With a manifest: 321, of which without a description: 0.
+- Fixtures: 322.
+- With a manifest: 322, of which without a description: 0.
 - Without a manifest: 0.
 
 Back to the [index of the folders](../README.md).
@@ -117,7 +117,7 @@ Back to the [index of the folders](../README.md).
   - MP4Box -quiet -crypt {crypt} {clear} -out {out} on 1.5 s of a 440/660 Hz tone, with the test key and key ID of this script.
   - Alongside: [manifest](mp4box-cens-aac.expected.json), [report](mp4box-cens-aac.report.json), [decode golden](mp4box-cens-aac.decode.json).
 
-## Origin not recorded (287)
+## Origin not recorded (288)
 
 - [`aac-too-lavc.m4a`](aac-too-lavc.m4a): MP4; origin not recorded.
   - AAC LC with ffmpeg's signature in a fill element of its first access unit, laid out as the first access unit of tests/fixtures/aac/ffmpeg-adts.aac shows it, and a tool atom set to a libavcodec encoder ID: the atom adds to the encoder's evidence and names no writer.
@@ -737,6 +737,9 @@ Back to the [index of the folders](../README.md).
 - [`ps-phase-overrun.m4a`](ps-phase-overrun.m4a): MP4; origin not recorded.
   - Mono AAC LC at 22050 Hz in its configuration, whose access units carry SBR data with a parametric stereo extension in 20 bands and 2 envelopes whose extension states two bytes less than its phase data takes, so that the data runs past it: HE-AAC v2, signaled only implicitly.
   - Alongside: [manifest](ps-phase-overrun.expected.json), [report](ps-phase-overrun.report.json), [decode golden](ps-phase-overrun.decode.json).
+- [`ps-phase-tones.m4a`](ps-phase-tones.m4a): MP4; origin not recorded.
+  - Mono AAC LC at 22050 Hz in its configuration whose blocks code one MDCT line each (the lines 1, 3, 5, 7, 12 and 30, 16 blocks each: tones of 16, 38, 59, 81, 135 and 328 Hz), with the parametric stereo extension of 20 bands, 2 envelopes, intensity differences and coherences of index 0 and the inter-channel and overall phase differences 2 and 1 in every band: HE-AAC v2, signaled only implicitly.
+  - Alongside: [manifest](ps-phase-tones.expected.json), [report](ps-phase-tones.report.json), [decode golden](ps-phase-tones.decode.json).
 - [`ps-phase-without-intensity.m4a`](ps-phase-without-intensity.m4a): MP4; origin not recorded.
   - Mono AAC LC at 22050 Hz in its configuration, whose access units carry SBR data with a parametric stereo extension in 20 bands and 2 envelopes with phase differences but no intensity differences (enable_iid 0), which 8.4.2 does not allow: HE-AAC v2, signaled only implicitly.
   - Alongside: [manifest](ps-phase-without-intensity.expected.json), [report](ps-phase-without-intensity.report.json), [decode golden](ps-phase-without-intensity.decode.json).

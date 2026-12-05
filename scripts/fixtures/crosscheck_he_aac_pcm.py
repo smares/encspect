@@ -17,6 +17,7 @@ error. Needs numpy.
 
 import argparse
 import json
+import os
 import pathlib
 import shlex
 import subprocess
@@ -194,14 +195,125 @@ def ratios(a, b, shift, skip=0):
     return out
 
 
+# Fraunhofer's FDK AAC 2.0.2 (commit 801f67f, built by hand: the cross-check's third opinion on the hand-built parametric stereo files, never part of a CI gate, since its build is not in the job): fdk_pcm.c
+# feeds the access units of unit_list.py to its decoder and writes the 16-bit PCM it returns. FDK is a black box here (its headers and its output only). It is compared where --fdk-pcm is given, for the files of
+# FDK_FILES (MP4 only), and its figures are printed beside the other two, never counted as failures.
+FDK_FILES = ["ps-phase-10-bands.m4a", "ps-phase-20-bands.m4a", "ps-phase-34-bands.m4a", "ps-phase-high-core.m4a", "ps-phase-tones.m4a", "ps-34-bands.m4a", "ps-mixed-bands.m4a"]
+
+# The tones of ps-phase-tones.m4a: the MDCT line of each segment of 16 blocks (aac_block_fixtures.py), the core rate 22,050 Hz and 2,048 output samples to a block. The phases of its extension are 2 (inter-channel) and 1
+# (overall) in every band: 8.6.4.6.3.2 puts the left channel at +45 degrees and the right at -45 degrees, so the right channel's phase against the left is -90 degrees for a tone in a sub subband that is not conjugated.
+TONE_LINES = [1, 3, 5, 7, 12, 30]
+TONE_BLOCKS = 16
+TONE_BLOCK_SAMPLES = 2048
+TONE_WINDOW = (10, 14)
+
+
+def explicit_config(hex_config):
+    """The AudioSpecificConfig of a mono AAC LC stream at 22,050 Hz with the backward compatible explicit signaling of SBR (44,100 Hz) and parametric stereo appended (ISO/IEC 14496-3 1.6.6: sync extension 0x2B7,
+    extension object type 5, sbrPresentFlag, extensionSamplingFrequencyIndex, sync extension 0x548, psPresentFlag): so that FDK AAC is also run with parametric stereo signaled."""
+    bits = format(int(hex_config, 16), f"0{len(hex_config) * 4}b")
+    bits += format(0x2B7, "011b") + format(5, "05b") + "1" + format(4, "04b") + format(0x548, "011b") + "1"
+    bits += "0" * (-len(bits) % 8)
+    return f"{int(bits, 2):0{len(bits) // 4}x}"
+
+
+def decode_fdk(fdk_pcm, fdk_lib, path, explicit=False):
+    """FDK AAC's PCM as floats, shape (samples, channels), or None; explicit replaces the configuration by explicit_config's."""
+    listing = subprocess.run([sys.executable, str(HERE / "unit_list.py"), "--tsv", str(path)], capture_output=True, text=True)
+    if explicit:
+        listing.stdout = "".join(f"C {explicit_config(line[2:].strip())}\n" if line.startswith("C ") else line for line in listing.stdout.splitlines(True))
+    with tempfile.TemporaryDirectory() as folder:
+        tsv = pathlib.Path(folder) / "units.tsv"
+        out = pathlib.Path(folder) / "out.pcm"
+        tsv.write_text(listing.stdout)
+        env = dict(os.environ, LD_LIBRARY_PATH=fdk_lib)
+        result = subprocess.run([fdk_pcm, str(path), str(tsv), str(out)], capture_output=True, text=True, env=env)
+        if result.returncode != 0 or not out.exists():
+            return None
+        info = json.loads(result.stdout.strip().splitlines()[-1])
+        if info["failedUnits"]:
+            print(f"{path.name}: FDK AAC refused or concealed {info['failedUnits']} of {info['units']} units, so its PCM is shorter or shifted")
+        return np.fromfile(out, dtype="<i2").astype(np.float32).reshape(-1, info["channels"]) / 32768.0
+
+
+def tone_phases(samples, rate=44100):
+    """For each tone of ps-phase-tones.m4a: the right channel's phase against the left in degrees and its level against the left in dB, over blocks TONE_WINDOW of its segment (a Hann window, the correlation at the tone's frequency)."""
+    out = []
+    for index, line in enumerate(TONE_LINES):
+        start = (index * TONE_BLOCKS + TONE_WINDOW[0]) * TONE_BLOCK_SAMPLES
+        stop = (index * TONE_BLOCKS + TONE_WINDOW[1]) * TONE_BLOCK_SAMPLES
+        if stop > len(samples) or samples.shape[1] < 2:
+            out.append(None)
+            continue
+        n = np.arange(stop - start)
+        window = np.hanning(len(n))
+        phasor = np.exp(-2j * np.pi * (line + 0.5) * 22050 / 2048 / rate * n)
+        left = np.sum(samples[start:stop, 0] * window * phasor)
+        right = np.sum(samples[start:stop, 1] * window * phasor)
+        out.append((float(np.degrees(np.angle(right * np.conj(left)))), float(20 * np.log10(abs(right) / max(abs(left), 1e-30)))))
+    return out
+
+
+# The tones of ps-phase-tones.m4a above this line (135 and 328 Hz) are rotated alike by the analyzer and FFmpeg (to 1 degree) and by the inter-channel phase the standard gives (-90 degrees, to 1.5); the four below it
+# (16 to 81 Hz, the sub subbands of the lowest QMF channel) differ between the two by 4.5 to 14 degrees (FFmpeg 6.1.1 and 8.0.1 give the same figures), and a file that no longer differs by at least 3 degrees fails (the stale-entry rule).
+TONE_AGREE = 3
+TONE_AGREE_DEGREES = 1.0
+TONE_STANDARD_DEGREES = 1.5
+TONE_DIFFER_DEGREES = 3.0
+
+
+def check_tones(samples, reference):
+    """The failures of the tone check on ps-phase-tones.m4a: the high tones agree and follow the standard, the low ones differ."""
+    failures = 0
+    for line, ours, theirs in zip(TONE_LINES, tone_phases(samples), tone_phases(reference)):
+        if ours is None or theirs is None:
+            print(f"ps-phase-tones.m4a: line {line} not measured  FAILS")
+            failures += 1
+            continue
+        difference = abs((ours[0] - theirs[0] + 180) % 360 - 180)
+        if line > TONE_LINES[TONE_AGREE]:
+            passes = difference <= TONE_AGREE_DEGREES and abs(ours[0] + 90) <= TONE_STANDARD_DEGREES
+            print(f"ps-phase-tones.m4a: line {line}: analyzer {ours[0]:.1f}, FFmpeg {theirs[0]:.1f} degrees{'' if passes else '  FAILS'}")
+        else:
+            passes = difference >= TONE_DIFFER_DEGREES
+            print(f"ps-phase-tones.m4a: line {line}: analyzer {ours[0]:.1f}, FFmpeg {theirs[0]:.1f} degrees, differ as listed{'' if passes else ', but they no longer differ  FAILS'}")
+        failures += 0 if passes else 1
+    return failures
+
+
+def report_third_opinion(args, path, samples, reference):
+    """The decoders' figures on one hand-built file, printed: the RMS of the differences between the three PCMs and, for the tones, the phases of each."""
+    fdk = decode_fdk(args.fdk_pcm, args.fdk_lib, path, explicit=True)
+    plain = decode_fdk(args.fdk_pcm, args.fdk_lib, path)
+    if fdk is None or plain is None:
+        print(f"{path.name}: FDK AAC gave no output")
+        return
+    print(f"{path.name}: FDK AAC {args.fdk_version} with the configuration as the file has it (no signaling of parametric stereo): "
+          f"{'both channels equal' if np.array_equal(plain[:, 0], plain[:, 1]) else 'two different channels'}")
+    skip = START_UP_SAMPLES if path.name in START_UP else 0
+    parts = []
+    for label, a, b in () if path.name == "ps-phase-tones.m4a" else (("analyzer to FDK", samples, fdk), ("FFmpeg to FDK", reference, fdk), ("analyzer to FFmpeg", samples, reference)):
+        found = best_shift(a, b, skip) if a.shape[1] == b.shape[1] else None
+        parts.append(f"{label} {[round(r, 4) for r in found[1]]} at shift {found[0]}" if found else f"{label} not compared")
+    if parts:
+        print(f"{path.name}: FDK AAC {args.fdk_version}, parametric stereo signaled explicitly: " + "; ".join(parts))
+    if path.name == "ps-phase-tones.m4a":
+        for name, pcm in (("analyzer", samples), ("FFmpeg", reference), ("FDK AAC", fdk), ("FDK AAC, no signaling", plain)):
+            figures = tone_phases(pcm)
+            print(f"  {name}: " + ", ".join(f"line {line} ({(line + 0.5) * 22050 / 2048:.0f} Hz) {f[0]:.1f} deg {f[1]:+.2f} dB" if f else f"line {line} none" for line, f in zip(TONE_LINES, figures)))
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--pcmdump", default=DEFAULT_PCMDUMP)
     parser.add_argument("--ffmpeg", default="ffmpeg")
     parser.add_argument("--max-ratio", type=float, default=MAX_RATIO)
+    parser.add_argument("--fdk-pcm", help="fdk_pcm built against FDK AAC (fdk_pcm.c): prints its figures for the hand-built parametric stereo files and their tones, as a third opinion that gates nothing")
+    parser.add_argument("--fdk-lib", default="", help="the directory of libfdk-aac.so")
+    parser.add_argument("--fdk-version", default="2.0.2 (801f67f)")
     parser.add_argument("files", nargs="*")
     args = parser.parse_args()
-    files = [pathlib.Path(f) for f in args.files] or sorted(p for p in (FIXTURES / "aac").rglob("*") if p.suffix in EXTENSIONS) + [FIXTURES / "mp4" / "ps-34-bands.m4a", FIXTURES / "mp4" / "ps-mixed-bands.m4a"] + [FIXTURES / "mp4" / f"ps-phase-{n}-bands.m4a" for n in (10, 20, 34)] + [FIXTURES / "mp4" / "ps-phase-high-core.m4a", FIXTURES / "mp4" / "sbr-crossover-rises.m4a"] + conformance_files()
+    files = [pathlib.Path(f) for f in args.files] or sorted(p for p in (FIXTURES / "aac").rglob("*") if p.suffix in EXTENSIONS) + [FIXTURES / "mp4" / "ps-34-bands.m4a", FIXTURES / "mp4" / "ps-mixed-bands.m4a"] + [FIXTURES / "mp4" / f"ps-phase-{n}-bands.m4a" for n in (10, 20, 34)] + [FIXTURES / "mp4" / "ps-phase-high-core.m4a", FIXTURES / "mp4" / "ps-phase-tones.m4a", FIXTURES / "mp4" / "sbr-crossover-rises.m4a"] + conformance_files()
     failures = 0
     compared = 0
     listed = set()
@@ -228,6 +340,10 @@ def main():
             print(f"{path.name}: noise substitution, band energies differ by at most {difference:.2f} dB{'' if passes else '  FAILS'}")
             failures += 0 if passes else 1
             continue
+        if path.name == "ps-phase-tones.m4a":
+            failures += check_tones(samples, reference)
+        if args.fdk_pcm and path.name in FDK_FILES:
+            report_third_opinion(args, path, samples, reference)
         skip = START_UP_SAMPLES if path.name in START_UP else 0
         found = best_shift(samples, reference, skip) if path.name not in FIXED_SHIFT else (FIXED_SHIFT[path.name], ratios(samples, reference, FIXED_SHIFT[path.name]))
         if found is None and path.name in DIFFERENCES:

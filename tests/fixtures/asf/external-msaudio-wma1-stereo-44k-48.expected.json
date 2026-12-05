@@ -1,0 +1,36 @@
+{
+ "description": "Microsoft Audio Codec 4.00.0.3752 (April 1999), WMA version 1 through MSAudio3752.exe under Wine: two seconds of the music signal, 2 channels, 44100 Hz, the 48 kbit/s profile; the program writes its own container (two header objects, no Header Extension Object, one block in each packet).",
+ "format": "ASF",
+ "encoder": "Microsoft Audio Codec 4.00.0.3752 (MSAUD32.ACM, SHA-256 9a90e2337c50e8a00c22f903b0a0e049bfa9f7facc8144238795ad02adc403bb) through MSAudio3752.exe under Wine (SHA-256 92f2d514fa82c2d05b844a507fafb5f597ff36a4e3c744d783201fb90c9dd8d7) from MSAudio3752-Win11-x64.zip (SHA-256 6f2a462d4354988c74a28c6a17d2aa61c606c8f1cec127ee28de77677a7f5861)",
+ "command": [
+  "MSAudio3752.exe",
+  "in.wav",
+  "external-msaudio-wma1-stereo-44k-48.wma",
+  "--bitrate",
+  "48"
+ ],
+ "input": {
+  "channels": 2,
+  "rate": 44100,
+  "bits": 16,
+  "seconds": 2,
+  "kind": "music",
+  "generator": "scripts/fixtures/make_external_mpeg_fixtures.py"
+ },
+ "sha256": "ec03b832b3d25186151ab5b7a1f8a7e7d8e35c32b06b0054cd2ba48f42b21d20",
+ "reproducible": false,
+ "ffprobe": {
+  "codec": "wmav1",
+  "channels": 2,
+  "rate": 44100,
+  "block_align": null,
+  "bit_rate": 48064,
+  "extradata_size": 4,
+  "packets": 46,
+  "packet_sizes": [
+   279
+  ],
+  "decoded_samples": 92160,
+  "file_bytes": 14322
+ }
+}

@@ -742,7 +742,7 @@ def main():
         path = next(DIRECTORY.glob(name + ".[aw][sm][fa]"), None)
         print(name)
         problems = []
-        if name.startswith(("external-ffmpeg-", "external-remux-ffmpeg-")):
+        if name.startswith(("external-ffmpeg-", "external-remux-ffmpeg-", "external-msaudio-")):
             check_external_ffmpeg(name, manifest, path, problems)
         else:
             check_hand_built(name, manifest, path, problems)

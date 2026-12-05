@@ -226,7 +226,7 @@ public class WmaStandardStateTests
         int[] held = [.. Enumerable.Range(0, frame / 4).Select(i => ((i * 7) % 23) - 10)];
         rig.Decode(0, Record(Block(2, BothSent, perLine: held, hasMasks: true, frame: frame), Block(2, BothSent, perLine: held, hasMasks: true, frame: frame),
             Block(2, BothSent, perLine: held, hasMasks: true, frame: frame), Block(2, BothSent, perLine: held, hasMasks: true, frame: frame)));
-        int noiseAt = Field<int>(rig.Decoder, "_noiseAt");
+        int noiseAt = NoisesTaken(Field<uint>(rig.Decoder, "_noiseState"));
         rig.Decode(1, Record(Block(1, BothReused, hasMasks: true, frame: frame), Block(1, BothReused, hasMasks: true, frame: frame)));
 
         int length = frame / 2;
@@ -235,10 +235,36 @@ public class WmaStandardStateTests
         int finalBase = (highStart >> 1) + high.Sum(w => w >> 1);
         float edge = Power(held[finalBase - 1]);
         float[] spectrum = Field<float[][]>(rig.Decoder, "_spectrum")[0];
-        float[] noise = Field<float[]>(rig.Decoder, "_noise");
         double largest = Field<double[]>(rig.Decoder, "_largest")[0];
         double m = Math.Pow(10, 100 / 20.0) / largest * (2.0 / length);
-        double expected = noise[(noiseAt + (2 * length) + end) & 8191] * edge * m;
+        double expected = NoiseValue(noiseAt + (2 * length) + end, p.UsesScaleFactorExponents ? 0.02 : 0.04) * edge * m;
         Assert.Equal(expected, spectrum[end], Math.Abs(expected) * 1e-3);
+    }
+
+    // Microsoft's noise generator (wma-standard-decoding.md, "The noise generator"), written out again: the number of values taken to reach a state, and the value at a number.
+    private static int NoisesTaken(uint state)
+    {
+        uint s = 0x80000000u;
+        int n = 0;
+        while (s != state)
+        {
+            s = unchecked((s * 1664525u) + 1013904223u);
+            n++;
+        }
+
+        return n;
+    }
+
+    private static float NoiseValue(int number, double amplitude)
+    {
+        uint previous = 0x80000000u;
+        uint s = previous;
+        for (int i = 0; i <= number; i++)
+        {
+            previous = s;
+            s = unchecked((s * 1664525u) + 1013904223u);
+        }
+
+        return (float)(((double)s - previous) * (2.5 * amplitude / 4294967296.0));
     }
 }

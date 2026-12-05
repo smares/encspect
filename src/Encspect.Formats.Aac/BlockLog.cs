@@ -121,7 +121,11 @@ internal sealed class BlockLog
     public CodingRecorder Recorder { get; }
 
     // Ends the unit (access unit, ADTS frame or ADIF block) whose blocks were read since the last one.
-    public void EndUnit() => Recorder.EndUnit();
+    public void EndUnit()
+    {
+        Tally.EndUnit();
+        Recorder.EndUnit();
+    }
 
     // The blocks read next follow bytes that were not read, so no window sequence follows one before.
     public void Gap() => _reader.ForgetWindows();
