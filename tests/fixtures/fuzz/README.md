@@ -4,19 +4,20 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. A new fix
 
 Inputs the fuzzer (`tests/Encspect.Fuzz`) once failed on, kept as regression inputs of `FuzzRegressionTests`; the name starts with the format. Covers several formats and has no manifests.
 
-- Fixtures: 93.
+- Fixtures: 94.
 - With a manifest: 0, of which without a description: 0.
-- Without a manifest: 93.
+- Without a manifest: 94.
 
 Back to the [index of the folders](../README.md).
 
-## Files without a manifest (93)
+## Files without a manifest (94)
 
 - [`aac-eld-sbr-border-beyond-slots.bin`](aac-eld-sbr-border-beyond-slots.bin): Raw bytes; no manifest.
 - [`aac-ps-border-past-the-last-slot.bin`](aac-ps-border-past-the-last-slot.bin): Raw bytes; no manifest.
 - [`aac-ps-fine-to-coarse-iid-without-envelopes.bin`](aac-ps-fine-to-coarse-iid-without-envelopes.bin): Raw bytes; no manifest.
 - [`aac-sbr-element-width-changes.bin`](aac-sbr-element-width-changes.bin): Raw bytes; no manifest.
 - [`aac-sbr-varvar-borders-outside-the-frame.bin`](aac-sbr-varvar-borders-outside-the-frame.bin): Raw bytes; no manifest.
+- [`aac-usac-preroll-unit-breaks-after-an-element.bin`](aac-usac-preroll-unit-breaks-after-an-element.bin): Raw bytes; no manifest.
 - [`ac3-blocks-past-frame-end.bin`](ac3-blocks-past-frame-end.bin): Raw bytes; no manifest.
 - [`ac3-crc1-in-a-frame-in-pieces.bin`](ac3-crc1-in-a-frame-in-pieces.bin): Raw bytes; no manifest.
 - [`ac3-mantissa-finding-extent-2.bin`](ac3-mantissa-finding-extent-2.bin): Raw bytes; no manifest.

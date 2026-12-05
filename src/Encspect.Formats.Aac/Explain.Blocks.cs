@@ -139,6 +139,8 @@ internal static partial class Explain
     public const string StatPsEnvelopes = "The number of envelopes in the parametric stereo data of each raw data block that has some.";
     public const string StatPsBands = "The number of parameter bands of the parametric stereo data of each raw data block that has some.";
     public const string StatPsMixing = "The mixing procedure, Ra or Rb, of the parametric stereo data of each raw data block that has some.";
+    public const string StatPsIpd = "How often each index of the inter-channel phase difference (IPD) occurs, over the parameter bands of the last envelope of the last raw data block of each unit (access unit, ADTS frame or ADIF block) that carries phase differences, as the decoder adds up the coded differences modulo 8 (ISO/IEC 14496-3, 8.5.2, Table 8.31). These are the indexes the series holds.";
+    public const string StatPsOpd = "How often each index of the overall phase difference (OPD) occurs, over the parameter bands of the last envelope of the last raw data block of each unit (access unit, ADTS frame or ADIF block) that carries phase differences, as the decoder adds up the coded differences modulo 8 (ISO/IEC 14496-3, 8.5.2, Table 8.31). These are the indexes the series holds.";
     public const string StatPsPhase = "Whether the parametric stereo extension of each raw data block that has some carries inter-channel and overall phase differences.";
     public const string StatSbrHeaders = "SBR headers in the access units; encoders repeat them so decoders can start mid-stream.";
     public const string StatSbrChecksums = "The SBR payloads of type EXT_SBR_DATA_CRC whose CRC-10 equals the one computed over their data (ISO/IEC 14496-3 4.5.2.8.1).";
