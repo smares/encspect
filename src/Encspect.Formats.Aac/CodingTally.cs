@@ -214,18 +214,34 @@ internal sealed class CodingTally
 
     public long[] PsPhaseCounts { get; } = new long[2];
 
-    // The indexes of the inter-channel and overall phase differences of the blocks that carry them, over their parameter bands (the last envelope of each block, as the series holds them).
+    // The indexes of the inter-channel and overall phase differences over their parameter bands, counted once per unit (access unit, ADTS frame or ADIF block) as its series column holds them: those of the
+    // last envelope of the last raw data block of the unit that carries phase differences.
     public long[] PsIpdCounts { get; } = new long[8];
 
     public long[] PsOpdCounts { get; } = new long[8];
 
+    private readonly byte[] _unitIpd = new byte[PsPhaseIndices.MaxBands];
+    private readonly byte[] _unitOpd = new byte[PsPhaseIndices.MaxBands];
+    private int _unitPhaseCount;
+
+    // The indexes of a raw data block; a later block of the unit replaces them.
     public void PsPhases(PsPhaseIndices phases)
     {
-        for (int i = 0; i < phases.Count; i++)
+        _unitPhaseCount = phases.Count;
+        Array.Copy(phases.Ipd, _unitIpd, phases.Count);
+        Array.Copy(phases.Opd, _unitOpd, phases.Count);
+    }
+
+    // Ends the unit: its recorded indexes are counted.
+    public void EndUnit()
+    {
+        for (int i = 0; i < _unitPhaseCount; i++)
         {
-            PsIpdCounts[phases.Ipd[i]]++;
-            PsOpdCounts[phases.Opd[i]]++;
+            PsIpdCounts[_unitIpd[i]]++;
+            PsOpdCounts[_unitOpd[i]]++;
         }
+
+        _unitPhaseCount = 0;
     }
 
     // The figures Sbr.ReadData states of a payload.
