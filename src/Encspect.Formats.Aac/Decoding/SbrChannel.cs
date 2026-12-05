@@ -6,7 +6,7 @@ namespace Encspect.Formats.Aac.Decoding;
 
 // The reconstruction of one channel's high band by SBR (ISO/IEC 14496-3 4.6.18): the QMF analysis of the core's samples, the high frequency generator (patching with the inverse
 // filtering of the low band, 4.6.18.6), the adjuster (envelope and noise levels, the limiter, the added sinusoids and noise, 4.6.18.7), and the synthesis. In single precision, following
-// libxaac's floating-point path (ixheaacd_sbrdec_lpfuncs.c ixheaacd_generate_hf, ixheaacd_esbr_envcal.c ixheaacd_sbr_env_calc and ixheaacd_sbr_dec.c; Apache License 2.0, Copyright (C)
+// libxaac's floating-point path (ixheaacd_sbrdec_lpfuncs.c ixheaacd_generate_hf, ixheaacd_esbr_envcal.c ixheaacd_sbr_env_calc and ixheaacd_apply_inter_tes, ixheaacd_sbr_dec.c ixheaacd_pre_processing and ixheaacd_polyfit; Apache License 2.0, Copyright (C)
 // The Android Open Source Project; the notice is in THIRD-PARTY-NOTICES.md), which writes the standard's formulas for the original SBR tools out directly.
 // The QMF buffers hold 40 columns of 64 bands: the first 8 are the last columns of the frame before (2 for the generator's history, 6 of delay), the next 32 are this frame's.
 internal sealed class SbrChannel
@@ -18,6 +18,9 @@ internal sealed class SbrChannel
     // and 6 the delay of the standard SBR; 2 for low delay SBR, whose generator has no delay, 4.6.19.2.3), and how many QMF slots one border unit is (RATE: 2, or 1 for low delay SBR).
     private readonly int _slots;
     private readonly int _delay;
+
+    // The columns USAC's harmonic SBR adds to the low band's delay (ESBR_HBE_DELAY_OFFSET): the generator and the adjuster read the low band that much later than the analysis wrote it.
+    private readonly int _extra;
     private readonly int _rate;
     private readonly bool _lowDelay;
 
@@ -60,15 +63,16 @@ internal sealed class SbrChannel
     private readonly float[] _alphaIm = new float[64 * 2];
     private readonly bool[] _harmonic = new bool[64];
 
-    public SbrChannel(int slots = SbrQmf.Slots, bool lowDelay = false)
+    public SbrChannel(int slots = SbrQmf.Slots, bool lowDelay = false, int extraDelay = 0)
     {
         _slots = slots;
+        _extra = extraDelay;
         _lowDelay = lowDelay;
         _delay = lowDelay ? 2 : 8;
         _rate = lowDelay ? 1 : 2;
         _qmf = new SbrQmf(lowDelay);
-        LowRe = new float[(_delay + slots) * 64];
-        LowIm = new float[(_delay + slots) * 64];
+        LowRe = new float[(_delay + _extra + slots) * 64];
+        LowIm = new float[(_delay + _extra + slots) * 64];
         HighRe = new float[(_delay + slots) * 64];
         HighIm = new float[(_delay + slots) * 64];
         _timeSlots = lowDelay ? slots : slots / 2;
@@ -135,7 +139,7 @@ internal sealed class SbrChannel
     // 4.6.18.5, the definition of X_Low); the bands from the old crossover up to a higher new one are zeroed there, since the generator reads them as low band now.
     public void ClearRaisedCrossover(int oldKx, int newKx)
     {
-        for (int column = 0; column < _delay; column++)
+        for (int column = 0; column < _delay + _extra; column++)
         {
             Array.Clear(LowRe, (column * 64) + oldKx, newKx - oldKx);
             Array.Clear(LowIm, (column * 64) + oldKx, newKx - oldKx);
@@ -146,8 +150,8 @@ internal sealed class SbrChannel
     public void Carry()
     {
         int from = _slots * 64;
-        Array.Copy(LowRe, from, LowRe, 0, _delay * 64);
-        Array.Copy(LowIm, from, LowIm, 0, _delay * 64);
+        Array.Copy(LowRe, from, LowRe, 0, (_delay + _extra) * 64);
+        Array.Copy(LowIm, from, LowIm, 0, (_delay + _extra) * 64);
         Array.Copy(HighRe, from, HighRe, 0, _delay * 64);
         Array.Copy(HighIm, from, HighIm, 0, _delay * 64);
     }
@@ -157,7 +161,7 @@ internal sealed class SbrChannel
     {
         for (int slot = 0; slot < _slots; slot++)
         {
-            int column = (_delay + slot) * 64;
+            int column = (_delay + _extra + slot) * 64;
             _qmf.Analyze(core.Slice(slot * 32, 32), LowRe.AsSpan(column, 32), LowIm.AsSpan(column, 32));
             Array.Clear(LowRe, column + 32, 32);
             Array.Clear(LowIm, column + 32, 32);
@@ -168,7 +172,7 @@ internal sealed class SbrChannel
 
     // ixheaacd_generate_hf: the high band's QMF columns from the low band's, patch by patch, with the inverse filter of each noise floor band.
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
-    public void Generate(SbrLayout layout, ReadOnlySpan<int> frame, Span<float> chirp)
+    public void Generate(SbrLayout layout, ReadOnlySpan<int> frame, Span<float> chirp, bool preprocessing = false)
     {
         int kx = layout.Kx;
         int k2 = layout.K2;
@@ -206,6 +210,12 @@ internal sealed class SbrChannel
             // narrower than 3 bands).
             Array.Clear(HighRe, row + kx, 64 - kx);
             Array.Clear(HighIm, row + kx, 64 - kx);
+        }
+
+        Span<float> preGain = stackalloc float[64];
+        if (preprocessing)
+        {
+            PreProcessing(bandsLow, start, end, preGain);
         }
 
         // The prediction coefficients of the low band's QMF bands below the patches' start (the covariance method of order 2).
@@ -261,15 +271,16 @@ internal sealed class SbrChannel
                 bw *= bw;
                 float a1r = bw * _alphaRe[(k * 2) + 1];
                 float a1i = bw * _alphaIm[(k * 2) + 1];
+                float gain = preprocessing ? preGain[k] : 1.0f;
                 for (int i = start; i < end; i++)
                 {
                     int at = ((i + Offset) * 64) + k;
-                    float re = LowRe[at];
-                    float im = LowIm[at];
+                    float re = LowRe[at] * gain;
+                    float im = LowIm[at] * gain;
                     if (bw > 0.0f)
                     {
-                        re += (a0r * LowRe[at - 64]) - (a0i * LowIm[at - 64]) + (a1r * LowRe[at - 128]) - (a1i * LowIm[at - 128]);
-                        im += (a0i * LowRe[at - 64]) + (a0r * LowIm[at - 64]) + (a1i * LowRe[at - 128]) + (a1r * LowIm[at - 128]);
+                        re += ((a0r * LowRe[at - 64]) - (a0i * LowIm[at - 64]) + (a1r * LowRe[at - 128]) - (a1i * LowIm[at - 128])) * gain;
+                        im += ((a0i * LowRe[at - 64]) + (a0r * LowIm[at - 64]) + (a1i * LowRe[at - 128]) + (a1r * LowIm[at - 128])) * gain;
                     }
 
                     HighRe[((i + Offset) * 64) + k2i] = re;
@@ -284,6 +295,199 @@ internal sealed class SbrChannel
         }
 
         _ = kx;
+    }
+
+    // bs_sbr_preprocessing (ISO/IEC 23003-3 7.5.5.2; ixheaacd_pre_processing): a gain per low band QMF band that levels the low band's spectral envelope, from a third degree polynomial fitted to its
+    // level in decibels over the frame's time slots.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    private void PreProcessing(int bands, int start, int end, Span<float> gain)
+    {
+        Span<float> level = stackalloc float[64];
+        Span<float> slope = stackalloc float[64];
+        level.Clear();
+        float mean = 0;
+        if (bands != 0 && end != start)
+        {
+            for (int k = 0; k < bands; k++)
+            {
+                float energy = 0;
+                for (int i = start; i < end; i++)
+                {
+                    int at = ((i + Offset) * 64) + k;
+                    energy += (LowRe[at] * LowRe[at]) + (LowIm[at] * LowIm[at]);
+                }
+
+                energy /= end - start;
+                level[k] = (float)(10 * DetMath.Log10(energy + 1));
+                mean += level[k];
+            }
+
+            mean /= bands;
+        }
+
+        Span<float> poly = stackalloc float[4];
+        PolynomialFit(bands, level, poly);
+        for (int k = 0; k < bands; k++)
+        {
+            float x = k;
+            float value = poly[3];
+            value += poly[2] * x;
+            x *= x;
+            value += poly[1] * x;
+            x *= k;
+            value += poly[0] * x;
+            slope[k] = value;
+        }
+
+        for (int k = 0; k < bands; k++)
+        {
+            gain[k] = (float)DetMath.Pow(10, (mean - slope[k]) / 20.0f);
+        }
+    }
+
+    // ixheaacd_polyfit and ixheaacd_gausssolve: the normal equations of a least squares fit of degree 3 to y over 0 to n - 1, solved by Gaussian elimination with partial pivoting.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    private static void PolynomialFit(int n, ReadOnlySpan<float> y, Span<float> p)
+    {
+        const int Degree = 3;
+        Span<float> a = stackalloc float[(Degree + 1) * (Degree + 1)];
+        Span<float> b = stackalloc float[Degree + 1];
+        Span<float> v = stackalloc float[(2 * Degree) + 1];
+        a.Clear();
+        b.Clear();
+        for (int k = 0; k < n; k++)
+        {
+            v[0] = 1.0f;
+            for (int i = 1; i <= 2 * Degree; i++)
+            {
+                v[i] = k * v[i - 1];
+            }
+
+            for (int i = 0; i <= Degree; i++)
+            {
+                b[i] += v[Degree - i] * y[k];
+                for (int j = 0; j <= Degree; j++)
+                {
+                    a[(i * (Degree + 1)) + j] += v[(2 * Degree) - i - j];
+                }
+            }
+        }
+
+        const int N = Degree + 1;
+        for (int i = 0; i < N; i++)
+        {
+            int max = i;
+            for (int k = i + 1; k < N; k++)
+            {
+                if (Math.Abs(a[(k * N) + i]) > Math.Abs(a[(max * N) + i]))
+                {
+                    max = k;
+                }
+            }
+
+            if (max != i)
+            {
+                (b[max], b[i]) = (b[i], b[max]);
+                for (int j = i; j < N; j++)
+                {
+                    (a[(max * N) + j], a[(i * N) + j]) = (a[(i * N) + j], a[(max * N) + j]);
+                }
+            }
+
+            float pivot = a[(i * N) + i];
+            b[i] /= pivot;
+            for (int j = i; j < N; j++)
+            {
+                a[(i * N) + j] /= pivot;
+            }
+
+            for (int k = i + 1; k < N; k++)
+            {
+                float factor = a[(k * N) + i];
+                b[k] -= factor * b[i];
+                for (int j = i + 1; j < N; j++)
+                {
+                    a[(k * N) + j] -= factor * a[(i * N) + j];
+                }
+            }
+        }
+
+        for (int i = N - 1; i >= 0; i--)
+        {
+            p[i] = b[i];
+            for (int j = i + 1; j < N; j++)
+            {
+                p[i] -= a[(i * N) + j] * p[j];
+            }
+        }
+    }
+
+    private static readonly float[] InterTesGamma = [0.0f, 1.0f, 2.0f, 4.0f];
+
+    // Inter-TES (ISO/IEC 23003-3 7.5.6; ixheaacd_apply_inter_tes): the high band's gain over the envelope's time slots follows the low band's temporal envelope, with the strength gamma of
+    // bs_inter_temp_shape_mode, and the high band's energy over the envelope stays what it was.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    private void InterTes(int first, int count, int kx, int bands, int mode)
+    {
+        float gamma = InterTesGamma[mode];
+        if (gamma <= 0 || count <= 0)
+        {
+            return;
+        }
+
+        Span<float> low = stackalloc float[count];
+        Span<float> high = stackalloc float[count];
+        Span<float> gain = stackalloc float[count];
+        float totalLow = 0;
+        float totalHigh = 0;
+        float totalAfter = 1.0e-6f;
+        for (int i = 0; i < count; i++)
+        {
+            int row = (first + i + Offset) * 64;
+            float power = 0;
+            for (int j = 0; j < kx; j++)
+            {
+                power += LowRe[row + j] * LowRe[row + j];
+                power += LowIm[row + j] * LowIm[row + j];
+            }
+
+            low[i] = power;
+            power = 0;
+            for (int j = kx; j < kx + bands; j++)
+            {
+                power += HighRe[row + j] * HighRe[row + j];
+                power += HighIm[row + j] * HighIm[row + j];
+            }
+
+            high[i] = power;
+            totalLow += low[i];
+            totalHigh += power;
+        }
+
+        for (int i = 0; i < count; i++)
+        {
+            gain[i] = (float)Math.Sqrt(low[i] * count / (totalLow + 1.0e-6f));
+            gain[i] = 1.0f + (gamma * (gain[i] - 1.0f));
+            if (gain[i] < 0.2f)
+            {
+                gain[i] = 0.2f;
+            }
+
+            high[i] *= gain[i] * gain[i];
+            totalAfter += high[i];
+        }
+
+        float adjust = (float)Math.Sqrt(totalHigh / totalAfter);
+        for (int i = 0; i < count; i++)
+        {
+            gain[i] *= adjust;
+            int row = (first + i + Offset) * 64;
+            for (int j = kx; j < kx + bands; j++)
+            {
+                HighRe[row + j] *= gain[i];
+                HighIm[row + j] *= gain[i];
+            }
+        }
     }
 
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
@@ -556,6 +760,11 @@ internal sealed class SbrChannel
                     Array.Copy(_noiseHistory, (n + 1) * 64, _noiseHistory, n * 64, 64);
                 }
                 // The oldest column is the one just consumed; it moves to the end and is overwritten at the next column.
+            }
+
+            if (header[SbrRecord.IsUsac] != 0 && frame[SbrRecord.InterTes + e] > 1)
+            {
+                InterTes(_rate * envelopeStart, _rate * (envelopeEnd - envelopeStart), kx, bands, frame[SbrRecord.InterTes + e] - 1);
             }
 
             for (int l = _rate * envelopeStart; l < _rate * envelopeEnd; l++)

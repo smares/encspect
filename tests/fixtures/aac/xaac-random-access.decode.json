@@ -1,16 +1,10 @@
 {
   "streams": [
     {
-      "decoding": "NotPossible",
-      "decodedSamples": 0
+      "decoding": "Decoded",
+      "decodedSamples": 92160,
+      "pcmSha256": "29db1d7ee120e225d806755889ccfc86740b14cabb630ff8650ae0fb56e2e01a"
     }
   ],
-  "findings": [
-    {
-      "code": "decode.not-possible",
-      "severity": "Info",
-      "count": 1,
-      "message": "The stream was not decoded: xHE-AAC with eSBR is not decoded yet."
-    }
-  ]
+  "findings": []
 }
