@@ -3,7 +3,7 @@
 (msaudio_tool.py), on the "music" signal of make_external_mpeg_fixtures.py (two seconds at 44.1 kHz stereo, or the same at the rate and channel count of the profile).
 
 Version 1 of the program writes its own container (two header objects, no Header Extension Object, one block in each packet; external-msaudio-wma1-*), version 2 adds the Header Extension Object and a random UUIDv4 File ID (external-msaudio-v2-wma1-*). What the files show is in docs/formats/asf-wma.md.
-The encode is not reproducible byte for byte (a run writes other bytes in the header), so the manifests say so.
+The encode is not reproducible byte for byte (a run writes other bytes in the header, and the audio packets of some profiles vary between runs too), so the manifests say so.
 
     python3 scripts/fixtures/make_external_msaudio_fixtures.py [--manifests-only]
 

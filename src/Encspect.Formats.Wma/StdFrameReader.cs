@@ -684,6 +684,7 @@ internal static class StdFrameReader
 
         // Version 1 in stereo codes s positions fewer than the count states (Microsoft's rule, which mono does not follow, docs/design/wma-standard-decoding.md, "Coefficient values"): a code that falls at the limit or
         // beyond places nothing, its sign bit is read, and the channel ends; where the reader aligns after each channel, what the encoder wrote past it is read as the next channel.
+        // Only where the exponents are scale factor codes: Microsoft's decoder reads line spectral pair streams (external-msaudio-*-stereo-44k-48) to n.
         bool hasLimit = p.Version == 1 && p.Channels == 2 && p.UsesScaleFactorExponents;
         int limit = hasLimit ? n - p.FirstCoefficient : n;
         bool isStoppedAtLimit = false;

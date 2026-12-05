@@ -127,6 +127,7 @@ NOISE_PREFIXES = ("external-windows-wma92-cbr-stereo-22k-20-sdk", "external-wind
 # line spectral pair exponents sit in short blocks: ffmpeg evaluates the curve at the angles of a block as long as the frame.
 LIMIT = "version 1 stereo codes fewer positions (Microsoft's coefficient limit)"
 CONVERSION = "a channel not coded when exponents are sent is converted (Microsoft's rule)"
+CONVERSION_NOISE = CONVERSION + ", and the noise generator is Microsoft's"
 UNREAD = {"weird_al_yankovic_-_the_saga_begins.asf": "its audio is spread over packets, asf.audio-spread"}
 NOISE_GENERATOR = "the analyzer draws Microsoft's noise (wma-standard-decoding.md, \"The noise generator\"), which FFmpeg's decoder does not"
 NOISE_FFMPEG = ("derived-ffmpeg-wmav1-noise-probe-mono-22k.asf", "derived-ffmpeg-wmav2-noise-control.asf", "derived-ffmpeg-wmav2-noise-flagged-band.asf", "external-ffmpeg-wmav1-mono-22k-24k.wma",
@@ -138,11 +139,11 @@ DIFFERENCES = {
     **{f"external-msaudio-{v}wma1-{n}.wma": MSAUDIO_FFMPEG for v in ("", "v2-") for n in ("stereo-44k-128", "stereo-44k-48", "mono-8k-8")},
     "external-ffmpeg-wmav1-stereo-44k-128k.wma": LIMIT,
     "external-ffmpeg-wmav1-stereo-44k-48k.wma": LIMIT,
-    "external-remux-ffmpeg-wma92-cbr-stereo-22k-20-sdk.wma": CONVERSION,
+    "external-remux-ffmpeg-wma92-cbr-stereo-22k-20-sdk.wma": CONVERSION_NOISE,
     "external-remux-ffmpeg-wma92-cbr-stereo-22k-32.wma": CONVERSION,
-    "external-windows-wma92-cbr-stereo-22k-20-sdk.wma": CONVERSION,
+    "external-windows-wma92-cbr-stereo-22k-20-sdk.wma": CONVERSION_NOISE,
     "external-windows-wma92-cbr-stereo-22k-32.wma": CONVERSION,
-    "external-windows-wma92-cbr-stereo-44k-32-sdk.wma": CONVERSION,
+    "external-windows-wma92-cbr-stereo-44k-32-sdk.wma": CONVERSION_NOISE,
     "external-wme9-wma9-cbr-10k-16k-mono.wma": "line spectral pairs in short blocks",
     "external-wme9-wma9-cbr-12k-16k-mono.wma": "line spectral pairs in short blocks",
     "external-wme9-wma9-cbr-16k-16k-mono.wma": "line spectral pairs in short blocks",

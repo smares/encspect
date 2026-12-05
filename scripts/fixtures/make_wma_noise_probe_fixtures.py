@@ -16,7 +16,7 @@ import re
 import sys
 
 import asf_model
-from make_wma_noise_fixtures import Bits, tables as _unused  # noqa: F401  (Bits writes the frame)
+from make_wma_noise_fixtures import Bits
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 ASF = ROOT / "tests" / "fixtures" / "asf"

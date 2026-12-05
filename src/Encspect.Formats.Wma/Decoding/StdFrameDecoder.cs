@@ -43,6 +43,7 @@ internal sealed class StdFrameDecoder : IFrameDecoder
     private readonly double[][] _angles;
     private uint _noiseState = NoiseSeed;
     private uint _noisePrevious = NoiseSeed;
+    private readonly double _noiseAmplitude;
     private readonly double _noiseScale;
     private readonly float[] _bandPowers = new float[160];
     private readonly Block[] _blocks = [.. Enumerable.Range(0, 16).Select(_ => new Block())];
@@ -117,7 +118,8 @@ internal sealed class StdFrameDecoder : IFrameDecoder
 
         // The noise generator of Microsoft's decoder (docs/design/wma-standard-decoding.md, "The noise generator"): a value is the step between two consecutive states of a linear
         // congruential sequence, scaled to 2.5 times the amplitude over 2^32.
-        _noiseScale = 2.5 * (parameters.UsesScaleFactorExponents ? 0.02 : 0.04) / 4294967296.0;
+        _noiseAmplitude = parameters.UsesScaleFactorExponents ? 0.02 : 0.04;
+        _noiseScale = 2.5 * _noiseAmplitude / 4294967296.0;
     }
 
     // The next noise value; the state moves on by one for every value taken and is never reset.
@@ -798,7 +800,7 @@ internal sealed class StdFrameDecoder : IFrameDecoder
             lastPower = _highPower[lastBand];
         }
 
-        double amplitude = _p.UsesScaleFactorExponents ? 0.02 : 0.04;
+        double amplitude = _noiseAmplitude;
         int level = 0;
         int line = highStart;
         for (int band = 0; band < high.Length; band++)
