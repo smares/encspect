@@ -64,7 +64,7 @@ internal static partial class Explain
     public const string UsacSbrInfoPresent = "sbrInfoPresent: whether the frame sends sbr_info, which sets the amplitude resolution, the crossover band, the preprocessing flag and the PVC mode; an independent frame always does.";
     public const string UsacSbrHeaderPresent = "sbrHeaderPresent: whether the frame sends an sbr_header, the frequency range of SBR; an independent frame always does.";
     public const string UsacSbrPreprocessing = "bs_sbr_preprocessing: whether the high band the transposer builds is preprocessed (its gains limited) before the envelope is applied.";
-    public const string UsacSbrPvcMode = "bs_pvc_mode: 0 codes the envelope as usual; 1 and 2 predict it from the low band by predictive vector coding, and 3 is reserved for a predictor that no decoder here implements.";
+    public const string UsacSbrPvcMode = "bs_pvc_mode: 0 codes the envelope as usual; 1 and 2 predict it from the low band by predictive vector coding, and 3 is not decoded here (libxaac does not decode it either, and no reference stream carries it).";
     public const string UsacSbrDefaultHeader = "bs_use_default_header: whether the SBR header takes the default values of the UsacConfig; if not, its own fields follow.";
     public const string UsacMpsData = "Mps212Data: the frame of MPEG Surround 2-1-2: how many parameter sets it holds and where, and for each the level differences and correlations between the two channels (and their phase differences where the configuration says so), entropy coded, with smoothing and temporal shaping data.";
     public const string CoreModeFd = "A channel stream coded by the frequency domain core, an AAC-like transform coder with arithmetic-coded spectra.";
