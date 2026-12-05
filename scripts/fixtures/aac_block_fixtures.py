@@ -778,12 +778,12 @@ def mp4_fixtures():
              "MP4/mdat/Track 1 Samples/AAC/Access Unit/FIL/Extension Payload/SBR Data/Parametric Stereo Extension": "2 (EXT_ID_PS)"},
             [["aac.implicit-sbr", "and 12 carry the parametric stereo extension: the stream is HE-AAC v2"]],
             {"label": "LC AAC", "channels": 2, "rate": 44100}, ffprobe_profile="HE-AACv2"))
-    # Single MDCT lines (a tone each: 16, 38, 59, 81, 129 and 323 Hz at the core rate of 22050 Hz) under constant phase differences (inter-channel 2, overall 1: a quarter and an eighth of a turn) and
+    # Single MDCT lines (a tone each: 16, 38, 59, 81, 135 and 328 Hz at the core rate of 22050 Hz) under constant phase differences (inter-channel 2, overall 1: a quarter and an eighth of a turn) and
     # no intensity differences or coherences, in segments of 16 blocks: what a decoder does to a tone in the lowest QMF channel, where the hybrid filter bank's conjugated sub subbands lie.
     tones = (1, 3, 5, 7, 12, 30)
     units = [b for line in tones for b, _ in sbr_units(16, "mono", ps=("phase", 1, 4, 2, False, False, (2, 1)), gain=135, line=line)]
     out.append(mp4_fixture(
-        "ps-phase-tones", "Mono AAC LC at 22050 Hz in its configuration whose blocks code one MDCT line each (the lines 1, 3, 5, 7, 12 and 30, 16 blocks each: tones of 16, 38, 59, 81, 129 and 323 Hz), with the parametric "
+        "ps-phase-tones", "Mono AAC LC at 22050 Hz in its configuration whose blocks code one MDCT line each (the lines 1, 3, 5, 7, 12 and 30, 16 blocks each: tones of 16, 38, 59, 81, 135 and 328 Hz), with the parametric "
         "stereo extension of 20 bands, 2 envelopes, intensity differences and coherences of index 0 and the inter-channel and overall phase differences 2 and 1 in every band: HE-AAC v2, signaled only implicitly.",
         asc(2, 22050, 1), 22050, 1, units, "HE-AAC v2", 44100, 2, "Parametric stereo",
         {stats + "/SBR/Parametric Stereo": share(96, 96, "access unit"),
