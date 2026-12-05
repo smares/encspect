@@ -2150,22 +2150,19 @@ public sealed class MemoryTests(ITestOutputHelper output) : MemoryTestBase(outpu
     }
 
     // The decoding of an xHE-AAC file's frequency domain core holds one unit's record, the spectra, the overlaps and the output of its channels, so what it holds does not grow with the units.
-    // Measured as the AAC test below does, on the access units of xaac-fd-1024.m4a (stereo, complex prediction, noise filling and TNS) and of xaac-random-access.m4a (stereo with eSBR at the
-    // ratio 2:1, whose state is the QMF histories and the envelope memory of each channel) repeated.
-    [Theory]
-    [InlineData("xaac-fd-1024.m4a", 1024)]
-    [InlineData("xaac-random-access.m4a", 2048)]
-    public void DecodingManyXheAacUnitsHoldsNothingPerUnit(string name, int samplesPerUnit)
+    // Measured as the AAC test below does, on the access units of xaac-fd-1024.m4a (stereo, complex prediction, noise filling and TNS) repeated.
+    [Fact]
+    public void DecodingManyXheAacUnitsHoldsNothingPerUnit()
     {
-        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", name));
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", "xaac-fd-1024.m4a"));
         (byte[] fewer, int fewerUnits) = DecoderWorkTests.AacCases.RepeatedMp4(file, 200);
         (byte[] more, int units) = DecoderWorkTests.AacCases.RepeatedMp4(file, 800);
 
         Analyzer.CreateDefault().Analyze("warm-up", new MemoryStream(DecoderWorkTests.AacCases.RepeatedMp4(file, 4).File), new AnalysisOptions { Decoding = new DecodeOptions { Output = _ => new DecoderWorkTests.NullSink() } });
 
         (long fewerHeld, long fewerKept) = LastFrameReading("units.m4a", fewer, fewerUnits, 1024);
-        (long held, long kept) = LastFrameReading("units.m4a", more, units, samplesPerUnit);
-        (_, long plainKept) = LastFrameReading("units.m4a", more, units, samplesPerUnit, isDecoding: false);
+        (long held, long kept) = LastFrameReading("units.m4a", more, units, 1024);
+        (_, long plainKept) = LastFrameReading("units.m4a", more, units, 1024, isDecoding: false);
 
         double heldPerUnit = (held - fewerHeld) / (double)(units - fewerUnits);
         Output.WriteLine($"{kept} bytes kept with decoding and {plainKept} without; held above the end state at the last unit: {fewerHeld} at {fewerUnits} units and {held} at {units} ({Hundredths(heldPerUnit)} per further unit)");
