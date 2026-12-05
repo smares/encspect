@@ -183,13 +183,15 @@ public class WmaProDecoderTests
         Assert.True(work > 0);
     }
 
-    // A stereo stream of 2,048-sample frames with subframes of 256 samples, as a decoder is handed one: the record of a frame in which every subframe of both channels sends its lines
-    // (all zero) and a scale factor set, except that the first channel keeps its last set (mode 2) in the subframes keepMask names.
+    // A stereo stream of 2,048-sample frames with subframes of 256 samples, as a decoder is handed one: the record of a frame whose first subframe sends no coefficients (so no channel
+    // has sent a set yet when the next one codes), and in which every later subframe of both channels sends its lines (all zero) and a scale factor set, except that the first channel
+    // keeps its last set (mode 2) in the subframes keepMask names (bit k for subframe k, from 1).
     private static int[] KeepRecord(ProParameters parameters, int keepMask)
     {
         int bands = parameters.BandEdges[3].Length - 1;
         var record = new List<int> { 0, 2048, 8 };
-        for (int k = 0; k < 8; k++)
+        record.AddRange([3, 3, 0, 0, 0]);
+        for (int k = 1; k < 8; k++)
         {
             record.AddRange([3, 3, k * 256, 0, 3, 1, 0, 0]);
             if ((keepMask & (1 << k)) != 0)
@@ -211,13 +213,13 @@ public class WmaProDecoderTests
     }
 
     // Scale factors kept from before a gap (docs/design/wma-pro-decoding.md, "Scale factors"): the frame after the gap withholds F/2 + L/2 = 1,152 positions for its first subframes of 256, and
-    // a subframe whose channel keeps a set that none of its subframes in the frame has sent yet withholds its window of 2L = 512 samples, which starts L/2 before the subframe's middle
-    // (F/2 + start - L/2) and for the first subframe reaches 256 past the first span. A channel that sent a set earlier in the frame keeps its own: the next subframe's keep withholds nothing.
+    // a subframe whose channel keeps a set that none of its subframes in the frame has sent yet (the first subframe sends no coefficients, so the channel's first set is not sent in the
+    // frame when the second one codes) withholds its window of 2L = 512 samples, which starts L/2 before the subframe's start in the output (F/2 + start - L/2): 1,152 to 1,664 for
+    // the second subframe. A channel that sent a set earlier in the frame keeps its own: a keep in the third subframe after a set in the second withholds nothing.
     [Theory]
     [InlineData(0b0, 1_152)]
-    [InlineData(0b1, 1_408)]
-    [InlineData(0b10, 1_152)]
-    [InlineData(0b11, 1_664)]
+    [InlineData(0b10, 1_664)]
+    [InlineData(0b100, 1_152)]
     public void ASubframeThatKeepsScaleFactorsFromBeforeAGapWithholdsItsWindow(int keepMask, long withheld)
     {
         var format = new AudioFormat(0x0162, 2, 44100, 16000, 8192, 16) { ChannelMask = 3 };
