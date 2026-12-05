@@ -609,11 +609,20 @@ internal static partial class Sbr
     // flag per fixed-length group of time slots. The ids stay as coded: -1 stands for the id of the frame before (the decoder knows it).
     private static string? PvcEnvelope(ref AacBits bits, int pvcMode, bool independent, Span<int> channel)
     {
+        // libxaac reads into 17 ids (PVC_NUM_TIME_SLOTS + 1) and uses the first 16, so a run that ends exactly at the 16th slot is valid.
+        Span<int> read = stackalloc int[17];
+        read.Clear();
+        string? error = PvcEnvelope(ref bits, pvcMode, independent, channel, read);
+        read[..16].CopyTo(channel.Slice(SbrRecord.PvcIds, 16));
+        return error;
+    }
+
+    private static string? PvcEnvelope(ref AacBits bits, int pvcMode, bool independent, Span<int> channel, scoped Span<int> ids)
+    {
         int divisionMode = (int)bits.Read(3);
         int noiseMode = (int)bits.Read(1);
         channel[SbrRecord.PvcDivision] = divisionMode;
         channel[SbrRecord.PvcNoiseMode] = noiseMode;
-        Span<int> ids = channel.Slice(SbrRecord.PvcIds, 16);
         int idBits = pvcMode == 3 ? 0 : 7;
         if (divisionMode <= 3)
         {
