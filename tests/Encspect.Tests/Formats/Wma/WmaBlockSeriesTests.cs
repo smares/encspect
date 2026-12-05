@@ -215,6 +215,28 @@ public class WmaBlockSeriesTests
         Assert.Equal(20_037, highest.Value!.AsInteger());
     }
 
+    // Microsoft's limit holds only where the exponents are scale factor codes (encode options bit 0): the version 1 stereo file with line spectral pairs (options 0) of Microsoft's encoder
+    // codes lines up to 1,863, which the limit would end at line 1,860 (the file with scale factor codes, above, ends there). Both are 44.1 kHz stereo, 2,048 lines.
+    [Theory]
+    [InlineData("asf/external-msaudio-wma1-stereo-44k-128.wma", 1)]
+    [InlineData("asf/external-msaudio-wma1-stereo-44k-48.wma", 0)]
+    public void TheVersion1LimitHoldsOnlyForScaleFactorCodes(string name, int options)
+    {
+        Report report = Fixtures.AnalyzeMpeg(name);
+        StreamInfo stream = report.Streams[0];
+
+        Assert.Equal(options, WmaStandardStreams.FindAll(report.Root, "Encode Options").First().Value!.AsInteger() & 1);
+        long highest = Assert.Single(Statistic(stream, "Coded Bandwidth").Children, c => c.Name == "Highest").Value!.AsInteger()!.Value;
+        if (options == 1)
+        {
+            Assert.True(highest <= 20_037);
+        }
+        else
+        {
+            Assert.Equal(20_069, highest);
+        }
+    }
+
     // A file with short blocks has blocks that send no exponents: the tally counts those whose "Exponents Sent" flag is clear, one for each.
     [Fact]
     public void BlocksThatSendNoExponentsAreTheTallysReusingSide()

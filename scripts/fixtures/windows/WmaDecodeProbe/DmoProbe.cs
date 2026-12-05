@@ -19,6 +19,9 @@ public static class DmoProbe
     // sample by sample with the analyzer's, and the Source Reader stops at the first damaged object where the decoder does not.
     public static string? PcmPath { get; set; }
 
+    // Whether the samples are written for a format other than Voice (the files of Microsoft's 1999 encoder, external-msaudio-*).
+    public static bool PcmForAnyFormat { get; set; }
+
     public static void Run(string path, Dictionary<string, object?> record, bool withTimestamps = true)
     {
         var asf = AsfReader.ReadHeader(path);
@@ -168,7 +171,7 @@ public static class DmoProbe
         }
 
         using var outBuffer = new NativeMediaBuffer((uint)Math.Clamp((long)outSize * 4, 1L << 20, 64L << 20));
-        using Stream? pcm = PcmPath != null && asf.FormatTag == 0x000A ? File.Create(PcmPath) : null;
+        using Stream? pcm = PcmPath != null && (asf.FormatTag == 0x000A || PcmForAnyFormat) ? File.Create(PcmPath) : null;
         long total = 0;
         var timer = System.Diagnostics.Stopwatch.StartNew();
         // The DMO may keep an input buffer past the call that handed it over, so a buffer is freed only

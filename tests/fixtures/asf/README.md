@@ -4,17 +4,17 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. A new fix
 
 ASF and WMA.
 
-Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_asf_fixtures.py`, `make_voice_fixtures.py`, `make_external_asf_fixtures.py`, `import_windows_wma_fixtures.py`.
+Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_asf_fixtures.py`, `make_voice_fixtures.py`, `make_external_asf_fixtures.py`, `make_external_msaudio_fixtures.py`, `import_windows_wma_fixtures.py`.
 
-- Fixtures: 218.
-- With a manifest: 218, of which without a description: 0.
+- Fixtures: 227.
+- With a manifest: 227, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`sample-kit`](sample-kit/README.md).
 
 Back to the [index of the folders](../README.md).
 
-## Written by an encoder (60)
+## Written by an encoder (68)
 
 - [`external-ffmpeg-ac3-51.asf`](external-ffmpeg-ac3-51.asf): ASF; encoder: ffmpeg version 6.1.1-3ubuntu5.
   - ffmpeg's -c copy remux of ac3/external-ffmpeg-5.1-448k.ac3 into ASF: the stream's frames are the media objects, under the format tag ffmpeg's muxer gives the coding.
@@ -79,6 +79,30 @@ Back to the [index of the folders](../README.md).
 - [`external-ffmpeg-wmav2-stereo-44k-64k.wma`](external-ffmpeg-wmav2-stereo-44k-64k.wma): ASF (WMA); encoder: ffmpeg version 6.1.1-3ubuntu5.
   - ffmpeg's wmav2 encoder: 2 seconds of the test signal, 2 channels, 44100 Hz, 64 kbit/s.
   - Alongside: [manifest](external-ffmpeg-wmav2-stereo-44k-64k.expected.json), [report](external-ffmpeg-wmav2-stereo-44k-64k.report.json), [decode golden](external-ffmpeg-wmav2-stereo-44k-64k.decode.json).
+- [`external-msaudio-v2-wma1-mono-22k-12.wma`](external-msaudio-v2-wma1-mono-22k-12.wma): ASF (WMA); encoder: Microsoft Audio Codec 4.00.0.3752 (MSAUD32.ACM, SHA-256 9a90e2337c50e8a00c22f903b0a0e049bfa9f7facc8144238795ad02adc403bb) through MSAudio3752_v2.exe under Wine (SHA-256 1eb5ba467c38243d306648d7351c24….
+  - Microsoft Audio Codec 4.00.0.3752 (April 1999), WMA version 1 through MSAudio3752_v2.exe under Wine: two seconds of the music signal, 1 channel, 22050 Hz, the 12 kbit/s profile; the program writes its own container (the Header Extension Object and a random UUIDv4 File ID, one block in each packet).
+  - Alongside: [manifest](external-msaudio-v2-wma1-mono-22k-12.expected.json), [report](external-msaudio-v2-wma1-mono-22k-12.report.json), [decode golden](external-msaudio-v2-wma1-mono-22k-12.decode.json).
+- [`external-msaudio-v2-wma1-mono-8k-8.wma`](external-msaudio-v2-wma1-mono-8k-8.wma): ASF (WMA); encoder: Microsoft Audio Codec 4.00.0.3752 (MSAUD32.ACM, SHA-256 9a90e2337c50e8a00c22f903b0a0e049bfa9f7facc8144238795ad02adc403bb) through MSAudio3752_v2.exe under Wine (SHA-256 1eb5ba467c38243d306648d7351c24….
+  - Microsoft Audio Codec 4.00.0.3752 (April 1999), WMA version 1 through MSAudio3752_v2.exe under Wine: two seconds of the music signal, 1 channel, 8000 Hz, the 8 kbit/s profile; the program writes its own container (the Header Extension Object and a random UUIDv4 File ID, one block in each packet).
+  - Alongside: [manifest](external-msaudio-v2-wma1-mono-8k-8.expected.json), [report](external-msaudio-v2-wma1-mono-8k-8.report.json), [decode golden](external-msaudio-v2-wma1-mono-8k-8.decode.json).
+- [`external-msaudio-v2-wma1-stereo-44k-128.wma`](external-msaudio-v2-wma1-stereo-44k-128.wma): ASF (WMA); encoder: Microsoft Audio Codec 4.00.0.3752 (MSAUD32.ACM, SHA-256 9a90e2337c50e8a00c22f903b0a0e049bfa9f7facc8144238795ad02adc403bb) through MSAudio3752_v2.exe under Wine (SHA-256 1eb5ba467c38243d306648d7351c24….
+  - Microsoft Audio Codec 4.00.0.3752 (April 1999), WMA version 1 through MSAudio3752_v2.exe under Wine: two seconds of the music signal, 2 channels, 44100 Hz, the 128 kbit/s profile; the program writes its own container (the Header Extension Object and a random UUIDv4 File ID, one block in each packet).
+  - Alongside: [manifest](external-msaudio-v2-wma1-stereo-44k-128.expected.json), [report](external-msaudio-v2-wma1-stereo-44k-128.report.json), [decode golden](external-msaudio-v2-wma1-stereo-44k-128.decode.json).
+- [`external-msaudio-v2-wma1-stereo-44k-48.wma`](external-msaudio-v2-wma1-stereo-44k-48.wma): ASF (WMA); encoder: Microsoft Audio Codec 4.00.0.3752 (MSAUD32.ACM, SHA-256 9a90e2337c50e8a00c22f903b0a0e049bfa9f7facc8144238795ad02adc403bb) through MSAudio3752_v2.exe under Wine (SHA-256 1eb5ba467c38243d306648d7351c24….
+  - Microsoft Audio Codec 4.00.0.3752 (April 1999), WMA version 1 through MSAudio3752_v2.exe under Wine: two seconds of the music signal, 2 channels, 44100 Hz, the 48 kbit/s profile; the program writes its own container (the Header Extension Object and a random UUIDv4 File ID, one block in each packet).
+  - Alongside: [manifest](external-msaudio-v2-wma1-stereo-44k-48.expected.json), [report](external-msaudio-v2-wma1-stereo-44k-48.report.json), [decode golden](external-msaudio-v2-wma1-stereo-44k-48.decode.json).
+- [`external-msaudio-wma1-mono-22k-12.wma`](external-msaudio-wma1-mono-22k-12.wma): ASF (WMA); encoder: Microsoft Audio Codec 4.00.0.3752 (MSAUD32.ACM, SHA-256 9a90e2337c50e8a00c22f903b0a0e049bfa9f7facc8144238795ad02adc403bb) through MSAudio3752.exe under Wine (SHA-256 92f2d514fa82c2d05b844a507fafb5f59….
+  - Microsoft Audio Codec 4.00.0.3752 (April 1999), WMA version 1 through MSAudio3752.exe under Wine: two seconds of the music signal, 1 channel, 22050 Hz, the 12 kbit/s profile; the program writes its own container (two header objects, no Header Extension Object, one block in each packet).
+  - Alongside: [manifest](external-msaudio-wma1-mono-22k-12.expected.json), [report](external-msaudio-wma1-mono-22k-12.report.json), [decode golden](external-msaudio-wma1-mono-22k-12.decode.json).
+- [`external-msaudio-wma1-mono-8k-8.wma`](external-msaudio-wma1-mono-8k-8.wma): ASF (WMA); encoder: Microsoft Audio Codec 4.00.0.3752 (MSAUD32.ACM, SHA-256 9a90e2337c50e8a00c22f903b0a0e049bfa9f7facc8144238795ad02adc403bb) through MSAudio3752.exe under Wine (SHA-256 92f2d514fa82c2d05b844a507fafb5f59….
+  - Microsoft Audio Codec 4.00.0.3752 (April 1999), WMA version 1 through MSAudio3752.exe under Wine: two seconds of the music signal, 1 channel, 8000 Hz, the 8 kbit/s profile; the program writes its own container (two header objects, no Header Extension Object, one block in each packet).
+  - Alongside: [manifest](external-msaudio-wma1-mono-8k-8.expected.json), [report](external-msaudio-wma1-mono-8k-8.report.json), [decode golden](external-msaudio-wma1-mono-8k-8.decode.json).
+- [`external-msaudio-wma1-stereo-44k-128.wma`](external-msaudio-wma1-stereo-44k-128.wma): ASF (WMA); encoder: Microsoft Audio Codec 4.00.0.3752 (MSAUD32.ACM, SHA-256 9a90e2337c50e8a00c22f903b0a0e049bfa9f7facc8144238795ad02adc403bb) through MSAudio3752.exe under Wine (SHA-256 92f2d514fa82c2d05b844a507fafb5f59….
+  - Microsoft Audio Codec 4.00.0.3752 (April 1999), WMA version 1 through MSAudio3752.exe under Wine: two seconds of the music signal, 2 channels, 44100 Hz, the 128 kbit/s profile; the program writes its own container (two header objects, no Header Extension Object, one block in each packet).
+  - Alongside: [manifest](external-msaudio-wma1-stereo-44k-128.expected.json), [report](external-msaudio-wma1-stereo-44k-128.report.json), [decode golden](external-msaudio-wma1-stereo-44k-128.decode.json).
+- [`external-msaudio-wma1-stereo-44k-48.wma`](external-msaudio-wma1-stereo-44k-48.wma): ASF (WMA); encoder: Microsoft Audio Codec 4.00.0.3752 (MSAUD32.ACM, SHA-256 9a90e2337c50e8a00c22f903b0a0e049bfa9f7facc8144238795ad02adc403bb) through MSAudio3752.exe under Wine (SHA-256 92f2d514fa82c2d05b844a507fafb5f59….
+  - Microsoft Audio Codec 4.00.0.3752 (April 1999), WMA version 1 through MSAudio3752.exe under Wine: two seconds of the music signal, 2 channels, 44100 Hz, the 48 kbit/s profile; the program writes its own container (two header objects, no Header Extension Object, one block in each packet).
+  - Alongside: [manifest](external-msaudio-wma1-stereo-44k-48.expected.json), [report](external-msaudio-wma1-stereo-44k-48.report.json), [decode golden](external-msaudio-wma1-stereo-44k-48.decode.json).
 - [`external-remux-ffmpeg-wma92-cbr-stereo-22k-20-sdk.wma`](external-remux-ffmpeg-wma92-cbr-stereo-22k-20-sdk.wma): ASF (WMA); encoder: ffmpeg version 6.1.1-3ubuntu5.
   - ffmpeg's -c copy remux of external-windows-wma92-cbr-stereo-22k-20-sdk.wma, without the bit-exact flags: ffmpeg's ASF muxer copies the attributes of the file, WMFSDKVersion or MediaFoundationVersion among them, and adds its own WM/EncodingSettings after them.
   - Alongside: [manifest](external-remux-ffmpeg-wma92-cbr-stereo-22k-20-sdk.expected.json), [report](external-remux-ffmpeg-wma92-cbr-stereo-22k-20-sdk.report.json), [decode golden](external-remux-ffmpeg-wma92-cbr-stereo-22k-20-sdk.decode.json).
@@ -197,8 +221,11 @@ Back to the [index of the folders](../README.md).
   - Encoded by the Windows Media Format SDK writer (wmvcore.dll) as Windows Media Audio Voice 9, CBR, "8 kbps, 8 kHz, mono".
   - Alongside: [manifest](external-windows-wmavoice-cbr-mono-8k-8-speech.expected.json), [report](external-windows-wmavoice-cbr-mono-8k-8-speech.report.json), [decode golden](external-windows-wmavoice-cbr-mono-8k-8-speech.decode.json), [provenance](external-windows-wmavoice-cbr-mono-8k-8-speech.provenance.json).
 
-## Derived from other files (30)
+## Derived from other files (31)
 
+- [`derived-ffmpeg-wmav1-noise-probe-mono-22k.asf`](derived-ffmpeg-wmav1-noise-probe-mono-22k.asf): ASF; derived from `external-ffmpeg-wmav1-mono-22k-24k.wma` by `scripts/fixtures/make_wma_noise_probe_fixtures.py`. Not an encoder's output: the source file with every superframe replaced by a hand-built frame that codes no coefficient.
+  - The ffmpeg wmav1 file external-ffmpeg-wmav1-mono-22k-24k.wma (22.05 kHz mono, noise substitution) with every media object replaced by a frame that codes no coefficient: channel 1 coded at total gain 96, no band flagged, every exponent difference 0, so each line of each block is noise alone. Not an encoder's output.
+  - Alongside: [manifest](derived-ffmpeg-wmav1-noise-probe-mono-22k.expected.json), [report](derived-ffmpeg-wmav1-noise-probe-mono-22k.report.json), [decode golden](derived-ffmpeg-wmav1-noise-probe-mono-22k.decode.json).
 - [`derived-ffmpeg-wmav2-noise-control.asf`](derived-ffmpeg-wmav2-noise-control.asf): ASF; derived from `external-ffmpeg-wmav2-stereo-44k-32k.wma` by `scripts/fixtures/make_wma_noise_fixtures.py`. Not an encoder's output: the source file with superframes 12 to 31 replaced by hand-built frames.
   - The same file with the same frames and no band flagged: the coefficient's line is 829. Not an encoder's output.
   - Alongside: [manifest](derived-ffmpeg-wmav2-noise-control.expected.json), [report](derived-ffmpeg-wmav2-noise-control.report.json), [decode golden](derived-ffmpeg-wmav2-noise-control.decode.json).
