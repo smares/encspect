@@ -10,7 +10,7 @@ internal sealed record SbrHeader
 {
     public int AmpRes { get; init; }
 
-    // USAC's sbr_info (names from the syntax of SbrInfo in WO 2012/126866 A1, page 25 (a draft of ISO/IEC 23003-3)): bs_pvc_mode (0 for none, 1 and 2 predict the envelope from the low band, 3 has no tables in libxaac) and bs_sbr_preprocessing.
+    // USAC's sbr_info (names and the meaning of 0 from ISO/IEC 23003-3:2012/Cor 1:2012, 6.1.1.1 (bs_pvc), 7.5.1.4 and 7.5.1.5.2 (bs_pvc_mode, whose value 0 means no PVC); the 2-bit width and the place in SbrInfo from the syntax of SbrInfo in WO 2012/126866 A1, page 25, a draft of ISO/IEC 23003-3): bs_pvc_mode (0 for none, 1 and 2 predict the envelope from the low band, 3 has no tables in libxaac) and bs_sbr_preprocessing.
     public int PvcMode { get; init; }
 
     public bool Preprocessing { get; init; }
