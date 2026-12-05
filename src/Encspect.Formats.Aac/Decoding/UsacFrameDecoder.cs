@@ -19,6 +19,8 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     private const int LongTransformUnits = 22;
     private const int ShortTransformUnits = 16;
     private const int OddFactorUnits = 3;
+    private const int SbrUnits = 400;
+    private const int InterTesUnits = 20;
 
     // The noise level of noise_level 1 to 7, 2^((n - 14) / 3) (ISO/IEC 23003-3 7.2; libxaac's ixheaacd_pow_14_3 holds it scaled).
     private static readonly float[] NoiseLevels = BuildNoiseLevels();
@@ -88,7 +90,16 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     private readonly float[] _lpc = new float[BlockRecord.TnsMaxCoefficients + 1];
     private readonly float[] _parcor = new float[BlockRecord.TnsMaxCoefficients + 1];
     private readonly float[] _history = new float[BlockRecord.TnsMaxCoefficients + 1];
+    private readonly int _outputLines;
+    private readonly bool _isSbr;
+    private readonly SbrElement?[] _sbrElements;
+    private readonly int[] _elementFirst;
+    private readonly int[] _elementWidth;
+    private readonly float[] _sbrPlanar;
     private IPcmSink? _sink;
+    private int _esbrUnits;
+    private long _firstEsbrOffset;
+    private string _esbrTool = "";
     private int _lpdUnits;
     private long _firstLpdOffset;
     private bool _isFirst = true;
@@ -138,6 +149,22 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         _dmxRe = new float[_lines];
         _dmxIm = new float[_lines];
         _dmxPrevious = new float[_lines];
+        _outputLines = setup.OutputFrameLength;
+        _isSbr = setup.SbrRatioIndex > 0;
+        int elements = setup.Elements.Count;
+        _sbrElements = new SbrElement?[elements];
+        _elementFirst = new int[elements];
+        _elementWidth = new int[elements];
+        int channel = 0;
+        for (int e = 0; e < elements; e++)
+        {
+            UsacElementLayout element = setup.Elements[e];
+            _elementFirst[e] = channel;
+            _elementWidth[e] = element.Kind switch { "CPE" => element.StereoConfigIndex == 1 ? 1 : 2, "SCE" or "LFE" => 1, _ => 0 };
+            channel += _elementWidth[e];
+        }
+
+        _sbrPlanar = _isSbr ? new float[_channels * _outputLines] : _planar;
     }
 
     public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end)
@@ -148,6 +175,14 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             _context.AddFinding(Severity.Info, "decode.lpd-not-decoded", _lpdUnits == 1
                 ? $"The access unit at 0x{offset:X} is of the linear prediction domain core, which is not decoded yet: its samples are withheld (mode transition) and the unit after it decodes as after a gap."
                 : $"{_lpdUnits} access units are of the linear prediction domain core, which is not decoded yet, first the one at 0x{offset:X}: their samples are withheld (mode transition) and the units after them decode as after a gap.", null, _lpdUnits);
+        }
+
+        if (_esbrUnits > 0)
+        {
+            long offset = _firstEsbrOffset;
+            _context.AddFinding(Severity.Info, "decode.esbr-not-decoded", _esbrUnits == 1
+                ? $"The access unit at 0x{offset:X} uses {_esbrTool} of eSBR, which is not decoded yet: its samples are withheld (mode transition) and the unit after it decodes as after a gap."
+                : $"{_esbrUnits} access units use tools of eSBR that are not decoded yet, first {_esbrTool} in the one at 0x{offset:X}: their samples are withheld (mode transition) and the units after them decode as after a gap.", null, _esbrUnits);
         }
 
         return [];
@@ -178,7 +213,21 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             }
 
             _lpdUnits++;
-            _context.Withhold(frame.FirstSample, _lines, WithholdReason.ModeTransition);
+            _context.Withhold(frame.FirstSample, _outputLines, WithholdReason.ModeTransition);
+            return 0;
+        }
+
+        if (_isSbr && Unsupported(record, slots) is { } tool)
+        {
+            _lostBefore = true;
+            if (_esbrUnits == 0)
+            {
+                _firstEsbrOffset = frame.Bytes.FileStart;
+                _esbrTool = tool;
+            }
+
+            _esbrUnits++;
+            _context.Withhold(frame.FirstSample, _outputLines, WithholdReason.ModeTransition);
             return 0;
         }
 
@@ -221,7 +270,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             else if (unit == 0 || primes)
             {
                 isIndependent = record[(at * BlockRecord.Stride) + BlockRecord.Tag] != 0;
-                DecodeUnit(record, at);
+                DecodeUnit(record, at, unit);
             }
 
             at = end;
@@ -241,18 +290,49 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
 
         if (isWithheld)
         {
-            _context.Withhold(frame.FirstSample, _lines, WithholdReason.AfterGap);
+            _context.Withhold(frame.FirstSample, _outputLines, WithholdReason.AfterGap);
             return 0;
         }
 
         if (isFailWithheld)
         {
-            _context.WithholdFromMeasurements(frame.FirstSample, _lines);
+            _context.WithholdFromMeasurements(frame.FirstSample, _outputLines);
         }
 
-        _sink ??= _context.DeclareOutput(new PcmFormat(_config.SampleRate, _channels, 32, SampleFormat.Float32) { ChannelLayout = _config.Layout });
-        _sink.Write(new PcmBlock(frame.FirstSample, _lines, _channels, _lines, _planar));
-        return _lines;
+        _sink ??= _context.DeclareOutput(new PcmFormat(_isSbr ? _setup.SbrSampleRate : _config.SampleRate, _channels, 32, SampleFormat.Float32) { ChannelLayout = _config.Layout });
+        _sink.Write(new PcmBlock(frame.FirstSample, _outputLines, _channels, _outputLines, _sbrPlanar));
+        return _outputLines;
+    }
+
+    // The first tool of the access unit's SBR data that the decoder does not take yet, or null: the harmonic transposer (sbrPatchingMode 0) and PVC.
+    private static string? Unsupported(ReadOnlySpan<int> record, int slots)
+    {
+        int sbrSlots = record[BlockRecord.SbrSlots];
+        for (int s = 0; s < sbrSlots; s++)
+        {
+            ReadOnlySpan<int> slot = record.Slice((slots + s) * BlockRecord.Stride, BlockRecord.Stride);
+            if (slot[SbrRecord.Valid] != 1 || slot[SbrRecord.IsUsac] != 1)
+            {
+                continue;
+            }
+
+            int channels = slot[SbrRecord.Pair] == 1 ? 2 : 1;
+            for (int c = 0; c < channels; c++)
+            {
+                ReadOnlySpan<int> frame = slot.Slice(SbrRecord.FirstChannel + (c * SbrRecord.ChannelStride), SbrRecord.ChannelStride);
+                if (frame[SbrRecord.IsPvc] != 0)
+                {
+                    return "PVC";
+                }
+
+                if (frame[SbrRecord.PatchingMode] == 0)
+                {
+                    return "the harmonic transposer";
+                }
+            }
+        }
+
+        return null;
     }
 
     // A unit with a channel stream of the LPD core is not decoded: its samples are withheld and the state after it is lost, like a gap.
@@ -277,6 +357,11 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             Array.Clear(_saved[ch]);
             _lastSequence[ch] = 0;
             _previousShape[ch] = 0;
+        }
+
+        foreach (SbrElement? element in _sbrElements)
+        {
+            element?.Reset();
         }
 
         int slots = record[BlockRecord.Slots];
@@ -330,7 +415,69 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             }
         }
 
+        if (_isSbr)
+        {
+            units += SbrWork(record, slots, primes);
+        }
+
         _context.AddWork(units);
+    }
+
+    // eSBR: 400 per output sample of every channel of an element that has SBR, and 20 per output sample more for each channel that uses inter-TES (docs/design/usac.md, "Cost and memory").
+    private long SbrWork(ReadOnlySpan<int> record, int slots, bool primes)
+    {
+        long units = 0;
+        int sbrSlots = record[BlockRecord.SbrSlots];
+        for (int e = 0; e < _elementWidth.Length; e++)
+        {
+            if (_elementWidth[e] != 0 && _setup.Elements[e].Kind != "LFE")
+            {
+                units += (long)SbrUnits * _outputLines * _elementWidth[e] * (primes ? Math.Max(1, CountUnits(record, slots)) : 1);
+            }
+        }
+
+        for (int s = 0; s < sbrSlots; s++)
+        {
+            ReadOnlySpan<int> slot = record.Slice((slots + s) * BlockRecord.Stride, BlockRecord.Stride);
+            if ((slot[SbrRecord.Unit] != 0 && !primes) || slot[SbrRecord.IsUsac] != 1)
+            {
+                continue;
+            }
+
+            int channels = slot[SbrRecord.Pair] == 1 ? 2 : 1;
+            for (int c = 0; c < channels; c++)
+            {
+                ReadOnlySpan<int> frame = slot.Slice(SbrRecord.FirstChannel + (c * SbrRecord.ChannelStride), SbrRecord.ChannelStride);
+                for (int k = 0; k < frame[SbrRecord.EnvelopeCount] && k < SbrRecord.MaxUsacEnvelopes; k++)
+                {
+                    if (frame[SbrRecord.InterTes + k] > 1)
+                    {
+                        units += (long)InterTesUnits * _outputLines;
+                        break;
+                    }
+                }
+            }
+        }
+
+        return units;
+    }
+
+    // How many units the access unit holds (the audio pre-roll's and its own).
+    private int CountUnits(ReadOnlySpan<int> record, int slots)
+    {
+        int units = 0;
+        int last = -1;
+        for (int s = 0; s < slots; s++)
+        {
+            int unit = record[(s * BlockRecord.Stride) + BlockRecord.UsacUnit];
+            if (unit != last)
+            {
+                units++;
+                last = unit;
+            }
+        }
+
+        return units;
     }
 
     // The odd factor of the FFT length of a transform of lines coefficients (3 for 768 and 96, 0 for 1,024 and 128), which InverseMdct combines by direct sums.
@@ -342,7 +489,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     }
 
     // One access unit's channel streams, from slot first on, in the order of the elements.
-    private void DecodeUnit(ReadOnlySpan<int> record, int first)
+    private void DecodeUnit(ReadOnlySpan<int> record, int first, int unit)
     {
         for (int ch = 0; ch < _channels; ch++)
         {
@@ -374,6 +521,46 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             Synthesize(ch, slot);
             _lastSequence[ch] = _sequence[ch];
             _previousShape[ch] = slot[BlockRecord.WindowShape] & 1;
+        }
+
+        if (_isSbr)
+        {
+            RunSbr(record, unit);
+        }
+    }
+
+    // The SBR stage of every element of the unit: the high band from the core's samples and the element's SBR data of this unit, and the 64-band synthesis to twice the core's rate.
+    private void RunSbr(ReadOnlySpan<int> record, int unit)
+    {
+        int channelSlots = record[BlockRecord.Slots];
+        int sbrSlots = record[BlockRecord.SbrSlots];
+        for (int e = 0; e < _sbrElements.Length; e++)
+        {
+            int width = _elementWidth[e];
+            UsacElementLayout layout = _setup.Elements[e];
+            if (width == 0 || layout.Kind == "LFE")
+            {
+                continue;
+            }
+
+            SbrElement element = _sbrElements[e] ??= new SbrElement(_setup.SbrSampleRate, _lines, false, false, true, layout.HarmonicSbr);
+            element.Configure(width);
+            ReadOnlySpan<int> slot = default;
+            for (int s = 0; s < sbrSlots; s++)
+            {
+                ReadOnlySpan<int> candidate = record.Slice((channelSlots + s) * BlockRecord.Stride, BlockRecord.Stride);
+                if (candidate[SbrRecord.Unit] == unit && candidate[SbrRecord.Element] == e)
+                {
+                    slot = candidate;
+                    break;
+                }
+            }
+
+            element.Process(_planar, _elementFirst[e], _lines, slot);
+            for (int c = 0; c < width; c++)
+            {
+                element.Synthesize(c, element.Real(c), element.Imaginary(c), _sbrPlanar.AsSpan((_elementFirst[e] + c) * _outputLines, _outputLines));
+            }
         }
     }
 

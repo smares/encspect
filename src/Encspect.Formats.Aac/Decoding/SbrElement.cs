@@ -20,7 +20,7 @@ internal sealed class SbrElement
     private readonly SbrChannel[] _channel;
     private readonly float[][] _re;
     private readonly float[][] _im;
-    private readonly float[][] _energy = [new float[5 * 64], new float[5 * 64]];
+    private readonly float[][] _energy = [new float[8 * 64], new float[8 * 64]];
     private readonly float[][] _noise = [new float[2 * 8], new float[2 * 8]];
     private readonly int[] _header = new int[16];
     private readonly float[] _chirp = new float[8];
@@ -32,9 +32,14 @@ internal sealed class SbrElement
 
     // The buffers are for a channel pair; Configure sets how many channels the element serves.
     private readonly bool _downsampled;
+    private readonly bool _esbr;
+    internal const int EsbrHarmonicDelay = 32;
 
-    public SbrElement(int rate, int lines = 1024, bool lowDelay = false, bool downsampled = false)
+    // esbr: USAC's enhanced SBR (the tables of ISO/IEC 23003-3 7.5, envelopes of up to 8, bs_sbr_preprocessing and inter-TES); isHarmonic: the stream's configuration has harmonic SBR, which
+    // delays the low band by ESBR_HBE_DELAY_OFFSET slots whichever patching a frame uses.
+    public SbrElement(int rate, int lines = 1024, bool lowDelay = false, bool downsampled = false, bool esbr = false, bool isHarmonic = false)
     {
+        _esbr = esbr;
         _downsampled = downsampled;
         _channels = 1;
         _rate = rate;
@@ -46,7 +51,7 @@ internal sealed class SbrElement
         _im = new float[2][];
         for (int c = 0; c < 2; c++)
         {
-            _channel[c] = new SbrChannel(_slots, lowDelay);
+            _channel[c] = new SbrChannel(_slots, lowDelay, isHarmonic ? EsbrHarmonicDelay : 0);
             _re[c] = new float[_slots * 64];
             _im[c] = new float[_slots * 64];
         }
@@ -135,7 +140,7 @@ internal sealed class SbrElement
             for (int c = 0; c < _channels; c++)
             {
                 ReadOnlySpan<int> frame = slot.Slice(SbrRecord.FirstChannel + (c * SbrRecord.ChannelStride), SbrRecord.ChannelStride);
-                _channel[c].Generate(_layout!, frame, _chirp);
+                _channel[c].Generate(_layout!, frame, _chirp, slot[SbrRecord.Preprocessing] != 0);
                 _channel[c].Adjust(_layout!, frame, slot, _energy[c], _noise[c], reset);
                 Assemble(c, frame[SbrRecord.Borders] * (_lowDelay ? 1 : 2));
             }
@@ -254,7 +259,7 @@ internal sealed class SbrElement
             AlterScale = slot[SbrRecord.AlterScale],
             NoiseBands = slot[SbrRecord.NoiseBands],
         };
-        (SbrTables? tables, _) = Sbr.Tables(header, _rate);
+        (SbrTables? tables, _) = Sbr.Tables(header, _rate, _esbr);
         _hasHeader = true;
         _layout = tables is null ? null : new SbrLayout(tables, _rate);
         return true;
@@ -267,9 +272,9 @@ internal sealed class SbrElement
     {
         SbrLayout layout = _layout!;
         bool coupled = slot[SbrRecord.Coupling] != 0;
-        Span<int> level = stackalloc int[5 * 64];
+        Span<int> level = stackalloc int[8 * 64];
         Span<int> noise = stackalloc int[2 * 8];
-        Span<int> second = stackalloc int[5 * 64];
+        Span<int> second = stackalloc int[8 * 64];
         Span<int> secondNoise = stackalloc int[2 * 8];
         for (int c = 0; c < _channels; c++)
         {

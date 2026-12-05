@@ -313,7 +313,8 @@ internal static partial class Sbr
                         grid.Resolutions |= (bits.ReadBit() ? 1 : 0) << (grid.FrameClass == 1 ? count - 1 - k : k);
                     }
 
-                    int transient = pointer == 0 ? -1 : count + 1 - pointer;
+                    // FIXVAR counts the transient from the last envelope, VARFIX from the first (ixheaacd_sbr_time_freq_grid_info).
+                    int transient = grid.FrameClass == 1 ? (pointer == 0 ? -1 : count + 1 - pointer) : (pointer <= 1 ? -1 : pointer - 1);
                     if (grid.FrameClass == 1)
                     {
                         borders[0] = 0;
