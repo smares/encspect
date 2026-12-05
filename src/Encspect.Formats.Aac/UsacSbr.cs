@@ -36,85 +36,157 @@ internal static partial class Sbr
     private const int TimeSlots = 16;
     private const int OverlapSlots = 3;
 
-    public static string? ReadUsac(ref AacBits bits, SbrHeader header, bool pair, bool harmonic, bool interTes, bool independent, scoped Span<int> figures)
+    public static string? ReadUsac(ref AacBits bits, SbrHeader header, bool pair, bool harmonic, bool interTes, bool independent, scoped Span<int> figures, Span<int> record = default)
     {
         SbrBands bands = header.Bands!.Value;
         Span<UsacGridState> grids = stackalloc UsacGridState[2];
+        if (record.IsEmpty)
+        {
+            record = new int[SbrRecord.Ps];
+        }
+
+        record[SbrRecord.Pair] = pair ? 1 : 0;
+        record[SbrRecord.Valid] = 0;
+        record[SbrRecord.HasPs] = 0;
+        record[SbrRecord.Coupling] = 0;
+        record[SbrRecord.AmpRes] = header.AmpRes;
+        record[SbrRecord.StartFrequency] = header.StartFrequency;
+        record[SbrRecord.StopFrequency] = header.StopFrequency;
+        record[SbrRecord.XoverBand] = header.XoverBand;
+        record[SbrRecord.FrequencyScale] = header.FrequencyScale;
+        record[SbrRecord.AlterScale] = header.AlterScale;
+        record[SbrRecord.NoiseBands] = header.NoiseBands;
+        record[SbrRecord.LimiterBands] = header.LimiterBands;
+        record[SbrRecord.LimiterGains] = header.LimiterGains;
+        record[SbrRecord.InterpolatedFrequency] = header.InterpolatedFrequency;
+        record[SbrRecord.SmoothingMode] = header.SmoothingMode;
+        record[SbrRecord.PvcMode] = header.PvcMode;
+        record[SbrRecord.Preprocessing] = header.Preprocessing ? 1 : 0;
+        record[SbrRecord.IsUsac] = 1;
+        Span<int> first = Channel(record, 0);
+        Span<int> second = Channel(record, 1);
         int interTesCount = 0;
         int harmonicMode = -1;
         string? error;
         figures[FigureUsacPvc] = 0;
         figures[FigureFrameClass + 2] = -1;
         figures[FigureEnvelopes + 2] = -1;
+        first[SbrRecord.IsPvc] = 0;
         if (!pair && header.PvcMode != 0)
         {
             figures[FigureUsacPvc] = 1;
+            first[SbrRecord.IsPvc] = 1;
+            first[SbrRecord.PatchingMode] = 1;
+            first[SbrRecord.Oversampling] = 0;
+            first[SbrRecord.PitchInBins] = 0;
             if (harmonic)
             {
-                harmonicMode = PatchingFields(ref bits);
+                harmonicMode = PatchingFields(ref bits, first);
             }
 
             int position = (int)bits.Read(4);
-            if (bits.ReadBit() && bits.Read(2) + 1 > 3)
+            int variable = 0;
+            if (bits.ReadBit())
             {
-                return "an SBR frame whose bs_var_len is beyond 3";
+                variable = (int)bits.Read(2) + 1;
+                if (variable > 3)
+                {
+                    return "an SBR frame whose bs_var_len is beyond 3";
+                }
             }
 
+            first[SbrRecord.VarLength] = variable;
+            first[SbrRecord.NoisePosition] = position;
             grids[0].Noises = position == 0 ? 1 : 2;
             grids[0].NoiseTime = ReadDirections(ref bits, independent, 0, grids[0].Noises);
-            bits.Skip(2 * bands.Noise);
-            if ((error = PvcEnvelope(ref bits, header.PvcMode, independent)) is not null)
+            StoreDirections(first, SbrRecord.NoiseTime, grids[0].NoiseTime, grids[0].Noises);
+            for (int b = 0; b < bands.Noise; b++)
+            {
+                first[SbrRecord.InverseFilterMode + b] = (int)bits.Read(2);
+            }
+
+            if ((error = PvcEnvelope(ref bits, header.PvcMode, independent, first)) is not null)
             {
                 return error;
             }
 
-            Noise(ref bits, bands, grids[0].Noises, grids[0].NoiseTime, false);
+            Noise(ref bits, bands, grids[0].Noises, grids[0].NoiseTime, false, first);
+            first[SbrRecord.HasHarmonics] = 0;
+            first[SbrRecord.SinePosition] = 31;
             if (bits.ReadBit())
             {
-                bits.Skip(bands.High);
+                first[SbrRecord.HasHarmonics] = 1;
+                for (int b = 0; b < bands.High; b++)
+                {
+                    first[SbrRecord.Harmonics + b] = bits.ReadBit() ? 1 : 0;
+                }
+
                 if (bits.ReadBit())
                 {
-                    bits.Skip(5);
+                    first[SbrRecord.SinePosition] = (int)bits.Read(5);
                 }
             }
 
+            first[SbrRecord.FrameClass] = FrameClassPvc;
+            first[SbrRecord.EnvelopeCount] = grids[0].Noises;
+            first[SbrRecord.NoiseCount] = grids[0].Noises;
+            first[SbrRecord.ChannelAmpRes] = header.AmpRes;
             figures[FigureFrameClass] = FrameClassPvc;
             figures[FigureEnvelopes] = grids[0].Noises;
             grids[0].Envelopes = grids[0].Noises;
         }
         else if (!pair)
         {
+            first[SbrRecord.PatchingMode] = 1;
+            first[SbrRecord.Oversampling] = 0;
+            first[SbrRecord.PitchInBins] = 0;
             if (harmonic)
             {
-                harmonicMode = PatchingFields(ref bits);
+                harmonicMode = PatchingFields(ref bits, first);
             }
 
-            if ((error = UsacGrid(ref bits, ref grids[0], header.AmpRes)) is not null)
+            if ((error = UsacGrid(ref bits, ref grids[0], header.AmpRes, first)) is not null)
             {
                 return error;
             }
             grids[0].EnvelopeTime = ReadDirections(ref bits, independent, 0, grids[0].Envelopes);
             grids[0].NoiseTime = ReadDirections(ref bits, independent, 0, grids[0].Noises);
-            bits.Skip(2 * bands.Noise);
-            UsacEnvelope(ref bits, bands, false, grids[0], interTes, ref interTesCount);
-            Noise(ref bits, bands, grids[0].Noises, grids[0].NoiseTime, false);
-            Harmonics(ref bits, bands);
+            StoreDirections(first, SbrRecord.EnvelopeTime, grids[0].EnvelopeTime, grids[0].Envelopes);
+            StoreDirections(first, SbrRecord.NoiseTime, grids[0].NoiseTime, grids[0].Noises);
+            for (int b = 0; b < bands.Noise; b++)
+            {
+                first[SbrRecord.InverseFilterMode + b] = (int)bits.Read(2);
+            }
+
+            UsacEnvelope(ref bits, bands, false, grids[0], interTes, ref interTesCount, first);
+            Noise(ref bits, bands, grids[0].Noises, grids[0].NoiseTime, false, first);
+            Harmonics(ref bits, bands, first);
             figures[FigureFrameClass] = grids[0].FrameClass;
             figures[FigureEnvelopes] = grids[0].Envelopes;
         }
         else
         {
             bool coupled = bits.ReadBit();
+            record[SbrRecord.Coupling] = coupled ? 1 : 0;
+            first[SbrRecord.PatchingMode] = second[SbrRecord.PatchingMode] = 1;
+            first[SbrRecord.Oversampling] = second[SbrRecord.Oversampling] = 0;
+            first[SbrRecord.PitchInBins] = second[SbrRecord.PitchInBins] = 0;
             if (harmonic)
             {
-                harmonicMode = PatchingFields(ref bits);
-                if (!coupled)
+                harmonicMode = PatchingFields(ref bits, first);
+                if (coupled)
                 {
-                    PatchingFields(ref bits);
+                    second[SbrRecord.PatchingMode] = first[SbrRecord.PatchingMode];
+                    second[SbrRecord.Oversampling] = first[SbrRecord.Oversampling];
+                    second[SbrRecord.PitchInBins] = first[SbrRecord.PitchInBins];
+                }
+                else
+                {
+                    PatchingFields(ref bits, second);
                 }
             }
 
-            if ((error = UsacGrid(ref bits, ref grids[0], header.AmpRes)) is not null)
+            if ((error = UsacGrid(ref bits, ref grids[0], header.AmpRes, first)) is not null)
             {
                 return error;
             }
@@ -122,36 +194,56 @@ internal static partial class Sbr
             if (coupled)
             {
                 grids[1] = grids[0];
+                first[..SbrRecord.Envelope].CopyTo(second);
             }
-            else if ((error = UsacGrid(ref bits, ref grids[1], header.AmpRes)) is not null)
+            else if ((error = UsacGrid(ref bits, ref grids[1], header.AmpRes, second)) is not null)
             {
                 return error;
             }
 
             for (int c = 0; c < 2; c++)
             {
+                Span<int> channel = c == 0 ? first : second;
                 grids[c].EnvelopeTime = ReadDirections(ref bits, independent, 0, grids[c].Envelopes);
                 grids[c].NoiseTime = ReadDirections(ref bits, independent, 0, grids[c].Noises);
+                StoreDirections(channel, SbrRecord.EnvelopeTime, grids[c].EnvelopeTime, grids[c].Envelopes);
+                StoreDirections(channel, SbrRecord.NoiseTime, grids[c].NoiseTime, grids[c].Noises);
             }
 
-            bits.Skip(2 * bands.Noise * (coupled ? 1 : 2));
+            for (int b = 0; b < bands.Noise; b++)
+            {
+                first[SbrRecord.InverseFilterMode + b] = (int)bits.Read(2);
+            }
+
             if (coupled)
             {
-                UsacEnvelope(ref bits, bands, false, grids[0], interTes, ref interTesCount);
-                Noise(ref bits, bands, grids[0].Noises, grids[0].NoiseTime, false);
-                UsacEnvelope(ref bits, bands, true, grids[1], interTes, ref interTesCount);
-                Noise(ref bits, bands, grids[1].Noises, grids[1].NoiseTime, true);
+                first.Slice(SbrRecord.InverseFilterMode, 5).CopyTo(second.Slice(SbrRecord.InverseFilterMode, 5));
             }
             else
             {
-                UsacEnvelope(ref bits, bands, false, grids[0], interTes, ref interTesCount);
-                UsacEnvelope(ref bits, bands, false, grids[1], interTes, ref interTesCount);
-                Noise(ref bits, bands, grids[0].Noises, grids[0].NoiseTime, false);
-                Noise(ref bits, bands, grids[1].Noises, grids[1].NoiseTime, false);
+                for (int b = 0; b < bands.Noise; b++)
+                {
+                    second[SbrRecord.InverseFilterMode + b] = (int)bits.Read(2);
+                }
             }
 
-            Harmonics(ref bits, bands);
-            Harmonics(ref bits, bands);
+            if (coupled)
+            {
+                UsacEnvelope(ref bits, bands, false, grids[0], interTes, ref interTesCount, first);
+                Noise(ref bits, bands, grids[0].Noises, grids[0].NoiseTime, false, first);
+                UsacEnvelope(ref bits, bands, true, grids[1], interTes, ref interTesCount, second);
+                Noise(ref bits, bands, grids[1].Noises, grids[1].NoiseTime, true, second);
+            }
+            else
+            {
+                UsacEnvelope(ref bits, bands, false, grids[0], interTes, ref interTesCount, first);
+                UsacEnvelope(ref bits, bands, false, grids[1], interTes, ref interTesCount, second);
+                Noise(ref bits, bands, grids[0].Noises, grids[0].NoiseTime, false, first);
+                Noise(ref bits, bands, grids[1].Noises, grids[1].NoiseTime, false, second);
+            }
+
+            Harmonics(ref bits, bands, first);
+            Harmonics(ref bits, bands, second);
             figures[FigureFrameClass] = grids[0].FrameClass;
             figures[FigureEnvelopes] = grids[0].Envelopes;
             figures[FigureFrameClass + 2] = grids[1].FrameClass;
@@ -161,12 +253,21 @@ internal static partial class Sbr
         figures[FigureUsacInterTes] = interTesCount;
         figures[FigureUsacEnvelopes] = grids[0].Envelopes + (pair ? grids[1].Envelopes : 0);
         figures[FigureUsacHarmonic] = harmonicMode;
+        record[SbrRecord.Valid] = 1;
         return null;
+    }
+
+    private static void StoreDirections(Span<int> channel, int at, int directions, int count)
+    {
+        for (int e = 0; e < count; e++)
+        {
+            channel[at + e] = (directions >> e) & 1;
+        }
     }
 
     // sbr_grid of USAC (ixheaacd_sbr_time_freq_grid_info): the frame class, the envelope count (up to 8), the borders and the frequency resolution of each envelope. The borders are read and
     // not checked against the frame.
-    private static string? UsacGrid(ref AacBits bits, ref UsacGridState grid, int ampRes)
+    private static string? UsacGrid(ref AacBits bits, ref UsacGridState grid, int ampRes, Span<int> channel)
     {
         grid.AmpRes = ampRes;
         grid.FrameClass = (int)bits.Read(2);
@@ -299,7 +400,45 @@ internal static partial class Sbr
         grid.Noises = count > 1 ? 2 : 1;
         if (grid.FrameClass != 0)
         {
-            return ValidateBorders(borders, count, grid.Noises, noiseStart, noise1, noiseEnd, transientEnvelope);
+            string? problem = ValidateBorders(borders, count, grid.Noises, noiseStart, noise1, noiseEnd, transientEnvelope);
+            if (problem is not null)
+            {
+                return problem;
+            }
+        }
+        else
+        {
+            // FIXFIX: the envelopes divide the 16 time slots evenly, and the noise floor's middle border is the envelope border at half of them.
+            for (int k = 0; k <= count; k++)
+            {
+                borders[k] = k * 16 / count;
+            }
+
+            noiseStart = 0;
+            noise1 = count == 1 ? 16 : borders[count / 2];
+            noiseEnd = 16;
+        }
+
+        channel[SbrRecord.FrameClass] = grid.FrameClass;
+        channel[SbrRecord.EnvelopeCount] = count;
+        channel[SbrRecord.NoiseCount] = grid.Noises;
+        channel[SbrRecord.ChannelAmpRes] = grid.AmpRes;
+        channel[SbrRecord.Transient] = transientEnvelope;
+        for (int k = 0; k <= count; k++)
+        {
+            channel[SbrRecord.Borders + k] = borders[k];
+        }
+
+        channel[SbrRecord.NoiseBorders] = noiseStart;
+        channel[SbrRecord.NoiseBorders + grid.Noises] = noiseEnd;
+        if (grid.Noises == 2)
+        {
+            channel[SbrRecord.NoiseBorders + 1] = noise1;
+        }
+
+        for (int k = 0; k < count; k++)
+        {
+            channel[SbrRecord.FrequencyResolution + k] = (grid.Resolutions >> k) & 1;
         }
 
         return null;
@@ -367,8 +506,9 @@ internal static partial class Sbr
         return directions;
     }
 
-    // sbr_envelope with USAC's inter-TES flag after each envelope's data: bs_temp_shape and, if set, bs_inter_temp_shape_mode of 2 bits.
-    private static void UsacEnvelope(ref AacBits bits, SbrBands bands, bool balance, in UsacGridState grid, bool interTes, ref int interTesCount)
+    // sbr_envelope with USAC's inter-TES flag after each envelope's data: bs_temp_shape and, if set, bs_inter_temp_shape_mode of 2 bits. The record stores 0 for an envelope without the tool
+    // and the mode plus 1 for one with it.
+    private static void UsacEnvelope(ref AacBits bits, SbrBands bands, bool balance, in UsacGridState grid, bool interTes, ref int interTesCount, Span<int> channel)
     {
         bool coarse = grid.AmpRes != 0;
         int startBits = balance ? (coarse ? 5 : 6) : (coarse ? 6 : 7);
@@ -378,73 +518,86 @@ internal static partial class Sbr
         for (int e = 0; e < grid.Envelopes; e++)
         {
             int count = ((grid.Resolutions >> e) & 1) != 0 ? bands.High : bands.Low;
+            Span<int> values = channel.Slice(SbrRecord.Envelope + (e * SbrRecord.EnvelopeStride), SbrRecord.EnvelopeStride);
             if (((grid.EnvelopeTime >> e) & 1) == 0)
             {
-                bits.Skip(startBits);
+                values[0] = (int)bits.Read(startBits);
                 for (int band = 1; band < count; band++)
                 {
-                    frequency.Decode(ref bits);
+                    values[band] = frequency.Decode(ref bits) - frequency.Offset;
                 }
             }
             else
             {
                 for (int band = 0; band < count; band++)
                 {
-                    time.Decode(ref bits);
+                    values[band] = time.Decode(ref bits) - time.Offset;
                 }
             }
 
+            channel[SbrRecord.InterTes + e] = 0;
             if (interTes && bits.ReadBit())
             {
-                bits.Skip(2);
+                channel[SbrRecord.InterTes + e] = (int)bits.Read(2) + 1;
                 interTesCount++;
             }
         }
     }
 
-    private static void Noise(ref AacBits bits, SbrBands bands, int noises, int directions, bool balance)
+    private static void Noise(ref AacBits bits, SbrBands bands, int noises, int directions, bool balance, Span<int> channel)
     {
         Huffman time = balance ? Codebooks.SbrNoiseBalanceTime : Codebooks.SbrNoiseTime;
         Huffman frequency = balance ? Codebooks.SbrBalance30Frequency : Codebooks.SbrEnvelope30Frequency;
         for (int n = 0; n < noises; n++)
         {
+            Span<int> values = channel.Slice(SbrRecord.Noise + (n * SbrRecord.NoiseStride), SbrRecord.NoiseStride);
             if (((directions >> n) & 1) == 0)
             {
-                bits.Skip(5);
+                values[0] = (int)bits.Read(5);
                 for (int band = 1; band < bands.Noise; band++)
                 {
-                    frequency.Decode(ref bits);
+                    values[band] = frequency.Decode(ref bits) - frequency.Offset;
                 }
             }
             else
             {
                 for (int band = 0; band < bands.Noise; band++)
                 {
-                    time.Decode(ref bits);
+                    values[band] = time.Decode(ref bits) - time.Offset;
                 }
             }
         }
     }
 
     // bs_add_harmonic_flag and its flag for each high resolution band.
-    private static void Harmonics(ref AacBits bits, SbrBands bands)
+    private static void Harmonics(ref AacBits bits, SbrBands bands, Span<int> channel)
     {
-        if (bits.ReadBit())
+        bool present = bits.ReadBit();
+        channel[SbrRecord.HasHarmonics] = present ? 1 : 0;
+        if (!present)
         {
-            bits.Skip(bands.High);
+            return;
+        }
+
+        for (int band = 0; band < bands.High; band++)
+        {
+            channel[SbrRecord.Harmonics + band] = bits.ReadBit() ? 1 : 0;
         }
     }
 
     // sbr_patching_mode and, for the harmonic transposer (mode 0), the oversampling and pitch-in-bins fields; returns the mode.
-    private static int PatchingFields(ref AacBits bits)
+    private static int PatchingFields(ref AacBits bits, Span<int> channel)
     {
         int mode = (int)bits.Read(1);
+        channel[SbrRecord.PatchingMode] = mode;
+        channel[SbrRecord.Oversampling] = 0;
+        channel[SbrRecord.PitchInBins] = 0;
         if (mode == 0)
         {
-            bits.Skip(1);
+            channel[SbrRecord.Oversampling] = (int)bits.Read(1);
             if (bits.ReadBit())
             {
-                bits.Skip(7);
+                channel[SbrRecord.PitchInBins] = (int)bits.Read(7);
             }
         }
 
@@ -452,22 +605,18 @@ internal static partial class Sbr
     }
 
     // pvc_envelope (ixheaacd_read_esbr_pvc_envelope): the division mode, the noise mode and the prediction filter ids, which a mode of up to 3 gives by run lengths and the others by a
-    // flag per fixed-length group of time slots.
-    private static string? PvcEnvelope(ref AacBits bits, int pvcMode, bool independent)
+    // flag per fixed-length group of time slots. The ids stay as coded: -1 stands for the id of the frame before (the decoder knows it).
+    private static string? PvcEnvelope(ref AacBits bits, int pvcMode, bool independent, Span<int> channel)
     {
         int divisionMode = (int)bits.Read(3);
-        bits.Skip(1);
+        int noiseMode = (int)bits.Read(1);
+        channel[SbrRecord.PvcDivision] = divisionMode;
+        channel[SbrRecord.PvcNoiseMode] = noiseMode;
+        Span<int> ids = channel.Slice(SbrRecord.PvcIds, 16);
         int idBits = pvcMode == 3 ? 0 : 7;
         if (divisionMode <= 3)
         {
-            if (!independent && bits.ReadBit())
-            {
-            }
-            else
-            {
-                bits.Skip(idBits);
-            }
-
+            ids[0] = !independent && bits.ReadBit() ? -1 : (int)bits.Read(idBits);
             int sum = 0;
             int k = 1;
             for (int i = 0; i < divisionMode; i++)
@@ -480,24 +629,46 @@ internal static partial class Sbr
                     return string.Create(CultureInfo.InvariantCulture, $"an SBR frame whose PVC time slot runs reach beyond the 16 slots of a frame");
                 }
 
-                k += length;
-                bits.Skip(idBits);
+                for (int j = 1; j < length; j++, k++)
+                {
+                    ids[k] = ids[k - 1];
+                }
+
+                ids[k++] = (int)bits.Read(idBits);
+            }
+
+            for (; k < 16; k++)
+            {
+                ids[k] = ids[k - 1];
             }
 
             return null;
         }
 
         int groups = divisionMode switch { 4 => 2, 5 => 4, 6 => 8, _ => 16 };
-        if (independent || bits.ReadBit())
+        int fixedLength = 16 / groups;
+        ids[0] = independent || bits.ReadBit() ? (int)bits.Read(idBits) : -1;
+        int at = 1;
+        for (int j = 1; j < fixedLength; j++, at++)
         {
-            bits.Skip(idBits);
+            ids[at] = ids[at - 1];
         }
 
         for (int i = 1; i < groups; i++)
         {
             if (bits.ReadBit())
             {
-                bits.Skip(idBits);
+                ids[at++] = (int)bits.Read(idBits);
+            }
+            else
+            {
+                ids[at] = ids[at - 1];
+                at++;
+            }
+
+            for (int j = 1; j < fixedLength; j++, at++)
+            {
+                ids[at] = ids[at - 1];
             }
         }
 

@@ -121,7 +121,20 @@ internal sealed partial class BlockReader
             }
             else
             {
-                string? problem = Sbr.ReadUsac(ref bits, header, pair == 1, layout.HarmonicSbr, layout.InterTes, _usacIndependent, figures);
+                Span<int> record = default;
+                if (_store is not null && _usacIcs[0].Slot >= 0)
+                {
+                    record = _store.BeginSbr(_store.At(_usacIcs[0].Slot)[BlockRecord.Tag]);
+                    if (!record.IsEmpty)
+                    {
+                        record[SbrRecord.ChannelSlot] = _usacIcs[0].Slot;
+                        record[SbrRecord.Unit] = _usacUnit;
+                        record[SbrRecord.Element] = elementIndex;
+                        record[SbrRecord.HasHeader] = changed ? 1 : 0;
+                    }
+                }
+
+                string? problem = Sbr.ReadUsac(ref bits, header, pair == 1, layout.HarmonicSbr, layout.InterTes, _usacIndependent, figures, record);
                 if (problem is not null)
                 {
                     throw new BlockError("aac.usac-sbr-data-invalid", $"holds SBR data with {problem}", null);
