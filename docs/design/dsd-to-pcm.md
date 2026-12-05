@@ -2,7 +2,7 @@
 
 Status: approved by the project lead on 2026-12-01, with every decision of [Decisions](#decisions) as recommended (decision 8: levels, loudness and true peak over the full passband, as for every other hi-res file), after an independent review the same day (two blocking findings, fourteen others, all taken in). It is built on the branch `feat/dsd-to-pcm` (see [As built](#as-built), which lists where the build departs from this text). The item "DSD to PCM" of the [plan](../plan.md) (item 9, "Decoding limits that need no new source"), designed first as [wavpack.md](../formats/wavpack.md#not-covered) asks. Claims about the code were checked at 58d983d05 (main).
 
-- **Users:** WavPack DSD now; the DSF and DSDIFF parsers later ([planned.md](../formats/planned.md#5-dsf-and-dsdiff), item 5, with DST-compressed DSDIFF named and measured); HXLC's DSD mode (its plan item 19, in a change not yet on main).
+- **Users:** WavPack DSD now; the DSF and DSDIFF parsers later ([planned.md](../formats/planned.md#6-dsf-and-dsdiff), item 5, with DST-compressed DSDIFF named and measured); HXLC's DSD mode (its plan item 19, in a change not yet on main).
 - **What it is for:** the measurements of [spectral-analysis.md](spectral-analysis.md) read PCM; today a DSD stream gets "not measured: the stream decodes to DSD". This conversion gives them PCM. It is never playback or an export.
 - **What it needs no new source for:** the decoders already produce the 1-bit samples (WavPack's `DsdBlockDecoder`); the conversion is a decimation filter, designed from textbooks and papers, checked against permissively licensed code run as a black box.
 
