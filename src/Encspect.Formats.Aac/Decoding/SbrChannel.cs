@@ -346,6 +346,7 @@ internal sealed class SbrChannel
     }
 
     // ixheaacd_polyfit and ixheaacd_gausssolve: the normal equations of a least squares fit of degree 3 to y over 0 to n - 1, solved by Gaussian elimination with partial pivoting.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private static void PolynomialFit(int n, ReadOnlySpan<float> y, Span<float> p)
     {
         const int Degree = 3;

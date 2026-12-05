@@ -93,7 +93,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     private readonly int _outputLines;
     private readonly bool _isSbr;
 
-    // Harmonic SBR delays the low band by 32 slots more, so the units' samples are right only from the second unit after a gap on.
+    // Harmonic SBR delays the low band by 32 slots more, so the first two units after a gap are withheld (one without it); the history the delay carries puts a little of the bad first frame into the unit after, as HE-AAC's DependencyTrust leaves it.
     private readonly bool _isHarmonic;
     private readonly SbrElement?[] _sbrElements;
     private readonly int[] _elementFirst;

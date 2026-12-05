@@ -68,6 +68,7 @@ internal static partial class Sbr
         figures[FigureFrameClass + 2] = -1;
         figures[FigureEnvelopes + 2] = -1;
         first[SbrRecord.IsPvc] = 0;
+        second[SbrRecord.IsPvc] = 0;
         if (!pair && header.PvcMode != 0)
         {
             figures[FigureUsacPvc] = 1;
