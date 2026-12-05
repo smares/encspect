@@ -136,7 +136,7 @@ Each line of a coded channel takes the next noise value r, in line order from li
 
 ### The noise generator
 
-Microsoft's generator, found from its output (run 47448077179: `derived-ffmpeg-wmav1-noise-probe-mono-22k`, a file whose frames code no coefficient, so that every line of every block is noise alone, and the files of the fixtures that code noise; 40,960 values compared, 5 x 10^-8 largest difference):
+Microsoft's generator, found from its output (run 47448077179: `derived-ffmpeg-wmav1-noise-probe-mono-22k`, a file whose frames code no coefficient, so that every line of every block is noise alone, and the files of the fixtures that code noise; 40,960 noise values compared, the 40 blocks of 1,024 lines that Microsoft's output gives back through the forward transform, 5 x 10^-8 largest difference in coefficient units):
 
 - A 32-bit state starts at 0x80000000 and, for each noise value, becomes state × 1,664,525 + 1,013,904,223 modulo 2^32.
 - The value is the step between the new state and the one before it, over 2^32 and scaled: r = 2.5 × a × (state_n − state_(n−1)) / 2^32, with the signed difference of the two unsigned states taken as it is (no wrap). The first value takes the seed as its predecessor.
@@ -144,6 +144,8 @@ Microsoft's generator, found from its output (run 47448077179: `derived-ffmpeg-w
 - The value counter starts at the start of the stream, advances by one per value taken (L values per coded channel and block, channel 1 before channel 2, in the line order of the table above), does not wrap and is never reset; blocks and channels without coded lines take none. The flagged high bands divide by a (the nominal amplitude above), not by the root mean square.
 - This replaces FFmpeg's generator (a table of 8,192 values, a state starting at 1 and becoming state × 314,159 + 1, each entry the state read as signed times √3 × a / 2^31, uniform with a root mean square of a, wrapping), which this text described until 2026-12-05. With Microsoft's generator the noise files equal Microsoft's output (item 9 of [What Microsoft's output showed](#what-microsofts-output-showed)).
 - What was ruled out on the way: FFmpeg's table at any offset, step and direction (correlation at the level of chance); a short period (no repeat in 40,960 values); a quantum of the values (none from 10^-7 to 10^-4); common multipliers other than 1,664,525 as a relation between consecutive differences. The multiplier, the increment and the seed were found by solving for a state from the measured value and testing the next six.
+
+The output of the whole probe, as the cross-check compares it: the analyzer decodes 44,032 samples (43 frames of 1,024) and Microsoft's decoder writes 43,008, one frame fewer (its first block's output is missing; why is not known: for the file the probe is made from, which has the same packet layout, the counts are equal). Over the 43,008 samples both write, with the analyzer's first block left out of the comparison (`MICROSOFT_STARTS_LATER`), the analyzer equals Microsoft's output to 2.3 x 10^-8 RMS (largest 1.5 x 10^-7), in samples.
 
 ## Mid/side stereo
 
