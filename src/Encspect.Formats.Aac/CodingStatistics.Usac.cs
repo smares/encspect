@@ -214,7 +214,7 @@ internal static partial class CodingStatistics
             sbrEnvelopesNode = AddCategories(cover, sbrNode, "SBR Envelopes", tally.UsacSbrEnvelopes[1..], CodingCategories.SbrEnvelopesUsac, Explain.StatSbrEnvelopes, Topics.Sbr, "SBR channel");
             if (tally.UsacHarmonicAvailable > 0)
             {
-                usac = usac with { Harmonic = sbrNode.Add(cover("Harmonic Transposer", Share(tally.UsacHarmonicFrames, tally.UsacHarmonicAvailable, "frame"), Explain.StatHarmonic, Topics.Sbr)) };
+                usac = usac with { Harmonic = sbrNode.Add(cover("Harmonic Transposer", Share(tally.UsacHarmonicFrames, tally.UsacHarmonicAvailable, "frame"), Explain.StatHarmonic, Topics.HarmonicTransposer)) };
             }
 
             usac = usac with { Pvc = sbrNode.Add(cover("PVC", Share(tally.UsacPvcFrames, tally.UsacSbrFrames, "frame"), Explain.StatPvc, Topics.Sbr)) };

@@ -5,8 +5,7 @@ using Encspect.Host;
 
 namespace Encspect.Tests.Formats.Aac;
 
-// eSBR of the USAC decoder at the ratio 2:1 with copy-up patching. exhale-sbr.m4a and xaac-random-access.m4a use nothing else and decode whole; xaac-esbr-2-1.m4a starts with a frame of the
-// harmonic transposer, which the decoder does not decode yet: those units are withheld as a mode transition and the units after them depend on SBR state they lost until an independent unit.
+// eSBR of the USAC decoder at the ratio 2:1 with copy-up patching or the QMF-based harmonic transposer. These files use nothing else and decode whole; PVC and the ratios 8:3 and 4:1 are not decoded yet.
 public class UsacEsbrTests
 {
     private static Report Analyze(string name)
@@ -22,22 +21,14 @@ public class UsacEsbrTests
     [InlineData("xaac-esbr-copy-up-mono.m4a")]
     [InlineData("xaac-esbr-tools.m4a")]
     [InlineData("xaac-esbr-tools-mono.m4a")]
-    public void AStreamOfCopyUpPatchingDecodesWhole(string name)
+    [InlineData("xaac-esbr-2-1.m4a")]
+    public void AStreamOfCopyUpPatchingOrTheHarmonicTransposerDecodesWhole(string name)
     {
         Report report = Analyze(name);
 
         StreamInfo stream = report.Streams.Single();
         Assert.Equal(0, stream.Measurements!.WithheldByReason.ModeTransition);
         Assert.DoesNotContain(report.Findings, f => f.Code is "decode.esbr-not-decoded" or "decode.not-possible");
-    }
-
-    [Fact]
-    public void AFrameOfTheHarmonicTransposerIsWithheldAndCounted()
-    {
-        Report report = Analyze("xaac-esbr-2-1.m4a");
-
-        Finding finding = Assert.Single(report.Findings, f => f.Code == "decode.esbr-not-decoded");
-        Assert.Contains("the harmonic transposer", finding.Message);
     }
 
     // A mono PVC frame whose first run of prediction filter ids is 16 slots long (div_mode 1, length bits 1111) fills libxaac's 17 ids up to the last; the 16 of the record must hold the
@@ -68,11 +59,11 @@ public class UsacEsbrTests
         Assert.All(ids, id => Assert.Equal(5, id));
     }
 
-    // The units of an audio pre-roll element are decoded only where the unit primes the state: a pre-roll unit's PVC or harmonic frame withholds the access unit only then.
+    // The units of an audio pre-roll element are decoded only where the unit primes the state: a pre-roll unit's PVC frame withholds the access unit only then.
     [Theory]
     [InlineData(false, null)]
-    [InlineData(true, "the harmonic transposer")]
-    public void APreRollUnitsHarmonicFrameCountsOnlyWhereTheUnitPrimes(bool primes, string? expected)
+    [InlineData(true, "PVC")]
+    public void APreRollUnitsPvcFrameCountsOnlyWhereTheUnitPrimes(bool primes, string? expected)
     {
         int[] record = new int[BlockRecord.Stride * 3];
         record[BlockRecord.SbrSlots] = 2;
@@ -80,12 +71,12 @@ public class UsacEsbrTests
         main[SbrRecord.Valid] = 1;
         main[SbrRecord.IsUsac] = 1;
         main[SbrRecord.Unit] = 0;
-        main[SbrRecord.FirstChannel + SbrRecord.PatchingMode] = 1;
+        main[SbrRecord.FirstChannel + SbrRecord.IsPvc] = 0;
         Span<int> preRoll = record.AsSpan(2 * BlockRecord.Stride, BlockRecord.Stride);
         preRoll[SbrRecord.Valid] = 1;
         preRoll[SbrRecord.IsUsac] = 1;
         preRoll[SbrRecord.Unit] = 1;
-        preRoll[SbrRecord.FirstChannel + SbrRecord.PatchingMode] = 0;
+        preRoll[SbrRecord.FirstChannel + SbrRecord.IsPvc] = 1;
 
         Assert.Equal(expected, UsacFrameDecoder.Unsupported(record, 1, primes));
     }

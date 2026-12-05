@@ -20,6 +20,8 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     private const int ShortTransformUnits = 16;
     private const int OddFactorUnits = 3;
     private const int SbrUnits = 400;
+    internal const int HarmonicUnits = 600;
+    private const int PrimingPasses = 2;
     private const int InterTesUnits = 20;
 
     // The noise level of noise_level 1 to 7, 2^((n - 14) / 3) (ISO/IEC 23003-3 7.2; libxaac's ixheaacd_pow_14_3 holds it scaled).
@@ -95,6 +97,12 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
 
     // Harmonic SBR delays the low band by 32 slots more, so the first two units after a gap are withheld (one without it); the history the delay carries puts a little of the bad first frame into the unit after, as HE-AAC's DependencyTrust leaves it.
     private readonly bool _isHarmonic;
+
+    // The first unit, and the first after a gap, start the SBR state again, which primes the transposer like a header with other tables does.
+    private bool _primeNext = true;
+
+    // The frequency tables each element's last charged header gave (start, stop, crossover, scale, alter scale, noise bands), which a reset follows a change of.
+    private readonly int[]?[] _chargedTables;
     private readonly SbrElement?[] _sbrElements;
     private readonly int[] _elementFirst;
     private readonly int[] _elementWidth;
@@ -162,6 +170,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
 
         int elements = setup.Elements.Count;
         _sbrElements = new SbrElement?[elements];
+        _chargedTables = new int[]?[elements];
         _elementFirst = new int[elements];
         _elementWidth = new int[elements];
         int channel = 0;
@@ -320,7 +329,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         return _outputLines;
     }
 
-    // The first tool of the access unit's SBR data that the decoder does not take yet, or null: the harmonic transposer (sbrPatchingMode 0) and PVC. The units of an audio pre-roll
+    // The first tool of the access unit's SBR data that the decoder does not take yet, or null: PVC. The units of an audio pre-roll
     // element are only decoded where the unit primes the state (as RunSbr and the work charge do), so only then are their payloads looked at.
     internal static string? Unsupported(ReadOnlySpan<int> record, int slots, bool primes)
     {
@@ -340,11 +349,6 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
                 if (frame[SbrRecord.IsPvc] != 0)
                 {
                     return "PVC";
-                }
-
-                if (frame[SbrRecord.PatchingMode] == 0)
-                {
-                    return "the harmonic transposer";
                 }
             }
         }
@@ -380,6 +384,8 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         {
             element?.Reset();
         }
+
+        _primeNext = true;
 
         int slots = record[BlockRecord.Slots];
         for (int ch = 0; ch < _channels; ch++)
@@ -440,7 +446,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         _context.AddWork(units);
     }
 
-    // eSBR: 400 per output sample of every channel of an element that has SBR, and 20 per output sample more for each channel that uses inter-TES (docs/design/usac.md, "Cost and memory").
+    // eSBR: 400 per output sample of every channel of an element that has SBR, 600 more where its configuration has harmonic SBR (the transposer runs in every frame, whatever the patching mode, because its filter banks carry state; UsacTransposerTests measures the costliest pass of any header), and twice that again at a header, the first unit and the first after a gap, where the reset runs it over the two frames before, and 20 per output sample more for each channel that uses inter-TES (docs/design/usac.md, "Cost and memory").
     private long SbrWork(ReadOnlySpan<int> record, int slots, bool primes)
     {
         long units = 0;
@@ -449,7 +455,12 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         {
             if (_elementWidth[e] != 0 && _setup.Elements[e].Kind != "LFE")
             {
-                units += (long)SbrUnits * _outputLines * _elementWidth[e] * (primes ? Math.Max(1, CountUnits(record, slots)) : 1);
+                long samples = (long)_outputLines * _elementWidth[e] * (primes ? Math.Max(1, CountUnits(record, slots)) : 1);
+                units += SbrUnits * samples;
+                if (_setup.Elements[e].HarmonicSbr)
+                {
+                    units += HarmonicUnits * samples;
+                }
             }
         }
 
@@ -462,6 +473,13 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             }
 
             int channels = slot[SbrRecord.Pair] == 1 ? 2 : 1;
+            int element = slot[SbrRecord.Element];
+            if (element < _setup.Elements.Count && _setup.Elements[element].HarmonicSbr && TablesChange(element, slot))
+            {
+                // A change of the tables (or the first unit, or the first after a gap) is a reset, which runs the transposer twice more over the frames before (libxaac's ixheaacd_sbr_dec_reset).
+                units += (long)PrimingPasses * HarmonicUnits * _outputLines * channels;
+            }
+
             for (int c = 0; c < channels; c++)
             {
                 ReadOnlySpan<int> frame = slot.Slice(SbrRecord.FirstChannel + (c * SbrRecord.ChannelStride), SbrRecord.ChannelStride);
@@ -476,7 +494,27 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             }
         }
 
+        if (sbrSlots > 0)
+        {
+            _primeNext = false;
+        }
+
         return units;
+    }
+
+    // Whether the slot's header gives other frequency tables than the element's last (SbrElement.UpdateHeader resets only then), or the state starts again.
+    private bool TablesChange(int element, ReadOnlySpan<int> slot)
+    {
+        int[] key = _chargedTables[element] ??= new int[6];
+        bool changed = _primeNext;
+        ReadOnlySpan<int> now = slot.Slice(SbrRecord.StartFrequency, 6);
+        if (!changed && !now.SequenceEqual(key))
+        {
+            changed = true;
+        }
+
+        now.CopyTo(key);
+        return changed;
     }
 
     // How many units the access unit holds (the audio pre-roll's and its own).
