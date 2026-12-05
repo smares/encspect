@@ -35,7 +35,7 @@ internal static class SbrRecord
     public const int Unit = 19;
     public const int Element = 20;
 
-    // USAC's sbr_info: pvc_mode and bs_sbr_preprocessing of the header in force.
+    // USAC's sbr_info: bs_pvc_mode and bs_sbr_preprocessing of the header in force.
     public const int PvcMode = 21;
     public const int Preprocessing = 22;
 

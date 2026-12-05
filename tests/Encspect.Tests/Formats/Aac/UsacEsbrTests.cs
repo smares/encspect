@@ -59,10 +59,10 @@ public class UsacEsbrTests
         Assert.All(ids, id => Assert.Equal(5, id));
     }
 
-    // The units of an audio pre-roll element are decoded only where the unit primes the state: a pre-roll unit's pvc_mode 3 frame withholds the access unit only then.
+    // The units of an audio pre-roll element are decoded only where the unit primes the state: a pre-roll unit's bs_pvc_mode 3 frame withholds the access unit only then.
     [Theory]
     [InlineData(false, null)]
-    [InlineData(true, "pvc_mode 3")]
+    [InlineData(true, "bs_pvc_mode 3")]
     public void APreRollUnitsPvcFrameCountsOnlyWhereTheUnitPrimes(bool primes, string? expected)
     {
         int[] record = new int[BlockRecord.Stride * 3];

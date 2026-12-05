@@ -5,7 +5,7 @@ namespace Encspect.Formats.Aac;
 
 // The SBR data of USAC's enhanced SBR (ISO/IEC 23003-3 7.5; libxaac ixheaacd_sbr_read_sce, ixheaacd_sbr_read_cpe and ixheaacd_sbr_read_pvc_sce, Apache License 2.0): the standard
 // SBR syntax of a single channel or channel pair element, without the reserved bits and the extension, with the harmonic patching fields, the time-differential flags left out where the
-// unit is independent, the inter-TES flags after each envelope and, where pvc_mode is above 0, the single channel element's predictive vector coding of the envelope.
+// unit is independent, the inter-TES flags after each envelope and, where bs_pvc_mode is above 0, the single channel element's predictive vector coding of the envelope.
 internal static partial class Sbr
 {
     // What ReadUsac states of a payload in its figures: the figures of ReadData for the frame class and envelope count of each channel, and from index 4 the USAC ones.
