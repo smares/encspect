@@ -134,6 +134,13 @@ internal sealed partial class BlockReader
                     }
                 }
 
+                if (record.IsEmpty)
+                {
+                    // The walk without a store keeps no payload; one scratch serves every element of the walk.
+                    record = _scratchSbr ??= new int[SbrRecord.Ps];
+                    record.Clear();
+                }
+
                 string? problem = Sbr.ReadUsac(ref bits, header, pair == 1, layout.HarmonicSbr, layout.InterTes, _usacIndependent, figures, record);
                 if (problem is not null)
                 {

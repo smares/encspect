@@ -36,14 +36,10 @@ internal static partial class Sbr
     private const int TimeSlots = 16;
     private const int OverlapSlots = 3;
 
-    public static string? ReadUsac(ref AacBits bits, SbrHeader header, bool pair, bool harmonic, bool interTes, bool independent, scoped Span<int> figures, Span<int> record = default)
+    public static string? ReadUsac(ref AacBits bits, SbrHeader header, bool pair, bool harmonic, bool interTes, bool independent, scoped Span<int> figures, Span<int> record)
     {
         SbrBands bands = header.Bands!.Value;
         Span<UsacGridState> grids = stackalloc UsacGridState[2];
-        if (record.IsEmpty)
-        {
-            record = new int[SbrRecord.Ps];
-        }
 
         record[SbrRecord.Pair] = pair ? 1 : 0;
         record[SbrRecord.Valid] = 0;
