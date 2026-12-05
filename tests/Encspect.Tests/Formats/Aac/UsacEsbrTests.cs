@@ -1,4 +1,5 @@
 using Encspect.Formats.Aac;
+using Encspect.Formats.Aac.Decoding;
 using Encspect.Core;
 using Encspect.Host;
 
@@ -61,5 +62,42 @@ public class UsacEsbrTests
 
         int[] ids = record.AsSpan(SbrRecord.FirstChannel + SbrRecord.PvcIds, 16).ToArray();
         Assert.All(ids, id => Assert.Equal(5, id));
+    }
+
+    // The units of an audio pre-roll element are decoded only where the unit primes the state: a pre-roll unit's PVC or harmonic frame withholds the access unit only then.
+    [Theory]
+    [InlineData(false, null)]
+    [InlineData(true, "the harmonic transposer")]
+    public void APreRollUnitsHarmonicFrameCountsOnlyWhereTheUnitPrimes(bool primes, string? expected)
+    {
+        int[] record = new int[BlockRecord.Stride * 3];
+        record[BlockRecord.SbrSlots] = 2;
+        Span<int> main = record.AsSpan(BlockRecord.Stride, BlockRecord.Stride);
+        main[SbrRecord.Valid] = 1;
+        main[SbrRecord.IsUsac] = 1;
+        main[SbrRecord.Unit] = 0;
+        main[SbrRecord.FirstChannel + SbrRecord.PatchingMode] = 1;
+        Span<int> preRoll = record.AsSpan(2 * BlockRecord.Stride, BlockRecord.Stride);
+        preRoll[SbrRecord.Valid] = 1;
+        preRoll[SbrRecord.IsUsac] = 1;
+        preRoll[SbrRecord.Unit] = 1;
+        preRoll[SbrRecord.FirstChannel + SbrRecord.PatchingMode] = 0;
+
+        Assert.Equal(expected, UsacFrameDecoder.Unsupported(record, 1, primes));
+    }
+
+    // More SBR payloads than the record holds is an overflow, so the access unit is not decoded instead of decoding without SBR.
+    [Fact]
+    public void MoreSbrPayloadsThanTheRecordHoldsIsAnOverflow()
+    {
+        var store = new RecordStore();
+        for (int i = 0; i < 16; i++)
+        {
+            Assert.False(store.BeginSbr(i).IsEmpty);
+        }
+
+        Assert.False(store.IsOverflow);
+        Assert.True(store.BeginSbr(16).IsEmpty);
+        Assert.True(store.IsOverflow);
     }
 }

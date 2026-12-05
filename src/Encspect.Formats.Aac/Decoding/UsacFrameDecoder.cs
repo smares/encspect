@@ -203,8 +203,8 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         if (!frame.IsWalked || lent.IsEmpty)
         {
             _context.AddFinding(Severity.Info, "decode.frame-too-large", frame.IsWalked
-                ? $"The access unit at 0x{frame.Bytes.FileStart:X} holds more channel streams than the host lends buffers for, so it is not decoded."
-                : $"The access unit at 0x{frame.Bytes.FileStart:X} was not read to its end (it holds more channel streams than the walk stores or breaks its syntax), so it is not decoded.");
+                ? $"The access unit at 0x{frame.Bytes.FileStart:X} holds more channel streams or SBR payloads than the host lends buffers for, so it is not decoded."
+                : $"The access unit at 0x{frame.Bytes.FileStart:X} was not read to its end (it holds more channel streams or SBR payloads than the walk stores or breaks its syntax), so it is not decoded.");
             _lostBefore = true;
             return 0;
         }
@@ -226,7 +226,10 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             return 0;
         }
 
-        if (_isSbr && Unsupported(record, slots) is { } tool)
+        bool follows = frame.FollowsGap || _lostBefore;
+        bool rebuild = slots > 0 && record[BlockRecord.UsacRebuild] != 0;
+        bool primes = _isFirst || follows || rebuild;
+        if (_isSbr && Unsupported(record, slots, primes) is { } tool)
         {
             _lostBefore = true;
             if (_esbrUnits == 0)
@@ -240,15 +243,12 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             return 0;
         }
 
-        bool follows = frame.FollowsGap || _lostBefore;
         _lostBefore = false;
-        bool rebuild = slots > 0 && record[BlockRecord.UsacRebuild] != 0;
-        if (_isFirst || follows || rebuild)
+        if (primes)
         {
             Reset(record);
         }
 
-        bool primes = _isFirst || follows || rebuild;
         if (follows)
         {
             _untrusted = _isHarmonic ? 2 : 1;
@@ -320,14 +320,15 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         return _outputLines;
     }
 
-    // The first tool of the access unit's SBR data that the decoder does not take yet, or null: the harmonic transposer (sbrPatchingMode 0) and PVC.
-    private static string? Unsupported(ReadOnlySpan<int> record, int slots)
+    // The first tool of the access unit's SBR data that the decoder does not take yet, or null: the harmonic transposer (sbrPatchingMode 0) and PVC. The units of an audio pre-roll
+    // element are only decoded where the unit primes the state (as RunSbr and the work charge do), so only then are their payloads looked at.
+    internal static string? Unsupported(ReadOnlySpan<int> record, int slots, bool primes)
     {
         int sbrSlots = record[BlockRecord.SbrSlots];
         for (int s = 0; s < sbrSlots; s++)
         {
             ReadOnlySpan<int> slot = record.Slice((slots + s) * BlockRecord.Stride, BlockRecord.Stride);
-            if (slot[SbrRecord.Valid] != 1 || slot[SbrRecord.IsUsac] != 1)
+            if (slot[SbrRecord.Valid] != 1 || slot[SbrRecord.IsUsac] != 1 || (slot[SbrRecord.Unit] != 0 && !primes))
             {
                 continue;
             }
