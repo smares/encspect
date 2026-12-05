@@ -14,6 +14,9 @@ internal static partial class Sbr
     public const int FigureUsacEnvelopes = 6;
     public const int FigureUsacHarmonic = 7;
 
+    // The highest pitch in bins that a harmonic frame of the payload states, or -1 where it has none.
+    public const int FigureUsacPitch = 8;
+
     // The frame class a predictive vector coding frame is counted under, after the four classes of the grid.
     public const int FrameClassPvc = 4;
 
@@ -250,6 +253,17 @@ internal static partial class Sbr
         figures[FigureUsacInterTes] = interTesCount;
         figures[FigureUsacEnvelopes] = grids[0].Envelopes + (pair ? grids[1].Envelopes : 0);
         figures[FigureUsacHarmonic] = harmonicMode;
+        int pitch = -1;
+        for (int c = 0; c < (pair ? 2 : 1); c++)
+        {
+            Span<int> channel = Channel(record, c);
+            if (harmonic && channel[SbrRecord.PatchingMode] == 0)
+            {
+                pitch = Math.Max(pitch, channel[SbrRecord.PitchInBins]);
+            }
+        }
+
+        figures[FigureUsacPitch] = pitch;
         record[SbrRecord.Valid] = 1;
         return null;
     }

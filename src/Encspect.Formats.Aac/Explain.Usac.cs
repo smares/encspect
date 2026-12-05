@@ -107,6 +107,8 @@ internal static partial class Explain
     public const string StatNoiseFilling = "The frequency domain channel streams with a noise filling level above 0.";
     public const string StatTimeWarping = "The frequency domain channel streams that carry time warping data, which is read and not applied.";
     public const string StatComplexBands = "The share of the bands of the pairs with a common window that use complex prediction.";
+    public const string StatPitch = "The highest pitch in bins that a frame of the harmonic transposer states (bs_pitch_in_bins, 0 where it sends none).";
+    public const string PitchSeries = "The highest pitch in bins that a harmonic transposer frame of each unit states (bs_pitch_in_bins), at the units that have such a frame.";
     public const string StatHarmonic = "The SBR frames of the elements that allow the harmonic transposer that use it.";
     public const string StatPvc = "The SBR frames whose envelope is coded by predictive vector coding.";
     public const string StatInterTes = "The share of the SBR envelopes that use temporal envelope shaping.";
