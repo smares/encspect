@@ -6,8 +6,8 @@ namespace Encspect.Formats.Aac.Decoding;
 // The QMF-based harmonic transposer of eSBR (ISO/IEC 23003-3 7.5.3.3, sbrPatchingMode 0 at the ratio 2:1) for one channel: the low band's QMF slots go through a real synthesis bank into
 // a signal of one slot's worth of samples for every band of the synthesis bank's range, through a complex analysis bank of twice the bands (which resolves each band in two), and from there
 // the phase vocoder builds the bands of the high band by the transposition factors 2, 3 and 4 (the cross products of a pitch in bins add the products of neighboring bands). Written from
-// libxaac (ixheaacd_hbe_trans.c, ixheaacd_esbr_polyphase.c, ixheaacd_sbr_dec.c ixheaacd_hbe_repl_spec; Apache License 2.0, Copyright (C) The Android Open Source Project; the notice is in
-// THIRD-PARTY-NOTICES.md) in single precision, with the same order of operations. The two filter banks' cosine and sine matrices are what libxaac's FFTs compute (they are written out
+// libxaac (ixheaacd_hbe_trans.c, ixheaacd_esbr_polyphase.c, ixheaacd_sbr_dec.c; Apache License 2.0, Copyright (C) The Android Open Source Project; the notice is in
+// THIRD-PARTY-NOTICES.md) in single precision, with the same operations (the sums of the cross products are not in libxaac's order everywhere). The two filter banks' cosine and sine matrices are what libxaac's FFTs compute (they are written out
 // here, with DetMath, instead of being run as transforms); the windows, the modulation of the synthesis bank and the cross products' rotations are libxaac's tables.
 // The state runs through every frame that has SBR data, whatever its patching mode, as libxaac's does.
 internal sealed class SbrTransposer
@@ -49,7 +49,7 @@ internal sealed class SbrTransposer
     private bool _configured;
 
     // The band where each transposition factor's patch ends and the largest factor in use are the layout's.
-    private int[] Crossover { get; set; } = new int[6];
+    private int[] _crossover = new int[6];
 
     public bool IsConfigured => _configured;
 
@@ -61,6 +61,7 @@ internal sealed class SbrTransposer
         Array.Clear(_analysisState);
         Array.Clear(_in);
         Array.Clear(_out);
+        _maxStretch = 0;
         _configured = false;
     }
 
@@ -78,8 +79,13 @@ internal sealed class SbrTransposer
         _synthesisWindow = WindowOffsetOf(_synthesisSize);
         _analysisWindow = WindowOffsetOf(2 * _synthesisSize);
         BuildMatrices();
-        Crossover = layout.Crossover;
-        _maxStretch = layout.MaxStretch;
+        _crossover = layout.Crossover;
+        // libxaac sets the largest factor only where a patch breaks the loop and keeps the one of the configuration before otherwise.
+        if (layout.MaxStretch != 0)
+        {
+            _maxStretch = layout.MaxStretch;
+        }
+
         _configured = true;
     }
 
@@ -121,6 +127,13 @@ internal sealed class SbrTransposer
     {
         int size = _synthesisSize;
         Array.Copy(_input, Columns * size, _input, 0, size);
+        if (size == 20)
+        {
+            // libxaac sets no FFT function for this size (ixheaacd_qmf_hbe_data_reinit), so ixheaacd_qmf_hbe_apply reinitializes the transposer in every frame, which clears both banks' delay lines.
+            Array.Clear(_synthesisState);
+            Array.Clear(_analysisState);
+        }
+
         RealSynthesis(lowRe, lowIm, lowStart);
         for (int i = 0; i < OperationWindow - 1; i++)
         {
@@ -276,17 +289,17 @@ internal sealed class SbrTransposer
         {
             if (2 <= _maxStretch)
             {
-                Product2(Crossover[0], false, 0, null);
+                Product2(_crossover[0], false, 0, null);
             }
 
             if (3 <= _maxStretch)
             {
-                Product3(Crossover[1], false, 0, 0);
+                Product3(_crossover[1], false, 0, 0);
             }
 
-            if (4 <= _maxStretch && Crossover[2] > 1)
+            if (4 <= _maxStretch && _crossover[2] > 1)
             {
-                Product4(Crossover[2], false, 0, 0);
+                Product4(_crossover[2], false, 0, 0);
             }
         }
         else
@@ -294,17 +307,17 @@ internal sealed class SbrTransposer
             if (2 <= _maxStretch)
             {
                 Span<float> rotation = [SbrTransposerTableData.CrossProduct2[pitchInBins << 1], SbrTransposerTableData.CrossProduct2[(pitchInBins << 1) + 1]];
-                Product2(Crossover[0], true, p, rotation);
+                Product2(_crossover[0], true, p, rotation);
             }
 
             if (3 <= _maxStretch)
             {
-                Product3(Crossover[1], true, p, pitchInBins);
+                Product3(_crossover[1], true, p, pitchInBins);
             }
 
-            if (4 <= _maxStretch && Crossover[2] > 1)
+            if (4 <= _maxStretch && _crossover[2] > 1)
             {
-                Product4(Crossover[2], true, p, pitchInBins);
+                Product4(_crossover[2], true, p, pitchInBins);
             }
         }
 
@@ -326,6 +339,7 @@ internal sealed class SbrTransposer
     }
 
     // libxaac's norm_qmf_in_buf_2: x times the fourth root of 1 / |x|^2 (that is |x|^(-1/2)) over the bands from first to the end of the factor 2's patch, all 32 rows.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void Normalize2(int first, int last)
     {
         for (int band = first; band <= last; band++)
@@ -347,6 +361,7 @@ internal sealed class SbrTransposer
         }
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void Normalize4(int first, int last)
     {
         for (int band = first; band <= last; band++)
@@ -374,8 +389,8 @@ internal sealed class SbrTransposer
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void Product2(int first, bool cross, float p, ReadOnlySpan<float> rotation)
     {
-        Normalize2(first, Crossover[1]);
-        for (int band = first; band < Crossover[1]; band++)
+        Normalize2(first, _crossover[1]);
+        for (int band = first; band < _crossover[1]; band++)
         {
             int n1 = 0;
             int n2 = 0;
@@ -409,6 +424,7 @@ internal sealed class SbrTransposer
         }
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void CrossProduct2(int band, int i, int n1, int n2, ReadOnlySpan<float> rotation)
     {
         int rowAt = (i + ZeroBand) * RowLength;
@@ -490,7 +506,7 @@ internal sealed class SbrTransposer
         Span<float> vx = stackalloc float[2 * OperationWindow];
         Span<float> vc = stackalloc float[2 * OperationWindow];
         float[] sel = SbrTransposerTableData.SelectCase;
-        for (int band = first; band < Crossover[2]; band++)
+        for (int band = first; band < _crossover[2]; band++)
         {
             int inp = (2 * band) / 3;
             int selA = ((inp + 1) & 3) * 8;
@@ -581,6 +597,7 @@ internal sealed class SbrTransposer
     }
 
     // The interpolated slot between the slots row + 1 and row + 2 of a band: the two slots rotated by the sign pattern of the band and summed, scaled by 0.3984033437.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private (float Re, float Im) Interpolate(float[] sel, int at, int band, int row)
     {
         int up = ((row + 2) * RowLength) + (2 * band);
@@ -597,6 +614,7 @@ internal sealed class SbrTransposer
     }
 
     // ixheaacd_hbe_xprod_proc_3.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void CrossProduct3(int band, int col, float p, int pitchIndex)
     {
         int inp = 2 * band / 3;
@@ -611,6 +629,8 @@ internal sealed class SbrTransposer
             double fac = ((2.0f * band) + 1 - (tr * p)) * 0.3333334;
             int n1 = (int)fac;
             int n2 = (int)(fac + p);
+            // libxaac reads the rows before the first and rejects the candidate only after it has chosen the largest; these guards skip a candidate whose neighbor is outside the buffer, which a
+            // band of 8 or less reaches and no table at the ratio 2:1 has.
             if (n1 < 0 || (2 * n2) + 1 >= RowLength + 8 || (2 * n1) + 1 >= RowLength + 8)
             {
                 continue;
@@ -667,11 +687,6 @@ internal sealed class SbrTransposer
         idx3 = (idx3 + 1) & 3;
         float cr0 = idx3 is 0 or 1 ? 0.3984033437f : -0.3984033437f;
         float ci0 = idx3 is 0 or 3 ? 0.3984033437f : -0.3984033437f;
-        if (idx3 == 1)
-        {
-            ci0 = -0.3984033437f;
-        }
-
         float cr1 = cr0;
         float ci1 = -ci0;
         yr[1] = _in[rowAt + (2 * source)];
@@ -749,8 +764,8 @@ internal sealed class SbrTransposer
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void Product4(int first, bool cross, float p, int pitchIndex)
     {
-        Normalize4((first >> 1) - 1, Crossover[3]);
-        for (int band = first; band < Crossover[3]; band++)
+        Normalize4((first >> 1) - 1, _crossover[3]);
+        for (int band = first; band < _crossover[3]; band++)
         {
             int inp = band >> 1;
             int ip = (band & 1) != 0 ? inp + 1 : inp - 1;
@@ -784,6 +799,7 @@ internal sealed class SbrTransposer
     }
 
     // ixheaacd_hbe_xprod_proc_4.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void CrossProduct4(int band, int col, float p, int pitchIndex)
     {
         int inp = band >> 1;
@@ -798,6 +814,7 @@ internal sealed class SbrTransposer
             double fac = ((2.0 * band) + 1 - (tr * p)) * 0.25;
             int n1 = ((int)fac) << 1;
             int n2 = ((int)(fac + p)) << 1;
+            // As in the factor 3: libxaac chooses first and rejects after; unreachable at the ratio 2:1.
             if (n1 < 0 || n2 + 1 >= RowLength + 8 || n1 + 1 >= RowLength + 8)
             {
                 continue;
@@ -944,6 +961,4 @@ internal sealed class SbrTransposer
         f *= (float)Math.Sqrt(f);
         return 1 / f;
     }
-
-    // ixheaacd_hbe_repl_spec is for the ratio 4:1 only, which a later part decodes.
 }

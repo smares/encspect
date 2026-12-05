@@ -379,6 +379,7 @@ internal sealed class SbrChannel
     }
 
     // ixheaacd_generate_hf for sbrPatchingMode 0: each band of the high band is the transposer's output for it, with the inverse filter of the transposed signal's own prediction.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void HarmonicPatches(SbrLayout layout, int start, int end, int length, Span<float> chirp)
     {
         float[] phaseRe = PhaseRe!;
@@ -610,6 +611,7 @@ internal sealed class SbrChannel
     }
 
     // The prediction coefficients of a band (the covariance method of order 2, with the limit on their size that libxaac sets) over a buffer's columns.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private static void Predict(float[] re, float[] im, int k, int length, out float a0Re, out float a0Im, out float a1Re, out float a1Im)
     {
         Covariance(re, im, k, length, out float phi01Re, out float phi01Im, out float phi02Re, out float phi02Im, out float phi11, out float phi12Re, out float phi12Im, out float phi22);
@@ -637,7 +639,6 @@ internal sealed class SbrChannel
             a0Re = a0Im = a1Re = a1Im = 0;
         }
     }
-
 
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private static void Covariance(float[] lowRe, float[] lowIm, int band, int length, out float phi01Re, out float phi01Im, out float phi02Re, out float phi02Im, out float phi11, out float phi12Re, out float phi12Im, out float phi22)
