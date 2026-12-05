@@ -106,7 +106,7 @@ The most common formats without a free specification are decoded, from permissiv
 
 1. **AAC LC:** the Low Complexity profile, following libxaac.
    - **The decoder:** Done (#414, #423). With its entropy pass, coding graphs and trims ([as built](design/lossy-decoders.md#as-built-aac-lc)).
-   - **Coherence of AAC streams:** Done (#0). The FAAC 1.40.0 streams of the coherence fixtures, measured through FFmpeg's decodes before, are measured through Encspect's decoder, with `.measure.json` goldens ([spectral-analysis.md, step 8](design/spectral-analysis.md#as-built-step-8)).
+   - **Coherence of AAC streams:** Done (#0). The FAAC 1.40.0 streams of the coherence fixtures, measured through FFmpeg's decodes before, are measured through Encspect's decoder, with `.measure.json` goldens ([as built: step 8](design/spectral-analysis.md#as-built-step-8)).
 2. **HE-AAC:** SBR and parametric stereo.
    - **The decoder:** Done (#417, #426, #427). SBR, parametric stereo with its phase differences, and AAC LC's figures from the stored values ([as built](design/lossy-decoders.md#as-built-he-aac)).
    - **Replicated bands:** Done (#432). A spectrum figure for upper bands that repeat a lower band ([as built: step 9](design/spectral-analysis.md#as-built-step-9)).
