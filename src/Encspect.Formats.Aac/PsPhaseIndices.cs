@@ -1,8 +1,9 @@
 namespace Encspect.Formats.Aac;
 
-// The IPD and OPD indexes of parametric stereo's phase differences (ISO/IEC 14496-3 8.4.2, Table 8.31: index k is the phase k pi / 4) as the decoder adds the coded differences up, modulo 8, across frequency or
+// The IPD and OPD indexes of parametric stereo's phase differences (ISO/IEC 14496-3 8.5.2, Table 8.31: index k is the phase k pi / 4) as the decoder adds the coded differences up, modulo 8, across frequency or
 // across time (the previous envelope's, or the last of the block before for a block's first envelope), in the bands the IID mode names (nr_ipdopd_par: 5, 11 or 17). A block that carries no phase differences
-// restarts the sums from 0, as the decoder does; a block with the extension but no envelopes holds the indexes of the block before. Kept per stream by the block reader, whose blocks arrive in order.
+// restarts the sums from 0, as the decoder does (which treats a block whose extension was found but not read the same way, so the block reader restarts the sums for any block that did not add); a block with the extension but no
+// envelopes holds the indexes of the block before. The sums of one envelope are Accumulate, which the decoder uses too. Kept per stream by the block reader, whose blocks arrive in order.
 internal sealed class PsPhaseIndices
 {
     public const int MaxBands = SbrRecord.PsPhaseStride;
@@ -17,6 +18,8 @@ internal sealed class PsPhaseIndices
 
     public int Count { get; private set; }
 
+    private bool _added;
+
     public byte[] Ipd { get; } = new byte[MaxBands];
 
     public byte[] Opd { get; } = new byte[MaxBands];
@@ -25,6 +28,7 @@ internal sealed class PsPhaseIndices
     public void Add(ReadOnlySpan<int> ps)
     {
         HasPhases = false;
+        _added = true;
         int envelopes = ps[SbrRecord.PsEnvelopes];
         if (envelopes < 0 || ps[SbrRecord.PsEnableIpdopd] == 0)
         {
@@ -37,8 +41,8 @@ internal sealed class PsPhaseIndices
         int step = iidMode == 0 ? 2 : 1;
         for (int e = 0; e < Math.Min(envelopes, SbrRecord.PsMaxEnvelopes); e++)
         {
-            Read(ps, e, count, iidMode, SbrRecord.PsIpdTime, SbrRecord.PsIpd, _ipd, _ipdPrevious);
-            Read(ps, e, count, iidMode, SbrRecord.PsOpdTime, SbrRecord.PsOpd, _opd, _opdPrevious);
+            Accumulate(ps, e, count, iidMode, SbrRecord.PsIpdTime, SbrRecord.PsIpd, _ipd, _ipdPrevious);
+            Accumulate(ps, e, count, iidMode, SbrRecord.PsOpdTime, SbrRecord.PsOpd, _opd, _opdPrevious);
         }
 
         int last = Math.Min(envelopes, SbrRecord.PsMaxEnvelopes) - 1;
@@ -66,11 +70,25 @@ internal sealed class PsPhaseIndices
     public void Restart()
     {
         HasPhases = false;
+        _added = false;
         Array.Clear(_ipdPrevious);
         Array.Clear(_opdPrevious);
     }
 
-    private void Read(ReadOnlySpan<int> ps, int e, int count, int iidMode, int timeAt, int dataAt, int[,] table, int[] previous)
+    // At the end of a raw data block: whether Add was called for it (and cleared for the next); where it was not, the sums restart.
+    public void EndBlock()
+    {
+        if (!_added)
+        {
+            Restart();
+        }
+
+        _added = false;
+    }
+
+    // One envelope's IPD or OPD indexes (ipd_par and opd_par, 8.5.2): the coded differences added to the index of the band before (across frequency) or of the same band in the envelope before (across
+    // time, the last envelope of the block before for the first), modulo 8; 10-band modes (iidMode 0, 5 values) take the 20-band grid as the intensity differences do, and the bands above the coded ones are 0.
+    internal static void Accumulate(ReadOnlySpan<int> ps, int e, int count, int iidMode, int timeAt, int dataAt, int[,] table, int[] previous)
     {
         bool time = ps[timeAt + e] != 0;
         int step = iidMode == 0 ? 2 : 1;

@@ -523,43 +523,7 @@ internal sealed class PsDecoder
         return wide;
     }
 
-    // One envelope's IPD or OPD indices (ipd_par and opd_par, 8.5.1): the coded differences added to the index of the band before (across frequency) or of the same band in the envelope before (across
-    // time, the last envelope of the frame before for the first), modulo 8; 10-band modes (5 values) take the 20-band grid as the intensity differences do, and the bands above the coded ones are 0.
-    private void ReadPhase(ReadOnlySpan<int> ps, int e, int count, int timeAt, int dataAt, int[,] table, int[] previous)
-    {
-        bool time = ps[timeAt + e] != 0;
-        int step = _iidMode == 0 ? 2 : 1;
-        int at = 0;
-        for (int i = 0; i < count; i++)
-        {
-            int raw = ps[dataAt + (e * SbrRecord.PsPhaseStride) + i];
-            int basis;
-            if (time)
-            {
-                basis = e == 0 ? previous[at] : table[e - 1, at];
-                at += step;
-            }
-            else
-            {
-                basis = i == 0 ? 0 : table[e, i - 1];
-            }
-
-            table[e, i] = (basis + raw) & 7;
-        }
-
-        for (int i = count; i < 34; i++)
-        {
-            table[e, i] = 0;
-        }
-
-        if (_iidMode == 0)
-        {
-            for (int i = 19; i > 0; i--)
-            {
-                table[e, i] = table[e, i >> 1];
-            }
-        }
-    }
+    private void ReadPhase(ReadOnlySpan<int> ps, int e, int count, int timeAt, int dataAt, int[,] table, int[] previous) => PsPhaseIndices.Accumulate(ps, e, count, _iidMode, timeAt, dataAt, table, previous);
 
     private static bool HasPhase(float[] imaginary) => Array.Exists(imaginary, x => x != 0);
 

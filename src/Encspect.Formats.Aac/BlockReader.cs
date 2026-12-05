@@ -243,10 +243,7 @@ internal sealed partial class BlockReader
         {
             _tally.Blocks++;
             _recorder?.Block(_hasSbr, _hasPs);
-            if (!_hasPs)
-            {
-                _phases.Restart();
-            }
+            _phases.EndBlock();
 
             if (_setup.ExpectedSce >= 0 && (sce != _setup.ExpectedSce || cpe != _setup.ExpectedCpe || lfe != _setup.ExpectedLfe))
             {
