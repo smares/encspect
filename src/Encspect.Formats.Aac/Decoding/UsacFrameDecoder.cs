@@ -100,6 +100,9 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
 
     // The first unit, and the first after a gap, start the SBR state again, which primes the transposer like a header with other tables does.
     private bool _primeNext = true;
+
+    // The frequency tables each element's last charged header gave (start, stop, crossover, scale, alter scale, noise bands), which a reset follows a change of.
+    private readonly int[]?[] _chargedTables;
     private readonly SbrElement?[] _sbrElements;
     private readonly int[] _elementFirst;
     private readonly int[] _elementWidth;
@@ -167,6 +170,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
 
         int elements = setup.Elements.Count;
         _sbrElements = new SbrElement?[elements];
+        _chargedTables = new int[]?[elements];
         _elementFirst = new int[elements];
         _elementWidth = new int[elements];
         int channel = 0;
@@ -470,9 +474,9 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
 
             int channels = slot[SbrRecord.Pair] == 1 ? 2 : 1;
             int element = slot[SbrRecord.Element];
-            if ((slot[SbrRecord.HasHeader] != 0 || _primeNext) && element < _setup.Elements.Count && _setup.Elements[element].HarmonicSbr)
+            if (element < _setup.Elements.Count && _setup.Elements[element].HarmonicSbr && TablesChange(element, slot))
             {
-                // A header can change the tables, and a reset then runs the transposer twice more over the frames before (libxaac's ixheaacd_sbr_dec_reset).
+                // A change of the tables (or the first unit, or the first after a gap) is a reset, which runs the transposer twice more over the frames before (libxaac's ixheaacd_sbr_dec_reset).
                 units += (long)PrimingPasses * HarmonicUnits * _outputLines * channels;
             }
 
@@ -496,6 +500,21 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         }
 
         return units;
+    }
+
+    // Whether the slot's header gives other frequency tables than the element's last (SbrElement.UpdateHeader resets only then), or the state starts again.
+    private bool TablesChange(int element, ReadOnlySpan<int> slot)
+    {
+        int[] key = _chargedTables[element] ??= new int[6];
+        bool changed = _primeNext;
+        ReadOnlySpan<int> now = slot.Slice(SbrRecord.StartFrequency, 6);
+        if (!changed && !now.SequenceEqual(key))
+        {
+            changed = true;
+        }
+
+        now.CopyTo(key);
+        return changed;
     }
 
     // How many units the access unit holds (the audio pre-roll's and its own).
