@@ -372,6 +372,33 @@ def frames_and_stereo():
     f.write()
 
 
+def stereo_parameters():
+    # Wideband, stereo, one frame per packet, with every parameter nonzero: the in-band stereo requests (code 9: sign, 5-bit exponent, 2-bit energy ratio index) hold
+    # balances of both signs and every energy ratio, and the layers' coded data comes from a fixed generator, so the line spectral pair indexes, the pitch, the gains
+    # and the gain corrections of the coding graphs take many values.
+    state = 12345
+
+    def bits(count):
+        nonlocal state
+        value = 0
+        for _ in range((count + 15) // 16):
+            state = (state * 1103515245 + 12345) & 0x7FFFFFFF
+            value = (value << 16) | ((state >> 8) & 0xFFFF)
+        return value & ((1 << count) - 1)
+
+    requests = [(0, 0, 0), (1, 4, 2), (0, 31, 3), (1, 31, 1), (0, 1, 0), (1, 8, 3)]
+    audio = []
+    for i in range(36):
+        nb, wb = (1, 2, 3, 4, 5, 6, 7, 8)[i % 8], (1, 2, 3, 4)[i % 4]
+        sign, exponent, ratio = requests[i % len(requests)]
+        request = (9, (sign << 7) | (exponent << 2) | ratio)
+        data = tuple(bits(count - 5 if layer == 0 else count - 4) for layer, count in ((0, m.NB_BITS[nb]), (1, m.WB_BITS[wb]), (2, 4)))
+        audio.append([(nb, wb, None, (request,), data)])
+    f = single("speex-stereo-parameters", 1, audio, channels=2, per_page=12)
+    f.description = "Wideband stereo with nonzero balances of both signs, every energy ratio and random coded data in every submode: the stereo, line spectral pair, pitch and gain figures."
+    f.write()
+
+
 def multiplexed():
     # Two Speex streams in one link: both beginning-of-stream pages first, then their pages
     # interleaved in time order, as a muxer of two voices writes them.
@@ -1045,7 +1072,7 @@ def wideband_layer_skip():
 
 
 FIXTURES = [
-    narrowband, wideband, ultra_wideband, frames_and_stereo, multiplexed, chained, packet_spanning_pages, lacing_255,
+    narrowband, wideband, ultra_wideband, frames_and_stereo, stereo_parameters, multiplexed, chained, packet_spanning_pages, lacing_255,
     comment_edge_cases, writer_claims_differ, encoder_other_format, encoder_other_format_no_vendor, comment_empty, unknown_codec, tags_around, tag_signature_in_last_page,
     bad_crc, sequence_gap, truncated_page, missing_eos, garbage_between_pages, oggs_in_mp3, huge_lacing, continuation_errors,
     granule_errors, bos_missing, comment_invalid, header_invalid, header_bad_mode, header_short, frames_corrupt, deep_nesting,

@@ -338,7 +338,7 @@ public sealed partial class SpeexParser
             // A packet the container cut is lost whatever its frames hold; what the walk of its bytes finds is the cut's, so it is not reported.
             bool isReported = !packet.IsCut;
             int expected = header.FramesPerPacketCounted;
-            PacketWalk walk = SpeexFrames.Walk(packet.Span, Mode, expected + 1, _records.Frames, expected);
+            PacketWalk walk = SpeexFrames.Walk(packet.Span, Mode, expected + 1, _records.Frames, expected, FieldBuffer(expected));
             int frames = walk.Frames;
             if (frames > expected)
             {
@@ -378,6 +378,8 @@ public sealed partial class SpeexParser
                 _findings.Add(Severity.Info, "speex.wideband-layer-in-narrowband", PacketNode(_records, index), count =>
                     $"{Count(count, "audio packet", "audio packets")} of this narrowband stream {(count == 1 ? "carries" : "carry")} wideband layers, which narrowband decoders skip. The first at 0x{packet.FileStart:X}.");
             }
+
+            NoteFigures(index, frames, packet.IsCut);
 
             // The frame tallies cover the packets handed over whole.
             if (packet.IsCut)

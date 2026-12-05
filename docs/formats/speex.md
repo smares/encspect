@@ -29,7 +29,14 @@ Speex in [Ogg](ogg.md).
 - the delay, end trimming and duration;
 - bitrates and packet sizes;
 - the frames of each submode, as the tallies "Narrowband Submodes", "Wideband Submodes" and "Ultra-Wideband Submodes" and as ordered category series of the same names: one unit per packet with a value per frame, a wideband or ultra-wideband layer a frame lacks counted as "No wideband layer" or "No ultra-wideband layer", the first category of the ordered series; each category has its own description (the bits per frame or layer its submode takes), and the nine narrowband submodes outrun the eight steps of a ramp, so the GUI draws the last in the flat gray "Other" (see the palette in the design); a packet the container cut has no value;
-- the bitrate of every packet and per second.
+- the bitrate of every packet and per second;
+- the coding graphs, from the parameters the entropy pass reads of each frame:
+  - category series, with a tally each under the statistics: "Narrowband Line Spectral Pairs, First Stage", "Lower Half 1", "Lower Half 2", "Upper Half 1" and "Upper Half 2" (the five codebooks of the narrowband quantizer; the low-rate submodes send the first stage, lower half 1 and upper half 1), "Wideband Line Spectral Pairs, Stage 1" and "Stage 2", and the same two for the ultra-wideband layer: one unit per packet with a value per frame, the 64 entries "Index 0" to "Index 63", a frame without the stage holding no value; "Pitch Coding" ("Coded Pitch" for the submodes that code each subframe's lag, "Open-Loop Pitch" for those that use the frame's one value); and "Pitch Gain Index" (128 entries) and "Gain Correction Index" (8), with a value for each subframe;
+  - numeric series at the packet's offset (the four subframes of a frame share it): "Pitch" (samples, the lag of each subframe, 17 to 144, anchored to "Pitch Coding", in the unit and on the axis of WMA Voice's and GSM 6.10's "Pitch"); "Excitation Gain" (dB, the frame's global excitation gain, which scales the excitation; not MPEG audio's or AAC's quantizer "Global Gain"), "Wideband Gain" and "Ultra-Wideband Gain" (dB, the gain of each subframe of a layer of submode 1); and "Wideband Gain Index" (index, the gain of each subframe of a wideband layer of submodes 2 to 4);
+  - the gains in dB are those libspeex 1.2.1 defines by a formula: the excitation gain is exp(q / 3.5) in amplitude for its 5-bit index q (20 log10(e) / 3.5 = 2.48 dB a step, 0 dB at index 0), a layer of submode 1 exp(0.125 (q - 10)) (1.09 dB a step), as coded: the decoder divides the latter by the layer's filter ratio afterwards. They are rounded to 0.01 dB from integers. The other gains are codebooks the decoder reads, so they stay indexes: the pitch gain (32 entries in submodes 2 to 4 and 128 in 5 to 7), the gain correction (1 bit in submodes 3 and 4, 3 bits in 5 to 7) and the wideband gain of submodes 2 to 4 (4 bits); an index compares between frames of the same kind of submode.;
+  - for each in-band stereo request, "Stereo Balance" (dB, the left channel's energy over the right's, positive where louder on the left, 1.09 dB a step of the request's exponent) and "Stereo Energy Ratio" (percent, the mono mix's energy over the two channels' together), anchored to "Stereo Parameters", which points to the intensity stereo article. A request is shown at the packet it came in; only the last request before a frame counts, as the decoder applies it;
+  - a packet of 64 frames holds 256 subframe values, one more than the 254 a unit of a category series codes: the last 2 go uncoded while the tallies and the series' counts still include them;
+  - a packet the container cut has no points. The parameters are kept as 32 bytes a frame until the series are built.
 
 ## Channel layout
 
@@ -38,9 +45,10 @@ Mono or stereo: two channels are intensity-coded stereo, which decodes to left a
 ## Memory
 
 - Speex packets are small (70 bytes at 28 kbps), so what is kept per packet matters as much as the audio.
-- A packet keeps an 8-byte record (its length and first frame), 4 bytes per frame and its two values of the per-packet bitrate series, whose x values are the packets' offsets, so the records keep no offset of their own: 30 bytes in all, plus its share of the 56-byte page records.
+- Without the coding graphs a packet keeps an 8-byte record (its length and first frame), 4 bytes per frame and its two values of the per-packet bitrate series, whose x values are the packets' offsets, so the records keep no offset of their own: 30 bytes in all, plus its share of the 56-byte page records.
+- The coding graphs read 32 bytes of figures for each frame and 8 bytes for each stereo request while the stream is read, and release them when the series are built. What the series keep, for a frame of narrowband submode 7 (the most): the pitch lags and the global gain as numeric series (8 bytes a value, the x values shared where the points are the same) and the line spectral pair, pitch gain and gain correction indexes as category series (a byte a value). Measured on linux-x64: 126 bytes kept and 161 peak per packet in all (bounds 220 and 260 in `MemoryTests`, which leave room for macOS on arm64); a frame of a cheaper submode keeps less.
 - The packets' bytes and `MappedBytes` are not kept once the codec has read them.
-- Measured on a 196 MB file of 2.74 million packets: the report keeps 81 MB and the heap peaks at 91 MB; the process peaks at 285 MB, of which the collector's allocation budget is about 110 MB on the test machine (174 MB with `DOTNET_GCgen0size` at 16 MB); the CSV takes 3.5 s.
+- Measured before the coding graphs, on a 196 MB file of 2.74 million packets: the report kept 81 MB and the heap peaked at 91 MB; the process peaked at 285 MB, of which the collector's allocation budget is about 110 MB on the test machine (174 MB with `DOTNET_GCgen0size` at 16 MB); the CSV took 3.5 s.
 - A 202 MB MP3 of 482,000 frames peaks at 247 MB on the same machine.
 - Storing the per-packet series as 32-bit values would save 8 more bytes per packet, but needs `Series` to accept them, a contract change.
 
@@ -52,7 +60,8 @@ Mono or stereo: two channels are intensity-coded stereo, which decodes to left a
 
 ## Not covered
 
-- The parameters are read, not reported: the report has no figure of them (no graph of pitch or gains), and they reach the decoder only. The survey in [coding-graphs.md](../design/coding-graphs.md#speex) holds a row for each with its milestone.
+- The pitch coefficient of the forced-pitch submodes (1 and 8) and the innovation codebook entries are read and reach the decoder, but are not graphed: an entry is an address in a table with no unit ([coding-graphs.md](../design/coding-graphs.md#speex)).
+- The gains that libspeex defines by a codebook (the pitch gain, the gain correction and the wideband gain of submodes 2 to 4) are indexes, not decibels: turning them into decibels takes the decoder's tables, which the parser may not read.
 - In-band requests other than the stereo parameters are skipped by their sizes (the standard handlers' and the user handler's); what they ask is counted, not applied. libspeex applies them only where an application registers a handler, and speexdec registers the stereo one only.
 - Bits after the frames the header gives per packet: decoders never read them, so they are shown as ignored data and are no finding (only a complete extra frame is `speex.extra-frames`).
 - A wideband layer before a frame of a narrowband stream is skipped as libspeex 1.2.1 skips it (submodes 1 to 4); submode 0 and 5 to 7 make that decoder read the layer again and report a corrupt stream, which is `speex.frame-invalid`; only the layers it skips count for `speex.wideband-layer-in-narrowband`.
