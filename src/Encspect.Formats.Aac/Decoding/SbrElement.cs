@@ -136,6 +136,13 @@ internal sealed class SbrElement
             {
                 ReadOnlySpan<int> frame = slot.Slice(SbrRecord.FirstChannel + (c * SbrRecord.ChannelStride), SbrRecord.ChannelStride);
                 _channel[c].Generate(_layout!, frame, _chirp);
+
+                // The chirp factors of the next frame compare its modes with this frame's (4.6.18.6.3), so they are stored after the generator has read the previous ones.
+                for (int k = 0; k < _layout!.Noise; k++)
+                {
+                    _channel[c].PreviousInverseFilter[k] = frame[SbrRecord.InverseFilterMode + k];
+                }
+
                 _channel[c].Adjust(_layout!, frame, slot, _energy[c], _noise[c], reset);
                 Assemble(c, frame[SbrRecord.Borders] * (_lowDelay ? 1 : 2));
             }
@@ -373,7 +380,6 @@ internal sealed class SbrElement
             for (int k = 0; k < bands; k++)
             {
                 state.PreviousNoise[k] = noises[((noiseCount - 1) * 8) + k];
-                state.PreviousInverseFilter[k] = frame[SbrRecord.InverseFilterMode + k];
             }
         }
 
