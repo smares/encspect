@@ -20,7 +20,8 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     private const int ShortTransformUnits = 16;
     private const int OddFactorUnits = 3;
     private const int SbrUnits = 400;
-    private const int HarmonicUnits = 600;
+    internal const int HarmonicUnits = 600;
+    private const int PrimingPasses = 2;
     private const int InterTesUnits = 20;
 
     // The noise level of noise_level 1 to 7, 2^((n - 14) / 3) (ISO/IEC 23003-3 7.2; libxaac's ixheaacd_pow_14_3 holds it scaled).
@@ -96,6 +97,9 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
 
     // Harmonic SBR delays the low band by 32 slots more, so the first two units after a gap are withheld (one without it); the history the delay carries puts a little of the bad first frame into the unit after, as HE-AAC's DependencyTrust leaves it.
     private readonly bool _isHarmonic;
+
+    // The first unit, and the first after a gap, start the SBR state again, which primes the transposer like a header with other tables does.
+    private bool _primeNext = true;
     private readonly SbrElement?[] _sbrElements;
     private readonly int[] _elementFirst;
     private readonly int[] _elementWidth;
@@ -377,6 +381,8 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             element?.Reset();
         }
 
+        _primeNext = true;
+
         int slots = record[BlockRecord.Slots];
         for (int ch = 0; ch < _channels; ch++)
         {
@@ -436,7 +442,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         _context.AddWork(units);
     }
 
-    // eSBR: 400 per output sample of every channel of an element that has SBR, 600 more where its configuration has harmonic SBR (the transposer runs in every frame, whatever the patching mode, because its filter banks carry state), and 20 per output sample more for each channel that uses inter-TES (docs/design/usac.md, "Cost and memory").
+    // eSBR: 400 per output sample of every channel of an element that has SBR, 600 more where its configuration has harmonic SBR (the transposer runs in every frame, whatever the patching mode, because its filter banks carry state; UsacTransposerTests measures the costliest pass of any header), and twice that again at a header, the first unit and the first after a gap, where the reset runs it over the two frames before, and 20 per output sample more for each channel that uses inter-TES (docs/design/usac.md, "Cost and memory").
     private long SbrWork(ReadOnlySpan<int> record, int slots, bool primes)
     {
         long units = 0;
@@ -463,6 +469,13 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             }
 
             int channels = slot[SbrRecord.Pair] == 1 ? 2 : 1;
+            int element = slot[SbrRecord.Element];
+            if ((slot[SbrRecord.HasHeader] != 0 || _primeNext) && element < _setup.Elements.Count && _setup.Elements[element].HarmonicSbr)
+            {
+                // A header can change the tables, and a reset then runs the transposer twice more over the frames before (libxaac's ixheaacd_sbr_dec_reset).
+                units += (long)PrimingPasses * HarmonicUnits * _outputLines * channels;
+            }
+
             for (int c = 0; c < channels; c++)
             {
                 ReadOnlySpan<int> frame = slot.Slice(SbrRecord.FirstChannel + (c * SbrRecord.ChannelStride), SbrRecord.ChannelStride);
@@ -475,6 +488,11 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
                     }
                 }
             }
+        }
+
+        if (sbrSlots > 0)
+        {
+            _primeNext = false;
         }
 
         return units;

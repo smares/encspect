@@ -63,10 +63,11 @@ internal sealed class SbrChannel
     private readonly float[] _alphaIm = new float[64 * 2];
     private readonly bool[] _harmonic = new bool[64];
 
-    public SbrChannel(int slots = SbrQmf.Slots, bool lowDelay = false, int extraDelay = 0)
+    public SbrChannel(int slots = SbrQmf.Slots, bool lowDelay = false, int extraDelay = 0, bool esbr = false)
     {
         _slots = slots;
         _extra = extraDelay;
+        _shortPrevious = esbr ? 0 : -1;
         _lowDelay = lowDelay;
         _delay = lowDelay ? 2 : 8;
         _rate = lowDelay ? 1 : 2;
@@ -80,6 +81,10 @@ internal sealed class SbrChannel
             PhaseRe = new float[(_delay + slots) * 64];
             PhaseIm = new float[(_delay + slots) * 64];
             Transposer = new SbrTransposer();
+            _olderRe = new float[32 * 64];
+            _olderIm = new float[32 * 64];
+            _newerRe = new float[32 * 64];
+            _newerIm = new float[32 * 64];
         }
         _timeSlots = lowDelay ? slots : slots / 2;
         _previousEnd = _timeSlots;
@@ -102,11 +107,17 @@ internal sealed class SbrChannel
     public SbrTransposer? Transposer { get; }
 
     // The low band's columns of the last two frames (before the frame that is analyzed now), which a reset runs the transposer over again; and the pitch of the frame before.
-    private float[] _olderRe = new float[32 * 64];
-    private float[] _olderIm = new float[32 * 64];
-    private float[] _newerRe = new float[32 * 64];
-    private float[] _newerIm = new float[32 * 64];
+    private float[] _olderRe = [];
+    private float[] _olderIm = [];
+    private float[] _newerRe = [];
+    private float[] _newerIm = [];
     private int _previousPitch;
+
+    // The pitch in bins of the frame before.
+    public int PreviousPitch => _previousPitch;
+
+    // The index of the envelope that the previous frame's end makes noise-free (libxaac's env_short_flag_prev): 0 or -1.
+    internal int ShortPrevious => _shortPrevious;
 
     // The previous frame's inverse filtering modes, envelope values (as indexes, on the high resolution bands) and noise values, for what is coded across time.
     public int[] PreviousInverseFilter { get; } = new int[5];
@@ -121,7 +132,7 @@ internal sealed class SbrChannel
 
     private int _phaseIndex;
     private int _harmonicIndex;
-    private int _shortPrevious = -1;
+    private int _shortPrevious;
     private int _previousEnd;
 
     // The frame class and borders of the frame before, for the time borders of the envelope that starts this one.
@@ -222,7 +233,7 @@ internal sealed class SbrChannel
 
     // The transposer runs over the frame's low band columns for every frame with SBR data whatever its patching mode (its filter banks carry state across frames), and the columns it makes
     // are what a frame of sbrPatchingMode 0 reads.
-    public void Transpose(SbrLayout layout, bool reset, int pitchInBins)
+    public void Transpose(SbrLayout layout, bool reset, int pitchInBins, int primingPitch)
     {
         if (Transposer is null || layout.Kx > 32)
         {
@@ -233,14 +244,14 @@ internal sealed class SbrChannel
         {
             Transposer.Configure(layout);
 
-            // libxaac's reset (ixheaacd_sbr_dec_reset) runs the transposer over the two frames before this one, with the new tables and the pitch of the frame before, so that the columns
+            // libxaac's reset (ixheaacd_sbr_dec_reset) runs the transposer over the two frames before this one, with the new tables and the pitch of the frame before (the first channel's, for both channels of a pair: libxaac passes the element's first frame data to each channel's reset), so that the columns
             // the generator reads from the frame before are the new tables' (ph_vocod_qmf is carried by 8 rows before each run).
             if (reset)
             {
                 for (int k = 0; k < 2; k++)
                 {
                     CarryPhase();
-                    Transposer.Apply(k == 0 ? _olderRe : _newerRe, k == 0 ? _olderIm : _newerIm, 0, PhaseRe!, PhaseIm!, _delay, _previousPitch);
+                    Transposer.Apply(k == 0 ? _olderRe : _newerRe, k == 0 ? _olderIm : _newerIm, 0, PhaseRe!, PhaseIm!, _delay, primingPitch);
                 }
 
                 CarryPhase();

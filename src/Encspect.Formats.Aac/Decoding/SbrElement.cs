@@ -51,7 +51,7 @@ internal sealed class SbrElement
         _im = new float[2][];
         for (int c = 0; c < 2; c++)
         {
-            _channel[c] = new SbrChannel(_slots, lowDelay, isHarmonic ? EsbrHarmonicDelay : 0);
+            _channel[c] = new SbrChannel(_slots, lowDelay, isHarmonic ? EsbrHarmonicDelay : 0, esbr);
             _re[c] = new float[_slots * 64];
             _im[c] = new float[_slots * 64];
         }
@@ -138,10 +138,11 @@ internal sealed class SbrElement
         if (valid)
         {
             DecodeValues(slot);
+            int primingPitch = _channel[0].PreviousPitch;
             for (int c = 0; c < _channels; c++)
             {
                 ReadOnlySpan<int> frame = slot.Slice(SbrRecord.FirstChannel + (c * SbrRecord.ChannelStride), SbrRecord.ChannelStride);
-                _channel[c].Transpose(_layout!, reset, frame[SbrRecord.PitchInBins]);
+                _channel[c].Transpose(_layout!, reset, frame[SbrRecord.PitchInBins], primingPitch);
                 _channel[c].Generate(_layout!, frame, _chirp, slot[SbrRecord.Preprocessing] != 0);
 
                 // The chirp factors of the next frame compare its modes with this frame's (4.6.18.6.2, Table 4.175), so they are stored after the generator has read the previous ones.
