@@ -13,7 +13,7 @@ CMD runs a built tests/Encspect.PcmDump (the default is its Release build in the
   does not decode (eSBR, MPEG Surround 2-1-2, the linear prediction domain core: `decode.not-possible` or no output) or decodes in part (units of the linear prediction domain core in the middle) is counted and left out. --only takes a name prefix, --every N every Nth stream.
 - **Fixtures** (the xHE-AAC files of tests/fixtures/aac and tests/fixtures/mp4 that the analyzer decodes): with libxaac's test decoder (`xaacdec`, built from the pinned commit by
   libxaac_tool.py, or --xaacdec), 16 bits, peak limiter off, compared from position 0 as crosscheck_aac_pcm.py compares AAC (the analyzer's floats rounded to nearest, an RMS of 1 LSB and 32 LSB at most).
-- DIFFERENCES lists the streams that miss a bound with the reason (the stale-entry rule of docs/development.md: an entry that meets its bound again fails the run).
+- DIFFERENCES (conformance streams) and FIXTURE_DIFFERENCES (fixtures, against libxaac) list the streams that miss a bound with the reason (the stale-entry rule of docs/development.md: an entry that meets its bound again fails the run).
 
 Exit status 0 where every bound holds, 1 where one fails, 2 for a usage error.
 """
@@ -39,6 +39,13 @@ DEFAULT_PCMDUMP = aac.DEFAULT_PCMDUMP
 
 # Streams that miss the float bound, each with what the difference is. None so far.
 DIFFERENCES = {}
+
+# Fixtures that miss the libxaac bound, each with what the difference is (the same stale-entry rule). libxaac sets the SBR mode of a pair's second channel only from the frame before, so at the
+# start of a stream that channel gets no eSBR in its first frame and its noise phase (4.6.18.7.5, reset to 0 at the start) stays one frame behind the first channel's. The analyzer follows
+# the specification; libxaac with that one line changed (the mode taken as the original SBR where it is still unset) equals the analyzer within 1 LSB.
+FIXTURE_DIFFERENCES = {
+    "xaac-random-access.m4a": "libxaac skips eSBR in the first frame of a pair's second channel, which leaves that channel's noise phase one frame behind",
+}
 
 
 def edit_list_start(data):
@@ -93,6 +100,12 @@ def conformance_run(args, base, dump_command):
             print(f"skip {name}: decoded in part ({len(streams[0]['runs'])} runs)")
             stream_file.unlink()
             continue
+        if streams[0]["samples"] <= edit_list_start(stream_file.read_bytes()):
+            # Only the units before the reference's first sample are decoded (the rest uses a tool the decoder does not take: eSBR's harmonic transposer, PVC).
+            skipped += 1
+            print(f"skip {name}: decoded only before the reference starts")
+            stream_file.unlink()
+            continue
         if not found:
             found.append(conformance.members())
         reference, channels = wav_samples(conformance.fetch(found[0], entry["reference"]["member"]))
@@ -143,12 +156,16 @@ def fixture_run(args, base, dump_command, xaacdec):
         reference.write_bytes(values.tobytes())
         result, problem = aac.compare(manifest, reference, channels, 0, ["--skip-full-scale", "--max-lsb", str(aac.LIBXAAC_MAX_LSB), "--rms-lsb", "1"], fmt="int16")
         compared += 1
-        if problem:
+        listed = FIXTURE_DIFFERENCES.get(path.name)
+        if problem and listed is None:
             failed += 1
             print(f"FAIL {path.name}: {problem}")
+        elif not problem and listed is not None:
+            failed += 1
+            print(f"FAIL {path.name}: listed in FIXTURE_DIFFERENCES, but it meets the bound")
         else:
             worst = max(c["max"] for c in result["channels"])
-            print(f"ok   {path.name} (libxaac, largest difference {worst:.2g} LSB)")
+            print(f"ok   {path.name} (libxaac, largest difference {worst:.2g} LSB)" + (f"; {listed}" if listed else ""))
     print(f"fixtures: {compared} compared with libxaac, {failed} failed")
     return failed
 

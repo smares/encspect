@@ -92,6 +92,9 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     private readonly float[] _history = new float[BlockRecord.TnsMaxCoefficients + 1];
     private readonly int _outputLines;
     private readonly bool _isSbr;
+
+    // Harmonic SBR delays the low band by 32 slots more, so the units' samples are right only from the second unit after a gap on.
+    private readonly bool _isHarmonic;
     private readonly SbrElement?[] _sbrElements;
     private readonly int[] _elementFirst;
     private readonly int[] _elementWidth;
@@ -104,7 +107,8 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     private long _firstLpdOffset;
     private bool _isFirst = true;
     private bool _lostBefore;
-    private bool _isOverlapUntrusted;
+    private int _untrusted;
+    private bool _isSbrDependent;
     private bool _isFailUntrusted;
 
     public UsacFrameDecoder(DecodeContext context, DecodeConfig config, UsacSetup setup)
@@ -151,6 +155,11 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         _dmxPrevious = new float[_lines];
         _outputLines = setup.OutputFrameLength;
         _isSbr = setup.SbrRatioIndex > 0;
+        foreach (UsacElementLayout element in setup.Elements)
+        {
+            _isHarmonic |= element.HarmonicSbr;
+        }
+
         int elements = setup.Elements.Count;
         _sbrElements = new SbrElement?[elements];
         _elementFirst = new int[elements];
@@ -242,7 +251,8 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         bool primes = _isFirst || follows || rebuild;
         if (follows)
         {
-            _isOverlapUntrusted = true;
+            _untrusted = _isHarmonic ? 2 : 1;
+            _isSbrDependent = _isSbr;
         }
 
         _isFirst = false;
@@ -276,9 +286,15 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             at = end;
         }
 
-        bool isWithheld = _isOverlapUntrusted;
+        // The envelope and noise floor values that are coded across time start from the unit before: right again from the next independent unit.
+        bool isWithheld = _untrusted > 0 || (_isSbrDependent && !isIndependent);
+        if (isIndependent)
+        {
+            _isSbrDependent = false;
+        }
+
         bool isFailWithheld = _isFailUntrusted || frame.FailsChecksum;
-        _isOverlapUntrusted = false;
+        _untrusted = Math.Max(0, _untrusted - 1);
         if (frame.FailsChecksum)
         {
             _isFailUntrusted = true;
@@ -529,34 +545,6 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         }
     }
 
-    private int _debugFrame;
-
-    private void DebugDump(ReadOnlySpan<int> slot, int e)
-    {
-        int frame = _debugFrame++;
-        var sb = new System.Text.StringBuilder();
-        for (int c = 0; c < (slot[SbrRecord.Pair] == 1 ? 2 : 1); c++)
-        {
-            ReadOnlySpan<int> f = slot.Slice(SbrRecord.FirstChannel + (c * SbrRecord.ChannelStride), SbrRecord.ChannelStride);
-            int n = f[SbrRecord.EnvelopeCount];
-            sb.Append($"f{frame} e{e} c{c} class{f[SbrRecord.FrameClass]} env{n} amp{f[SbrRecord.ChannelAmpRes]} tr{f[SbrRecord.Transient]} borders");
-            for (int k = 0; k <= n; k++) sb.Append(' ').Append(f[SbrRecord.Borders + k]);
-            sb.Append(" noise");
-            for (int k = 0; k <= f[SbrRecord.NoiseCount]; k++) sb.Append(' ').Append(f[SbrRecord.NoiseBorders + k]);
-            sb.Append(" res");
-            for (int k = 0; k < n; k++) sb.Append(' ').Append(f[SbrRecord.FrequencyResolution + k]);
-            sb.Append(" time");
-            for (int k = 0; k < n; k++) sb.Append(' ').Append(f[SbrRecord.EnvelopeTime + k]);
-            sb.Append(" harm").Append(f[SbrRecord.HasHarmonics]).Append(" pat").Append(f[SbrRecord.PatchingMode]).Append(" tes");
-            for (int k = 0; k < n; k++) sb.Append(' ').Append(f[SbrRecord.InterTes + k]);
-            sb.Append(" invf");
-            for (int k = 0; k < 5; k++) sb.Append(' ').Append(f[SbrRecord.InverseFilterMode + k]);
-            sb.Append(" hdr start").Append(slot[SbrRecord.StartFrequency]).Append(" stop").Append(slot[SbrRecord.StopFrequency]).Append(" xo").Append(slot[SbrRecord.XoverBand]).Append(" interp").Append(slot[SbrRecord.InterpolatedFrequency]).Append(" smooth").Append(slot[SbrRecord.SmoothingMode]).Append(" lim").Append(slot[SbrRecord.LimiterBands]).Append('/').Append(slot[SbrRecord.LimiterGains]).Append(" pre").Append(slot[SbrRecord.Preprocessing]).Append(" valid").Append(slot[SbrRecord.Valid]);
-            Console.Error.WriteLine(sb.ToString());
-            sb.Clear();
-        }
-    }
-
     // The SBR stage of every element of the unit: the high band from the core's samples and the element's SBR data of this unit, and the 64-band synthesis to twice the core's rate.
     private void RunSbr(ReadOnlySpan<int> record, int unit)
     {
@@ -582,11 +570,6 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
                     slot = candidate;
                     break;
                 }
-            }
-
-            if (Environment.GetEnvironmentVariable("ESBR_DEBUG") is not null && !slot.IsEmpty)
-            {
-                DebugDump(slot, e);
             }
 
             element.Process(_planar, _elementFirst[e], _lines, slot);
