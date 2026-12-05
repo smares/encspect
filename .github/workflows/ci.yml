@@ -977,6 +977,7 @@ jobs:
         run: |
           libxaac=$(python3 scripts/fixtures/libxaac_tool.py)
           python3 -I scripts/fixtures/make_sbr_tables.py --check "$libxaac"
+          python3 -I scripts/fixtures/make_sbr_transposer_tables.py --check "$libxaac"
           python3 -I scripts/fixtures/make_ps_tables.py --check "$libxaac"
           python3 -I scripts/fixtures/make_usac_tables.py --check "$libxaac"
           python3 -I scripts/fixtures/make_mps_tables.py --check "$libxaac"

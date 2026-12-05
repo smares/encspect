@@ -49,6 +49,22 @@ public class AacSbrTablesTests
         Assert.Equal("8ce32ecdffcdd58a54e5a36aa608985d058536bffb7ed83e694668d0c5cc0aeb", PsHash());
     }
 
+    // The harmonic transposer's tables (SbrTransposerTableData.cs, make_sbr_transposer_tables.py).
+    [Fact]
+    public void TheTransposerTablesAreThoseTheGeneratorWrote()
+    {
+        Assert.Equal("6fec4ebd14feca014d02e584ca6d583c7cff3014c14c8891fcf8ecdb58a7285c", Hash(SbrTransposerTableData.Window));
+        Assert.Equal("67db35bedb00f7f360daf76edffe26102bff6dbaa32e04cb8283be38bfb39c9d", Hash(SbrTransposerTableData.CosineTransQmf));
+        Assert.Equal("c8ad273f0fdd7c3b8d3dfc02d2f318e80e717208aaf16dc012a845518b5dfebc", Hash(SbrTransposerTableData.PhaseCosine));
+        Assert.Equal("e9d888ab0ef850d0857c8d2bf5688e1d2d9ffd8568f1fb7fd469cb24d01f0e2a", Hash(SbrTransposerTableData.PhaseSine));
+        Assert.Equal("53cdae724dbd4740b239fd7115f9c366e532e245fc98d5e285291f6fcfbe4391", Hash(SbrTransposerTableData.CrossProduct2));
+        Assert.Equal("dff114c335940ff269e9d59e8a4075e9be45ced648f5c25ade084068b0caa892", Hash(SbrTransposerTableData.CrossProduct3));
+        Assert.Equal("3cddf053686cf9411bd6c66982dabe92112367cea923c33d6ba49538e3d66e3b", Hash(SbrTransposerTableData.CrossProduct4));
+        Assert.Equal("40f226c097c7686c2e6ce09f203906116f68bf77ff61987b4f18abb6a437574d", Hash(SbrTransposerTableData.CrossProduct41));
+        Assert.Equal("fce0fcbcd3672ac85064fae1feea69b13dbe640ae1a0922210ab8940994427a4", Hash(SbrTransposerTableData.SelectCase));
+        Assert.Equal("4fe73cabc4e845cd6e4d509939ff87394399e1d2be0d6fbc9a09079da20eaab7", Hash(SbrTransposerTableData.StartBandToSynthesisStart.Select(i => (float)i).ToArray()));
+    }
+
     private static string PsHash()
     {
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);

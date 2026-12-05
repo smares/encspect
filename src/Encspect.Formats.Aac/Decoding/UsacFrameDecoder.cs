@@ -20,6 +20,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     private const int ShortTransformUnits = 16;
     private const int OddFactorUnits = 3;
     private const int SbrUnits = 400;
+    private const int HarmonicUnits = 600;
     private const int InterTesUnits = 20;
 
     // The noise level of noise_level 1 to 7, 2^((n - 14) / 3) (ISO/IEC 23003-3 7.2; libxaac's ixheaacd_pow_14_3 holds it scaled).
@@ -341,7 +342,6 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
                 {
                     return "PVC";
                 }
-
             }
         }
 
@@ -436,7 +436,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         _context.AddWork(units);
     }
 
-    // eSBR: 400 per output sample of every channel of an element that has SBR, and 20 per output sample more for each channel that uses inter-TES (docs/design/usac.md, "Cost and memory").
+    // eSBR: 400 per output sample of every channel of an element that has SBR, 600 more where its configuration has harmonic SBR (the transposer runs in every frame, whatever the patching mode, because its filter banks carry state), and 20 per output sample more for each channel that uses inter-TES (docs/design/usac.md, "Cost and memory").
     private long SbrWork(ReadOnlySpan<int> record, int slots, bool primes)
     {
         long units = 0;
@@ -445,7 +445,12 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         {
             if (_elementWidth[e] != 0 && _setup.Elements[e].Kind != "LFE")
             {
-                units += (long)SbrUnits * _outputLines * _elementWidth[e] * (primes ? Math.Max(1, CountUnits(record, slots)) : 1);
+                long samples = (long)_outputLines * _elementWidth[e] * (primes ? Math.Max(1, CountUnits(record, slots)) : 1);
+                units += SbrUnits * samples;
+                if (_setup.Elements[e].HarmonicSbr)
+                {
+                    units += HarmonicUnits * samples;
+                }
             }
         }
 
