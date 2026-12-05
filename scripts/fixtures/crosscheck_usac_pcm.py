@@ -2,7 +2,7 @@
 """Compares the PCM that Encspect's decoder of xHE-AAC (USAC) delivers with ISO's reference waveforms and with libxaac's test decoder
 (docs/design/usac.md, "Checks"; docs/design/lossy-decoders.md, "The PCM cross-checks"; docs/development.md, "xHE-AAC decoding").
 
-    crosscheck_usac_pcm.py [--pcmdump CMD] [--only PREFIX] [--every N] [--xaacdec PATH | --libxaac] [--no-conformance] [--no-fixtures] [--keep DIR]
+    crosscheck_usac_pcm.py [--pcmdump CMD] [--only PREFIX] [--every N] [--always PREFIX]... [--xaacdec PATH | --libxaac] [--no-conformance] [--no-fixtures] [--keep DIR]
 
 CMD runs a built tests/Encspect.PcmDump (the default is its Release build in the repository).
 
@@ -80,7 +80,8 @@ def wav_samples(data):
 def conformance_run(args, base, dump_command):
     document = json.loads(conformance.MANIFEST.read_text(encoding="utf-8"))
     entries = [e for e in document["streams"] if "reference" in e and e["file"].startswith(args.only)]
-    entries = entries[::args.every]
+    chosen = {e["file"] for e in entries[::args.every]}
+    entries = [e for e in entries if e["file"] in chosen or e["file"].startswith(tuple(args.always))]
     found = []
     failed = compared = skipped = 0
     for entry in entries:
@@ -183,6 +184,7 @@ def main(argv=None):
     parser.add_argument("--pcmdump", default=DEFAULT_PCMDUMP)
     parser.add_argument("--only", default="", help="a prefix of the conformance streams' names")
     parser.add_argument("--every", type=int, default=1, help="every Nth conformance stream")
+    parser.add_argument("--always", action="append", default=[], metavar="PREFIX", help="also the conformance streams with this name prefix, whatever --every selects (repeatable)")
     parser.add_argument("--xaacdec", type=pathlib.Path, help="libxaac's test decoder, built")
     parser.add_argument("--libxaac", action="store_true", help="build libxaac's test decoder from the pinned commit")
     parser.add_argument("--no-conformance", action="store_true")
