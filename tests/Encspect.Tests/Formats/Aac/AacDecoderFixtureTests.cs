@@ -126,7 +126,7 @@ public class AacDecoderFixtureTests
         Assert.Equal(samples, sinks.Sum(s => s.Samples));
     }
 
-    // The inter-channel coherence fixtures (docs/design/spectral-analysis.md, Step 8): FAAC 1.40.0 states an intensity stereo bound, and the figures read through the analyzer's decoder.
+    // The inter-channel coherence streams (docs/design/spectral-analysis.md, Step 8): FAAC 1.40.0 states an intensity stereo bound, and the figures read through the analyzer's decoder.
     public static TheoryData<string> MeasuredNames => new()
     {
         "aac/faac-1.40-pink-equal-adts.aac",
