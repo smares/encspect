@@ -1,5 +1,5 @@
 /* Decodes the access units of an MP4 file with Fraunhofer's FDK AAC decoder and writes its 16-bit PCM, interleaved and little-endian, to a file, for the HE-AAC PCM cross-check
-   (crosscheck_he_aac_pcm.py --fdk). The units and the configuration come from unit_list.py's flat form; only the library's public header and its calls are used (a black box). */
+   (crosscheck_he_aac_pcm.py --fdk-pcm). The units and the configuration come from unit_list.py's flat form; only the library's public header and its calls are used (a black box). */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -57,6 +57,7 @@ int main(int argc, char **argv) {
     }
     FILE *out = fopen(argv[3], "wb");
     static INT_PCM pcm[8 * 8192];
+    int written = 0, failed = 0;
     for (int i = 0; i < count; i++) {
         UCHAR *position = data + offsets[i];
         UINT size = (UINT)sizes[i], valid = size;
@@ -65,13 +66,13 @@ int main(int argc, char **argv) {
         while ((error = aacDecoder_DecodeFrame(decoder, pcm, sizeof pcm / sizeof pcm[0], 0)) == AAC_DEC_OK) {
             CStreamInfo *info = aacDecoder_GetStreamInfo(decoder);
             fwrite(pcm, sizeof(INT_PCM), (size_t)info->frameSize * info->numChannels, out);
+            written++;
         }
+        /* 0x1002 (AAC_DEC_NOT_ENOUGH_BITS) only asks for the next unit; any other error is a unit the decoder refused or concealed, which shortens or shifts its PCM. */
+        failed += error != AAC_DEC_NOT_ENOUGH_BITS;
     }
     CStreamInfo *info = aacDecoder_GetStreamInfo(decoder);
-    LIB_INFO lib[FDK_MODULE_LAST];
-    memset(lib, 0, sizeof lib);
-    aacDecoder_GetLibInfo(lib);
-    printf("{\"rate\":%d,\"channels\":%d,\"frameSize\":%d,\"outputDelay\":%u,\"units\":%d}\n", info->sampleRate, info->numChannels, info->frameSize, info->outputDelay, count);
+    printf("{\"rate\":%d,\"channels\":%d,\"frameSize\":%d,\"outputDelay\":%u,\"units\":%d,\"frames\":%d,\"failedUnits\":%d}\n", info->sampleRate, info->numChannels, info->frameSize, info->outputDelay, count, written, failed);
     fclose(out);
     aacDecoder_Close(decoder);
     return 0;

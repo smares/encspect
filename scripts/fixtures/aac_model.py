@@ -624,7 +624,7 @@ def ps_phase(w, iid_mode, icc_mode, envelopes, overrun=False, no_iid=False, flat
     inter-channel and overall phase differences (8.4.2, Tables 8.10, 8.13 and 8.14): as many as nr_ipdopd_par names (5, 11 or 17), each envelope's own, the first across frequency
     and the others across time, as differences modulo 8. Every band has a value of its own, which the envelope changes. overrun declares the extension two bytes shorter than its data
     (8.4.2: ps_extension_size); no_iid leaves the intensity differences out (enable_iid 0), which 8.4.2 does not allow with phase differences. flat = (ipd, opd) gives every band of every
-    envelope those indices and intensity differences and coherences of index 0, so that a tone meets one rotation in every band."""
+    envelope those indexes and intensity differences and coherences of index 0, so that a tone meets one rotation in every band."""
     if no_iid:
         iid_mode = 0
     fine = iid_mode > 2

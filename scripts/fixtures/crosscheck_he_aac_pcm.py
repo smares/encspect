@@ -210,7 +210,7 @@ TONE_WINDOW = (10, 14)
 
 def explicit_config(hex_config):
     """The AudioSpecificConfig of a mono AAC LC stream at 22,050 Hz with the backward compatible explicit signaling of SBR (44,100 Hz) and parametric stereo appended (ISO/IEC 14496-3 1.6.6: sync extension 0x2B7,
-    extension object type 5, sbrPresentFlag, extensionSamplingFrequencyIndex, sync extension 0x548, psPresentFlag): FDK AAC applies parametric stereo to a stream only if it is signaled so."""
+    extension object type 5, sbrPresentFlag, extensionSamplingFrequencyIndex, sync extension 0x548, psPresentFlag): so that FDK AAC is also run with parametric stereo signaled."""
     bits = format(int(hex_config, 16), f"0{len(hex_config) * 4}b")
     bits += format(0x2B7, "011b") + format(5, "05b") + "1" + format(4, "04b") + format(0x548, "011b") + "1"
     bits += "0" * (-len(bits) % 8)
@@ -231,6 +231,8 @@ def decode_fdk(fdk_pcm, fdk_lib, path, explicit=False):
         if result.returncode != 0 or not out.exists():
             return None
         info = json.loads(result.stdout.strip().splitlines()[-1])
+        if info["failedUnits"]:
+            print(f"{path.name}: FDK AAC refused or concealed {info['failedUnits']} of {info['units']} units, so its PCM is shorter or shifted")
         return np.fromfile(out, dtype="<i2").astype(np.float32).reshape(-1, info["channels"]) / 32768.0
 
 
