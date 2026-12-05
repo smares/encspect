@@ -36,7 +36,6 @@ internal sealed class SbrTransposer
     private readonly float[] _synthesisMatrix = new float[40 * 20];
     private readonly float[] _analysisCosine = new float[40 * 80];
     private readonly float[] _analysisSine = new float[40 * 80];
-    private readonly float[] _buffer = new float[40 * 20];
     private readonly float[] _windowed = new float[10 * 40];
     private readonly float[] _folded = new float[2 * 40];
 
@@ -49,15 +48,27 @@ internal sealed class SbrTransposer
     private int _analysisWindow;
     private bool _configured;
 
-    // The band where each transposition factor's patch ends (libxaac's x_over_qmf: [0] the start of the first, [1] to [3] the ends of the factors 2, 3 and 4), and the largest factor in use.
-    public int[] Crossover { get; } = new int[6];
+    // The band where each transposition factor's patch ends and the largest factor in use are the layout's.
+    private int[] Crossover { get; set; } = new int[6];
 
     public bool IsConfigured => _configured;
 
-    // The reconfiguration at a header whose frequency tables changed (ixheaacd_qmf_hbe_data_reinit): the range of the synthesis bank, its windows and the borders of the patches. The filter
-    // banks' memory starts again (the synthesis and analysis delay lines), what the signal and the analysis output hold stays.
-    public void Configure(int[] low, int[] high)
+    // A new stream or a gap: the state of every bank starts again.
+    public void Reset()
     {
+        Array.Clear(_input);
+        Array.Clear(_synthesisState);
+        Array.Clear(_analysisState);
+        Array.Clear(_in);
+        Array.Clear(_out);
+        _configured = false;
+    }
+
+    // The reconfiguration at a header whose frequency tables changed (ixheaacd_qmf_hbe_data_reinit): the range of the synthesis bank and its windows. The filter banks' memory starts again
+    // (the synthesis and analysis delay lines), what the signal and the analysis output hold stays.
+    public void Configure(SbrLayout layout)
+    {
+        int[] low = layout.Tables.Low;
         _startBand = low[0];
         _endBand = low[^1];
         _synthesisSize = 4 * (((_startBand + 4) / 8) + 1);
@@ -67,41 +78,8 @@ internal sealed class SbrTransposer
         _synthesisWindow = WindowOffsetOf(_synthesisSize);
         _analysisWindow = WindowOffsetOf(2 * _synthesisSize);
         BuildMatrices();
-
-        Array.Clear(Crossover);
-        int sfb = 0;
-        for (int patch = 1; patch <= MaxStretch; patch++)
-        {
-            while (sfb <= low.Length - 1 && low[sfb] <= patch * _startBand)
-            {
-                sfb++;
-            }
-
-            if (sfb <= low.Length - 1)
-            {
-                if ((patch * _startBand) - low[sfb - 1] <= 3)
-                {
-                    Crossover[patch - 1] = low[sfb - 1];
-                }
-                else
-                {
-                    int h = 0;
-                    while (h <= high.Length - 1 && high[h] <= patch * _startBand)
-                    {
-                        h++;
-                    }
-
-                    Crossover[patch - 1] = high[h - 1];
-                }
-            }
-            else
-            {
-                Crossover[patch - 1] = _endBand;
-                _maxStretch = Math.Min(patch, MaxStretch);
-                break;
-            }
-        }
-
+        Crossover = layout.Crossover;
+        _maxStretch = layout.MaxStretch;
         _configured = true;
     }
 

@@ -320,7 +320,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         return _outputLines;
     }
 
-    // The first tool of the access unit's SBR data that the decoder does not take yet, or null: the harmonic transposer (sbrPatchingMode 0) and PVC. The units of an audio pre-roll
+    // The first tool of the access unit's SBR data that the decoder does not take yet, or null: PVC. The units of an audio pre-roll
     // element are only decoded where the unit primes the state (as RunSbr and the work charge do), so only then are their payloads looked at.
     internal static string? Unsupported(ReadOnlySpan<int> record, int slots, bool primes)
     {
@@ -342,10 +342,6 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
                     return "PVC";
                 }
 
-                if (frame[SbrRecord.PatchingMode] == 0)
-                {
-                    return "the harmonic transposer";
-                }
             }
         }
 

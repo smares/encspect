@@ -141,6 +141,7 @@ internal sealed class SbrElement
             for (int c = 0; c < _channels; c++)
             {
                 ReadOnlySpan<int> frame = slot.Slice(SbrRecord.FirstChannel + (c * SbrRecord.ChannelStride), SbrRecord.ChannelStride);
+                _channel[c].Transpose(_layout!, reset, frame[SbrRecord.PitchInBins]);
                 _channel[c].Generate(_layout!, frame, _chirp, slot[SbrRecord.Preprocessing] != 0);
 
                 // The chirp factors of the next frame compare its modes with this frame's (4.6.18.6.2, Table 4.175), so they are stored after the generator has read the previous ones.
