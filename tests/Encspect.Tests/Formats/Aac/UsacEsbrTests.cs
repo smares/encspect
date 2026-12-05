@@ -1,6 +1,6 @@
+using Encspect.Core;
 using Encspect.Formats.Aac;
 using Encspect.Formats.Aac.Decoding;
-using Encspect.Core;
 using Encspect.Host;
 
 namespace Encspect.Tests.Formats.Aac;
