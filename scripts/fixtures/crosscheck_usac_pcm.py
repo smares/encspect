@@ -10,7 +10,7 @@ CMD runs a built tests/Encspect.PcmDump (the default is its Release build in the
   waveform of 24 bits is fetched by range, converted and deleted at once): every stream with a reference whose tool the decoder takes (the frequency domain core, eSBR at the ratio 2:1 with copy-up patching or the QMF-based harmonic transposer, the streams
   that name no tool of the walk's other parts), each compared by position within the float bound of the design (per channel the RMS of the difference at most 2^-15 / sqrt(12) of full scale and
   the largest magnitude at most 2^-14). The reference starts at the media time of the stream's edit list, which is where the analyzer's untrimmed positions are matched. A stream the analyzer
-  does not decode (eSBR's PVC and the ratios 8:3 and 4:1, the DFT-based harmonic transposer, MPEG Surround 2-1-2, the linear prediction domain core: `decode.not-possible` or no output) or decodes in part (units of the linear prediction domain core in the middle) is counted and left out. --only takes a name prefix, --every N every Nth stream.
+  does not decode (eSBR's PVC mode 3 and the ratios 8:3 and 4:1, the DFT-based harmonic transposer, MPEG Surround 2-1-2, the linear prediction domain core: `decode.not-possible` or no output) or decodes in part (units of the linear prediction domain core in the middle) is counted and left out. --only takes a name prefix, --every N every Nth stream.
 - **Fixtures** (the xHE-AAC files of tests/fixtures/aac and tests/fixtures/mp4 that the analyzer decodes): with libxaac's test decoder (`xaacdec`, built from the pinned commit by
   libxaac_tool.py, or --xaacdec), 16 bits, peak limiter off, compared from position 0 as crosscheck_aac_pcm.py compares AAC (the analyzer's floats rounded to nearest, an RMS of 1 LSB and 32 LSB at most).
 - DIFFERENCES (conformance streams) and FIXTURE_DIFFERENCES (fixtures, against libxaac) list the streams that miss a bound with the reason (the stale-entry rule of docs/development.md: an entry that meets its bound again fails the run).
@@ -103,7 +103,7 @@ def conformance_run(args, base, dump_command):
             stream_file.unlink()
             continue
         if streams[0]["samples"] <= edit_list_start(stream_file.read_bytes()):
-            # Only the units before the reference's first sample are decoded (the rest uses a tool the decoder does not take: PVC, the LPD core).
+            # Only the units before the reference's first sample are decoded (the rest uses a tool the decoder does not take: the LPD core).
             skipped += 1
             print(f"skip {name}: decoded only before the reference starts")
             stream_file.unlink()
