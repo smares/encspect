@@ -222,4 +222,5 @@ Back to the [index of the folders](../README.md).
 
 JSON files that belong to no fixture of this folder:
 
+- [`golden-changes.json`](golden-changes.json)
 - [`official-decoders.json`](official-decoders.json)
