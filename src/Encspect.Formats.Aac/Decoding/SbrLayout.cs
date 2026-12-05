@@ -19,7 +19,26 @@ internal sealed class SbrLayout
         Noise = tables.Noise.Length - 1;
         Rate = rate;
         BuildPatches(tables.Master, tables.Kx, rate);
-        BuildLimiter(tables.Low);
+        Span<int> borders = stackalloc int[MaxPatches + 1];
+        for (int i = 0; i < PatchCount; i++)
+        {
+            borders[i] = PatchStart[i];
+        }
+
+        BuildLimiter(tables.Low, borders, PatchCount, Limiter, LimiterCount);
+        BuildCrossover(tables.Low, tables.High);
+        int harmonic = 0;
+        for (int i = 1; i < 4; i++)
+        {
+            harmonic += Crossover[i] != 0 ? 1 : 0;
+        }
+
+        for (int i = 0; i < harmonic; i++)
+        {
+            borders[i] = Crossover[i];
+        }
+
+        BuildLimiter(tables.Low, borders, harmonic, HarmonicLimiter, HarmonicLimiterCount);
     }
 
     public SbrTables Tables { get; }
@@ -49,6 +68,55 @@ internal sealed class SbrLayout
 
     public int[] LimiterCount { get; } = new int[4];
 
+    // The same for the frames of sbrPatchingMode 0, whose patches end where the harmonic transposer's do (ixheaacd_createlimiterbands with x_over_qmf).
+    public int[][] HarmonicLimiter { get; } = [new int[14], new int[14], new int[14], new int[14]];
+
+    public int[] HarmonicLimiterCount { get; } = new int[4];
+
+    // The band where each transposition factor's patch ends (libxaac's x_over_qmf, ixheaacd_qmf_hbe_data_reinit: [0] the start of the first patch, [1] to [3] the ends of the factors 2, 3
+    // and 4), and the largest factor the transposer applies (zero where the patches reach the end of the range without a break, as libxaac leaves it).
+    public int[] Crossover { get; } = new int[6];
+
+    public int MaxStretch { get; private set; }
+
+    private void BuildCrossover(int[] low, int[] high)
+    {
+        int start = low[0];
+        int end = low[^1];
+        int sfb = 0;
+        for (int patch = 1; patch <= 4; patch++)
+        {
+            while (sfb <= low.Length - 1 && low[sfb] <= patch * start)
+            {
+                sfb++;
+            }
+
+            if (sfb <= low.Length - 1)
+            {
+                if ((patch * start) - low[sfb - 1] <= 3)
+                {
+                    Crossover[patch - 1] = low[sfb - 1];
+                }
+                else
+                {
+                    int h = 0;
+                    while (h <= high.Length - 1 && high[h] <= patch * start)
+                    {
+                        h++;
+                    }
+
+                    Crossover[patch - 1] = high[h - 1];
+                }
+            }
+            else
+            {
+                Crossover[patch - 1] = end;
+                MaxStretch = Math.Min(patch, 4);
+                break;
+            }
+        }
+    }
+
     // The patches of Figure 4.48 (4.6.18.6.3), as the parser counts them: patch i fills the QMF bands from kx plus the widths before it, copying from the bands that start at its
     // patchStartSubband; PatchStride is the distance from a band to its source.
     private void BuildPatches(int[] master, int kx, int rate)
@@ -67,21 +135,21 @@ internal sealed class SbrLayout
         PatchStart[PatchCount] = master[^1];
     }
 
-    private void BuildLimiter(int[] low)
+    private static void BuildLimiter(int[] low, Span<int> starts, int patchCount, int[][] limiter, int[] limiterCount)
     {
         int bandCount = low.Length - 1;
         int start = low[0];
         int end = low[bandCount];
-        Limiter[0][0] = 0;
-        Limiter[0][1] = end - start;
-        LimiterCount[0] = 1;
+        limiter[0][0] = 0;
+        limiter[0][1] = end - start;
+        limiterCount[0] = 1;
         Span<int> borders = stackalloc int[MaxPatches + 1];
-        for (int i = 0; i < PatchCount; i++)
+        for (int i = 0; i < patchCount; i++)
         {
-            borders[i] = PatchStart[i] - start;
+            borders[i] = starts[i] - start;
         }
 
-        borders[PatchCount] = end - start;
+        borders[patchCount] = end - start;
         Span<int> temp = stackalloc int[32 + MaxPatches + 1];
         for (int i = 1; i < 4; i++)
         {
@@ -90,12 +158,12 @@ internal sealed class SbrLayout
                 temp[k] = low[k] - start;
             }
 
-            for (int k = 1; k < PatchCount; k++)
+            for (int k = 1; k < patchCount; k++)
             {
                 temp[bandCount + k] = borders[k];
             }
 
-            int gate = bandCount + PatchCount - 1;
+            int gate = bandCount + patchCount - 1;
             temp[..(gate + 1)].Sort();
             for (int j = 1; j <= gate; j++)
             {
@@ -116,7 +184,7 @@ internal sealed class SbrLayout
 
                 bool previousIsBorder = false;
                 bool currentIsBorder = false;
-                for (int k = 0; k <= PatchCount; k++)
+                for (int k = 0; k <= patchCount; k++)
                 {
                     previousIsBorder |= temp[j - 1] == borders[k];
                     currentIsBorder |= temp[j] == borders[k];
@@ -139,10 +207,10 @@ internal sealed class SbrLayout
             }
 
             gate = Math.Min(gate, 12);
-            LimiterCount[i] = gate;
+            limiterCount[i] = gate;
             for (int k = 0; k <= gate; k++)
             {
-                Limiter[i][k] = temp[k];
+                limiter[i][k] = temp[k];
             }
         }
     }

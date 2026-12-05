@@ -14,7 +14,7 @@
     {"name": "timing-decoders-a", "nightly": true, "classes": ["DecoderWorkTests"], "cases": {"DecoderWorkTests": ["flac-", "monkeys-", "tta-", "tak-", "mpeg-layer", "TheReferenceCharges"]}},
     {"name": "timing-decoders-b", "nightly": true, "classes": ["DecoderWorkTests"], "cases": {"DecoderWorkTests": ["musepack-", "dts-", "vorbis-", "ac3-", "opus-", "speex-", "pcm-", "alac-"]}},
     {"name": "timing-decoders-c", "nightly": true, "classes": ["DecoderWorkTests"], "cases": {"DecoderWorkTests": null}},
-    {"name": "timing-measurements", "nightly": true, "classes": ["MeasurementWorkTests"]},
+    {"name": "timing-measurements", "nightly": true, "classes": ["MeasurementWorkTests", "UsacTransposerWorkTests"]},
     {"name": "rest", "classes": null, "damagedInputClasses": ["CorruptOptimFrogFileTests", "CorruptTtaBuiltFileTests", "CorruptTtaFileTests"]}
   ]
 }

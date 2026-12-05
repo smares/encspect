@@ -63,10 +63,11 @@ internal sealed class SbrChannel
     private readonly float[] _alphaIm = new float[64 * 2];
     private readonly bool[] _harmonic = new bool[64];
 
-    public SbrChannel(int slots = SbrQmf.Slots, bool lowDelay = false, int extraDelay = 0)
+    public SbrChannel(int slots = SbrQmf.Slots, bool lowDelay = false, int extraDelay = 0, bool esbr = false)
     {
         _slots = slots;
         _extra = extraDelay;
+        _shortPrevious = esbr ? 0 : -1;
         _lowDelay = lowDelay;
         _delay = lowDelay ? 2 : 8;
         _rate = lowDelay ? 1 : 2;
@@ -75,6 +76,16 @@ internal sealed class SbrChannel
         LowIm = new float[(_delay + _extra + slots) * 64];
         HighRe = new float[(_delay + slots) * 64];
         HighIm = new float[(_delay + slots) * 64];
+        if (extraDelay > 0)
+        {
+            PhaseRe = new float[(_delay + slots) * 64];
+            PhaseIm = new float[(_delay + slots) * 64];
+            Transposer = new SbrTransposer();
+            _olderRe = new float[32 * 64];
+            _olderIm = new float[32 * 64];
+            _newerRe = new float[32 * 64];
+            _newerIm = new float[32 * 64];
+        }
         _timeSlots = lowDelay ? slots : slots / 2;
         _previousEnd = _timeSlots;
     }
@@ -86,6 +97,27 @@ internal sealed class SbrChannel
     public float[] HighRe { get; }
 
     public float[] HighIm { get; }
+
+    // The transposer's output (libxaac's ph_vocod_qmf): the columns the generator reads as the low band for the frames of sbrPatchingMode 0, the rows of the frame before in front like the
+    // high band's. Null for a stream without harmonic SBR.
+    public float[]? PhaseRe { get; }
+
+    public float[]? PhaseIm { get; }
+
+    public SbrTransposer? Transposer { get; }
+
+    // The low band's columns of the last two frames (before the frame that is analyzed now), which a reset runs the transposer over again; and the pitch of the frame before.
+    private float[] _olderRe = [];
+    private float[] _olderIm = [];
+    private float[] _newerRe = [];
+    private float[] _newerIm = [];
+    private int _previousPitch;
+
+    // The pitch in bins of the frame before.
+    public int PreviousPitch => _previousPitch;
+
+    // The index of the envelope that the previous frame's end makes noise-free (libxaac's env_short_flag_prev): 0 or -1.
+    internal int ShortPrevious => _shortPrevious;
 
     // The previous frame's inverse filtering modes, envelope values (as indexes, on the high resolution bands) and noise values, for what is coded across time.
     public int[] PreviousInverseFilter { get; } = new int[5];
@@ -100,20 +132,33 @@ internal sealed class SbrChannel
 
     private int _phaseIndex;
     private int _harmonicIndex;
-    private int _shortPrevious = -1;
+    private int _shortPrevious;
     private int _previousEnd;
 
     // The frame class and borders of the frame before, for the time borders of the envelope that starts this one.
     public int PreviousEnd => _previousEnd;
 
-    public void Reset()
+    public void Reset(bool esbr)
     {
         _qmf.Reset();
         Array.Clear(LowRe);
         Array.Clear(LowIm);
         Array.Clear(HighRe);
         Array.Clear(HighIm);
-        ResetState();
+        if (PhaseRe is not null)
+        {
+            Array.Clear(PhaseRe);
+            Array.Clear(PhaseIm!);
+            Transposer!.Reset();
+            Array.Clear(_olderRe);
+            Array.Clear(_olderIm);
+            Array.Clear(_newerRe);
+            Array.Clear(_newerIm);
+            _previousPitch = 0;
+        }
+
+        ResetState(false);
+        _shortPrevious = esbr ? 0 : -1;
         Array.Clear(_chirpPrevious);
         Array.Clear(PreviousInverseFilter);
         _harmonicIndex = 0;
@@ -122,7 +167,7 @@ internal sealed class SbrChannel
     // At a header whose frequency tables differ (the standard's reset, 4.6.18.7.6): the smoothing histories of the gains and noise levels and the noise index start again, and so
     // do the values coded in time against the old tables. The chirp factors, the inverse filtering modes (4.6.18.6.2) and the sinusoid index (4.6.18.7.6) are zero only for the first frame
     // of a stream, so they go on across the reset (Reset, which a gap or a new stream calls, clears them).
-    public void ResetState()
+    public void ResetState(bool esbr)
     {
         Array.Clear(_gainHistory);
         Array.Clear(_noiseHistory);
@@ -132,7 +177,10 @@ internal sealed class SbrChannel
         Array.Clear(PreviousNoiseLevel);
         StartUp = true;
         _phaseIndex = 0;
-        _shortPrevious = -1;
+        if (!esbr)
+        {
+            _shortPrevious = -1;
+        }
     }
 
     // The generator's history columns (t_HFGen: all of the columns the last frame leaves) hold the low band only below the previous frame's crossover and zero above it (ISO/IEC 14496-3
@@ -154,11 +202,24 @@ internal sealed class SbrChannel
         Array.Copy(LowIm, from, LowIm, 0, (_delay + _extra) * 64);
         Array.Copy(HighRe, from, HighRe, 0, _delay * 64);
         Array.Copy(HighIm, from, HighIm, 0, _delay * 64);
+        if (PhaseRe is not null)
+        {
+            Array.Copy(PhaseRe, from, PhaseRe, 0, _delay * 64);
+            Array.Copy(PhaseIm!, from, PhaseIm!, 0, _delay * 64);
+        }
     }
 
     // The 32 analysis slots of a frame of the core's samples (1,024 of them, scaled to 16-bit values by the caller) into the columns 8 to 39 of the low band.
     public void Analyze(ReadOnlySpan<float> core)
     {
+        if (Transposer is not null)
+        {
+            (_olderRe, _newerRe) = (_newerRe, _olderRe);
+            (_olderIm, _newerIm) = (_newerIm, _olderIm);
+            Array.Copy(LowRe, _delay * 64, _newerRe, 0, 32 * 64);
+            Array.Copy(LowIm, _delay * 64, _newerIm, 0, 32 * 64);
+        }
+
         for (int slot = 0; slot < _slots; slot++)
         {
             int column = (_delay + _extra + slot) * 64;
@@ -169,6 +230,43 @@ internal sealed class SbrChannel
     }
 
     internal SbrQmf Qmf => _qmf;
+
+    // The transposer runs over the frame's low band columns for every frame with SBR data whatever its patching mode (its filter banks carry state across frames), and the columns it makes
+    // are what a frame of sbrPatchingMode 0 reads.
+    public void Transpose(SbrLayout layout, bool reset, int pitchInBins, int primingPitch)
+    {
+        if (Transposer is null || layout.Kx > 32)
+        {
+            return;
+        }
+
+        if (reset || !Transposer.IsConfigured)
+        {
+            Transposer.Configure(layout);
+
+            // libxaac's reset (ixheaacd_sbr_dec_reset) runs the transposer over the two frames before this one, with the new tables and the pitch of the frame before (the first channel's, for both channels of a pair: libxaac passes the element's first frame data to each channel's reset), so that the columns
+            // the generator reads from the frame before are the new tables' (ph_vocod_qmf is carried by 8 rows before each run).
+            if (reset)
+            {
+                for (int k = 0; k < 2; k++)
+                {
+                    CarryPhase();
+                    Transposer.Apply(k == 0 ? _olderRe : _newerRe, k == 0 ? _olderIm : _newerIm, 0, PhaseRe!, PhaseIm!, _delay, primingPitch);
+                }
+
+                CarryPhase();
+            }
+        }
+
+        Transposer.Apply(LowRe, LowIm, _delay + _extra, PhaseRe!, PhaseIm!, _delay, pitchInBins);
+        _previousPitch = pitchInBins;
+    }
+
+    private void CarryPhase()
+    {
+        Array.Copy(PhaseRe!, _slots * 64, PhaseRe!, 0, _delay * 64);
+        Array.Copy(PhaseIm!, _slots * 64, PhaseIm!, 0, _delay * 64);
+    }
 
     // ixheaacd_generate_hf: the high band's QMF columns from the low band's, patch by patch, with the inverse filter of each noise floor band.
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
@@ -218,73 +316,56 @@ internal sealed class SbrChannel
             PreProcessing(bandsLow, start, end, preGain);
         }
 
-        // The prediction coefficients of the low band's QMF bands below the patches' start (the covariance method of order 2).
-        for (int k = 1; k < bandsLow; k++)
+        if (PhaseRe is not null && frame[SbrRecord.PatchingMode] == 0)
         {
-            Covariance(k, length, out float phi01Re, out float phi01Im, out float phi02Re, out float phi02Im, out float phi11, out float phi12Re, out float phi12Im, out float phi22);
-            float det = (phi11 * phi22) - (((phi12Re * phi12Re) + (phi12Im * phi12Im)) * RelaxationParameter);
-            float a1Re = 0;
-            float a1Im = 0;
-            float a0Re = 0;
-            float a0Im = 0;
-            if (det != 0)
-            {
-                float factor = 1.0f / det;
-                a1Re = ((phi01Re * phi12Re) - (phi01Im * phi12Im) - (phi02Re * phi11)) * factor;
-                a1Im = ((phi01Im * phi12Re) + (phi01Re * phi12Im) - (phi02Im * phi11)) * factor;
-            }
-
-            if (phi11 != 0)
-            {
-                float factor = 1.0f / phi11;
-                a0Re = -(phi01Re + (a1Re * phi12Re) + (a1Im * phi12Im)) * factor;
-                a0Im = -(phi01Im + (a1Im * phi12Re) - (a1Re * phi12Im)) * factor;
-            }
-
-            if (((a0Re * a0Re) + (a0Im * a0Im) >= 16.0f) || ((a1Re * a1Re) + (a1Im * a1Im) >= 16.0f))
-            {
-                a0Re = a0Im = a1Re = a1Im = 0;
-            }
-
-            _alphaRe[(k * 2) + 0] = a0Re;
-            _alphaIm[(k * 2) + 0] = a0Im;
-            _alphaRe[(k * 2) + 1] = a1Re;
-            _alphaIm[(k * 2) + 1] = a1Im;
+            HarmonicPatches(layout, start, end, length, chirp);
         }
-
-        for (int patch = 0; patch < layout.PatchCount; patch++)
+        else
         {
-            int sb = layout.PatchStart[patch];
-            for (int k2i = sb; k2i < sb + layout.PatchBands[patch]; k2i++)
+            // The prediction coefficients of the low band's QMF bands below the patches' start (the covariance method of order 2).
+            for (int k = 1; k < bandsLow; k++)
             {
-                int k = k2i - layout.PatchStride[patch];
-                int bwIndex = 0;
-                while (bwIndex < layout.Noise && k2i >= noise[bwIndex + 1])
-                {
-                    bwIndex++;
-                }
+                Predict(LowRe, LowIm, k, length, out float a0Re, out float a0Im, out float a1Re, out float a1Im);
+                _alphaRe[(k * 2) + 0] = a0Re;
+                _alphaIm[(k * 2) + 0] = a0Im;
+                _alphaRe[(k * 2) + 1] = a1Re;
+                _alphaIm[(k * 2) + 1] = a1Im;
+            }
 
-                bwIndex = Math.Min(bwIndex, layout.Noise - 1);
-                float bw = chirp[bwIndex];
-                float a0r = bw * _alphaRe[k * 2];
-                float a0i = bw * _alphaIm[k * 2];
-                bw *= bw;
-                float a1r = bw * _alphaRe[(k * 2) + 1];
-                float a1i = bw * _alphaIm[(k * 2) + 1];
-                float gain = preprocessing ? preGain[k] : 1.0f;
-                for (int i = start; i < end; i++)
+            for (int patch = 0; patch < layout.PatchCount; patch++)
+            {
+                int sb = layout.PatchStart[patch];
+                for (int k2i = sb; k2i < sb + layout.PatchBands[patch]; k2i++)
                 {
-                    int at = ((i + Offset) * 64) + k;
-                    float re = LowRe[at] * gain;
-                    float im = LowIm[at] * gain;
-                    if (bw > 0.0f)
+                    int k = k2i - layout.PatchStride[patch];
+                    int bwIndex = 0;
+                    while (bwIndex < layout.Noise && k2i >= noise[bwIndex + 1])
                     {
-                        re += ((a0r * LowRe[at - 64]) - (a0i * LowIm[at - 64]) + (a1r * LowRe[at - 128]) - (a1i * LowIm[at - 128])) * gain;
-                        im += ((a0i * LowRe[at - 64]) + (a0r * LowIm[at - 64]) + (a1i * LowRe[at - 128]) + (a1r * LowIm[at - 128])) * gain;
+                        bwIndex++;
                     }
 
-                    HighRe[((i + Offset) * 64) + k2i] = re;
-                    HighIm[((i + Offset) * 64) + k2i] = im;
+                    bwIndex = Math.Min(bwIndex, layout.Noise - 1);
+                    float bw = chirp[bwIndex];
+                    float a0r = bw * _alphaRe[k * 2];
+                    float a0i = bw * _alphaIm[k * 2];
+                    bw *= bw;
+                    float a1r = bw * _alphaRe[(k * 2) + 1];
+                    float a1i = bw * _alphaIm[(k * 2) + 1];
+                    float gain = preprocessing ? preGain[k] : 1.0f;
+                    for (int i = start; i < end; i++)
+                    {
+                        int at = ((i + Offset) * 64) + k;
+                        float re = LowRe[at] * gain;
+                        float im = LowIm[at] * gain;
+                        if (bw > 0.0f)
+                        {
+                            re += ((a0r * LowRe[at - 64]) - (a0i * LowIm[at - 64]) + (a1r * LowRe[at - 128]) - (a1i * LowIm[at - 128])) * gain;
+                            im += ((a0i * LowRe[at - 64]) + (a0r * LowIm[at - 64]) + (a1i * LowRe[at - 128]) + (a1r * LowIm[at - 128])) * gain;
+                        }
+
+                        HighRe[((i + Offset) * 64) + k2i] = re;
+                        HighIm[((i + Offset) * 64) + k2i] = im;
+                    }
                 }
             }
         }
@@ -295,6 +376,45 @@ internal sealed class SbrChannel
         }
 
         _ = kx;
+    }
+
+    // ixheaacd_generate_hf for sbrPatchingMode 0: each band of the high band is the transposer's output for it, with the inverse filter of the transposed signal's own prediction.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    private void HarmonicPatches(SbrLayout layout, int start, int end, int length, Span<float> chirp)
+    {
+        float[] phaseRe = PhaseRe!;
+        float[] phaseIm = PhaseIm!;
+        int[] noise = layout.Tables.Noise;
+        int bwIndex = 0;
+        for (int k2 = layout.Kx; k2 < layout.K2; k2++)
+        {
+            Predict(phaseRe, phaseIm, k2, length, out float a0Re, out float a0Im, out float a1Re, out float a1Im);
+            while (bwIndex < layout.Noise && k2 >= noise[bwIndex + 1])
+            {
+                bwIndex++;
+            }
+
+            float bw = chirp[Math.Min(bwIndex, layout.Noise - 1)];
+            float a0r = bw * a0Re;
+            float a0i = bw * a0Im;
+            bw *= bw;
+            float a1r = bw * a1Re;
+            float a1i = bw * a1Im;
+            for (int i = start; i < end; i++)
+            {
+                int at = ((i + Offset) * 64) + k2;
+                float re = phaseRe[at];
+                float im = phaseIm[at];
+                if (bw > 0.0f)
+                {
+                    re += (a0r * phaseRe[at - 64]) - (a0i * phaseIm[at - 64]) + ((a1r * phaseRe[at - 128]) - (a1i * phaseIm[at - 128]));
+                    im += (a0i * phaseRe[at - 64]) + (a0r * phaseIm[at - 64]) + ((a1i * phaseRe[at - 128]) + (a1r * phaseIm[at - 128]));
+                }
+
+                HighRe[at] = re;
+                HighIm[at] = im;
+            }
+        }
     }
 
     // bs_sbr_preprocessing (ISO/IEC 23003-3 7.5.5.2; ixheaacd_pre_processing): a gain per low band QMF band that levels the low band's spectral envelope, from a third degree polynomial fitted to its
@@ -490,19 +610,49 @@ internal sealed class SbrChannel
         }
     }
 
+    // The prediction coefficients of a band (the covariance method of order 2, with the limit on their size that libxaac sets) over a buffer's columns.
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
-    private void Covariance(int band, int length, out float phi01Re, out float phi01Im, out float phi02Re, out float phi02Im, out float phi11, out float phi12Re, out float phi12Im, out float phi22)
+    private static void Predict(float[] re, float[] im, int k, int length, out float a0Re, out float a0Im, out float a1Re, out float a1Im)
+    {
+        Covariance(re, im, k, length, out float phi01Re, out float phi01Im, out float phi02Re, out float phi02Im, out float phi11, out float phi12Re, out float phi12Im, out float phi22);
+        float det = (phi11 * phi22) - (((phi12Re * phi12Re) + (phi12Im * phi12Im)) * RelaxationParameter);
+        a1Re = 0;
+        a1Im = 0;
+        a0Re = 0;
+        a0Im = 0;
+        if (det != 0)
+        {
+            float factor = 1.0f / det;
+            a1Re = ((phi01Re * phi12Re) - (phi01Im * phi12Im) - (phi02Re * phi11)) * factor;
+            a1Im = ((phi01Im * phi12Re) + (phi01Re * phi12Im) - (phi02Im * phi11)) * factor;
+        }
+
+        if (phi11 != 0)
+        {
+            float factor = 1.0f / phi11;
+            a0Re = -(phi01Re + (a1Re * phi12Re) + (a1Im * phi12Im)) * factor;
+            a0Im = -(phi01Im + (a1Im * phi12Re) - (a1Re * phi12Im)) * factor;
+        }
+
+        if (((a0Re * a0Re) + (a0Im * a0Im) >= 16.0f) || ((a1Re * a1Re) + (a1Im * a1Im) >= 16.0f))
+        {
+            a0Re = a0Im = a1Re = a1Im = 0;
+        }
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    private static void Covariance(float[] lowRe, float[] lowIm, int band, int length, out float phi01Re, out float phi01Im, out float phi02Re, out float phi02Im, out float phi11, out float phi12Re, out float phi12Im, out float phi22)
     {
         phi01Re = phi01Im = phi02Re = phi02Im = phi11 = phi12Re = phi12Im = phi22 = 0;
         for (int j = 0; j < length; j++)
         {
             int at = ((j + Offset) * 64) + band;
-            float xr = LowRe[at];
-            float xi = LowIm[at];
-            float yr = LowRe[at - 64];
-            float yi = LowIm[at - 64];
-            float zr = LowRe[at - 128];
-            float zi = LowIm[at - 128];
+            float xr = lowRe[at];
+            float xi = lowIm[at];
+            float yr = lowRe[at - 64];
+            float yi = lowIm[at - 64];
+            float zr = lowRe[at - 128];
+            float zi = lowIm[at - 128];
             phi01Re += (xr * yr) + (xi * yi);
             phi01Im += (xi * yr) - (xr * yi);
             phi02Re += (xr * zr) + (xi * zi);
@@ -660,8 +810,9 @@ internal sealed class SbrChannel
             }
 
             // The limiter: each limiter band's gain is held to the band's average gain times the limit, and then the band is boosted back to the energy it should have.
-            int[] limiter = layout.Limiter[limiterBand];
-            for (int band = 0; band < layout.LimiterCount[limiterBand]; band++)
+            bool harmonicFrame = PhaseRe is not null && frame[SbrRecord.PatchingMode] == 0;
+            int[] limiter = (harmonicFrame ? layout.HarmonicLimiter : layout.Limiter)[limiterBand];
+            for (int band = 0; band < (harmonicFrame ? layout.HarmonicLimiterCount : layout.LimiterCount)[limiterBand]; band++)
             {
                 float pReference = 0;
                 float pEstimate = 0;

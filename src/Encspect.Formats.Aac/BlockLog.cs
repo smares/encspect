@@ -66,7 +66,7 @@ internal sealed class BlockLog
         }
     }
 
-    // What xHE-AAC the decoder takes: the frequency domain core (docs/design/usac.md, pull request 2) and eSBR at the ratio 2:1 with copy-up patching, inter-TES and bs_sbr_preprocessing (part 1; the harmonic transposer and PVC are withheld per frame, the ratios 8:3 and 4:1 wait); MPEG Surround 2-1-2, time-warped MDCT and the linear prediction domain core wait.
+    // What xHE-AAC the decoder takes: the frequency domain core (docs/design/usac.md, pull request 2) and eSBR at the ratio 2:1 with copy-up patching or the QMF-based harmonic transposer, inter-TES and bs_sbr_preprocessing (parts 1 and 2; PVC is withheld per frame, the ratios 8:3 and 4:1 wait); MPEG Surround 2-1-2, time-warped MDCT and the linear prediction domain core wait.
     private static string? UsacRefusal(AacConfig config)
     {
         if (!UsacSetup.CanRead(config))

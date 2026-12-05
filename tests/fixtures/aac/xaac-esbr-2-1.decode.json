@@ -2,15 +2,9 @@
   "streams": [
     {
       "decoding": "Decoded",
-      "decodedSamples": 0
+      "decodedSamples": 90112,
+      "pcmSha256": "ad86cb4c51945e31cd124d4bb6d1efa68c068f4703093514b894fcbb9025bba4"
     }
   ],
-  "findings": [
-    {
-      "code": "decode.esbr-not-decoded",
-      "severity": "Info",
-      "count": 34,
-      "message": "34 access units use tools of eSBR that are not decoded yet, first the harmonic transposer in the one at 0x319: their samples are withheld (mode transition) and the units after them decode as after a gap."
-    }
-  ]
+  "findings": []
 }

@@ -824,7 +824,7 @@ internal sealed class CodingRecorder(StreamSetup setup)
             }
 
             Add(_noiseFillingSeries, usac.NoiseFilling, Explain.NoiseFillingSeries, Topics.NoiseFilling);
-            Add(_harmonicSeries, usac.Harmonic, Explain.HarmonicSeries, Topics.Sbr);
+            Add(_harmonicSeries, usac.Harmonic, Explain.HarmonicSeries, Topics.HarmonicTransposer);
             Add(_pvcSeries, usac.Pvc, Explain.PvcSeries, Topics.Sbr);
             Add(_mpsSetSeries, usac.MpsSets, Explain.MpsSetsSeries, Topics.Mps212);
             Add(_preRollSeries, usac.PreRoll, Explain.PreRollSeries, Topics.PreRoll);
