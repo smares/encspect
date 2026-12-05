@@ -2170,6 +2170,27 @@ public sealed class MemoryTests(ITestOutputHelper output) : MemoryTestBase(outpu
         Assert.True(heldPerUnit < DecodingFrameBound, $"Decoding held {heldPerUnit:F2} more bytes per further unit at the last unit than the analysis ends with. {RuntimeSettings()}");
     }
 
+    // eSBR at the ratio 2:1 adds the QMF buffers, the envelope and noise histories and the inter-TES and preprocessing state of each channel, all of a fixed size; a unit outputs twice the
+    // samples of the core's 1,024 lines, 2,048 (ISO/IEC 23003-3 7.5: the core runs at half the output rate). Measured as the test above does, on the access units of exhale-sbr.m4a repeated.
+    [Fact]
+    public void DecodingManyXheAacEsbrUnitsHoldsNothingPerUnit()
+    {
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", "exhale-sbr.m4a"));
+        (byte[] fewer, int fewerUnits) = DecoderWorkTests.AacCases.RepeatedMp4(file, 200);
+        (byte[] more, int units) = DecoderWorkTests.AacCases.RepeatedMp4(file, 800);
+
+        Analyzer.CreateDefault().Analyze("warm-up", new MemoryStream(DecoderWorkTests.AacCases.RepeatedMp4(file, 4).File), new AnalysisOptions { Decoding = new DecodeOptions { Output = _ => new DecoderWorkTests.NullSink() } });
+
+        (long fewerHeld, long fewerKept) = LastFrameReading("units.m4a", fewer, fewerUnits, 2048);
+        (long held, long kept) = LastFrameReading("units.m4a", more, units, 2048);
+        (_, long plainKept) = LastFrameReading("units.m4a", more, units, 2048, isDecoding: false);
+
+        double heldPerUnit = (held - fewerHeld) / (double)(units - fewerUnits);
+        Output.WriteLine($"{kept} bytes kept with decoding and {plainKept} without; held above the end state at the last unit: {fewerHeld} at {fewerUnits} units and {held} at {units} ({Hundredths(heldPerUnit)} per further unit)");
+        Assert.True(kept < plainKept + 1_000_000, $"Decoding made the report keep {(kept - plainKept) / (double)units:F2} bytes more per unit.");
+        Assert.True(heldPerUnit < DecodingFrameBound, $"Decoding held {heldPerUnit:F2} more bytes per further unit at the last unit than the analysis ends with. {RuntimeSettings()}");
+    }
+
     // The decoding of an AAC file holds one block's record, the spectra, the overlaps and the output of its channels, so what it holds does not grow with the frames. Measured as the Vorbis
     // test above does, at 50,000 and 200,000 ADTS frames of silence (the first frame of adts/cbr.aac, repeated).
     [Fact]
