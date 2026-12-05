@@ -883,7 +883,7 @@ internal sealed partial class BlockReader
 
             int hasHeader = record.IsEmpty ? 0 : record[SbrRecord.HasHeader];
             Span<int> figures = stackalloc int[Sbr.Figures];
-            (int ps, string? error, bool plain) = Sbr.ReadData(ref sub, current, !misplaced && _lastChannelElement == 1, record, psState, figures);
+            (int ps, string? error, bool plain) = Sbr.ReadData(ref sub, current, !misplaced && _lastChannelElement == 1, record, psState, figures, _phases);
             _sbrConsumedEnd = error is null ? sub.Original : end;
             // The node of the payload's data ends where it was read to for low delay SBR, whose data has no stated length.
             int dataEnd = _setup.HasLowDelaySbr ? _sbrConsumedEnd : end;
@@ -904,6 +904,11 @@ internal sealed partial class BlockReader
                 tally.SbrPlainPayloads += plain ? 1 : 0;
                 tally.SbrFigures(figures);
                 _recorder?.SbrPayload(figures);
+                if (figures[Sbr.FigurePsEnvelopes] >= 0 && _phases.HasPhases)
+                {
+                    tally.PsPhases(_phases);
+                    _recorder?.PsPhases(_phases);
+                }
                 if (figures[Sbr.FigurePsIssues] > 0)
                 {
                     if ((figures[Sbr.FigurePsIssues] & Sbr.PsOverrun) != 0)

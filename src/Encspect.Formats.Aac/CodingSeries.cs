@@ -138,6 +138,9 @@ internal static class CodingCategories
         new("Phase differences", Explain.PsPhaseDifferences) { Topic = Topics.ParametricStereo },
     ];
 
+    // The index of an inter-channel or overall phase difference (Table 8.31): k times pi/4.
+    public static readonly Category[] PsPhaseIndices = [.. Enumerable.Range(0, 8).Select(k => new Category($"{k * 45} degrees", Explain.PsPhaseIndex) { Topic = Topics.ParametricStereo })];
+
     private static Category[] EnvelopeCategories(int first, int last, string description, string topic) =>
         [.. Enumerable.Range(first, last - first + 1).Select(n => new Category(n == 1 ? "1 envelope" : $"{n} envelopes", description) { Topic = topic })];
 
@@ -258,6 +261,10 @@ internal sealed record CodingNodes(Node? WindowSequences, Node? BlockSizes, Node
 
     public Node? PsPhase { get; init; }
 
+    public Node? PsIpd { get; init; }
+
+    public Node? PsOpd { get; init; }
+
     public Node? LastCoefficient { get; init; }
 
     public Node? Escapes { get; init; }
@@ -335,6 +342,15 @@ internal sealed class CodingRecorder(StreamSetup setup)
     private readonly LazySeries _psPhase = new("Parametric Stereo Phase", CodingCategories.PsPhase, "raw data block");
     private CategorySeriesBuilder? _psSeries;
     private ChunkedList<byte>? _blockCounts = new();
+
+    // The phase difference indexes of the unit being read, one value for each of the PsPhaseIndices.MaxBands rows (None where it has none), and the two series, which exist from the first unit that has some: the
+    // units before it get values without a category.
+    private readonly byte[] _unitIpd = new byte[PsPhaseIndices.MaxBands];
+    private readonly byte[] _unitOpd = new byte[PsPhaseIndices.MaxBands];
+    private bool _unitHasPhases;
+    private CategorySeriesBuilder? _ipdSeries;
+    private CategorySeriesBuilder? _opdSeries;
+    private int _phaseUnits;
 
     // The mid/side bands and the bands of common window pairs of the unit being read, and per unit the share of them in tenths of a percent, -1 for a unit without such bands.
     private int _unitMidSide;
@@ -523,6 +539,16 @@ internal sealed class CodingRecorder(StreamSetup setup)
         }
     }
 
+    // The indexes of a raw data block's parametric stereo phase differences; a later block of the unit replaces them.
+    public void PsPhases(PsPhaseIndices phases)
+    {
+        Array.Fill(_unitIpd, CategorySeries.None);
+        Array.Fill(_unitOpd, CategorySeries.None);
+        Array.Copy(phases.Ipd, _unitIpd, phases.Count);
+        Array.Copy(phases.Opd, _unitOpd, phases.Count);
+        _unitHasPhases = true;
+    }
+
     // A raw data block: whether it holds SBR data and whether that carries parametric stereo; a block that could not be read has neither.
     public void Block(bool hasSbr, bool hasPs)
     {
@@ -635,6 +661,7 @@ internal sealed class CodingRecorder(StreamSetup setup)
         _psBands.End(Count);
         _psMixing.End(Count);
         _psPhase.End(Count);
+        EndPhases();
         _midSideShare.Add(_unitPairBands == 0 ? (short)-1 : (short)Math.Round(_unitMidSide * 1000.0 / _unitPairBands, MidpointRounding.ToEven));
         _shareUnits += _unitPairBands == 0 ? 0 : 1;
         if (_pairs.Count > 0 && _pairSeries is null)
@@ -699,6 +726,38 @@ internal sealed class CodingRecorder(StreamSetup setup)
         Count++;
     }
 
+    private void EndPhases()
+    {
+        if (_ipdSeries is null && _unitHasPhases)
+        {
+            string[] rows = [.. Enumerable.Range(1, PsPhaseIndices.MaxBands).Select(b => $"Band {b}")];
+            _ipdSeries = new CategorySeriesBuilder("Inter-Channel Phase Differences", CodingCategories.PsPhaseIndices, "parameter band", PsPhaseIndices.MaxBands, rows);
+            _opdSeries = new CategorySeriesBuilder("Overall Phase Differences", CodingCategories.PsPhaseIndices, "parameter band", PsPhaseIndices.MaxBands, rows);
+            byte[] none = new byte[PsPhaseIndices.MaxBands];
+            Array.Fill(none, CategorySeries.None);
+            for (; _phaseUnits < Count; _phaseUnits++)
+            {
+                _ipdSeries.Add(none);
+                _opdSeries.Add(none);
+            }
+        }
+
+        if (_ipdSeries is not null)
+        {
+            if (!_unitHasPhases)
+            {
+                Array.Fill(_unitIpd, CategorySeries.None);
+                Array.Fill(_unitOpd, CategorySeries.None);
+            }
+
+            _ipdSeries.Add(_unitIpd);
+            _opdSeries!.Add(_unitOpd);
+            _phaseUnits++;
+        }
+
+        _unitHasPhases = false;
+    }
+
     // The series of the stream, once all its units are ended: offsets are the units' x values, which are those of the bitrate series
     // (shared) where every unit has a point, else the units' own; time is the partition the per-second series use. The numeric series
     // are added to series.
@@ -747,6 +806,8 @@ internal sealed class CodingRecorder(StreamSetup setup)
         Add(_psBands.Builder, nodes.PsBands, Explain.PsBandsSeries, Topics.ParametricStereo);
         Add(_psMixing.Builder, nodes.PsMixing, Explain.PsMixingSeries, Topics.ParametricStereo);
         Add(_psPhase.Builder, nodes.PsPhase, Explain.PsPhaseSeries, Topics.ParametricStereo);
+        Add(_ipdSeries, nodes.PsIpd, Explain.PsIpdSeries, Topics.ParametricStereo);
+        Add(_opdSeries, nodes.PsOpd, Explain.PsOpdSeries, Topics.ParametricStereo);
         if (_sbrSeries is not null)
         {
             Add(_sbrSeries, nodes.Sbr, Explain.SbrSeries, Topics.Sbr);

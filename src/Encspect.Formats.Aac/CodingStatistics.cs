@@ -47,6 +47,8 @@ internal static partial class CodingStatistics
         Node? psBandsNode = null;
         Node? psMixingNode = null;
         Node? psPhaseNode = null;
+        Node? psIpdNode = null;
+        Node? psOpdNode = null;
         Node blocks = statistics.Add(cover("Raw Data Blocks", NodeValue.Integer(tally.Blocks, "blocks", "block"), Explain.StatBlocks, Topics.RawDataBlocks));
         if (tally.DamagedBlocks > 0)
         {
@@ -265,6 +267,8 @@ internal static partial class CodingStatistics
             psBandsNode = AddCategories(cover, psNode, "Parametric Stereo Bands", tally.PsBandCounts, CodingCategories.PsBands, Explain.StatPsBands, Topics.ParametricStereo, "raw data block");
             psMixingNode = AddCategories(cover, psNode, "Parametric Stereo Mixing", tally.PsMixingCounts, CodingCategories.PsMixing, Explain.StatPsMixing, Topics.ParametricStereo, "raw data block");
             psPhaseNode = AddCategories(cover, psNode, "Parametric Stereo Phase", tally.PsPhaseCounts, CodingCategories.PsPhase, Explain.StatPsPhase, Topics.ParametricStereo, "raw data block");
+            psIpdNode = AddCategories(cover, psNode, "Inter-Channel Phase Differences", tally.PsIpdCounts, CodingCategories.PsPhaseIndices, Explain.StatPsIpd, Topics.ParametricStereo, "parameter band");
+            psOpdNode = AddCategories(cover, psNode, "Overall Phase Differences", tally.PsOpdCounts, CodingCategories.PsPhaseIndices, Explain.StatPsOpd, Topics.ParametricStereo, "parameter band");
             if (tally.FirstHeader is { } header)
             {
                 int rate = setup.SbrSampleRate;
@@ -319,6 +323,8 @@ internal static partial class CodingStatistics
             PsBands = psBandsNode,
             PsMixing = psMixingNode,
             PsPhase = psPhaseNode,
+            PsIpd = psIpdNode,
+            PsOpd = psOpdNode,
             LastCoefficient = lastCoefficient,
             Escapes = escapes,
         };
