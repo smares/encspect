@@ -6,7 +6,7 @@ namespace Encspect.Formats.Aac.Decoding;
 
 // The reconstruction of one channel's high band by SBR (ISO/IEC 14496-3 4.6.18): the QMF analysis of the core's samples, the high frequency generator (patching with the inverse
 // filtering of the low band, 4.6.18.6), the adjuster (envelope and noise levels, the limiter, the added sinusoids and noise, 4.6.18.7), and the synthesis. In single precision, following
-// libxaac's floating-point path (ixheaacd_sbrdec_lpfuncs.c ixheaacd_generate_hf, ixheaacd_esbr_envcal.c ixheaacd_sbr_env_calc and ixheaacd_apply_inter_tes, ixheaacd_sbr_dec.c ixheaacd_pre_processing and ixheaacd_polyfit; Apache License 2.0, Copyright (C)
+// libxaac's floating-point path (ixheaacd_sbrdec_lpfuncs.c ixheaacd_generate_hf, ixheaacd_esbr_envcal.c ixheaacd_sbr_env_calc and ixheaacd_apply_inter_tes, ixheaacd_sbr_dec.c ixheaacd_pre_processing, ixheaacd_polyfit and ixheaacd_qmf_enrg_calc, ixheaacd_env_extr.c ixheaacd_pvc_time_freq_grid_info and ixheaacd_read_sbr_addi_data, ixheaacd_pred_vec_block.c; Apache License 2.0, Copyright (C)
 // The Android Open Source Project; the notice is in THIRD-PARTY-NOTICES.md), which writes the standard's formulas for the original SBR tools out directly.
 // The QMF buffers hold 40 columns of 64 bands: the first 8 are the last columns of the frame before (2 for the generator's history, 6 of delay), the next 32 are this frame's.
 internal sealed class SbrChannel
