@@ -529,6 +529,34 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         }
     }
 
+    private int _debugFrame;
+
+    private void DebugDump(ReadOnlySpan<int> slot, int e)
+    {
+        int frame = _debugFrame++;
+        var sb = new System.Text.StringBuilder();
+        for (int c = 0; c < (slot[SbrRecord.Pair] == 1 ? 2 : 1); c++)
+        {
+            ReadOnlySpan<int> f = slot.Slice(SbrRecord.FirstChannel + (c * SbrRecord.ChannelStride), SbrRecord.ChannelStride);
+            int n = f[SbrRecord.EnvelopeCount];
+            sb.Append($"f{frame} e{e} c{c} class{f[SbrRecord.FrameClass]} env{n} amp{f[SbrRecord.ChannelAmpRes]} tr{f[SbrRecord.Transient]} borders");
+            for (int k = 0; k <= n; k++) sb.Append(' ').Append(f[SbrRecord.Borders + k]);
+            sb.Append(" noise");
+            for (int k = 0; k <= f[SbrRecord.NoiseCount]; k++) sb.Append(' ').Append(f[SbrRecord.NoiseBorders + k]);
+            sb.Append(" res");
+            for (int k = 0; k < n; k++) sb.Append(' ').Append(f[SbrRecord.FrequencyResolution + k]);
+            sb.Append(" time");
+            for (int k = 0; k < n; k++) sb.Append(' ').Append(f[SbrRecord.EnvelopeTime + k]);
+            sb.Append(" harm").Append(f[SbrRecord.HasHarmonics]).Append(" pat").Append(f[SbrRecord.PatchingMode]).Append(" tes");
+            for (int k = 0; k < n; k++) sb.Append(' ').Append(f[SbrRecord.InterTes + k]);
+            sb.Append(" invf");
+            for (int k = 0; k < 5; k++) sb.Append(' ').Append(f[SbrRecord.InverseFilterMode + k]);
+            sb.Append(" hdr start").Append(slot[SbrRecord.StartFrequency]).Append(" stop").Append(slot[SbrRecord.StopFrequency]).Append(" xo").Append(slot[SbrRecord.XoverBand]).Append(" interp").Append(slot[SbrRecord.InterpolatedFrequency]).Append(" smooth").Append(slot[SbrRecord.SmoothingMode]).Append(" lim").Append(slot[SbrRecord.LimiterBands]).Append('/').Append(slot[SbrRecord.LimiterGains]).Append(" pre").Append(slot[SbrRecord.Preprocessing]).Append(" valid").Append(slot[SbrRecord.Valid]);
+            Console.Error.WriteLine(sb.ToString());
+            sb.Clear();
+        }
+    }
+
     // The SBR stage of every element of the unit: the high band from the core's samples and the element's SBR data of this unit, and the 64-band synthesis to twice the core's rate.
     private void RunSbr(ReadOnlySpan<int> record, int unit)
     {
@@ -554,6 +582,11 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
                     slot = candidate;
                     break;
                 }
+            }
+
+            if (Environment.GetEnvironmentVariable("ESBR_DEBUG") is not null && !slot.IsEmpty)
+            {
+                DebugDump(slot, e);
             }
 
             element.Process(_planar, _elementFirst[e], _lines, slot);

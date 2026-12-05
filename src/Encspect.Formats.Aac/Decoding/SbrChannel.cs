@@ -98,6 +98,7 @@ internal sealed class SbrChannel
 
     public bool StartUp { get; set; } = true;
 
+    private int _debugCount;
     private int _phaseIndex;
     private int _harmonicIndex;
     private int _shortPrevious = -1;
@@ -250,6 +251,23 @@ internal sealed class SbrChannel
             _alphaIm[(k * 2) + 0] = a0Im;
             _alphaRe[(k * 2) + 1] = a1Re;
             _alphaIm[(k * 2) + 1] = a1Im;
+        }
+
+        if (Environment.GetEnvironmentVariable("ESBR_DEBUG") is not null)
+        {
+            var text = new System.Text.StringBuilder($"E f{_debugCount++} start {start} end {end} lsb {bandsLow} pre {(preprocessing ? 1 : 0)} bw");
+            for (int i = 0; i < layout.Noise; i++)
+            {
+                text.Append($" {chirp[i]:F6}({PreviousInverseFilter[i]}>{frame[SbrRecord.InverseFilterMode + i]})");
+            }
+
+            text.Append(" alpha");
+            for (int k = 1; k < 4; k++)
+            {
+                text.Append($" [{k}: {_alphaRe[k * 2]:G5} {_alphaIm[k * 2]:G5} {_alphaRe[(k * 2) + 1]:G5} {_alphaIm[(k * 2) + 1]:G5}]");
+            }
+
+            Console.Error.WriteLine(text.ToString());
         }
 
         for (int patch = 0; patch < layout.PatchCount; patch++)

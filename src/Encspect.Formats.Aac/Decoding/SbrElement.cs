@@ -109,6 +109,7 @@ internal sealed class SbrElement
             int previousKx = _previousKx;
             reset = UpdateHeader(slot);
             valid = _layout is not null;
+
             if (valid && IsActive && _layout!.Kx > previousKx)
             {
                 for (int c = 0; c < _channels; c++)
@@ -136,12 +137,20 @@ internal sealed class SbrElement
         IsActive = valid;
         if (valid)
         {
+            DebugDump("low", _channel[0]);
             DecodeValues(slot);
             for (int c = 0; c < _channels; c++)
             {
                 ReadOnlySpan<int> frame = slot.Slice(SbrRecord.FirstChannel + (c * SbrRecord.ChannelStride), SbrRecord.ChannelStride);
                 _channel[c].Generate(_layout!, frame, _chirp, slot[SbrRecord.Preprocessing] != 0);
+                for (int k = 0; k < _layout!.Noise; k++)
+                {
+                    _channel[c].PreviousInverseFilter[k] = frame[SbrRecord.InverseFilterMode + k];
+                }
+
+                DebugDump("gen", _channel[c]);
                 _channel[c].Adjust(_layout!, frame, slot, _energy[c], _noise[c], reset);
+                DebugDump("env", _channel[c]);
                 Assemble(c, frame[SbrRecord.Borders] * (_lowDelay ? 1 : 2));
             }
 
@@ -159,6 +168,26 @@ internal sealed class SbrElement
         {
             _channel[c].Carry();
         }
+    }
+
+    private static void DebugDump(string suffix, SbrChannel channel)
+    {
+        string? path = Environment.GetEnvironmentVariable("ESBR_DUMP");
+        if (path is null)
+        {
+            return;
+        }
+
+        using var stream = new FileStream(path + "." + suffix, FileMode.Append);
+        float[] bufferRe = suffix == "low" ? channel.LowRe : channel.HighRe;
+        float[] bufferIm = suffix == "low" ? channel.LowIm : channel.HighIm;
+        int rows = suffix == "low" ? 40 : 34;
+        int from = suffix == "low" ? 0 : 2;
+        var bytes = new byte[rows * 64 * 4];
+        Buffer.BlockCopy(bufferRe, from * 64 * 4, bytes, 0, bytes.Length);
+        stream.Write(bytes);
+        Buffer.BlockCopy(bufferIm, from * 64 * 4, bytes, 0, bytes.Length);
+        stream.Write(bytes);
     }
 
     // The columns of the frame, as the synthesis takes them: the low band below the crossover, the generated and adjusted band above it (the crossover of the frame before, for the columns
@@ -378,7 +407,6 @@ internal sealed class SbrElement
             for (int k = 0; k < bands; k++)
             {
                 state.PreviousNoise[k] = noises[((noiseCount - 1) * 8) + k];
-                state.PreviousInverseFilter[k] = frame[SbrRecord.InverseFilterMode + k];
             }
         }
 
