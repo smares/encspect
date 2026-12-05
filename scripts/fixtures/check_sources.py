@@ -144,7 +144,8 @@ def sources():
     yield uzura_tool.ARCHIVE, uzura_tool.SHA256, uzura_tool.ADDRESSES
     for _version in msaudio_tool.VERSIONS.values():
         yield _version["archive"], _version["sha256"], _version["addresses"]
-    yield "wmaudioredist.exe", msaudio_tool.REDISTRIBUTABLE_SHA256, [msaudio_tool.REDISTRIBUTABLE]
+    # cdex.mu refuses GitHub's runners (403, 2026-12-05), so only the private copy is checked; msaudio_tool.py still tries cdex.mu first.
+    yield "wmaudioredist.exe", msaudio_tool.REDISTRIBUTABLE_SHA256, msaudio_tool.REDISTRIBUTABLE_ADDRESSES[1:]
     yield m3e_tool.ARCHIVE, m3e_tool.SHA256, m3e_tool.ADDRESSES
     yield fhg_acm_tool.ACMENC[0], fhg_acm_tool.ACMENC[1], [fhg_acm_tool.ACMENC[2]]
     for codec in fhg_acm_tool.CODECS.values():

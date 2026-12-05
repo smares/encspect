@@ -42,6 +42,8 @@ for _v in VERSIONS.values():
 ARCHIVE, SHA256, ADDRESSES = (VERSIONS["v1"][k] for k in ("archive", "sha256", "addresses"))
 FILES = {VERSIONS["v1"]["exe"]: VERSIONS["v1"]["exe_sha256"], CODEC[0]: CODEC[1]}
 REDISTRIBUTABLE = "https://cdex.mu/download_misc/wmaudioredist.exe"
+# cdex.mu refuses GitHub's runners (403), so the private repository keeps the same bytes.
+REDISTRIBUTABLE_ADDRESSES = [REDISTRIBUTABLE, downloads.private("mirrors/tools/encoders/wmaudioredist.exe")]
 REDISTRIBUTABLE_SHA256 = "5f409e48feadd7767e120a4805a785cacf649fb7b591bb7b430b12f3259f63f1"
 VERSION = "Microsoft Audio Codec 4.00.0.3752"
 BANNER = "WMA1 written:"
@@ -71,7 +73,7 @@ def check_redistributable():
     """Downloads Microsoft's Audio redistributable from CDex (pinned by SHA-256), unpacks it with 7z and checks that its MSAUD32.ACM is the one in the zip."""
     CACHE.mkdir(parents=True, exist_ok=True)
     download = CACHE / "wmaudioredist.exe"
-    downloads.fetch([REDISTRIBUTABLE], REDISTRIBUTABLE_SHA256, download)
+    downloads.fetch(REDISTRIBUTABLE_ADDRESSES, REDISTRIBUTABLE_SHA256, download)
     if shutil.which("7z") is None:
         raise SystemExit("7z is not installed: the redistributable is a CAB self-extractor")
     with tempfile.TemporaryDirectory() as temp:
