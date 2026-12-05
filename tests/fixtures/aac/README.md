@@ -63,10 +63,10 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](faac-1.40-adts.expected.json), [report](faac-1.40-adts.report.json), [decode golden](faac-1.40-adts.decode.json).
 - [`faac-1.40-pink-equal-adts.aac`](faac-1.40-pink-equal-adts.aac): AAC; encoder: `{faac 1.40} -b 64 -o {out} {pink_equal}`.
   - {faac 1.40} -b 64 -o {out} {pink_equal} on 2 s of stereo pink noise, a mid signal and a side signal as loud (uncorrelated channels).
-  - Alongside: [manifest](faac-1.40-pink-equal-adts.expected.json), [report](faac-1.40-pink-equal-adts.report.json), [decode golden](faac-1.40-pink-equal-adts.decode.json).
+  - Alongside: [manifest](faac-1.40-pink-equal-adts.expected.json), [report](faac-1.40-pink-equal-adts.report.json), [decode golden](faac-1.40-pink-equal-adts.decode.json), [measurements](faac-1.40-pink-equal-adts.measure.json).
 - [`faac-1.40-pink-side-12-db-adts.aac`](faac-1.40-pink-side-12-db-adts.aac): AAC; encoder: `{faac 1.40} -b 64 -o {out} {pink_side}`.
   - {faac 1.40} -b 64 -o {out} {pink_side} on 2 s of stereo pink noise, a mid signal and a side signal 12 dB lower.
-  - Alongside: [manifest](faac-1.40-pink-side-12-db-adts.expected.json), [report](faac-1.40-pink-side-12-db-adts.report.json), [decode golden](faac-1.40-pink-side-12-db-adts.decode.json).
+  - Alongside: [manifest](faac-1.40-pink-side-12-db-adts.expected.json), [report](faac-1.40-pink-side-12-db-adts.report.json), [decode golden](faac-1.40-pink-side-12-db-adts.decode.json), [measurements](faac-1.40-pink-side-12-db-adts.measure.json).
 - [`faac-1.50.m4a`](faac-1.50.m4a): MP4; encoder: `{faac 1.50} -o {out} {in}`.
   - {faac 1.50} -o {out} {in} on 1.5 s of a 440/660 Hz tone.
   - Alongside: [manifest](faac-1.50.expected.json), [report](faac-1.50.report.json), [decode golden](faac-1.50.decode.json).
