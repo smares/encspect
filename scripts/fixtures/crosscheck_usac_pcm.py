@@ -84,6 +84,17 @@ def conformance_run(args, base, dump_command):
     entries = [e for e in entries if e["file"] in chosen or e["file"].startswith(tuple(args.always))]
     found = []
     failed = compared = skipped = 0
+    always = tuple(args.always)
+
+    def skip(name, why):
+        nonlocal skipped, failed
+        skipped += 1
+        print(f"skip {name}: {why}")
+        if name.startswith(always):
+            failed += 1
+            print(f"FAIL {name}: selected by --always and not decoded whole against its reference")
+        (base / name).unlink()
+
     for entry in entries:
         name = entry["file"]
         stream_file = base / name
@@ -93,21 +104,15 @@ def conformance_run(args, base, dump_command):
         manifest = dump / f"0000-{name}.pcm.json"
         streams = json.loads(manifest.read_text())["streams"] if manifest.exists() else []
         if not streams or "pcm" not in streams[0] or streams[0].get("samples", 0) == 0:
-            skipped += 1
-            print(f"skip {name}: the analyzer does not decode it")
-            stream_file.unlink()
+            skip(name, "the analyzer does not decode it")
             continue
         if len(streams[0].get("runs", [])) > 1:
             # Units the decoder does not take (the linear prediction domain core) leave gaps, and the noise generator's state after them is not libxaac's.
-            skipped += 1
-            print(f"skip {name}: decoded in part ({len(streams[0]['runs'])} runs)")
-            stream_file.unlink()
+            skip(name, f"decoded in part ({len(streams[0]['runs'])} runs)")
             continue
         if streams[0]["samples"] <= edit_list_start(stream_file.read_bytes()):
             # Only the units before the reference's first sample are decoded (the rest uses a tool the decoder does not take: the LPD core).
-            skipped += 1
-            print(f"skip {name}: decoded only before the reference starts")
-            stream_file.unlink()
+            skip(name, "decoded only before the reference starts")
             continue
         if not found:
             found.append(conformance.members())
