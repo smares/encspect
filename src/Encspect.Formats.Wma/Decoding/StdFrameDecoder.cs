@@ -11,13 +11,13 @@ internal sealed class StdFrameDecoder : IFrameDecoder
     private const int MaxGain = 1000;
 
     private const double SpectrumLimit = 1e30;
-    private const int NoiseLength = 8192;
 
     // Work units (docs/design/lossy-decoders.md, "Work units per format"): the dequantization 2 for each line, mid/side 1, noise substitution 3, the line spectral pair curve 12,
     // the inverse transform 2 per bit of the window's length for each output sample, the window and the overlap 2 for each.
     private const int DequantizeUnits = 2;
     private const int StereoUnits = 1;
     private const int NoiseUnits = 3;
+    private const uint NoiseSeed = 0x80000000u;
     private const int CurveUnits = 12;
     private const int OverlapUnits = 2;
 
@@ -41,12 +41,14 @@ internal sealed class StdFrameDecoder : IFrameDecoder
     private readonly InverseMdct[] _transforms;
     private readonly float[][] _windows;
     private readonly double[][] _angles;
-    private readonly float[] _noise = new float[NoiseLength];
+    private uint _noiseState = NoiseSeed;
+    private uint _noisePrevious = NoiseSeed;
+    private readonly double _noiseAmplitude;
+    private readonly double _noiseScale;
     private readonly float[] _bandPowers = new float[160];
     private readonly Block[] _blocks = [.. Enumerable.Range(0, 16).Select(_ => new Block())];
     private readonly double[] _highPower = new double[16];
     private IPcmSink? _sink;
-    private int _noiseAt;
     private bool _lostBefore;
     private bool _followsFailedUnit;
     private bool _frameFails;
@@ -114,15 +116,19 @@ internal sealed class StdFrameDecoder : IFrameDecoder
             _bandPowers[v + 60] = (float)DetMath.Pow(10, v / 16.0);
         }
 
-        // The noise generator: 8,192 values from a linear congruential sequence, uniform with a root mean square of the amplitude.
-        double amplitude = parameters.UsesScaleFactorExponents ? 0.02 : 0.04;
-        double scale = Math.Sqrt(3) * amplitude / 2147483648.0;
-        uint state = 1;
-        for (int i = 0; i < NoiseLength; i++)
-        {
-            state = unchecked((state * 314159u) + 1);
-            _noise[i] = (float)((int)state * scale);
-        }
+        // The noise generator of Microsoft's decoder (docs/design/wma-standard-decoding.md, "The noise generator"): a value is the step between two consecutive states of a linear
+        // congruential sequence, scaled to 2.5 times the amplitude over 2^32.
+        _noiseAmplitude = parameters.UsesScaleFactorExponents ? 0.02 : 0.04;
+        _noiseScale = 2.5 * _noiseAmplitude / 4294967296.0;
+    }
+
+    // The next noise value; the state moves on by one for every value taken and is never reset.
+    private float NextNoise()
+    {
+        _noiseState = unchecked((_noiseState * 1664525u) + 1013904223u);
+        double value = (double)((long)_noiseState - (long)_noisePrevious) * _noiseScale;
+        _noisePrevious = _noiseState;
+        return (float)value;
     }
 
     public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end) => [];
@@ -774,19 +780,14 @@ internal sealed class StdFrameDecoder : IFrameDecoder
 
         int[] high = _p.HighBands[size];
         int highStart = end - high.Sum();
-        int at = _noiseAt;
-        int mask = NoiseLength - 1;
-
         for (int i = 0; i < first && i < length; i++)
         {
-            spectrum[i] = Limit(_noise[at] * (double)x[i] * m);
-            at = (at + 1) & mask;
+            spectrum[i] = Limit(NextNoise() * (double)x[i] * m);
         }
 
         for (int i = first; i < highStart && i < length; i++)
         {
-            spectrum[i] = Limit((levels[i] + (double)_noise[at]) * x[i] * m);
-            at = (at + 1) & mask;
+            spectrum[i] = Limit((levels[i] + (double)NextNoise()) * x[i] * m);
         }
 
         // The power of each flagged high band, and the noise levels of the flagged ones (Noise substitution).
@@ -799,7 +800,7 @@ internal sealed class StdFrameDecoder : IFrameDecoder
             lastPower = _highPower[lastBand];
         }
 
-        double amplitude = _p.UsesScaleFactorExponents ? 0.02 : 0.04;
+        double amplitude = _noiseAmplitude;
         int level = 0;
         int line = highStart;
         for (int band = 0; band < high.Length; band++)
@@ -815,8 +816,8 @@ internal sealed class StdFrameDecoder : IFrameDecoder
             for (int i = 0; i < high[band] && line + i < length; i++)
             {
                 int l = line + i;
-                spectrum[l] = isFlagged ? Limit(_noise[at] * (double)x[l] * mj) : Limit((levels[l] + (double)_noise[at]) * x[l] * m);
-                at = (at + 1) & mask;
+                double noise = NextNoise();
+                spectrum[l] = isFlagged ? Limit(noise * (double)x[l] * mj) : Limit((levels[l] + noise) * x[l] * m);
             }
 
             line += high[band];
@@ -827,11 +828,8 @@ internal sealed class StdFrameDecoder : IFrameDecoder
         double edge = x[Math.Clamp(isFromShorter ? end : end - 1, 0, length - 1)];
         for (int i = end; i < length; i++)
         {
-            spectrum[i] = Limit(_noise[at] * edge * m);
-            at = (at + 1) & mask;
+            spectrum[i] = Limit(NextNoise() * edge * m);
         }
-
-        _noiseAt = at;
     }
 
     // The mean of the squared exponents over each high band: the exponents of the block itself, or where it reuses those of a shorter block the held ones at the index its own
