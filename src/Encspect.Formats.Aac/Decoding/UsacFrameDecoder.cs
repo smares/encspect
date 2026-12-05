@@ -200,8 +200,8 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         {
             long offset = _firstEsbrOffset;
             _context.AddFinding(Severity.Info, "decode.esbr-not-decoded", _esbrUnits == 1
-                ? $"The access unit at 0x{offset:X} uses {_esbrTool} of eSBR, which is not decoded yet: its samples are withheld (mode transition) and the unit after it decodes as after a gap."
-                : $"{_esbrUnits} access units use tools of eSBR that are not decoded yet, first {_esbrTool} in the one at 0x{offset:X}: their samples are withheld (mode transition) and the units after them decode as after a gap.", null, _esbrUnits);
+                ? $"The access unit at 0x{offset:X} uses {_esbrTool} of eSBR, which is not decoded: its samples are withheld (mode transition) and the unit after it decodes as after a gap."
+                : $"{_esbrUnits} access units use tools of eSBR that are not decoded, first {_esbrTool} in the one at 0x{offset:X}: their samples are withheld (mode transition) and the units after them decode as after a gap.", null, _esbrUnits);
         }
 
         return [];

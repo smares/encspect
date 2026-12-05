@@ -65,6 +65,24 @@ public class AacSbrTablesTests
         Assert.Equal("4fe73cabc4e845cd6e4d509939ff87394399e1d2be0d6fbc9a09079da20eaab7", Hash(SbrTransposerTableData.StartBandToSynthesisStart.Select(i => (float)i).ToArray()));
     }
 
+    // PVC's tables (SbrPvcTableData.cs, make_sbr_pvc_tables.py).
+    [Fact]
+    public void ThePvcTablesAreThoseTheGeneratorWrote()
+    {
+        Assert.Equal("fa680858bb725ed4001d643a4061269111d085711b52da96268fc0f3c26f15a2", Hash(SbrPvcTableData.Window4));
+        Assert.Equal("5610e82d0e27b73a4766fc148d4f37a77487e7620f14a8ee403899e0610604a0", Hash(SbrPvcTableData.Window16));
+        Assert.Equal("850c23adcc12e93dd5d93725dfce3078f8fc7f934f05bb9ee634b69e5e849637", Hash(SbrPvcTableData.Window3));
+        Assert.Equal("465a767a24399fa5b6430fcad08c9045129a07af36b5db578bc4b0ab97786169", Hash(SbrPvcTableData.Window12));
+        Assert.Equal("add770faa686b5f00bbc82ac5239003e1004e8bf22f8fb254f3519ce8a573a20", Hash(SbrPvcTableData.First1.Select(i => (float)i).ToArray()));
+        Assert.Equal("5f3214ef3c3814ca34bfac062c1e95597a7e85d7c8d973696757b65fe55ab3d8", Hash(SbrPvcTableData.Second1.Select(i => (float)i).ToArray()));
+        Assert.Equal("8f36261a7fda1f0c0cc6de3b6f06b2f7f9ae7775b13149099659ec10c7fc9bf0", Hash(SbrPvcTableData.First2.Select(i => (float)i).ToArray()));
+        Assert.Equal("7e882769532d722b0be951c6941d810e13f5fb17a45b48b999e4d4a1993ccb6b", Hash(SbrPvcTableData.Second2.Select(i => (float)i).ToArray()));
+        Assert.Equal(3 * 3 * 8, SbrPvcTableData.First1.Length);
+        Assert.Equal(128 * 8, SbrPvcTableData.Second1.Length);
+        Assert.Equal(3 * 3 * 6, SbrPvcTableData.First2.Length);
+        Assert.Equal(128 * 6, SbrPvcTableData.Second2.Length);
+    }
+
     private static string PsHash()
     {
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);

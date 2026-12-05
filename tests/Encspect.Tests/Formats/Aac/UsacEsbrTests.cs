@@ -5,7 +5,7 @@ using Encspect.Host;
 
 namespace Encspect.Tests.Formats.Aac;
 
-// eSBR of the USAC decoder at the ratio 2:1 with copy-up patching or the QMF-based harmonic transposer. These files use nothing else and decode whole; PVC and the ratios 8:3 and 4:1 are not decoded yet.
+// eSBR of the USAC decoder at the ratio 2:1 with copy-up patching or the QMF-based harmonic transposer. These files use nothing else and decode whole; PVC decodes too (mode 3 is not decoded).
 public class UsacEsbrTests
 {
     private static Report Analyze(string name)
@@ -59,10 +59,10 @@ public class UsacEsbrTests
         Assert.All(ids, id => Assert.Equal(5, id));
     }
 
-    // The units of an audio pre-roll element are decoded only where the unit primes the state: a pre-roll unit's PVC frame withholds the access unit only then.
+    // The units of an audio pre-roll element are decoded only where the unit primes the state: a pre-roll unit's PVC mode 3 frame withholds the access unit only then.
     [Theory]
     [InlineData(false, null)]
-    [InlineData(true, "PVC")]
+    [InlineData(true, "PVC mode 3")]
     public void APreRollUnitsPvcFrameCountsOnlyWhereTheUnitPrimes(bool primes, string? expected)
     {
         int[] record = new int[BlockRecord.Stride * 3];
@@ -77,6 +77,7 @@ public class UsacEsbrTests
         preRoll[SbrRecord.IsUsac] = 1;
         preRoll[SbrRecord.Unit] = 1;
         preRoll[SbrRecord.FirstChannel + SbrRecord.IsPvc] = 1;
+        preRoll[SbrRecord.PvcMode] = 3;
 
         Assert.Equal(expected, UsacFrameDecoder.Unsupported(record, 1, primes));
     }
