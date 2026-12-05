@@ -1,16 +1,16 @@
 {
   "streams": [
     {
-      "decoding": "NotPossible",
+      "decoding": "Decoded",
       "decodedSamples": 0
     }
   ],
   "findings": [
     {
-      "code": "decode.not-possible",
+      "code": "decode.esbr-not-decoded",
       "severity": "Info",
-      "count": 1,
-      "message": "The stream was not decoded: xHE-AAC with eSBR is not decoded yet."
+      "count": 34,
+      "message": "34 access units use tools of eSBR that are not decoded yet, first the harmonic transposer in the one at 0x319: their samples are withheld (mode transition) and the units after them decode as after a gap."
     }
   ]
 }

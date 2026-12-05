@@ -15,6 +15,7 @@ internal sealed partial class BlockReader
     private HcrWord[]? _hcrWords;
     private Hcr? _hcr;
     private int[]? _scratchSpectrum;
+    private int[]? _scratchSbr;
 
     // The lag of the last long-term prediction of each channel stream, which ltp_lag_update 0 repeats (ER AAC LD, Table 4.55).
     private readonly int[] _ltpPreviousLag = new int[BlockRecord.MaxSlots];

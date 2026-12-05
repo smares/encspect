@@ -726,6 +726,9 @@ jobs:
           python3 scripts/fixtures/make_matroska_fixtures.py
           python3 scripts/fixtures/make_external_matroska_fixtures.py --manifests-only
 
+      - name: Regenerate the xHE-AAC files derived from an encoder's committed file
+        run: python3 scripts/fixtures/make_usac_fixtures.py --derive
+
       - name: Fail if they differ from the committed files
         run: |
           git status --porcelain -- tests/fixtures

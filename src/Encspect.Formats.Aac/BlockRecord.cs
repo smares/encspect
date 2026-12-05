@@ -185,11 +185,12 @@ internal sealed class RecordStore
         return slot;
     }
 
-    // The next SBR payload's slot, cleared where the walk does not write every int; empty where the block holds more than MaxSbr.
+    // The next SBR payload's slot, cleared where the walk does not write every int; empty where the block holds more than MaxSbr, which is an overflow like the channel slots' (the unit is not decoded).
     public Span<int> BeginSbr(int tag)
     {
         if (SbrCount >= MaxSbr)
         {
+            IsOverflow = true;
             return default;
         }
 

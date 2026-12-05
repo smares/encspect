@@ -255,6 +255,22 @@ FIXTURES = [
      [stream("xHE-AAC (USAC)", 48000, 2, "Stereo", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
      {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                "faad": "faad2 2.11 does not read USAC configurations."}}),
+    ("xaac-esbr-copy-up", ".m4a", ["xaacenc", "-aot:42", "-usac:1", "-ccfl_idx:3", "-br:48000", "-nf:1", "-inter_tes_enc:1"],
+     [stream("xHE-AAC (USAC)", 48000, 2, "Stereo", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
+     {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
+               "faad": "faad2 2.11 does not read USAC configurations."}}),
+    ("xaac-esbr-copy-up-mono", ".m4a", ["xaacenc", "-aot:42", "-usac:1", "-ccfl_idx:3", "-br:32000", "-nf:1", "-inter_tes_enc:1"],
+     [stream("xHE-AAC (USAC)", 48000, 1, "Mono", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
+     {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
+               "faad": "faad2 2.11 does not read USAC configurations."}}),
+    ("xaac-esbr-tools", ".m4a", ["make_usac_fixtures.py", "--derive", "xaac-esbr-copy-up"],
+     [stream("xHE-AAC (USAC)", 48000, 2, "Stereo", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [["aac.unit-trailing-bytes", "access units hold bytes after the last element of their unit"]],
+     {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
+               "faad": "faad2 2.11 does not read USAC configurations."}}),
+    ("xaac-esbr-tools-mono", ".m4a", ["make_usac_fixtures.py", "--derive", "xaac-esbr-copy-up-mono"],
+     [stream("xHE-AAC (USAC)", 48000, 1, "Mono", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [["aac.unit-trailing-bytes", "access units hold bytes after the last element of their unit"]],
+     {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
+               "faad": "faad2 2.11 does not read USAC configurations."}}),
     ("xaac-esbr-8-3", ".m4a", ["xaacenc", "-aot:42", "-usac:1", "-ccfl_idx:2", "-br:48000", "-nf:1", "-harmonic_sbr:1"],
      [stream("xHE-AAC (USAC)", 48000, 2, "Stereo", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
      {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
@@ -384,6 +400,11 @@ def run(command, values, library):
 
 
 def description(command):
+    if command[0] == "xaacenc" and "-inter_tes_enc:1" in command and "-pvc_enc:1" not in command:
+        return f"{' '.join(command)} on the synthetic two-second signal of make_usac_fixtures.py (noise, tones and clicks, {'mono' if '-br:32000' in command else 'stereo'}); the encoder's output differs from run to run, so this file is committed and xaac-esbr-tools derives from it."
+    if command[0] == "make_usac_fixtures.py":
+        return (f"{command[-1]}.m4a with bs_sbr_preprocessing set in the sbr_info of its first access unit and inter-TES (bs_temp_shape and bs_inter_temp_shape_mode) inserted in up to two envelopes of each other "
+                "access unit, by make_usac_fixtures.py --derive: the encoder writes neither tool.")
     if command[0] == "afconvert":
         return f"{' '.join(command)} on the deterministic signal of wma_signals.py ({command[-2]})."
     if "{pink_equal}" in command or "{pink_side}" in command:
@@ -457,7 +478,7 @@ def main(names):
         rewrite_manifests(names[1:])
         return
     check_versions()
-    selected = [f for f in FIXTURES if (not names or f[0] in names) and f[2][0] not in ("afconvert", "xaacenc")]
+    selected = [f for f in FIXTURES if (not names or f[0] in names) and f[2][0] not in ("afconvert", "xaacenc", "make_usac_fixtures.py")]
     commands = [" ".join(f[2]) for f in selected]
     # FAAC's releases and the other encoders are built only for the fixtures that use them.
     versions = sorted({m for c in commands for m in re.findall(r"\{faac ([^}]+)\}", c)})
