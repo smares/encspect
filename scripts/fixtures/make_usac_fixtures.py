@@ -40,7 +40,7 @@ CASES = {
 # of 2 bits inserted after it (modes 1 to 3: gamma 1, 2 and 4), in two envelopes of every access unit after the first, taken in turn from the envelopes of the unit. The encoder's output
 # differs from run to run, so the bit positions belong to the committed file: the PREPROCESSING_BITS are the bits of bs_sbr_preprocessing of each of the first unit's three payloads and
 # the TEMP_SHAPE_BITS the bits of bs_temp_shape after each envelope's data in each other unit, both counted from the unit's first bit, as the analyzer's walk of the file reads them (a
-# patched bit that is not 0 stops the script). libxaac's decoder reads the result (docs/design/usac.md, "As built (eSBR part 1)").
+# patched bit that is not 0 stops the script). libxaac's decoder reads the result (docs/design/usac.md, "As built: eSBR 3a").
 STEREO_PREPROCESSING_BITS = [272, 10027, 14675]
 STEREO_TEMP_SHAPE_BITS = {
     1: [4110, 4142],
