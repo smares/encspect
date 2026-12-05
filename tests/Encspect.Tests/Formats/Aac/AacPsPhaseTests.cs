@@ -396,7 +396,7 @@ public class AacPsPhaseTests
         Assert.True(Math.Abs(expected - measured) < 0.5, $"{baseband} Hz: expected {expected:F2}, measured {measured:F2}");
     }
 
-    // The series of the indexes holds, for each raw data block, the last envelope's indexes of the coded bands as the standard adds them up (8.4.2): the fixture codes (3 b + 5 e + 1) mod 8 for the inter-channel and
+    // The series of the indexes holds, for each raw data block, the last envelope's indexes of the coded bands as the standard adds them up (8.5.2): the fixture codes (3 b + 5 e + 1) mod 8 for the inter-channel and
     // (5 b + 3 e + 2) mod 8 for the overall phase difference of band b in envelope e, 11 bands and 2 envelopes, the first across frequency and the second across time.
     [Fact]
     public void TheSeriesOfPhaseIndexesHoldsTheLastEnvelopesIndexesOfEachBand()
@@ -457,6 +457,142 @@ public class AacPsPhaseTests
         }
 
         Assert.Equal(66, ipd.Total);
+    }
+
+    // One raw data block's ps_data as the tracker takes it: the envelopes (each coded across time or not, with the same difference in every band) of both parameters.
+    private static int[] PhaseBlock(int iidMode, int envelopes, bool enableIpdopd, bool time, int ipdRaw, int opdRaw)
+    {
+        int[] ps = new int[SbrRecord.PsEnd];
+        ps[SbrRecord.PsIidMode] = iidMode;
+        ps[SbrRecord.PsEnvelopes] = envelopes;
+        ps[SbrRecord.PsEnableIpdopd] = enableIpdopd ? 1 : 0;
+        for (int e = 0; e < envelopes; e++)
+        {
+            ps[SbrRecord.PsIpdTime + e] = time ? 1 : 0;
+            ps[SbrRecord.PsOpdTime + e] = time ? 1 : 0;
+            for (int i = 0; i < SbrRecord.PsPhaseStride; i++)
+            {
+                ps[SbrRecord.PsIpd + (e * SbrRecord.PsPhaseStride) + i] = ipdRaw;
+                ps[SbrRecord.PsOpd + (e * SbrRecord.PsPhaseStride) + i] = opdRaw;
+            }
+        }
+
+        return ps;
+    }
+
+    // The sums carry across blocks: a first envelope coded across time starts from the last envelope of the block before, a block without phase differences restarts them from 0 and a block with the extension
+    // and no envelopes holds them (Table 8.52), in the 10-band form (whose values the 20-band grid holds twice) and in the 11-band one.
+    [Theory]
+    [InlineData(0, 5)]
+    [InlineData(1, 11)]
+    public void ThePhaseIndexesCarryAcrossBlocksRestartAfterABlockWithoutPhasesAndHoldWithoutEnvelopes(int iidMode, int bands)
+    {
+        var phases = new PsPhaseIndices();
+
+        // A: across frequency, so band b has (b + 1) mod 8 and the overall phase difference 3 (b + 1) mod 8, in both envelopes.
+        phases.Add(PhaseBlock(iidMode, 2, true, false, 1, 3));
+        Assert.True(phases.HasPhases);
+        Assert.Equal(bands, phases.Count);
+        for (int b = 0; b < bands; b++)
+        {
+            Assert.Equal((b + 1) & 7, phases.Ipd[b]);
+            Assert.Equal((3 * (b + 1)) & 7, phases.Opd[b]);
+        }
+
+        // B: across time, its first envelope from the last of the block before (and its second from its first, so 2 + 2 more).
+        phases.Add(PhaseBlock(iidMode, 2, true, true, 2, 6));
+        for (int b = 0; b < bands; b++)
+        {
+            Assert.Equal((b + 1 + 4) & 7, phases.Ipd[b]);
+            Assert.Equal(((3 * (b + 1)) + 12) & 7, phases.Opd[b]);
+        }
+
+        // E: the extension without envelopes holds B's.
+        phases.Add(PhaseBlock(iidMode, 0, true, false, 0, 0));
+        Assert.True(phases.HasPhases);
+        for (int b = 0; b < bands; b++)
+        {
+            Assert.Equal((b + 1 + 4) & 7, phases.Ipd[b]);
+            Assert.Equal(((3 * (b + 1)) + 12) & 7, phases.Opd[b]);
+        }
+
+        // C: no phase differences (enable_ipdopd 0), and D across time starts from 0.
+        phases.Add(PhaseBlock(iidMode, 2, false, false, 1, 1));
+        Assert.False(phases.HasPhases);
+        phases.Add(PhaseBlock(iidMode, 1, true, true, 5, 7));
+        for (int b = 0; b < bands; b++)
+        {
+            Assert.Equal(5, phases.Ipd[b]);
+            Assert.Equal(7, phases.Opd[b]);
+        }
+
+        // A block that did not add (a payload found and not read, or none) restarts the sums at its end, as the decoder does for a block it takes as having no extension; one that did keeps them.
+        phases.EndBlock();
+        phases.Add(PhaseBlock(iidMode, 1, true, true, 1, 1));
+        Assert.Equal(6, phases.Ipd[0]);
+        phases.EndBlock();
+        phases.EndBlock();
+        phases.Add(PhaseBlock(iidMode, 1, true, true, 1, 1));
+        Assert.Equal(1, phases.Ipd[0]);
+        Assert.Equal(1, phases.Opd[bands - 1]);
+
+        // Without anything to hold, a block with the extension and no envelopes holds 0.
+        phases.Restart();
+        phases.Add(PhaseBlock(iidMode, 0, true, false, 0, 0));
+        Assert.True(phases.HasPhases);
+        Assert.All(phases.Ipd.Take(bands), v => Assert.Equal(0, v));
+    }
+
+    // A unit of two raw data blocks (an ADTS frame with number_of_raw_data_blocks_in_frame 1) gets one column and one tally entry per band, those of the last block of the unit that has phase differences, whether
+    // that block comes first or last in the unit.
+    [Fact]
+    public void AUnitOfSeveralRawDataBlocksHoldsTheLastBlocksIndexesInTheSeriesAndTheTally()
+    {
+        List<byte[]> withPhases = AdtsFrames(Path.Combine(Fixtures.FixtureDirectory, "aac", "adts", "ps-phase.aac"));
+        List<byte[]> without = AdtsFrames(Path.Combine(Fixtures.FixtureDirectory, "aac", "adts", "ps-phase-then-none.aac")).Skip(6).ToList();
+        byte[] file = [.. TwoBlockFrame(withPhases[0], without[0]), .. TwoBlockFrame(without[1], withPhases[1]), .. TwoBlockFrame(withPhases[2], withPhases[3])];
+        Report report = Analyzer.CreateDefault().Analyze("two-blocks.aac", new MemoryStream(file), new AnalysisOptions());
+        StreamInfo stream = report.Streams.Single();
+        CategorySeries ipd = stream.CategorySeries.Single(c => c.Name == "Inter-Channel Phase Differences");
+        Assert.Equal(3, ipd.Count);
+        for (int unit = 0; unit < 3; unit++)
+        {
+            for (int band = 0; band < 11; band++)
+            {
+                Assert.Equal((byte)(((3 * band) + 6) % 8), ipd[unit, band]);
+            }
+        }
+
+        Node ipdNode = Fixtures.Resolve(stream.Nodes[0], "Statistics/SBR/Parametric Stereo/Inter-Channel Phase Differences").Single();
+        Assert.Equal(33, ipd.Total);
+        Assert.Equal("33 parameter bands", ipdNode.Value!.ToString());
+        Assert.Equal(ipd.Counts.Select(c => c), Enumerable.Range(0, 8).Select(k => 3L * Enumerable.Range(0, 11).Count(b => (((3 * b) + 6) % 8) == k)));
+    }
+
+    private static List<byte[]> AdtsFrames(string path)
+    {
+        byte[] data = File.ReadAllBytes(path);
+        List<byte[]> frames = [];
+        for (int at = 0; at < data.Length;)
+        {
+            int length = ((data[at + 3] & 3) << 11) | (data[at + 4] << 3) | (data[at + 5] >> 5);
+            frames.Add(data[at..(at + length)]);
+            at += length;
+        }
+
+        return frames;
+    }
+
+    // The two frames' raw data blocks one after another behind the first's header (unprotected, 7 bytes), whose length and block count are set.
+    private static byte[] TwoBlockFrame(byte[] first, byte[] second)
+    {
+        Assert.Equal(1, first[1] & 1);
+        byte[] frame = [.. first, .. second[7..]];
+        frame[3] = (byte)((frame[3] & 0xFC) | (frame.Length >> 11));
+        frame[4] = (byte)((frame.Length >> 3) & 0xFF);
+        frame[5] = (byte)(((frame.Length & 7) << 5) | (frame[5] & 0x1F));
+        frame[6] = (byte)((frame[6] & 0xFC) | 1);
+        return frame;
     }
 
     private (float[] Re, float[] Im, PsDecoder Ps) RunWithMode(int iidMode, int ipd, int opd)
