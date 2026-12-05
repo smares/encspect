@@ -60,17 +60,12 @@
   {
    "scope": "decode",
    "fields": [
-    "decodedSamples",
     "decoding",
-    "pcmSha256"
-   ]
-  },
-  {
-   "scope": "finding",
-   "code": "decode.not-possible",
-   "fields": [
+    "decodedSamples",
+    "pcmSha256",
     "message",
-    "count"
+    "count",
+    "code"
    ]
   }
  ],
@@ -78,6 +73,13 @@
   {
    "scope": "finding",
    "code": "decode.esbr-not-decoded"
+  }
+ ],
+ "removed": [
+  {
+   "scope": "finding",
+   "code": "decode.not-possible",
+   "messageContains": "eSBR is not decoded yet"
   }
  ]
 }
