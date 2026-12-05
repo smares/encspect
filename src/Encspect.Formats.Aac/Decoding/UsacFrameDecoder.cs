@@ -330,7 +330,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         return _outputLines;
     }
 
-    // The first tool of the access unit's SBR data that the decoder does not take, or null: PVC mode 3, which libxaac does not decode either. The units of an audio pre-roll
+    // The first tool of the access unit's SBR data that the decoder does not take, or null: pvc_mode 3, which libxaac does not decode either. The units of an audio pre-roll
     // element are only decoded where the unit primes the state (as RunSbr and the work charge do), so only then are their payloads looked at.
     internal static string? Unsupported(ReadOnlySpan<int> record, int slots, bool primes)
     {
@@ -349,7 +349,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
                 ReadOnlySpan<int> frame = slot.Slice(SbrRecord.FirstChannel + (c * SbrRecord.ChannelStride), SbrRecord.ChannelStride);
                 if (frame[SbrRecord.IsPvc] != 0 && slot[SbrRecord.PvcMode] > 2)
                 {
-                    return "PVC mode 3";
+                    return "pvc_mode 3";
                 }
             }
         }
