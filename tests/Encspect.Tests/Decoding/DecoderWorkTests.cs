@@ -1665,11 +1665,11 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
             return MemoryTests.FileOfCycles(path, tag, packets);
         }
 
-        // A built Lossless stream (WmaLosslessBuilder) of enough packets to charge about target units.
+        // A built Lossless stream (LosslessFilterStream) of enough frames to charge about target units.
         public static byte[] Crafted(int channels, LosslessFilterStream.Filters filters, long target = Target)
         {
-            long perPacket = Math.Max(1, Units(LosslessFilterStream.File(channels, filters, 16)) / 16);
-            return LosslessFilterStream.File(channels, filters, (int)Math.Clamp(target / perPacket, 16, 1 << 20));
+            long perFrame = Math.Max(1, Units(LosslessFilterStream.File(channels, filters, 16)) / 16);
+            return LosslessFilterStream.File(channels, filters, (int)Math.Clamp(target / perFrame, 16, 1 << 20));
         }
 
         public static long Units(byte[] file)

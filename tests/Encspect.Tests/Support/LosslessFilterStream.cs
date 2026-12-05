@@ -1,8 +1,9 @@
 namespace Encspect.Tests.Support;
 
-// An ASF file of Windows Media Audio Lossless packets built in memory (docs/design/wma-lossless-format.md): one frame of 2,048 samples of 16-bit
-// audio in each packet, which is one seekable subframe of every channel, coded with a pseudo-random residual of about 4 bits a sample and the filters the caller names.
-// The filters sit at their initial coefficients (none are sent), so what is built is a stream the walk and the decoder accept and whose cost is the filters' alone.
+// An ASF file of Windows Media Audio Lossless packets built in memory (docs/design/wma-lossless-format.md): frames of 2,048 samples of 16-bit
+// audio, each one seekable subframe of every channel, coded with a pseudo-random residual of about 4 bits a sample and the filters the caller names, packed into packets
+// as a real file packs them (LosslessBuilder.Pack). The filters sit at their initial coefficients (none are sent), so what is built is a stream the walk and the decoder accept
+// and whose cost is the filters' alone.
 internal static class LosslessFilterStream
 {
     private const int FrameLength = 2048;
@@ -13,100 +14,99 @@ internal static class LosslessFilterStream
     // multichannel filter of that order (2 to 32, even).
     public sealed record Filters(int FilterCount, int FilterOrder, int MultichannelOrder = 0);
 
-    public static byte[] File(int channels, Filters filters, int packets)
+    public static byte[] File(int channels, Filters filters, int frames)
     {
         int blockAlign = channels > 2 ? 8192 : 4096;
-        int width = 31 - int.LeadingZeroCount(blockAlign) + 4;
-        byte[] frame = Frame(channels, filters);
-        int mask = channels == 2 ? 3 : (1 << channels) - 1;
+        LosslessBits frame = Frame(channels, filters);
+        int mask = (1 << channels) - 1;
         byte[] codec = new byte[18];
         codec[0] = Bits;
         BitConverter.GetBytes(mask).CopyTo(codec, 2);
         codec[14] = 0x21;
         byte[] properties = AsfBuilder.StreamProperties(1, 0x0163, channels, 44100, 16000, blockAlign, Bits, codec);
 
-        var list = new List<byte[]>(packets);
-        for (int i = 0; i < packets; i++)
+        List<byte[]> media = LosslessBuilder.Pack(blockAlign, frames, _ => frame.Count + 1, (w, _) =>
         {
-            var w = new Writer();
-            w.Write(i & 15, 4);
-            w.Write(1, 1);
-            w.Write(0, 1);
-            w.Write(0, width);
-            w.Append(frame);
-            byte[] media = w.ToArray(blockAlign);
-            byte[] packet = AsfBuilder.Packet(23 + blockAlign, 1, i & 0xFF, 0, (uint)media.Length, (uint)(i * 46));
-            media.CopyTo(packet, 23);
+            for (long b = 0; b < frame.Count; b++)
+            {
+                w.PutBit(frame.Bit(b));
+            }
+        });
+        var list = new List<byte[]>(media.Count);
+        for (int i = 0; i < media.Count; i++)
+        {
+            byte[] packet = AsfBuilder.Packet(23 + blockAlign, 1, i & 0xFF, 0, (uint)media[i].Length, (uint)(i * 46));
+            media[i].CopyTo(packet, 23);
             list.Add(packet);
         }
 
         return AsfBuilder.Assemble(properties, 23 + blockAlign, list);
     }
 
-    // The frame's bits, with the trailer bit 0 (the last frame that starts in its packet), as a list of bits in a writer.
-    private static byte[] Frame(int channels, Filters filters)
+    // The frame's bits without the trailer bit.
+    private static LosslessBits Frame(int channels, Filters filters)
     {
-        var w = new Writer();
+        var w = new LosslessBits();
 
         // The tile header: aligned subframes 0, every channel takes part, and the code of the longest subframe (16 of 128 samples).
-        w.Write(0, 1);
+        w.Put(1, 0);
         for (int c = 0; c < channels; c++)
         {
-            w.Write(1, 1);
+            w.Put(1, 1);
         }
 
-        w.Write(15, 4);
+        w.Put(4, 15);
 
         // No trim.
-        w.Write(0, 1);
+        w.Put(1, 0);
 
         // The subframe: seekable, no arithmetic coding, no AC filter, no mid/side, the multichannel filter if asked.
-        w.Write(1, 1);
-        w.Write(0, 1);
-        w.Write(0, 1);
-        w.Write(0, 1);
-        w.Write(filters.MultichannelOrder > 0 ? 1 : 0, 1);
+        w.Put(1, 1);
+        w.Put(1, 0);
+        w.Put(1, 0);
+        w.Put(1, 0);
+        w.Put(1, (ulong)(filters.MultichannelOrder > 0 ? 1 : 0));
         if (filters.MultichannelOrder > 0)
         {
-            w.Write((filters.MultichannelOrder / 2) - 1, 4);
-            w.Write(8, 4);
-            w.Write(0, 1);
+            w.Put(4, (ulong)((filters.MultichannelOrder / 2) - 1));
+            w.Put(4, 8);
+            w.Put(1, 0);
         }
 
         // The cascaded filters: no coefficients, each channel with the same count, orders and scalings.
-        w.Write(0, 1);
+        w.Put(1, 0);
         for (int c = 0; c < channels; c++)
         {
-            w.Write(filters.FilterCount - 1, 3);
+            w.Put(3, (ulong)(filters.FilterCount - 1));
             for (int f = 0; f < filters.FilterCount; f++)
             {
-                w.Write((filters.FilterOrder / 8) - 1, 7);
+                w.Put(7, (ulong)((filters.FilterOrder / 8) - 1));
             }
 
             for (int f = 0; f < filters.FilterCount; f++)
             {
-                w.Write(8, 4);
+                w.Put(4, 8);
             }
         }
 
-        w.Write(MeanScaling, 3);
-        w.Write(0, 8);
+        w.Put(3, MeanScaling);
+        w.Put(8, 0);
 
         // Not raw PCM, every channel coded, no zero low bits.
-        w.Write(0, 1);
+        w.Put(1, 0);
         for (int c = 0; c < channels; c++)
         {
-            w.Write(1, 1);
+            w.Put(1, 1);
         }
 
-        w.Write(0, 1);
+        w.Put(1, 0);
 
         var random = new Random(7);
         for (int c = 0; c < channels; c++)
         {
-            w.Write(0, 1);
-            w.Write(0, Bits);
-            w.Write(0, Bits);
+            w.Put(1, 0);
+            w.Put(Bits, 0);
+            w.Put(Bits, 0);
             uint sum = 0;
             for (int i = 1; i < FrameLength; i++)
             {
@@ -116,54 +116,15 @@ internal static class LosslessFilterStream
                 uint q = u >> k;
                 for (uint j = 0; j < q; j++)
                 {
-                    w.Write(1, 1);
+                    w.Put(1, 1);
                 }
 
-                w.Write(0, 1);
-                w.Write(u & ((1u << k) - 1), k);
+                w.Put(1, 0);
+                w.Put(k, (ulong)(u & ((1u << k) - 1)));
                 sum = sum + u - (sum >> MeanScaling);
             }
         }
 
-        w.Write(0, 1);
-        return w.ToBits();
-    }
-
-    private sealed class Writer
-    {
-        private readonly List<bool> _bits = [];
-
-        public void Write(long value, int count)
-        {
-            for (int i = count - 1; i >= 0; i--)
-            {
-                _bits.Add(((value >> i) & 1) != 0);
-            }
-        }
-
-        public void Append(byte[] bits)
-        {
-            foreach (byte b in bits)
-            {
-                _bits.Add(b != 0);
-            }
-        }
-
-        // One byte per bit, for Append.
-        public byte[] ToBits() => [.. _bits.Select(b => (byte)(b ? 1 : 0))];
-
-        public byte[] ToArray(int length)
-        {
-            byte[] bytes = new byte[length];
-            for (int i = 0; i < _bits.Count; i++)
-            {
-                if (_bits[i])
-                {
-                    bytes[i >> 3] |= (byte)(0x80 >> (i & 7));
-                }
-            }
-
-            return bytes;
-        }
+        return w;
     }
 }
