@@ -290,4 +290,22 @@ public class WmaLosslessDecoderTests
         direct.Decode(2 * Direct.F);
         Assert.Single(direct.LeftOut);
     }
+
+    // The streams of the cases of DecoderWorkTests that hold the costly filters (LosslessFilterStream) are streams the decoder reads whole: one frame of 2,048 samples a packet, every
+    // channel decoded with the cascaded filters and the multichannel filter, so the cases time the filters and not a stream that stops at its first frame.
+    [Theory]
+    [InlineData(2, 1, 256, 0)]
+    [InlineData(2, 8, 256, 32)]
+    [InlineData(6, 1, 8, 32)]
+    public void ABuiltStreamOfCostlyFiltersIsDecodedWhole(int channels, int count, int order, int multichannel)
+    {
+        (Report report, Collect sink) = Decode(LosslessFilterStream.File(channels, new LosslessFilterStream.Filters(count, order, multichannel), 5));
+        StreamInfo stream = Assert.Single(report.Streams);
+
+        Assert.Equal(5 * 2048, stream.Samples);
+        Assert.Equal(5 * 2048, stream.Verification!.DecodedSamples);
+        Assert.Equal(5 * 2048, sink.Samples);
+        Assert.Equal(channels, sink.Channels);
+        Assert.DoesNotContain(report.Findings, f => f.Code.StartsWith("decode.", StringComparison.Ordinal) || f.Code is "parse.failed");
+    }
 }
