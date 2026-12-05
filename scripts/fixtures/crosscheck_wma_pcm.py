@@ -634,7 +634,7 @@ MICROSOFT_STARTS_LATER = {"derived-ffmpeg-wmav1-noise-probe-mono-22k.asf"}
 
 
 # The decoder object's samples are 16-bit integers: the analyzer's floats differ from them by the rounding to 16 bits (0.5 LSB at the most, an RMS of 2^-15 / sqrt(12)), so the bounds are
-# those of the rounding plus the decoder's own difference.
+# those of the rounding plus the decoder's own difference: the rounding alone gives an RMS of 8.8e-6, the version 1 files 8.7e-6 to 9.2e-6, so the RMS bound leaves about 8 %.
 DMO_RMS_BOUND = 1.0e-5
 DMO_MAX_BOUND = 5.0e-5
 

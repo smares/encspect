@@ -264,6 +264,7 @@ Run 45947146147 of `windows-wma-decode.yml` (Windows Server 2025, the Source Rea
 - **Version 2 at 49,048 Hz and above:** where a size's band list stops short of E_k, its high bands do too, and the same shift occurs. No file is at hand.
 - **Microsoft's noise level of the flagged bands against a:** the flagged bands divide by the nominal a (0.02 or 0.04), which the files that flag bands (`mono-22k-12`, the kit) confirm to 10^-6; whether the constant is 2.5 × a or comes from elsewhere is not known.
 - **What the coefficient limit depends on:** scale factor codes (bit 0 of the encode options) is the one condition that separates the files at hand (one stereo file with line spectral pairs); a stereo file with line spectral pairs from another encoder, or with scale factor codes and other options, is not at hand.
+- **The noise probe's first block:** on `derived-ffmpeg-wmav1-noise-probe-mono-22k`, Microsoft's decoder writes 43,008 samples and the analyzer 44,032: the output of Microsoft's first block is missing, while for the file the probe is made from, with the same packet layout, the counts are equal ([above](#the-noise-generator)). Why is not known.
 - Whether the previous size read after a reset can differ from the block before in a real file, and what Microsoft does then.
 
 ## Implementer's sources
