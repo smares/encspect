@@ -131,6 +131,9 @@ internal sealed class CodingTally
     // The highest pitch in bins that a harmonic frame states.
     public long UsacPitchHighest { get; set; }
 
+    // The frames with a harmonic channel of either channel of a pair, which the series counts too.
+    public long UsacPitchFrames { get; set; }
+
     public long UsacInterTes { get; set; }
 
     public long UsacInterTesEnvelopes { get; set; }
@@ -152,6 +155,7 @@ internal sealed class CodingTally
 
         UsacPvcFrames += figures[Sbr.FigureUsacPvc];
         UsacPitchHighest = Math.Max(UsacPitchHighest, figures[Sbr.FigureUsacPitch]);
+        UsacPitchFrames += figures[Sbr.FigureUsacPitch] >= 0 ? 1 : 0;
         UsacInterTes += figures[Sbr.FigureUsacInterTes];
         UsacInterTesEnvelopes += figures[Sbr.FigureUsacEnvelopes];
     }

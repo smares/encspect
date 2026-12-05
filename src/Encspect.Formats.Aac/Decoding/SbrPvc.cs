@@ -12,6 +12,8 @@ internal sealed class SbrPvc
     private const int Groups = 3;
     private const float MinimumEnergy = 0.1f;
     private const float MinimumDecibels = -10.0f;
+    // Far above any energy a valid stream reaches (a full-scale low band is about 100 dB); keeps the prediction finite on crafted input.
+    private const float MaximumDecibels = 150.0f;
 
     // The decibel energies of the last 15 time slots of the frame before and the 16 of this frame, per low band group.
     private readonly float[] _energy = new float[((2 * Slots) - 1) * Groups];
@@ -90,7 +92,7 @@ internal sealed class SbrPvc
                     energy = MinimumEnergy;
                 }
 
-                _energy[((t + Slots - 1) * Groups) + g] = energy > MinimumEnergy ? 10 * (float)DetMath.Log10(energy) : MinimumDecibels;
+                _energy[((t + Slots - 1) * Groups) + g] = energy > MinimumEnergy ? Math.Min(10 * (float)DetMath.Log10(energy), MaximumDecibels) : MinimumDecibels;
             }
         }
 
@@ -149,7 +151,7 @@ internal sealed class SbrPvc
             int end = start + perGroup - 1;
             for (int h = 0; h < high; h++)
             {
-                float value = (float)DetMath.Pow(10.0, _predicted[(t * 8) + h] / 10.0);
+                float value = (float)DetMath.Pow(10.0, Math.Clamp(_predicted[(t * 8) + h], -MaximumDecibels, MaximumDecibels) / 10.0);
                 for (int b = start; b <= end && b < 64; b++)
                 {
                     output[(t * 64) + b] = value;

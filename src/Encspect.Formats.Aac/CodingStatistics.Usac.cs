@@ -217,7 +217,7 @@ internal static partial class CodingStatistics
                 usac = usac with { Harmonic = sbrNode.Add(cover("Harmonic Transposer", Share(tally.UsacHarmonicFrames, tally.UsacHarmonicAvailable, "frame"), Explain.StatHarmonic, Topics.HarmonicTransposer)) };
             }
 
-            if (tally.UsacHarmonicFrames > 0)
+            if (tally.UsacPitchFrames > 0)
             {
                 usac = usac with { Pitch = sbrNode.Add(cover("Transposer Pitch", NodeValue.Integer(tally.UsacPitchHighest, "bins", "bin"), Explain.StatPitch, Topics.HarmonicTransposer)) };
             }

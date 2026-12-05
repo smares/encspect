@@ -519,7 +519,7 @@ internal static class AudioSpecificConfig
                         {
                             HarmonicSbr = f.Flag(element, "HasHarmonicSbr", Explain.HarmonicSbr, Topics.Sbr),
                             InterTes = f.Flag(element, "HasInterTes", Explain.InterTes, Topics.Sbr),
-                            Pvc = f.Flag(element, "HasPvc", Explain.Pvc, Topics.Sbr),
+                            Pvc = f.Flag(element, "HasPvc", Explain.Pvc, Topics.Pvc),
                             StartFrequency = f.Read(element, "Default Start Frequency", 4, Explain.DefaultStartFreq, topic: Topics.Sbr),
                             StopFrequency = f.Read(element, "Default Stop Frequency", 4, Explain.DefaultStopFreq, topic: Topics.Sbr),
                         };

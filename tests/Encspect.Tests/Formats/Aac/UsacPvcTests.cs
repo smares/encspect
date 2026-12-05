@@ -56,6 +56,24 @@ public class UsacPvcTests
         Assert.Contains(first, v => v != 0);
     }
 
+    // A low band whose energies overflow single precision (a crafted stream) still predicts finite energies.
+    [Theory]
+    [InlineData(1, float.MaxValue)]
+    [InlineData(2, float.MaxValue)]
+    [InlineData(1, float.PositiveInfinity)]
+    [InlineData(2, float.PositiveInfinity)]
+    public void AHugeLowBandPredictsFiniteEnergies(int mode, float energy)
+    {
+        float[] low = Enumerable.Repeat(energy, SbrPvc.Slots * 32).ToArray();
+        int[] ids = Enumerable.Range(0, SbrPvc.Slots).Select(t => (t * 7) % 128).ToArray();
+        var pvc = new SbrPvc();
+        float[] output = new float[SbrPvc.Slots * 64];
+
+        pvc.Process(mode, false, ids, 24, 0, low, output);
+
+        Assert.All(output, v => Assert.True(float.IsFinite(v) && v >= 0));
+    }
+
     // The kernel's raw output is pinned: a change of its arithmetic changes the decoded PCM of every PVC stream.
     [Fact]
     public void ThePredictionMatchesItsPinnedHash()

@@ -186,6 +186,7 @@ internal sealed class SbrChannel
         }
 
         ResetState(false);
+        Array.Clear(_mapped);
         _shortPrevious = esbr ? 0 : -1;
         Array.Clear(_chirpPrevious);
         Array.Clear(PreviousInverseFilter);
@@ -212,7 +213,6 @@ internal sealed class SbrChannel
         Array.Clear(PreviousEnvelope);
         Array.Clear(PreviousNoise);
         Array.Clear(PreviousNoiseLevel);
-        Array.Clear(_mapped);
         StartUp = true;
         _phaseIndex = 0;
         if (!esbr)
@@ -1060,6 +1060,7 @@ internal sealed class SbrChannel
     public int PvcStart => _pvcBorders[0];
 
     // The energy of the low band in each of the 16 time slots (two QMF slots' mean), 32 bands each, for the prediction of a PVC frame.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     public ReadOnlySpan<float> LowEnergy()
     {
         for (int t = 0; t < SbrPvc.Slots; t++)
