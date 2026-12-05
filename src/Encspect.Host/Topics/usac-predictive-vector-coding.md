@@ -2,7 +2,7 @@
 id: usac-predictive-vector-coding
 title: Predictive vector coding (PVC, eSBR)
 related: sbr, usac, usac-harmonic-transposer
-references: libxaac decoder/ixheaacd_pred_vec_block.c (ixheaacd_pvc_process), ixheaacd_pvc_rom.c, common/ixheaac_sbr_const.h (PVC_NB_HIGH_MODE1, PVC_NB_HIGH_MODE2, PVC_NB_LOW)
+references: WO 2012/126866 A1, page 25 (syntax of SbrInfo: the names bs_pvc and bs_pvc_mode); libxaac decoder/ixheaacd_pred_vec_block.c (ixheaacd_pvc_process), ixheaacd_pvc_rom.c, common/ixheaac_sbr_const.h (PVC_NB_HIGH_MODE1, PVC_NB_HIGH_MODE2, PVC_NB_LOW)
 ---
 
 **The problem.** SBR sends the spectral envelope of the high band as scale factors for every envelope of every frame. At low bitrates that side information is a large part of the stream, yet the high band's envelope is often well predictable from the low band that the decoder already has.

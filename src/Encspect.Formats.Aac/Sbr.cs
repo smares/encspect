@@ -10,7 +10,7 @@ internal sealed record SbrHeader
 {
     public int AmpRes { get; init; }
 
-    // USAC's sbr_info (ISO/IEC 23003-3): bs_pvc_mode (0 for none, 1 and 2 predict the envelope from the low band, 3 has no tables in libxaac) and bs_sbr_preprocessing.
+    // USAC's sbr_info (names from the syntax of SbrInfo in WO 2012/126866 A1, page 25 (a draft of ISO/IEC 23003-3)): bs_pvc_mode (0 for none, 1 and 2 predict the envelope from the low band, 3 has no tables in libxaac) and bs_sbr_preprocessing.
     public int PvcMode { get; init; }
 
     public bool Preprocessing { get; init; }
