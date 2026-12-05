@@ -403,7 +403,7 @@ The second part of the third pull request: the QMF-based harmonic transposer (de
 
 The third part of the third pull request: PVC at the ratio 2:1; 3d and 3e are the parts after it.
 
-- **Decoded:** PVC modes 1 and 2 (bs_pvc_mode) at the ratio 2:1, for single channel elements and channel pairs, following libxaac's `ixheaacd_pvc_process` (`ixheaacd_pred_vec_block.c`, `ixheaacd_pvc_rom.c`; Apache License 2.0, attributed in the source and in `THIRD-PARTY-NOTICES.md`). PVC mode 3 is not decoded: libxaac returns an error for it and has no table, so the frame is withheld as a mode transition and `decode.esbr-not-decoded` names "PVC mode 3". The standard's text (ISO/IEC 23003-3 7.5.5) was not at hand, so libxaac is followed.
+- **Decoded:** PVC modes 1 and 2 (bs_pvc_mode) at the ratio 2:1, for single channel elements and channel pairs, following libxaac's `ixheaacd_pvc_process` (`ixheaacd_pred_vec_block.c`, `ixheaacd_pvc_rom.c`; Apache License 2.0, attributed in the source and in [`THIRD-PARTY-NOTICES.md`](../../THIRD-PARTY-NOTICES.md)). PVC mode 3 is not decoded: libxaac returns an error for it and has no table, so the frame is withheld as a mode transition and `decode.esbr-not-decoded` names "PVC mode 3". The standard's text (ISO/IEC 23003-3 7.5.5) was not at hand, so libxaac is followed.
 - **The prediction (`SbrPvc`):**
   - The energies of three groups of 4 low band QMF bands just under the crossover, in decibels (floor -10 dB), are kept for 15 time slots of history plus the frame's 16.
   - They are smoothed with a window of 16 slots (mode 1) or 12 (mode 2), or 4 and 3 where the frame's noise mode asks for short smoothing.
