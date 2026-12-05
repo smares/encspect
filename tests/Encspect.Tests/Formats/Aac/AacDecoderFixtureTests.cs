@@ -126,6 +126,32 @@ public class AacDecoderFixtureTests
         Assert.Equal(samples, sinks.Sum(s => s.Samples));
     }
 
+    // The inter-channel coherence fixtures (docs/design/spectral-analysis.md, Step 8): FAAC 1.40.0 states an intensity stereo bound, and the figures read through the analyzer's decoder.
+    public static TheoryData<string> MeasuredNames => new()
+    {
+        "aac/faac-1.40-pink-equal-adts.aac",
+        "aac/faac-1.40-pink-side-12-db-adts.aac",
+    };
+
+    [Theory]
+    [MemberData(nameof(MeasuredNames))]
+    public void MeasuringAddsWhatTheMeasureGoldenHolds(string name)
+    {
+        using FileStream stream = File.OpenRead(Path.Combine(Fixtures.FixtureDirectory, name));
+        var options = new AnalysisOptions { Decoding = new DecodeOptions { Measure = new MeasureOptions() } };
+        Report report = Analyzer.CreateDefault().Analyze(Path.GetFileName(name), stream, options);
+        string actual = Encspect.Tests.Measurement.MeasurementFixtureTests.Golden(report, Path.GetFileNameWithoutExtension(name));
+        string path = Fixtures.MpegCompanion(name, ".measure.json");
+        if (Fixtures.UpdateGolden)
+        {
+            File.WriteAllText(path, actual);
+            return;
+        }
+
+        Assert.True(File.Exists(path), $"Missing golden file {path}; run the tests with ENCSPECT_UPDATE_GOLDEN=1 to create it.");
+        Assert.Equal(File.ReadAllText(path).ReplaceLineEndings("\n"), actual);
+    }
+
     [Theory]
     [MemberData(nameof(Names))]
     public void DecodingAddsWhatTheDecodeGoldenHolds(string name)
