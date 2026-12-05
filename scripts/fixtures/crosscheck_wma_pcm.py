@@ -16,11 +16,11 @@ For each file:
   decode the frame the last superframe announces, and outputs the last overlap whole, complete or not, so the last frame of its output is left out of the comparison (the analyzer's
   tail holds the frame it did not decode, and the samples its blocks no longer change).
 - Per channel the RMS of the difference must be at most 2^-15 / sqrt(12) of full scale and its largest magnitude 2^-14: floats against floats, nothing rounded to 16 bits. The
-  fixtures agree to 3 x 10^-7, the rounding of single precision. Noise substitution draws the generator of docs/design/wma-standard-decoding.md, which FFmpeg's decoder draws too,
-  so the files that code it agree sample by sample (Microsoft's generator is not known, see below).
+  fixtures agree to 3 x 10^-7, the rounding of single precision, but for the files in DIFFERENCES. Noise substitution draws Microsoft's generator (docs/design/wma-standard-decoding.md,
+  "The noise generator"), which FFmpeg's decoder does not, so the files that code it differ from ffmpeg's output and are listed.
 - DIFFERENCES lists the files whose output FFmpeg's decoder differs from the analyzer's on purpose, each with the reason; an entry that no longer differs fails the run (the
-  stale-entry rule of docs/development.md), as does a difference that has no entry. Seven committed fixtures have an entry where the analyzer follows Microsoft's decoder (the version 1 stereo coefficient limit, the exponents of a channel not coded), and six of the
-  sample kit files under asf/sample-kit have one for their line spectral pairs in short blocks; so do the files of the private sample kit that have them (the block's own angles, item 1 of "Points to settle against Microsoft's decoder" in docs/design/wma-standard-decoding.md); name them on the command line to see it.
+  stale-entry rule of docs/development.md), as does a difference that has no entry. The committed fixtures have an entry where the analyzer follows Microsoft's decoder (its noise generator, the version 1 stereo coefficient limit, the exponents of a channel not coded, the
+  files of Microsoft's own version 1 encoder), and six of the sample kit files under asf/sample-kit have one for their line spectral pairs in short blocks; so do the files of the private sample kit that have them (the block's own angles, item 1 of "Points to settle against Microsoft's decoder" in docs/design/wma-standard-decoding.md); name them on the command line to see it.
 
 WMA Voice files (`external-windows-wmavoice-*` and `voice-*` of tests/fixtures/asf; docs/design/wma-voice-decoding.md): the signal over the difference against ffmpeg must be at least 80 dB over the
 samples both write, and with --microsoft at least 14 dB against Microsoft's output at 16 bits (the committed Windows files give 15.1 to 23.2 dB); damaged-input files print their figures only. The 11 public files (named on the command line) must reach 65 dB.
@@ -36,7 +36,9 @@ Professional files (the Windows files of tests/fixtures/asf, `external-windows-w
 
 With --microsoft DIR (the artifact of the Windows run: `wma-decode-probe wma-pcm`, `.github/workflows/windows-wma-decode.yml`, a folder of <name>.f32 and <name>.json) the same
 files are compared with Microsoft's Source Reader output, which is the reference: the sample counts must be equal, and the RMS and the largest difference are printed for each file.
-A file that codes noise substitution cannot match sample by sample (Microsoft's generator is not known): the figures are listed and are no failure. The comparison is
+The three files in NOISE_PREFIXES (they reuse a shorter block's exponents with noise substitution, item 3 of "Points to settle") differ beyond the bounds: their figures are listed and are no failure. The
+files of Microsoft's own version 1 encoder (external-msaudio-wma1-*) are compared with the decoder object's samples (dmo-pcm/ of --microsoft-direct, at 16 bits, with bounds of their own) where that folder is given,
+else with their second-build twins' Source Reader samples (the 48 kbit/s stereo file only with the decoder object's). The comparison is
 informational (a difference between decoders is a finding, not a failure) unless --strict is given.
 
 With --samples DIR (a folder wma1_microsoft_samples.py fills) the three version 1 files that Microsoft's encoder wrote (tests/conformance/wma1-microsoft-samples.json, downloaded, never
@@ -115,11 +117,10 @@ FFMPEG_DIFFERENCES = {
     "external-windows-wma10pro-vbr-5.1-48k-q50.wma": MATRIX_ANGLES,
 }
 
-PATTERNS = ["derived-windows-wma92-stereo-44k-128-*.asf", "external-ffmpeg-wmav*.wma", "external-windows-wma92-[cv]*.wma", "external-remux-ffmpeg-wma92-*.wma", "derived-ffmpeg-wmav2-*.asf", "derived-ffmpeg-wmav1-noise-probe-*.asf", "sample-kit/external-wme9-*.wma"]
+PATTERNS = ["derived-windows-wma92-stereo-44k-128-*.asf", "external-ffmpeg-wmav*.wma", "external-windows-wma92-[cv]*.wma", "external-remux-ffmpeg-wma92-*.wma", "derived-ffmpeg-wmav2-*.asf", "derived-ffmpeg-wmav1-noise-probe-*.asf", "external-msaudio-*.wma", "sample-kit/external-wme9-*.wma"]
 
-# The files that code noise substitution, whose output Microsoft's decoder cannot reproduce sample by sample.
-# The files whose lines Microsoft's decoder writes differ from the analyzer's beyond the bounds, apart from the missing figure of the exponent index across block sizes
-# (docs/design/wma-standard-decoding.md, item 3 of "Points to settle against Microsoft's decoder"): they hold noise substitution too.
+# The files that reuse a shorter block's exponents with noise substitution (item 3 of "Points to settle against Microsoft's decoder" in docs/design/wma-standard-decoding.md): they
+# differ from Microsoft's output beyond the bounds, now that the analyzer draws Microsoft's noise generator, and are listed without failing until that item is settled.
 NOISE_PREFIXES = ("external-windows-wma92-cbr-stereo-22k-20-sdk", "external-windows-wma92-cbr-stereo-44k-32-sdk", "external-remux-ffmpeg-wma92-cbr-stereo-22k-20-sdk")
 
 # Files whose output follows Microsoft's decoder where ffmpeg's differs (docs/design/wma-standard-decoding.md, "What Microsoft's output showed"), and the files of the private sample kit whose
@@ -631,16 +632,35 @@ def external(path, args, work):
 MICROSOFT_STARTS_LATER = {"derived-ffmpeg-wmav1-noise-probe-mono-22k.asf"}
 
 
+# The decoder object's samples are 16-bit integers: the analyzer's floats differ from them by the rounding to 16 bits (0.5 LSB at the most, an RMS of 2^-15 / sqrt(12)), so the bounds are
+# those of the rounding plus the decoder's own difference.
+DMO_RMS_BOUND = 1.0e-5
+DMO_MAX_BOUND = 5.0e-5
+
+
 def microsoft(path, mine, channels, args, frame):
-    # The Source Reader refuses the first build's container (no Header Extension Object); its audio packets are the second build's, whose file it reads.
-    # The 48 kbit/s stereo file is left out: the codec wrote another first packet in the two builds' files (docs/formats/asf-wma.md), so the second build's samples are not this file's.
-    if path.name == "external-msaudio-wma1-stereo-44k-48.wma":
-        return ["not compared with Microsoft's samples (the Source Reader refuses it; see the comment above)"]
-    twin = path.name.replace("external-msaudio-wma1-", "external-msaudio-v2-wma1-")
-    pcm = pathlib.Path(args.microsoft) / (twin + ".f32")
-    if not pcm.exists():
-        return [f"has no record of Microsoft's decoder in {args.microsoft}"]
-    theirs = read_floats(pcm)
+    # The Source Reader refuses the first build's container (no Header Extension Object). The version 1 files of Microsoft's encoder are compared with the decoder object's samples
+    # (dmo-pcm/ of --microsoft-direct, which the Windows run writes for them); without that folder, with the second build's file of the same input and profile, whose Source Reader samples
+    # exist, except for the 48 kbit/s stereo file, whose first packet the codec wrote differently in the two builds (docs/formats/asf-wma.md): that file is then not compared.
+    dmo = False
+    if path.name.startswith("external-msaudio-wma1-"):
+        direct = pathlib.Path(args.microsoft_direct or ".") / "dmo-pcm" / (path.name + ".s16")
+        if args.microsoft_direct and direct.exists():
+            samples = array.array("h")
+            samples.frombytes(direct.read_bytes())
+            if sys.byteorder == "big":
+                samples.byteswap()
+            theirs = array.array("f", (v / 32768.0 for v in samples))
+            dmo = True
+        elif path.name == "external-msaudio-wma1-stereo-44k-48.wma":
+            print("  not compared with Microsoft's samples: its first packet differs from the second build's file, and the decoder object's samples need --microsoft-direct")
+            return []
+    if not dmo:
+        twin = path.name.replace("external-msaudio-wma1-", "external-msaudio-v2-wma1-")
+        pcm = pathlib.Path(args.microsoft) / (twin + ".f32")
+        if not pcm.exists():
+            return [f"has no record of Microsoft's decoder in {args.microsoft}"]
+        theirs = read_floats(pcm)
     # The files written by ffmpeg carry no start time, so Microsoft's output begins one frame before the analyzer's first sample; the Windows files' begin with it.
     lead = min((0, frame), key=lambda n: sum(f[0] for f in channel_figures(mine, theirs[n * channels:], channels, min(len(mine), len(theirs) - n * channels) // channels, 4 * frame)))
     note = []
@@ -658,8 +678,10 @@ def microsoft(path, mine, channels, args, frame):
     rms = max(f[0] for f in figures)
     largest = max(f[1] for f in figures)
     isNoise = path.name.startswith(NOISE_PREFIXES)
-    print(f"  against Microsoft's decoder: {count} samples, RMS {rms:.2e}, largest {largest:.2e}{' (noise substitution)' if isNoise else ''}")
-    if args.strict and not isNoise and (rms > RMS_BOUND or largest > MAX_BOUND or note):
+    source = "the decoder object's samples at 16 bits" if dmo else "Microsoft's decoder"
+    print(f"  against {source}: {count} samples, RMS {rms:.2e}, largest {largest:.2e}{' (noise substitution)' if isNoise else ''}")
+    rms_bound, max_bound = (DMO_RMS_BOUND, DMO_MAX_BOUND) if dmo else (RMS_BOUND, MAX_BOUND)
+    if args.strict and not isNoise and (rms > rms_bound or largest > max_bound or note):
         note.append("failed: Microsoft's decoder differs beyond the bounds")
     return note
 
@@ -668,7 +690,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--pcmdump", default=DEFAULT_PCMDUMP)
     parser.add_argument("--microsoft", help="the folder of a Windows run's PCM files")
-    parser.add_argument("--microsoft-direct", help="the folder of a Windows run's artifact with dmo-pcm/, the decoder DMO's samples of the Voice files")
+    parser.add_argument("--microsoft-direct", help="the folder of a Windows run's artifact with dmo-pcm/, the decoder DMO's samples of the Voice files and of the version 1 files of Microsoft's encoder")
     parser.add_argument("--samples", help="the folder wma1_microsoft_samples.py downloaded the files of Microsoft's version 1 encoder into")
     parser.add_argument("--samples-only", action="store_true", help="with --samples: compare those files only, not the fixtures")
     parser.add_argument("--strict", action="store_true", help="fail where Microsoft's decoder differs beyond the bounds")
