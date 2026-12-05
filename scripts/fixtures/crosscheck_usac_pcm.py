@@ -44,9 +44,9 @@ DIFFERENCES = {}
 # start of a stream that channel gets no eSBR in its first frame and its noise phase (4.6.18.7.5, reset to 0 at the start) stays one frame behind the first channel's. The analyzer follows
 # the specification; libxaac with that one line changed (the mode taken as the original SBR where it is still unset) equals the analyzer within 1 LSB.
 FIXTURE_DIFFERENCES = {
-    "xaac-random-access.m4a": "libxaac skips eSBR in the first frame of a pair's second channel, which leaves that channel's noise phase one frame behind",
-    "xaac-esbr-copy-up.m4a": "libxaac skips eSBR in the first frame of a pair's second channel, which leaves that channel's noise phase one frame behind; the first channel is within 1 LSB",
-    "xaac-esbr-tools.m4a": "libxaac skips eSBR in the first frame of a pair's second channel, which leaves that channel's noise phase one frame behind; the first channel is within 1 LSB, with bs_sbr_preprocessing and inter-TES in use",
+    "xaac-random-access.m4a": "libxaac takes the SBR mode of a pair's second channel from the frame before, so that channel's noise phase stays one frame behind the first channel's in every frame (see docs/design/usac.md, as built eSBR 3a)",
+    "xaac-esbr-copy-up.m4a": "libxaac takes the SBR mode of a pair's second channel from the frame before (noise phase one frame behind in every frame); the first channel is within 1 LSB",
+    "xaac-esbr-tools.m4a": "libxaac takes the SBR mode of a pair's second channel from the frame before (noise phase one frame behind in every frame); the first channel is within 1 LSB, with bs_sbr_preprocessing and inter-TES in use",
 }
 
 
@@ -103,7 +103,7 @@ def conformance_run(args, base, dump_command):
             stream_file.unlink()
             continue
         if streams[0]["samples"] <= edit_list_start(stream_file.read_bytes()):
-            # Only the units before the reference's first sample are decoded (the rest uses a tool the decoder does not take: eSBR's harmonic transposer, PVC).
+            # Only the units before the reference's first sample are decoded (the rest uses a tool the decoder does not take: eSBR's harmonic transposer, PVC, the LPD core).
             skipped += 1
             print(f"skip {name}: decoded only before the reference starts")
             stream_file.unlink()

@@ -403,7 +403,7 @@ def description(command):
     if command[0] == "xaacenc" and "-inter_tes_enc:1" in command and "-pvc_enc:1" not in command:
         return f"{' '.join(command)} on the synthetic two-second signal of make_usac_fixtures.py (noise, tones and clicks, {'mono' if '-br:32000' in command else 'stereo'}); the encoder's output differs from run to run, so this file is committed and xaac-esbr-tools derives from it."
     if command[0] == "make_usac_fixtures.py":
-        return (f"{command[-1]}.m4a with bs_sbr_preprocessing set in the sbr_info of its first access unit and inter-TES (bs_temp_shape and bs_inter_temp_shape_mode) inserted in two envelopes of each other "
+        return (f"{command[-1]}.m4a with bs_sbr_preprocessing set in the sbr_info of its first access unit and inter-TES (bs_temp_shape and bs_inter_temp_shape_mode) inserted in up to two envelopes of each other "
                 "access unit, by make_usac_fixtures.py --derive: the encoder writes neither tool.")
     if command[0] == "afconvert":
         return f"{' '.join(command)} on the deterministic signal of wma_signals.py ({command[-2]})."
