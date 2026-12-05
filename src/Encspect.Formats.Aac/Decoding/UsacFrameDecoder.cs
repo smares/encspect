@@ -23,7 +23,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     internal const int HarmonicUnits = 600;
     private const int PrimingPasses = 2;
     private const int InterTesUnits = 20;
-    private const int PvcUnits = 20;
+    internal const int PvcUnits = 20;
 
     // The noise level of noise_level 1 to 7, 2^((n - 14) / 3) (ISO/IEC 23003-3 7.2; libxaac's ixheaacd_pow_14_3 holds it scaled).
     private static readonly float[] NoiseLevels = BuildNoiseLevels();
