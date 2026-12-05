@@ -23,6 +23,8 @@ CASES = {
     "xaac-fd-768": (["-usac:1", "-ccfl_idx:0", "-esbr:0", "-br:64000", "-nf:1", "-tns:1"], 2),
     "xaac-fd-mono": (["-usac:1", "-ccfl_idx:1", "-esbr:0", "-br:32000", "-nf:1", "-tns:1"], 1),
     "xaac-esbr-2-1": (["-usac:1", "-ccfl_idx:3", "-br:48000", "-nf:1", "-pvc_enc:1", "-harmonic_sbr:1", "-inter_tes_enc:1"], 2),
+    "xaac-esbr-copy-up": (["-usac:1", "-ccfl_idx:3", "-br:48000", "-nf:1", "-inter_tes_enc:1"], 2),
+    "xaac-esbr-copy-up-mono": (["-usac:1", "-ccfl_idx:3", "-br:32000", "-nf:1", "-inter_tes_enc:1"], 1),
     "xaac-esbr-8-3": (["-usac:1", "-ccfl_idx:2", "-br:48000", "-nf:1", "-harmonic_sbr:1"], 2),
     "xaac-esbr-4-1": (["-usac:1", "-ccfl_idx:4", "-br:32000", "-nf:1", "-harmonic_sbr:1"], 2),
     "xaac-lpd": (["-usac:2", "-ccfl_idx:1", "-br:24000"], 1),
@@ -30,6 +32,140 @@ CASES = {
     "xaac-mps212": (["-usac:1", "-mps:1", "-ccfl_idx:3", "-br:24000", "-harmonic_sbr:1"], 2),
     "xaac-random-access": (["-usac:1", "-ccfl_idx:3", "-br:48000", "-rap:500"], 2),
 }
+
+
+# The tools the encoder does not write (its inter-TES and bs_sbr_preprocessing flags stay 0), set in the committed encoder-written file xaac-esbr-copy-up.m4a (the ratio 2:1, copy-up
+# patching, bs_inter_tes in the configuration) by flipping and inserting bits, which writes xaac-esbr-tools.m4a (--derive, with xaac-esbr-copy-up-mono the same way for xaac-esbr-tools-mono): bs_sbr_preprocessing is set in the sbr_info of the three
+# independent units of the first access unit (the audio pre-roll's two and the access unit's own), which every dependent unit keeps, and bs_temp_shape is set, with bs_inter_temp_shape_mode
+# of 2 bits inserted after it (modes 1 to 3: gamma 1, 2 and 4), in two envelopes of every access unit after the first, taken in turn from the envelopes of the unit. The encoder's output
+# differs from run to run, so the bit positions belong to the committed file: the PREPROCESSING_BITS are the bits of bs_sbr_preprocessing of each of the first unit's three payloads and
+# the TEMP_SHAPE_BITS the bits of bs_temp_shape after each envelope's data in each other unit, both counted from the unit's first bit, as the analyzer's walk of the file reads them (a
+# patched bit that is not 0 stops the script). libxaac's decoder reads the result (docs/design/usac.md, "As built (eSBR part 1)").
+STEREO_PREPROCESSING_BITS = [272, 10027, 14675]
+STEREO_TEMP_SHAPE_BITS = {
+    1: [4110, 4142],
+    2: [4072, 4105],
+    3: [4041, 4073],
+    4: [4027, 4060],
+    5: [3939, 3972],
+    6: [4129, 4161],
+    7: [4771, 4803],
+    8: [3468, 3487, 3515, 3542, 3567, 3586, 3614, 3641],
+    9: [3697, 3713, 3736, 3752],
+    10: [4081, 4100, 4125, 4144],
+    11: [3865, 3899],
+    12: [3910, 3941],
+    13: [3925, 3957],
+    14: [3926, 3957],
+    15: [3919, 3951],
+    16: [4931, 4949, 4968, 4986],
+    17: [3678, 3700, 3725, 3738, 3760, 3785],
+    18: [3736, 3769],
+    19: [3817, 3850],
+    20: [3893, 3923],
+    21: [3842, 3862, 3884, 3904],
+    22: [4266, 4300],
+    23: [3944, 3975],
+    24: [4796, 4828],
+    25: [3744, 3766, 3787, 3806, 3828, 3849],
+    26: [3914, 3938, 3962, 3984],
+    27: [3932, 3967],
+    28: [4016, 4050],
+    29: [3997, 4029],
+    30: [4279, 4309],
+    31: [3887, 3918],
+    32: [3759, 3777, 3796, 3814],
+    33: [4188, 4207, 4234, 4253],
+    34: [4161, 4178, 4195, 4220, 4236, 4253, 4270, 4295],
+    35: [3880, 3902, 3926, 3948],
+    36: [3970, 4000],
+    37: [3938, 3969],
+    38: [4065, 4098],
+    39: [4010, 4042],
+    40: [4003, 4035],
+    41: [4054, 4081],
+    42: [4934, 4958, 4978, 5001],
+    43: [3659, 3684, 3703, 3721, 3746, 3765],
+    44: [3765, 3784, 3797, 3816],
+}
+
+MONO_PREPROCESSING_BITS = [250, 8877, 12925]
+MONO_TEMP_SHAPE_BITS = {
+    1: [3992],
+    2: [3989],
+    3: [4074],
+    4: [4072],
+    5: [4020],
+    6: [4084],
+    7: [4472],
+    8: [3846, 3864, 3892, 3921],
+    9: [3913, 3934],
+    10: [3897, 3919],
+    11: [3968, 3991],
+    12: [4116],
+    13: [4081],
+    14: [4066],
+    15: [4047],
+    16: [4485, 4513],
+    17: [3811, 3830, 3857],
+    18: [3983],
+    19: [4033],
+    20: [4036, 4058],
+    21: [4030, 4059],
+    22: [4216, 4243],
+    23: [3976, 4000],
+    24: [4440],
+    25: [3781, 3804, 3825],
+    26: [4050, 4069],
+    27: [4089],
+    28: [4077],
+    29: [4152],
+    30: [4221, 4250],
+    31: [3942],
+    32: [3995, 4017],
+    33: [4073, 4095],
+    34: [4183, 4202, 4222, 4254],
+    35: [3994, 4020],
+    36: [3946],
+    37: [4123],
+    38: [4034],
+    39: [4020],
+    40: [4109],
+    41: [4047],
+    42: [4506, 4533],
+    43: [3986, 4011, 4044],
+    44: [3819, 3835],
+}
+
+# The derived files: name -> (the committed file, bs_sbr_preprocessing bits, bs_temp_shape bits, channels)
+DERIVED = {
+    "xaac-esbr-tools": ("xaac-esbr-copy-up", STEREO_PREPROCESSING_BITS, STEREO_TEMP_SHAPE_BITS, 2),
+    "xaac-esbr-tools-mono": ("xaac-esbr-copy-up-mono", MONO_PREPROCESSING_BITS, MONO_TEMP_SHAPE_BITS, 1),
+}
+
+
+def patch_tools(units, preprocessing_bits, temp_shape_bits):
+    """The units with bs_sbr_preprocessing set and inter-TES inserted at the bits above."""
+    patched = []
+    for number, unit in enumerate(units):
+        bits = "".join(f"{byte:08b}" for byte in unit)
+        if number == 0:
+            for at in preprocessing_bits:
+                assert bits[at] == "0"
+                bits = bits[:at] + "1" + bits[at + 1:]
+        elif number in temp_shape_bits:
+            positions = temp_shape_bits[number]
+            chosen = []
+            for index in (number % len(positions), (number + 3) % len(positions)):
+                if all(index != other for other, _ in chosen):
+                    chosen.append((index, (number + index) % 3 + 1))
+            for index, mode in sorted(chosen, reverse=True):
+                at = positions[index]
+                assert bits[at] == "0"
+                bits = bits[:at] + "1" + format(mode, "02b") + bits[at + 1:]
+        bits += "0" * (-len(bits) % 8)
+        patched.append(bytes(int(bits[i:i + 8], 2) for i in range(0, len(bits), 8)))
+    return patched
 
 
 def box(kind, payload):
@@ -98,13 +234,37 @@ def encode(encoder, wav, options, directory):
     return config, units
 
 
+def derive(out):
+    """Writes the files of DERIVED from the committed ones in out."""
+    for name, (source, preprocessing_bits, temp_shape_bits, channels) in DERIVED.items():
+        data = (out / f"{source}.m4a").read_bytes()
+        stsz = data.index(b"stsz") + 8
+        count = struct.unpack(">I", data[stsz + 4:stsz + 8])[0]
+        sizes = struct.unpack(f">{count}I", data[stsz + 8:stsz + 8 + 4 * count])
+        at = data.index(b"mdat") + 4
+        units = []
+        for size in sizes:
+            units.append(data[at:at + size])
+            at += size
+        descriptor_at = data.index(b"\x05\x80\x80\x80") + 4
+        config = data[descriptor_at + 1:descriptor_at + 1 + data[descriptor_at]]
+        (out / f"{name}.m4a").write_bytes(mp4(config, patch_tools(units, preprocessing_bits, temp_shape_bits), 48000, 2048, channels))
+        print(f"{name}: {count} access units")
+
+
 def main():
     parser = argparse.ArgumentParser()
+    parser.add_argument("--derive", action="store_true", help="write the files derived from committed ones (xaac-esbr-tools) instead of encoding")
     parser.add_argument("--out", default=str(HERE.parents[1] / "tests/fixtures/aac"))
-    parser.add_argument("--encoder", required=True)
+    parser.add_argument("--encoder")
     parser.add_argument("only", nargs="*")
     args = parser.parse_args()
     out = pathlib.Path(args.out)
+    if args.derive:
+        derive(out)
+        return
+    if not args.encoder:
+        raise SystemExit("--encoder is required")
     with tempfile.TemporaryDirectory() as tmp:
         directory = pathlib.Path(tmp)
         for name, (options, channels) in CASES.items():
@@ -121,4 +281,5 @@ def main():
             print(f"{name}: {len(units)} access units, {sum(len(u) for u in units)} bytes")
 
 
-main()
+if __name__ == "__main__":
+    main()

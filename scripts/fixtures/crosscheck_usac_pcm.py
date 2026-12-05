@@ -45,6 +45,8 @@ DIFFERENCES = {}
 # the specification; libxaac with that one line changed (the mode taken as the original SBR where it is still unset) equals the analyzer within 1 LSB.
 FIXTURE_DIFFERENCES = {
     "xaac-random-access.m4a": "libxaac skips eSBR in the first frame of a pair's second channel, which leaves that channel's noise phase one frame behind",
+    "xaac-esbr-copy-up.m4a": "libxaac skips eSBR in the first frame of a pair's second channel, which leaves that channel's noise phase one frame behind; the first channel is within 1 LSB",
+    "xaac-esbr-tools.m4a": "libxaac skips eSBR in the first frame of a pair's second channel, which leaves that channel's noise phase one frame behind; the first channel is within 1 LSB, with bs_sbr_preprocessing and inter-TES in use",
 }
 
 
@@ -164,7 +166,8 @@ def fixture_run(args, base, dump_command, xaacdec):
             print(f"FAIL {path.name}: listed in FIXTURE_DIFFERENCES, but its first channel misses the bound too (largest difference {first['max']:.3g}, RMS {first['rms']:.3g})")
         elif problem and listed is None:
             failed += 1
-            print(f"FAIL {path.name}: {problem}")
+            per_channel = ", ".join(f"channel {number}: {c['max']:.3g} LSB (RMS {c['rms']:.3g})" for number, c in enumerate(result["channels"])) if result else ""
+            print(f"FAIL {path.name}: {problem}" + (f" [{per_channel}]" if per_channel else ""))
         elif not problem and listed is not None:
             failed += 1
             print(f"FAIL {path.name}: listed in FIXTURE_DIFFERENCES, but it meets the bound")

@@ -18,6 +18,10 @@ public class UsacEsbrTests
     [Theory]
     [InlineData("exhale-sbr.m4a")]
     [InlineData("xaac-random-access.m4a")]
+    [InlineData("xaac-esbr-copy-up.m4a")]
+    [InlineData("xaac-esbr-copy-up-mono.m4a")]
+    [InlineData("xaac-esbr-tools.m4a")]
+    [InlineData("xaac-esbr-tools-mono.m4a")]
     public void AStreamOfCopyUpPatchingDecodesWhole(string name)
     {
         Report report = Analyze(name);
@@ -99,5 +103,30 @@ public class UsacEsbrTests
         Assert.False(store.IsOverflow);
         Assert.True(store.BeginSbr(16).IsEmpty);
         Assert.True(store.IsOverflow);
+    }
+
+    // The two derived files set bs_sbr_preprocessing and inter-TES in a copy-up stream (make_usac_fixtures.py --derive); the walk reads them, so the decoder's adjuster and generator run
+    // them (the PCM of the decode goldens, and libxaac's within 1 LSB for the first channel, crosscheck_usac_pcm.py).
+    [Theory]
+    [InlineData("xaac-esbr-tools.m4a")]
+    [InlineData("xaac-esbr-tools-mono.m4a")]
+    public void TheDerivedFilesUseInterTesAndPreprocessing(string name)
+    {
+        Report report = Analyze(name);
+
+        Assert.Contains(Descendants(report.Root), n => n.Name == "Inter-TES" && n.Value?.ToString() is { } text && !text.StartsWith("0", StringComparison.Ordinal));
+        Assert.Contains(Descendants(report.Root), n => n.Name == "HasPreprocessing" && n.Value?.ToString()?.Contains("rue", StringComparison.Ordinal) == true);
+    }
+
+    private static IEnumerable<Node> Descendants(Node node)
+    {
+        yield return node;
+        foreach (Node child in node.Children)
+        {
+            foreach (Node below in Descendants(child))
+            {
+                yield return below;
+            }
+        }
     }
 }

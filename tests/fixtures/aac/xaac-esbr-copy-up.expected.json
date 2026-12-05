@@ -1,0 +1,346 @@
+{
+ "description": "xaacenc -aot:42 -usac:1 -ccfl_idx:3 -br:48000 -nf:1 -inter_tes_enc:1 on the synthetic two-second signal of make_usac_fixtures.py (noise, tones and clicks, stereo); the encoder's output differs from run to run, so this file is committed and xaac-esbr-tools derives from it.",
+ "encoder": {
+  "command": [
+   "xaacenc",
+   "-aot:42",
+   "-usac:1",
+   "-ccfl_idx:3",
+   "-br:48000",
+   "-nf:1",
+   "-inter_tes_enc:1"
+  ]
+ },
+ "length": 25142,
+ "format": "MP4",
+ "boxes": [
+  [
+   "ftyp",
+   null,
+   24
+  ],
+  [
+   "moov",
+   null,
+   765
+  ],
+  [
+   "moov/mvhd",
+   null,
+   108
+  ],
+  [
+   "moov/trak",
+   null,
+   649
+  ],
+  [
+   "moov/trak/tkhd",
+   null,
+   92
+  ],
+  [
+   "moov/trak/mdia",
+   null,
+   549
+  ],
+  [
+   "moov/trak/mdia/mdhd",
+   null,
+   32
+  ],
+  [
+   "moov/trak/mdia/hdlr",
+   null,
+   45
+  ],
+  [
+   "moov/trak/mdia/minf",
+   null,
+   464
+  ],
+  [
+   "moov/trak/mdia/minf/smhd",
+   null,
+   16
+  ],
+  [
+   "moov/trak/mdia/minf/dinf",
+   null,
+   36
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref",
+   null,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref/url ",
+   null,
+   12
+  ],
+  [
+   "moov/trak/mdia/minf/stbl",
+   null,
+   404
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd",
+   null,
+   124
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a",
+   null,
+   108
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a/esds",
+   null,
+   72
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stts",
+   null,
+   24
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsc",
+   null,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsz",
+   null,
+   200
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stco",
+   null,
+   20
+  ],
+  [
+   "mdat",
+   null,
+   24353
+  ]
+ ],
+ "streams": [
+  {
+   "codec": "xHE-AAC (USAC)",
+   "sample_rate": 48000,
+   "channels": 2,
+   "channel_mode": "Stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "is_vbr": true,
+   "samples": 92160
+  }
+ ],
+ "units": [
+  [
+   null,
+   1855
+  ],
+  [
+   null,
+   520
+  ],
+  [
+   null,
+   515
+  ],
+  [
+   null,
+   511
+  ],
+  [
+   null,
+   509
+  ],
+  [
+   null,
+   498
+  ],
+  [
+   null,
+   522
+  ],
+  [
+   null,
+   602
+  ],
+  [
+   null,
+   459
+  ],
+  [
+   null,
+   473
+  ],
+  [
+   null,
+   520
+  ],
+  [
+   null,
+   490
+  ],
+  [
+   null,
+   494
+  ],
+  [
+   null,
+   496
+  ],
+  [
+   null,
+   496
+  ],
+  [
+   null,
+   496
+  ],
+  [
+   null,
+   627
+  ],
+  [
+   null,
+   476
+  ],
+  [
+   null,
+   474
+  ],
+  [
+   null,
+   483
+  ],
+  [
+   null,
+   493
+  ],
+  [
+   null,
+   491
+  ],
+  [
+   null,
+   540
+  ],
+  [
+   null,
+   499
+  ],
+  [
+   null,
+   605
+  ],
+  [
+   null,
+   485
+  ],
+  [
+   null,
+   500
+  ],
+  [
+   null,
+   499
+  ],
+  [
+   null,
+   508
+  ],
+  [
+   null,
+   505
+  ],
+  [
+   null,
+   540
+  ],
+  [
+   null,
+   492
+  ],
+  [
+   null,
+   480
+  ],
+  [
+   null,
+   534
+  ],
+  [
+   null,
+   540
+  ],
+  [
+   null,
+   497
+  ],
+  [
+   null,
+   503
+  ],
+  [
+   null,
+   498
+  ],
+  [
+   null,
+   514
+  ],
+  [
+   null,
+   507
+  ],
+  [
+   null,
+   506
+  ],
+  [
+   null,
+   512
+  ],
+  [
+   null,
+   629
+  ],
+  [
+   null,
+   473
+  ],
+  [
+   null,
+   479
+  ]
+ ],
+ "fields": {
+  "MP4/moov/mvhd/Timescale": "48000 units per second",
+  "MP4/moov/mvhd/Duration": "92160 (1.920 s)",
+  "MP4/moov/trak/tkhd/Track ID": "1",
+  "MP4/moov/trak/tkhd/Duration": "92160 (1.920 s)",
+  "MP4/moov/trak/mdia/mdhd/Timescale": "48000 units per second",
+  "MP4/moov/trak/mdia/mdhd/Duration": "92160 (1.920 s)",
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/Channels": "2",
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/Sample Size": "16 bits",
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/Audio Object Type": "42 (USAC)"
+ },
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": false,
+  "mp4box": true,
+  "mp4box_samples": true,
+  "faad": null,
+  "skip": {
+   "ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
+   "faad": "faad2 2.11 does not read USAC configurations."
+  }
+ }
+}

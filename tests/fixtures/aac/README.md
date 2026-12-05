@@ -6,15 +6,15 @@ MP4 and AAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`, `aac_block_fixtures.py`, `make_protection_fixtures.py`, `make_external_aac_fixtures.py`, `make_external_protection_fixtures.py`, `make_external_mp4_fixtures.py`, `make_external_mpeg_in_mp4_fixtures.py`, `import_macos_aac_fixtures.py`.
 
-- Fixtures: 67.
-- With a manifest: 67, of which without a description: 0.
+- Fixtures: 71.
+- With a manifest: 71, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`adts`](adts/README.md), [`apple`](apple/README.md), [`sample-kit`](sample-kit/README.md).
 
 Back to the [index of the folders](../README.md).
 
-## Written by an encoder (67)
+## Written by an encoder (71)
 
 - [`apple-aace-m4a-cbr-mono44.m4a`](apple-aace-m4a-cbr-mono44.m4a): MP4; encoder: `afconvert -f m4af -d aace -s 0 -b 32000 pcm/mono44.wav {out}`.
   - afconvert -f m4af -d aace -s 0 -b 32000 pcm/mono44.wav {out} on the deterministic signal of wma_signals.py (pcm/mono44.wav).
@@ -196,6 +196,18 @@ Back to the [index of the folders](../README.md).
 - [`xaac-esbr-8-3.m4a`](xaac-esbr-8-3.m4a): MP4; encoder: `xaacenc -aot:42 -usac:1 -ccfl_idx:2 -br:48000 -nf:1 -harmonic_sbr:1`.
   - xaacenc -aot:42 -usac:1 -ccfl_idx:2 -br:48000 -nf:1 -harmonic_sbr:1 on 1.5 s of a 440/660 Hz tone.
   - Alongside: [manifest](xaac-esbr-8-3.expected.json), [report](xaac-esbr-8-3.report.json), [decode golden](xaac-esbr-8-3.decode.json).
+- [`xaac-esbr-copy-up.m4a`](xaac-esbr-copy-up.m4a): MP4; encoder: `xaacenc -aot:42 -usac:1 -ccfl_idx:3 -br:48000 -nf:1 -inter_tes_enc:1`.
+  - xaacenc -aot:42 -usac:1 -ccfl_idx:3 -br:48000 -nf:1 -inter_tes_enc:1 on the synthetic two-second signal of make_usac_fixtures.py (noise, tones and clicks, stereo); the encoder's output differs from run to run, so this file is committed and xaac-esbr-tools derives from it.
+  - Alongside: [manifest](xaac-esbr-copy-up.expected.json), [report](xaac-esbr-copy-up.report.json), [decode golden](xaac-esbr-copy-up.decode.json).
+- [`xaac-esbr-copy-up-mono.m4a`](xaac-esbr-copy-up-mono.m4a): MP4; encoder: `xaacenc -aot:42 -usac:1 -ccfl_idx:3 -br:32000 -nf:1 -inter_tes_enc:1`.
+  - xaacenc -aot:42 -usac:1 -ccfl_idx:3 -br:32000 -nf:1 -inter_tes_enc:1 on the synthetic two-second signal of make_usac_fixtures.py (noise, tones and clicks, mono); the encoder's output differs from run to run, so this file is committed and xaac-esbr-tools derives from it.
+  - Alongside: [manifest](xaac-esbr-copy-up-mono.expected.json), [report](xaac-esbr-copy-up-mono.report.json), [decode golden](xaac-esbr-copy-up-mono.decode.json).
+- [`xaac-esbr-tools.m4a`](xaac-esbr-tools.m4a): MP4; encoder: `make_usac_fixtures.py --derive xaac-esbr-copy-up`.
+  - xaac-esbr-copy-up.m4a with bs_sbr_preprocessing set in the sbr_info of its first access unit and inter-TES (bs_temp_shape and bs_inter_temp_shape_mode) inserted in two envelopes of each other access unit, by make_usac_fixtures.py --derive: the encoder writes neither tool.
+  - Alongside: [manifest](xaac-esbr-tools.expected.json), [report](xaac-esbr-tools.report.json), [decode golden](xaac-esbr-tools.decode.json).
+- [`xaac-esbr-tools-mono.m4a`](xaac-esbr-tools-mono.m4a): MP4; encoder: `make_usac_fixtures.py --derive xaac-esbr-copy-up-mono`.
+  - xaac-esbr-copy-up-mono.m4a with bs_sbr_preprocessing set in the sbr_info of its first access unit and inter-TES (bs_temp_shape and bs_inter_temp_shape_mode) inserted in two envelopes of each other access unit, by make_usac_fixtures.py --derive: the encoder writes neither tool.
+  - Alongside: [manifest](xaac-esbr-tools-mono.expected.json), [report](xaac-esbr-tools-mono.report.json), [decode golden](xaac-esbr-tools-mono.decode.json).
 - [`xaac-fd-1024.m4a`](xaac-fd-1024.m4a): MP4; encoder: `xaacenc -aot:42 -usac:1 -ccfl_idx:1 -esbr:0 -br:64000 -nf:1 -tns:1 -cmpx_pred:1`.
   - xaacenc -aot:42 -usac:1 -ccfl_idx:1 -esbr:0 -br:64000 -nf:1 -tns:1 -cmpx_pred:1 on 1.5 s of a 440/660 Hz tone.
   - Alongside: [manifest](xaac-fd-1024.expected.json), [report](xaac-fd-1024.report.json), [decode golden](xaac-fd-1024.decode.json).
