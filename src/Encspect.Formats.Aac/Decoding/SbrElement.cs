@@ -90,7 +90,7 @@ internal sealed class SbrElement
     {
         foreach (SbrChannel channel in _channel)
         {
-            channel.Reset();
+            channel.Reset(_esbr);
         }
 
         _secondQmf.Reset();
@@ -128,7 +128,7 @@ internal sealed class SbrElement
 
             if (reset)
             {
-                _channel[c].ResetState();
+                _channel[c].ResetState(_esbr);
             }
 
             _channel[c].Analyze(_scaled);

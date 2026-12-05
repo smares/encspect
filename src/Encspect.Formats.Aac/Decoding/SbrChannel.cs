@@ -101,6 +101,13 @@ internal sealed class SbrChannel
 
     public SbrTransposer? Transposer { get; }
 
+    // The low band's columns of the last two frames (before the frame that is analyzed now), which a reset runs the transposer over again; and the pitch of the frame before.
+    private float[] _olderRe = new float[32 * 64];
+    private float[] _olderIm = new float[32 * 64];
+    private float[] _newerRe = new float[32 * 64];
+    private float[] _newerIm = new float[32 * 64];
+    private int _previousPitch;
+
     // The previous frame's inverse filtering modes, envelope values (as indexes, on the high resolution bands) and noise values, for what is coded across time.
     public int[] PreviousInverseFilter { get; } = new int[5];
 
@@ -120,7 +127,7 @@ internal sealed class SbrChannel
     // The frame class and borders of the frame before, for the time borders of the envelope that starts this one.
     public int PreviousEnd => _previousEnd;
 
-    public void Reset()
+    public void Reset(bool esbr)
     {
         _qmf.Reset();
         Array.Clear(LowRe);
@@ -132,9 +139,15 @@ internal sealed class SbrChannel
             Array.Clear(PhaseRe);
             Array.Clear(PhaseIm!);
             Transposer!.Reset();
+            Array.Clear(_olderRe);
+            Array.Clear(_olderIm);
+            Array.Clear(_newerRe);
+            Array.Clear(_newerIm);
+            _previousPitch = 0;
         }
 
-        ResetState();
+        ResetState(false);
+        _shortPrevious = esbr ? 0 : -1;
         Array.Clear(_chirpPrevious);
         Array.Clear(PreviousInverseFilter);
         _harmonicIndex = 0;
@@ -143,7 +156,7 @@ internal sealed class SbrChannel
     // At a header whose frequency tables differ (the standard's reset, 4.6.18.7.6): the smoothing histories of the gains and noise levels and the noise index start again, and so
     // do the values coded in time against the old tables. The chirp factors, the inverse filtering modes (4.6.18.6.2) and the sinusoid index (4.6.18.7.6) are zero only for the first frame
     // of a stream, so they go on across the reset (Reset, which a gap or a new stream calls, clears them).
-    public void ResetState()
+    public void ResetState(bool esbr)
     {
         Array.Clear(_gainHistory);
         Array.Clear(_noiseHistory);
@@ -153,7 +166,10 @@ internal sealed class SbrChannel
         Array.Clear(PreviousNoiseLevel);
         StartUp = true;
         _phaseIndex = 0;
-        _shortPrevious = -1;
+        if (!esbr)
+        {
+            _shortPrevious = -1;
+        }
     }
 
     // The generator's history columns (t_HFGen: all of the columns the last frame leaves) hold the low band only below the previous frame's crossover and zero above it (ISO/IEC 14496-3
@@ -185,6 +201,14 @@ internal sealed class SbrChannel
     // The 32 analysis slots of a frame of the core's samples (1,024 of them, scaled to 16-bit values by the caller) into the columns 8 to 39 of the low band.
     public void Analyze(ReadOnlySpan<float> core)
     {
+        if (Transposer is not null)
+        {
+            (_olderRe, _newerRe) = (_newerRe, _olderRe);
+            (_olderIm, _newerIm) = (_newerIm, _olderIm);
+            Array.Copy(LowRe, _delay * 64, _newerRe, 0, 32 * 64);
+            Array.Copy(LowIm, _delay * 64, _newerIm, 0, 32 * 64);
+        }
+
         for (int slot = 0; slot < _slots; slot++)
         {
             int column = (_delay + _extra + slot) * 64;
@@ -208,9 +232,29 @@ internal sealed class SbrChannel
         if (reset || !Transposer.IsConfigured)
         {
             Transposer.Configure(layout);
+
+            // libxaac's reset (ixheaacd_sbr_dec_reset) runs the transposer over the two frames before this one, with the new tables and the pitch of the frame before, so that the columns
+            // the generator reads from the frame before are the new tables' (ph_vocod_qmf is carried by 8 rows before each run).
+            if (reset)
+            {
+                for (int k = 0; k < 2; k++)
+                {
+                    CarryPhase();
+                    Transposer.Apply(k == 0 ? _olderRe : _newerRe, k == 0 ? _olderIm : _newerIm, 0, PhaseRe!, PhaseIm!, _delay, _previousPitch);
+                }
+
+                CarryPhase();
+            }
         }
 
         Transposer.Apply(LowRe, LowIm, _delay + _extra, PhaseRe!, PhaseIm!, _delay, pitchInBins);
+        _previousPitch = pitchInBins;
+    }
+
+    private void CarryPhase()
+    {
+        Array.Copy(PhaseRe!, _slots * 64, PhaseRe!, 0, _delay * 64);
+        Array.Copy(PhaseIm!, _slots * 64, PhaseIm!, 0, _delay * 64);
     }
 
     // ixheaacd_generate_hf: the high band's QMF columns from the low band's, patch by patch, with the inverse filter of each noise floor band.
