@@ -376,6 +376,7 @@ Two runs of hand-built streams (47698829764 and 47699792636, 2026-12-06; figures
 - **Equal to this text:** the LSPs and their interpolation, the synthesis filter and silence frames (66 dB, the floor of 16-bit samples).
 - **Not in Microsoft's decoder:** nothing the flags of the stream switch changes its samples except in the first 480: the denoise strength (0 to 15, bit for bit), the DC level (8 and 9) and the tilt flag have no effect. This text's denoise filter, DC filter and tilt correction are not what Microsoft's decoder does, and its decoding of strengths 12 to 15 is that of any strength.
 - **In Microsoft's decoder and not in this text:** every frame that is not silence is filtered by a filter of 32 or more taps that depends on the LSPs and has a gain of about 1 below a third of the Nyquist frequency and 0.55 to 0.7 above, and its output is multiplied by μ, μ = 0.99 μ + 0.01 per sample from 0 at the start of the stream (the gain control with a target of 1), also with the postfilter flag off; silence frames bypass both, and μ is kept across them. The filter is a fit (44 to 55 dB on its own streams) and not a rule; the decoder does not follow it.
+- **Not a formant postfilter:** A(z/γn)/A(z/γd) with a tilt term, fitted to the filters of three LSP sets, matches at 20 to 33 dB (the free fit: 44 to 46 dB), so the filter is not that ([the probes](wma-voice-decoding-microsoft.md#what-the-runs-showed)).
 - **Still open:** the filter, the first frames after a silence, and pulse set types 11 to 16 (13 to 17 dB with the model).
 
 ## As built
