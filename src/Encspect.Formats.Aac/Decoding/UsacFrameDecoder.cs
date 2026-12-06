@@ -648,7 +648,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     {
         UsacLpd lpd = _lpd[ch] ??= new UsacLpd(_lines, _config.SampleRate);
         Span<float> output = _planar.AsSpan(ch * _lines, _lines);
-        lpd.Decode(slot, ref _seed[ch], _prevLpd[ch], _tail[ch], _lastSequence[ch] == 2, output);
+        try { lpd.Decode(slot, ref _seed[ch], _prevLpd[ch], _tail[ch], _lastSequence[ch] == 2, output); } catch (Exception e) { Console.Error.WriteLine(e.ToString()); throw; }
         _isLpdTainted |= lpd.IsTainted;
         if (Environment.GetEnvironmentVariable("LPDDBG2") != null && _dbgUnits++ < 8) { float mx = 0; foreach (float v in output) mx = Math.Max(mx, Math.Abs(v)); Console.Error.WriteLine($"unit {_dbgUnits} max={mx * 32768} tainted={lpd.IsTainted} prev={_prevLpd[ch]}"); }
         for (int i = 0; i < output.Length; i++)

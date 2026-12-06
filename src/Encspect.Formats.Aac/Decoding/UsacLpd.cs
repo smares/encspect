@@ -887,7 +887,7 @@ internal sealed class UsacLpd
     {
         for (int run = 0; run < count; run++)
         {
-            int at = aAt + (moves ? Math.Min(run, 1) * (Order + 1) : 0);
+            int at = moves ? Math.Min((aAt / (Order + 1)) + run, 1) * (Order + 1) : aAt;
             for (int i = 0; i < length; i++)
             {
                 float s = x[xAt + i];
