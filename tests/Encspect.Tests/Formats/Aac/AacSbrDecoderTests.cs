@@ -69,6 +69,34 @@ public class AacSbrDecoderTests
         Assert.InRange(Math.Sqrt(power), 0.5 / Math.Sqrt(2) * 0.97, 0.5 / Math.Sqrt(2) * 1.03);
     }
 
+    // An element without an SBR payload (an LFE element of xHE-AAC with eSBR) only upsamples, and with the stream's harmonicSBR flag its low band is delayed by the 32 slots of ESBR_HBE_DELAY_OFFSET
+    // (2,048 output samples) like the other elements' (libxaac's flag is stream-wide): an impulse of the first frame comes out in the second frame, where without the flag it comes out in the first.
+    [Theory]
+    [InlineData(false, 0)]
+    [InlineData(true, 1)]
+    public void AnElementWithoutPayloadUpsamplesWithTheHarmonicDelayOfTheStream(bool harmonic, int frameOfTheImpulse)
+    {
+        var element = new SbrElement(48000, 1024, false, false, true, harmonic);
+        double[] energy = new double[2];
+        float[] core = new float[1024];
+        float[] output = new float[2048];
+        for (int frame = 0; frame < 2; frame++)
+        {
+            Array.Clear(core);
+            if (frame == 0)
+            {
+                core[100] = 0.5f;
+            }
+
+            element.Process(core, 0, 1024, ReadOnlySpan<int>.Empty);
+            element.Synthesize(0, element.Real(0), element.Imaginary(0), output);
+            energy[frame] = output.Sum(v => (double)v * v);
+        }
+
+        Assert.True(energy[frameOfTheImpulse] > 1e-3);
+        Assert.True(energy[1 - frameOfTheImpulse] < energy[frameOfTheImpulse] * 0.01);
+    }
+
     // Without parametric stereo data the channels are the mono channel's, in the same slots (the hybrid analysis looks 6 slots ahead, into the slots the SBR buffer holds).
     [Fact]
     public void WithoutParametersBothChannelsAreTheMonoChannel()
