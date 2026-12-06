@@ -330,7 +330,10 @@ public class DsdConverterTests
         Assert.DoesNotContain(capture.Withheld, w => w.Reason == WithholdReason.AfterGap);
     }
 
-    // Memory is bounded whatever the stream's length: after the stages are made, a long stream allocates nothing more.
+    // Memory is bounded whatever the stream's length: after the stages are made, a long stream allocates nothing more. A round sometimes counts a few
+    // KB that the converter's code does not allocate (2,176 and 5,768 bytes in CI with AVX2 and AVX-512 disabled, and about one run in 40 locally with AVX2 disabled),
+    // so the least of three rounds is bounded tightly: an allocation per block would show in every round, 64 times over. The total of the three is bounded too,
+    // since a buffer that grows with the stream allocates only when it doubles, which one round can miss.
     [Fact]
     public void TheConverterAllocatesNothingWhileItRunsWhateverTheLengthOfTheStream()
     {
@@ -342,14 +345,24 @@ public class DsdConverterTests
         long position = 0;
         converter.Write(position, planar.Length, planar.Length, two);
         position += planar.Length;
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 64; i++)
+        long least = long.MaxValue;
+        long total = 0;
+        for (int round = 0; round < 3; round++)
         {
-            converter.Write(position, planar.Length, planar.Length, two);
-            position += planar.Length;
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < 64; i++)
+            {
+                converter.Write(position, planar.Length, planar.Length, two);
+                position += planar.Length;
+            }
+
+            long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+            least = Math.Min(least, allocated);
+            total += allocated;
         }
 
-        Assert.InRange(GC.GetAllocatedBytesForCurrentThread() - before, 0, 1024);
+        Assert.InRange(least, 0, 1024);
+        Assert.InRange(total, 0, 8192);
         Assert.InRange(plan.StateBytes, 1, 128 * 1024);
     }
 
