@@ -291,19 +291,6 @@ internal sealed class DecodeFeed
         // A single channel with SBR is decoded to two channels unless PS is signaled absent (ISO/IEC 14496-3 1.6.6.3): the blocks that hold PS data apply it, the others map the channel to both.
         bool stereo = _config.IsSbrSignaled && !_config.IsPsDenied && slots == 1;
         _config = _config with { Layout = stereo ? ChannelLayouts.Stereo : _config.Layout is { } layout && layout.Count == _store.Slots ? layout : null, IsPsSignaled = stereo };
-        if (_config.Usac is not null && _config.Refusal is null && !_store.IsOverflow)
-        {
-            // A stream that opens with the linear prediction domain core is refused as a whole; one that turns to it later has those units withheld as a mode transition, with decode.lpd-not-decoded (UsacFrameDecoder).
-            for (int slot = 0; slot < _store.Slots; slot++)
-            {
-                if (_store.At(slot)[BlockRecord.UsacCoreMode] != 0)
-                {
-                    _config = _config with { Refusal = "xHE-AAC with the linear prediction domain core is not decoded yet" };
-                    break;
-                }
-            }
-        }
-
         _session = Start(stereo ? 2 : slots, _config);
         // The blocks before the first one that could be read were lost.
         long lost = _pendingLost;

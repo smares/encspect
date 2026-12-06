@@ -273,6 +273,7 @@ internal sealed partial class BlockReader
 
         Span<int> record = _store.At(ics.Slot);
         record.Slice(BlockRecord.Codebooks, 3 * 512).Clear();
+        record[BlockRecord.LpdHeader..].Clear();
         record[BlockRecord.UsacCoreMode] = coreMode;
         record[BlockRecord.UsacUnit] = _usacUnit;
         record[BlockRecord.UsacRebuild] = _prerollSwitch ? 1 : 0;
@@ -428,7 +429,7 @@ internal sealed partial class BlockReader
             UsacIcs ics = _usacIcs[ch];
             if (coreMode[ch] == 1)
             {
-                UsacLpdChannelStream(ref bits, n, firstChannel + ch);
+                UsacLpdChannelStream(ref bits, n, firstChannel + ch, ics);
                 continue;
             }
 

@@ -223,6 +223,9 @@ def cases():
     out["usac-lpd-unit"] = ("xHE-AAC of frequency domain units with one unit of the linear prediction domain core between them (core_mode 1, acelp_core_mode 0, lpd_mode 0, all values zero): "
                             "valid, and not decoded by the frequency domain decoder, which withholds its samples.", mono,
                             [bits_unit([(1, 1), (0, 1)], PLAIN_ZEROS), bits_unit([(1, 1), (1, 1)], 695), bits_unit([(1, 1), (0, 1)], PLAIN_ZEROS)], [], 1, 1024)
+    out["usac-lpd-tcx"] = ("xHE-AAC of three units of the linear prediction domain core, each one TCX frame of 1,024 lines (core_mode 1, acelp_core_mode 0, lpd_mode 25, then the pseudo-random bits of seed 12 as the seeded cases have them, "
+                           "which the walk reads to the last byte).", mono,
+                           [filled([(1, 1), (1, 1), (0, 3), (25, 5)], 0, 12, 12, 0.1)] * 3, [], 1, 1024)
     out["usac-three-channel-elements"] = ("xHE-AAC of 5.1: a single channel element, two channel pair elements and a low frequency element, each in the order of the configuration.",
                                           config([("SCE", False), ("CPE", False), ("CPE", False), ("LFE", False)], channels=6),
                                           [bits_unit([(1, 1)], SIX_ZEROS)] * 3, [], 6, 1024)

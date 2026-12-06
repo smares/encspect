@@ -209,7 +209,7 @@ internal sealed partial class BlockReader
 
     // lpd_channel_stream (ISO/IEC 23003-3 Table 34; libxaac ixheaacd_lpd_channel_stream): the ACELP core mode, lpd_mode (how the four quarters of the frame split into ACELP frames and
     // TCX frames of one, two or four quarters), the bass postfilter flag, core_mode_last and fac_data_present, then the frames, the LPC data and the closing FAC data.
-    private void UsacLpdChannelStream(ref AacBits bits, Node? parent, int channel)
+    private void UsacLpdChannelStream(ref AacBits bits, Node? parent, int channel, UsacIcs ics)
     {
         Node? n = Scratch();
         int start = bits.Original;
@@ -228,12 +228,33 @@ internal sealed partial class BlockReader
 
             LpdModeParts(lpdMode, mod);
             Field(n, "LPD Mode", at, bits.Original, $"{lpdMode} ({LpdModeText(mod)})", Explain.UsacLpdMode, Topics.Lpd);
-            UsacFlag(ref bits, n, "HasBassPostfilterControl", Explain.UsacBassPostfilter, Topics.Lpd);
+            Span<int> header = UsacSlot(ics, BlockRecord.LpdHeader, BlockRecord.Stride - BlockRecord.LpdHeader);
+            Span<int> lpcSets = UsacSlot(ics, BlockRecord.LpcSets, 5 * BlockRecord.LpcSet);
+            Span<int> stored = UsacSlot(ics, BlockRecord.Spectrum, 1024);
+            if (!header.IsEmpty)
+            {
+                header[BlockRecord.LpdAcelpMode - BlockRecord.LpdHeader] = acelpMode;
+                header[BlockRecord.LpdMode - BlockRecord.LpdHeader] = lpdMode;
+                for (int i = 0; i < 4; i++)
+                {
+                    header[BlockRecord.LpdParts - BlockRecord.LpdHeader + i] = mod[i];
+                }
+            }
+
+            bool bassPostfilter = UsacFlag(ref bits, n, "HasBassPostfilterControl", Explain.UsacBassPostfilter, Topics.Lpd);
             at = bits.Original;
             bool coreModeLast = bits.ReadBit();
             Field(n, "Previous Core", at, at + 1, coreModeLast ? "1 (LPD)" : "0 (FD)", Explain.UsacCoreModeLast, Topics.Lpd);
             bool facPresent = UsacFlag(ref bits, n, "HasFacData", Explain.UsacFacPresent, Topics.Fac);
             bool firstLpd = !coreModeLast;
+            if (!header.IsEmpty)
+            {
+                header[BlockRecord.LpdBassPostfilter - BlockRecord.LpdHeader] = bassPostfilter ? 1 : 0;
+                header[BlockRecord.LpdCoreModeLast - BlockRecord.LpdHeader] = coreModeLast ? 1 : 0;
+                header[BlockRecord.LpdFacPresent - BlockRecord.LpdHeader] = facPresent ? 1 : 0;
+                header[BlockRecord.LpdIsFirst - BlockRecord.LpdHeader] = firstLpd ? 1 : 0;
+            }
+            int tcxAt = 0;
             UsacArithmetic.State state = _usacState!.Arith[channel];
             bool firstTcx = true;
             bool arithReset = false;
@@ -282,15 +303,26 @@ internal sealed partial class BlockReader
                 {
                     int frameStart = bits.Original;
                     Node? t = Scratch();
-                    UsacInt(ref bits, t, "Noise Factor", 3, Explain.UsacTcxNoiseFactor, Topics.Lpd);
-                    UsacInt(ref bits, t, "Global Gain", 7, Explain.GlobalGain, Topics.Lpd);
+                    int noiseFactor = UsacInt(ref bits, t, "Noise Factor", 3, Explain.UsacTcxNoiseFactor, Topics.Lpd);
+                    int globalGain = UsacInt(ref bits, t, "Global Gain", 7, Explain.GlobalGain, Topics.Lpd);
                     int lines = quarter << (mod[k] - 1);
+                    if (!header.IsEmpty)
+                    {
+                        header[BlockRecord.LpdNoiseFactor - BlockRecord.LpdHeader + k] = noiseFactor;
+                        header[BlockRecord.LpdGlobalGain - BlockRecord.LpdHeader + k] = globalGain;
+                        header[BlockRecord.LpdLines - BlockRecord.LpdHeader + k] = lines;
+                    }
                     if (firstTcx)
                     {
                         arithReset = _usacIndependent;
                         if (!_usacIndependent)
                         {
                             arithReset = UsacFlag(ref bits, t, "HasArithmeticReset", Explain.UsacArithReset, Topics.ArithmeticCoding);
+                        }
+
+                        if (!header.IsEmpty)
+                        {
+                            header[BlockRecord.LpdArithmeticReset - BlockRecord.LpdHeader] = arithReset ? 1 : 0;
                         }
                     }
 
@@ -304,7 +336,8 @@ internal sealed partial class BlockReader
                     {
                         UsacContext(channel, firstTcx && arithReset);
                         UsacArithmetic.MapContext(state, lines, firstTcx && arithReset);
-                        UsacArithmetic.Result result = UsacArithmetic.Decode(ref bits, state, lines / 2, lines / 2, []);
+                        UsacArithmetic.Result result = UsacArithmetic.Decode(ref bits, state, lines / 2, lines / 2, stored.IsEmpty ? [] : stored.Slice(tcxAt, lines));
+                        tcxAt += lines;
                         spectrumLength = bits.Original - spectrumStart;
                         _cuts.Add(new BlockCut(CutKind.Spectral, spectrumStart, spectrumLength, -1));
                         nonZero += result.NonZero;
@@ -335,7 +368,7 @@ internal sealed partial class BlockReader
             }
             else
             {
-                UsacLpcData(ref bits, firstLpd, mod[0], mod[2]);
+                UsacLpcData(ref bits, firstLpd, mod[0], mod[2], lpcSets);
                 lpcLength = bits.Original - lpcStart;
                 _cuts.Add(new BlockCut(CutKind.Lpd, lpcStart, lpcLength, -1));
             }
@@ -460,58 +493,56 @@ internal sealed partial class BlockReader
         }
     }
 
-    // lpc_data (Table 35): the LPC filters of the frame as vector quantizer indexes, each a mode, an 8-bit first stage index or a refinement (ixheaacd_lpc_data).
-    private static void UsacLpcData(ref AacBits bits, bool firstLpd, int mod0, int mod2)
+    // lpc_data (Table 35): the LPC filters of the frame as vector quantizer indexes, each a mode, an 8-bit first stage index or a refinement (ixheaacd_lpc_data). The sets are stored in the
+    // order lpc0 to lpc4 (the record's LpcSet ints each: present, mode, first stage index, the 16 values of the refinement) where sets is not empty.
+    private static void UsacLpcData(ref AacBits bits, bool firstLpd, int mod0, int mod2, Span<int> sets)
     {
         int nkMode = 0;
         LpcMode(ref bits, 4, ref nkMode);
-        bits.Skip(8);
-        LpcIndexes(ref bits, nkMode);
+        LpcSetData(ref bits, sets, 4, 0, true, true, nkMode);
         if (firstLpd)
         {
             int mode = LpcMode(ref bits, 0, ref nkMode);
-            if (mode == 0)
-            {
-                bits.Skip(8);
-            }
-
-            LpcIndexes(ref bits, nkMode);
+            LpcSetData(ref bits, sets, 0, mode, mode == 0, true, nkMode);
         }
 
         if (mod0 < 3)
         {
             int mode = LpcMode(ref bits, 2, ref nkMode);
-            if (mode == 0)
-            {
-                bits.Skip(8);
-            }
-
-            LpcIndexes(ref bits, nkMode);
+            LpcSetData(ref bits, sets, 2, mode, mode == 0, true, nkMode);
         }
 
         if (mod0 < 2)
         {
             int mode = LpcMode(ref bits, 1, ref nkMode);
-            if (mode == 0)
-            {
-                bits.Skip(8);
-            }
-
-            if (mode != 1)
-            {
-                LpcIndexes(ref bits, nkMode);
-            }
+            LpcSetData(ref bits, sets, 1, mode, mode == 0, mode != 1, nkMode);
         }
 
         if (mod2 < 2)
         {
             int mode = LpcMode(ref bits, 3, ref nkMode);
-            if (mode == 0)
-            {
-                bits.Skip(8);
-            }
+            LpcSetData(ref bits, sets, 3, mode, mode == 0, true, nkMode);
+        }
+    }
 
-            LpcIndexes(ref bits, nkMode);
+    private static void LpcSetData(ref AacBits bits, Span<int> sets, int set, int mode, bool hasIndex, bool hasRefinement, int nkMode)
+    {
+        Span<int> record = sets.IsEmpty ? default : sets.Slice(set * BlockRecord.LpcSet, BlockRecord.LpcSet);
+        if (!record.IsEmpty)
+        {
+            record[0] = 1;
+            record[1] = mode;
+        }
+
+        int index = hasIndex ? (int)bits.Read(8) : 0;
+        if (!record.IsEmpty)
+        {
+            record[2] = index;
+        }
+
+        if (hasRefinement)
+        {
+            LpcIndexes(ref bits, nkMode, record.IsEmpty ? default : record.Slice(4, 16));
         }
     }
 
@@ -565,8 +596,8 @@ internal sealed partial class BlockReader
         return mode;
     }
 
-    // code_book_indices: the two quantizer numbers (qn_data) and, for each that is above 0, the codebook index of 4 * n bits and the 8 extension values of nk bits.
-    private static void LpcIndexes(ref AacBits bits, int nkMode)
+    // code_book_indices: the two quantizer numbers (qn_data) and, for each that is above 0, the codebook index of 4 * n bits and the 8 extension values of nk bits, decoded to 2 x 8 values.
+    private static void LpcIndexes(ref AacBits bits, int nkMode, Span<int> values)
     {
         Span<int> qn = stackalloc int[2];
         switch (nkMode)
@@ -577,6 +608,10 @@ internal sealed partial class BlockReader
                     while (bits.ReadBit())
                     {
                         qn[k]++;
+                        if (qn[k] > 64)
+                        {
+                            throw new BlockOverrun();
+                        }
                     }
 
                     if (qn[k] > 0)
@@ -592,47 +627,41 @@ internal sealed partial class BlockReader
                     qn[k] = 2 + (int)bits.Read(2);
                 }
 
-                if (nkMode == 2)
+                for (int k = 0; k < 2; k++)
                 {
-                    for (int k = 0; k < 2; k++)
+                    if (qn[k] <= 4)
                     {
-                        if (qn[k] > 4)
-                        {
-                            qn[k] = 0;
-                            while (bits.ReadBit())
-                            {
-                                qn[k]++;
-                            }
+                        continue;
+                    }
 
-                            if (qn[k] > 0)
-                            {
-                                qn[k] += 4;
-                            }
+                    int extension = 0;
+                    while (bits.ReadBit())
+                    {
+                        extension++;
+                        if (extension > 64)
+                        {
+                            throw new BlockOverrun();
                         }
                     }
-                }
-                else
-                {
-                    for (int k = 0; k < 2; k++)
-                    {
-                        if (qn[k] > 4)
-                        {
-                            int extension = 0;
-                            while (bits.ReadBit())
-                            {
-                                extension++;
-                            }
 
-                            qn[k] = extension switch { 0 => 5, 1 => 6, 2 => 0, _ => extension + 4 };
-                        }
+                    if (nkMode == 2)
+                    {
+                        qn[k] = extension > 0 ? extension + 4 : 0;
+                    }
+                    else
+                    {
+                        qn[k] = extension switch { 0 => 5, 1 => 6, 2 => 0, _ => extension + 4 };
                     }
                 }
 
                 break;
         }
 
+        Span<int> kv = stackalloc int[8];
+        Span<int> vector = stackalloc int[8];
         for (int k = 0; k < 2; k++)
         {
+            vector.Clear();
             if (qn[k] > 0)
             {
                 int nk = 0;
@@ -643,8 +672,18 @@ internal sealed partial class BlockReader
                     n = qn[k] - (nk * 2);
                 }
 
-                bits.Skip(4 * n);
-                bits.Skip(8 * nk);
+                int index = (int)bits.Read(4 * n);
+                for (int i = 0; i < 8; i++)
+                {
+                    kv[i] = (int)bits.Read(nk);
+                }
+
+                UsacAvq.Decode(qn[k], index, kv, vector);
+            }
+
+            if (!values.IsEmpty)
+            {
+                vector.CopyTo(values.Slice(k * 8, 8));
             }
         }
     }
