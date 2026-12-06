@@ -112,6 +112,8 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     private int _esbrUnits;
     private long _firstEsbrOffset;
     private string _esbrTool = "";
+    // The linear prediction domain core's TCX frames per sample of every channel: the envelope of two filters, the noise shaping and the transform, measured by DecoderWorkTests (usac-lpd-tcx).
+    private const int LpdUnits = 12;
     private int _lpdUnits;
     private readonly UsacLpd?[] _lpd;
     private bool _wasLpd;
@@ -403,7 +405,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         }
 
         _context.CancellationToken.ThrowIfCancellationRequested();
-        _context.AddWork(DecodeWork.ForSample(4) * _lines * _channels);
+        _context.AddWork(DecodeWork.ForSample(LpdUnits) * _lines * _channels);
         for (int ch = 0; ch < _channels; ch++)
         {
             UsacLpd lpd = _lpd[ch] ??= new UsacLpd(_lines);

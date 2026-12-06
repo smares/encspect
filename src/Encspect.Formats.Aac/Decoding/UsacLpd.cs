@@ -20,6 +20,8 @@ internal sealed class UsacLpd
     private readonly int _fac;
     private readonly InverseMdct[] _transforms = new InverseMdct[3];
     private readonly float[] _window;
+    private readonly float[] _angleCos;
+    private readonly float[] _angleSin;
     private readonly float[] _lsfFlat = new float[5 * Order];
     private readonly float[] _lspOld = new float[Order];
     private readonly float[] _lsfPrevious = new float[Order];
@@ -50,6 +52,16 @@ internal sealed class UsacLpd
         for (int mode = 0; mode < 3; mode++)
         {
             _transforms[mode] = new InverseMdct(2 * (_quarter << mode), 1f);
+        }
+
+        int period = 4 * (_quarter / 4);
+        _angleCos = new float[period];
+        _angleSin = new float[period];
+        for (int i = 0; i < period; i++)
+        {
+            DetMath.SinCos(i, period, out double sin, out double cos);
+            _angleSin[i] = (float)sin;
+            _angleCos[i] = (float)cos;
         }
 
         _excitation = new float[(2 * _fac) + 1];
@@ -371,9 +383,9 @@ internal sealed class UsacLpd
         }
     }
 
-    // The envelope of the weighted filter A(z / 0.92): 1 / |A| at the frequencies (2 k + 1) pi / (2 count), count of them.
+    // The envelope of the weighted filter A(z / 0.92): 1 / |A| at the frequencies (2 k + 1) pi / (2 count), count of them; the cosines and sines of (i (2 k + 1)) mod 4 count come from the table.
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
-    private static void Envelope(ReadOnlySpan<float> a, Span<float> gains, int count)
+    private void Envelope(ReadOnlySpan<float> a, Span<float> gains)
     {
         Span<float> weighted = stackalloc float[Order + 1];
         float f = 1f;
@@ -383,16 +395,17 @@ internal sealed class UsacLpd
             f *= 0.92f;
         }
 
-        int size = 2 * count;
+        int count = gains.Length;
+        int period = _angleCos.Length;
         for (int k = 0; k < count; k++)
         {
             float re = 0f;
             float im = 0f;
             for (int i = 0; i <= Order; i++)
             {
-                DetMath.SinCos((i * ((2 * k) + 1)) % (2 * size), 2 * size, out double sin, out double cos);
-                re += weighted[i] * (float)cos;
-                im -= weighted[i] * (float)sin;
+                int at = (i * ((2 * k) + 1)) % period;
+                re += weighted[i] * _angleCos[at];
+                im -= weighted[i] * _angleSin[at];
             }
 
             gains[k] = 1f / ((float)Math.Sqrt((re * re) + (im * im)) + Epsilon);
@@ -430,8 +443,8 @@ internal sealed class UsacLpd
         }
 
         LowFrequencyDeemphasis(x, lines);
-        Envelope(_aOld, _gain1, _quarter / 4);
-        Envelope(_aNew, _gain2, _quarter / 4);
+        Envelope(_aOld, _gain1);
+        Envelope(_aNew, _gain2);
         float energy = 0.01f;
         for (int i = 0; i < lines; i++)
         {
