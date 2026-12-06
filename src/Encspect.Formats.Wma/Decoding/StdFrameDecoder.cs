@@ -505,9 +505,14 @@ internal sealed class StdFrameDecoder : IFrameDecoder
         _context.AddWork(units);
     }
 
+    public static long TraceAt;
+    public static long TraceFrom = long.Parse(Environment.GetEnvironmentVariable("WMAFROM") ?? "0"), TraceTo = long.Parse(Environment.GetEnvironmentVariable("WMATO") ?? "0");
+    private static string Codes(float[] x, int n) { var sb = new System.Text.StringBuilder(); int prev = -999, cnt = 0; for (int i = 0; i <= n; i++) { int v = i < n ? (int)Math.Round(16 * Math.Log10(x[i])) : -998; if (v != prev) { if (cnt > 0) sb.Append($"{prev}x{cnt} "); prev = v; cnt = 0; } cnt++; } return sb.ToString(); }
     private void ProcessBlock(Block b, ReadOnlySpan<int> r, int position)
     {
         int length = _frame >> b.Size;
+        TraceAt += length;
+        if (Environment.GetEnvironmentVariable("WMATRACE") != null) Console.Error.WriteLine($"block at={TraceAt - length} len={length} sent={b.IsExponentsSent} coded={b.CodedCount} ms={(b.Flags & StdRecordWriter.MidSideFlag) != 0} c0={b.Channels[0].IsCoded} c1={b.Channels.Length>1 && b.Channels[1].IsCoded} held={string.Join(',', _heldSize)}");
         for (int c = 0; c < _channels; c++)
         {
             Array.Clear(_spectrum[c], 0, length);
@@ -536,7 +541,9 @@ internal sealed class StdFrameDecoder : IFrameDecoder
                 {
                     isTainted |= _isTainted[c] || _heldSize[c] < 0;
                     isFromFailed |= _isFromFailedFrame[c];
+                    if (Environment.GetEnvironmentVariable("WMATRACE") != null) Console.Error.WriteLine($"reuse at={TraceAt - length} frame={(TraceAt - length) / _frame} len={length} sent={b.IsExponentsSent} ms={(b.Flags & StdRecordWriter.MidSideFlag) != 0} blk={b.Size} c={c} held={_heldSize[c]}");
                     Reuse(c, b.Size, length);
+                    if (Environment.GetEnvironmentVariable("WMATRACE") != null && TraceAt - length >= TraceFrom && TraceAt - length < TraceTo) Console.Error.WriteLine($"REUSE at={TraceAt - length} c={c} size={b.Size} held={_heldSize[c]} M={_largest[c]:F1}({16 * Math.Log10(_largest[c]):F0}) x=" + Codes(_exponents[c], length));
                 }
 
                 Dequantize(c, b.Size, length, gain, r, ch, !b.IsExponentsSent);
@@ -558,6 +565,14 @@ internal sealed class StdFrameDecoder : IFrameDecoder
                 float[] first = _spectrum[0];
                 float[] second = _spectrum[1];
                 MidSide(first, second, length);
+            }
+        }
+
+        if (Environment.GetEnvironmentVariable("WMADUMP") is string dump)
+        {
+            for (int c = 0; c < _channels; c++)
+            {
+                System.IO.File.AppendAllText(dump, $"{TraceAt - length} {length} {c} {b.Previous} {b.Next} " + string.Join(' ', _spectrum[c].Take(length).Select(v => v.ToString("R"))) + "\n");
             }
         }
 
@@ -610,6 +625,7 @@ internal sealed class StdFrameDecoder : IFrameDecoder
         }
 
         _largest[c] = largest;
+        if (Environment.GetEnvironmentVariable("WMATRACE") != null && TraceAt - length >= TraceFrom && TraceAt - length < TraceTo) Console.Error.WriteLine($"LOAD at={TraceAt - length} c={c} size={size} M={largest:F1}({16 * Math.Log10(largest):F0}) x=" + Codes(x, length));
         Array.Copy(x, _held[c], length);
         _heldSize[c] = size;
         _heldLargest[c] = largest;
@@ -646,6 +662,51 @@ internal sealed class StdFrameDecoder : IFrameDecoder
     private void Convert(int c, int size, int length)
     {
         int e = _heldSize[c];
+        string cv = Environment.GetEnvironmentVariable("WMAVAR") ?? "";
+        if (cv.Contains('N') && _p.UsesNoiseSubstitution && e >= 0 && e != size)
+        {
+            int lastH = (_frame >> e) - 1;
+            float lg = 0; for (int i = 0; i <= lastH; i++) lg = Math.Max(lg, _held[c][i]);
+            for (int i = 0; i < length; i++) { _held[c][i] = lg; _exponents[c][i] = lg; }
+            _heldSize[c] = size;
+            return;
+        }
+        if (e > size && cv.Contains('F') && e >= 0)
+        {
+            int lastH = (_frame >> e) - 1;
+            float lg = 0; for (int i = 0; i <= lastH; i++) lg = Math.Max(lg, _held[c][i]);
+            for (int i = 0; i < length; i++) _held[c][i] = lg;
+            _heldSize[c] = size;
+            return;
+        }
+        if (e > size && (cv.Contains('u') || cv.Contains('U')) && e >= 0)
+        {
+            int dn = e - size;
+            int lastH = (_frame >> e) - 1;
+            float[] hh = _held[c];
+            float[] cx = _exponents[c];
+            if (cv.Contains('u'))
+            {
+                for (int i = 0; i < length; i++) cx[i] = hh[Math.Min(i >> dn, lastH)];
+            }
+            else
+            {
+                int[] bs = _p.ExponentBands[size];
+                int ln = 0;
+                for (int band = 0; ln < length; band++)
+                {
+                    int width = band < bs.Length && bs[band] > 0 ? bs[band] : 4;
+                    int to2 = Math.Min(ln + width, length);
+                    float lg = 0;
+                    for (int i = Math.Min(ln >> dn, lastH); i <= Math.Min(((to2 - 1) >> dn), lastH); i++) lg = Math.Max(lg, hh[i]);
+                    for (int i = ln; i < to2; i++) cx[i] = lg;
+                    ln = to2;
+                }
+            }
+            Array.Copy(cx, hh, length);
+            _heldSize[c] = size;
+            return;
+        }
         if (e < 0 || e >= size)
         {
             return;
@@ -675,6 +736,7 @@ internal sealed class StdFrameDecoder : IFrameDecoder
             line = to;
         }
 
+        if (Environment.GetEnvironmentVariable("WMATRACE") != null && TraceAt - length >= TraceFrom && TraceAt - length < TraceTo) Console.Error.WriteLine($"CONVERT at={TraceAt - length} c={c} size={size} x=" + Codes(converted, length));
         Array.Copy(converted, held, length);
         _heldSize[c] = size;
     }
@@ -698,16 +760,22 @@ internal sealed class StdFrameDecoder : IFrameDecoder
         if (e <= size)
         {
             int shift = size - e;
+            string v2 = Environment.GetEnvironmentVariable("WMAVAR") ?? "";
             for (int i = 0; i < length; i++)
             {
-                x[i] = held[Math.Min(i << shift, last)];
+                if (shift > 0 && v2.Contains('x')) { float mx = 0; for (int j = i << shift; j < (i + 1) << shift && j <= last; j++) mx = Math.Max(mx, held[j]); x[i] = mx; }
+                else if (shift > 0 && v2.Contains('a')) { double sm = 0; for (int j = i << shift; j < (i + 1) << shift && j <= last; j++) sm += held[j]; x[i] = (float)(sm / (1 << shift)); }
+                else if (shift > 0 && v2.Contains('c')) { x[i] = held[Math.Min((i << shift) + (1 << shift) / 2, last)]; }
+                else x[i] = held[Math.Min(i << shift, last)];
             }
 
             return;
         }
 
         int down = e - size;
-        if (!_p.UsesNoiseSubstitution)
+        if (Environment.GetEnvironmentVariable("WMATRACE") != null && TraceAt - length >= 10000 && TraceAt - length < 12000) Console.Error.WriteLine($"  c={c} e={e} k={size} first={_p.FirstCoefficient} end={_p.CoefficientEnds[size]} heldEnd={_p.CoefficientEnds[e]} high=[{string.Join(',', _p.HighBands[size])}] heldHigh=[{string.Join(',', _p.HighBands[e])}] held=[{string.Join(' ', held.Take(_frame >> e).Select(v => v.ToString("F1")))}] M={_heldLargest[c]:F1}");
+        string var = Environment.GetEnvironmentVariable("WMAVAR") ?? "";
+        if (!_p.UsesNoiseSubstitution || var.Contains('s'))
         {
             // One segment from the first coded line (the offsets of the lines count from it).
             for (int i = 0; i < length; i++)
@@ -715,6 +783,10 @@ internal sealed class StdFrameDecoder : IFrameDecoder
                 x[i] = held[Math.Min(i >> down, last)];
             }
 
+            if (var.Contains('m'))
+            {
+                double mx = 0; for (int i = 0; i < length; i++) mx = Math.Max(mx, x[i]); _largest[c] = mx;
+            }
             return;
         }
 
@@ -839,7 +911,7 @@ internal sealed class StdFrameDecoder : IFrameDecoder
     {
         float[] x = _exponents[c];
         int e = _heldSize[c];
-        bool isChained = isReused && e > size;
+        bool isChained = isReused && e > size && !(Environment.GetEnvironmentVariable("WMAVAR") ?? "").Contains('p');
         float[] held = _held[c];
         int down = isChained ? e - size : 0;
         int last = isChained ? (_frame >> e) - 1 : 0;
