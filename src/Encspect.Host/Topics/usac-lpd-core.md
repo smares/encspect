@@ -1,7 +1,7 @@
 ---
 id: usac-lpd-core
 title: The linear prediction domain core (USAC)
-related: usac, usac-forward-aliasing-cancellation, usac-arithmetic-coding
+related: usac, usac-acelp, usac-bass-postfilter, usac-forward-aliasing-cancellation, usac-arithmetic-coding
 references: ISO/IEC 23003-3 5.4 (lpd_channel_stream), 7.10 to 7.13; libxaac decoder/ixheaacd_acelp_bitparse.c, ixheaacd_lpc_dec.c
 ---
 

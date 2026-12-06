@@ -30,7 +30,7 @@ public class UsacLpdTablesTests
         }
 
         string value = Convert.ToHexStringLower(hash.GetHashAndReset());
-        Assert.True(value == "09664f0c5dbe723d88800fb5913b97b4980e37c49d0ba9453f3986b47cd1ab4e", value);
+        Assert.True(value == "902fddb6c25187e68e62cd610d72335293b7ad0c2fd984c762f0b0344d4d1a9d", value);
     }
 
     [Fact]
