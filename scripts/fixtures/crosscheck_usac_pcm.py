@@ -47,14 +47,12 @@ DEFAULT_PCMDUMP = aac.DEFAULT_PCMDUMP
 LPD_SWITCH_REASON = "the ACELP frames of the linear prediction domain core and its transitions to and from the frequency domain core: the analyzer equals libxaac's output within about 1 LSB of 16 bits (3 for the stereo files) and libxaac is as far from the reference (measured on `Cct_1_c0_CAc`, `Cct_2_c0_Cnf_0x16`, `Lpd_1_c0_Ace` and `Lpd_2_c1_Lpd`; the cause is not found) (docs/design/usac.md, as built LPD b)"
 LPD_TCX_REASON = "libxaac's output differs from the reference as much (docs/design/usac.md, as built LPD a)"
 DIFFERENCES = {
-    "Cct_1_c0_CAc_0x08.mp4": (LPD_SWITCH_REASON, 0.006, 0.0001),
     "Cct_1_c0_Cnf_0x08.mp4": (LPD_SWITCH_REASON, 0.0003, 2e-05),
     "Cct_1_c0_Cnf_0x16.mp4": (LPD_SWITCH_REASON, 0.00045, 2e-05),
     "Cct_1_c0_Cnf_0x19.mp4": (LPD_SWITCH_REASON, 0.0005, 2.5e-05),
     "Cct_1_c0_Cnf_0x1a.mp4": (LPD_SWITCH_REASON, 0.0003, 2e-05),
     "Cct_1_c0_FltCnf_0x1b.mp4": (LPD_SWITCH_REASON, 9.5e-05, 3e-06),
     "Cct_1_c0_Flt_0x1b.mp4": (LPD_SWITCH_REASON, 9.5e-05, 3e-06),
-    "Cct_1_c1_CAc_0x08.mp4": (LPD_SWITCH_REASON, 0.004, 8.5e-05),
     "Cct_1_c1_Cnf_0x16.mp4": (LPD_SWITCH_REASON, 0.00055, 2.5e-05),
     "Cct_1_c1_FltCnf_0x1b.mp4": (LPD_SWITCH_REASON, 9.5e-05, 3e-06),
     "Cct_2_c0_Cbf_0x08.mp4": (LPD_SWITCH_REASON, 9.5e-05, 2e-06),
