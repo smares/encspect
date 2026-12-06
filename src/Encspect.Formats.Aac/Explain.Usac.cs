@@ -64,7 +64,7 @@ internal static partial class Explain
     public const string UsacSbrInfoPresent = "sbrInfoPresent: whether the frame sends sbr_info, which sets the amplitude resolution, the crossover band, the preprocessing flag and the PVC mode; an independent frame always does.";
     public const string UsacSbrHeaderPresent = "sbrHeaderPresent: whether the frame sends an sbr_header, the frequency range of SBR; an independent frame always does.";
     public const string UsacSbrPreprocessing = "bs_sbr_preprocessing: whether the high band the transposer builds is preprocessed (its gains limited) before the envelope is applied.";
-    public const string UsacSbrPvcMode = "bs_pvc_mode: 0 codes the envelope as usual; 1 and 2 predict it from the low band by predictive vector coding, and 3 by a fixed predictor.";
+    public const string UsacSbrPvcMode = "bs_pvc_mode: 0 is PVC off; 1 predicts 8 high band groups of 8 divided by the PVC rate QMF bands (4 at the ratio 2:1) from 3 low band groups of 4 bands, smoothing over 16 time slots (4 when libxaac's ns_mode is set); 2 predicts 6 high band groups of 12 divided by the rate (6 at 2:1) from the same low band groups, smoothing over 12 time slots (3 when ns_mode is set); 3 has no tables in libxaac, which reads no table index for it and whose PVC process returns an error.";
     public const string UsacSbrDefaultHeader = "bs_use_default_header: whether the SBR header takes the default values of the UsacConfig; if not, its own fields follow.";
     public const string UsacMpsData = "Mps212Data: the frame of MPEG Surround 2-1-2: how many parameter sets it holds and where, and for each the level differences and correlations between the two channels (and their phase differences where the configuration says so), entropy coded, with smoothing and temporal shaping data.";
     public const string CoreModeFd = "A channel stream coded by the frequency domain core, an AAC-like transform coder with arithmetic-coded spectra.";
@@ -107,6 +107,8 @@ internal static partial class Explain
     public const string StatNoiseFilling = "The frequency domain channel streams with a noise filling level above 0.";
     public const string StatTimeWarping = "The frequency domain channel streams that carry time warping data, which is read and not applied.";
     public const string StatComplexBands = "The share of the bands of the pairs with a common window that use complex prediction.";
+    public const string StatPitch = "The highest pitch in bins that a frame of the harmonic transposer states (bs_pitch_in_bins, 0 where it sends none).";
+    public const string PitchSeries = "The highest pitch in bins that a harmonic transposer frame of each unit states (bs_pitch_in_bins), at the units that have such a frame.";
     public const string StatHarmonic = "The SBR frames of the elements that allow the harmonic transposer that use it.";
     public const string StatPvc = "The SBR frames whose envelope is coded by predictive vector coding.";
     public const string StatInterTes = "The share of the SBR envelopes that use temporal envelope shaping.";

@@ -32,7 +32,7 @@ internal sealed partial class BlockReader
                     AmpRes = UsacInt(ref bits, n, "Amplitude Resolution", 1, Explain.SbrAmpRes, Topics.Sbr),
                     XoverBand = UsacInt(ref bits, n, "Crossover Band", 4, Explain.SbrXoverBand, Topics.Sbr),
                     Preprocessing = UsacFlag(ref bits, n, "HasPreprocessing", Explain.UsacSbrPreprocessing, Topics.Sbr),
-                    PvcMode = layout.Pvc ? UsacInt(ref bits, n, "PVC Mode", 2, Explain.UsacSbrPvcMode, Topics.Sbr) : 0,
+                    PvcMode = layout.Pvc ? UsacInt(ref bits, n, "PVC Mode", 2, Explain.UsacSbrPvcMode, Topics.Pvc) : 0,
                 };
                 changed = true;
             }

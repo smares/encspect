@@ -6,7 +6,7 @@ namespace Encspect.Formats.Aac.Decoding;
 
 // The reconstruction of one channel's high band by SBR (ISO/IEC 14496-3 4.6.18): the QMF analysis of the core's samples, the high frequency generator (patching with the inverse
 // filtering of the low band, 4.6.18.6), the adjuster (envelope and noise levels, the limiter, the added sinusoids and noise, 4.6.18.7), and the synthesis. In single precision, following
-// libxaac's floating-point path (ixheaacd_sbrdec_lpfuncs.c ixheaacd_generate_hf, ixheaacd_esbr_envcal.c ixheaacd_sbr_env_calc and ixheaacd_apply_inter_tes, ixheaacd_sbr_dec.c ixheaacd_pre_processing and ixheaacd_polyfit; Apache License 2.0, Copyright (C)
+// libxaac's floating-point path (ixheaacd_sbrdec_lpfuncs.c ixheaacd_generate_hf, ixheaacd_esbr_envcal.c ixheaacd_sbr_env_calc and ixheaacd_apply_inter_tes, ixheaacd_sbr_dec.c ixheaacd_pre_processing, ixheaacd_polyfit and ixheaacd_qmf_enrg_calc, ixheaacd_env_extr.c ixheaacd_pvc_time_freq_grid_info and ixheaacd_read_sbr_addi_data, ixheaacd_pred_vec_block.c; Apache License 2.0, Copyright (C)
 // The Android Open Source Project; the notice is in THIRD-PARTY-NOTICES.md), which writes the standard's formulas for the original SBR tools out directly.
 // The QMF buffers hold 40 columns of 64 bands: the first 8 are the last columns of the frame before (2 for the generator's history, 6 of delay), the next 32 are this frame's.
 internal sealed class SbrChannel
@@ -88,6 +88,10 @@ internal sealed class SbrChannel
         }
         _timeSlots = lowDelay ? slots : slots / 2;
         _previousEnd = _timeSlots;
+        if (esbr)
+        {
+            Pvc = new SbrPvc();
+        }
     }
 
     public float[] LowRe { get; }
@@ -105,6 +109,9 @@ internal sealed class SbrChannel
     public float[]? PhaseIm { get; }
 
     public SbrTransposer? Transposer { get; }
+
+    // The predictive vector coding of a frame of an eSBR stream (null for the others).
+    public SbrPvc? Pvc { get; }
 
     // The low band's columns of the last two frames (before the frame that is analyzed now), which a reset runs the transposer over again; and the pitch of the frame before.
     private float[] _olderRe = [];
@@ -135,6 +142,27 @@ internal sealed class SbrChannel
     private int _shortPrevious;
     private int _previousEnd;
 
+    // What a PVC frame reads of the frames before (libxaac's frame data): the mode of the frame before (0 none yet, 1 original SBR, 2 PVC), the sinusoid flags of the last two frames
+    // for the time slots a sinusoid spans across the frame border, the frequency resolution of each envelope of the frame before and which of them (by its envelope count) the border
+    // uses, the position and length of the sinusoid that the frame before starts for this one (sin_start_for_cur_top, sin_len_for_cur_top, as sent in the frame before), and the
+    // noise floor the frame before ends with.
+    private int _previousMode;
+    private readonly bool[] _harmonicVarLength = new bool[64];
+    private readonly bool[] _harmonicVarLengthPrevious = new bool[64];
+    private readonly int[] _previousResolution = new int[SbrRecord.MaxUsacEnvelopes];
+    private int _varLengthId;
+    private int _sinusoidStartNext;
+    private int _sinusoidLengthNext;
+    private readonly float[] _mapped = new float[32 * 64];
+    private readonly float[] _pvcReference = new float[19 * 64];
+    private readonly float[] _pvcEstimate = new float[19 * 64];
+    private readonly float[] _pvcGain = new float[19 * 64];
+    private readonly float[] _pvcTone = new float[19 * 64];
+    private readonly float[] _pvcNoise = new float[19 * 64];
+    private readonly float[] _lowEnergy = new float[SbrPvc.Slots * 32];
+    private readonly float[] _predicted = new float[SbrPvc.Slots * 64];
+    private readonly int[] _pvcBorders = new int[3];
+
     // The frame class and borders of the frame before, for the time borders of the envelope that starts this one.
     public int PreviousEnd => _previousEnd;
 
@@ -158,10 +186,20 @@ internal sealed class SbrChannel
         }
 
         ResetState(false);
+        Array.Clear(_mapped);
         _shortPrevious = esbr ? 0 : -1;
         Array.Clear(_chirpPrevious);
         Array.Clear(PreviousInverseFilter);
         _harmonicIndex = 0;
+        _previousMode = 0;
+        _previousEnd = _timeSlots;
+        _varLengthId = 0;
+        _sinusoidStartNext = 0;
+        _sinusoidLengthNext = 0;
+        Array.Clear(_harmonicVarLength);
+        Array.Clear(_harmonicVarLengthPrevious);
+        Array.Clear(_previousResolution);
+        Pvc?.Reset();
     }
 
     // At a header whose frequency tables differ (the standard's reset, 4.6.18.7.6): the smoothing histories of the gains and noise levels and the noise index start again, and so
@@ -934,6 +972,16 @@ internal sealed class SbrChannel
         }
 
         StartUp = startUp;
+        EndFrame(layout, frame, noiseFloor, transient == envelopes, frame[SbrRecord.Borders + envelopes], 1);
+    }
+
+    // What the adjuster of either mode leaves for the frame after it (the end of ixheaacd_sbr_env_calc): the sinusoid flags, the short envelope flag, the frame's last border, the
+    // envelopes' resolutions and the noise floor its last noise envelope ends with.
+    private void EndFrame(SbrLayout layout, ReadOnlySpan<int> frame, ReadOnlySpan<float> noiseFloor, bool shortEnd, int end, int mode)
+    {
+        int kx = layout.Kx;
+        _harmonicPrevious.CopyTo(_harmonicVarLengthPrevious, 0);
+        _harmonic.CopyTo(_harmonicVarLength, 0);
         for (int i = 0; i < 64; i++)
         {
             if (i + kx < 64)
@@ -942,8 +990,437 @@ internal sealed class SbrChannel
             }
         }
 
-        _shortPrevious = transient == envelopes ? 0 : -1;
-        _previousEnd = frame[SbrRecord.Borders + envelopes];
+        _shortPrevious = shortEnd ? 0 : -1;
+        _previousEnd = end;
+        int envelopes = frame[SbrRecord.EnvelopeCount];
+        for (int e = 0; e < envelopes && e < _previousResolution.Length; e++)
+        {
+            _previousResolution[e] = frame[SbrRecord.FrequencyResolution + e];
+        }
+
+        if (envelopes == 1)
+        {
+            _varLengthId = 0;
+        }
+        else if (envelopes == 2)
+        {
+            _varLengthId = 1;
+        }
+
+        int noises = frame[SbrRecord.NoiseCount];
+        if (noises is >= 1 and <= 2)
+        {
+            for (int i = 0; i < layout.Noise; i++)
+            {
+                PreviousNoiseLevel[i] = noiseFloor[((noises - 1) * layout.Noise) + i];
+            }
+        }
+
+        _previousMode = mode;
+    }
+
+    // The time grid of a PVC frame (ixheaacd_pvc_time_freq_grid_info): one envelope, or two with bs_noise_position between them, the first starting where the frame before's last
+    // border passes the frame's end (var_len slots over). frame is a copy of the frame's record that this fills in: the borders the generator uses (the last one 16 + var_len), the noise
+    // borders, one noise floor for each envelope and the low frequency resolution. The adjuster takes its own borders, which end at 16 and start at 0 after a PVC frame.
+    public void BuildPvcGrid(Span<int> frame)
+    {
+        int position = frame[SbrRecord.NoisePosition];
+        int variable = frame[SbrRecord.VarLength];
+        int first = Math.Max(0, _previousEnd - _timeSlots);
+        int envelopes = position == 0 ? 1 : 2;
+        frame[SbrRecord.EnvelopeCount] = envelopes;
+        frame[SbrRecord.NoiseCount] = envelopes;
+        frame[SbrRecord.Transient] = -1;
+        frame[SbrRecord.Borders] = first;
+        frame[SbrRecord.NoiseBorders] = first;
+        _pvcBorders[0] = _previousMode == 2 ? 0 : first;
+        if (envelopes == 1)
+        {
+            frame[SbrRecord.Borders + 1] = _timeSlots + variable;
+            frame[SbrRecord.NoiseBorders + 1] = _timeSlots + variable;
+            _pvcBorders[1] = _timeSlots;
+        }
+        else
+        {
+            frame[SbrRecord.Borders + 1] = position;
+            frame[SbrRecord.NoiseBorders + 1] = position;
+            frame[SbrRecord.Borders + 2] = _timeSlots + variable;
+            frame[SbrRecord.NoiseBorders + 2] = _timeSlots + variable;
+            _pvcBorders[1] = position;
+            _pvcBorders[2] = _timeSlots;
+        }
+
+        for (int e = 0; e < envelopes; e++)
+        {
+            frame[SbrRecord.FrequencyResolution + e] = 0;
+        }
+    }
+
+    // The first time slot the PVC frame adjusts.
+    public int PvcStart => _pvcBorders[0];
+
+    // The energy of the low band in each of the 16 time slots (two QMF slots' mean), 32 bands each, for the prediction of a PVC frame.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    public ReadOnlySpan<float> LowEnergy()
+    {
+        for (int t = 0; t < SbrPvc.Slots; t++)
+        {
+            for (int b = 0; b < 32; b++)
+            {
+                float sum = 0;
+                for (int half = 0; half < 2; half++)
+                {
+                    int at = ((((2 * t) + half) + Offset) * 64) + b;
+                    sum += (LowRe[at] * LowRe[at]) + (LowIm[at] * LowIm[at]);
+                }
+
+                _lowEnergy[(t * 32) + b] = sum * 0.5f;
+            }
+        }
+
+        return _lowEnergy;
+    }
+
+    // The predicted energies of the 16 time slots in 64 bands each (what SbrPvc makes).
+    public float[] PvcOutput => _predicted;
+
+    // The sinusoid a PVC frame starts for the one after it (ixheaacd_read_sbr_addi_data): where in the next frame it starts and how long it goes on, from the sine position and var_len.
+    public void NextSinusoid(ReadOnlySpan<int> frame, out int start, out int length)
+    {
+        start = _sinusoidStartNext;
+        length = _sinusoidLengthNext;
+        _sinusoidStartNext = 0;
+        _sinusoidLengthNext = 0;
+        int variable = frame[SbrRecord.VarLength];
+        if (frame[SbrRecord.HasHarmonics] != 0 && variable > 0)
+        {
+            int position = frame[SbrRecord.SinePosition];
+            _sinusoidLengthNext = variable;
+            if (position > 16 && position != 31 && variable + 16 != position)
+            {
+                _sinusoidStartNext = position - 16;
+            }
+        }
+    }
+
+    // ixheaacd_sbr_env_calc for a frame of predictive vector coding: the envelope is the prediction for each time slot, and the gains, noise and sinusoids are worked out for each of the
+    // slots (slot t of 2 QMF slots), the first slots of the frame after the border with the grid of the frame before (sin_len_for_cur_top).
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    public void AdjustPvc(SbrLayout layout, ReadOnlySpan<int> frame, ReadOnlySpan<int> header, ReadOnlySpan<float> noiseFloor, int sinusoidStart, int sinusoidLength, bool reset)
+    {
+        int kx = layout.Kx;
+        int bands = layout.K2 - kx;
+        int envelopes = frame[SbrRecord.EnvelopeCount];
+        int smoothing = header[SbrRecord.SmoothingMode] != 0 ? 0 : 4;
+        bool interpolated = header[SbrRecord.InterpolatedFrequency] != 0;
+        int limiterBand = header[SbrRecord.LimiterBands];
+        int limiterGains = header[SbrRecord.LimiterGains];
+        int[] high = layout.Tables.High;
+        int[] low = layout.Tables.Low;
+        int[] noiseTable = layout.Tables.Noise;
+        int noiseBands = layout.Noise;
+        int sinePosition = frame[SbrRecord.SinePosition];
+        bool previousIsOriginal = _previousMode == 1;
+        if (reset)
+        {
+            _phaseIndex = 0;
+            StartUp = true;
+        }
+
+        Array.Clear(_harmonic);
+        if (frame[SbrRecord.HasHarmonics] != 0)
+        {
+            for (int i = 0; i < layout.High; i++)
+            {
+                int center = (high[i + 1] + high[i] - (kx << 1)) >> 1;
+                if (center is >= 0 and < 64)
+                {
+                    _harmonic[center] = frame[SbrRecord.Harmonics + i] != 0;
+                }
+            }
+        }
+
+        // The noise floor each time slot of the frame takes, by band; the slots after the 16th are the next frame's first.
+        for (int t = 0; t < frame[SbrRecord.Borders]; t++)
+        {
+            Array.Copy(_mapped, (t + 16) * 64, _mapped, t * 64, 64);
+        }
+
+        int kk = 0;
+        int next = -1;
+        for (int e = 0; e < envelopes; e++)
+        {
+            if (frame[SbrRecord.Borders + e] == frame[SbrRecord.NoiseBorders + kk])
+            {
+                kk++;
+                next++;
+            }
+
+            for (int t = frame[SbrRecord.Borders + e]; t < frame[SbrRecord.Borders + e + 1]; t++)
+            {
+                int c = 0;
+                int o = 0;
+                for (int j = 0; j < low.Length - 1; j++)
+                {
+                    int li = low[j];
+                    int ui = low[j + 1];
+                    int ui2 = noiseTable[o + 1];
+                    for (int k = 0; k < ui - li; k++)
+                    {
+                        o = k + li >= ui2 ? o + 1 : o;
+                        o = Math.Min(o, noiseBands - 1);
+                        ui2 = noiseTable[o + 1];
+                        _mapped[(t * 64) + c] = noiseFloor[(next * noiseBands) + o];
+                        c++;
+                    }
+                }
+            }
+        }
+
+        kk = 0;
+        next = -1;
+        bool harmonicFrame = PhaseRe is not null && frame[SbrRecord.PatchingMode] == 0;
+        int[] limiter = (harmonicFrame ? layout.HarmonicLimiter : layout.Limiter)[limiterBand];
+        int limiterCount = (harmonicFrame ? layout.HarmonicLimiterCount : layout.LimiterCount)[limiterBand];
+        bool startUp = StartUp;
+        for (int e = 0; e < envelopes; e++)
+        {
+            if (frame[SbrRecord.Borders + e] == frame[SbrRecord.NoiseBorders + kk])
+            {
+                kk++;
+                next++;
+            }
+
+            int start = _pvcBorders[e];
+            int end = _pvcBorders[e + 1];
+            bool absence = e == _shortPrevious;
+            if (previousIsOriginal)
+            {
+                absence = false;
+            }
+
+            int filterLength = absence ? 0 : smoothing;
+            float[] filter = SmoothingFilters[filterLength];
+            int t = start;
+            int[] previousTable = _previousResolution[_varLengthId] != 0 ? high : low;
+            for (; t < sinusoidLength; t++)
+            {
+                PvcSlot(layout, t, previousTable, true, absence, interpolated, sinusoidStart, sinePosition, limiter, limiterCount, limiterGains);
+            }
+
+            int[] table = frame[SbrRecord.FrequencyResolution + e] != 0 ? high : low;
+            for (; t < end; t++)
+            {
+                PvcSlot(layout, t, table, false, absence, interpolated, sinusoidStart, sinePosition, limiter, limiterCount, limiterGains);
+            }
+
+            if (startUp)
+            {
+                for (int n = 0; n < 4; n++)
+                {
+                    for (int c = 0; c < bands; c++)
+                    {
+                        _gainHistory[(n * 64) + c] = _pvcGain[(start * 64) + c];
+                        _noiseHistory[(n * 64) + c] = _pvcNoise[(start * 64) + c];
+                    }
+                }
+
+                startUp = false;
+            }
+
+            for (int l = _rate * start; l < _rate * end; l++)
+            {
+                int row = (l + Offset) * 64;
+                int slot = l / _rate;
+                int sign = (kx & 1) != 0 ? -1 : 1;
+                for (int k = 0; k < bands; k++)
+                {
+                    _gainHistory[(4 * 64) + k] = _pvcGain[(slot * 64) + k];
+                    _noiseHistory[(4 * 64) + k] = _pvcNoise[(slot * 64) + k];
+                    float sbGain = 0;
+                    float sbNoise = 0;
+                    int tap = 0;
+                    for (int n = 4 - filterLength; n <= 4; n++)
+                    {
+                        sbGain += _gainHistory[(n * 64) + k] * filter[tap];
+                        sbNoise += _noiseHistory[(n * 64) + k] * filter[tap];
+                        tap++;
+                    }
+
+                    _phaseIndex = (_phaseIndex + 1) & 511;
+                    float tone = _pvcTone[(slot * 64) + k];
+                    if (tone != 0 || absence)
+                    {
+                        sbNoise = 0;
+                    }
+
+                    int at = row + kx + k;
+                    HighRe[at] = (HighRe[at] * sbGain) + (sbNoise * SbrTableData.Noise[_phaseIndex * 2]) + (tone * SineReal[_harmonicIndex]);
+                    HighIm[at] = (HighIm[at] * sbGain) + (sbNoise * SbrTableData.Noise[(_phaseIndex * 2) + 1]) + (tone * sign * SineImaginary[_harmonicIndex]);
+                    sign = -sign;
+                }
+
+                _harmonicIndex = (_harmonicIndex + 1) & 3;
+                for (int n = 0; n < 4; n++)
+                {
+                    Array.Copy(_gainHistory, (n + 1) * 64, _gainHistory, n * 64, 64);
+                    Array.Copy(_noiseHistory, (n + 1) * 64, _noiseHistory, n * 64, 64);
+                }
+            }
+        }
+
+        StartUp = startUp;
+        EndFrame(layout, frame, noiseFloor, false, frame[SbrRecord.Borders + envelopes], 2);
+    }
+
+    // The gain, noise level and sinusoid of each band for time slot t (the body of the two slot loops of ixheaacd_sbr_env_calc's PVC branch, which differ in the sinusoid flags and the
+    // band table: overlap marks the slots that the frame before's sinusoid spans, read with its grid).
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    private void PvcSlot(SbrLayout layout, int t, int[] table, bool overlap, bool absence, bool interpolated, int sinusoidStart, int sinePosition, int[] limiter, int limiterCount, int limiterGains)
+    {
+        int kx = layout.Kx;
+        int[] noiseTable = layout.Tables.Noise;
+        int noiseBands = layout.Noise;
+        int bandCount = table.Length - 1;
+        int c = 0;
+        int o = 0;
+        int row = t * 64;
+        float[] predicted = _predicted;
+        for (int j = 0; j < bandCount; j++)
+        {
+            int li = table[j];
+            int ui = table[j + 1];
+            int ui2 = noiseTable[o + 1];
+            bool flag = false;
+            int first = c;
+            for (int k = li; k < ui; k++)
+            {
+                if (overlap)
+                {
+                    flag |= _harmonicVarLength[c] && (t >= sinusoidStart || _harmonicVarLengthPrevious[c + kx]);
+                }
+                else
+                {
+                    flag |= _harmonic[c] && (t >= sinePosition || _harmonicPrevious[c + kx]);
+                }
+
+                _pvcReference[row + c] = predicted[row + k];
+                float energy = 0;
+                for (int l = 0; l < _rate; l++)
+                {
+                    int at = ((((_rate * t) + l) + Offset) * 64) + k;
+                    energy += (HighRe[at] * HighRe[at]) + (HighIm[at] * HighIm[at]);
+                }
+
+                _pvcEstimate[row + c] = energy / _rate;
+                c++;
+            }
+
+            float average = 0;
+            if (!interpolated && ui != li)
+            {
+                float sum = 0;
+                for (int k = first; k < c; k++)
+                {
+                    sum += _pvcEstimate[row + k];
+                }
+
+                average = sum / (ui - li);
+            }
+
+            c = first;
+            for (int k = 0; k < ui - li; k++)
+            {
+                o = k + li >= ui2 ? o + 1 : o;
+                o = Math.Min(o, noiseBands - 1);
+                ui2 = noiseTable[o + 1];
+                if (!interpolated)
+                {
+                    _pvcEstimate[row + c] = average;
+                }
+
+                _pvcTone[row + c] = 0;
+                float mapped = _mapped[row + c];
+                double ratio = mapped / (1 + mapped + 1e-17);
+                float reference = _pvcReference[row + c];
+                float estimate = _pvcEstimate[row + c];
+                if (flag)
+                {
+                    _pvcGain[row + c] = (float)Math.Sqrt(reference * ratio / (estimate + 1));
+                    if (_harmonic[c] && (t >= sinePosition || _harmonicPrevious[c + kx]))
+                    {
+                        _pvcTone[row + c] = (float)Math.Sqrt(reference * ratio / (mapped + 1e-17));
+                    }
+
+                    if (overlap && _harmonicVarLength[c] && (t >= sinusoidStart || _harmonicVarLengthPrevious[c + kx]))
+                    {
+                        _pvcTone[row + c] = (float)Math.Sqrt(reference * ratio / (PreviousNoiseLevel[o] + 1e-17));
+                    }
+                }
+                else if (absence)
+                {
+                    _pvcGain[row + c] = (float)Math.Sqrt(reference / (estimate + 1));
+                }
+                else
+                {
+                    _pvcGain[row + c] = (float)Math.Sqrt(reference * ratio / ((estimate + 1) * (mapped + 1e-17)));
+                }
+
+                _pvcNoise[row + c] = (float)Math.Sqrt(reference * ratio);
+                c++;
+            }
+        }
+
+        for (int band = 0; band < limiterCount; band++)
+        {
+            float pReference = 0;
+            float pEstimate = 0;
+            float pAdjusted = 0;
+            for (int k = limiter[band]; k < limiter[band + 1]; k++)
+            {
+                pReference += _pvcReference[row + k];
+                pEstimate += _pvcEstimate[row + k];
+            }
+
+            float average = (float)Math.Sqrt((pReference + Epsilon) / (pEstimate + Epsilon));
+            float maxGain = average * LimiterGainTable[limiterGains];
+            if (maxGain > 1.0e5f)
+            {
+                maxGain = 1.0e5f;
+            }
+
+            for (int k = limiter[band]; k < limiter[band + 1]; k++)
+            {
+                if (maxGain <= _pvcGain[row + k])
+                {
+                    _pvcNoise[row + k] = (float)(_pvcNoise[row + k] * (maxGain / (_pvcGain[row + k] + 1e-17)));
+                    _pvcGain[row + k] = maxGain;
+                }
+
+                pAdjusted += _pvcGain[row + k] * _pvcGain[row + k] * _pvcEstimate[row + k];
+                if (_pvcTone[row + k] != 0)
+                {
+                    pAdjusted += _pvcTone[row + k] * _pvcTone[row + k];
+                }
+                else if (!absence)
+                {
+                    pAdjusted += _pvcNoise[row + k] * _pvcNoise[row + k];
+                }
+            }
+
+            float boost = (float)Math.Sqrt((pReference + Epsilon) / (pAdjusted + Epsilon));
+            if (boost > 1.584893192f)
+            {
+                boost = 1.584893192f;
+            }
+
+            for (int k = limiter[band]; k < limiter[band + 1]; k++)
+            {
+                _pvcGain[row + k] *= boost;
+                _pvcNoise[row + k] *= boost;
+                _pvcTone[row + k] *= boost;
+            }
+        }
     }
 
     private static readonly float[] SineReal = [1.0f, 0.0f, -1.0f, 0.0f];

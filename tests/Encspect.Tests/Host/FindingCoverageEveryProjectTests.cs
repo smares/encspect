@@ -43,7 +43,7 @@ public partial class FindingCoverageTests
     private const string NoInputYet = "the damage it reports is in none of the committed files, and no crafted input raises it yet";
     private const string ClaimNoInput = "an encoder or writer claim the parser reports only in a case no committed file shows (for example a claim that differs from another)";
     private const string NotCheckedNoInput = "a note that a checksum or a signaling is not checked: no committed file has the field that triggers it";
-    private const string PvcNoFile = "withholds the frames of PVC, which 3c of eSBR decodes: no committed file has a PVC frame (the harmonic transposer, which the one file that raised it needed, is decoded since 3b), and 3c either brings a fixture or removes the finding";
+    private const string PvcNoFile = "withholds the frames of bs_pvc_mode 3, which libxaac does not decode either and no committed file has (PVC with bs_pvc_mode 1 and 2 decode); the unit-level check is UsacEsbrTests";
     private const string RouteNoInput = "a stream or object the parser reads no further (no audio, an unread payload, an object type not analyzed): no committed file takes the route that reports it";
 
     private static readonly Dictionary<string, string> NotYetCovered = new(StringComparer.Ordinal)

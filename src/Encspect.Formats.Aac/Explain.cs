@@ -39,6 +39,7 @@ internal static class Topics
     public const string PreRoll = "usac-audio-pre-roll";
     public const string Lpd = "usac-lpd-core";
     public const string HarmonicTransposer = "usac-harmonic-transposer";
+    public const string Pvc = "usac-predictive-vector-coding";
 }
 
 // What each AAC node is, in the words the report shows next to it. Constants only: access unit and

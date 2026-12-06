@@ -961,10 +961,10 @@ jobs:
         env:
           ENCSPECT_PRIVATE_TOKEN: ${{ secrets.ENCSPECT_PRIVATE_TOKEN }}
 
-      # The frequency domain core of xHE-AAC against ISO/IEC 23003-3's reference waveforms (every 6th stream of the manifest that has one, each fetched with its reference by byte range and
+      # The frequency domain core of xHE-AAC against ISO/IEC 23003-3's reference waveforms (every 6th stream of the manifest that has one, and always the four PVC streams, `eSbr_1_c3_Pvc_*` and `eSbr_1_c3_Est_*`, which are PVC's only regression check because no committed file has a PVC frame; each fetched with its reference by byte range and
       # deleted after it, within the float bound of docs/design/usac.md, "Checks") and against libxaac's test decoder on the fixtures.
       - name: Compare the decoded PCM of the xHE-AAC streams
-        run: python3 scripts/fixtures/crosscheck_usac_pcm.py --libxaac --every 6
+        run: python3 scripts/fixtures/crosscheck_usac_pcm.py --libxaac --every 6 --always eSbr_1_c3_Pvc_ --always eSbr_1_c3_Est_
 
       # The ISO/IEC 14496-26 streams of AAC Main and LTP and their reference waveforms (tests/conformance/aac-conformance.json), pinned by SHA-256: from ISO's site, else the private repository's copies.
       - name: Check the AAC Main and LTP conformance streams
@@ -978,6 +978,7 @@ jobs:
           libxaac=$(python3 scripts/fixtures/libxaac_tool.py)
           python3 -I scripts/fixtures/make_sbr_tables.py --check "$libxaac"
           python3 -I scripts/fixtures/make_sbr_transposer_tables.py --check "$libxaac"
+          python3 -I scripts/fixtures/make_sbr_pvc_tables.py --check "$libxaac"
           python3 -I scripts/fixtures/make_ps_tables.py --check "$libxaac"
           python3 -I scripts/fixtures/make_usac_tables.py --check "$libxaac"
           python3 -I scripts/fixtures/make_mps_tables.py --check "$libxaac"
