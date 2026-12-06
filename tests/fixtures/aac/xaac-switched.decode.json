@@ -10,7 +10,7 @@
       "code": "decode.lpd-not-decoded",
       "severity": "Info",
       "count": 45,
-      "message": "45 access units are of the linear prediction domain core with ACELP frames, or follow or precede a frequency domain unit, which is not decoded yet, first the one at 0x31D: their samples are withheld (mode transition) and the units after them decode as after a gap."
+      "message": "45 access units hold a channel stream of the linear prediction domain core that is not decoded yet (ACELP frames, a stream with eSBR, other cores or pre-roll units in the unit, or a unit that follows a frequency domain unit), first the one at 0x31D: their samples are withheld (mode transition) and the units after them decode as after a gap."
     }
   ]
 }

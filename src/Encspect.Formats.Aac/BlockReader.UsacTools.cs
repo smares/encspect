@@ -319,6 +319,11 @@ internal sealed partial class BlockReader
                         {
                             arithReset = UsacFlag(ref bits, t, "HasArithmeticReset", Explain.UsacArithReset, Topics.ArithmeticCoding);
                         }
+
+                        if (!header.IsEmpty)
+                        {
+                            header[BlockRecord.LpdArithmeticReset - BlockRecord.LpdHeader] = arithReset ? 1 : 0;
+                        }
                     }
 
                     int spectrumStart = bits.Original;

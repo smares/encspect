@@ -9,8 +9,9 @@ linear prediction domain core of USAC that the walk and the decoder share:
 
     python3 -I scripts/fixtures/make_usac_lpd_tables.py [--check] <libxaac checkout>
 
-They are format data, which the specification gives as tables and libxaac as arrays; the check is the decoder's agreement with ISO's references on the streams of the linear
-prediction domain core (crosscheck_usac_pcm.py). The file is also pinned by a hash in AacUsacLpdTablesTests."""
+They are format data, which the specification gives as tables and libxaac as arrays; the check is the --check against libxaac's arrays, and the decoder's agreement with
+libxaac's output on the streams of the linear prediction domain core, with its bounded distance from ISO's references (crosscheck_usac_pcm.py). The file is also pinned by a hash
+in UsacLpdTablesTests."""
 import re
 import sys
 from pathlib import Path
