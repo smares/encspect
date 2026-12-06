@@ -4,6 +4,8 @@ linear prediction domain core of USAC that the walk and the decoder share:
 
 - the algebraic vector quantizer's (the Gosset lattice RE8) leader and index tables (decoder/ixheaacd_avq_rom.c): the factorial, the absolute leaders, the sign codes of the leaders,
   their counts, offsets and cardinalities,
+- the ACELP frames' tables: the bass postfilter's low-pass taps (ixheaacd_avq_rom.c: ixheaacd_fir_lp_filt), the adaptive codebook's interpolation filter (ixheaacd_interpol_filt) and the joint
+  gain codebook (ixheaacd_rom.c: ixheaacd_int_leave_gain_table),
 - the first stage codebook of the line spectral frequencies of the LPC filters, 256 vectors of 16 (decoder/ixheaacd_rom.c: ixheaacd_dico_lsf_abs_8b_flt), and the weights the vector
   quantizer's refinement of the first stage is scaled with, 256 vectors of 16 (ixheaacd_avq_rom.c: ixheaacd_weight_table_avq).
 
@@ -69,6 +71,9 @@ def render(root):
         *int_array(avq, "ixheaacd_cardinality_offset_tab_i4", "CardinalityOffsetsA4", "uint", 28, 14, "The first codebook index of each absolute leader of Q4."),
         *float_array(rom, "ixheaacd_dico_lsf_abs_8b_flt", "LsfCodebook", 16 * 256, 8, "The first stage codebook of the line spectral frequencies, in Hz: 256 vectors of 16."),
         *float_array(avq, "ixheaacd_weight_table_avq", "LsfWeights", 16 * 256, 8, "The weights of the vector quantizer's refinement of the first stage, per first stage vector: 256 vectors of 16."),
+        *float_array(avq, "ixheaacd_fir_lp_filt", "BassPostfilterTaps", 13, 7, "The low-pass filter of the bass postfilter: the center tap and the 12 taps on each side."),
+        *float_array(avq, "ixheaacd_interpol_filt", "PitchInterpolation", 65, 6, "The windowed interpolation filter of the adaptive codebook, 4 phases of 16 taps on each side, as a polyphase table of 65 values."),
+        *float_array(rom, "ixheaacd_int_leave_gain_table", "AcelpGains", 256, 8, "The pitch gain and the correction of the innovation gain of each of the 128 gain indexes, interleaved."),
     ]
     out[-1] = "}"
     return "\n".join(out) + "\n"
