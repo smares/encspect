@@ -22,6 +22,8 @@ public class UsacEsbrTests
     [InlineData("xaac-esbr-tools.m4a")]
     [InlineData("xaac-esbr-tools-mono.m4a")]
     [InlineData("xaac-esbr-2-1.m4a")]
+    [InlineData("xaac-esbr-8-3.m4a")]
+    [InlineData("xaac-esbr-4-1.m4a")]
     public void AStreamOfCopyUpPatchingOrTheHarmonicTransposerDecodesWhole(string name)
     {
         Report report = Analyze(name);

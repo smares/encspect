@@ -492,7 +492,7 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
             Add("aac-" + label, () => new Case("aac-" + label, AacCases.Repeated(file)));
         }
 
-        // xHE-AAC's frequency domain core: libxaac's encoder in stereo with complex prediction, noise filling and TNS (1,024 and 768 lines), mono, exhale's stereo, a pair of short windows, eSBR at the ratio 2:1 (mono, stereo and the harmonic transposer),
+        // xHE-AAC's frequency domain core: libxaac's encoder in stereo with complex prediction, noise filling and TNS (1,024 and 768 lines), mono, exhale's stereo, a pair of short windows, eSBR at the ratio 2:1 (mono, stereo and the harmonic transposer), 8:3 and 4:1 (stereo with the harmonic transposer),
         // and a stream of silence (the hand-built units code zero bits). Each case repeats the access units of the MP4 file.
         foreach ((string label, string folder, string file) in new[]
         {
@@ -504,6 +504,8 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
             ("esbr-mono", "aac", "exhale-sbr.m4a"),
             ("esbr-stereo", "aac", "xaac-random-access.m4a"),
             ("esbr-harmonic", "aac", "xaac-esbr-2-1.m4a"),
+            ("esbr-8-3", "aac", "xaac-esbr-8-3.m4a"),
+            ("esbr-4-1", "aac", "xaac-esbr-4-1.m4a"),
         })
         {
             Add("usac-" + label, () => new Case("usac-" + label, AacCases.RepeatedMp4(file, Target, folder, isUsac: true)));

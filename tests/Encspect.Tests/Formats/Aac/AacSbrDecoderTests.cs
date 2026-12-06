@@ -37,6 +37,38 @@ public class AacSbrDecoderTests
         Assert.InRange(Math.Sqrt(power), 0.5 / Math.Sqrt(2) * 0.97, 0.5 / Math.Sqrt(2) * 1.03);
     }
 
+    // The analysis banks of 24 and 16 bands (the ratios 8:3 and 4:1) with the 64-band synthesis give the amplitude back, as the bank of 32 does: their windows and the gain of 32 / N (shapes measured on libxaac's banks).
+    [Theory]
+    [InlineData(24)]
+    [InlineData(16)]
+    public void TheNarrowerAnalysisBanksKeepTheAmplitudeOfASinusoid(int bands)
+    {
+        var qmf = new SbrQmf(false, bands);
+        var synthesis = new SbrQmf();
+        const int Slots = 160;
+        float[] input = new float[Slots * bands];
+        for (int i = 0; i < input.Length; i++)
+        {
+            input[i] = 0.5f * 32768f * (float)Math.Sin(2 * Math.PI * 1000 * i / (bands * 700.0));
+        }
+
+        var output = new List<float>();
+        float[] re = new float[64];
+        float[] im = new float[64];
+        float[] block = new float[64];
+        for (int slot = 0; slot < Slots; slot++)
+        {
+            Array.Clear(re);
+            Array.Clear(im);
+            qmf.Analyze(input.AsSpan(slot * bands, bands), re.AsSpan(0, bands), im.AsSpan(0, bands));
+            synthesis.Synthesize(re, im, block, 64);
+            output.AddRange(block.Select(v => v * SbrElement.OutputScale));
+        }
+
+        double power = output.Skip(2000).Sum(v => (double)v * v) / (output.Count - 2000);
+        Assert.InRange(Math.Sqrt(power), 0.5 / Math.Sqrt(2) * 0.97, 0.5 / Math.Sqrt(2) * 1.03);
+    }
+
     // Without parametric stereo data the channels are the mono channel's, in the same slots (the hybrid analysis looks 6 slots ahead, into the slots the SBR buffer holds).
     [Fact]
     public void WithoutParametersBothChannelsAreTheMonoChannel()
