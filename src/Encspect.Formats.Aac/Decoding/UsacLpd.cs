@@ -121,7 +121,7 @@ internal sealed class UsacLpd
             LsfToLsp(_lsfFlat.AsSpan(0, Order), _lspOld);
         }
 
-        // A frame whose filter before it, or whose own filter (set 1 averaged from lpc0 in the relative mode), rests on an lpc0 that is not known is tainted; it spans the decoded samples from
+        // A frame whose filter before it, or whose own filter (set 1 in its mode 1, quantized from the average of lpc0 and lpc2), rests on an lpc0 that is not known is tainted; it spans the decoded samples from
         // _lines + start - fac up to its last sample and the overlap of the next frame (taintEnd).
         bool isSetZeroKnown = isFirstLpd || _isKnown;
         bool isOldKnown = isSetZeroKnown;
