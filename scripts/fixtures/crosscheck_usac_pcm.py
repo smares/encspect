@@ -11,6 +11,7 @@ CMD runs a built tests/Encspect.PcmDump (the default is its Release build in the
   that name no tool of the walk's other parts), each compared by position within the float bound of the design (per channel the RMS of the difference at most 2^-15 / sqrt(12) of full scale and
   the largest magnitude at most 2^-14). The reference starts at the media time of the stream's edit list, which is where the analyzer's untrimmed positions are matched. A stream the analyzer
   does not decode (eSBR's PVC mode 3, the DFT-based harmonic transposer, MPEG Surround 2-1-2: `decode.not-possible` or no output) or decodes in part is counted and left out. --only takes a name prefix, --every N every Nth stream.
+  For the `Lpd_*` and `Cct_*` streams the conformance criterion of ISO/IEC 23003-3:2020 is computed as well (8.4.3, 8.4.4: a segmental SNR of at least 50 dB over segments of 256 samples, 40 dB for the Lpc streams, and for the Cct streams an RMS/LSB of 7 bits); a stream that fails it fails the run, whatever its float-bound entry says.
 - **Fixtures** (the xHE-AAC files of tests/fixtures/aac and tests/fixtures/mp4 that the analyzer decodes): with libxaac's test decoder (`xaacdec`, built from the pinned commit by
   libxaac_tool.py, or --xaacdec), 16 bits, peak limiter off, compared from position 0 as crosscheck_aac_pcm.py compares AAC (the analyzer's floats rounded to nearest, an RMS of 1 LSB and 32 LSB at most).
 - DIFFERENCES (conformance streams) and FIXTURE_DIFFERENCES (fixtures, against libxaac) list the streams that miss a bound with the reason (the stale-entry rule of docs/development.md: an entry that meets its bound again fails the run).
@@ -224,6 +225,10 @@ def conformance_run(args, base, dump_command):
             mine.frombytes((dump / streams[0]["pcm"]).read_bytes())
             theirs = array.array("f")
             theirs.frombytes(reference)
+            # 8.4.3.1 low-pass filters and downsamples both signals to twice the LPD core's bandwidth before the measure; the decoded Lpd_* streams already run at that rate (9,600 Hz at 768 lines,
+            # 12,800 Hz at 1,024), so the step is the identity, which this asserts for the streams whose rate says it (the Lpd_*_Lpd and Bpf streams and the Cct streams run at other rates).
+            if name.startswith("Lpd_") and name.endswith(("_Ace_0x1b.mp4", "_Ace_0x1a.mp4", "_Tcx_0x1b.mp4", "_Tcx_0x1a.mp4", "_Lpc_0x1b.mp4", "_Lpc_0x1a.mp4")):
+                assert streams[0]["sampleRate"] in (9600, 12800), f"{name}: the sample rate {streams[0]['sampleRate']} is not twice the core's bandwidth, so 8.4.3.1's downsampling is not the identity"
             span = min(len(theirs), len(mine) - start * channels)
             snr = segmental_snr(mine[start * channels:start * channels + span], theirs[:span], channels)
             conformance_problem = criterion(name, snr, result)
