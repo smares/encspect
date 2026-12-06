@@ -273,7 +273,7 @@ Each follows the definition of done of 0.3: decoder, entropy-pass figures, codin
    - MPEG Surround 2-1-2 (`eSbr_2_*`) is its own pull request after the eSBR parts. Until a part is built, its frames are withheld (`decode.esbr-not-decoded`: bs_pvc_mode 3), and the docs of that finding name the part.
 4. **LPD**, in two parts (the lead, 2026-12-06). Of the ISO LPD streams, eight code only TCX frames (`Lpd_{1,2}_c{0,1}_Lpc` and `_Tcx`), `_Ace` and `_Avq` only ACELP, and `_Bpf*`, `_Lpd` and `eSbr_1_c3_Xo_0x05` both.
    - **LPD a, built** ([As built](#as-built-lpd-a)): the LPC (vector quantizer, absolute codebook, line spectral frequencies to filters with interpolation) and TCX frames, for units whose LPD frames are all TCX and whose neighbors are LPD or the stream's start. A unit with an ACELP frame or one that follows an FD unit stays withheld (mode transition), and so does the FD unit after an LPD unit (after a gap). Checked by the eight TCX-only streams.
-   - **LPD b, built** ([As built](#as-built-lpd-b)): ACELP, the forward aliasing cancellation, the bass postfilter and the transitions between the cores in both directions, and LPD with eSBR. The mixed streams and libxaac's LPD and switched files decode, and `decode.lpd-not-decoded` is gone.
+   - **LPD b, built (#475)** ([As built](#as-built-lpd-b)): ACELP, the forward aliasing cancellation, the bass postfilter and the transitions between the cores in both directions, and LPD with eSBR. The mixed streams and libxaac's LPD and switched files decode, and `decode.lpd-not-decoded` is gone.
 5. **MPEG Surround 2-1-2:** stereoConfigIndex 1 to 3 with residual and pseudo left/right. The MPS212 streams and `Sintel_24kbps_rap5s.mp4`.
 6. **DRC and loudness as stated figures:** loudnessInfoSet and uniDrcConfig read in full, uniDrcGain per unit, the statistics and the "DRC Gain" series, and the same series queued for AC-3 and AAC's dynamic_range_info; the extension conformance streams decode as without DRC.
 
@@ -475,7 +475,7 @@ What the LPD item's first pull request did ([the split](#the-pull-requests)); th
 
 ## As built: LPD b
 
-What the LPD item's second pull request did ([the split](#the-pull-requests)): the rest of the linear prediction domain core.
+What the LPD item's second pull request (#475) did ([the split](#the-pull-requests)): the rest of the linear prediction domain core.
 
 - **Decoded:** ACELP frames, the forward aliasing cancellation (FAC) of both transitions, the bass postfilter, and the switches between the frequency domain and the LPD core in both directions, at the core frames of 768 and 1,024 lines, with eSBR over an LPD core (`eSbr_1_c3_Xo_0x05`). No unit of the core is withheld for being of a mode any more; the finding `decode.lpd-not-decoded`, its tests and its goldens are removed.
 - **ACELP** (`Decoding/UsacLpd.cs`; follows `ixheaacd_acelp_*`, `ixheaacd_lpd_dec.c`, `ixheaacd_lpd_bpf_fix`): four subframes of 64 samples to a frame of 256 (three to a frame of 192 at a core frame of 768 lines, 7.14.2), each with its adaptive codebook lag (fractional, with the interpolation filter of `PitchInterpolation`), the algebraic codebook pulses of the mode's bit count (`ACELP Core Mode`), the gains from `AcelpGains`, the excitation through the synthesis filter and the de-emphasis. The tables are format data added to `UsacLpdTableData.cs` by `make_usac_lpd_tables.py` (its `--check` and the hash pin of `UsacLpdTablesTests` cover them).
