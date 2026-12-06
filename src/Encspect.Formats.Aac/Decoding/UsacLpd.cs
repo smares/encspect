@@ -20,7 +20,6 @@ internal sealed class UsacLpd
     private readonly int _fac;
     private readonly InverseMdct[] _transforms = new InverseMdct[3];
     private readonly float[] _window;
-    private readonly float[][] _gainSine;
     private readonly float[] _lsfFlat = new float[5 * Order];
     private readonly float[] _lspOld = new float[Order];
     private readonly float[] _lsfPrevious = new float[Order];
@@ -53,7 +52,6 @@ internal sealed class UsacLpd
             _transforms[mode] = new InverseMdct(2 * (_quarter << mode), 1f);
         }
 
-        _gainSine = [];
         _excitation = new float[(2 * _fac) + 1];
         _decoded = new float[2 * lines];
         _block = new float[lines + (2 * _fac)];
@@ -427,6 +425,7 @@ internal sealed class UsacLpd
         int mode = lines / _quarter == 4 ? 3 : lines / _quarter;
         _transforms[mode - 1].DctIv(x.AsSpan(0, lines), _folded);
         float scale = 2f / lines * gain;
+
         int l = 2 * _fac;
         int m = lines - l;
         float[] b = _block;
@@ -484,7 +483,6 @@ internal sealed class UsacLpd
         int start = _lines + (part * _quarter);
         Array.Copy(b, 0, _decoded, start - fac, fac);
         Array.Copy(b, fac, _decoded, start, lines);
-        _ = _gainSine;
     }
 
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
@@ -552,10 +550,6 @@ internal sealed class UsacLpd
             previous = rr[i];
         }
 
-        for (int i = 0; i < lines / 2; i++)
-        {
-            r[i] = rr[2 * i];
-            r[(lines / 2) + i] = rr[lines - (2 * i) - 1];
-        }
+        Array.Copy(rr, r, lines);
     }
 }
