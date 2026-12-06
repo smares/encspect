@@ -145,7 +145,7 @@ SELECTION = [
     ("mp3/nero-burning-rom-28.0.1.7/music-44k-stereo-vbr-highest.mp3", "mpeg-audio", "nero-rom-mp3-vbr-highest", "nero-rom-mp3", "44k-stereo",
      "variable bitrate on, quality Highest, list entry MP3 64 kbit/s 22050 Hz stereo (the file is 44100 Hz)", "a VBR file with a VBRI header and a main_data_begin the buffer cannot hold"),
     ("mp3/nero-burning-rom-28.0.1.7/music-44k-stereo-vbr-high.mp3", "mpeg-audio", "nero-rom-mp3-vbr-high", "nero-rom-mp3", "44k-stereo",
-     "variable bitrate on, quality High, list entry MP3 128 kbit/s 44100 Hz stereo", "the same source and settings as vbr-highest but the VBR quality: its VBRI header stores a delay of 3,505 samples against 2,353"),
+     "variable bitrate on, quality High, list entry MP3 128 kbit/s 44100 Hz stereo", "the same source as vbr-highest, with the VBR quality High instead of Highest and another list entry: its VBRI header stores a delay of 3,505 samples against 2,353"),
     ("mp3/nero-burning-rom-28.0.1.7/music-8k-mono-cbr8.mp3", "mpeg-audio", "nero-rom-mp3-8k-mono-cbr8", "nero-rom-mp3", "8k-mono",
      "list entry MP3 8 kbit/s 8000 Hz mono, constant bitrate, quality Medium, padding ISO", "MPEG 2.5 at the lowest rate"),
     ("mp3/nero-burning-rom-28.0.1.7/music-44k-stereo-pro-cbr64.mp3", "mpeg-audio", "nero-rom-mp3pro-cbr64", "nero-rom-mp3", "44k-stereo",
