@@ -211,10 +211,54 @@ public class WmaStandardStateTests
         }
     }
 
-    // Lines from the coefficient end on take the exponent that follows the last high band of the shorter block the block reuses, not the one of the line before the end, where the last
+    // With noise substitution a block of 256 that reuses the exponents of blocks of 128 reads the held value at the plain index x >> 1 for every line, high bands included
+    // (Microsoft's decoder; FFmpeg rounds per segment: docs/design/wma-standard-decoding.md, "Exponents of another block size").
+    [Fact]
+    public void ExponentsReusedFromAShorterBlockWithNoiseSubstitutionTakeThePlainIndex()
+    {
+        var rig = new Rig(8_000, rate: 11_025);
+        int frame = rig.Parameters.FrameLength;
+        Assert.True(rig.Parameters.UsesNoiseSubstitution);
+        int[] held = [.. Enumerable.Range(0, frame / 4).Select(i => ((i * 7) % 23) - 10)];
+        rig.Decode(0, Record(Block(2, BothSent, perLine: held, hasMasks: true, frame: frame), Block(2, BothSent, perLine: held, hasMasks: true, frame: frame),
+            Block(2, BothSent, perLine: held, hasMasks: true, frame: frame), Block(2, BothSent, perLine: held, hasMasks: true, frame: frame)));
+        rig.Decode(1, Record(Block(1, BothReused, hasMasks: true, frame: frame), Block(1, BothReused, hasMasks: true, frame: frame)));
+
+        float[] x = Field<float[][]>(rig.Decoder, "_exponents")[0];
+        for (int i = 0; i < frame / 2; i++)
+        {
+            Assert.Equal(Power(held[i >> 1]), x[i], 1e-4f * Power(held[i >> 1]));
+        }
+    }
+
+    // With noise substitution a channel not coded in a block that sends exponents holds flat exponents at the largest held value afterwards, whether the held block was longer or shorter
+    // (Microsoft's decoder, three Windows files: docs/design/wma-standard-decoding.md, "A channel not coded when exponents are sent").
+    [Theory]
+    [InlineData(1, 2)]
+    [InlineData(2, 1)]
+    public void AnUncodedChannelsHeldExponentsBecomeFlatWithNoiseSubstitution(int heldSize, int size)
+    {
+        var rig = new Rig(8_000, rate: 11_025);
+        int frame = rig.Parameters.FrameLength;
+        Assert.True(rig.Parameters.UsesNoiseSubstitution);
+        int[] held = [.. Enumerable.Range(0, frame >> heldSize).Select(i => ((i * 7) % 23) - 10)];
+        int[][] first = [.. Enumerable.Range(0, 1 << heldSize).Select(_ => Block(heldSize, BothSent, perLine: held, hasMasks: true, frame: frame))];
+        rig.Decode(0, Record(first));
+        int[][] second = [.. Enumerable.Range(0, 1 << size).Select(i => i == 0 ? Block(size, FirstSent, hasMasks: true, frame: frame) : Block(size, BothReused, hasMasks: true, frame: frame))];
+        rig.Decode(1, Record(second));
+
+        float[] x = Field<float[][]>(rig.Decoder, "_exponents")[1];
+        float top = Power(held.Max());
+        for (int i = 0; i < frame >> size; i++)
+        {
+            Assert.Equal(top, x[i], 1e-4f * top);
+        }
+    }
+
+    // Lines from the coefficient end on take the exponent of line E_k at its own index in the shorter block the block reuses, not the one of the line before the end, where the last
     // band's width is not a multiple of the ratio of the sizes (here 29 lines of a block of 256 at 11.025 kHz, held from blocks of 128).
     [Fact]
-    public void TheTailOfExponentsReusedFromAShorterBlockTakesTheValueAtTheFinalBase()
+    public void TheTailOfExponentsReusedFromAShorterBlockTakesTheValueAtItsOwnIndex()
     {
         var rig = new Rig(8_000, rate: 11_025);
         StdParameters p = rig.Parameters;
@@ -231,9 +275,7 @@ public class WmaStandardStateTests
 
         int length = frame / 2;
         int end = p.CoefficientEnds[1];
-        int highStart = end - high.Sum();
-        int finalBase = (highStart >> 1) + high.Sum(w => w >> 1);
-        float edge = Power(held[finalBase - 1]);
+        float edge = Power(held[end >> 1]);
         float[] spectrum = Field<float[][]>(rig.Decoder, "_spectrum")[0];
         double largest = Field<double[]>(rig.Decoder, "_largest")[0];
         double m = Math.Pow(10, 100 / 20.0) / largest * (2.0 / length);
