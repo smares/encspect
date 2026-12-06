@@ -66,7 +66,7 @@ internal sealed class BlockLog
         }
     }
 
-    // What xHE-AAC the decoder takes: the frequency domain core (docs/design/usac.md, pull request 2) and eSBR at the ratio 2:1 with copy-up patching or the QMF-based harmonic transposer, inter-TES and bs_sbr_preprocessing (parts 1 and 2; PVC is withheld per frame, the ratios 8:3 and 4:1 wait); MPEG Surround 2-1-2, time-warped MDCT and the linear prediction domain core wait.
+    // What xHE-AAC the decoder takes: the frequency domain core (docs/design/usac.md, pull request 2) and eSBR at the ratios 2:1, 8:3 and 4:1 with copy-up patching or the QMF-based harmonic transposer, inter-TES, bs_sbr_preprocessing and PVC, with or without a low frequency element; MPEG Surround 2-1-2, time-warped MDCT and the linear prediction domain core wait.
     private static string? UsacRefusal(AacConfig config)
     {
         if (!UsacSetup.CanRead(config))
@@ -74,18 +74,8 @@ internal sealed class BlockLog
             return "The configuration of the xHE-AAC stream gives no core frame length, sample rate or element list that its access units can be decoded with";
         }
 
-        if (config.UsacSbrRatio is 1 or 2)
-        {
-            return $"xHE-AAC with eSBR at the ratio {(config.UsacSbrRatio == 1 ? "4:1" : "8:3")} is not decoded yet (its 16- and 24-band analysis banks)";
-        }
-
         foreach (UsacElementLayout element in config.UsacLayout!.Elements)
         {
-            if (element.Kind == "LFE" && config.UsacSbrRatio is > 0)
-            {
-                return "xHE-AAC with eSBR and a low frequency element is not decoded yet";
-            }
-
             if (element is { Kind: "CPE", StereoConfigIndex: > 0 })
             {
                 return "xHE-AAC with MPEG Surround 2-1-2 is not decoded yet";

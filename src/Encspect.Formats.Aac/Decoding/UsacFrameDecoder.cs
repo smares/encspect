@@ -454,7 +454,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         int sbrSlots = record[BlockRecord.SbrSlots];
         for (int e = 0; e < _elementWidth.Length; e++)
         {
-            if (_elementWidth[e] != 0 && _setup.Elements[e].Kind != "LFE")
+            if (_elementWidth[e] != 0)
             {
                 long samples = (long)_outputLines * _elementWidth[e] * (primes ? Math.Max(1, CountUnits(record, slots)) : 1);
                 units += SbrUnits * samples;
@@ -600,12 +600,13 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         {
             int width = _elementWidth[e];
             UsacElementLayout layout = _setup.Elements[e];
-            if (width == 0 || layout.Kind == "LFE")
+            if (width == 0)
             {
                 continue;
             }
 
-            SbrElement element = _sbrElements[e] ??= new SbrElement(_setup.SbrSampleRate, _lines, false, false, true, layout.HarmonicSbr);
+            // libxaac's harmonic flag is stream-wide (ixheaacd_create.c ORs it over the elements, ixheaacd_sbrdecoder.c copies it to every SBR channel), so an LFE element, which has no SbrConfig of its own, is delayed like the others.
+            SbrElement element = _sbrElements[e] ??= new SbrElement(_setup.SbrSampleRate, _lines, false, false, true, layout.Kind == "LFE" ? _isHarmonic : layout.HarmonicSbr, _setup.SbrRatioIndex switch { 1 => 16, 2 => 24, _ => 32 });
             element.Configure(width);
             ReadOnlySpan<int> slot = default;
             for (int s = 0; s < sbrSlots; s++)

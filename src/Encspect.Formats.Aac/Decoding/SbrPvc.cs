@@ -3,7 +3,7 @@ using Encspect.Core;
 
 namespace Encspect.Formats.Aac.Decoding;
 
-// Predictive vector coding of eSBR's envelope at the ratio 2:1, following libxaac's ixheaacd_pvc_process (ixheaacd_pred_vec_block.c; Apache License 2.0,
+// Predictive vector coding of eSBR's envelope at the ratios 2:1, 8:3 and 4:1, following libxaac's ixheaacd_pvc_process (ixheaacd_pred_vec_block.c; Apache License 2.0,
 // Copyright (C) The Android Open Source Project; the notice is in THIRD-PARTY-NOTICES.md): the energies of three groups of low band QMF bands, in decibels and smoothed over time,
 // predict the energies of the groups of the high band from the prediction filter id of each time slot.
 internal sealed class SbrPvc
@@ -22,6 +22,13 @@ internal sealed class SbrPvc
     private bool _previousWasPvc;
     private int _previousFirstBand = -1;
     private int _previousId;
+    private readonly int _rate;
+
+    // rate: how many QMF slots one time slot of the frame spans (libxaac's pvc_rate: 2, or 4 at the ratio 4:1), which makes the low band groups and the high band groups 8 / rate and 8 / rate (12 / rate) bands wide.
+    public SbrPvc(int rate = 2)
+    {
+        _rate = rate;
+    }
 
     // The prediction filter id of the frame's last time slot, which a frame that reuses the id of the frame before starts with.
     public int PreviousId
@@ -51,7 +58,7 @@ internal sealed class SbrPvc
     public void Process(int mode, bool shortSmoothing, ReadOnlySpan<int> ids, int firstBand, int firstSlot, ReadOnlySpan<float> low, Span<float> output)
     {
         int high = mode == 1 ? 8 : 6;
-        int perGroup = high >= 8 ? 4 : 6;
+        int perGroup = (high >= 8 ? 8 : 12) / _rate;
         ReadOnlySpan<float> window = mode == 1
             ? (shortSmoothing ? SbrPvcTableData.Window4 : SbrPvcTableData.Window16)
             : (shortSmoothing ? SbrPvcTableData.Window3 : SbrPvcTableData.Window12);
@@ -69,8 +76,8 @@ internal sealed class SbrPvc
 
         _previousId = previousId;
 
-        // The groups of low band bands that sit just under the crossover (the bands of a group: 8 / the ratio, so 4).
-        const int band = 4;
+        // The groups of low band bands that sit just under the crossover (the bands of a group: 8 / the rate).
+        int band = 8 / _rate;
         for (int t = 0; t < Slots; t++)
         {
             for (int g = 0; g < Groups; g++)
@@ -96,7 +103,8 @@ internal sealed class SbrPvc
             }
         }
 
-        if (!_previousWasPvc || firstBand * 2 != _previousFirstBand * 2)
+        // libxaac compares first_bnd_idx * pvc_rate with the frame before's own product; the rate is fixed for a stream, so the bands are compared.
+        if (!_previousWasPvc || firstBand != _previousFirstBand)
         {
             for (int t = 0; t < Slots - 1 + firstSlot; t++)
             {

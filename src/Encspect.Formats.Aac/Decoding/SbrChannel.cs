@@ -22,6 +22,7 @@ internal sealed class SbrChannel
     // The columns USAC's harmonic SBR adds to the low band's delay (ESBR_HBE_DELAY_OFFSET): the generator and the adjuster read the low band that much later than the analysis wrote it.
     private readonly int _extra;
     private readonly int _rate;
+    private readonly int _bands;
     private readonly bool _lowDelay;
 
     // numTimeSlots, the frame's length in the borders' units: 16 or 15 for low delay SBR (its slots), 16 for 32 slots of the standard SBR, 15 for 30 (a core frame of 960 samples).
@@ -63,15 +64,17 @@ internal sealed class SbrChannel
     private readonly float[] _alphaIm = new float[64 * 2];
     private readonly bool[] _harmonic = new bool[64];
 
-    public SbrChannel(int slots = SbrQmf.Slots, bool lowDelay = false, int extraDelay = 0, bool esbr = false)
+    // bands: the analysis bank's width (32, 24 for the ratio 8:3, 16 for 4:1), which sets the slots' rate: 4 QMF slots to a border unit at 4:1, 2 for the other ratios (1 for low delay SBR).
+    public SbrChannel(int slots = SbrQmf.Slots, bool lowDelay = false, int extraDelay = 0, bool esbr = false, int bands = 32)
     {
+        _bands = bands;
         _slots = slots;
         _extra = extraDelay;
         _shortPrevious = esbr ? 0 : -1;
         _lowDelay = lowDelay;
-        _delay = lowDelay ? 2 : 8;
-        _rate = lowDelay ? 1 : 2;
-        _qmf = new SbrQmf(lowDelay);
+        _rate = lowDelay ? 1 : bands == 16 ? 4 : 2;
+        _delay = lowDelay ? 2 : 2 + (3 * _rate);
+        _qmf = new SbrQmf(lowDelay, bands);
         LowRe = new float[(_delay + _extra + slots) * 64];
         LowIm = new float[(_delay + _extra + slots) * 64];
         HighRe = new float[(_delay + slots) * 64];
@@ -80,17 +83,19 @@ internal sealed class SbrChannel
         {
             PhaseRe = new float[(_delay + slots) * 64];
             PhaseIm = new float[(_delay + slots) * 64];
-            Transposer = new SbrTransposer();
-            _olderRe = new float[32 * 64];
-            _olderIm = new float[32 * 64];
-            _newerRe = new float[32 * 64];
-            _newerIm = new float[32 * 64];
+            Transposer = new SbrTransposer(slots);
+            _primeRe = new float[slots * 64];
+            _primeIm = new float[slots * 64];
+            _olderRe = new float[slots * 64];
+            _olderIm = new float[slots * 64];
+            _newerRe = new float[slots * 64];
+            _newerIm = new float[slots * 64];
         }
-        _timeSlots = lowDelay ? slots : slots / 2;
+        _timeSlots = lowDelay ? slots : slots / _rate;
         _previousEnd = _timeSlots;
         if (esbr)
         {
-            Pvc = new SbrPvc();
+            Pvc = new SbrPvc(_rate);
         }
     }
 
@@ -114,6 +119,8 @@ internal sealed class SbrChannel
     public SbrPvc? Pvc { get; }
 
     // The low band's columns of the last two frames (before the frame that is analyzed now), which a reset runs the transposer over again; and the pitch of the frame before.
+    private float[] _primeRe = [];
+    private float[] _primeIm = [];
     private float[] _olderRe = [];
     private float[] _olderIm = [];
     private float[] _newerRe = [];
@@ -254,16 +261,16 @@ internal sealed class SbrChannel
         {
             (_olderRe, _newerRe) = (_newerRe, _olderRe);
             (_olderIm, _newerIm) = (_newerIm, _olderIm);
-            Array.Copy(LowRe, _delay * 64, _newerRe, 0, 32 * 64);
-            Array.Copy(LowIm, _delay * 64, _newerIm, 0, 32 * 64);
+            Array.Copy(LowRe, _delay * 64, _newerRe, 0, _slots * 64);
+            Array.Copy(LowIm, _delay * 64, _newerIm, 0, _slots * 64);
         }
 
         for (int slot = 0; slot < _slots; slot++)
         {
             int column = (_delay + _extra + slot) * 64;
-            _qmf.Analyze(core.Slice(slot * 32, 32), LowRe.AsSpan(column, 32), LowIm.AsSpan(column, 32));
-            Array.Clear(LowRe, column + 32, 32);
-            Array.Clear(LowIm, column + 32, 32);
+            _qmf.Analyze(core.Slice(slot * _bands, _bands), LowRe.AsSpan(column, _bands), LowIm.AsSpan(column, _bands));
+            Array.Clear(LowRe, column + _bands, 64 - _bands);
+            Array.Clear(LowIm, column + _bands, 64 - _bands);
         }
     }
 
@@ -286,24 +293,39 @@ internal sealed class SbrChannel
             // the generator reads from the frame before are the new tables' (ph_vocod_qmf is carried by 8 rows before each run).
             if (reset)
             {
-                for (int k = 0; k < 2; k++)
+                if (layout.FourToOne)
                 {
-                    CarryPhase();
-                    Transposer.Apply(k == 0 ? _olderRe : _newerRe, k == 0 ? _olderIm : _newerIm, 0, PhaseRe!, PhaseIm!, _delay, primingPitch);
+                    // At the ratio 4:1 libxaac primes once, over the last half of the frame before the one before and the first half of the one before, and carries only 8 rows of the phase vocoder's buffer (ixheaacd_sbr_dec_reset).
+                    int half = _slots / 2 * 64;
+                    Array.Copy(_olderRe, half, _primeRe, 0, half);
+                    Array.Copy(_olderIm, half, _primeIm, 0, half);
+                    Array.Copy(_newerRe, 0, _primeRe, half, half);
+                    Array.Copy(_newerIm, 0, _primeIm, half, half);
+                    CarryPhase(8);
+                    Transposer.Apply(_primeRe, _primeIm, 0, PhaseRe!, PhaseIm!, _delay, primingPitch);
+                }
+                else
+                {
+                    for (int k = 0; k < 2; k++)
+                    {
+                        CarryPhase(_delay);
+                        Transposer.Apply(k == 0 ? _olderRe : _newerRe, k == 0 ? _olderIm : _newerIm, 0, PhaseRe!, PhaseIm!, _delay, primingPitch);
+                    }
                 }
 
-                CarryPhase();
+                CarryPhase(_delay);
             }
         }
 
-        Transposer.Apply(LowRe, LowIm, _delay + _extra, PhaseRe!, PhaseIm!, _delay, pitchInBins);
+        // The transposer reads the low band 32 slots late whatever the ratio (ESBR_HBE_DELAY_OFFSET), where the generator reads it _extra slots late (twice that at 4:1).
+        Transposer.Apply(LowRe, LowIm, _delay + (_extra * 2 / _rate), PhaseRe!, PhaseIm!, _delay, pitchInBins);
         _previousPitch = pitchInBins;
     }
 
-    private void CarryPhase()
+    private void CarryPhase(int rows)
     {
-        Array.Copy(PhaseRe!, _slots * 64, PhaseRe!, 0, _delay * 64);
-        Array.Copy(PhaseIm!, _slots * 64, PhaseIm!, 0, _delay * 64);
+        Array.Copy(PhaseRe!, _slots * 64, PhaseRe!, 0, rows * 64);
+        Array.Copy(PhaseIm!, _slots * 64, PhaseIm!, 0, rows * 64);
     }
 
     // ixheaacd_generate_hf: the high band's QMF columns from the low band's, patch by patch, with the inverse filter of each noise floor band.
@@ -315,7 +337,7 @@ internal sealed class SbrChannel
         int envelopes = frame[SbrRecord.EnvelopeCount];
         int start = frame[SbrRecord.Borders] * _rate;
         int end = _slots + ((frame[SbrRecord.Borders + envelopes] - _timeSlots) * _rate);
-        int length = _lowDelay ? _slots : _slots + 6;
+        int length = _lowDelay ? _slots : _slots + _delay - Offset;
 
         // The columns of the buffers end where the last envelope may (4.6.18.3.3: a border up to numTimeSlots + 3 for the standard SBR, numTimeSlots for low delay SBR); a record beyond them is no frame.
         if (end > _slots + _delay - Offset || start < 0 || start > end)
@@ -1065,16 +1087,16 @@ internal sealed class SbrChannel
     {
         for (int t = 0; t < SbrPvc.Slots; t++)
         {
-            for (int b = 0; b < 32; b++)
+            for (int b = 0; b < _bands && b < 32; b++)
             {
                 float sum = 0;
-                for (int half = 0; half < 2; half++)
+                for (int part = 0; part < _rate; part++)
                 {
-                    int at = ((((2 * t) + half) + Offset) * 64) + b;
+                    int at = ((((_rate * t) + part) + Offset) * 64) + b;
                     sum += (LowRe[at] * LowRe[at]) + (LowIm[at] * LowIm[at]);
                 }
 
-                _lowEnergy[(t * 32) + b] = sum * 0.5f;
+                _lowEnergy[(t * 32) + b] = sum * (_rate == 4 ? 0.25f : 0.5f);
             }
         }
 

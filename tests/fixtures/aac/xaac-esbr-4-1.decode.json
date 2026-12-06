@@ -1,16 +1,10 @@
 {
   "streams": [
     {
-      "decoding": "NotPossible",
-      "decodedSamples": 0
+      "decoding": "Decoded",
+      "decodedSamples": 86016,
+      "pcmSha256": "06f9bdb910ad2e69162eb7635216df0b10191cbe5c981727ba247e8caa4e6daf"
     }
   ],
-  "findings": [
-    {
-      "code": "decode.not-possible",
-      "severity": "Info",
-      "count": 1,
-      "message": "The stream was not decoded: xHE-AAC with eSBR at the ratio 4:1 is not decoded yet (its 16- and 24-band analysis banks)."
-    }
-  ]
+  "findings": []
 }

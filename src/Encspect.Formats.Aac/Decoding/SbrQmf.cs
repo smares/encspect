@@ -3,7 +3,7 @@ using Encspect.Core;
 
 namespace Encspect.Formats.Aac.Decoding;
 
-// The QMF analysis and synthesis banks of SBR (ISO/IEC 14496-3 4.6.18.4) in single precision: 32 complex subbands over the core's samples, and 64 over the output's. The prototype filter
+// The QMF analysis and synthesis banks of SBR (ISO/IEC 14496-3 4.6.18.4) in single precision: 32 complex subbands over the core's samples (24 at the ratio 8:3, 16 at 4:1: Bank, whose modulation is 2 exp(i pi (2k + 1)(4n - N/32) / (8N))), and 64 over the output's. The prototype filter
 // is the standard's table (SbrTableData); the modulation is the sum of its definition (analysis 2 exp(i pi / 64 (k + 1/2)(2n - 1/2)), synthesis Re of exp(i pi / 128 (k + 1/2)(2n - 255))),
 // folded by the symmetry of its 128 outputs, with the tables of DetMath, element by element in an order that depends on the bank alone. Following libxaac's ixheaacd_esbr_analysis_filt_block and ixheaacd_esbr_synthesis_filt_block (Apache License 2.0, Copyright (C) The Android Open Source Project; the notice
 // is in THIRD-PARTY-NOTICES.md), whose fixed-point butterflies compute the same sums.
@@ -13,14 +13,59 @@ internal sealed class SbrQmf
     private const int AnalysisBands = 32;
     private const int SynthesisBands = 64;
 
-    private static readonly float[] AnalysisCos = new float[AnalysisBands * 64];
-    private static readonly float[] AnalysisSin = new float[AnalysisBands * 64];
+    // The analysis banks of the ratios 4:1 (16 bands), 8:3 (24) and 2:1 (32): for N bands, X[k] = sum over n < 2N of u[n] 2 exp(i pi (2k + 1)(4n - N/32) / (8N)), where u[n] sums the window
+    // times the newest samples at n + 2N j for j < 5 (the window is (32/N) times the prototype's every (64/N)th value; for 24 bands the table Qmf24 has its own values).
+    // The shapes were measured on libxaac's banks with a probe, as black boxes.
+    private sealed class Bank
+    {
+        public readonly int Bands;
+        public readonly float[] Cos;
+        public readonly float[] Sin;
+        public readonly float[] Window;
+
+        public Bank(int bands)
+        {
+            Bands = bands;
+            int size = 2 * bands;
+            Cos = new float[bands * size];
+            Sin = new float[bands * size];
+            Window = new float[5 * size];
+            for (int k = 0; k < bands; k++)
+            {
+                for (int n = 0; n < size; n++)
+                {
+                    long index = ((2L * k) + 1) * ((128L * n) - bands) % (512L * bands);
+                    if (index < 0)
+                    {
+                        index += 512L * bands;
+                    }
+
+                    DetMath.SinCos((int)index, 512 * bands, out double sin, out double cos);
+                    Cos[(k * size) + n] = (float)(2 * cos);
+                    Sin[(k * size) + n] = (float)(2 * sin);
+                }
+            }
+
+            for (int m = 0; m < Window.Length; m++)
+            {
+                Window[m] = bands switch
+                {
+                    32 => SbrTableData.Qmf[2 * m],
+                    24 => (float)(4.0 / 3.0 * SbrTableData.Qmf24[m]),
+                    _ => 2 * SbrTableData.Qmf[4 * m],
+                };
+            }
+        }
+    }
+
+    private static readonly Bank[] Banks = [new(16), new(24), new(32)];
+    private readonly Bank _bank;
     private static readonly float[] SynthesisCos = new float[SynthesisBands * 64];
     private static readonly float[] SynthesisSin = new float[SynthesisBands * 64];
 
-    private readonly float[] _analysis = new float[320];
+    private readonly float[] _analysis;
     private readonly float[] _synthesis = new float[1280];
-    private readonly float[] _u = new float[64];
+    private readonly float[] _u;
     private readonly float[] _a = new float[64];
     private readonly float[] _b = new float[64];
     private int _analysisAt;
@@ -40,9 +85,12 @@ internal sealed class SbrQmf
     private readonly float[] _downSynthesis = new float[640];
     private int _downAt;
 
-    public SbrQmf(bool lowDelay = false)
+    public SbrQmf(bool lowDelay = false, int analysisBands = 32)
     {
         _lowDelay = lowDelay;
+        _bank = Banks[analysisBands == 16 ? 0 : analysisBands == 24 ? 1 : 2];
+        _analysis = new float[10 * _bank.Bands];
+        _u = new float[64];
     }
 
     static SbrQmf()
@@ -82,22 +130,6 @@ internal sealed class SbrQmf
             LdAnalysisWindow[i] = 0.5f * (EldTableData.Cldfb[(2 * i) + 1] + EldTableData.Cldfb[2 * i]);
         }
 
-        for (int k = 0; k < AnalysisBands; k++)
-        {
-            for (int n = 0; n < 64; n++)
-            {
-                int index = (((2 * k) + 1) * ((4 * n) - 1)) % 512;
-                if (index < 0)
-                {
-                    index += 512;
-                }
-
-                DetMath.SinCos(index, 512, out double sin, out double cos);
-                AnalysisCos[(k * 64) + n] = (float)(2 * cos);
-                AnalysisSin[(k * 64) + n] = (float)(2 * sin);
-            }
-        }
-
         for (int k = 0; k < SynthesisBands; k++)
         {
             for (int n = 0; n < 64; n++)
@@ -119,14 +151,16 @@ internal sealed class SbrQmf
         _synthesisAt = 0;
     }
 
-    // One slot of the analysis: 32 new samples (oldest first, at the scale of 16-bit samples) to the 32 subbands' real and imaginary values.
+    // One slot of the analysis: N new samples (oldest first, at the scale of 16-bit samples) to the N subbands' real and imaginary values.
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     public void Analyze(ReadOnlySpan<float> samples, Span<float> re, Span<float> im)
     {
-        _analysisAt = (_analysisAt + 320 - 32) % 320;
-        for (int n = 0; n < 32; n++)
+        int bands = _bank.Bands;
+        int ring = 10 * bands;
+        _analysisAt = (_analysisAt + ring - bands) % ring;
+        for (int n = 0; n < bands; n++)
         {
-            _analysis[(_analysisAt + n) % 320] = samples[31 - n];
+            _analysis[(_analysisAt + n) % ring] = samples[bands - 1 - n];
         }
 
         if (_lowDelay)
@@ -161,28 +195,29 @@ internal sealed class SbrQmf
             return;
         }
 
-        float[] window = SbrTableData.Qmf;
-        for (int m = 0; m < 64; m++)
+        int size = 2 * bands;
+        float[] window = _bank.Window;
+        for (int m = 0; m < size; m++)
         {
             float sum = 0;
             for (int j = 0; j < 5; j++)
             {
-                int n = m + (64 * j);
-                sum += _analysis[(_analysisAt + n) % 320] * window[2 * n];
+                int n = m + (size * j);
+                sum += _analysis[(_analysisAt + n) % ring] * window[n];
             }
 
             _u[m] = sum;
         }
 
-        for (int k = 0; k < AnalysisBands; k++)
+        for (int k = 0; k < bands; k++)
         {
             float sumRe = 0;
             float sumIm = 0;
-            int row = k * 64;
-            for (int n = 0; n < 64; n++)
+            int row = k * size;
+            for (int n = 0; n < size; n++)
             {
-                sumRe += _u[n] * AnalysisCos[row + n];
-                sumIm += _u[n] * AnalysisSin[row + n];
+                sumRe += _u[n] * _bank.Cos[row + n];
+                sumIm += _u[n] * _bank.Sin[row + n];
             }
 
             re[k] = sumRe;

@@ -45,6 +45,7 @@ public class AacSbrTablesTests
     public void TheTablesAreThoseTheGeneratorsWrote()
     {
         Assert.Equal("49ded33391a73b5b80511b30e376af9fbd3992acc06ae432e3181054a460eef3", Hash(SbrTableData.Qmf));
+        Assert.Equal("277ba07c489ee955e3f91d31341aeb3501d1d79b43855b19dcf28c5122331d0e", Hash(SbrTableData.Qmf24));
         Assert.Equal("9ff10a78f3ef0e1d0ba27a423a1e16d30edd016279222ee0ac8308ce1d65aa4f", Hash(SbrTableData.Noise));
         Assert.Equal("8ce32ecdffcdd58a54e5a36aa608985d058536bffb7ed83e694668d0c5cc0aeb", PsHash());
     }
