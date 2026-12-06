@@ -113,6 +113,8 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     private long _firstEsbrOffset;
     private string _esbrTool = "";
     private int _lpdUnits;
+    private readonly UsacLpd?[] _lpd;
+    private bool _wasLpd;
     private long _firstLpdOffset;
     private bool _isFirst = true;
     private bool _lostBefore;
@@ -153,6 +155,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         _lastSequence = new int[_channels];
         _previousShape = new int[_channels];
         _seed = new uint[_channels];
+        _lpd = new UsacLpd?[_channels];
         _kinds = new int[_channels];
         _sequence = new int[_channels];
         _planar = new float[_channels * _lines];
@@ -192,8 +195,8 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         {
             long offset = _firstLpdOffset;
             _context.AddFinding(Severity.Info, "decode.lpd-not-decoded", _lpdUnits == 1
-                ? $"The access unit at 0x{offset:X} is of the linear prediction domain core, which is not decoded yet: its samples are withheld (mode transition) and the unit after it decodes as after a gap."
-                : $"{_lpdUnits} access units are of the linear prediction domain core, which is not decoded yet, first the one at 0x{offset:X}: their samples are withheld (mode transition) and the units after them decode as after a gap.", null, _lpdUnits);
+                ? $"The access unit at 0x{offset:X} is of the linear prediction domain core with ACELP frames, or follows or precedes a frequency domain unit, which is not decoded yet: its samples are withheld (mode transition) and the unit after it decodes as after a gap."
+                : $"{_lpdUnits} access units are of the linear prediction domain core with ACELP frames, or follow or precede a frequency domain unit, which is not decoded yet, first the one at 0x{offset:X}: their samples are withheld (mode transition) and the units after them decode as after a gap.", null, _lpdUnits);
         }
 
         if (_esbrUnits > 0)
@@ -221,10 +224,12 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
 
         ReadOnlySpan<int> record = lent.Narrow;
         int slots = record[BlockRecord.Slots];
-        if (HasLpd(record, slots))
+        bool hasLpd = HasLpd(record, slots);
+        if (hasLpd && !IsTcxOnly(record, slots))
         {
             _context.AddWork(DecodeWork.ForSample(4) * _lines * _channels);
             _lostBefore = true;
+            _wasLpd = false;
             long offset = frame.Bytes.FileStart;
             if (_lpdUnits == 0)
             {
@@ -236,7 +241,13 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             return 0;
         }
 
-        bool follows = frame.FollowsGap || _lostBefore;
+        if (hasLpd)
+        {
+            return DecodeLpd(frame, record);
+        }
+
+        bool follows = frame.FollowsGap || _lostBefore || _wasLpd;
+        _wasLpd = false;
         bool rebuild = slots > 0 && record[BlockRecord.UsacRebuild] != 0;
         bool primes = _isFirst || follows || rebuild;
         if (_isSbr && Unsupported(record, slots, primes) is { } tool)
@@ -357,7 +368,77 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         return null;
     }
 
-    // A unit with a channel stream of the LPD core is not decoded: its samples are withheld and the state after it is lost, like a gap.
+    // Whether every channel stream of the unit is of the LPD core with TCX frames only, which is all that is decoded of that core so far (no SBR either); any other unit that holds an LPD channel stream is withheld.
+    private bool IsTcxOnly(ReadOnlySpan<int> record, int slots)
+    {
+        if (_isSbr || slots != _channels)
+        {
+            return false;
+        }
+
+        for (int s = 0; s < slots; s++)
+        {
+            ReadOnlySpan<int> slot = record.Slice(s * BlockRecord.Stride, BlockRecord.Stride);
+            if (slot[BlockRecord.UsacCoreMode] == 0 || slot[BlockRecord.UsacUnit] != 0 || !UsacLpd.IsTcxOnly(slot))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    // A unit of TCX frames only: decoded from the start of the stream or of a gap, and from an LPD unit before it; after a frequency domain unit its samples are withheld (mode transition).
+    private int DecodeLpd(in CodedFrame frame, ReadOnlySpan<int> record)
+    {
+        bool follows = frame.FollowsGap || _lostBefore;
+        bool transition = !_isFirst && !follows && !_wasLpd;
+        if (_isFirst || follows || transition)
+        {
+            Reset(record);
+            for (int ch = 0; ch < _channels; ch++)
+            {
+                _lpd[ch]?.Reset();
+            }
+        }
+
+        _context.CancellationToken.ThrowIfCancellationRequested();
+        _context.AddWork(DecodeWork.ForSample(4) * _lines * _channels);
+        for (int ch = 0; ch < _channels; ch++)
+        {
+            UsacLpd lpd = _lpd[ch] ??= new UsacLpd(_lines);
+            Span<float> output = _planar.AsSpan(ch * _lines, _lines);
+            lpd.Decode(record.Slice(ch * BlockRecord.Stride, BlockRecord.Stride), ref _seed[ch], output);
+            for (int i = 0; i < output.Length; i++)
+            {
+                output[i] *= 1f / 32768f;
+            }
+        }
+
+        bool isWithheld = follows && !_isFirst;
+        _isFirst = false;
+        _lostBefore = false;
+        _wasLpd = true;
+        if (transition || isWithheld)
+        {
+            if (transition)
+            {
+                if (_lpdUnits++ == 0)
+                {
+                    _firstLpdOffset = frame.Bytes.FileStart;
+                }
+            }
+
+            _context.Withhold(frame.FirstSample, _outputLines, transition ? WithholdReason.ModeTransition : WithholdReason.AfterGap);
+            return 0;
+        }
+
+        _sink ??= _context.DeclareOutput(new PcmFormat(_config.SampleRate, _channels, 32, SampleFormat.Float32) { ChannelLayout = _config.Layout });
+        _sink.Write(new PcmBlock(frame.FirstSample, _outputLines, _channels, _outputLines, _planar));
+        return _outputLines;
+    }
+
+    // A unit with a channel stream of the LPD core.
     private static bool HasLpd(ReadOnlySpan<int> record, int slots)
     {
         for (int s = 0; s < slots; s++)
