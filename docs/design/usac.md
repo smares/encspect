@@ -271,7 +271,9 @@ Each follows the definition of done of 0.3: decoder, entropy-pass figures, codin
    - **3e, the DFT-based harmonic transposer** (decision 6 (b), `esbr_hq`). Unlocks the `Htq` streams that the QMF-based transposer does not decode: `eSbr_1_c3_Htq_0x03` equals its reference with it (3b), and the c2 and c4 ones need 3d as well.
    - `eSbr_1_c3_Xo_0x05` has an LPD core: it belongs to the LPD item (4), not to an eSBR part.
    - MPEG Surround 2-1-2 (`eSbr_2_*`) is its own pull request after the eSBR parts. Until a part is built, its frames are withheld (`decode.esbr-not-decoded`: bs_pvc_mode 3), and the docs of that finding name the part.
-4. **LPD:** ACELP, TCX, the LPC, the bass postfilter and the transitions with FAC. The LPD and combined core streams; libxaac's encoder in LPD and switched modes.
+4. **LPD**, in two parts (the lead, 2026-12-06). Of the ISO LPD streams, eight code only TCX frames (`Lpd_{1,2}_c{0,1}_Lpc` and `_Tcx`), `_Ace` and `_Avq` only ACELP, and `_Bpf*`, `_Lpd` and `eSbr_1_c3_Xo_0x05` both.
+   - **LPD a:** the LPC (vector quantizer, absolute codebook, line spectral frequencies to filters with interpolation) and TCX frames, for units whose LPD frames are all TCX and whose neighbors are LPD or the stream's start. A unit with an ACELP frame or a switch between the FD and LPD cores stays withheld (mode transition). Checked by the eight TCX-only streams.
+   - **LPD b:** ACELP, the forward aliasing cancellation, the bass postfilter and the transitions between the cores. The mixed streams and libxaac's LPD and switched files.
 5. **MPEG Surround 2-1-2:** stereoConfigIndex 1 to 3 with residual and pseudo left/right. The MPS212 streams and `Sintel_24kbps_rap5s.mp4`.
 6. **DRC and loudness as stated figures:** loudnessInfoSet and uniDrcConfig read in full, uniDrcGain per unit, the statistics and the "DRC Gain" series, and the same series queued for AC-3 and AAC's dynamic_range_info; the extension conformance streams decode as without DRC.
 
