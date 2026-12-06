@@ -8,6 +8,7 @@
 import argparse
 import math
 import pathlib
+import shlex
 import subprocess
 import sys
 
@@ -31,7 +32,12 @@ def sdr(ref, test):
 
 def analyzer(files, work, dump):
     work.mkdir(parents=True, exist_ok=True)
-    subprocess.run(dump.split() + [str(work)] + [str(p) for p in files], check=False, capture_output=True)
+    for old in [*work.glob("*.pcm"), *work.glob("*.pcm.json")]:  # an earlier run's files must not be read as this run's
+        old.unlink()
+    done = subprocess.run(shlex.split(dump) + [str(work)] + [str(p) for p in files], check=False, capture_output=True, text=True)
+    if done.returncode not in (0, 1):  # 1 is a file that decoded no stream; the missing ones are named below
+        print(done.stderr[-2000:], file=sys.stderr)
+        raise SystemExit(f"PcmDump failed with exit code {done.returncode}")
     out = {}
     for p in files:
         for q in work.glob(f"*-{p.name}.s0.pcm"):
