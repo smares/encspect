@@ -5,7 +5,7 @@ namespace Encspect.Formats.Aac;
 // bitstream codes them (ISO/IEC 14496-3 4.6.3.3: per window group, per scalefactor band, the windows of the group, the lines of the band); the decoder puts them in place.
 internal static class BlockRecord
 {
-    public const int Stride = 3072;
+    public const int Stride = 3264;
     public const int MaxSlots = 64;
 
     // Header, per slot.
@@ -80,6 +80,25 @@ internal static class BlockRecord
 
     // The imaginary parts of complex prediction's coefficients (the real parts are in the place of the codebooks, as full ints), for the band pair that starts at sfb in group g at g * 32 + sfb / 2.
     public const int UsacAlphaImaginary = Prediction + PredictionInts;
+
+    // The linear prediction domain core's header, after everything else in the slot: acelp_core_mode, lpd_mode, the four parts (0 ACELP, 1 to 3 the TCX frame's quarters as a power of two),
+    // bpf_control_info, core_mode_last, fac_data_present, whether the frame is the first of the core (core_mode_last 0), and per part (at the quarter where it starts) the noise factor, the
+    // global gain and the number of TCX lines. The LPC sets (LpcSet ints each: present, mode, the first stage index, 16 values of the vector quantizer) are in the place of the scalefactors,
+    // five sets in the order lpc0 to lpc4; the TCX frames' spectra follow each other in the place of the spectrum.
+    public const int LpdHeader = 3072;
+    public const int LpdAcelpMode = LpdHeader;
+    public const int LpdMode = LpdHeader + 1;
+    public const int LpdParts = LpdHeader + 2;
+    public const int LpdBassPostfilter = LpdHeader + 6;
+    public const int LpdCoreModeLast = LpdHeader + 7;
+    public const int LpdFacPresent = LpdHeader + 8;
+    public const int LpdIsFirst = LpdHeader + 9;
+    public const int LpdNoiseFactor = LpdHeader + 10;
+    public const int LpdGlobalGain = LpdHeader + 14;
+    public const int LpdLines = LpdHeader + 18;
+    public const int LpdArithmeticReset = LpdHeader + 22;
+    public const int LpcSet = 20;
+    public const int LpcSets = ScaleFactors;
 
     public const int KindSingle = 1;
     public const int KindPairFirst = 2;
