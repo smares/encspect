@@ -318,7 +318,7 @@ internal sealed class SbrChannel
         }
 
         // The transposer reads the low band 32 slots late whatever the ratio (ESBR_HBE_DELAY_OFFSET), where the generator reads it _extra slots late (twice that at 4:1).
-        Transposer.Apply(LowRe, LowIm, _delay + (_extra / (_rate / 2)), PhaseRe!, PhaseIm!, _delay, pitchInBins);
+        Transposer.Apply(LowRe, LowIm, _delay + (_extra * 2 / _rate), PhaseRe!, PhaseIm!, _delay, pitchInBins);
         _previousPitch = pitchInBins;
     }
 

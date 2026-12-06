@@ -40,7 +40,7 @@ def qmf24(root):
     numbers = [int(t) for t in re.findall(r"-?\d+", re.sub(r"/\*.*?\*/|//[^\n]*", "", body, flags=re.S))]
     if len(numbers) != 480:
         sys.exit(f"{len(numbers)} values in esbr_qmf_c_24 where 480 were expected")
-    # The first 240 values are the window as the filter bank's first slot uses it; the other 240 are the phases of the slots after it, which libxaac's rotating pointers need.
+    # The first 240 values are the window as the filter bank's first slot uses it; the other 240 repeat the first 240 (libxaac's rotating pointers wrap around into them).
     return [repr(n / 2 ** 31) + "f" for n in numbers[:240]]
 
 

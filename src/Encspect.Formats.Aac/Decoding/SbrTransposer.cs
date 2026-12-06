@@ -3,7 +3,7 @@ using Encspect.Core;
 
 namespace Encspect.Formats.Aac.Decoding;
 
-// The QMF-based harmonic transposer of eSBR (ISO/IEC 23003-3 7.5.3.3, sbrPatchingMode 0 at the ratio 2:1) for one channel: the low band's QMF slots go through a real synthesis bank into
+// The QMF-based harmonic transposer of eSBR (ISO/IEC 23003-3 7.5.3.3, sbrPatchingMode 0 at the ratios 2:1, 8:3 and 4:1) for one channel: the low band's QMF slots go through a real synthesis bank into
 // a signal of one slot's worth of samples for every band of the synthesis bank's range, through a complex analysis bank of twice the bands (which resolves each band in two), and from there
 // the phase vocoder builds the bands of the high band by the transposition factors 2, 3 and 4 (the cross products of a pitch in bins add the products of neighboring bands). Written from
 // libxaac (ixheaacd_hbe_trans.c, ixheaacd_esbr_polyphase.c, ixheaacd_sbr_dec.c; Apache License 2.0, Copyright (C) The Android Open Source Project; the notice is in
@@ -726,7 +726,7 @@ internal sealed class SbrTransposer
             int n1 = (int)fac;
             int n2 = (int)(fac + p);
             // libxaac reads the rows before the first and rejects the candidate only after it has chosen the largest; these guards skip a candidate whose neighbor is outside the buffer, which a
-            // band of 8 or less reaches and no table at the ratio 2:1 has.
+            // band of 8 or less reaches and no table at the ratio 2:1 has (whether the tables at 4:1, with their halved pitch scale, reach it was not checked).
             if (n1 < 0 || (2 * n2) + 1 >= RowLength + 8 || (2 * n1) + 1 >= RowLength + 8)
             {
                 continue;
@@ -910,7 +910,7 @@ internal sealed class SbrTransposer
             double fac = ((2.0 * band) + 1 - (tr * p)) * 0.25;
             int n1 = ((int)fac) << 1;
             int n2 = ((int)(fac + p)) << 1;
-            // As in the factor 3: libxaac chooses first and rejects after; unreachable at the ratio 2:1.
+            // As in the factor 3: libxaac chooses first and rejects after; unreachable at the ratio 2:1 (not checked at 4:1).
             if (n1 < 0 || n2 + 1 >= RowLength + 8 || n1 + 1 >= RowLength + 8)
             {
                 continue;

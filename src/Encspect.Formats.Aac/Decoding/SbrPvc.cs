@@ -3,7 +3,7 @@ using Encspect.Core;
 
 namespace Encspect.Formats.Aac.Decoding;
 
-// Predictive vector coding of eSBR's envelope at the ratio 2:1, following libxaac's ixheaacd_pvc_process (ixheaacd_pred_vec_block.c; Apache License 2.0,
+// Predictive vector coding of eSBR's envelope at the ratios 2:1, 8:3 and 4:1, following libxaac's ixheaacd_pvc_process (ixheaacd_pred_vec_block.c; Apache License 2.0,
 // Copyright (C) The Android Open Source Project; the notice is in THIRD-PARTY-NOTICES.md): the energies of three groups of low band QMF bands, in decibels and smoothed over time,
 // predict the energies of the groups of the high band from the prediction filter id of each time slot.
 internal sealed class SbrPvc
@@ -103,7 +103,8 @@ internal sealed class SbrPvc
             }
         }
 
-        if (!_previousWasPvc || firstBand * _rate != _previousFirstBand * _rate)
+        // libxaac compares first_bnd_idx * pvc_rate with the frame before's own product; the rate is fixed for a stream, so the bands are compared.
+        if (!_previousWasPvc || firstBand != _previousFirstBand)
         {
             for (int t = 0; t < Slots - 1 + firstSlot; t++)
             {

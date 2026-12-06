@@ -3,7 +3,7 @@ using Encspect.Core;
 
 namespace Encspect.Formats.Aac.Decoding;
 
-// The QMF analysis and synthesis banks of SBR (ISO/IEC 14496-3 4.6.18.4) in single precision: 32 complex subbands over the core's samples, and 64 over the output's. The prototype filter
+// The QMF analysis and synthesis banks of SBR (ISO/IEC 14496-3 4.6.18.4) in single precision: 32 complex subbands over the core's samples (24 at the ratio 8:3, 16 at 4:1: Bank, whose modulation is 2 exp(i pi (2k + 1)(4n - N/32) / (8N))), and 64 over the output's. The prototype filter
 // is the standard's table (SbrTableData); the modulation is the sum of its definition (analysis 2 exp(i pi / 64 (k + 1/2)(2n - 1/2)), synthesis Re of exp(i pi / 128 (k + 1/2)(2n - 255))),
 // folded by the symmetry of its 128 outputs, with the tables of DetMath, element by element in an order that depends on the bank alone. Following libxaac's ixheaacd_esbr_analysis_filt_block and ixheaacd_esbr_synthesis_filt_block (Apache License 2.0, Copyright (C) The Android Open Source Project; the notice
 // is in THIRD-PARTY-NOTICES.md), whose fixed-point butterflies compute the same sums.
