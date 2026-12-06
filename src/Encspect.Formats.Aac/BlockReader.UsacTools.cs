@@ -214,7 +214,7 @@ internal sealed partial class BlockReader
         UsacSetup usac = _setup.Usac!;
         try
         {
-            int acelpMode = UsacInt(ref bits, n, "ACELP Core Mode", 3, Explain.UsacAcelpCoreMode, Topics.Lpd);
+            int acelpMode = UsacInt(ref bits, n, "ACELP Core Mode", 3, Explain.UsacAcelpCoreMode, Topics.Acelp);
             int at = bits.Original;
             int lpdMode = (int)bits.Read(5);
             Span<int> mod = stackalloc int[4];
@@ -239,7 +239,7 @@ internal sealed partial class BlockReader
                 }
             }
 
-            bool bassPostfilter = UsacFlag(ref bits, n, "HasBassPostfilterControl", Explain.UsacBassPostfilter, Topics.Lpd);
+            bool bassPostfilter = UsacFlag(ref bits, n, "HasBassPostfilterControl", Explain.UsacBassPostfilter, Topics.BassPostfilter);
             at = bits.Original;
             bool coreModeLast = bits.ReadBit();
             Field(n, "Previous Core", at, at + 1, coreModeLast ? "1 (LPD)" : "0 (FD)", Explain.UsacCoreModeLast, Topics.Lpd);
@@ -294,7 +294,7 @@ internal sealed partial class BlockReader
                         _cuts.Add(new BlockCut(CutKind.Lpd, frameStart, length, -1));
                     }
 
-                    n?.Add(_where.Bits("ACELP Frame", frameStart, frameStart + length, NodeValue.Integer(length, "bits"), Explain.UsacAcelpFrame, Topics.Lpd));
+                    n?.Add(_where.Bits("ACELP Frame", frameStart, frameStart + length, NodeValue.Integer(length, "bits"), Explain.UsacAcelpFrame, Topics.Acelp));
                     previousMode = 0;
                     k++;
                 }

@@ -1240,11 +1240,21 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             }
         }
 
-        // What the linear prediction domain core takes of this frame's second half when it follows: the half before any window of the sequence, except for eight short windows (ixheaacd_reset_acelp_data_fix).
+        // What the linear prediction domain core takes of this frame's second half when it follows: the half before any window of the sequence, except for the last of eight short windows, whose second half is unwindowed (ixheaacd_reset_acelp_data_fix).
         float[] tail = _tail[ch];
         for (int n = 0; n < _lines; n++)
         {
             tail[n] = (sequence == 2 ? block[_lines + n] : _raw[_lines + n]) * 32768f;
+        }
+
+        if (sequence == 2)
+        {
+            // The second half of the eighth window is kept unwindowed (ixheaacd_windowing_short4 with its flag 0); _partial still holds that window.
+            int at = _shortStart + (7 * _shortLines) + _shortLines - _lines;
+            for (int n = 0; n < _shortLines; n++)
+            {
+                tail[at + n] = _partial[_shortLines + n] * 32768f;
+            }
         }
     }
 
