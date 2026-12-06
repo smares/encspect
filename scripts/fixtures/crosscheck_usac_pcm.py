@@ -62,6 +62,7 @@ FIXTURE_DIFFERENCES = {
     "xaac-random-access.m4a": "libxaac takes the SBR mode of a pair's second channel from the frame before, so that channel's noise phase stays one frame behind the first channel's in every frame (see docs/design/usac.md, as built eSBR 3a)",
     "xaac-esbr-copy-up.m4a": "libxaac takes the SBR mode of a pair's second channel from the frame before (noise phase one frame behind in every frame); the first channel is within 1 LSB",
     "xaac-esbr-8-3.m4a": "libxaac takes the SBR mode of a pair's second channel from the frame before (noise phase one frame behind in every frame); the first channel is within 1 LSB, and with that line changed libxaac equals the analyzer within 1 LSB",
+    "xaac-switched.m4a": "libxaac takes the SBR mode of a pair's second channel from the frame before (noise phase one frame behind in every frame); the first channel is within 2 LSB, and the second channel's difference lies above 10 kHz, in the band eSBR builds",
     "xaac-esbr-tools.m4a": "libxaac takes the SBR mode of a pair's second channel from the frame before (noise phase one frame behind in every frame); the first channel is within 1 LSB, with bs_sbr_preprocessing and inter-TES in use",
 }
 
