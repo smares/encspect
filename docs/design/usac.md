@@ -268,7 +268,7 @@ Each follows the definition of done of 0.3: decoder, entropy-pass figures, codin
    - **3b, built** ([As built](#as-built-esbr-3b)): the QMF-based harmonic transposer (sbrPatchingMode 0, decision 6 (a)), with the 32-slot delay of harmonicSBR. Unlocked the 2:1 streams whose only missing tool is the transposer: as the walk reads them, `eSbr_1_c3_Cm`, `_Eaa`, `_Qma`, `_Xp`, and the transposer's share of `_Ttt` and `_TttXo`; also `xaac-esbr-2-1.m4a`, and `eSbr_1_c3_Htq_0x03`, which equals its reference with this transposer.
    - **3c, PVC** (bs_pvc_mode: the envelope predicted from the low band). Unlocks `eSbr_1_c3_Pvc_0x03` and `_0x15`, and `eSbr_1_c3_Est_0x03` and `_0x15`, which the walk reads with PVC.
    - **3d, built** ([As built](#as-built-esbr-3d)): the ratios 8:3 and 4:1 (the 24- and 16-band analysis banks) and eSBR with a low frequency element. With 3b and 3c it unlocks the `eSbr_1_c2_*` (4) and `eSbr_1_c4_*` (8) conformance streams that decode, and `xaac-esbr-8-3.m4a` and `xaac-esbr-4-1.m4a`.
-   - **3e, the DFT-based harmonic transposer** (decision 6 (b), `esbr_hq`). Unlocks the `Htq` streams that the QMF-based transposer does not decode: `eSbr_1_c3_Htq_0x03` equals its reference with it (3b), and the c2 and c4 ones need 3d as well.
+   - **3e, the DFT-based harmonic transposer** (decision 6 (b), `esbr_hq`): **not built**, moved to "Not planned" by the lead on 2026-12-06, because the QMF-based transposer already equals the reference of every `Htq` stream and every other harmonic stream the analyzer decodes whole (3b, 3d; [eSBR 3e](#esbr-3e-the-dft-based-transposer-not-built)).
    - `eSbr_1_c3_Xo_0x05` has an LPD core: it belongs to the LPD item (4), not to an eSBR part.
    - MPEG Surround 2-1-2 (`eSbr_2_*`) is its own pull request after the eSBR parts. Until a part is built, its frames are withheld (`decode.esbr-not-decoded`: bs_pvc_mode 3), and the docs of that finding name the part.
 4. **LPD:** ACELP, TCX, the LPC, the bass postfilter and the transitions with FAC. The LPD and combined core streams; libxaac's encoder in LPD and switched modes.
@@ -307,7 +307,7 @@ All twelve were decided by the lead on 2026-11-30; each says what was decided. T
    - (a) The QMF-based transposer, libxaac's default (`esbr_hq` 0).
    - (b) The DFT-based one.
    - (c) Both, with the one the reference waveforms of `eSbr_*_Htq_*` and the other harmonic streams meet chosen; if both meet them, (a).
-   - **decided (the lead, 2026-11-30): (c).** Both are tried against the references; which one 23003-3 makes normative is **unverified** here.
+   - **decided (the lead, 2026-11-30): (c).** Both are tried against the references; which one 23003-3 makes normative is **unverified** here. The QMF-based one meets every reference, and the DFT-based one could not be tried (libxaac's test decoder stops with `esbr_hq` set), so the analyzer keeps (a) and the DFT-based one is not built ([eSBR 3e](#esbr-3e-the-dft-based-transposer-not-built)).
 7. **Names of the new categories.**
    - (a) "Core Modes" (FD, LPD) and "LPD Modes" as USAC's own series, since their values are not Opus's "Modes" (SILK-only, hybrid, CELT-only).
    - (b) Opus's "Modes", with FD and LPD as entries, under "one concept, one name": both choose between a speech coder and a transform coder.
@@ -367,7 +367,7 @@ What the second pull request did; the per-byte allowance and the worst-case time
 
 ## As built: eSBR 3a
 
-What the third pull request's first part did (the lead's split of 2026-12-05, in the list of pull requests above: 3a); 3b to 3e are the parts after it.
+What the third pull request's first part did (the lead's split of 2026-12-05, in the list of pull requests above: 3a); 3b to 3d are the parts after it (3e was not built).
 
 - **Decoded:** the ratio 2:1 (sbrRatioIndex 3) with copy-up patching (sbrPatchingMode 1, the patches of HE-AAC's SBR), inter-TES, bs_sbr_preprocessing and no PVC, for single channel elements and channel pairs (coupled and not). A channel pair with stereoConfigIndex above 0 (MPEG Surround 2-1-2) is refused as a whole. The output rate is the SBR rate. The generator, adjuster and filter banks are the HE-AAC decoder's (`SbrElement`, `SbrChannel`), with the USAC differences below; the record of the walk (`SbrRecord`) carries the values, so the decoder reads no bits.
 - **Not decoded, and how it says so:** a frame with sbrPatchingMode 0 (the harmonic transposer) or PVC was withheld as a mode transition and counted by `decode.esbr-not-decoded` (Info, once per stream, with the first such tool and offset; 3b has since built the QMF-based transposer, and 3c has since built PVC, so the finding now names bs_pvc_mode 3 only). SBR state is lost with it, so everything that depends on it is withheld until the next independent unit: time-differential envelope and noise values, the low band's delay (with harmonicSBR in the configuration the low band is delayed by 32 more QMF slots, ESBR_HBE_DELAY_OFFSET, in every frame, and the first 2 units after a gap are withheld, 1 without it; the history that the delay and the generator carry puts the tail of the first bad core frame into the unit after those, which the decoder does not withhold, as HE-AAC's `DependencyTrust` does not).
@@ -380,7 +380,7 @@ What the third pull request's first part did (the lead's split of 2026-12-05, in
 
 ## As built: eSBR 3b
 
-The second part of the third pull request: the QMF-based harmonic transposer (decision 6 (a)); 3c to 3e are the parts after it.
+The second part of the third pull request: the QMF-based harmonic transposer (decision 6 (a)); 3c to 3d are the parts after it (3e was not built).
 
 - **Decoded:** sbrPatchingMode 0 at the ratio 2:1 for single channel elements and channel pairs, with the 32-slot delay of the low band that harmonicSBR brings (it was in place since 3a and is exercised now). The transposer (`SbrTransposer`) runs in every frame of an element whose configuration has harmonicSBR, whatever the frame's patching mode, because its filter banks carry state across frames; a frame of copy-up patching in such an element feeds it and uses the patches of 3a.
 - **The transposer:**
@@ -401,7 +401,7 @@ The second part of the third pull request: the QMF-based harmonic transposer (de
 
 ## As built: eSBR 3c
 
-The third part of the third pull request: PVC at the ratio 2:1 (3d adds it at 8:3 and 4:1); 3e is the part after it.
+The third part of the third pull request: PVC at the ratio 2:1 (3d adds it at 8:3 and 4:1); 3d is the part after it.
 
 - **Decoded:** PVC with the bs_pvc_mode values 1 and 2 at the ratio 2:1, for single channel elements only (libxaac and the walk read PVC only in single channel elements), following libxaac's `ixheaacd_pvc_process` (`ixheaacd_pred_vec_block.c`, `ixheaacd_pvc_rom.c`; Apache License 2.0, attributed in the source and in [`THIRD-PARTY-NOTICES.md`](../../THIRD-PARTY-NOTICES.md)). bs_pvc_mode 3 is not decoded: libxaac returns an error for it and has no table, so the frame is withheld as a mode transition and `decode.esbr-not-decoded` names "bs_pvc_mode 3". No copy of the standard's text on PVC was at hand, so libxaac's files (`ixheaacd_pred_vec_block.c`, `ixheaacd_pvc_rom.c`) are followed.
 - **The prediction (`SbrPvc`):**
@@ -422,7 +422,7 @@ The third part of the third pull request: PVC at the ratio 2:1 (3d adds it at 8:
 
 ## As built: eSBR 3d
 
-The fourth part of the third pull request: the ratios 8:3 and 4:1, and eSBR with a low frequency element; 3e is the part after it.
+The fourth part of the third pull request: the ratios 8:3 and 4:1, and eSBR with a low frequency element, the last part built (3e was not built).
 
 - **Indexes:** the analyzer's `UsacSbrRatio` is 1 for 4:1, 2 for 8:3 and 3 for 2:1; libxaac's `sbr_ratio_idx` is 1 for 2:1, 2 for 8:3 and 3 for 4:1. The output rate of the setup is the SBR rate at every ratio (8:3 of the core rate with a 768-sample core, 4:1 with a 1,024-sample core), and the frequency tables take half of it at 4:1 (`Sbr.Tables`, already built for the walk).
 - **The analysis banks (`SbrQmf`):**
@@ -441,19 +441,18 @@ The fourth part of the third pull request: the ratios 8:3 and 4:1, and eSBR with
 - **Fixtures:** `xaac-esbr-8-3.m4a` and `xaac-esbr-4-1.m4a` (existing) have decode goldens that pin the PCM now. No committed file has an LFE element with eSBR (the encoder files are mono and stereo, and the FAAC 5.1 files have no eSBR); the path is **unverified** against a reference (see "Not verified").
 - **Not verified:** eSBR with an LFE element (no reference stream or fixture reaches it, a unit test pins the delay of an element without payload, though not the decoder's choice of the flag for an LFE; the path follows libxaac's reading of `ixheaacd_sbr_ele_type_set`, in which an LFE element is a single channel element with an empty payload); a stream that mixes harmonic and non-harmonic elements, which libxaac delays uniformly (stream-wide flag) and the decoder per element; the 4:1 reset when the tables change mid-stream (no stream does it, the priming follows libxaac's code); a crossover above the bank's bands at 8:3 (the tables allow a crossover up to 32 there, the transposer skips its pass above 32 as at 2:1, and libxaac's behavior between 24 and 32 was not read).
 
-## As built: eSBR 3e
+## eSBR 3e: the DFT-based transposer, not built
 
-The fifth part of the third pull request: the DFT-based harmonic transposer (decision 6 (b)). **Analysis only so far; the transposer is not built, because no stream needs it and building it is the lead's decision.**
+The fifth part of the third pull request: the DFT-based harmonic transposer (decision 6 (b)). **Not built:** the lead decided on 2026-12-06 to move it to [Not planned](../plan.md#not-planned), on the analysis below.
 
 - **What selects it:** nothing in the stream. libxaac reads `esbr_hq` from a decoder option (`-esbr_hq:<flag>` of the test decoder, `IA_XHEAAC_DEC_CONFIG_PARAM_HQ_ESBR`, `ui_hq_esbr` in `ixheaacd_decode_main.c`, default 0), copies it into every SBR header structure (`ixheaacd_sbrdecoder.c`, `ixheaacd_process.c`) and chooses `ixheaacd_hbe_dft_trans.c` or `ixheaacd_hbe_trans.c` from it (`dft_hbe_flag`, `ixheaacd_sbr_dec.c`). The encoder has the same switch (`-esbr_hq`) and writes the same syntax either way. The parser reads no field that names a transposer.
 - **Which the reference waveforms meet:** all 29 conformance streams with harmonicSBR that the analyzer decodes whole (`eSbr_1_c2_*`, `eSbr_1_c3_*`, `eSbr_1_c4_*`, `eSbr_2_c3_CmMps0`) equal ISO's references within the float bound with the QMF-based transposer, the largest difference 2 x 10^-5 of full scale (`eSbr_1_c3_Qma`, otherwise at most 4 x 10^-6), among them the `Htq` streams (`eSbr_1_c2_Htq_0x03`, `eSbr_1_c3_Htq_0x03`, `eSbr_1_c4_Htq_0x00` and `_0x03`), whose name suggests a transposer test. The 10 that remain undecoded are MPEG Surround 2-1-2 (9) and `Xo` (an LPD core), unrelated to the transposer. No stream was found that the QMF-based transposer misses, so by decision 6 (c) the choice is (a).
 - **A second opinion from libxaac is not available:** the test decoder at the pinned commit stops with "Invalid Memory Table Index" with `-esbr_hq:1` on `xaac-esbr-2-1.m4a`, `xaac-esbr-copy-up-mono.m4a` and `eSbr_1_c3_Htq_0x03` (default build, 16-bit output), so no decode with the DFT-based transposer exists to compare with; the cause (the build, the harness or the library) was not looked into.
 - **Not verified:** whether 23003-3 makes the DFT-based transposer normative, an alternative or informative; with the QMF-based one equal to every reference, the analyzer follows it.
-- **Options for the lead:**
-  - (a) Not built: close "eSBR 3e" as not needed, with this analysis; the plan line moves to "Not planned", the trigger being a stream (or a user's file from a decoder run with `esbr_hq`) whose PCM the QMF-based transposer misses.
-  - (b) Built as a decoder option of the host's decoder settings, off by default (libxaac's behavior): no stream selects it, so the option has no verification except a second decoder, which does not run here.
+- **Options weighed:**
+  - (a) Not built; the plan's item moves to "Not planned", the trigger being a stream (or a user's file from a decoder run with `esbr_hq`) whose PCM the QMF-based transposer misses. **Chosen.**
+  - (b) Built as a decoder option, off by default (libxaac's behavior): nothing could verify it, since no stream selects it and its only reference decoder fails here.
   - (c) Built as a measured second opinion (two decodes compared): doubles the transposer's cost for a figure no verdict may use.
-  - **Recommended: (a).** Nothing signals it, nothing needs it, and its only reference decoder fails here; (b) is worth building only if a user asks for libxaac's `esbr_hq` output.
 
 ## Open questions and what cannot be verified
 
