@@ -24,7 +24,6 @@ internal sealed class UsacLpd
     private readonly float[] _angleSin;
     private readonly float[] _lsfFlat = new float[5 * Order];
     private readonly float[] _lspOld = new float[Order];
-    private readonly float[] _lsfPrevious = new float[Order];
     private readonly float[] _excitation;
     private readonly float[] _decoded;
     private readonly float[] _block;
@@ -35,8 +34,8 @@ internal sealed class UsacLpd
     private readonly float[] _aNew = new float[Order + 1];
     private readonly float[] _gain1;
     private readonly float[] _gain2;
-    private readonly float[] _shapeGains;
-    private bool _isStarted;
+    private bool _isKnown;
+    private int _carry;
 
     public UsacLpd(int lines)
     {
@@ -72,7 +71,6 @@ internal sealed class UsacLpd
         _folded = new float[lines];
         _gain1 = new float[_quarter / 4];
         _gain2 = new float[_quarter / 4];
-        _shapeGains = new float[lines / 32];
         Reset();
     }
 
@@ -83,8 +81,8 @@ internal sealed class UsacLpd
         Array.Clear(_decoded);
         Array.Clear(_lsfFlat);
         Array.Clear(_lspOld);
-        Array.Clear(_lsfPrevious);
-        _isStarted = false;
+        _isKnown = false;
+        _carry = 0;
     }
 
     // Whether the frame is a unit of TCX frames only (part a decodes no ACELP).
@@ -101,10 +99,13 @@ internal sealed class UsacLpd
         return true;
     }
 
+    // Whether the samples the last Decode delivered depend on a filter the decoder could not build: the unit's first frame has no lpc0 (it is not the first frame of the core after a frequency
+    // domain frame, so the filter comes from the unit before, which a gap or the start of the stream lost), or the half frame and the overlap tail it carries come from such a frame.
+    public bool IsTainted { get; private set; }
+
     // One frame of the core: the samples it delivers in out (the core frame's length), which lag the frame by half its length.
     public void Decode(ReadOnlySpan<int> slot, ref uint seed, Span<float> output)
     {
-        bool isFirstOfStream = !_isStarted;
         Flush(_excitation);
         Flush(_decoded);
         bool isFirstLpd = slot[BlockRecord.LpdIsFirst] != 0;
@@ -117,9 +118,15 @@ internal sealed class UsacLpd
         Dequantize(sets, isFirstLpd, slot[BlockRecord.LpdParts], slot[BlockRecord.LpdParts + 2]);
         if (isFirstLpd)
         {
-            _lsfFlat.AsSpan(0, Order).CopyTo(_lsfPrevious);
-            LsfToLsp(_lsfPrevious, _lspOld);
+            LsfToLsp(_lsfFlat.AsSpan(0, Order), _lspOld);
         }
+
+        // A frame whose filter before it, or whose own filter (set 1 averaged from lpc0 in the relative mode), rests on an lpc0 that is not known is tainted; it spans the decoded samples from
+        // _lines + start - fac up to its last sample and the overlap of the next frame (taintEnd).
+        bool isSetZeroKnown = isFirstLpd || _isKnown;
+        bool isOldKnown = isSetZeroKnown;
+        bool isTainted = false;
+        int taintEnd = 0;
 
         Span<float> lspCurrent = stackalloc float[Order];
         Span<float> lsfCurrent = stackalloc float[Order];
@@ -128,32 +135,36 @@ internal sealed class UsacLpd
         {
             int mode = slot[BlockRecord.LpdParts + k];
             int set = mode == 1 ? k + 1 : mode == 2 ? k + 2 : k + 4;
+            bool isNewKnown = isSetZeroKnown || !(k == 0 && mode == 1 && slot[BlockRecord.LpdParts] < 2 && sets[(1 * BlockRecord.LpcSet) + 1] == 1);
             _lsfFlat.AsSpan(set * Order, Order).CopyTo(lsfCurrent);
             LsfToLsp(lsfCurrent, lspCurrent);
             LspToLp(_lspOld, _aOld);
             LspToLp(lspCurrent, _aNew);
             int lines = slot[BlockRecord.LpdLines + k];
             Tcx(slot.Slice(BlockRecord.Spectrum, 1024), SpectrumStart(slot, k), lines, k, slot[BlockRecord.LpdNoiseFactor + k], slot[BlockRecord.LpdGlobalGain + k], ref seed);
+            if (!isOldKnown || !isNewKnown)
+            {
+                isTainted = true;
+                taintEnd = Math.Max(taintEnd, _lines + (k * _quarter) + lines + _fac);
+            }
+
+            isOldKnown = isNewKnown;
             lspCurrent.CopyTo(_lspOld);
-            lsfCurrent.CopyTo(_lsfPrevious);
             k += 1 << (mode - 1);
         }
 
-        // The frame's output lags by half its length; the first frame of a decoder that starts has no frequency domain frame before it, so its first samples (before the transition's slope) are zero.
+        // The frame's output lags by half its length: a tainted frame's samples that fall behind the output's end are emitted with the next unit.
         int half = _lines / 2;
         for (int j = 0; j < _lines; j++)
         {
             output[j] = _decoded[_lines + j - half];
         }
 
-        if (isFirstOfStream)
-        {
-            output[..(half - (_lines / 8))].Clear();
-        }
-
+        IsTainted = isTainted || _carry > half;
+        _carry = Math.Max(Math.Max(_carry - _lines, 0), taintEnd - _lines);
+        _isKnown = isOldKnown;
         Array.Copy(_decoded, _lines, _decoded, 0, _lines);
         Array.Clear(_decoded, _lines, _lines);
-        _isStarted = true;
     }
 
     // The overlap states below 1e-30 are zero from the start of each frame (docs/design/lossy-decoders.md, determinism).

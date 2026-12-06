@@ -197,8 +197,8 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         {
             long offset = _firstLpdOffset;
             _context.AddFinding(Severity.Info, "decode.lpd-not-decoded", _lpdUnits == 1
-                ? $"The access unit at 0x{offset:X} is of the linear prediction domain core with ACELP frames, or follows or precedes a frequency domain unit, which is not decoded yet: its samples are withheld (mode transition) and the unit after it decodes as after a gap."
-                : $"{_lpdUnits} access units are of the linear prediction domain core with ACELP frames, or follow or precede a frequency domain unit, which is not decoded yet, first the one at 0x{offset:X}: their samples are withheld (mode transition) and the units after them decode as after a gap.", null, _lpdUnits);
+                ? $"The access unit at 0x{offset:X} holds a channel stream of the linear prediction domain core that is not decoded yet (ACELP frames, a stream with eSBR, other cores or pre-roll units in the unit, or a unit that follows a frequency domain unit): its samples are withheld (mode transition) and the unit after it decodes as after a gap."
+                : $"{_lpdUnits} access units hold a channel stream of the linear prediction domain core that is not decoded yet (ACELP frames, a stream with eSBR, other cores or pre-roll units in the unit, or a unit that follows a frequency domain unit), first the one at 0x{offset:X}: their samples are withheld (mode transition) and the units after them decode as after a gap.", null, _lpdUnits);
         }
 
         if (_esbrUnits > 0)
@@ -391,6 +391,8 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     }
 
     // A unit of TCX frames only: decoded from the start of the stream or of a gap, and from an LPD unit before it; after a frequency domain unit its samples are withheld (mode transition).
+    // After a gap the unit is withheld as after a gap; so is a unit whose output depends on a filter the decoder could not build (UsacLpd.IsTainted: the lpc0 that a gap or a withheld unit lost),
+    // and the unit after it where its lagging half frame holds such samples.
     private int DecodeLpd(in CodedFrame frame, ReadOnlySpan<int> record)
     {
         bool follows = frame.FollowsGap || _lostBefore;
@@ -406,18 +408,20 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
 
         _context.CancellationToken.ThrowIfCancellationRequested();
         _context.AddWork(DecodeWork.ForSample(LpdUnits) * _lines * _channels);
+        bool isTainted = false;
         for (int ch = 0; ch < _channels; ch++)
         {
             UsacLpd lpd = _lpd[ch] ??= new UsacLpd(_lines);
             Span<float> output = _planar.AsSpan(ch * _lines, _lines);
             lpd.Decode(record.Slice(ch * BlockRecord.Stride, BlockRecord.Stride), ref _seed[ch], output);
+            isTainted |= lpd.IsTainted;
             for (int i = 0; i < output.Length; i++)
             {
                 output[i] *= 1f / 32768f;
             }
         }
 
-        bool isWithheld = follows && !_isFirst;
+        bool isWithheld = (follows && !_isFirst) || isTainted;
         _isFirst = false;
         _lostBefore = false;
         _wasLpd = true;
