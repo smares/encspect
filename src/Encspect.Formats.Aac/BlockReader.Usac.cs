@@ -891,9 +891,9 @@ internal sealed partial class BlockReader
             }
 
             UsacStoreIcs(ics, indexInElement);
-            if (commonWindow)
+            if (commonWindow && _store is not null && ics.Slot >= 0)
             {
-                UsacSlot(ics, BlockRecord.Flags, 1)[0] |= BlockRecord.FlagCommonWindow;
+                _store.At(ics.Slot)[BlockRecord.Flags] |= BlockRecord.FlagCommonWindow;
             }
 
             if (_tally is not null)
