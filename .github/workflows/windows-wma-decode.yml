@@ -13,6 +13,8 @@ name: WMA decoding by Microsoft's decoder
 # reports and ffmpeg's sample counts (it runs on Linux). Run by hand (Actions, "WMA decoding by
 # Microsoft's decoder", Run workflow, optionally with a list of more files) or by pushing the branch
 # ci/windows-wma-decode. Nothing is released and no build is uploaded: only the records, for seven days.
+# With the input probes the run does only the WMA Voice investigation instead (docs/design/wma-voice-decoding-microsoft.md, "The probes"): the probe streams of
+# make_voice_probes.py (round 1 or 2) through the Source Reader's samples, and figures of wmav_8.wma (none of its samples leave the runner).
 # Not part of ci.yml and not a check: a difference between decoders is a finding, not a failure.
 on:
   workflow_dispatch:

@@ -759,6 +759,7 @@ The folder is flat, since the scripts import each other by module name. The pref
 - `import_*.py`: copies the files an encoding job on another platform produced into `tests/fixtures`.
 - `compare_*.py`, `official_*.py` and `derive_variants.py`: the cross-checks by the formats' official decoders.
 - `make_fixture_readmes.py` writes the README of every fixture folder (below); `fixtures_without_description.json` is the list its check holds.
+- `make_voice_probes.py`, `compare_voice_probes.py` and `wmav8_figures.py`: the WMA Voice probe streams for the Windows run, their comparison with the analyzer's and ffmpeg's samples, and figures of a public file's samples; they write no fixtures and no manifests ([WMA decoding by Microsoft's decoder](#wma-decoding-by-microsofts-decoder)).
 - Files without a prefix are shared helpers, C sources of the checking tools, or `macos/` and `windows/` for the scripts that run on those platforms.
 
 - **MPEG-specific checks of the coding series:**
