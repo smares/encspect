@@ -8,6 +8,7 @@ argument says (the workflow's runner, or a scratch folder) and their audio is no
     make_voice_probes.py <folder> [round]
 """
 
+import argparse
 import pathlib
 import sys
 
@@ -122,9 +123,13 @@ def build(name):
 
 
 def main():
-    if len(sys.argv) > 2 and sys.argv[2] == "2":
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("folder")
+    parser.add_argument("round", nargs="?", choices=["1", "2"], default="1")
+    args = parser.parse_args()
+    if args.round == "2":
         round_two()
-    out = pathlib.Path(sys.argv[1])
+    out = pathlib.Path(args.folder)
     out.mkdir(parents=True, exist_ok=True)
     for name in PROBES:
         (out / f"{name}.asf").write_bytes(build(name))

@@ -22,11 +22,14 @@ on:
         required: false
         default: ""
       probes:
-        description: "Set to true to run only the WMA Voice probe streams (scripts/fixtures/make_voice_probes.py) and wmav_8.wma, in place of the fixtures"
+        description: "Run only the WMA Voice probe streams (scripts/fixtures/make_voice_probes.py) and wmav_8.wma, in place of the fixtures"
+        type: boolean
         required: false
-        default: ""
+        default: false
       round:
-        description: "The probe round (make_voice_probes.py): 1 or 2"
+        description: "The probe round (make_voice_probes.py), used with probes"
+        type: choice
+        options: ["1", "2"]
         required: false
         default: "1"
   push:
