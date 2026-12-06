@@ -487,7 +487,7 @@ internal sealed partial class BlockReader
     // The bits of each of the four algebraic codebook indexes by acelp_core_mode (ixheaacd_num_bites_celp_coding); mode 5 is coded as four of 2 bits and four of 14 bits.
     private static readonly int[][] AcelpIndexWidths = [[5, 5, 5, 5], [9, 9, 5, 5], [9, 9, 9, 9], [13, 13, 9, 9], [13, 13, 13, 13], [2, 2, 2, 2], [1, 5, 1, 5], [1, 5, 5, 5]];
 
-    // acelp_coding (Table 36) for a frame of subframes subframes of 64 samples: the mean energy, then per subframe the adaptive codebook index (9 bits in the first, and in the third of four, else 6),
+    // acelp_coding (Table 40 of the 2020 edition) for a frame of subframes subframes of 64 samples: the mean energy, then per subframe the adaptive codebook index (9 bits in the first, and in the third of four, else 6),
     // the long-term filter flag, the algebraic codebook indexes and the gain. The values go to frame (the record's AcelpFrameInts ints) where it is not empty.
     private static void UsacAcelpFrame(ref AacBits bits, int acelpMode, int subframes, Span<int> frame)
     {

@@ -2,7 +2,7 @@
 id: usac-acelp
 title: ACELP frames (USAC)
 related: usac-lpd-core, usac-forward-aliasing-cancellation, usac-bass-postfilter
-references: ISO/IEC 23003-3 5.4 (acelp_coding, Table 36), 7.13; libxaac decoder/ixheaacd_acelp_*.c, ixheaacd_lpd.c
+references: ISO/IEC 23003-3 5.4 (acelp_coding, Table 40 of the 2020 edition), 7.13; libxaac decoder/ixheaacd_acelp_*.c, ixheaacd_lpd.c
 ---
 
 **The problem.** Speech repeats: voiced sounds are a train of pitch pulses shaped by the vocal tract. A transform coder spends many bits describing that repetition line by line; a speech coder predicts it from the signal's own past.

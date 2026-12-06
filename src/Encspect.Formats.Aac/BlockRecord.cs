@@ -99,7 +99,7 @@ internal static class BlockRecord
     public const int LpdArithmeticReset = LpdHeader + 22;
 
     // The ACELP frames' indexes, in the place of the codebooks: per part k (the quarter where the frame starts) at k * AcelpFrameInts, the mean energy and then per subframe AcelpSubframeInts ints: the
-    // adaptive codebook index, the long-term filtering flag, the gain index and the eight algebraic codebook indexes (acelp_coding, Table 36; ixheaacd_acelp_decoding).
+    // adaptive codebook index, the long-term filtering flag, the gain index and the eight algebraic codebook indexes (acelp_coding, Table 40 of the 2020 edition; ixheaacd_acelp_decoding).
     public const int LpdAcelp = Codebooks;
     public const int AcelpFrameInts = 48;
     public const int AcelpSubframeInts = 11;
