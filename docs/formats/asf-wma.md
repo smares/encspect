@@ -152,7 +152,7 @@ Versions 1 and 2 are decoded for `--measure` and the front ends' output (the `wm
 
 ### What is not covered
 
-- Files that reuse the exponents of a shorter block with noise substitution: item 3 of the supplement's points to settle is still open, and three Windows files of that kind differ from Microsoft's by 6 x 10^-4 to 1.5 x 10^-3 RMS.
+- Held exponents of a shorter block, or of a channel without mid/side, when exponents are sent without noise substitution, and the conversion of exponents held in a block of the same size under noise substitution: not determined (see the supplement's list).
 - The cases [wma-standard-decoding.md](../design/wma-standard-decoding.md#not-determined) marks as not determined, which the decoder takes as FFmpeg's rule or leaves: version 1 with variable block lengths, version 2 at 49,048 Hz and above, held exponents of a shorter block or of a channel without mid/side when a block sends exponents (not converted), the exponent index where a block reuses a shorter block's exponents with noise substitution, and what Microsoft does with the frame the last superframe announces.
 - Mono version 1 keeps the coefficients past that limit (Microsoft's PCM of `external-ffmpeg-wmav1-mono-22k-24k` is closer to the walk that places them).
 - The conversion of an uncoded channel's exponents is applied to line spectral pair streams too, which no Microsoft output confirms yet (the 12 files of `asf/sample-kit` in the Windows run will tell).
