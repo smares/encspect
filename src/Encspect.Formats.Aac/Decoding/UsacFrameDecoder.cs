@@ -551,14 +551,13 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         {
             ReadOnlySpan<int> slot = record.Slice((first + ch) * BlockRecord.Stride, BlockRecord.Stride);
             _isLpd[ch] = slot[BlockRecord.UsacCoreMode] != 0;
-            if (Environment.GetEnvironmentVariable("TRDBG") != null) { Console.Error.WriteLine($"TRDBG lpd={_isLpd[ch]} seq={slot[BlockRecord.WindowSequence]} last={_lastSequence[ch]} prevLpd={_prevLpd[ch]} facPresent={slot[BlockRecord.FacPresent]} facShort={slot[BlockRecord.FacShort]} lpdParts={slot[BlockRecord.LpdParts]},{slot[BlockRecord.LpdParts+1]},{slot[BlockRecord.LpdParts+2]},{slot[BlockRecord.LpdParts+3]} bpf={slot[BlockRecord.LpdBassPostfilter]}"); }
             if (_isLpd[ch])
             {
                 continue;
             }
 
             int coded = slot[BlockRecord.WindowSequence];
-            _sequence[ch] = ch > 0 && slot[BlockRecord.Kind] == BlockRecord.KindPairSecond && !_isLpd[ch - 1] ? _sequence[ch - 1] : SelectSequence(coded, _lastSequence[ch]);
+            _sequence[ch] = ch > 0 && slot[BlockRecord.Kind] == BlockRecord.KindPairSecond && (slot[BlockRecord.Flags] & BlockRecord.FlagCommonWindow) != 0 && !_isLpd[ch - 1] ? _sequence[ch - 1] : SelectSequence(coded, _lastSequence[ch]);
             Dequantize(ch, slot);
         }
 
@@ -721,7 +720,6 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             output[n] *= 32768f;
         }
 
-        if (Environment.GetEnvironmentVariable("TRDBG") != null) { var sb = new System.Text.StringBuilder($"DBGM seq={sequence} pre-bpf:"); for (int k = 240; k < 400; k += 8) sb.Append($" {k}:{output[k] / 1f:F1}"); Console.Error.WriteLine(sb.ToString()); }
         lpd.PostfilterFrequencyDomain(output, isShort);
         for (int n = 0; n < _lines; n++)
         {
@@ -1242,7 +1240,6 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             }
         }
 
-        if (Environment.GetEnvironmentVariable("TRDBG") != null && sequence != 2) { var sb = new System.Text.StringBuilder($"DBGF seq={sequence}:"); for (int k = 128; k < 400; k += 16) sb.Append($" {k}:{output[k] * 32768f:F1}"); Console.Error.WriteLine(sb.ToString()); }
         // What the linear prediction domain core takes of this frame's second half when it follows: the half before any window of the sequence, except for the last of eight short windows, whose second half is unwindowed (ixheaacd_reset_acelp_data_fix).
         float[] tail = _tail[ch];
         for (int n = 0; n < _lines; n++)

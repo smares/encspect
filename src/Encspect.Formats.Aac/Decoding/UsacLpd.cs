@@ -444,7 +444,6 @@ internal sealed class UsacLpd
             _overlap[half + fac + i] = 0f;
         }
 
-        if (Environment.GetEnvironmentVariable("TRDBG") != null) { var sb = new System.Text.StringBuilder($"DBGT short={wasShort}:"); for (int k = 0; k < 700; k += 24) sb.Append($" {k}:{_overlap[k]:F2}"); Console.Error.WriteLine(sb.ToString()); }
         Array.Clear(_filterPrev);
         Array.Clear(_excitationPrev);
         Array.Clear(_synthPrev);
@@ -795,7 +794,6 @@ internal sealed class UsacLpd
                 }
 
                 (isShort ? _shortFacTransform : _facTransform).DctIv(y.AsSpan(0, facLength), z.AsSpan(0, facLength));
-                if (Environment.GetEnvironmentVariable("TRDBG") != null) { Console.Error.WriteLine($"DBGFAC len={facLength} idx={slot[BlockRecord.FacGain]} gain={gain} y0..7={string.Join(",", y.Take(8))} z0..7={string.Join(",", z.Take(8).Select(v => v.ToString("F3")))}"); }
                 float[] w = _filterWork;
                 Array.Clear(w, 0, Order + facLength);
                 for (int i = 0; i < facLength; i++)
@@ -822,7 +820,6 @@ internal sealed class UsacLpd
         }
 
         float[] fd = _fdSynth;
-        if (Environment.GetEnvironmentVariable("TRDBG") != null) { var sbd = new System.Text.StringBuilder($"DBGS mod0={_modes[0]}:"); for (int k = 0; k < 2 * _quarter; k += 24) sbd.Append($" {k}:{_overlap[k]:F2}"); Console.Error.WriteLine(sbd.ToString()); }
         Array.Copy(_overlap, 0, fd, Order, half);
         Array.Copy(_overlap, 0, sb, synth - half, half);
         Preemphasis(fd, Order, Emphasis, half, 0f);
@@ -1758,7 +1755,6 @@ internal sealed class UsacLpd
     // ixheaacd_lpd_bpf_fix: the bass postfilter over the first samples of the frequency domain frame after a frame of this core, in the units of 16-bit PCM.
     public void PostfilterFrequencyDomain(Span<float> output, bool isShort)
     {
-        if (Environment.GetEnvironmentVariable("TRDBG") != null) { Console.Error.WriteLine("DBGP pitch_prev: " + string.Join(" ", Enumerable.Range(0, 7).Select(i => $"{_pitchPrev[i]}/{_gainPrev[i]:F3}")) + $" modeprev={_modePrev}"); }
         float[] buf = _synthBuffer;
         Array.Clear(buf, 0, MaxPitch + _synthDelay + _lines);
         Array.Copy(_synthPrev, 0, buf, 0, MaxPitch + _synthDelay);

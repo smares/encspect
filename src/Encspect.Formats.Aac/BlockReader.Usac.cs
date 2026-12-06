@@ -891,6 +891,11 @@ internal sealed partial class BlockReader
             }
 
             UsacStoreIcs(ics, indexInElement);
+            if (commonWindow)
+            {
+                UsacSlot(ics, BlockRecord.Flags, 1)[0] |= BlockRecord.FlagCommonWindow;
+            }
+
             if (_tally is not null)
             {
                 UsacCountStream(ics, channel);
