@@ -85,6 +85,10 @@ def conformance_run(args, base, dump_command):
     found = []
     failed = compared = skipped = 0
     always = tuple(args.always)
+    failed_prefixes = [a for a in always if not any(e["file"].startswith(a) for e in document["streams"] if "reference" in e)]
+    for prefix in failed_prefixes:
+        failed += 1
+        print(f"FAIL --always {prefix}: matches no conformance stream")
 
     def skip(name, why):
         nonlocal skipped, failed
