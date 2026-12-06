@@ -666,7 +666,9 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
 
     // The first frame of the frequency domain core after the linear prediction domain core (ixheaacd_windowing_long2 and long3, short1 and short2): the window of the transition has 2 * lfac samples, the
     // samples of the core that were not yet delivered take the place of the overlap of the frame before, windowed with the slope down, or (after an ACELP frame, which has aliasing cancellation data) the
-    // frame's own samples come in from the middle of the slope with the cancellation added; then the bass postfilter over the first samples.
+    // frame's own samples come in from the middle of the slope with the cancellation added; then the bass postfilter over the first samples. A coded only-long or long-start window after an LPD unit takes this
+    // path as the stop window does; libxaac's ixheaacd_windowing_long1 has its own path for them, which a conforming encoder never needs (it sends a stop or stop-start window there).
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void AfterLpd(int ch, ReadOnlySpan<int> slot, int sequence, Span<float> block, Span<float> output)
     {
         UsacLpd lpd = _lpd[ch]!;

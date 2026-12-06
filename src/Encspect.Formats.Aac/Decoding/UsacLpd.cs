@@ -426,6 +426,7 @@ internal sealed class UsacLpd
     // The state after a frame of the frequency domain core, or at the start of a stream (ixheaacd_tw_buff_update: ixheaacd_reset_acelp_data_fix and ixheaacd_fix2flt_data): tail is the frame's
     // second half before any window, in the units of 16-bit PCM, and wasShort whether that frame had eight short windows. The tail is windowed with the falling slope of the transition, which
     // the first frame of this core takes as its past.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void StartAfterFrequencyDomain(ReadOnlySpan<float> tail, bool wasShort)
     {
         _modePrev = wasShort ? -2 : -1;
@@ -775,6 +776,7 @@ internal sealed class UsacLpd
 
     // The first frames of the core after the frequency domain core with an ACELP frame in them (ixheaacd_lpd_dec): the closing forward aliasing cancellation, which corrects the overlap the frame before
     // left, and the frame before as the past of the synthesis and the excitation.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void FirstAcelp(ReadOnlySpan<int> slot, int part0)
     {
         float[] sb = _synthBuffer;
@@ -865,6 +867,7 @@ internal sealed class UsacLpd
         LspToLp(lspNew, filters.AsSpan(2 * (Order + 1), Order + 1));
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private static void Preemphasis(float[] s, int at, float mu, int length, float memory)
     {
         for (int i = length - 1; i > 0; i--)
@@ -875,6 +878,7 @@ internal sealed class UsacLpd
         s[at] -= mu * memory;
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private static void Deemphasis(float[] s, int at, int length, float memory)
     {
         s[at] = s[at] + (Emphasis * memory);
@@ -884,6 +888,8 @@ internal sealed class UsacLpd
         }
     }
 
+    // The filter index is capped at 1: libxaac's ixheaacd_residual_tool_float advances the filter by 17 per run, and in the transition from TCX to ACELP at 768 lines its second run of 32 samples reads
+    // past lp_flt_coeff_a_prev into the memory after it (undefined there); this decoder uses the last filter again.
     // ixheaacd_residual_tool_float and float1: the prediction error of count runs of length samples; the filter moves on by a run in the first.
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private static void Residual(float[] a, int aAt, float[] x, int xAt, float[] y, int yAt, int length, int count, bool moves)
@@ -1708,6 +1714,7 @@ internal sealed class UsacLpd
 
     // ixheaacd_lpd_dec_update: the samples of the frame after this one that the core has decoded but not delivered (the frame lags by half its length), and the aliased tail of its last TCX frame or the
     // end of its last ACELP frame, as the overlap that the frequency domain core's next frame is windowed with. In the units of 16-bit PCM, lines samples.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     public void FillOverlap(Span<float> overlap)
     {
         int head = SubframeLength + _synthDelay;
@@ -1738,6 +1745,7 @@ internal sealed class UsacLpd
 
     // ixheaacd_cal_fac_data: the forward aliasing cancellation that the frequency domain frame after an ACELP frame adds to the 2 * lfac samples after its flat part, in the units of 16-bit PCM: the
     // decoded values' DCT-IV through the weighted synthesis filter of the ACELP frame's last subframe, and the filter's zero input response from the ACELP frame (its excitation tail) windowed in.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     public void FacForFrequencyDomain(ReadOnlySpan<int> slot, int lfac, Span<float> fac)
     {
         float gain = (float)DetMath.Pow(10.0, Math.Clamp(slot[BlockRecord.FacGain], 0, 127) / 28.0);
@@ -1773,6 +1781,7 @@ internal sealed class UsacLpd
     }
 
     // ixheaacd_lpd_bpf_fix: the bass postfilter over the first samples of the frequency domain frame after a frame of this core, in the units of 16-bit PCM.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     public void PostfilterFrequencyDomain(Span<float> output, bool isShort)
     {
         float[] buf = _synthBuffer;
