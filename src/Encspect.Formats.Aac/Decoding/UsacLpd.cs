@@ -1613,29 +1613,30 @@ internal sealed class UsacLpd
             }
 
             gain = Math.Clamp(gain, 0f, 1f);
-            int x = synthAt + num - 96;
-            int y = synthAt + num - (lag / 2) - 96;
-            float xEnergy = 0.01f;
-            float xyCorrelation = 0.01f;
-            float yEnergy = 0.01f;
-            for (int i = 0; i < SubframeLength + 96; i++)
-            {
-                xEnergy += sb[x + i] * sb[x + i];
-                xyCorrelation += sb[x + i] * sb[y + i];
-                yEnergy += sb[y + i] * sb[y + i];
-            }
-
-            float normalized = xyCorrelation / (float)Math.Sqrt(xEnergy * yEnergy);
-            if (normalized > 0.95f)
-            {
-                lag >>= 1;
-            }
-
-            int lg = Math.Clamp(length + len2 - lag - num, 0, SubframeLength);
-            lag = Math.Min(lag, MaxPitch);
             int s = synthAt + num;
-            if (gain > 0f)
+            bool isActive = gain > 0f;
+            if (isActive)
             {
+                int x = synthAt + num - 96;
+                int y = synthAt + num - (lag / 2) - 96;
+                float xEnergy = 0.01f;
+                float xyCorrelation = 0.01f;
+                float yEnergy = 0.01f;
+                for (int i = 0; i < SubframeLength + 96; i++)
+                {
+                    xEnergy += sb[x + i] * sb[x + i];
+                    xyCorrelation += sb[x + i] * sb[y + i];
+                    yEnergy += sb[y + i] * sb[y + i];
+                }
+
+                float normalized = xyCorrelation / (float)Math.Sqrt(xEnergy * yEnergy);
+                if (normalized > 0.95f)
+                {
+                    lag >>= 1;
+                }
+
+                int lg = Math.Clamp(length + len2 - lag - num, 0, SubframeLength);
+                lag = Math.Min(lag, MaxPitch);
                 if (lg > 0)
                 {
                     float own = 0.01f;
@@ -1675,6 +1676,17 @@ internal sealed class UsacLpd
 
             Array.Copy(_bassPrev, 0, noise, 0, FilterDelay + SubframeLength);
             Array.Copy(noise, SubframeLength, _bassPrev, 0, FilterDelay + SubframeLength);
+            bool isSilent = !isActive;
+            for (int k = 0; isSilent && k < n2; k++)
+            {
+                isSilent = noise[k] == 0f;
+            }
+
+            if (isSilent)
+            {
+                continue;
+            }
+
             for (int i = 0; i < SubframeLength; i++)
             {
                 float t = taps[0] * noise[n1 + i];

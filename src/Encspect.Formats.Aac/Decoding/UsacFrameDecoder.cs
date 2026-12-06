@@ -112,8 +112,10 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     private int _esbrUnits;
     private long _firstEsbrOffset;
     private string _esbrTool = "";
-    // The linear prediction domain core's TCX frames per sample of every channel: the envelope of two filters, the noise shaping and the transform, measured by DecoderWorkTests (usac-lpd-tcx).
-    private const int LpdUnits = 12;
+    // The linear prediction domain core's work per sample of every channel, by frame type: a TCX frame (the envelope of two filters, the noise shaping, the transform and the residual that feeds the excitation memory)
+    // and an ACELP frame (the codebook search is the encoder's; the decoder builds the excitation and filters it); measured by DecoderWorkTests (usac-lpd-tcx, usac-lpd-acelp, usac-lpd-switched).
+    private const int LpdAcelpUnits = 12;
+    private const int LpdTcxUnits = 64;
     private readonly UsacLpd?[] _lpd;
     private readonly bool[] _isLpd;
     private readonly bool[] _prevLpd;
@@ -398,7 +400,14 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
 
             if (slot[BlockRecord.UsacCoreMode] != 0)
             {
-                units += (long)LpdUnits * _lines;
+                for (int quarter = 0; quarter < 4;)
+                {
+                    int mode = slot[BlockRecord.LpdParts + quarter];
+                    int quarters = mode == 3 ? 4 : mode == 2 ? 2 : 1;
+                    units += (long)(mode == 0 ? LpdAcelpUnits : LpdTcxUnits) * quarters * (_lines / 4);
+                    quarter += quarters;
+                }
+
                 continue;
             }
 
