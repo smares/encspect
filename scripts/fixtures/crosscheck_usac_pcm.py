@@ -10,7 +10,7 @@ CMD runs a built tests/Encspect.PcmDump (the default is its Release build in the
   waveform of 24 bits is fetched by range, converted and deleted at once): every stream with a reference whose tool the decoder takes (the frequency domain core, eSBR at the ratios 2:1, 8:3 and 4:1 with copy-up patching or the QMF-based harmonic transposer, PVC, the streams
   that name no tool of the walk's other parts), each compared by position within the float bound of the design (per channel the RMS of the difference at most 2^-15 / sqrt(12) of full scale and
   the largest magnitude at most 2^-14). The reference starts at the media time of the stream's edit list, which is where the analyzer's untrimmed positions are matched. A stream the analyzer
-  does not decode (eSBR's PVC mode 3, the DFT-based harmonic transposer, MPEG Surround 2-1-2, the linear prediction domain core: `decode.not-possible` or no output) or decodes in part (units of the linear prediction domain core in the middle) is counted and left out. --only takes a name prefix, --every N every Nth stream.
+  does not decode (eSBR's PVC mode 3, the DFT-based harmonic transposer, MPEG Surround 2-1-2: `decode.not-possible` or no output) or decodes in part (units of the linear prediction domain core's ACELP frames, or its switches to the frequency domain core, which are withheld) is counted and left out. --only takes a name prefix, --every N every Nth stream.
 - **Fixtures** (the xHE-AAC files of tests/fixtures/aac and tests/fixtures/mp4 that the analyzer decodes): with libxaac's test decoder (`xaacdec`, built from the pinned commit by
   libxaac_tool.py, or --xaacdec), 16 bits, peak limiter off, compared from position 0 as crosscheck_aac_pcm.py compares AAC (the analyzer's floats rounded to nearest, an RMS of 1 LSB and 32 LSB at most).
 - DIFFERENCES (conformance streams) and FIXTURE_DIFFERENCES (fixtures, against libxaac) list the streams that miss a bound with the reason (the stale-entry rule of docs/development.md: an entry that meets its bound again fails the run).
@@ -37,8 +37,21 @@ ROOT = HERE.parents[1]
 FIXTURES = ROOT / "tests" / "fixtures"
 DEFAULT_PCMDUMP = aac.DEFAULT_PCMDUMP
 
-# Streams that miss the float bound, each with what the difference is. None so far.
-DIFFERENCES = {}
+# Streams that miss the float bound, each with what the difference is (the stale-entry rule of docs/development.md applies). The eight streams of TCX frames only of the linear prediction
+# domain core: the analyzer follows libxaac there (the DCT-IV, the noise shaping and the overlap of ixheaacd_tcx_mdct) and equals libxaac's output within 3 LSB of 16 bits (libxaac's rounding to
+# 16 bits and its fixed-point transform), but libxaac's output is as far from the reference as the analyzer's: 4 LSB at most for the Tcx streams, 91 LSB for the Lpc streams, a gain and phase
+# error of 0.05 to 0.3 percent in the strongest lines of the signal (docs/design/usac.md, "As built: LPD a"). The RMS bound holds for the Tcx streams, the largest magnitude does not.
+LPD_TCX_REASON = "libxaac's output differs from the reference as much (docs/design/usac.md, as built LPD a)"
+DIFFERENCES = {
+    "Lpd_1_c0_Lpc_0x1b.mp4": LPD_TCX_REASON,
+    "Lpd_1_c0_Tcx_0x1b.mp4": LPD_TCX_REASON,
+    "Lpd_1_c1_Lpc_0x1a.mp4": LPD_TCX_REASON,
+    "Lpd_1_c1_Tcx_0x1a.mp4": LPD_TCX_REASON,
+    "Lpd_2_c0_Lpc_0x1b.mp4": LPD_TCX_REASON,
+    "Lpd_2_c0_Tcx_0x1b.mp4": LPD_TCX_REASON,
+    "Lpd_2_c1_Lpc_0x1a.mp4": LPD_TCX_REASON,
+    "Lpd_2_c1_Tcx_0x1a.mp4": LPD_TCX_REASON,
+}
 
 # Fixtures that miss the libxaac bound, each with what the difference is (the same stale-entry rule). libxaac sets the SBR mode of a pair's second channel only from the frame before, so at the
 # start of a stream that channel gets no eSBR in its first frame and its noise phase (4.6.18.7.5, reset to 0 at the start) stays one frame behind the first channel's. The analyzer follows
