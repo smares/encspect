@@ -65,8 +65,6 @@ internal sealed class UsacLpd
     private float _gainThreshold;
     private float _facGain;
     private readonly float[] _lpcPrev = new float[Order + 1];
-    private readonly float[] _filterEnd = new float[Order + 1];
-    private bool _isFirstRunAcelp;
     private readonly float[] _acelpIn = new float[1 + (2 * MaxFac)];
     private readonly float[] _facFd = new float[MaxFac / 4];
     private readonly float[] _alfd = new float[SuperframeLength / 32];
@@ -448,8 +446,6 @@ internal sealed class UsacLpd
         }
 
         Array.Clear(_filterPrev);
-        Array.Clear(_filterEnd);
-        _isFirstRunAcelp = false;
         Array.Clear(_excitationPrev);
         Array.Clear(_synthPrev);
         Array.Clear(_bassPrev);
@@ -477,7 +473,6 @@ internal sealed class UsacLpd
         }
 
         bool isFirstLpd = slot[BlockRecord.LpdIsFirst] != 0;
-        _isFirstRunAcelp = isFirstLpd && slot[BlockRecord.LpdParts] == 0;
         bool hasBassPostfilter = slot[BlockRecord.LpdBassPostfilter] != 0;
         int acelpMode = slot[BlockRecord.LpdAcelpMode];
         Span<int> mod = _modes;
@@ -1374,7 +1369,6 @@ internal sealed class UsacLpd
         }
 
         Array.Copy(_filters, filterAt - (2 * (Order + 1)), _filterPrev, 0, 2 * (Order + 1));
-        Array.Copy(_filters, filterAt, _filterEnd, 0, Order + 1);
         Array.Copy(sb, sAt + _quarter - (1 + fac), _excitationTail, 0, 1 + fac);
         synthTemp.Slice(Order, fac).CopyTo(_excitationTail.AsSpan(1 + fac, fac));
         Deemphasis(_excitationTail, 1 + fac, fac, sb[sAt + _quarter - 1]);
@@ -1736,9 +1730,9 @@ internal sealed class UsacLpd
 
         if (_modePrev == 0)
         {
-            // Departs from libxaac, which always takes the last subframe's filter: the unit that starts a run of LPD units with an ACELP frame hands over the filter of the frame's end. That follows ISO's
-            // reference PCM of Cct_1_c0_CAc and Cct_1_c1_CAc (max 0.0047 against 3.7e-5), the only evidence; the rule is checked at 768 lines.
-            Array.Copy(_isFirstRunAcelp ? _filterEnd : _filterPrev, _isFirstRunAcelp ? 0 : Order + 1, _lpcPrev, 0, Order + 1);
+            // The last subframe's filter, as libxaac. ISO/IEC 23003-3 7.16.3 steps 5 and 6 name the filter of the frame's end (the zero input response here follows it, but the FAC synthesis does not).
+            // ISO's reference output follows this choice in every Cct stream but the one-unit LPD runs that start with ACELP (Cct_*_CAc), which follow the frame's end; both choices meet 8.4.4.1.
+            Array.Copy(_filterPrev, Order + 1, _lpcPrev, 0, Order + 1);
             Array.Copy(_excitationTail, _acelpIn, _acelpIn.Length);
         }
     }
