@@ -36,8 +36,7 @@ Professional files (the Windows files of tests/fixtures/asf, `external-windows-w
 
 With --microsoft DIR (the artifact of the Windows run: `wma-decode-probe wma-pcm`, `.github/workflows/windows-wma-decode.yml`, a folder of <name>.f32 and <name>.json) the same
 files are compared with Microsoft's Source Reader output, which is the reference: the sample counts must be equal, and the RMS and the largest difference are printed for each file.
-The three files in NOISE_PREFIXES (they reuse a shorter block's exponents with noise substitution, item 3 of "Points to settle") differ beyond the bounds: their figures are listed and are no failure. The
-files of Microsoft's own version 1 encoder (external-msaudio-wma1-*) are compared with the decoder object's samples (dmo-pcm/ of --microsoft-direct, at 16 bits, with bounds of their own) where that folder is given,
+The files of Microsoft's own version 1 encoder (external-msaudio-wma1-*) are compared with the decoder object's samples (dmo-pcm/ of --microsoft-direct, at 16 bits, with bounds of their own) where that folder is given,
 else with their second-build twins' Source Reader samples (the 48 kbit/s stereo file only with the decoder object's). The comparison is
 informational (a difference between decoders is a finding, not a failure) unless --strict is given.
 
@@ -119,15 +118,11 @@ FFMPEG_DIFFERENCES = {
 
 PATTERNS = ["derived-windows-wma92-stereo-44k-128-*.asf", "external-ffmpeg-wmav*.wma", "external-windows-wma92-[cv]*.wma", "external-remux-ffmpeg-wma92-*.wma", "derived-ffmpeg-wmav2-*.asf", "derived-ffmpeg-wmav1-noise-probe-*.asf", "external-msaudio-*.wma", "sample-kit/external-wme9-*.wma"]
 
-# The files that reuse a shorter block's exponents with noise substitution (item 3 of "Points to settle against Microsoft's decoder" in docs/design/wma-standard-decoding.md): they
-# differ from Microsoft's output beyond the bounds, now that the analyzer draws Microsoft's noise generator, and are listed without failing until that item is settled.
-NOISE_PREFIXES = ("external-windows-wma92-cbr-stereo-22k-20-sdk", "external-windows-wma92-cbr-stereo-44k-32-sdk", "external-remux-ffmpeg-wma92-cbr-stereo-22k-20-sdk")
-
 # Files whose output follows Microsoft's decoder where ffmpeg's differs (docs/design/wma-standard-decoding.md, "What Microsoft's output showed"), and the files of the private sample kit whose
 # line spectral pair exponents sit in short blocks: ffmpeg evaluates the curve at the angles of a block as long as the frame.
 LIMIT = "version 1 stereo codes fewer positions (Microsoft's coefficient limit)"
 CONVERSION = "a channel not coded when exponents are sent is converted (Microsoft's rule)"
-CONVERSION_NOISE = CONVERSION + ", and the noise generator is Microsoft's"
+CONVERSION_NOISE = CONVERSION + ", flat with noise substitution, and the noise generator and the exponent index of a longer block that reuses a shorter block's exponents are Microsoft's"
 UNREAD = {"weird_al_yankovic_-_the_saga_begins.asf": "its audio is spread over packets, asf.audio-spread"}
 NOISE_GENERATOR = "the analyzer draws Microsoft's noise (wma-standard-decoding.md, \"The noise generator\"), which FFmpeg's decoder does not"
 NOISE_FFMPEG = ("derived-ffmpeg-wmav1-noise-probe-mono-22k.asf", "derived-ffmpeg-wmav2-noise-control.asf", "derived-ffmpeg-wmav2-noise-flagged-band.asf", "external-ffmpeg-wmav1-mono-22k-24k.wma",
@@ -678,11 +673,10 @@ def microsoft(path, mine, channels, args, frame):
     figures = channel_figures(mine, theirs, channels, count)
     rms = max(f[0] for f in figures)
     largest = max(f[1] for f in figures)
-    isNoise = path.name.startswith(NOISE_PREFIXES)
     source = "the decoder object's samples at 16 bits" if dmo else "Microsoft's decoder"
-    print(f"  against {source}: {count} samples, RMS {rms:.2e}, largest {largest:.2e}{' (noise substitution)' if isNoise else ''}")
+    print(f"  against {source}: {count} samples, RMS {rms:.2e}, largest {largest:.2e}")
     rms_bound, max_bound = (DMO_RMS_BOUND, DMO_MAX_BOUND) if dmo else (RMS_BOUND, MAX_BOUND)
-    if args.strict and not isNoise and (rms > rms_bound or largest > max_bound or note):
+    if args.strict and (rms > rms_bound or largest > max_bound or note):
         note.append("failed: Microsoft's decoder differs beyond the bounds")
     return note
 
