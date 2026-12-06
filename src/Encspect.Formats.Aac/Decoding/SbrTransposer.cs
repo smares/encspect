@@ -74,6 +74,13 @@ internal sealed class SbrTransposer
         _endBand = low[^1];
         _synthesisSize = 4 * (((_startBand + 4) / 8) + 1);
         _synthesisStart = SbrTransposerTableData.StartBandToSynthesisStart[_startBand];
+
+        // The synthesis range stays inside the analysis bank's bands (ixheaacd_qmf_hbe_data_reinit).
+        if (layout.AnalysisBands < 32 && _synthesisStart + _synthesisSize > layout.AnalysisBands)
+        {
+            _synthesisStart = layout.AnalysisBands - _synthesisSize;
+        }
+
         Array.Clear(_synthesisState);
         Array.Clear(_analysisState);
         _synthesisWindow = WindowOffsetOf(_synthesisSize);

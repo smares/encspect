@@ -9,8 +9,10 @@ internal sealed class SbrLayout
     public const int MaxPatches = Sbr.FigureMaxPatches;
     private static readonly double[] LimiterBandsPerOctave = [0, 1.2, 2.0, 3.0];
 
-    public SbrLayout(SbrTables tables, int rate)
+    public SbrLayout(SbrTables tables, int rate, int analysisBands = 32)
     {
+        AnalysisBands = analysisBands;
+        bool fourToOne = analysisBands == 16;
         Tables = tables;
         Kx = tables.Kx;
         K2 = tables.K2;
@@ -28,7 +30,7 @@ internal sealed class SbrLayout
         BuildLimiter(tables.Low, borders, PatchCount, Limiter, LimiterCount);
         BuildCrossover(tables.Low, tables.High);
         int harmonic = 0;
-        for (int i = 1; i < 4; i++)
+        for (int i = 1; i < (fourToOne ? 6 : 4); i++)
         {
             harmonic += Crossover[i] != 0 ? 1 : 0;
         }
@@ -42,6 +44,12 @@ internal sealed class SbrLayout
     }
 
     public SbrTables Tables { get; }
+
+    // The ratio 4:1: the transposer reaches up to six patches (MAX_NUM_PATCHES) and starts with a largest factor of 4.
+    public bool FourToOne => AnalysisBands == 16;
+
+    // The analysis bank's bands: 32, 24 at the ratio 8:3 and 16 at 4:1, which cap where the transposer's synthesis range may start.
+    public int AnalysisBands { get; }
 
     public int Kx { get; }
 
@@ -84,7 +92,12 @@ internal sealed class SbrLayout
         int start = low[0];
         int end = low[^1];
         int sfb = 0;
-        for (int patch = 1; patch <= 4; patch++)
+        if (FourToOne)
+        {
+            MaxStretch = 4;
+        }
+
+        for (int patch = 1; patch <= (FourToOne ? 6 : 4); patch++)
         {
             while (sfb <= low.Length - 1 && low[sfb] <= patch * start)
             {

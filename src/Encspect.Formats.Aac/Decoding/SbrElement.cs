@@ -17,6 +17,8 @@ internal sealed class SbrElement
 
     private int _channels;
     private readonly int _rate;
+    private readonly int _bands;
+    private readonly int _borderUnit;
     private readonly SbrChannel[] _channel;
     private readonly float[][] _re;
     private readonly float[][] _im;
@@ -39,13 +41,16 @@ internal sealed class SbrElement
 
     // esbr: USAC's enhanced SBR (the tables of ISO/IEC 23003-3 7.5, envelopes of up to 8, bs_sbr_preprocessing and inter-TES); isHarmonic: the stream's configuration has harmonic SBR, which
     // delays the low band by ESBR_HBE_DELAY_OFFSET slots whichever patching a frame uses.
-    public SbrElement(int rate, int lines = 1024, bool lowDelay = false, bool downsampled = false, bool esbr = false, bool isHarmonic = false)
+    // bands: the analysis bank's width (32; 24 for the ratio 8:3 and 16 for 4:1, whose core frames of 768 and 1,024 samples make 32 and 64 slots).
+    public SbrElement(int rate, int lines = 1024, bool lowDelay = false, bool downsampled = false, bool esbr = false, bool isHarmonic = false, int bands = 32)
     {
+        _bands = bands;
+        _borderUnit = lowDelay ? 1 : bands == 16 ? 4 : 2;
         _esbr = esbr;
         _downsampled = downsampled;
         _channels = 1;
         _rate = rate;
-        _slots = lines / 32;
+        _slots = lines / bands;
         _lowDelay = lowDelay;
         _scaled = new float[lines];
         _channel = new SbrChannel[2];
@@ -53,7 +58,7 @@ internal sealed class SbrElement
         _im = new float[2][];
         for (int c = 0; c < 2; c++)
         {
-            _channel[c] = new SbrChannel(_slots, lowDelay, isHarmonic ? EsbrHarmonicDelay : 0, esbr);
+            _channel[c] = new SbrChannel(_slots, lowDelay, isHarmonic ? EsbrHarmonicDelay * (_borderUnit / 2) : 0, esbr, bands);
             _re[c] = new float[_slots * 64];
             _im[c] = new float[_slots * 64];
         }
@@ -181,13 +186,13 @@ internal sealed class SbrElement
                     channel.Pvc!.Process(slot[SbrRecord.PvcMode], frame[SbrRecord.PvcNoiseMode] != 0, frame.Slice(SbrRecord.PvcIds, 16), _layout!.Kx, channel.PvcStart, channel.LowEnergy(), channel.PvcOutput);
                     channel.NextSinusoid(frame, out int sinusoidStart, out int sinusoidLength);
                     channel.AdjustPvc(_layout!, frame, slot, _noise[c], sinusoidStart, sinusoidLength, reset);
-                    Assemble(c, channel.PvcStart * 2);
+                    Assemble(c, channel.PvcStart * _borderUnit);
                 }
                 else
                 {
                     _channel[c].Pvc?.NotPvc(_layout!.Kx);
                     _channel[c].Adjust(_layout!, frame, slot, _energy[c], _noise[c], reset);
-                    Assemble(c, frame[SbrRecord.Borders] * (_lowDelay ? 1 : 2));
+                    Assemble(c, frame[SbrRecord.Borders] * _borderUnit);
                 }
             }
 
@@ -305,9 +310,9 @@ internal sealed class SbrElement
             AlterScale = slot[SbrRecord.AlterScale],
             NoiseBands = slot[SbrRecord.NoiseBands],
         };
-        (SbrTables? tables, _) = Sbr.Tables(header, _rate, _esbr);
+        (SbrTables? tables, _) = Sbr.Tables(header, _rate, _esbr, _bands == 16);
         _hasHeader = true;
-        _layout = tables is null ? null : new SbrLayout(tables, _rate);
+        _layout = tables is null ? null : new SbrLayout(tables, _rate, _bands);
         return true;
     }
 
