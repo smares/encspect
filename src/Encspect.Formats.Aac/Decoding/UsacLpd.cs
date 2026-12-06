@@ -64,6 +64,9 @@ internal sealed class UsacLpd
     private readonly float[] _bassPrev = new float[FilterDelay + SubframeLength];
     private float _gainThreshold;
     private float _facGain;
+    private int _dbg;
+    private readonly float[] _lpcPrev = new float[Order + 1];
+    private readonly float[] _acelpIn = new float[1 + (2 * MaxFac)];
     private readonly float[] _facFd = new float[MaxFac / 4];
     private readonly float[] _alfd = new float[SuperframeLength / 32];
     private readonly float[] _facWindow = new float[2 * MaxFac];
@@ -133,7 +136,7 @@ internal sealed class UsacLpd
     }
 
     // A rising sine slope of 2 * fac samples (libxaac's ixheaacd_sine_window96 to 256).
-    private static float[] SineRise(int fac)
+    public static float[] SineRise(int fac)
     {
         var window = new float[2 * fac];
         for (int i = 0; i < window.Length; i++)
@@ -644,8 +647,8 @@ internal sealed class UsacLpd
             }
         }
 
-        BassPostfilter(MaxPitch, mod[3] == 0 ? _synthDelay : _synthDelay - (_quarter / 2), _bpf);
-        int overlapStart = afterLpd ? _lines : (mod[0] == 0 ? (_lines / 2) - (wasShort ? _shortFac : _fac) - SubframeLength : (_lines / 2) - (wasShort ? _shortFac : _fac));
+        BassPostfilter(MaxPitch, _lines, mod[3] == 0 ? _synthDelay : _synthDelay - (_quarter / 2), _bpf);
+        int overlapStart = afterLpd ? 0 : (mod[0] == 0 ? (_lines / 2) - (wasShort ? _shortFac : _fac) - SubframeLength : (_lines / 2) - (wasShort ? _shortFac : _fac));
         // td_frm_dec: the part of the output before the first frame of the core comes from the frequency domain frame before; from the overlapStart on the core's samples alone.
         for (int i = 0; i < _lines; i++)
         {
@@ -792,6 +795,7 @@ internal sealed class UsacLpd
                 }
 
                 (isShort ? _shortFacTransform : _facTransform).DctIv(y.AsSpan(0, facLength), z.AsSpan(0, facLength));
+                if (Environment.GetEnvironmentVariable("LPDDBG") != null) { Console.Error.WriteLine($"FAC len={facLength} idx={slot[BlockRecord.FacGain]} gain={gain} v0={y[0]} v1={y[1]} v2={y[2]} z0={z[0]} z1={z[1]} a1={_filters[1]} a2={_filters[2]} a16={_filters[16]}"); }
                 float[] w = _filterWork;
                 Array.Clear(w, 0, Order + facLength);
                 for (int i = 0; i < facLength; i++)
@@ -807,7 +811,7 @@ internal sealed class UsacLpd
 
                 for (int i = 0; i < facLength; i++)
                 {
-                    _overlap[half - facLength + i] += w[Order + i] * gain;
+                    _overlap[half - facLength + i] += w[Order + i] * gain * (1f / 16384f);
                 }
             }
 
@@ -1237,7 +1241,9 @@ internal sealed class UsacLpd
             }
 
             lag = Math.Clamp(lag, 1, MaxPitch);
+            if (Environment.GetEnvironmentVariable("LPDDBG") != null && _dbg < 2) { Console.Error.WriteLine($"before: {eb[xAt+at-1]} {eb[xAt+at]} {eb[xAt+at-lag]} xAt={xAt} at={at} lag={lag} fr={fraction} idx={data[0]}"); }
             AdaptiveCodebook(eb, xAt + at, lag, fraction);
+            if (Environment.GetEnvironmentVariable("LPDDBG") != null && _dbg < 2) { Console.Error.WriteLine($"after: {eb[xAt+at]} {eb[xAt+at+1]} {eb[xAt+at+2]}"); }
             if (data[1] == 0)
             {
                 for (int i = 0; i < SubframeLength; i++)
@@ -1338,6 +1344,7 @@ internal sealed class UsacLpd
             }
 
             excitation[SubframeLength - 1] += code[SubframeLength - 1] - (cpe * code[SubframeLength - 2]);
+            if (Environment.GetEnvironmentVariable("LPDDBG") != null && _dbg++ < 6) { Console.Error.WriteLine($"k={k} sub={sub} lag={lag}.{fraction} pg={pitchGain} cg={codeGain} est={estimated} mean={meanEnergy} innov={innovation} code0={code[0]} exc0={excitation[0]} a1={_filters[filterAt+1]} stab={stability} bits={codeBits} gi={gainIndex} mode={_modePrev}"); }
             Synthesis(_filters, filterAt, excitation, sb, sAt + at, SubframeLength, synthTemp);
             for (int i = 0; i < Order; i++)
             {
@@ -1592,10 +1599,9 @@ internal sealed class UsacLpd
 
     // ixheaacd_bass_post_filter: the long-term postfilter on the synthesis from MaxPitch on; len2 is the samples after the frame the filter may look at.
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
-    private void BassPostfilter(int synthAt, int len2, float[] output)
+    private void BassPostfilter(int synthAt, int length, int len2, float[] output)
     {
         float[] sb = _synthBuffer;
-        int length = _lines;
         Array.Copy(sb, synthAt - SubframeLength, output, 0, length);
         float[] noise = _noiseWork;
         int n1 = FilterDelay;
@@ -1685,5 +1691,124 @@ internal sealed class UsacLpd
                 output[num + i] -= t;
             }
         }
+    }
+
+    // ixheaacd_lpd_dec_update: the samples of the frame after this one that the core has decoded but not delivered (the frame lags by half its length), and the aliased tail of its last TCX frame or the
+    // end of its last ACELP frame, as the overlap that the frequency domain core's next frame is windowed with. In the units of 16-bit PCM, lines samples.
+    public void FillOverlap(Span<float> overlap)
+    {
+        int head = SubframeLength + _synthDelay;
+        for (int i = 0; i < head; i++)
+        {
+            overlap[i] = _synthPrev[MaxPitch - SubframeLength + i];
+        }
+
+        int fac = _fac;
+        for (int k = 0; k < 2 * fac; k++)
+        {
+            overlap[head - fac + k] = _excitationTail[k + 1];
+        }
+
+        for (int i = head + fac; i < _lines; i++)
+        {
+            overlap[i] = 0f;
+        }
+
+        if (_modePrev == 0)
+        {
+            Array.Copy(_filterPrev, Order + 1, _lpcPrev, 0, Order + 1);
+            Array.Copy(_excitationTail, _acelpIn, _acelpIn.Length);
+        }
+    }
+
+    // ixheaacd_cal_fac_data: the forward aliasing cancellation that the frequency domain frame after an ACELP frame adds to the 2 * lfac samples after its flat part, in the units of 16-bit PCM: the
+    // decoded values' DCT-IV through the weighted synthesis filter of the ACELP frame's last subframe, and the filter's zero input response from the ACELP frame (its excitation tail) windowed in.
+    public void FacForFrequencyDomain(ReadOnlySpan<int> slot, int lfac, Span<float> fac)
+    {
+        float gain = (float)DetMath.Pow(10.0, Math.Clamp(slot[BlockRecord.FacGain], 0, 127) / 28.0);
+        float[] y = _facIn;
+        float[] z = _facOut;
+        for (int n = 0; n < lfac; n++)
+        {
+            y[n] = slot[BlockRecord.FacValues + n];
+        }
+
+        bool isShort = lfac != _fac;
+        (isShort ? _shortFacTransform : _facTransform).DctIv(y.AsSpan(0, lfac), z.AsSpan(0, lfac));
+        float[] w = _filterWork;
+        Array.Clear(w, 0, Order + (2 * lfac));
+        for (int i = 0; i < 2 * lfac; i++)
+        {
+            float s = i < lfac ? z[i] : 0f;
+            for (int j = 1; j <= Order; j++)
+            {
+                s -= (_lpcPrev[j] * Gamma[j]) * w[Order + i - j];
+            }
+
+            w[Order + i] = s;
+        }
+
+        float[] window = isShort ? _shortWindow : _window;
+        for (int i = 0; i < lfac; i++)
+        {
+            float second = 1f - (window[lfac + i] * window[lfac + i]);
+            fac[i] = (gain * w[Order + i]) + (_acelpIn[1 + _fac + i] * second) + (_acelpIn[_fac - i] * (window[lfac - 1 - i] * window[lfac + i]));
+            fac[lfac + i] = gain * w[Order + lfac + i];
+        }
+    }
+
+    // ixheaacd_lpd_bpf_fix: the bass postfilter over the first samples of the frequency domain frame after a frame of this core, in the units of 16-bit PCM.
+    public void PostfilterFrequencyDomain(Span<float> output, bool isShort)
+    {
+        float[] buf = _synthBuffer;
+        Array.Clear(buf, 0, MaxPitch + _synthDelay + _lines);
+        Array.Copy(_synthPrev, 0, buf, 0, MaxPitch + _synthDelay);
+        int count = Math.Min(output.Length, _synthDelay + _lines + SubframeLength);
+        output.Slice(0, count).CopyTo(buf.AsSpan(MaxPitch - SubframeLength, count));
+        for (int i = 0; i < _byTwo; i++)
+        {
+            _pitch[i] = _pitchPrev[i];
+            _pitchGain[i] = _gainPrev[i];
+        }
+
+        int sets = _byTwo + 1;
+        for (int i = _byTwo; i < sets + 3; i++)
+        {
+            _pitch[i] = 64;
+            _pitchGain[i] = 0f;
+        }
+
+        if (_modePrev == 0)
+        {
+            _pitch[_byTwo] = _pitch[_byTwo - 1];
+            _pitchGain[_byTwo] = _pitchGain[_byTwo - 1];
+            if (!isShort)
+            {
+                _pitch[_byTwo + 1] = _pitch[_byTwo];
+                _pitchGain[_byTwo + 1] = _pitchGain[_byTwo];
+            }
+        }
+
+        for (int i = 0; i < _byTwo + 2; i++)
+        {
+            if (_pitchGain[i] > 0f)
+            {
+                int at = MaxPitch + (i * SubframeLength);
+                int lag = Math.Clamp(_pitch[i], 1, MaxPitch + (i * SubframeLength));
+                float correlation = 0f;
+                float energy = 1e-6f;
+                for (int n = 0; n < SubframeLength; n++)
+                {
+                    correlation += buf[at + n] * buf[at - lag + n];
+                    energy += buf[at - lag + n] * buf[at - lag + n];
+                }
+
+                _pitchGain[i] = correlation / energy;
+            }
+        }
+
+        int length = ((sets + 2) * SubframeLength) + SubframeLength;
+        BassPostfilter(MaxPitch, length, _lines - ((sets + 4) * SubframeLength), _bpf);
+        _bpf.AsSpan(0, length).CopyTo(output);
     }
 }
