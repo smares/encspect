@@ -35,7 +35,7 @@ def analyzer(files, work, dump):
     for old in [*work.glob("*.pcm"), *work.glob("*.pcm.json")]:  # an earlier run's files must not be read as this run's
         old.unlink()
     done = subprocess.run(shlex.split(dump) + [str(work)] + [str(p) for p in files], check=False, capture_output=True, text=True)
-    if done.returncode not in (0, 1):  # 1 is a file that decoded no stream; the missing ones are named below
+    if done.returncode not in (0, 1):  # 1 is a file PcmDump could not read or write; files without output are named below
         print(done.stderr[-2000:], file=sys.stderr)
         raise SystemExit(f"PcmDump failed with exit code {done.returncode}")
     out = {}
