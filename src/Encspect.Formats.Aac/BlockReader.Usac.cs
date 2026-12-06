@@ -879,9 +879,15 @@ internal sealed partial class BlockReader
             at = bits.Original;
             bool fac = bits.ReadBit();
             Field(n, "HasFacData", at, at + 1, NodeValue.Boolean(fac), Explain.UsacFacPresent, Topics.Fac);
+            Span<int> facHeader = UsacSlot(ics, BlockRecord.LpdHeader, BlockRecord.Stride - BlockRecord.LpdHeader);
+            if (!facHeader.IsEmpty)
+            {
+                facHeader[BlockRecord.FacPresent - BlockRecord.LpdHeader] = fac ? 1 : 0;
+            }
+
             if (fac)
             {
-                UsacFacData(ref bits, n, ics.IsShort ? usac.CoreFrameLength / 16 : usac.CoreFrameLength / 8, true);
+                UsacFacData(ref bits, n, ics.IsShort ? usac.CoreFrameLength / 16 : usac.CoreFrameLength / 8, true, UsacSlot(ics, BlockRecord.FacGain, 129));
             }
 
             UsacStoreIcs(ics, indexInElement);
@@ -1053,20 +1059,26 @@ internal sealed partial class BlockReader
 
     // fac_data (Table 30) and the forward aliasing cancellation of the transitions between the cores: with withGain the 7-bit gain first, then blocks of 8 values by the
     // algebraic vector quantizer (ixheaacd_fac_decoding), each a unary-coded quantizer number, a codebook index of 4 * n bits and 8 extension values of nk bits.
-    private void UsacFacData(ref AacBits bits, Node? parent, int length, bool withGain)
+    private void UsacFacData(ref AacBits bits, Node? parent, int length, bool withGain, Span<int> store = default)
     {
         int start = bits.Original;
         if (withGain)
         {
-            bits.Skip(7);
+            int gain = (int)bits.Read(7);
+            if (!store.IsEmpty)
+            {
+                store[0] = gain;
+            }
         }
 
-        UsacFacValues(ref bits, length);
+        UsacFacValues(ref bits, length, store.IsEmpty ? default : store.Slice(withGain ? 1 : 0));
         parent?.Add(_where.Bits("FAC Data", start, bits.Original, NodeValue.Integer(length, "values", "value"), Explain.UsacFacData, Topics.Fac));
     }
 
-    private static void UsacFacValues(ref AacBits bits, int length)
+    private static void UsacFacValues(ref AacBits bits, int length, Span<int> values)
     {
+        Span<int> kv = stackalloc int[8];
+        Span<int> vector = stackalloc int[8];
         for (int i = 0; i < length; i += 8)
         {
             int qn = 0;
@@ -1092,8 +1104,18 @@ internal sealed partial class BlockReader
                 n = qn - (nk * 2);
             }
 
-            bits.Skip(4 * n);
-            bits.Skip(8 * nk);
+            int index = (int)bits.Read(4 * n);
+            for (int j = 0; j < 8; j++)
+            {
+                kv[j] = (int)bits.Read(nk);
+            }
+
+            if (!values.IsEmpty)
+            {
+                vector.Clear();
+                UsacAvq.Decode(qn, index, kv, vector);
+                vector.CopyTo(values.Slice(i, Math.Min(8, values.Length - i)));
+            }
         }
     }
 

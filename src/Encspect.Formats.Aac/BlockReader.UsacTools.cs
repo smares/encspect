@@ -204,8 +204,6 @@ internal sealed partial class BlockReader
         parent?.Add(_where.Bits("MPEG Surround Data", start, start + length, NodeValue.Integer(length, "bits"), Explain.UsacMpsData, Topics.Mps212));
     }
 
-    // The bits an ACELP frame's codebook indexes take, by acelp_core_mode (ixheaacd_num_bites_celp_coding): the four indexes of a subframe; mode 5 is coded otherwise (64 bits).
-    private static readonly int[] AcelpIndexBits = [20, 28, 36, 44, 52, 64, 12, 16];
 
     // lpd_channel_stream (ISO/IEC 23003-3 Table 34; libxaac ixheaacd_lpd_channel_stream): the ACELP core mode, lpd_mode (how the four quarters of the frame split into ACELP frames and
     // TCX frames of one, two or four quarters), the bass postfilter flag, core_mode_last and fac_data_present, then the frames, the LPC data and the closing FAC data.
@@ -253,6 +251,7 @@ internal sealed partial class BlockReader
                 header[BlockRecord.LpdCoreModeLast - BlockRecord.LpdHeader] = coreModeLast ? 1 : 0;
                 header[BlockRecord.LpdFacPresent - BlockRecord.LpdHeader] = facPresent ? 1 : 0;
                 header[BlockRecord.LpdIsFirst - BlockRecord.LpdHeader] = firstLpd ? 1 : 0;
+                header[BlockRecord.FacPresent - BlockRecord.LpdHeader] = 0;
             }
             int tcxAt = 0;
             UsacArithmetic.State state = _usacState!.Arith[channel];
@@ -272,12 +271,12 @@ internal sealed partial class BlockReader
                 {
                     if (coreModeLast && facPresent)
                     {
-                        UsacFacData(ref bits, n, quarter / 2, false);
+                        UsacFacData(ref bits, n, quarter / 2, false, UsacSlot(ics, BlockRecord.LpdFac + (k * BlockRecord.FacStride), BlockRecord.FacStride));
                     }
                 }
                 else if ((previousMode == 0 && mod[k] > 0) || (previousMode > 0 && mod[k] == 0))
                 {
-                    UsacFacData(ref bits, n, quarter / 2, false);
+                    UsacFacData(ref bits, n, quarter / 2, false, UsacSlot(ics, BlockRecord.LpdFac + (k * BlockRecord.FacStride), BlockRecord.FacStride));
                 }
 
                 if (mod[k] == 0)
@@ -290,7 +289,7 @@ internal sealed partial class BlockReader
                     }
                     else
                     {
-                        UsacAcelpFrame(ref bits, acelpMode, subframes);
+                        UsacAcelpFrame(ref bits, acelpMode, subframes, header.IsEmpty ? default : UsacSlot(ics, BlockRecord.LpdAcelp + (k * BlockRecord.AcelpFrameInts), BlockRecord.AcelpFrameInts));
                         length = bits.Original - frameStart;
                         _cuts.Add(new BlockCut(CutKind.Lpd, frameStart, length, -1));
                     }
@@ -379,7 +378,13 @@ internal sealed partial class BlockReader
                 at = bits.Original;
                 bool shortFac = bits.ReadBit();
                 Field(n, "HasShortFac", at, at + 1, NodeValue.Boolean(shortFac), Explain.UsacShortFac, Topics.Fac);
-                UsacFacData(ref bits, n, shortFac ? usac.CoreFrameLength / 16 : usac.CoreFrameLength / 8, true);
+                if (!header.IsEmpty)
+                {
+                    header[BlockRecord.FacPresent - BlockRecord.LpdHeader] = 1;
+                    header[BlockRecord.FacShort - BlockRecord.LpdHeader] = shortFac ? 1 : 0;
+                }
+
+                UsacFacData(ref bits, n, shortFac ? usac.CoreFrameLength / 16 : usac.CoreFrameLength / 8, true, UsacSlot(ics, BlockRecord.FacGain, 129));
             }
 
             if (_tally is not null)
@@ -479,17 +484,49 @@ internal sealed partial class BlockReader
         return string.Join(" + ", parts);
     }
 
+    // The bits of each of the four algebraic codebook indexes by acelp_core_mode (ixheaacd_num_bites_celp_coding); mode 5 is coded as four of 2 bits and four of 14 bits.
+    private static readonly int[][] AcelpIndexWidths = [[5, 5, 5, 5], [9, 9, 5, 5], [9, 9, 9, 9], [13, 13, 9, 9], [13, 13, 13, 13], [2, 2, 2, 2], [1, 5, 1, 5], [1, 5, 5, 5]];
+
     // acelp_coding (Table 36) for a frame of subframes subframes of 64 samples: the mean energy, then per subframe the adaptive codebook index (9 bits in the first, and in the third of four, else 6),
-    // the long-term filter flag, the algebraic codebook indexes and the gain.
-    private static void UsacAcelpFrame(ref AacBits bits, int acelpMode, int subframes)
+    // the long-term filter flag, the algebraic codebook indexes and the gain. The values go to frame (the record's AcelpFrameInts ints) where it is not empty.
+    private static void UsacAcelpFrame(ref AacBits bits, int acelpMode, int subframes, Span<int> frame)
     {
-        bits.Skip(2);
+        int energy = (int)bits.Read(2);
+        if (!frame.IsEmpty)
+        {
+            frame.Clear();
+            frame[0] = energy;
+        }
+
+        int[] widths = AcelpIndexWidths[acelpMode];
+        Span<int> indexes = stackalloc int[8];
         for (int sfr = 0; sfr < subframes; sfr++)
         {
-            bits.Skip(sfr == 0 || (subframes == 4 && sfr == 2) ? 9 : 6);
-            bits.Skip(1);
-            bits.Skip(AcelpIndexBits[acelpMode]);
-            bits.Skip(7);
+            int acb = (int)bits.Read(sfr == 0 || (subframes == 4 && sfr == 2) ? 9 : 6);
+            int ltp = bits.ReadBit() ? 1 : 0;
+            indexes.Clear();
+            for (int i = 0; i < 4; i++)
+            {
+                indexes[i] = (int)bits.Read(widths[i]);
+            }
+
+            if (acelpMode == 5)
+            {
+                for (int i = 4; i < 8; i++)
+                {
+                    indexes[i] = (int)bits.Read(14);
+                }
+            }
+
+            int gain = (int)bits.Read(7);
+            if (!frame.IsEmpty)
+            {
+                Span<int> sub = frame.Slice(1 + (sfr * BlockRecord.AcelpSubframeInts), BlockRecord.AcelpSubframeInts);
+                sub[0] = acb;
+                sub[1] = ltp;
+                sub[2] = gain;
+                indexes.CopyTo(sub.Slice(3));
+            }
         }
     }
 

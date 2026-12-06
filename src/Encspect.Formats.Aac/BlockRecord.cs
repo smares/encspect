@@ -97,6 +97,23 @@ internal static class BlockRecord
     public const int LpdGlobalGain = LpdHeader + 14;
     public const int LpdLines = LpdHeader + 18;
     public const int LpdArithmeticReset = LpdHeader + 22;
+
+    // The ACELP frames' indexes, in the place of the codebooks: per part k (the quarter where the frame starts) at k * AcelpFrameInts, the mean energy and then per subframe AcelpSubframeInts ints: the
+    // adaptive codebook index, the long-term filtering flag, the gain index and the eight algebraic codebook indexes (acelp_coding, Table 36; ixheaacd_acelp_decoding).
+    public const int LpdAcelp = Codebooks;
+    public const int AcelpFrameInts = 48;
+    public const int AcelpSubframeInts = 11;
+
+    // The values of the fac_data that comes before the frame of part k (coded when the frame's core differs from the one before), FacStride per part, in the place of the mid/side flags.
+    public const int LpdFac = MidSide;
+    public const int FacStride = 128;
+
+    // The closing fac_data: whether the channel stream carries one (a frequency domain stream with fac_data_present, or a linear prediction domain stream whose frame before was
+    // frequency domain), whether it is the short one (the closing one of the linear prediction domain stream), then its gain index and values.
+    public const int FacPresent = LpdHeader + 23;
+    public const int FacShort = LpdHeader + 24;
+    public const int FacGain = LpdHeader + 25;
+    public const int FacValues = LpdHeader + 26;
     public const int LpcSet = 20;
     public const int LpcSets = ScaleFactors;
 
