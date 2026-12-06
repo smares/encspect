@@ -255,10 +255,11 @@ public class WmaStandardStateTests
         }
     }
 
-    // Lines from the coefficient end on take the exponent of line E_k at its own index in the shorter block the block reuses, not the one of the line before the end, where the last
-    // band's width is not a multiple of the ratio of the sizes (here 29 lines of a block of 256 at 11.025 kHz, held from blocks of 128).
+    // Lines from the coefficient end on take the exponent of line E_k - 1 (at its plain index in the shorter block the block reuses), also where the last band's width is not a multiple
+    // of the ratio of the sizes (here 29 lines of a block of 256 at 11.025 kHz, held from blocks of 128). Which of E_k - 1 and E_k Microsoft's decoder takes is not determined: no
+    // file's output depends on it.
     [Fact]
-    public void TheTailOfExponentsReusedFromAShorterBlockTakesTheValueAtItsOwnIndex()
+    public void TheTailOfExponentsReusedFromAShorterBlockTakesTheValueOfTheLastCodedLine()
     {
         var rig = new Rig(8_000, rate: 11_025);
         StdParameters p = rig.Parameters;
@@ -275,7 +276,7 @@ public class WmaStandardStateTests
 
         int length = frame / 2;
         int end = p.CoefficientEnds[1];
-        float edge = Power(held[end >> 1]);
+        float edge = Power(held[(end - 1) >> 1]);
         float[] spectrum = Field<float[][]>(rig.Decoder, "_spectrum")[0];
         double largest = Field<double[]>(rig.Decoder, "_largest")[0];
         double m = Math.Pow(10, 100 / 20.0) / largest * (2.0 / length);

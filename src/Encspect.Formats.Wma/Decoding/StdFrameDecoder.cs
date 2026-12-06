@@ -539,7 +539,7 @@ internal sealed class StdFrameDecoder : IFrameDecoder
                     Reuse(c, b.Size, length);
                 }
 
-                Dequantize(c, b.Size, length, gain, r, ch, !b.IsExponentsSent);
+                Dequantize(c, b.Size, length, gain, r, ch);
             }
 
             if (b.IsExponentsSent)
@@ -737,7 +737,7 @@ internal sealed class StdFrameDecoder : IFrameDecoder
 
     // Dequantization (Dequantization) of a coded channel into its spectrum, with the noise substitution of the stream where it has one.
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
-    private void Dequantize(int c, int size, int length, double gain, ReadOnlySpan<int> r, Chan ch, bool isReused)
+    private void Dequantize(int c, int size, int length, double gain, ReadOnlySpan<int> r, Chan ch)
     {
         int first = _p.FirstCoefficient;
         int end = _p.CoefficientEnds[size];
@@ -803,9 +803,8 @@ internal sealed class StdFrameDecoder : IFrameDecoder
             line += high[band];
         }
 
-        // Lines from E_k on take one value: where the block reuses the exponents of a shorter block, the one Reuse stored at their start (the held value at the final base less 1).
-        bool isFromShorter = isReused && _heldSize[c] > size && end < length;
-        double edge = x[Math.Clamp(isFromShorter ? end : end - 1, 0, length - 1)];
+        // Lines from E_k on take one value, the exponent of line E_k - 1.
+        double edge = x[Math.Clamp(end - 1, 0, length - 1)];
         for (int i = end; i < length; i++)
         {
             spectrum[i] = Limit(NextNoise() * edge * m);
