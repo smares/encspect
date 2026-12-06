@@ -90,6 +90,29 @@ probe("p-tilt", groups_of([pulses(3, pitch=p, gain=g, first=[0, 1, 2, 3, 4]) for
       postfilter=True, denoise=5, dc_level=3, tilt=True)
 
 
+def round_two():
+    """The second round (docs/design/wma-voice-decoding-microsoft.md, "The probes"): what the first round's differences depend on."""
+    PROBES.clear()
+    off = {"postfilter": False, "denoise": 5, "dc_level": 3}
+    on = {"postfilter": True, "denoise": 5, "dc_level": 3}
+    hc = [hardcoded(0, 40), hardcoded(33, 20)] * 12
+    for tag, lsps in (("l1", L1), ("l2", L2)):
+        probe(f"r2-hardcoded-{tag}", groups_of([hardcoded(0, 40, lsps), hardcoded(33, 20, lsps)] * 12), **off)
+    for gain in (10, 63):
+        probe(f"r2-hardcoded-g{gain}", groups_of([hardcoded(0, gain), hardcoded(33, gain)] * 12), **off)
+    # Silence, then hardcoded, then silence again: is the start-up of the first round a stream start or a start of sound.
+    for tag, cfg in (("off", off), ("on", on)):
+        probe(f"r2-switch-{tag}", groups_of([silence(60)] * 6 + [hardcoded(0, 40), hardcoded(33, 20)] * 3 + [silence(60)] * 6 + [hardcoded(0, 40), hardcoded(33, 20)] * 3), **cfg)
+        probe(f"r2-switch-long-{tag}", groups_of([silence(60)] * 18 + [hardcoded(0, 40), hardcoded(33, 20)] * 3), **cfg)
+    # Each pulse set type alone between silence frames: its gains and its excitation, not the start of the stream.
+    for t in range(3, 17):
+        make = per_block(t, pitch=120, gain=60) if t >= 8 else pulses(t, pitch=18, gain=60, first=[1, 0, 2, 1, 0], second=[2, 1, 0, 0, 0])
+        probe(f"r2-type-{t:02d}", groups_of([silence(60)] * 6 + [make] * 6 + [silence(60)] * 12), **off)
+    probe("r2-type-05-on", groups_of([silence(60)] * 6 + [pulses(5, pitch=18, gain=60, first=[1, 0, 2, 1, 0])] * 6 + [silence(60)] * 12), **on)
+    probe("r2-type-09-on", groups_of([silence(60)] * 6 + [per_block(9, pitch=120, gain=60)] * 6 + [silence(60)] * 12), **on)
+    probe("r2-adaptive-on", groups_of([silence(60)] * 6 + [pulses(3, pitch=p, gain=g, first=[0, 1, 2, 3, 4]) for p, g in ((20, 90), (22, 100), (24, 60), (20, 120)) * 3] + [silence(60)] * 6), **on)
+
+
 def build(name):
     frames, kw = PROBES[name]
     config = v.Config(8000, 120, residual=False, **kw)
@@ -99,6 +122,8 @@ def build(name):
 
 
 def main():
+    if len(sys.argv) > 2 and sys.argv[2] == "2":
+        round_two()
     out = pathlib.Path(sys.argv[1])
     out.mkdir(parents=True, exist_ok=True)
     for name in PROBES:
