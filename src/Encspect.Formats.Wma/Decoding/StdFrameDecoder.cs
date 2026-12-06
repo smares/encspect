@@ -539,7 +539,7 @@ internal sealed class StdFrameDecoder : IFrameDecoder
                     Reuse(c, b.Size, length);
                 }
 
-                Dequantize(c, b.Size, length, gain, r, ch, !b.IsExponentsSent);
+                Dequantize(c, b.Size, length, gain, r, ch);
             }
 
             if (b.IsExponentsSent)
@@ -641,12 +641,33 @@ internal sealed class StdFrameDecoder : IFrameDecoder
         return largest;
     }
 
-    // A channel not coded in a block that sends exponents (A channel not coded when exponents are sent): the exponents it holds of a longer block are converted to the block's size, each
-    // band of the size's list taking the largest held value over the held lines it covers. Held exponents of a shorter block are left as they are (not determined).
+    // A channel not coded in a block that sends exponents (A channel not coded when exponents are sent). With noise substitution, the exponents it holds of a block of another size
+    // become flat at their largest value; without it, those of a longer block are converted to the block's size, each band of the size's list taking the largest held value over the held
+    // lines it covers, and those of a shorter block are left as they are (not determined).
     private void Convert(int c, int size, int length)
     {
         int e = _heldSize[c];
-        if (e < 0 || e >= size)
+        if (e < 0 || e == size)
+        {
+            return;
+        }
+
+        if (_p.UsesNoiseSubstitution)
+        {
+            float[] flat = _held[c];
+            float top = 0;
+            for (int i = 0, n = _frame >> e; i < n; i++)
+            {
+                top = Math.Max(top, flat[i]);
+            }
+
+            Array.Fill(flat, top, 0, length);
+            Array.Fill(_exponents[c], top, 0, length);
+            _heldSize[c] = size;
+            return;
+        }
+
+        if (e > size)
         {
             return;
         }
@@ -706,58 +727,17 @@ internal sealed class StdFrameDecoder : IFrameDecoder
             return;
         }
 
+        // The held value at the line's frequency, one rule for every line and with or without noise substitution (Microsoft's decoder; wma-standard-decoding.md, "Exponents of another block size").
         int down = e - size;
-        if (!_p.UsesNoiseSubstitution)
-        {
-            // One segment from the first coded line (the offsets of the lines count from it).
-            for (int i = 0; i < length; i++)
-            {
-                x[i] = held[Math.Min(i >> down, last)];
-            }
-
-            return;
-        }
-
-        int first = _p.FirstCoefficient;
-        int end = _p.CoefficientEnds[size];
-        int[] high = _p.HighBands[size];
-        int highStart = end - high.Sum();
-        int at = 0;
-        for (int i = 0; i < Math.Min(first, length); i++)
+        for (int i = 0; i < length; i++)
         {
             x[i] = held[Math.Min(i >> down, last)];
-        }
-
-        int baseAt = first >> down;
-        at = first;
-        for (int i = first; i < highStart && i < length; i++)
-        {
-            x[i] = held[Math.Min(baseAt + ((i - first) >> down), last)];
-        }
-
-        baseAt += (Math.Max(highStart, first) - first) >> down;
-        at = highStart;
-        foreach (int width in high)
-        {
-            for (int i = 0; i < width && at + i < length; i++)
-            {
-                x[at + i] = held[Math.Min(baseAt + (i >> down), last)];
-            }
-
-            baseAt += width >> down;
-            at += width;
-        }
-
-        float tail = held[Math.Clamp(baseAt - 1, 0, last)];
-        for (int i = end; i < length; i++)
-        {
-            x[i] = tail;
         }
     }
 
     // Dequantization (Dequantization) of a coded channel into its spectrum, with the noise substitution of the stream where it has one.
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
-    private void Dequantize(int c, int size, int length, double gain, ReadOnlySpan<int> r, Chan ch, bool isReused)
+    private void Dequantize(int c, int size, int length, double gain, ReadOnlySpan<int> r, Chan ch)
     {
         int first = _p.FirstCoefficient;
         int end = _p.CoefficientEnds[size];
@@ -796,7 +776,7 @@ internal sealed class StdFrameDecoder : IFrameDecoder
         if (flagged > 0)
         {
             int lastBand = 31 - System.Numerics.BitOperations.LeadingZeroCount((uint)ch.Mask);
-            BandPowers(c, size, high, highStart, isReused);
+            BandPowers(c, high, highStart);
             lastPower = _highPower[lastBand];
         }
 
@@ -823,43 +803,30 @@ internal sealed class StdFrameDecoder : IFrameDecoder
             line += high[band];
         }
 
-        // Lines from E_k on take one value: where the block reuses the exponents of a shorter block, the one Reuse stored at their start (the held value at the final base less 1).
-        bool isFromShorter = isReused && _heldSize[c] > size && end < length;
-        double edge = x[Math.Clamp(isFromShorter ? end : end - 1, 0, length - 1)];
+        // Lines from E_k on take one value, the exponent of line E_k - 1.
+        double edge = x[Math.Clamp(end - 1, 0, length - 1)];
         for (int i = end; i < length; i++)
         {
             spectrum[i] = Limit(NextNoise() * edge * m);
         }
     }
 
-    // The mean of the squared exponents over each high band: the exponents of the block itself, or where it reuses those of a shorter block the held ones at the index its own
-    // chain of bases gives (Exponents of another block size).
+    // The mean of the squared exponents over each high band: the block's own exponents, which a block that reuses them has at the line's frequency (Exponents of another block size).
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
-    private void BandPowers(int c, int size, int[] high, int highStart, bool isReused)
+    private void BandPowers(int c, int[] high, int highStart)
     {
         float[] x = _exponents[c];
-        int e = _heldSize[c];
-        bool isChained = isReused && e > size;
-        float[] held = _held[c];
-        int down = isChained ? e - size : 0;
-        int last = isChained ? (_frame >> e) - 1 : 0;
-        int baseAt = isChained ? highStart >> down : 0;
         int line = highStart;
         for (int band = 0; band < high.Length; band++)
         {
             double sum = 0;
             for (int i = 0; i < high[band]; i++)
             {
-                double v = isChained ? held[Math.Min(baseAt + (i >> down), last)] : x[line + i];
+                double v = x[line + i];
                 sum += v * v;
             }
 
             _highPower[band] = high[band] > 0 ? sum / high[band] : 1;
-            if (isChained)
-            {
-                baseAt += high[band] >> down;
-            }
-
             line += high[band];
         }
     }
