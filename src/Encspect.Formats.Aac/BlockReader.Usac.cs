@@ -1119,7 +1119,7 @@ internal sealed partial class BlockReader
             {
                 vector.Clear();
                 UsacAvq.Decode(qn, index, kv, vector);
-                vector.CopyTo(values.Slice(i, Math.Min(8, values.Length - i)));
+                vector.Slice(0, Math.Min(8, values.Length - i)).CopyTo(values.Slice(i));
             }
         }
     }
