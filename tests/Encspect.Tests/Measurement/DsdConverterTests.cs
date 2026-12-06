@@ -331,8 +331,9 @@ public class DsdConverterTests
     }
 
     // Memory is bounded whatever the stream's length: after the stages are made, a long stream allocates nothing more. A round sometimes counts a few
-    // KB that the converter does not allocate every time (2,176 and 5,768 bytes in CI, in about one run of 40 here), so the least of three rounds is what counts:
-    // an allocation per block would show in every round, 64 times over.
+    // KB that the converter's code does not allocate (2,176 and 5,768 bytes in CI with AVX2 and AVX-512 disabled, and about one run in 40 locally with AVX2 disabled),
+    // so the least of three rounds is bounded tightly: an allocation per block would show in every round, 64 times over. The total of the three is bounded too,
+    // since a buffer that grows with the stream allocates only when it doubles, which one round can miss.
     [Fact]
     public void TheConverterAllocatesNothingWhileItRunsWhateverTheLengthOfTheStream()
     {
@@ -345,6 +346,7 @@ public class DsdConverterTests
         converter.Write(position, planar.Length, planar.Length, two);
         position += planar.Length;
         long least = long.MaxValue;
+        long total = 0;
         for (int round = 0; round < 3; round++)
         {
             long before = GC.GetAllocatedBytesForCurrentThread();
@@ -354,10 +356,13 @@ public class DsdConverterTests
                 position += planar.Length;
             }
 
-            least = Math.Min(least, GC.GetAllocatedBytesForCurrentThread() - before);
+            long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+            least = Math.Min(least, allocated);
+            total += allocated;
         }
 
         Assert.InRange(least, 0, 1024);
+        Assert.InRange(total, 0, 8192);
         Assert.InRange(plan.StateBytes, 1, 128 * 1024);
     }
 
