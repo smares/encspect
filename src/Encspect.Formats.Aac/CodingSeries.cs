@@ -207,7 +207,7 @@ internal static class CodingCategories
     public static readonly Category[] SbrFrameClassesUsac =
     [
         .. SbrFrameClasses,
-        new("PVC", Explain.SbrFrameClassPvc) { Topic = Topics.Sbr },
+        new("PVC", Explain.SbrFrameClassPvc) { Topic = Topics.Pvc },
     ];
 
     public static readonly Category[] SbrEnvelopesUsac = EnvelopeCategories(1, 8, Explain.SbrEnvelopeCount, Topics.Sbr);
@@ -286,6 +286,8 @@ internal sealed record UsacNodes
     public Node? Harmonic { get; init; }
 
     public Node? Pvc { get; init; }
+
+    public Node? Pitch { get; init; }
 
     public Node? MpsSets { get; init; }
 
@@ -394,6 +396,9 @@ internal sealed class CodingRecorder(StreamSetup setup)
     private readonly CategorySeriesBuilder? _independentSeries = setup.IsUsac ? new("Independent Access Units", CodingCategories.IndependentUnits, "access unit") : null;
     private readonly ChunkedList<short> _complexShare = new();
     private readonly ChunkedList<short> _interTesShare = new();
+    private readonly ChunkedList<short> _pitch = new();
+    private int _pitchUnits;
+    private int _unitPitch = -1;
     private int _complexShareUnits;
     private int _interTesShareUnits;
     private int _unitComplex;
@@ -460,6 +465,7 @@ internal sealed class CodingRecorder(StreamSetup setup)
         }
 
         _pvc.Add(figures[Sbr.FigureUsacPvc] != 0 ? (byte)0 : (byte)1);
+        _unitPitch = Math.Max(_unitPitch, figures[Sbr.FigureUsacPitch]);
         _unitInterTes += figures[Sbr.FigureUsacInterTes];
         _unitInterTesEnvelopes += figures[Sbr.FigureUsacEnvelopes];
     }
@@ -640,6 +646,9 @@ internal sealed class CodingRecorder(StreamSetup setup)
             _complexShareUnits += _unitComplexBands == 0 ? 0 : 1;
             _interTesShare.Add(_unitInterTesEnvelopes == 0 ? (short)-1 : (short)CodingStatistics.RoundHalfEven(_unitInterTes * 1000L, _unitInterTesEnvelopes));
             _interTesShareUnits += _unitInterTesEnvelopes == 0 ? 0 : 1;
+            _pitch.Add((short)_unitPitch);
+            _pitchUnits += _unitPitch < 0 ? 0 : 1;
+            _unitPitch = -1;
             _coreModes.Clear();
             _lpdModes.Clear();
             _noiseFilling.Clear();
@@ -831,6 +840,7 @@ internal sealed class CodingRecorder(StreamSetup setup)
             Add(_independentSeries, usac.Independent, Explain.IndependentSeries, Topics.Usac);
             AddShare(_complexShare, _complexShareUnits, "Complex Prediction Bands", Explain.ComplexBandsSeries, offsets, usac.ComplexBands, series, cancellation);
             AddShare(_interTesShare, _interTesShareUnits, "Inter-TES", Explain.InterTesSeries, offsets, usac.InterTes, series, cancellation);
+            AddPitch(offsets, usac.Pitch, series, cancellation);
         }
 
         AddMidSideBands(offsets, nodes.MidSideBands, series, cancellation);
@@ -949,6 +959,42 @@ internal sealed class CodingRecorder(StreamSetup setup)
         {
             Description = description,
             Quantity = name,
+        });
+    }
+
+    // "Transposer Pitch" per unit: the highest pitch in bins that a harmonic frame of the unit states, at the units that have one.
+    private void AddPitch(ReadOnlyMemory<double> offsets, Node? anchor, List<Series> series, CancellationToken cancellation)
+    {
+        if (_pitchUnits == 0 || anchor is null)
+        {
+            return;
+        }
+
+        var values = new double[_pitchUnits];
+        double[]? own = _pitchUnits == Count ? null : new double[_pitchUnits];
+        for (int i = 0, n = 0; i < Count; i++)
+        {
+            if (i % 4096 == 0)
+            {
+                cancellation.ThrowIfCancellationRequested();
+            }
+
+            if (_pitch[i] >= 0)
+            {
+                values[n] = _pitch[i];
+                if (own is not null)
+                {
+                    own[n] = offsets.Span[i];
+                }
+
+                n++;
+            }
+        }
+
+        series.Add(new Series("Transposer Pitch", "bins", SeriesAxis.FrameOffset, own is null ? offsets : own, values, anchor)
+        {
+            Description = Explain.PitchSeries,
+            Quantity = "Transposer Pitch",
         });
     }
 

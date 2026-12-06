@@ -29,6 +29,8 @@ internal sealed class SbrElement
     private SbrLayout? _layout;
     private bool _hasHeader;
     private int _previousKx = 32;
+    private int _previousPvcMode;
+    private readonly int[] _pvcFrame = new int[SbrRecord.ChannelStride];
 
     // The buffers are for a channel pair; Configure sets how many channels the element serves.
     private readonly bool _downsampled;
@@ -107,6 +109,20 @@ internal sealed class SbrElement
         if (valid)
         {
             int previousKx = _previousKx;
+            if (_esbr && slot[SbrRecord.HasHeader] != 0)
+            {
+                // libxaac starts the id a PVC frame may reuse from 0 where the header turns PVC on.
+                if (_previousPvcMode == 0 && slot[SbrRecord.PvcMode] != 0)
+                {
+                    for (int c = 0; c < _channels; c++)
+                    {
+                        _channel[c].Pvc!.PreviousId = 0;
+                    }
+                }
+
+                _previousPvcMode = slot[SbrRecord.PvcMode];
+            }
+
             reset = UpdateHeader(slot);
             valid = _layout is not null;
 
@@ -142,6 +158,14 @@ internal sealed class SbrElement
             for (int c = 0; c < _channels; c++)
             {
                 ReadOnlySpan<int> frame = slot.Slice(SbrRecord.FirstChannel + (c * SbrRecord.ChannelStride), SbrRecord.ChannelStride);
+                bool pvc = _esbr && frame[SbrRecord.IsPvc] != 0;
+                if (pvc)
+                {
+                    frame.CopyTo(_pvcFrame);
+                    _channel[c].BuildPvcGrid(_pvcFrame);
+                    frame = _pvcFrame;
+                }
+
                 _channel[c].Transpose(_layout!, reset, frame[SbrRecord.PitchInBins], primingPitch);
                 _channel[c].Generate(_layout!, frame, _chirp, slot[SbrRecord.Preprocessing] != 0);
 
@@ -151,8 +175,20 @@ internal sealed class SbrElement
                     _channel[c].PreviousInverseFilter[k] = frame[SbrRecord.InverseFilterMode + k];
                 }
 
-                _channel[c].Adjust(_layout!, frame, slot, _energy[c], _noise[c], reset);
-                Assemble(c, frame[SbrRecord.Borders] * (_lowDelay ? 1 : 2));
+                if (pvc)
+                {
+                    SbrChannel channel = _channel[c];
+                    channel.Pvc!.Process(slot[SbrRecord.PvcMode], frame[SbrRecord.PvcNoiseMode] != 0, frame.Slice(SbrRecord.PvcIds, 16), _layout!.Kx, channel.PvcStart, channel.LowEnergy(), channel.PvcOutput);
+                    channel.NextSinusoid(frame, out int sinusoidStart, out int sinusoidLength);
+                    channel.AdjustPvc(_layout!, frame, slot, _noise[c], sinusoidStart, sinusoidLength, reset);
+                    Assemble(c, channel.PvcStart * 2);
+                }
+                else
+                {
+                    _channel[c].Pvc?.NotPvc(_layout!.Kx);
+                    _channel[c].Adjust(_layout!, frame, slot, _energy[c], _noise[c], reset);
+                    Assemble(c, frame[SbrRecord.Borders] * (_lowDelay ? 1 : 2));
+                }
             }
 
             _previousKx = _layout!.Kx;
@@ -295,7 +331,7 @@ internal sealed class SbrElement
             int step = coupled && c == 1 ? 2 : 1;
             Span<int> values = c == 0 ? level : second;
             Span<int> noises = c == 0 ? noise : secondNoise;
-            int envelopes = frame[SbrRecord.EnvelopeCount];
+            int envelopes = _esbr && frame[SbrRecord.IsPvc] != 0 ? 0 : frame[SbrRecord.EnvelopeCount];
             int[] previous = state.PreviousEnvelope;
             int limit = 70 >> (frame[SbrRecord.ChannelAmpRes] & 1);
             int at = 0;
@@ -396,7 +432,7 @@ internal sealed class SbrElement
         {
             ReadOnlySpan<int> frame = slot.Slice(SbrRecord.FirstChannel + (c * SbrRecord.ChannelStride), SbrRecord.ChannelStride);
             int total = 0;
-            for (int e = 0; e < frame[SbrRecord.EnvelopeCount]; e++)
+            for (int e = 0; e < (_esbr && frame[SbrRecord.IsPvc] != 0 ? 0 : frame[SbrRecord.EnvelopeCount]); e++)
             {
                 total += frame[SbrRecord.FrequencyResolution + e] != 0 ? layout.High : layout.Low;
             }

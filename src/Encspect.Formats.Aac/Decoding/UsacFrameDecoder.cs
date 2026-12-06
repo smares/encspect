@@ -23,6 +23,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     internal const int HarmonicUnits = 600;
     private const int PrimingPasses = 2;
     private const int InterTesUnits = 20;
+    internal const int PvcUnits = 20;
 
     // The noise level of noise_level 1 to 7, 2^((n - 14) / 3) (ISO/IEC 23003-3 7.2; libxaac's ixheaacd_pow_14_3 holds it scaled).
     private static readonly float[] NoiseLevels = BuildNoiseLevels();
@@ -199,8 +200,8 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         {
             long offset = _firstEsbrOffset;
             _context.AddFinding(Severity.Info, "decode.esbr-not-decoded", _esbrUnits == 1
-                ? $"The access unit at 0x{offset:X} uses {_esbrTool} of eSBR, which is not decoded yet: its samples are withheld (mode transition) and the unit after it decodes as after a gap."
-                : $"{_esbrUnits} access units use tools of eSBR that are not decoded yet, first {_esbrTool} in the one at 0x{offset:X}: their samples are withheld (mode transition) and the units after them decode as after a gap.", null, _esbrUnits);
+                ? $"The access unit at 0x{offset:X} uses {_esbrTool} of eSBR, which is not decoded: its samples are withheld (mode transition) and the unit after it decodes as after a gap."
+                : $"{_esbrUnits} access units use tools of eSBR that are not decoded, first {_esbrTool} in the one at 0x{offset:X}: their samples are withheld (mode transition) and the units after them decode as after a gap.", null, _esbrUnits);
         }
 
         return [];
@@ -329,7 +330,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         return _outputLines;
     }
 
-    // The first tool of the access unit's SBR data that the decoder does not take yet, or null: PVC. The units of an audio pre-roll
+    // The first tool of the access unit's SBR data that the decoder does not take, or null: bs_pvc_mode 3, which libxaac does not decode either. The units of an audio pre-roll
     // element are only decoded where the unit primes the state (as RunSbr and the work charge do), so only then are their payloads looked at.
     internal static string? Unsupported(ReadOnlySpan<int> record, int slots, bool primes)
     {
@@ -346,9 +347,9 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             for (int c = 0; c < channels; c++)
             {
                 ReadOnlySpan<int> frame = slot.Slice(SbrRecord.FirstChannel + (c * SbrRecord.ChannelStride), SbrRecord.ChannelStride);
-                if (frame[SbrRecord.IsPvc] != 0)
+                if (frame[SbrRecord.IsPvc] != 0 && slot[SbrRecord.PvcMode] > 2)
                 {
-                    return "PVC";
+                    return "bs_pvc_mode 3";
                 }
             }
         }
@@ -483,6 +484,12 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             for (int c = 0; c < channels; c++)
             {
                 ReadOnlySpan<int> frame = slot.Slice(SbrRecord.FirstChannel + (c * SbrRecord.ChannelStride), SbrRecord.ChannelStride);
+                if (frame[SbrRecord.IsPvc] != 0)
+                {
+                    units += (long)PvcUnits * _outputLines;
+                    continue;
+                }
+
                 for (int k = 0; k < frame[SbrRecord.EnvelopeCount] && k < SbrRecord.MaxUsacEnvelopes; k++)
                 {
                     if (frame[SbrRecord.InterTes + k] > 1)

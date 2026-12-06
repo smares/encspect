@@ -2,7 +2,7 @@
 """Compares the PCM that Encspect's decoder of xHE-AAC (USAC) delivers with ISO's reference waveforms and with libxaac's test decoder
 (docs/design/usac.md, "Checks"; docs/design/lossy-decoders.md, "The PCM cross-checks"; docs/development.md, "xHE-AAC decoding").
 
-    crosscheck_usac_pcm.py [--pcmdump CMD] [--only PREFIX] [--every N] [--xaacdec PATH | --libxaac] [--no-conformance] [--no-fixtures] [--keep DIR]
+    crosscheck_usac_pcm.py [--pcmdump CMD] [--only PREFIX] [--every N] [--always PREFIX]... [--xaacdec PATH | --libxaac] [--no-conformance] [--no-fixtures] [--keep DIR]
 
 CMD runs a built tests/Encspect.PcmDump (the default is its Release build in the repository).
 
@@ -10,7 +10,7 @@ CMD runs a built tests/Encspect.PcmDump (the default is its Release build in the
   waveform of 24 bits is fetched by range, converted and deleted at once): every stream with a reference whose tool the decoder takes (the frequency domain core, eSBR at the ratio 2:1 with copy-up patching or the QMF-based harmonic transposer, the streams
   that name no tool of the walk's other parts), each compared by position within the float bound of the design (per channel the RMS of the difference at most 2^-15 / sqrt(12) of full scale and
   the largest magnitude at most 2^-14). The reference starts at the media time of the stream's edit list, which is where the analyzer's untrimmed positions are matched. A stream the analyzer
-  does not decode (eSBR's PVC and the ratios 8:3 and 4:1, the DFT-based harmonic transposer, MPEG Surround 2-1-2, the linear prediction domain core: `decode.not-possible` or no output) or decodes in part (units of the linear prediction domain core in the middle) is counted and left out. --only takes a name prefix, --every N every Nth stream.
+  does not decode (eSBR's PVC mode 3 and the ratios 8:3 and 4:1, the DFT-based harmonic transposer, MPEG Surround 2-1-2, the linear prediction domain core: `decode.not-possible` or no output) or decodes in part (units of the linear prediction domain core in the middle) is counted and left out. --only takes a name prefix, --every N every Nth stream.
 - **Fixtures** (the xHE-AAC files of tests/fixtures/aac and tests/fixtures/mp4 that the analyzer decodes): with libxaac's test decoder (`xaacdec`, built from the pinned commit by
   libxaac_tool.py, or --xaacdec), 16 bits, peak limiter off, compared from position 0 as crosscheck_aac_pcm.py compares AAC (the analyzer's floats rounded to nearest, an RMS of 1 LSB and 32 LSB at most).
 - DIFFERENCES (conformance streams) and FIXTURE_DIFFERENCES (fixtures, against libxaac) list the streams that miss a bound with the reason (the stale-entry rule of docs/development.md: an entry that meets its bound again fails the run).
@@ -80,9 +80,25 @@ def wav_samples(data):
 def conformance_run(args, base, dump_command):
     document = json.loads(conformance.MANIFEST.read_text(encoding="utf-8"))
     entries = [e for e in document["streams"] if "reference" in e and e["file"].startswith(args.only)]
-    entries = entries[::args.every]
+    chosen = {e["file"] for e in entries[::args.every]}
+    entries = [e for e in entries if e["file"] in chosen or e["file"].startswith(tuple(args.always))]
     found = []
     failed = compared = skipped = 0
+    always = tuple(args.always)
+    failed_prefixes = [a for a in always if not any(e["file"].startswith(a) for e in document["streams"] if "reference" in e)]
+    for prefix in failed_prefixes:
+        failed += 1
+        print(f"FAIL --always {prefix}: matches no conformance stream")
+
+    def skip(name, why):
+        nonlocal skipped, failed
+        skipped += 1
+        print(f"skip {name}: {why}")
+        if name.startswith(always):
+            failed += 1
+            print(f"FAIL {name}: selected by --always and not decoded whole against its reference")
+        (base / name).unlink()
+
     for entry in entries:
         name = entry["file"]
         stream_file = base / name
@@ -92,21 +108,15 @@ def conformance_run(args, base, dump_command):
         manifest = dump / f"0000-{name}.pcm.json"
         streams = json.loads(manifest.read_text())["streams"] if manifest.exists() else []
         if not streams or "pcm" not in streams[0] or streams[0].get("samples", 0) == 0:
-            skipped += 1
-            print(f"skip {name}: the analyzer does not decode it")
-            stream_file.unlink()
+            skip(name, "the analyzer does not decode it")
             continue
         if len(streams[0].get("runs", [])) > 1:
             # Units the decoder does not take (the linear prediction domain core) leave gaps, and the noise generator's state after them is not libxaac's.
-            skipped += 1
-            print(f"skip {name}: decoded in part ({len(streams[0]['runs'])} runs)")
-            stream_file.unlink()
+            skip(name, f"decoded in part ({len(streams[0]['runs'])} runs)")
             continue
         if streams[0]["samples"] <= edit_list_start(stream_file.read_bytes()):
-            # Only the units before the reference's first sample are decoded (the rest uses a tool the decoder does not take: PVC, the LPD core).
-            skipped += 1
-            print(f"skip {name}: decoded only before the reference starts")
-            stream_file.unlink()
+            # Only the units before the reference's first sample are decoded (the rest uses a tool the decoder does not take: the LPD core).
+            skip(name, "decoded only before the reference starts")
             continue
         if not found:
             found.append(conformance.members())
@@ -183,6 +193,7 @@ def main(argv=None):
     parser.add_argument("--pcmdump", default=DEFAULT_PCMDUMP)
     parser.add_argument("--only", default="", help="a prefix of the conformance streams' names")
     parser.add_argument("--every", type=int, default=1, help="every Nth conformance stream")
+    parser.add_argument("--always", action="append", default=[], metavar="PREFIX", help="also the conformance streams with this name prefix, whatever --every selects (repeatable)")
     parser.add_argument("--xaacdec", type=pathlib.Path, help="libxaac's test decoder, built")
     parser.add_argument("--libxaac", action="store_true", help="build libxaac's test decoder from the pinned commit")
     parser.add_argument("--no-conformance", action="store_true")
