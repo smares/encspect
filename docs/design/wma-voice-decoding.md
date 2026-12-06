@@ -351,10 +351,10 @@ Settled by Microsoft's PCM of run 46400567394:
 
 Still open, each for the reason given:
 
-1. **Where Microsoft's decoder differs from this text.** The agreement is 15 to 23 dB on the Windows fixtures. Leaving the postfilter out gives 14 to 21 dB (closer on the 8 kbit/s fixture only), and a linear filter fitted anew for each superframe from the unfiltered synthesis to Microsoft's output reaches only 22 to 26 dB, so part of the difference lies in the excitation or the synthesis. The PCM shows how far, not where; finding it needs the reverse engineering this text has no source for.
-2. **The denoise strength of 12 to 15:** Microsoft decodes `voice-config-denoise.asf` (strength 12), but on a stream of random fields its output is only 3 to 5 dB from any decode at hand, too far for the strength's gains to show.
+1. **Where Microsoft's decoder differs from this text** (located by [the probe runs](#what-the-probe-runs-showed), not closed). The agreement is 15 to 23 dB on the Windows fixtures. Leaving the postfilter out gives 14 to 21 dB (closer on the 8 kbit/s fixture only), and a linear filter fitted anew for each superframe from the unfiltered synthesis to Microsoft's output reaches only 22 to 26 dB, so part of the difference lies in the excitation or the synthesis. The PCM shows how far, not where; finding it needs the reverse engineering this text has no source for.
+2. **The denoise strength of 12 to 15** (settled: it changes nothing in Microsoft's samples, [above](#what-the-probe-runs-showed)): Microsoft decodes `voice-config-denoise.asf` (strength 12), but on a stream of random fields its output is only 3 to 5 dB from any decode at hand, too far for the strength's gains to show.
 3. **Four frame types in a group:** Microsoft's decoder refuses `voice-config-overlap.asf` at its input type, which FFmpeg decodes; the format description's rule follows FFmpeg ([wma-voice-format.md](wma-voice-format.md#frame-type-codes)).
-4. **Music superframes:** no file with them was in the run (`wmav_8.wma` is not committed).
+4. **Music superframes:** Microsoft's decoder writes samples for the 35 first superframes of `wmav_8.wma` (figures only, [the probes](wma-voice-decoding-microsoft.md#the-probes)); no reader of them exists.
 5. **The comfort noise after a gap,** and what Microsoft's decoder outputs around damage: run 46788211560 wrote the decoder DMO's PCM of eight damaged Windows files (see [What Microsoft's output showed](#what-microsofts-output-showed)); the comfort noise is still not shown. The earlier run wrote PCM of no damaged file. Its records show that it outputs nothing for a media object it fails and goes on with the next one, never part of an object ([wma-voice-decoding-microsoft.md](wma-voice-decoding-microsoft.md#records-of-the-other-fixtures)); which objects fail is the walk's question, which [asf-wma.md](../formats/asf-wma.md#reference-for-sample-counts) plans from these records.
 6. **The residual LSP flag across packets:** on `voice-lsp-flag-changes.asf` Microsoft's decoder fails three of the eight packets whose flag differs from the packet before (8,460 samples against FFmpeg's 11,340); the counts do not say why.
 
@@ -368,6 +368,15 @@ Run 46400567394 of `windows-wma-decode.yml` (branch `ci/wma-voice-pcm`; Windows 
 - **Configurations:** Microsoft refuses the codec data of `voice-config-align`, `-extra`, `-rate`, `-rate-low`, `-size` and `-table` as FFmpeg does, refuses `voice-config-overlap` (four types in a group), which FFmpeg decodes, and decodes `voice-config-denoise` (strength 12), which FFmpeg refuses.
 
 - **Damage** (run 46788211560, the decoder DMO's PCM of eight derived Windows files): Microsoft's decoder writes nothing for a lost or overwritten object's superframes and goes on with the next whole one; its output after the gap differs from its undamaged output for 5.3 superframes at 8 kHz and 8.5 at 16 kHz (it ends in the sixth and the ninth) and then equals it to the sample (it goes on from the state before the gap, not from silence), so the recovery rule's span is bounded above by the estimate of 11 and 22 and the measurement of 4 and 9 holds; a cut last object gives no samples (the analyzer follows); after a short object the DMO writes nothing more, the Source Reader reads on (not followed).
+
+## What the probe runs showed
+
+Two runs of hand-built streams (47698829764 and 47699792636, 2026-12-06; figures in [wma-voice-decoding-microsoft.md](wma-voice-decoding-microsoft.md#the-probes)) located the difference in the stages after the synthesis, as observed behavior of Microsoft's decoder (Windows Server 2025, `WMSPDMOD.DLL` 10.0.26100.33438):
+
+- **Equal to this text:** the LSPs and their interpolation, the synthesis filter and silence frames (66 dB, the floor of 16-bit samples).
+- **Not in Microsoft's decoder:** nothing the flags of the stream switch changes its samples except in the first 480: the denoise strength (0 to 15, bit for bit), the DC level (8 and 9) and the tilt flag have no effect. This text's denoise filter, DC filter and tilt correction are not what Microsoft's decoder does, and its decoding of strengths 12 to 15 is that of any strength.
+- **In Microsoft's decoder and not in this text:** every frame that is not silence is filtered by a filter of 32 or more taps that depends on the LSPs and has a gain of about 1 below a third of the Nyquist frequency and 0.55 to 0.7 above, and its output is multiplied by μ, μ = 0.99 μ + 0.01 per sample from 0 at the start of the stream (the gain control with a target of 1), also with the postfilter flag off; silence frames bypass both, and μ is kept across them. The filter is a fit (44 to 55 dB on its own streams) and not a rule; the decoder does not follow it.
+- **Still open:** the filter, the first frames after a silence, and pulse set types 11 to 16 (13 to 17 dB with the model).
 
 ## As built
 
@@ -383,7 +392,7 @@ The implementer's decoder ([lossy-decoders.md](lossy-decoders.md#as-built-wma-vo
 
 ## Not determined
 
-- Where Microsoft's decoder differs from this text's reconstruction (item 1 above), and its arithmetic.
+- Where Microsoft's decoder differs from this text's reconstruction (item 1 above): located in the filter and the gain control after the synthesis, the filter's rule not determined, and its arithmetic.
 - The decoding of music superframes, and the gains of denoise strengths 12 to 15.
 - The origin of the one unexplained episode in the 7 kbit/s archive files (under [Sources](#sources)).
 
