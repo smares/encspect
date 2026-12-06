@@ -505,14 +505,9 @@ internal sealed class StdFrameDecoder : IFrameDecoder
         _context.AddWork(units);
     }
 
-    public static long TraceAt;
-    public static long TraceFrom = long.Parse(Environment.GetEnvironmentVariable("WMAFROM") ?? "0"), TraceTo = long.Parse(Environment.GetEnvironmentVariable("WMATO") ?? "0");
-    private static string Codes(float[] x, int n) { var sb = new System.Text.StringBuilder(); int prev = -999, cnt = 0; for (int i = 0; i <= n; i++) { int v = i < n ? (int)Math.Round(16 * Math.Log10(x[i])) : -998; if (v != prev) { if (cnt > 0) sb.Append($"{prev}x{cnt} "); prev = v; cnt = 0; } cnt++; } return sb.ToString(); }
     private void ProcessBlock(Block b, ReadOnlySpan<int> r, int position)
     {
         int length = _frame >> b.Size;
-        TraceAt += length;
-        if (Environment.GetEnvironmentVariable("WMATRACE") != null) Console.Error.WriteLine($"block at={TraceAt - length} len={length} sent={b.IsExponentsSent} coded={b.CodedCount} ms={(b.Flags & StdRecordWriter.MidSideFlag) != 0} c0={b.Channels[0].IsCoded} c1={b.Channels.Length>1 && b.Channels[1].IsCoded} held={string.Join(',', _heldSize)}");
         for (int c = 0; c < _channels; c++)
         {
             Array.Clear(_spectrum[c], 0, length);
@@ -541,9 +536,7 @@ internal sealed class StdFrameDecoder : IFrameDecoder
                 {
                     isTainted |= _isTainted[c] || _heldSize[c] < 0;
                     isFromFailed |= _isFromFailedFrame[c];
-                    if (Environment.GetEnvironmentVariable("WMATRACE") != null) Console.Error.WriteLine($"reuse at={TraceAt - length} frame={(TraceAt - length) / _frame} len={length} sent={b.IsExponentsSent} ms={(b.Flags & StdRecordWriter.MidSideFlag) != 0} blk={b.Size} c={c} held={_heldSize[c]}");
                     Reuse(c, b.Size, length);
-                    if (Environment.GetEnvironmentVariable("WMATRACE") != null && TraceAt - length >= TraceFrom && TraceAt - length < TraceTo) Console.Error.WriteLine($"REUSE at={TraceAt - length} c={c} size={b.Size} held={_heldSize[c]} M={_largest[c]:F1}({16 * Math.Log10(_largest[c]):F0}) x=" + Codes(_exponents[c], length));
                 }
 
                 Dequantize(c, b.Size, length, gain, r, ch, !b.IsExponentsSent);
@@ -565,14 +558,6 @@ internal sealed class StdFrameDecoder : IFrameDecoder
                 float[] first = _spectrum[0];
                 float[] second = _spectrum[1];
                 MidSide(first, second, length);
-            }
-        }
-
-        if (Environment.GetEnvironmentVariable("WMADUMP") is string dump)
-        {
-            for (int c = 0; c < _channels; c++)
-            {
-                System.IO.File.AppendAllText(dump, $"{TraceAt - length} {length} {c} {b.Previous} {b.Next} " + string.Join(' ', _spectrum[c].Take(length).Select(v => v.ToString("R"))) + "\n");
             }
         }
 
@@ -625,7 +610,6 @@ internal sealed class StdFrameDecoder : IFrameDecoder
         }
 
         _largest[c] = largest;
-        if (Environment.GetEnvironmentVariable("WMATRACE") != null && TraceAt - length >= TraceFrom && TraceAt - length < TraceTo) Console.Error.WriteLine($"LOAD at={TraceAt - length} c={c} size={size} M={largest:F1}({16 * Math.Log10(largest):F0}) x=" + Codes(x, length));
         Array.Copy(x, _held[c], length);
         _heldSize[c] = size;
         _heldLargest[c] = largest;
@@ -657,57 +641,33 @@ internal sealed class StdFrameDecoder : IFrameDecoder
         return largest;
     }
 
-    // A channel not coded in a block that sends exponents (A channel not coded when exponents are sent): the exponents it holds of a longer block are converted to the block's size, each
-    // band of the size's list taking the largest held value over the held lines it covers. Held exponents of a shorter block are left as they are (not determined).
+    // A channel not coded in a block that sends exponents (A channel not coded when exponents are sent). With noise substitution, the exponents it holds of a block of another size
+    // become flat at their largest value; without it, those of a longer block are converted to the block's size, each band of the size's list taking the largest held value over the held
+    // lines it covers, and those of a shorter block are left as they are (not determined).
     private void Convert(int c, int size, int length)
     {
         int e = _heldSize[c];
-        string cv = Environment.GetEnvironmentVariable("WMAVAR") ?? "";
-        if (cv.Contains('N') && _p.UsesNoiseSubstitution && e >= 0 && e != size)
+        if (e < 0 || e == size)
         {
-            int lastH = (_frame >> e) - 1;
-            float lg = 0; for (int i = 0; i <= lastH; i++) lg = Math.Max(lg, _held[c][i]);
-            for (int i = 0; i < length; i++) { _held[c][i] = lg; _exponents[c][i] = lg; }
-            _heldSize[c] = size;
             return;
         }
-        if (e > size && cv.Contains('F') && e >= 0)
+
+        if (_p.UsesNoiseSubstitution)
         {
-            int lastH = (_frame >> e) - 1;
-            float lg = 0; for (int i = 0; i <= lastH; i++) lg = Math.Max(lg, _held[c][i]);
-            for (int i = 0; i < length; i++) _held[c][i] = lg;
-            _heldSize[c] = size;
-            return;
-        }
-        if (e > size && (cv.Contains('u') || cv.Contains('U')) && e >= 0)
-        {
-            int dn = e - size;
-            int lastH = (_frame >> e) - 1;
-            float[] hh = _held[c];
-            float[] cx = _exponents[c];
-            if (cv.Contains('u'))
+            float[] flat = _held[c];
+            float top = 0;
+            for (int i = 0, n = _frame >> e; i < n; i++)
             {
-                for (int i = 0; i < length; i++) cx[i] = hh[Math.Min(i >> dn, lastH)];
+                top = Math.Max(top, flat[i]);
             }
-            else
-            {
-                int[] bs = _p.ExponentBands[size];
-                int ln = 0;
-                for (int band = 0; ln < length; band++)
-                {
-                    int width = band < bs.Length && bs[band] > 0 ? bs[band] : 4;
-                    int to2 = Math.Min(ln + width, length);
-                    float lg = 0;
-                    for (int i = Math.Min(ln >> dn, lastH); i <= Math.Min(((to2 - 1) >> dn), lastH); i++) lg = Math.Max(lg, hh[i]);
-                    for (int i = ln; i < to2; i++) cx[i] = lg;
-                    ln = to2;
-                }
-            }
-            Array.Copy(cx, hh, length);
+
+            Array.Fill(flat, top, 0, length);
+            Array.Fill(_exponents[c], top, 0, length);
             _heldSize[c] = size;
             return;
         }
-        if (e < 0 || e >= size)
+
+        if (e > size)
         {
             return;
         }
@@ -736,7 +696,6 @@ internal sealed class StdFrameDecoder : IFrameDecoder
             line = to;
         }
 
-        if (Environment.GetEnvironmentVariable("WMATRACE") != null && TraceAt - length >= TraceFrom && TraceAt - length < TraceTo) Console.Error.WriteLine($"CONVERT at={TraceAt - length} c={c} size={size} x=" + Codes(converted, length));
         Array.Copy(converted, held, length);
         _heldSize[c] = size;
     }
@@ -760,70 +719,19 @@ internal sealed class StdFrameDecoder : IFrameDecoder
         if (e <= size)
         {
             int shift = size - e;
-            string v2 = Environment.GetEnvironmentVariable("WMAVAR") ?? "";
             for (int i = 0; i < length; i++)
             {
-                if (shift > 0 && v2.Contains('x')) { float mx = 0; for (int j = i << shift; j < (i + 1) << shift && j <= last; j++) mx = Math.Max(mx, held[j]); x[i] = mx; }
-                else if (shift > 0 && v2.Contains('a')) { double sm = 0; for (int j = i << shift; j < (i + 1) << shift && j <= last; j++) sm += held[j]; x[i] = (float)(sm / (1 << shift)); }
-                else if (shift > 0 && v2.Contains('c')) { x[i] = held[Math.Min((i << shift) + (1 << shift) / 2, last)]; }
-                else x[i] = held[Math.Min(i << shift, last)];
+                x[i] = held[Math.Min(i << shift, last)];
             }
 
             return;
         }
 
+        // The held value at the line's frequency, one rule for every line and with or without noise substitution (Microsoft's decoder; wma-standard-decoding.md, "Exponents of another block size").
         int down = e - size;
-        if (Environment.GetEnvironmentVariable("WMATRACE") != null && TraceAt - length >= 10000 && TraceAt - length < 12000) Console.Error.WriteLine($"  c={c} e={e} k={size} first={_p.FirstCoefficient} end={_p.CoefficientEnds[size]} heldEnd={_p.CoefficientEnds[e]} high=[{string.Join(',', _p.HighBands[size])}] heldHigh=[{string.Join(',', _p.HighBands[e])}] held=[{string.Join(' ', held.Take(_frame >> e).Select(v => v.ToString("F1")))}] M={_heldLargest[c]:F1}");
-        string var = Environment.GetEnvironmentVariable("WMAVAR") ?? "";
-        if (!_p.UsesNoiseSubstitution || var.Contains('s'))
-        {
-            // One segment from the first coded line (the offsets of the lines count from it).
-            for (int i = 0; i < length; i++)
-            {
-                x[i] = held[Math.Min(i >> down, last)];
-            }
-
-            if (var.Contains('m'))
-            {
-                double mx = 0; for (int i = 0; i < length; i++) mx = Math.Max(mx, x[i]); _largest[c] = mx;
-            }
-            return;
-        }
-
-        int first = _p.FirstCoefficient;
-        int end = _p.CoefficientEnds[size];
-        int[] high = _p.HighBands[size];
-        int highStart = end - high.Sum();
-        int at = 0;
-        for (int i = 0; i < Math.Min(first, length); i++)
+        for (int i = 0; i < length; i++)
         {
             x[i] = held[Math.Min(i >> down, last)];
-        }
-
-        int baseAt = first >> down;
-        at = first;
-        for (int i = first; i < highStart && i < length; i++)
-        {
-            x[i] = held[Math.Min(baseAt + ((i - first) >> down), last)];
-        }
-
-        baseAt += (Math.Max(highStart, first) - first) >> down;
-        at = highStart;
-        foreach (int width in high)
-        {
-            for (int i = 0; i < width && at + i < length; i++)
-            {
-                x[at + i] = held[Math.Min(baseAt + (i >> down), last)];
-            }
-
-            baseAt += width >> down;
-            at += width;
-        }
-
-        float tail = held[Math.Clamp(baseAt - 1, 0, last)];
-        for (int i = end; i < length; i++)
-        {
-            x[i] = tail;
         }
     }
 
@@ -868,7 +776,7 @@ internal sealed class StdFrameDecoder : IFrameDecoder
         if (flagged > 0)
         {
             int lastBand = 31 - System.Numerics.BitOperations.LeadingZeroCount((uint)ch.Mask);
-            BandPowers(c, size, high, highStart, isReused);
+            BandPowers(c, high, highStart);
             lastPower = _highPower[lastBand];
         }
 
@@ -904,34 +812,22 @@ internal sealed class StdFrameDecoder : IFrameDecoder
         }
     }
 
-    // The mean of the squared exponents over each high band: the exponents of the block itself, or where it reuses those of a shorter block the held ones at the index its own
-    // chain of bases gives (Exponents of another block size).
+    // The mean of the squared exponents over each high band: the block's own exponents, which a block that reuses them has at the line's frequency (Exponents of another block size).
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
-    private void BandPowers(int c, int size, int[] high, int highStart, bool isReused)
+    private void BandPowers(int c, int[] high, int highStart)
     {
         float[] x = _exponents[c];
-        int e = _heldSize[c];
-        bool isChained = isReused && e > size && !(Environment.GetEnvironmentVariable("WMAVAR") ?? "").Contains('p');
-        float[] held = _held[c];
-        int down = isChained ? e - size : 0;
-        int last = isChained ? (_frame >> e) - 1 : 0;
-        int baseAt = isChained ? highStart >> down : 0;
         int line = highStart;
         for (int band = 0; band < high.Length; band++)
         {
             double sum = 0;
             for (int i = 0; i < high[band]; i++)
             {
-                double v = isChained ? held[Math.Min(baseAt + (i >> down), last)] : x[line + i];
+                double v = x[line + i];
                 sum += v * v;
             }
 
             _highPower[band] = high[band] > 0 ? sum / high[band] : 1;
-            if (isChained)
-            {
-                baseAt += high[band] >> down;
-            }
-
             line += high[band];
         }
     }
