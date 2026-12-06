@@ -205,7 +205,7 @@ internal static class Explain
 
     public const string Vbri = "Fraunhofer's VBRI header: byte and frame counts and a seek table, 36 bytes into the frame.";
     public const string VbriVersion = "The header's version; only 1 is known.";
-    public const string VbriDelay = "The delay field Fraunhofer's encoder stores.";
+    public const string VbriDelay = "The delay in samples the encoder stores, reported as stored. Encoders fill it differently, and Encspect trims nothing with it.";
     public const string VbriQuality = "The quality setting Fraunhofer's encoder stores.";
     public const string VbriTocEntries = "How many entries the seek table has.";
     public const string VbriTocScale = "The factor each seek table entry is multiplied by to give bytes.";
