@@ -123,7 +123,6 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     private readonly float[] _lpdSlope;
     private readonly float[] _lpdShortSlope;
     private bool _isLpdTainted;
-    private int _dbgUnits;
     private bool _isFirst = true;
     private bool _lostBefore;
     private int _untrusted;
@@ -648,9 +647,8 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     {
         UsacLpd lpd = _lpd[ch] ??= new UsacLpd(_lines, _config.SampleRate);
         Span<float> output = _planar.AsSpan(ch * _lines, _lines);
-        try { lpd.Decode(slot, ref _seed[ch], _prevLpd[ch], _tail[ch], _lastSequence[ch] == 2, output); } catch (Exception e) { Console.Error.WriteLine(e.ToString()); throw; }
+        lpd.Decode(slot, ref _seed[ch], _prevLpd[ch], _tail[ch], _lastSequence[ch] == 2, output);
         _isLpdTainted |= lpd.IsTainted;
-        if (Environment.GetEnvironmentVariable("LPDDBG2") != null && _dbgUnits++ < 8) { float mx = 0; foreach (float v in output) mx = Math.Max(mx, Math.Abs(v)); Console.Error.WriteLine($"unit {_dbgUnits} max={mx * 32768} tainted={lpd.IsTainted} prev={_prevLpd[ch]}"); }
         for (int i = 0; i < output.Length; i++)
         {
             output[i] *= 1f / 32768f;

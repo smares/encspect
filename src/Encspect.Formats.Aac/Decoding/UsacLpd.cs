@@ -64,7 +64,6 @@ internal sealed class UsacLpd
     private readonly float[] _bassPrev = new float[FilterDelay + SubframeLength];
     private float _gainThreshold;
     private float _facGain;
-    private int _dbg;
     private readonly float[] _lpcPrev = new float[Order + 1];
     private readonly float[] _acelpIn = new float[1 + (2 * MaxFac)];
     private readonly float[] _facFd = new float[MaxFac / 4];
@@ -795,7 +794,6 @@ internal sealed class UsacLpd
                 }
 
                 (isShort ? _shortFacTransform : _facTransform).DctIv(y.AsSpan(0, facLength), z.AsSpan(0, facLength));
-                if (Environment.GetEnvironmentVariable("LPDDBG") != null) { Console.Error.WriteLine($"FAC len={facLength} idx={slot[BlockRecord.FacGain]} gain={gain} v0={y[0]} v1={y[1]} v2={y[2]} z0={z[0]} z1={z[1]} a1={_filters[1]} a2={_filters[2]} a16={_filters[16]}"); }
                 float[] w = _filterWork;
                 Array.Clear(w, 0, Order + facLength);
                 for (int i = 0; i < facLength; i++)
@@ -1241,9 +1239,7 @@ internal sealed class UsacLpd
             }
 
             lag = Math.Clamp(lag, 1, MaxPitch);
-            if (Environment.GetEnvironmentVariable("LPDDBG") != null && _dbg < 2) { Console.Error.WriteLine($"before: {eb[xAt+at-1]} {eb[xAt+at]} {eb[xAt+at-lag]} xAt={xAt} at={at} lag={lag} fr={fraction} idx={data[0]}"); }
             AdaptiveCodebook(eb, xAt + at, lag, fraction);
-            if (Environment.GetEnvironmentVariable("LPDDBG") != null && _dbg < 2) { Console.Error.WriteLine($"after: {eb[xAt+at]} {eb[xAt+at+1]} {eb[xAt+at+2]}"); }
             if (data[1] == 0)
             {
                 for (int i = 0; i < SubframeLength; i++)
@@ -1344,7 +1340,6 @@ internal sealed class UsacLpd
             }
 
             excitation[SubframeLength - 1] += code[SubframeLength - 1] - (cpe * code[SubframeLength - 2]);
-            if (Environment.GetEnvironmentVariable("LPDDBG") != null && _dbg++ < 6) { Console.Error.WriteLine($"k={k} sub={sub} lag={lag}.{fraction} pg={pitchGain} cg={codeGain} est={estimated} mean={meanEnergy} innov={innovation} code0={code[0]} exc0={excitation[0]} a1={_filters[filterAt+1]} stab={stability} bits={codeBits} gi={gainIndex} mode={_modePrev}"); }
             Synthesis(_filters, filterAt, excitation, sb, sAt + at, SubframeLength, synthTemp);
             for (int i = 0; i < Order; i++)
             {
