@@ -19,6 +19,7 @@ Exit status 0 where every bound holds, 1 where one fails, 2 for a usage error.
 """
 
 import argparse
+import array
 import json
 import math
 import pathlib
@@ -44,53 +45,53 @@ DEFAULT_PCMDUMP = aac.DEFAULT_PCMDUMP
 # error of 0.05 to 0.3 percent in the strongest lines of the signal (docs/design/usac.md, "As built: LPD a"). The RMS bound holds for the Tcx streams, the largest magnitude does not.
 # Each entry also holds the largest difference and the RMS (of full scale) it is expected not to exceed, a margin of 50 percent over the measured 0.00012 to 0.00023 and 4.9e-6 to 7.8e-6
 # (Tcx), 0.0028 and 0.0051 and 1.4e-4 and 2.7e-4 (Lpc): a regression of the LPC or TCX decoding fails the entry.
-LPD_TCX_REASON = "float rounding amplified by low-frequency LPC resonances: libxaac is at the same distance from the reference, and the stream meets the conformance criterion of ISO/IEC 23003-3:2020 (8.4.3, 8.4.4), computed below (docs/design/usac.md, as built LPD a and LPD b)"
+LPD_ROUNDING_REASON = "float rounding amplified by low-frequency LPC resonances: libxaac is at the same distance from the reference, and the stream meets the conformance criterion of ISO/IEC 23003-3:2020 (8.4.3, 8.4.4), computed below (docs/design/usac.md, as built LPD a and LPD b)"
 LPD_FAC_REASON = "the FAC filter of a one-unit run of the linear prediction domain core that starts with ACELP: ISO's reference takes the filter of the frame's end (23003-3 7.16.3 steps 5 and 6), libxaac and the analyzer the last subframe's; both choices meet the criterion of 8.4.4.1 (docs/design/usac.md, as built LPD b)"
 DIFFERENCES = {
     "Cct_1_c0_CAc_0x08.mp4": (LPD_FAC_REASON, 0.0071, 0.00012),
     "Cct_1_c1_CAc_0x08.mp4": (LPD_FAC_REASON, 0.0043, 0.0001),
-    "Cct_1_c0_Cnf_0x08.mp4": (LPD_TCX_REASON, 0.00032, 2.3e-05),
-    "Cct_1_c0_Cnf_0x16.mp4": (LPD_TCX_REASON, 0.00051, 2.1e-05),
-    "Cct_1_c0_Cnf_0x19.mp4": (LPD_TCX_REASON, 0.00057, 2.6e-05),
-    "Cct_1_c0_Cnf_0x1a.mp4": (LPD_TCX_REASON, 0.00035, 2e-05),
-    "Cct_1_c0_FltCnf_0x1b.mp4": (LPD_TCX_REASON, 0.00012, 3.2e-06),
-    "Cct_1_c0_Flt_0x1b.mp4": (LPD_TCX_REASON, 0.00012, 3.2e-06),
-    "Cct_1_c1_Cnf_0x16.mp4": (LPD_TCX_REASON, 0.00065, 2.7e-05),
-    "Cct_1_c1_FltCnf_0x1b.mp4": (LPD_TCX_REASON, 0.00012, 3e-06),
-    "Cct_2_c0_Cbf_0x08.mp4": (LPD_TCX_REASON, 0.00011, 2.3e-06),
-    "Cct_2_c0_Cnf_0x08.mp4": (LPD_TCX_REASON, 0.0033, 0.00015),
-    "Cct_2_c0_Cnf_0x16.mp4": (LPD_TCX_REASON, 0.0038, 0.00021),
-    "Cct_2_c0_Cnf_0x19.mp4": (LPD_TCX_REASON, 0.0032, 0.00012),
-    "Cct_2_c0_Cnf_0x1a.mp4": (LPD_TCX_REASON, 0.0023, 9.8e-05),
-    "Cct_2_c0_Cnf_0x1b.mp4": (LPD_TCX_REASON, 0.0014, 5.9e-05),
-    "Cct_2_c1_Cnf_0x08.mp4": (LPD_TCX_REASON, 0.0032, 0.00015),
-    "Cct_2_c1_Cnf_0x16.mp4": (LPD_TCX_REASON, 0.0035, 0.00018),
-    "Cct_2_c1_Cnf_0x19.mp4": (LPD_TCX_REASON, 0.0018, 9.5e-05),
-    "Cct_2_c1_Cnf_0x1a.mp4": (LPD_TCX_REASON, 0.002, 9.8e-05),
-    "Cct_2_c1_Cnf_0x1b.mp4": (LPD_TCX_REASON, 0.00098, 6.2e-05),
-    "Lpd_1_c0_Ace_0x1b.mp4": (LPD_TCX_REASON, 0.00018, 1.3e-05),
-    "Lpd_1_c0_Avq_0x1b.mp4": (LPD_TCX_REASON, 0.00017, 9.3e-06),
-    "Lpd_1_c0_Lpd_0x1b.mp4": (LPD_TCX_REASON, 0.00017, 8.7e-06),
-    "Lpd_1_c1_Ace_0x1a.mp4": (LPD_TCX_REASON, 0.0005, 2e-05),
-    "Lpd_1_c1_Avq_0x1a.mp4": (LPD_TCX_REASON, 0.00015, 8.6e-06),
-    "Lpd_1_c1_Bpf_0x06.mp4": (LPD_TCX_REASON, 0.00018, 2.4e-06),
-    "Lpd_1_c1_Lpd_0x1a.mp4": (LPD_TCX_REASON, 0.0002, 9.3e-06),
-    "Lpd_2_c0_Ace_0x1b.mp4": (LPD_TCX_REASON, 0.00069, 2.7e-05),
-    "Lpd_2_c0_Avq_0x1b.mp4": (LPD_TCX_REASON, 0.00075, 2.6e-05),
-    "Lpd_2_c0_Lpd_0x1b.mp4": (LPD_TCX_REASON, 0.00065, 2.1e-05),
-    "Lpd_2_c1_Ace_0x1a.mp4": (LPD_TCX_REASON, 0.0014, 4.5e-05),
-    "Lpd_2_c1_Avq_0x1a.mp4": (LPD_TCX_REASON, 0.0015, 3.8e-05),
-    "Lpd_2_c1_Bpfa_0x06.mp4": (LPD_TCX_REASON, 0.00015, 2.7e-06),
-    "Lpd_2_c1_Bpfs_0x06.mp4": (LPD_TCX_REASON, 0.00011, 2.6e-06),
-    "Lpd_2_c1_Lpd_0x1a.mp4": (LPD_TCX_REASON, 0.0017, 3.3e-05),
-    "Lpd_1_c0_Lpc_0x1b.mp4": (LPD_TCX_REASON, 0.0042, 0.00021),
-    "Lpd_1_c0_Tcx_0x1b.mp4": (LPD_TCX_REASON, 0.00018, 7.4e-06),
-    "Lpd_1_c1_Lpc_0x1a.mp4": (LPD_TCX_REASON, 0.0077, 0.00041),
-    "Lpd_1_c1_Tcx_0x1a.mp4": (LPD_TCX_REASON, 0.00033, 1.2e-05),
-    "Lpd_2_c0_Lpc_0x1b.mp4": (LPD_TCX_REASON, 0.0042, 0.00021),
-    "Lpd_2_c0_Tcx_0x1b.mp4": (LPD_TCX_REASON, 0.0002, 8e-06),
-    "Lpd_2_c1_Lpc_0x1a.mp4": (LPD_TCX_REASON, 0.0077, 0.00041),
-    "Lpd_2_c1_Tcx_0x1a.mp4": (LPD_TCX_REASON, 0.00035, 1.2e-05),
+    "Cct_1_c0_Cnf_0x08.mp4": (LPD_ROUNDING_REASON, 0.00032, 2.3e-05),
+    "Cct_1_c0_Cnf_0x16.mp4": (LPD_ROUNDING_REASON, 0.00051, 2.1e-05),
+    "Cct_1_c0_Cnf_0x19.mp4": (LPD_ROUNDING_REASON, 0.00057, 2.6e-05),
+    "Cct_1_c0_Cnf_0x1a.mp4": (LPD_ROUNDING_REASON, 0.00035, 2e-05),
+    "Cct_1_c0_FltCnf_0x1b.mp4": (LPD_ROUNDING_REASON, 0.00012, 3.2e-06),
+    "Cct_1_c0_Flt_0x1b.mp4": (LPD_ROUNDING_REASON, 0.00012, 3.2e-06),
+    "Cct_1_c1_Cnf_0x16.mp4": (LPD_ROUNDING_REASON, 0.00065, 2.7e-05),
+    "Cct_1_c1_FltCnf_0x1b.mp4": (LPD_ROUNDING_REASON, 0.00012, 3e-06),
+    "Cct_2_c0_Cbf_0x08.mp4": (LPD_ROUNDING_REASON, 0.00011, 2.3e-06),
+    "Cct_2_c0_Cnf_0x08.mp4": (LPD_ROUNDING_REASON, 0.0033, 0.00015),
+    "Cct_2_c0_Cnf_0x16.mp4": (LPD_ROUNDING_REASON, 0.0038, 0.00021),
+    "Cct_2_c0_Cnf_0x19.mp4": (LPD_ROUNDING_REASON, 0.0032, 0.00012),
+    "Cct_2_c0_Cnf_0x1a.mp4": (LPD_ROUNDING_REASON, 0.0023, 9.8e-05),
+    "Cct_2_c0_Cnf_0x1b.mp4": (LPD_ROUNDING_REASON, 0.0014, 5.9e-05),
+    "Cct_2_c1_Cnf_0x08.mp4": (LPD_ROUNDING_REASON, 0.0032, 0.00015),
+    "Cct_2_c1_Cnf_0x16.mp4": (LPD_ROUNDING_REASON, 0.0035, 0.00018),
+    "Cct_2_c1_Cnf_0x19.mp4": (LPD_ROUNDING_REASON, 0.0018, 9.5e-05),
+    "Cct_2_c1_Cnf_0x1a.mp4": (LPD_ROUNDING_REASON, 0.002, 9.8e-05),
+    "Cct_2_c1_Cnf_0x1b.mp4": (LPD_ROUNDING_REASON, 0.00098, 6.2e-05),
+    "Lpd_1_c0_Ace_0x1b.mp4": (LPD_ROUNDING_REASON, 0.00018, 1.3e-05),
+    "Lpd_1_c0_Avq_0x1b.mp4": (LPD_ROUNDING_REASON, 0.00017, 9.3e-06),
+    "Lpd_1_c0_Lpd_0x1b.mp4": (LPD_ROUNDING_REASON, 0.00017, 8.7e-06),
+    "Lpd_1_c1_Ace_0x1a.mp4": (LPD_ROUNDING_REASON, 0.0005, 2e-05),
+    "Lpd_1_c1_Avq_0x1a.mp4": (LPD_ROUNDING_REASON, 0.00015, 8.6e-06),
+    "Lpd_1_c1_Bpf_0x06.mp4": (LPD_ROUNDING_REASON, 0.00018, 2.4e-06),
+    "Lpd_1_c1_Lpd_0x1a.mp4": (LPD_ROUNDING_REASON, 0.0002, 9.3e-06),
+    "Lpd_2_c0_Ace_0x1b.mp4": (LPD_ROUNDING_REASON, 0.00069, 2.7e-05),
+    "Lpd_2_c0_Avq_0x1b.mp4": (LPD_ROUNDING_REASON, 0.00075, 2.6e-05),
+    "Lpd_2_c0_Lpd_0x1b.mp4": (LPD_ROUNDING_REASON, 0.00065, 2.1e-05),
+    "Lpd_2_c1_Ace_0x1a.mp4": (LPD_ROUNDING_REASON, 0.0014, 4.5e-05),
+    "Lpd_2_c1_Avq_0x1a.mp4": (LPD_ROUNDING_REASON, 0.0015, 3.8e-05),
+    "Lpd_2_c1_Bpfa_0x06.mp4": (LPD_ROUNDING_REASON, 0.00015, 2.7e-06),
+    "Lpd_2_c1_Bpfs_0x06.mp4": (LPD_ROUNDING_REASON, 0.00011, 2.6e-06),
+    "Lpd_2_c1_Lpd_0x1a.mp4": (LPD_ROUNDING_REASON, 0.0017, 3.3e-05),
+    "Lpd_1_c0_Lpc_0x1b.mp4": (LPD_ROUNDING_REASON, 0.0042, 0.00021),
+    "Lpd_1_c0_Tcx_0x1b.mp4": (LPD_ROUNDING_REASON, 0.00018, 7.4e-06),
+    "Lpd_1_c1_Lpc_0x1a.mp4": (LPD_ROUNDING_REASON, 0.0077, 0.00041),
+    "Lpd_1_c1_Tcx_0x1a.mp4": (LPD_ROUNDING_REASON, 0.00033, 1.2e-05),
+    "Lpd_2_c0_Lpc_0x1b.mp4": (LPD_ROUNDING_REASON, 0.0042, 0.00021),
+    "Lpd_2_c0_Tcx_0x1b.mp4": (LPD_ROUNDING_REASON, 0.0002, 8e-06),
+    "Lpd_2_c1_Lpc_0x1a.mp4": (LPD_ROUNDING_REASON, 0.0077, 0.00041),
+    "Lpd_2_c1_Tcx_0x1a.mp4": (LPD_ROUNDING_REASON, 0.00035, 1.2e-05),
 }
 
 # Fixtures that miss the libxaac bound, each with what the difference is (the same stale-entry rule). libxaac sets the SBR mode of a pair's second channel only from the frame before, so at the
@@ -219,7 +220,6 @@ def conformance_run(args, base, dump_command):
         conformance_problem = None
         snr = None
         if result is not None and name.startswith(("Lpd_", "Cct_")):
-            import array
             mine = array.array("f")
             mine.frombytes((dump / streams[0]["pcm"]).read_bytes())
             theirs = array.array("f")
@@ -248,7 +248,7 @@ def conformance_run(args, base, dump_command):
                     listed = None
                 else:
                     listed = reason
-            if listed is not None or not problem:
+            if (listed is not None or not problem) and not conformance_problem:
                 print(f"ok   {name} (largest difference {worst:.2g}, RMS {rms:.2g}" + (f", segmental SNR {snr:.1f} dB" if snr is not None else "") + ")" + (f"; {listed}" if listed else ""))
         stream_file.unlink()
         pcm.unlink()
