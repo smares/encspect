@@ -14,25 +14,25 @@ internal sealed class SbrTransposer
 {
     private const int Bands = 64;
     private const int RowLength = 2 * Bands;
-    private const int InputRows = 32;
-    private const int OutputRows = 64;
     private const int OperationWindow = 13;
     private const int ZeroBand = 6;
     private const int MaxStretch = 4;
 
-    // The columns of one frame (slots) and the columns of the analysis bank's output a frame makes (half of them, the bank has twice the bands).
-    private const int Columns = 32;
-    private const int AnalysisColumns = Columns / 2;
+    // The columns of one frame (slots: 32, or 64 at the ratio 4:1) and the columns of the analysis bank's output a frame makes (half of them, the bank has twice the bands).
+    private readonly int Columns;
+    private readonly int AnalysisColumns;
+    private readonly int InputRows;
+    private readonly int OutputRows;
 
     private static readonly int[] WindowOffsets = [0, 40, 120, 240, 400, 600, 840, 1160];
     private static readonly int[] WindowTaps = [4, 8, 12, 16, 20, 24, 32, 40];
 
-    private readonly float[] _input = new float[(Columns + 1) * 20];
+    private readonly float[] _input;
     private readonly float[] _synthesisState = new float[20 * 20];
     private readonly float[] _analysisState = new float[10 * 40];
-    private readonly float[] _in = new float[(InputRows * RowLength) + 8];
-    private readonly float[] _out = new float[(OutputRows * RowLength) + 8];
-    private readonly float[] _norm = new float[(InputRows * RowLength) + 8];
+    private readonly float[] _in;
+    private readonly float[] _out;
+    private readonly float[] _norm;
     private readonly float[] _synthesisMatrix = new float[40 * 20];
     private readonly float[] _analysisCosine = new float[40 * 80];
     private readonly float[] _analysisSine = new float[40 * 80];
@@ -47,9 +47,23 @@ internal sealed class SbrTransposer
     private int _synthesisWindow;
     private int _analysisWindow;
     private bool _configured;
+    private bool _fourToOne;
 
     // The band where each transposition factor's patch ends and the largest factor in use are the layout's.
     private int[] _crossover = new int[6];
+
+    // slots: the columns of a frame (32; 64 at the ratio 4:1, whose pitch scale and cross product tables differ, ixheaacd_hbe_post_anal_process).
+    public SbrTransposer(int slots = 32)
+    {
+        Columns = slots;
+        AnalysisColumns = slots / 2;
+        InputRows = slots;
+        OutputRows = 2 * slots;
+        _input = new float[(Columns + 1) * 20];
+        _in = new float[(InputRows * RowLength) + 8];
+        _out = new float[(OutputRows * RowLength) + 8];
+        _norm = new float[(InputRows * RowLength) + 8];
+    }
 
     public bool IsConfigured => _configured;
 
@@ -87,6 +101,7 @@ internal sealed class SbrTransposer
         _analysisWindow = WindowOffsetOf(2 * _synthesisSize);
         BuildMatrices();
         _crossover = layout.Crossover;
+        _fourToOne = layout.FourToOne;
         // libxaac sets the largest factor only where a patch breaks the loop and keeps the one of the configuration before otherwise.
         if (layout.MaxStretch != 0)
         {
@@ -168,6 +183,79 @@ internal sealed class SbrTransposer
                 int at = ((outStart + i) * Bands) + band;
                 outRe[at] = float.IsFinite(r) ? r : 0;
                 outIm[at] = float.IsFinite(m) ? m : 0;
+            }
+        }
+
+        if (_fourToOne)
+        {
+            ReplicateSpectrum(outRe, outIm, outStart);
+        }
+    }
+
+    // ixheaacd_hbe_repl_spec (the ratio 4:1): the patches past the largest transposition factor copy the bands just under that factor's patch end, from the top down.
+    private void ReplicateSpectrum(float[] re, float[] im, int outStart)
+    {
+        int patches = 0;
+        for (int i = 1; i < 6; i++)
+        {
+            patches += _crossover[i] != 0 ? 1 : 0;
+        }
+
+        int stretch = _maxStretch;
+        for (int patch = stretch - 1; patch < patches; patch++)
+        {
+            int patchBands = _crossover[patch + 1] - _crossover[patch];
+            int target = _crossover[patch];
+            int sourceBands = _crossover[stretch - 1] - _crossover[stretch - 2];
+            while (patchBands > 0)
+            {
+                int count = sourceBands;
+                int startBand = _crossover[stretch - 1] - 1;
+                if (target + count >= _crossover[patch + 1])
+                {
+                    count = _crossover[patch + 1] - target;
+                }
+
+                if ((((target + count - 1) & 1) + ((_crossover[stretch - 1] - 1) & 1) & 1) != 0)
+                {
+                    if (count == sourceBands)
+                    {
+                        count--;
+                    }
+                    else
+                    {
+                        startBand--;
+                    }
+                }
+
+                if (count == 0)
+                {
+                    break;
+                }
+
+                for (int col = 0; col < Columns; col++)
+                {
+                    int band = target + count - 1;
+                    if (band >= 64)
+                    {
+                        band = 63;
+                    }
+
+                    if (_crossover[patch + 1] <= band)
+                    {
+                        band = _crossover[patch + 1] - 1;
+                    }
+
+                    int row = (outStart + col) * Bands;
+                    for (int i = 0; i < count; i++, band--)
+                    {
+                        re[row + band] = re[row + startBand - i];
+                        im[row + band] = im[row + startBand - i];
+                    }
+                }
+
+                target += count;
+                patchBands -= count;
             }
         }
     }
@@ -291,7 +379,8 @@ internal sealed class SbrTransposer
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void PostAnalysis(int pitchInBins)
     {
-        float p = (float)(pitchInBins * 0.08333333333333);
+        float p = (float)(pitchInBins * (_fourToOne ? 0.04166666666666 : 0.08333333333333));
+        int table = pitchInBins + (_fourToOne ? 128 : 0);
         if (p < 1.0f)
         {
             if (2 <= _maxStretch)
@@ -313,18 +402,18 @@ internal sealed class SbrTransposer
         {
             if (2 <= _maxStretch)
             {
-                Span<float> rotation = [SbrTransposerTableData.CrossProduct2[pitchInBins << 1], SbrTransposerTableData.CrossProduct2[(pitchInBins << 1) + 1]];
+                Span<float> rotation = [SbrTransposerTableData.CrossProduct2[table << 1], SbrTransposerTableData.CrossProduct2[(table << 1) + 1]];
                 Product2(_crossover[0], true, p, rotation);
             }
 
             if (3 <= _maxStretch)
             {
-                Product3(_crossover[1], true, p, pitchInBins);
+                Product3(_crossover[1], true, p, table);
             }
 
             if (4 <= _maxStretch && _crossover[2] > 1)
             {
-                Product4(_crossover[2], true, p, pitchInBins);
+                Product4(_crossover[2], true, p, table);
             }
         }
 
@@ -408,7 +497,7 @@ internal sealed class SbrTransposer
                 n2 = ((int)(fac + p)) << 1;
             }
 
-            for (int i = 0; i < Columns / 2; i++)
+            for (int i = 0; i < AnalysisColumns; i++)
             {
                 int zero = ((ZeroBand + i) * RowLength) + (2 * band);
                 float zr = _norm[zero];
@@ -519,7 +608,7 @@ internal sealed class SbrTransposer
             int selA = ((inp + 1) & 3) * 8;
             int selB = (((inp + 1) & 3) + 1) * 8;
             int rem = (2 * band) - (3 * inp);
-            for (int i = 0; i < Columns / 2; i++)
+            for (int i = 0; i < AnalysisColumns; i++)
             {
                 if (rem is 0 or 1)
                 {
@@ -776,7 +865,7 @@ internal sealed class SbrTransposer
         {
             int inp = band >> 1;
             int ip = (band & 1) != 0 ? inp + 1 : inp - 1;
-            for (int i = 0; i < Columns / 2; i++)
+            for (int i = 0; i < AnalysisColumns; i++)
             {
                 int zero = ((ZeroBand + i) * RowLength) + (2 * inp);
                 float tr0 = _norm[zero];

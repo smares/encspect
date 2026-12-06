@@ -83,7 +83,9 @@ internal sealed class SbrChannel
         {
             PhaseRe = new float[(_delay + slots) * 64];
             PhaseIm = new float[(_delay + slots) * 64];
-            Transposer = new SbrTransposer();
+            Transposer = new SbrTransposer(slots);
+            _primeRe = new float[slots * 64];
+            _primeIm = new float[slots * 64];
             _olderRe = new float[slots * 64];
             _olderIm = new float[slots * 64];
             _newerRe = new float[slots * 64];
@@ -117,6 +119,8 @@ internal sealed class SbrChannel
     public SbrPvc? Pvc { get; }
 
     // The low band's columns of the last two frames (before the frame that is analyzed now), which a reset runs the transposer over again; and the pitch of the frame before.
+    private float[] _primeRe = [];
+    private float[] _primeIm = [];
     private float[] _olderRe = [];
     private float[] _olderIm = [];
     private float[] _newerRe = [];
@@ -289,13 +293,27 @@ internal sealed class SbrChannel
             // the generator reads from the frame before are the new tables' (ph_vocod_qmf is carried by 8 rows before each run).
             if (reset)
             {
-                for (int k = 0; k < 2; k++)
+                if (layout.FourToOne)
                 {
-                    CarryPhase();
-                    Transposer.Apply(k == 0 ? _olderRe : _newerRe, k == 0 ? _olderIm : _newerIm, 0, PhaseRe!, PhaseIm!, _delay, primingPitch);
+                    // At the ratio 4:1 libxaac primes once, over the last half of the frame before the one before and the first half of the one before, and carries only 8 rows of the phase vocoder's buffer (ixheaacd_sbr_dec_reset).
+                    int half = _slots / 2 * 64;
+                    Array.Copy(_olderRe, half, _primeRe, 0, half);
+                    Array.Copy(_olderIm, half, _primeIm, 0, half);
+                    Array.Copy(_newerRe, 0, _primeRe, half, half);
+                    Array.Copy(_newerIm, 0, _primeIm, half, half);
+                    CarryPhase(8);
+                    Transposer.Apply(_primeRe, _primeIm, 0, PhaseRe!, PhaseIm!, _delay, primingPitch);
+                }
+                else
+                {
+                    for (int k = 0; k < 2; k++)
+                    {
+                        CarryPhase(_delay);
+                        Transposer.Apply(k == 0 ? _olderRe : _newerRe, k == 0 ? _olderIm : _newerIm, 0, PhaseRe!, PhaseIm!, _delay, primingPitch);
+                    }
                 }
 
-                CarryPhase();
+                CarryPhase(_delay);
             }
         }
 
@@ -303,10 +321,10 @@ internal sealed class SbrChannel
         _previousPitch = pitchInBins;
     }
 
-    private void CarryPhase()
+    private void CarryPhase(int rows)
     {
-        Array.Copy(PhaseRe!, _slots * 64, PhaseRe!, 0, _delay * 64);
-        Array.Copy(PhaseIm!, _slots * 64, PhaseIm!, 0, _delay * 64);
+        Array.Copy(PhaseRe!, _slots * 64, PhaseRe!, 0, rows * 64);
+        Array.Copy(PhaseIm!, _slots * 64, PhaseIm!, 0, rows * 64);
     }
 
     // ixheaacd_generate_hf: the high band's QMF columns from the low band's, patch by patch, with the inverse filter of each noise floor band.
