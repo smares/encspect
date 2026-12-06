@@ -1,6 +1,7 @@
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
+using Encspect.Formats.Aac;
 
 namespace Encspect.Tests.Formats.Aac;
 
@@ -28,7 +29,8 @@ public class UsacLpdTablesTests
             }
         }
 
-        Assert.Equal("PLACEHOLDER", Convert.ToHexStringLower(hash.GetHashAndReset()));
+        string value = Convert.ToHexStringLower(hash.GetHashAndReset());
+        Assert.True(value == "09664f0c5dbe723d88800fb5913b97b4980e37c49d0ba9453f3986b47cd1ab4e", value);
     }
 
     [Fact]

@@ -93,6 +93,8 @@ internal sealed class UsacLpd
     public void Decode(ReadOnlySpan<int> slot, ref uint seed, Span<float> output)
     {
         bool isFirstOfStream = !_isStarted;
+        Flush(_excitation);
+        Flush(_decoded);
         bool isFirstLpd = slot[BlockRecord.LpdIsFirst] != 0;
         ReadOnlySpan<int> sets = slot.Slice(BlockRecord.LpcSets, 5 * BlockRecord.LpcSet);
         if (!isFirstLpd)
@@ -142,6 +144,18 @@ internal sealed class UsacLpd
         _isStarted = true;
     }
 
+    // The overlap states below 1e-30 are zero from the start of each frame (docs/design/lossy-decoders.md, determinism).
+    private static void Flush(float[] state)
+    {
+        for (int i = 0; i < state.Length; i++)
+        {
+            if (Math.Abs(state[i]) < 1e-30f)
+            {
+                state[i] = 0f;
+            }
+        }
+    }
+
     private static int SpectrumStart(ReadOnlySpan<int> slot, int part)
     {
         int at = 0;
@@ -154,6 +168,7 @@ internal sealed class UsacLpd
     }
 
     // ixheaacd_alg_vec_dequant: the line spectral frequencies of the LPC sets, in the flat array at set * 16.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void Dequantize(ReadOnlySpan<int> sets, bool isFirstLpd, int part0, int part2)
     {
         float[] lsf = _lsfFlat;
@@ -237,6 +252,7 @@ internal sealed class UsacLpd
         }
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private static void Absolute(ReadOnlySpan<int> sets, int set, Span<float> lsf)
     {
         ReadOnlySpan<int> record = sets.Slice(set * BlockRecord.LpcSet, BlockRecord.LpcSet);
@@ -266,6 +282,7 @@ internal sealed class UsacLpd
         }
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private static void Relative(ReadOnlySpan<int> sets, int set, Span<float> lsf, int weightMode)
     {
         ReadOnlySpan<int> record = sets.Slice(set * BlockRecord.LpcSet, BlockRecord.LpcSet);
@@ -297,6 +314,7 @@ internal sealed class UsacLpd
         }
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private static void LsfToLsp(ReadOnlySpan<float> lsf, Span<float> lsp)
     {
         for (int i = 0; i < Order; i++)
@@ -305,6 +323,7 @@ internal sealed class UsacLpd
         }
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private static void LspToLsf(ReadOnlySpan<float> lsp, Span<float> lsf)
     {
         for (int i = 0; i < Order; i++)

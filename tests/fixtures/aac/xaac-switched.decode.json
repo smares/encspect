@@ -1,16 +1,16 @@
 {
   "streams": [
     {
-      "decoding": "NotPossible",
+      "decoding": "Decoded",
       "decodedSamples": 0
     }
   ],
   "findings": [
     {
-      "code": "decode.not-possible",
+      "code": "decode.lpd-not-decoded",
       "severity": "Info",
-      "count": 1,
-      "message": "The stream was not decoded: xHE-AAC with the linear prediction domain core is not decoded yet."
+      "count": 45,
+      "message": "45 access units are of the linear prediction domain core with ACELP frames, or follow or precede a frequency domain unit, which is not decoded yet, first the one at 0x31D: their samples are withheld (mode transition) and the units after them decode as after a gap."
     }
   ]
 }
