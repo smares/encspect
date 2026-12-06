@@ -74,7 +74,7 @@ for pf, tag in ((False, "off"), (True, "on")):
     probe(f"p-fixed-only-{tag}", groups_of([pulses(3, gain=90)] + [silence(0)] * 23), **base)
     probe(f"p-adaptive-{tag}", groups_of([pulses(3, pitch=p, gain=g, first=[0, 1, 2, 3, 4]) for p, g in ((20, 90), (22, 100), (24, 60), (20, 120)) * 6]), **base)
     probe(f"p-types-4-5-{tag}", groups_of([pulses(t, pitch=18, gain=80, first=[1, 0, 2, 1, 0]) for t in (4, 5, 6, 7) * 6]), **base)
-    probe(f"p-per-block-{tag}", groups_of([per_block(t, pitch=100 + 20 * n, gain=30) for n, t in enumerate((8, 9, 10, 11, 12, 13, 14, 15, 16) * 3)]), **base)
+    probe(f"p-per-block-{tag}", groups_of([per_block(t, pitch=100 + 20 * (n % 7), gain=30) for n, t in enumerate((8, 9, 10, 11, 12, 13, 14, 15, 16) * 3)]), **base)
     probe(f"p-lsp-switch-{tag}", groups_of([silence(100, L0), silence(100, L1), silence(100, L2)] * 8), **base)
     probe(f"p-mixed-{tag}", groups_of([pulses(3, gain=90), silence(60), hardcoded(5, 30), pulses(4, pitch=25, gain=70, first=[2, 1, 0, 1, 2]),
                                        per_block(9, 150), silence(120), pulses(6, pitch=30, gain=100, first=[1, 1, 2, 3, 4]), hardcoded(90, 50), per_block(12, 180, 80)] * 3), **base)
