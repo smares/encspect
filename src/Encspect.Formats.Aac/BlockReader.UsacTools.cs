@@ -239,6 +239,7 @@ internal sealed partial class BlockReader
                 }
             }
 
+            var figures = new LpdFigures(acelpMode);
             bool bassPostfilter = UsacFlag(ref bits, n, "HasBassPostfilterControl", Explain.UsacBassPostfilter, Topics.BassPostfilter);
             at = bits.Original;
             bool coreModeLast = bits.ReadBit();
@@ -289,7 +290,7 @@ internal sealed partial class BlockReader
                     }
                     else
                     {
-                        UsacAcelpFrame(ref bits, acelpMode, subframes, header.IsEmpty ? default : UsacSlot(ics, BlockRecord.LpdAcelp + (k * BlockRecord.AcelpFrameInts), BlockRecord.AcelpFrameInts));
+                        UsacAcelpFrame(ref bits, acelpMode, subframes, usac.CoreSampleRate, ref figures, header.IsEmpty ? default : UsacSlot(ics, BlockRecord.LpdAcelp + (k * BlockRecord.AcelpFrameInts), BlockRecord.AcelpFrameInts));
                         length = bits.Original - frameStart;
                         _cuts.Add(new BlockCut(CutKind.Lpd, frameStart, length, -1));
                     }
@@ -304,6 +305,7 @@ internal sealed partial class BlockReader
                     Node? t = Scratch();
                     int noiseFactor = UsacInt(ref bits, t, "Noise Factor", 3, Explain.UsacTcxNoiseFactor, Topics.Lpd);
                     int globalGain = UsacInt(ref bits, t, "Global Gain", 7, Explain.GlobalGain, Topics.Lpd);
+                    figures.AddTcx(noiseFactor, globalGain);
                     int lines = quarter << (mod[k] - 1);
                     if (!header.IsEmpty)
                     {
@@ -367,7 +369,7 @@ internal sealed partial class BlockReader
             }
             else
             {
-                UsacLpcData(ref bits, firstLpd, mod[0], mod[2], lpcSets);
+                UsacLpcData(ref bits, firstLpd, mod[0], mod[2], lpcSets, ref figures);
                 lpcLength = bits.Original - lpcStart;
                 _cuts.Add(new BlockCut(CutKind.Lpd, lpcStart, lpcLength, -1));
             }
@@ -395,6 +397,8 @@ internal sealed partial class BlockReader
                 _tally.NonZero += nonZero;
                 _recorder?.UsacStream(1, false);
                 _recorder?.Lpd(lpdMode, lastLine, lastHertzLines, nonZero);
+                _tally.Lpd(in figures);
+                _recorder?.LpdFigures(in figures);
             }
 
             if (parent is not null)
@@ -489,7 +493,7 @@ internal sealed partial class BlockReader
 
     // acelp_coding (Table 40 of the 2020 edition) for a frame of subframes subframes of 64 samples: the mean energy, then per subframe the adaptive codebook index (9 bits in the first, and in the third of four, else 6),
     // the long-term filter flag, the algebraic codebook indexes and the gain. The values go to frame (the record's AcelpFrameInts ints) where it is not empty.
-    private static void UsacAcelpFrame(ref AacBits bits, int acelpMode, int subframes, Span<int> frame)
+    private static void UsacAcelpFrame(ref AacBits bits, int acelpMode, int subframes, int coreRate, ref LpdFigures figures, Span<int> frame)
     {
         int energy = (int)bits.Read(2);
         if (!frame.IsEmpty)
@@ -500,9 +504,18 @@ internal sealed partial class BlockReader
 
         int[] widths = AcelpIndexWidths[acelpMode];
         Span<int> indexes = stackalloc int[8];
+
+        // The bounds of the pitch quantizer (7.14.5.1) for the rate the ACELP coder runs at, and the lag of the previous subframe.
+        int pitchMin = ((coreRate * 34) + 6400) / 12800;
+        int pitchFr2 = 162 - pitchMin;
+        int pitchMax = 27 + (6 * pitchMin);
+        int previous = pitchMin + 8;
         for (int sfr = 0; sfr < subframes; sfr++)
         {
-            int acb = (int)bits.Read(sfr == 0 || (subframes == 4 && sfr == 2) ? 9 : 6);
+            bool isAbsolute = sfr == 0 || (subframes == 4 && sfr == 2);
+            int acb = (int)bits.Read(isAbsolute ? 9 : 6);
+            previous = AcelpLag(acb, isAbsolute, previous, pitchMin, pitchFr2, pitchMax, out int quarters);
+            figures.AddLag(quarters);
             int ltp = bits.ReadBit() ? 1 : 0;
             indexes.Clear();
             for (int i = 0; i < 4; i++)
@@ -530,9 +543,29 @@ internal sealed partial class BlockReader
         }
     }
 
+    // The lag of a subframe in quarters of a sample from its acb_index (7.14.5.1): a 9-bit index in segments of quarter, half and whole samples, a 6-bit one in quarters from 8 below the
+    // whole lag of the previous subframe, which is kept within TMIN + 8 and TMAX - 7. Returns the whole lag.
+    private static int AcelpLag(int index, bool isAbsolute, int previous, int pitchMin, int pitchFr2, int pitchMax, out int quarters)
+    {
+        const int pitchFr1 = 160;
+        if (!isAbsolute)
+        {
+            int low = Math.Clamp(previous, pitchMin + 8, pitchMax - 7) - 8;
+            quarters = (low * 4) + index;
+            return quarters / 4;
+        }
+
+        int quarterSegment = (pitchFr2 - pitchMin) * 4;
+        int halfSegment = (pitchFr1 - pitchFr2) * 2;
+        quarters = index < quarterSegment ? (pitchMin * 4) + index
+            : index < quarterSegment + halfSegment ? (pitchFr2 * 4) + ((index - quarterSegment) * 2)
+            : (index - quarterSegment - halfSegment + pitchFr1) * 4;
+        return quarters / 4;
+    }
+
     // lpc_data (Table 35): the LPC filters of the frame as vector quantizer indexes, each a mode, an 8-bit first stage index or a refinement (ixheaacd_lpc_data). The sets are stored in the
     // order lpc0 to lpc4 (the record's LpcSet ints each: present, mode, first stage index, the 16 values of the refinement) where sets is not empty.
-    private static void UsacLpcData(ref AacBits bits, bool firstLpd, int mod0, int mod2, Span<int> sets)
+    private static void UsacLpcData(ref AacBits bits, bool firstLpd, int mod0, int mod2, Span<int> sets, ref LpdFigures figures)
     {
         int nkMode = 0;
         LpcMode(ref bits, 4, ref nkMode);
@@ -540,24 +573,28 @@ internal sealed partial class BlockReader
         if (firstLpd)
         {
             int mode = LpcMode(ref bits, 0, ref nkMode);
+            figures.AddLpc(CodingCategories.LpcQuantizerOf(0, mode));
             LpcSetData(ref bits, sets, 0, mode, mode == 0, true, nkMode);
         }
 
         if (mod0 < 3)
         {
             int mode = LpcMode(ref bits, 2, ref nkMode);
+            figures.AddLpc(CodingCategories.LpcQuantizerOf(2, mode));
             LpcSetData(ref bits, sets, 2, mode, mode == 0, true, nkMode);
         }
 
         if (mod0 < 2)
         {
             int mode = LpcMode(ref bits, 1, ref nkMode);
+            figures.AddLpc(CodingCategories.LpcQuantizerOf(1, mode));
             LpcSetData(ref bits, sets, 1, mode, mode == 0, mode != 1, nkMode);
         }
 
         if (mod2 < 2)
         {
             int mode = LpcMode(ref bits, 3, ref nkMode);
+            figures.AddLpc(CodingCategories.LpcQuantizerOf(3, mode));
             LpcSetData(ref bits, sets, 3, mode, mode == 0, true, nkMode);
         }
     }

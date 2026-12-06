@@ -81,6 +81,24 @@ internal static partial class CodingStatistics
             }
 
             usac = usac with { LpdFrameTypes = AddCategories(cover, statistics, "LPD Frame Types", types, CodingCategories.LpdFrameTypes, Explain.StatLpdFrameTypes, Topics.Lpd, "channel stream") };
+            usac = usac with
+            {
+                AcelpCoreModes = AddCategories(cover, statistics, "ACELP Core Modes", tally.AcelpCoreModes, CodingCategories.AcelpCoreModes, Explain.StatAcelpCoreModes, Topics.Acelp, "channel stream"),
+                LpcQuantizerModes = usac.LpdModes is null ? null : AddCategories(cover, usac.LpdModes, "LPC Quantizer Modes", tally.LpcQuantizerModes, CodingCategories.LpcQuantizerModes, Explain.StatLpcQuantizerModes, Topics.Lpd, "LPC filter"),
+            };
+            if (tally.TcxFrames > 0)
+            {
+                usac = usac with
+                {
+                    TcxGlobalGain = AddFigure(cover, statistics, "TCX Global Gain", tally.TcxFrames, "TCX frames", "TCX frame", tally.TcxGainMin, tally.TcxGainMax, tally.TcxGainSum, 1, null, Explain.StatTcxGlobalGain, Topics.Lpd),
+                    TcxNoiseFactor = AddFigure(cover, statistics, "TCX Noise Factor", tally.TcxFrames, "TCX frames", "TCX frame", tally.TcxNoiseMin, tally.TcxNoiseMax, tally.TcxNoiseSum, 1, null, Explain.StatTcxNoiseFactor, Topics.Lpd),
+                };
+            }
+
+            if (tally.AcelpSubframes > 0)
+            {
+                usac = usac with { AcelpPitchLag = AddFigure(cover, statistics, "ACELP Pitch Lag", tally.AcelpSubframes, "subframes", "subframe", tally.AcelpLagMin, tally.AcelpLagMax, tally.AcelpLagSum, 4, "samples", Explain.StatAcelpPitchLag, Topics.Acelp) };
+            }
         }
 
         if (fd > 0)
@@ -250,4 +268,16 @@ internal static partial class CodingStatistics
             Usac = usac,
         };
     }
+
+    // A node for a figure of the LPD core's frames: its count, with the smallest, largest and mean value (the values are divided by scale, which is 4 for quarters of a sample).
+    private static Node AddFigure(Func<string, NodeValue?, string, string?, Node> cover, Node parent, string name, long count, string unit, string singular, long smallest, long largest, long sum, int scale, string? valueUnit, string description, string topic)
+    {
+        Node node = parent.Add(cover(name, NodeValue.Integer(count, unit, singular), description, topic));
+        node.Add(cover("Minimum", Figure(smallest, scale, valueUnit), Explain.StatLpdSmallest, null));
+        node.Add(cover("Maximum", Figure(largest, scale, valueUnit), Explain.StatLpdLargest, null));
+        node.Add(cover("Mean", NodeValue.Decimal(RoundHalfEven(sum * 100, count * scale) / 100.0, 2, valueUnit), Explain.StatLpdMean, null));
+        return node;
+    }
+
+    private static NodeValue Figure(long value, int scale, string? unit) => scale == 1 ? NodeValue.Integer(value, unit) : NodeValue.Decimal((double)value / scale, 2, unit);
 }

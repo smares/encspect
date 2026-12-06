@@ -173,6 +173,28 @@ internal static class CodingCategories
 
     public static readonly byte[] LpdFrameTypeOf = [.. Enumerable.Range(0, 26).Select(mode => BlockReader.LpdFrameType(mode))];
 
+    // The acelp_core_mode of a channel stream with ACELP frames, by the bits of the algebraic codebook index of each subframe (Table 40 of ISO/IEC 23003-3:2020).
+    public static readonly Category[] AcelpCoreModes = [.. new[] { 20, 28, 36, 44, 52, 64, 12, 16 }.Select((bits, mode) => new Category($"Mode {mode} ({bits}-bit codebook)", Explain.AcelpCoreModeCategory) { Topic = Topics.Acelp, IsReserved = mode > 5 })];
+
+    // How an LPC filter is quantized (Table 148 of ISO/IEC 23003-3:2020): absolute, or relative to another filter or to the mean of two.
+    public static readonly Category[] LpcQuantizerModes =
+    [
+        new("Absolute", Explain.LpcAbsolute) { Topic = Topics.Lpd },
+        new("Relative to LPC4", Explain.LpcRelativeLpc4) { Topic = Topics.Lpd },
+        new("Relative to LPC2", Explain.LpcRelativeLpc2) { Topic = Topics.Lpd },
+        new("Relative to mean of LPC0 and LPC2", Explain.LpcRelativeMean02) { Topic = Topics.Lpd },
+        new("Relative to mean of LPC2 and LPC4", Explain.LpcRelativeMean24) { Topic = Topics.Lpd },
+    ];
+
+    // The category of the mode_lpc of an LPC filter (Table 148): LPC0 and LPC2 are absolute or relative to LPC4; LPC1 absolute, relative to the mean of LPC0 and LPC2 or to LPC2; LPC3 absolute,
+    // relative to the mean of LPC2 and LPC4, to LPC2 or to LPC4.
+    public static int LpcQuantizerOf(int set, int mode) => mode == 0 ? 0 : set switch
+    {
+        1 => mode == 1 ? 3 : 2,
+        3 => mode == 1 ? 4 : mode == 2 ? 2 : 1,
+        _ => 1,
+    };
+
     public static readonly Category[] WithNoiseFilling =
     [
         new("With noise filling", Explain.FlagWithNoiseFilling) { Topic = Topics.NoiseFilling },
@@ -281,6 +303,16 @@ internal sealed record UsacNodes
 
     public Node? LpdFrameTypes { get; init; }
 
+    public Node? AcelpCoreModes { get; init; }
+
+    public Node? LpcQuantizerModes { get; init; }
+
+    public Node? TcxGlobalGain { get; init; }
+
+    public Node? TcxNoiseFactor { get; init; }
+
+    public Node? AcelpPitchLag { get; init; }
+
     public Node? NoiseFilling { get; init; }
 
     public Node? Harmonic { get; init; }
@@ -383,11 +415,15 @@ internal sealed class CodingRecorder(StreamSetup setup)
     private readonly List<byte> _coreModes = [];
     private readonly List<byte> _lpdModes = [];
     private readonly List<byte> _noiseFilling = [];
+    private readonly List<byte> _acelpModes = [];
+    private readonly List<byte> _lpcModes = [];
     private readonly List<byte> _harmonic = [];
     private readonly List<byte> _pvc = [];
     private readonly List<byte> _mpsSets = [];
     private readonly CategorySeriesBuilder? _coreModeSeries = setup.IsUsac ? new("Core Modes", CodingCategories.CoreModes, "channel stream") : null;
     private readonly CategorySeriesBuilder? _lpdModeSeries = setup.IsUsac ? new("LPD Modes", CodingCategories.LpdModes, "channel stream") : null;
+    private readonly CategorySeriesBuilder? _acelpModeSeries = setup.IsUsac ? new("ACELP Core Modes", CodingCategories.AcelpCoreModes, "channel stream") : null;
+    private readonly CategorySeriesBuilder? _lpcModeSeries = setup.IsUsac ? new("LPC Quantizer Modes", CodingCategories.LpcQuantizerModes, "LPC filter") : null;
     private readonly CategorySeriesBuilder? _noiseFillingSeries = setup.IsUsac ? new("Noise Filling", CodingCategories.WithNoiseFilling, "channel stream") : null;
     private readonly CategorySeriesBuilder? _harmonicSeries = setup.IsUsac ? new("Harmonic Transposer", CodingCategories.WithHarmonicTransposer, "SBR frame") : null;
     private readonly CategorySeriesBuilder? _pvcSeries = setup.IsUsac ? new("PVC", CodingCategories.WithPvc, "SBR frame") : null;
@@ -397,6 +433,16 @@ internal sealed class CodingRecorder(StreamSetup setup)
     private readonly ChunkedList<short> _complexShare = new();
     private readonly ChunkedList<short> _interTesShare = new();
     private readonly ChunkedList<short> _pitch = new();
+    private readonly ChunkedList<int> _tcxGain = new();
+    private readonly ChunkedList<int> _tcxNoise = new();
+    private readonly ChunkedList<int> _acelpLag = new();
+    private int _tcxGainUnits;
+    private int _acelpLagUnits;
+    private int _unitTcxFrames;
+    private long _unitTcxGain;
+    private long _unitTcxNoise;
+    private int _unitSubframes;
+    private long _unitLag;
     private int _pitchUnits;
     private int _unitPitch = -1;
     private int _complexShareUnits;
@@ -479,6 +525,29 @@ internal sealed class CodingRecorder(StreamSetup setup)
         {
             _unitValueHertz = Math.Max(_unitValueHertz, (int)Math.Min(int.MaxValue, CodingStatistics.RoundHalfEven((long)lastLine * setup.SampleRate, 2L * lines)));
         }
+    }
+
+    // An LPD channel stream's per frame values: its ACELP core mode where it has an ACELP frame, the quantizer modes of its LPC filters, and the sums of its TCX frames' gains and noise factors and of its ACELP subframes' lags.
+    internal void LpdFigures(in LpdFigures figures)
+    {
+        if (figures.Subframes > 0)
+        {
+            _acelpModes.Add((byte)figures.AcelpMode);
+        }
+
+        for (int i = 0; i < figures.LpcModeCount; i++)
+        {
+            for (int k = 0; k < figures.Lpc(i); k++)
+            {
+                _lpcModes.Add((byte)i);
+            }
+        }
+
+        _unitTcxFrames += figures.TcxFrames;
+        _unitTcxGain += figures.GainSum;
+        _unitTcxNoise += figures.NoiseSum;
+        _unitSubframes += figures.Subframes;
+        _unitLag += figures.LagSum;
     }
 
     // A channel stream of USAC: its core (0 for FD, 1 for LPD) and, for an FD one, whether noise filling is on.
@@ -636,6 +705,17 @@ internal sealed class CodingRecorder(StreamSetup setup)
             _coreModeSeries!.Add(CollectionsMarshal.AsSpan(_coreModes));
             _lpdModeSeries!.Add(CollectionsMarshal.AsSpan(_lpdModes));
             _noiseFillingSeries!.Add(CollectionsMarshal.AsSpan(_noiseFilling));
+            _acelpModeSeries!.Add(CollectionsMarshal.AsSpan(_acelpModes));
+            _lpcModeSeries!.Add(CollectionsMarshal.AsSpan(_lpcModes));
+            _tcxGain.Add(_unitTcxFrames == 0 ? -1 : (int)CodingStatistics.RoundHalfEven(_unitTcxGain * 100, _unitTcxFrames));
+            _tcxNoise.Add(_unitTcxFrames == 0 ? -1 : (int)CodingStatistics.RoundHalfEven(_unitTcxNoise * 100, _unitTcxFrames));
+            _tcxGainUnits += _unitTcxFrames == 0 ? 0 : 1;
+            _acelpLag.Add(_unitSubframes == 0 ? -1 : (int)CodingStatistics.RoundHalfEven(_unitLag * 25, _unitSubframes));
+            _acelpLagUnits += _unitSubframes == 0 ? 0 : 1;
+            _unitTcxFrames = _unitSubframes = 0;
+            _unitTcxGain = _unitTcxNoise = _unitLag = 0;
+            _acelpModes.Clear();
+            _lpcModes.Clear();
             _harmonicSeries!.Add(CollectionsMarshal.AsSpan(_harmonic));
             _pvcSeries!.Add(CollectionsMarshal.AsSpan(_pvc));
             _mpsSetSeries!.Add(CollectionsMarshal.AsSpan(_mpsSets));
@@ -832,6 +912,8 @@ internal sealed class CodingRecorder(StreamSetup setup)
                 categories.Add(lpd.Group("LPD Frame Types", CodingCategories.LpdFrameTypes, CodingCategories.LpdFrameTypeOf, usac.LpdFrameTypes, Explain.LpdFrameTypesSeries, Topics.Lpd));
             }
 
+            Add(_acelpModeSeries, usac.AcelpCoreModes, Explain.AcelpCoreModesSeries, Topics.Acelp);
+            Add(_lpcModeSeries, usac.LpcQuantizerModes, Explain.LpcQuantizerModesSeries, Topics.Lpd);
             Add(_noiseFillingSeries, usac.NoiseFilling, Explain.NoiseFillingSeries, Topics.NoiseFilling);
             Add(_harmonicSeries, usac.Harmonic, Explain.HarmonicSeries, Topics.HarmonicTransposer);
             Add(_pvcSeries, usac.Pvc, Explain.PvcSeries, Topics.Sbr);
@@ -841,6 +923,9 @@ internal sealed class CodingRecorder(StreamSetup setup)
             AddShare(_complexShare, _complexShareUnits, "Complex Prediction Bands", Explain.ComplexBandsSeries, offsets, usac.ComplexBands, series, cancellation);
             AddShare(_interTesShare, _interTesShareUnits, "Inter-TES", Explain.InterTesSeries, offsets, usac.InterTes, series, cancellation);
             AddPitch(offsets, usac.Pitch, series, cancellation);
+            AddHundredths(_tcxGain, _tcxGainUnits, "TCX Global Gain", "steps", Explain.TcxGlobalGainSeries, offsets, usac.TcxGlobalGain, series, cancellation);
+            AddHundredths(_tcxNoise, _tcxGainUnits, "TCX Noise Factor", "steps", Explain.TcxNoiseFactorSeries, offsets, usac.TcxNoiseFactor, series, cancellation);
+            AddHundredths(_acelpLag, _acelpLagUnits, "ACELP Pitch Lag", "samples", Explain.AcelpPitchLagSeries, offsets, usac.AcelpPitchLag, series, cancellation);
         }
 
         AddMidSideBands(offsets, nodes.MidSideBands, series, cancellation);
@@ -995,6 +1080,42 @@ internal sealed class CodingRecorder(StreamSetup setup)
         {
             Description = Explain.PitchSeries,
             Quantity = "Transposer Pitch",
+        });
+    }
+
+    // A figure per unit that the series keeps in hundredths, at the units that have a value.
+    private void AddHundredths(ChunkedList<int> hundredths, int units, string name, string unit, string description, ReadOnlyMemory<double> offsets, Node? anchor, List<Series> series, CancellationToken cancellation)
+    {
+        if (units == 0 || anchor is null)
+        {
+            return;
+        }
+
+        var values = new double[units];
+        double[]? own = units == Count ? null : new double[units];
+        for (int i = 0, n = 0; i < Count; i++)
+        {
+            if (i % 4096 == 0)
+            {
+                cancellation.ThrowIfCancellationRequested();
+            }
+
+            if (hundredths[i] >= 0)
+            {
+                values[n] = hundredths[i] / 100.0;
+                if (own is not null)
+                {
+                    own[n] = offsets.Span[i];
+                }
+
+                n++;
+            }
+        }
+
+        series.Add(new Series(name, unit, SeriesAxis.FrameOffset, own is null ? offsets : own, values, anchor)
+        {
+            Description = description,
+            Quantity = name,
         });
     }
 
