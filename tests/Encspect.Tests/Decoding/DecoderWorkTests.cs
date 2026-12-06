@@ -570,6 +570,20 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
             Add("wma-lossless-" + label, () => new Case("wma-lossless-" + label, WmaCases.Repeated(file)));
         }
 
+        // WMA Lossless's costly filters, which no fixture has: built streams of one seekable subframe a frame at the filters' initial coefficients, with cascaded filters of order 256
+        // (one, and eight in every channel), the multichannel filter of order 32, both together, and the multichannel filter over six channels.
+        foreach ((string label, int channels, LosslessFilterStream.Filters filters) in new[]
+        {
+            ("cascaded-1x256", 2, new LosslessFilterStream.Filters(1, 256)),
+            ("cascaded-8x256", 2, new LosslessFilterStream.Filters(8, 256)),
+            ("multichannel-32", 2, new LosslessFilterStream.Filters(1, 8, 32)),
+            ("cascaded-8x256-multichannel-32", 2, new LosslessFilterStream.Filters(8, 256, 32)),
+            ("multichannel-32-surround", 6, new LosslessFilterStream.Filters(1, 8, 32)),
+        })
+        {
+            Add("wma-lossless-" + label, () => new Case("wma-lossless-" + label, WmaCases.Crafted(channels, filters)));
+        }
+
         // WMA Professional: Microsoft's encoder, stereo at 64 and 384 kbit/s and quality 10 (the most coefficient codes a byte), 5.1 at 384 kbit/s and quality 50.
         foreach ((string label, string file) in new[]
         {
@@ -1650,6 +1664,13 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
             long perCopy = Math.Max(1, Units(MemoryTests.FileOfCycles(path, tag, 64)) / 64);
             int packets = (int)Math.Clamp(target / perCopy, 128, 1 << 20);
             return MemoryTests.FileOfCycles(path, tag, packets);
+        }
+
+        // A built Lossless stream (LosslessFilterStream) of enough frames to charge about target units.
+        public static byte[] Crafted(int channels, LosslessFilterStream.Filters filters, long target = Target)
+        {
+            long perFrame = Math.Max(1, Units(LosslessFilterStream.File(channels, filters, 16)) / 16);
+            return LosslessFilterStream.File(channels, filters, (int)Math.Clamp(target / perFrame, 16, 1 << 20));
         }
 
         public static long Units(byte[] file)

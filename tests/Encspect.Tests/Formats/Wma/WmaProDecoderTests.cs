@@ -182,4 +182,69 @@ public class WmaProDecoderTests
         Assert.Equal(2048, sink.Samples);
         Assert.True(work > 0);
     }
+
+    // A stereo stream of 2,048-sample frames with subframes of 256 samples, as a decoder is handed one: the record of a frame whose first subframe sends no coefficients (so no channel
+    // has sent a set yet when the next one codes), and in which every later subframe of both channels sends its lines (all zero) and a scale factor set, except that the first channel
+    // keeps its last set (mode 2) in the subframes keepMask names (bit k for subframe k, from 1).
+    private static int[] KeepRecord(ProParameters parameters, int keepMask)
+    {
+        int bands = parameters.BandEdges[3].Length - 1;
+        var record = new List<int> { 0, 2048, 8 };
+        record.AddRange([3, 3, 0, 0, 0]);
+        for (int k = 1; k < 8; k++)
+        {
+            record.AddRange([3, 3, k * 256, 0, 3, 1, 0, 0]);
+            if ((keepMask & (1 << k)) != 0)
+            {
+                record.Add(2);
+            }
+            else
+            {
+                record.AddRange([0, 1]);
+                record.AddRange(Enumerable.Repeat(0, bands));
+            }
+
+            record.AddRange([0, 1]);
+            record.AddRange(Enumerable.Repeat(0, bands));
+            record.AddRange(Enumerable.Repeat(0, 512));
+        }
+
+        return [.. record];
+    }
+
+    // Scale factors kept from before a gap (docs/design/wma-pro-decoding.md, "Scale factors"): the frame after the gap withholds F/2 + L/2 = 1,152 positions for its first subframes of 256, and
+    // a subframe whose channel keeps a set that none of its subframes in the frame has sent yet (the first subframe sends no coefficients, so the channel's first set is not sent in the
+    // frame when the second one codes) withholds its window of 2L = 512 samples, which starts L/2 before the subframe's start in the output (F/2 + start - L/2): 1,152 to 1,664 for
+    // the second subframe. A channel that sent a set earlier in the frame keeps its own: a keep in the third subframe after a set in the second withholds nothing.
+    [Theory]
+    [InlineData(0b0, 1_152)]
+    [InlineData(0b10, 1_664)]
+    [InlineData(0b100, 1_152)]
+    public void ASubframeThatKeepsScaleFactorsFromBeforeAGapWithholdsItsWindow(int keepMask, long withheld)
+    {
+        var format = new AudioFormat(0x0162, 2, 44100, 16000, 8192, 16) { ChannelMask = 3 };
+        byte[] codec = new byte[18];
+        codec[0] = 16;
+        codec[2] = 3;
+        codec[14] = 0x20;
+        ProParameters parameters = ProParameters.Create(format, codec);
+        Assert.Null(parameters.Unsupported);
+        int[] record = KeepRecord(parameters, 0);
+        var spans = new List<(long First, long Length, WithholdReason Reason)>();
+        var sink = new RunSink();
+        var setup = new DecodeSetup { Stream = new Node("Stream", 0, 1), Channels = 2, BitsPerSample = 32, Shared = parameters };
+        var context = new DecodeContext(setup, CancellationToken.None, (_, _, _, _, _) => { }, _ => sink, _ => { }, () => new SampleBuffers(record, [], 1, record.Length),
+            (first, length, reason) => spans.Add((first, length, reason)));
+        IFrameDecoder decoder = new WmaProDecoder().Open(context);
+        var bytes = new MappedBytes(ReadOnlyMemory<byte>.Empty, 0);
+
+        // The frame before the gap sends every set; the frame after it is declared to follow a gap, as the host does after a lost frame.
+        Assert.Equal(2048, decoder.Decode(new CodedFrame(bytes, "Frame", 0, 2048) { IsWalked = true }));
+        Assert.Empty(spans);
+        record = KeepRecord(parameters, keepMask);
+        decoder.Decode(new CodedFrame(bytes, "Frame", 4096, 2048) { IsWalked = true, FollowsGap = true });
+
+        Assert.All(spans, s => Assert.Equal(WithholdReason.AfterGap, s.Reason));
+        Assert.Equal([(4096L, withheld)], spans.Select(s => (s.First, s.Length)));
+    }
 }
