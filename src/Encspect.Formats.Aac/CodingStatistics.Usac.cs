@@ -97,7 +97,7 @@ internal static partial class CodingStatistics
 
             if (tally.AcelpSubframes > 0)
             {
-                usac = usac with { AcelpPitchLag = AddFigure(cover, statistics, "ACELP Pitch Lag", tally.AcelpSubframes, "subframes", "subframe", tally.AcelpLagMin, tally.AcelpLagMax, tally.AcelpLagSum, 4, "samples", Explain.StatAcelpPitchLag, Topics.Acelp) };
+                usac = usac with { AcelpPitchLag = AddFigure(cover, statistics, "Pitch", tally.AcelpSubframes, "subframes", "subframe", tally.AcelpLagMin, tally.AcelpLagMax, tally.AcelpLagSum, 4, "samples", Explain.StatAcelpPitchLag, Topics.Acelp) };
             }
         }
 

@@ -435,14 +435,14 @@ internal sealed class CodingRecorder(StreamSetup setup)
     private readonly ChunkedList<short> _pitch = new();
     private readonly ChunkedList<int> _tcxGain = new();
     private readonly ChunkedList<int> _tcxNoise = new();
-    private readonly ChunkedList<int> _acelpLag = new();
+    private readonly ChunkedList<short> _lags = new();
+    private readonly ChunkedList<int> _lagCounts = new();
     private int _tcxGainUnits;
-    private int _acelpLagUnits;
     private int _unitTcxFrames;
     private long _unitTcxGain;
     private long _unitTcxNoise;
-    private int _unitSubframes;
-    private long _unitLag;
+    private int _unitLags;
+    private int _lagTotal;
     private int _pitchUnits;
     private int _unitPitch = -1;
     private int _complexShareUnits;
@@ -546,8 +546,15 @@ internal sealed class CodingRecorder(StreamSetup setup)
         _unitTcxFrames += figures.TcxFrames;
         _unitTcxGain += figures.GainSum;
         _unitTcxNoise += figures.NoiseSum;
-        _unitSubframes += figures.Subframes;
-        _unitLag += figures.LagSum;
+        for (int i = 0; i < figures.Subframes && i < LagBuffer.Length; i++)
+        {
+            if (_lagTotal < BlockFigures.MaxSeriesUnits)
+            {
+                _lags.Add((short)figures.Lags[i]);
+                _lagTotal++;
+                _unitLags++;
+            }
+        }
     }
 
     // A channel stream of USAC: its core (0 for FD, 1 for LPD) and, for an FD one, whether noise filling is on.
@@ -710,10 +717,10 @@ internal sealed class CodingRecorder(StreamSetup setup)
             _tcxGain.Add(_unitTcxFrames == 0 ? -1 : (int)CodingStatistics.RoundHalfEven(_unitTcxGain * 100, _unitTcxFrames));
             _tcxNoise.Add(_unitTcxFrames == 0 ? -1 : (int)CodingStatistics.RoundHalfEven(_unitTcxNoise * 100, _unitTcxFrames));
             _tcxGainUnits += _unitTcxFrames == 0 ? 0 : 1;
-            _acelpLag.Add(_unitSubframes == 0 ? -1 : (int)CodingStatistics.RoundHalfEven(_unitLag * 25, _unitSubframes));
-            _acelpLagUnits += _unitSubframes == 0 ? 0 : 1;
-            _unitTcxFrames = _unitSubframes = 0;
-            _unitTcxGain = _unitTcxNoise = _unitLag = 0;
+            _lagCounts.Add(_unitLags);
+            _unitLags = 0;
+            _unitTcxFrames = 0;
+            _unitTcxGain = _unitTcxNoise = 0;
             _acelpModes.Clear();
             _lpcModes.Clear();
             _harmonicSeries!.Add(CollectionsMarshal.AsSpan(_harmonic));
@@ -925,7 +932,7 @@ internal sealed class CodingRecorder(StreamSetup setup)
             AddPitch(offsets, usac.Pitch, series, cancellation);
             AddHundredths(_tcxGain, _tcxGainUnits, "TCX Global Gain", "steps", Explain.TcxGlobalGainSeries, offsets, usac.TcxGlobalGain, series, cancellation);
             AddHundredths(_tcxNoise, _tcxGainUnits, "TCX Noise Factor", "steps", Explain.TcxNoiseFactorSeries, offsets, usac.TcxNoiseFactor, series, cancellation);
-            AddHundredths(_acelpLag, _acelpLagUnits, "ACELP Pitch Lag", "samples", Explain.AcelpPitchLagSeries, offsets, usac.AcelpPitchLag, series, cancellation);
+            AddPitchSeries(offsets, usac.AcelpPitchLag, series, cancellation);
         }
 
         AddMidSideBands(offsets, nodes.MidSideBands, series, cancellation);
@@ -1080,6 +1087,37 @@ internal sealed class CodingRecorder(StreamSetup setup)
         {
             Description = Explain.PitchSeries,
             Quantity = "Transposer Pitch",
+        });
+    }
+
+    // "Pitch" as Speex's and WMA Voice's: the adaptive codebook lag of each ACELP subframe in samples (with its quarter), at its unit's offset, which the subframes of a unit share.
+    private void AddPitchSeries(ReadOnlyMemory<double> offsets, Node? anchor, List<Series> series, CancellationToken cancellation)
+    {
+        if (_lagTotal == 0 || anchor is null)
+        {
+            return;
+        }
+
+        var x = new double[_lagTotal];
+        var y = new double[_lagTotal];
+        for (int i = 0, n = 0; i < Count; i++)
+        {
+            if (i % 4096 == 0)
+            {
+                cancellation.ThrowIfCancellationRequested();
+            }
+
+            for (int k = 0; k < _lagCounts[i]; k++, n++)
+            {
+                x[n] = offsets.Span[i];
+                y[n] = _lags[n] / 4.0;
+            }
+        }
+
+        series.Add(new Series("Pitch", "samples", SeriesAxis.FrameOffset, x, y, anchor)
+        {
+            Description = Explain.AcelpPitchLagSeries,
+            Quantity = "Pitch",
         });
     }
 

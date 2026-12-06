@@ -505,7 +505,7 @@ internal sealed partial class BlockReader
         int[] widths = AcelpIndexWidths[acelpMode];
         Span<int> indexes = stackalloc int[8];
 
-        // The bounds of the pitch quantizer (7.14.5.1) for the rate the ACELP coder runs at, and the lag of the previous subframe.
+        // The bounds of the pitch quantizer (7.14.5.1) for the rate the ACELP coder runs at, and the lag of the last subframe with a 9-bit index.
         int pitchMin = ((coreRate * 34) + 6400) / 12800;
         int pitchFr2 = 162 - pitchMin;
         int pitchMax = 27 + (6 * pitchMin);
@@ -514,7 +514,8 @@ internal sealed partial class BlockReader
         {
             bool isAbsolute = sfr == 0 || (subframes == 4 && sfr == 2);
             int acb = (int)bits.Read(isAbsolute ? 9 : 6);
-            previous = AcelpLag(acb, isAbsolute, previous, pitchMin, pitchFr2, pitchMax, out int quarters);
+            int whole = AcelpLag(acb, isAbsolute, previous, pitchMin, pitchFr2, pitchMax, out int quarters);
+            previous = isAbsolute ? whole : previous;
             figures.AddLag(quarters);
             int ltp = bits.ReadBit() ? 1 : 0;
             indexes.Clear();
@@ -544,7 +545,8 @@ internal sealed partial class BlockReader
     }
 
     // The lag of a subframe in quarters of a sample from its acb_index (7.14.5.1): a 9-bit index in segments of quarter, half and whole samples, a 6-bit one in quarters from 8 below the
-    // whole lag of the previous subframe, which is kept within TMIN + 8 and TMAX - 7. Returns the whole lag.
+    // whole lag of the last subframe with a 9-bit index (7.14.5.1 says the previous subframe; the two differ at the third subframe of a core frame of 768 lines, where the conformance streams follow
+    // this reading, docs/design/usac.md), which is kept within TMIN + 8 and TMAX - 7. Returns the whole lag.
     private static int AcelpLag(int index, bool isAbsolute, int previous, int pitchMin, int pitchFr2, int pitchMax, out int quarters)
     {
         const int pitchFr1 = 160;

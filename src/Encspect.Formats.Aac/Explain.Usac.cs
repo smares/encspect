@@ -112,7 +112,7 @@ internal static partial class Explain
     public const string StatTcxNoiseFactor = "The noise_factor indexes of the TCX frames, which set the level of the noise that replaces runs of 8 zeros of the spectrum: 0.0625 times 8 minus the index, so a higher index is quieter noise (7.15.2 of ISO/IEC 23003-3:2020).";
     public const string TcxNoiseFactorSeries = "The mean noise_factor index of the TCX frames of each unit, at the units that have one. It sets the level of the noise that replaces runs of 8 zeros of the spectrum: 0.0625 times 8 minus the index, so a higher index is quieter noise (7.15.2 of ISO/IEC 23003-3:2020).";
     public const string StatAcelpPitchLag = "The adaptive codebook lags of the ACELP subframes in samples of the core's rate, decoded from acb_index (7.14.5.1 of ISO/IEC 23003-3:2020), with quarter sample resolution at the shorter lags.";
-    public const string AcelpPitchLagSeries = "The mean adaptive codebook lag of the ACELP subframes of each unit in samples of the core's rate, decoded from acb_index (7.14.5.1 of ISO/IEC 23003-3:2020), at the units that have an ACELP frame.";
+    public const string AcelpPitchLagSeries = "The adaptive codebook lag of each ACELP subframe in samples of the core's rate, decoded from acb_index (7.14.5.1 of ISO/IEC 23003-3:2020), with quarter sample resolution at the shorter lags. The subframes of a unit share its offset.";
     public const string StatLpdSmallest = "The smallest value in any frame of the figure.";
     public const string StatLpdLargest = "The largest value in any frame of the figure.";
     public const string StatLpdMean = "The mean value over all frames of the figure.";

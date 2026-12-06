@@ -13,6 +13,7 @@ internal struct LpdFigures
     public int NoiseMin;
     public int NoiseMax;
     public int Subframes;
+    public LagBuffer Lags;
     public long LagSum;
     public int LagMin;
     public int LagMax;
@@ -44,6 +45,11 @@ internal struct LpdFigures
 
     public void AddLag(int quarters)
     {
+        if (Subframes < LagBuffer.Length)
+        {
+            Lags[Subframes] = quarters;
+        }
+
         Subframes++;
         LagSum += quarters;
         LagMin = Math.Min(LagMin, quarters);
@@ -63,4 +69,12 @@ internal struct LpdFigures
     }
 
     public readonly int Lpc(int category) => category switch { 0 => _lpc0, 1 => _lpc1, 2 => _lpc2, 3 => _lpc3, _ => _lpc4 };
+}
+
+// The lags of one LPD channel stream's ACELP subframes, in quarters of a sample: four ACELP frames of at most four subframes.
+[System.Runtime.CompilerServices.InlineArray(Length)]
+internal struct LagBuffer
+{
+    public const int Length = 16;
+    private int _first;
 }
