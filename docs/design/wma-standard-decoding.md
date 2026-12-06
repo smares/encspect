@@ -87,7 +87,7 @@ Nothing else crosses blocks. The line spectral pairs are sent whole in every blo
 
 A block that reuses exponents (its "Exponents Sent" flag 0) has e ≠ k where the exponents came from a block of another size. Line x of the current block takes the exponent at index floor(x × 2^k / 2^e) of the values held, the line of the other block at the same frequency. Where e ≤ k that is exactly x × 2^(k − e).
 
-This is the rule for every line, with and without noise substitution, observed on version 2 files only (Microsoft's decoder, [What Microsoft's output showed](#what-microsofts-output-showed), item 3 for noise substitution; without it eight Windows files depend on it, which differ from Microsoft's output by 2 x 10^-3 to 1.6 x 10^-2 RMS when the index is perturbed):
+This is the rule for every line, with and without noise substitution, observed on version 2 files only (Microsoft's decoder, [What Microsoft's output showed](#what-microsofts-output-showed), item 3 for noise substitution; without it the output of ten files depends on it (nine Windows files and one remux), which differ from Microsoft's output by 2 x 10^-3 to 1.6 x 10^-2 RMS when the index is perturbed):
 
 - Where e > k (exponents of a shorter block used in a longer one), line x takes the held value at index floor(x × 2^k / 2^e), x >> (e − k), plain and unsegmented.
 - The power of a flagged high band ([Noise substitution](#with-noise-substitution)) is the mean of the squares of those values over the band's lines.
