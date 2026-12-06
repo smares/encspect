@@ -116,6 +116,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     private const int LpdUnits = 12;
     private int _lpdUnits;
     private readonly UsacLpd?[] _lpd;
+    private readonly float[] _zeroTail = new float[1024];
     private bool _wasLpd;
     private long _firstLpdOffset;
     private bool _isFirst = true;
@@ -411,9 +412,9 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         bool isTainted = false;
         for (int ch = 0; ch < _channels; ch++)
         {
-            UsacLpd lpd = _lpd[ch] ??= new UsacLpd(_lines);
+            UsacLpd lpd = _lpd[ch] ??= new UsacLpd(_lines, _config.SampleRate);
             Span<float> output = _planar.AsSpan(ch * _lines, _lines);
-            lpd.Decode(record.Slice(ch * BlockRecord.Stride, BlockRecord.Stride), ref _seed[ch], output);
+            lpd.Decode(record.Slice(ch * BlockRecord.Stride, BlockRecord.Stride), ref _seed[ch], !(_isFirst || follows || transition), _zeroTail, false, output);
             isTainted |= lpd.IsTainted;
             for (int i = 0; i < output.Length; i++)
             {
