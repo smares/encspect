@@ -430,9 +430,9 @@ jobs:
     needs: changes
     if: needs.changes.outputs.unit-tests == 'true'
     runs-on: ${{ matrix.os }}
-    # The memory and corrupt shards get 85: their test steps take up to 41 minutes after up to 10 of restore and build, and a hang in a late test must trip --blame-hang-timeout
-    # (30 and 25 minutes) before the job limit, which cancels the job and so uploads nothing (10 + 41 + 30 plus the dump).
-    timeout-minutes: ${{ (startsWith(matrix.shard, 'memory-') || startsWith(matrix.shard, 'corrupt-')) && 85 || 60 }}
+    # The memory shards get 85: their test steps take up to 41 minutes after up to 8 of restore and build, and a hang in a late test must trip --blame-hang-timeout (30 minutes)
+    # before the job limit, which cancels the job and so uploads nothing (8 + 41 + 30 plus the dump).
+    timeout-minutes: ${{ startsWith(matrix.shard, 'memory-') && 85 || 60 }}
     strategy:
       fail-fast: false
       matrix:
@@ -463,14 +463,11 @@ jobs:
         # The memory shards run their tests one at a time and have each stalled once until the job's time limit with nothing in the log (memory-b on Linux, memory-c on macOS Intel):
         # a test that makes no progress for 30 minutes (their slowest, DecodingManyDtsFramesHoldsNothingPerFrame, takes about 10 on a loaded 4-core machine) stops the test host, which
         # names that test in Sequence_*.xml and saves a mini dump, both in the folder the failed-results artifact keeps.
-        # The corrupt shards stalled the same way, twice in one run on main (run 47758994317, after a change to docs/plan.md alone: corrupt-e on Linux and corrupt-a on macOS Intel,
-        # usually 20 and 30 to 37 minutes); a test that makes no progress for 25 minutes now stops their test host the same way.
         run: |
           extra=()
           case "${{ matrix.shard }}" in
             timing-*) extra=(--logger "console;verbosity=detailed") ;;
             memory-*) extra=(--blame-hang-timeout 30m --blame-hang-dump-type mini) ;;
-            corrupt-*) extra=(--blame-hang-timeout 25m --blame-hang-dump-type mini) ;;
           esac
           dotnet test tests/Encspect.Tests --no-build --configuration Release --blame --filter "$SHARD_FILTER" "${extra[@]}" --logger "trx;LogFileName=${{ matrix.shard }}.trx" --results-directory "${{ runner.temp }}/trx"
 
