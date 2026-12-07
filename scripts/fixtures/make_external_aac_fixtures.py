@@ -5,7 +5,8 @@ prediction and AAC LTP, fragmented MP4, and MP3 in MP4 with libmp3lame), fdkaac 
 built from source (fdk_tool.py; LC, VBR, HE-AAC and HE-AAC v2 with both explicit signaling modes and implicit
 signaling, in MP4 and ADTS, and ADTS with CRCs), FAAC 1.30 to 2.2 (faac_tool.py), exhale 1.2.2 for xHE-AAC (exhale_tool.py) and GPAC's MP4Box 2.2 as a muxer. Each
 encodes 1.5 seconds of a 440/660 Hz tone, or for the ffmpeg encoder's tool settings ({mix}), of pink noise with a
-tone, on which the encoder uses its stereo and noise tools.
+tone, on which the encoder uses its stereo and noise tools (the pink noise and WMA signals have their own descriptions; the xHE-AAC
+silent-lead files encode the 3 s signal of write_silent_lead).
 
 Each <name>.expected.json manifest records the command and the encoder's version, and what the analyzer
 must report, mostly from independent tools at the time of encoding:
@@ -383,9 +384,9 @@ def write_pink(path, side_db):
 
 
 def write_silent_lead(path):
-    """3 s of stereo at 44.1 kHz for exhale: 0.3 s of digital silence, then in the left channel three bursts of a tone that sweeps 9 to 17 kHz (0.4 s each, 0.3 s apart, -12 dBFS) over a
-    quiet low band, and in the right channel white noise at -30 dBFS that steps up by 10 dB every 0.6 s twice (to -10 dBFS), with a click. The silence makes exhale write the 7-byte access units that
-    libxaac's reader refuses without padding (crosscheck_aac_pcm.py, er_inputs); the bursts and the noise put the eSBR band's energy in noise and tones, differently in the two channels."""
+    """3 s of stereo at 44.1 kHz for exhale: 0.3 s of digital silence, then in the left channel three bursts of a tone that sweeps 9 to 17 kHz (0.4 s each, 0.3 s apart, -12 dBFS) over
+    white noise at -60 dBFS, and in the right channel white noise at -30 dBFS that steps up by 10 dB every 0.6 s twice (to -10 dBFS), with a click. The silence makes exhale write short access units (7 bytes with preset 2, 12 with preset a)
+    that libxaac's reader can refuse without padding (crosscheck_aac_pcm.py, er_inputs); the bursts and the noise put the eSBR band's energy in noise and tones, differently in the two channels."""
     import math
     import struct
     import wave
@@ -460,7 +461,7 @@ def description(command):
         return f"{' '.join(command)} on the deterministic signal of wma_signals.py ({command[-2]})."
     if "{silent_lead}" in command:
         return (f"{' '.join(command)} on 3 s of stereo (0.3 s of digital silence, then tone bursts sweeping 9 to 17 kHz in the left channel and white noise stepping up 10 dB twice in the right, "
-                "write_silent_lead): exhale writes 7-byte access units for the silence" + (", and eSBR for the high band." if command[1] == "a" else "; libxaac decodes it only with the units padded (er_inputs)."))
+                "write_silent_lead): exhale writes " + ("12-byte access units for the silence, and eSBR for the high band." if command[1] == "a" else "7-byte access units for the silence; libxaac decodes it only with the units padded (er_inputs)."))
     if "{pink_equal}" in command or "{pink_side}" in command:
         return f"{' '.join(command)} on 2 s of stereo pink noise, a mid signal and a side signal {'as loud (uncorrelated channels)' if '{pink_equal}' in command else '12 dB lower'}."
     return f"{' '.join(command)} on 1.5 s of {'pink noise with a 440 Hz tone' if '{mix}' in command else 'a 440/660 Hz tone'}."

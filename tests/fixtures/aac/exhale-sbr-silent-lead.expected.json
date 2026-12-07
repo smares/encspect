@@ -1,5 +1,5 @@
 {
- "description": "{exhale} a {silent_lead} {out} on 3 s of stereo (0.3 s of digital silence, then tone bursts sweeping 9 to 17 kHz in the left channel and white noise stepping up 10 dB twice in the right, write_silent_lead): exhale writes 7-byte access units for the silence, and eSBR for the high band.",
+ "description": "{exhale} a {silent_lead} {out} on 3 s of stereo (0.3 s of digital silence, then tone bursts sweeping 9 to 17 kHz in the left channel and white noise stepping up 10 dB twice in the right, write_silent_lead): exhale writes 12-byte access units for the silence, and eSBR for the high band.",
  "encoder": {
   "command": [
    "{exhale}",
