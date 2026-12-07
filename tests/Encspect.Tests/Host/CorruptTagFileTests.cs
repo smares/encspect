@@ -90,10 +90,20 @@ public class CorruptMp4FileTests
     public Task MutatedFixturesProduceReports(string name) => CorruptFiles.MutatedFixturesProduceReports(name);
 }
 
-// The fixtures in tests/fixtures/aac, with aac/adts.
+// The fixtures in tests/fixtures/aac, with aac/adts, but not aac/sample-kit (CorruptAacKitFileTests).
 public class CorruptAdtsFileTests
 {
-    public static TheoryData<string> Names => CorruptFiles.Names(n => n.StartsWith("aac/", StringComparison.Ordinal));
+    public static TheoryData<string> Names => CorruptFiles.Names(n => n.StartsWith("aac/", StringComparison.Ordinal) && !n.StartsWith("aac/sample-kit/", StringComparison.Ordinal));
+
+    [Theory]
+    [MemberData(nameof(Names))]
+    public Task MutatedFixturesProduceReports(string name) => CorruptFiles.MutatedFixturesProduceReports(name);
+}
+
+// The real files of encoders the CI cannot run in tests/fixtures/aac/sample-kit, apart from the rest of the AAC folder because one theory's rows run one after the other.
+public class CorruptAacKitFileTests
+{
+    public static TheoryData<string> Names => CorruptFiles.Names(n => n.StartsWith("aac/sample-kit/", StringComparison.Ordinal));
 
     [Theory]
     [MemberData(nameof(Names))]
