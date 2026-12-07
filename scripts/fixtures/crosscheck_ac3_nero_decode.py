@@ -86,6 +86,13 @@ def read_wav(path):
     return values.reshape(-1, channels).astype(np.float64) / (1 << 23), fmt[2], mask
 
 
+def fresh(folder):
+    """An empty folder, so that a rerun with the same --keep directory finds no old PcmDump files."""
+    folder.mkdir(exist_ok=True)
+    for old in folder.glob("*.pcm*"):
+        old.unlink()
+
+
 def encspect_pcm(command, path, folder):
     subprocess.run([*shlex.split(command), str(folder), str(path)], check=True, capture_output=True)
     manifest = json.loads(sorted(folder.glob("*.pcm.json"))[0].read_text(encoding="utf-8"))
@@ -147,19 +154,24 @@ def to_db(power):
 
 
 def band_figures(reference, ours):
-    """Over the bands both can be compared in: how many, how many are within the tolerance, the largest difference in dB, and the median signed difference (reference less ours)."""
+    """Over the bands whose estimate is steady enough: how many are compared (both sides above the floor), how many of those are within the tolerance, the largest difference in dB, the
+    median signed difference (reference less ours), and how many have the reference above the floor and ours under it (a band that only noise fills: counted apart, not compared)."""
     pr, count, bins = band_power(reference)
     po, _, _ = band_power(ours)
-    differences = []
+    differences, lost = [], 0
     for r, o, n in zip(pr, po, bins):
         er, eo = to_db(r), to_db(o)
-        if er < BAND_FLOOR_DB or eo < BAND_FLOOR_DB or 3 * cp.band_sigma_db(count, n) > BAND_TOLERANCE_DB:
+        if 3 * cp.band_sigma_db(count, n) > BAND_TOLERANCE_DB:
+            continue
+        if er >= BAND_FLOOR_DB and eo < BAND_FLOOR_DB:
+            lost += 1
+        if er < BAND_FLOOR_DB or eo < BAND_FLOOR_DB:
             continue
         differences.append(er - eo)
     if not differences:
-        return {"compared": 0, "within": 0, "largest": 0.0, "median": 0.0}
+        return {"compared": 0, "within": 0, "largest": 0.0, "median": 0.0, "lost": lost}
     d = np.array(differences)
-    return {"compared": len(d), "within": int(np.sum(np.abs(d) <= BAND_TOLERANCE_DB)), "largest": round(float(np.max(np.abs(d))), 2), "median": round(float(np.median(d)), 2)}
+    return {"compared": len(d), "within": int(np.sum(np.abs(d) <= BAND_TOLERANCE_DB)), "largest": round(float(np.max(np.abs(d))), 2), "median": round(float(np.median(d)), 2), "lost": lost}
 
 
 def residual_figures(nero, stripped, dithered):
@@ -183,21 +195,26 @@ def check(args, kit, name, work):
     flac = kit / "nero-decoded" / f"{name}.flac"
     wav = work / f"{name}.wav"
     subprocess.run([args.flac, "-s", "-f", "-d", "--keep-foreign-metadata", "-o", str(wav), str(flac)], check=True)
-    sums = {line.split("  ", 1)[1].strip(): line.split("  ", 1)[0] for line in (kit / "nero-decoded" / "SHA256SUMS-wav").read_text(encoding="utf-8").splitlines() if "  " in line}
-    expected = sums.get(f"{name}.wav")
+    sums_path = kit / "nero-decoded" / "SHA256SUMS-wav"
     problems = []
+    sums = {}
+    if sums_path.exists():
+        sums = {line.split("  ", 1)[1].strip(): line.split("  ", 1)[0] for line in sums_path.read_text(encoding="utf-8").splitlines() if "  " in line}
+    expected = sums.get(f"{name}.wav")
+    if expected is None:
+        problems.append("SHA256SUMS-wav is missing or has no entry for the WAV, so the restored WAV is not checked")
     if expected and hashlib.sha256(wav.read_bytes()).hexdigest() != expected:
         problems.append("the restored WAV does not match SHA256SUMS-wav")
     nero, nero_rate, mask = read_wav(wav)
     folder = work / f"{name}-dump"
-    folder.mkdir()
+    fresh(folder)
     ours, rate, samples = encspect_pcm(args.pcmdump, kit / f"{name}.ac3", folder)
     channels = ours.shape[1]
     source = kit / f"{name}.ac3"
     stripped_path = work / f"{name}.nodither.ac3"
     x.clear_dither(args.encspect, source, file_frames(source), stripped_path)
     stripped_folder = work / f"{name}-stripped"
-    stripped_folder.mkdir()
+    fresh(stripped_folder)
     stripped, _, _ = encspect_pcm(args.pcmdump, stripped_path, stripped_folder)
     if nero.shape[1] != channels or nero_rate != rate:
         return [f"channels {nero.shape[1]} against {channels} or rate {nero_rate} against {rate}"], None
@@ -256,7 +273,7 @@ def main(argv=None):
                     res = n["residual"]
                     print(f"    channel {c}: SDR {row['channel'][c]['sdr']} dB with the analyzer's dither, {n['sdr_cleared']} cleared (the analyzer's own dither {n['sdr_own']} dB); "
                           f"bands within {BAND_TOLERANCE_DB} dB: {b['dithered']['within']} of {b['dithered']['compared']} (largest {b['dithered']['largest']} dB), "
-                          f"cleared {b['cleared']['within']} of {b['cleared']['compared']} (largest {b['cleared']['largest']} dB, median Nero less analyzer {b['cleared']['median']} dB)"
+                          f"cleared {b['cleared']['within']} of {b['cleared']['compared']} and {b['cleared']['lost']} under the floor (largest {b['cleared']['largest']} dB, median Nero less analyzer {b['cleared']['median']} dB)"
                           + ("" if not res else f"; noise spectrum over {res['bands']} bands: Nero's residual less the analyzer's dither {res['median_ratio_db']} dB (median), correlation {res['correlation']}"))
                 print(f"{name}: samples {row['samples']} (Nero {row['nero_samples']}), shift {row['shift']}, mask {row['mask']:#x}, SDR per channel {ratios} dB, gain {gains}"
                       + ("" if not problems else "  FAIL: " + "; ".join(problems)))

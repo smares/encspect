@@ -12,13 +12,13 @@
   "sha256": "1e59be7a18e79b3b13eb79b7ece4690abfe0558f7ffcba46fd2c58c858c324aa",
   "generator": "sources/make_sources.py of the sample kit (written from nothing, reproducible byte for byte)"
  },
- "selected_for": "an 8-channel source coded as 5.1 (the plug-in downmixes), at the lower surround bitrate and its 18.1 kHz bandwidth",
+ "selected_for": "a second encoder's Annex D stream (bsid 6, with xbsi1 and xbsi2 written) from an 8-channel source that the plug-in downmixes to 3/2 + LFE and resamples to 48 kHz, at 384 kbit/s with an 18.1 kHz bandwidth",
  "file": {
   "name_in_kit": "music-96k-7.1-24bit-cbr384.ac3",
   "bytes": 287232,
   "sha256": "1d712fffc557920ac1fe6bda3b59a130a47db387471a08dc4030e04fd00ee854"
  },
  "reproducible": false,
- "note": "The encoder stamps the time of the encode into the file; the file is committed as written, and checked by its content.",
+ "note": "The file is committed as written, and checked by its content.",
  "license": "Nero's license limits how the software is used, not the files it writes."
 }
