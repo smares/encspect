@@ -2,7 +2,7 @@ using Encspect.Core;
 
 namespace Encspect.Formats.Aac;
 
-// The low delay SBR data of ER AAC ELD (ISO/IEC 14496-3 4.4.2.3, Tables 4.80 and 4.81): after the channel elements, one low_delay_sbr_data for each single channel and channel pair element, with an
+// The low delay SBR data of ER AAC ELD (ISO/IEC 14496-3 4.4.2.3, Tables 4.85 and 4.86): after the channel elements, one low_delay_sbr_data for each single channel and channel pair element, with an
 // optional CRC, an optional sbr_header and the data of the standard SBR syntax with sbr_ld_grid for the time/frequency grid. The data has no length: it ends where its syntax does.
 internal sealed partial class BlockReader
 {

@@ -217,7 +217,7 @@ internal static partial class Sbr
 
     // sbr_grid: the frame class, the envelopes and noise floors, and each envelope's frequency resolution; with a record, the borders as the decoder uses them (libxaac's
     // ixheaacd_sbr_time_freq_grid_info; the borders count in time slots of two QMF columns, 16 to a frame).
-    // Table 4.179, LD_Envelope_Table: per bs_transient_position the number of envelopes, the borders 1 and 2 and the index of the envelope the transient starts; the entry of position 10 for frames of
+    // Table 4.198, LD_Envelope_Table: per bs_transient_position the number of envelopes, the borders 1 and 2 and the index of the envelope the transient starts; the entry of position 10 for frames of
     // 480 samples has two envelopes.
     private static readonly int[][] LdEnvelopes =
     [
@@ -227,7 +227,7 @@ internal static partial class Sbr
 
     private static readonly int[] LdEnvelopes480Position10 = [2, 10, -1, 1];
 
-    // sbr_ld_grid (Table 4.178) with the borders of 4.6.19.3.3: FIXFIX divides the frame into 1, 2 or 4 envelopes, LD_TRAN places one border by bs_transient_position. The frame class is stored
+    // sbr_ld_grid (Table 4.197) with the borders of 4.6.19.3.3: FIXFIX divides the frame into 1, 2 or 4 envelopes, LD_TRAN places one border by bs_transient_position. The frame class is stored
     // as 0 for FIXFIX and 4 for LD_TRAN.
     private static string? LdGrid(ref AacBits bits, SbrHeader header, int channel, scoped Span<int> envelopes, scoped Span<int> noises, scoped Span<int> ampRes, Span<int> record, ref bool plain)
     {

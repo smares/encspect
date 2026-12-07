@@ -95,7 +95,7 @@ internal static class CodingCategories
         new("Without parametric stereo", Explain.FlagWithoutPs) { Topic = Topics.ParametricStereo },
     ];
 
-    // Low delay SBR has two frame classes (Table 4.177).
+    // Low delay SBR has two frame classes (Table 4.196).
     public static readonly Category[] SbrFrameClassesLowDelay =
     [
         new("FIXFIX", Explain.SbrFrameClassFixFix) { Topic = Topics.Sbr },

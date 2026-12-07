@@ -691,11 +691,11 @@ internal sealed partial class BlockReader
     // element, read where a header with usable frequency tables is known; a skeleton cuts the data.
     private void SbrPayload(ref AacBits bits, Node? n, bool crc, int end)
     {
-        // Table 4.75 gives an ELD stream's extension payloads no SBR data: it is read with the stream's grid (the low delay grid with ldSbrPresentFlag) and kept apart from the stream's own SBR data, headers and counts.
+        // Table 4.80 gives an ELD stream's extension payloads no SBR data: it is read with the stream's grid (the low delay grid with ldSbrPresentFlag) and kept apart from the stream's own SBR data, headers and counts.
         bool misplaced = _setup.IsEld;
         if (misplaced)
         {
-            Soft("aac.sbr-in-eld-extension", "an SBR payload in an extension payload of an ER AAC ELD stream, where Table 4.75 defines none, and the analyzer does not apply it", bits.Original - 4, bits.Original, "Extension Type");
+            Soft("aac.sbr-in-eld-extension", "an SBR payload in an extension payload of an ER AAC ELD stream, where Table 4.80 defines none, and the analyzer does not apply it", bits.Original - 4, bits.Original, "Extension Type");
         }
         else
         {
@@ -832,7 +832,7 @@ internal sealed partial class BlockReader
         }
 
         // Any SBR payload signals SBR implicitly (1.6.5.2 item 1), wherever it lies. 4.5.2.8.2.2 puts one after each single channel element, channel pair element and independently switched
-        // coupling channel element, whose id_aac is ID_SCE (Table 4.57, Note 1): it is read as a single channel element's. A payload after an LFE element or a dependently switched coupling
+        // coupling channel element, whose id_aac is ID_SCE (Table 4.59, Note 1): it is read as a single channel element's. A payload after an LFE element or a dependently switched coupling
         // channel element (which is added to its targets before their SBR) or before any channel element has no AAC element to enhance: it is reported and not read or applied (decoders
         // differ on what they do with it; FAAC 2.0 and 2.1 write theirs after the LFE in 5.1).
         _hasSbrEvidence |= !misplaced;

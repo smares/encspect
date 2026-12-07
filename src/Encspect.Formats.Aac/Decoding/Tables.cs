@@ -42,13 +42,13 @@ internal static class Tables
         [31, 9], [31, 9], [34, 10], [40, 14], [42, 14], [51, 14], [47, 15], [47, 15], [43, 15], [43, 15], [43, 15], [40, 15], [40, 15],
     ];
 
-    // The LTP coefficients of ltp_coef 0 to 7 (Table 4.152).
+    // The LTP coefficients of ltp_coef 0 to 7 (Table 4.170).
     public static readonly float[] LtpCoefficients = [0.570829f, 0.696616f, 0.813004f, 0.911304f, 0.984900f, 1.067894f, 1.194601f, 1.369533f];
 
     // The TNS parcor coefficients sin(index / iqfac) for 3 and 4 bit resolutions, indexed by the signed value plus 4 or 8 (4.6.9.3).
     public static readonly float[][] Tns = [BuildTns(3), BuildTns(4)];
 
-    // The largest scalefactor band count of a TNS filter's range, per sampling frequency index: long and short windows (4.6.9.4, Table 4.157, as libxaac's tns_max_bands_tbl holds it).
+    // The largest scalefactor band count of a TNS filter's range, per sampling frequency index: long and short windows (4.6.9.4, Table 4.175, as libxaac's tns_max_bands_tbl holds it).
     public static readonly int[][] TnsMaxBands =
     [
         [31, 9], [31, 9], [34, 10], [40, 14], [42, 14], [51, 14], [46, 14], [46, 14], [42, 14], [42, 14], [42, 14], [39, 14],
@@ -148,13 +148,13 @@ internal static class Tables
         return sum;
     }
 
-    // TNS_MAX_BANDS of the low delay codec's long window per sampling frequency index (4.6.17.2.5, Tables 4.172 and 4.173, with the rates below 22.05 kHz as libxaac's tns_max_bands_tbl_ld and
+    // TNS_MAX_BANDS of the low delay codec's long window per sampling frequency index (4.6.17.2.5, Tables 4.191 and 4.192, with the rates below 22.05 kHz as libxaac's tns_max_bands_tbl_ld and
     // tns_max_bands_tbl_480 take them).
     public static int[] TnsMaxBandsLowDelay(int lines) => lines == 480
         ? [31, 31, 31, 31, 32, 37, 30, 30, 30, 30, 30, 30]
         : [31, 31, 31, 31, 32, 37, 31, 31, 31, 31, 31, 31];
 
-    // The rising half of the low-overlap window of the low delay codec (4.6.17.2.3, Table 4.171) for blocks of length lines: zero up to 3/16 of the window of twice that length, a quarter
+    // The rising half of the low-overlap window of the low delay codec (4.6.17.2.3, Table 4.190) for blocks of length lines: zero up to 3/16 of the window of twice that length, a quarter
     // sine wave over its next eighth, then one.
     internal static float[] LowOverlapRise(int length)
     {

@@ -1735,7 +1735,7 @@ internal sealed class UsacLpd
         if (_modePrev == 0)
         {
             // The last subframe's filter, as libxaac. ISO/IEC 23003-3 7.16.3 steps 5 and 6 name the filter of the frame's end (the zero input response here follows it, but the FAC synthesis does not).
-            // ISO's reference output follows this choice in every Cct stream but the one-unit LPD runs that start with ACELP (Cct_*_CAc), which follow the frame's end; both choices meet 8.4.4.1.
+            // ISO's reference output follows this choice in every Cct stream but the one-unit LPD runs that start with ACELP (Cct_*_CAc), which follow the frame's end; both choices meet ISO/IEC 23003-7:2022, 4.4.4.1.
             Array.Copy(_filterPrev, Order + 1, _lpcPrev, 0, Order + 1);
             Array.Copy(_excitationTail, _acelpIn, _acelpIn.Length);
         }

@@ -465,19 +465,19 @@ Back to the [index of the folders](../README.md).
   - ER AAC LD whose third block holds no spectral codeword and states 63 as the length of its longest codeword, which 4.6.16.3.2 reserves above 49.
   - Alongside: [manifest](er-hcr-reserved-lengths.expected.json), [report](er-hcr-reserved-lengths.report.json), [decode golden](er-hcr-reserved-lengths.decode.json).
 - [`er-lc-960-pair-all-tools.m4a`](er-lc-960-pair-all-tools.m4a): MP4; origin not recorded.
-  - ER AAC LC with frames of 960 samples and all three resilience tools: a channel pair with a common window at 44100 Hz, mid/side stereo in two thirds of the blocks and intensity stereo in the second channel, noise substitution, long and short windows, the reordered spectral data of 960 and 120 lines.
+  - ER AAC LC with frames of 960 samples and all three resilience tools: a channel pair with a common window at 44100 Hz, mid/side stereo in two thirds of the blocks and intensity stereo in the second channel, noise substitution, long and short windows, the reordered spectral data of 960 and 120 lines. Some blocks combine ms_mask_present 2 with intensity stereo, which `aac.ms-mask-all-with-intensity` reports.
   - Alongside: [manifest](er-lc-960-pair-all-tools.expected.json), [report](er-lc-960-pair-all-tools.report.json), [decode golden](er-lc-960-pair-all-tools.decode.json).
 - [`er-lc-960-plain.m4a`](er-lc-960-plain.m4a): MP4; origin not recorded.
   - ER AAC LC with frames of 960 samples (frameLengthFlag 1) and no resilience tool: mono at 32000 Hz, twelve blocks of every window sequence with long windows of 960 lines and short ones of 120, every Huffman codebook and noise substitution, in the order of the error sensitivity categories.
   - Alongside: [manifest](er-lc-960-plain.expected.json), [report](er-lc-960-plain.report.json), [decode golden](er-lc-960-plain.decode.json).
 - [`er-lc-extension-payload.m4a`](er-lc-extension-payload.m4a): MP4; origin not recorded.
-  - ER AAC LC with an extension payload (EXT_FILL_DATA) after the channel element, which er_raw_data_block reads from the bytes the access unit has left (Table 4.19).
+  - ER AAC LC with an extension payload (EXT_FILL_DATA) after the channel element, which er_raw_data_block reads from the bytes the access unit has left (Table 4.21).
   - Alongside: [manifest](er-lc-extension-payload.expected.json), [report](er-lc-extension-payload.report.json), [decode golden](er-lc-extension-payload.decode.json).
 - [`er-lc-hcr.m4a`](er-lc-hcr.m4a): MP4; origin not recorded.
   - ER AAC LC with Huffman codeword reordering (aacSpectralDataResilienceFlag): the spectral codewords of long and eight short windows, grouped, sorted by codebook and place and placed in segments, after the lengths of the reordered data and of its longest codeword.
   - Alongside: [manifest](er-lc-hcr.expected.json), [report](er-lc-hcr.report.json), [decode golden](er-lc-hcr.decode.json).
 - [`er-lc-pair-all-tools.m4a`](er-lc-pair-all-tools.m4a): MP4; origin not recorded.
-  - ER AAC LC with all three tools: a channel pair with a common window at 32000 Hz, mid/side stereo in two thirds of the blocks and intensity stereo in the second channel, noise substitution, long and short windows.
+  - ER AAC LC with all three tools: a channel pair with a common window at 32000 Hz, mid/side stereo in two thirds of the blocks and intensity stereo in the second channel, noise substitution, long and short windows. Some blocks combine ms_mask_present 2 with intensity stereo, which `aac.ms-mask-all-with-intensity` reports.
   - Alongside: [manifest](er-lc-pair-all-tools.expected.json), [report](er-lc-pair-all-tools.report.json), [decode golden](er-lc-pair-all-tools.decode.json).
 - [`er-lc-plain.m4a`](er-lc-plain.m4a): MP4; origin not recorded.
   - ER AAC LC (object type 17) with extensionFlag 0, so with no resilience tool: mono at 22050 Hz, twelve blocks of every window sequence, with every Huffman codebook and noise substitution, in the order of the error sensitivity categories (the TNS data after the other side information, none here).
@@ -498,7 +498,7 @@ Back to the [index of the folders](../README.md).
   - ER AAC LC with the virtual codebooks (aacSectionDataResilienceFlag): sections of five-bit codebook numbers, one band each of codebook 11 and each of the virtual codebooks 16 to 31, whose values keep to the largest value of each.
   - Alongside: [manifest](er-lc-virtual-codebooks.expected.json), [report](er-lc-virtual-codebooks.report.json), [decode golden](er-lc-virtual-codebooks.decode.json).
 - [`er-ld-480-all-tools.m4a`](er-ld-480-all-tools.m4a): MP4; origin not recorded.
-  - ER AAC LD with 480 lines and all three tools, a channel pair with a common window at 32000 Hz.
+  - ER AAC LD with 480 lines and all three tools, a channel pair with a common window at 32000 Hz. Some blocks combine ms_mask_present 2 with intensity stereo, which `aac.ms-mask-all-with-intensity` reports.
   - Alongside: [manifest](er-ld-480-all-tools.expected.json), [report](er-ld-480-all-tools.report.json), [decode golden](er-ld-480-all-tools.decode.json).
 - [`er-ld-480-no-prediction.m4a`](er-ld-480-no-prediction.m4a): MP4; origin not recorded.
   - ER AAC LD with no resilience tool and no long-term prediction, mono at 32000 Hz and 480 lines.
@@ -522,7 +522,7 @@ Back to the [index of the folders](../README.md).
   - ER AAC LD with no resilience tool and no long-term prediction, mono at 48000 Hz and 512 lines, whose output FFmpeg's decoder decodes too.
   - Alongside: [manifest](er-ld-512-no-prediction.expected.json), [report](er-ld-512-no-prediction.report.json), [decode golden](er-ld-512-no-prediction.decode.json).
 - [`er-ld-512-pair-all-tools.m4a`](er-ld-512-pair-all-tools.m4a): MP4; origin not recorded.
-  - ER AAC LD with all three tools, a channel pair with a common window at 44100 Hz and 512 lines, long-term prediction in both channels.
+  - ER AAC LD with all three tools, a channel pair with a common window at 44100 Hz and 512 lines, long-term prediction in both channels. Some blocks combine ms_mask_present 2 with intensity stereo, which `aac.ms-mask-all-with-intensity` reports.
   - Alongside: [manifest](er-ld-512-pair-all-tools.expected.json), [report](er-ld-512-pair-all-tools.report.json), [decode golden](er-ld-512-pair-all-tools.decode.json).
 - [`er-ld-512-plain.m4a`](er-ld-512-plain.m4a): MP4; origin not recorded.
   - ER AAC LD (object type 23) with no resilience tool, mono at 48000 Hz and 512 lines: no block switching, the window shapes sine and low overlap in turn, noise substitution, and long-term prediction with ltp_lag_update (a 10-bit lag, or the last one repeated).
@@ -567,7 +567,7 @@ Back to the [index of the folders](../README.md).
   - ER AAC LTP with all three tools (virtual codebooks, RVLC with escapes, reordered spectral data) whose blocks code the same values, scalefactors and noise as the file er-ltp-twin-plain: the tools' data reads back to the same values, so both decode to the same samples.
   - Alongside: [manifest](er-ltp-twin-tools.expected.json), [report](er-ltp-twin-tools.report.json), [decode golden](er-ltp-twin-tools.decode.json).
 - [`er-rvlc-forbidden-codeword.m4a`](er-rvlc-forbidden-codeword.m4a): MP4; origin not recorded.
-  - ER AAC LD with RVLC whose third block starts its scalefactor codes with an asymmetric codeword (Table 4.167), which the code leaves unused.
+  - ER AAC LD with RVLC whose third block starts its scalefactor codes with an asymmetric codeword (Table 4.186), which the code leaves unused.
   - Alongside: [manifest](er-rvlc-forbidden-codeword.expected.json), [report](er-rvlc-forbidden-codeword.report.json), [decode golden](er-rvlc-forbidden-codeword.decode.json).
 - [`er-rvlc-length-mismatch.m4a`](er-rvlc-length-mismatch.m4a): MP4; origin not recorded.
   - ER AAC LD with RVLC whose third block states a length of the RVLC codes that is 4 bits longer than the codes take: the block breaks, as the check of 4.6.16.2.2 asks.
@@ -639,7 +639,7 @@ Back to the [index of the folders](../README.md).
   - iTunSMPB without an edit list.
   - Alongside: [manifest](itunsmpb-only.expected.json), [report](itunsmpb-only.report.json), [decode golden](itunsmpb-only.decode.json).
 - [`lc-960-pair.m4a`](lc-960-pair.m4a): MP4; origin not recorded.
-  - AAC LC with frames of 960 samples, a channel pair with a common window at 48000 Hz: mid/side stereo in some bands of two thirds of the blocks, intensity stereo in the second channel's bands of codebooks 14 and 15, noise substitution, long and short windows.
+  - AAC LC with frames of 960 samples, a channel pair with a common window at 48000 Hz: mid/side stereo in some bands of two thirds of the blocks, intensity stereo in the second channel's bands of codebooks 14 and 15, noise substitution, long and short windows. Some blocks combine ms_mask_present 2 with intensity stereo, which `aac.ms-mask-all-with-intensity` reports.
   - Alongside: [manifest](lc-960-pair.expected.json), [report](lc-960-pair.report.json), [decode golden](lc-960-pair.decode.json).
 - [`lc-960-tns-pulse.m4a`](lc-960-tns-pulse.m4a): MP4; origin not recorded.
   - AAC LC with frames of 960 samples, mono at 32000 Hz: a TNS filter (the 960-line band table sets its range) and pulse data in every other long block, with short windows of 120 lines between.

@@ -116,6 +116,8 @@ public class LoudnessMeterTests
         Assert.Equal([100, 100, 100, 0, 100, 100, 141, 141], W(8, Speaker.FrontLeft, Speaker.FrontRight, Speaker.FrontCenter, Speaker.LowFrequency, Speaker.BackLeft, Speaker.BackRight, Speaker.SideLeft, Speaker.SideRight));
         Assert.Equal([100, 100, 141, 141], W(4, Speaker.FrontLeft, Speaker.FrontRight, Speaker.SideLeft, Speaker.SideRight));
         Assert.Equal([100, 100, 100, 100, 100, 100], W(6, Speaker.FrontLeft, Speaker.FrontRight, Speaker.TopFrontLeft, Speaker.TopFrontRight, Speaker.TopBackLeft, Speaker.TopBackRight));
+        // The wide pair is at +-60 degrees (ISO/IEC 23091-3:2018/Amd 1:2022, Table 4), which Table 4 of BS.1770-5 weights 1.41.
+        Assert.Equal([100, 100, 100, 141, 141], W(5, Speaker.FrontLeft, Speaker.FrontRight, Speaker.FrontCenter, Speaker.FrontLeftWide, Speaker.FrontRightWide));
         Assert.Equal([100, 0], W(2, Speaker.FrontLeft, Speaker.LowFrequency));
         Assert.Null(Maybe(3, Speaker.FrontLeft, Speaker.Discrete, Speaker.FrontRight));
         Assert.Equal([100, 100], W(2, Speaker.Discrete, Speaker.Discrete));

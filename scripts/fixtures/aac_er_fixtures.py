@@ -240,7 +240,7 @@ def lc_all():
     second = [(9, 4), (11, 1), (17, 1), (3, 3), (14, 4), (15, 6), (0, 2), (13, 3), (4, 4), (6, 4)]
     blocks, streams = pair(config, 12, [first], [second], [[(11, 1), (16, 1), (5, 3), (0, 3)], [(11, 1), (3, 4), (0, 3)], [(7, 4), (1, 4)]], steps=spread)
     return mp4("er-lc-pair-all-tools", "ER AAC LC with all three tools: a channel pair with a common window at 32000 Hz, mid/side stereo in two thirds of the blocks and intensity stereo in "
-               "the second channel, noise substitution, long and short windows.", config, blocks, streams)
+               "the second channel, noise substitution, long and short windows. Some blocks combine ms_mask_present 2 with intensity stereo, which `aac.ms-mask-all-with-intensity` reports.", config, blocks, streams, findings=[["aac.ms-mask-all-with-intensity", "ms_mask_present 2 (all bands)"]])
 
 
 def ltp_all():
@@ -267,7 +267,7 @@ def ld(name, description, rate, frame, channels=1, tools=(False, False, False), 
     else:
         sections = [VIRTUAL[:2] + VIRTUAL[2:8] + [(9, 3), (5, 4), (7, 4), (0, 2), (13, 3), (10, 4)]] if tools[0] else [BOOKS]
         blocks, streams = mono(config, count, [BOOKS_QUIET] if ffmpeg else sections, steps=spread if tools[1] else None, ltp=ltp)
-    return mp4(name, description, config, blocks, streams, ffmpeg=ffmpeg, decode=decode)
+    return mp4(name, description, config, blocks, streams, ffmpeg=ffmpeg, decode=decode, findings=[["aac.ms-mask-all-with-intensity", "ms_mask_present 2 (all bands)"]] if channels == 2 else ())
 
 
 def ld_fixtures():
@@ -279,10 +279,10 @@ def ld_fixtures():
         ld("er-ld-480-no-prediction", "ER AAC LD with no resilience tool and no long-term prediction, mono at 32000 Hz and 480 lines.", 32000, 480,
            ltp=False, extension=False, decode=DECODES_480),
         ld("er-ld-512-all-tools", "ER AAC LD with all three tools, mono at 44100 Hz and 512 lines.", 44100, 512, 1, (True, True, True)),
-        ld("er-ld-512-pair-all-tools", "ER AAC LD with all three tools, a channel pair with a common window at 44100 Hz and 512 lines, long-term prediction in both channels.",
+        ld("er-ld-512-pair-all-tools", "ER AAC LD with all three tools, a channel pair with a common window at 44100 Hz and 512 lines, long-term prediction in both channels. Some blocks combine ms_mask_present 2 with intensity stereo, which `aac.ms-mask-all-with-intensity` reports.",
            44100, 512, 2, (True, True, True)),
         ld("er-ld-480-plain", "ER AAC LD with 480 lines (frameLengthFlag 1) at 32000 Hz, mono, no resilience tool.", 32000, 480, extension=False),
-        ld("er-ld-480-all-tools", "ER AAC LD with 480 lines and all three tools, a channel pair with a common window at 32000 Hz.", 32000, 480, 2, (True, True, True)),
+        ld("er-ld-480-all-tools", "ER AAC LD with 480 lines and all three tools, a channel pair with a common window at 32000 Hz. Some blocks combine ms_mask_present 2 with intensity stereo, which `aac.ms-mask-all-with-intensity` reports.", 32000, 480, 2, (True, True, True)),
         ld("er-ld-480-rvlc", "ER AAC LD with 480 lines and RVLC, mono at 24000 Hz.", 24000, 480, 1, (False, True, False)),
         ld("er-ld-512-hcr", "ER AAC LD with 512 lines and Huffman codeword reordering, mono at 22050 Hz.", 22050, 512, 1, (False, False, True)),
     ]
@@ -318,11 +318,11 @@ def lc_extension_payload():
     for i in range(6):
         ics = er_channel(config, M.ONLY_LONG, i % 2, [BOOKS_QUIET], seed=i)
         streams.append(ics)
-        # An extension payload of EXT_FILL_DATA after the element: cnt bytes of type 1, the fill nibble and cnt - 1 fill bytes of 0xA5 (Table 4.57).
+        # An extension payload of EXT_FILL_DATA after the element: cnt bytes of type 1, the fill nibble and cnt - 1 fill bytes of 0xA5 (Table 4.59).
         payload = [(1, 4), (0, 4)] + [(0xA5, 8)] * (3 + i)
         blocks.append(E.raw_data_block(config, [M.Element(kinds[0], ics=ics)], payload=payload))
     return mp4("er-lc-extension-payload", "ER AAC LC with an extension payload (EXT_FILL_DATA) after the channel element, which er_raw_data_block reads from the bytes the access unit has "
-               "left (Table 4.19).", config, blocks, streams, ffmpeg=True)
+               "left (Table 4.21).", config, blocks, streams, ffmpeg=True)
 
 
 TWIN_TOOLS = [(1, 3), (2, 2), (11, 1), (31, 1), (20, 1), (17, 1), (16, 1), (9, 3), (5, 4), (7, 4), (13, 3), (10, 4), (3, 4), (6, 3)]
@@ -416,7 +416,7 @@ def damaged_fixtures():
         damaged("er-virtual-codebook-value", "ER AAC LD with virtual codebooks whose third block holds a value of 40 in a band of virtual codebook 17, which allows 31.",
                 E.Config(23, 44100, 1, 512, True, False, False), "vcb-value", [["aac.value-beyond-virtual-codebook", "virtual codebook 17"]],
                 sections=[[(1, 3), (11, 1), (16, 1), (17, 1), (9, 3), (5, 4), (0, 2)]]),
-        damaged("er-rvlc-forbidden-codeword", "ER AAC LD with RVLC whose third block starts its scalefactor codes with an asymmetric codeword (Table 4.167), which the code leaves unused.",
+        damaged("er-rvlc-forbidden-codeword", "ER AAC LD with RVLC whose third block starts its scalefactor codes with an asymmetric codeword (Table 4.186), which the code leaves unused.",
                 E.Config(23, 44100, 1, 512, False, True, False), "rvlc-forbidden", [["aac.rvlc-forbidden-codeword", "asymmetric RVLC codeword"]]),
         damaged("er-ld-window-sequence", "ER AAC LD whose third block codes a long start window, which the low delay codec has no block switching for (4.6.17.2.2).",
                 E.Config(23, 44100, 1, 512, False, False, False, extension=False), "ld-sequence", [["aac.window-sequence-not-allowed", "ER AAC LD codes no block switching"]]),
@@ -446,7 +446,7 @@ def lc_960_all():
     second = [(9, 4), (11, 1), (17, 1), (3, 3), (14, 4), (15, 6), (0, 2), (13, 3), (4, 4), (6, 4)]
     blocks, streams = pair(config, 12, [first], [second], [[(11, 1), (16, 1), (5, 3), (0, 3)], [(11, 1), (3, 4), (0, 3)], [(7, 4), (1, 4)]], steps=spread)
     return mp4("er-lc-960-pair-all-tools", "ER AAC LC with frames of 960 samples and all three resilience tools: a channel pair with a common window at 44100 Hz, mid/side stereo in two thirds of the "
-               "blocks and intensity stereo in the second channel, noise substitution, long and short windows, the reordered spectral data of 960 and 120 lines.", config, blocks, streams)
+               "blocks and intensity stereo in the second channel, noise substitution, long and short windows, the reordered spectral data of 960 and 120 lines. Some blocks combine ms_mask_present 2 with intensity stereo, which `aac.ms-mask-all-with-intensity` reports.", config, blocks, streams, findings=[["aac.ms-mask-all-with-intensity", "ms_mask_present 2 (all bands)"]])
 
 
 def ltp_960_all():

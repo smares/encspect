@@ -98,7 +98,12 @@
   "ADTS/Statistics/Codebooks/Codebook 14": "8 bands (1.9%)",
   "ADTS/Statistics/Codebooks/Codebook 15": "88 bands (20.4%)"
  },
- "findings": [],
+ "findings": [
+  [
+   "aac.ms-mask-all-with-intensity",
+   "ms_mask_present 2 (all bands)"
+  ]
+ ],
  "crosscheck": {
   "ffprobe": true,
   "decode": false,

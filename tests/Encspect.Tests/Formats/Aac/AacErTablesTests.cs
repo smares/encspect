@@ -2,7 +2,7 @@ using Encspect.Formats.Aac;
 
 namespace Encspect.Tests.Formats.Aac;
 
-// The codes of the error resilience tools (ISO/IEC 14496-3 Tables 4.166 to 4.168, 4.151 and 4.170) are prefix codes that the lookups the walk reads them with decode.
+// The codes of the error resilience tools (ISO/IEC 14496-3 Tables 4.185 to 4.187, 4.169 and 4.189) are prefix codes that the lookups the walk reads them with decode.
 public class AacErTablesTests
 {
     [Fact]

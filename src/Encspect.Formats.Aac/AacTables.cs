@@ -5,7 +5,7 @@ namespace Encspect.Formats.Aac;
 // The tables of ISO/IEC 14496-3 that the configuration and the ADTS header index.
 internal static class AacTables
 {
-    // 1.6.3.4, Table 1.18: samplingFrequencyIndex 0 to 12; 13 and 14 are reserved, 15 escapes to an
+    // 1.6.3.4, Table 1.22: samplingFrequencyIndex 0 to 12; 13 and 14 are reserved, 15 escapes to an
     // explicit frequency.
     private static readonly int[] SampleRates = [96000, 88200, 64000, 48000, 44100, 32000, 24000, 22050, 16000, 12000, 11025, 8000, 7350];
 
@@ -77,7 +77,7 @@ internal static class AacTables
 
     public static bool IsErrorResilient(int type) => type is 17 or 19 or 20 or 21 or 22 or 23 or 24 or 25 or 26 or 27 or 39;
 
-    // 1.6.3.5, Table 1.19 (channelConfiguration), with 11 to 14 as the 2009 edition's amendment 4
+    // 1.6.3.5, Table 1.23 (channelConfiguration), with 11 to 14 as the 2009 edition's amendment 4
     // adds them; 8 to 10 and 15 are reserved.
     public static int? Channels(int configuration) => configuration switch
     {
@@ -107,11 +107,11 @@ internal static class AacTables
         _ => "reserved",
     };
 
-    // The speakers of a channel configuration in the order of its elements (Table 1.19), which is
+    // The speakers of a channel configuration in the order of its elements (Table 1.23), which is
     // the decoder's output order: the center first. The surround pair is at the back, and at the
     // sides where a rear pair follows (12 and 13); 7's first pair is the one beside the center and
     // its second the outside front pair. Null for 0 (a program config element says) and the reserved
-    // values. Specification data: 1 to 7 are Table 1.19; 11 to 14 follow ISO/IEC 23091-3 as MediaInfo's
+    // values. Specification data: 1 to 7 are Table 1.23; 11 to 14 follow ISO/IEC 23091-3 as MediaInfo's
     // Aac_ChannelLayout (File_Aac_Main.cpp, BSD) lists them (docs/development.md, "Tables").
     public static IReadOnlyList<Speaker>? Layout(int configuration) => configuration switch
     {
@@ -136,7 +136,7 @@ internal static class AacTables
     };
 
     // USAC's channelConfigurationIndex is ISO/IEC 23091-3's ChannelConfiguration (ISO/IEC 23003-3
-    // 5.2), which agrees with Table 1.19 and adds 8 (two independent mono channels), 9 and 10.
+    // 5.2), which agrees with Table 1.23 and adds 8 (two independent mono channels), 9 and 10.
     public static IReadOnlyList<Speaker>? UsacLayout(int index) => index switch
     {
         8 => [Speaker.Discrete, Speaker.Discrete],
@@ -201,7 +201,7 @@ internal static class AacTables
         _ => "Reserved",
     };
 
-    // 4.5.2.1 (raw_data_block), Table 4.85: the syntax elements by their 3-bit ID.
+    // 4.5.2.1 (raw_data_block), Table 4.91: the syntax elements by their 3-bit ID.
     public static string ElementName(int id) => id switch
     {
         0 => "SCE",
@@ -226,7 +226,7 @@ internal static class AacTables
         _ => "end of the raw data block",
     };
 
-    // 4.5.2.9, Table 4.121: the extension_type of a fill element's extension_payload, with the
+    // 4.5.2.9, Table 4.127: the extension_type of a fill element's extension_payload, with the
     // types later amendments add: EXT_DATA_LENGTH (3) and EXT_LDSAC_DATA (9) as libxaac names them
     // (ixheaacd_aacdecoder.c, Apache-2.0); 10 is reserved in the 2009 edition, and its name EXT_SAOC_DATA is FDK AAC's (FDK_audio.h)
     // until the amendment that defines it is at hand.

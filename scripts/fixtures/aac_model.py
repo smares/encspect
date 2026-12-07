@@ -175,7 +175,7 @@ def tns_data(w, ics):
         w.put(len(filters), 1 if short else 2)
         if not filters:
             continue
-        resolution = filters[0][4]                     # coef_res is the window's, not the filter's (4.4.2.7, Table 4.48)
+        resolution = filters[0][4]                     # coef_res is the window's, not the filter's (4.4.2.7, Table 4.56)
         w.put(resolution, 1)
         for length, order, direction, compress, _, coefficients in filters:
             w.put(length, 4 if short else 6).put(order, 3 if short else 5)
