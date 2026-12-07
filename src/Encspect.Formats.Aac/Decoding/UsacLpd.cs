@@ -11,7 +11,10 @@ namespace Encspect.Formats.Aac.Decoding;
 internal sealed class UsacLpd
 {
     public const int Order = 16;
+    // The longest bass postfilter lag libxaac keeps (and so the clamp on the lags it gets); the buffers hold History samples, the TMAX of 7.14.5.1 at the highest rate a UsacConfig names
+    // (96 kHz: 27 + 6 * 255), so that the adaptive codebook follows the text at any core rate.
     private const int MaxPitch = 411;
+    private const int History = 1557;
     private const int FilterDelay = 12;
     private const int SubframeLength = 64;
     private const int InterpolationOrder = 16;
@@ -59,8 +62,8 @@ internal sealed class UsacLpd
     private bool _isBassPostfilterPrev;
     private readonly float[] _filterPrev = new float[2 * (Order + 1)];
     private readonly float[] _excitationTail = new float[1 + (2 * MaxFac)];
-    private readonly float[] _excitationPrev = new float[MaxPitch + InterpolationOrder + 1];
-    private readonly float[] _synthPrev = new float[MaxPitch + MaxSynthDelay];
+    private readonly float[] _excitationPrev = new float[History + InterpolationOrder + 1];
+    private readonly float[] _synthPrev = new float[History + MaxSynthDelay];
     private readonly float[] _bassPrev = new float[FilterDelay + SubframeLength];
     private float _gainThreshold;
     private float _facGain;
@@ -74,8 +77,8 @@ internal sealed class UsacLpd
     private readonly float[] _filterWork = new float[Order + (2 * MaxFac)];
 
     // Work areas.
-    private readonly float[] _synthBuffer = new float[MaxPitch + MaxSynthDelay + SuperframeLength + 32];
-    private readonly float[] _excitationBuffer = new float[MaxPitch + InterpolationOrder + 1 + SuperframeLength + 32];
+    private readonly float[] _synthBuffer = new float[History + MaxSynthDelay + SuperframeLength + 32];
+    private readonly float[] _excitationBuffer = new float[History + InterpolationOrder + 1 + SuperframeLength + 32];
     private readonly float[] _filters = new float[9 * (Order + 1)];
     private readonly int[] _pitch = new int[40];
     private readonly float[] _pitchGain = new float[40];
@@ -484,9 +487,9 @@ internal sealed class UsacLpd
         ReadOnlySpan<int> sets = slot.Slice(BlockRecord.LpcSets, 5 * BlockRecord.LpcSet);
         float[] sb = _synthBuffer;
         float[] eb = _excitationBuffer;
-        int synth = MaxPitch + _synthDelay;
-        int xc = MaxPitch + InterpolationOrder + 1;
-        Array.Copy(_synthPrev, 0, sb, 0, MaxPitch + _synthDelay);
+        int synth = History + _synthDelay;
+        int xc = History + InterpolationOrder + 1;
+        Array.Copy(_synthPrev, 0, sb, 0, History + _synthDelay);
         Array.Clear(sb, synth, MaxSynthDelay + SuperframeLength - _synthDelay);
         Array.Copy(_excitationPrev, 0, eb, 0, xc);
         Array.Clear(eb, xc, SuperframeLength + 1);
@@ -601,8 +604,8 @@ internal sealed class UsacLpd
             lsfCurrent.CopyTo(_lsfPrev);
         }
 
-        Array.Copy(eb, _lines, _excitationPrev, 0, MaxPitch + InterpolationOrder + 1);
-        Array.Copy(sb, _lines, _synthPrev, 0, MaxPitch + _synthDelay);
+        Array.Copy(eb, _lines, _excitationPrev, 0, History + InterpolationOrder + 1);
+        Array.Copy(sb, _lines, _synthPrev, 0, History + _synthDelay);
         if (!hasBassPostfilter)
         {
             if (mod[0] != 0 && _isBassPostfilterPrev)
@@ -633,7 +636,7 @@ internal sealed class UsacLpd
         {
             if (_pitchGain[i] > 0f)
             {
-                int at = MaxPitch + (i * SubframeLength);
+                int at = History + (i * SubframeLength);
                 int lag = Math.Clamp(_pitch[i], 1, MaxPitch + (i * SubframeLength));
                 float correlation = 0f;
                 float energy = 1e-6f;
@@ -647,7 +650,7 @@ internal sealed class UsacLpd
             }
         }
 
-        BassPostfilter(MaxPitch, _lines, mod[3] == 0 ? _synthDelay : _synthDelay - (_quarter / 2), _bpf);
+        BassPostfilter(History, _lines, mod[3] == 0 ? _synthDelay : _synthDelay - (_quarter / 2), _bpf);
         int overlapStart = afterLpd ? 0 : (mod[0] == 0 ? (_lines / 2) - (wasShort ? _shortFac : _fac) - SubframeLength : (_lines / 2) - (wasShort ? _shortFac : _fac));
         // td_frm_dec: the part of the output before the first frame of the core comes from the frequency domain frame before; from the overlapStart on the core's samples alone.
         for (int i = 0; i < _lines; i++)
@@ -764,7 +767,7 @@ internal sealed class UsacLpd
         Array.Copy(rr, r, lines);
     }
 
-    private const int ExcitationBase = MaxPitch + InterpolationOrder + 1;
+    private const int ExcitationBase = History + InterpolationOrder + 1;
     private const float Tilt = 0.3f;
     private const float Sharpening = 0.85f;
     private static readonly int[] CodeBits = [20, 28, 36, 44, 52, 64, 12, 16];
@@ -776,7 +779,7 @@ internal sealed class UsacLpd
     {
         float[] sb = _synthBuffer;
         float[] eb = _excitationBuffer;
-        int synth = MaxPitch + _synthDelay;
+        int synth = History + _synthDelay;
         int half = _lines / 2;
         Interpolate(_lspOld, _lspOld, _filters, 8);
         Array.Copy(_filters, 0, _filterPrev, 0, Order + 1);
@@ -1126,7 +1129,7 @@ internal sealed class UsacLpd
     {
         float[] sb = _synthBuffer;
         float[] eb = _excitationBuffer;
-        int sAt = MaxPitch + _synthDelay + (_quarter * k);
+        int sAt = History + _synthDelay + (_quarter * k);
         int xAt = ExcitationBase + (_quarter * k);
         int fac = _fac;
         ReadOnlySpan<int> frame = slot.Slice(BlockRecord.LpdAcelp + (k * BlockRecord.AcelpFrameInts), BlockRecord.AcelpFrameInts);
@@ -1244,7 +1247,7 @@ internal sealed class UsacLpd
                 fraction = index - ((lag - lagMin) * 4);
             }
 
-            lag = Math.Clamp(lag, 1, MaxPitch);
+            lag = Math.Clamp(lag, 1, History);
             AdaptiveCodebook(eb, xAt + at, lag, fraction);
             if (data[1] == 0)
             {
@@ -1569,7 +1572,7 @@ internal sealed class UsacLpd
 
         float[] sb = _synthBuffer;
         float[] eb = _excitationBuffer;
-        int sAt = MaxPitch + _synthDelay + (_quarter * part);
+        int sAt = History + _synthDelay + (_quarter * part);
         int eAt = ExcitationBase + (_quarter * part);
         if (_modePrev != 0)
         {
@@ -1598,7 +1601,7 @@ internal sealed class UsacLpd
         Array.Copy(_filters, 2 * (Order + 1), _filterPrev, Order + 1, Order + 1);
     }
 
-    // ixheaacd_bass_post_filter: the long-term postfilter on the synthesis from MaxPitch on; len2 is the samples after the frame the filter may look at.
+    // ixheaacd_bass_post_filter: the long-term postfilter on the synthesis from History on; len2 is the samples after the frame the filter may look at.
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void BassPostfilter(int synthAt, int length, int len2, float[] output)
     {
@@ -1714,7 +1717,7 @@ internal sealed class UsacLpd
         int head = SubframeLength + _synthDelay;
         for (int i = 0; i < head; i++)
         {
-            overlap[i] = _synthPrev[MaxPitch - SubframeLength + i];
+            overlap[i] = _synthPrev[History - SubframeLength + i];
         }
 
         int fac = _fac;
@@ -1779,10 +1782,10 @@ internal sealed class UsacLpd
     public void PostfilterFrequencyDomain(Span<float> output, bool isShort)
     {
         float[] buf = _synthBuffer;
-        Array.Clear(buf, 0, MaxPitch + _synthDelay + _lines);
-        Array.Copy(_synthPrev, 0, buf, 0, MaxPitch + _synthDelay);
+        Array.Clear(buf, 0, History + _synthDelay + _lines);
+        Array.Copy(_synthPrev, 0, buf, 0, History + _synthDelay);
         int count = Math.Min(output.Length, _synthDelay + _lines + SubframeLength);
-        output.Slice(0, count).CopyTo(buf.AsSpan(MaxPitch - SubframeLength, count));
+        output.Slice(0, count).CopyTo(buf.AsSpan(History - SubframeLength, count));
         for (int i = 0; i < _byTwo; i++)
         {
             _pitch[i] = _pitchPrev[i];
@@ -1811,7 +1814,7 @@ internal sealed class UsacLpd
         {
             if (_pitchGain[i] > 0f)
             {
-                int at = MaxPitch + (i * SubframeLength);
+                int at = History + (i * SubframeLength);
                 int lag = Math.Clamp(_pitch[i], 1, MaxPitch + (i * SubframeLength));
                 float correlation = 0f;
                 float energy = 1e-6f;
@@ -1826,7 +1829,7 @@ internal sealed class UsacLpd
         }
 
         int length = ((sets + 2) * SubframeLength) + SubframeLength;
-        BassPostfilter(MaxPitch, length, _lines - ((sets + 4) * SubframeLength), _bpf);
+        BassPostfilter(History, length, _lines - ((sets + 4) * SubframeLength), _bpf);
         _bpf.AsSpan(0, length).CopyTo(output);
     }
 }

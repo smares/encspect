@@ -493,7 +493,7 @@ internal sealed partial class BlockReader
 
     // acelp_coding (Table 40 of the 2020 edition) for a frame of subframes subframes of 64 samples: the mean energy, then per subframe the adaptive codebook index (9 bits in the first, and in the third of four, else 6),
     // the long-term filter flag, the algebraic codebook indexes and the gain. The values go to frame (the record's AcelpFrameInts ints) where it is not empty.
-    private static void UsacAcelpFrame(ref AacBits bits, int acelpMode, int subframes, int coreRate, ref LpdFigures figures, Span<int> frame)
+    internal static void UsacAcelpFrame(ref AacBits bits, int acelpMode, int subframes, int coreRate, ref LpdFigures figures, Span<int> frame)
     {
         int energy = (int)bits.Read(2);
         if (!frame.IsEmpty)
@@ -506,9 +506,7 @@ internal sealed partial class BlockReader
         Span<int> indexes = stackalloc int[8];
 
         // The bounds of the pitch quantizer (7.14.5.1) for the rate the ACELP coder runs at, and the lag of the last subframe with a 9-bit index.
-        int pitchMin = ((coreRate * 34) + 6400) / 12800;
-        int pitchFr2 = 162 - pitchMin;
-        int pitchMax = 27 + (6 * pitchMin);
+        AcelpPitchBounds(coreRate, out int pitchMin, out int pitchFr2, out int pitchMax);
         int previous = pitchMin + 8;
         for (int sfr = 0; sfr < subframes; sfr++)
         {
@@ -544,25 +542,45 @@ internal sealed partial class BlockReader
         }
     }
 
+    // The bounds of the pitch quantizer for the rate the ACELP coder runs at (7.14.5.1): TMIN = round(34 Fs / 12800), TFR2 = 162 - TMIN and TMAX = 27 + 6 TMIN.
+    internal static void AcelpPitchBounds(int coreRate, out int pitchMin, out int pitchFr2, out int pitchMax)
+    {
+        pitchMin = (int)((((long)coreRate * 34) + 6400) / 12800);
+        pitchFr2 = 162 - pitchMin;
+        pitchMax = 27 + (6 * pitchMin);
+    }
+
+    // The longest lag the decoder's buffers hold, TMAX at 96 kHz, the highest rate a UsacConfig names (a lag past it is clamped as the decoder clamps it, keeping its fraction).
+    internal const int MaxAcelpLag = 1557;
+
     // The lag of a subframe in quarters of a sample from its acb_index (7.14.5.1): a 9-bit index in segments of quarter, half and whole samples, a 6-bit one in quarters from 8 below the
     // whole lag of the last subframe with a 9-bit index (7.14.5.1 says the previous subframe; the two differ at the third subframe of a core frame of 768 lines, where the conformance streams follow
-    // this reading, docs/design/usac.md), which is kept within TMIN + 8 and TMAX - 7. Returns the whole lag.
-    private static int AcelpLag(int index, bool isAbsolute, int previous, int pitchMin, int pitchFr2, int pitchMax, out int quarters)
+    // this reading, docs/design/usac.md), which is kept within TMIN + 8 and TMAX - 7. The lag is the coded one, as the decoder takes it up to MaxAcelpLag. Returns the whole lag.
+    internal static int AcelpLag(int index, bool isAbsolute, int previous, int pitchMin, int pitchFr2, int pitchMax, out int quarters)
     {
         const int pitchFr1 = 160;
         if (!isAbsolute)
         {
             int low = Math.Clamp(previous, pitchMin + 8, pitchMax - 7) - 8;
             quarters = (low * 4) + index;
-            return quarters / 4;
+        }
+        else
+        {
+            int quarterSegment = (pitchFr2 - pitchMin) * 4;
+            int halfSegment = (pitchFr1 - pitchFr2) * 2;
+            quarters = index < quarterSegment ? (pitchMin * 4) + index
+                : index < quarterSegment + halfSegment ? (pitchFr2 * 4) + ((index - quarterSegment) * 2)
+                : (index - quarterSegment - halfSegment + pitchFr1) * 4;
         }
 
-        int quarterSegment = (pitchFr2 - pitchMin) * 4;
-        int halfSegment = (pitchFr1 - pitchFr2) * 2;
-        quarters = index < quarterSegment ? (pitchMin * 4) + index
-            : index < quarterSegment + halfSegment ? (pitchFr2 * 4) + ((index - quarterSegment) * 2)
-            : (index - quarterSegment - halfSegment + pitchFr1) * 4;
-        return quarters / 4;
+        int whole = quarters / 4;
+        if (whole > MaxAcelpLag)
+        {
+            quarters = (MaxAcelpLag * 4) + (quarters % 4);
+            whole = MaxAcelpLag;
+        }
+
+        return whole;
     }
 
     // lpc_data (Table 35): the LPC filters of the frame as vector quantizer indexes, each a mode, an 8-bit first stage index or a refinement (ixheaacd_lpc_data). The sets are stored in the

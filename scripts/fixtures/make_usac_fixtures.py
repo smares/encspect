@@ -28,6 +28,7 @@ CASES = {
     "xaac-esbr-8-3": (["-usac:1", "-ccfl_idx:2", "-br:48000", "-nf:1", "-harmonic_sbr:1"], 2),
     "xaac-esbr-4-1": (["-usac:1", "-ccfl_idx:4", "-br:32000", "-nf:1", "-harmonic_sbr:1"], 2),
     "xaac-lpd": (["-usac:2", "-ccfl_idx:1", "-br:24000"], 1),
+    "xaac-lpd-768": (["-usac:2", "-ccfl_idx:0", "-br:24000"], 1),
     "xaac-switched": (["-usac:0", "-ccfl_idx:3", "-br:32000"], 2),
     "xaac-mps212": (["-usac:1", "-mps:1", "-ccfl_idx:3", "-br:24000", "-harmonic_sbr:1"], 2),
     "xaac-random-access": (["-usac:1", "-ccfl_idx:3", "-br:48000", "-rap:500"], 2),
