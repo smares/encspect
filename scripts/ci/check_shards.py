@@ -33,10 +33,10 @@ def listed(filter_expression=None):
 
 
 def prefetch(filter_expressions):
-    """Lists the filters in parallel, one process per processor: each listing is one `dotnet test --list-tests` run of about 40
-    seconds, and the 50 or so the check needs crossed the job's budget one after another (main, run 47889815716)."""
+    """Lists the filters in parallel, one listing per processor available to the process: each is a `dotnet test --list-tests` run
+    of about 40 seconds, and the 50 or so the check needs crossed the job's budget one after another (main, run 47889815716)."""
     pending = [f for f in dict.fromkeys(filter_expressions) if f not in _LISTED]
-    with concurrent.futures.ThreadPoolExecutor(max_workers=os.cpu_count() or 1) as pool:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=getattr(os, "process_cpu_count", os.cpu_count)() or 1) as pool:
         for expression, tests in zip(pending, pool.map(_list, pending)):
             _LISTED[expression] = tests
 
