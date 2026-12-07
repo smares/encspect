@@ -47,11 +47,11 @@ Back to the [index of the folders](../README.md).
   - {exhale} b {in} {out} on 1.5 s of a 440/660 Hz tone.
   - Alongside: [manifest](exhale-sbr.expected.json), [report](exhale-sbr.report.json), [decode golden](exhale-sbr.decode.json).
 - [`exhale-sbr-silent-lead.m4a`](exhale-sbr-silent-lead.m4a): MP4; encoder: `{exhale} a {silent_lead} {out}`.
-  - {exhale} a {silent_lead} {out} on 3 s of stereo (0.3 s of digital silence, then tone bursts sweeping 9 to 17 kHz in the left channel and white noise stepping up 10 dB twice in the right, write_silent_lead): exhale writes 7-byte access units for the silence, and eSBR for the high band.
-  - Alongside: [manifest](exhale-sbr-silent-lead.expected.json).
+  - {exhale} a {silent_lead} {out} on 3 s of stereo (0.3 s of digital silence, then tone bursts sweeping 9 to 17 kHz in the left channel and white noise stepping up 10 dB twice in the right, write_silent_lead): exhale writes 12-byte access units for the silence, and eSBR for the high band.
+  - Alongside: [manifest](exhale-sbr-silent-lead.expected.json), [report](exhale-sbr-silent-lead.report.json), [decode golden](exhale-sbr-silent-lead.decode.json).
 - [`exhale-silent-lead.m4a`](exhale-silent-lead.m4a): MP4; encoder: `{exhale} 2 {silent_lead} {out}`.
   - {exhale} 2 {silent_lead} {out} on 3 s of stereo (0.3 s of digital silence, then tone bursts sweeping 9 to 17 kHz in the left channel and white noise stepping up 10 dB twice in the right, write_silent_lead): exhale writes 7-byte access units for the silence; libxaac decodes it only with the units padded (er_inputs).
-  - Alongside: [manifest](exhale-silent-lead.expected.json).
+  - Alongside: [manifest](exhale-silent-lead.expected.json), [report](exhale-silent-lead.report.json), [decode golden](exhale-silent-lead.decode.json).
 - [`faac.m4a`](faac.m4a): MP4; encoder: `faac -o {out} {in}`.
   - faac -o {out} {in} on 1.5 s of a 440/660 Hz tone.
   - Alongside: [manifest](faac.expected.json), [report](faac.report.json), [decode golden](faac.decode.json).
