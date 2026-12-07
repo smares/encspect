@@ -4,11 +4,11 @@
     python3 scripts/fixtures/import_sample_kit_fixtures.py path/to/samples-request [--only NAME ...] [--force] [--list]
 
 The kit (samples-request/submissions/<format>/<encoder>-<version>/) holds files that people encoded by hand with encoders that CI does not
-run: Nero Burning ROM's MP3, mp3PRO and AAC plug-ins, neroAacEnc 1.0.0.2 to 1.5.4.0, qaac with Core Audio, iTunes' AAC and MP3 encoders, Winamp's
+run: Nero Burning ROM's MP3, mp3PRO, AAC and AC-3 plug-ins, neroAacEnc 1.0.0.2 to 1.5.4.0, qaac with Core Audio, iTunes' AAC and MP3 encoders, Winamp's
 Fraunhofer AAC, aacPlus and Vorbis encoders and Windows 10's Media Foundation encoders. Its sources are synthetic (sources/make_sources.py writes
 them from nothing), so the audio carries no copyright. The kit is private; this script reads it and writes only what belongs in the repository.
 
-SELECTION below lists the files that show something the fixtures lack (a profile, mode, rate, header or tag), not every bitrate: about 5 MB of the
+SELECTION below lists the files that show something the fixtures lack (a profile, mode, rate, header or tag), not every bitrate: about 6.5 MB of the
 kit's 85 MB, with Media Foundation's lossless files cut to one FLAC and one ALAC file. For each file it writes, byte for byte and unrewritten (the
 encoders stamp the time of the encode, so the files are committed once and checked by their content):
 
@@ -36,7 +36,7 @@ FIXTURES = ROOT.parents[1] / "tests" / "fixtures"
 
 SOURCES = {
     "44k-stereo": "music-44k-stereo.wav", "44k-mono": "music-44k-mono.wav", "22k-stereo": "music-22k-stereo.wav", "16k-mono": "music-16k-mono.wav",
-    "8k-mono": "music-8k-mono.wav", "48k-5.1": "music-48k-5.1.wav", "48k-stereo": "music-48k-stereo.wav", "32k-stereo": "music-32k-stereo.wav",
+    "8k-mono": "music-8k-mono.wav", "48k-5.1": "music-48k-5.1.wav", "48k-stereo": "music-48k-stereo.wav", "32k-stereo": "music-32k-stereo.wav", "96k-7.1-24bit": "music-96k-7.1-24bit.wav",
 }
 
 NERO_ACCESS = "Nero's license limits how the software is used, not the files it writes."
@@ -72,6 +72,11 @@ ENCODERS = {
         "tool": "Nero Burning ROM 2026 (28.0.1.7), Extras > Encode Files, Nero AAC output", "version": "28.0.1.7",
         "component": "APM_NeroDigital.dll, NeroDigital Audio Plugin, file version 28.0.1.3, product version 1.0.0.2", "kit_folder": "aac/nero-burning-rom-28.0.1.7",
         "note": "The profile is Nero's choice; the dialog offers none.",
+    },
+    "nero-rom-ac3": {
+        "tool": "Nero Burning ROM 2026 (28.0.1.7), Extras > Encode Files, AC3 output", "version": "28.0.1.7",
+        "component": "APM_AC3.dll, AC3 Audio Plugin, file version 28.0.1.3, product version 1.0.1.0", "kit_folder": "ac3/nero-burning-rom-28.0.1.7",
+        "note": "The bitrate is the only option the dialog offers; the plug-in writes every file at 48 kHz, whatever the source's rate.",
     },
     "neroaacenc-1002": nero_aac_enc("1.0.0.2", "aac/neroaacenc-1.0.0.2-win32"),
     "neroaacenc-1070": nero_aac_enc("1.0.7.0", "aac/neroaacenc-1.0.7.0-win32"),
@@ -263,6 +268,13 @@ SELECTION = [
      "16 bits per sample, mono", "Microsoft's FLAC encoder (the vendor string names libFLAC 1.3.0)"),
     ("windows-media-foundation/windows-10-22h2-19045.7846/music-44k-mono-ms-alac-16bit.m4a", "alac", "ms-alac-44k-mono-16", "ms-alac", "44k-mono",
      "16 bits per sample, mono", "Microsoft's Apple Lossless encoder and its MP4 layout"),
+    # Nero Burning ROM's AC-3 plug-in.
+    ("ac3/nero-burning-rom-28.0.1.7/music-44k-stereo-cbr192.ac3", "ac3", "nero-rom-ac3-44k-stereo-cbr192", "nero-rom-ac3", "44k-stereo",
+     "constant bitrate 192 kbit/s, 44.1 kHz stereo source resampled to 48 kHz",
+     "the plug-in's stereo stream (bsid 8, 2/0, dialogue normalization -31, coupling in every block, 20.3 kHz bandwidth) from a 44.1 kHz source"),
+    ("ac3/nero-burning-rom-28.0.1.7/music-96k-7.1-24bit-cbr384.ac3", "ac3", "nero-rom-ac3-96k-7.1-cbr384", "nero-rom-ac3", "96k-7.1-24bit",
+     "constant bitrate 384 kbit/s, 96 kHz 24-bit 7.1 source, resampled to 48 kHz and downmixed to 3/2 + LFE",
+     "a second encoder's Annex D stream (bsid 6, with xbsi1 and xbsi2 written) from an 8-channel source that the plug-in downmixes to 3/2 + LFE and resamples to 48 kHz, at 384 kbit/s with an 18.1 kHz bandwidth"),
     # Windows Media Encoder 9's Windows Media Audio 9 at low bitrates, coded with line spectral pairs.
     ("wma/windows-media-encoder-9.0.0.2980-xp-sp3/music-8k-mono-wma9-cbr-5_8_1.wma", "asf", "wme9-wma9-cbr-5k-8k-mono", "wme9", "8k-mono",
      "Windows Media Audio 9, constant bitrate, 5 kbit/s, 8 kHz, mono", "line spectral pair exponents, the coding of Windows Media Encoder 9's low bitrates at 8 kHz"),
@@ -346,6 +358,8 @@ def import_one(kit, entry, force):
         "reproducible": False,
         "note": "The encoder stamps the time of the encode into the file; the file is committed as written, and checked by its content.",
     }
+    if encoder_key == "nero-rom-ac3":
+        provenance["note"] = "The file is committed as written, and checked by its content."
     if encoder_key.startswith("nero"):
         provenance["license"] = NERO_ACCESS
     (directory / f"external-{name}.provenance.json").write_text(json.dumps(provenance, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
