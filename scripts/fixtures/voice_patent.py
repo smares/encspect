@@ -9,12 +9,12 @@ Steps, with the patent's column and line (US 6,941,263 B2, "Frequency domain pos
   4. T(k) = g |H^|^gamma with g = (ln 10 / 20 c) (Hmax - Hmin); c = 1.47 voiced, 1.3 unvoiced; gamma = 0.25 (col. 7, l. 19 to 34).
   5. Phase: the Hilbert transform of T (col. 7, l. 40 to 52), as the real cepstrum's minimum phase; F(k) = L(k) e^(j theta(k)) with L = e^T,
      that is L = 10^(q H^gamma), q = (Hmax - Hmin) / (20 c) (col. 7, l. 53 to 64).
-  6. f = IDFT(F), kept for n = 0 to N - M (M = 80, so 49 taps), zero beyond (col. 8, l. 1 to 10).
+  6. f = IDFT(F), kept for n = 0 to N - M, zero beyond (col. 8, l. 1 to 10); the patent leaves M open and M = 80, WMA Voice's half frame, gives 49 taps.
   7. Unit energy: g_n = g / sqrt(sum g^2) (col. 8, l. 11 to 18).
 
 The patent states the phase step loosely (T taken to the time domain, multiplied by j and transformed back, without the sign split of a Hilbert
 transform), so the phase is the standard minimum-phase construction and its sign a parameter: +1 is minimum phase, -1 its conjugate (maximum phase).
-Standard library only: the Windows runner has no numpy.
+Standard library only.
 """
 
 import cmath

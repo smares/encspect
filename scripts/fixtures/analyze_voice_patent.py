@@ -44,7 +44,7 @@ def gain_series(x, filtered):
     return mu
 
 
-def run(x, taps, start=START):
+def run(x, taps):
     """Microsoft-model output of the stream x: the filter, then the half-frame gain control."""
     full = np.convolve(x, taps)[:len(x)]
     return gain_series(x, full) * full
@@ -55,8 +55,7 @@ def norm2(c):
 
 
 def model_taps(a, **kw):
-    t = np.array(vp.patent_filter(list(a), **kw))
-    return t
+    return np.array(vp.patent_filter(list(a), **kw))
 
 
 def tap_sdr(fit, taps):
@@ -72,13 +71,13 @@ def sets_and_fits(archive, work):
         firsts.setdefault(stages, name)
     names = sorted(firsts.values())
     cache = work / "round4-fits.pkl"
-    fits = pickle.load(open(cache, "rb")) if cache.exists() else {}
+    fits = pickle.loads(cache.read_bytes()) if cache.exists() else {}
     for n in names:
         if n not in fits:
             x, y = avi.ffmpeg_samples("r4", n), archive.microsoft("r4", n)
             c, ratio = avi.fit_filter(x, y)
             fits[n] = (c, ratio, avi.sdr(y[START:], x[START:]))
-            pickle.dump(fits, open(cache, "wb"))
+            cache.write_bytes(pickle.dumps(fits))
     return sets, names, fits
 
 
@@ -99,10 +98,12 @@ class Eval:
         return np.array([avi.sdr(self.y[n][START:], run(self.x[n], model_taps(self.a[n], **kw))[START:]) for n in subset])
 
 
-def search(ev, subset, sign, free):
-    """Coordinate search on the mean tap agreement over subset: free is {name: (grid)}; the start is the patent's own values, refined by shrinking grids."""
-    best = dict(gamma=vp.GAMMA, c=vp.C_UNVOICED, tilt=vp.TILT, offset=vp.OFFSET, width=vp.WIDTH, sign=sign)
-    score = lambda p: float(np.mean(ev.taps(subset, **p)))
+def search(ev, subset, sign, free, fixed=None, objective="taps"):
+    """Grid search, then coordinate refinement with shrinking steps, of the mean tap agreement (objective "taps") or the mean output signal-to-difference
+    ratio (objective "output") over subset: free is {name: grid}, fixed {name: value} replaces the patent's own value of a parameter that stays."""
+    best = {**dict(gamma=vp.GAMMA, c=vp.C_UNVOICED, tilt=vp.TILT, offset=vp.OFFSET, width=vp.WIDTH, sign=sign), **(fixed or {})}
+    measure = ev.taps if objective == "taps" else ev.output
+    score = lambda p: float(np.mean(measure(subset, **p)))
     # a coarse grid over the free parameters first, then refinement around the best
     keys = list(free)
     top = None
@@ -186,6 +187,21 @@ def round5(archive, work):
             s = np.arange(1440, 1600)
             base.append(avi.sdr(y[s], run(x, cb)[s]))
     print(f"the base set's own fitted c (round 4's figure): {min(base):.1f} to {max(base):.1f} dB, median {np.median(base):.1f}")
+    print("-- the same forms fitted on the output (mean output signal-to-difference ratio of the training sets), scored on the held-out sets")
+    print(f"for small gamma only gamma / c matters; the tap-objective fit above has gamma / c = {p['gamma'] / p['c']:.3f}")
+    gammas = [0.03, 0.049, 0.1, 0.25]
+    cases = (
+        ("gamma and c", {}, {"gamma": gammas, "c": [0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 3.0, 4.5, 6.0]}),
+        ("c alone at gamma 0.03 (the ratio gamma / c)", {"gamma": 0.03}, {"c": [0.3, 0.5, 0.75, 1.0, 1.5, 2.0]}),
+        ("c alone at gamma 0.03, tilt 0", {"gamma": 0.03, "tilt": 0.0}, {"c": [0.3, 0.5, 0.75, 1.0, 1.5, 2.0]}),
+        ("c, tilt, offset and width at gamma 0.03", {"gamma": 0.03}, {"c": [0.5, 0.75, 1.0], "tilt": [0.0, 0.35], "offset": [0.1, 0.3], "width": [1.0, 1.5]}),
+    )
+    for title, fixed, free in cases:
+        q, mean_out = search(ev, ev.train, 1, free, fixed, "output")
+        shown = ", ".join(f"{k} {q[k]:.3f}" for k in ("gamma", "c", "tilt", "offset", "width"))
+        print(f"{title}: {shown} (gamma / c {q['gamma'] / q['c']:.3f}); training mean output {mean_out:.1f} dB")
+        describe(ev, "  output objective", "training", ev.train, **q)
+        describe(ev, "  output objective", "held out", ev.held, **q)
 
 
 def main():
