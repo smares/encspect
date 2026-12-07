@@ -321,7 +321,7 @@ The `--measure` goldens compare figures byte for byte on all six CI platforms an
 
 | Format | Criterion | Test material |
 | --- | --- | --- |
-| MPEG audio | ISO/IEC 13818-4:2004, 7.4 and 7.4.1, "full accuracy": the RMS of the difference from the reference below 2^-15/√12 of full scale, and its largest absolute difference at most 2^-14, both signals as 24-bit values normalized to -1 to +1, every channel tested ("limited accuracy": RMS below 2^-11/√12). The text defines it on the supplied sine sweep stream (20 Hz to 10 kHz, -20 dB); the project applies it to every stream as its bound. ISO/IEC 11172-4 is not held | see below |
+| MPEG audio | ISO/IEC 13818-4:2004, 7.4 and 7.4.1, the criterion for calling a decoder an ISO/IEC 13818-3 audio decoder (as opposed to limited accuracy): the RMS of the difference from the reference below 2^-15/√12 of full scale, and its largest absolute difference at most 2^-14, both signals as 24-bit values normalized to -1 to +1, each channel tested ("limited accuracy": RMS below 2^-11/√12). The text defines it on the supplied sine sweep stream (20 Hz to 10 kHz, -20 dB); the project applies it to every stream as its bound. ISO/IEC 11172-4 is not held | see below |
 | Opus | RFC 6716 section 6: within `opus_compare`'s threshold for every test vector at every output rate and channel count, and the reference's final range coder state for every packet; RFC 8251 section 11 accepts either set of test vectors | RFC 8251's test vectors, downloaded at a pinned SHA-256 (their license is **unverified**); `opus_compare` built from the RFC's code |
 | Vorbis | none: the specification states no accuracy | libvorbis's float output, by the tolerance below |
 | AC-3, E-AC-3 | none in A/52 or TS 102 366 known here; Dolby's test signals are not free (**unverified**) | Core Audio's output on the macOS runners (float, **unverified** until the probe records it) and FFmpeg's |
@@ -351,11 +351,11 @@ How a decoder's output is compared with a reference's, in its format's cross-che
   - The references' direct paths: minimp3 with float output, libvorbis with granule positions cleared as the official-decoder harness does, libopus's float decoder, FDK fed access units, Core Audio's `AudioConverter`, PacketVideo's decoder built from AOSP (decision 1) and Microsoft's DMO.
 - **Alignment:** by position. Positions either side withholds or does not output (gaps, withheld output, units a reference conceals, priming a reference drops) are left out and listed.
 - **Against a float reference** (minimp3, libvorbis, libopus float, libmpcdec, Core Audio if it outputs float): per channel, the RMS of the difference at most 2^-15/√12 of full scale (about -101 dBFS) and its largest magnitude at most 2^-14 (about -84 dBFS).
-  - **Basis:** the full-accuracy criterion above, which bounds a decoder against an exact reference. A float reference with the same algorithm in single precision is close to exact at that scale, and both differ by far less than 16-bit rounding.
+  - **Basis:** the criterion above, which bounds a decoder against an exact reference. A float reference with the same algorithm in single precision is close to exact at that scale, and both differ by far less than 16-bit rounding.
   - The bound is far below what the measurements resolve: tenths of a dB, and a cutoff found from a step of tens of dB.
 - **Against a 16-bit or fixed-point reference** (the 13818-4 output, FDK, PacketVideo, Microsoft's decoder, FFmpeg's fixed-point decoders): the analyzer's floats are rounded to nearest and clipped to the reference's width. Then, per channel, the largest difference is at most 2 LSB and the RMS at most 1 LSB.
   - **Basis:** where both round to nearest from nearly the same value, they differ by 1 LSB only near half-LSB boundaries; a reference that truncates differs by 1 LSB on about half of all samples, an RMS of about 0.71 LSB.
-  - A fixed-point reference adds errors of its own, which the full-accuracy criterion lets reach 2 LSB at 16 bits (2^-14).
+  - A fixed-point reference adds errors of its own, which that criterion lets reach 2 LSB at 16 bits (2^-14).
   - How each reference rounds is **unverified** and recorded from the first runs. A reference whose output exceeds the bound is listed per file, not loosened for.
   - Samples where either side reaches full scale are left out where the reference clips (any 16-bit output, `opusdec`'s soft clipping).
 - **Opus** adds `opus_compare` and the range coder state, and **Speex** demands equality.
@@ -1046,7 +1046,7 @@ What the second pull request of plan 0.5 item 4 ([usac.md](usac.md#as-built-the-
 ## Unverified claims and estimates
 
 - **Unverified:**
-  - the ISO/IEC 13818-4:2004 7.4 and 7.4.1 full-accuracy criterion (defined on the sine sweep stream) and the 14496-4 and 14496-26 criteria;
+  - the ISO/IEC 13818-4:2004 7.4 and 7.4.1 criterion for an ISO/IEC 13818-3 audio decoder (defined on the sine sweep stream) and the 14496-4 and 14496-26 criteria;
   - the license of RFC 8251's test vectors; the absence of free AC-3 and DTS conformance material;
   - what the 14496-26 Layer III stream names stand for, and Layer III reference output in DVD2 and DVD3;
   - the PacketVideo decoder's coverage beyond its file names;
