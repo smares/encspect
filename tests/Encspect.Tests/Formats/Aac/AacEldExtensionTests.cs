@@ -4,7 +4,7 @@ using Encspect.Host;
 
 namespace Encspect.Tests.Formats.Aac;
 
-// ISO/IEC 14496-3 Table 4.75 gives an ER AAC ELD stream's SBR data no place in its extension payloads: aac-eld-sbr-border-beyond-slots.bin holds one there (the input the fuzzer broke
+// ISO/IEC 14496-3 Table 4.80 gives an ER AAC ELD stream's SBR data no place in its extension payloads: aac-eld-sbr-border-beyond-slots.bin holds one there (the input the fuzzer broke
 // the decoder with), and it is reported without touching the stream's own low delay SBR.
 public class AacEldExtensionTests
 {

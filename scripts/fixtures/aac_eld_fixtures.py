@@ -13,7 +13,7 @@ HEADER = {"start": 5, "stop": 9, "xover": 0, "amp_res": 1}
 
 
 class EldConfig(E.Config):
-    """ELDSpecificConfig (Table 4.180): the frame length, the resilience flags, and low delay SBR with its headers, CRC flag and rate mode."""
+    """ELDSpecificConfig (Table 4.199): the frame length, the resilience flags, and low delay SBR with its headers, CRC flag and rate mode."""
 
     def __init__(self, rate=24000, channels=1, frame=512, headers=(HEADER,), dual=True, crc=False, section=False, scalefactor=False, spectral=False, sbr=True):
         super().__init__(39, rate, channels, frame, section, scalefactor, spectral)
@@ -49,7 +49,7 @@ class EldConfig(E.Config):
         return self.frame // 32
 
 
-# bs_transient_position -> (envelopes, borders, index of the envelope that starts the transient) for 512 samples (Table 4.179).
+# bs_transient_position -> (envelopes, borders, index of the envelope that starts the transient) for 512 samples (Table 4.198).
 def envelopes_of(grid, position, frame):
     if grid == "LDTRAN":
         count = {0: 2, 1: 2}.get(position, 3 if 2 <= position <= 10 else 2)
@@ -72,7 +72,7 @@ def ld_grid(w, grid, position, count, amp_res=None):
 
 
 def low_delay_sbr_data(config, counts, grid="FIXFIX1", position=2, pair=False, coupled=False, header=None, crc=False, time=False, harmonic=False, amp_res=1):
-    """low_delay_sbr_data (Table 4.81) for one single channel or channel pair element: an optional CRC, the header flag and header, and the data of the standard syntax with
+    """low_delay_sbr_data (Table 4.86) for one single channel or channel pair element: an optional CRC, the header flag and header, and the data of the standard syntax with
     sbr_ld_grid for the grid (a time/frequency grid of high resolution envelopes)."""
     count = envelopes_of(grid, position, config.frame)
     noises = 2 if count > 1 else 1

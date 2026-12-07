@@ -1,5 +1,5 @@
 {
- "description": "ER AAC LD with all three tools, a channel pair with a common window at 44100 Hz and 512 lines, long-term prediction in both channels.",
+ "description": "ER AAC LD with all three tools, a channel pair with a common window at 44100 Hz and 512 lines, long-term prediction in both channels. Some blocks combine ms_mask_present 2 with intensity stereo, which `aac.ms-mask-all-with-intensity` reports.",
  "length": 2513,
  "format": "MP4",
  "boxes": [
@@ -194,7 +194,12 @@
   "MP4/mdat/Track 1 Samples/AAC/Statistics/Codebooks/Codebook 15": "60 bands (12.0%)",
   "MP4/mdat/Track 1 Samples/AAC/Statistics/Codebooks/Codebook 20": "10 bands (2.0%)"
  },
- "findings": [],
+ "findings": [
+  [
+   "aac.ms-mask-all-with-intensity",
+   "ms_mask_present 2 (all bands)"
+  ]
+ ],
  "crosscheck": {
   "ffprobe": false,
   "mp4box": true,

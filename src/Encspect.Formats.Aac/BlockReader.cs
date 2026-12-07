@@ -402,6 +402,7 @@ internal sealed partial class BlockReader
             _lastChannelTag = tag;
             int mask = 0;
             int msStart = -1;
+            int maskBits = -1;
             int msEnd = -1;
             Ics first = _ics[0];
             Ics second = _ics[1];
@@ -414,6 +415,7 @@ internal sealed partial class BlockReader
                 second.CopyWindow(first);
                 StoreWindow(second);
                 int maskStart = bits.Original;
+                maskBits = maskStart;
                 mask = (int)bits.Read(2);
                 Field(n, "Mid/Side Mask Present", maskStart, maskStart + 2, MaskText(mask), Explain.MsMaskPresent, Topics.MidSide);
                 msStart = bits.Original;
@@ -471,6 +473,13 @@ internal sealed partial class BlockReader
                 // 4.6.8.2.3 allows the codebooks only with a common window, as fdk-aac applies them (channel.cpp); FFmpeg and faad2 apply it anyway, and so is it counted.
                 Soft("aac.intensity-without-common-window", "intensity stereo bands in a channel pair without a common window, outside what ISO/IEC 14496-3 4.6.8.2.3 allows (codebooks 14 and 15 only in the second channel of a pair with a common window), though FFmpeg and faad2 decode them",
                     second.SectionStart, second.SectionEnd, "Intensity Stereo Bands");
+            }
+
+            if (common && !_setup.IsEld && mask == 2 && (HasBand(first, b => b is 14 or 15) || HasBand(second, b => b is 14 or 15)))
+            {
+                // ISO/IEC 14496-26 7.4.1.2.2.3 and ISO/IEC 13818-4:2004/Cor 2:2011 (8.5.3.3): mask 2 is not for a pair that codes intensity stereo. channel_pair_element_eld (7.4.1.2.2.25) only forbids 11, so ELD is left out.
+                Soft("aac.ms-mask-all-with-intensity", "ms_mask_present 2 (all bands) in a channel pair that also has intensity stereo bands, which ISO/IEC 14496-26 7.4.1.2.2.3 (and ISO/IEC 13818-4:2004/Cor 2:2011 8.5.3.3 for MPEG-2 streams) does not allow in a conforming stream",
+                    maskBits, maskBits + 2, "Mid/Side Mask Present");
             }
 
             if (n is not null)
@@ -915,7 +924,7 @@ internal sealed partial class BlockReader
         }
     }
 
-    // What ER AAC ELD codes of ics_info: max_sfb alone, in 6 bits (Tables 4.78 and 4.79). Its window is the low delay window of 4.6.20.2, so it has no window sequence, no window shape and no predictor data.
+    // What ER AAC ELD codes of ics_info: max_sfb alone, in 6 bits (Tables 4.83 and 4.84). Its window is the low delay window of 4.6.20.2, so it has no window sequence, no window shape and no predictor data.
     private void EldIcsInfo(ref AacBits bits, Node? parent, Ics ics)
     {
         Node? n = Scratch();
@@ -1044,7 +1053,7 @@ internal sealed partial class BlockReader
         int lagBits;
         if (lowDelay)
         {
-            // ER AAC LD (Table 4.55): ltp_lag_update says whether a new 10-bit lag follows or the last one of the channel stream is repeated.
+            // ER AAC LD (Table 4.57): ltp_lag_update says whether a new 10-bit lag follows or the last one of the channel stream is repeated.
             update = bits.ReadBit();
             lagBits = update ? 10 : 0;
             lag = update ? (int)bits.Read(10) : _ltpPreviousLag[_ltpChannel];
@@ -1289,7 +1298,7 @@ internal sealed partial class BlockReader
         }
     }
 
-    // tns_data (ISO/IEC 14496-3 4.4.2.7, Table 4.54): per window, up to three filters (one for each short window),
+    // tns_data (ISO/IEC 14496-3 4.4.2.7, Table 4.56): per window, up to three filters (one for each short window),
     // each with its length in bands, order, direction and coefficients (4.6.9). Returns the filters.
     private int TnsData(ref AacBits bits, Node? parent, Ics ics)
     {
@@ -1297,7 +1306,7 @@ internal sealed partial class BlockReader
         int start = bits.Original;
         bool eight = ics.WindowSequence == 2;
         int windows = eight ? 8 : 1;
-        // TNS_MAX_ORDER (4.6.9.3, Table 4.156): 20 for AAC Main only, 12 for every other object type that uses TNS (LTP included), 7 for eight short windows.
+        // TNS_MAX_ORDER (4.6.9.3, Table 4.174): 20 for AAC Main only, 12 for every other object type that uses TNS (LTP included), 7 for eight short windows.
         int maxOrder = eight ? 7 : _setup.ObjectType == 1 ? 20 : 12;
         int total = 0;
         bool tooHigh = false;
@@ -1770,7 +1779,7 @@ internal sealed partial class BlockReader
         }
     }
 
-    // One TNS filter (4.4.2.7, Table 4.54): its coefficients are read as coded, up to the 20 a slot holds; the decoder takes the filter's range from the length and the ones before it.
+    // One TNS filter (4.4.2.7, Table 4.56): its coefficients are read as coded, up to the 20 a slot holds; the decoder takes the filter's range from the length and the ones before it.
     private void StoreFilter(ref AacBits bits, Ics ics, int window, int length, int order, bool downward, int resolution, int compress, int coefficientBits)
     {
         Span<int> record = _store!.At(ics.Slot);

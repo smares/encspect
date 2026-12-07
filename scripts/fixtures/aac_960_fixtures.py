@@ -105,8 +105,9 @@ def lc_pair():
         streams += [a, b]
         blocks.append(block([M.Element(M.CPE, ics=(a, b), common=True, mask=mask, ms_used=ms_used)], 2, rate))
     return fixture("lc-960-pair", "AAC LC with frames of 960 samples, a channel pair with a common window at 48000 Hz: mid/side stereo in some bands of two thirds of the blocks, intensity stereo in the "
-                   "second channel's bands of codebooks 14 and 15, noise substitution, long and short windows.", asc(2, rate, 2, frame960=True), rate, 2, blocks,
-                   stream("AAC LC", rate, 2, "Stereo", len(blocks) * 960), fields_of(2, "AAC LC", streams, rate))
+                   "second channel's bands of codebooks 14 and 15, noise substitution, long and short windows. Some blocks combine ms_mask_present 2 with intensity stereo, which `aac.ms-mask-all-with-intensity` reports.", asc(2, rate, 2, frame960=True), rate, 2, blocks,
+                   stream("AAC LC", rate, 2, "Stereo", len(blocks) * 960), fields_of(2, "AAC LC", streams, rate),
+                   findings=[["aac.ms-mask-all-with-intensity", "ms_mask_present 2 (all bands)"]])
 
 
 def ltp_mono():

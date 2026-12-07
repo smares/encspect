@@ -38,7 +38,7 @@ internal static partial class CodingStatistics
             {
                 if (extensions[type] > 0)
                 {
-                    extension.Add(cover(BlockReader.UsacExtensionName(type), $"{Count(extensions[type], "payload")}, {Count(tally.UsacExtensionBytes[type], "byte")}", Explain.StatExtension, null));
+                    extension.Add(cover(BlockReader.UsacExtensionSlotName(type), $"{Count(extensions[type], "payload")}, {Count(tally.UsacExtensionBytes[type], "byte")}", Explain.StatExtension, null));
                 }
             }
         }

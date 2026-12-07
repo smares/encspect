@@ -473,7 +473,8 @@ def stereo_coding():
         "windows), both coding tools at once (mask 1 and mask 2 with intensity stereo bands), and the mid/side flag on noise substitution bands "
         "of either channel, which codes no mid/side, alone, beside a flag on an ordinary band and beside intensity stereo bands.",
         data, rows, [stream("AAC LC", RATE, 2, "Stereo", len(cases) * 1024)], fields,
-        [["aac.intensity-without-common-window", "without a common window"], ["aac.window-slopes-differ", "a window sequence whose left slope differs"]])
+        [["aac.intensity-without-common-window", "without a common window"], ["aac.ms-mask-all-with-intensity", "ms_mask_present 2 (all bands)"],
+         ["aac.window-slopes-differ", "a window sequence whose left slope differs"]])
 
 
 def stereo_coding_reserved():
@@ -1111,7 +1112,7 @@ def mp4_only(name, description, config, rate, channels, samples, durations, stre
                         "units": unit_list(offsets[0], samples, chunk), "fields": fields, "findings": [list(f) for f in findings], "crosscheck": crosscheck}
 
 
-# ISO/IEC 14496-3 Table 4.181 (ld_sbr_header): numSbrHeader is 1 for configurations 1 and 2, 2 for 3, 3 for 4 to 6 and 4 for 7, and 0 by default,
+# ISO/IEC 14496-3 Table 4.200 (ld_sbr_header): numSbrHeader is 1 for configurations 1 and 2, 2 for 3, 3 for 4 to 6 and 4 for 7, and 0 by default,
 # which is one sbr_header() for each single channel and channel pair element of the channel configuration, none for its LFE element.
 ELD_CONFIGURATIONS = [
     (1, 1, "Mono", ["front center"]), (2, 1, "Stereo", ["front left", "front right"]),
@@ -1120,7 +1121,7 @@ ELD_CONFIGURATIONS = [
     (5, 3, "5.0", ["front center", "front left", "front right", "back left", "back right"]),
     (6, 3, "5.1", ["front center", "front left", "front right", "back left", "back right", "LFE"]),
     (7, 4, "7.1", ["front center", "front left of center", "front right of center", "front left", "front right", "back left", "back right", "LFE"]),
-    # Configuration 13 (22.2): Table 4.181's default counts no header for it, and neither does MediaInfo.
+    # Configuration 13 (22.2): Table 4.200's default counts no header for it, and neither does MediaInfo.
     (13, 0, "22.2", ["front center", "front left of center", "front right of center", "front left", "front right", "side left", "side right", "back left",
                      "back right", "back center", "LFE", "LFE 2", "top front center", "top front left", "top front right", "top side left", "top side right",
                      "top center", "top back left", "top back right", "top back center", "bottom front center", "bottom front left", "bottom front right"]),
@@ -1343,7 +1344,7 @@ def sbr_evidence():
         [["aac.crc-mismatch", "1 ADTS frame fails the CRC check"], ["aac.implicit-sbr", "9 of 9 raw data blocks hold SBR data: the stream is HE-AAC"]],
         skip={**skip, **ffmpeg_he, "ffprobe": "ffmpeg does not check ADTS CRCs, and its first block holds no SBR data.", "decode": "ffmpeg does not check ADTS CRCs, and its first block holds no SBR data."}, rate=core)))
     # SBR data after a coupling channel element: 4.5.2.8.2.2 puts an SBR element after each independently switched coupling channel element (id_aac ID_SCE,
-    # Table 4.57 note 1) and 1.6.5.2 takes any payload for implicit signaling, so the stream is HE-AAC. fdk-aac excludes the element from those SBR follows, faad2 rejects
+    # Table 4.59 note 1) and 1.6.5.2 takes any payload for implicit signaling, so the stream is HE-AAC. fdk-aac excludes the element from those SBR follows, faad2 rejects
     # it, and only ffmpeg keeps it as the previous element (where a program config element gives it a channel).
     blocks = []
     for i in range(12):
@@ -1363,7 +1364,7 @@ def sbr_evidence():
               "decode": "ffmpeg finds no channel for the coupling element in a stream of channel configuration 2.",
               "faad_trace": "faad2 is built without coupling and stops at the element."}, rate=core)))
     # A channel pair's SBR data (its fields) after a coupling channel element: 4.5.2.8.2.2 puts an SBR element after each independently switched coupling channel element (id_aac ID_SCE,
-    # Table 4.57 note 1) and 1.6.5.2 takes any payload for implicit signaling, so the stream is HE-AAC. fdk-aac excludes the element from those SBR follows, faad2 rejects
+    # Table 4.59 note 1) and 1.6.5.2 takes any payload for implicit signaling, so the stream is HE-AAC. fdk-aac excludes the element from those SBR follows, faad2 rejects
     # it, and only ffmpeg keeps it as the previous element (where a program config element gives it a channel).
     blocks = []
     for i in range(12):
@@ -1555,12 +1556,13 @@ def stereo_tool_order():
         "channel of noise and a second of intensity stereo, without a mask (the second channel equals the first) and with the flags under mask 1 (the inverted first channel); and "
         "a pair with noise in both channels and in one.",
         data, rows, [stream("AAC LC", RATE, 2, "Stereo", 15 * 1024)], fields,
+        [["aac.ms-mask-all-with-intensity", "ms_mask_present 2 (all bands)"]],
         skip={"decode": "ffmpeg's decoder inverts intensity bands under ms_mask_present 2 and draws its own noise.",
               "faad_trace": "faad2 checks the first channel's noise only for mid/side stereo, and the units' stereo codings may differ."})
 
 
 def tns_order_above_12():
-    """Mono blocks with a TNS filter of order 12, 12, 13, 20 and 31 (the 5-bit field's largest) of long windows: the standard takes the first 12 coefficients (4.6.9.3, Table 4.156)."""
+    """Mono blocks with a TNS filter of order 12, 12, 13, 20 and 31 (the 5-bit field's largest) of long windows: the standard takes the first 12 coefficients (4.6.9.3, Table 4.174)."""
     sections = [[(9, 12), (5, 10), (7, 10), (3, 8), (0, 4)]]
     blocks = []
     ics = []
@@ -1632,7 +1634,7 @@ def main_ltp_decoding():
         "AAC Main (ADTS profile 0), mono: 40 bands of codebook 11 whose every line holds an escape of 8191 with scalefactors of 251 to 255, with prediction in all of them, so that the "
         "predictors take the largest values the syntax can code.", data, rows, [stream("AAC Main", RATE, 1, "Mono", len(rows) * 1024)], {})))
 
-    # A TNS filter of order 12, 13, 20 and 31 in AAC Main: the object type allows up to 20 and takes the first 20 coefficients of a longer filter (4.6.9.3, Table 4.156).
+    # A TNS filter of order 12, 13, 20 and 31 in AAC Main: the object type allows up to 20 and takes the first 20 coefficients of a longer filter (4.6.9.3, Table 4.174).
     sections = [[(9, 12), (5, 10), (7, 10), (3, 8), (0, 4)]]
     blocks = []
     for order in (12, 13, 20, 31):

@@ -237,9 +237,9 @@ internal sealed class CodingTally
 
     public long TimeWarped { get; set; }
 
-    public long[] UsacExtensions { get; } = new long[8];
+    public long[] UsacExtensions { get; } = new long[BlockReader.UsacExtensionSlots];
 
-    public long[] UsacExtensionBytes { get; } = new long[8];
+    public long[] UsacExtensionBytes { get; } = new long[BlockReader.UsacExtensionSlots];
 
     public long FillBytes { get; set; }
 

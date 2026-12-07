@@ -36,7 +36,7 @@ public class AacMainLtpDecoderTests
         Assert.Equal(4 * 1024, stream.Measurements!.WithheldSamples);
     }
 
-    // ER AAC LD repeats the lag of its last long-term prediction with ltp_lag_update 0 (Table 4.55). The third block breaks and the reader forgets the lag, so the ninth block, which repeats the
+    // ER AAC LD repeats the lag of its last long-term prediction with ltp_lag_update 0 (Table 4.57). The third block breaks and the reader forgets the lag, so the ninth block, which repeats the
     // first block's lag, predicts from a lag that is lost: it is withheld, and the one after it adds to its overlap. Block 4 follows the lost one and is withheld for its overlap.
     [Fact]
     public void ALongTermPredictionLagThatALossTookIsWithheld()

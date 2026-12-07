@@ -11,7 +11,7 @@ CMD runs a built tests/Encspect.PcmDump (the default is its Release build in the
   that name no tool of the walk's other parts), each compared by position within the float bound of the design (per channel the RMS of the difference at most 2^-15 / sqrt(12) of full scale and
   the largest magnitude at most 2^-14). The reference starts at the media time of the stream's edit list, which is where the analyzer's untrimmed positions are matched. A stream the analyzer
   does not decode (eSBR's PVC mode 3, the DFT-based harmonic transposer, MPEG Surround 2-1-2: `decode.not-possible` or no output) or decodes in part is counted and left out. --only takes a name prefix, --every N every Nth stream.
-  For the `Lpd_*` and `Cct_*` streams the conformance criterion of ISO/IEC 23003-3:2020 is computed as well (8.4.3, 8.4.4: a segmental SNR of at least 50 dB over segments of 256 samples, 40 dB for the Lpc streams, and for the Cct streams an RMS/LSB of 7 bits); a stream that fails it fails the run, whatever its float-bound entry says.
+  For the `Lpd_*` and `Cct_*` streams the conformance criterion of ISO/IEC 23003-7:2022 is computed as well (4.4.3, 4.4.4: a segmental SNR of at least 50 dB over segments of 256 samples, 40 dB for the Lpc streams, and for the Cct streams an RMS/LSB of 7 bits); a stream that fails it fails the run, whatever its float-bound entry says.
 - **Fixtures** (the xHE-AAC files of tests/fixtures/aac and tests/fixtures/mp4 that the analyzer decodes): with libxaac's test decoder (`xaacdec`, built from the pinned commit by
   libxaac_tool.py, or --xaacdec), 16 bits, peak limiter off, compared from position 0 as crosscheck_aac_pcm.py compares AAC (the analyzer's floats rounded to nearest, an RMS of 1 LSB and 32 LSB at most).
 - DIFFERENCES (conformance streams) and FIXTURE_DIFFERENCES (fixtures, against libxaac) list the streams that miss a bound with the reason (the stale-entry rule of docs/development.md: an entry that meets its bound again fails the run).
@@ -46,8 +46,8 @@ DEFAULT_PCMDUMP = aac.DEFAULT_PCMDUMP
 # error of 0.05 to 0.3 percent in the strongest lines of the signal (docs/design/usac.md, "As built: LPD a"). The RMS bound holds for the Tcx streams, the largest magnitude does not.
 # Each entry also holds the largest difference and the RMS (of full scale) it is expected not to exceed, a margin of 50 percent over the measured 0.00012 to 0.00023 and 4.9e-6 to 7.8e-6
 # (Tcx), 0.0028 and 0.0051 and 1.4e-4 and 2.7e-4 (Lpc): a regression of the LPC or TCX decoding fails the entry.
-LPD_ROUNDING_REASON = "float rounding amplified by low-frequency LPC resonances: libxaac is at the same distance from the reference, and the stream meets the conformance criterion of ISO/IEC 23003-3:2020 (8.4.3, 8.4.4), computed below (docs/design/usac.md, as built LPD a and LPD b)"
-LPD_FAC_REASON = "the FAC filter of a one-unit run of the linear prediction domain core that starts with ACELP: ISO's reference takes the filter of the frame's end (23003-3 7.16.3 steps 5 and 6), libxaac and the analyzer the last subframe's; both choices meet the criterion of 8.4.4.1 (docs/design/usac.md, as built LPD b)"
+LPD_ROUNDING_REASON = "float rounding amplified by low-frequency LPC resonances: libxaac is at the same distance from the reference, and the stream meets the conformance criterion of ISO/IEC 23003-7:2022 (4.4.3, 4.4.4), computed below (docs/design/usac.md, as built LPD a and LPD b)"
+LPD_FAC_REASON = "the FAC filter of a one-unit run of the linear prediction domain core that starts with ACELP: ISO's reference takes the filter of the frame's end (23003-3 7.16.3 steps 5 and 6), libxaac and the analyzer the last subframe's; both choices meet the criterion of 4.4.4.1 (docs/design/usac.md, as built LPD b)"
 DIFFERENCES = {
     "Cct_1_c0_CAc_0x08.mp4": (LPD_FAC_REASON, 0.0071, 0.00012),
     "Cct_1_c1_CAc_0x08.mp4": (LPD_FAC_REASON, 0.0043, 0.0001),
@@ -138,7 +138,7 @@ SEGMENT = 256
 
 
 def segmental_snr(mine, reference, channels):
-    """CompAudio's segmental SNR in dB over segments of 256 samples of every channel pooled (ISO/IEC 23003-3 8.4.3, 8.4.4: 50 dB; 40 dB for the Lpc streams): per segment 1 + signal energy
+    """CompAudio's segmental SNR in dB over segments of 256 samples of every channel pooled (ISO/IEC 23003-7:2022 4.4.3, 4.4.4: 50 dB; 40 dB for the Lpc streams): per segment 1 + signal energy
     over the energy of the difference, the geometric mean of the segments minus 1."""
     step = SEGMENT * channels
     total = 0.0
@@ -157,15 +157,15 @@ def segmental_snr(mine, reference, channels):
 
 
 def criterion(name, snr, result):
-    """The conformance criterion of ISO/IEC 23003-3:2020 for the linear prediction domain streams: 8.4.3.3 to 8.4.3.8 a segmental SNR of at least 50 dB, 8.4.3.2 (Lpc) at least 40 dB (its LPC
-    spectral distance is not measured), and for the combined streams 8.4.4.1 the 50 dB and an RMS/LSB of 7 bits (per channel an RMS of at most 2^-6 / sqrt(12) and a largest difference of at most 2^-5)."""
+    """The conformance criterion of ISO/IEC 23003-7:2022 for the linear prediction domain streams: 4.4.3.3 to 4.4.3.7 a segmental SNR of at least 50 dB, 4.4.3.2 (Lpc) at least 40 dB (its LPC
+    spectral distance is not measured), and for the combined streams 4.4.4.1 the 50 dB and an RMS/LSB of 7 bits (per channel an RMS of at most 2^-6 / sqrt(12) and a largest difference of at most 2^-5)."""
     needed = 40.0 if "_Lpc_" in name else 50.0
     if snr < needed:
         return f"segmental SNR {snr:.1f} dB, less than the {needed:.0f} dB of the conformance criterion"
     if name.startswith("Cct_"):
         for channel in result["channels"]:
             if channel["rms"] > 2.0 ** -6 / math.sqrt(12) or channel["max"] > 2.0 ** -5:
-                return "outside the 7 bits of the RMS/LSB criterion (8.4.4.1)"
+                return "outside the 7 bits of the RMS/LSB criterion (4.4.4.1)"
     return None
 
 
@@ -225,10 +225,10 @@ def conformance_run(args, base, dump_command):
             mine.frombytes((dump / streams[0]["pcm"]).read_bytes())
             theirs = array.array("f")
             theirs.frombytes(reference)
-            # 8.4.3.1 low-pass filters and downsamples both signals to twice the LPD core's bandwidth before the measure; the decoded Lpd_* streams already run at that rate (9,600 Hz at 768 lines,
+            # 23003-7:2022 4.4.3.1 low-pass filters and downsamples both signals to twice the LPD core's bandwidth before the measure; the decoded Lpd_* streams already run at that rate (9,600 Hz at 768 lines,
             # 12,800 Hz at 1,024), so the step is the identity, which this asserts for the streams whose rate says it (the Lpd_*_Lpd and Bpf streams and the Cct streams run at other rates).
             if name.startswith("Lpd_") and name.endswith(("_Ace_0x1b.mp4", "_Ace_0x1a.mp4", "_Tcx_0x1b.mp4", "_Tcx_0x1a.mp4", "_Lpc_0x1b.mp4", "_Lpc_0x1a.mp4")):
-                assert streams[0]["sampleRate"] in (9600, 12800), f"{name}: the sample rate {streams[0]['sampleRate']} is not twice the core's bandwidth, so 8.4.3.1's downsampling is not the identity"
+                assert streams[0]["sampleRate"] in (9600, 12800), f"{name}: the sample rate {streams[0]['sampleRate']} is not twice the core's bandwidth, so 4.4.3.1's downsampling is not the identity"
             span = min(len(theirs), len(mine) - start * channels)
             snr = segmental_snr(mine[start * channels:start * channels + span], theirs[:span], channels)
             conformance_problem = criterion(name, snr, result)

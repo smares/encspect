@@ -5,7 +5,7 @@
   9 and 10 by 13y + z, 11 by 17y + z.
 - SCALEFACTOR: the scalefactor codebook (Table 4.A.1), indexed by the difference plus 60.
 - SWB_LONG, SWB_SHORT (1024 and 128 lines) and SWB_LONG_960, SWB_SHORT_120: the scalefactor band offsets per sampling frequency index
-  (Tables 4.129 to 4.147), with NUM_SWB_* the band counts; PRED_SFB_MAX the bands AAC Main predicts.
+  (Tables 4.147 to 4.165), with NUM_SWB_* the band counts; PRED_SFB_MAX the bands AAC Main predicts.
 - SBR_HUFFMAN: the SBR envelope and noise floor codebooks of Annex 4.A, indexed by the value plus the codebook's largest absolute value.
 - SBR_OFFSET: the start frequency offsets of 4.6.18.3.2.1 per output sample rate group (16, 22.05, 24, 32, 44.1 to 64, above 64 kHz), and a
   seventh row for the 40 kHz group of USAC's enhanced SBR, which 14496-3 does not have (libxaac's ixheaacd_calc_start_band, Apache 2.0).

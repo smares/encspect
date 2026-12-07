@@ -111,7 +111,7 @@ flowchart TD
 - **What it is:** `ChannelLayout` is the speaker each channel feeds, one `Speaker` per channel, in the stream's channel order, which stays the format's (AAC's 5.1 starts with the center, MPEG-2 multichannel's with the left and right of its stereo base).
 - **Speakers:** `Speaker` names the positions as the WAVE channel mask does (front left, front right, front center, LFE, back left and right, front left and right of center, back center, side left and right, the top positions), plus the wide, second LFE, top side and bottom positions of ISO/IEC 23091-3 that 22.2 needs.
   - `Discrete` is a channel without a position, such as either program of MPEG dual channel or a second stereo program.
-- **Surround pairs:** a format's only surround pair is the back pair, as in the WAVE channel mask's 5.1. Where it also has a rear pair, the surround pair is the side pair and the rear pair the back pair, as in the 7.1 of ISO/IEC 14496-3 Table 1.19.
+- **Surround pairs:** a format's only surround pair is the back pair, as in the WAVE channel mask's 5.1. Where it also has a rear pair, the surround pair is the side pair and the rear pair the back pair, as in the 7.1 of ISO/IEC 14496-3 Table 1.23.
 - **Names:** `ChannelLayoutName` follows from the speakers, never their order: mono, stereo, 2.1, 3.0, 3.1, 4.0, 4.1, quadraphonic, 5.0, 5.1, 6.0, 6.1, 7.0, 7.1, 7.1 (wide), 5.1.2, 5.1.4, 7.1.2, 7.1.4 and 22.2.
   - It is null for any other set, a discrete channel or a speaker twice.
   - `ChannelLayouts` writes the speakers out ("front left", never "FL") and describes a layout as "5.1 (front center, front left, …)".

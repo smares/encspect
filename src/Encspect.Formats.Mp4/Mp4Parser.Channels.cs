@@ -15,7 +15,7 @@ public sealed partial class Mp4Parser
 
     // ISO/IEC 23091-3's ChannelConfiguration values 1 to 14 as speaker positions (the indexes of
     // Positions), in the configuration's channel order; 8 is two independent mono channels, -1 a channel without a position.
-    // 1 to 7 are ISO/IEC 14496-3 Table 1.19; ISO/IEC 23091-3 is not freely available, so 8 to 14 are checked against
+    // 1 to 7 are ISO/IEC 14496-3 Table 1.23; ISO/IEC 23091-3 is not freely available, so 8 to 14 are checked against
     // MediaInfo's Aac_ChannelLayout (File_Aac_Main.cpp, BSD; docs/development.md, "Tables").
     private static readonly int[]?[] Configurations =
     [

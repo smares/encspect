@@ -10300,6 +10300,24 @@
         ]
       }
     ],
-    "findings": []
+    "findings": [
+      {
+        "severity": "Warning",
+        "code": "aac.ms-mask-all-with-intensity",
+        "message": "4 raw data blocks hold ms_mask_present 2 (all bands) in a channel pair that also has intensity stereo bands, which ISO/IEC 14496-26 7.4.1.2.2.3 (and ISO/IEC 13818-4:2004/Cor 2:2011 8.5.3.3 for MPEG-2 streams) does not allow in a conforming stream; the first at 0x3B7.",
+        "offset": 951,
+        "length": 1,
+        "path": [
+          0,
+          2,
+          3,
+          0,
+          2,
+          0,
+          3
+        ],
+        "count": 4
+      }
+    ]
   }
 ]

@@ -70,7 +70,7 @@ public class AacDecoderFixtureTests
         Assert.Equal(Tree(plain.Root), Tree(decoded.Root));
     }
 
-    // SBR's high frequency generator compares each frame's inverse filtering modes with the frame before's (4.6.18.6.2, Table 4.175), so a frame's modes are stored after the generator has read the
+    // SBR's high frequency generator compares each frame's inverse filtering modes with the frame before's (4.6.18.6.2, Table 4.194), so a frame's modes are stored after the generator has read the
     // previous ones. Stored before it, the chirp factors are looked up with the frame's own modes as the previous ones and the PCM of these files leaves FFmpeg's by 0.8 and 0.9 % of its RMS instead of agreeing to the last
     // digits (crosscheck_he_aac_pcm.py, docs/development.md, "AAC decoding").
     [Theory]
