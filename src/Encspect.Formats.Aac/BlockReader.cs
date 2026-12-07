@@ -402,6 +402,7 @@ internal sealed partial class BlockReader
             _lastChannelTag = tag;
             int mask = 0;
             int msStart = -1;
+            int maskBits = -1;
             int msEnd = -1;
             Ics first = _ics[0];
             Ics second = _ics[1];
@@ -414,6 +415,7 @@ internal sealed partial class BlockReader
                 second.CopyWindow(first);
                 StoreWindow(second);
                 int maskStart = bits.Original;
+                maskBits = maskStart;
                 mask = (int)bits.Read(2);
                 Field(n, "Mid/Side Mask Present", maskStart, maskStart + 2, MaskText(mask), Explain.MsMaskPresent, Topics.MidSide);
                 msStart = bits.Original;
@@ -471,6 +473,13 @@ internal sealed partial class BlockReader
                 // 4.6.8.2.3 allows the codebooks only with a common window, as fdk-aac applies them (channel.cpp); FFmpeg and faad2 apply it anyway, and so is it counted.
                 Soft("aac.intensity-without-common-window", "intensity stereo bands in a channel pair without a common window, outside what ISO/IEC 14496-3 4.6.8.2.3 allows (codebooks 14 and 15 only in the second channel of a pair with a common window), though FFmpeg and faad2 decode them",
                     second.SectionStart, second.SectionEnd, "Intensity Stereo Bands");
+            }
+
+            if (common && mask == 2 && (HasBand(first, b => b is 14 or 15) || HasBand(second, b => b is 14 or 15)))
+            {
+                // ISO/IEC 14496-26 7.4.1.2.2.3 and ISO/IEC 13818-4:2004/Cor 2:2011 (8.5.3.3): mask 2 is not for a pair that codes intensity stereo.
+                Soft("aac.ms-mask-all-with-intensity", "ms_mask_present 2 (all bands) in a channel pair that also has intensity stereo bands, which ISO/IEC 14496-26 7.4.1.2.2.3 does not allow in a conforming stream",
+                    maskBits, maskBits + 2, "Mid/Side Mask Present");
             }
 
             if (n is not null)

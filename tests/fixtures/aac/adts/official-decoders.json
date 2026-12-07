@@ -10288,6 +10288,26 @@
    "differences": [],
    "units": [
     {
+     "index": 6,
+     "offset": 2072,
+     "length": 212,
+     "ranges": [
+      [
+       2072,
+       212
+      ]
+     ],
+     "decoder": "decoded",
+     "samples": 1024,
+     "finding": "aac.ms-mask-all-with-intensity",
+     "findings": [
+      "aac.ms-mask-all-with-intensity"
+     ],
+     "verdict": "finding, decoder decodes",
+     "status": "noted",
+     "statusSource": "rule"
+    },
+    {
      "index": 8,
      "offset": 2566,
      "length": 283,
@@ -10459,7 +10479,28 @@
     }
    ],
    "differences": [],
-   "units": [],
+   "units": [
+    {
+     "index": 1,
+     "offset": 15,
+     "length": 201,
+     "ranges": [
+      [
+       15,
+       201
+      ]
+     ],
+     "decoder": "decoded",
+     "samples": 1024,
+     "finding": "aac.ms-mask-all-with-intensity",
+     "findings": [
+      "aac.ms-mask-all-with-intensity"
+     ],
+     "verdict": "finding, decoder decodes",
+     "status": "noted",
+     "statusSource": "rule"
+    }
+   ],
    "unitList": {
     "kind": "adts",
     "codec": "aac",

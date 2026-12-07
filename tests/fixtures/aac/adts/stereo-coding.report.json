@@ -9017,6 +9017,21 @@
     "findings": [
       {
         "severity": "Warning",
+        "code": "aac.ms-mask-all-with-intensity",
+        "message": "2 raw data blocks hold ms_mask_present 2 (all bands) in a channel pair that also has intensity stereo bands, which ISO/IEC 14496-26 7.4.1.2.2.3 does not allow in a conforming stream; the first at 0x821.",
+        "offset": 2081,
+        "length": 1,
+        "path": [
+          0,
+          7,
+          15,
+          0,
+          4
+        ],
+        "count": 2
+      },
+      {
+        "severity": "Warning",
         "code": "aac.intensity-without-common-window",
         "message": "2 raw data blocks hold intensity stereo bands in a channel pair without a common window, outside what ISO/IEC 14496-3 4.6.8.2.3 allows (codebooks 14 and 15 only in the second channel of a pair with a common window), though FFmpeg and faad2 decode them; the first at 0xAC1.",
         "offset": 2753,

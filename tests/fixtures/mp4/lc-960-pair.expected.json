@@ -186,7 +186,12 @@
   "MP4/mdat/Track 1 Samples/AAC/Statistics/Block Usage/Eight Short": "6 channel streams (25.0%)",
   "MP4/mdat/Track 1 Samples/AAC/Statistics/Block Usage/Long Stop": "2 channel streams (8.3%)"
  },
- "findings": [],
+ "findings": [
+  [
+   "aac.ms-mask-all-with-intensity",
+   "ms_mask_present 2 (all bands)"
+  ]
+ ],
  "crosscheck": {
   "ffprobe": true,
   "mp4box": true,

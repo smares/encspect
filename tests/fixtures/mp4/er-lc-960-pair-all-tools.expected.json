@@ -208,7 +208,12 @@
   "MP4/mdat/Track 1 Samples/AAC/Statistics/Codebooks/Codebook 20": "8 bands (1.3%)",
   "MP4/mdat/Track 1 Samples/AAC/Statistics/Codebooks/Codebook 31": "8 bands (1.3%)"
  },
- "findings": [],
+ "findings": [
+  [
+   "aac.ms-mask-all-with-intensity",
+   "ms_mask_present 2 (all bands)"
+  ]
+ ],
  "crosscheck": {
   "ffprobe": false,
   "mp4box": true,

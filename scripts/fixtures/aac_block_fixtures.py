@@ -473,7 +473,8 @@ def stereo_coding():
         "windows), both coding tools at once (mask 1 and mask 2 with intensity stereo bands), and the mid/side flag on noise substitution bands "
         "of either channel, which codes no mid/side, alone, beside a flag on an ordinary band and beside intensity stereo bands.",
         data, rows, [stream("AAC LC", RATE, 2, "Stereo", len(cases) * 1024)], fields,
-        [["aac.intensity-without-common-window", "without a common window"], ["aac.window-slopes-differ", "a window sequence whose left slope differs"]])
+        [["aac.intensity-without-common-window", "without a common window"], ["aac.ms-mask-all-with-intensity", "ms_mask_present 2 (all bands)"],
+         ["aac.window-slopes-differ", "a window sequence whose left slope differs"]])
 
 
 def stereo_coding_reserved():
@@ -1555,6 +1556,7 @@ def stereo_tool_order():
         "channel of noise and a second of intensity stereo, without a mask (the second channel equals the first) and with the flags under mask 1 (the inverted first channel); and "
         "a pair with noise in both channels and in one.",
         data, rows, [stream("AAC LC", RATE, 2, "Stereo", 15 * 1024)], fields,
+        [["aac.ms-mask-all-with-intensity", "ms_mask_present 2 (all bands)"]],
         skip={"decode": "ffmpeg's decoder inverts intensity bands under ms_mask_present 2 and draws its own noise.",
               "faad_trace": "faad2 checks the first channel's noise only for mid/side stereo, and the units' stereo codings may differ."})
 
