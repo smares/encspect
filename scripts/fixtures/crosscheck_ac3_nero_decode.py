@@ -17,6 +17,13 @@ For each file (or each NAME, a file's name without .ac3):
   output stands against the analyzer's at that shift (a least squares fit), so a dialogue normalization or a dynamic range gain would show;
 - the signal-to-difference ratio of each channel is 10 log10 of Nero's power over the power of the difference with the analyzer's samples at that shift (and gain 1), in dB, over the
   samples both have;
+- the dither is tested, not assumed: the same file with every dither flag cleared (crosscheck_ac3_pcm.clear_dither, the CRCs written again) is decoded too, and Nero's samples are
+  compared with it as well. If Nero and the analyzer both add independent noise of equal energy D to the mantissas that have zero bits, then against the analyzer with dither the
+  difference holds 2 D, against the analyzer without it D (the 3.0 dB the ratio should gain), and the analyzer's own dither (its output with the flags set less without) holds D;
+- the band energies are compared by the rule of docs/design/lossy-decoders.md ("Bands of random noise"): the power of each of the 50 bit allocation bands of A/52 Table 7.10
+  (Tables.cs of the analyzer), from Hann-windowed frames of 512 samples (one block's 256 new samples and the 256 before), averaged over every frame, within 0.5 dB; a band whose estimate
+  spread (compare_pcm.band_sigma_db, three times it) does not fit in 0.5 dB, or that lies under -100 dB, is not compared. Nero against the analyzer with its dither, and against the
+  analyzer without it, where the missing noise must show as Nero's higher level in the bands the dither fills;
 - the channel order is checked by correlation: the channel at which each of Nero's channels correlates most with the analyzer's (the identity where the order agrees).
 
 Both decoders add dither to the mantissas that have zero bits where the dither flags are set, with generators of their own (A/52 7.3.4), and Nero's output is quantized to 24 bits, so the
@@ -36,7 +43,19 @@ import tempfile
 
 import numpy as np
 
-ROOT = pathlib.Path(__file__).resolve().parents[2]
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import ac3_model as m  # noqa: E402
+import compare_pcm as cp  # noqa: E402
+import crosscheck_ac3_pcm as x  # noqa: E402
+
+ROOT = HERE.parents[1]
+DEFAULT_ENCSPECT = x.DEFAULT_ENCSPECT
+# A/52 Table 7.10: the first bin of each of the 50 bit allocation bands, and the end of the last (Tables.cs).
+BAND_STARTS = [*range(0, 29), 31, 34, 37, 40, 43, 46, 49, 55, 61, 67, 73, 79, 85, 97, 109, 121, 133, 157, 181, 205, 229, 253]
+BAND_FRAME = 512
+BAND_TOLERANCE_DB = 0.5
+BAND_FLOOR_DB = -100.0
 DEFAULT_PCMDUMP = "dotnet " + str(ROOT / "tests" / "Encspect.PcmDump" / "bin" / "Release" / "net10.0" / "Encspect.PcmDump.dll")
 
 # The slot of each name PcmDump gives a channel, in WAVE order.
@@ -110,6 +129,56 @@ def sdr(reference, ours):
     return float("inf") if difference == 0 else 10 * np.log10(power / difference)
 
 
+def band_power(channel):
+    """The mean power of each of the 50 bands over every frame of BAND_FRAME samples (Hann window, one-sided), with the frame count and the bins of each band."""
+    window = np.hanning(BAND_FRAME + 1)[:-1]
+    norm = float(np.sum(window ** 2)) * BAND_FRAME
+    count = len(channel) // BAND_FRAME
+    frames = channel[:count * BAND_FRAME].reshape(count, BAND_FRAME) * window
+    power = np.abs(np.fft.rfft(frames, axis=1)) ** 2 * 2 / norm
+    cumulative = np.concatenate([np.zeros((count, 1)), np.cumsum(power, axis=1)], axis=1)
+    edges = BAND_STARTS
+    sums = cumulative[:, edges[1:]] - cumulative[:, edges[:-1]]
+    return sums.mean(axis=0), count, [b - a for a, b in zip(edges, edges[1:])]
+
+
+def to_db(power):
+    return 10 * np.log10(np.maximum(power, 1e-30))
+
+
+def band_figures(reference, ours):
+    """Over the bands both can be compared in: how many, how many are within the tolerance, the largest difference in dB, and the median signed difference (reference less ours)."""
+    pr, count, bins = band_power(reference)
+    po, _, _ = band_power(ours)
+    differences = []
+    for r, o, n in zip(pr, po, bins):
+        er, eo = to_db(r), to_db(o)
+        if er < BAND_FLOOR_DB or eo < BAND_FLOOR_DB or 3 * cp.band_sigma_db(count, n) > BAND_TOLERANCE_DB:
+            continue
+        differences.append(er - eo)
+    if not differences:
+        return {"compared": 0, "within": 0, "largest": 0.0, "median": 0.0}
+    d = np.array(differences)
+    return {"compared": len(d), "within": int(np.sum(np.abs(d) <= BAND_TOLERANCE_DB)), "largest": round(float(np.max(np.abs(d))), 2), "median": round(float(np.median(d)), 2)}
+
+
+def residual_figures(nero, stripped, dithered):
+    """The spectrum of the noise: Nero less the analyzer without dither against the analyzer's dither (with less without), per band: the median of the first over the second in dB
+    and the correlation of the two levels across the bands, over the bands where the second is above the floor and compared."""
+    pn, count, bins = band_power(nero - stripped)
+    pa, _, _ = band_power(dithered - stripped)
+    keep = [i for i in range(len(bins)) if to_db(pa[i]) > BAND_FLOOR_DB and 3 * cp.band_sigma_db(count, bins[i]) <= BAND_TOLERANCE_DB]
+    if len(keep) < 3:
+        return None
+    ln, la = to_db(pn[keep]), to_db(pa[keep])
+    return {"bands": len(keep), "median_ratio_db": round(float(np.median(ln - la)), 2), "correlation": round(float(np.corrcoef(ln, la)[0, 1]), 3)}
+
+
+def file_frames(path):
+    data = path.read_bytes()
+    return [(at, h["length"]) for at, h in m.walk(data)]
+
+
 def check(args, kit, name, work):
     flac = kit / "nero-decoded" / f"{name}.flac"
     wav = work / f"{name}.wav"
@@ -124,10 +193,16 @@ def check(args, kit, name, work):
     folder.mkdir()
     ours, rate, samples = encspect_pcm(args.pcmdump, kit / f"{name}.ac3", folder)
     channels = ours.shape[1]
+    source = kit / f"{name}.ac3"
+    stripped_path = work / f"{name}.nodither.ac3"
+    x.clear_dither(args.encspect, source, file_frames(source), stripped_path)
+    stripped_folder = work / f"{name}-stripped"
+    stripped_folder.mkdir()
+    stripped, _, _ = encspect_pcm(args.pcmdump, stripped_path, stripped_folder)
     if nero.shape[1] != channels or nero_rate != rate:
         return [f"channels {nero.shape[1]} against {channels} or rate {nero_rate} against {rate}"], None
     shift = best_shift(nero[:, 0], ours[:, 0])
-    row = {"name": name, "channels": channels, "nero_samples": len(nero), "samples": samples, "shift": shift, "mask": mask, "channel": []}
+    row = {"name": name, "channels": channels, "nero_samples": len(nero), "samples": samples, "shift": shift, "mask": mask, "channel": [], "bands": [], "noise": []}
     if len(nero) != samples:
         problems.append(f"Nero has {len(nero)} samples, the analyzer {samples}")
     if shift != 0:
@@ -137,6 +212,10 @@ def check(args, kit, name, work):
         gain = float(np.dot(r, o) / np.dot(o, o)) if np.dot(o, o) else 0.0
         cross = [float(np.dot(aligned(nero[:, c], ours[:, d], shift)[0], aligned(nero[:, c], ours[:, d], shift)[1]) /
                        (np.linalg.norm(nero[:, c]) * np.linalg.norm(ours[:, d]) or 1)) for d in range(channels)]
+        rs, os_ = aligned(nero[:, c], stripped[:, c], shift)
+        row["bands"].append({"dithered": band_figures(r, o), "cleared": band_figures(r, os_)})
+        _, od = aligned(nero[:, c], ours[:, c], shift)
+        row["noise"].append({"sdr_cleared": round(sdr(rs, os_), 2), "sdr_own": round(sdr(os_, od), 2), "residual": residual_figures(rs, os_, od)})
         row["channel"].append({"sdr": round(sdr(r, o), 2), "gain": round(gain, 5), "best_match": int(np.argmax(cross))})
         if np.argmax(cross) != c and max(cross) > 0.05:
             problems.append(f"channel {c} matches channel {int(np.argmax(cross))} best")
@@ -150,6 +229,7 @@ def main(argv=None):
     parser.add_argument("kit")
     parser.add_argument("names", nargs="*")
     parser.add_argument("--pcmdump", default=DEFAULT_PCMDUMP)
+    parser.add_argument("--encspect", default=DEFAULT_ENCSPECT, help="the built command line, which finds the dither flags")
     parser.add_argument("--flac", default="flac")
     parser.add_argument("--keep", default=None)
     parser.add_argument("--min-sdr", type=float, default=20.0)
@@ -171,6 +251,13 @@ def main(argv=None):
                 rows.append(row)
                 ratios = " ".join(f"{c['sdr']:.1f}" for c in row["channel"])
                 gains = " ".join(f"{c['gain']:.4f}" for c in row["channel"])
+                for c in range(row["channels"]):
+                    b, n = row["bands"][c], row["noise"][c]
+                    res = n["residual"]
+                    print(f"    channel {c}: SDR {row['channel'][c]['sdr']} dB with the analyzer's dither, {n['sdr_cleared']} cleared (the analyzer's own dither {n['sdr_own']} dB); "
+                          f"bands within {BAND_TOLERANCE_DB} dB: {b['dithered']['within']} of {b['dithered']['compared']} (largest {b['dithered']['largest']} dB), "
+                          f"cleared {b['cleared']['within']} of {b['cleared']['compared']} (largest {b['cleared']['largest']} dB, median Nero less analyzer {b['cleared']['median']} dB)"
+                          + ("" if not res else f"; noise spectrum over {res['bands']} bands: Nero's residual less the analyzer's dither {res['median_ratio_db']} dB (median), correlation {res['correlation']}"))
                 print(f"{name}: samples {row['samples']} (Nero {row['nero_samples']}), shift {row['shift']}, mask {row['mask']:#x}, SDR per channel {ratios} dB, gain {gains}"
                       + ("" if not problems else "  FAIL: " + "; ".join(problems)))
             else:
