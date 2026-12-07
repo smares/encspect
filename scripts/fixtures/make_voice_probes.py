@@ -9,6 +9,7 @@ argument says (the workflow's runner, or a scratch folder) and their audio is no
 """
 
 import argparse
+import json
 import pathlib
 import random
 import sys
@@ -172,6 +173,56 @@ def round_three():
         probe(f"r3-type-{t:02d}-tilt-off", stream, postfilter=False, denoise=5, dc_level=3, tilt=True)
 
 
+GAINS_FILE = pathlib.Path(__file__).with_name("voice_round4_gains.json")
+
+
+def tuned(name, default):
+    """The gain index that tune_voice_gains.py found for a stream's family (the level its decode reaches without clipping)."""
+    try:
+        return json.loads(GAINS_FILE.read_text()).get(name, default)
+    except OSError:
+        return default
+
+
+def clean(i, lsps, gain):
+    """Hardcoded frame i of a stream at a stated gain index (plus a change of up to 3 from frame to frame), start positions from a generator seeded by i."""
+    rng = random.Random(7000 + i)
+    return hardcoded(rng.randrange(0, 160), max(0, min(63, gain + rng.randrange(-3, 4))), lsps)
+
+
+def clean_stream(lsps, gain, frames=24):
+    return groups_of([clean(i, lsps, gain) for i in range(frames)])
+
+
+def pulse_frame(lsps, gain, variant):
+    signs, first = {0: ([1, 0, 1, 0, 1], [0] * 5), 1: ([1, 0, 1, 0, 1], [0, 3, 6, 9, 12]), 2: ([1] * 5, [0] * 5)}[variant]
+    return pulses(3, gain=gain, pitch=20, signs=signs, first=first, lsps=lsps)
+
+
+def round_four():
+    """The fourth round (docs/design/wma-voice-decoding-microsoft.md, "Round 4: clean sweeps"): hardcoded frames at levels below clipping.
+
+    r4-base-<b>-<off|on>, r4-sweep-<b>-<k>-<n>-off: as round 3, with the gain index of voice_round4_gains.json (the gain of the base set's family);
+    r4-impulse-<b>-v<variant>-<off|on>: 9 hardcoded frames (1,440 samples, the fade-in settled), one frame of pulses (v0 mixed signs, v1 spread, v2 step: five
+    positive pulses in a row), then silence frames of the same LSPs.
+    """
+    PROBES.clear()
+    for b, lsps in IMPULSE_BASES.items():
+        gain = tuned(f"hardcoded-{b}", 30)
+        for tag, pf in (("off", False), ("on", True)):
+            probe(f"r4-base-{b}-{tag}", clean_stream(lsps, gain), postfilter=pf, denoise=5, dc_level=3)
+            for variant in range(3):
+                pg = tuned(f"pulses-{b}-v{variant}", 60)
+                probe(f"r4-impulse-{b}-v{variant}-{tag}", groups_of([clean(i, lsps, gain) for i in range(9)] + [pulse_frame(lsps, pg, variant)] + [silence(0, lsps)] * 14),
+                      postfilter=pf, denoise=5, dc_level=3)
+    for b, lsps in SWEEP_BASES.items():
+        gain = tuned(f"hardcoded-{b}", 30)
+        for k in range(10):
+            for n, offset in enumerate(SWEEP_OFFSETS):
+                stages = sweep_stages(lsps, k, offset)
+                probe(f"r4-sweep-{b}-{k}-{n}-off", clean_stream(stages, tuned(f"hardcoded-{b}-{k}-{n}", gain)), postfilter=False, denoise=5, dc_level=3)
+
+
 def build(name):
     frames, kw = PROBES[name]
     config = v.Config(8000, 120, residual=False, **kw)
@@ -183,12 +234,14 @@ def build(name):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("folder")
-    parser.add_argument("round", nargs="?", choices=["1", "2", "3"], default="1")
+    parser.add_argument("round", nargs="?", choices=["1", "2", "3", "4"], default="1")
     args = parser.parse_args()
     if args.round == "2":
         round_two()
     elif args.round == "3":
         round_three()
+    elif args.round == "4":
+        round_four()
     out = pathlib.Path(args.folder)
     out.mkdir(parents=True, exist_ok=True)
     for name in PROBES:
