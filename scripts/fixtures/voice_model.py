@@ -297,3 +297,76 @@ class Writer:
         if value < s3:
             return a2 + value
         return a3
+
+
+# ---- Probe streams: every field given, nothing drawn (make_voice_probes.py) ----
+
+def probe_write(out, value, width, what):
+    """out.write that refuses a value its field cannot hold, where BitWriter.write would drop the high bits."""
+    if not 0 <= value < (1 << width):
+        raise ValueError(f"{what} {value} does not fit {width} bits")
+    out.write(value, width)
+
+
+def probe_lsps(out, stages):
+    """The four stage indexes (8, 6, 5 and 5 bits) of a set of 10 independent LSPs."""
+    for value, width in zip(stages, (8, 6, 5, 5)):
+        probe_write(out, value, width, "LSP stage index")
+
+
+def probe_frame(config, type_, lsps=(128, 32, 16, 16), pitch=0, gain=0, blocks=()):
+    """One frame with every field stated, for a configuration whose frames carry their own 10 LSPs (residual False).
+
+    pitch: the frame pitch field (types 2 to 7). gain: the silence gain index (type 0). blocks: one dict per block with the keys
+    "pitch" (the block pitch value or delta of types 8 to 16), "start" and "gain" (type 1: 8 and 6 bits), "signs", "first" and "second"
+    (the five sign bits, five first positions and the second positions of the first d vectors) and "gain" (7 bits) for pulse sets.
+    """
+    out = BitWriter()
+    blocks_count, log2, adaptive, fixed, pairs = FRAME_DESCRIPTORS[type_]
+    probe_lsps(out, lsps)
+    slot = config.slots[type_]
+    if slot < 18:
+        for _ in range(slot // 3):
+            out.write(3, 2)
+        out.write(slot % 3, 2)
+    else:
+        for _ in range(6):
+            out.write(3, 2)
+        out.write(slot - 18, 2)
+    if adaptive == 1:
+        probe_write(out, pitch, config.pitch_bits, "frame pitch")
+    if fixed == 0:
+        probe_write(out, gain, 8, "silence gain")
+    if fixed == 2:
+        raise ValueError("window pulses are not probed")
+    q = 5 - log2
+    for n in range(blocks_count):
+        block = blocks[n] if n < len(blocks) else {}
+        if adaptive == 2:
+            probe_write(out, block.get("pitch", 0), config.block_pitch_bits if n == 0 else config.delta_bits, "block pitch")
+        if fixed == 1:
+            probe_write(out, block.get("start", 0), 8, "hardcoded start")
+            probe_write(out, block.get("gain", 0), 6, "hardcoded gain")
+        elif fixed == 3:
+            signs = block.get("signs", [1] * 5)
+            first = block.get("first", [0] * 5)
+            second = block.get("second", [0] * 5)
+            for m in range(5):
+                probe_write(out, signs[m], 1, "sign")
+                probe_write(out, first[m], q, "pulse position")
+                if m < pairs:
+                    probe_write(out, second[m], q, "second pulse position")
+            probe_write(out, block.get("gain", 0), 7, "gain index")
+    return out
+
+
+def probe_superframe(config, frames, samples=None):
+    """The bits of one superframe of three frames from probe_frame."""
+    bits = BitWriter().write(1, 1)
+    bits.write(0 if samples is None else 1, 1)
+    if samples is not None:
+        bits.write(samples, 12)
+    for frame in frames:
+        bits.append(frame)
+    bits.write(0, 1)
+    return bits

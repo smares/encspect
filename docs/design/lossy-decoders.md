@@ -945,7 +945,7 @@ What the WMA Voice pull request (0.5, item 7) did. The decoder is `src/Encspect.
 - **Cost:** 22 units a sample for the output, 20 + K for the excitation and synthesis, 2K + 11 for the postfilter and 400 for the denoise filter per sample of a superframe (charged as if no frame were silence), 600 a superframe; the supplement's 141 for the denoise filter was an estimate that this decoder's measured time does not hold. The four `wma-voice-*` cases measured 1.28 to 1.41 times the reference's time a unit at 340, and 1.60 to 1.75 on a loaded machine; the weight is 400 (1.30 to 1.60); whole fixtures use 530 to about 2,800 units a byte, under the declared 8,192.
 - **Memory:** the excitation history, the postfilter's windows and the matrices of the denoise filter (a few hundred kilobytes, built once per decoder instance's stream), and the record of one superframe; nothing grows with the stream (`DecodingManyVoiceSuperframesHoldsNothingPerSuperframe`).
 - **Checked:** `WmaDecoderFixtureTests` (the goldens), `WmaVoiceDecoderTests`, `DecoderWorkTests`, `DecoderSessionInvariantTests`, and `crosscheck_wma_pcm.py` ([development.md](../development.md#wma-voice-decoding)): 82 to 126 dB against ffmpeg 6.1.1 on the committed files and 70.6 to 113 dB on the public files, and 15.1 to 23.2 dB against Microsoft's decoder.
-- **Not built:** music superframes, the denoise strengths 12 to 15, and Microsoft's reconstruction, whose difference of 15 to 23 dB is not determined.
+- **Not built:** music superframes, the denoise strengths 12 to 15, and Microsoft's reconstruction, whose difference of 15 to 23 dB is located after the synthesis and not determined ([round 4](wma-voice-decoding-microsoft.md#round-4-clean-sweeps)).
 
 ## As built: ADPCM and GSM 6.10
 
