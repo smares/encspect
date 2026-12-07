@@ -321,7 +321,7 @@ The `--measure` goldens compare figures byte for byte on all six CI platforms an
 
 | Format | Criterion | Test material |
 | --- | --- | --- |
-| MPEG audio | ISO/IEC 11172-4 and 13818-4 "full accuracy": the RMS of the difference from an exact reference below 2^-15/√12 of full scale, and its largest magnitude at most 2^-14 (**unverified**: from secondary sources; the standards' texts were not read) | see below |
+| MPEG audio | ISO/IEC 13818-4:2004, 7.4 and 7.4.1, "full accuracy": the RMS of the difference from the reference below 2^-15/√12 of full scale, and its largest absolute difference at most 2^-14, both signals as 24-bit values normalized to -1 to +1, every channel tested ("limited accuracy": RMS below 2^-11/√12). The text defines it on the supplied sine sweep stream (20 Hz to 10 kHz, -20 dB); the project applies it to every stream as its bound. ISO/IEC 11172-4 is not held | see below |
 | Opus | RFC 6716 section 6: within `opus_compare`'s threshold for every test vector at every output rate and channel count, and the reference's final range coder state for every packet; RFC 8251 section 11 accepts either set of test vectors | RFC 8251's test vectors, downloaded at a pinned SHA-256 (their license is **unverified**); `opus_compare` built from the RFC's code |
 | Vorbis | none: the specification states no accuracy | libvorbis's float output, by the tolerance below |
 | AC-3, E-AC-3 | none in A/52 or TS 102 366 known here; Dolby's test signals are not free (**unverified**) | Core Audio's output on the macOS runners (float, **unverified** until the probe records it) and FFmpeg's |
@@ -1046,7 +1046,7 @@ What the second pull request of plan 0.5 item 4 ([usac.md](usac.md#as-built-the-
 ## Unverified claims and estimates
 
 - **Unverified:**
-  - the ISO/IEC 11172-4 and 13818-4 full-accuracy criterion (from secondary sources) and the 14496-4 and 14496-26 criteria;
+  - the ISO/IEC 13818-4:2004 7.4 and 7.4.1 full-accuracy criterion (defined on the sine sweep stream) and the 14496-4 and 14496-26 criteria;
   - the license of RFC 8251's test vectors; the absence of free AC-3 and DTS conformance material;
   - what the 14496-26 Layer III stream names stand for, and Layer III reference output in DVD2 and DVD3;
   - the PacketVideo decoder's coverage beyond its file names;

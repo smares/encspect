@@ -34,7 +34,7 @@ internal static partial class Explain
     public const string UsacFacPresent = "fac_data_present: whether forward aliasing cancellation data follows, which bridges the transition to or from the linear prediction domain core.";
     public const string UsacFacData = "fac_data: the forward aliasing cancellation data, a gain and blocks of eight values coded by the algebraic vector quantizer, which cancel the aliasing of the transform window at a switch between the cores.";
     public const string UsacTimeWarping = "tw_data_present and tw_ratio: whether the frame uses time-warped MDCT and the 16 ratios of its warp contour. The analyzer reads them and the decoder does not apply them.";
-    public const string UsacExtElement = "An extension element: a payload of the kind the configuration states for it (audio pre-roll, DRC gains, MPEG Surround or SAOC data, or fill), with its presence flag and length.";
+    public const string UsacExtElement = "An extension element: a payload of the kind the configuration states for it (audio pre-roll, DRC gains, MPEG Surround or SAOC data, or fill; Table 78 of ISO/IEC 23003-3), with its presence flag and length. A media authenticity payload (type 15, authExtension(), 7.19 of Amd 2:2026) is not read: its bytes are shown as they are.";
     public const string UsacExtPresent = "usacExtElementPresent: whether the element carries a payload in this frame.";
     public const string UsacExtUseDefaultLength = "usacExtElementUseDefaultLength: whether the payload has the default length the configuration states; if not, its length follows.";
     public const string UsacExtLength = "usacExtElementPayloadLength: the payload's length in bytes (8 bits, and 16 more if the first is 255, less 2).";

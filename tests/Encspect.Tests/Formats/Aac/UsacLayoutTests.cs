@@ -8,6 +8,20 @@ namespace Encspect.Tests.Formats.Aac;
 // exhale 1.2.2 writes (bitStreamWriter.cpp, createAudioConfig).
 public class UsacLayoutTests
 {
+    // usacExtElementType (ISO/IEC 23003-3 Table 78 as replaced by Amd 2:2026).
+    [Theory]
+    [InlineData(0, "fill")]
+    [InlineData(4, "DRC")]
+    [InlineData(5, "reserved for ISO/IEC 23008-3")]
+    [InlineData(14, "reserved for ISO/IEC 23008-3")]
+    [InlineData(15, "media authenticity")]
+    [InlineData(16, "reserved")]
+    [InlineData(127, "reserved")]
+    [InlineData(128, "outside ISO scope")]
+    [InlineData(4000, "outside ISO scope")]
+    public void ExtensionElementTypesFollowTable78(long type, string name) =>
+        Assert.Equal(name, BlockReader.UsacExtensionName(type));
+
     // Single channel, channel pair and LFE elements by channel configuration, as exhale's
     // elementTypeConfig lists them.
     private static readonly string[] Stereo = ["CPE"];

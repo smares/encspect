@@ -563,7 +563,7 @@ internal static class AudioSpecificConfig
                 else if (kind == 3)
                 {
                     long extensionType = f.Escaped(element, "Extension Element Type", Explain.ExtElementType, 4, 8, 16);
-                    element.Children[^1].Value = $"{extensionType} ({extensionType switch { 0 => "fill", 1 => "MPEG Surround", 2 => "SAOC", 3 => "audio pre-roll", 4 => "DRC", _ => "reserved" }})";
+                    element.Children[^1].Value = $"{extensionType} ({BlockReader.UsacExtensionName(extensionType)})";
                     long length = f.Escaped(element, "Configuration Length", Explain.ExtConfigLength, 4, 8, 16);
                     bool hasDefaultLength = f.Flag(element, "HasDefaultLength", Explain.HasDefaultLength);
                     long defaultLength = 0;

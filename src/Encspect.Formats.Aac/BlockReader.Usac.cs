@@ -1254,7 +1254,10 @@ internal sealed partial class BlockReader
         2 => "SAOC",
         3 => "audio pre-roll",
         4 => "DRC",
-        _ => "reserved extension",
+        >= 5 and <= 14 => "reserved for ISO/IEC 23008-3",
+        15 => "media authenticity",
+        >= 128 => "outside ISO scope",
+        _ => "reserved",
     };
 
     // The payload of an extension element: read by length (its bytes are shown) except the audio pre-roll element, whose structure is walked.
