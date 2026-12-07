@@ -58,7 +58,7 @@ internal static partial class Explain
     public const string UsacAcelpFrame = "An ACELP frame of a quarter of the frame: its mean energy and, for each subframe, the adaptive codebook index, the long-term filter flag, the algebraic codebook indexes and the gain.";
     public const string UsacTcxFrame = "A TCX frame over one, two or four quarters of the frame: its noise factor and global gain and an arithmetic-coded spectrum of the LPC residual.";
     public const string UsacTcxNoiseFactor = "noise_factor: the level of the noise that fills the TCX spectrum's zeros.";
-    public const string UsacLpcData = "lpc_data: the LPC filters of the frame as quantizer indexes, absolute for the first and relative to another filter for the rest.";
+    public const string UsacLpcData = "lpc_data: the LPC filters of the frame as quantizer indexes, LPC4 always absolute and the other filters absolute or relative to another filter.";
     public const string UsacShortFac = "short_fac_flag: whether the closing forward aliasing cancellation covers a short transform window (an eighth of the frame) or a long one.";
     public const string UsacSbrElement = "The SBR data of a channel element of USAC (enhanced SBR): sbr_info and sbr_header where the frame sends them, then the frame's envelopes, noise floors and sinusoids, which follow the core data without a length.";
     public const string UsacSbrInfoPresent = "sbrInfoPresent: whether the frame sends sbr_info, which sets the amplitude resolution, the crossover band, the preprocessing flag and the PVC mode; an independent frame always does.";

@@ -140,7 +140,7 @@ These rows join the AAC table of [the survey](coding-graphs.md#aac-adts-adif-mp4
 | Virtual codebooks | codebooks 16 to 31 | counted under "Codebooks" as codebook 11 with their own entries, and in the escape share | ER syntax |
 | Low-delay SBR | its frame classes and envelopes | "SBR Frame Classes" and "SBR Envelopes", with the low-delay classes as further categories | ELD |
 
-- **Not proposed:** the LTP lag as a series (a pitch period only where the signal has one; SILK's and Speex's pitch lags are not graphed either, so the three would come together); the resilience flags per unit (they are the stream's, shown in the configuration's nodes); RVLC escapes and HCR segment fill (no other format has a counterpart, and they say nothing about the audio).
+- **Not proposed:** the LTP lag as a "Pitch" series (a pitch period only where the signal has one; Speex, WMA Voice, GSM 6.10 and USAC's ACELP graph their lags under that name, and the LTP lag and SILK's pitch lag would join them: not planned, with the trigger in [the plan](../plan.md#not-planned)); the resilience flags per unit (they are the stream's, shown in the configuration's nodes); RVLC escapes and HCR segment fill (no other format has a counterpart, and they say nothing about the audio).
 - **The entropy pass's cost:** HCR makes the walk of an ER stream heavier than a GA stream's; measured at about 2 times its plain twin's in the second pull request, against [decision 10](lossy-decoders.md#decisions)'s 1.5 times, and accepted, since only streams with codeword reordering pay it.
 
 ## Cost and memory

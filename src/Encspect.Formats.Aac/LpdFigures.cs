@@ -17,13 +17,9 @@ internal struct LpdFigures
     public long LagSum;
     public int LagMin;
     public int LagMax;
-    private int _lpc0;
-    private int _lpc1;
-    private int _lpc2;
-    private int _lpc3;
-    private int _lpc4;
+    private LpcBuffer _lpc;
 
-    public readonly int LpcModeCount => 5;
+    public readonly int LpcModeCount => LpcBuffer.Length;
 
     public LpdFigures(int acelpMode)
     {
@@ -56,19 +52,9 @@ internal struct LpdFigures
         LagMax = Math.Max(LagMax, quarters);
     }
 
-    public void AddLpc(int category)
-    {
-        switch (category)
-        {
-            case 0: _lpc0++; break;
-            case 1: _lpc1++; break;
-            case 2: _lpc2++; break;
-            case 3: _lpc3++; break;
-            default: _lpc4++; break;
-        }
-    }
+    public void AddLpc(int category) => _lpc[category]++;
 
-    public readonly int Lpc(int category) => category switch { 0 => _lpc0, 1 => _lpc1, 2 => _lpc2, 3 => _lpc3, _ => _lpc4 };
+    public readonly int Lpc(int category) => _lpc[category];
 }
 
 // The lags of one LPD channel stream's ACELP subframes, in quarters of a sample: four ACELP frames of at most four subframes.
@@ -76,5 +62,13 @@ internal struct LpdFigures
 internal struct LagBuffer
 {
     public const int Length = 16;
+    private int _first;
+}
+
+// The LPC filters of one LPD channel stream by quantizer mode, one slot for each of CodingCategories.LpcQuantizerModes.
+[System.Runtime.CompilerServices.InlineArray(Length)]
+internal struct LpcBuffer
+{
+    public const int Length = 5;
     private int _first;
 }

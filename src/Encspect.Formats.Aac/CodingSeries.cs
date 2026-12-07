@@ -433,10 +433,10 @@ internal sealed class CodingRecorder(StreamSetup setup)
     private readonly ChunkedList<short> _complexShare = new();
     private readonly ChunkedList<short> _interTesShare = new();
     private readonly ChunkedList<short> _pitch = new();
-    private readonly ChunkedList<int> _tcxGain = new();
-    private readonly ChunkedList<int> _tcxNoise = new();
+    private readonly ChunkedList<short> _tcxGain = new();
+    private readonly ChunkedList<short> _tcxNoise = new();
     private readonly ChunkedList<short> _lags = new();
-    private readonly ChunkedList<int> _lagCounts = new();
+    private readonly ChunkedList<ushort> _lagCounts = new();
     private int _tcxGainUnits;
     private int _unitTcxFrames;
     private long _unitTcxGain;
@@ -548,7 +548,7 @@ internal sealed class CodingRecorder(StreamSetup setup)
         _unitTcxNoise += figures.NoiseSum;
         for (int i = 0; i < figures.Subframes && i < LagBuffer.Length; i++)
         {
-            if (_lagTotal < BlockFigures.MaxSeriesUnits)
+            if (_lagTotal < BlockFigures.MaxSeriesUnits && _unitLags < ushort.MaxValue)
             {
                 _lags.Add((short)figures.Lags[i]);
                 _lagTotal++;
@@ -714,10 +714,10 @@ internal sealed class CodingRecorder(StreamSetup setup)
             _noiseFillingSeries!.Add(CollectionsMarshal.AsSpan(_noiseFilling));
             _acelpModeSeries!.Add(CollectionsMarshal.AsSpan(_acelpModes));
             _lpcModeSeries!.Add(CollectionsMarshal.AsSpan(_lpcModes));
-            _tcxGain.Add(_unitTcxFrames == 0 ? -1 : (int)CodingStatistics.RoundHalfEven(_unitTcxGain * 100, _unitTcxFrames));
-            _tcxNoise.Add(_unitTcxFrames == 0 ? -1 : (int)CodingStatistics.RoundHalfEven(_unitTcxNoise * 100, _unitTcxFrames));
+            _tcxGain.Add(_unitTcxFrames == 0 ? (short)-1 : (short)CodingStatistics.RoundHalfEven(_unitTcxGain * 100, _unitTcxFrames));
+            _tcxNoise.Add(_unitTcxFrames == 0 ? (short)-1 : (short)CodingStatistics.RoundHalfEven(_unitTcxNoise * 100, _unitTcxFrames));
             _tcxGainUnits += _unitTcxFrames == 0 ? 0 : 1;
-            _lagCounts.Add(_unitLags);
+            _lagCounts.Add((ushort)_unitLags);
             _unitLags = 0;
             _unitTcxFrames = 0;
             _unitTcxGain = _unitTcxNoise = 0;
@@ -1114,15 +1114,17 @@ internal sealed class CodingRecorder(StreamSetup setup)
             }
         }
 
+        BlockReader.AcelpPitchBounds(setup.Usac?.CoreSampleRate ?? 0, out int pitchMin, out _, out int pitchMax);
         series.Add(new Series("Pitch", "samples", SeriesAxis.FrameOffset, x, y, anchor)
         {
             Description = Explain.AcelpPitchLagSeries,
             Quantity = "Pitch",
+            DeclaredRange = pitchMin >= 1 && pitchMax <= BlockReader.MaxAcelpLag ? ValueRange.Between(pitchMin, pitchMax + 1) : null,
         });
     }
 
     // A figure per unit that the series keeps in hundredths, at the units that have a value.
-    private void AddHundredths(ChunkedList<int> hundredths, int units, string name, string unit, string description, ReadOnlyMemory<double> offsets, Node? anchor, List<Series> series, CancellationToken cancellation)
+    private void AddHundredths(ChunkedList<short> hundredths, int units, string name, string unit, string description, ReadOnlyMemory<double> offsets, Node? anchor, List<Series> series, CancellationToken cancellation)
     {
         if (units == 0 || anchor is null)
         {
