@@ -18,7 +18,7 @@ _cache = {}
 
 def _table(name):
     if name not in _cache:
-        text = TABLES.read_text()
+        text = TABLES.read_text(encoding="utf-8")
         body = re.search(r"\b" + name + r"\s*=\s*\[(.*?)\];", text, re.S).group(1)
         _cache[name] = [float(x) for x in re.findall(r"-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?", re.sub(r"//.*", "", body))]
     return _cache[name]
@@ -26,6 +26,8 @@ def _table(name):
 
 def stages_table():
     flat = _table("LspIndependent10")
+    if len(flat) != 10 * sum(ROWS) or not all(0 <= v <= 255 and v == int(v) for v in flat):
+        raise ValueError("LspIndependent10 is not 384 rows of 10 byte values: the table's source text changed")
     return [flat[10 * r:10 * r + 10] for r in range(sum(ROWS))]
 
 

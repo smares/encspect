@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Writes the WMA Voice probe streams for the Windows run that compares Microsoft's decoder with the analyzer's, stage by stage
-(docs/design/wma-voice-decoding-microsoft.md, "The probes"). Each stream is 8 kHz mono with every field stated, nothing random: fixed
+(docs/design/wma-voice-decoding-microsoft.md, "The probes"). Each stream is 8 kHz mono with every field stated and nothing left to chance (rounds 3 and 4 draw positions, signs, pitches and gains from generators seeded by the frame's number, so every stream is reproducible): fixed
 LSPs, then one stage at a time (the synthesis filter's response to one frame of pulses, silence frames, hardcoded blocks, pulse sets with and
 without an adaptive codebook, the postfilter and the denoise filter's strength). Not fixtures: the files are written where the
 argument says (the workflow's runner, or a scratch folder) and their audio is no recording.
@@ -143,7 +143,7 @@ def round_three():
     """The third round (docs/design/wma-voice-decoding-microsoft.md, "Round 3: impulse probes"): the filter after the synthesis, measured with fixed LSPs.
 
     r3-sweep-<base>-<k>-<n>: one LSP of a base set moved by one of SWEEP_OFFSETS, sound in every frame, the postfilter off and on (-off, -on);
-    r3-base-*: the base sets themselves. r3-impulse-*: one frame of pulses (after 0 or 9 frames of sound) between silence frames of the same LSPs.
+    r3-base-*: the base sets themselves. r3-impulse-*: one frame of pulses (after 0 or 9 frames of sound) between silence frames of the same LSPs (with 0 frames of sound, the group's 9 padding silence frames have the L0 LSPs; round 3 did not use those streams).
     r3-type-<t>-dn<s>-<flag>: strengths 0 to 15, DC levels and the tilt flag on several frame types, the postfilter on (and off for some).
     """
     PROBES.clear()

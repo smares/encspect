@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Writes voice_round4_gains.json: for each family of make_voice_probes.py round 4 the largest gain index whose ffmpeg decode (postfilter off) peaks under the target, so that
-Microsoft's 16-bit output does not clip and still sits far above its rounding. Needs ffmpeg and numpy.
+Microsoft's 16-bit output does not clip and still sits far above its rounding. The peak is that of ffmpeg 6.1.1's decode, not of Microsoft's output (the document checks no sample of Microsoft's output at full scale). Needs ffmpeg and numpy.
 
     tune_voice_gains.py [--peak 12000]
 """
@@ -17,9 +17,8 @@ import numpy as np
 import make_voice_probes as m
 
 
-def peak_of(frames_factory, config):
+def peak_of(frames, config):
     config = m.v.Config(8000, 120, residual=False, **config)
-    frames = frames_factory
     superframes = [m.v.probe_superframe(config, [make(config) for make in frames[i:i + 3]]) for i in range(0, len(frames), 3)]
     blocks, _ = m.f.packetize(config, superframes, 0, 1)
     data = m.f.asf(config, blocks, 1, len(superframes) * 480 / config.rate)
