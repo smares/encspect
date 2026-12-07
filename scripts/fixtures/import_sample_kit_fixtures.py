@@ -36,7 +36,7 @@ FIXTURES = ROOT.parents[1] / "tests" / "fixtures"
 
 SOURCES = {
     "44k-stereo": "music-44k-stereo.wav", "44k-mono": "music-44k-mono.wav", "22k-stereo": "music-22k-stereo.wav", "16k-mono": "music-16k-mono.wav",
-    "8k-mono": "music-8k-mono.wav", "48k-5.1": "music-48k-5.1.wav", "48k-stereo": "music-48k-stereo.wav", "32k-stereo": "music-32k-stereo.wav",
+    "8k-mono": "music-8k-mono.wav", "48k-5.1": "music-48k-5.1.wav", "48k-stereo": "music-48k-stereo.wav", "32k-stereo": "music-32k-stereo.wav", "96k-7.1-24bit": "music-96k-7.1-24bit.wav",
 }
 
 NERO_ACCESS = "Nero's license limits how the software is used, not the files it writes."
@@ -72,6 +72,11 @@ ENCODERS = {
         "tool": "Nero Burning ROM 2026 (28.0.1.7), Extras > Encode Files, Nero AAC output", "version": "28.0.1.7",
         "component": "APM_NeroDigital.dll, NeroDigital Audio Plugin, file version 28.0.1.3, product version 1.0.0.2", "kit_folder": "aac/nero-burning-rom-28.0.1.7",
         "note": "The profile is Nero's choice; the dialog offers none.",
+    },
+    "nero-rom-ac3": {
+        "tool": "Nero Burning ROM 2026 (28.0.1.7), Extras > Encode Files, AC3 output", "version": "28.0.1.7",
+        "component": "APM_AC3.dll, AC3 Audio Plugin, file version 28.0.1.3, product version 1.0.1.0", "kit_folder": "ac3/nero-burning-rom-28.0.1.7",
+        "note": "The bitrate is the only option the dialog offers; the plug-in writes every file at 48 kHz, whatever the source's rate.",
     },
     "neroaacenc-1002": nero_aac_enc("1.0.0.2", "aac/neroaacenc-1.0.0.2-win32"),
     "neroaacenc-1070": nero_aac_enc("1.0.7.0", "aac/neroaacenc-1.0.7.0-win32"),
@@ -263,6 +268,16 @@ SELECTION = [
      "16 bits per sample, mono", "Microsoft's FLAC encoder (the vendor string names libFLAC 1.3.0)"),
     ("windows-media-foundation/windows-10-22h2-19045.7846/music-44k-mono-ms-alac-16bit.m4a", "alac", "ms-alac-44k-mono-16", "ms-alac", "44k-mono",
      "16 bits per sample, mono", "Microsoft's Apple Lossless encoder and its MP4 layout"),
+    # Nero Burning ROM's AC-3 plug-in.
+    ("ac3/nero-burning-rom-28.0.1.7/music-44k-stereo-cbr192.ac3", "ac3", "nero-rom-ac3-44k-stereo-cbr192", "nero-rom-ac3", "44k-stereo",
+     "constant bitrate 192 kbit/s, 44.1 kHz stereo source resampled to 48 kHz",
+     "the plug-in's stereo stream (bsid 8, 2/0, dialogue normalization -31, coupling in every block, 20.3 kHz bandwidth) from a 44.1 kHz source"),
+    ("ac3/nero-burning-rom-28.0.1.7/music-48k-5.1-cbr448.ac3", "ac3", "nero-rom-ac3-48k-5.1-cbr448", "nero-rom-ac3", "48k-5.1",
+     "constant bitrate 448 kbit/s, 48 kHz 5.1 source",
+     "the plug-in's 5.1 stream with the alternate bit stream syntax of A/52 Annex D (bsid 6) and both extended bit stream information fields (xbsi1, xbsi2) written, none of them indicating anything"),
+    ("ac3/nero-burning-rom-28.0.1.7/music-96k-7.1-24bit-cbr384.ac3", "ac3", "nero-rom-ac3-96k-7.1-cbr384", "nero-rom-ac3", "96k-7.1-24bit",
+     "constant bitrate 384 kbit/s, 96 kHz 24-bit 7.1 source, resampled to 48 kHz and downmixed to 3/2 + LFE",
+     "an 8-channel source coded as 5.1 (the plug-in downmixes), at the lower surround bitrate and its 18.1 kHz bandwidth"),
     # Windows Media Encoder 9's Windows Media Audio 9 at low bitrates, coded with line spectral pairs.
     ("wma/windows-media-encoder-9.0.0.2980-xp-sp3/music-8k-mono-wma9-cbr-5_8_1.wma", "asf", "wme9-wma9-cbr-5k-8k-mono", "wme9", "8k-mono",
      "Windows Media Audio 9, constant bitrate, 5 kbit/s, 8 kHz, mono", "line spectral pair exponents, the coding of Windows Media Encoder 9's low bitrates at 8 kHz"),

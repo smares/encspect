@@ -1,0 +1,24 @@
+{
+ "description": "Nero Burning ROM 2026 (28.0.1.7), Extras > Encode Files, AC3 output 28.0.1.7: constant bitrate 448 kbit/s, 48 kHz 5.1 source, on the synthetic source music-48k-5.1.wav.",
+ "encoder": {
+  "tool": "Nero Burning ROM 2026 (28.0.1.7), Extras > Encode Files, AC3 output",
+  "version": "28.0.1.7",
+  "component": "APM_AC3.dll, AC3 Audio Plugin, file version 28.0.1.3, product version 1.0.1.0",
+  "note": "The bitrate is the only option the dialog offers; the plug-in writes every file at 48 kHz, whatever the source's rate.",
+  "settings": "constant bitrate 448 kbit/s, 48 kHz 5.1 source"
+ },
+ "input": {
+  "name": "music-48k-5.1.wav",
+  "sha256": "157d5f1ec49a1692162919ef91d5013b8c5185b01d94ee122d8248df85f30861",
+  "generator": "sources/make_sources.py of the sample kit (written from nothing, reproducible byte for byte)"
+ },
+ "selected_for": "the plug-in's 5.1 stream with the alternate bit stream syntax of A/52 Annex D (bsid 6) and both extended bit stream information fields (xbsi1, xbsi2) written, none of them indicating anything",
+ "file": {
+  "name_in_kit": "music-48k-5.1-cbr448.ac3",
+  "bytes": 335104,
+  "sha256": "7f320c729fa2c8dfd501842306e9a32d49042733b58bb6ca2d4422571b60c6a6"
+ },
+ "reproducible": false,
+ "note": "The encoder stamps the time of the encode into the file; the file is committed as written, and checked by its content.",
+ "license": "Nero's license limits how the software is used, not the files it writes."
+}
