@@ -256,7 +256,7 @@ Each parked item carries the trigger that would bring it back; the last entries 
 - **SoftEncode AC-3 1.0 demo fixtures** (Sonic Foundry, 1998): a GUI-only demo with unknown limits and no stated terms. **Trigger:** real files from it, or terms that allow committing its output.
 - **The DFT-based harmonic transposer of USAC eSBR** (eSBR 3e, moved here by the lead on 2026-12-06, #471; [usac.md](design/usac.md#esbr-3e-the-dft-based-transposer-not-built)): libxaac uses it only with a decoder option, no stream selects it, and the QMF-based transposer equals every conformance reference. **Trigger:** a stream, or a user's file decoded with `esbr_hq`, whose PCM the QMF-based transposer misses.
 - **PASC told apart from MPEG-1 Layer I** ([pasc.md](design/pasc.md)): nothing checkable separates them. **Trigger:** real DCC-Studio `.mpp` files or recorder transfers with a clear origin and terms that show what the Layer I fixtures do not.
-- **TTA's password-protected streams:** the decoder refuses them and says so. **Trigger:** users ask for it with real files.
+- **TTA's password-protected streams:** the decoder refuses them and says so; how passwords would reach the decoder and the front ends is sketched in [tta.md](formats/tta.md#not-covered). **Trigger:** users ask for it with real files.
 - **Decoding limits that wait for files:** sources exist, but no test file does. **Trigger:** real files of the kind, or an encoder that writes them.
   - DTS core channel arrangements 10 to 15 and user-defined ones (TS 102 114 defines them);
   - Monkey's Audio versions outside 3.80 to 3.99 and 4.11 (the SDK is BSD);
