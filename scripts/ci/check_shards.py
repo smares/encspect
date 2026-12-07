@@ -10,6 +10,8 @@ Needs the test project built in Release:   python3 scripts/ci/check_shards.py
 """
 
 import collections
+import concurrent.futures
+import os
 import pathlib
 import subprocess
 import sys
@@ -21,7 +23,25 @@ import shards as shard_config  # noqa: E402
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 
+_LISTED = {}
+
+
 def listed(filter_expression=None):
+    if filter_expression not in _LISTED:
+        _LISTED[filter_expression] = _list(filter_expression)
+    return _LISTED[filter_expression]
+
+
+def prefetch(filter_expressions):
+    """Lists the filters in parallel, one process per processor: each listing is one `dotnet test --list-tests` run of about 40
+    seconds, and the 50 or so the check needs crossed the job's budget one after another (main, run 47889815716)."""
+    pending = [f for f in dict.fromkeys(filter_expressions) if f not in _LISTED]
+    with concurrent.futures.ThreadPoolExecutor(max_workers=os.cpu_count() or 1) as pool:
+        for expression, tests in zip(pending, pool.map(_list, pending)):
+            _LISTED[expression] = tests
+
+
+def _list(filter_expression):
     command = ["dotnet", "test", "tests/Encspect.Tests", "--no-build", "--configuration", "Release", "--list-tests"]
     if filter_expression:
         command += ["--filter", filter_expression]
@@ -35,6 +55,12 @@ def listed(filter_expression=None):
 
 def main():
     shards = shard_config.load()
+    scoped = test_scope.build(set())
+    prefetch([None, shard_config.NIGHTLY_TRAIT]
+             + [shard_config.filter_for(shards, shard["name"]) for shard in shards]
+             + [shard_config.filter_for(shards, shard["name"], include_nightly=False) for shard in shards
+                if shard_config.runs(shard, include_nightly=False)]
+             + [test_scope.shard_filter(scoped, shard, shards, include_nightly=False) for shard in shards])
     everything = listed()
     problems = []
     classes = {name.split("(")[0].rsplit(".", 1)[0].rsplit(".", 1)[-1] for name in everything}
@@ -88,7 +114,6 @@ def main():
 
     # The scope of a pull request (scope.py) leaves out the tests of the areas it did not select. With no area selected its filters
     # leave out the most: they must list no test of an excluded class or method, and a shard it drops must list nothing at all.
-    scoped = test_scope.build(set())
     left_out = set(scoped.excluded_classes)
     for shard in shards:
         members = listed(test_scope.shard_filter(scoped, shard, shards, include_nightly=False))
