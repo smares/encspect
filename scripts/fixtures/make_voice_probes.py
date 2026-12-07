@@ -119,7 +119,7 @@ TYPES_ROUND_3 = (1, 3, 5, 7, 9, 12, 16)
 
 def sweep_stages(base, k, offset):
     """The stage indexes whose set is the base set with LSP k moved by offset (nearest in the tables)."""
-    target = voice_lsp.dequantize(base).copy()
+    target = voice_lsp.dequantize(base)
     target[k] += offset
     return voice_lsp.quantize(target)
 
