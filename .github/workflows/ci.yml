@@ -512,7 +512,8 @@ jobs:
     needs: changes
     if: needs.changes.outputs.shard-guard == 'true'
     runs-on: ubuntu-26.04
-    # The test jobs' 40-minute budget: check_shards.py takes about 21 minutes, and 26 on a slow runner crossed the earlier 30 (main, run 45975444747).
+    # The test jobs' 40-minute budget. check_shards.py lists its 50 or so filters one per runner CPU (four); one after another, with 17
+    # shards, the check alone took 37 minutes and the job with checkout and build crossed the 40 on main (run 47889815716).
     timeout-minutes: 40
     defaults:
       run:
