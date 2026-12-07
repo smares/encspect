@@ -213,7 +213,7 @@ These rows join the AAC table of [the survey](coding-graphs.md#aac-adts-adif-mp4
 | Access units with AudioPreRoll | the pre-roll element's presence and its unit count | 1 byte per unit | "Pre-Roll Access Units", a statistic and a flag series |
 | Stated loudness and DRC | loudnessInfoSet (program loudness, anchor loudness, sample and true peak, the measurement system), the DRC sets and their effect types, uniDrcGain per unit | none per unit for the configuration; the gain's minimum per unit | statistics under "Loudness (Stated)" and "DRC Sets"; "DRC Gain" a numeric series in dB per unit (**no precedent** in a decoded format: AC-3's "Blocks With Dynamic Range Gain" is a count, so AC-3 and AAC's dynamic_range_info get the same series queued, by the survey rule) |
 
-- **Not proposed:** ACELP's gains and the pitch lags (the lag of each subframe is built, "Pitch"), the LPC indexes, the arithmetic coder's contexts, MPEG Surround's parameter values per band (a heat map, after the replicated-bands view, like the phase differences of parametric stereo).
+- **Not proposed:** ACELP's gains (the pitch lags are built as "Pitch"), the LPC indexes, the arithmetic coder's contexts, MPEG Surround's parameter values per band (a heat map, after the replicated-bands view, like the phase differences of parametric stereo).
 - **Stated, never measured:** the loudness the stream states stands beside the measured loudness, never under the same name ([spectral-analysis.md](spectral-analysis.md), the word "stated").
 
 ## Fixtures

@@ -2188,18 +2188,21 @@
                                 {
                                   "name": "Minimum",
                                   "value": 69,
+                                  "unit": "steps",
                                   "offset": 796,
                                   "length": 24094
                                 },
                                 {
                                   "name": "Maximum",
                                   "value": 92,
+                                  "unit": "steps",
                                   "offset": 796,
                                   "length": 24094
                                 },
                                 {
                                   "name": "Mean",
                                   "value": 82.23,
+                                  "unit": "steps",
                                   "offset": 796,
                                   "length": 24094
                                 }
@@ -2215,52 +2218,39 @@
                                 {
                                   "name": "Minimum",
                                   "value": 4,
+                                  "unit": "steps",
                                   "offset": 796,
                                   "length": 24094
                                 },
                                 {
                                   "name": "Maximum",
                                   "value": 5,
+                                  "unit": "steps",
                                   "offset": 796,
                                   "length": 24094
                                 },
                                 {
                                   "name": "Mean",
                                   "value": 4.42,
+                                  "unit": "steps",
                                   "offset": 796,
                                   "length": 24094
                                 }
                               ]
                             },
                             {
-                              "name": "Pitch",
-                              "value": 204,
-                              "unit": "subframes",
+                              "name": "Shortest Pitch",
+                              "value": 64,
+                              "unit": "samples",
                               "offset": 796,
-                              "length": 24094,
-                              "children": [
-                                {
-                                  "name": "Minimum",
-                                  "value": 64,
-                                  "unit": "samples",
-                                  "offset": 796,
-                                  "length": 24094
-                                },
-                                {
-                                  "name": "Maximum",
-                                  "value": 411,
-                                  "unit": "samples",
-                                  "offset": 796,
-                                  "length": 24094
-                                },
-                                {
-                                  "name": "Mean",
-                                  "value": 189.7,
-                                  "unit": "samples",
-                                  "offset": 796,
-                                  "length": 24094
-                                }
-                              ]
+                              "length": 24094
+                            },
+                            {
+                              "name": "Longest Pitch",
+                              "value": 411,
+                              "unit": "samples",
+                              "offset": 796,
+                              "length": 24094
                             },
                             {
                               "name": "Last Non-Zero Coefficient",

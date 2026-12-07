@@ -90,14 +90,15 @@ internal static partial class CodingStatistics
             {
                 usac = usac with
                 {
-                    TcxGlobalGain = AddFigure(cover, statistics, "TCX Global Gain", tally.TcxFrames, "TCX frames", "TCX frame", tally.TcxGainMin, tally.TcxGainMax, tally.TcxGainSum, 1, null, Explain.StatTcxGlobalGain, Topics.Lpd),
-                    TcxNoiseFactor = AddFigure(cover, statistics, "TCX Noise Factor", tally.TcxFrames, "TCX frames", "TCX frame", tally.TcxNoiseMin, tally.TcxNoiseMax, tally.TcxNoiseSum, 1, null, Explain.StatTcxNoiseFactor, Topics.Lpd),
+                    TcxGlobalGain = AddFigure(cover, statistics, "TCX Global Gain", tally.TcxFrames, "TCX frames", "TCX frame", tally.TcxGainMin, tally.TcxGainMax, tally.TcxGainSum, "steps", Explain.StatTcxGlobalGain, Topics.Lpd),
+                    TcxNoiseFactor = AddFigure(cover, statistics, "TCX Noise Factor", tally.TcxFrames, "TCX frames", "TCX frame", tally.TcxNoiseMin, tally.TcxNoiseMax, tally.TcxNoiseSum, "steps", Explain.StatTcxNoiseFactor, Topics.Lpd),
                 };
             }
 
             if (tally.AcelpSubframes > 0)
             {
-                usac = usac with { AcelpPitchLag = AddFigure(cover, statistics, "Pitch", tally.AcelpSubframes, "subframes", "subframe", tally.AcelpLagMin, tally.AcelpLagMax, tally.AcelpLagSum, 4, "samples", Explain.StatAcelpPitchLag, Topics.Acelp) };
+                statistics.Add(cover("Shortest Pitch", NodeValue.Decimal(tally.AcelpLagMin / 4.0, 2, "samples"), Explain.StatShortestPitch, Topics.Acelp));
+                usac = usac with { AcelpPitchLag = statistics.Add(cover("Longest Pitch", NodeValue.Decimal(tally.AcelpLagMax / 4.0, 2, "samples"), Explain.StatLongestPitch, Topics.Acelp)) };
             }
         }
 
@@ -269,15 +270,13 @@ internal static partial class CodingStatistics
         };
     }
 
-    // A node for a figure of the LPD core's frames: its count, with the smallest, largest and mean value (the values are divided by scale, which is 4 for quarters of a sample).
-    private static Node AddFigure(Func<string, NodeValue?, string, string?, Node> cover, Node parent, string name, long count, string unit, string singular, long smallest, long largest, long sum, int scale, string? valueUnit, string description, string topic)
+    // A node for a figure of the LPD core's TCX frames: its count, with the smallest, largest and mean value.
+    private static Node AddFigure(Func<string, NodeValue?, string, string?, Node> cover, Node parent, string name, long count, string unit, string singular, long smallest, long largest, long sum, string valueUnit, string description, string topic)
     {
         Node node = parent.Add(cover(name, NodeValue.Integer(count, unit, singular), description, topic));
-        node.Add(cover("Minimum", Figure(smallest, scale, valueUnit), Explain.StatLpdSmallest, null));
-        node.Add(cover("Maximum", Figure(largest, scale, valueUnit), Explain.StatLpdLargest, null));
-        node.Add(cover("Mean", NodeValue.Decimal(RoundHalfEven(sum * 100, count * scale) / 100.0, 2, valueUnit), Explain.StatLpdMean, null));
+        node.Add(cover("Minimum", NodeValue.Integer(smallest, valueUnit), Explain.StatLpdSmallest, null));
+        node.Add(cover("Maximum", NodeValue.Integer(largest, valueUnit), Explain.StatLpdLargest, null));
+        node.Add(cover("Mean", NodeValue.Decimal(RoundHalfEven(sum * 100, count) / 100.0, 2, valueUnit), Explain.StatLpdMean, null));
         return node;
     }
-
-    private static NodeValue Figure(long value, int scale, string? unit) => scale == 1 ? NodeValue.Integer(value, unit) : NodeValue.Decimal((double)value / scale, 2, unit);
 }

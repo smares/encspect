@@ -1540,34 +1540,18 @@
                               ]
                             },
                             {
-                              "name": "Pitch",
-                              "value": 16,
-                              "unit": "subframes",
+                              "name": "Shortest Pitch",
+                              "value": 210,
+                              "unit": "samples",
                               "offset": 616,
-                              "length": 94,
-                              "children": [
-                                {
-                                  "name": "Minimum",
-                                  "value": 210,
-                                  "unit": "samples",
-                                  "offset": 616,
-                                  "length": 94
-                                },
-                                {
-                                  "name": "Maximum",
-                                  "value": 218,
-                                  "unit": "samples",
-                                  "offset": 616,
-                                  "length": 94
-                                },
-                                {
-                                  "name": "Mean",
-                                  "value": 214,
-                                  "unit": "samples",
-                                  "offset": 616,
-                                  "length": 94
-                                }
-                              ]
+                              "length": 94
+                            },
+                            {
+                              "name": "Longest Pitch",
+                              "value": 218,
+                              "unit": "samples",
+                              "offset": 616,
+                              "length": 94
                             },
                             {
                               "name": "Block Usage",
