@@ -475,10 +475,10 @@ internal sealed partial class BlockReader
                     second.SectionStart, second.SectionEnd, "Intensity Stereo Bands");
             }
 
-            if (common && mask == 2 && (HasBand(first, b => b is 14 or 15) || HasBand(second, b => b is 14 or 15)))
+            if (common && !_setup.IsEld && mask == 2 && (HasBand(first, b => b is 14 or 15) || HasBand(second, b => b is 14 or 15)))
             {
-                // ISO/IEC 14496-26 7.4.1.2.2.3 and ISO/IEC 13818-4:2004/Cor 2:2011 (8.5.3.3): mask 2 is not for a pair that codes intensity stereo.
-                Soft("aac.ms-mask-all-with-intensity", "ms_mask_present 2 (all bands) in a channel pair that also has intensity stereo bands, which ISO/IEC 14496-26 7.4.1.2.2.3 does not allow in a conforming stream",
+                // ISO/IEC 14496-26 7.4.1.2.2.3 and ISO/IEC 13818-4:2004/Cor 2:2011 (8.5.3.3): mask 2 is not for a pair that codes intensity stereo. channel_pair_element_eld (7.4.1.2.2.25) only forbids 11, so ELD is left out.
+                Soft("aac.ms-mask-all-with-intensity", "ms_mask_present 2 (all bands) in a channel pair that also has intensity stereo bands, which ISO/IEC 14496-26 7.4.1.2.2.3 (and ISO/IEC 13818-4:2004/Cor 2:2011 8.5.3.3 for MPEG-2 streams) does not allow in a conforming stream",
                     maskBits, maskBits + 2, "Mid/Side Mask Present");
             }
 

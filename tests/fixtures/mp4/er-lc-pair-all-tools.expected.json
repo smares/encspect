@@ -1,5 +1,5 @@
 {
- "description": "ER AAC LC with all three tools: a channel pair with a common window at 32000 Hz, mid/side stereo in two thirds of the blocks and intensity stereo in the second channel, noise substitution, long and short windows.",
+ "description": "ER AAC LC with all three tools: a channel pair with a common window at 32000 Hz, mid/side stereo in two thirds of the blocks and intensity stereo in the second channel, noise substitution, long and short windows. Some blocks combine ms_mask_present 2 with intensity stereo, which `aac.ms-mask-all-with-intensity` reports.",
  "length": 4383,
  "format": "MP4",
  "boxes": [

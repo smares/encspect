@@ -1,5 +1,5 @@
 {
- "description": "ER AAC LD with 480 lines and all three tools, a channel pair with a common window at 32000 Hz.",
+ "description": "ER AAC LD with 480 lines and all three tools, a channel pair with a common window at 32000 Hz. Some blocks combine ms_mask_present 2 with intensity stereo, which `aac.ms-mask-all-with-intensity` reports.",
  "length": 2414,
  "format": "MP4",
  "boxes": [

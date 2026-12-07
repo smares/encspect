@@ -240,7 +240,7 @@ def lc_all():
     second = [(9, 4), (11, 1), (17, 1), (3, 3), (14, 4), (15, 6), (0, 2), (13, 3), (4, 4), (6, 4)]
     blocks, streams = pair(config, 12, [first], [second], [[(11, 1), (16, 1), (5, 3), (0, 3)], [(11, 1), (3, 4), (0, 3)], [(7, 4), (1, 4)]], steps=spread)
     return mp4("er-lc-pair-all-tools", "ER AAC LC with all three tools: a channel pair with a common window at 32000 Hz, mid/side stereo in two thirds of the blocks and intensity stereo in "
-               "the second channel, noise substitution, long and short windows.", config, blocks, streams, findings=[["aac.ms-mask-all-with-intensity", "ms_mask_present 2 (all bands)"]])
+               "the second channel, noise substitution, long and short windows. Some blocks combine ms_mask_present 2 with intensity stereo, which `aac.ms-mask-all-with-intensity` reports.", config, blocks, streams, findings=[["aac.ms-mask-all-with-intensity", "ms_mask_present 2 (all bands)"]])
 
 
 def ltp_all():
@@ -279,10 +279,10 @@ def ld_fixtures():
         ld("er-ld-480-no-prediction", "ER AAC LD with no resilience tool and no long-term prediction, mono at 32000 Hz and 480 lines.", 32000, 480,
            ltp=False, extension=False, decode=DECODES_480),
         ld("er-ld-512-all-tools", "ER AAC LD with all three tools, mono at 44100 Hz and 512 lines.", 44100, 512, 1, (True, True, True)),
-        ld("er-ld-512-pair-all-tools", "ER AAC LD with all three tools, a channel pair with a common window at 44100 Hz and 512 lines, long-term prediction in both channels.",
+        ld("er-ld-512-pair-all-tools", "ER AAC LD with all three tools, a channel pair with a common window at 44100 Hz and 512 lines, long-term prediction in both channels. Some blocks combine ms_mask_present 2 with intensity stereo, which `aac.ms-mask-all-with-intensity` reports.",
            44100, 512, 2, (True, True, True)),
         ld("er-ld-480-plain", "ER AAC LD with 480 lines (frameLengthFlag 1) at 32000 Hz, mono, no resilience tool.", 32000, 480, extension=False),
-        ld("er-ld-480-all-tools", "ER AAC LD with 480 lines and all three tools, a channel pair with a common window at 32000 Hz.", 32000, 480, 2, (True, True, True)),
+        ld("er-ld-480-all-tools", "ER AAC LD with 480 lines and all three tools, a channel pair with a common window at 32000 Hz. Some blocks combine ms_mask_present 2 with intensity stereo, which `aac.ms-mask-all-with-intensity` reports.", 32000, 480, 2, (True, True, True)),
         ld("er-ld-480-rvlc", "ER AAC LD with 480 lines and RVLC, mono at 24000 Hz.", 24000, 480, 1, (False, True, False)),
         ld("er-ld-512-hcr", "ER AAC LD with 512 lines and Huffman codeword reordering, mono at 22050 Hz.", 22050, 512, 1, (False, False, True)),
     ]
@@ -446,7 +446,7 @@ def lc_960_all():
     second = [(9, 4), (11, 1), (17, 1), (3, 3), (14, 4), (15, 6), (0, 2), (13, 3), (4, 4), (6, 4)]
     blocks, streams = pair(config, 12, [first], [second], [[(11, 1), (16, 1), (5, 3), (0, 3)], [(11, 1), (3, 4), (0, 3)], [(7, 4), (1, 4)]], steps=spread)
     return mp4("er-lc-960-pair-all-tools", "ER AAC LC with frames of 960 samples and all three resilience tools: a channel pair with a common window at 44100 Hz, mid/side stereo in two thirds of the "
-               "blocks and intensity stereo in the second channel, noise substitution, long and short windows, the reordered spectral data of 960 and 120 lines.", config, blocks, streams, findings=[["aac.ms-mask-all-with-intensity", "ms_mask_present 2 (all bands)"]])
+               "blocks and intensity stereo in the second channel, noise substitution, long and short windows, the reordered spectral data of 960 and 120 lines. Some blocks combine ms_mask_present 2 with intensity stereo, which `aac.ms-mask-all-with-intensity` reports.", config, blocks, streams, findings=[["aac.ms-mask-all-with-intensity", "ms_mask_present 2 (all bands)"]])
 
 
 def ltp_960_all():
