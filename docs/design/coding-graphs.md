@@ -320,7 +320,7 @@ The AAC codec parser serves every container that routes AAC to it. There is no L
 
 - Opus states its bandwidth in every packet. The design kept that apart from "Coded Bandwidth" as a category series "Bandwidths"; gap wave 1 (#226) instead reports it as "Coded Bandwidth" in whole hertz, node and numeric series, under the heading "Coded Bandwidth", and its description says it is the bandwidth the TOC states, not a measurement. A "Bandwidths" category series would repeat that figure, so it is no longer proposed.
 - The tally counts modes, bandwidths and frame sizes per frame and stereo coding per stream packet. All frames of a packet share its TOC, so a weight of the packet's frames makes the series' counts equal to the tally's.
-- What CELT does inside a frame is read by the entropy pass since the Opus decoder (#282). What SILK does inside a frame is not graphed and has no design; its pitch lag per subframe would be the numeric series "Pitch" with "Shortest Pitch" and "Longest Pitch", as Speex's, WMA Voice's, GSM 6.10's and USAC's, and is **not planned** until SILK's graphs have a design ([the plan's Not planned](../plan.md#not-planned)).
+- What CELT does inside a frame is read by the entropy pass since the Opus decoder (#282). What SILK does inside a frame is not graphed and has no design; its pitch lag per subframe would be the numeric series "Pitch" with "Shortest Pitch" and "Longest Pitch", as Speex's, WMA Voice's, GSM 6.10's and USAC's, and is **planned, after 0.5** with AAC LTP's lag ([the plan](../plan.md#after-05)).
 
 ### Speex
 
