@@ -216,7 +216,7 @@ Work beside the formats, its place among them set when 0.5 is done unless it nam
   - what the filter of frames that are not silence is (it depends on the LSPs and resembles the denoise filter's shape without being it), and the start-up after a silence;
   - what the postfilter flag switches in Microsoft's decoder (its output differs after sample 480, a little on hardcoded and type 3 frames, by 11 to 29 dB on types 4 to 16), and why types 11 to 16 stay 11 to 17 dB apart with the fit;
   - whether the denoise strengths 0 to 15, the DC levels and the tilt flag change Microsoft's output on frame types other than type 3 (they changed nothing on the one stream run);
-  - whether the decoder should decode the strengths 12 to 15 that FFmpeg refuses and Microsoft decodes (it writes nothing for them now), a decision for the lead;
+  - decoding the denoise strengths 12 to 15 that FFmpeg refuses, as Microsoft's decoder does (decided by the lead, 2026-12-07; the decoder writes nothing for them now);
   - the figures of `wmav_8.wma`'s samples (Microsoft writes 115,515, aligned with the analyzer's from Microsoft's block 127) as the reference of a reader of the music superframes.
 - **Columns the user chooses:** Planned, after 0.5.0. Which columns the file list shows, with columns that merge the tag formats ([planned.md](formats/planned.md#columns-the-user-chooses)).
 - **The GUI closer to each desktop platform:** Planned. Places, Windows' own navigation tree, the system's file-type icons and each platform's window look ([planned.md](formats/planned.md#the-gui-closer-to-each-desktop-platform)).
