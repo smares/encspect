@@ -58,8 +58,30 @@ public sealed class UsacAcelpLagTests
         BlockReader.AcelpPitchBounds(128000, out int min, out int fr2, out int max);
         int whole = BlockReader.AcelpLag(63, false, 5000, min, fr2, max, out int quarters);
 
-        Assert.Equal(BlockReader.MaxAcelpLag, whole);
+        Assert.True(whole > BlockReader.MaxAcelpLag);
         Assert.Equal((BlockReader.MaxAcelpLag * 4) + 3, quarters);
+    }
+
+    [Theory]
+    [InlineData(8000, 626)]
+    [InlineData(6000, 575)]
+    [InlineData(12800, 231 * 4)]
+    public void The_highest_nine_bit_lag_can_pass_TMAX_at_low_rates(int rate, int quarters)
+    {
+        Assert.Equal(quarters, Lag(rate, 511, true, 0));
+        BlockReader.AcelpPitchBounds(rate, out _, out _, out int max);
+        Assert.Equal(rate < 12800, quarters > max * 4);
+    }
+
+    [Fact]
+    public void A_six_bit_index_anchors_on_the_lag_before_the_clamp()
+    {
+        BlockReader.AcelpPitchBounds(200000, out int min, out int fr2, out int max);
+        int whole = BlockReader.AcelpLag(511, true, 0, min, fr2, max, out _);
+        BlockReader.AcelpLag(0, false, whole, min, fr2, max, out int quarters);
+
+        Assert.Equal(BlockReader.MaxAcelpLag * 4, quarters);
+        Assert.True(whole > BlockReader.MaxAcelpLag);
     }
 
     // Writes acelp_coding (Table 40) for acelp_core_mode 0: 2 bits of mean energy, then per subframe the acb_index, the filtering flag, 20 bits of codebook index and 7 of gain.

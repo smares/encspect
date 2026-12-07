@@ -550,12 +550,13 @@ internal sealed partial class BlockReader
         pitchMax = 27 + (6 * pitchMin);
     }
 
-    // The longest lag the decoder's buffers hold, TMAX at 96 kHz, the highest rate a UsacConfig names (a lag past it is clamped as the decoder clamps it, keeping its fraction).
+    // The longest lag the decoder's buffers hold, TMAX at 96 kHz, the highest rate Table 72 names (the escape of usacSamplingFrequency allows any rate; above about 95.8 kHz a lag past it is clamped as
+    // the decoder clamps it, keeping its fraction, and the anchor of a 6-bit index stays the unclamped lag in both).
     internal const int MaxAcelpLag = 1557;
 
     // The lag of a subframe in quarters of a sample from its acb_index (7.14.5.1): a 9-bit index in segments of quarter, half and whole samples, a 6-bit one in quarters from 8 below the
     // whole lag of the last subframe with a 9-bit index (7.14.5.1 says the previous subframe; the two differ at the third subframe of a core frame of 768 lines, where the conformance streams follow
-    // this reading, docs/design/usac.md), which is kept within TMIN + 8 and TMAX - 7. The lag is the coded one, as the decoder takes it up to MaxAcelpLag. Returns the whole lag.
+    // this reading, docs/design/usac.md), which is kept within TMIN + 8 and TMAX - 7. The lag is the coded one, as the decoder takes it, clamped to MaxAcelpLag with its fraction. Returns the whole lag before that clamp, which the next 6-bit index anchors on as the decoder's does.
     internal static int AcelpLag(int index, bool isAbsolute, int previous, int pitchMin, int pitchFr2, int pitchMax, out int quarters)
     {
         const int pitchFr1 = 160;
@@ -577,7 +578,6 @@ internal sealed partial class BlockReader
         if (whole > MaxAcelpLag)
         {
             quarters = (MaxAcelpLag * 4) + (quarters % 4);
-            whole = MaxAcelpLag;
         }
 
         return whole;

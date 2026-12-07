@@ -11,8 +11,9 @@ namespace Encspect.Formats.Aac.Decoding;
 internal sealed class UsacLpd
 {
     public const int Order = 16;
-    // The longest bass postfilter lag libxaac keeps (and so the clamp on the lags it gets); the buffers hold History samples, the TMAX of 7.14.5.1 at the highest rate a UsacConfig names
-    // (96 kHz: 27 + 6 * 255), so that the adaptive codebook follows the text at any core rate.
+    // The longest bass postfilter lag libxaac keeps (and so the clamp on the lags it gets); the buffers hold History samples, the TMAX of 7.14.5.1 at the highest rate Table 72 names
+    // (96 kHz: 27 + 6 * 255). The adaptive codebook reaches that far; after an FD frame only the samples the FD frame rebuilds (7.14.4) are known, so above about 29.5 kHz the first ACELP frame
+    // there can read excitation kept from the last LPD frame.
     private const int MaxPitch = 411;
     private const int History = 1557;
     private const int FilterDelay = 12;

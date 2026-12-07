@@ -1114,12 +1114,14 @@ internal sealed class CodingRecorder(StreamSetup setup)
             }
         }
 
-        BlockReader.AcelpPitchBounds(setup.Usac?.CoreSampleRate ?? 0, out int pitchMin, out _, out int pitchMax);
+        BlockReader.AcelpPitchBounds(setup.Usac?.CoreSampleRate ?? 0, out int pitchMin, out int pitchFr2, out int pitchMax);
+        BlockReader.AcelpLag(511, true, 0, pitchMin, pitchFr2, pitchMax, out int highest);
+        double top = Math.Max(pitchMax + 1, (highest / 4.0) + 1);
         series.Add(new Series("Pitch", "samples", SeriesAxis.FrameOffset, x, y, anchor)
         {
             Description = Explain.AcelpPitchLagSeries,
             Quantity = "Pitch",
-            DeclaredRange = pitchMin >= 1 && pitchMax <= BlockReader.MaxAcelpLag ? ValueRange.Between(pitchMin, pitchMax + 1) : null,
+            DeclaredRange = pitchMin >= 1 && top <= BlockReader.MaxAcelpLag + 1 ? ValueRange.Between(pitchMin, top) : null,
         });
     }
 
