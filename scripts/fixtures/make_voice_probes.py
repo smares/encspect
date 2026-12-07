@@ -10,9 +10,11 @@ argument says (the workflow's runner, or a scratch folder) and their audio is no
 
 import argparse
 import pathlib
+import random
 import sys
 
 import make_voice_fixtures as f
+import voice_lsp
 import voice_model as v
 
 L0 = (128, 32, 16, 16)
@@ -109,6 +111,67 @@ def round_two():
     probe("r2-adaptive-on", groups_of([silence(60)] * 6 + [pulses(3, pitch=p, gain=g, first=[0, 1, 2, 3, 4]) for p, g in ((20, 90), (22, 100), (24, 60), (20, 120)) * 3] + [silence(60)] * 6), **on)
 
 
+SWEEP_BASES = {"b0": L0, "b1": L1, "b2": L2}
+SWEEP_OFFSETS = (-0.12, -0.06, -0.025, 0.025, 0.06, 0.12)  # radians added to one LSP of the base set
+IMPULSE_BASES = {**SWEEP_BASES, "b3": (100, 20, 12, 8)}
+TYPES_ROUND_3 = (1, 3, 5, 7, 9, 12, 16)
+
+
+def sweep_stages(base, k, offset):
+    """The stage indexes whose set is the base set with LSP k moved by offset (nearest in the tables)."""
+    target = voice_lsp.dequantize(base).copy()
+    target[k] += offset
+    return voice_lsp.quantize(target)
+
+
+def rich(type_, i, lsps):
+    """Frame i of a stream that sounds in every frame: positions, signs, pitches and gains that change from frame to frame, from a generator seeded by i."""
+    rng = random.Random(1000 * type_ + i)
+    gain = rng.randrange(60, 111)
+    if type_ == 1:
+        return hardcoded(rng.randrange(0, 160), rng.randrange(10, 50), lsps)
+    pitch = 16 + rng.randrange(0, 12)
+    if type_ >= 8:
+        return per_block(type_, pitch=rng.randrange(60, 200), gain=gain, lsps=lsps)
+    positions = 1 << (5 - v.FRAME_DESCRIPTORS[type_][1])
+    return pulses(type_, pitch=pitch, gain=gain, signs=[rng.randrange(2) for _ in range(5)], first=[rng.randrange(positions) for _ in range(5)],
+                  second=[rng.randrange(positions) for _ in range(5)], lsps=lsps)
+
+
+def round_three():
+    """The third round (docs/design/wma-voice-decoding-microsoft.md, "Round 3: impulse probes"): the filter after the synthesis, measured with fixed LSPs.
+
+    r3-sweep-<base>-<k>-<n>: one LSP of a base set moved by one of SWEEP_OFFSETS, sound in every frame, the postfilter off and on (-off, -on);
+    r3-base-*: the base sets themselves. r3-impulse-*: one frame of pulses (after 0 or 9 frames of sound) between silence frames of the same LSPs.
+    r3-type-<t>-dn<s>-<flag>: strengths 0 to 15, DC levels and the tilt flag on several frame types, the postfilter on (and off for some).
+    """
+    PROBES.clear()
+    for pf, tag in ((False, "off"), (True, "on")):
+        cfg = {"postfilter": pf, "denoise": 5, "dc_level": 3}
+        for b, lsps in SWEEP_BASES.items():
+            probe(f"r3-base-{b}-{tag}", groups_of([rich(3, i, lsps) for i in range(24)]), **cfg)
+            for k in range(10):
+                for n, offset in enumerate(SWEEP_OFFSETS):
+                    stages = sweep_stages(lsps, k, offset)
+                    probe(f"r3-sweep-{b}-{k}-{n}-{tag}", groups_of([rich(3, i, stages) for i in range(24)]), **cfg)
+        for b, lsps in IMPULSE_BASES.items():
+            for pre in (0, 9):
+                for variant, first in enumerate(([0] * 5, [3] * 5, [0, 1, 2, 3, 4])):
+                    sound = [rich(3, i, lsps) for i in range(pre)]
+                    probe(f"r3-impulse-{b}-p{pre}-v{variant}-{tag}",
+                          groups_of(sound + [pulses(3, gain=100, pitch=20, signs=[1, 0, 1, 0, 1], first=first, lsps=lsps)] + [silence(0, lsps)] * 14), **cfg)
+    for t in TYPES_ROUND_3:
+        stream = groups_of([rich(t, i, L0) for i in range(24)])
+        for strength in range(16):
+            probe(f"r3-type-{t:02d}-dn{strength:02d}-on", stream, postfilter=True, denoise=strength, dc_level=3)
+        for strength in (0, 5, 12, 15):
+            probe(f"r3-type-{t:02d}-dn{strength:02d}-off", stream, postfilter=False, denoise=strength, dc_level=3)
+        for dc in (0, 8, 9, 16, 31):
+            probe(f"r3-type-{t:02d}-dc{dc:02d}-on", stream, postfilter=True, denoise=5, dc_level=dc)
+        probe(f"r3-type-{t:02d}-tilt-on", stream, postfilter=True, denoise=5, dc_level=3, tilt=True)
+        probe(f"r3-type-{t:02d}-tilt-off", stream, postfilter=False, denoise=5, dc_level=3, tilt=True)
+
+
 def build(name):
     frames, kw = PROBES[name]
     config = v.Config(8000, 120, residual=False, **kw)
@@ -120,10 +183,12 @@ def build(name):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("folder")
-    parser.add_argument("round", nargs="?", choices=["1", "2"], default="1")
+    parser.add_argument("round", nargs="?", choices=["1", "2", "3"], default="1")
     args = parser.parse_args()
     if args.round == "2":
         round_two()
+    elif args.round == "3":
+        round_three()
     out = pathlib.Path(args.folder)
     out.mkdir(parents=True, exist_ok=True)
     for name in PROBES:
