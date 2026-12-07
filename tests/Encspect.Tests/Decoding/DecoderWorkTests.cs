@@ -507,6 +507,8 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
             ("esbr-8-3", "aac", "xaac-esbr-8-3.m4a"),
             ("esbr-4-1", "aac", "xaac-esbr-4-1.m4a"),
             ("lpd-tcx", "mp4", "usac-lpd-tcx.m4a"),
+            ("lpd-acelp", "aac", "xaac-lpd.m4a"),
+            ("lpd-switched", "aac", "xaac-switched.m4a"),
         })
         {
             Add("usac-" + label, () => new Case("usac-" + label, AacCases.RepeatedMp4(file, Target, folder, isUsac: true)));
