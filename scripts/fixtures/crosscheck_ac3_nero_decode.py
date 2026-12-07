@@ -22,7 +22,7 @@ For each file (or each NAME, a file's name without .ac3):
   difference holds 2 D, against the analyzer without it D (the 3.0 dB the ratio should gain), and the analyzer's own dither (its output with the flags set less without) holds D;
 - the band energies are compared by the rule of docs/design/lossy-decoders.md ("Bands of random noise"): the power of each of the 50 bit allocation bands of A/52 Table 7.10
   (Tables.cs of the analyzer), from Hann-windowed frames of 512 samples (one block's 256 new samples and the 256 before), averaged over every frame, within 0.5 dB; a band whose estimate
-  spread (compare_pcm.band_sigma_db, three times it) does not fit in 0.5 dB, or that lies under -100 dB, is not compared. Nero against the analyzer with its dither, and against the
+  spread (compare_pcm.band_sigma_db, three times it) does not fit in 0.5 dB, or that lies under -100 dB, is not compared (the cleared comparison counts a band that is above the floor in Nero's output and under it in the cleared decode as "lost", the bands the dither alone fills). Nero against the analyzer with its dither, and against the
   analyzer without it, where the missing noise must show as Nero's higher level in the bands the dither fills;
 - the channel order is checked by correlation: the channel at which each of Nero's channels correlates most with the analyzer's (the identity where the order agrees).
 
