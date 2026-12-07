@@ -319,10 +319,27 @@ def round4(archive, work):
             print(f"{name}: the base set's c on the pulse frame {sdr(y[s], apply_filter(x, cb)[s]):.1f} dB, a 16-tap c fitted on the frame {sdr(y[s], X16 @ c16):.1f} dB; the first silence frame after it (RMS {level:.1f} LSB in ffmpeg's decode) against ffmpeg {silence:.1f} dB")
 
 
+def levels(archive):
+    """Peak and RMS of ffmpeg's decode, the largest absolute value of Microsoft's samples, and the rounding limit of a fit: 20 log10(RMS / (1/sqrt(12)))."""
+    limit = lambda rms: 20 * np.log10(rms / np.sqrt(1 / 12))
+    x = ffmpeg_samples("r3", "r3-type-01-dn00-off")
+    rms = float(np.sqrt(np.mean(x ** 2)))
+    print(f"r3-type-01-dn00-off: ffmpeg RMS {rms:.0f}, rounding limit {limit(rms):.1f} dB")
+    names = sorted(k.split("/", 1)[1] for k in archive.z.files if k.startswith("r4/"))
+    offs = [n for n in names if n.endswith("-off")]
+    peaks = {n: float(np.abs(ffmpeg_samples("r4", n)).max()) for n in offs}
+    sweeps = [n for n in offs if "sweep" in n]
+    rms_sweeps = {n: float(np.sqrt(np.mean(ffmpeg_samples("r4", n) ** 2))) for n in sweeps}
+    print(f"round 4 off streams ({len(offs)}): ffmpeg peak up to {max(peaks.values()):.1f}; sweeps' ffmpeg RMS from {min(rms_sweeps.values()):.1f} to {max(rms_sweeps.values()):.1f}")
+    print(f"round 4, Microsoft's largest absolute sample over all {len(names)} streams: {max(float(np.abs(archive.microsoft('r4', n)).max()) for n in names):.0f}")
+    r = [float(np.sqrt(np.mean(ffmpeg_samples("r4", n)[1600:1760] ** 2))) for n in offs if "impulse" in n]
+    print(f"round 4 impulse streams ({len(r)}): first silence frame's ffmpeg RMS {min(r):.1f} to {max(r):.1f}")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("archive")
-    ap.add_argument("command", choices=["equality", "filter", "round4"])
+    ap.add_argument("command", choices=["equality", "filter", "round4", "levels"])
     ap.add_argument("--work", type=pathlib.Path, default=pathlib.Path(tempfile.gettempdir()) / "voice-impulse")
     args = ap.parse_args()
     archive = Archive(args.archive)
@@ -330,6 +347,8 @@ def main():
         equality(archive)
     elif args.command == "filter":
         filter_report(archive)
+    elif args.command == "levels":
+        levels(archive)
     else:
         round4(archive, args.work)
     return 0
