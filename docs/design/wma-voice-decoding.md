@@ -394,7 +394,7 @@ The implementer's decoder ([lossy-decoders.md](lossy-decoders.md#as-built-wma-vo
 ## Not determined
 
 - Where Microsoft's decoder differs from this text's reconstruction (item 1 above): located in the filter and the gain control after the synthesis, the filter's rule not determined, and its arithmetic.
-- The decoding of music superframes, and whether denoise strengths 12 to 15 change Microsoft's output on frame types other than type 3.
+- The decoding of music superframes. (Settled by [round 3](wma-voice-decoding-microsoft.md#round-3-impulse-probes): denoise strengths 12 to 15, DC levels and the tilt flag change nothing in Microsoft's output on seven frame types.)
 - The origin of the one unexplained episode in the 7 kbit/s archive files (under [Sources](#sources)).
 
 ## Implementer's sources
