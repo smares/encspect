@@ -1230,8 +1230,8 @@ internal sealed partial class BlockReader
             if (_tally is not null)
             {
                 _tally.Elements[4]++;
-                _tally.UsacExtensions[(int)Math.Min(layout.ExtensionType, 7)]++;
-                _tally.UsacExtensionBytes[(int)Math.Min(layout.ExtensionType, 7)] += length;
+                _tally.UsacExtensions[UsacExtensionSlot(layout.ExtensionType)]++;
+                _tally.UsacExtensionBytes[UsacExtensionSlot(layout.ExtensionType)] += length;
             }
 
             if (parent is not null)
@@ -1257,7 +1257,28 @@ internal sealed partial class BlockReader
         >= 5 and <= 14 => "reserved for ISO/IEC 23008-3",
         15 => "media authenticity",
         >= 128 => "outside ISO scope",
-        _ => "reserved",
+        _ => "reserved for ISO",
+    };
+
+    // The statistic counts by the groups of Table 78 (Amd 2:2026): each defined type, 5 to 14, 15, 16 to 127 and 128 and up.
+    internal const int UsacExtensionSlots = 9;
+
+    internal static int UsacExtensionSlot(long type) => type switch
+    {
+        <= 4 => (int)type,
+        <= 14 => 5,
+        15 => 6,
+        <= 127 => 7,
+        _ => 8,
+    };
+
+    internal static string UsacExtensionSlotName(int slot) => slot switch
+    {
+        <= 4 => UsacExtensionName(slot),
+        5 => UsacExtensionName(5),
+        6 => UsacExtensionName(15),
+        7 => UsacExtensionName(16),
+        _ => UsacExtensionName(128),
     };
 
     // The payload of an extension element: read by length (its bytes are shown) except the audio pre-roll element, whose structure is walked.

@@ -15,12 +15,32 @@ public class UsacLayoutTests
     [InlineData(5, "reserved for ISO/IEC 23008-3")]
     [InlineData(14, "reserved for ISO/IEC 23008-3")]
     [InlineData(15, "media authenticity")]
-    [InlineData(16, "reserved")]
-    [InlineData(127, "reserved")]
+    [InlineData(16, "reserved for ISO")]
+    [InlineData(127, "reserved for ISO")]
     [InlineData(128, "outside ISO scope")]
     [InlineData(4000, "outside ISO scope")]
     public void ExtensionElementTypesFollowTable78(long type, string name) =>
         Assert.Equal(name, BlockReader.UsacExtensionName(type));
+
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(4, 4)]
+    [InlineData(5, 5)]
+    [InlineData(14, 5)]
+    [InlineData(15, 6)]
+    [InlineData(16, 7)]
+    [InlineData(127, 7)]
+    [InlineData(128, 8)]
+    [InlineData(4000, 8)]
+    public void ExtensionStatisticCountsByTable78Groups(long type, int slot)
+    {
+        Assert.Equal(slot, BlockReader.UsacExtensionSlot(type));
+        Assert.True(slot < BlockReader.UsacExtensionSlots);
+    }
+
+    [Fact]
+    public void ExtensionSlotsAreNamedOnce() =>
+        Assert.Equal(BlockReader.UsacExtensionSlots, Enumerable.Range(0, BlockReader.UsacExtensionSlots).Select(BlockReader.UsacExtensionSlotName).Distinct().Count());
 
     // Single channel, channel pair and LFE elements by channel configuration, as exhale's
     // elementTypeConfig lists them.
