@@ -82,6 +82,7 @@ Later milestones, in this order.
 - **What:** MHAS packets and the configuration, and MP4's `mha1` and `mhm1` entries.
 - **Specification:** ISO/IEC 23008-3.
 - **Decoder:** a follow-up after the parser, with a design of its own (the lead, 2026-11-16); the specification is not free.
+- **Conformance:** ISO/IEC 23008-9:2023's bitstreams are free on ISO's maintenance portal (`MPEG-H_3D_audio_conformanceData.zip`, 1.7 GB: 161 MHAS streams, 113 MB, each with its reference output as WAV, and `ConformanceTables.xlsx`), for the parser's tests and the decoder's PCM check.
 
 ### 12. Shorten
 
