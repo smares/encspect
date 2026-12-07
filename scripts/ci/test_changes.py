@@ -473,10 +473,13 @@ class ScopeTests(unittest.TestCase):
             self.assertIn("corrupt-d", names, "CorruptWavPackBuiltFileTests")
             for entry in matrix:
                 self.assertTrue(valid_filter(entry["filter"]), entry["filter"])
+        self.assertIn("corrupt-f", names, "CorruptWavPackFileTests")
         corrupt_a = next(e["filter"] for e in matrix if e["shard"] == "corrupt-a")
         self.assertIn("FullyQualifiedName!~.CorruptMpegFileTests.", corrupt_a)
-        self.assertNotIn("FullyQualifiedName!~.CorruptWavPackFileTests.", corrupt_a)
         self.assertNotIn("FullyQualifiedName!~.CorruptMatroskaFileTests.", corrupt_a)
+        corrupt_f = next(e["filter"] for e in matrix if e["shard"] == "corrupt-f")
+        self.assertNotIn("FullyQualifiedName!~.CorruptWavPackFileTests.", corrupt_f)
+        self.assertIn("FullyQualifiedName!~.CorruptTakFileTests.", corrupt_f)
 
     def test_a_scoped_run_excludes_the_tests_of_the_other_areas_and_never_what_nobody_owns(self):
         chosen, _, matrix = scoped("src/Encspect.Formats.WavPack/WavPackParser.cs")
