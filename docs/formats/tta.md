@@ -129,7 +129,7 @@ The header states a channel count and no speaker positions. The layout comes fro
 ## Not covered
 
 - Audio format 2 (a stream encoded with a password): the decoder refuses it (`decode.not-possible`, "audio format 2"). The password only changes the filter's starting coefficients, but the analyzer takes no password.
-  - **If it is built** (a sketch, 2026-12-07; [plan](../plan.md#not-planned)): reading, the frame CRC-32s and the verdict need no password, since the CRC-32s cover the stored bytes; only the decoded audio and its measurements do. A front end never prompts during an analysis: a stream without a password stays as it is today, and the analysis goes on.
+  - **If it is built** (a sketch, 2026-12-07; [plan](../plan.md#not-planned)): reading, the frame CRC-32s and the stream's verification verdict need no password, since the CRC-32s cover the stored bytes; only the decoded audio and its measurements do. A front end never prompts during an analysis: a stream without a password stays as it is today, and the analysis goes on.
   - The library takes passwords through a callback in the host's analysis options (a file in, a password or none out), which the host hands to the decoder in the decode setup; the parser sees none.
   - The CLI reads a mapping file of paths or globs to passwords (`--password-file`), and one file's password from standard input, never from the command line, where the shell history and the process list keep it.
   - The GUI marks the streams that need a password in the file list, and "Enter Password…" applies one password to the selected files and decodes them again; passwords are kept for the session only and appear in no report or setting.
