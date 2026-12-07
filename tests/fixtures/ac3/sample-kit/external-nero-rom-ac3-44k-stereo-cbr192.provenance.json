@@ -1,0 +1,24 @@
+{
+ "description": "Nero Burning ROM 2026 (28.0.1.7), Extras > Encode Files, AC3 output 28.0.1.7: constant bitrate 192 kbit/s, 44.1 kHz stereo source resampled to 48 kHz, on the synthetic source music-44k-stereo.wav.",
+ "encoder": {
+  "tool": "Nero Burning ROM 2026 (28.0.1.7), Extras > Encode Files, AC3 output",
+  "version": "28.0.1.7",
+  "component": "APM_AC3.dll, AC3 Audio Plugin, file version 28.0.1.3, product version 1.0.1.0",
+  "note": "The bitrate is the only option the dialog offers; the plug-in writes every file at 48 kHz, whatever the source's rate.",
+  "settings": "constant bitrate 192 kbit/s, 44.1 kHz stereo source resampled to 48 kHz"
+ },
+ "input": {
+  "name": "music-44k-stereo.wav",
+  "sha256": "5272121c7f1c5b652f3f94287cd87cdbe5e2351a299a276d973557974166aa27",
+  "generator": "sources/make_sources.py of the sample kit (written from nothing, reproducible byte for byte)"
+ },
+ "selected_for": "the plug-in's stereo stream (bsid 8, 2/0, dialogue normalization -31, coupling in every block, 20.3 kHz bandwidth) from a 44.1 kHz source",
+ "file": {
+  "name_in_kit": "music-44k-stereo-cbr192.ac3",
+  "bytes": 239616,
+  "sha256": "b248ad493c5b1a8f0b5cbeaf5a8078d6e79b345d5fdf67960a5a1c13a1d7b4b2"
+ },
+ "reproducible": false,
+ "note": "The file is committed as written, and checked by its content.",
+ "license": "Nero's license limits how the software is used, not the files it writes."
+}
