@@ -3,7 +3,7 @@ using Encspect.Core;
 namespace Encspect.Formats.Aac;
 
 // The error resilient syntax of ER AAC LC, LTP and LD at epConfig 0 (ISO/IEC 14496-3 4.4.2.3, 4.5.2.4): er_raw_data_block has no element IDs and takes its elements in the order of the
-// channel configuration, and each element's data lies in the order of the error sensitivity categories (Tables 4.148 and 4.149): the common side information of a channel pair, then for each
+// channel configuration, and each element's data lies in the order of the error sensitivity categories (Tables 4.166 and 4.167): the common side information of a channel pair, then for each
 // channel its side information, the scalefactors of the reversible variable length coding, the temporal noise shaping data and the spectral data. The order the instances follow one another
 // in is libxaac's (ixheaacd_channel.c, ixheaacd_individual_ch_stream and ixheaacd_read_block_data; Apache License 2.0, notice in THIRD-PARTY-NOTICES.md), which the ISO/IEC 14496-26
 // streams confirm. The three tools are the virtual codebooks (4.6.16.1), RVLC (4.6.16.2) and the Huffman codeword reordering (4.6.16.3).
@@ -17,10 +17,10 @@ internal sealed partial class BlockReader
     private int[]? _scratchSpectrum;
     private int[]? _scratchSbr;
 
-    // The lag of the last long-term prediction of each channel stream, which ltp_lag_update 0 repeats (ER AAC LD, Table 4.55).
+    // The lag of the last long-term prediction of each channel stream, which ltp_lag_update 0 repeats (ER AAC LD, Table 4.57).
     private readonly int[] _ltpPreviousLag = new int[BlockRecord.MaxSlots];
 
-    // er_raw_data_block (Table 4.19): the elements, then the extension payloads of the rest of the access unit, then byte alignment.
+    // er_raw_data_block (Table 4.21): the elements, then the extension payloads of the rest of the access unit, then byte alignment.
     private void ErElements(ref AacBits bits, Node? root, ref int sce, ref int cpe, ref int lfe)
     {
         foreach (int id in _setup.ErElements)
@@ -67,7 +67,7 @@ internal sealed partial class BlockReader
             ErLowDelaySbr(ref bits, root);
         }
 
-        // cnt = bits_to_decode() / 8; while (cnt >= 1) cnt -= extension_payload(cnt) (Table 4.19).
+        // cnt = bits_to_decode() / 8; while (cnt >= 1) cnt -= extension_payload(cnt) (Table 4.21).
         int blockEnd = bits.OriginalEnd;
         int left = (blockEnd - bits.Original) / 8;
         while (left >= 1)
@@ -104,7 +104,7 @@ internal sealed partial class BlockReader
         }
     }
 
-    // individual_channel_stream of the error resilient types (Table 4.50, with the instances of Table 4.148 in order): global_gain, ics_info, section_data, the scalefactors (Huffman coded, or the
+    // individual_channel_stream of the error resilient types (Table 4.52, with the instances of Table 4.166 in order): global_gain, ics_info, section_data, the scalefactors (Huffman coded, or the
     // header of RVLC with its codes after the other side information), pulse data, the temporal noise shaping flag, gain control, the lengths of the reordered spectral data, the RVLC codes,
     // the temporal noise shaping data and the spectral data.
     private void ErChannelStream(ref AacBits bits, Node? parent, Ics ics, bool common, int channel, string name, int start)
@@ -211,7 +211,7 @@ internal sealed partial class BlockReader
         }
     }
 
-    // section_data with the virtual codebooks (Table 4.52): with aacSectionDataResilienceFlag the codebook has five bits, and the sections of codebook 11 and of the virtual codebooks
+    // section_data with the virtual codebooks (Table 4.54): with aacSectionDataResilienceFlag the codebook has five bits, and the sections of codebook 11 and of the virtual codebooks
     // 16 to 31 are one band long and carry no length.
     private void ErSectionData(ref AacBits bits, Node? parent, Ics ics)
     {
@@ -286,7 +286,7 @@ internal sealed partial class BlockReader
         }
     }
 
-    // The side information of the RVLC scalefactors (Table 4.53, category 1): sf_concealment, rev_global_gain, length_of_rvlc_sf, the first noise energy where a band codes noise,
+    // The side information of the RVLC scalefactors (Table 4.55, category 1): sf_concealment, rev_global_gain, length_of_rvlc_sf, the first noise energy where a band codes noise,
     // sf_escapes_present with length_of_rvlc_escapes and the last noise energy; the codes themselves follow later (RvlcData).
     private Node? RvlcHeader(ref AacBits bits, Node? parent, Ics ics)
     {
@@ -480,7 +480,7 @@ internal sealed partial class BlockReader
         }
     }
 
-    // One RVLC value: the dpcm value of the codeword (Table 4.166), and with sf_escapes_present the escape of Table 4.168 added to a +7 or subtracted from a -7.
+    // One RVLC value: the dpcm value of the codeword (Table 4.185), and with sf_escapes_present the escape of Table 4.187 added to a +7 or subtracted from a -7.
     private static int RvlcValue(ref AacBits codes, ref AacBits escapes, bool hasEscapes)
     {
         int code = 0;
@@ -531,7 +531,7 @@ internal sealed partial class BlockReader
         return value;
     }
 
-    // length_of_reordered_spectral_data and length_of_longest_codeword (Table 4.50), with the clamps 4.6.16.3.2 gives: 6,144 and 12,288 bits at most for a single channel and for a pair,
+    // length_of_reordered_spectral_data and length_of_longest_codeword (Table 4.52), with the clamps 4.6.16.3.2 gives: 6,144 and 12,288 bits at most for a single channel and for a pair,
     // and 49 for the longest codeword.
     private void HcrHeader(ref AacBits bits, Node? parent, Ics ics)
     {
@@ -561,7 +561,7 @@ internal sealed partial class BlockReader
         }
     }
 
-    // reordered_spectral_data (Table 4.51): the codewords of the sections in the order of the pre-sorting, divided into segments (4.6.16.3). A skeleton cuts it; the values go into the
+    // reordered_spectral_data (Table 4.53): the codewords of the sections in the order of the pre-sorting, divided into segments (4.6.16.3). A skeleton cuts it; the values go into the
     // record in the order the bitstream codes them without the tool, so the decoder takes them as it takes any spectral data.
     private void HcrSpectral(ref AacBits bits, Node? parent, Ics ics)
     {

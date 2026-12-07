@@ -471,7 +471,7 @@ Back to the [index of the folders](../README.md).
   - ER AAC LC with frames of 960 samples (frameLengthFlag 1) and no resilience tool: mono at 32000 Hz, twelve blocks of every window sequence with long windows of 960 lines and short ones of 120, every Huffman codebook and noise substitution, in the order of the error sensitivity categories.
   - Alongside: [manifest](er-lc-960-plain.expected.json), [report](er-lc-960-plain.report.json), [decode golden](er-lc-960-plain.decode.json).
 - [`er-lc-extension-payload.m4a`](er-lc-extension-payload.m4a): MP4; origin not recorded.
-  - ER AAC LC with an extension payload (EXT_FILL_DATA) after the channel element, which er_raw_data_block reads from the bytes the access unit has left (Table 4.19).
+  - ER AAC LC with an extension payload (EXT_FILL_DATA) after the channel element, which er_raw_data_block reads from the bytes the access unit has left (Table 4.21).
   - Alongside: [manifest](er-lc-extension-payload.expected.json), [report](er-lc-extension-payload.report.json), [decode golden](er-lc-extension-payload.decode.json).
 - [`er-lc-hcr.m4a`](er-lc-hcr.m4a): MP4; origin not recorded.
   - ER AAC LC with Huffman codeword reordering (aacSpectralDataResilienceFlag): the spectral codewords of long and eight short windows, grouped, sorted by codebook and place and placed in segments, after the lengths of the reordered data and of its longest codeword.
@@ -567,7 +567,7 @@ Back to the [index of the folders](../README.md).
   - ER AAC LTP with all three tools (virtual codebooks, RVLC with escapes, reordered spectral data) whose blocks code the same values, scalefactors and noise as the file er-ltp-twin-plain: the tools' data reads back to the same values, so both decode to the same samples.
   - Alongside: [manifest](er-ltp-twin-tools.expected.json), [report](er-ltp-twin-tools.report.json), [decode golden](er-ltp-twin-tools.decode.json).
 - [`er-rvlc-forbidden-codeword.m4a`](er-rvlc-forbidden-codeword.m4a): MP4; origin not recorded.
-  - ER AAC LD with RVLC whose third block starts its scalefactor codes with an asymmetric codeword (Table 4.167), which the code leaves unused.
+  - ER AAC LD with RVLC whose third block starts its scalefactor codes with an asymmetric codeword (Table 4.186), which the code leaves unused.
   - Alongside: [manifest](er-rvlc-forbidden-codeword.expected.json), [report](er-rvlc-forbidden-codeword.report.json), [decode golden](er-rvlc-forbidden-codeword.decode.json).
 - [`er-rvlc-length-mismatch.m4a`](er-rvlc-length-mismatch.m4a): MP4; origin not recorded.
   - ER AAC LD with RVLC whose third block states a length of the RVLC codes that is 4 bits longer than the codes take: the block breaks, as the check of 4.6.16.2.2 asks.

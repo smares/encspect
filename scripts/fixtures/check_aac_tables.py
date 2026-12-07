@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks the AAC tables the analyzer and the bitstream model read with (ISO/IEC 14496-3 Annex 4.A and Tables 4.129 to 4.147).
+"""Checks the AAC tables the analyzer and the bitstream model read with (ISO/IEC 14496-3 Annex 4.A and Tables 4.147 to 4.165).
 
 Always, with the standard library only:
 
@@ -14,7 +14,7 @@ With --spec FILE (the text of ISO/IEC 14496-3:2009, a private copy that is neith
 
 - the scalefactor codebook (Table 4.A.1), the eleven spectral codebooks (Tables 4.A.2 to 4.A.12) and the ten SBR envelope and noise
   floor codebooks (Tables 4.A.79 to 4.A.88): every index, length and codeword;
-- the scalefactor band offsets and counts for 1024 and 128 lines, and for 960 and 120 (the values in brackets), of Tables 4.129 to 4.141;
+- the scalefactor band offsets and counts for 1024 and 128 lines, and for 960 and 120 (the values in brackets), of Tables 4.147 to 4.159;
 - the start frequency offsets of SBR (4.6.18.3.2.1).
 
 PRED_SFB_MAX per sampling frequency is not in that text (it gives only the constant, in 4.5.2.3 and the syntax of the prediction data), so

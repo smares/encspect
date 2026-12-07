@@ -7,7 +7,7 @@ namespace Encspect.Core;
 // n + 1. Formats name a surround pair in their own terms (ITU-R BS.775 places it at 100 to 120
 // degrees); a format's only surround pair is BackLeft and BackRight, as in the WAVE channel mask's
 // 5.1, and where the format also has a rear pair, the surround pair is SideLeft and SideRight and
-// the rear pair BackLeft and BackRight, as in the 7.1 of ISO/IEC 14496-3 Table 1.19.
+// the rear pair BackLeft and BackRight, as in the 7.1 of ISO/IEC 14496-3 Table 1.23.
 public enum Speaker
 {
     // A channel that feeds no speaker position: one of two independent programs (MPEG dual channel),

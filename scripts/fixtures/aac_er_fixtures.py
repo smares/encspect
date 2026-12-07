@@ -318,11 +318,11 @@ def lc_extension_payload():
     for i in range(6):
         ics = er_channel(config, M.ONLY_LONG, i % 2, [BOOKS_QUIET], seed=i)
         streams.append(ics)
-        # An extension payload of EXT_FILL_DATA after the element: cnt bytes of type 1, the fill nibble and cnt - 1 fill bytes of 0xA5 (Table 4.57).
+        # An extension payload of EXT_FILL_DATA after the element: cnt bytes of type 1, the fill nibble and cnt - 1 fill bytes of 0xA5 (Table 4.59).
         payload = [(1, 4), (0, 4)] + [(0xA5, 8)] * (3 + i)
         blocks.append(E.raw_data_block(config, [M.Element(kinds[0], ics=ics)], payload=payload))
     return mp4("er-lc-extension-payload", "ER AAC LC with an extension payload (EXT_FILL_DATA) after the channel element, which er_raw_data_block reads from the bytes the access unit has "
-               "left (Table 4.19).", config, blocks, streams, ffmpeg=True)
+               "left (Table 4.21).", config, blocks, streams, ffmpeg=True)
 
 
 TWIN_TOOLS = [(1, 3), (2, 2), (11, 1), (31, 1), (20, 1), (17, 1), (16, 1), (9, 3), (5, 4), (7, 4), (13, 3), (10, 4), (3, 4), (6, 3)]
@@ -416,7 +416,7 @@ def damaged_fixtures():
         damaged("er-virtual-codebook-value", "ER AAC LD with virtual codebooks whose third block holds a value of 40 in a band of virtual codebook 17, which allows 31.",
                 E.Config(23, 44100, 1, 512, True, False, False), "vcb-value", [["aac.value-beyond-virtual-codebook", "virtual codebook 17"]],
                 sections=[[(1, 3), (11, 1), (16, 1), (17, 1), (9, 3), (5, 4), (0, 2)]]),
-        damaged("er-rvlc-forbidden-codeword", "ER AAC LD with RVLC whose third block starts its scalefactor codes with an asymmetric codeword (Table 4.167), which the code leaves unused.",
+        damaged("er-rvlc-forbidden-codeword", "ER AAC LD with RVLC whose third block starts its scalefactor codes with an asymmetric codeword (Table 4.186), which the code leaves unused.",
                 E.Config(23, 44100, 1, 512, False, True, False), "rvlc-forbidden", [["aac.rvlc-forbidden-codeword", "asymmetric RVLC codeword"]]),
         damaged("er-ld-window-sequence", "ER AAC LD whose third block codes a long start window, which the low delay codec has no block switching for (4.6.17.2.2).",
                 E.Config(23, 44100, 1, 512, False, False, False, extension=False), "ld-sequence", [["aac.window-sequence-not-allowed", "ER AAC LD codes no block switching"]]),

@@ -2,7 +2,7 @@ namespace Encspect.Formats.Aac;
 
 // The tables of ISO/IEC 14496-3 that the raw data block parser reads with: the Huffman codebooks of Annex 4.A (Tables 4.A.1 to 4.A.12)
 // and of SBR (Tables 4.A.79 to 4.A.88), as codewords and their lengths in the specification's index order, and the scalefactor band
-// offsets (Tables 4.129 to 4.141): specification data. scripts/fixtures/check_aac_tables.py checks this file against aac_tables.py and
+// offsets (Tables 4.147 to 4.159): specification data. scripts/fixtures/check_aac_tables.py checks this file against aac_tables.py and
 // against the specification's tables (docs/development.md, "Tables").
 internal static class HuffmanData
 {
@@ -475,7 +475,7 @@ internal static class HuffmanData
     ];
 }
 
-// Scalefactor band offsets per sampling frequency index (ISO/IEC 14496-3 Tables 4.129 to 4.147): for 1024 and 128 lines, and for
+// Scalefactor band offsets per sampling frequency index (ISO/IEC 14496-3 Tables 4.147 to 4.165): for 1024 and 128 lines, and for
 // the 960 and 120 lines of a frameLengthFlag of 1.
 internal static class BandTables
 {
@@ -547,7 +547,7 @@ internal static class BandTables
         [0, 4, 8, 12, 16, 20, 24, 28, 36, 44, 52, 60, 72, 88, 108, 120],
     ];
 
-    // The scalefactor bands of the low delay object type's windows of 512 and 480 lines (ISO/IEC 14496-3 Tables 4.142 to 4.147): one table for 48 and 44.1 kHz and the rates above them, one
+    // The scalefactor bands of the low delay object type's windows of 512 and 480 lines (ISO/IEC 14496-3 Tables 4.160 to 4.165): one table for 48 and 44.1 kHz and the rates above them, one
     // for 32 kHz and one for 24 kHz and the rates below, as libxaac's scale_fac_bands_512 and _480 assign them to every sampling frequency index.
     private static readonly ushort[] Bands512At48 = [0, 4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48, 52, 56, 60, 68, 76, 84, 92, 100, 112, 124, 136, 148, 164, 184, 208, 236, 268, 300, 332, 364, 396, 428, 460, 512];
     private static readonly ushort[] Bands512At32 = [0, 4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48, 52, 56, 64, 72, 80, 88, 96, 108, 120, 132, 144, 160, 176, 192, 212, 236, 260, 288, 320, 352, 384, 416, 448, 480, 512];

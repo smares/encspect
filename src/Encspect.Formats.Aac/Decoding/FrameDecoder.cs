@@ -11,7 +11,7 @@ internal sealed class FrameDecoder : IFrameDecoder
 {
     private const int MaxLines = 1024;
     private const int MaxShortLines = 128;
-    // TNS_MAX_ORDER on long windows (4.6.9.3, Table 4.156): 20 for AAC Main, 12 for the other object types; a filter of a higher order takes its first coefficients.
+    // TNS_MAX_ORDER on long windows (4.6.9.3, Table 4.174): 20 for AAC Main, 12 for the other object types; a filter of a higher order takes its first coefficients.
     private const int MainTnsOrder = 20;
     private const int OtherTnsOrder = 12;
     private const int PredictionBandsLimit = 40;

@@ -13,4 +13,4 @@ references: ISO/IEC 14496-3 4.5.2, 4.6.20
 
 **What you see in a file.** An access unit is one single channel element or channel pair element after another, then the low delay SBR data where the configuration says SBR is used, then fill. The resilience tools of AAC low delay (virtual codebooks, RVLC, codeword reordering) are switched in the configuration as for that type.
 
-**Where it is specified.** ISO/IEC 14496-3 4.5.2 (the syntax, Tables 4.75 to 4.79) and 4.6.20 (the window, Tables 4.A.15 and 4.A.16, and the configuration, Table 4.180).
+**Where it is specified.** ISO/IEC 14496-3 4.5.2 (the syntax, Tables 4.80 to 4.84) and 4.6.20 (the window, Tables 4.A.15 and 4.A.16, and the configuration, Table 4.199).

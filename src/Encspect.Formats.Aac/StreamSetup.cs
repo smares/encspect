@@ -71,11 +71,11 @@ internal sealed class StreamSetup
     // Raw data blocks of these object types are read element by element: AAC Main, LC, SSR and LTP
     // (ISO/IEC 14496-3 4.4.2.1). The scalable and TwinVQ types code their frames otherwise.
     // The error resilient types ER AAC LC, LTP and LD are read where epConfig is 0 (the instances of the error sensitivity categories follow one another in one access unit, 4.5.2.4) and the
-    // channel configuration names the elements of er_raw_data_block (Table 4.19); the other epConfigs and the other ER types wait (docs/design/aac-main-ltp-er.md, "What waits").
+    // channel configuration names the elements of er_raw_data_block (Table 4.21); the other epConfigs and the other ER types wait (docs/design/aac-main-ltp-er.md, "What waits").
     public static bool CanRead(AacConfig config) => UsacSetup.CanRead(config) || config.CoreSampleRate > 0 && (config.ObjectType is 1 or 2 or 3 or 4
         || (config.ObjectType is 17 or 19 or 23 or 39 && config.EpConfig == 0 && ErElementOrder(config.ChannelConfiguration).Length > 0));
 
-    // The elements of er_raw_data_block (ISO/IEC 14496-3 Table 4.19) for a channel configuration, by element ID (0 single channel, 1 channel pair, 3 LFE); empty where the table has none.
+    // The elements of er_raw_data_block (ISO/IEC 14496-3 Table 4.21) for a channel configuration, by element ID (0 single channel, 1 channel pair, 3 LFE); empty where the table has none.
     public static int[] ErElementOrder(int channelConfiguration) => channelConfiguration switch
     {
         1 => [0],
@@ -91,7 +91,7 @@ internal sealed class StreamSetup
     // The error resilient syntax (ER AAC LC, LTP and LD): the elements without IDs, in the order of the channel configuration, and the three resilience tools GASpecificConfig switches.
     public bool IsEr { get; }
 
-    // ER AAC ELD (39): er_raw_data_block_eld, whose elements have no instance tag, no window sequence and no pulse or gain control data (Tables 4.75 to 4.79).
+    // ER AAC ELD (39): er_raw_data_block_eld, whose elements have no instance tag, no window sequence and no pulse or gain control data (Tables 4.80 to 4.84).
     public bool IsEld => ObjectType == 39;
 
     // USAC (42): access units of UsacFrame() (ISO/IEC 23003-3 Table 21), read element by element in the order of the UsacConfig.
@@ -157,7 +157,7 @@ internal sealed class StreamSetup
     public int SbrSampleRate { get; }
 
     // The single channel, channel pair and LFE elements the channel configuration defines, or -1
-    // where it leaves them to a program config element (ISO/IEC 14496-3 1.6.3.5, Table 1.19).
+    // where it leaves them to a program config element (ISO/IEC 14496-3 1.6.3.5, Table 1.23).
     public int ExpectedSce { get; }
 
     public int ExpectedCpe { get; }
@@ -165,7 +165,7 @@ internal sealed class StreamSetup
     public int ExpectedLfe { get; }
 
     // The sampling frequency index whose band tables a rate uses: for a rate stated explicitly, the
-    // nearest standard rate's, by the ranges of ISO/IEC 14496-3 Table 4.82, "Sampling frequency mapping".
+    // nearest standard rate's, by the ranges of ISO/IEC 14496-3 Table 4.87, "Sampling frequency mapping".
     public static int SampleRateIndex(int rate) => rate switch
     {
         >= 92017 => 0,

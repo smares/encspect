@@ -21,7 +21,7 @@ internal sealed record AacConfig
     public int? Channels { get; init; }
 
     // The core's speakers where a program config element or USAC's channel positions give them;
-    // otherwise the channel configuration's (Table 1.19).
+    // otherwise the channel configuration's (Table 1.23).
     public IReadOnlyList<Speaker>? Layout { get; init; }
 
     // True where SBR or PS is signaled present, false where signaled absent, null where the
@@ -49,7 +49,7 @@ internal sealed record AacConfig
 
     public bool HasSpectralResilience { get; init; }
 
-    // ELD with low delay SBR (ELDSpecificConfig, Tables 4.180 and 4.181): the sbr_header of each single channel and channel pair element, whether low_delay_sbr_data starts with a CRC, and
+    // ELD with low delay SBR (ELDSpecificConfig, Tables 4.199 and 4.200): the sbr_header of each single channel and channel pair element, whether low_delay_sbr_data starts with a CRC, and
     // whether SBR doubles the rate (dual rate) or works at the core's (downsampled).
     public IReadOnlyList<SbrHeader> LowDelaySbrHeaders { get; init; } = [];
 

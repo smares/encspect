@@ -49,7 +49,7 @@ public class ChannelLayoutTests
         Assert.False(ChannelLayouts.HaveSameSpeakers([C, L, R, Bl, Br, Lfe], [L, R, C, Lfe, Sl, Sr]));
     }
 
-    // ISO/IEC 14496-3 Table 1.19, in the order of the elements.
+    // ISO/IEC 14496-3 Table 1.23, in the order of the elements.
     [Theory]
     [InlineData(1, new[] { C })]
     [InlineData(2, new[] { L, R })]

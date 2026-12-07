@@ -52,7 +52,7 @@ RATES = [96000, 88200, 64000, 48000, 44100, 32000, 24000, 22050, 16000, 12000, 1
 
 
 def band_edges(rate):
-    """The edges, in hertz, of the long scalefactor bands at the sample rate (ISO/IEC 14496-3 Table 4.110, aac_tables.SWB_LONG), without the first and the last."""
+    """The edges, in hertz, of the long scalefactor bands at the sample rate (ISO/IEC 14496-3 Tables 4.147 to 4.159, aac_tables.SWB_LONG), without the first and the last."""
     index = min(range(len(RATES)), key=lambda i: abs(RATES[i] - rate))
     offsets = aac_tables.SWB_LONG[index]
     return ",".join(f"{o * rate / 2.0 / 1024:.1f}" for o in offsets[1:-1])
@@ -238,9 +238,9 @@ DIFFERENCES = {
     "elements-order-changes.aac": ("samples", "the only block both decoders output is the first: every later one changes the order of the elements and is withheld (aac.layout-changed); the first block's left half takes its own Kaiser-Bessel derived shape (4.6.11.3.2), where FFmpeg starts with the sine window, as in FIRST_BLOCK_KBD, so it differs in that block alone"),
     "stereo-tool-order.aac": ("samples", "intensity bands under ms_mask_present 2, which FFmpeg's decoder inverts where 4.6.8.2.3 inverts under mask 1 alone (block 1, up to 0.03 of full scale), and noise substitution, "
                                          "where each decoder draws its own noise (blocks 5 to 14); the second channel of the blocks with mid/side flags over the first channel's noise equals the one without them in both decoders"),
-    "tns-order-above-12.aac": ("positions", "a TNS filter of an order above 12, which FFmpeg's decoder refuses (the analyzer takes its first 12 coefficients, 4.6.9.3, Table 4.156): FFmpeg decodes the blocks of order 12 only"),
+    "tns-order-above-12.aac": ("positions", "a TNS filter of an order above 12, which FFmpeg's decoder refuses (the analyzer takes its first 12 coefficients, 4.6.9.3, Table 4.174): FFmpeg decodes the blocks of order 12 only"),
     "main-prediction-largest.aac": ("samples", "the largest quantized values in every predicted line of AAC Main: the floats of both decoders reach 10^10 of full scale, where they differ in their last bits by up to 10^10 of the output's own size"),
-    "main-tns-order-20.aac": ("positions", "a TNS filter of order 31 in AAC Main, which FFmpeg's decoder refuses (the analyzer takes its first 20 coefficients, 4.6.9.3, Table 4.156): FFmpeg decodes the blocks of order 20 and below only"),
+    "main-tns-order-20.aac": ("positions", "a TNS filter of order 31 in AAC Main, which FFmpeg's decoder refuses (the analyzer takes its first 20 coefficients, 4.6.9.3, Table 4.174): FFmpeg decodes the blocks of order 20 and below only"),
     "main-prediction-reset-group-invalid.aac": ("samples", "predictor reset groups 0 and 31, which FFmpeg's decoder refuses (\"Invalid Predictor Reset Group.\"): it drops 4 of the 6 blocks and outputs the two with the groups 5 and 7 one after the other, from the state of a stream that holds them alone, "
                                                           "which is the analyzer's output for those two blocks decoded alone (largest difference 2 x 10^-12); the analyzer decodes the four invalid blocks with no group reset and their predictors carry on into the two, so the output of the file differs by up to 1.6 x 10^-5, the size of the file's own samples (peak 1.5 x 10^-5)"),
     "main-prediction.aac": ("samples", "a hand-built file of patterned values with a peak of 0.4 to 2 LSB of 16 bits: FFmpeg's float decoder and the analyzer differ by 10^-8 to 10^-7 of full scale (about 10^-3 of the file's peak), the noise floor of float arithmetic that the same two decoders show on the ISO reference stream ap01_48 (0.001 LSB of 16 bits), which is over the relative bound a file this quiet gets"),

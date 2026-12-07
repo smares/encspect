@@ -4,7 +4,7 @@ using Encspect.Core;
 
 namespace Encspect.Formats.Aac;
 
-// The first syntax element of a raw_data_block (ISO/IEC 14496-3 4.4.2.1, Table 4.3): its ID and
+// The first syntax element of a raw_data_block (ISO/IEC 14496-3 4.4.2.1, Table 4.4): its ID and
 // instance tag, or a fill element's or data stream element's count and, where its payload holds a
 // run of printable text, that text. Reading further needs the Huffman-coded spectral data of each
 // channel element, which is not done yet. A USAC frame (ISO/IEC 23003-3 5.3.1) starts with
@@ -56,8 +56,8 @@ internal readonly record struct FirstElement
         element = element with { Tag = tag };
         if (id == 6)
         {
-            // fill_element (4.4.2.1, Table 4.11): count, esc_count where count is 15, then count
-            // bytes of extension_payload (Table 4.57), which starts with its extension type.
+            // fill_element (4.4.2.1, Table 4.13): count, esc_count where count is 15, then count
+            // bytes of extension_payload (Table 4.59), which starts with its extension type.
             int at = startBit + 7;
             int count = tag;
             if (count == 15)
@@ -78,7 +78,7 @@ internal readonly record struct FirstElement
 
         if (id == 4 && bits >= 16)
         {
-            // data_stream_element (4.4.2.1, Table 4.10): tag, data_byte_align_flag, count,
+            // data_stream_element (4.4.2.1, Table 4.11): tag, data_byte_align_flag, count,
             // esc_count where count is 255, then the bytes, byte-aligned when the flag says so.
             bool aligned = Bits(unit, startBit + 7, 1) != 0;
             int count = (int)Bits(unit, startBit + 8, 8);

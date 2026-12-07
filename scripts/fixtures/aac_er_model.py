@@ -1,6 +1,6 @@
 """A model of the error resilient raw data block writer of ER AAC LC, LTP and LD (ISO/IEC 14496-3 4.4.2.3, 4.5.2.4 and 4.6.16), on top of aac_model.py: the
-elements without IDs in the order of the channel configuration, each element's data in the order of the error sensitivity categories (Tables 4.148 and 4.149),
-and the three tools: the virtual codebooks of the section data (4.6.16.1), RVLC for the scalefactors (4.6.16.2, Tables 4.166 to 4.168) and the Huffman codeword
+elements without IDs in the order of the channel configuration, each element's data in the order of the error sensitivity categories (Tables 4.166 and 4.167),
+and the three tools: the virtual codebooks of the section data (4.6.16.1), RVLC for the scalefactors (4.6.16.2, Tables 4.185 to 4.187) and the Huffman codeword
 reordering of the spectral data (4.6.16.3, with the encoder description of 4.6.16.3.3.4).
 
 It follows the specification's tables, not the analyzer's C# reader. Standard library only; deterministic.
@@ -10,23 +10,23 @@ import aac_model as M
 import aac_tables as T
 from mp4_boxes import Bits, rate_index
 
-# Table 4.166: the RVLC codewords of the values -7 to 7, as (length, codeword).
+# Table 4.185: the RVLC codewords of the values -7 to 7, as (length, codeword).
 RVLC = [(7, 65), (9, 257), (8, 129), (6, 33), (5, 17), (4, 9), (3, 5), (1, 0), (3, 7), (5, 27), (6, 51), (7, 107), (8, 195), (9, 427), (7, 99)]
 
-# Table 4.168: the codewords of the escape values 0 to 53.
+# Table 4.187: the codewords of the escape values 0 to 53.
 ESCAPES = [(2, 2), (2, 0), (3, 6), (3, 2), (4, 14), (5, 31), (5, 15), (5, 13), (6, 61), (6, 29), (6, 25), (6, 24), (7, 120), (7, 56), (8, 242), (8, 114), (9, 486),
            (9, 230), (10, 974), (10, 463), (11, 1950), (11, 1951), (11, 925), (12, 1848), (14, 7399), (13, 3698), (15, 14797)] \
     + [(20, 473482 + i) for i in range(22)] + [(19, 236736 + i) for i in range(5)]
 
-# Table 4.151: the largest absolute value of the codebooks 16 to 31 (the virtual codebooks of codebook 11).
+# Table 4.169: the largest absolute value of the codebooks 16 to 31 (the virtual codebooks of codebook 11).
 VIRTUAL_LARGEST = {16: 15, 17: 31, 18: 47, 19: 63, 20: 95, 21: 127, 22: 159, 23: 191, 24: 223, 25: 255, 26: 319, 27: 383, 28: 511, 29: 767, 30: 1023, 31: 2047}
 
-# Table 4.170: the longest codeword of each codebook, and the pre-sorting priority of 4.6.16.3.3.1 (lower first).
+# Table 4.189: the longest codeword of each codebook, and the pre-sorting priority of 4.6.16.3.3.1 (lower first).
 MAX_CODEWORD = {0: 0, 1: 11, 2: 9, 3: 20, 4: 16, 5: 13, 6: 11, 7: 14, 8: 12, 9: 17, 10: 14, 11: 49, 16: 14, 17: 17, 18: 21, 19: 21, 20: 25, 21: 25, 22: 29, 23: 29,
                 24: 29, 25: 29, 26: 33, 27: 33, 28: 33, 29: 37, 30: 37, 31: 41}
 PRIORITY = [99, 21, 21, 20, 20, 19, 19, 18, 18, 17, 17, 0, 99, 99, 99, 99] + list(range(16, 0, -1))
 
-# Tables 4.142 to 4.147: the scalefactor bands of the low delay windows of 480 and 512 lines.
+# Tables 4.160 to 4.165: the scalefactor bands of the low delay windows of 480 and 512 lines.
 _B512_48 = [0, 4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48, 52, 56, 60, 68, 76, 84, 92, 100, 112, 124, 136, 148, 164, 184, 208, 236, 268, 300, 332, 364, 396, 428, 460, 512]
 _B512_32 = [0, 4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48, 52, 56, 64, 72, 80, 88, 96, 108, 120, 132, 144, 160, 176, 192, 212, 236, 260, 288, 320, 352, 384, 416, 448, 480, 512]
 _B512_24 = [0, 4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 52, 60, 68, 80, 92, 104, 120, 140, 164, 192, 224, 256, 288, 320, 352, 384, 416, 448, 480, 512]
@@ -115,7 +115,7 @@ def check_values(ics, offsets):
 
 
 def section_data(w, ics, resilient):
-    """Table 4.52: five bits of codebook with the section resilience, and no length for codebook 11 and the virtual codebooks (one band each)."""
+    """Table 4.54: five bits of codebook with the section resilience, and no length for codebook 11 and the virtual codebooks (one band each)."""
     width = 3 if ics.sequence == M.EIGHT_SHORT else 5
     escape = (1 << width) - 1
     for group in ics.sections:
@@ -151,7 +151,7 @@ def rvlc_value(value, escapes_present):
 
 
 def rvlc_sequence(ics):
-    """The scalefactor data of RVLC (Table 4.53): the header fields and the bits of the codes and of the escapes."""
+    """The scalefactor data of RVLC (Table 4.55): the header fields and the bits of the codes and of the escapes."""
     scalefactor = ics.global_gain
     position = 0
     noise = ics.global_gain - 90
@@ -197,7 +197,7 @@ def scalefactors_rvlc(ics, damage=None):
         codes.put(code.value, code.count)
         escapes.put(escape.value, escape.count)
     if damage == "rvlc-forbidden":
-        # An asymmetric codeword (Table 4.167, length 6, 50) in front of the codes, counted in the length so that only the codeword is wrong.
+        # An asymmetric codeword (Table 4.186, length 6, 50) in front of the codes, counted in the length so that only the codeword is wrong.
         codes = Bits().put(50, 6).put(codes.value, codes.count)
     reverse_gain = last_factor if last_factor is not None else ics.global_gain
     noise_bits = 9 if first_noise is not None else 0
@@ -318,7 +318,7 @@ def spectral_plain(w, ics, offsets):
 
 
 def ltp_data(w, ltp, low_delay, max_sfb):
-    """Table 4.55: ltp_data_present and the data; ltp is (lag, coefficient, used flags, update) or None."""
+    """Table 4.57: ltp_data_present and the data; ltp is (lag, coefficient, used flags, update) or None."""
     if ltp is None:
         w.put(0, 1)
         return
@@ -355,7 +355,7 @@ def ics_info(w, ics, config, common):
 
 
 def channel_stream(w, ics, config, common, damage=None):
-    """individual_channel_stream in the order of the categories (Table 4.50 with Table 4.148): global_gain, ics_info, section_data, the scalefactors or the RVLC header,
+    """individual_channel_stream in the order of the categories (Table 4.52 with Table 4.166): global_gain, ics_info, section_data, the scalefactors or the RVLC header,
     pulse, TNS present, gain control present, the lengths of the reordered data, the RVLC codes, the TNS data and the spectral data."""
     offsets = long_bands(config.index, config.frame) if ics.sequence != M.EIGHT_SHORT else M.bands(config.index, ics.sequence, config.frame == 960)
     if damage != "vcb-value":
@@ -364,7 +364,7 @@ def channel_stream(w, ics, config, common, damage=None):
     w.put(ics.global_gain, 8)
     if not common:
         if config.object_type == 39:
-            w.put(ics.max_sfb, 6)                    # ics_info of ER AAC ELD: max_sfb alone (Table 4.79)
+            w.put(ics.max_sfb, 6)                    # ics_info of ER AAC ELD: max_sfb alone (Table 4.84)
         else:
             ics_info(w, ics, config, False)
     section_data(w, ics, config.section)
@@ -402,7 +402,7 @@ def channel_stream(w, ics, config, common, damage=None):
 
 
 def raw_data_block(config, elements, damage=None, payload=None, sbr=None):
-    """er_raw_data_block (Table 4.19) for the elements of the channel configuration, as M.Element objects (SCE with an "ics", CPE with "ics" (first, second), "common",
+    """er_raw_data_block (Table 4.21) for the elements of the channel configuration, as M.Element objects (SCE with an "ics", CPE with "ics" (first, second), "common",
     "mask" and "ms_used"); the bytes are padded to a byte. Returns the bytes."""
     w = M.Writer()
     eld = config.object_type == 39
@@ -418,7 +418,7 @@ def raw_data_block(config, elements, damage=None, payload=None, sbr=None):
         if not eld:
             w.put(1 if common else 0, 1)
         if eld:
-            w.put(first.max_sfb, 6)                  # ics_info of the channel pair element of ER AAC ELD (Table 4.78)
+            w.put(first.max_sfb, 6)                  # ics_info of the channel pair element of ER AAC ELD (Table 4.83)
             mask = f.get("mask", 0)
             w.put(mask, 2)
             if mask == 1:

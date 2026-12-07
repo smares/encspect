@@ -51,14 +51,14 @@ internal sealed class BlockLog
             case 17 or 19:
                 return config.EpConfig != 0 ? $"ER AAC with epConfig {config.EpConfig} (the error protection tool) is not decoded"
                     : config.Sbr == true ? "SBR over ER AAC is not decoded"
-                    : StreamSetup.CanRead(config) ? null : "The channel configuration of the ER AAC stream names no elements of er_raw_data_block (ISO/IEC 14496-3 Table 4.19)";
+                    : StreamSetup.CanRead(config) ? null : "The channel configuration of the ER AAC stream names no elements of er_raw_data_block (ISO/IEC 14496-3 Table 4.21)";
             case 23:
                 return config.EpConfig != 0 ? $"ER AAC with epConfig {config.EpConfig} (the error protection tool) is not decoded"
                     : config.Sbr == true ? "SBR over ER AAC is not decoded"
-                    : StreamSetup.CanRead(config) ? null : "The channel configuration of the ER AAC stream names no elements of er_raw_data_block (ISO/IEC 14496-3 Table 4.19)";
+                    : StreamSetup.CanRead(config) ? null : "The channel configuration of the ER AAC stream names no elements of er_raw_data_block (ISO/IEC 14496-3 Table 4.21)";
             case 39:
                 return config.EpConfig != 0 ? $"ER AAC with epConfig {config.EpConfig} (the error protection tool) is not decoded"
-                    : StreamSetup.CanRead(config) ? null : "The channel configuration of the ER AAC stream names no elements of er_raw_data_block_eld (ISO/IEC 14496-3 Table 4.75)";
+                    : StreamSetup.CanRead(config) ? null : "The channel configuration of the ER AAC stream names no elements of er_raw_data_block_eld (ISO/IEC 14496-3 Table 4.80)";
             case 42:
                 return UsacRefusal(config);
             default:

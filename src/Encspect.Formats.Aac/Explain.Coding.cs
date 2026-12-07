@@ -70,7 +70,7 @@ internal static partial class Explain
     public const string SbrFrameClassFixFix = "SBR frames of class FIXFIX: the envelopes divide the frame into equal parts, and the noise floor changes at its middle (ISO/IEC 14496-3, 4.4.2.8, sbr_grid).";
     public const string SbrFrameClassFixVar = "SBR frames of class FIXVAR: the first envelope starts at the frame's start and the last border is sent, with relative borders back from it.";
     public const string SbrFrameClassVarFix = "SBR frames of class VARFIX: the first border is sent, with relative borders after it, and the last envelope ends at the frame's end.";
-    public const string SbrFrameClassLdTran = "Low delay SBR frames of class LD_TRAN: one envelope border is placed by bs_transient_position, and the frame has two or three envelopes (ISO/IEC 14496-3 4.6.19.3, Table 4.179).";
+    public const string SbrFrameClassLdTran = "Low delay SBR frames of class LD_TRAN: one envelope border is placed by bs_transient_position, and the frame has two or three envelopes (ISO/IEC 14496-3 4.6.19.3, Table 4.198).";
     public const string SbrFrameClassVarVar = "SBR frames of class VARVAR: the first and the last border are sent, each with relative borders toward the middle.";
     public const string SbrFrameClassesSeries = "The frame class (bs_frame_class) of the SBR data of every channel, as the tally of SBR Frame Classes counts them (ISO/IEC 14496-3, 4.4.2.8).";
     public const string SbrEnvelopeCount = "SBR frames of channels with this number of envelopes, the time segments with their own spectral envelope (ISO/IEC 14496-3, 4.4.2.8, bs_num_env).";

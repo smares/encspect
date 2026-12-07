@@ -1,22 +1,22 @@
 namespace Encspect.Formats.Aac;
 
-// The tables of the error resilience tools (ISO/IEC 14496-3 subpart 4): the codes of the reversible variable length coding of scalefactors (Tables 4.166 to 4.168), and what the virtual
-// codebooks and the Huffman codeword reordering take from the codebooks (Tables 4.151, 4.170 and the pre-sorting priority of 4.6.16.3.3.1). They are format data from the specification.
+// The tables of the error resilience tools (ISO/IEC 14496-3 subpart 4): the codes of the reversible variable length coding of scalefactors (Tables 4.185 to 4.187), and what the virtual
+// codebooks and the Huffman codeword reordering take from the codebooks (Tables 4.169, 4.189 and the pre-sorting priority of 4.6.16.3.3.1). They are format data from the specification.
 internal static class ErTables
 {
-    // Table 4.166: for the indices -7 to 7 (the dpcm value of a scalefactor, whose +7 and -7 announce an escape), the length and the codeword.
+    // Table 4.185: for the indices -7 to 7 (the dpcm value of a scalefactor, whose +7 and -7 announce an escape), the length and the codeword.
     private static readonly (int Length, int Code)[] RvlcCodes =
     [
         (7, 65), (9, 257), (8, 129), (6, 33), (5, 17), (4, 9), (3, 5), (1, 0), (3, 7), (5, 27), (6, 51), (7, 107), (8, 195), (9, 427), (7, 99),
     ];
 
-    // Table 4.167: the asymmetric codewords, which no stream holds, as (length, codeword).
+    // Table 4.186: the asymmetric codewords, which no stream holds, as (length, codeword).
     private static readonly (int Length, int Code)[] RvlcForbidden =
     [
         (6, 50), (7, 96), (9, 256), (8, 194), (7, 98), (6, 52), (9, 426), (8, 212),
     ];
 
-    // Table 4.168: the codewords of the escape values 0 to 53, as (length, codeword).
+    // Table 4.187: the codewords of the escape values 0 to 53, as (length, codeword).
     private static readonly (int Length, int Code)[] EscapeCodes =
     [
         (2, 2), (2, 0), (3, 6), (3, 2), (4, 14), (5, 31), (5, 15), (5, 13), (6, 61), (6, 29), (6, 25), (6, 24), (7, 120), (7, 56), (8, 242), (8, 114), (9, 486), (9, 230), (10, 974),
@@ -69,7 +69,7 @@ internal static class ErTables
         return table;
     }
 
-    // The largest absolute value a section of each codebook may hold: the codebooks' own largest (Table 4.151) and, for the virtual codebooks 16 to 31, the limit each sets on the escape
+    // The largest absolute value a section of each codebook may hold: the codebooks' own largest (Table 4.169) and, for the virtual codebooks 16 to 31, the limit each sets on the escape
     // codebook 11's 8191 (4.6.16.1; 16 allows no escape value).
     public static readonly int[] LargestValue =
     [
@@ -77,7 +77,7 @@ internal static class ErTables
         15, 31, 47, 63, 95, 127, 159, 191, 223, 255, 319, 383, 511, 767, 1023, 2047,
     ];
 
-    // Table 4.170: the longest codeword of each codebook in bits (sign bits and escape included), which the segment width of the Huffman codeword reordering is the smaller of and the stream's
+    // Table 4.189: the longest codeword of each codebook in bits (sign bits and escape included), which the segment width of the Huffman codeword reordering is the smaller of and the stream's
     // length_of_longest_codeword.
     public static readonly int[] MaxCodewordLength =
     [

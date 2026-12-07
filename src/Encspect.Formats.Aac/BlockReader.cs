@@ -915,7 +915,7 @@ internal sealed partial class BlockReader
         }
     }
 
-    // What ER AAC ELD codes of ics_info: max_sfb alone, in 6 bits (Tables 4.78 and 4.79). Its window is the low delay window of 4.6.20.2, so it has no window sequence, no window shape and no predictor data.
+    // What ER AAC ELD codes of ics_info: max_sfb alone, in 6 bits (Tables 4.83 and 4.84). Its window is the low delay window of 4.6.20.2, so it has no window sequence, no window shape and no predictor data.
     private void EldIcsInfo(ref AacBits bits, Node? parent, Ics ics)
     {
         Node? n = Scratch();
@@ -1044,7 +1044,7 @@ internal sealed partial class BlockReader
         int lagBits;
         if (lowDelay)
         {
-            // ER AAC LD (Table 4.55): ltp_lag_update says whether a new 10-bit lag follows or the last one of the channel stream is repeated.
+            // ER AAC LD (Table 4.57): ltp_lag_update says whether a new 10-bit lag follows or the last one of the channel stream is repeated.
             update = bits.ReadBit();
             lagBits = update ? 10 : 0;
             lag = update ? (int)bits.Read(10) : _ltpPreviousLag[_ltpChannel];
@@ -1289,7 +1289,7 @@ internal sealed partial class BlockReader
         }
     }
 
-    // tns_data (ISO/IEC 14496-3 4.4.2.7, Table 4.54): per window, up to three filters (one for each short window),
+    // tns_data (ISO/IEC 14496-3 4.4.2.7, Table 4.56): per window, up to three filters (one for each short window),
     // each with its length in bands, order, direction and coefficients (4.6.9). Returns the filters.
     private int TnsData(ref AacBits bits, Node? parent, Ics ics)
     {
@@ -1297,7 +1297,7 @@ internal sealed partial class BlockReader
         int start = bits.Original;
         bool eight = ics.WindowSequence == 2;
         int windows = eight ? 8 : 1;
-        // TNS_MAX_ORDER (4.6.9.3, Table 4.156): 20 for AAC Main only, 12 for every other object type that uses TNS (LTP included), 7 for eight short windows.
+        // TNS_MAX_ORDER (4.6.9.3, Table 4.174): 20 for AAC Main only, 12 for every other object type that uses TNS (LTP included), 7 for eight short windows.
         int maxOrder = eight ? 7 : _setup.ObjectType == 1 ? 20 : 12;
         int total = 0;
         bool tooHigh = false;
@@ -1770,7 +1770,7 @@ internal sealed partial class BlockReader
         }
     }
 
-    // One TNS filter (4.4.2.7, Table 4.54): its coefficients are read as coded, up to the 20 a slot holds; the decoder takes the filter's range from the length and the ones before it.
+    // One TNS filter (4.4.2.7, Table 4.56): its coefficients are read as coded, up to the 20 a slot holds; the decoder takes the filter's range from the length and the ones before it.
     private void StoreFilter(ref AacBits bits, Ics ics, int window, int length, int order, bool downward, int resolution, int compress, int coefficientBits)
     {
         Span<int> record = _store!.At(ics.Slot);

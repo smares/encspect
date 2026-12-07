@@ -20,7 +20,7 @@ def prefix_free(codes):
 def test_codes():
     assert prefix_free(E.RVLC) and prefix_free(E.ESCAPES)
     assert kraft(E.ESCAPES) == 1.0
-    # The 15 codewords and the 8 asymmetric ones of Table 4.167 fill the tree to length 9.
+    # The 15 codewords and the 8 asymmetric ones of Table 4.186 fill the tree to length 9.
     forbidden = [(6, 50), (7, 96), (9, 256), (8, 194), (7, 98), (6, 52), (9, 426), (8, 212)]
     assert prefix_free(E.RVLC + forbidden) and kraft(E.RVLC + forbidden) == 1.0
     for length, code in E.RVLC:

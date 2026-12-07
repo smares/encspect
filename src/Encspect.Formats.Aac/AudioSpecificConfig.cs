@@ -2,8 +2,8 @@ using Encspect.Core;
 
 namespace Encspect.Formats.Aac;
 
-// AudioSpecificConfig (ISO/IEC 14496-3 1.6.2.1, Table 1.15) with GASpecificConfig (4.4.1, Table
-// 4.1), the program config element (4.4.1.1, Table 4.2), ELDSpecificConfig (4.6.20.3, Table 4.180)
+// AudioSpecificConfig (ISO/IEC 14496-3 1.6.2.1, Table 1.19) with GASpecificConfig (4.4.1, Table
+// 4.1), the program config element (4.4.1.1, Table 4.2), ELDSpecificConfig (4.6.20.3, Table 4.199)
 // and, at its top level, UsacConfig (ISO/IEC 23003-3 5.2, Table 13). Each field becomes a node at
 // the file bits it came from.
 internal static class AudioSpecificConfig
@@ -303,7 +303,7 @@ internal static class AudioSpecificConfig
         }
     }
 
-    // 4.6.20.3, Table 4.180, with ld_sbr_header (Table 4.181) and sbr_header (Table 4.63).
+    // 4.6.20.3, Table 4.199, with ld_sbr_header (Table 4.200) and sbr_header (Table 4.68).
     private static void EldSpecificConfig(BitFields f, Node node, State state, int configuration)
     {
         bool isShort = f.Read(node, "Frame Length", 1, Explain.FrameLength, v => NodeValue.Integer(v == 0 ? 512 : 480, "samples")) != 0;
@@ -318,7 +318,7 @@ internal static class AudioSpecificConfig
             state.LowDelaySbrCrc = f.Flag(node, "HasLowDelaySbrCrc", Explain.HasLowDelaySbrCrc);
             state.LowDelaySbrDualRate = dualRate;
             var parsed = new List<SbrHeader>();
-            // One sbr_header() per single channel and channel pair element of the configuration (Table 4.181 gives configuration 7 four headers and none for the others in the 2009 edition;
+            // One sbr_header() per single channel and channel pair element of the configuration (Table 4.200 gives configuration 7 four headers and none for the others in the 2009 edition;
             // 11, 12 and 14 are a later amendment's); the low
             // frequency elements carry none. fdk-aac's EldSpecificConfig_Parse (tpdec_asc.cpp) gives these
             // counts and none for any other configuration, 13 included (MediaInfo's ld_sbr_header reads none for it either).
@@ -725,7 +725,7 @@ internal static class AudioSpecificConfig
 
         public bool SpectralResilience { get; set; }
 
-        // ELDSpecificConfig's low delay SBR: the header of each single channel and channel pair element (Table 4.181), whether low_delay_sbr_data carries a CRC, and whether SBR is dual rate.
+        // ELDSpecificConfig's low delay SBR: the header of each single channel and channel pair element (Table 4.200), whether low_delay_sbr_data carries a CRC, and whether SBR is dual rate.
         public IReadOnlyList<SbrHeader> LowDelaySbrHeaders { get; set; } = [];
 
         public bool LowDelaySbr { get; set; }
