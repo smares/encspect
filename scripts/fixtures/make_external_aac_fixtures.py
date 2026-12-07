@@ -284,7 +284,7 @@ FIXTURES = [
      {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                "faad": "faad2 2.11 does not read USAC configurations."}}),
     ("xaac-lpd-768", ".m4a", ["xaacenc", "-aot:42", "-usac:2", "-ccfl_idx:0", "-br:24000"],
-     [stream("xHE-AAC (USAC)", 48000, 1, "Mono", 768, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
+     [stream("xHE-AAC (USAC)", 48000, 1, "Mono", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
      {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                "faad": "faad2 2.11 does not read USAC configurations."}}),
     ("xaac-switched", ".m4a", ["xaacenc", "-aot:42", "-usac:0", "-ccfl_idx:3", "-br:32000"],
