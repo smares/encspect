@@ -110,6 +110,62 @@ internal sealed class CodingTally
 
     public long[] LpdModes { get; } = new long[26];
 
+    // The LPD channel streams' per frame values: the ACELP core modes of those with an ACELP frame, the LPC filters by quantizer mode, and the TCX frames' global gain and noise factor and
+    // the ACELP subframes' lags (in quarters of a sample) as a count, sum and range.
+    public long[] AcelpCoreModes { get; } = new long[8];
+
+    public long[] LpcQuantizerModes { get; } = new long[5];
+
+    public long TcxFrames { get; set; }
+
+    public long TcxGainSum { get; set; }
+
+    public int TcxGainMin { get; set; } = int.MaxValue;
+
+    public int TcxGainMax { get; set; } = -1;
+
+    public long TcxNoiseSum { get; set; }
+
+    public int TcxNoiseMin { get; set; } = int.MaxValue;
+
+    public int TcxNoiseMax { get; set; } = -1;
+
+    public long AcelpSubframes { get; set; }
+
+    public long AcelpLagSum { get; set; }
+
+    public int AcelpLagMin { get; set; } = int.MaxValue;
+
+    public int AcelpLagMax { get; set; } = -1;
+
+    internal void Lpd(in LpdFigures figures)
+    {
+        for (int i = 0; i < LpcQuantizerModes.Length; i++)
+        {
+            LpcQuantizerModes[i] += figures.Lpc(i);
+        }
+
+        if (figures.TcxFrames > 0)
+        {
+            TcxFrames += figures.TcxFrames;
+            TcxGainSum += figures.GainSum;
+            TcxGainMin = Math.Min(TcxGainMin, figures.GainMin);
+            TcxGainMax = Math.Max(TcxGainMax, figures.GainMax);
+            TcxNoiseSum += figures.NoiseSum;
+            TcxNoiseMin = Math.Min(TcxNoiseMin, figures.NoiseMin);
+            TcxNoiseMax = Math.Max(TcxNoiseMax, figures.NoiseMax);
+        }
+
+        if (figures.Subframes > 0)
+        {
+            AcelpCoreModes[figures.AcelpMode]++;
+            AcelpSubframes += figures.Subframes;
+            AcelpLagSum += figures.LagSum;
+            AcelpLagMin = Math.Min(AcelpLagMin, figures.LagMin);
+            AcelpLagMax = Math.Max(AcelpLagMax, figures.LagMax);
+        }
+    }
+
     public long ComplexPredictionBands { get; set; }
 
     public long ComplexPredictionAvailable { get; set; }
