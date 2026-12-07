@@ -83,6 +83,7 @@ Later milestones, in this order.
 - **Specification:** ISO/IEC 23008-3.
 - **Decoder:** a follow-up after the parser, with a design of its own (the lead, 2026-11-16); the specification is not free.
 - **Conformance:** ISO/IEC 23008-9:2023's bitstreams are free on ISO's maintenance portal (`MPEG-H_3D_audio_conformanceData.zip`, 1.7 GB: 161 MHAS streams, 113 MB, each with its reference output as WAV, and `ConformanceTables.xlsx`), for the parser's tests and the decoder's PCM check.
+- **Fraunhofer's decoder:** `mpeghdec` (github.com/Fraunhofer-IIS/mpeghdec) is under the Software License for The Fraunhofer FDK MPEG-H Software, which grants no patent license and allows use only for purposes that patent licenses authorize (checked 2026-12-07). As with FDK AAC, its code is not read or followed; built from source, it can serve as a black-box reference decoder for the PCM check, next to the conformance references.
 
 ### 12. Shorten
 
