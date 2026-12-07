@@ -18,37 +18,39 @@ public class UsacLpdWithheldTests
     [InlineData(new[] { 1, 1, 1, 1 }, new[] { 256, 256, 256, 256 }, 1, true, true, false)]
     public void TheUnitsAfterAMissingLpc0AreTaintedWhereTheirSamplesDependOnIt(int[] parts, int[] lines, int setOneMode, bool first, bool second, bool third)
     {
-        var lpd = new UsacLpd(Lines);
+        var lpd = new UsacLpd(Lines, 48000);
         uint seed = 0x3039;
         var output = new float[Lines];
+        var tail = new float[Lines];
         int[] slot = Slot(parts, lines, setOneMode, isFirst: false);
 
-        lpd.Decode(slot, ref seed, output);
+        lpd.Decode(slot, ref seed, false, tail, false, output);
         Assert.Equal(first, lpd.IsTainted);
-        lpd.Decode(slot, ref seed, output);
+        lpd.Decode(slot, ref seed, false, tail, false, output);
         Assert.Equal(second, lpd.IsTainted);
-        lpd.Decode(slot, ref seed, output);
+        lpd.Decode(slot, ref seed, false, tail, false, output);
         Assert.Equal(third, lpd.IsTainted);
     }
 
     [Fact]
     public void AUnitWithItsOwnLpc0IsNotTaintedAndAResetTaintsTheNextOneThatLacksIt()
     {
-        var lpd = new UsacLpd(Lines);
+        var lpd = new UsacLpd(Lines, 48000);
         uint seed = 0x3039;
         var output = new float[Lines];
+        var tail = new float[Lines];
         int[] own = Slot([3, 3, 3, 3], [1024, 0, 0, 0], 0, isFirst: true);
         int[] without = Slot([3, 3, 3, 3], [1024, 0, 0, 0], 0, isFirst: false);
 
-        lpd.Decode(own, ref seed, output);
+        lpd.Decode(own, ref seed, false, tail, false, output);
         Assert.False(lpd.IsTainted);
-        lpd.Decode(without, ref seed, output);
+        lpd.Decode(without, ref seed, false, tail, false, output);
         Assert.False(lpd.IsTainted);
         lpd.Reset();
-        lpd.Decode(without, ref seed, output);
+        lpd.Decode(without, ref seed, false, tail, false, output);
         Assert.True(lpd.IsTainted);
         lpd.Reset();
-        lpd.Decode(own, ref seed, output);
+        lpd.Decode(own, ref seed, false, tail, false, output);
         Assert.False(lpd.IsTainted);
     }
 

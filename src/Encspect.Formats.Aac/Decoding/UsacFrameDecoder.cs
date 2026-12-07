@@ -112,12 +112,19 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     private int _esbrUnits;
     private long _firstEsbrOffset;
     private string _esbrTool = "";
-    // The linear prediction domain core's TCX frames per sample of every channel: the envelope of two filters, the noise shaping and the transform, measured by DecoderWorkTests (usac-lpd-tcx).
-    private const int LpdUnits = 12;
-    private int _lpdUnits;
+    // The linear prediction domain core's work per sample of every channel, by frame type: a TCX frame (the envelope of two filters, the noise shaping, the transform and the residual that feeds the excitation memory)
+    // and an ACELP frame (the codebook search is the encoder's; the decoder builds the excitation and filters it); measured by DecoderWorkTests (usac-lpd-tcx, usac-lpd-acelp, usac-lpd-switched).
+    private const int LpdAcelpUnits = 12;
+    private const int LpdTcxUnits = 64;
     private readonly UsacLpd?[] _lpd;
-    private bool _wasLpd;
-    private long _firstLpdOffset;
+    private readonly bool[] _isLpd;
+    private readonly bool[] _prevLpd;
+    private readonly float[][] _tail;
+    private readonly float[] _lpdOverlap;
+    private readonly float[] _lpdFac = new float[256];
+    private readonly float[] _lpdSlope;
+    private readonly float[] _lpdShortSlope;
+    private bool _isLpdTainted;
     private bool _isFirst = true;
     private bool _lostBefore;
     private int _untrusted;
@@ -158,6 +165,17 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         _previousShape = new int[_channels];
         _seed = new uint[_channels];
         _lpd = new UsacLpd?[_channels];
+        _isLpd = new bool[_channels];
+        _prevLpd = new bool[_channels];
+        _tail = new float[_channels][];
+        for (int ch = 0; ch < _channels; ch++)
+        {
+            _tail[ch] = new float[_lines];
+        }
+
+        _lpdOverlap = new float[_lines];
+        _lpdSlope = UsacLpd.SineRise(_lines / 8);
+        _lpdShortSlope = UsacLpd.SineRise(_lines / 16);
         _kinds = new int[_channels];
         _sequence = new int[_channels];
         _planar = new float[_channels * _lines];
@@ -193,14 +211,6 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
 
     public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end)
     {
-        if (_lpdUnits > 0)
-        {
-            long offset = _firstLpdOffset;
-            _context.AddFinding(Severity.Info, "decode.lpd-not-decoded", _lpdUnits == 1
-                ? $"The access unit at 0x{offset:X} holds a channel stream of the linear prediction domain core that is not decoded yet (ACELP frames, a stream with eSBR, other cores or pre-roll units in the unit, or a unit that follows a frequency domain unit): its samples are withheld (mode transition) and the unit after it decodes as after a gap."
-                : $"{_lpdUnits} access units hold a channel stream of the linear prediction domain core that is not decoded yet (ACELP frames, a stream with eSBR, other cores or pre-roll units in the unit, or a unit that follows a frequency domain unit), first the one at 0x{offset:X}: their samples are withheld (mode transition) and the units after them decode as after a gap.", null, _lpdUnits);
-        }
-
         if (_esbrUnits > 0)
         {
             long offset = _firstEsbrOffset;
@@ -226,30 +236,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
 
         ReadOnlySpan<int> record = lent.Narrow;
         int slots = record[BlockRecord.Slots];
-        bool hasLpd = HasLpd(record, slots);
-        if (hasLpd && !IsTcxOnly(record, slots))
-        {
-            _context.AddWork(DecodeWork.ForSample(4) * _lines * _channels);
-            _lostBefore = true;
-            _wasLpd = false;
-            long offset = frame.Bytes.FileStart;
-            if (_lpdUnits == 0)
-            {
-                _firstLpdOffset = offset;
-            }
-
-            _lpdUnits++;
-            _context.Withhold(frame.FirstSample, _outputLines, WithholdReason.ModeTransition);
-            return 0;
-        }
-
-        if (hasLpd)
-        {
-            return DecodeLpd(frame, record);
-        }
-
-        bool follows = frame.FollowsGap || _lostBefore || _wasLpd;
-        _wasLpd = false;
+        bool follows = frame.FollowsGap || _lostBefore;
         bool rebuild = slots > 0 && record[BlockRecord.UsacRebuild] != 0;
         bool primes = _isFirst || follows || rebuild;
         if (_isSbr && Unsupported(record, slots, primes) is { } tool)
@@ -310,7 +297,8 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         }
 
         // The envelope and noise floor values that are coded across time start from the unit before: right again from the next independent unit.
-        bool isWithheld = _untrusted > 0 || (_isSbrDependent && !isIndependent);
+        bool isWithheld = _untrusted > 0 || _isLpdTainted || (_isSbrDependent && !isIndependent);
+        _isLpdTainted = false;
         if (isIndependent)
         {
             _isSbrDependent = false;
@@ -370,94 +358,6 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         return null;
     }
 
-    // Whether every channel stream of the unit is of the LPD core with TCX frames only, which is all that is decoded of that core so far (no SBR either); any other unit that holds an LPD channel stream is withheld.
-    private bool IsTcxOnly(ReadOnlySpan<int> record, int slots)
-    {
-        if (_isSbr || slots != _channels)
-        {
-            return false;
-        }
-
-        for (int s = 0; s < slots; s++)
-        {
-            ReadOnlySpan<int> slot = record.Slice(s * BlockRecord.Stride, BlockRecord.Stride);
-            if (slot[BlockRecord.UsacCoreMode] == 0 || slot[BlockRecord.UsacUnit] != 0 || !UsacLpd.IsTcxOnly(slot))
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    // A unit of TCX frames only: decoded from the start of the stream or of a gap, and from an LPD unit before it; after a frequency domain unit its samples are withheld (mode transition).
-    // After a gap the unit is withheld as after a gap; so is a unit whose output depends on a filter the decoder could not build (UsacLpd.IsTainted: the lpc0 that a gap or a withheld unit lost),
-    // and the unit after it where its lagging half frame holds such samples.
-    private int DecodeLpd(in CodedFrame frame, ReadOnlySpan<int> record)
-    {
-        bool follows = frame.FollowsGap || _lostBefore;
-        bool transition = !_isFirst && !follows && !_wasLpd;
-        if (_isFirst || follows || transition)
-        {
-            Reset(record);
-            for (int ch = 0; ch < _channels; ch++)
-            {
-                _lpd[ch]?.Reset();
-            }
-        }
-
-        _context.CancellationToken.ThrowIfCancellationRequested();
-        _context.AddWork(DecodeWork.ForSample(LpdUnits) * _lines * _channels);
-        bool isTainted = false;
-        for (int ch = 0; ch < _channels; ch++)
-        {
-            UsacLpd lpd = _lpd[ch] ??= new UsacLpd(_lines);
-            Span<float> output = _planar.AsSpan(ch * _lines, _lines);
-            lpd.Decode(record.Slice(ch * BlockRecord.Stride, BlockRecord.Stride), ref _seed[ch], output);
-            isTainted |= lpd.IsTainted;
-            for (int i = 0; i < output.Length; i++)
-            {
-                output[i] *= 1f / 32768f;
-            }
-        }
-
-        bool isWithheld = (follows && !_isFirst) || isTainted;
-        _isFirst = false;
-        _lostBefore = false;
-        _wasLpd = true;
-        if (transition || isWithheld)
-        {
-            if (transition)
-            {
-                if (_lpdUnits++ == 0)
-                {
-                    _firstLpdOffset = frame.Bytes.FileStart;
-                }
-            }
-
-            _context.Withhold(frame.FirstSample, _outputLines, transition ? WithholdReason.ModeTransition : WithholdReason.AfterGap);
-            return 0;
-        }
-
-        _sink ??= _context.DeclareOutput(new PcmFormat(_config.SampleRate, _channels, 32, SampleFormat.Float32) { ChannelLayout = _config.Layout });
-        _sink.Write(new PcmBlock(frame.FirstSample, _outputLines, _channels, _outputLines, _planar));
-        return _outputLines;
-    }
-
-    // A unit with a channel stream of the LPD core.
-    private static bool HasLpd(ReadOnlySpan<int> record, int slots)
-    {
-        for (int s = 0; s < slots; s++)
-        {
-            if (record[(s * BlockRecord.Stride) + BlockRecord.UsacCoreMode] != 0)
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
     private void Reset(ReadOnlySpan<int> record)
     {
         for (int ch = 0; ch < _channels; ch++)
@@ -466,6 +366,9 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             Array.Clear(_saved[ch]);
             _lastSequence[ch] = 0;
             _previousShape[ch] = 0;
+            _prevLpd[ch] = false;
+            Array.Clear(_tail[ch]);
+            _lpd[ch]?.Reset();
         }
 
         foreach (SbrElement? element in _sbrElements)
@@ -492,6 +395,19 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             ReadOnlySpan<int> slot = record.Slice(s * BlockRecord.Stride, BlockRecord.Stride);
             if (slot[BlockRecord.UsacUnit] != 0 && !primes)
             {
+                continue;
+            }
+
+            if (slot[BlockRecord.UsacCoreMode] != 0)
+            {
+                for (int quarter = 0; quarter < 4;)
+                {
+                    int mode = slot[BlockRecord.LpdParts + quarter];
+                    int quarters = mode == 3 ? 4 : mode == 2 ? 2 : 1;
+                    units += (long)(mode == 0 ? LpdAcelpUnits : LpdTcxUnits) * quarters * (_lines / 4);
+                    quarter += quarters;
+                }
+
                 continue;
             }
 
@@ -643,16 +559,27 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         for (int ch = 0; ch < _channels; ch++)
         {
             ReadOnlySpan<int> slot = record.Slice((first + ch) * BlockRecord.Stride, BlockRecord.Stride);
+            _isLpd[ch] = slot[BlockRecord.UsacCoreMode] != 0;
+            if (_isLpd[ch])
+            {
+                continue;
+            }
+
             int coded = slot[BlockRecord.WindowSequence];
-            _sequence[ch] = ch > 0 && slot[BlockRecord.Kind] == BlockRecord.KindPairSecond ? _sequence[ch - 1] : SelectSequence(coded, _lastSequence[ch]);
+            _sequence[ch] = ch > 0 && slot[BlockRecord.Kind] == BlockRecord.KindPairSecond && (slot[BlockRecord.Flags] & BlockRecord.FlagCommonWindow) != 0 && !_isLpd[ch - 1] ? _sequence[ch - 1] : SelectSequence(coded, _lastSequence[ch]);
             Dequantize(ch, slot);
         }
 
         for (int ch = 0; ch < _channels; ch++)
         {
+            if (_isLpd[ch])
+            {
+                continue;
+            }
+
             ReadOnlySpan<int> slot = record.Slice((first + ch) * BlockRecord.Stride, BlockRecord.Stride);
             int kind = slot[BlockRecord.Kind];
-            if (kind == BlockRecord.KindPairFirst && ch + 1 < _channels)
+            if (kind == BlockRecord.KindPairFirst && ch + 1 < _channels && !_isLpd[ch + 1])
             {
                 ReadOnlySpan<int> second = record.Slice((first + ch + 1) * BlockRecord.Stride, BlockRecord.Stride);
                 Pair(ch, slot, second);
@@ -667,9 +594,19 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         for (int ch = 0; ch < _channels; ch++)
         {
             ReadOnlySpan<int> slot = record.Slice((first + ch) * BlockRecord.Stride, BlockRecord.Stride);
+            if (_isLpd[ch])
+            {
+                DecodeLpdChannel(ch, slot);
+                _lastSequence[ch] = 2;
+                _previousShape[ch] = 0;
+                _prevLpd[ch] = true;
+                continue;
+            }
+
             Synthesize(ch, slot);
             _lastSequence[ch] = _sequence[ch];
             _previousShape[ch] = slot[BlockRecord.WindowShape] & 1;
+            _prevLpd[ch] = false;
         }
 
         if (_isSbr)
@@ -711,6 +648,93 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             {
                 element.Synthesize(c, element.Real(c), element.Imaginary(c), _sbrPlanar.AsSpan((_elementFirst[e] + c) * _outputLines, _outputLines));
             }
+        }
+    }
+
+    // One channel stream of the linear prediction domain core: its samples (the frame lags by half its length), in full scale.
+    private void DecodeLpdChannel(int ch, ReadOnlySpan<int> slot)
+    {
+        UsacLpd lpd = _lpd[ch] ??= new UsacLpd(_lines, _config.SampleRate);
+        Span<float> output = _planar.AsSpan(ch * _lines, _lines);
+        lpd.Decode(slot, ref _seed[ch], _prevLpd[ch], _tail[ch], _lastSequence[ch] == 2, output);
+        _isLpdTainted |= lpd.IsTainted;
+        for (int i = 0; i < output.Length; i++)
+        {
+            output[i] *= 1f / 32768f;
+        }
+    }
+
+    // The first frame of the frequency domain core after the linear prediction domain core (ixheaacd_windowing_long2 and long3, short1 and short2): the window of the transition has 2 * lfac samples, the
+    // samples of the core that were not yet delivered take the place of the overlap of the frame before, windowed with the slope down, or (after an ACELP frame, which has aliasing cancellation data) the
+    // frame's own samples come in from the middle of the slope with the cancellation added; then the bass postfilter over the first samples. A coded only-long or long-start window after an LPD unit takes this
+    // path as the stop window does; libxaac's ixheaacd_windowing_long1 has its own path for them, which a conforming encoder never needs (it sends a stop or stop-start window there).
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    private void AfterLpd(int ch, ReadOnlySpan<int> slot, int sequence, Span<float> block, Span<float> output)
+    {
+        UsacLpd lpd = _lpd[ch]!;
+        bool isShort = sequence == 2;
+        int lfac = isShort ? _lines / 16 : _lines / 8;
+        int flat = (_lines - (2 * lfac)) / 2;
+        int transition = 2 * lfac;
+        float[] slope = isShort ? _lpdShortSlope : _lpdSlope;
+        float[] overlap = _lpdOverlap;
+        lpd.FillOverlap(overlap);
+        for (int n = 0; n < _lines; n++)
+        {
+            overlap[n] *= 1f / 32768f;
+        }
+
+        if (!isShort)
+        {
+            for (int n = 0; n < flat; n++)
+            {
+                block[n] = 0f;
+            }
+
+            for (int n = 0; n < transition; n++)
+            {
+                block[flat + n] = _raw[flat + n] * slope[n];
+            }
+
+            for (int n = flat + transition; n < _lines; n++)
+            {
+                block[n] = _raw[n];
+            }
+        }
+
+        if (slot[BlockRecord.FacPresent] != 0)
+        {
+            float[] fac = _lpdFac;
+            lpd.FacForFrequencyDomain(slot, lfac, fac);
+            for (int n = 0; n < _lines; n++)
+            {
+                float value = n < flat + lfac ? overlap[n] : block[n];
+                if (n >= flat + lfac && n < flat + (3 * lfac))
+                {
+                    value += fac[n - flat - lfac] * (1f / 32768f);
+                }
+
+                output[n] = value;
+            }
+        }
+        else
+        {
+            for (int n = 0; n < _lines; n++)
+            {
+                float window = n < flat ? 1f : n < flat + transition ? slope[transition - 1 - (n - flat)] : 0f;
+                output[n] = (overlap[n] * window) + block[n];
+            }
+        }
+
+        for (int n = 0; n < _lines; n++)
+        {
+            output[n] *= 32768f;
+        }
+
+        lpd.PostfilterFrequencyDomain(output, isShort);
+        for (int n = 0; n < _lines; n++)
+        {
+            output[n] *= 1f / 32768f;
         }
     }
 
@@ -1209,11 +1233,39 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             }
         }
 
+        if (_prevLpd[ch])
+        {
+            AfterLpd(ch, slot, sequence, block, output);
+            for (int n = 0; n < _lines; n++)
+            {
+                overlap[n] = block[_lines + n];
+            }
+        }
+        else
+        {
+            for (int n = 0; n < _lines; n++)
+            {
+                float value = overlap[n] + block[n];
+                output[n] = value;
+                overlap[n] = block[_lines + n];
+            }
+        }
+
+        // What the linear prediction domain core takes of this frame's second half when it follows: the half before any window of the sequence, except for the last of eight short windows, whose second half is unwindowed (ixheaacd_reset_acelp_data_fix).
+        float[] tail = _tail[ch];
         for (int n = 0; n < _lines; n++)
         {
-            float value = overlap[n] + block[n];
-            output[n] = value;
-            overlap[n] = block[_lines + n];
+            tail[n] = (sequence == 2 ? block[_lines + n] : _raw[_lines + n]) * 32768f;
+        }
+
+        if (sequence == 2)
+        {
+            // The second half of the eighth window is kept unwindowed (ixheaacd_windowing_short4 with its flag 0); _partial still holds that window.
+            int at = _shortStart + (7 * _shortLines) + _shortLines - _lines;
+            for (int n = 0; n < _shortLines; n++)
+            {
+                tail[at + n] = _partial[_shortLines + n] * 32768f;
+            }
         }
     }
 

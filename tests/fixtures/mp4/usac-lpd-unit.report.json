@@ -1479,6 +1479,33 @@
                                   "value": "1 channel stream (100.0%)",
                                   "offset": 616,
                                   "length": 94
+                                },
+                                {
+                                  "name": "LPC Quantizer Modes",
+                                  "value": 4,
+                                  "unit": "LPC filters",
+                                  "offset": 616,
+                                  "length": 94,
+                                  "children": [
+                                    {
+                                      "name": "Absolute",
+                                      "value": "2 LPC filters (50.0%)",
+                                      "offset": 616,
+                                      "length": 94
+                                    },
+                                    {
+                                      "name": "Relative to LPC2",
+                                      "value": "1 LPC filter (25.0%)",
+                                      "offset": 616,
+                                      "length": 94
+                                    },
+                                    {
+                                      "name": "Relative to mean of LPC2 and LPC4",
+                                      "value": "1 LPC filter (25.0%)",
+                                      "offset": 616,
+                                      "length": 94
+                                    }
+                                  ]
                                 }
                               ]
                             },
@@ -1496,6 +1523,35 @@
                                   "length": 94
                                 }
                               ]
+                            },
+                            {
+                              "name": "ACELP Core Modes",
+                              "value": 1,
+                              "unit": "channel streams",
+                              "offset": 616,
+                              "length": 94,
+                              "children": [
+                                {
+                                  "name": "Mode 0 (20-bit codebook)",
+                                  "value": "1 channel stream (100.0%)",
+                                  "offset": 616,
+                                  "length": 94
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Shortest Pitch",
+                              "value": 210,
+                              "unit": "samples",
+                              "offset": 616,
+                              "length": 94
+                            },
+                            {
+                              "name": "Longest Pitch",
+                              "value": 218,
+                              "unit": "samples",
+                              "offset": 616,
+                              "length": 94
                             },
                             {
                               "name": "Block Usage",
@@ -2025,6 +2081,52 @@
             ]
           },
           {
+            "name": "Pitch",
+            "unit": "samples",
+            "axis": "frameOffset",
+            "quantity": "Pitch",
+            "declaredRange": {
+              "minimum": 117,
+              "maximum": 730
+            },
+            "x": [
+              619,
+              619,
+              619,
+              619,
+              619,
+              619,
+              619,
+              619,
+              619,
+              619,
+              619,
+              619,
+              619,
+              619,
+              619,
+              619
+            ],
+            "values": [
+              218,
+              210,
+              218,
+              210,
+              218,
+              210,
+              218,
+              210,
+              218,
+              210,
+              218,
+              210,
+              218,
+              210,
+              218,
+              210
+            ]
+          },
+          {
             "name": "Coded Bandwidth",
             "unit": "Hz",
             "axis": "frameOffset",
@@ -2428,6 +2530,130 @@
               1,
               1,
               1
+            ],
+            "seconds": [
+              0
+            ]
+          },
+          {
+            "name": "ACELP Core Modes",
+            "valueLabel": "channel stream",
+            "categories": [
+              {
+                "name": "Mode 0 (20-bit codebook)",
+                "count": 1
+              },
+              {
+                "name": "Mode 1 (28-bit codebook)",
+                "count": 0
+              },
+              {
+                "name": "Mode 2 (36-bit codebook)",
+                "count": 0
+              },
+              {
+                "name": "Mode 3 (44-bit codebook)",
+                "count": 0
+              },
+              {
+                "name": "Mode 4 (52-bit codebook)",
+                "count": 0
+              },
+              {
+                "name": "Mode 5 (64-bit codebook)",
+                "count": 0
+              },
+              {
+                "name": "Mode 6 (12-bit codebook)",
+                "count": 0,
+                "isReserved": true
+              },
+              {
+                "name": "Mode 7 (16-bit codebook)",
+                "count": 0,
+                "isReserved": true
+              }
+            ],
+            "total": 1,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            "runs": [
+              [
+                0,
+                1
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          },
+          {
+            "name": "LPC Quantizer Modes",
+            "valueLabel": "LPC filter",
+            "categories": [
+              {
+                "name": "Absolute",
+                "count": 2
+              },
+              {
+                "name": "Relative to LPC4",
+                "count": 0
+              },
+              {
+                "name": "Relative to LPC2",
+                "count": 1
+              },
+              {
+                "name": "Relative to mean of LPC0 and LPC2",
+                "count": 0
+              },
+              {
+                "name": "Relative to mean of LPC2 and LPC4",
+                "count": 1
+              }
+            ],
+            "total": 4,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                0,
+                1
+              ],
+              [
+                4,
+                1
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            "runs": [
+              [
+                0,
+                2
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                4,
+                1
+              ]
             ],
             "seconds": [
               0

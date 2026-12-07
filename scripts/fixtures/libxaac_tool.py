@@ -80,4 +80,7 @@ def notice_text(directory=None):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1].startswith("-"):
+        sys.exit("usage: libxaac_tool.py [OUTPUT_DIRECTORY]")
+
     print(fetch(sys.argv[1] if len(sys.argv) > 1 else tempfile.mkdtemp(prefix="libxaac-")))

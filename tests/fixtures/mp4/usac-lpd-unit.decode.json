@@ -2,16 +2,9 @@
   "streams": [
     {
       "decoding": "Decoded",
-      "decodedSamples": 1024,
-      "pcmSha256": "3380ad19e3911e48157434aa31124c1a2e0b5e790b85c333563bcbe236ce842f"
+      "decodedSamples": 3072,
+      "pcmSha256": "d021a295805c8366fbd7f277a627d4ebf6bcd34833b5c6baaa5dd6b19801ac20"
     }
   ],
-  "findings": [
-    {
-      "code": "decode.lpd-not-decoded",
-      "severity": "Info",
-      "count": 1,
-      "message": "The access unit at 0x26B holds a channel stream of the linear prediction domain core that is not decoded yet (ACELP frames, a stream with eSBR, other cores or pre-roll units in the unit, or a unit that follows a frequency domain unit): its samples are withheld (mode transition) and the unit after it decodes as after a gap."
-    }
-  ]
+  "findings": []
 }

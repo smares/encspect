@@ -38,6 +38,8 @@ internal static class Topics
     public const string Mps212 = "usac-mpeg-surround";
     public const string PreRoll = "usac-audio-pre-roll";
     public const string Lpd = "usac-lpd-core";
+    public const string Acelp = "usac-acelp";
+    public const string BassPostfilter = "usac-bass-postfilter";
     public const string HarmonicTransposer = "usac-harmonic-transposer";
     public const string Pvc = "usac-predictive-vector-coding";
 }

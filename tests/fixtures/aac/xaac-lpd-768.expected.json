@@ -1,0 +1,343 @@
+{
+ "description": "xaacenc -aot:42 -usac:2 -ccfl_idx:0 -br:24000 on 1.5 s of a 440/660 Hz tone.",
+ "encoder": {
+  "command": [
+   "xaacenc",
+   "-aot:42",
+   "-usac:2",
+   "-ccfl_idx:0",
+   "-br:24000"
+  ]
+ },
+ "length": 18874,
+ "format": "MP4",
+ "boxes": [
+  [
+   "ftyp",
+   null,
+   24
+  ],
+  [
+   "moov",
+   null,
+   764
+  ],
+  [
+   "moov/mvhd",
+   null,
+   108
+  ],
+  [
+   "moov/trak",
+   null,
+   648
+  ],
+  [
+   "moov/trak/tkhd",
+   null,
+   92
+  ],
+  [
+   "moov/trak/mdia",
+   null,
+   548
+  ],
+  [
+   "moov/trak/mdia/mdhd",
+   null,
+   32
+  ],
+  [
+   "moov/trak/mdia/hdlr",
+   null,
+   45
+  ],
+  [
+   "moov/trak/mdia/minf",
+   null,
+   463
+  ],
+  [
+   "moov/trak/mdia/minf/smhd",
+   null,
+   16
+  ],
+  [
+   "moov/trak/mdia/minf/dinf",
+   null,
+   36
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref",
+   null,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref/url ",
+   null,
+   12
+  ],
+  [
+   "moov/trak/mdia/minf/stbl",
+   null,
+   403
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd",
+   null,
+   123
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a",
+   null,
+   107
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a/esds",
+   null,
+   71
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stts",
+   null,
+   24
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsc",
+   null,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsz",
+   null,
+   200
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stco",
+   null,
+   20
+  ],
+  [
+   "mdat",
+   null,
+   18086
+  ]
+ ],
+ "streams": [
+  {
+   "codec": "xHE-AAC (USAC)",
+   "sample_rate": 48000,
+   "channels": 1,
+   "channel_mode": "Mono",
+   "channel_layout": [
+    "front center"
+   ],
+   "is_vbr": true,
+   "samples": 92160
+  }
+ ],
+ "units": [
+  [
+   null,
+   1182
+  ],
+  [
+   null,
+   384
+  ],
+  [
+   null,
+   384
+  ],
+  [
+   null,
+   384
+  ],
+  [
+   null,
+   384
+  ],
+  [
+   null,
+   384
+  ],
+  [
+   null,
+   384
+  ],
+  [
+   null,
+   384
+  ],
+  [
+   null,
+   384
+  ],
+  [
+   null,
+   384
+  ],
+  [
+   null,
+   384
+  ],
+  [
+   null,
+   384
+  ],
+  [
+   null,
+   384
+  ],
+  [
+   null,
+   384
+  ],
+  [
+   null,
+   384
+  ],
+  [
+   null,
+   384
+  ],
+  [
+   null,
+   384
+  ],
+  [
+   null,
+   384
+  ],
+  [
+   null,
+   384
+  ],
+  [
+   null,
+   384
+  ],
+  [
+   null,
+   384
+  ],
+  [
+   null,
+   384
+  ],
+  [
+   null,
+   384
+  ],
+  [
+   null,
+   384
+  ],
+  [
+   null,
+   384
+  ],
+  [
+   null,
+   384
+  ],
+  [
+   null,
+   384
+  ],
+  [
+   null,
+   384
+  ],
+  [
+   null,
+   384
+  ],
+  [
+   null,
+   384
+  ],
+  [
+   null,
+   384
+  ],
+  [
+   null,
+   384
+  ],
+  [
+   null,
+   384
+  ],
+  [
+   null,
+   384
+  ],
+  [
+   null,
+   384
+  ],
+  [
+   null,
+   384
+  ],
+  [
+   null,
+   384
+  ],
+  [
+   null,
+   384
+  ],
+  [
+   null,
+   384
+  ],
+  [
+   null,
+   384
+  ],
+  [
+   null,
+   384
+  ],
+  [
+   null,
+   384
+  ],
+  [
+   null,
+   384
+  ],
+  [
+   null,
+   384
+  ],
+  [
+   null,
+   384
+  ]
+ ],
+ "fields": {
+  "MP4/moov/mvhd/Timescale": "48000 units per second",
+  "MP4/moov/mvhd/Duration": "34560 (0.720 s)",
+  "MP4/moov/trak/tkhd/Track ID": "1",
+  "MP4/moov/trak/tkhd/Duration": "34560 (0.720 s)",
+  "MP4/moov/trak/mdia/mdhd/Timescale": "48000 units per second",
+  "MP4/moov/trak/mdia/mdhd/Duration": "34560 (0.720 s)",
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/Channels": "1",
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/Sample Size": "16 bits",
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/Audio Object Type": "42 (USAC)"
+ },
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": false,
+  "mp4box": true,
+  "mp4box_samples": true,
+  "faad": null,
+  "skip": {
+   "ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
+   "faad": "faad2 2.11 does not read USAC configurations."
+  }
+ }
+}
