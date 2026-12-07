@@ -13,6 +13,8 @@ name: WMA decoding by Microsoft's decoder
 # reports and ffmpeg's sample counts (it runs on Linux). Run by hand (Actions, "WMA decoding by
 # Microsoft's decoder", Run workflow, optionally with a list of more files) or by pushing the branch
 # ci/windows-wma-decode. Nothing is released and no build is uploaded: only the records, for seven days.
+# With the input probes the run does only the WMA Voice investigation instead (docs/design/wma-voice-decoding-microsoft.md, "The probes"): the probe streams of
+# make_voice_probes.py (round 1, 2, 3 or 4) through the Source Reader's samples, and figures of wmav_8.wma (none of its samples leave the runner).
 # Not part of ci.yml and not a check: a difference between decoders is a finding, not a failure.
 on:
   workflow_dispatch:
@@ -21,6 +23,17 @@ on:
         description: "Optional: a text file in the repository with one more .wma or .asf path per line"
         required: false
         default: ""
+      probes:
+        description: "Run only the WMA Voice probe streams (scripts/fixtures/make_voice_probes.py) and wmav_8.wma, in place of the fixtures"
+        type: boolean
+        required: false
+        default: false
+      round:
+        description: "The probe round (make_voice_probes.py), used with probes"
+        type: choice
+        options: ["1", "2", "3", "4"]
+        required: false
+        default: "1"
   push:
     branches: [ci/windows-wma-decode]
 
@@ -47,7 +60,23 @@ jobs:
         shell: bash
         run: dotnet publish scripts/fixtures/windows/WmaDecodeProbe -c Release -o probe-bin
 
+      # The WMA Voice investigation (docs/design/wma-voice-decoding-microsoft.md, "The probes"): hand-built streams that each exercise one stage, written here by
+      # make_voice_probes.py, and wmav_8.wma (public, never committed: only figures of its samples leave the runner). Run with the input probes set to true.
+      - name: WMA Voice probes
+        if: ${{ github.event.inputs.probes == 'true' }}
+        shell: bash
+        timeout-minutes: 20
+        env:
+          ROUND: ${{ github.event.inputs.round }}
+        run: |
+          mkdir -p decode-out/probes-asf decode-out/probe-pcm decode-out/wmav8
+          ./probe-bin/wma-decode-probe.exe inventory --out decode-out 2>&1 | tail -5
+          python scripts/fixtures/make_voice_probes.py decode-out/probes-asf "$ROUND"
+          ./probe-bin/wma-decode-probe.exe wma-pcm decode-out/probe-pcm decode-out/probes-asf/*.asf 2>&1 | tee decode-out/probe-pcm/log.txt
+          python scripts/fixtures/wmav8_figures.py "$RUNNER_TEMP/wmav8" decode-out/wmav8 ./probe-bin/wma-decode-probe.exe 2>&1 | tee decode-out/wmav8/log.txt
+
       - name: Smoke test on one file
+        if: ${{ github.event.inputs.probes != 'true' }}
         shell: bash
         timeout-minutes: 3
         continue-on-error: true
@@ -57,6 +86,7 @@ jobs:
           head -c 3000 smoke-out/records/*.json
 
       - name: Decode every fixture (three runs each)
+        if: ${{ github.event.inputs.probes != 'true' }}
         shell: bash
         # The artifact is uploaded even if this step runs out of time (environment.json is written first).
         timeout-minutes: 45
@@ -72,7 +102,7 @@ jobs:
       # decoder of versions 1 and 2, docs/design/wma-standard-decoding.md).
       # The derived-windows-* files (a media object cut, short, lost or damaged, docs/development.md, "Damaged input") are in the list too: the analyzer's samples of them follow Microsoft's.
       - name: Write the decoded samples of the version 1 and 2 fixtures
-        if: always()
+        if: ${{ always() && github.event.inputs.probes != 'true' }}
         shell: bash
         continue-on-error: true
         timeout-minutes: 10
@@ -99,7 +129,7 @@ jobs:
       # decoded there: neither the files nor any samples derived from them are uploaded or committed. Only figures leave the runner: the probe's records (counts), the SHA-256 of
       # Microsoft's samples and the output of crosscheck_wma_pcm.py --samples (RMS and largest differences), in decode-out/wma1-microsoft/.
       - name: Compare the version 1 files of Microsoft's encoder (figures only)
-        if: always()
+        if: ${{ always() && github.event.inputs.probes != 'true' }}
         shell: bash
         continue-on-error: true
         timeout-minutes: 25
@@ -112,7 +142,7 @@ jobs:
           python scripts/fixtures/crosscheck_wma_pcm.py --samples "$RUNNER_TEMP/wma1-samples" --microsoft "$RUNNER_TEMP/wma1-pcm" --samples-only --pcmdump "dotnet $(cygpath -m "$PWD")/tests/Encspect.PcmDump/bin/Release/net10.0/Encspect.PcmDump.dll" 2>&1 | tee decode-out/wma1-microsoft/crosscheck.txt
 
       - name: Compare with the analyzer and ffmpeg
-        if: always()
+        if: ${{ always() && github.event.inputs.probes != 'true' }}
         shell: bash
         continue-on-error: true
         run: |
