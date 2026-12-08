@@ -141,6 +141,7 @@
                   "children": [
                     {
                       "name": "TrackEntry",
+                      "kind": "Stream",
                       "value": "audio, A_OPUS, 1 channel, 48000 Hz",
                       "offset": 115,
                       "length": 42,
@@ -200,6 +201,7 @@
                     },
                     {
                       "name": "TrackEntry",
+                      "kind": "Stream",
                       "value": "audio, A_VORBIS, 2 channels, 44100 Hz",
                       "offset": 157,
                       "length": 47,
@@ -259,6 +261,7 @@
                     },
                     {
                       "name": "TrackEntry",
+                      "kind": "Stream",
                       "value": "audio, A_VORBIS, 2 channels, 44100 Hz",
                       "offset": 204,
                       "length": 47,

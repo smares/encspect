@@ -105,6 +105,7 @@ internal static class Iec61937Route
         long count = run.Bursts;
         s.Findings.Add(Severity.Info, "wav.iec61937-payload-not-analyzed", container, _ =>
             $"The data holds {Counts.Of(count, "data-burst", "data-bursts")} of IEC 61937 with {coding} frames, which the analyzer has no parser for; the stream is described by what the bursts state.");
+        node.Kind = NodeKind.Stream;
         context.AddStream(new StreamInfo
         {
             Nodes = [node],

@@ -1,59 +1,17 @@
 {
- "goldens": [
-  "tests/fixtures/mp4/external-ffmpeg-flac-in-mp4.report.json",
-  "tests/fixtures/mp4/he-aac-mono.decode.json"
- ],
- "added": [
-  {
-   "scope": "node",
-   "parent": [
-    "MP4",
-    "mdat",
-    "Track 1 Samples"
-   ],
-   "name": "Compression Level"
-  },
-  {
-   "scope": "node",
-   "parent": [
-    "MP4",
-    "mdat",
-    "Track 1 Samples",
-    "Statistics"
-   ],
-   "name": "Compression Level"
-  },
-  {
-   "scope": "node",
-   "parent": [
-    "MP4",
-    "mdat",
-    "Track 1 Samples",
-    "Compression Level"
-   ],
-   "name": "Confidence"
-  },
-  {
-   "scope": "node",
-   "parent": [
-    "MP4",
-    "mdat",
-    "Track 1 Samples",
-    "Compression Level"
-   ],
-   "name": "Evidence",
-   "last": 8
-  }
- ],
- "changed": [
-  {
-   "scope": "decode",
-   "fields": [
-    "pcmSha256"
-   ],
-   "goldens": [
-    "tests/fixtures/mp4/he-aac-mono.decode.json"
-   ]
-  }
- ]
+  "goldens": [
+    "tests/fixtures/mp4/"
+  ],
+  "changed": [
+    {
+      "path": [
+        "MP4",
+        "mdat",
+        "Track 1 Samples"
+      ],
+      "fields": [
+        "kind"
+      ]
+    }
+  ]
 }

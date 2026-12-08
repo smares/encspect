@@ -86,7 +86,7 @@ public sealed class Node
 
     public NodeValue? Value { get; set; }
 
-    public NodeKind Kind { get; init; }
+    public NodeKind Kind { get; set; }
 
     // What the field is and, where it helps, what this value means, in one or two sentences. The
     // parser that makes the node writes it, from strings it shares across nodes, so a report of a
