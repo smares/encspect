@@ -10,6 +10,12 @@ name: WMA Professional variants through Microsoft's decoder
 # Run by hand (Actions, Run workflow) or by pushing the branch ci/windows-wma-pro. Not part of ci.yml and not a check.
 on:
   workflow_dispatch:
+    inputs:
+      exthdr:
+        description: "Only the extended header investigation: the variants of make_wma_pro_extheader_variants.py through the Source Reader's samples"
+        type: boolean
+        required: false
+        default: false
   push:
     branches: [ci/windows-wma-pro]
 
@@ -37,6 +43,7 @@ jobs:
         run: dotnet publish scripts/fixtures/windows/WmaDecodeProbe -c Release -o probe-bin
 
       - name: Write the variants
+        if: ${{ github.event.inputs.exthdr != 'true' }}
         shell: bash
         run: python scripts/fixtures/windows/make_wma_pro_variants.py tests/fixtures/asf variants
 
@@ -46,7 +53,19 @@ jobs:
         continue-on-error: true
         run: python scripts/fixtures/windows/fetch_wma_pro_samples.py public
 
+      - name: Extended header variants through the Source Reader's samples
+        if: ${{ github.event.inputs.exthdr == 'true' }}
+        shell: bash
+        timeout-minutes: 40
+        run: |
+          python scripts/fixtures/windows/make_wma_pro_extheader_variants.py make scripts/fixtures/windows/wma_pro_extheader_positions.json tests/fixtures/asf public exthdr
+          mkdir -p decode-out/pcm
+          ./probe-bin/wma-decode-probe.exe wma-pcm decode-out/pcm exthdr/*.wma public/classical_22_16_2_16000_v3c_0_exclusive_0_29.wma public/classical_22_16_1_14000_v3c_0_extend_0_29.wma 2>&1 | tail -20 > decode-out/log.txt
+          tar -C decode-out -czf decode-out-pcm.tgz pcm
+          mv decode-out-pcm.tgz decode-out/
+
       - name: Decode every variant and public file (three runs each)
+        if: ${{ github.event.inputs.exthdr != 'true' }}
         shell: bash
         timeout-minutes: 45
         run: |
