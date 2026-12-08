@@ -114,6 +114,11 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     private readonly float[] _mpsResidualRe;
     private readonly float[] _mpsResidualIm;
     private const int MpsUnits = 500;
+
+    // Frames withheld after a gap where MPEG Surround 2-1-2 runs: the upmix matrices ramp up from zero and the smoothing and decorrelator states converge over about three frames
+    // (resetting the decoder in the middle of the committed stream xaac-mps212.m4a, the difference falls under 4 percent of the signal's peak after the third frame).
+    private const int MpsUntrusted = 3;
+    private readonly bool _hasMps;
     private IPcmSink? _sink;
     private int _esbrUnits;
     private long _firstEsbrOffset;
@@ -224,6 +229,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         }
 
         _outChannels = outChannel;
+        _hasMps = _mps.Any(m => m is not null);
 
         _sbrPlanar = _isSbr ? new float[_outChannels * _outputLines] : _planar;
     }
@@ -280,7 +286,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
 
         if (follows)
         {
-            _untrusted = _isHarmonic ? 2 : 1;
+            _untrusted = _hasMps ? MpsUntrusted : _isHarmonic ? 2 : 1;
             _isSbrDependent = _isSbr;
         }
 
