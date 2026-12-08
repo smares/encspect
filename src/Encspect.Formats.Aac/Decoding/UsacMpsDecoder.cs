@@ -1711,7 +1711,6 @@ internal sealed class UsacMpsDecoder
                     im[2] = i1[at];
                 }
 
-                _matrixRe0 = re[0];
                 _slotMatrix[(pb * 14) + 0] = re[0];
                 _slotMatrix[(pb * 14) + 1] = re[1];
                 _slotMatrix[(pb * 14) + 2] = re[2];
@@ -1784,7 +1783,6 @@ internal sealed class UsacMpsDecoder
         }
     }
 
-    private float _matrixRe0;
     private readonly float[] _slotMatrix = new float[Bands * 14];
 
     // ---- Temporal shaping
