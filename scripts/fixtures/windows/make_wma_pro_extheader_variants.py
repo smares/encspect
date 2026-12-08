@@ -105,7 +105,7 @@ def positions(dll, files):
     return out
 
 
-def make(positions_path, fixtures, public, out):
+def make(positions_path, fixtures, public, out, extra=False):
     pos = json.loads(pathlib.Path(positions_path).read_text())
     out = pathlib.Path(out)
     out.mkdir(parents=True, exist_ok=True)
@@ -164,6 +164,26 @@ def make(positions_path, fixtures, public, out):
         return f["subframes"][j]
 
     c64 = "external-windows-wma10pro-cbr-stereo-44k-64.wma"
+    if extra:
+        # round 2: the bits round 1 skipped, so that every bit of one 2,048-sample and one 128-sample subframe and of a v3c frame is flipped
+        v3c_name = "classical_22_16_2_16000_v3c_0_exclusive_0_29.wma"
+        s = one_sub(c64, 2, 0)
+        done = set(list(range(0, 80)) + list(range(80, s["n"], 4)))
+        for b in range(s["n"]):
+            if b not in done:
+                variant(c64, f"cut4-f2-b{b}", lambda d, s=s, b=b: put(d, c64, 2, s, b, [None]), cut=4)
+        s = one_sub(c64, 0, 0)
+        done = set(list(range(0, 60)) + list(range(60, s["n"], 3)))
+        for b in range(s["n"]):
+            if b not in done:
+                variant(c64, f"cut1-f0s0-b{b}", lambda d, s=s, b=b: put(d, c64, 0, s, b, [None]), cut=1)
+        s = one_sub(v3c_name, 4, 0)
+        done = set(list(range(0, 80)) + list(range(80, s["n"], 8)))
+        for b in range(s["n"]):
+            if b not in done:
+                variant(v3c_name, f"cut6-f4-b{b}", lambda d, s=s, b=b: put(d, v3c_name, 4, s, b, [None]), cut=6)
+        print(len(written), "variants")
+        return
     q10 = "external-windows-wma10pro-vbr-stereo-44k-q10.wma"
     v3c = "classical_22_16_2_16000_v3c_0_exclusive_0_29.wma"
     for name in (c64, q10, v3c):
@@ -197,8 +217,8 @@ def main():
     if len(sys.argv) >= 4 and sys.argv[1] == "positions":
         json.dump(positions(sys.argv[2], sys.argv[3:]), sys.stdout)
         return 0
-    if len(sys.argv) == 6 and sys.argv[1] == "make":
-        make(*sys.argv[2:])
+    if len(sys.argv) in (6, 7) and sys.argv[1] == "make":
+        make(*sys.argv[2:6], extra=len(sys.argv) == 7)
         return 0
     print(__doc__)
     return 2
