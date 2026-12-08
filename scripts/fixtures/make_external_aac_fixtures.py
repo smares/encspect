@@ -5,7 +5,8 @@ prediction and AAC LTP, fragmented MP4, and MP3 in MP4 with libmp3lame), fdkaac 
 built from source (fdk_tool.py; LC, VBR, HE-AAC and HE-AAC v2 with both explicit signaling modes and implicit
 signaling, in MP4 and ADTS, and ADTS with CRCs), FAAC 1.30 to 2.2 (faac_tool.py), exhale 1.2.2 for xHE-AAC (exhale_tool.py) and GPAC's MP4Box 2.2 as a muxer. Each
 encodes 1.5 seconds of a 440/660 Hz tone, or for the ffmpeg encoder's tool settings ({mix}), of pink noise with a
-tone, on which the encoder uses its stereo and noise tools.
+tone, on which the encoder uses its stereo and noise tools (the pink noise and WMA signals have their own descriptions; the xHE-AAC
+silent-lead files encode the 3 s signal of write_silent_lead).
 
 Each <name>.expected.json manifest records the command and the encoder's version, and what the analyzer
 must report, mostly from independent tools at the time of encoding:
@@ -239,6 +240,16 @@ FIXTURES = [
      [],
      {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                "faad": "faad2 2.11 does not read USAC configurations."}}),
+    ("exhale-silent-lead", ".m4a", ["{exhale}", "2", "{silent_lead}", "{out}"],
+     [stream("xHE-AAC (USAC)", 44100, 2, "Stereo", 1024, True, ("exhale 1.2.2", "Medium"), writer=("exhale 1.2.2", "Low"))], {ASC + "/Audio Object Type": "42 (USAC)"},
+     [],
+     {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
+               "faad": "faad2 2.11 does not read USAC configurations."}}),
+    ("exhale-sbr-silent-lead", ".m4a", ["{exhale}", "a", "{silent_lead}", "{out}"],
+     [stream("xHE-AAC (USAC)", 44100, 2, "Stereo", 2048, True, ("exhale 1.2.2", "Medium"), writer=("exhale 1.2.2", "Low"))], {ASC + "/Audio Object Type": "42 (USAC)"},
+     [],
+     {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
+               "faad": "faad2 2.11 does not read USAC configurations."}}),
     ("xaac-fd-1024", ".m4a", ["xaacenc", "-aot:42", "-usac:1", "-ccfl_idx:1", "-esbr:0", "-br:64000", "-nf:1", "-tns:1", "-cmpx_pred:1"],
      [stream("xHE-AAC (USAC)", 48000, 2, "Stereo", 1024, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
      {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
@@ -372,6 +383,43 @@ def write_pink(path, side_db):
         out.writeframes(b"".join(struct.pack("<hh", clamp(a + b), clamp(a - b)) for a, b in zip(mid, side)))
 
 
+def write_silent_lead(path):
+    """3 s of stereo at 44.1 kHz for exhale: 0.3 s of digital silence, then in the left channel three bursts of a tone that sweeps 9 to 17 kHz (0.4 s each, 0.3 s apart, -12 dBFS) over
+    white noise at -60 dBFS, and in the right channel white noise at -30 dBFS that steps up by 10 dB every 0.6 s twice (to -10 dBFS), with a click. The silence makes exhale write short access units (7 bytes with preset 2, 12 with preset a)
+    that libxaac's reader can refuse without padding (crosscheck_aac_pcm.py, er_inputs); the bursts and the noise put the eSBR band's energy in noise and tones, differently in the two channels."""
+    import math
+    import struct
+    import wave
+    rate = 44100
+    state = 12345
+
+    def noise():
+        nonlocal state
+        state = (state * 1103515245 + 12345) & 0x7FFFFFFF
+        return (state >> 8) / (1 << 22) - 1.0
+
+    frames = []
+    for n in range(3 * rate):
+        t = n / rate
+        left = right = 0.0
+        if t >= 0.3:
+            u = t - 0.3
+            left = 0.01 * noise() * 0.1
+            phase = u % 0.7
+            if phase < 0.4 and u < 2.1:
+                left += 0.25 * math.sin(2 * math.pi * (9000.0 * phase + 8000.0 * phase * phase / 0.8))
+            level = 0.0316 * (3.1623 ** min(int(u / 0.6), 2))
+            right = level * noise()
+            if n == int(1.5 * rate):
+                right += 0.5
+        frames.append(struct.pack("<hh", max(-32768, min(32767, math.floor(left * 32768 + 0.5))), max(-32768, min(32767, math.floor(right * 32768 + 0.5)))))
+    with wave.open(str(path), "wb") as out:
+        out.setnchannels(2)
+        out.setsampwidth(2)
+        out.setframerate(rate)
+        out.writeframes(b"".join(frames))
+
+
 def write_surround(path):
     """Six tones, one per channel of a 5.1 layout, for 1.5 seconds."""
     sources = [arg for frequency in (440, 660, 550, 330, 880, 110) for arg in ("-f", "lavfi", "-i", f"sine=f={frequency}:d=1.5:r=44100")]
@@ -411,6 +459,9 @@ def description(command):
                 "access unit, by make_usac_fixtures.py --derive: the encoder writes neither tool.")
     if command[0] == "afconvert":
         return f"{' '.join(command)} on the deterministic signal of wma_signals.py ({command[-2]})."
+    if "{silent_lead}" in command:
+        return (f"{' '.join(command)} on 3 s of stereo (0.3 s of digital silence, then tone bursts sweeping 9 to 17 kHz in the left channel and white noise stepping up 10 dB twice in the right, "
+                "write_silent_lead): exhale writes " + ("12-byte access units for the silence, and eSBR for the high band." if command[1] == "a" else "7-byte access units for the silence; libxaac decodes it only with the units padded (er_inputs)."))
     if "{pink_equal}" in command or "{pink_side}" in command:
         return f"{' '.join(command)} on 2 s of stereo pink noise, a mid signal and a side signal {'as loud (uncorrelated channels)' if '{pink_equal}' in command else '12 dB lower'}."
     return f"{' '.join(command)} on 1.5 s of {'pink noise with a 440 Hz tone' if '{mix}' in command else 'a 440/660 Hz tone'}."
@@ -512,9 +563,11 @@ def main(names):
         pink_side = temp / "pink-side-12-db.wav"
         write_pink(pink_equal, -20.0)
         write_pink(pink_side, -32.0)
+        silent_lead = temp / "silent-lead.wav"
+        write_silent_lead(silent_lead)
         for name, extension, command, streams, fields, findings, check in selected:
             path = OUT / (name + extension)
-            values = {"in": str(stereo), "mono": str(mono), "mono48": str(mono48), "six": str(six), "mix": str(mix), "pink_equal": str(pink_equal), "pink_side": str(pink_side), "out": str(path), "fdkaac": str(fdkaac),
+            values = {"in": str(stereo), "mono": str(mono), "mono48": str(mono48), "six": str(six), "mix": str(mix), "silent_lead": str(silent_lead), "pink_equal": str(pink_equal), "pink_side": str(pink_side), "out": str(path), "fdkaac": str(fdkaac),
                       "exhale": str(exhale), "faacs": faacs, "checker": checker, "library": library}
             # FAAC refuses to overwrite its output.
             path.unlink(missing_ok=True)

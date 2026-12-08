@@ -395,6 +395,9 @@ def libxaac_difference(mine, values, channels, lag, first=0):
     return sorted(blocks), largest
 
 
+USAC_UNIT_PAD = 4
+
+
 def er_inputs(path, base):
     """What xaacdec's MP4 mode reads for an MP4 file of one error resilient track: the AudioSpecificConfig followed by the access units, and the metadata file that lists their sizes
     (xaacdec takes no ADTS for these types, which have no ADTS form). The boxes are walked here, not by the analyzer."""
@@ -427,16 +430,26 @@ def er_inputs(path, base):
     runs = [tuple(int.from_bytes(data[at + 8 + 12 * i + 4 * j:at + 12 + 12 * i + 4 * j], "big") for j in range(3)) for i in range(int.from_bytes(data[at + 4:at + 8], "big"))]
     at = tables["stco"][0]
     offsets = [int.from_bytes(data[at + 8 + 4 * i:at + 12 + 4 * i], "big") for i in range(int.from_bytes(data[at + 4:at + 8], "big"))]
+    # xHE-AAC (audio object type 42, escaped: 31 then 10): libxaac stops a unit after the first with -1 ("error unlisted" in xaacdec) when a channel stream's section data would
+    # start within 3 bytes of the unit's end and the unit is the largest so far (ixheaacd_fd_channel_stream, ixheaacd_spectrum_dec.c; the first unit is never checked). Four zero bytes
+    # appended to each unit after the first are never read and keep the read pointer clear of it; the sizes of the metadata are the padded ones.
+    is_usac = config[0] >> 3 == 31 and ((config[0] & 7) << 3 | config[1] >> 5) == 10
     out = bytearray(config)
     index = 0
+    padded = []
     for chunk, offset in enumerate(offsets):
         per = [r for r in runs if r[0] <= chunk + 1][-1][1]
         for _ in range(per):
             if index >= count:
                 break
-            out += data[offset:offset + sizes[index]]
+            unit = data[offset:offset + sizes[index]]
+            if is_usac and index > 0:
+                unit += bytes(USAC_UNIT_PAD)
+            padded.append(len(unit))
+            out += unit
             offset += sizes[index]
             index += 1
+    sizes = padded
     raw = base / "xaac-er.raw"
     raw.write_bytes(bytes(out))
     meta = base / "xaac-er.meta"

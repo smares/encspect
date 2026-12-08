@@ -96,14 +96,15 @@ DIFFERENCES = {
 }
 
 # Fixtures that miss the libxaac bound, each with what the difference is (the same stale-entry rule). libxaac sets the SBR mode of a pair's second channel only from the frame before, so at the
-# start of a stream that channel gets no eSBR in its first frame and its noise phase (4.6.18.7.5, reset to 0 at the start) stays one frame behind the first channel's. The analyzer follows
+# start of a stream that channel gets no eSBR in its first frame and its noise index (4.6.18.7.6, reset to 0 at the start) stays one frame behind the first channel's. The analyzer follows
 # the specification; libxaac with that one line changed (the mode taken as the original SBR where it is still unset) equals the analyzer within 1 LSB.
 FIXTURE_DIFFERENCES = {
-    "xaac-random-access.m4a": "libxaac takes the SBR mode of a pair's second channel from the frame before, so that channel's noise phase stays one frame behind the first channel's in every frame (see docs/design/usac.md, as built eSBR 3a)",
-    "xaac-esbr-copy-up.m4a": "libxaac takes the SBR mode of a pair's second channel from the frame before (noise phase one frame behind in every frame); the first channel is within 1 LSB",
-    "xaac-esbr-8-3.m4a": "libxaac takes the SBR mode of a pair's second channel from the frame before (noise phase one frame behind in every frame); the first channel is within 1 LSB, and with that line changed libxaac equals the analyzer within 1 LSB",
-    "xaac-switched.m4a": "libxaac takes the SBR mode of a pair's second channel from the frame before (noise phase one frame behind in every frame); the first channel is within 2 LSB, and the second channel's difference lies above 10 kHz, in the band eSBR builds",
-    "xaac-esbr-tools.m4a": "libxaac takes the SBR mode of a pair's second channel from the frame before (noise phase one frame behind in every frame); the first channel is within 1 LSB, with bs_sbr_preprocessing and inter-TES in use",
+    "xaac-random-access.m4a": "libxaac takes the SBR mode of a pair's second channel from the frame before, so that channel's noise index stays one frame behind the first channel's in every frame (see docs/design/usac.md, as built eSBR 3a)",
+    "xaac-esbr-copy-up.m4a": "libxaac takes the SBR mode of a pair's second channel from the frame before (noise index one frame behind in every frame); the first channel is within 1 LSB",
+    "xaac-esbr-8-3.m4a": "libxaac takes the SBR mode of a pair's second channel from the frame before (noise index one frame behind in every frame); the first channel is within 1 LSB, and with that line changed libxaac equals the analyzer within 1 LSB",
+    "exhale-sbr-silent-lead.m4a": "libxaac takes the SBR mode of a pair's second channel from the frame before (noise index, 4.6.18.7.6, one frame behind in every frame); the first channel is within 1 LSB, and the second channel of this file, white noise coded as the eSBR band's noise, shows it most (made by write_silent_lead)",
+    "xaac-switched.m4a": "libxaac takes the SBR mode of a pair's second channel from the frame before (noise index one frame behind in every frame); the first channel is within 2 LSB, and the second channel's difference lies above 10 kHz, in the band eSBR builds",
+    "xaac-esbr-tools.m4a": "libxaac takes the SBR mode of a pair's second channel from the frame before (noise index one frame behind in every frame); the first channel is within 1 LSB, with bs_sbr_preprocessing and inter-TES in use",
 }
 
 
