@@ -110,6 +110,14 @@ public class UsacMpsTests
     }
 
     [Fact]
+    public void MoreResidualBandsThanTheSyntaxAllowsOnlyMatterWithPhaseCoding()
+    {
+        var writer = new Writer().Put(0, 2).Put(0, 2);
+        Assert.Null(Run(writer, Config(phaseBands: MpsRecord.MaxBands + 1), independent: true).Error);
+        Assert.NotNull(Run(new Writer().Put(0, 2).Put(0, 2), Config(phaseBands: MpsRecord.MaxBands + 1, phase: true), independent: true).Error);
+    }
+
+    [Fact]
     public void PcmValuesAreStoredWithTheirQuantizationOffsetTakenOff()
     {
         // CLD, coarse (15 levels, offset 7), five bands: a four bit value each; ICC, coarse (4 levels), stride 1 (three data bands): two bits each.

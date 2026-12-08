@@ -32,7 +32,7 @@ internal static class UsacMps
             return "a frequency resolution that is reserved";
         }
 
-        if (config.PhaseBands > MpsRecord.MaxBands)
+        if (config.HasPhaseCoding && config.PhaseBands > MpsRecord.MaxBands)
         {
             return "more bands with phase differences than the syntax allows";
         }

@@ -274,12 +274,6 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
 
             return withheld;
         }
-
-        public void Reset()
-        {
-            _isUntrusted = false;
-            _tail = 0;
-        }
     }
 
     public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end)
