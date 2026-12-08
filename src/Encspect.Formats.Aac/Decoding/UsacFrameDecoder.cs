@@ -140,7 +140,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     private bool _lostBefore;
     private int _untrusted;
     private bool _isSbrDependent;
-    private bool _isFailUntrusted;
+    private FailSpan _fail;
 
     public UsacFrameDecoder(DecodeContext context, DecodeConfig config, UsacSetup setup)
     {
@@ -246,6 +246,42 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         return output;
     }
 
+    // The units whose output the measurements leave out after a failed checksum: the dependent ones up to the next independent unit and, where MPEG Surround's matrices, smoothing and
+    // decorrelators cross that unit, the after-gap span from it (MpsUntrusted frames in all).
+    internal struct FailSpan
+    {
+        private bool _isUntrusted;
+        private int _tail;
+
+        public bool Next(bool fails, bool isIndependent, bool hasMps)
+        {
+            bool withheld = _isUntrusted || _tail > 0 || fails;
+            if (_tail > 0 && !_isUntrusted)
+            {
+                _tail--;
+            }
+
+            if (fails)
+            {
+                _isUntrusted = true;
+                _tail = 0;
+            }
+            else if (_isUntrusted && isIndependent)
+            {
+                _isUntrusted = false;
+                _tail = hasMps ? MpsUntrusted - 1 : 0;
+            }
+
+            return withheld;
+        }
+
+        public void Reset()
+        {
+            _isUntrusted = false;
+            _tail = 0;
+        }
+    }
+
     public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end)
     {
         if (_esbrUnits > 0)
@@ -341,16 +377,8 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             _isSbrDependent = false;
         }
 
-        bool isFailWithheld = _isFailUntrusted || frame.FailsChecksum;
+        bool isFailWithheld = _fail.Next(frame.FailsChecksum, isIndependent, _hasMps);
         _untrusted = Math.Max(0, _untrusted - 1);
-        if (frame.FailsChecksum)
-        {
-            _isFailUntrusted = true;
-        }
-        else if (_isFailUntrusted && isIndependent)
-        {
-            _isFailUntrusted = false;
-        }
 
         if (isWithheld)
         {
