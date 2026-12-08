@@ -212,16 +212,10 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         _mps = new UsacMpsDecoder?[elements];
         _mpsResidualRe = new float[_outputLines];
         _mpsResidualIm = new float[_mpsResidualRe.Length];
-        int channel = 0;
-        int outChannel = 0;
+        int outChannel = ChannelLayout(setup.Elements.Select(x => (x.Kind, (int)x.StereoConfigIndex)).ToList(), _elementFirst, _elementWidth, _outFirst);
         for (int e = 0; e < elements; e++)
         {
             UsacElementLayout element = setup.Elements[e];
-            _elementFirst[e] = channel;
-            _elementWidth[e] = element.Kind switch { "CPE" => element.StereoConfigIndex == 1 ? 1 : 2, "SCE" or "LFE" => 1, _ => 0 };
-            channel += _elementWidth[e];
-            _outFirst[e] = outChannel;
-            outChannel += element.Kind switch { "CPE" => 2, "SCE" or "LFE" => 1, _ => 0 };
             if (element is { Kind: "CPE", StereoConfigIndex: 1 or 2, Mps: { } mps })
             {
                 _mps[e] = new UsacMpsDecoder(mps, element.StereoConfigIndex == 2, _outputLines / 64);
@@ -232,6 +226,24 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         _hasMps = _mps.Any(m => m is not null);
 
         _sbrPlanar = _isSbr ? new float[_outChannels * _outputLines] : _planar;
+    }
+
+    // The core channels of each element (a pair of stereoConfigIndex 1 codes one) and its output channels (a pair always makes two); returns the number of output channels.
+    internal static int ChannelLayout(IReadOnlyList<(string Kind, int StereoConfigIndex)> elements, int[] coreFirst, int[] coreWidth, int[] outFirst)
+    {
+        int channel = 0;
+        int output = 0;
+        for (int e = 0; e < elements.Count; e++)
+        {
+            (string kind, int stereo) = elements[e];
+            coreFirst[e] = channel;
+            coreWidth[e] = kind switch { "CPE" => stereo == 1 ? 1 : 2, "SCE" or "LFE" => 1, _ => 0 };
+            channel += coreWidth[e];
+            outFirst[e] = output;
+            output += kind switch { "CPE" => 2, "SCE" or "LFE" => 1, _ => 0 };
+        }
+
+        return output;
     }
 
     public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end)
@@ -692,7 +704,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
 
             for (int c = 0; c < width; c++)
             {
-                element.Synthesize(c, element.Real(c), element.Imaginary(c), _sbrPlanar.AsSpan((_elementFirst[e] + c) * _outputLines, _outputLines));
+                element.Synthesize(c, element.Real(c), element.Imaginary(c), _sbrPlanar.AsSpan((_outFirst[e] + c) * _outputLines, _outputLines));
             }
         }
     }
