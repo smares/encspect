@@ -131,7 +131,8 @@ public abstract class AnalysisContext
     }
 
     // The first node of every stream is of Kind Stream: where a codec parser starts a stream it reports at the container's own node, that node becomes
-    // one (a codec parser that makes a node of its own under parent has made it of that Kind already).
+    // one (a codec parser that makes a node of its own under parent has made it of that Kind already). The precondition is that parent is the start of
+    // exactly one stream: a container that hands one node to the codec parsers of several streams (ASF's Data Object) gives each its own node, or undoes the mark.
     private void MarkStreamStart(Node parent, int before)
     {
         for (int i = before; i < _streams.Count; i++)
