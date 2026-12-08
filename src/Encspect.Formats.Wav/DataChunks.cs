@@ -339,6 +339,7 @@ internal static class DataChunks
         }
 
         StreamVerification? verification = PcmRoute.Run(s, format, data) ?? BlockRoute.Run(s, format, data);
+        node.Kind = NodeKind.Stream;
         context.AddStream(new StreamInfo
         {
             Nodes = [node],

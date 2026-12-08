@@ -294,7 +294,11 @@ public sealed partial class AsfParser
         int before = state.Context.Streams.Count;
         if (configuration is not null)
         {
-            state.Context.ParsePackets(codec, state.DataNode!, [], configuration with { AreSamplesEncrypted = true, Source = state.Reader });
+            // The Data Object is shared by every stream of the file, so it is never the first node of one: ParsePackets marks the node a stream starts
+            // at, and that mark is undone here for a codec parser that starts its stream at the node it was handed.
+            NodeKind dataKind = state.DataNode!.Kind;
+            state.Context.ParsePackets(codec, state.DataNode, [], configuration with { AreSamplesEncrypted = true, Source = state.Reader });
+            state.DataNode.Kind = dataKind;
         }
 
         if (state.Context.Streams.Count == before)

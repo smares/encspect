@@ -141,6 +141,7 @@
                   "children": [
                     {
                       "name": "TrackEntry",
+                      "kind": "Stream",
                       "value": "audio, A_PCM/FLOAT/IEEE, 2 channels, 48000 Hz",
                       "offset": 115,
                       "length": 50,
@@ -200,6 +201,7 @@
                     },
                     {
                       "name": "TrackEntry",
+                      "kind": "Stream",
                       "value": "audio, A_PCM/INT/LIT, 2 channels, 48000 Hz",
                       "offset": 165,
                       "length": 47,
@@ -259,6 +261,7 @@
                     },
                     {
                       "name": "TrackEntry",
+                      "kind": "Stream",
                       "value": "audio, A_PCM/INT/BIG, 2 channels, 48000 Hz",
                       "offset": 212,
                       "length": 43,
