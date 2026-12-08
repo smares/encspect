@@ -60,7 +60,7 @@ jobs:
         run: |
           python scripts/fixtures/windows/make_wma_pro_extheader_variants.py make scripts/fixtures/windows/wma_pro_extheader_positions.json tests/fixtures/asf public exthdr
           mkdir -p decode-out/pcm
-          ./probe-bin/wma-decode-probe.exe wma-pcm decode-out/pcm exthdr/*.wma public/classical_22_16_2_16000_v3c_0_exclusive_0_29.wma public/classical_22_16_1_14000_v3c_0_extend_0_29.wma 2>&1 | tail -20 > decode-out/log.txt
+          ls exthdr/*.wma public/classical_22_16_2_16000_v3c_0_exclusive_0_29.wma public/classical_22_16_1_14000_v3c_0_extend_0_29.wma | xargs -n 40 ./probe-bin/wma-decode-probe.exe wma-pcm decode-out/pcm 2>&1 | tail -30 > decode-out/log.txt
           tar -C decode-out -czf decode-out-pcm.tgz pcm
           mv decode-out-pcm.tgz decode-out/
 
