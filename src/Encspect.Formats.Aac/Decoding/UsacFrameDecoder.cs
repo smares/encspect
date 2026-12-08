@@ -108,6 +108,17 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     private readonly int[] _elementFirst;
     private readonly int[] _elementWidth;
     private readonly float[] _sbrPlanar;
+    private readonly int _outChannels;
+    private readonly int[] _outFirst;
+    private readonly UsacMpsDecoder?[] _mps;
+    private readonly float[] _mpsResidualRe;
+    private readonly float[] _mpsResidualIm;
+    private const int MpsUnits = 500;
+
+    // Frames withheld after a gap where MPEG Surround 2-1-2 runs: the upmix matrices ramp up from zero and the smoothing and decorrelator states converge (decided by the lead on 2026-12-08
+    // from the curve of docs/design/usac.md, "As built: MPEG Surround 2-1-2": the difference from an undisturbed decode is at most 1 percent of the peak from the fifth frame on).
+    internal const int MpsUntrusted = 4;
+    private readonly bool _hasMps;
     private IPcmSink? _sink;
     private int _esbrUnits;
     private long _firstEsbrOffset;
@@ -129,7 +140,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     private bool _lostBefore;
     private int _untrusted;
     private bool _isSbrDependent;
-    private bool _isFailUntrusted;
+    private FailSpan _fail;
 
     public UsacFrameDecoder(DecodeContext context, DecodeConfig config, UsacSetup setup)
     {
@@ -197,16 +208,72 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         _chargedTables = new int[]?[elements];
         _elementFirst = new int[elements];
         _elementWidth = new int[elements];
-        int channel = 0;
+        _outFirst = new int[elements];
+        _mps = new UsacMpsDecoder?[elements];
+        _mpsResidualRe = new float[_outputLines];
+        _mpsResidualIm = new float[_mpsResidualRe.Length];
+        int outChannel = ChannelLayout(setup.Elements.Select(x => (x.Kind, (int)x.StereoConfigIndex)).ToList(), _elementFirst, _elementWidth, _outFirst);
         for (int e = 0; e < elements; e++)
         {
             UsacElementLayout element = setup.Elements[e];
-            _elementFirst[e] = channel;
-            _elementWidth[e] = element.Kind switch { "CPE" => element.StereoConfigIndex == 1 ? 1 : 2, "SCE" or "LFE" => 1, _ => 0 };
-            channel += _elementWidth[e];
+            if (element is { Kind: "CPE", StereoConfigIndex: 1 or 2, Mps: { } mps })
+            {
+                _mps[e] = new UsacMpsDecoder(mps, element.StereoConfigIndex == 2, _outputLines / 64);
+            }
         }
 
-        _sbrPlanar = _isSbr ? new float[_channels * _outputLines] : _planar;
+        _outChannels = outChannel;
+        _hasMps = _mps.Any(m => m is not null);
+
+        _sbrPlanar = _isSbr ? new float[_outChannels * _outputLines] : _planar;
+    }
+
+    // The core channels of each element (a pair of stereoConfigIndex 1 codes one) and its output channels (a pair always makes two); returns the number of output channels.
+    internal static int ChannelLayout(IReadOnlyList<(string Kind, int StereoConfigIndex)> elements, int[] coreFirst, int[] coreWidth, int[] outFirst)
+    {
+        int channel = 0;
+        int output = 0;
+        for (int e = 0; e < elements.Count; e++)
+        {
+            (string kind, int stereo) = elements[e];
+            coreFirst[e] = channel;
+            coreWidth[e] = kind switch { "CPE" => stereo == 1 ? 1 : 2, "SCE" or "LFE" => 1, _ => 0 };
+            channel += coreWidth[e];
+            outFirst[e] = output;
+            output += kind switch { "CPE" => 2, "SCE" or "LFE" => 1, _ => 0 };
+        }
+
+        return output;
+    }
+
+    // The units whose output the measurements leave out after a failed checksum: the dependent ones up to the next independent unit and, where MPEG Surround's matrices, smoothing and
+    // decorrelators cross that unit, the after-gap span from it (MpsUntrusted frames in all).
+    internal struct FailSpan
+    {
+        private bool _isUntrusted;
+        private int _tail;
+
+        public bool Next(bool fails, bool isIndependent, bool hasMps)
+        {
+            bool withheld = _isUntrusted || _tail > 0 || fails;
+            if (_tail > 0 && !_isUntrusted)
+            {
+                _tail--;
+            }
+
+            if (fails)
+            {
+                _isUntrusted = true;
+                _tail = 0;
+            }
+            else if (_isUntrusted && isIndependent)
+            {
+                _isUntrusted = false;
+                _tail = hasMps ? MpsUntrusted - 1 : 0;
+            }
+
+            return withheld;
+        }
     }
 
     public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end)
@@ -261,7 +328,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
 
         if (follows)
         {
-            _untrusted = _isHarmonic ? 2 : 1;
+            _untrusted = _hasMps ? MpsUntrusted : _isHarmonic ? 2 : 1;
             _isSbrDependent = _isSbr;
         }
 
@@ -304,16 +371,8 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             _isSbrDependent = false;
         }
 
-        bool isFailWithheld = _isFailUntrusted || frame.FailsChecksum;
+        bool isFailWithheld = _fail.Next(frame.FailsChecksum, isIndependent, _hasMps);
         _untrusted = Math.Max(0, _untrusted - 1);
-        if (frame.FailsChecksum)
-        {
-            _isFailUntrusted = true;
-        }
-        else if (_isFailUntrusted && isIndependent)
-        {
-            _isFailUntrusted = false;
-        }
 
         if (isWithheld)
         {
@@ -326,8 +385,8 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             _context.WithholdFromMeasurements(frame.FirstSample, _outputLines);
         }
 
-        _sink ??= _context.DeclareOutput(new PcmFormat(_isSbr ? _setup.SbrSampleRate : _config.SampleRate, _channels, 32, SampleFormat.Float32) { ChannelLayout = _config.Layout });
-        _sink.Write(new PcmBlock(frame.FirstSample, _outputLines, _channels, _outputLines, _sbrPlanar));
+        _sink ??= _context.DeclareOutput(new PcmFormat(_isSbr ? _setup.SbrSampleRate : _config.SampleRate, _outChannels, 32, SampleFormat.Float32) { ChannelLayout = _config.Layout });
+        _sink.Write(new PcmBlock(frame.FirstSample, _outputLines, _outChannels, _outputLines, _sbrPlanar));
         return _outputLines;
     }
 
@@ -377,6 +436,10 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         }
 
         _primeNext = true;
+        foreach (UsacMpsDecoder? mps in _mps)
+        {
+            mps?.Reset();
+        }
 
         int slots = record[BlockRecord.Slots];
         for (int ch = 0; ch < _channels; ch++)
@@ -461,6 +524,10 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             {
                 long samples = (long)_outputLines * _elementWidth[e] * (primes ? Math.Max(1, CountUnits(record, slots)) : 1);
                 units += SbrUnits * samples;
+                if (_mps[e] is not null)
+                {
+                    units += (long)MpsUnits * 2 * _outputLines * (primes ? Math.Max(1, CountUnits(record, slots)) : 1);
+                }
                 if (_setup.Elements[e].HarmonicSbr)
                 {
                     units += HarmonicUnits * samples;
@@ -630,8 +697,10 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             }
 
             // libxaac's harmonic flag is stream-wide (ixheaacd_create.c ORs it over the elements, ixheaacd_sbrdecoder.c copies it to every SBR channel), so an LFE element, which has no SbrConfig of its own, is delayed like the others.
+            bool isMps = _mps[e] is not null;
             SbrElement element = _sbrElements[e] ??= new SbrElement(_setup.SbrSampleRate, _lines, false, false, true, layout.Kind == "LFE" ? _isHarmonic : layout.HarmonicSbr, _setup.SbrRatioIndex switch { 1 => 16, 2 => 24, _ => 32 });
-            element.Configure(width);
+            element.Configure(isMps ? 1 : width);
+            element.Regroup = isMps;
             ReadOnlySpan<int> slot = default;
             for (int s = 0; s < sbrSlots; s++)
             {
@@ -643,11 +712,84 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
                 }
             }
 
+            if (isMps && width == 2 && layout.Mps is { HasPseudoLr: true })
+            {
+                RotatePseudoLr(_elementFirst[e]);
+            }
+
             element.Process(_planar, _elementFirst[e], _lines, slot);
+            if (isMps)
+            {
+                RunMps(record, unit, e, element, width == 2);
+                continue;
+            }
+
             for (int c = 0; c < width; c++)
             {
-                element.Synthesize(c, element.Real(c), element.Imaginary(c), _sbrPlanar.AsSpan((_elementFirst[e] + c) * _outputLines, _outputLines));
+                element.Synthesize(c, element.Real(c), element.Imaginary(c), _sbrPlanar.AsSpan((_outFirst[e] + c) * _outputLines, _outputLines));
             }
+        }
+    }
+
+    // bsPseudoLr: the core's two channels are the sum and the difference of downmix and residual over the square root of two (libxaac's ixheaacd_ms_processing).
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    private void RotatePseudoLr(int first)
+    {
+        Span<float> a = _planar.AsSpan(first * _lines, _lines);
+        Span<float> b = _planar.AsSpan((first + 1) * _lines, _lines);
+        for (int i = 0; i < a.Length; i++)
+        {
+            float sum = (a[i] + b[i]) * 0.7071067812f;
+            float difference = (a[i] - b[i]) * 0.7071067812f;
+            a[i] = sum;
+            b[i] = difference;
+        }
+    }
+
+    // MPEG Surround 2-1-2 of a channel pair element: the QMF domain of the downmix (and of the residual) becomes the two channels'.
+    private void RunMps(ReadOnlySpan<int> record, int unit, int e, SbrElement element, bool hasResidual)
+    {
+        int channelSlots = record[BlockRecord.Slots];
+        int mpsSlots = record[BlockRecord.MpsSlots];
+        int first = channelSlots + record[BlockRecord.SbrSlots];
+        ReadOnlySpan<int> slot = default;
+        for (int s = 0; s < mpsSlots; s++)
+        {
+            ReadOnlySpan<int> candidate = record.Slice((first + s) * BlockRecord.Stride, BlockRecord.Stride);
+            if (candidate[MpsRecord.Unit] == unit && candidate[MpsRecord.Element] == e)
+            {
+                slot = candidate;
+                break;
+            }
+        }
+
+        if (slot.IsEmpty || slot[MpsRecord.Valid] != 1)
+        {
+            _lostBefore = true;
+            throw new InvalidDataException("The access unit's MPEG Surround data is missing or damaged");
+        }
+
+        int bands1 = 0;
+        if (hasResidual && _setup.Elements[e].Mps is { ResidualBands: > 0 })
+        {
+            element.AnalyzeResidual(_planar, _elementFirst[e] + 1, _lines, _mpsResidualRe, _mpsResidualIm);
+            bands1 = 32;
+        }
+
+        UsacMpsDecoder mps = _mps[e]!;
+        try
+        {
+            mps.Process(slot, element.Real(0), element.Imaginary(0), element.K2, _mpsResidualRe, _mpsResidualIm, bands1);
+        }
+        catch (InvalidDataException)
+        {
+            _lostBefore = true;
+            throw;
+        }
+
+        for (int c = 0; c < 2; c++)
+        {
+            mps.SynthesizeSamples(c, _sbrPlanar.AsSpan((_outFirst[e] + c) * _outputLines, _outputLines));
         }
     }
 

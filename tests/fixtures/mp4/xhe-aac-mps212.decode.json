@@ -1,16 +1,10 @@
 {
   "streams": [
     {
-      "decoding": "NotPossible",
-      "decodedSamples": 0
+      "decoding": "Decoded",
+      "decodedSamples": 61440,
+      "pcmSha256": "80d908bd88f9977c3973f62067a2de9972295f8c186aba2dd5a2c2addcc74e97"
     }
   ],
-  "findings": [
-    {
-      "code": "decode.not-possible",
-      "severity": "Info",
-      "count": 1,
-      "message": "The stream was not decoded: xHE-AAC with MPEG Surround 2-1-2 is not decoded yet."
-    }
-  ]
+  "findings": []
 }

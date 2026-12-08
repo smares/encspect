@@ -172,7 +172,6 @@ internal sealed partial class BlockReader
     // Mps212Data (Table 41): the frame's parameters after the SBR data of the pair element, which a skeleton cuts. The data has no length: it ends where its syntax does.
     private void UsacMps212Data(ref AacBits bits, Node? parent, UsacElementLayout layout, int elementIndex)
     {
-        _ = elementIndex;
         UsacMpsConfig config = layout.Mps ?? throw new System.Diagnostics.UnreachableException("A channel pair element with MPEG Surround data has no Mps212Config: the configuration reader builds one whenever stereoConfigIndex is above 0.");
         UsacSetup usac = _setup.Usac!;
         int start = bits.Original;
@@ -186,11 +185,32 @@ internal sealed partial class BlockReader
 
             var mps = new UsacMps.Config(config.ParameterBands, config.PhaseBands(layout.StereoConfigIndex > 1), config.HasHighRateMode, config.HasPhaseCoding, config.TemporalShaping, usac.OutputFrameLength / 64);
             Span<int> figures = stackalloc int[UsacMps.Figures];
-            string? problem = UsacMps.Read(ref bits, mps, _usacIndependent, figures);
+            Span<int> record = default;
+            if (_store is not null && _usacIcs[0].Slot >= 0)
+            {
+                record = _store.BeginMps(_store.At(_usacIcs[0].Slot)[BlockRecord.Tag]);
+                if (!record.IsEmpty)
+                {
+                    record[MpsRecord.ChannelSlot] = _usacIcs[0].Slot;
+                    record[MpsRecord.Unit] = _usacUnit;
+                    record[MpsRecord.Element] = elementIndex;
+                }
+            }
+
+            if (record.IsEmpty)
+            {
+                // The walk without a store keeps no frame; one scratch serves every element of the walk.
+                record = _scratchMps ??= new int[MpsRecord.End];
+                record.Clear();
+            }
+
+            string? problem = UsacMps.Read(ref bits, mps, _usacIndependent, figures, record);
             if (problem is not null)
             {
                 throw new BlockError("aac.usac-mps-data-invalid", $"holds MPEG Surround data with {problem}", null);
             }
+
+            record[MpsRecord.Valid] = 1;
 
             length = bits.Original - start;
             _cuts.Add(new BlockCut(CutKind.Payload, start, length, -1));
