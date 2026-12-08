@@ -27,9 +27,6 @@ ROM = "decoder/ixheaacd_mps_rom.c"
 DECORR = "decoder/ixheaacd_mps_decorr.c"
 DECODER_TABLES = [
     (PARSE, "ixheaacd_mps_clip_gain_table", "FixedGainDownmix", "float", "The gain of the downmix by bsFixedGainDMX."),
-    (PARSE, "ixheaacd_cld_de_quant_table", "CldDequantization", "float", "The channel level difference in dB by index + 15 (ixheaacd_mps_de_quantize)."),
-    (PARSE, "ixheaacd_icc_de_quant_table", "IccDequantization", "float", "The inter-channel coherence by index."),
-    (PARSE, "ixheaacd_ipd_de_quant_table", "IpdDequantization", "float", "The phase difference in radians by index."),
     (PARSE, "ixheaacd_ipd_de_quant_table_q28", "IpdDequantizationQ28", "int", "The phase difference by index, in radians with 28 fractional bits."),
     (PARSE, "ixheaacd_hybrid_band_71_to_processing_band_4_map", "ProcessingBands4", "int", "The parameter band of each of the 71 hybrid bands, for 4 parameter bands."),
     (PARSE, "ixheaacd_hybrid_band_71_to_processing_band_5_map", "ProcessingBands5", "int", "The same for 5 parameter bands."),
@@ -68,9 +65,6 @@ DECODER_TABLES = [
     (DECORR, "ixheaacd_lattice_coeff_3_filt_num_coeff", "DecorrelatorNumerator3", "float", "The numerator coefficients of region 3."),
     ("decoder/ixheaacd_mps_temp_process.c", "ixheaacd_bp", "TemporalProcessingBandPass", "float", "The band pass weights of the subband domain temporal processing (STP)."),
     ("decoder/ixheaacd_mps_temp_process.c", "ixheaacd_gf", "TemporalProcessingGuardFilter", "float", "The guard filter weights of the same."),
-    (ROM, "ixheaacd_mps_polyphase_filter_coeff", "SynthesisPrototype", "float", "The prototype of the synthesis filter bank (ixheaacd_mps_synt_calc), 640 values."),
-    (ROM, "ixheaacd_mps_pre_twid", "SynthesisPreTwiddle", "float", "The twiddle factors before the transform of the synthesis filter bank (ixheaacd_mps_synth_pre_twidle)."),
-    (ROM, "ixheaacd_mps_post_twid", "SynthesisPostTwiddle", "float", "The twiddle factors after the transform of the synthesis filter bank (ixheaacd_mps_synth_post_twidle)."),
 ]
 
 

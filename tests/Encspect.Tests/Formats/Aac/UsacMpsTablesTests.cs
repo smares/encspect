@@ -18,7 +18,7 @@ public class UsacMpsTablesTests
         }
 
         string value = Convert.ToHexStringLower(hash.GetHashAndReset());
-        Assert.True(value == "51fd5ebbd6c375e5c3957259075a1da09001dba20b9dc8ee659b94c1df78f585", value);
+        Assert.True(value == "701b58d140d70748b5cdf097d0fe9fef9e5c611cccc995a04d9a13683de3ab9e", value);
     }
 
     [Fact]
