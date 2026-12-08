@@ -649,9 +649,9 @@ internal static class AudioSpecificConfig
             0 => "0 (reserved)",
             _ => $"{v} ({new[] { 0, 28, 20, 14, 10, 7, 5, 4 }[v]} parameter bands)",
         });
-        f.Read(mps, "Fixed Downmix Gain", 3, Explain.MpsFixedGainDmx);
+        long fixedGain = f.Read(mps, "Fixed Downmix Gain", 3, Explain.MpsFixedGainDmx);
         long shaping = f.Read(mps, "Temporal Shaping Config", 2, Explain.MpsTempShapeConfig);
-        f.Read(mps, "Decorrelation Config", 2, Explain.MpsDecorrConfig);
+        long decorrelation = f.Read(mps, "Decorrelation Config", 2, Explain.MpsDecorrConfig);
         bool highRate = f.Flag(mps, "HasHighRateMode", Explain.MpsHighRateMode);
         bool phase = f.Flag(mps, "HasPhaseCoding", Explain.MpsPhaseCoding);
         int? ottBands = null;
@@ -661,19 +661,21 @@ internal static class AudioSpecificConfig
         }
 
         int residual = 0;
+        bool pseudoLr = false;
         if (stereoConfigIndex > 1)
         {
             residual = (int)f.Read(mps, "Residual Bands", 5, Explain.MpsResidualBands);
-            f.Flag(mps, "HasPseudoLr", Explain.MpsPseudoLr);
+            pseudoLr = f.Flag(mps, "HasPseudoLr", Explain.MpsPseudoLr);
         }
 
+        int envelopeQuantization = 0;
         if (shaping == 2)
         {
-            f.Read(mps, "Envelope Quantization Mode", 1, Explain.MpsEnvQuantMode);
+            envelopeQuantization = (int)f.Read(mps, "Envelope Quantization Mode", 1, Explain.MpsEnvQuantMode);
         }
 
         element.Add(f.Span("Mps212Config", start, null, Explain.Mps212Config, mps));
-        return new UsacMpsConfig((int)resolution, highRate, phase, ottBands, residual, (int)shaping);
+        return new UsacMpsConfig((int)resolution, highRate, phase, ottBands, residual, (int)shaping, (int)fixedGain, (int)decorrelation, envelopeQuantization, pseudoLr);
     }
 
     // Whether a loudness info configuration extension holds a loudnessInfoSet() (ISO/IEC 23003-4)

@@ -144,6 +144,11 @@ public class UsacLayoutTests
         UsacLayout layout = config.UsacLayout!;
         Assert.Equal(stereoConfigIndex, layout.Elements[1].StereoConfigIndex);
         Assert.Equal(new[] { "EXT", "CPE", "EXT" }, layout.Elements.Select(e => e.Kind));
+        UsacMpsConfig mps = layout.Elements[1].Mps!;
+        Assert.Equal((2, 0, shaping, 0), (mps.FrequencyResolution, mps.FixedGainDownmix, mps.TemporalShaping, mps.DecorrelationConfig));
+        Assert.Equal((true, true, 5), (mps.HasHighRateMode, mps.HasPhaseCoding, mps.OttBandsPhase));
+        Assert.Equal(shaping == 2 ? 1 : 0, mps.EnvelopeQuantizationMode);
+        Assert.Equal(stereoConfigIndex > 1 ? (4, true) : (0, false), (mps.ResidualBands, mps.HasPseudoLr));
         Assert.Equal(0L, layout.Elements[2].ExtensionType);
         Assert.Equal(new[] { 2L }, layout.ConfigExtensions.Select(e => e.Type));
         Assert.True(layout.ConfigExtensions[0].SingleLoudnessMeasurement);
