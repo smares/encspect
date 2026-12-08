@@ -8,8 +8,9 @@ namespace Encspect.Host;
 // the file; the duration and samples add up over the audio streams, except that the streams of one playback group (StreamInfo.PlaybackGroup), which play at the same
 // time, count their longest once, and the average bitrate is weighted by their durations. Object audio is whether any stream has it, with the
 // most JOC objects one reconstructs. Protection is whether any stream is protected, with the schemes
-// and DRM systems the protected streams name, without repeats, in stream order. Tags are the file's and those its container holds in its chunks,
-// in tree order.
+// and DRM systems the protected streams name, without repeats, in stream order. Tags are the file's, those its container holds in its chunks and
+// those held by the node a stream starts at (Ogg's Logical Stream), one entry per tag in tree order, so
+// two tags of one kind are listed twice.
 public sealed record ReportSummary(
     string Source,
     string? Format,
@@ -200,9 +201,10 @@ public sealed record ReportSummary(
         };
     }
 
-    // Only plain details are searched below, as a container's chunks are, and a stream whose children are held in memory (the node a container
-    // starts its stream at holds its tags, as Ogg's Logical Stream does), never frames or other sections that parsers build by the thousand. Inside a tag, only what is held in memory is searched (for a tag
-    // nested in it); children that are built on demand never are.
+    // Only plain details are searched below, as a container's chunks are, and a stream node whose children are held in memory (a container's
+    // stream start holds its tags: Ogg's Logical Stream), never frames or other sections that parsers build
+    // by the thousand. Inside a tag, only what is held in memory is searched (for a tag nested in it); children that are built on demand never are.
+    // Each tag node adds its own entry, so a repeated tag is listed once per tag.
     private static List<string> CollectTagNames(Node root)
     {
         var names = new List<string>();
