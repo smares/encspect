@@ -506,6 +506,7 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
             ("esbr-harmonic", "aac", "xaac-esbr-2-1.m4a"),
             ("esbr-8-3", "aac", "xaac-esbr-8-3.m4a"),
             ("esbr-4-1", "aac", "xaac-esbr-4-1.m4a"),
+            ("mps212-residual", "aac", "xaac-mps212.m4a"),
             ("lpd-tcx", "mp4", "usac-lpd-tcx.m4a"),
             ("lpd-acelp", "aac", "xaac-lpd.m4a"),
             ("lpd-switched", "aac", "xaac-switched.m4a"),
