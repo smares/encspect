@@ -39,40 +39,20 @@ public partial class CrossFormatNamingTests
         }
     }
 
-    // The first nodes of a stream that are of Kind Detail today, by name with the numbers of the segment, track or stream left out:
-    // the containers decide the Kind of the node a stream starts at before the codec parser has routed, and a fallback
-    // keeps it. One rule across containers is queued in docs/plan.md, 0.5 item 10; the entry leaves this list with it.
-    private static readonly string[] FirstNodeNotStream =
-    [
-        "Data Chunk", "FORM", "Logical Stream", "Track # Frames", "Track # Samples", "Stream # Media Objects", "TrackEntry",
-    ];
-
-    [GeneratedRegex(@"\d+")]
-    private static partial Regex Digits();
-
     [Fact]
     public void TheFirstNodeOfEveryStreamIsOfKindStream()
     {
         var problems = new List<string>();
-        var seen = new SortedSet<string>(StringComparer.Ordinal);
         foreach ((string name, StreamInfo stream) in AllStreams())
         {
             Node? first = stream.Nodes.Count == 0 ? null : stream.Nodes[0];
-            if (first is { Kind: NodeKind.Stream })
-            {
-                continue;
-            }
-
-            string key = first is null ? "(no node)" : Digits().Replace(first.Name, "#").Replace("Segment # ", string.Empty, StringComparison.Ordinal);
-            seen.Add(key);
-            if (!FirstNodeNotStream.Contains(key, StringComparer.Ordinal))
+            if (first is not { Kind: NodeKind.Stream })
             {
                 problems.Add($"{name}: stream \"{stream.Codec}\" starts at {(first is null ? "no node" : $"\"{first.Name}\" of kind {first.Kind}")}");
             }
         }
 
         Assert.True(problems.Count == 0, string.Join("\n", problems.Take(20)));
-        Assert.Equal(FirstNodeNotStream.Order(StringComparer.Ordinal), seen);
     }
 
     [Fact]

@@ -814,6 +814,7 @@ internal sealed partial class FileReader
             : track.HasAudio ? 8000 : 0;
         int channels = track.HasAudio ? (int)Math.Min(track.Channels ?? 1, int.MaxValue) : 0;
         Node streamNode = frames ?? track.Node;
+        streamNode.Kind = NodeKind.Stream;
         Node? writer = ResolveWriter(segment, streamNode, (track.AcmRoute ?? Codecs.RouteOf(codecId)) is { } route ? Codecs.WriterKind(codecId, track.AcmRoute) ?? route : codecId, NameOf(track) ?? codecId);
         (string? writerName, Confidence? writerConfidence) = ClaimRoles.Resolved(writer);
         _context.AddStream(new StreamInfo
