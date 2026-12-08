@@ -96,7 +96,10 @@ public abstract class AnalysisContext
         ArgumentNullException.ThrowIfNull(parent);
         ArgumentNullException.ThrowIfNull(payload);
 
-        return _router?.ParseStream(this, codecId, parent, payload, configuration, claims) ?? false;
+        int before = _streams.Count;
+        bool routed = _router?.ParseStream(this, codecId, parent, payload, configuration, claims) ?? false;
+        MarkStreamStart(parent, before);
+        return routed;
     }
 
     // Whether the codec parser with that ID recognizes the payload as a stream of its coding (ICodecParser.Recognizes), for a container
@@ -121,7 +124,23 @@ public abstract class AnalysisContext
         ArgumentNullException.ThrowIfNull(parent);
         ArgumentNullException.ThrowIfNull(packets);
 
-        return _router?.ParsePackets(this, codecId, parent, packets, configuration, claims) ?? false;
+        int before = _streams.Count;
+        bool routed = _router?.ParsePackets(this, codecId, parent, packets, configuration, claims) ?? false;
+        MarkStreamStart(parent, before);
+        return routed;
+    }
+
+    // The first node of every stream is of Kind Stream: where a codec parser starts a stream it reports at the container's own node, that node becomes
+    // one (a codec parser that makes a node of its own under parent has made it of that Kind already).
+    private void MarkStreamStart(Node parent, int before)
+    {
+        for (int i = before; i < _streams.Count; i++)
+        {
+            if (_streams[i].Nodes.Count > 0 && ReferenceEquals(_streams[i].Nodes[0], parent))
+            {
+                parent.Kind = NodeKind.Stream;
+            }
+        }
     }
 
     // Hands a tag that a container holds whole, such as the ID3v2 tag in a RIFF or AIFF chunk, to

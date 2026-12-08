@@ -236,6 +236,7 @@ internal static class Summary
 
         node.Add(statistics);
         StreamVerification? verification = DecodePcm(s, common, type, frames, frameBytes, layout) ?? DecodeBlocks(s, common, type);
+        node.Kind = NodeKind.Stream;
         context.AddStream(new StreamInfo
         {
             Nodes = [node],
