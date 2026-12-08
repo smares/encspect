@@ -73,6 +73,9 @@ internal static class BlockRecord
     public const int UsacCoreMode = 27;
     public const int UsacUnit = 28;
     public const int UsacRebuild = 29;
+
+    // Slot 0 only: how many slots of MPEG Surround 2-1-2 frames (MpsRecord) follow the SBR payloads' slots.
+    public const int MpsSlots = 30;
     public const int UsacFlagPredictionDirection = 1;
     public const int UsacFlagComplexCoefficients = 2;
     public const int UsacFlagPreviousFrame = 4;
@@ -125,6 +128,9 @@ internal static class BlockRecord
     // The values of an SBR payload (SbrRecord), after the channel streams.
     public const int KindSbr = 5;
 
+    // The values of an MPEG Surround 2-1-2 frame (MpsRecord), after the SBR payloads.
+    public const int KindMps = 6;
+
     public const int FlagPulse = 1;
     public const int FlagTns = 2;
     public const int FlagCommonWindow = 4;
@@ -146,9 +152,13 @@ internal sealed class RecordStore
     public int Slots { get; private set; }
 
     private int[] _sbr = [];
+    private int[] _mps = [];
 
     // How many SBR payloads the block holds; their slots follow the channel streams' in what Seal returns.
     public int SbrCount { get; private set; }
+
+    // How many MPEG Surround 2-1-2 frames the block holds; their slots follow the SBR payloads' in what Seal returns.
+    public int MpsCount { get; private set; }
 
     // More channel streams than a slot count of MaxSlots: nothing is stored for the rest, and the block is handed over not walked.
     public bool IsOverflow { get; private set; }
@@ -172,18 +182,25 @@ internal sealed class RecordStore
         first[BlockRecord.Slots] = Slots;
         first[BlockRecord.BlockFlags] = Flags;
         first[BlockRecord.SbrSlots] = SbrCount;
+        first[BlockRecord.MpsSlots] = MpsCount;
         int channelSlots = Math.Max(1, Slots);
+        int total = channelSlots + SbrCount + MpsCount;
+        if (SbrCount + MpsCount > 0 && _data.Length < total * BlockRecord.Stride)
+        {
+            Array.Resize(ref _data, total * BlockRecord.Stride);
+        }
+
         if (SbrCount > 0)
         {
-            if (_data.Length < (channelSlots + SbrCount) * BlockRecord.Stride)
-            {
-                Array.Resize(ref _data, (channelSlots + SbrCount) * BlockRecord.Stride);
-            }
-
             _sbr.AsSpan(0, SbrCount * BlockRecord.Stride).CopyTo(_data.AsSpan(channelSlots * BlockRecord.Stride));
         }
 
-        return _data.AsSpan(0, (channelSlots + SbrCount) * BlockRecord.Stride);
+        if (MpsCount > 0)
+        {
+            _mps.AsSpan(0, MpsCount * BlockRecord.Stride).CopyTo(_data.AsSpan((channelSlots + SbrCount) * BlockRecord.Stride));
+        }
+
+        return _data.AsSpan(0, total * BlockRecord.Stride);
     }
 
     // Drops the slots after the first slots: a unit that broke its syntax leaves none.
@@ -193,6 +210,7 @@ internal sealed class RecordStore
     {
         Slots = 0;
         SbrCount = 0;
+        MpsCount = 0;
         IsOverflow = false;
         Flags = 0;
     }
@@ -244,6 +262,28 @@ internal sealed class RecordStore
     }
 
     private const int MaxSbr = 16;
+
+    // The next MPEG Surround 2-1-2 frame's slot, cleared up to MpsRecord.End; empty where the block holds more than MaxSbr, an overflow like the SBR payloads'.
+    public Span<int> BeginMps(int tag)
+    {
+        if (MpsCount >= MaxSbr)
+        {
+            IsOverflow = true;
+            return default;
+        }
+
+        if (_mps.Length < (MpsCount + 1) * BlockRecord.Stride)
+        {
+            Array.Resize(ref _mps, Math.Min(MaxSbr, Math.Max(MpsCount + 1, _mps.Length / BlockRecord.Stride * 2)) * BlockRecord.Stride);
+        }
+
+        Span<int> span = _mps.AsSpan(MpsCount * BlockRecord.Stride, BlockRecord.Stride);
+        span[..MpsRecord.End].Clear();
+        span[BlockRecord.Kind] = BlockRecord.KindMps;
+        span[BlockRecord.Tag] = tag;
+        MpsCount++;
+        return span;
+    }
 
     public Span<int> At(int slot) => _data.AsSpan(slot * BlockRecord.Stride, BlockRecord.Stride);
 }

@@ -65,8 +65,9 @@ internal sealed record UsacElementLayout
 // it holds one loudnessInfo() with one measurement (AudioSpecificConfig.IsSingleLoudnessMeasurement).
 internal sealed record UsacExtensionLayout(long Type, long Length, bool SingleLoudnessMeasurement);
 
-// The fields of Mps212Config (ISO/IEC 23003-3 5.2) that the syntax of the frames depends on.
-internal sealed record UsacMpsConfig(int FrequencyResolution, bool HasHighRateMode, bool HasPhaseCoding, int? OttBandsPhase, int ResidualBands, int TemporalShaping)
+// The fields of Mps212Config (ISO/IEC 23003-3 5.2): those the syntax of the frames depends on and those the decoder takes (the downmix gain index, the decorrelator configuration, the
+// quantization of the envelope reshaping and pseudo left/right).
+internal sealed record UsacMpsConfig(int FrequencyResolution, bool HasHighRateMode, bool HasPhaseCoding, int? OttBandsPhase, int ResidualBands, int TemporalShaping, int FixedGainDownmix, int DecorrelationConfig, int EnvelopeQuantizationMode, bool HasPseudoLr)
 {
     // The parameter bands of the frequency resolution index (ixheaacd_freq_res_table; 0 is reserved).
     public int ParameterBands => FrequencyResolution is >= 1 and <= 7 ? new[] { 0, 28, 20, 14, 10, 7, 5, 4 }[FrequencyResolution] : 0;
