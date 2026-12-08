@@ -4,13 +4,32 @@
   ],
   "changed": [
     {
-      "scope": "stream",
-      "array": "categorySeries",
-      "name": "Stereo Coding",
+      "path": [
+        "MP4",
+        "mdat",
+        "Track 1 Samples"
+      ],
       "fields": [
-        "categories",
-        "runs",
-        "valueCounts"
+        "kind"
+      ]
+    },
+    {
+      "path": [
+        "MP4",
+        "mdat",
+        "Track 2 Samples"
+      ],
+      "fields": [
+        "kind"
+      ]
+    },
+    {
+      "path": [
+        "Matroska",
+        "Track 1 Frames"
+      ],
+      "fields": [
+        "kind"
       ]
     }
   ]
