@@ -324,6 +324,28 @@ public class UsacMpsTests
     }
 
     [Fact]
+    public void TheSealedRecordHoldsTheChannelSlotsThenTheSbrSlotsThenTheMpsSlots()
+    {
+        var store = new RecordStore();
+        store.Begin(BlockRecord.KindMps, 0);
+        store.BeginSbr(1)[MpsRecord.ChannelSlot] = 11;
+        store.BeginMps(2)[MpsRecord.Element] = 22;
+        store.BeginMps(3)[MpsRecord.Element] = 33;
+
+        ReadOnlySpan<int> record = store.Seal();
+
+        Assert.Equal(4 * BlockRecord.Stride, record.Length);
+        Assert.Equal(1, record[BlockRecord.SbrSlots]);
+        Assert.Equal(2, record[BlockRecord.MpsSlots]);
+        Assert.Equal(BlockRecord.KindSbr, record[BlockRecord.Stride + BlockRecord.Kind]);
+        Assert.Equal(BlockRecord.KindMps, record[(2 * BlockRecord.Stride) + BlockRecord.Kind]);
+        Assert.Equal(22, record[(2 * BlockRecord.Stride) + MpsRecord.Element]);
+        Assert.Equal(33, record[(3 * BlockRecord.Stride) + MpsRecord.Element]);
+        store.Reset();
+        Assert.Equal(0, store.MpsCount);
+    }
+
+    [Fact]
     public void TheEnvelopeShapeOfAChannelIsStoredForEachTimeSlot()
     {
         // bsTempShapeConfig 2: the frame's flag, the two channels' flags (the first only), then the first channel's runs: (value, length) 2 x 8, a run of two zeros, 1 x 8 twice and 3 x 6.
