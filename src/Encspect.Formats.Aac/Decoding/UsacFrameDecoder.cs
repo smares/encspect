@@ -672,6 +672,11 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
                 }
             }
 
+            if (isMps && width == 2 && layout.Mps is { HasPseudoLr: true })
+            {
+                RotatePseudoLr(_elementFirst[e]);
+            }
+
             element.Process(_planar, _elementFirst[e], _lines, slot);
             if (isMps)
             {
@@ -683,6 +688,20 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             {
                 element.Synthesize(c, element.Real(c), element.Imaginary(c), _sbrPlanar.AsSpan((_elementFirst[e] + c) * _outputLines, _outputLines));
             }
+        }
+    }
+
+    // bsPseudoLr: the core's two channels are the sum and the difference of downmix and residual over the square root of two (libxaac's ixheaacd_ms_processing).
+    private void RotatePseudoLr(int first)
+    {
+        Span<float> a = _planar.AsSpan(first * _lines, _lines);
+        Span<float> b = _planar.AsSpan((first + 1) * _lines, _lines);
+        for (int i = 0; i < a.Length; i++)
+        {
+            float sum = (a[i] + b[i]) * 0.7071067812f;
+            float difference = (a[i] - b[i]) * 0.7071067812f;
+            a[i] = sum;
+            b[i] = difference;
         }
     }
 
