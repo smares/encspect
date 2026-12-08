@@ -88,6 +88,12 @@ internal sealed class SbrElement
 
     public bool IsActive { get; private set; }
 
+    // MPEG Surround 2-1-2 follows: the three lowest QMF bands are taken six slots later, where its hybrid filter's delay has them aligned with the others (ixheaacd_esbr_synthesis_regrp).
+    public bool Regroup { get; set; }
+
+    private SbrChannel? _residual;
+    private const int HybridDelay = 6;
+
     public int Kx => _layout?.Kx ?? 32;
 
     public int K2 => _layout?.K2 ?? 64;
@@ -101,6 +107,7 @@ internal sealed class SbrElement
         }
 
         _secondQmf.Reset();
+        _residual?.Reset(_esbr);
         _hasHeader = false;
         _layout = null;
         _previousKx = 32;
@@ -227,8 +234,9 @@ internal sealed class SbrElement
             {
                 if (k < cross)
                 {
-                    _re[channel][target + k] = source.LowRe[row + k];
-                    _im[channel][target + k] = source.LowIm[row + k];
+                    int from = Regroup && k < 3 ? row + (HybridDelay * 64) : row;
+                    _re[channel][target + k] = source.LowRe[from + k];
+                    _im[channel][target + k] = source.LowIm[from + k];
                 }
                 else if (IsActive || l < stop)
                 {
@@ -242,6 +250,32 @@ internal sealed class SbrElement
                 }
             }
         }
+    }
+
+    // The residual channel of MPEG Surround 2-1-2: its core samples go through the analysis alone, and the QMF domain (32 bands) is taken as the downmix's low band is.
+    public void AnalyzeResidual(float[] core, int channel, int stride, float[] re, float[] im)
+    {
+        SbrChannel residual = _residual ??= new SbrChannel(_slots, false, _channel[0].ExtraDelay, _esbr, _bands);
+        for (int i = 0; i < _scaled.Length; i++)
+        {
+            _scaled[i] = core[(channel * stride) + i] * InputScale;
+        }
+
+        residual.Analyze(_scaled);
+        Array.Clear(re);
+        Array.Clear(im);
+        for (int l = 0; l < _slots; l++)
+        {
+            int row = (l + SbrChannel.Offset) * 64;
+            for (int k = 0; k < _bands; k++)
+            {
+                int from = k < 3 ? row + (HybridDelay * 64) : row;
+                re[(l * 64) + k] = residual.LowRe[from + k];
+                im[(l * 64) + k] = residual.LowIm[from + k];
+            }
+        }
+
+        residual.Carry();
     }
 
     // The 64-band synthesis of a channel's QMF domain (or of a domain parametric stereo made) into 2,048 samples.
