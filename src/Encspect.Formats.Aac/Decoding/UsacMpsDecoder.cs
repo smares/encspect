@@ -248,11 +248,47 @@ internal sealed class UsacMpsDecoder
     }
 
     // One frame: the record of its parameters (MpsRecord), the QMF domain of the downmix (with the bands above bands0 zero) and of the residual (bands1 bands, none where bands1 is 0).
+    // Recursive states below 1e-30 are zero at the start of each unit (the determinism rule for decoders); Reset clears them after a gap.
+    internal void FlushStates()
+    {
+        foreach (float[] state in (ReadOnlySpan<float[]>)[_stateRe, _stateIm, _smoothIn, _smoothOut, _periodEnergy, _averageEnergy, _frameEnergy, _diffEnergy, _diffEnergyPrevious, _scaleLast, _delayRe, _delayIm, _hybridHistoryRe[0], _hybridHistoryRe[1], _hybridHistoryIm[0], _hybridHistoryIm[1], _phaseLeftPrevious, _phaseRightPrevious])
+        {
+            Flush(state);
+        }
+
+        foreach (float[] matrix in _previous)
+        {
+            Flush(matrix);
+        }
+
+        if (Math.Abs(_directEnergy) < 1e-30f)
+        {
+            _directEnergy = 0;
+        }
+
+        if (Math.Abs(_directEnergyPrevious) < 1e-30f)
+        {
+            _directEnergyPrevious = 0;
+        }
+    }
+
+    private static void Flush(float[] state)
+    {
+        for (int i = 0; i < state.Length; i++)
+        {
+            if (Math.Abs(state[i]) < 1e-30f)
+            {
+                state[i] = 0;
+            }
+        }
+    }
+
     public void Process(ReadOnlySpan<int> record, ReadOnlySpan<float> downmixRe, ReadOnlySpan<float> downmixIm, int bands0, ReadOnlySpan<float> residualRe, ReadOnlySpan<float> residualIm, int bands1)
     {
         int hybrid0 = bands0 - 3 + 10;
         int hybrid1 = bands1 > 0 ? bands1 - 3 + 10 : 0;
         int hybridMax = Math.Min(Hybrid, Math.Max(hybrid0, hybrid1));
+        FlushStates();
         FrameDecode(record);
         _preMix = _isFirst;
         BuildMatrices();
