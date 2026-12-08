@@ -115,9 +115,9 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     private readonly float[] _mpsResidualIm;
     private const int MpsUnits = 500;
 
-    // Frames withheld after a gap where MPEG Surround 2-1-2 runs: the upmix matrices ramp up from zero and the smoothing and decorrelator states converge over about three frames
-    // (resetting the decoder in the middle of the committed stream xaac-mps212.m4a, the difference falls under 4 percent of the signal's peak after the third frame).
-    private const int MpsUntrusted = 3;
+    // Frames withheld after a gap where MPEG Surround 2-1-2 runs: the upmix matrices ramp up from zero and the smoothing and decorrelator states converge (decided by the lead on 2026-12-08
+    // from the curve of docs/design/usac.md, "As built: MPEG Surround 2-1-2": the difference from an undisturbed decode is at most 1 percent of the peak from the fifth frame on).
+    internal const int MpsUntrusted = 4;
     private readonly bool _hasMps;
     private IPcmSink? _sink;
     private int _esbrUnits;

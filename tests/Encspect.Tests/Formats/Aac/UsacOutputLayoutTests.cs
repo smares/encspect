@@ -47,5 +47,8 @@ public class UsacFailSpanTests
 
     [Fact]
     public void WithMpsTheAfterGapSpanFollowsTheIndependentUnit() =>
-        Assert.Equal("..WWWWW..", Run(true, "-d", "-d", "Fd", "-d", "-i", "-d", "-d", "-d", "-d"));
+        Assert.Equal("..WWWWWW..", Run(true, "-d", "-d", "Fd", "-d", "-i", "-d", "-d", "-d", "-d", "-d"));
+
+    [Fact]
+    public void TheSpanIsTheLeadsFourFrames() => Assert.Equal(4, UsacFrameDecoder.MpsUntrusted);
 }
