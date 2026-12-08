@@ -738,6 +738,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     }
 
     // bsPseudoLr: the core's two channels are the sum and the difference of downmix and residual over the square root of two (libxaac's ixheaacd_ms_processing).
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void RotatePseudoLr(int first)
     {
         Span<float> a = _planar.AsSpan(first * _lines, _lines);
@@ -775,14 +776,23 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         }
 
         int bands1 = 0;
-        if (hasResidual)
+        if (hasResidual && _setup.Elements[e].Mps is { ResidualBands: > 0 })
         {
             element.AnalyzeResidual(_planar, _elementFirst[e] + 1, _lines, _mpsResidualRe, _mpsResidualIm);
             bands1 = 32;
         }
 
         UsacMpsDecoder mps = _mps[e]!;
-        mps.Process(slot, element.Real(0), element.Imaginary(0), element.K2, _mpsResidualRe, _mpsResidualIm, bands1);
+        try
+        {
+            mps.Process(slot, element.Real(0), element.Imaginary(0), element.K2, _mpsResidualRe, _mpsResidualIm, bands1);
+        }
+        catch (InvalidDataException)
+        {
+            _lostBefore = true;
+            throw;
+        }
+
         for (int c = 0; c < 2; c++)
         {
             mps.SynthesizeSamples(c, _sbrPlanar.AsSpan((_outFirst[e] + c) * _outputLines, _outputLines));

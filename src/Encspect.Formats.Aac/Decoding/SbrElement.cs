@@ -253,6 +253,7 @@ internal sealed class SbrElement
     }
 
     // The residual channel of MPEG Surround 2-1-2: its core samples go through the analysis alone, and the QMF domain (32 bands) is taken as the downmix's low band is.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     public void AnalyzeResidual(float[] core, int channel, int stride, float[] re, float[] im)
     {
         SbrChannel residual = _residual ??= new SbrChannel(_slots, false, _channel[0].ExtraDelay, _esbr, _bands);

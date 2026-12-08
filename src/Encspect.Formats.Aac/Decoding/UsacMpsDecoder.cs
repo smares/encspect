@@ -870,6 +870,7 @@ internal sealed class UsacMpsDecoder
 
     // ---- The matrices (ixheaacd_pre_and_mix_matrix_calculation, ixheaacd_mps_pre_matrix_mix_matrix_smoothing)
 
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void BuildMatrices()
     {
         Span<float> h = stackalloc float[6 * Bands];
@@ -921,6 +922,7 @@ internal sealed class UsacMpsDecoder
         SmoothPhases();
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void UpmixCore(int ps, Span<float> h, int[] cld, int[] icc)
     {
         for (int band = 0; band < _bands; band++)
@@ -936,6 +938,7 @@ internal sealed class UsacMpsDecoder
         }
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void PhaseDifferences(int ps, int[] cld, int[] icc, int[] ipd)
     {
         int bands = _phaseMode ? _phaseBands : 0;
@@ -972,6 +975,7 @@ internal sealed class UsacMpsDecoder
         return phase;
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void Prediction(int ps, Span<float> h, Span<float> hi, int[] cld, int[] icc, int[] ipd)
     {
         for (int band = 0; band < _bands; band++)
@@ -1023,6 +1027,7 @@ internal sealed class UsacMpsDecoder
     }
 
     // ixheaacd_mps_smoothing_opd: the phases of the sets, smoothed over time in the fixed point of libxaac (Q27 and Q28) where the frame asks for it.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void SmoothPhases()
     {
         if (!_hasPhaseCoding || _phaseCoding != 1)
@@ -1046,7 +1051,7 @@ internal sealed class UsacMpsDecoder
         const int twentyFive = 58563533;
         for (int ps = 0; ps < _sets; ps++)
         {
-            int threshold = _ipdCoarse(ps) ? fifty : twentyFive;
+            int threshold = IsIpdCoarse(ps) ? fifty : twentyFive;
             int delta = _slotDiff[ps] * 8388608;
             int oneMinusDelta = 1073741824 - delta;
             for (int pb = 0; pb < _bands; pb++)
@@ -1119,10 +1124,11 @@ internal sealed class UsacMpsDecoder
     }
 
     // libxaac reads bsQuantCoarseIpd by the number of the parameter set where the data sets are numbered (a quirk kept as it is).
-    private bool _ipdCoarse(int ps) => ps < MaxSets && _setCoarse[MpsRecord.Ipd][ps] != 0;
+    private bool IsIpdCoarse(int ps) => ps < MaxSets && _setCoarse[MpsRecord.Ipd][ps] != 0;
 
     private static int MultiplyShift(int a, int b) => (int)(((long)a * b) >> 32) << 1;
 
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void Smooth()
     {
         int start = _isResidual ? _resBands : 0;
@@ -1149,6 +1155,7 @@ internal sealed class UsacMpsDecoder
         }
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void InterpolateMatrices()
     {
         for (int e = 0; e < Entries; e++)
@@ -1166,6 +1173,7 @@ internal sealed class UsacMpsDecoder
         }
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void Interpolate(float[] set, float[] previous, float[] output)
     {
         for (int pb = 0; pb < _bands; pb++)
@@ -1200,6 +1208,7 @@ internal sealed class UsacMpsDecoder
         }
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private static float AngleInterpolation(float angle1, float angle2, float alpha, out float step)
     {
         const float pi = (float)Math.PI;
@@ -1218,6 +1227,7 @@ internal sealed class UsacMpsDecoder
     }
 
     // ixheaacd_mps_phase_interpolation: the cosine and sine of the phase of each time slot, row 0 for the left and 1 for the right channel.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void InterpolatePhase(int pb, float[] phase, float[] previous, int row)
     {
         int ts = 0;
@@ -1262,6 +1272,7 @@ internal sealed class UsacMpsDecoder
 
     // ---- The hybrid filter bank (ixheaacd_mps_qmf_hybrid_analysis, ixheaacd_mps_qmf_hybrid_synthesis)
 
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void Analyze(ReadOnlySpan<float> downmixRe, ReadOnlySpan<float> downmixIm, int bands0, ReadOnlySpan<float> residualRe, ReadOnlySpan<float> residualIm, int bands1, int hybridMax, int hybrid1)
     {
         Array.Clear(_inRe);
@@ -1467,6 +1478,7 @@ internal sealed class UsacMpsDecoder
 
     // ---- The downmix as the matrices see it, and the decorrelator
 
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void Prepare(ReadOnlySpan<int> record, bool isTsd, int hybridMax)
     {
         if (_preMix || isTsd)
@@ -1501,6 +1513,7 @@ internal sealed class UsacMpsDecoder
         }
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void Decorrelate(int hybridMax, bool isTsd)
     {
         Array.Clear(_diffRe);
@@ -1824,6 +1837,7 @@ internal sealed class UsacMpsDecoder
     // ---- Temporal shaping
 
     // ixheaacd_mps_time_env_shaping: the direct signal's envelope follows the one the frame sends.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void Shape(ReadOnlySpan<int> record, int hybridMax)
     {
         const float lambda = 4f;
@@ -1932,6 +1946,7 @@ internal sealed class UsacMpsDecoder
     }
 
     // ixheaacd_mps_temp_process: the diffuse signal goes to the direct one, scaled to the temporal envelope where the subband temporal processing is on.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void TemporalProcess(ReadOnlySpan<int> record, int hybridMax)
     {
         if (_resBands == 28)
@@ -2009,6 +2024,7 @@ internal sealed class UsacMpsDecoder
     }
 
     // ixheaacd_mps_temp_process_scale_calc.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void ScaleOfSlot(int t, Span<float> scale)
     {
         const float lowPass1 = 0.950f;
@@ -2083,6 +2099,7 @@ internal sealed class UsacMpsDecoder
     // ---- Synthesis
 
     // ixheaacd_mps_qmf_hybrid_synthesis and the 64-band synthesis: the QMF domains of the channels, in the scale of the eSBR analysis, as the SBR's synthesis takes them.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void Synthesize(int hybridMax)
     {
         for (int c = 0; c < 2; c++)
@@ -2119,6 +2136,7 @@ internal sealed class UsacMpsDecoder
     }
 
     // The 64-band synthesis of an output channel's QMF domain into samples.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     public void SynthesizeSamples(int channel, Span<float> output)
     {
         Span<float> block = stackalloc float[QmfBands];

@@ -88,6 +88,11 @@ internal sealed class BlockLog
                 {
                     return "xHE-AAC with MPEG Surround 2-1-2 of a configuration without parameter bands, with a reserved decorrelator or without SBR, or with a frame of other than 32 or 64 time slots, is not decoded";
                 }
+
+                if (element.Mps.PhaseBands(element.StereoConfigIndex > 1) > 28)
+                {
+                    return "xHE-AAC with MPEG Surround 2-1-2 of a configuration with more than 28 bands that carry residual or phase data is not decoded (libxaac refuses it at creation)";
+                }
             }
 
             if (element.TimeWarpedMdct)
