@@ -200,8 +200,8 @@ public sealed record ReportSummary(
         };
     }
 
-    // Only plain details are searched below, as a container's chunks are, never streams, frames or
-    // other sections that parsers build by the thousand. Inside a tag, only what is held in memory is searched (for a tag
+    // Only plain details are searched below, as a container's chunks are, and a stream whose children are held in memory (the node a container
+    // starts its stream at holds its tags, as Ogg's Logical Stream does), never frames or other sections that parsers build by the thousand. Inside a tag, only what is held in memory is searched (for a tag
     // nested in it); children that are built on demand never are.
     private static List<string> CollectTagNames(Node root)
     {
@@ -220,7 +220,7 @@ public sealed record ReportSummary(
             // A tag may hold another (QuickTime's user data holds an item list or an ID3v2 tag): in and below a tag, the tags and plain
             // details whose children are held in memory are looked into, and the nodes whose children are built on demand never are.
             bool within = inTag || isTag;
-            bool isSearched = within ? (node.Kind is NodeKind.Tag or NodeKind.Detail) && !node.AreChildrenBuiltOnDemand : node == root || node.Kind == NodeKind.Detail;
+            bool isSearched = within ? (node.Kind is NodeKind.Tag or NodeKind.Detail) && !node.AreChildrenBuiltOnDemand : node == root || node.Kind == NodeKind.Detail || (node.Kind == NodeKind.Stream && !node.AreChildrenBuiltOnDemand);
             if (isSearched && depth < Node.MaxDepth && node.HasChildren)
             {
                 IReadOnlyList<Node> children = node.Children;
