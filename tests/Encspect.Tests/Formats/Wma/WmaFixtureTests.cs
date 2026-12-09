@@ -75,9 +75,7 @@ public class WmaFixtureTests
         }
 
         // MSAudio3752.exe (version 1) writes a container without a Header Extension Object, so its files carry that warning; version 2 writes it.
-        // The Lossless encoder at a decoder latency limit of 50 ms writes frames that say no frame follows them with bits between their ends and the next packet's first frame (the finding is the analyzer's account of the file).
-        string[] allowed = name.StartsWith("asf/external-msaudio-wma1-", StringComparison.Ordinal) ? ["asf.missing-header-extension"]
-            : name.EndsWith("-latency-dec50.wma", StringComparison.Ordinal) ? ["wma.frame-boundary"] : [];
+        string[] allowed = name.StartsWith("asf/external-msaudio-wma1-", StringComparison.Ordinal) ? ["asf.missing-header-extension"] : [];
         Assert.DoesNotContain(report.Findings, f => f.Severity != Severity.Info && !allowed.Contains(f.Code));
         Assert.DoesNotContain(report.Findings, f => f.Code.StartsWith("parse.", StringComparison.Ordinal));
     }

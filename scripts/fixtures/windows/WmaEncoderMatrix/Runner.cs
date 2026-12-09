@@ -97,7 +97,7 @@ public static class Runner
 
         var pcm = ReadWav(wavPath, job.Format);
         rec["pcmBytes"] = pcm.Data.Length;
-        rec["pcmSha256"] = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(wavPath))).ToLowerInvariant();
+        rec["wavSha256"] = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(wavPath))).ToLowerInvariant();
 
         int hr = Native.MFCreateMediaType(out var inType);
         if (!Stage("createInputType", hr))
@@ -139,7 +139,8 @@ public static class Runner
         rec["enumSetProps"] = enumSets;
         foreach (var (def, value, isBase) in props)
         {
-            enumSets.Add(new JsonObject { ["name"] = def.Name, ["hr"] = Hr(SetValue(store, def, Resolve(value))) });
+            int setHr = SetValue(store, def, Resolve(value), out int commitHr);
+            enumSets.Add(new JsonObject { ["name"] = def.Name, ["hr"] = Hr(setHr), ["commit"] = Hr(commitHr) });
         }
 
         if (!Stage("enumSetInputType", mft.SetInputType(0, inType, 0)))
@@ -253,7 +254,8 @@ public static class Runner
             var memStore = (IPropertyStore)memory;
             foreach (var (def, value, _) in viaConfig)
             {
-                configSet.Add(new JsonObject { ["name"] = def.Name, ["hr"] = Hr(SetValue(memStore, def, Resolve(value))) });
+                int setHr = SetValue(memStore, def, Resolve(value), out int commitHr);
+                configSet.Add(new JsonObject { ["name"] = def.Name, ["hr"] = Hr(setHr), ["commit"] = Hr(commitHr) });
             }
 
             Stage("createAttributes", Native2.MFCreateAttributes(out attributes, 1));
@@ -290,7 +292,8 @@ public static class Runner
         {
             foreach (var (def, value, isBase) in props.Where(p => !p.Base))
             {
-                svcSet.Add(new JsonObject { ["name"] = def.Name, ["hr"] = Hr(live == null ? unchecked((int)0x80004003) : SetValue(live, def, Resolve(value))) });
+                int setHr = SetValue(live, def, Resolve(value), out int commitHr);
+                svcSet.Add(new JsonObject { ["name"] = def.Name, ["hr"] = Hr(setHr), ["commit"] = Hr(commitHr) });
             }
         }
 
@@ -351,8 +354,10 @@ public static class Runner
         _ => JsonValue.Create(value.ToString()),
     };
 
-    private static int SetValue(IPropertyStore? store, PropDef def, object value)
+    // The result of SetValue; Commit is called after a successful one and its result is kept apart (the standalone encoder answers E_NOTIMPL after a value that was set).
+    private static int SetValue(IPropertyStore? store, PropDef def, object value, out int commit)
     {
+        commit = 0;
         if (store == null)
         {
             return unchecked((int)0x80004003);
@@ -367,7 +372,7 @@ public static class Runner
         int hr = store.SetValue(ref key, ref v);
         if (hr >= 0)
         {
-            hr = store.Commit();
+            commit = store.Commit();
         }
 
         return hr;

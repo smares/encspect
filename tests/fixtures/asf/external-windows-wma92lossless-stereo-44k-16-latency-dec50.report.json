@@ -22439,9 +22439,9 @@
     ],
     "findings": [
       {
-        "severity": "Warning",
-        "code": "wma.frame-boundary",
-        "message": "43 packets have frames that say that no frame follows them, but bits lie between their ends and the place the next packet's count of bits that finish the frame before gives (the first 15989 bits). A decoder reads the bits left after the first frame of a packet's frames as further frames, whatever its trailer bit says, and leaves those after a later frame unread.",
+        "severity": "Info",
+        "code": "wma.frame-stuffing",
+        "message": "8 packets have frames that say that no frame follows them, with bits between their ends and the place the next packet's count of bits that finish the frame before gives (the first 15989 bits); a decoder reads none of them.",
         "offset": 1729,
         "length": 4688,
         "path": [
@@ -22451,7 +22451,22 @@
           3,
           0
         ],
-        "count": 43
+        "count": 8
+      },
+      {
+        "severity": "Info",
+        "code": "wma.frame-filler",
+        "message": "35 packets have frames that say that no frame follows them, with bits between their ends and the place the next packet's count of bits that finish the frame before gives (the first 17326 bits); a decoder reads none of them.",
+        "offset": 48748,
+        "length": 4521,
+        "path": [
+          0,
+          1,
+          7,
+          3,
+          7
+        ],
+        "count": 35
       }
     ]
   }

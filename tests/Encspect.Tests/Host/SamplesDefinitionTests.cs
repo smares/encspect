@@ -563,6 +563,9 @@ public class SamplesDefinitionTests
         // points or after a valid frame and cannot be used after a lost packet.
         { "asf/derived-windows-wma92-stereo-44k-128-damaged.asf", 133120, 14336 },
         { "asf/derived-windows-wma92lossless-stereo-44k-16-damaged.asf", 88200, 4096 },
+        // Sixteen missing objects: the 4-bit sequence numbers line up again, and the container's loss is the parser's.
+        { "asf/derived-windows-wma92lossless-stereo-44k-16-objects-lost-16.asf", 54920, 6144 },
+        { "asf/derived-windows-wma10pro-stereo-44k-256-objects-lost-16.asf", 8908, 0 },
         { "asf/voice-invalid-superframes.asf", 11520, 1440 },
         { "asf/voice-object-not-whole.asf", 8160, 480 },
         { "asf/voice-spillover.asf", 8160, 960 },

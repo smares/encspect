@@ -106,7 +106,7 @@ def main():
                 "input": {
                     "signal": record["signal"], "channels": record["channels"], "rate": record["sampleRate"], "bits": record["bits"],
                     "seconds": record["pcmBytes"] / (record["channels"] * record["bits"] // 8) / record["sampleRate"],
-                    "generator": "wma_signals.py", "pcm_sha256": record.get("pcmSha256"),
+                    "generator": "wma_signals.py", "wav_sha256": record.get("wavSha256") or record.get("pcmSha256"),
                 },
                 "runner": {"environment": environment},
                 "requested_name": record["file"],

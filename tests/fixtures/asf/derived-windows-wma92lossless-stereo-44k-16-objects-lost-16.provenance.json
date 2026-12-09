@@ -1,5 +1,5 @@
 {
- "description": "external-windows-wma92lossless-stereo-44k-16-latency-enc100.wma without the packets of its third to eighteenth media objects: the later objects keep their numbers, and the 4-bit sequence numbers line up again after the loss. Not an encoder's output (decoded by Windows in run LOST16RUN of windows-wma-decode.yml).",
+ "description": "external-windows-wma92lossless-stereo-44k-16-latency-enc100.wma without the packets of its third to eighteenth media objects: the later objects keep their numbers, and the 4-bit sequence numbers line up again after the loss. Not an encoder's output (decoded by Windows in run 48231841678 of windows-wma-decode.yml).",
  "bytes": 291261,
  "sha256": "ce9ebf925e76f817be09413b13cb2defe3faae8b20338bb59c734435937a4b7c",
  "reproducible": true,
@@ -60,7 +60,7 @@
     "bits": 16,
     "seconds": 2.0,
     "generator": "wma_signals.py",
-    "pcm_sha256": "2e83da518c96147b70bb8f1dcdf0934d754894b20e398fb3872991ece4947d4e"
+    "wav_sha256": "2e83da518c96147b70bb8f1dcdf0934d754894b20e398fb3872991ece4947d4e"
    },
    "runner": {
     "environment": {

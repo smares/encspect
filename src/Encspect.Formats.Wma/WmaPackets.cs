@@ -791,6 +791,20 @@ internal sealed class WmaPacketReader
         MostFramesInPacket = Math.Max(MostFramesInPacket, _framesInCall);
     }
 
+    private static bool IsZeroFrom(Bits bits, int from, int total)
+    {
+        bits.Position = from;
+        while (bits.Position < total)
+        {
+            if (bits.ReadBit() != 0)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     private static bool IsZero(Bits bits, int total)
     {
         bits.Position = 0;
@@ -983,6 +997,8 @@ internal sealed class WmaPacketReader
         bool isTrimRejected = false;
         int gap = 0;
         long gapFrame = -1;
+        int gapStart = 0;
+        bool isGapUnread = false;
         while (position < total)
         {
             _context.CancellationToken.ThrowIfCancellationRequested();
@@ -1018,6 +1034,9 @@ internal sealed class WmaPacketReader
             {
                 gap = total - position;
                 gapFrame = _lastFrameNumber;
+                gapStart = position;
+                // Where the next packet states a count of 0 there is no call that reads its header: the run stops at a trailer bit of 0 and these bits are never read as frames.
+                isGapUnread = !isHeaderCall;
             }
 
             if (!isTrailerOne && !isInHeaderCall)
@@ -1026,7 +1045,18 @@ internal sealed class WmaPacketReader
             }
         }
 
-        if (!isFlush && isOk && gap > 0)
+        if (!isFlush && isOk && gap > 0 && isGapUnread)
+        {
+            long frame = gapFrame;
+            int before = gap;
+            bool isStuffing = IsZeroFrom(new Bits(_savedBuffer, total), gapStart, total);
+            _findings.Add(Severity.Info, isStuffing ? "wma.frame-stuffing" : "wma.frame-filler", () => NodeOfFrame(frame), n =>
+                n == 1
+                    ? $"A frame that starts in a packet says that no frame follows it, and {Counts.Bits(before)} lie between its end and the place the next packet's count of bits that finish the frame before gives ({(isStuffing ? "all zero" : "not all zero")}); a decoder reads none of them."
+                    : $"{n} packets have frames that say that no frame follows them, with bits between their ends and the place the next packet's count of bits that finish the frame before gives (the first {Counts.Bits(before)}); a decoder reads none of them.");
+        }
+
+        if (!isFlush && isOk && gap > 0 && !isGapUnread)
         {
             long frame = gapFrame;
             int before = gap;

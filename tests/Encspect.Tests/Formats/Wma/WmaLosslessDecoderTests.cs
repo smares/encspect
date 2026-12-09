@@ -153,6 +153,23 @@ public class WmaLosslessDecoderTests
         Assert.Equal(undamaged.Skip(30 * 2048), stretches[1].Samples);
     }
 
+    // Sixteen packets missing leave the 4-bit sequence numbers lined up, so only the container shows the loss (asf.object-missing): the frames before it are decoded, the frame that goes on
+    // across it is lost, and decoding goes on at the next packet with a seekable bit. Microsoft's decoder writes 47,752 samples (windows-wma-decode.yml, run 48231841678): 512 more at
+    // the loss than the analyzer (crosscheck_wma_pcm.py, DAMAGED_EXPLAINED), and the same frames after it.
+    [Fact]
+    public void AfterSixteenMissingObjectsTheNextSeekablePacketIsUsed()
+    {
+        (Report report, Collect sink) = Decode(Read("asf/derived-windows-wma92lossless-stereo-44k-16-objects-lost-16.asf"));
+        (_, Collect whole) = Decode(Read("asf/external-windows-wma92lossless-stereo-44k-16-latency-enc100.wma"));
+        List<(long First, int[] Samples)> stretches = sink.Stretches();
+        int[] undamaged = whole.Stretches()[0].Samples;
+        Assert.Contains(report.Findings, f => f.Code == "asf.object-missing");
+        Assert.Equal(2, stretches.Count);
+        Assert.Equal(47_240, sink.Samples);
+        Assert.Equal(undamaged.Take(2560), stretches[0].Samples);
+        Assert.Equal(undamaged.Skip(43_520).Take(44_680), stretches[1].Samples);
+    }
+
     // Damage anywhere never throws, and what is written is a whole number of frames' samples at frame positions.
     [Theory]
     [InlineData(3_000)]

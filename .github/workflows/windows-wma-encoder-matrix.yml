@@ -3,19 +3,26 @@ name: WMA encoder matrix
 # Asks which syntax and coding tools Microsoft's WMA encoders use when their documented properties are set (docs/development.md, "WMA encoder properties"), above all whether any setting
 # makes the Lossless encoder use arithmetic coding or LPC. scripts/fixtures/windows/WmaEncoderMatrix encodes the WAVs of wma_signals.py through Media Foundation's Sink Writer with the WMA
 # encoder, sets the properties one at a time from the defaults, and writes one JSON record per file (the HRESULT of every stage, every property read back). The artifact holds the files and
-# the records; nothing is committed from it. Run by hand (Actions, Run workflow) on a branch; not part of ci.yml and not a check.
+# the records; the plan fixtures is the source of the committed encoder property fixtures (scripts/fixtures/import_windows_wma_encoder_fixtures.py), and nothing else is committed from it. Run by hand (Actions, Run workflow) on a branch; not part of ci.yml and not a check.
 # Dispatch only: plan full (the matrix), smoke, fixtures (the committed files) or music (60 seconds of Sintel through Lossless).
 on:
   workflow_dispatch:
     inputs:
       plan:
-        description: "full, smoke, fixtures or music"
+        description: "full (the matrix), smoke, fixtures (the files the project commits) or music (60 seconds of Sintel through Lossless)"
+        type: choice
+        options: [full, smoke, fixtures, music]
         default: smoke
+      probe:
+        description: "Also decode the encoder's own files with Microsoft's decoders (the probe of windows-wma-decode.yml: sample counts)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 env:
+  PLAN: ${{ inputs.plan || 'smoke' }}
   DOTNET_NOLOGO: 1
   DOTNET_CLI_TELEMETRY_OPTOUT: 1
 
@@ -44,18 +51,18 @@ jobs:
         run: dotnet publish scripts/fixtures/windows/WmaEncoderMatrix -c Release -o tool-bin
 
       - name: Write the signals
-        if: inputs.plan != 'music'
+        if: env.PLAN != 'music'
         shell: bash
         run: |
           mkdir -p signals
-          ./tool-bin/wma-encoder-matrix.exe --list-signals "${{ inputs.plan || 'smoke' }}" --codec ${{ matrix.codec }} > signals.txt
+          ./tool-bin/wma-encoder-matrix.exe --list-signals "$PLAN" --codec ${{ matrix.codec }} > signals.txt
           while read -r kind ch rate bits seconds; do
             python scripts/fixtures/wma_signals.py "signals/$kind-${ch}ch-$rate-$bits.wav" --channels "$ch" --rate "$rate" --bits "$bits" --seconds "$seconds" --kind "$kind"
           done < signals.txt
           ls signals | wc -l
 
       - name: Decode the music masters to 24-bit WAV (Sintel, CC BY 3.0, Blender Foundation)
-        if: inputs.plan == 'music' && matrix.codec == 'lossless'
+        if: env.PLAN == 'music' && matrix.codec == 'lossless'
         shell: bash
         run: |
           choco install ffmpeg -y --no-progress > choco.log 2>&1 || { tail -20 choco.log; exit 1; }
@@ -71,7 +78,18 @@ jobs:
 
       - name: Encode
         shell: bash
-        run: ./tool-bin/wma-encoder-matrix.exe --codec ${{ matrix.codec }} --plan "${{ inputs.plan || 'smoke' }}" --signals signals --out out
+        run: ./tool-bin/wma-encoder-matrix.exe --codec ${{ matrix.codec }} --plan "$PLAN" --signals signals --out out
+
+      # The sample counts of Microsoft's decoders on the files just written (the probe's records: Source Reader and the decoder object), to see whether a file the ASF sink damaged is short for them too.
+      - name: Decode the files with Microsoft's decoders
+        if: ${{ always() && inputs.probe }}
+        shell: bash
+        continue-on-error: true
+        timeout-minutes: 30
+        run: |
+          dotnet publish scripts/fixtures/windows/WmaDecodeProbe -c Release -o probe-bin
+          mkdir -p out/decode
+          ./probe-bin/wma-decode-probe.exe --out out/decode --timeout 120 out/wma 2>&1 | tail -30
 
       - uses: actions/upload-artifact@v7
         if: always()

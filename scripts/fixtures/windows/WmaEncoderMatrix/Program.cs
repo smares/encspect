@@ -1,6 +1,6 @@
 // Encodes the matrix of WMA encoder property settings (docs/development.md, "WMA encoder properties"); runs only on Windows.
 //
-//   wma-encoder-matrix --codec std|pro|lossless --plan full|smoke --signals <folder of WAVs> --out <folder> [--filter text] [--limit n]
+//   wma-encoder-matrix --codec std|pro|lossless --plan full|smoke|fixtures|music --signals <folder of WAVs> --out <folder> [--filter text] [--limit n]
 //   wma-encoder-matrix --list-signals <plan> --codec c   one line per WAV the plan needs: kind channels rate bits seconds
 //   wma-encoder-matrix --list-jobs [--plan p]     every file name of the plan
 //   wma-encoder-matrix --list-properties          the property table as Markdown
