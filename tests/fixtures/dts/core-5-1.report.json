@@ -6951,6 +6951,32 @@
             "values": [
               768
             ]
+          },
+          {
+            "name": "DRC Gain",
+            "unit": "dB",
+            "axis": "frameOffset",
+            "quantity": "DRC Gain",
+            "declaredRange": {
+              "minimum": -31.75,
+              "maximum": 32
+            },
+            "x": [
+              0,
+              1024,
+              2048,
+              3072,
+              4096,
+              5120
+            ],
+            "values": [
+              -31.75,
+              -31.75,
+              -31.75,
+              -31.75,
+              -31.75,
+              -31.75
+            ]
           }
         ],
         "categorySeries": [

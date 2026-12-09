@@ -140,6 +140,8 @@ def write_aht_channel(b, rng, hebap, end, mode, rows=None):
 
 def bsi(b, strmtyp=0, chanmap=None, compr=None):
     b.put(m.SYNC, 16).put(strmtyp, 2).put(0, 3).put(WORDS - 1, 11).put(0, 2).put(3, 2).put(2, 3).put(0, 1).put(16, 5)
+    if strmtyp == 1 and compr is None:
+        compr = 0x00  # Annex E 3.8.5: the last dependent substream sets compre to 1, here with 0 dB
     b.put(27, 5).put(compr is not None, 1)  # dialnorm, compre
     if compr is not None:
         b.put(compr, 8)  # compr: X (4 bits, two's complement) and Y (4 bits), A/52 7.7.2

@@ -1,37 +1,6 @@
 {
-  "goldens": [
-    "tests/fixtures/asf/"
-  ],
-  "changed": [
-    {
-      "path": [
-        "ASF",
-        "Data Object",
-        "Stream 1 Media Objects"
-      ],
-      "fields": [
-        "kind"
-      ]
-    },
-    {
-      "path": [
-        "ASF",
-        "Data Object",
-        "Stream 2 Media Objects"
-      ],
-      "fields": [
-        "kind"
-      ]
-    },
-    {
-      "path": [
-        "ASF",
-        "Data Object",
-        "Stream 3 Media Objects"
-      ],
-      "fields": [
-        "kind"
-      ]
-    }
+  "goldens": ["tests/fixtures/asf/"],
+  "renamed": [
+    {"parent": ["ASF", "Data Object", "Windows Media Audio Professional", "Statistics"], "from": "Frames with a Dynamic Range Gain", "to": "Frames With Dynamic Range Gain"}
   ]
 }

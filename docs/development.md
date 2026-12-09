@@ -1398,7 +1398,7 @@ The decoders ([wav.md](formats/wav.md#adpcm-and-gsm-610), [aiff.md](formats/aiff
 
 ### AC-3 and E-AC-3
 
-- **Encoder fixtures** (`make_external_ac3_fixtures.py`): ffmpeg 6.1 (ac3, ac3_fixed, eac3) and Aften write mono, stereo and 3/2 + LFE, 44.1 and 32 kHz, Annex D, block switching (Aften), raw and in MP4.
+- **Encoder fixtures** (`make_external_ac3_fixtures.py`): ffmpeg 6.1 (ac3, ac3_fixed, eac3) and Aften write mono, stereo and 3/2 + LFE, 44.1 and 32 kHz, Annex D, block switching (Aften), raw and in MP4, and Aften's dynamic range profiles (`-dynrng 0` and `1` with `-dnorm 24`: dynrng in every block). The "DRC Gain" series is cross-checked in `crosscheck_ac3_fixtures.py` against MediaInfo's `dynrng_Minimum`, which MediaInfo reads from block 0 of each frame only: the minimum of the blocks 0 must equal it, and the series' minimum too, except for `external-aften-stereo-192k-dynrng-film-light`, whose lowest word (-1.48 dB, block 5) MediaInfo does not read (-1.32 dB). FFmpeg's `-drc_scale` ratio was not used.
 - **Derived fixtures** (the same script, with the analyzer): encoder frames rewritten where the report puts their fields, for what the encoders do not write but needs real mantissas:
   - delta bit allocation in the coupling channel and both channels of ffmpeg's 2/0 AC-3;
   - spectral extension with delta bit allocation in ffmpeg's mono E-AC-3.

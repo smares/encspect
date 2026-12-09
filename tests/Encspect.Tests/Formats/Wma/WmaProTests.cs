@@ -818,7 +818,7 @@ public class WmaProTests
     private static readonly string[] SourceStatistics =
     [
         "Frames", "Samples", "Trimmed Samples", "Frames Spanning Packets", "Most Subframes in a Frame", "Subframes", "Subframe Sizes", "Channels per Subframe", "Channel Groups",
-        "Bands Transformed", "Frames with a Postprocessing Transform", "Frames with a Dynamic Range Gain", "Trimmed Frames", "Subframes with an Extended Header",
+        "Bands Transformed", "Frames with a Postprocessing Transform", "Frames With Dynamic Range Gain", "Trimmed Frames", "Subframes with an Extended Header",
         "Subframes with Vector Counts", "Coded Channel Subframes", "Scale Factors Sent", "Scale Factors as Differences", "Second Coefficient Codebook",
         "Smallest Quantization Step", "Largest Quantization Step", "Non-Zero Coefficients", "Escape-Coded Coefficients",
     ];
