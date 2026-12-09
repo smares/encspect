@@ -728,7 +728,7 @@ public class WmaProTests
         }
     }
 
-    // The 11 committed Professional fixtures (external-windows-wma10pro-*) rewritten without the length prefix have the frames of the original: as
+    // The committed Professional fixtures (external-windows-wma10pro-*) rewritten without the length prefix have the frames of the original: as
     // many, with the same subframes in each, the statistics counted from them, and the samples and trimmed samples.
     [Theory]
     [MemberData(nameof(ProfessionalFixtures))]
@@ -835,7 +835,7 @@ public class WmaProTests
         Node rewritten = WmaStream.StreamNode(original.WithoutLengthPrefix().RunPro());
         foreach (string name in SourceStatistics.Where(n => n != "Frames Spanning Packets"))
         {
-            Assert.Equal(WmaStream.StatisticOrNull(source, name), WmaStream.StatisticOrNull(rewritten, name));
+            Assert.Equal(WmaStream.Statistic(source, name), WmaStream.Statistic(rewritten, name));
         }
     }
 
