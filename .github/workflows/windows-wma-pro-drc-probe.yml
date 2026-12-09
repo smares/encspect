@@ -11,6 +11,10 @@ on:
         description: "The round of make_wma_drc_plan.py (1 is the survey)"
         required: false
         default: "1"
+  # A push of the trigger file starts a run too (and registers the workflow on the branch); its first line is the round.
+  push:
+    branches: [ci/wma-pro-drc-probe]
+    paths: [scripts/fixtures/windows/drc-probe-round.txt]
 
 permissions:
   contents: read
@@ -40,6 +44,7 @@ jobs:
         env:
           ROUND: ${{ github.event.inputs.round }}
         run: |
+          if [ -z "$ROUND" ]; then ROUND=$(head -1 scripts/fixtures/windows/drc-probe-round.txt | tr -d '\r '); fi
           mkdir -p drc-out
           python scripts/fixtures/windows/gen_wma_drc_keys.py "C:/Program Files (x86)/Windows Kits/10/Include" drc-out/keys.json
           python scripts/fixtures/windows/make_wma_drc_plan.py "$ROUND" tests/fixtures/asf drc-out/plan
