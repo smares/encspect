@@ -73,6 +73,18 @@ def inputs_round3():
     return patched, ["quiet-fs2048", "quiet-fs512"]
 
 
+def inputs_round4():
+    # Other frame lengths (the committed framesize files, loud: small gains only), a 5.1 file (decoded to 2 channels), and bursts over a quiet bed (encoded on the runner).
+    loud = ["k4=4", "k128=128", "k192=192", "k224=224", "k240=240", "step=step:0,128,33"]
+    patched = {"external-windows-wma10pro-cbr-stereo-44k-192-framesize512": ["k8=8", "k192=192", "step=step:0,128,100"],
+               "external-windows-wma10pro-cbr-stereo-44k-192-framesize1024": loud,
+               "external-windows-wma10pro-cbr-stereo-44k-192-framesize4096": loud,
+               "external-windows-wma10pro-cbr-5.1-48k-384": ["k4=4", "k192=192", "k224=224", "step=step:0,128,33"],
+               "bursts-fs2048": ["k8=8", "k12=12", "k20=20", "k128=128", "k192=192", "k224=224", "ramp=ramp:0,64,128,255", "step=step:0,127,33"]}
+    plain = ["bursts-fs2048", "external-windows-wma10pro-cbr-5.1-48k-384", "external-windows-wma10pro-cbr-stereo-44k-192-framesize1024", "external-windows-wma10pro-cbr-stereo-44k-192-framesize4096"]
+    return patched, plain
+
+
 def inputs_round1():
     patched = {A: ["k1=1", "k16=16", "k64=64", "k128=128", "k192=192", "k255=255", "ramp=ramp:0,64,128,255", "step=step:0,128,33"]}
     plain = [A, A + "-no-drc", A.replace("-192", "-128"), "external-windows-wma10pro-cbr-stereo-44k-256", "external-windows-wma10pro-vbr-stereo-44k-q10",
@@ -93,6 +105,9 @@ def main(argv):
     elif rnd == "2":
         configs = configs_round2()
         patched, plain = inputs_round2()
+    elif rnd == "4":
+        configs = configs_round1()
+        patched, plain = inputs_round4()
     elif rnd == "3":
         configs = configs_round3()
         patched, plain = inputs_round3()
