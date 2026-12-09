@@ -8703,5 +8703,5 @@
  "crosscheck": {
   "valid": true
  },
- "description": "opusenc 0.2 (libopus 1.4) at 24.4 kbit/s in hard CBR, mono at 48 kHz, on 14 s of the project's synthesized speech, band-limited music, pink noise and a tone (varied_signal): 84 hybrid and 617 CELT-only frames, all fullband, with one frame that carries a redundant CELT frame; no SILK-only frames and no bandwidth change at this bitrate."
+ "description": "opusenc 0.2 (libopus 1.4) at 24.4 kbit/s in hard CBR, mono at 48 kHz, on 14 s of the project's synthesized speech, band-limited and fullband music, pink noise and a tone (varied_signal): hybrid for the first 84 frames (the speech, to 1.68 s), then CELT-only for 617, all fullband; one mode change, with one frame that carries a redundant CELT frame, and no SILK-only frames or bandwidth change."
 }

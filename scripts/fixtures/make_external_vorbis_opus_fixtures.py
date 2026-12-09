@@ -9,7 +9,10 @@ bitrates, in hard CBR and constrained VBR, mono, stereo and 5.1, with speech tun
 frame sizes; ffmpeg encodes with libvorbis and libopus (also in the ambisonic mapping family 2)
 and with its native vorbis and opus encoders. The inputs are deterministic signals written here:
 two tones under a slow tremolo with a click train and a quarter second of silence, so block
-switching, VBR and the encoders' speech and music decisions have something to do.
+switching, VBR and the encoders' speech and music decisions have something to do; and, for the
+mode and bandwidth switching of opusenc, varied_signal's mono sources of the project in turn (the
+speech of wma_signals.py, the synthetic music of make_measurement_fixtures.py band-limited or not,
+pink noise and a tone).
 
 The encoders pick random serial numbers, so the bytes depend on the run; the files are committed,
 and --manifests-only recomputes the manifests from them without the encoders. Each manifest has
@@ -103,10 +106,10 @@ FIXTURES = {
     # Step 8 (inter-channel coherence): 2 s of the measurement fixtures' pink noise at 24 kbit/s, which states an intensity stereo bound; the FLAC decodes are measurement/lossy-stereo-*opus-24k.
     "external-opusenc-24-pink-equal": ("opusenc", 48000, 2, 2.0, ["--bitrate", "24"], OPUSENC, []),
     "external-opusenc-24-pink-side-12-db": ("opusenc", 48000, 2, 2.0, ["--bitrate", "24"], OPUSENC, []),
-    # Mono at 48 kHz, 24.4 kbit/s in hard CBR, on varied_signal's sources (the speech first, which libopus 1.4 codes as hybrid and CELT-only frames; the 4 kHz music first, which it codes as wideband
-    # and then fullband CELT-only frames): the mode and bandwidth switching of a real encode, with the redundant CELT frame that bridges a mode change.
+    # Mono at 48 kHz, 24.4 kbit/s in hard CBR, on varied_signal's sources: the speech first, which libopus 1.4 codes as hybrid and then CELT-only frames; and, with opusenc's --speech and 8 kHz music
+    # first, hybrid frames that narrow from fullband through super-wideband to a SILK-only wideband stretch and widen to fullband again: the mode and bandwidth switching of a real encode.
     "external-opusenc-varied-24-4-hard-cbr": ("opusenc", 48000, 1, 14.0, ["--bitrate", "24.4", "--hard-cbr"], OPUSENC, []),
-    "external-opusenc-bandlimited-24-4-hard-cbr": ("opusenc", 48000, 1, 13.0, ["--bitrate", "24.4", "--hard-cbr"], OPUSENC, []),
+    "external-opusenc-bandlimited-speech-24-4-hard-cbr": ("opusenc", 48000, 1, 13.0, ["--bitrate", "24.4", "--hard-cbr", "--speech"], OPUSENC, []),
     "external-opusenc-51": ("opusenc", 48000, 6, 1.0, ["--bitrate", "192"], OPUSENC, []),
     # Step 9 (replicated bands): 4 s at 16 and 32 kbit/s of the same stereo pink noise (a side signal 12 dB lower) and of a harmonic source whose pitch changes every 0.5 s, for CELT's
     # folding on content that is not noise alone; the FLAC decodes are measurement/lossy-opusenc-*.
@@ -153,9 +156,12 @@ SERIALS = {
 }
 
 DESCRIPTIONS = {
-    "external-opusenc-varied-24-4-hard-cbr": "opusenc 0.2 (libopus 1.4) at 24.4 kbit/s in hard CBR, mono at 48 kHz, on 14 s of the project's synthesized speech, band-limited music, pink noise and a tone (varied_signal): "
-                                              "84 hybrid and 617 CELT-only frames, all fullband, with one frame that carries a redundant CELT frame; no SILK-only frames and no bandwidth change at this bitrate.",
-    "external-opusenc-bandlimited-24-4-hard-cbr": "The same encoder and settings on 13 s that start with music limited to 4 kHz (varied_signal): CELT-only frames throughout, wideband at the start and fullband after the first seconds.",
+    "external-opusenc-varied-24-4-hard-cbr": "opusenc 0.2 (libopus 1.4) at 24.4 kbit/s in hard CBR, mono at 48 kHz, on 14 s of the project's synthesized speech, band-limited and fullband music, pink noise and a tone "
+                                              "(varied_signal): hybrid for the first 84 frames (the speech, to 1.68 s), then CELT-only for 617, all fullband; one mode change, with one frame that carries a redundant CELT frame, "
+                                              "and no SILK-only frames or bandwidth change.",
+    "external-opusenc-bandlimited-speech-24-4-hard-cbr": "The same encoder and bitrate with --speech, on 13 s that start with music limited to 8 kHz (varied_signal): hybrid fullband for 6 frames, hybrid "
+                                                        "super-wideband for 4, SILK-only wideband for 26 (0.2 to 0.72 s), then hybrid fullband for the other 615; the mode and the bandwidth change together, "
+                                                        "with no frame that carries redundancy.",
 }
 
 # Checks a tool cannot make on a fixture, with the reason.
@@ -236,7 +242,7 @@ def harmonic_signal(rate, seconds):
 
 
 def upsample(values, factor):
-    """The values at factor times the rate, through a Hann-windowed sinc of 32 taps per side at the lower rate's Nyquist frequency (no content above it, which the encoder's bandwidth decision sees)."""
+    """The values at factor times the rate, through a Hann-windowed sinc of 32 taps per side at the lower rate's Nyquist frequency (little content above it, which the encoder's bandwidth decision sees)."""
     taps = 32
     kernel = [(math.sin(math.pi * k / factor) / (math.pi * k / factor) if k else 1.0) * (0.5 + 0.5 * math.cos(math.pi * k / (taps * factor))) for k in range(-taps * factor, taps * factor + 1)]
     out = []
@@ -251,7 +257,7 @@ def upsample(values, factor):
     return out
 
 
-VARIED_ORDERS = {"varied": ("sp", "m4", "m8", "m12", "mf", "pk", "tone"), "bandlimited": ("m4", "sp", "mf", "sp", "m8", "mf")}
+VARIED_ORDERS = {"varied": ("sp", "m4", "m8", "m12", "mf", "pk", "tone"), "bandlimited": ("m8", "sp", "mf", "m4", "sp", "mf")}
 
 
 def varied_signal(rate, seconds, kind):

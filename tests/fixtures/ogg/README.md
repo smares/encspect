@@ -193,9 +193,9 @@ Back to the [index of the folders](../README.md).
 - [`external-opusenc-96.opus`](external-opusenc-96.opus): Ogg Opus; encoder: opusenc opus-tools 0.2 (using libopus 1.4).
   - No description yet.
   - Alongside: [manifest](external-opusenc-96.expected.json), [report](external-opusenc-96.report.json), [decode golden](external-opusenc-96.decode.json).
-- [`external-opusenc-bandlimited-24-4-hard-cbr.opus`](external-opusenc-bandlimited-24-4-hard-cbr.opus): Ogg Opus; encoder: opusenc opus-tools 0.2 (using libopus 1.4).
-  - The same encoder and settings on 13 s that start with music limited to 4 kHz (varied_signal): CELT-only frames throughout, wideband at the start and fullband after the first seconds.
-  - Alongside: [manifest](external-opusenc-bandlimited-24-4-hard-cbr.expected.json), [report](external-opusenc-bandlimited-24-4-hard-cbr.report.json), [decode golden](external-opusenc-bandlimited-24-4-hard-cbr.decode.json).
+- [`external-opusenc-bandlimited-speech-24-4-hard-cbr.opus`](external-opusenc-bandlimited-speech-24-4-hard-cbr.opus): Ogg Opus; encoder: opusenc opus-tools 0.2 (using libopus 1.4).
+  - The same encoder and bitrate with --speech, on 13 s that start with music limited to 8 kHz (varied_signal): hybrid fullband for 6 frames, hybrid super-wideband for 4, SILK-only wideband for 26 (0.2 to 0.72 s), then hybrid fullband for the other 615; the mode and the bandwidth change together, with no frame that carries redundancy.
+  - Alongside: [manifest](external-opusenc-bandlimited-speech-24-4-hard-cbr.expected.json), [report](external-opusenc-bandlimited-speech-24-4-hard-cbr.report.json), [decode golden](external-opusenc-bandlimited-speech-24-4-hard-cbr.decode.json).
 - [`external-opusenc-cvbr.opus`](external-opusenc-cvbr.opus): Ogg Opus; encoder: opusenc opus-tools 0.2 (using libopus 1.4).
   - No description yet.
   - Alongside: [manifest](external-opusenc-cvbr.expected.json), [report](external-opusenc-cvbr.report.json), [decode golden](external-opusenc-cvbr.decode.json), [measurements](external-opusenc-cvbr.measure.json).
@@ -209,7 +209,7 @@ Back to the [index of the folders](../README.md).
   - No description yet.
   - Alongside: [manifest](external-opusenc-speech.expected.json), [report](external-opusenc-speech.report.json), [decode golden](external-opusenc-speech.decode.json).
 - [`external-opusenc-varied-24-4-hard-cbr.opus`](external-opusenc-varied-24-4-hard-cbr.opus): Ogg Opus; encoder: opusenc opus-tools 0.2 (using libopus 1.4).
-  - opusenc 0.2 (libopus 1.4) at 24.4 kbit/s in hard CBR, mono at 48 kHz, on 14 s of the project's synthesized speech, band-limited music, pink noise and a tone (varied_signal): 84 hybrid and 617 CELT-only frames, all fullband, with one frame that carries a redundant CELT frame; no SILK-only frames and no bandwidth change at this bitrate.
+  - opusenc 0.2 (libopus 1.4) at 24.4 kbit/s in hard CBR, mono at 48 kHz, on 14 s of the project's synthesized speech, band-limited and fullband music, pink noise and a tone (varied_signal): hybrid for the first 84 frames (the speech, to 1.68 s), then CELT-only for 617, all fullband; one mode change, with one frame that carries a redundant CELT frame, and no SILK-only frames or bandwidth change.
   - Alongside: [manifest](external-opusenc-varied-24-4-hard-cbr.expected.json), [report](external-opusenc-varied-24-4-hard-cbr.report.json), [decode golden](external-opusenc-varied-24-4-hard-cbr.decode.json).
 - [`external-speexenc-nb.spx`](external-speexenc-nb.spx): Ogg Speex; encoder: speexenc 1.2.1.
   - No description yet.
