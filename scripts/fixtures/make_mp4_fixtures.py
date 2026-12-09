@@ -1221,7 +1221,7 @@ def corrupt():
     file("sample-lost-mid-stream", "An AAC LC stream of 20 samples, one per chunk, whose third sample's chunk offset points beyond the end of the file: the sample is lost in the middle of the stream, and the decoder takes the unit after it from reset state, "
          "so that unit and its overlap are withheld from the measurements.",
          [["mp4.sample-outside-file", "lies outside the file"]], tracks=one, mutate=lost_third, units_rows=rows,
-         streams=[stream("AAC LC", 44100, 2, "Stereo", len(rows) * 1024, vbr=True, lost_samples=1024)])
+         streams=[stream("AAC LC", 44100, 2, "Stereo", len(rows) * 1024, vbr=True, lost_samples=0)])
 
     def into_moov(data, records):
         stco_offset = next(o for p, o, s in records if p.endswith("stco"))

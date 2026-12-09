@@ -787,7 +787,7 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](sample-count-mismatch.expected.json), [report](sample-count-mismatch.report.json), [decode golden](sample-count-mismatch.decode.json).
 - [`sample-lost-mid-stream.m4a`](sample-lost-mid-stream.m4a): MP4; origin not recorded.
   - An AAC LC stream of 20 samples, one per chunk, whose third sample's chunk offset points beyond the end of the file: the sample is lost in the middle of the stream, and the decoder takes the unit after it from reset state, so that unit and its overlap are withheld from the measurements.
-  - Alongside: [manifest](sample-lost-mid-stream.expected.json).
+  - Alongside: [manifest](sample-lost-mid-stream.expected.json), [report](sample-lost-mid-stream.report.json), [decode golden](sample-lost-mid-stream.decode.json).
 - [`sample-outside-mdat.m4a`](sample-outside-mdat.m4a): MP4; origin not recorded.
   - The first chunk offset points into moov: its samples lie outside every mdat box and are still read.
   - Alongside: [manifest](sample-outside-mdat.expected.json), [report](sample-outside-mdat.report.json), [decode golden](sample-outside-mdat.decode.json).
