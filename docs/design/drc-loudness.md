@@ -76,7 +76,7 @@ As of origin/main `607d4d6b`.
 
 ### Findings (what the syntax forbids)
 
-- **USAC and MPEG-D DRC:** a uniDrcGain that reads past its payload or leaves bits; a measurementSystem of 7 to 11; a reserved methodDefinition or reliability; reserved drcSetEffect bits, or a ducking effect with other bits set (Table A.46); uniDrcConfig without loudnessInfoSet (6.11.1); in AAC, uniDrcGain before any uniDrcConfig.
+- **USAC and MPEG-D DRC:** a uniDrcGain that reads past its payload or leaves bits; a measurementSystem of 7 to 11; a reserved methodDefinition; reserved drcSetEffect bits, or a ducking effect with other bits set (Table A.46); uniDrcConfig without loudnessInfoSet (6.11.1); in AAC, a uniDrcGain that cannot be read because no uniDrcConfig came before it.
 - **MPEG4_ancillary_data:** mpeg_audio_type not '11'; reserved dolby_surround_mode or drc_presentation_mode; dolby_surround_mode other than '00' in a stream of other than two channels; a mix level value other than 000 while its _on bit is 0; compression_value other than 0 while compression_on is 0; ancillary_data_sync2 other than 0xBD; a DSE tag other than that of the first audio element it applies to (4.5.2.14.1.2); drc_presentation_mode 1 in a frame without both dynamic_range_info and compression_value (4.5.2.14.2.6).
 - **dynamic_range_info:** drc_interpolation_scheme 9 to 15 (reserved, Table 4.108).
 - **E-AC-3:** compr or dynrng in a dependent substream other than the last of its program, or compre that does not mark the last (Annex E 3.8.5).
@@ -147,7 +147,7 @@ Open for the lead.
 
 1. **The order of the pull requests.**
    - (a) AC-3, then USAC, then AAC.
-   - (b) USAC first, as usac.md planned it, then AAC, then AC-3.
+   - (b) USAC first, as [usac.md](usac.md) planned it, then AAC, then AC-3.
    - **Recommended: (a).** AC-3 fixes the series' shape on fields already read, at the cost of one small pull request; AAC needs the reader that USAC brings.
 2. **Light and heavy gains.**
    - (a) Two series: "DRC Gain" and "Compression Gain".
