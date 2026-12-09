@@ -30,13 +30,16 @@ internal sealed class SbrChannel
 
     private const float Epsilon = 1e-12f;
 
-    // The adjuster's ranges, so that gain * gain * estimate and the sums over a limiter band stay finite for any decoded low band (a crafted huge one included): the gain is held to the limiter's
-    // largest value, 1e5 (ISO/IEC 14496-3 4.6.18.7.5, the cap on the limiter gain; the limiter below applies it, so it is not clamped before it, which would change the noise it rescales), the energies of the envelope and the estimate to 1e20 and the amplitudes of the noise and the sinusoids to their root, 1e10;
-    // 1e5 * 1e5 * 1e20 * 64 bands stays below the largest float. Real signals (16-bit PCM scale) are many orders below these bounds. NaN becomes 0.
+    // The adjuster's bounds, so that gain * gain * estimate and the sums over a limiter band stay finite for any decoded low band, a crafted huge one included. The ones that matter are the
+    // estimates and their average (1e20, from the energy of the generated high band), which keep the products out of infinity; the envelope energies arrive already clamped by SbrElement, so
+    // their bound is a backstop. The noise and sinusoid amplitudes are held to 1e10, the root of the energy bound. The gain is not clamped here: the limiter caps it at 1e5 (ISO/IEC 14496-3
+    // 4.6.18.7.5, G_Max), before the boost of at most 1.585, and clamping it earlier would change the noise the limiter rescales. Real signals (16-bit PCM scale) are many orders below the
+    // bounds. NaN becomes 0.
     private const float MaxEnergy = 1e20f;
     private const float MaxAmplitude = 1e10f;
 
-    private static float Bounded(float value, float max) => value > max ? max : value > 0 || value < 0 ? Math.Max(value, -max) : 0;
+    private static float Bounded(float value, float max) => float.IsNaN(value) ? 0 : Math.Clamp(value, -max, max);
+
     private const float RelaxationParameter = 0.999999f;
 
     private static readonly float[,] ChirpTable =
@@ -704,7 +707,7 @@ internal sealed class SbrChannel
             a0Im = -(phi01Im + (a1Im * phi12Re) - (a1Re * phi12Im)) * factor;
         }
 
-        if (((a0Re * a0Re) + (a0Im * a0Im) >= 16.0f) || ((a1Re * a1Re) + (a1Im * a1Im) >= 16.0f))
+        if (!(((a0Re * a0Re) + (a0Im * a0Im) < 16.0f) && ((a1Re * a1Re) + (a1Im * a1Im) < 16.0f)))
         {
             a0Re = a0Im = a1Re = a1Im = 0;
         }
