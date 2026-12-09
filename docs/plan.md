@@ -195,6 +195,15 @@ The most common formats without a free specification are decoded, from permissiv
   - fixtures of each level and release, made by a script that builds the tags pinned by SHA-256, with the vendor string, the variable block sizes and the files outside the subset checked against what the parser reports;
   - flaco named as the encoder by its vendor string, and its levels added to the compression level rule ([flac.md](formats/flac.md#compression-level)), from its source (MIT) and confirmed by the fixtures;
   - `flacod` as a further decoder in the FLAC cross-check, if its output is worth a third opinion.
+- **Other FLAC encoders with variable block sizes:** Planned, with 0.6, next to flaco (the lead, 2026-12-09). Three more tools write variable block sizes or recompress FLAC:
+  - Flake 0.11 (flake-enc.sourceforge.net, LGPL 2.1, source and binaries), whose page calls variable block size encoding an experimental feature; its download page says Winamp 5.35 uses it as its FLAC encoder.
+  - flaccid (github.com/chocolate42/flaccid, GPL 2.0, no release yet), an alpha frontend over a fork of libFLAC whose presets 9 and above use variable block sizes.
+  - flacout (advsys.net/ken/utils.htm, a Win32 command-line tool without source or a stated license, file dated 2014), whose page says it searches exhaustively and strips headers.
+
+  The item:
+  - fixtures from each, run as black boxes: Flake and flaccid built from sources pinned by SHA-256, flacout on the Windows runner or under Wine, its binary never committed;
+  - the encoder named only where something in the file names it (a vendor string) or where the frames' pattern is backed by the fixtures, worded as such; where neither holds, the encoder stays unnamed and [flac.md](formats/flac.md#encoder-detection) says so;
+  - their levels added to the compression level rule only from settings tables recorded as data under the rule for LGPL and GPL encoders ([CLAUDE.md](../CLAUDE.md), architecture rules) and confirmed by the fixtures.
 - **FLAC's escaped partitions as a series:** Planned. The share of escaped partitions per frame, the counterpart of WMA Lossless's "Escape-Coded Residuals" ([coding-graphs.md](design/coding-graphs.md#flac)).
 - **A "Pitch" series for SILK and for AAC's long-term prediction:** Planned. Speex, WMA Voice, GSM 6.10 and USAC's ACELP graph the lag of each subframe as "Pitch" (samples); the lag of each SILK subframe (the Opus walk reads it) and AAC LTP's ltp_lag are the same concept and are built under that name, unit and axis, with "Shortest Pitch" and "Longest Pitch" ([coding-graphs.md](design/coding-graphs.md#opus)).
 
