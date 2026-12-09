@@ -4,21 +4,13 @@ name: WMA encoder matrix
 # makes the Lossless encoder use arithmetic coding or LPC. scripts/fixtures/windows/WmaEncoderMatrix encodes the WAVs of wma_signals.py through Media Foundation's Sink Writer with the WMA
 # encoder, sets the properties one at a time from the defaults, and writes one JSON record per file (the HRESULT of every stage, every property read back). The artifact holds the files and
 # the records; nothing is committed from it. Run by hand (Actions, Run workflow) on a branch; not part of ci.yml and not a check.
-# A push to the branch ci/windows-wma-encoder-matrix runs the smoke plan (a workflow with only a dispatch trigger cannot be started from a branch that is not the default); the full matrix is a dispatch with plan full.
+# Dispatch only: plan full (the matrix), smoke, fixtures (the committed files) or music (60 seconds of Sintel through Lossless).
 on:
-  push:
-    branches: [ci/windows-wma-encoder-matrix, ci/wma-encoder-run]
   workflow_dispatch:
     inputs:
       plan:
         description: "full, smoke, fixtures or music"
         default: smoke
-      avgbitrate:
-        description: "declared average bit rate for the output type, in bit/s (0: the encoder's own)"
-        default: "0"
-      filter:
-        description: "only the files whose name contains this"
-        default: ""
 
 permissions:
   contents: read
@@ -79,7 +71,7 @@ jobs:
 
       - name: Encode
         shell: bash
-        run: ./tool-bin/wma-encoder-matrix.exe --codec ${{ matrix.codec }} --plan "${{ inputs.plan || 'smoke' }}" --signals signals --out out --avg-bitrate "${{ inputs.avgbitrate || '0' }}" ${{ inputs.filter && format('--filter {0}', inputs.filter) || '' }}
+        run: ./tool-bin/wma-encoder-matrix.exe --codec ${{ matrix.codec }} --plan "${{ inputs.plan || 'smoke' }}" --signals signals --out out
 
       - uses: actions/upload-artifact@v7
         if: always()
