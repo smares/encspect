@@ -6,8 +6,8 @@ AC-3 and E-AC-3.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_ac3_fixtures.py`, `make_external_ac3_fixtures.py`.
 
-- Fixtures: 109.
-- With a manifest: 109, of which without a description: 0.
+- Fixtures: 110.
+- With a manifest: 110, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`damaged-units`](damaged-units/README.md), [`sample-kit`](sample-kit/README.md).
@@ -24,10 +24,10 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](external-aften-stereo-192k-blocksw.expected.json), [report](external-aften-stereo-192k-blocksw.report.json), [decode golden](external-aften-stereo-192k-blocksw.decode.json).
 - [`external-aften-stereo-192k-dynrng-film-light.ac3`](external-aften-stereo-192k-dynrng-film-light.ac3): AC-3; encoder: aften 0.0.8+git20100105-0ubuntu4.
   - Encoded by aften from 2 channels at 48000 Hz (tones).
-  - Alongside: [manifest](external-aften-stereo-192k-dynrng-film-light.expected.json).
+  - Alongside: [manifest](external-aften-stereo-192k-dynrng-film-light.expected.json), [report](external-aften-stereo-192k-dynrng-film-light.report.json), [decode golden](external-aften-stereo-192k-dynrng-film-light.decode.json).
 - [`external-aften-stereo-192k-dynrng-film-standard.ac3`](external-aften-stereo-192k-dynrng-film-standard.ac3): AC-3; encoder: aften 0.0.8+git20100105-0ubuntu4.
   - Encoded by aften from 2 channels at 48000 Hz (tones).
-  - Alongside: [manifest](external-aften-stereo-192k-dynrng-film-standard.expected.json).
+  - Alongside: [manifest](external-aften-stereo-192k-dynrng-film-standard.expected.json), [report](external-aften-stereo-192k-dynrng-film-standard.report.json), [decode golden](external-aften-stereo-192k-dynrng-film-standard.decode.json).
 - [`external-ffmpeg-5.1-448k.ac3`](external-ffmpeg-5.1-448k.ac3): AC-3; encoder: ffmpeg version 6.1.1-3ubuntu5.
   - Encoded by ffmpeg from 6 channels at 48000 Hz (tones).
   - Alongside: [manifest](external-ffmpeg-5.1-448k.expected.json), [report](external-ffmpeg-5.1-448k.report.json), [decode golden](external-ffmpeg-5.1-448k.decode.json), [measurements](external-ffmpeg-5.1-448k.measure.json).
@@ -77,7 +77,7 @@ Back to the [index of the folders](../README.md).
   - ffmpeg's 2/0 AC-3 with delta bit allocation in block 0, which the five blocks after it reuse: two segments for the coupling channel, three for each channel.
   - Alongside: [manifest](derived-ffmpeg-stereo-192k-delta-block0.expected.json), [report](derived-ffmpeg-stereo-192k-delta-block0.report.json), [decode golden](derived-ffmpeg-stereo-192k-delta-block0.decode.json).
 
-## Origin not recorded (90)
+## Origin not recorded (91)
 
 - [`ac3-signal-compr.ac3`](ac3-signal-compr.ac3): AC-3; origin not recorded.
   - The frames of ac3-signal-unequal-bandwidth with the exponents 6 higher (36 dB quieter, so that the gain of a decoder's RF mode stays under full scale), compre set and a compr word that is +6.02 dB (0x10) in the first six frames and -6.02 dB (0xF0) in the last six, dialnorm 27 (A/52 5.4.2.9, 5.4.2.10 and 7.7.2): to see whether a decoder that picks its output mode by the presence of compr changes its gain at the step.
@@ -154,6 +154,9 @@ Back to the [index of the folders](../README.md).
 - [`dependent-first.eac3`](dependent-first.eac3): E-AC-3; origin not recorded.
   - A dependent frame, then three independent 2/0 frames.
   - Alongside: [manifest](dependent-first.expected.json), [report](dependent-first.report.json), [decode golden](dependent-first.decode.json).
+- [`dependent-gain-words.eac3`](dependent-gain-words.eac3): E-AC-3; origin not recorded.
+  - Three access units of an independent 2/0 frame and two dependent frames (substreams 0 and 1), the first with a compr word, which Annex E 3.8.5 allows only in the last.
+  - Alongside: [manifest](dependent-gain-words.expected.json), [report](dependent-gain-words.report.json), [decode golden](dependent-gain-words.decode.json).
 - [`dependent-repeated.eac3`](dependent-repeated.eac3): E-AC-3; origin not recorded.
   - Three access units of an independent 2/0 frame and three dependent frames, all of dependent substream 0, with the rear surround pair.
   - Alongside: [manifest](dependent-repeated.expected.json), [report](dependent-repeated.report.json), [decode golden](dependent-repeated.decode.json).
