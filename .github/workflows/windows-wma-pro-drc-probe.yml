@@ -1,0 +1,63 @@
+name: WMA Professional dynamic range probe
+
+# A black-box probe of Microsoft's WMA decoder (never a check, nothing is released or committed from it): which gain the decoder applies when MFPKEY_WMADEC_DRCMODE is 1 or 2, set with the
+# reference and target properties, to files whose per-frame Dynamic Range Gain is the stored 0 or a value patched in place (scripts/fixtures/windows/make_wma_pro_drc_patches.py).
+# scripts/fixtures/windows/WmaDecodeProbe/DrcProbe.cs decodes each file with each configuration of make_wma_drc_plan.py and writes drc.jsonl: the output's RMS and peak per window of 512 samples.
+# Dispatch only, on the branch ci/wma-pro-drc-probe; the artifact holds the records for seven days.
+on:
+  workflow_dispatch:
+    inputs:
+      round:
+        description: "The round of make_wma_drc_plan.py (1 is the survey)"
+        required: false
+        default: "1"
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: 1
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+
+jobs:
+  probe:
+    name: DRC probe on windows-2025
+    runs-on: windows-2025
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: ./.github/actions/setup-dotnet
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build the probe
+        shell: bash
+        run: dotnet publish scripts/fixtures/windows/WmaDecodeProbe -c Release -o probe-bin
+
+      - name: Property keys and the plan
+        shell: bash
+        env:
+          ROUND: ${{ github.event.inputs.round }}
+        run: |
+          mkdir -p drc-out
+          python scripts/fixtures/windows/gen_wma_drc_keys.py "C:/Program Files (x86)/Windows Kits/10/Include" drc-out/keys.json
+          python scripts/fixtures/windows/make_wma_drc_plan.py "$ROUND" tests/fixtures/asf drc-out/plan
+          powershell -NoProfile -Command "Get-Item C:\Windows\System32\wmadmod.dll | Select-Object -ExpandProperty VersionInfo | Format-List | Out-String" | tee drc-out/wmadmod-version.txt
+
+      - name: Decode
+        shell: bash
+        timeout-minutes: 75
+        run: |
+          mapfile -t files < drc-out/plan/files.txt
+          ./probe-bin/wma-decode-probe.exe wma-drc drc-out drc-out/keys.json drc-out/plan/configs.json "${files[@]}" 2>&1 | tee drc-out/log.txt
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: wma-pro-drc-probe
+          path: |
+            drc-out
+            !drc-out/plan/inputs
+          retention-days: 7
+          if-no-files-found: error

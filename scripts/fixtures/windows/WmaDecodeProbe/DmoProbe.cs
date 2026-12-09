@@ -22,6 +22,11 @@ public static class DmoProbe
     // Whether the samples are written for a format other than Voice (the files of Microsoft's 1999 encoder, external-msaudio-*).
     public static bool PcmForAnyFormat { get; set; }
 
+    // The DRC probe's hooks (DrcProbe.cs): called with the stage ("created", "input", "output", "end") to set or read decoder properties, and whether 32-bit float output is preferred to 16-bit PCM.
+    public static Action<object, string, Dictionary<string, object?>>? Configure { get; set; }
+
+    public static bool PreferFloat { get; set; }
+
     public static void Run(string path, Dictionary<string, object?> record, bool withTimestamps = true)
     {
         var asf = AsfReader.ReadHeader(path);
@@ -58,6 +63,7 @@ public static class DmoProbe
             {
                 var type = Type.GetTypeFromCLSID(clsid, true)!;
                 instance = (IMediaObject)Activator.CreateInstance(type)!;
+                Configure?.Invoke(instance, "created", candidate);
                 var input = InputType(asf);
                 int hr;
                 try
@@ -72,6 +78,7 @@ public static class DmoProbe
                 candidate["setInputHresult"] = Format.Hr(hr);
                 if (hr >= 0)
                 {
+                    Configure?.Invoke(instance, "input", candidate);
                     dmo = instance;
                     lock (SourceReaderProbe.Gate)
                     {
@@ -127,7 +134,9 @@ public static class DmoProbe
 
             var d = Describe(type);
             offered.Add(d);
-            bool pcm16 = type.SubType == SubtypeOf(1) && d.TryGetValue("bitsPerSample", out var bits) && bits is 16;
+            bool pcm16 = PreferFloat
+                ? type.SubType == SubtypeOf(3) && d.TryGetValue("bitsPerSample", out var fbits) && fbits is 32
+                : type.SubType == SubtypeOf(1) && d.TryGetValue("bitsPerSample", out var bits) && bits is 16;
             if (chosen == null && pcm16)
             {
                 chosen = type;
@@ -157,6 +166,7 @@ public static class DmoProbe
         int setOutput = dmo.SetOutputType(0, ref output, 0);
         var outFormat = Describe(output);
         Marshal.FreeCoTaskMem(output.Format);
+        Configure?.Invoke(dmo, "output", record);
         int outAlign = Math.Max(outFormat.TryGetValue("blockAlign", out var align) && align is int a ? a : 1, 1);
         dmo.GetOutputSizeInfo(0, out uint outSize, out _);
         dmo.GetInputSizeInfo(0, out uint inSize, out uint lookahead, out uint inAlignment);
@@ -230,6 +240,7 @@ public static class DmoProbe
             var tailOutputs = new List<Dictionary<string, object?>>();
             tail["discontinuityHresult"] = Format.Hr(dmo.Discontinuity(0));
             long tailFrames = Drain(dmo, outBuffer, outAlign, tailOutputs, pcm);
+            Configure?.Invoke(dmo, "end", record);
             tail["outputs"] = tailOutputs;
             tail["frames"] = tailFrames;
             total += tailFrames;
