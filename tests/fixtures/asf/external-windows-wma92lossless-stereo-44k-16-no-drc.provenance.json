@@ -1,0 +1,75 @@
+{
+ "description": "Encoded by Media Foundation's Sink Writer with Microsoft's WMA encoder as Windows Media Audio 9.2 Lossless with WMAENC_GENERATE_DRC_PARAMS false. Variable bitrate at quality 100, as the encoder lists its Lossless mode only so.",
+ "encoder": {
+  "tool": "Media Foundation's Sink Writer with Microsoft's WMA encoder (wmadmoe.dll), the properties set through the encoder's IPropertyStore",
+  "path": "media-foundation-sink-writer",
+  "codec": "Windows Media Audio 9.2 Lossless",
+  "mode": "vbr",
+  "format_tag": "0x0163",
+  "route": "config",
+  "properties": [
+   {
+    "name": "VBRENABLED",
+    "value": true,
+    "base": true
+   },
+   {
+    "name": "CONSTRAIN_ENUMERATED_VBRQUALITY",
+    "value": true,
+    "base": true
+   },
+   {
+    "name": "DESIRED_VBRQUALITY",
+    "value": 100,
+    "base": true
+   },
+   {
+    "name": "WMAENC_GENERATE_DRC_PARAMS",
+    "value": false,
+    "base": false
+   }
+  ],
+  "properties_read_back_after_the_encode": {
+   "CONSTRAIN_ENUMERATED_VBRQUALITY": true,
+   "DECODERCOMPLEXITYPROFILE": "N1",
+   "DESIRED_VBRQUALITY": 100,
+   "VBRENABLED": true,
+   "WMAENC_GENERATE_DRC_PARAMS": false
+  },
+  "output_format": "6301020044ac0000843202003f3410001200100003000000000000000000000021010000"
+ },
+ "input": {
+  "signal": "quiet",
+  "channels": 2,
+  "rate": 44100,
+  "bits": 16,
+  "seconds": 2.0,
+  "generator": "wma_signals.py",
+  "pcm_sha256": "2e83da518c96147b70bb8f1dcdf0934d754894b20e398fb3872991ece4947d4e"
+ },
+ "runner": {
+  "environment": {
+   "os": "Microsoft Windows 10.0.26100",
+   "mfStartup": "0x00000000",
+   "dotnet": ".NET 10.0.16",
+   "wmadmoe.dll": "10.0.26100.33438 (WinBuild.160101.0800)",
+   "wmvcore.dll": "12.0.26100.33648 (WinBuild.160101.0800)",
+   "wmadmod.dll": "10.0.26100.33438 (WinBuild.160101.0800)",
+   "mfreadwrite.dll": "10.0.26100.33296 (WinBuild.160101.0800)",
+   "mfasfsrcsnk.dll": "10.0.26100.33822 (WinBuild.160101.0800)",
+   "mfplat.dll": "10.0.26100.32995 (WinBuild.160101.0800)"
+  }
+ },
+ "requested_name": "lossless-2ch-44100-16-quiet-no-drc.wma",
+ "actual": {
+  "format_tag": 355,
+  "channels": 2,
+  "rate": 44100,
+  "bytes_per_second": 144004,
+  "bits": 16
+ },
+ "bytes": 202759,
+ "sha256": "61c2295adf3bee91a6533aa78944e1f690acbca4d827bfb6bbf1ebf181b664a8",
+ "reproducible": false,
+ "note": "The File Properties object's file ID and creation date change with every run; the file is committed as written."
+}

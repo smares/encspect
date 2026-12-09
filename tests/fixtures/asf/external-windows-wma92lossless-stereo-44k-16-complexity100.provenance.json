@@ -1,0 +1,81 @@
+{
+ "description": "Encoded by Media Foundation's Sink Writer with Microsoft's WMA encoder as Windows Media Audio 9.2 Lossless with CONSTRAINENCCOMPLEXITY true, ENCCOMPLEXITY 100. Variable bitrate at quality 100, as the encoder lists its Lossless mode only so.",
+ "encoder": {
+  "tool": "Media Foundation's Sink Writer with Microsoft's WMA encoder (wmadmoe.dll), the properties set through the encoder's IPropertyStore",
+  "path": "media-foundation-sink-writer",
+  "codec": "Windows Media Audio 9.2 Lossless",
+  "mode": "vbr",
+  "format_tag": "0x0163",
+  "route": "config",
+  "properties": [
+   {
+    "name": "VBRENABLED",
+    "value": true,
+    "base": true
+   },
+   {
+    "name": "CONSTRAIN_ENUMERATED_VBRQUALITY",
+    "value": true,
+    "base": true
+   },
+   {
+    "name": "DESIRED_VBRQUALITY",
+    "value": 100,
+    "base": true
+   },
+   {
+    "name": "CONSTRAINENCCOMPLEXITY",
+    "value": true,
+    "base": false
+   },
+   {
+    "name": "ENCCOMPLEXITY",
+    "value": 100,
+    "base": false
+   }
+  ],
+  "properties_read_back_after_the_encode": {
+   "CONSTRAINENCCOMPLEXITY": true,
+   "CONSTRAIN_ENUMERATED_VBRQUALITY": true,
+   "DECODERCOMPLEXITYPROFILE": "N1",
+   "DESIRED_VBRQUALITY": 100,
+   "ENCCOMPLEXITY": 100,
+   "VBRENABLED": true
+  },
+  "output_format": "6301020044ac0000843202003f34100012001000030000000000000000000000a1010000"
+ },
+ "input": {
+  "signal": "quiet",
+  "channels": 2,
+  "rate": 44100,
+  "bits": 16,
+  "seconds": 2.0,
+  "generator": "wma_signals.py",
+  "pcm_sha256": "2e83da518c96147b70bb8f1dcdf0934d754894b20e398fb3872991ece4947d4e"
+ },
+ "runner": {
+  "environment": {
+   "os": "Microsoft Windows 10.0.26100",
+   "mfStartup": "0x00000000",
+   "dotnet": ".NET 10.0.16",
+   "wmadmoe.dll": "10.0.26100.33438 (WinBuild.160101.0800)",
+   "wmvcore.dll": "12.0.26100.33648 (WinBuild.160101.0800)",
+   "wmadmod.dll": "10.0.26100.33438 (WinBuild.160101.0800)",
+   "mfreadwrite.dll": "10.0.26100.33296 (WinBuild.160101.0800)",
+   "mfasfsrcsnk.dll": "10.0.26100.33822 (WinBuild.160101.0800)",
+   "mfplat.dll": "10.0.26100.32995 (WinBuild.160101.0800)"
+  }
+ },
+ "requested_name": "lossless-2ch-44100-16-quiet-complexity100.wma",
+ "actual": {
+  "format_tag": 355,
+  "channels": 2,
+  "rate": 44100,
+  "bytes_per_second": 144004,
+  "bits": 16
+ },
+ "bytes": 202759,
+ "sha256": "4c3719b6841f0bed384cb9044317d1c530d19f10530640c6e02461861f0f8a8f",
+ "reproducible": false,
+ "note": "The File Properties object's file ID and creation date change with every run; the file is committed as written."
+}
