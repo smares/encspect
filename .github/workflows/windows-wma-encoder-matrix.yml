@@ -7,7 +7,7 @@ name: WMA encoder matrix
 # A push to the branch ci/windows-wma-encoder-matrix runs the smoke plan (a workflow with only a dispatch trigger cannot be started from a branch that is not the default); the full matrix is a dispatch with plan full.
 on:
   push:
-    branches: [ci/windows-wma-encoder-matrix]
+    branches: [ci/windows-wma-encoder-matrix, ci/wma-encoder-run]
   workflow_dispatch:
     inputs:
       plan:
