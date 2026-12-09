@@ -54,8 +54,9 @@ jobs:
         shell: bash
         timeout-minutes: 75
         run: |
-          mapfile -t files < drc-out/plan/files.txt
+          mapfile -t files < <(tr -d '\r' < drc-out/plan/files.txt)
           ./probe-bin/wma-decode-probe.exe wma-drc drc-out drc-out/keys.json drc-out/plan/configs.json "${files[@]}" 2>&1 | tee drc-out/log.txt
+          head -c 1500 drc-out/drc.jsonl
 
       - uses: actions/upload-artifact@v7
         if: always()

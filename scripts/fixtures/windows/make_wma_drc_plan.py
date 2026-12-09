@@ -62,8 +62,8 @@ def main(argv):
         subprocess.run([sys.executable, str(HERE / "make_wma_pro_drc_patches.py"), str(fixtures / (stem + ".wma")), str(fixtures / (stem + ".report.json")), str(out / "inputs")] + specs, check=True)
         for spec in specs:
             files.append(str(out / "inputs" / (stem + "-drc-" + spec.partition("=")[0] + ".wma")))
-    (out / "configs.json").write_text(json.dumps(configs, indent=1), encoding="utf-8")
-    (out / "files.txt").write_text("\n".join(files) + "\n", encoding="utf-8")
+    (out / "configs.json").write_text(json.dumps(configs, indent=1), encoding="utf-8", newline="\n")
+    (out / "files.txt").write_text("\n".join(files) + "\n", encoding="utf-8", newline="\n")
     print(len(files), "files,", len(configs), "configs,", len(files) * len(configs), "decodes")
     return 0
 

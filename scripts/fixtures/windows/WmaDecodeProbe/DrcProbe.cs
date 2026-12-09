@@ -58,7 +58,7 @@ public static class DrcProbe
         DmoProbe.PreferFloat = true;
         using var lines = new StreamWriter(Path.Combine(outDir, "drc.jsonl"), append: true);
         int failures = 0;
-        foreach (string file in files)
+        foreach (string file in files.Select(f => f.Trim()))
         {
             foreach (var config in configs)
             {
