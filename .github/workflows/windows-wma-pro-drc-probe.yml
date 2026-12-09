@@ -39,6 +39,24 @@ jobs:
         shell: bash
         run: dotnet publish scripts/fixtures/windows/WmaDecodeProbe -c Release -o probe-bin
 
+      # Round 3: quiet Professional files (a low-level tone, peak about -34 dBFS), encoded here with the matrix tool's fixtures plan (frame lengths 2048 and 512) and read by the analyzer for the frame positions.
+      - name: Quiet files
+        if: ${{ github.event.inputs.round == '3' }}
+        shell: bash
+        run: |
+          python scripts/fixtures/windows/gen_wma_keys.py "C:/Program Files (x86)/Windows Kits/10/Include" scripts/fixtures/windows/WmaEncoderMatrix/Keys.g.cs
+          dotnet publish scripts/fixtures/windows/WmaEncoderMatrix -c Release -o tool-bin
+          mkdir -p signals quiet-out drc-quiet
+          python scripts/fixtures/windows/make_quiet_tone.py signals/tones-2ch-44100-16.wav
+          ./tool-bin/wma-encoder-matrix.exe --codec pro --plan fixtures --signals signals --out quiet-out --filter complexity50 2>&1 | tail -3
+          ./tool-bin/wma-encoder-matrix.exe --codec pro --plan fixtures --signals signals --out quiet-out --filter framesize512 2>&1 | tail -3
+          ls quiet-out/wma
+          cp "$(ls quiet-out/wma/*complexity50*.wma | head -1)" drc-quiet/quiet-fs2048.wma
+          cp "$(ls quiet-out/wma/*framesize512*.wma | head -1)" drc-quiet/quiet-fs512.wma
+          dotnet build src/Encspect.Cli -c Release -v q
+          for n in quiet-fs2048 quiet-fs512; do dotnet src/Encspect.Cli/bin/Release/net10.0/encspect.dll --json drc-quiet/$n.wma > drc-quiet/$n.report.json; done
+          ls -l drc-quiet
+
       - name: Property keys and the plan
         shell: bash
         env:
@@ -47,7 +65,7 @@ jobs:
           if [ -z "$ROUND" ]; then ROUND=$(head -1 scripts/fixtures/windows/drc-probe-round.txt | tr -d '\r '); fi
           mkdir -p drc-out
           python scripts/fixtures/windows/gen_wma_drc_keys.py "C:/Program Files (x86)/Windows Kits/10/Include" drc-out/keys.json
-          python scripts/fixtures/windows/make_wma_drc_plan.py "$ROUND" tests/fixtures/asf drc-out/plan
+          python scripts/fixtures/windows/make_wma_drc_plan.py "$ROUND" "$([ "$ROUND" = 3 ] && echo drc-quiet || echo tests/fixtures/asf)" drc-out/plan
           powershell -NoProfile -Command "Get-Item C:\Windows\System32\wmadmod.dll | Select-Object -ExpandProperty VersionInfo | Format-List | Out-String" | tee drc-out/wmadmod-version.txt
 
       - name: Decode

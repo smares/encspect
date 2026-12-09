@@ -60,6 +60,19 @@ def inputs_round2():
     return patched, plain
 
 
+def configs_round3():
+    return [cfg("m0", {"WMADEC_DRCMODE": 0}), cfg("m1-unset", {"WMADEC_DRCMODE": 1}), cfg("m2-unset", {"WMADEC_DRCMODE": 2}),
+            cfg("m1-s100-tgt=ref", {"WMADEC_DRCMODE": 1, "WMADRC_AVGREF": -1223, "WMADRC_PEAKREF": -232, "WMADRC_AVGTARGET": -1223, "WMADRC_PEAKTARGET": -232})]
+
+
+def inputs_round3():
+    # Quiet encoded files (peak about -34 dBFS), made on the runner by the workflow: frame lengths 2048 and 512.
+    ks = [5, 10, 13, 16, 20, 24, 28, 30, 31, 32, 33, 36, 40, 48, 56, 62, 63, 64, 65, 72, 80, 88, 94, 95, 96, 97, 104, 112, 120, 126, 127]
+    patched = {"quiet-fs2048": [f"k{k}={k}" for k in ks] + ["k128=128", "k192=192", "k240=240", "ramp=ramp:0,64,128,255", "step=step:0,127,33"],
+               "quiet-fs512": [f"k{k}={k}" for k in (16, 31, 32, 64, 96, 127, 128, 192, 240)] + ["step=step:0,127,130"]}
+    return patched, ["quiet-fs2048", "quiet-fs512"]
+
+
 def inputs_round1():
     patched = {A: ["k1=1", "k16=16", "k64=64", "k128=128", "k192=192", "k255=255", "ramp=ramp:0,64,128,255", "step=step:0,128,33"]}
     plain = [A, A + "-no-drc", A.replace("-192", "-128"), "external-windows-wma10pro-cbr-stereo-44k-256", "external-windows-wma10pro-vbr-stereo-44k-q10",
@@ -80,6 +93,9 @@ def main(argv):
     elif rnd == "2":
         configs = configs_round2()
         patched, plain = inputs_round2()
+    elif rnd == "3":
+        configs = configs_round3()
+        patched, plain = inputs_round3()
     else:
         print("unknown round")
         return 2
