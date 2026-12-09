@@ -19,13 +19,13 @@ Each license text below is copied from a file, never written by hand (the attrib
 - **minimp3:** the dedication at the top of `minimp3.h` (CC0 1.0), copied into `scripts/release/licenses/minimp3.txt`; the source is vendored in `third_party/minimp3` at commit `ea99364f`.
 - **matplotlib colormaps:** the license comment at the top of `colormaps.py` of BIDS/colormap, the file the GUI's color ramp for the spectrogram (the 256 entries of `magma`, `src/Encspect.Gui/Views/MagmaRamp.cs`) is taken from, pinned by its SHA-256 (`b7478d10e2ccfdb22128867e137f16f55b687e9c225065e91bcbd6bb9e6c0352`); `make_notices.py --fetch` checks the hash and refreshes `scripts/release/licenses/matplotlib-colormaps.txt`.
 - **Package files:** the `LICENSE` and `THIRD-PARTY-NOTICES` files in the restored packages of ANGLE, SkiaSharp and HarfBuzzSharp.
-- **.NET runtime:** `LICENSE.TXT` and `THIRD-PARTY-NOTICES.TXT` of the `Microsoft.NETCore.App.Runtime` package, version 10.0.13.
+- **.NET runtime:** `LICENSE.TXT` and `THIRD-PARTY-NOTICES.TXT` of the `Microsoft.NETCore.App.Runtime` package, version 10.0.16.
 
 ## Components
 
 | Component | Version | License | In |
 |---|---|---|---|
-| .NET runtime and base class libraries | 10.0.13 | MIT, with the notices of its own third-party code | both builds, all platforms |
+| .NET runtime and base class libraries | 10.0.16 | MIT, with the notices of its own third-party code | both builds, all platforms |
 | Avalonia (Avalonia, Avalonia.Desktop, Avalonia.Themes.Fluent, Avalonia.Skia, Avalonia.HarfBuzz, Avalonia.Win32, Avalonia.X11, Avalonia.FreeDesktop, Avalonia.FreeDesktop.AtSpi, Avalonia.Remote.Protocol) | 12.1.4 | MIT | GUI |
 | Avalonia.Wayland | 12.1.4 | MIT | GUI |
 | Avalonia.Native: the managed `Avalonia.Native.dll` | 12.1.4 | MIT | GUI, all platforms |
@@ -40,7 +40,7 @@ Each license text below is copied from a file, never written by hand (the attrib
 | libwavpack 5.6.0: the code of Encspect's WavPack decoder derived from it (the entropy decoder, the decorrelation passes, the hybrid lossless path with a correction file and the matching of correction blocks (`match_wvc_header`, `read_wvc_block`), the float restore, the DSD decoders, the sub-block reading) and of its parser and decoder of the legacy format of WavPack 1 to 3 (the header, the flags and the checks of `unpack3_open.c`, the entropy decoders and the decorrelation of `unpack3.c`, and for version 1 mono files the decoder of WavPack 3.97, `unpack.c` and `words2.c`, under the same license) | 5.6.0 | BSD 3-Clause | both builds, all platforms |
 | Monkey's Audio SDK 13.44: the code of Encspect's Monkey's Audio parser and decoder derived from it (the header and seek table layouts, the order of the bytes of a frame, the range decoders and Rice codes, the predictors of every version, the neural network filters, the frame checksum and the output of the samples) | 13.44 | BSD 3-Clause | both builds, all platforms |
 | Apple's ALAC reference implementation (commit c38887c5): the code of Encspect's ALAC parser and decoder derived from it (the magic cookie layout, the syntax of a frame's elements and the adaptive Golomb code of the residuals, which the walk of a frame follows; the adaptive predictor, the undoing of the channel mixing and the placing of the shifted bytes, which the decoder follows) | c38887c5 | Apache License 2.0 | both builds, all platforms |
-| Ittiam's libxaac (commit 2fbadd57): the code of Encspect's AAC decoder derived from it (the order of the tools, noise substitution's generator and its correlation with mid/side stereo, the ranges of the TNS filters, intensity stereo and the pulse data, the structure of long-term prediction (the window of the predicted signal, its forward transform and the TNS analysis filter in the loop), the SBR and parametric stereo stages of HE-AAC (and of xHE-AAC's eSBR at the ratios 2:1, 8:3 and 4:1: inter-TES, bs_sbr_preprocessing, the QMF-based harmonic transposer and predictive vector coding), the time/frequency grid and the stages of low delay SBR, and the order of the instances of the error resilient syntax's categories), the parser's walk of xHE-AAC (USAC) units (the arithmetic decoder of the spectrum, the LPD core (the order of its tools, ACELP's excitation, pitch interpolation and gains, the forward aliasing cancellation and the bass postfilter), eSBR's and MPEG Surround 2-1-2's syntax), the decoder's MPEG Surround 2-1-2 (the parameter decoding, matrices, hybrid filter bank, decorrelator and temporal shaping of stereoConfigIndex 1 and 2) and the numeric tables (format data) | 2fbadd57 | Apache License 2.0 | both builds, all platforms |
+| Ittiam's libxaac (commit 2fbadd57): the code of Encspect's AAC decoder derived from it (the order of the tools, noise substitution's generator and its correlation with mid/side stereo, the ranges of the TNS filters, intensity stereo and the pulse data, the structure of long-term prediction (the window of the predicted signal, its forward transform and the TNS analysis filter in the loop), the SBR and parametric stereo stages of HE-AAC (and of xHE-AAC's eSBR at the ratios 2:1, 8:3 and 4:1: inter-TES, bs_sbr_preprocessing, the QMF-based harmonic transposer and predictive vector coding), the time/frequency grid and the stages of low delay SBR, and the order of the instances of the error resilient syntax's categories), the parser's walk of xHE-AAC (USAC) units (the arithmetic decoder of the spectrum, the LPD core (the order of its tools, ACELP's excitation, pitch interpolation and gains, the forward aliasing cancellation and the bass postfilter), eSBR's and MPEG Surround 2-1-2's syntax), the decoder's MPEG Surround 2-1-2 (the parameter decoding, matrices, hybrid filter bank, decorrelator and temporal shaping of stereoConfigIndex 1 to 3, and for index 3 the high band after the upmix, `ixheaacd_sbr_dec_from_mps` and `ixheaacd_mps_esbr_synthesis_regrp`) and the numeric tables (format data) | 2fbadd57 | Apache License 2.0 | both builds, all platforms |
 | libspeex 1.2.1: the code of Encspect's Speex parser and decoder derived from it (the walk over a packet's frames and the reading of their parameters, the fixed-point arithmetic, the narrowband and sub-band CELP decoders, the line spectral pair conversions, the filters and the perceptual enhancer, the in-band stereo) and the tables of bits per submode and the codebooks | 1.2.1 | BSD 3-Clause | both builds, all platforms |
 | libvorbis 1.3.7: the code of Encspect's Vorbis decoder and of its entropy pass derived from it (the assignment and decoding of codebook codewords, the reading of the floors and residues and their end-of-packet behavior, the floor 1 and residue reconstruction, the overlap of the blocks) and the table of floor 1 amplitudes (format data, also in the specification) | 1.3.7 | BSD 3-Clause | both builds, all platforms |
 | libgsm 1.0.22: the code of Encspect's GSM 6.10 decoder (the decoding of the log-area ratios, the interpolation and conversion to reflection coefficients and the short-term synthesis filter, the long-term synthesis, the inverse quantization of the RPE pulses, the de-emphasis, the saturating arithmetic and the tables of the quantizers) | 1.0.22 | permissive license of the Technische Universitaet Berlin (any use, with the notice) | both builds, all platforms |
@@ -3776,6 +3776,112 @@ not be used in advertising or otherwise to promote the sale, use or other
 dealings in these Data Files or Software without prior written
 authorization of the copyright holder.
 
+License notice for ICU
+-------------------------------
+
+https://github.com/dotnet/icu/blob/58e2e000169550ff39d0aaae7e105377279e9b75/icu/icu4c/LICENSE
+
+For the main ICU license, see "License notice for Unicode data" above.
+
+Third-Party Software Licenses
+
+This section contains third-party software notices and/or additional
+terms for licensed third-party software components included within ICU
+libraries.
+
+----------------------------------------------------------------------
+
+ICU License - ICU 1.8.1 to ICU 57.1
+
+COPYRIGHT AND PERMISSION NOTICE
+
+Copyright (c) 1995-2016 International Business Machines Corporation and others
+All rights reserved.
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, and/or sell copies of the Software, and to permit persons
+to whom the Software is furnished to do so, provided that the above
+copyright notice(s) and this permission notice appear in all copies of
+the Software and that both the above copyright notice(s) and this
+permission notice appear in supporting documentation.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF THIRD PARTY RIGHTS. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR
+HOLDERS INCLUDED IN THIS NOTICE BE LIABLE FOR ANY CLAIM, OR ANY
+SPECIAL INDIRECT OR CONSEQUENTIAL DAMAGES, OR ANY DAMAGES WHATSOEVER
+RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF
+CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN
+CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+Except as contained in this notice, the name of a copyright holder
+shall not be used in advertising or otherwise to promote the sale, use
+or other dealings in this Software without prior written authorization
+of the copyright holder.
+
+All trademarks and registered trademarks mentioned herein are the
+property of their respective owners.
+
+----------------------------------------------------------------------
+
+Time Zone Database
+
+  ICU uses the public domain data and code derived from Time Zone
+Database for its time zone support. The ownership of the TZ database
+is explained in BCP 175: Procedure for Maintaining the Time Zone
+Database section 7.
+
+ # 7.  Database Ownership
+ #
+ #    The TZ database itself is not an IETF Contribution or an IETF
+ #    document.  Rather it is a pre-existing and regularly updated work
+ #    that is in the public domain, and is intended to remain in the
+ #    public domain.  Therefore, BCPs 78 [RFC5378] and 79 [RFC3979] do
+ #    not apply to the TZ Database or contributions that individuals make
+ #    to it.  Should any claims be made and substantiated against the TZ
+ #    Database, the organization that is providing the IANA
+ #    Considerations defined in this RFC, under the memorandum of
+ #    understanding with the IETF, currently ICANN, may act in accordance
+ #    with all competent court orders.  No ownership claims will be made
+ #    by ICANN or the IETF Trust on the database or the code.  Any person
+ #    making a contribution to the database or code waives all rights to
+ #    future claims in that contribution or in the TZ Database.
+
+----------------------------------------------------------------------
+
+Google double-conversion
+
+Copyright 2006-2011, the V8 project authors. All rights reserved.
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+    * Redistributions of source code must retain the above copyright
+      notice, this list of conditions and the following disclaimer.
+    * Redistributions in binary form must reproduce the above
+      copyright notice, this list of conditions and the following
+      disclaimer in the documentation and/or other materials provided
+      with the distribution.
+    * Neither the name of Google Inc. nor the names of its
+      contributors may be used to endorse or promote products derived
+      from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
 License notice for zlib-ng
 -----------------------
 
@@ -4881,7 +4987,7 @@ Algorithms", Cassio Neri and Lorenz Schneider. https://arxiv.org/pdf/2102.06959.
 License notice for amd/aocl-libm-ose
 -------------------------------
 
-Copyright (C) 2008-2020 Advanced Micro Devices, Inc. All rights reserved.
+Copyright (C) 2008-2022 Advanced Micro Devices, Inc. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
