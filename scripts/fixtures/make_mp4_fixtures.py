@@ -1210,6 +1210,19 @@ def corrupt():
          [["mp4.sample-outside-file", "10 samples of track 1 lie outside the file"]], tracks=big, mutate=outside,
          units_rows=unit_list(movie(big)[2][0], samples, 10)[:10])
 
+    one = [Track(1, samples, 44100, 2, aac_entry(lc, 44100, 2), chunk=1)]
+
+    def lost_third(data, records):
+        # The third sample's chunk offset points beyond the end of the file: the sample is lost in the middle of the stream, and the unit after it follows a gap.
+        stco_offset = next(o for p, o, s in records if p.endswith("stco"))
+        return data[:stco_offset + 16 + 4 * 2] + u32(len(data) + 1000) + data[stco_offset + 16 + 4 * 2 + 4:]
+    rows = unit_list(movie(one)[2][0], samples, 1)
+    rows = rows[:2] + rows[3:]
+    file("sample-lost-mid-stream", "An AAC LC stream of 20 samples, one per chunk, whose third sample's chunk offset points beyond the end of the file: the sample is lost in the middle of the stream, and the decoder takes the unit after it from reset state, "
+         "so that unit and its overlap are withheld from the measurements.",
+         [["mp4.sample-outside-file", "lies outside the file"]], tracks=one, mutate=lost_third, units_rows=rows,
+         streams=[stream("AAC LC", 44100, 2, "Stereo", len(rows) * 1024, vbr=True, lost_samples=1024)])
+
     def into_moov(data, records):
         stco_offset = next(o for p, o, s in records if p.endswith("stco"))
         moov_offset = next(o for p, o, s in records if p == "moov")

@@ -6,8 +6,8 @@ MP4 and AAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`, `aac_block_fixtures.py`, `make_protection_fixtures.py`, `make_external_aac_fixtures.py`, `make_external_protection_fixtures.py`, `make_external_mp4_fixtures.py`, `make_external_mpeg_in_mp4_fixtures.py`, `import_macos_aac_fixtures.py`.
 
-- Fixtures: 326.
-- With a manifest: 326, of which without a description: 0.
+- Fixtures: 327.
+- With a manifest: 327, of which without a description: 0.
 - Without a manifest: 0.
 
 Back to the [index of the folders](../README.md).
@@ -117,7 +117,7 @@ Back to the [index of the folders](../README.md).
   - MP4Box -quiet -crypt {crypt} {clear} -out {out} on 1.5 s of a 440/660 Hz tone, with the test key and key ID of this script.
   - Alongside: [manifest](mp4box-cens-aac.expected.json), [report](mp4box-cens-aac.report.json), [decode golden](mp4box-cens-aac.decode.json).
 
-## Origin not recorded (292)
+## Origin not recorded (293)
 
 - [`aac-too-lavc.m4a`](aac-too-lavc.m4a): MP4; origin not recorded.
   - AAC LC with ffmpeg's signature in a fill element of its first access unit, laid out as the first access unit of tests/fixtures/aac/ffmpeg-adts.aac shows it, and a tool atom set to a libavcodec encoder ID: the atom adds to the encoder's evidence and names no writer.
@@ -785,6 +785,9 @@ Back to the [index of the folders](../README.md).
 - [`sample-count-mismatch.m4a`](sample-count-mismatch.m4a): MP4; origin not recorded.
   - stts gives 21 samples a duration, stsz sizes 20.
   - Alongside: [manifest](sample-count-mismatch.expected.json), [report](sample-count-mismatch.report.json), [decode golden](sample-count-mismatch.decode.json).
+- [`sample-lost-mid-stream.m4a`](sample-lost-mid-stream.m4a): MP4; origin not recorded.
+  - An AAC LC stream of 20 samples, one per chunk, whose third sample's chunk offset points beyond the end of the file: the sample is lost in the middle of the stream, and the decoder takes the unit after it from reset state, so that unit and its overlap are withheld from the measurements.
+  - Alongside: [manifest](sample-lost-mid-stream.expected.json).
 - [`sample-outside-mdat.m4a`](sample-outside-mdat.m4a): MP4; origin not recorded.
   - The first chunk offset points into moov: its samples lie outside every mdat box and are still read.
   - Alongside: [manifest](sample-outside-mdat.expected.json), [report](sample-outside-mdat.report.json), [decode golden](sample-outside-mdat.decode.json).
