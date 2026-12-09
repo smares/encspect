@@ -307,6 +307,8 @@ internal sealed class SbrChannel
 
     internal int ExtraDelay => _extra;
 
+    internal int Delay => _delay;
+
     // The transposer runs over the frame's low band columns for every frame with SBR data whatever its patching mode (its filter banks carry state across frames), and the columns it makes
     // are what a frame of sbrPatchingMode 0 reads.
     public void Transpose(SbrLayout layout, bool reset, int pitchInBins, int primingPitch)

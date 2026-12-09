@@ -295,7 +295,8 @@ internal sealed class SbrElement
             Array.Clear(im[c]);
             for (int l = 0; l < _slots; l++)
             {
-                int row = (l + SbrChannel.Offset) * 64;
+                // libxaac fixes the delay at MPS_SBR_DELAY (6 slots, plus the generator's 2) whatever the ratio, where the analysis of the ratio 4:1 otherwise waits 12.
+                int row = (l + SbrChannel.Offset + analysis.Delay - (HybridDelay + SbrChannel.Offset)) * 64;
                 for (int k = 0; k < _bands; k++)
                 {
                     int from = k < 3 ? row + (HybridDelay * 64) : row;
