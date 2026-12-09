@@ -322,6 +322,9 @@ def main():
             missing = [t for t in ("ffmpeg", "ffprobe", "aften", "cc") if shutil.which(t) is None]
             if missing:
                 raise SystemExit(f"Missing {', '.join(missing)}; install ffmpeg, aften, liba52-0.7.4-dev and a C compiler, or pass --manifests-only.")
+            version = subprocess.run(["ffmpeg", "-version"], capture_output=True, text=True).stdout.split("\n")[0]
+            if not version.startswith(FFMPEG_VERSION):
+                raise SystemExit(f"The manifests name {FFMPEG_VERSION}, but the ffmpeg on PATH is {version!r}; put the ffmpeg 6.1 first on PATH (not /opt/ci-tools/bin).")
             tool_path = work / "a52_blocks"
             subprocess.run(["cc", "-O2", "-o", str(tool_path), str(ROOT / "a52_blocks.c"), "-la52", "-lm"], check=True)
         for name, extension, tool, settings, arguments, findings, fields in FIXTURES:

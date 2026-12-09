@@ -10,13 +10,13 @@
       "name": "File",
       "value": "MP4",
       "offset": 0,
-      "length": 6843,
+      "length": 6844,
       "children": [
         {
           "name": "MP4",
           "value": "isom (ISO base media)",
           "offset": 0,
-          "length": 6843,
+          "length": 6844,
           "children": [
             {
               "name": "ftyp",
@@ -24126,11 +24126,11 @@
               "name": "moov",
               "value": "Movie",
               "offset": 6192,
-              "length": 651,
+              "length": 652,
               "children": [
                 {
                   "name": "Size",
-                  "value": 651,
+                  "value": 652,
                   "unit": "bytes",
                   "offset": 6192,
                   "length": 4
@@ -24228,11 +24228,11 @@
                   "name": "trak",
                   "value": "Track",
                   "offset": 6308,
-                  "length": 474,
+                  "length": 475,
                   "children": [
                     {
                       "name": "Size",
-                      "value": 474,
+                      "value": 475,
                       "unit": "bytes",
                       "offset": 6308,
                       "length": 4
@@ -24435,11 +24435,11 @@
                       "name": "mdia",
                       "value": "Media",
                       "offset": 6444,
-                      "length": 338,
+                      "length": 339,
                       "children": [
                         {
                           "name": "Size",
-                          "value": 338,
+                          "value": 339,
                           "unit": "bytes",
                           "offset": 6444,
                           "length": 4
@@ -24575,11 +24575,11 @@
                           "name": "minf",
                           "value": "Media Information",
                           "offset": 6529,
-                          "length": 253,
+                          "length": 254,
                           "children": [
                             {
                               "name": "Size",
-                              "value": 253,
+                              "value": 254,
                               "unit": "bytes",
                               "offset": 6529,
                               "length": 4
@@ -24732,11 +24732,11 @@
                               "name": "stbl",
                               "value": "Sample Table",
                               "offset": 6589,
-                              "length": 193,
+                              "length": 194,
                               "children": [
                                 {
                                   "name": "Size",
-                                  "value": 193,
+                                  "value": 194,
                                   "unit": "bytes",
                                   "offset": 6589,
                                   "length": 4
@@ -24751,11 +24751,11 @@
                                   "name": "stsd",
                                   "value": "Sample Description",
                                   "offset": 6597,
-                                  "length": 85,
+                                  "length": 86,
                                   "children": [
                                     {
                                       "name": "Size",
-                                      "value": 85,
+                                      "value": 86,
                                       "unit": "bytes",
                                       "offset": 6597,
                                       "length": 4
@@ -24788,11 +24788,11 @@
                                       "name": "ec-3",
                                       "value": "ec-3 (E-AC-3)",
                                       "offset": 6613,
-                                      "length": 69,
+                                      "length": 70,
                                       "children": [
                                         {
                                           "name": "Size",
-                                          "value": 69,
+                                          "value": 70,
                                           "unit": "bytes",
                                           "offset": 6613,
                                           "length": 4
@@ -24868,14 +24868,14 @@
                                         },
                                         {
                                           "name": "dec3",
-                                          "value": 5,
+                                          "value": 6,
                                           "unit": "bytes",
                                           "offset": 6649,
-                                          "length": 13,
+                                          "length": 14,
                                           "children": [
                                             {
                                               "name": "Size",
-                                              "value": 13,
+                                              "value": 14,
                                               "unit": "bytes",
                                               "offset": 6649,
                                               "length": 4
@@ -24985,47 +24985,54 @@
                                               "length": 1,
                                               "bitOffset": 7,
                                               "bitLength": 1
+                                            },
+                                            {
+                                              "name": "Reserved",
+                                              "value": 8,
+                                              "unit": "bits",
+                                              "offset": 6662,
+                                              "length": 1
                                             }
                                           ]
                                         },
                                         {
                                           "name": "btrt",
                                           "value": "Bitrate",
-                                          "offset": 6662,
+                                          "offset": 6663,
                                           "length": 20,
                                           "children": [
                                             {
                                               "name": "Size",
                                               "value": 20,
                                               "unit": "bytes",
-                                              "offset": 6662,
+                                              "offset": 6663,
                                               "length": 4
                                             },
                                             {
                                               "name": "Type",
                                               "value": "btrt",
-                                              "offset": 6666,
+                                              "offset": 6667,
                                               "length": 4
                                             },
                                             {
                                               "name": "Buffer Size",
                                               "value": 0,
                                               "unit": "bytes",
-                                              "offset": 6670,
+                                              "offset": 6671,
                                               "length": 4
                                             },
                                             {
                                               "name": "Maximum Bitrate",
                                               "value": 98304,
                                               "unit": "bit/s",
-                                              "offset": 6674,
+                                              "offset": 6675,
                                               "length": 4
                                             },
                                             {
                                               "name": "Average Bitrate",
                                               "value": 98304,
                                               "unit": "bit/s",
-                                              "offset": 6678,
+                                              "offset": 6679,
                                               "length": 4
                                             }
                                           ]
@@ -25037,56 +25044,56 @@
                                 {
                                   "name": "stts",
                                   "value": "16 samples, 24000 (0.500 s)",
-                                  "offset": 6682,
+                                  "offset": 6683,
                                   "length": 32,
                                   "children": [
                                     {
                                       "name": "Size",
                                       "value": 32,
                                       "unit": "bytes",
-                                      "offset": 6682,
+                                      "offset": 6683,
                                       "length": 4
                                     },
                                     {
                                       "name": "Type",
                                       "value": "stts",
-                                      "offset": 6686,
+                                      "offset": 6687,
                                       "length": 4
                                     },
                                     {
                                       "name": "Version",
                                       "value": 0,
-                                      "offset": 6690,
+                                      "offset": 6691,
                                       "length": 1
                                     },
                                     {
                                       "name": "Flags",
                                       "value": 0,
-                                      "offset": 6691,
+                                      "offset": 6692,
                                       "length": 3
                                     },
                                     {
                                       "name": "Entries",
                                       "value": 2,
-                                      "offset": 6694,
+                                      "offset": 6695,
                                       "length": 4
                                     },
                                     {
                                       "name": "Entry",
                                       "value": "15 × 1536",
-                                      "offset": 6698,
+                                      "offset": 6699,
                                       "length": 8,
                                       "children": [
                                         {
                                           "name": "Sample Count",
                                           "value": 15,
-                                          "offset": 6698,
+                                          "offset": 6699,
                                           "length": 4
                                         },
                                         {
                                           "name": "Sample Delta",
                                           "value": 1536,
-                                          "offset": 6702,
+                                          "offset": 6703,
                                           "length": 4
                                         }
                                       ]
@@ -25094,19 +25101,19 @@
                                     {
                                       "name": "Entry",
                                       "value": "1 × 960",
-                                      "offset": 6706,
+                                      "offset": 6707,
                                       "length": 8,
                                       "children": [
                                         {
                                           "name": "Sample Count",
                                           "value": 1,
-                                          "offset": 6706,
+                                          "offset": 6707,
                                           "length": 4
                                         },
                                         {
                                           "name": "Sample Delta",
                                           "value": 960,
-                                          "offset": 6710,
+                                          "offset": 6711,
                                           "length": 4
                                         }
                                       ]
@@ -25116,62 +25123,62 @@
                                 {
                                   "name": "stsc",
                                   "value": "Sample to Chunk",
-                                  "offset": 6714,
+                                  "offset": 6715,
                                   "length": 28,
                                   "children": [
                                     {
                                       "name": "Size",
                                       "value": 28,
                                       "unit": "bytes",
-                                      "offset": 6714,
+                                      "offset": 6715,
                                       "length": 4
                                     },
                                     {
                                       "name": "Type",
                                       "value": "stsc",
-                                      "offset": 6718,
+                                      "offset": 6719,
                                       "length": 4
                                     },
                                     {
                                       "name": "Version",
                                       "value": 0,
-                                      "offset": 6722,
+                                      "offset": 6723,
                                       "length": 1
                                     },
                                     {
                                       "name": "Flags",
                                       "value": 0,
-                                      "offset": 6723,
+                                      "offset": 6724,
                                       "length": 3
                                     },
                                     {
                                       "name": "Entries",
                                       "value": 1,
-                                      "offset": 6726,
+                                      "offset": 6727,
                                       "length": 4
                                     },
                                     {
                                       "name": "Entry",
                                       "value": "from chunk 1: 16 samples, description 1",
-                                      "offset": 6730,
+                                      "offset": 6731,
                                       "length": 12,
                                       "children": [
                                         {
                                           "name": "First Chunk",
                                           "value": 1,
-                                          "offset": 6730,
+                                          "offset": 6731,
                                           "length": 4
                                         },
                                         {
                                           "name": "Samples Per Chunk",
                                           "value": 16,
-                                          "offset": 6734,
+                                          "offset": 6735,
                                           "length": 4
                                         },
                                         {
                                           "name": "Sample Description Index",
                                           "value": 1,
-                                          "offset": 6738,
+                                          "offset": 6739,
                                           "length": 4
                                         }
                                       ]
@@ -25181,45 +25188,45 @@
                                 {
                                   "name": "stsz",
                                   "value": "16 samples of 384 bytes",
-                                  "offset": 6742,
+                                  "offset": 6743,
                                   "length": 20,
                                   "children": [
                                     {
                                       "name": "Size",
                                       "value": 20,
                                       "unit": "bytes",
-                                      "offset": 6742,
+                                      "offset": 6743,
                                       "length": 4
                                     },
                                     {
                                       "name": "Type",
                                       "value": "stsz",
-                                      "offset": 6746,
+                                      "offset": 6747,
                                       "length": 4
                                     },
                                     {
                                       "name": "Version",
                                       "value": 0,
-                                      "offset": 6750,
+                                      "offset": 6751,
                                       "length": 1
                                     },
                                     {
                                       "name": "Flags",
                                       "value": 0,
-                                      "offset": 6751,
+                                      "offset": 6752,
                                       "length": 3
                                     },
                                     {
                                       "name": "Sample Size",
                                       "value": 384,
                                       "unit": "bytes",
-                                      "offset": 6754,
+                                      "offset": 6755,
                                       "length": 4
                                     },
                                     {
                                       "name": "Sample Count",
                                       "value": 16,
-                                      "offset": 6758,
+                                      "offset": 6759,
                                       "length": 4
                                     }
                                   ]
@@ -25228,44 +25235,44 @@
                                   "name": "stco",
                                   "value": 1,
                                   "unit": "chunks",
-                                  "offset": 6762,
+                                  "offset": 6763,
                                   "length": 20,
                                   "children": [
                                     {
                                       "name": "Size",
                                       "value": 20,
                                       "unit": "bytes",
-                                      "offset": 6762,
+                                      "offset": 6763,
                                       "length": 4
                                     },
                                     {
                                       "name": "Type",
                                       "value": "stco",
-                                      "offset": 6766,
+                                      "offset": 6767,
                                       "length": 4
                                     },
                                     {
                                       "name": "Version",
                                       "value": 0,
-                                      "offset": 6770,
+                                      "offset": 6771,
                                       "length": 1
                                     },
                                     {
                                       "name": "Flags",
                                       "value": 0,
-                                      "offset": 6771,
+                                      "offset": 6772,
                                       "length": 3
                                     },
                                     {
                                       "name": "Entries",
                                       "value": 1,
-                                      "offset": 6774,
+                                      "offset": 6775,
                                       "length": 4
                                     },
                                     {
                                       "name": "Chunk Offset",
                                       "value": 48,
-                                      "offset": 6778,
+                                      "offset": 6779,
                                       "length": 4
                                     }
                                   ]
@@ -25280,42 +25287,42 @@
                       "name": "Gapless",
                       "kind": "Statistics",
                       "offset": 6308,
-                      "length": 474,
+                      "length": 475,
                       "children": [
                         {
                           "name": "Container Duration",
                           "value": 0.5,
                           "unit": "s",
                           "offset": 6308,
-                          "length": 474
+                          "length": 475
                         },
                         {
                           "name": "Container Samples",
                           "value": 24000,
                           "unit": "samples",
                           "offset": 6308,
-                          "length": 474
+                          "length": 475
                         },
                         {
                           "name": "Encoder Delay (Edit List)",
                           "value": 256,
                           "unit": "samples",
                           "offset": 6308,
-                          "length": 474
+                          "length": 475
                         },
                         {
                           "name": "Samples (Edit List)",
                           "value": 23712,
                           "unit": "samples",
                           "offset": 6308,
-                          "length": 474
+                          "length": 475
                         },
                         {
                           "name": "Encoder Padding (Edit List)",
                           "value": 32,
                           "unit": "samples",
                           "offset": 6308,
-                          "length": 474
+                          "length": 475
                         }
                       ]
                     }
@@ -25324,100 +25331,100 @@
                 {
                   "name": "udta",
                   "value": "User Data",
-                  "offset": 6782,
+                  "offset": 6783,
                   "length": 61,
                   "children": [
                     {
                       "name": "Size",
                       "value": 61,
                       "unit": "bytes",
-                      "offset": 6782,
+                      "offset": 6783,
                       "length": 4
                     },
                     {
                       "name": "Type",
                       "value": "udta",
-                      "offset": 6786,
+                      "offset": 6787,
                       "length": 4
                     },
                     {
                       "name": "meta",
                       "value": "Metadata",
-                      "offset": 6790,
+                      "offset": 6791,
                       "length": 53,
                       "children": [
                         {
                           "name": "Size",
                           "value": 53,
                           "unit": "bytes",
-                          "offset": 6790,
+                          "offset": 6791,
                           "length": 4
                         },
                         {
                           "name": "Type",
                           "value": "meta",
-                          "offset": 6794,
+                          "offset": 6795,
                           "length": 4
                         },
                         {
                           "name": "Version",
                           "value": 0,
-                          "offset": 6798,
+                          "offset": 6799,
                           "length": 1
                         },
                         {
                           "name": "Flags",
                           "value": 0,
-                          "offset": 6799,
+                          "offset": 6800,
                           "length": 3
                         },
                         {
                           "name": "hdlr",
                           "value": "mdir (iTunes metadata)",
-                          "offset": 6802,
+                          "offset": 6803,
                           "length": 33,
                           "children": [
                             {
                               "name": "Size",
                               "value": 33,
                               "unit": "bytes",
-                              "offset": 6802,
+                              "offset": 6803,
                               "length": 4
                             },
                             {
                               "name": "Type",
                               "value": "hdlr",
-                              "offset": 6806,
+                              "offset": 6807,
                               "length": 4
                             },
                             {
                               "name": "Version",
                               "value": 0,
-                              "offset": 6810,
+                              "offset": 6811,
                               "length": 1
                             },
                             {
                               "name": "Flags",
                               "value": 0,
-                              "offset": 6811,
+                              "offset": 6812,
                               "length": 3
                             },
                             {
                               "name": "Component Type",
                               "value": "....",
-                              "offset": 6814,
+                              "offset": 6815,
                               "length": 4
                             },
                             {
                               "name": "Handler Type",
                               "value": "mdir",
-                              "offset": 6818,
+                              "offset": 6819,
                               "length": 4
                             },
                             {
                               "name": "Name",
                               "value": "",
-                              "offset": 6834,
+                              "offset": 6835,
                               "length": 1
                             }
                           ]
@@ -25427,20 +25434,20 @@
                           "kind": "Tag",
                           "value": 0,
                           "unit": "items",
-                          "offset": 6835,
+                          "offset": 6836,
                           "length": 8,
                           "children": [
                             {
                               "name": "Size",
                               "value": 8,
                               "unit": "bytes",
-                              "offset": 6835,
+                              "offset": 6836,
                               "length": 4
                             },
                             {
                               "name": "Type",
                               "value": "ilst",
-                              "offset": 6839,
+                              "offset": 6840,
                               "length": 4
                             }
                           ]
@@ -25868,7 +25875,7 @@
         "code": "mp4.moov-after-mdat",
         "message": "The moov box follows the mdat box, so a player must read to the end of the file before it can play it (not optimized for streaming, no fast start).",
         "offset": 6192,
-        "length": 651,
+        "length": 652,
         "path": [
           0,
           3
