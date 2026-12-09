@@ -3,6 +3,9 @@ using Encspect.Core;
 
 namespace Encspect.Formats.Aac.Decoding;
 
+// Where the high band follows MPEG Surround 2-1-2 (stereoConfigIndex 3), AnalyzeForUpmix follows ixheaacd_mps_esbr_synthesis_regrp and the fixed MPS_SBR_DELAY (ixheaacd_sbr_dec.c), and Process with an
+// upmix, with SbrChannel.LoadUpmixed and ClearUpmixedHistory, follows ixheaacd_sbr_dec_from_mps (ixheaacd_sbr_dec.c; Apache License 2.0, Copyright (C) The Android Open Source Project; the notice is
+// in THIRD-PARTY-NOTICES.md).
 // The SBR decoding of one channel element (a single channel element or a channel pair): the header and its frequency tables, the envelope and noise floor values (as coded: start values and
 // differences across frequency or time, dequantized with the balance of a coupled pair), and the reconstruction of each channel's high band (SbrChannel). Without a usable payload in a
 // frame the element only upsamples: the low band goes through the analysis and the synthesis alone, which libxaac does for a frame without SBR data too.
@@ -28,6 +31,8 @@ internal sealed class SbrElement
     private readonly float[] _chirp = new float[8];
     private readonly float[] _scaled;
     private readonly SbrQmf _secondQmf = new();
+    private readonly SbrChannel?[] _analysis = new SbrChannel?[2];
+    private bool _afterUpmix;
     private SbrLayout? _layout;
     private bool _hasHeader;
     private int _previousKx = 32;
@@ -124,6 +129,8 @@ internal sealed class SbrElement
     // upmix: MPEG Surround 2-1-2 with stereoConfigIndex 3, whose upmixed channels (not the core's samples) are what the high band is made from (AnalyzeForUpmix ran before the upmix).
     public void Process(float[] core, int firstChannel, int stride, ReadOnlySpan<int> slot, UsacMpsDecoder? upmix = null)
     {
+        // libxaac's from_mps writes the low band below the current crossover for every slot.
+        _afterUpmix = upmix is not null;
         bool valid = !slot.IsEmpty && slot[SbrRecord.Valid] == 1 && (slot[SbrRecord.Pair] == 1) == (_channels == 2);
         bool reset = false;
         if (valid)
@@ -250,7 +257,7 @@ internal sealed class SbrElement
         int kx = IsActive ? _layout!.Kx : 32;
         for (int l = 0; l < _slots; l++)
         {
-            int cross = l < stop ? _previousKx : kx;
+            int cross = l < stop && !_afterUpmix ? _previousKx : kx;
             int row = (l + SbrChannel.Offset) * 64;
             int target = l * 64;
             for (int k = 0; k < 64; k++)
@@ -274,8 +281,6 @@ internal sealed class SbrElement
             }
         }
     }
-
-    private SbrChannel?[] _analysis = new SbrChannel?[2];
 
     // MPEG Surround 2-1-2 with stereoConfigIndex 3: both core channels go through the analysis alone, and the QMF domains (the analysis bank's bands, the three lowest taken six slots later)
     // are what the upmix takes (ixheaacd_mps_esbr_synthesis_regrp); the high band comes after the upmix (Process with an upmix).

@@ -1,0 +1,16 @@
+{
+  "streams": [
+    {
+      "decoding": "NotPossible",
+      "decodedSamples": 0
+    }
+  ],
+  "findings": [
+    {
+      "code": "decode.not-possible",
+      "severity": "Info",
+      "count": 1,
+      "message": "The stream was not decoded: harmonic SBR after the MPEG Surround upmix (stereoConfigIndex 3) is not defined by ISO/IEC 23003-3."
+    }
+  ]
+}

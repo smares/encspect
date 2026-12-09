@@ -3,7 +3,7 @@ using Encspect.Core;
 
 namespace Encspect.Formats.Aac.Decoding;
 
-// MPEG Surround 2-1-2 (ISO/IEC 23003-3 and 23003-1) of xHE-AAC for stereoConfigIndex 1 and 2: the QMF domain of the mono downmix (and, with a residual, of the residual channel) becomes the QMF
+// MPEG Surround 2-1-2 (ISO/IEC 23003-3 and 23003-1) of xHE-AAC for stereoConfigIndex 1 to 3: the QMF domain of the mono downmix (and, with a residual, of the residual channel) becomes the QMF
 // domains of the left and the right channel. The parameters of a frame (channel level differences, inter-channel coherences, phase differences) are added up against the frame before, mapped
 // to the parameter bands, interpolated over the time slots between the parameter sets, and form the upmix matrices; a hybrid filter bank splits the lowest QMF bands, a decorrelator makes
 // the diffuse signal, and temporal shaping tools reshape the envelope. The structure, the parameter decoding and the tables follow libxaac (github.com/ittiam-systems/libxaac at 2fbadd5,
