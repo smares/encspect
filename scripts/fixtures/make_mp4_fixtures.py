@@ -391,8 +391,10 @@ def xhe_mps212(index=2, variant=None):
         (2, None): "xHE-AAC with 2:1 SBR whose channel pair element uses MPEG Surround 2-1-2 with residual coding: its Mps212Config is read and the fill element after it too. No encoder is named.",
         (3, None): "xHE-AAC with 2:1 SBR whose channel pair element uses MPEG Surround 2-1-2 with residual coding and stereoConfigIndex 3 (the SBR data of the pair follows the core and its high band is made after the upmix): "
                    "its Mps212Config is read and the fill element after it too. " + silence,
-        (3, "harmonic"): "The same with harmonic SBR in the configuration, which the decoder refuses with stereoConfigIndex 3: harmonic SBR after the MPEG Surround upmix is not defined by ISO/IEC 23003-3. " + silence,
-        (3, "tes"): "The same with inter-TES in the configuration and in the first envelope of the first channel of every unit (mode 1), which the high band after the upmix takes as the single channel element does. " + silence,
+        (3, "harmonic"): "Hand-built, and kept only for the refusal: harmonic SBR in the configuration with stereoConfigIndex 3, which the decoder refuses because harmonic SBR after the MPEG Surround upmix is not defined by ISO/IEC 23003-3 "
+                         "(every unit codes sbrPatchingMode 0 and zero values). " + silence,
+        (3, "tes"): "The same with inter-TES in the configuration and in the first envelope of the first channel of every unit (mode 1), derived by setting those bits, which the high band after the upmix takes as the single channel element does. "
+                    "The comparison with libxaac runs at the noise floor (about -87 dBFS, one LSB of 16 bits), not on signal. " + silence,
     }
     return name, data, {
         "description": descriptions[(index, variant)],

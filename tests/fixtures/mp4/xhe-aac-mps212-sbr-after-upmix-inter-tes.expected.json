@@ -1,5 +1,5 @@
 {
- "description": "The same with inter-TES in the configuration and in the first envelope of the first channel of every unit (mode 1), which the high band after the upmix takes as the single channel element does. Hand-built units that code silence (every tool's values are zero bits): the output is the SBR noise floor made after the upmix, about -87 dBFS, and the upmix sees zeros. Built by make_mp4_fixtures.py; no encoder is named.",
+ "description": "The same with inter-TES in the configuration and in the first envelope of the first channel of every unit (mode 1), derived by setting those bits, which the high band after the upmix takes as the single channel element does. The comparison with libxaac runs at the noise floor (about -87 dBFS, one LSB of 16 bits), not on signal. Hand-built units that code silence (every tool's values are zero bits): the output is the SBR noise floor made after the upmix, about -87 dBFS, and the upmix sees zeros. Built by make_mp4_fixtures.py; no encoder is named.",
  "length": 1246,
  "format": "MP4",
  "boxes": [
