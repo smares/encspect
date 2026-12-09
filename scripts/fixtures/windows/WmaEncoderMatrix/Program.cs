@@ -25,6 +25,11 @@ public static class Program
             Plan.Seconds = 2;
         }
 
+        if (uint.TryParse(Arg("--avg-bitrate"), out uint avgBitrate))
+        {
+            Plan.AvgBitrate = avgBitrate;
+        }
+
         if (args.Contains("--list-signals"))
         {
             foreach (var (kind, f) in Plan.SignalFiles(Arg("--list-signals", "full"), Arg("--codec", "std") switch { "std" => "S", "pro" => "P", _ => "L" }))

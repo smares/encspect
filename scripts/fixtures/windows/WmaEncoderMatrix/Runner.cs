@@ -225,6 +225,13 @@ public static class Runner
         }
 
         com.Add(writer);
+        if (Plan.AvgBitrate > 0 && chosen.Type is IMFAttributes outAttributes)
+        {
+            var avgBitrate = new Guid("20332624-fb0d-4d9e-bd0d-cbf6786c102e");
+            Stage("setAvgBitrate", outAttributes.SetUINT32(ref avgBitrate, Plan.AvgBitrate), false);
+            rec["declaredAvgBitrate"] = Plan.AvgBitrate;
+        }
+
         if (!Stage("addStream", writer.AddStream(chosen.Type, out uint stream)))
         {
             return;

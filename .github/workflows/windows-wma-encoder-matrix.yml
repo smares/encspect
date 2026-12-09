@@ -11,8 +11,14 @@ on:
   workflow_dispatch:
     inputs:
       plan:
-        description: "full, smoke or fixtures"
+        description: "full, smoke, fixtures or music"
         default: smoke
+      avgbitrate:
+        description: "declared average bit rate for the output type, in bit/s (0: the encoder's own)"
+        default: "0"
+      filter:
+        description: "only the files whose name contains this"
+        default: ""
 
 permissions:
   contents: read
@@ -46,6 +52,7 @@ jobs:
         run: dotnet publish scripts/fixtures/windows/WmaEncoderMatrix -c Release -o tool-bin
 
       - name: Write the signals
+        if: inputs.plan != 'music'
         shell: bash
         run: |
           mkdir -p signals
@@ -55,9 +62,24 @@ jobs:
           done < signals.txt
           ls signals | wc -l
 
+      - name: Decode the music masters to 24-bit WAV (Sintel, CC BY 3.0, Blender Foundation)
+        if: inputs.plan == 'music' && matrix.codec == 'lossless'
+        shell: bash
+        run: |
+          choco install ffmpeg -y --no-progress > choco.log 2>&1 || { tail -20 choco.log; exit 1; }
+          mkdir -p signals music
+          curl -sSfL -o music/sintel-master-51.flac https://media.xiph.org/sintel/sintel-master-51.flac
+          curl -sSfL -o music/sintel-master-st.flac https://media.xiph.org/sintel/sintel-master-st.flac
+          echo "bcdfe981cb705d2dbf5a4d6341172865be41eb745cea5ceb6c58bf123b095750  music/sintel-master-51.flac" | sha256sum -c -
+          echo "49b279400b6fcad23f6a8862ae65a2a22f21f249cd7576b09991880da221412b  music/sintel-master-st.flac" | sha256sum -c -
+          ffmpeg -v error -i music/sintel-master-51.flac -t 60 -c:a pcm_s24le signals/sintel51-6ch-48000-24.wav
+          ffmpeg -v error -i music/sintel-master-st.flac -t 60 -c:a pcm_s24le signals/sintelst-2ch-48000-24.wav
+          ffmpeg -version | head -1
+          ls -l signals
+
       - name: Encode
         shell: bash
-        run: ./tool-bin/wma-encoder-matrix.exe --codec ${{ matrix.codec }} --plan "${{ inputs.plan || 'smoke' }}" --signals signals --out out
+        run: ./tool-bin/wma-encoder-matrix.exe --codec ${{ matrix.codec }} --plan "${{ inputs.plan || 'smoke' }}" --signals signals --out out --avg-bitrate "${{ inputs.avgbitrate || '0' }}" ${{ inputs.filter && format('--filter {0}', inputs.filter) || '' }}
 
       - uses: actions/upload-artifact@v7
         if: always()

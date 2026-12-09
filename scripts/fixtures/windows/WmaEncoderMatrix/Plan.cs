@@ -20,6 +20,8 @@ public static class Plan
 {
     public static readonly string[] Signals = { "tones", "noise", "clicks", "speech" };
     public static double Seconds = 3;
+    // The declared average bit rate to put on the output type before AddStream (0 leaves the encoder's own); for asking whether the Sink Writer's ASF sink then keeps every media object.
+    public static uint AvgBitrate;
 
     private static readonly Fmt Cd = new(2, 44100, 16);
 
@@ -54,6 +56,24 @@ public static class Plan
             list.RemoveAll(p => set.Contains(p.Name));
             list.AddRange(props.Select(p => new PropSet(p.Item1, p.Item2)));
             jobs.Add(new Job(id, codec, f, signal, list, route));
+        }
+
+        if (plan == "music")
+        {
+            // Real music through Lossless at three complexities, with the encoder's default (complexity 0) beside them; the WAVs come from the FLAC masters, not from wma_signals.py.
+            if (codec == 'L')
+            {
+                foreach (var (sig, fmt) in new[] { ("sintel51", new Fmt(6, 48000, 24)), ("sintelst", new Fmt(2, 48000, 24)) })
+                {
+                    Add("default", fmt, sig, "config");
+                    foreach (uint c in new uint[] { 50, 75, 100 })
+                    {
+                        Add($"complexity{c}", fmt, sig, "config", ("CONSTRAINENCCOMPLEXITY", true), ("ENCCOMPLEXITY", c));
+                    }
+                }
+            }
+
+            return jobs;
         }
 
         if (plan == "fixtures")
