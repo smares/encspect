@@ -181,7 +181,7 @@ The most common formats without a free specification are decoded, from permissiv
 
 ### 0.6: Stated loudness and the MP3 extensions
 
-- What a file states about its gain and loudness, in every format under one name and unit, next to the measured loudness; mp3PRO and MP3 Surround decoded on top of the MP3 core; the GUI on Avalonia 12.2 with a new file list; and the depth items below (decided by the lead, 2026-12-09).
+- What a file states about its gain and loudness, in every format under one name and unit, next to the measured loudness; mp3PRO and MP3 Surround decoded on top of the MP3 core and mp3HD named and sized (item 13 of the formats below); the GUI on Avalonia 12.2 with a new file list; and the depth items below (decided by the lead, 2026-12-09).
 
 - **Stated gain and loudness:** Planned. What a file states about its gain or loudness, under one name and unit for every format, next to the measured loudness ([planned.md](formats/planned.md#stated-gain-and-loudness)).
 - **mp3PRO decoding:** Planned. Decided by the lead on 2026-12-08. The band replication data in the ancillary bytes of mp3PRO's MPEG-2 Layer III frames, decoded on top of the core from a clean-room description, with its fields as nodes (sizes, bitrate, replicated range) and its coding graphs; a design document comes first ([mpeg-audio.md](formats/mpeg-audio.md#not-yet-covered)).
@@ -214,7 +214,7 @@ The formats of [planned.md](formats/planned.md#after-05-more-formats), as later 
 10. **Dolby TrueHD as IEC 61937 MAT bursts in WAV:** Planned. The MAT frames unpacked for the TrueHD parser, from a clean-room description ([planned.md](formats/planned.md#10-dolby-truehd-as-iec-61937-mat-bursts-in-wav)).
 11. **MPEG-H 3D Audio:** Planned. MHAS packets, the configuration and its MP4 entries ([planned.md](formats/planned.md#11-mpeg-h-3d-audio)).
 12. **Shorten:** Planned. From Tony Robinson's technical report ([planned.md](formats/planned.md#12-shorten)).
-13. **mp3HD:** Planned. Fraunhofer's lossless extension of MP3, named and sized ([planned.md](formats/planned.md#13-mp3hd)).
+13. **mp3HD:** Planned, with 0.6 (the lead, 2026-12-09). Fraunhofer's lossless extension of MP3, named and sized ([planned.md](formats/planned.md#13-mp3hd)).
 14. **The formats whose only detailed public source is FFmpeg:** Planned. OSQ, ATRAC, RealAudio with ACELP.net, TwinVQ, QDesign Music and Nellymoser, each clean-room ([planned.md](formats/planned.md#14-formats-whose-only-detailed-public-source-is-ffmpeg)).
 15. **Game and console middleware:** Planned. ADX, HCA, BRSTM, VAG, FSB and Bink Audio ([planned.md](formats/planned.md#15-game-and-console-middleware)).
 16. **Older lossless compressors and speech codecs:** Planned. Each named with its sources when its turn comes ([planned.md](formats/planned.md#16-older-lossless-compressors-and-speech-codecs)).
