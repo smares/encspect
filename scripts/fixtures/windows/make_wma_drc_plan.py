@@ -3,7 +3,7 @@
 
     python3 make_wma_drc_plan.py <round> <fixtures/asf folder> <out folder>
 
-Round 1 is the survey (a few stored values, every mode, several reference and target settings). Later rounds are read from plan_<round>.json next to this script when it exists. Standard library only."""
+Round 1 is the survey, round 2 the full sweep of stored values (a few stored values, every mode, several reference and target settings). Later rounds are read from plan_<round>.json next to this script when it exists. Standard library only."""
 import json
 import pathlib
 import subprocess
@@ -35,6 +35,31 @@ def configs_round1():
     return out
 
 
+def configs_round2():
+    out = configs_round1()
+    # Other reference pairs and target sweeps at the per-1/100-dB scale, in case the survey shows that scale.
+    for mode in (1, 2):
+        for tag, avg, peak in (("a", -2000, -500), ("b", -600, -100)):
+            base = {"WMADEC_DRCMODE": mode, "WMADRC_AVGREF": avg, "WMADRC_PEAKREF": peak}
+            out.append(cfg(f"m{mode}-r{tag}-ref", base))
+            out.append(cfg(f"m{mode}-r{tag}-tgt=ref", {**base, "WMADRC_AVGTARGET": avg, "WMADRC_PEAKTARGET": peak}))
+        ref = {"WMADEC_DRCMODE": mode, "WMADRC_AVGREF": -1223, "WMADRC_PEAKREF": -232}
+        for peak in (-100, -500, -1000, -1500):
+            out.append(cfg(f"m{mode}-s100-pt{-peak}", {**ref, "WMADRC_AVGTARGET": -1223, "WMADRC_PEAKTARGET": peak}))
+        for avg in (-800, -1500, -2500):
+            out.append(cfg(f"m{mode}-s100-at{-avg}", {**ref, "WMADRC_AVGTARGET": avg, "WMADRC_PEAKTARGET": -232}))
+    return out
+
+
+def inputs_round2():
+    ks = [1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64, 80, 96, 112, 127, 128, 129, 144, 160, 176, 192, 208, 224, 240, 248, 254, 255]
+    patched = {A: [f"k{k}={k}" for k in ks] + ["ramp=ramp:0,64,128,255", "step=step:0,128,33"],
+               A.replace("-192", "-128"): ["k64=64", "k200=200"], "external-windows-wma10pro-vbr-stereo-44k-q10": ["k64=64", "k200=200"]}
+    plain = [A, A + "-no-drc", A.replace("-192", "-128"), "external-windows-wma10pro-cbr-stereo-44k-256", "external-windows-wma10pro-vbr-stereo-44k-q10",
+             "external-windows-wma10pro-vbr-stereo-44k-q98", "external-windows-wma10pro-cbr-stereo-44k-64", "external-windows-wma10pro-cbr-5.1-48k-384"]
+    return patched, plain
+
+
 def inputs_round1():
     patched = {A: ["k1=1", "k16=16", "k64=64", "k128=128", "k192=192", "k255=255", "ramp=ramp:0,64,128,255", "step=step:0,128,33"]}
     plain = [A, A + "-no-drc", A.replace("-192", "-128"), "external-windows-wma10pro-cbr-stereo-44k-256", "external-windows-wma10pro-vbr-stereo-44k-q10",
@@ -52,6 +77,9 @@ def main(argv):
     elif rnd == "1":
         configs = configs_round1()
         patched, plain = inputs_round1()
+    elif rnd == "2":
+        configs = configs_round2()
+        patched, plain = inputs_round2()
     else:
         print("unknown round")
         return 2

@@ -5,7 +5,7 @@
 //   wma-decode-probe wma-drc <out folder> <keys.json> <configs.json> <file>...
 //
 // keys.json maps a property name to {"guid", "pid"} (gen_wma_drc_keys.py reads them from the SDK's wmcodecdsp.h). configs.json is a list of
-// {"name", "stage": "created"|"input"|"output", "props": {name: int}, "keepPcm": bool}. The samples are 32-bit floats when the decoder offers them.
+// {"name", "stage": "created"|"input"|"output", "props": {name: int}, "keepPcm": bool}. The decoder offers only 16-bit PCM (2 channels, the 5.1 files folded down).
 using System.Runtime.InteropServices;
 using System.Text.Json;
 
@@ -55,7 +55,7 @@ public static class DrcProbe
 
         var configs = JsonDocument.Parse(File.ReadAllText(configsPath)).RootElement.EnumerateArray().ToList();
         DmoProbe.PcmForAnyFormat = true;
-        DmoProbe.PreferFloat = true;
+        DmoProbe.PreferFloat = false;
         using var lines = new StreamWriter(Path.Combine(outDir, "drc.jsonl"), append: true);
         int failures = 0;
         foreach (string file in files.Select(f => f.Trim()))
@@ -84,7 +84,8 @@ public static class DrcProbe
                         lines.WriteLine(JsonSerializer.Serialize(record));
                         lines.Flush();
                         Console.WriteLine($"timeout {file} {name}");
-                        return 3;
+                        failures++;
+                        continue;
                     }
                 }
                 catch (Exception ex)
