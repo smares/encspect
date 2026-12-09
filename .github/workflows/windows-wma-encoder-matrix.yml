@@ -1,0 +1,68 @@
+name: WMA encoder matrix
+
+# Asks which syntax and coding tools Microsoft's WMA encoders use when their documented properties are set (docs/development.md, "WMA encoder properties"), above all whether any setting
+# makes the Lossless encoder use arithmetic coding or LPC. scripts/fixtures/windows/WmaEncoderMatrix encodes the WAVs of wma_signals.py through Media Foundation's Sink Writer with the WMA
+# encoder, sets the properties one at a time from the defaults, and writes one JSON record per file (the HRESULT of every stage, every property read back). The artifact holds the files and
+# the records; nothing is committed from it. Run by hand (Actions, Run workflow) on a branch; not part of ci.yml and not a check.
+# A push to the branch ci/windows-wma-encoder-matrix runs the smoke plan (a workflow with only a dispatch trigger cannot be started from a branch that is not the default); the full matrix is a dispatch with plan full.
+on:
+  push:
+    branches: [ci/windows-wma-encoder-matrix]
+  workflow_dispatch:
+    inputs:
+      plan:
+        description: "full, smoke or fixtures"
+        default: smoke
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: 1
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+
+jobs:
+  encode:
+    name: encode ${{ matrix.codec }} on windows-2025
+    runs-on: windows-2025
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        codec: [std, pro, lossless]
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: ./.github/actions/setup-dotnet
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Generate the property keys from the Windows SDK header
+        shell: bash
+        run: python scripts/fixtures/windows/gen_wma_keys.py "C:/Program Files (x86)/Windows Kits/10/Include" scripts/fixtures/windows/WmaEncoderMatrix/Keys.g.cs
+
+      - name: Build the tool
+        shell: bash
+        run: dotnet publish scripts/fixtures/windows/WmaEncoderMatrix -c Release -o tool-bin
+
+      - name: Write the signals
+        shell: bash
+        run: |
+          mkdir -p signals
+          ./tool-bin/wma-encoder-matrix.exe --list-signals "${{ inputs.plan || 'smoke' }}" --codec ${{ matrix.codec }} > signals.txt
+          while read -r kind ch rate bits seconds; do
+            python scripts/fixtures/wma_signals.py "signals/$kind-${ch}ch-$rate-$bits.wav" --channels "$ch" --rate "$rate" --bits "$bits" --seconds "$seconds" --kind "$kind"
+          done < signals.txt
+          ls signals | wc -l
+
+      - name: Encode
+        shell: bash
+        run: ./tool-bin/wma-encoder-matrix.exe --codec ${{ matrix.codec }} --plan "${{ inputs.plan || 'smoke' }}" --signals signals --out out
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: windows-wma-encoder-matrix-${{ matrix.codec }}
+          path: out
+          retention-days: 14
+          if-no-files-found: error
