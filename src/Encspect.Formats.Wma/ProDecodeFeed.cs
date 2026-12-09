@@ -36,6 +36,8 @@ internal sealed class ProDecodeFeed : IFrameFeed
     private int _lastLength;
     private int _previousLastLength;
     private long _lastTrimEnd;
+    private bool _isGap;
+    private bool _isHeldFollowsGap;
 
     public ProDecodeFeed(AnalysisContext context, Node stream, ProParameters parameters)
     {
@@ -95,8 +97,12 @@ internal sealed class ProDecodeFeed : IFrameFeed
         _heldOffset = fileStart;
         _heldFirst = first;
         _isHeldFailed = failsChecksum;
+        _isHeldFollowsGap = _isGap;
+        _isGap = false;
         _isHeld = true;
     }
+
+    public void Gap() => _isGap = true;
 
     // Frames the parser counts as lost. isUnfinished: the frame the last packet starts and no packet finishes, and the frames of a cut media object, which follow the last frame without taking away what that
     // frame's overlap completes.
@@ -156,7 +162,7 @@ internal sealed class ProDecodeFeed : IFrameFeed
             _held.AsSpan(0, _heldCount).CopyTo(lent.Narrow[2..]);
         }
 
-        _session.Decode(new CodedFrame(new MappedBytes(_heldBytes, _heldOffset), "Frame", _heldFirst, length) { IsWalked = !lent.IsEmpty, FailsChecksum = _isHeldFailed, Node = _stream });
+        _session.Decode(new CodedFrame(new MappedBytes(_heldBytes, _heldOffset), "Frame", _heldFirst, length) { IsWalked = !lent.IsEmpty, FailsChecksum = _isHeldFailed, FollowsGap = _isHeldFollowsGap, Node = _stream });
         HandOverLost();
     }
 

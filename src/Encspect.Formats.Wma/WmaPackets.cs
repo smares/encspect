@@ -441,8 +441,10 @@ internal sealed class WmaPacketReader
         record.IsSpliced = isSpliced;
         record.Count = isListed ? count : 0;
 
-        bool isGap = !_isLoss && _hasSequence && sequence != ((_previousSequence + 1) & 15);
-        if (isGap)
+        // Objects the container says lie missing before this one (asf.object-missing) are a loss even where the sequence numbers still line up (a loss of a multiple of 16 packets).
+        bool isSequenceGap = !_isLoss && _hasSequence && sequence != ((_previousSequence + 1) & 15);
+        bool isGap = isSequenceGap || (!_isLoss && _hasSequence && packet.FollowsGap);
+        if (isSequenceGap)
         {
             Losses++;
             int found = sequence;
@@ -451,6 +453,11 @@ internal sealed class WmaPacketReader
                 n == 1
                     ? $"A packet's sequence number does not follow the packet before ({found} for {expected}); a decoder takes packets to be lost and drops {Crossing}."
                     : $"{n} packets' sequence numbers do not follow the packet before (the first is {found} for {expected}); a decoder takes packets to be lost and drops {Crossing}.");
+        }
+
+        if (isGap && !isSequenceGap)
+        {
+            Losses++;
         }
 
         _previousSequence = sequence;
@@ -474,6 +481,11 @@ internal sealed class WmaPacketReader
         {
             // Microsoft's decoder has decoded the frames the packets before the gap finished; only the frame that goes on across the gap is lost.
             FlushRunAtLoss();
+        }
+
+        if (isGap)
+        {
+            Feed?.Gap();
         }
 
         if (isSpliced)
@@ -784,6 +796,20 @@ internal sealed class WmaPacketReader
         MostFramesInPacket = Math.Max(MostFramesInPacket, _framesInCall);
     }
 
+    private static bool IsZeroFrom(Bits bits, int from, int total)
+    {
+        bits.Position = from;
+        while (bits.Position < total)
+        {
+            if (bits.ReadBit() != 0)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     private static bool IsZero(Bits bits, int total)
     {
         bits.Position = 0;
@@ -976,6 +1002,8 @@ internal sealed class WmaPacketReader
         bool isTrimRejected = false;
         int gap = 0;
         long gapFrame = -1;
+        int gapStart = 0;
+        bool isGapUnread = false;
         while (position < total)
         {
             _context.CancellationToken.ThrowIfCancellationRequested();
@@ -1011,6 +1039,9 @@ internal sealed class WmaPacketReader
             {
                 gap = total - position;
                 gapFrame = _lastFrameNumber;
+                gapStart = position;
+                // Where the next packet states a count of 0 there is no call that reads its header: the run stops at a trailer bit of 0 and these bits are never read as frames.
+                isGapUnread = !isHeaderCall;
             }
 
             if (!isTrailerOne && !isInHeaderCall)
@@ -1019,7 +1050,19 @@ internal sealed class WmaPacketReader
             }
         }
 
-        if (!isFlush && isOk && gap > 0)
+        if (!isFlush && isOk && gap > 0 && isGapUnread)
+        {
+            long frame = gapFrame;
+            int before = gap;
+            bool isStuffing = IsZeroFrom(new Bits(_savedBuffer, total), gapStart, total);
+            string kind = isStuffing ? "zero bits" : "bits that are not zero";
+            _findings.Add(Severity.Info, isStuffing ? "wma.frame-stuffing" : "wma.frame-filler", () => NodeOfFrame(frame), n =>
+                n == 1
+                    ? $"A frame that starts in a packet says that no frame follows it and is followed by {Counts.Bits(before)}, {kind}, up to the place the next packet's count of bits that finish the frame before gives; a decoder skips them."
+                    : $"{n} frames that start in packets say that no frame follows them and are followed by {kind} up to the place the next packet's count of bits that finish the frame before gives (the first {Counts.Bits(before)}); a decoder skips them.");
+        }
+
+        if (!isFlush && isOk && gap > 0 && !isGapUnread)
         {
             long frame = gapFrame;
             int before = gap;

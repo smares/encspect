@@ -1,0 +1,23 @@
+{
+ "description": "Encoded by Media Foundation's Sink Writer with Microsoft's WMA encoder as Windows Media Audio 10 Professional with REQUESTING_A_FRAMESIZE true, PREFERRED_FRAMESIZE 512. Constant bitrate, 192 kbit/s as the header states.",
+ "format": "ASF",
+ "encoder": "Media Foundation's Sink Writer with Microsoft's WMA encoder (wmadmoe.dll), the properties set through the encoder's IPropertyStore",
+ "encoder_path": "media-foundation-sink-writer",
+ "mode": "cbr",
+ "sha256": "aafb51e1cc6744ae147644ed50f95bd5a57321b15fa385a165d05c339c0f8164",
+ "reproducible": false,
+ "ffprobe": {
+  "codec": "wmapro",
+  "channels": 2,
+  "rate": 44100,
+  "block_align": null,
+  "bit_rate": 192016,
+  "extradata_size": 18,
+  "packets": 7,
+  "packet_sizes": [
+   8917
+  ],
+  "decoded_samples": 88072,
+  "file_bytes": 64321
+ }
+}

@@ -148,7 +148,8 @@ def statistic_of(stream_node, name):
 
 
 # What Microsoft's decoder (WMADMOD.DLL 10.0.26100.33438, the DMO and the Source Reader agree) outputs for the committed standard files that
-# have a bit reservoir (records of windows-wma-decode.yml, run 41252306359; the two cuts: windows-wma-std.yml, run 41375872453), samples per channel.
+# have a bit reservoir (records of windows-wma-decode.yml, run 41252306359; the two cuts: windows-wma-std.yml, run 41375872453; the two encoder-complexity
+# files: windows-wma-decode.yml, run 48218423853), samples per channel.
 MICROSOFT_STANDARD_SAMPLES = {
     "external-windows-wma92-cbr-mono-44k-48": 133632, "external-windows-wma92-cbr-stereo-22k-20-sdk": 66816,
     "external-windows-wma92-cbr-stereo-22k-32": 66816, "external-windows-wma92-cbr-stereo-44k-128-sdk": 133632,
@@ -160,6 +161,7 @@ MICROSOFT_STANDARD_SAMPLES = {
     "external-windows-wma92-vbr-stereo-44k-q90": 133632, "external-remux-ffmpeg-wma92-cbr-stereo-22k-20-sdk": 66816,
     "external-windows-wma92-cbr-stereo-44k-128-cut-30": 60160, "external-windows-wma92-cbr-stereo-44k-128-cut-36": 72448,
     "external-remux-ffmpeg-wma92-cbr-stereo-22k-32": 66816,
+    "external-windows-wma92-cbr-stereo-44k-128-complexity0": 90112, "external-windows-wma92-cbr-stereo-44k-128-complexity50": 90112,
 }
 
 

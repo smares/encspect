@@ -19,7 +19,7 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. Every fol
 - [`aiff`](aiff/README.md): 133 fixtures, 122 without a description. WAV, Wave64 and AIFF.
 - [`alac`](alac/README.md): 107 fixtures, 35 without a description. ALAC.
 - [`alac/sample-kit`](alac/sample-kit/README.md): 1 fixture. A selection of the files of a private sample kit, imported without running an encoder.
-- [`asf`](asf/README.md): 227 fixtures. ASF and WMA.
+- [`asf`](asf/README.md): 243 fixtures. ASF and WMA.
 - [`asf/sample-kit`](asf/sample-kit/README.md): 12 fixtures. A selection of the files of a private sample kit, imported without running an encoder.
 - [`dts`](dts/README.md): 218 fixtures. DTS and DTS-HD files.
 - [`flac`](flac/README.md): 232 fixtures, 173 without a description. FLAC.

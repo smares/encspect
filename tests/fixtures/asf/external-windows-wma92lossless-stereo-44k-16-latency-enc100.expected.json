@@ -1,0 +1,23 @@
+{
+ "description": "Encoded by Media Foundation's Sink Writer with Microsoft's WMA encoder as Windows Media Audio 9.2 Lossless with CONSTRAINENCLATENCY true, MAXENCLATENCYMS 100. Variable bitrate at quality 100, as the encoder lists its Lossless mode only so.",
+ "format": "ASF",
+ "encoder": "Media Foundation's Sink Writer with Microsoft's WMA encoder (wmadmoe.dll), the properties set through the encoder's IPropertyStore",
+ "encoder_path": "media-foundation-sink-writer",
+ "mode": "vbr",
+ "sha256": "118c36362def31e57e9e7997e17f4eeda405c74b21480daf024db28e75bdc438",
+ "reproducible": false,
+ "ffprobe": {
+  "codec": "wmalossless",
+  "channels": 2,
+  "rate": 44100,
+  "block_align": null,
+  "bit_rate": 1152120,
+  "extradata_size": 18,
+  "packets": 59,
+  "packet_sizes": [
+   3344
+  ],
+  "decoded_samples": 88200,
+  "file_bytes": 399005
+ }
+}

@@ -145,7 +145,7 @@ The header is 6 + W bits (23 in the test files); the rest of the packet is the p
 
 ### Frames in packets
 
-- The payloads of consecutive packets, concatenated, form one stream of frames. A frame starts right after the previous one ends, at any bit. In the test files nothing lies between frames. FFmpeg's reading cannot show a gap after a frame whose trailer bit is 0: the bits between its end and the position the next packet's count gives are never read. So "nothing between them" is an observation of the test files there, not a rule from a source.
+- The payloads of consecutive packets, concatenated, form one stream of frames. A frame starts right after the previous one ends, at any bit. In the test files nothing lies between frames but the bits after the only frame of a packet in the file written at a decoder latency limit of 50 ms (`external-windows-wma92lossless-stereo-44k-16-latency-dec50.wma`): its next packets state a count of 0, so no decoder reads them, and they are info findings (`wma.frame-stuffing` and `wma.frame-filler`) in the analyzer. FFmpeg's reading cannot show a gap after a frame whose trailer bit is 0: the bits between its end and the position the next packet's count gives are never read. So "nothing between them" is an observation of the test files there, not a rule from a source.
 - **The count of bits that finish the frame before** of packet k says where the first frame that starts in packet k begins: that many bits into its payload. The bits before it are the end of the frame that started in an earlier packet.
   - 0 means a frame starts at the payload's first bit. Every test file's first packet states 0, and no later packet does.
   - A count at or above the payload's length means no frame starts in the packet: all of it continues the frame before. FFmpeg tests "at or above" and clamps the count. In every test file such a packet states exactly 8 times the block alignment (98,304 or 107,000), including the last packet where the frame it continues ends inside it; the only other case is the cut last packet of `luckynight-partial.wma`.
@@ -469,6 +469,8 @@ What FFmpeg does with each broken rule. "Frame invalid" means FFmpeg stops decod
 | Saved run too long for FFmpeg's buffer | loss ("Too small input buffer"), the whole run | `wma.run-too-long` (FFmpeg cannot decode it); Encspect does not walk those frames |
 | Last frame starting in a packet does not end where the next packet's count of bits that finish the frame before says | not detected without the length prefix | frame invalid; the packet's count is the boundary to resynchronize at |
 | Trailer bit 1 but no further frame starts in the packet | not detected | `wma.trailer-without-frame` (info) |
+| Frame with trailer bit 0 followed by bits before the place the next packet's count gives, the count above 0 | the bits are read as further frames | `wma.frame-boundary` (warning) |
+| The same, the next packet's count 0 | not read: the run stops at the trailer bit | `wma.frame-stuffing` (zero bits) or `wma.frame-filler` (info) |
 
 Not checked by FFmpeg, and worth a finding rather than a failure: decode flags bits 0 and 9 to 15, the codec data bytes it does not read, a seekable bit that disagrees with the frames that start in the packet, a channel mask whose bit count differs from the WAVEFORMATEX channel count, the transient bit, a nonzero dynamic range gain, a start trim, an end trim on a frame that is not the last, and bits after the last frame that are not zero.
 

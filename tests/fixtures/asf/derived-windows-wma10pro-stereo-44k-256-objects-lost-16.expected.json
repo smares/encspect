@@ -1,0 +1,168 @@
+{
+ "description": "external-windows-wma10pro-cbr-stereo-44k-256.wma without the packets of its second to seventeenth media objects: the later objects keep their numbers, and the 4-bit sequence numbers line up again after the loss.",
+ "format": "ASF",
+ "length": 13647,
+ "objects": [
+  [
+   "Header Object",
+   0,
+   1649
+  ],
+  [
+   "Data Object",
+   1649,
+   11998
+  ]
+ ],
+ "header_objects": [
+  [
+   "File Properties Object",
+   30,
+   104
+  ],
+  [
+   "Stream Bitrate Properties Object",
+   134,
+   32
+  ],
+  [
+   "Stream Properties Object",
+   166,
+   122
+  ],
+  [
+   "Header Extension Object",
+   288,
+   225
+  ],
+  [
+   "Padding Object",
+   513,
+   1024
+  ],
+  [
+   "Extended Content Description Object",
+   1537,
+   112
+  ]
+ ],
+ "extension_objects": [
+  [
+   "Language List Object",
+   334,
+   39
+  ],
+  [
+   "Extended Stream Properties Object",
+   373,
+   88
+  ],
+  [
+   "Metadata Object",
+   461,
+   52
+  ]
+ ],
+ "streams": [
+  {
+   "number": 1,
+   "type": "F8699E40-5B4D-11CF-A8FD-00805F5C442B",
+   "error_correction": "BFC3CD50-618F-11CF-8BB2-00AA00B4E220",
+   "encrypted": false,
+   "type_length": 36,
+   "tag": 354,
+   "channels": 2,
+   "rate": 44100,
+   "avg_bytes": 32004,
+   "block_align": 5945,
+   "bits": 16,
+   "codec_data": "1000030000000000000000000000e0000000"
+  }
+ ],
+ "packets": [
+  [
+   1699,
+   5974,
+   1
+  ],
+  [
+   7673,
+   5974,
+   1
+  ]
+ ],
+ "payloads": [
+  [
+   0,
+   1,
+   0,
+   0,
+   8,
+   5945,
+   false,
+   false
+  ],
+  [
+   1,
+   1,
+   17,
+   0,
+   8,
+   5945,
+   false,
+   false
+  ]
+ ],
+ "media_objects": [
+  [
+   1,
+   0,
+   5945,
+   3000,
+   [
+    [
+     1727,
+     5945
+    ]
+   ]
+  ],
+  [
+   1,
+   17,
+   5945,
+   5972,
+   [
+    [
+     7701,
+     5945
+    ]
+   ]
+  ]
+ ],
+ "file": {
+  "file_size": 13647,
+  "packets": 2,
+  "play_duration": 60340000,
+  "send_duration": 31583441,
+  "preroll": 3000,
+  "flags": 2,
+  "min_packet": 5974,
+  "max_packet": 5974,
+  "max_bitrate": 257244
+ },
+ "derived": {
+  "from": "external-windows-wma10pro-cbr-stereo-44k-256.wma",
+  "tool": "scripts/fixtures/windows/make_wma_damaged_variants.py",
+  "note": "Not an encoder's output: the source's bytes with a cut or damage added."
+ },
+ "findings": [
+  {
+   "code": "asf.object-missing",
+   "contains": "skips ahead"
+  }
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "reason": "sixteen media objects are missing from the file, so the 4-bit sequence numbers line up again after the loss."
+ }
+}

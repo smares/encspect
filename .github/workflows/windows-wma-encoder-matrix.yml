@@ -1,0 +1,100 @@
+name: WMA encoder matrix
+
+# Asks which syntax and coding tools Microsoft's WMA encoders use when their documented properties are set (docs/development.md, "WMA encoder properties"), above all whether any setting
+# makes the Lossless encoder use arithmetic coding or LPC. scripts/fixtures/windows/WmaEncoderMatrix encodes the WAVs of wma_signals.py through Media Foundation's Sink Writer with the WMA
+# encoder, sets the properties one at a time from the defaults, and writes one JSON record per file (the HRESULT of every stage, every property read back). The artifact holds the files and
+# the records; the plan fixtures is the source of the committed encoder property fixtures (scripts/fixtures/import_windows_wma_encoder_fixtures.py), and nothing else is committed from it. Run by hand (Actions, Run workflow) on a branch; not part of ci.yml and not a check.
+# Dispatch only: plan full (the matrix), smoke, fixtures (the committed files) or music (60 seconds of Sintel through Lossless).
+on:
+  workflow_dispatch:
+    inputs:
+      plan:
+        description: "full (the matrix), smoke, fixtures (the files the project commits) or music (60 seconds of Sintel through Lossless)"
+        type: choice
+        options: [full, smoke, fixtures, music]
+        default: smoke
+      probe:
+        description: "Also decode the encoder's own files with Microsoft's decoders (the probe of windows-wma-decode.yml: sample counts)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  PLAN: ${{ inputs.plan || 'smoke' }}
+  DOTNET_NOLOGO: 1
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+
+jobs:
+  encode:
+    name: encode ${{ matrix.codec }} on windows-2025
+    runs-on: windows-2025
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        codec: [std, pro, lossless]
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: ./.github/actions/setup-dotnet
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Generate the property keys from the Windows SDK header
+        shell: bash
+        run: python scripts/fixtures/windows/gen_wma_keys.py "C:/Program Files (x86)/Windows Kits/10/Include" scripts/fixtures/windows/WmaEncoderMatrix/Keys.g.cs
+
+      - name: Build the tool
+        shell: bash
+        run: dotnet publish scripts/fixtures/windows/WmaEncoderMatrix -c Release -o tool-bin
+
+      - name: Write the signals
+        if: env.PLAN != 'music'
+        shell: bash
+        run: |
+          mkdir -p signals
+          ./tool-bin/wma-encoder-matrix.exe --list-signals "$PLAN" --codec ${{ matrix.codec }} > signals.txt
+          while read -r kind ch rate bits seconds; do
+            python scripts/fixtures/wma_signals.py "signals/$kind-${ch}ch-$rate-$bits.wav" --channels "$ch" --rate "$rate" --bits "$bits" --seconds "$seconds" --kind "$kind"
+          done < signals.txt
+          ls signals | wc -l
+
+      - name: Decode the music masters to 24-bit WAV (Sintel, CC BY 3.0, Blender Foundation)
+        if: env.PLAN == 'music' && matrix.codec == 'lossless'
+        shell: bash
+        run: |
+          choco install ffmpeg -y --no-progress > choco.log 2>&1 || { tail -20 choco.log; exit 1; }
+          mkdir -p signals music
+          curl -sSfL -o music/sintel-master-51.flac https://media.xiph.org/sintel/sintel-master-51.flac
+          curl -sSfL -o music/sintel-master-st.flac https://media.xiph.org/sintel/sintel-master-st.flac
+          echo "bcdfe981cb705d2dbf5a4d6341172865be41eb745cea5ceb6c58bf123b095750  music/sintel-master-51.flac" | sha256sum -c -
+          echo "49b279400b6fcad23f6a8862ae65a2a22f21f249cd7576b09991880da221412b  music/sintel-master-st.flac" | sha256sum -c -
+          ffmpeg -v error -i music/sintel-master-51.flac -t 60 -c:a pcm_s24le signals/sintel51-6ch-48000-24.wav
+          ffmpeg -v error -i music/sintel-master-st.flac -t 60 -c:a pcm_s24le signals/sintelst-2ch-48000-24.wav
+          ffmpeg -version | head -1
+          ls -l signals
+
+      - name: Encode
+        shell: bash
+        run: ./tool-bin/wma-encoder-matrix.exe --codec ${{ matrix.codec }} --plan "$PLAN" --signals signals --out out
+
+      # The sample counts of Microsoft's decoders on the files just written (the probe's records: Source Reader and the decoder object), to see whether a file the ASF sink damaged is short for them too.
+      - name: Decode the files with Microsoft's decoders
+        if: ${{ always() && inputs.probe }}
+        shell: bash
+        continue-on-error: true
+        timeout-minutes: 30
+        run: |
+          dotnet publish scripts/fixtures/windows/WmaDecodeProbe -c Release -o probe-bin
+          mkdir -p out/decode
+          ./probe-bin/wma-decode-probe.exe --out out/decode --timeout 120 out/wma 2>&1 | tail -30
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: windows-wma-encoder-matrix-${{ matrix.codec }}
+          path: out
+          retention-days: 14
+          if-no-files-found: error
