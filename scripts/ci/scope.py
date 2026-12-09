@@ -256,8 +256,15 @@ def exclusion(scope, shard, shards):
     def counts(name):
         return name in mine if mine is not None else name not in named
 
-    clauses = [f"FullyQualifiedName!~.{c}." for c in scope.excluded_classes if counts(c)]
     where = namespaces()
+    # A namespace whose every class the scope excludes (an area's folder) becomes one clause instead of one per class, which keeps
+    # the filter under the command-line length the runners pass it on.
+    excluded = set(scope.excluded_classes)
+    whole = sorted(ns for ns in set(where.values())
+                   if all(c in excluded for c, n in where.items() if n == ns or n.startswith(ns + ".")))
+    covered = {c for c, n in where.items() if any(n == ns or n.startswith(ns + ".") for ns in whole)}
+    clauses = [f"FullyQualifiedName!~{ns}." for ns in whole if any(counts(c) for c, n in where.items() if n == ns or n.startswith(ns + "."))]
+    clauses += [f"FullyQualifiedName!~.{c}." for c in scope.excluded_classes if counts(c) and c not in covered]
     clauses += [f"FullyQualifiedName!={where.get(c, 'Encspect.Tests')}.{c}.{m}" for c, gone in sorted(scope.excluded_methods.items()) if counts(c) for m in gone]
     return clauses
 
