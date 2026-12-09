@@ -6,15 +6,15 @@ AC-3 and E-AC-3.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_ac3_fixtures.py`, `make_external_ac3_fixtures.py`.
 
-- Fixtures: 107.
-- With a manifest: 107, of which without a description: 0.
+- Fixtures: 109.
+- With a manifest: 109, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`damaged-units`](damaged-units/README.md), [`sample-kit`](sample-kit/README.md).
 
 Back to the [index of the folders](../README.md).
 
-## Written by an encoder (14)
+## Written by an encoder (16)
 
 - [`external-aften-5.1-448k.ac3`](external-aften-5.1-448k.ac3): AC-3; encoder: aften 0.0.8+git20100105-0ubuntu4.
   - Encoded by aften from 6 channels at 48000 Hz (tones).
@@ -22,6 +22,12 @@ Back to the [index of the folders](../README.md).
 - [`external-aften-stereo-192k-blocksw.ac3`](external-aften-stereo-192k-blocksw.ac3): AC-3; encoder: aften 0.0.8+git20100105-0ubuntu4.
   - Encoded by aften from 2 channels at 48000 Hz (clicks).
   - Alongside: [manifest](external-aften-stereo-192k-blocksw.expected.json), [report](external-aften-stereo-192k-blocksw.report.json), [decode golden](external-aften-stereo-192k-blocksw.decode.json).
+- [`external-aften-stereo-192k-dynrng-film-light.ac3`](external-aften-stereo-192k-dynrng-film-light.ac3): AC-3; encoder: aften 0.0.8+git20100105-0ubuntu4.
+  - Encoded by aften from 2 channels at 48000 Hz (tones).
+  - Alongside: [manifest](external-aften-stereo-192k-dynrng-film-light.expected.json).
+- [`external-aften-stereo-192k-dynrng-film-standard.ac3`](external-aften-stereo-192k-dynrng-film-standard.ac3): AC-3; encoder: aften 0.0.8+git20100105-0ubuntu4.
+  - Encoded by aften from 2 channels at 48000 Hz (tones).
+  - Alongside: [manifest](external-aften-stereo-192k-dynrng-film-standard.expected.json).
 - [`external-ffmpeg-5.1-448k.ac3`](external-ffmpeg-5.1-448k.ac3): AC-3; encoder: ffmpeg version 6.1.1-3ubuntu5.
   - Encoded by ffmpeg from 6 channels at 48000 Hz (tones).
   - Alongside: [manifest](external-ffmpeg-5.1-448k.expected.json), [report](external-ffmpeg-5.1-448k.report.json), [decode golden](external-ffmpeg-5.1-448k.decode.json), [measurements](external-ffmpeg-5.1-448k.measure.json).

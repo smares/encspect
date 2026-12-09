@@ -64,6 +64,8 @@ FIXTURES = [
     ("external-ffmpeg-eac3-5.1-256k", ".eac3", "ffmpeg", (48000, 6, "tones"), ["-c:a", "eac3", "-b:a", "256k"], [], {}),
     ("external-aften-stereo-192k-blocksw", ".ac3", "aften", (48000, 2, "clicks"), ["-b", "192", "-s", "1"], [], {}),
     ("external-aften-5.1-448k", ".ac3", "aften", (48000, 6, "tones"), ["-b", "448"], [], {}),
+    ("external-aften-stereo-192k-dynrng-film-standard", ".ac3", "aften", (48000, 2, "tones"), ["-b", "192", "-dynrng", "1", "-dnorm", "24"], [], {}),
+    ("external-aften-stereo-192k-dynrng-film-light", ".ac3", "aften", (48000, 2, "tones"), ["-b", "192", "-dynrng", "0", "-dnorm", "24"], [], {}),
     ("external-ffmpeg-mp4-5.1-448k", ".mp4", "ffmpeg", (48000, 6, "tones"), ["-c:a", "ac3", "-b:a", "448k"], [("mp4.moov-after-mdat", "not optimized for streaming")], {}),
     ("external-ffmpeg-mp4-eac3-stereo-96k", ".mp4", "ffmpeg", (48000, 2, "tones"), ["-c:a", "eac3", "-b:a", "96k"], [("mp4.moov-after-mdat", "not optimized for streaming")], {}),
 ]
