@@ -140,6 +140,7 @@ Voice is decoded for `--measure` and the front ends' output (the `wma-voice` dec
 
 - ffmpeg's wmav1 and wmav2 encoders pad each superframe with 'N' bytes after the frame, with no bit reservoir and no variable block lengths; with two or more padded superframes the encoder is named with high confidence, with one with medium. Where the walk of a version 1 stereo frame stopped at Microsoft's coefficient limit (ffmpeg's wmav1 encoder writes coefficients past it), the bits after the frame are the encoder's unread coefficients, so the padding is taken from the end of the superframe: at least its last 4 bytes must be 'N', where otherwise every byte after the frame must be.
 - Microsoft's encoders: version 2, a Samples Per Block of 17 frames, the bit reservoir and variable block lengths name "Microsoft's Windows Media Audio encoder" with medium confidence.
+- Encoder properties: the files `external-windows-*-complexity*`, `-framesize*`, `-no-drc`, `-latency-*` and `-bufferless` are Microsoft's encoders with one documented property set each ([development.md](../development.md#wma-encoder-properties)); they bring the Lossless multichannel filter, frame lengths of 512, 1,024 and 4,096 samples, a cleared dynamic range compression flag and left/right-only streams, none of which the earlier fixtures had.
 
 ### Decoding (versions 1 and 2)
 
