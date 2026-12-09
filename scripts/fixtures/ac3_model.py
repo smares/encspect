@@ -319,7 +319,8 @@ def ac3_frame(acmod=2, lfeon=0, fscod=0, frmsizecod=20, bsid=8, bsmod=0, dialnor
 def eac3_frame(strmtyp=0, substream=0, acmod=2, lfeon=0, numblkscod=3, fscod=0, fscod2=0, bsid=16, dialnorm=27, chanmap=None, bsmod=None, words=256,
                expstre=1, ahte=0, aht_channel=0, spx=False, cplinu=False, ecpl=False, ends=None, addbsi=None, aux=None, skips=None, tail=None,
                blksw=None, remat=None, spx_blocks=None, spx_range=(2, 2), spx_structure=False, ecplbegf=3, ecplendf=3, compr=-1):
-    # Annex E 3.8.5: the last dependent substream of a program sets compre to 1, here with compr 0 dB (0x00), unless compr is given (None for none).
+    # Annex E 3.8.5: the last dependent substream of a program sets compre to 1, here with compr 0 dB (0x00). The default applies to every dependent frame, so a caller
+    # that builds several dependent frames of a program passes compr=None for all but the last; compr=None gives a frame without compre.
     if compr == -1:
         compr = 0 if strmtyp == 1 else None
     nf = NFCHANS[acmod]

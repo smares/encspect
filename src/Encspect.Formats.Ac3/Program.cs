@@ -248,12 +248,12 @@ internal sealed class Program(Ac3Analysis.ProgramKey key, int firstFrame)
     public List<Series> GainSeries()
     {
         var series = new List<Series>();
-        AddGain(series, "DRC Gain", _drcOffsets, _drcGains, DrcAnchor, Explain.DrcGainSeries, Tables.DynamicRangeHundredthsDb);
-        AddGain(series, "Compression Gain", _comprOffsets, _comprGains, CompressionAnchor, Explain.CompressionGainSeries, Tables.CompressionHundredthsDb);
+        AddGain(series, "DRC Gain", _drcOffsets, _drcGains, DrcAnchor, Explain.DrcGainSeries, Tables.DynamicRangeMinimum, Tables.DynamicRangeMaximum);
+        AddGain(series, "Compression Gain", _comprOffsets, _comprGains, CompressionAnchor, Explain.CompressionGainSeries, Tables.CompressionMinimum, Tables.CompressionMaximum);
         return series;
     }
 
-    private static void AddGain(List<Series> series, string name, ChunkedList<long> offsets, ChunkedList<short> gains, Node? anchor, string description, short[] table)
+    private static void AddGain(List<Series> series, string name, ChunkedList<long> offsets, ChunkedList<short> gains, Node? anchor, string description, int minimum, int maximum)
     {
         if (gains.Count == 0)
         {
@@ -268,7 +268,7 @@ internal sealed class Program(Ac3Analysis.ProgramKey key, int firstFrame)
             y[i] = gains[i] / 100.0;
         }
 
-        series.Add(new Series(name, "dB", SeriesAxis.FrameOffset, x, y, anchor) { Description = description, Quantity = name, DeclaredRange = ValueRange.Between(table.Min() / 100.0, table.Max() / 100.0) });
+        series.Add(new Series(name, "dB", SeriesAxis.FrameOffset, x, y, anchor) { Description = description, Quantity = name, DeclaredRange = ValueRange.Between(minimum / 100.0, maximum / 100.0) });
     }
 
     public void Close()
