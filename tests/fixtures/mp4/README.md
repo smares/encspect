@@ -6,8 +6,8 @@ MP4 and AAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`, `aac_block_fixtures.py`, `make_protection_fixtures.py`, `make_external_aac_fixtures.py`, `make_external_protection_fixtures.py`, `make_external_mp4_fixtures.py`, `make_external_mpeg_in_mp4_fixtures.py`, `import_macos_aac_fixtures.py`.
 
-- Fixtures: 323.
-- With a manifest: 323, of which without a description: 0.
+- Fixtures: 324.
+- With a manifest: 324, of which without a description: 0.
 - Without a manifest: 0.
 
 Back to the [index of the folders](../README.md).
@@ -117,7 +117,7 @@ Back to the [index of the folders](../README.md).
   - MP4Box -quiet -crypt {crypt} {clear} -out {out} on 1.5 s of a 440/660 Hz tone, with the test key and key ID of this script.
   - Alongside: [manifest](mp4box-cens-aac.expected.json), [report](mp4box-cens-aac.report.json), [decode golden](mp4box-cens-aac.decode.json).
 
-## Origin not recorded (289)
+## Origin not recorded (290)
 
 - [`aac-too-lavc.m4a`](aac-too-lavc.m4a): MP4; origin not recorded.
   - AAC LC with ffmpeg's signature in a fill element of its first access unit, laid out as the first access unit of tests/fixtures/aac/ffmpeg-adts.aac shows it, and a tool atom set to a libavcodec encoder ID: the atom adds to the encoder's evidence and names no writer.
@@ -983,6 +983,9 @@ Back to the [index of the folders](../README.md).
 - [`xhe-aac-mps212.m4a`](xhe-aac-mps212.m4a): MP4; origin not recorded.
   - xHE-AAC with 2:1 SBR whose channel pair element uses MPEG Surround 2-1-2 with residual coding: its Mps212Config is read and the fill element after it too. No encoder is named.
   - Alongside: [manifest](xhe-aac-mps212.expected.json), [report](xhe-aac-mps212.report.json), [decode golden](xhe-aac-mps212.decode.json).
+- [`xhe-aac-mps212-sbr-after-upmix.m4a`](xhe-aac-mps212-sbr-after-upmix.m4a): MP4; origin not recorded.
+  - xHE-AAC with 2:1 SBR whose channel pair element uses MPEG Surround 2-1-2 with residual coding and stereoConfigIndex 3 (the SBR data of the pair follows the core and its high band is made after the upmix): its Mps212Config is read and the fill element after it too. No encoder is named.
+  - Alongside: [manifest](xhe-aac-mps212-sbr-after-upmix.expected.json), [report](xhe-aac-mps212-sbr-after-upmix.report.json), [decode golden](xhe-aac-mps212-sbr-after-upmix.decode.json).
 - [`xhe-aac-writer-other-format.m4a`](xhe-aac-writer-other-format.m4a): MP4; origin not recorded.
   - exhale's layout of the UsacConfig with a tool atom that names FAAC 1.30: the stream's evidence names exhale as the encoder, and FAAC, which writes AAC and not xHE-AAC, as the writer, which is a finding of its own.
   - Alongside: [manifest](xhe-aac-writer-other-format.expected.json), [report](xhe-aac-writer-other-format.report.json), [decode golden](xhe-aac-writer-other-format.decode.json).
