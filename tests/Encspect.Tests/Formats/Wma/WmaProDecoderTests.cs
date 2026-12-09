@@ -60,6 +60,17 @@ public class WmaProDecoderTests
         Assert.DoesNotContain(report.Findings, f => f.Code.StartsWith("decode.", StringComparison.Ordinal));
     }
 
+    // Sixteen missing objects that the container alone shows (the sequence numbers line up again) and that lose no declared frame: the decoder is still told of the gap, so the tail before it is
+    // written (6,144 samples and the 960 of the tail: Microsoft's decoder writes the same 7,104, windows-wma-decode.yml run 48231841678) and the frames after it are not joined to the ones before.
+    [Fact]
+    public void AGapOnlyTheContainerShowsEndsTheRunWithItsTail()
+    {
+        (_, RunSink sink) = Decode("asf/derived-windows-wma10pro-stereo-44k-256-objects-lost-16.asf");
+        Assert.Equal(2, sink.Runs.Count);
+        Assert.Equal(7_104, sink.Runs[0].Length);
+        Assert.True(sink.Runs[1].First > sink.Runs[0].First + sink.Runs[0].Length);
+    }
+
     [Fact]
     public void TheMeasurementsCoverTheStreamsSamples()
     {

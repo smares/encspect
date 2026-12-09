@@ -469,6 +469,8 @@ What FFmpeg does with each broken rule. "Frame invalid" means FFmpeg stops decod
 | Saved run too long for FFmpeg's buffer | loss ("Too small input buffer"), the whole run | `wma.run-too-long` (FFmpeg cannot decode it); Encspect does not walk those frames |
 | Last frame starting in a packet does not end where the next packet's count of bits that finish the frame before says | not detected without the length prefix | frame invalid; the packet's count is the boundary to resynchronize at |
 | Trailer bit 1 but no further frame starts in the packet | not detected | `wma.trailer-without-frame` (info) |
+| Frame with trailer bit 0 followed by bits before the place the next packet's count gives, the count above 0 | the bits are read as further frames | `wma.frame-boundary` (warning) |
+| The same, the next packet's count 0 | not read: the run stops at the trailer bit | `wma.frame-stuffing` (zero bits) or `wma.frame-filler` (info) |
 
 Not checked by FFmpeg, and worth a finding rather than a failure: decode flags bits 0 and 9 to 15, the codec data bytes it does not read, a seekable bit that disagrees with the frames that start in the packet, a channel mask whose bit count differs from the WAVEFORMATEX channel count, the transient bit, a nonzero dynamic range gain, a start trim, an end trim on a frame that is not the last, and bits after the last frame that are not zero.
 

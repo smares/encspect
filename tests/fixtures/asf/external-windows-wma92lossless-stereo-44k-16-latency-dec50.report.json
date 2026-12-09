@@ -22441,7 +22441,7 @@
       {
         "severity": "Info",
         "code": "wma.frame-stuffing",
-        "message": "8 packets have frames that say that no frame follows them, with bits between their ends and the place the next packet's count of bits that finish the frame before gives (the first 15989 bits); a decoder reads none of them.",
+        "message": "8 frames that start in packets say that no frame follows them and are followed by zero bits up to the place the next packet's count of bits that finish the frame before gives (the first 15989 bits); a decoder skips them.",
         "offset": 1729,
         "length": 4688,
         "path": [
@@ -22456,7 +22456,7 @@
       {
         "severity": "Info",
         "code": "wma.frame-filler",
-        "message": "35 packets have frames that say that no frame follows them, with bits between their ends and the place the next packet's count of bits that finish the frame before gives (the first 17326 bits); a decoder reads none of them.",
+        "message": "35 frames that start in packets say that no frame follows them and are followed by bits that are not zero up to the place the next packet's count of bits that finish the frame before gives (the first 17326 bits); a decoder skips them.",
         "offset": 48748,
         "length": 4521,
         "path": [

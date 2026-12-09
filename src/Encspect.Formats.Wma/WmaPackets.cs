@@ -483,6 +483,11 @@ internal sealed class WmaPacketReader
             FlushRunAtLoss();
         }
 
+        if (isGap)
+        {
+            Feed?.Gap();
+        }
+
         if (isSpliced)
         {
             _findings.Add(Severity.Info, "wma.lossless-spliced", () => PacketNode(index), n =>
@@ -1050,10 +1055,11 @@ internal sealed class WmaPacketReader
             long frame = gapFrame;
             int before = gap;
             bool isStuffing = IsZeroFrom(new Bits(_savedBuffer, total), gapStart, total);
+            string kind = isStuffing ? "zero bits" : "bits that are not zero";
             _findings.Add(Severity.Info, isStuffing ? "wma.frame-stuffing" : "wma.frame-filler", () => NodeOfFrame(frame), n =>
                 n == 1
-                    ? $"A frame that starts in a packet says that no frame follows it, and {Counts.Bits(before)} lie between its end and the place the next packet's count of bits that finish the frame before gives ({(isStuffing ? "all zero" : "not all zero")}); a decoder reads none of them."
-                    : $"{n} packets have frames that say that no frame follows them, with bits between their ends and the place the next packet's count of bits that finish the frame before gives (the first {Counts.Bits(before)}); a decoder reads none of them.");
+                    ? $"A frame that starts in a packet says that no frame follows it and is followed by {Counts.Bits(before)}, {kind}, up to the place the next packet's count of bits that finish the frame before gives; a decoder skips them."
+                    : $"{n} frames that start in packets say that no frame follows them and are followed by {kind} up to the place the next packet's count of bits that finish the frame before gives (the first {Counts.Bits(before)}); a decoder skips them.");
         }
 
         if (!isFlush && isOk && gap > 0 && !isGapUnread)

@@ -34,9 +34,15 @@ internal sealed class LosslessDecodeFeed : IFrameFeed
     // The values of the frame being read, or null where nothing is decoded.
     public LosslessRecordWriter? Writer => _session.IsDecoding ? _writer : null;
 
+    private bool _isGap;
+
+    public void Gap() => _isGap = true;
+
     public void Frame(byte[] data, int startBit, int bitCount, long fileStart, in FrameOutcome result, bool failsChecksum)
     {
         long first = _next++ * _parameters.FrameLength;
+        bool follows = _isGap;
+        _isGap = false;
         if (!_session.IsDecoding)
         {
             return;
@@ -51,7 +57,7 @@ internal sealed class LosslessDecodeFeed : IFrameFeed
 
         int from = Math.Clamp(startBit >> 3, 0, data.Length);
         int to = Math.Clamp((startBit + bitCount + 7) >> 3, from, data.Length);
-        _session.Decode(new CodedFrame(new MappedBytes(data.AsMemory(from, to - from), fileStart), "Frame", first, _parameters.FrameLength) { IsWalked = !lent.IsEmpty, FailsChecksum = failsChecksum, Node = _stream });
+        _session.Decode(new CodedFrame(new MappedBytes(data.AsMemory(from, to - from), fileStart), "Frame", first, _parameters.FrameLength) { IsWalked = !lent.IsEmpty, FailsChecksum = failsChecksum, FollowsGap = follows, Node = _stream });
     }
 
     // A lost frame is one frame whatever follows it: Lossless has no unfinished-frame tail, so isUnfinished is ignored.
