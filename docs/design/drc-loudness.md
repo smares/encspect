@@ -1,6 +1,6 @@
 # DRC and loudness: the design of the last part of plan 0.5 item 4
 
-Status: draft for the lead, 2026-12-09; nothing of it is built. It designs the "DRC and loudness" part of item 4 of [plan.md](../plan.md#05-aac-and-wma): stated figures, never applied, with the "DRC Gain" series for USAC, AC-3 and AAC, and for AAC MPEG4_ancillary_data in the data stream element (the lead, 2026-12-07). It replaces pull request 6 of [usac.md](usac.md#the-pull-requests) and builds the two survey rows queued with it ([coding-graphs.md](coding-graphs.md#the-survey)). The [decisions](#decisions) are the lead's. Claims no source read here confirms are marked **unverified**, figures worked out rather than measured **estimate**, and a choice with no precedent in the parsers **no precedent**.
+Status: approved by the lead on 2026-12-09 with every recommendation of its Decisions section (1 to 11); nothing of it is built yet. It designs the "DRC and loudness" part of item 4 of [plan.md](../plan.md#05-aac-and-wma): stated figures, never applied, with the "DRC Gain" series for USAC, AC-3 and AAC, and for AAC MPEG4_ancillary_data in the data stream element (the lead, 2026-12-07). It replaces pull request 6 of [usac.md](usac.md#the-pull-requests) and builds the two survey rows queued with it ([coding-graphs.md](coding-graphs.md#the-survey)). The [decisions](#decisions) are the lead's. Claims no source read here confirms are marked **unverified**, figures worked out rather than measured **estimate**, and a choice with no precedent in the parsers **no precedent**.
 
 ## In short
 
@@ -143,7 +143,21 @@ Each brings its fixtures, goldens, articles, the format docs and the survey rows
 
 ## Decisions
 
-Open for the lead.
+Approved by the lead, 2026-12-09, with every recommendation. Chosen options:
+
+1. (a) AC-3, then USAC, then AAC.
+2. (a) Two series: "DRC Gain" and "Compression Gain".
+3. (a) The unit's lowest gain over its bands, gain sequences, DRC sets, blocks and channels.
+4. (a) No point.
+5. (a) In `Encspect.Formats.Aac`, moved to `Core.Abstractions` when the MPEG-H parser needs it.
+6. (a) LUFS, with the description saying the specification writes LKFS.
+7. (a) Read the extension block when its status bit is 1, and sync2 with what follows only when the DSE has bytes left.
+8. (a) Hours, minutes, seconds and frames.
+9. (a) DTS's RANGE as "DRC Gain" in pull request 1; WMA Pro not covered; E-AC-3's EMDF payloads with 0.6.
+10. (a) Open the conformance ZIP in pull request 2, if its license allows the use.
+11. (a) "DRC Gain" for the series; nodes and statistics keep their specifications' field names.
+
+The options below stay as the record of what was weighed.
 
 1. **The order of the pull requests.**
    - (a) AC-3, then USAC, then AAC.
