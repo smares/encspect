@@ -46,6 +46,12 @@ OUT = ROOT.parents[1] / "tests" / "fixtures" / "ac3"
 FFMPEG_VERSION = "ffmpeg version 6.1.1-3ubuntu5"
 AFTEN_VERSION = "aften 0.0.8+git20100105-0ubuntu4"
 
+# Descriptions that say more than the settings: the profile of Aften's dynamic range compression, which the file carries as dynrng words.
+DESCRIPTIONS = {
+    "external-aften-stereo-192k-dynrng-film-standard": "Encoded by aften from 2 channels at 48000 Hz (tones) with the film standard dynamic range profile (-dynrng 1) and dialogue normalization -24 dB (-dnorm 24).",
+    "external-aften-stereo-192k-dynrng-film-light": "Encoded by aften from 2 channels at 48000 Hz (tones) with the film light dynamic range profile (-dynrng 0) and dialogue normalization -24 dB (-dnorm 24).",
+}
+
 # name, extension, tool, input (rate, channels, signal), arguments, extra manifest findings, fields
 FIXTURES = [
     ("external-ffmpeg-mono-96k", ".ac3", "ffmpeg", (48000, 1, "tones"), ["-c:a", "ac3", "-b:a", "96k"], [], {}),
@@ -287,7 +293,7 @@ def manifest(name, extension, tool, settings, arguments, findings, fields, data,
         rows_with, stream = streams_of(data)
         rows = [[offset, h["length"]] for offset, h in rows_with]
     result = {
-        "description": f"Encoded by {tool} from {settings[1]} channels at {settings[0]} Hz ({settings[2]}).",
+        "description": DESCRIPTIONS.get(name, f"Encoded by {tool} from {settings[1]} channels at {settings[0]} Hz ({settings[2]})."),
         "encoder": AFTEN_VERSION if tool == "aften" else FFMPEG_VERSION,
         "command": [tool] + arguments,
         "length": len(data),

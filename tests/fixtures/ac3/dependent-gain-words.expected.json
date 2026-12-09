@@ -1,5 +1,5 @@
 {
- "description": "Three access units of an independent 2/0 frame and two dependent frames (substreams 0 and 1), the first with a compr word, which Annex E 3.8.5 allows only in the last.",
+ "description": "Three access units of an independent 2/0 frame and two dependent frames (substreams 0 and 1), the independent frame with compr +6.02 dB and the first dependent frame with compr +13.98 dB, which Annex E 3.8.5 allows only in the last dependent frame (0 dB), whose words a decoder of the complete mix uses.",
  "length": 3120,
  "format": "AC-3",
  "frames": [
@@ -63,7 +63,7 @@
  "findings": [
   [
    "ac-3.dependent-gain-words",
-   "is not the last of its program sets HasCompression"
+   "is not the last of its program sets compre"
   ]
  ],
  "crosscheck": {
@@ -76,12 +76,12 @@
  },
  "block_ends": {
   "0": [
-   232,
-   236,
    240,
    244,
    248,
-   252
+   252,
+   256,
+   260
   ],
   "400": [
    246,
@@ -92,20 +92,20 @@
    261
   ],
   "720": [
-   238,
-   241,
-   244,
-   247,
-   250,
-   253
+   246,
+   249,
+   252,
+   255,
+   258,
+   261
   ],
   "1040": [
-   232,
-   236,
    240,
    244,
    248,
-   252
+   252,
+   256,
+   260
   ],
   "1440": [
    246,
@@ -116,20 +116,20 @@
    261
   ],
   "1760": [
-   238,
-   241,
-   244,
-   247,
-   250,
-   253
+   246,
+   249,
+   252,
+   255,
+   258,
+   261
   ],
   "2080": [
-   232,
-   236,
    240,
    244,
    248,
-   252
+   252,
+   256,
+   260
   ],
   "2480": [
    246,
@@ -140,12 +140,12 @@
    261
   ],
   "2800": [
-   238,
-   241,
-   244,
-   247,
-   250,
-   253
+   246,
+   249,
+   252,
+   255,
+   258,
+   261
   ]
  }
 }

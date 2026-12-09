@@ -27,11 +27,11 @@ internal sealed partial class FrameSyntax
     private bool _blockRematrixed;
     private int _blockEnd;
     private bool _blockDynamic;
+    private bool _blockDelta;
+    private readonly int[] _blockStrategies = new int[4];
 
     // dynrng and dynrng2 in force, in hundredths of a dB: the last value sent, 0 dB before block 0 sends one (A/52 7.7.1.2).
     private readonly int[] _dynrng = new int[2];
-    private bool _blockDelta;
-    private readonly int[] _blockStrategies = new int[4];
 
     // What the decoder is lent (the block records of docs/design/lossy-decoders.md, "Lending for lossy frames"): set by the analysis for a frame whose session decodes.
     private IntWriter? _lent;
@@ -159,6 +159,7 @@ internal sealed partial class FrameSyntax
         {
             _r.DynamicRangeLowest = Math.Min(_r.DynamicRangeLowest, _dynrng[channel]);
         }
+
         _r.DeltaBitAllocationBlocks += _blockDelta ? 1 : 0;
         for (int i = 0; i < _blockStrategies.Length; i++)
         {

@@ -498,8 +498,8 @@ internal sealed class Ac3Analysis
         }
     }
 
-    // Annex E 3.8.5: of the dependent substreams of a program, only the last may state compr, compr2, dynrng and dynrng2, and the compre,
-    // compr2e, dynrnge and dynrng2e bits of the others are 0. That the last sets compre to 1 is not checked: the committed dependent substreams leave it 0.
+    // Annex E 3.8.5: of the dependent substreams of a program, only the last may state compr, compr2, dynrng and dynrng2; its compre bit is 1, which
+    // marks it as the last, and the compre, compr2e, dynrnge and dynrng2e bits of the others are 0.
     private void CheckDependentGains(IReadOnlyList<Program.DependentGainFlags> dependents)
     {
         for (int i = 0; i < dependents.Count; i++)
@@ -509,9 +509,15 @@ internal sealed class Ac3Analysis
             {
                 if (d.FlagName is { } name)
                 {
+                    string word = name switch { "HasCompression" => "compre", "HasCompression 2" => "compr2e", "HasDynamicRange" => "dynrnge", _ => "dynrng2e" };
                     Findings.Add(Severity.Warning, "ac-3.dependent-gain-words", () => Pieces.PlaceIn(d.Offset, Node.FromBits(name, d.Offset, d.FlagStart, d.FlagEnd)), count =>
-                        $"A dependent substream that is not the last of its program sets {name}, where A/52 Annex E 3.8.5 allows compr and dynrng words only in the last, and sets compre, compr2e, dynrnge and dynrng2e to 0 in the others; the first is at {At(d.Offset)} ({Times(count)}).");
+                        $"A dependent substream that is not the last of its program sets {word}, where A/52 Annex E 3.8.5 requires compre, compr2e, dynrnge and dynrng2e to be 0 in all but the last dependent substream, which alone may carry compr and dynrng words; the first is at {At(d.Offset)} ({Times(count)}).");
                 }
+            }
+            else if (d.CompreStart >= 0 && !d.HasCompre)
+            {
+                Findings.Add(Severity.Warning, "ac-3.last-dependent-compre-clear", () => Pieces.PlaceIn(d.Offset, Node.FromBits("HasCompression", d.Offset, d.CompreStart, d.CompreEnd)), count =>
+                    $"The last dependent substream of a program has compre 0, where A/52 Annex E 3.8.5 requires 1 there so that a decoder can tell which dependent substream is the last; the first is at {At(d.Offset)} ({Times(count)}).");
             }
         }
     }

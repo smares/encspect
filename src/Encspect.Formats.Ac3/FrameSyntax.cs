@@ -1045,11 +1045,17 @@ internal sealed partial class FrameSyntax
         return read;
     }
 
-    // compre and compr (5.4.2.9, 5.4.2.10) or compr2e and compr2: the first flag set for the check
+    // compre and compr (5.4.2.9, 5.4.2.10) or compr2e and compr2: the place of channel 0's flag and the first flag set for the check
     // of Annex E 3.8.5, and the lowest gain for the "Compression Gain" series.
     private void ReadCompression(int channel, string suffix)
     {
         bool present = Flag("HasCompression" + suffix, Explain.Compre, Topics.DialogueNormalization);
+        if (channel == 0)
+        {
+            _r.CompreStart = _lastStart;
+            _r.CompreEnd = _lastEnd;
+        }
+
         if (!present)
         {
             return;

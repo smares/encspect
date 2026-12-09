@@ -184,11 +184,12 @@ def ac3_frame(acmod=2, lfeon=0, fscod=0, frmsizecod=20, bsid=8, bsmod=0, dialnor
     if acmod == 2:
         b.put(dsurmod, 2)
     b.put(lfeon, 1)
-    for _ in range(2 if acmod == 0 else 1):
+    for channel in range(2 if acmod == 0 else 1):
+        word = compr[channel] if isinstance(compr, tuple) else compr  # a pair gives compr and compr2 of 1+1
         b.put(dialnorm, 5)
-        b.put(compr is not None, 1)
-        if compr is not None:
-            b.put(compr, 8)
+        b.put(word is not None, 1)
+        if word is not None:
+            b.put(word, 8)
         b.put(langcod is not None, 1)
         if langcod is not None:
             b.put(langcod, 8)
@@ -222,10 +223,11 @@ def ac3_frame(acmod=2, lfeon=0, fscod=0, frmsizecod=20, bsid=8, bsmod=0, dialnor
         for bit in (blksw[block] if blksw else (0,) * nf):
             b.put(bit, 1)
         b.put(0, nf)
-        for _ in range(2 if acmod == 0 else 1):
-            b.put(dynrng is not None and block == 0, 1)
-            if dynrng is not None and block == 0:
-                b.put(dynrng, 8)
+        for channel in range(2 if acmod == 0 else 1):
+            word = dynrng[channel] if isinstance(dynrng, tuple) else dynrng  # a pair gives dynrng and dynrng2 of 1+1
+            b.put(word is not None and block == 0, 1)
+            if word is not None and block == 0:
+                b.put(word, 8)
         if cpl is None:
             b.put(block == 0, 1)
             if block == 0:
@@ -316,7 +318,10 @@ def ac3_frame(acmod=2, lfeon=0, fscod=0, frmsizecod=20, bsid=8, bsmod=0, dialnor
 
 def eac3_frame(strmtyp=0, substream=0, acmod=2, lfeon=0, numblkscod=3, fscod=0, fscod2=0, bsid=16, dialnorm=27, chanmap=None, bsmod=None, words=256,
                expstre=1, ahte=0, aht_channel=0, spx=False, cplinu=False, ecpl=False, ends=None, addbsi=None, aux=None, skips=None, tail=None,
-               blksw=None, remat=None, spx_blocks=None, spx_range=(2, 2), spx_structure=False, ecplbegf=3, ecplendf=3, compr=None):
+               blksw=None, remat=None, spx_blocks=None, spx_range=(2, 2), spx_structure=False, ecplbegf=3, ecplendf=3, compr=-1):
+    # Annex E 3.8.5: the last dependent substream of a program sets compre to 1, here with compr 0 dB (0x00), unless compr is given (None for none).
+    if compr == -1:
+        compr = 0 if strmtyp == 1 else None
     nf = NFCHANS[acmod]
     blocks = 6 if fscod == 3 else [1, 2, 3, 6][numblkscod]
     b = Bits()

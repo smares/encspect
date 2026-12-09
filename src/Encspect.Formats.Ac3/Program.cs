@@ -36,7 +36,7 @@ internal sealed class Program(Ac3Analysis.ProgramKey key, int firstFrame)
     private readonly List<DependentGainFlags> _pendingGainFlags = [];
 
     // What a dependent frame says about its gain words, for the check of Annex E 3.8.5.
-    internal readonly record struct DependentGainFlags(long Offset, string? FlagName, int FlagStart, int FlagEnd);
+    internal readonly record struct DependentGainFlags(long Offset, bool HasCompre, int CompreStart, int CompreEnd, string? FlagName, int FlagStart, int FlagEnd);
 
     // Called when a program frame with dependent frames is complete, with what each says, in order.
     public Action<IReadOnlyList<DependentGainFlags>>? DependentsComplete { get; set; }
@@ -162,7 +162,7 @@ internal sealed class Program(Ac3Analysis.ProgramKey key, int firstFrame)
             _pendingDependents.AddRange(DependentTokens(header, result));
             _pendingLastDrc = DynamicRangeOf(result);
             _pendingLastCompr = result.CompressionLowest;
-            _pendingGainFlags.Add(new(offset, result.GainFlagName, result.GainFlagStart, result.GainFlagEnd));
+            _pendingGainFlags.Add(new(offset, result.HasCompression, result.CompreStart, result.CompreEnd, result.GainFlagName, result.GainFlagStart, result.GainFlagEnd));
         }
         else
         {
@@ -189,7 +189,6 @@ internal sealed class Program(Ac3Analysis.ProgramKey key, int firstFrame)
                 _bsmods.Add(result.Bsmod);
             }
 
-            CompressionFrames += result.HasCompression ? 1 : 0;
         }
 
         // What a cut frame holds is in no tally.
@@ -240,8 +239,8 @@ internal sealed class Program(Ac3Analysis.ProgramKey key, int firstFrame)
 
     private static int DynamicRangeOf(FrameResult result) => result.DynamicRangeBlocks > 0 ? result.DynamicRangeLowest : FrameResult.None;
 
-    // "DRC Gain" and "Compression Gain": a point per program frame that states the gain, at its offset. A program of more than 5.1
-    // channels takes the words of its last dependent substream where it carries them (Annex E 3.8.5).
+    // "DRC Gain" and "Compression Gain": a point per program frame that states the gain, at its offset. A program with dependent
+    // substreams takes the words of its last one, and no point where it has none (Annex E 3.8.5).
     public Node? DrcAnchor { get; private set; }
 
     public Node? CompressionAnchor { get; private set; }
@@ -249,12 +248,12 @@ internal sealed class Program(Ac3Analysis.ProgramKey key, int firstFrame)
     public List<Series> GainSeries()
     {
         var series = new List<Series>();
-        AddGain(series, "DRC Gain", _drcOffsets, _drcGains, DrcAnchor, Explain.DrcGainSeries);
-        AddGain(series, "Compression Gain", _comprOffsets, _comprGains, CompressionAnchor, Explain.CompressionGainSeries);
+        AddGain(series, "DRC Gain", _drcOffsets, _drcGains, DrcAnchor, Explain.DrcGainSeries, Tables.DynamicRangeHundredthsDb);
+        AddGain(series, "Compression Gain", _comprOffsets, _comprGains, CompressionAnchor, Explain.CompressionGainSeries, Tables.CompressionHundredthsDb);
         return series;
     }
 
-    private static void AddGain(List<Series> series, string name, ChunkedList<long> offsets, ChunkedList<short> gains, Node? anchor, string description)
+    private static void AddGain(List<Series> series, string name, ChunkedList<long> offsets, ChunkedList<short> gains, Node? anchor, string description, short[] table)
     {
         if (gains.Count == 0)
         {
@@ -269,7 +268,7 @@ internal sealed class Program(Ac3Analysis.ProgramKey key, int firstFrame)
             y[i] = gains[i] / 100.0;
         }
 
-        series.Add(new Series(name, "dB", SeriesAxis.FrameOffset, x, y, anchor) { Description = description, Quantity = name });
+        series.Add(new Series(name, "dB", SeriesAxis.FrameOffset, x, y, anchor) { Description = description, Quantity = name, DeclaredRange = ValueRange.Between(table.Min() / 100.0, table.Max() / 100.0) });
     }
 
     public void Close()
@@ -300,21 +299,24 @@ internal sealed class Program(Ac3Analysis.ProgramKey key, int firstFrame)
 
         if (!_pendingCut)
         {
-            int drc = _pendingLastDrc != FrameResult.None ? _pendingLastDrc : _pendingDrc;
+            // A program with dependent substreams takes its words from the last one only (Annex E 3.8.5): the independent substream's are ignored.
+            bool hasDependents = _pendingGainFlags.Count > 0;
+            int drc = hasDependents ? _pendingLastDrc : _pendingDrc;
             if (drc != FrameResult.None)
             {
                 _drcOffsets.Add(_pendingOffset);
                 _drcGains.Add((short)drc);
             }
 
-            int compr = _pendingLastCompr != FrameResult.None ? _pendingLastCompr : _pendingCompr;
+            int compr = hasDependents ? _pendingLastCompr : _pendingCompr;
             if (compr != FrameResult.None)
             {
+                CompressionFrames++;
                 _comprOffsets.Add(_pendingOffset);
                 _comprGains.Add((short)compr);
             }
 
-            if (_pendingGainFlags.Count > 0)
+            if (hasDependents && !_pendingLost)
             {
                 DependentsComplete?.Invoke(_pendingGainFlags);
             }

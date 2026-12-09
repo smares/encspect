@@ -324,7 +324,7 @@ internal sealed class StreamFigures(int sampleRate)
                 rangeDb[i] = _range[i].Quarters * 0.25;
             }
 
-            series.Add(new Series("DRC Gain", "dB", SeriesAxis.FrameOffset, rangeX, rangeDb, RangeNode) { Description = Explain.DrcGainSeries, Quantity = "DRC Gain" });
+            series.Add(new Series("DRC Gain", "dB", SeriesAxis.FrameOffset, rangeX, rangeDb, RangeNode) { Description = Explain.DrcGainSeries, Quantity = "DRC Gain", DeclaredRange = ValueRange.Between(-31.75, 32) });
         }
 
         if (_bandwidth.Count > 0 && BandwidthNode is not null)

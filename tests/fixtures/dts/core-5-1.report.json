@@ -6957,6 +6957,10 @@
             "unit": "dB",
             "axis": "frameOffset",
             "quantity": "DRC Gain",
+            "declaredRange": {
+              "minimum": -31.75,
+              "maximum": 32
+            },
             "x": [
               0,
               1024,

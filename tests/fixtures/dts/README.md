@@ -6,8 +6,8 @@ DTS and DTS-HD files.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_dts_fixtures.py`, `dts_lossless_fixtures.py`, `make_external_dts_fixtures.py`.
 
-- Fixtures: 218.
-- With a manifest: 218, of which without a description: 0.
+- Fixtures: 219.
+- With a manifest: 219, of which without a description: 0.
 - Without a manifest: 0.
 
 Back to the [index of the folders](../README.md).
@@ -36,7 +36,7 @@ Back to the [index of the folders](../README.md).
   - Encoded by ffmpeg's dca encoder from 2 channels at 44100 Hz and 256kbit/s.
   - Alongside: [manifest](external-ffmpeg-stereo-44k-256k.expected.json), [report](external-ffmpeg-stereo-44k-256k.report.json), [decode golden](external-ffmpeg-stereo-44k-256k.decode.json).
 
-## Origin not recorded (211)
+## Origin not recorded (212)
 
 - [`14be-extension-missing.dts`](14be-extension-missing.dts): DTS; origin not recorded.
   - Four stereo core frames whose header says an XCh extension follows, with no sync word where its size would put it, written in 14-bit words, big endian.
@@ -122,6 +122,9 @@ Back to the [index of the folders](../README.md).
 - [`core-5-1.dts`](core-5-1.dts): DTS; origin not recorded.
   - Six 3/2 core frames with an LFE channel, dialogue normalization 7, dynamic range coefficients, a time stamp and the HDCD flag.
   - Alongside: [manifest](core-5-1.expected.json), [report](core-5-1.report.json).
+- [`core-5-1-range.dts`](core-5-1-range.dts): DTS; origin not recorded.
+  - Six 3/2 core frames with an LFE channel, dialogue normalization 7 and a dynamic range coefficient of code 104 (-5.75 dB) in every subframe.
+  - Alongside: [manifest](core-5-1-range.expected.json).
 - [`core-crc-words.dts`](core-crc-words.dts): DTS; origin not recorded.
   - Four stereo core frames with CPF set, so the header, audio header and subframe CRC words follow their fields.
   - Alongside: [manifest](core-crc-words.expected.json), [report](core-crc-words.report.json).

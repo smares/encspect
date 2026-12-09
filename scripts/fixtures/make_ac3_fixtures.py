@@ -174,6 +174,12 @@ def silent(count, **options):
 
 
 def build():
+    # 1+1 frames: compr and compr2 (+6.02 dB and -6.30 dB) and dynrng and dynrng2 (+4.22 dB and the lowest code 0x90) in block 0.
+    frames = [ac3(acmod=0, dialnorm=24, compr=(0x10, 0xEF), dynrng=(0x14, 0x90)) for _ in range(4)]
+    data = b"".join(frames)
+    fixture("gain-words-1plus1", ".ac3", "Four 1+1 frames with compr and compr2 words (+6.02 dB and -6.30 dB) and dynrng and dynrng2 words in block 0 (+4.22 dB and -20.56 dB).",
+            data, frames_of(data), [stream("AC-3", 48000, 0, 0, 4 * 1536)], [],
+            crosscheck={"ffprobe": True, "decode": True, "liba52": True})
     # Clean 2/0 frames with metadata in the bit stream information and a dynamic range word.
     frames = [ac3(dialnorm=24, compr=0xEF, audprod=(25, 1), timecod1=(13 << 9) | (45 << 3) | 2, timecod2=(3 << 11) | (12 << 6) | 7,
                           addbsi=b"Encspect", dynrng=0x14) for _ in range(8)]
@@ -407,7 +413,7 @@ def build():
 
     def chanmap_of(frame, value):
         frame = bytearray(frame)
-        position = 50 + 1  # after the sync word, strmtyp, substreamid, frmsiz, fscod, numblkscod, acmod, lfeon, bsid, dialnorm and compre (no compr)
+        position = 50 + 1 + 8  # after the sync word, strmtyp, substreamid, frmsiz, fscod, numblkscod, acmod, lfeon, bsid, dialnorm, compre and compr
         put_bits(frame, position + 1, 16, value)  # chanmape stays 1, the map follows
         return sealed(frame)
 
@@ -477,13 +483,22 @@ def build():
                         "skip": {"ffprobe": "The stream breaks Annex E 2.3.1.2, so what ffmpeg's parser makes of the repeated substream IDs says nothing about the figures.",
                                  "decode": "ffmpeg decodes the repeated dependent substreams as it likes; the check says nothing about the figures."}})
 
-    # Two dependent substreams of one program, the first with a compr word: Annex E 3.8.5 allows compr and dynrng in the last only.
-    unit = (eac3(acmod=2, words=200) + eac3(strmtyp=1, substream=0, acmod=2, chanmap=LRS_RRS, words=160, compr=0x24)
+    # Two dependent substreams of one program, the independent frame and the first dependent with different compr words: Annex E 3.8.5 allows compr and dynrng in the last only.
+    unit = (eac3(acmod=2, words=200, compr=0x10) + eac3(strmtyp=1, substream=0, acmod=2, chanmap=LRS_RRS, words=160, compr=0x24)
             + eac3(strmtyp=1, substream=1, acmod=2, chanmap=0x8000 >> 5, words=160))
     data = unit * 3
-    fixture("dependent-gain-words", ".eac3", "Three access units of an independent 2/0 frame and two dependent frames (substreams 0 and 1), the first with a compr word, which Annex E 3.8.5 allows only in the last.",
+    fixture("dependent-gain-words", ".eac3", "Three access units of an independent 2/0 frame and two dependent frames (substreams 0 and 1), the independent frame with compr +6.02 dB and the first dependent frame with compr +13.98 dB, which Annex E 3.8.5 allows only in the last dependent frame (0 dB), whose words a decoder of the complete mix uses.",
             data, frames_of(data), [stream("E-AC-3", 48000, 2, 0, 3 * 1536, layout=[m.FL, m.FR, m.BL, m.BR, "front left of center", "front right of center"])],
-            [("ac-3.dependent-gain-words", "is not the last of its program sets HasCompression")],
+            [("ac-3.dependent-gain-words", "is not the last of its program sets compre")],
+            crosscheck={"ffprobe": False, "decode": False,
+                        "skip": {"ffprobe": "The stream breaks Annex E 3.8.5; what ffmpeg's parser reports of its substreams says nothing about the figures.",
+                                 "decode": "ffmpeg decodes independent substream 0 only."}})
+
+    # The last dependent substream without compre: Annex E 3.8.5 requires 1 there.
+    data = (eac3(acmod=2, words=200) + eac3(strmtyp=1, acmod=2, chanmap=LRS_RRS, words=160, compr=None)) * 3
+    fixture("dependent-compre-clear", ".eac3", "Three access units of an independent 2/0 frame and a dependent frame with compre 0, where Annex E 3.8.5 requires compre 1 in the last dependent frame of a program.",
+            data, frames_of(data), [stream("E-AC-3", 48000, 2, 0, 3 * 1536, layout=[m.FL, m.FR, m.BL, m.BR])],
+            [("ac-3.last-dependent-compre-clear", "has compre 0")],
             crosscheck={"ffprobe": False, "decode": False,
                         "skip": {"ffprobe": "The stream breaks Annex E 3.8.5; what ffmpeg's parser reports of its substreams says nothing about the figures.",
                                  "decode": "ffmpeg decodes independent substream 0 only."}})
@@ -938,7 +953,8 @@ def build_coding():
         frames.append(rows)
         for ident in range(dependents):
             frame, rows = eac3_frame(strmtyp=1, substream=ident, acmod=2, words=160, numblkscod=code, blksw=[((ident + flavor) % 2, 1)] * blocks,
-                                     remat=[(ident + 1) & 15] + [None] * (blocks - 1), spx_blocks=[False] * blocks)
+                                     remat=[(ident + 1) & 15] + [None] * (blocks - 1), spx_blocks=[False] * blocks,
+                                     **({} if ident == dependents - 1 else {"compr": None}))  # compre 1 in the last dependent frame only (Annex E 3.8.5)
             pieces.append(frame)
             frames.append(rows)
         return b"".join(pieces), coding_unit(48000, frames, True)

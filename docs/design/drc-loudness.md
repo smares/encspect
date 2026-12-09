@@ -1,6 +1,6 @@
 # DRC and loudness: the design of the last part of plan 0.5 item 4
 
-Status: approved by the lead on 2026-12-09 with every recommendation of its Decisions section (1 to 11); nothing of it is built yet. It designs the "DRC and loudness" part of item 4 of [plan.md](../plan.md#05-aac-and-wma): stated figures, never applied, with the "DRC Gain" series for USAC, AC-3 and AAC, and for AAC MPEG4_ancillary_data in the data stream element (the lead, 2026-12-07). It replaces pull request 6 of [usac.md](usac.md#the-pull-requests) and builds the two survey rows queued with it ([coding-graphs.md](coding-graphs.md#the-survey)). The [decisions](#decisions) are the lead's. Claims no source read here confirms are marked **unverified**, figures worked out rather than measured **estimate**, and a choice with no precedent in the parsers **no precedent**.
+Status: approved by the lead on 2026-12-09 with every recommendation of its Decisions section (1 to 11); pull request 1 (AC-3, E-AC-3, DTS) is built, pull requests 2 and 3 are not. It designs the "DRC and loudness" part of item 4 of [plan.md](../plan.md#05-aac-and-wma): stated figures, never applied, with the "DRC Gain" series for USAC, AC-3 and AAC, and for AAC MPEG4_ancillary_data in the data stream element (the lead, 2026-12-07). It replaces pull request 6 of [usac.md](usac.md#the-pull-requests) and builds the two survey rows queued with it ([coding-graphs.md](coding-graphs.md#the-survey)). The [decisions](#decisions) are the lead's. Claims no source read here confirms are marked **unverified**, figures worked out rather than measured **estimate**, and a choice with no precedent in the parsers **no precedent**.
 
 ## In short
 
@@ -60,7 +60,7 @@ As of origin/main `607d4d6b`.
 
 - **Stated, not applied:** the description says the gain is what the stream states for a decoder that applies it, here not applied, and that a lower value is more attenuation. No point is interpolated or smoothed.
 - **Units without the field** have no point (decision 4). Within an AC-3 frame, a block without dynrng takes the previous block's (7.7.1.2) and block 0 0 dB, as A/52 states.
-- **A program of more than 5.1 channels** takes the words of its last dependent substream where it carries them (Annex E 3.8.5), else the independent substream's.
+- **A program with dependent substreams** (more than 5.1 channels) takes its words from the last dependent substream only, and has no point where it carries none: Annex E 3.8.5 has a decoder of the complete mix ignore the compr and dynrng words of independent substream 0 and use those of the dependent substream. The independent substream's words are not a fallback (changed in review, 2026-12-09, by the lead).
 - **Exact values:** every gain is an integer count of the specification's step (1/8 dB, 0.25 dB, A/52's tables in hundredths, compression_value in ten-thousandths of a dB), so the series are identical on every platform without the float rules.
 - **Memory:** 8 bytes per point per series, as the queued survey rows give (**estimate** of the cost: under one percent of a stream's walk).
 
@@ -79,7 +79,7 @@ As of origin/main `607d4d6b`.
 - **USAC and MPEG-D DRC:** a uniDrcGain that reads past its payload or leaves bits; a measurementSystem of 7 to 11; a reserved methodDefinition; reserved drcSetEffect bits, or a ducking effect with other bits set (Table A.46); uniDrcConfig without loudnessInfoSet (6.11.1); in AAC, a uniDrcGain that cannot be read because no uniDrcConfig came before it.
 - **MPEG4_ancillary_data:** mpeg_audio_type not '11'; reserved dolby_surround_mode or drc_presentation_mode; dolby_surround_mode other than '00' in a stream of other than two channels; a mix level value other than 000 while its _on bit is 0; compression_value other than 0 while compression_on is 0; ancillary_data_sync2 other than 0xBD; a DSE tag other than that of the first audio element it applies to (4.5.2.14.1.2); drc_presentation_mode 1 in a frame without both dynamic_range_info and compression_value (4.5.2.14.2.6).
 - **dynamic_range_info:** drc_interpolation_scheme 9 to 15 (reserved, Table 4.108).
-- **E-AC-3:** compr or dynrng in a dependent substream other than the last of its program, or compre that does not mark the last (Annex E 3.8.5).
+- **E-AC-3:** compr or dynrng in a dependent substream other than the last of its program, or compre that does not mark the last (Annex E 3.8.5, built as `ac-3.last-dependent-compre-clear`: the last dependent substream must set compre to 1, and the hand-built fixtures' builder writes it with 0 dB, as the lead decided in review, 2026-12-09).
 - Each finding gets its code in the pull request and a line in the format's doc; the corrupt-file tests cover each.
 
 ### Descriptions and articles
