@@ -1,5 +1,5 @@
 {
- "description": "Hand-built, and kept only for the refusal: harmonic SBR in the configuration with stereoConfigIndex 3, which the decoder refuses because harmonic SBR after the MPEG Surround upmix is not defined by ISO/IEC 23003-3 (every unit codes sbrPatchingMode 0 and zero values). Hand-built units that code silence (every tool's values are zero bits): the output is the SBR noise floor made after the upmix, about -87 dBFS, and the upmix sees zeros. Built by make_mp4_fixtures.py; no encoder is named.",
+ "description": "Hand-built, and kept only for the refusal: harmonic SBR in the configuration with stereoConfigIndex 3, which the decoder refuses because harmonic SBR after the MPEG Surround upmix is not defined by ISO/IEC 23003-3 (every unit codes sbrPatchingMode 0 and zero values). Hand-built units that code silence (every tool's values are zero bits); the decoder refuses the stream, so there is no output. Built by make_mp4_fixtures.py; no encoder is named.",
  "length": 1246,
  "format": "MP4",
  "boxes": [

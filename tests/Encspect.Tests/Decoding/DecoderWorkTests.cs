@@ -493,7 +493,7 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
         }
 
         // xHE-AAC's frequency domain core: libxaac's encoder in stereo with complex prediction, noise filling and TNS (1,024 and 768 lines), mono, exhale's stereo, a pair of short windows, eSBR at the ratio 2:1 (mono, stereo and the harmonic transposer), 8:3 and 4:1 (stereo with the harmonic transposer),
-        // a stream of silence (the hand-built units code zero bits) and, for the linear prediction domain core, the crafted file usac-lpd-tcx.m4a (three units of one TCX frame of 1,024 lines each, which the walk reads to the last byte: a crafted file because no committed encoder output holds that core, and its units are the TCX path with a spectrum that is nearly all zero lines, so the charge per line is held by the lines it charges and not by a coded spectrum). Each case repeats the access units of the MP4 file.
+        // a stream of silence (the hand-built units code zero bits), a pair with MPEG Surround 2-1-2 of stereoConfigIndex 3 (the same silence, with the SBR after the upmix, which `mps212-sbr-after-upmix` charges) and, for the linear prediction domain core, the crafted file usac-lpd-tcx.m4a (three units of one TCX frame of 1,024 lines each, which the walk reads to the last byte: a crafted file because no committed encoder output holds that core, and its units are the TCX path with a spectrum that is nearly all zero lines, so the charge per line is held by the lines it charges and not by a coded spectrum). Each case repeats the access units of the MP4 file.
         foreach ((string label, string folder, string file) in new[]
         {
             ("fd-stereo", "aac", "xaac-fd-1024.m4a"),

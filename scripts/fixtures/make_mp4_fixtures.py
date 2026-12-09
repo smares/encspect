@@ -387,14 +387,16 @@ def xhe_mps212(index=2, variant=None):
     name = "xhe-aac-mps212" if index == 2 else "xhe-aac-mps212-sbr-after-upmix" + {None: "", "harmonic": "-harmonic", "tes": "-inter-tes"}[variant]
     silence = ("Hand-built units that code silence (every tool's values are zero bits): the output is the SBR noise floor made after the upmix, about -87 dBFS, and the upmix sees zeros. "
                "Built by make_mp4_fixtures.py; no encoder is named.")
+    refused = ("Hand-built units that code silence (every tool's values are zero bits); the decoder refuses the stream, so there is no output. Built by make_mp4_fixtures.py; no encoder is named.")
+    silence_tes = silence.replace("every tool's values", "every other tool's values")
     descriptions = {
         (2, None): "xHE-AAC with 2:1 SBR whose channel pair element uses MPEG Surround 2-1-2 with residual coding: its Mps212Config is read and the fill element after it too. No encoder is named.",
         (3, None): "xHE-AAC with 2:1 SBR whose channel pair element uses MPEG Surround 2-1-2 with residual coding and stereoConfigIndex 3 (the SBR data of the pair follows the core and its high band is made after the upmix): "
                    "its Mps212Config is read and the fill element after it too. " + silence,
         (3, "harmonic"): "Hand-built, and kept only for the refusal: harmonic SBR in the configuration with stereoConfigIndex 3, which the decoder refuses because harmonic SBR after the MPEG Surround upmix is not defined by ISO/IEC 23003-3 "
-                         "(every unit codes sbrPatchingMode 0 and zero values). " + silence,
+                         "(every unit codes sbrPatchingMode 0 and zero values). " + refused,
         (3, "tes"): "The same with inter-TES in the configuration and in the first envelope of the first channel of every unit (mode 1), derived by setting those bits, which the high band after the upmix takes as the single channel element does. "
-                    "The comparison with libxaac runs at the noise floor (about -87 dBFS, one LSB of 16 bits), not on signal. " + silence,
+                    "The comparison with libxaac runs at the noise floor (about -87 dBFS, one LSB of 16 bits), not on signal. " + silence_tes,
     }
     return name, data, {
         "description": descriptions[(index, variant)],
