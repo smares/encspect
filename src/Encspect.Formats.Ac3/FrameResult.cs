@@ -60,12 +60,8 @@ internal sealed class FrameResult
 
     public int CompressionLowest { get; set; } = None;
 
-    // The compre flag of the bit stream information, where it lies, and the first of the flags compre, compr2e, dynrnge and dynrng2e
-    // that is 1 (name and bits; null where none is), for the check of Annex E 3.8.5 on the dependent substreams of a program.
-    public int CompreStart { get; set; } = -1;
-
-    public int CompreEnd { get; set; }
-
+    // The first of the flags compre, compr2e, dynrnge and dynrng2e that is 1 (name and bits; null where none is), for the check of
+    // Annex E 3.8.5 on the dependent substreams of a program.
     public string? GainFlagName { get; set; }
 
     public int GainFlagStart { get; set; }
@@ -147,8 +143,6 @@ internal sealed class FrameResult
             DynamicRangeBlocks = DynamicRangeBlocks,
             DynamicRangeLowest = DynamicRangeLowest,
             CompressionLowest = CompressionLowest,
-            CompreStart = CompreStart,
-            CompreEnd = CompreEnd,
             GainFlagName = GainFlagName,
             GainFlagStart = GainFlagStart,
             GainFlagEnd = GainFlagEnd,
@@ -198,8 +192,6 @@ internal sealed class FrameResult
         DynamicRangeBlocks = 0;
         DynamicRangeLowest = None;
         CompressionLowest = None;
-        CompreStart = -1;
-        CompreEnd = 0;
         GainFlagName = null;
         GainFlagStart = 0;
         GainFlagEnd = 0;

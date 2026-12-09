@@ -10230,6 +10230,58 @@
             "values": [
               6844
             ]
+          },
+          {
+            "name": "DRC Gain",
+            "unit": "dB",
+            "axis": "frameOffset",
+            "quantity": "DRC Gain",
+            "x": [
+              0,
+              768,
+              1536,
+              2304,
+              3072,
+              3840,
+              4608,
+              5376
+            ],
+            "values": [
+              4.22,
+              4.22,
+              4.22,
+              4.22,
+              4.22,
+              4.22,
+              4.22,
+              4.22
+            ]
+          },
+          {
+            "name": "Compression Gain",
+            "unit": "dB",
+            "axis": "frameOffset",
+            "quantity": "Compression Gain",
+            "x": [
+              0,
+              768,
+              1536,
+              2304,
+              3072,
+              3840,
+              4608,
+              5376
+            ],
+            "values": [
+              -6.3,
+              -6.3,
+              -6.3,
+              -6.3,
+              -6.3,
+              -6.3,
+              -6.3,
+              -6.3
+            ]
           }
         ],
         "categorySeries": [

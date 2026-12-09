@@ -316,7 +316,7 @@ def ac3_frame(acmod=2, lfeon=0, fscod=0, frmsizecod=20, bsid=8, bsmod=0, dialnor
 
 def eac3_frame(strmtyp=0, substream=0, acmod=2, lfeon=0, numblkscod=3, fscod=0, fscod2=0, bsid=16, dialnorm=27, chanmap=None, bsmod=None, words=256,
                expstre=1, ahte=0, aht_channel=0, spx=False, cplinu=False, ecpl=False, ends=None, addbsi=None, aux=None, skips=None, tail=None,
-               blksw=None, remat=None, spx_blocks=None, spx_range=(2, 2), spx_structure=False, ecplbegf=3, ecplendf=3):
+               blksw=None, remat=None, spx_blocks=None, spx_range=(2, 2), spx_structure=False, ecplbegf=3, ecplendf=3, compr=None):
     nf = NFCHANS[acmod]
     blocks = 6 if fscod == 3 else [1, 2, 3, 6][numblkscod]
     b = Bits()
@@ -324,7 +324,9 @@ def eac3_frame(strmtyp=0, substream=0, acmod=2, lfeon=0, numblkscod=3, fscod=0, 
     b.put(fscod2 if fscod == 3 else numblkscod, 2)
     b.put(acmod, 3).put(lfeon, 1).put(bsid, 5)
     for _ in range(2 if acmod == 0 else 1):
-        b.put(dialnorm, 5).put(0, 1)
+        b.put(dialnorm, 5).put(compr is not None, 1)
+        if compr is not None:
+            b.put(compr, 8)
     if strmtyp == 1:
         b.put(chanmap is not None, 1)
         if chanmap is not None:

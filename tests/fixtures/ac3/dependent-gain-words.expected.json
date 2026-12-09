@@ -1,0 +1,151 @@
+{
+ "description": "Three access units of an independent 2/0 frame and two dependent frames (substreams 0 and 1), the first with a compr word, which Annex E 3.8.5 allows only in the last.",
+ "length": 3120,
+ "format": "AC-3",
+ "frames": [
+  [
+   0,
+   400
+  ],
+  [
+   400,
+   320
+  ],
+  [
+   720,
+   320
+  ],
+  [
+   1040,
+   400
+  ],
+  [
+   1440,
+   320
+  ],
+  [
+   1760,
+   320
+  ],
+  [
+   2080,
+   400
+  ],
+  [
+   2480,
+   320
+  ],
+  [
+   2800,
+   320
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "E-AC-3",
+   "sample_rate": 48000,
+   "channels": 6,
+   "channel_mode": "2/0",
+   "channel_layout": [
+    "front left",
+    "front right",
+    "back left",
+    "back right",
+    "front left of center",
+    "front right of center"
+   ],
+   "samples": 4608,
+   "is_vbr": false
+  }
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "ac-3.dependent-gain-words",
+   "is not the last of its program sets HasCompression"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": false,
+  "skip": {
+   "ffprobe": "The stream breaks Annex E 3.8.5; what ffmpeg's parser reports of its substreams says nothing about the figures.",
+   "decode": "ffmpeg decodes independent substream 0 only."
+  }
+ },
+ "block_ends": {
+  "0": [
+   232,
+   236,
+   240,
+   244,
+   248,
+   252
+  ],
+  "400": [
+   246,
+   249,
+   252,
+   255,
+   258,
+   261
+  ],
+  "720": [
+   238,
+   241,
+   244,
+   247,
+   250,
+   253
+  ],
+  "1040": [
+   232,
+   236,
+   240,
+   244,
+   248,
+   252
+  ],
+  "1440": [
+   246,
+   249,
+   252,
+   255,
+   258,
+   261
+  ],
+  "1760": [
+   238,
+   241,
+   244,
+   247,
+   250,
+   253
+  ],
+  "2080": [
+   232,
+   236,
+   240,
+   244,
+   248,
+   252
+  ],
+  "2480": [
+   246,
+   249,
+   252,
+   255,
+   258,
+   261
+  ],
+  "2800": [
+   238,
+   241,
+   244,
+   247,
+   250,
+   253
+  ]
+ }
+}

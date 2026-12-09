@@ -185,7 +185,7 @@ What is reported:
 - **Stream figures:** the sampling rate from the WAVEFORMATEX, the channels from the channel mask where it is not 0 (up to 8), the speakers in the order of the mask's bits, and no channel mode.
 - **Encrypted streams** are shown as "frames not read: encrypted", with no finding of their own.
 
-Not covered: what the extended header, the postprocessing transform and the dynamic range gain carry (they are read and not used; the extended header's bits change Microsoft's output in the low-bitrate files, see [Decoding](#decoding-professional)); a frame that spans three packets (it is read in the middle one and fails); frames larger than the 32,768 bytes a decoder buffers.
+Not covered: what the extended header, the postprocessing transform and the dynamic range gain carry (the gain is a raw integer with no source that maps it to dB, so it has no "DRC Gain" series, only the statistic "Frames With Dynamic Range Gain"; they are read and not used; the extended header's bits change Microsoft's output in the low-bitrate files, see [Decoding](#decoding-professional)); a frame that spans three packets (it is read in the middle one and fails); frames larger than the 32,768 bytes a decoder buffers.
 
 ### Decoding (Professional)
 

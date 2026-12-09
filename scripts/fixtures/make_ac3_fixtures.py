@@ -477,6 +477,17 @@ def build():
                         "skip": {"ffprobe": "The stream breaks Annex E 2.3.1.2, so what ffmpeg's parser makes of the repeated substream IDs says nothing about the figures.",
                                  "decode": "ffmpeg decodes the repeated dependent substreams as it likes; the check says nothing about the figures."}})
 
+    # Two dependent substreams of one program, the first with a compr word: Annex E 3.8.5 allows compr and dynrng in the last only.
+    unit = (eac3(acmod=2, words=200) + eac3(strmtyp=1, substream=0, acmod=2, chanmap=LRS_RRS, words=160, compr=0x24)
+            + eac3(strmtyp=1, substream=1, acmod=2, chanmap=0x8000 >> 5, words=160))
+    data = unit * 3
+    fixture("dependent-gain-words", ".eac3", "Three access units of an independent 2/0 frame and two dependent frames (substreams 0 and 1), the first with a compr word, which Annex E 3.8.5 allows only in the last.",
+            data, frames_of(data), [stream("E-AC-3", 48000, 2, 0, 3 * 1536, layout=[m.FL, m.FR, m.BL, m.BR, "front left of center", "front right of center"])],
+            [("ac-3.dependent-gain-words", "is not the last of its program sets HasCompression")],
+            crosscheck={"ffprobe": False, "decode": False,
+                        "skip": {"ffprobe": "The stream breaks Annex E 3.8.5; what ffmpeg's parser reports of its substreams says nothing about the figures.",
+                                 "decode": "ffmpeg decodes independent substream 0 only."}})
+
     # E-AC-3 with two blocks per frame and frame exponent strategies, mono; and the same rate with
     # six blocks and expstre 0.
     data = eac3(acmod=1, numblkscod=1, words=64, bsmod=0) * 6

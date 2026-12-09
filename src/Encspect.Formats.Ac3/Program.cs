@@ -36,7 +36,7 @@ internal sealed class Program(Ac3Analysis.ProgramKey key, int firstFrame)
     private readonly List<DependentGainFlags> _pendingGainFlags = [];
 
     // What a dependent frame says about its gain words, for the check of Annex E 3.8.5.
-    internal readonly record struct DependentGainFlags(long Offset, bool HasCompre, int CompreStart, int CompreEnd, string? FlagName, int FlagStart, int FlagEnd);
+    internal readonly record struct DependentGainFlags(long Offset, string? FlagName, int FlagStart, int FlagEnd);
 
     // Called when a program frame with dependent frames is complete, with what each says, in order.
     public Action<IReadOnlyList<DependentGainFlags>>? DependentsComplete { get; set; }
@@ -162,7 +162,7 @@ internal sealed class Program(Ac3Analysis.ProgramKey key, int firstFrame)
             _pendingDependents.AddRange(DependentTokens(header, result));
             _pendingLastDrc = DynamicRangeOf(result);
             _pendingLastCompr = result.CompressionLowest;
-            _pendingGainFlags.Add(new(offset, result.HasCompression, result.CompreStart, result.CompreEnd, result.GainFlagName, result.GainFlagStart, result.GainFlagEnd));
+            _pendingGainFlags.Add(new(offset, result.GainFlagName, result.GainFlagStart, result.GainFlagEnd));
         }
         else
         {
