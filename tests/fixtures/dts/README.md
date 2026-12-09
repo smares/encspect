@@ -124,7 +124,7 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](core-5-1.expected.json), [report](core-5-1.report.json).
 - [`core-5-1-range.dts`](core-5-1-range.dts): DTS; origin not recorded.
   - Six 3/2 core frames with an LFE channel, dialogue normalization 7 and a dynamic range coefficient of code 104 (-5.75 dB) in every subframe.
-  - Alongside: [manifest](core-5-1-range.expected.json).
+  - Alongside: [manifest](core-5-1-range.expected.json), [report](core-5-1-range.report.json).
 - [`core-crc-words.dts`](core-crc-words.dts): DTS; origin not recorded.
   - Four stereo core frames with CPF set, so the header, audio header and subframe CRC words follow their fields.
   - Alongside: [manifest](core-crc-words.expected.json), [report](core-crc-words.report.json).

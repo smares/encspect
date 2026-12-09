@@ -474,6 +474,8 @@ CORE_AND_DEPENDENT = ("MediaInfo names the stream AC-3 as soon as one frame has 
 
 AUXILIARY_FIELD = "MediaInfo searches the frame for the container but parses it only if it starts before the auxiliary data field (File_Ac3.cpp, Core_Frame: BitsAtEnd<EMDF_RemainPos), which this fixture's container, inside that field, does not"
 
+COMPR_NOT_REPORTED = "MediaInfo 26.01 reports no compr for this stream, where its first dependent frame states 0 dB (compre 1, Annex E 3.8.5); the reason was not traced"
+
 # Fixtures on which MediaInfo reads a field differently, with the evidence.
 MEDIAINFO_READS_OTHERWISE = {
     "bsid-10": {"format": "MediaInfo knows the frame size of bsid 0 to 9 and 11 to 16 only (File_Ac3.cpp, FrameSynchPoint_Test), so it never syncs on bsid 10, which A/52 does not define (Annex E 2.3.1.6 has decoders mute bsid 9 and 10, as the analyzer's ac3 finding cites)"},
@@ -482,12 +484,14 @@ MEDIAINFO_READS_OTHERWISE = {
     "truncated": dict.fromkeys(["frames", "samples", "duration", "stream size"], COMPLETE_FRAMES),
     "junk-adts-in-frames": dict.fromkeys(["samples", "duration", "stream size"], LEADING_JUNK),
     "junk-adts-in-frames-cut": dict.fromkeys(["samples", "duration", "stream size"], LEADING_JUNK),
-    "dependent-first": dict.fromkeys(["channels", "channel layout", "bitrate", "samples", "duration", "stream size"], DEPENDENT_FIRST),
+    "dependent-first": {**dict.fromkeys(["channels", "channel layout", "bitrate", "samples", "duration", "stream size"], DEPENDENT_FIRST), "compr": COMPR_NOT_REPORTED},
     "derived-ffmpeg-eac3-mono-48k-spx-delta": dict.fromkeys(["bitrate", "bitrate mode", "samples", "duration", "stream size"], FIRST_FRAME_RATE),
-    "substreams": dict.fromkeys(["samples", "duration", "stream size"], FIRST_FRAME_RATE),
+    "substreams": {**dict.fromkeys(["samples", "duration", "stream size"], FIRST_FRAME_RATE), "compr": COMPR_NOT_REPORTED},
     "external-aften-stereo-192k-dynrng-film-light": {"DRC Gain minimum": "MediaInfo reads the dynrng word of block 0 of each frame only (dynrng_Count 16 is the frame count), so its minimum, -1.32 dB, is the lowest of the blocks 0; the lowest word of a frame is in block 5 of the frame at 8448, -1.48 dB, which the series takes"},
+    "gain-words-1plus1": {"DRC Gain minimum": "MediaInfo reads the dynrng word of the first channel only (+4.22 dB), where the series takes the lowest of dynrng and dynrng2 (-20.56 dB)"},
     "dependent-gain-words": {"channel layout": "MediaInfo gives no channel layout for the channel maps of two dependent substreams, the second of which adds the left and right of center locations",
-                             "frames": "MediaInfo counts each dependent frame as a frame (6 of the 3 program frames the analyzer counts)"},
+                             "frames": "MediaInfo counts each dependent frame as a frame (6 of the 3 program frames the analyzer counts)",
+                             "compr": "MediaInfo 26.01 reports 0.0 dB, the last dependent frame's, where the independent frame, the first with a compr word, states +6.02 dB"},
     "dependent-repeated": dict.fromkeys(["frames", "samples", "duration", "stream size"], FIRST_FRAME_RATE + "; it does not leave out the repeated dependent substreams that the analyzer leaves out of its program frames"),
     "stream-changes": dict.fromkeys(["samples", "duration"], "MediaInfo describes the whole file as one stream and counts all six frames (9216 samples), where the analyzer's first stream is the first two 2/0 frames"),
     "truncated-in-skip": dict.fromkeys(["frames", "samples", "duration", "stream size"], COMPLETE_FRAMES),
@@ -500,7 +504,7 @@ MEDIAINFO_READS_OTHERWISE = {
     "coding-eac3-dependent": dict.fromkeys(["samples", "duration", "stream size"], VARYING_BLOCKS),
     "coding-eac3-nine-frames": {**dict.fromkeys(["bitrate", "samples", "duration", "stream size"], VARYING_BLOCKS + "; " + EIGHTH_DEPENDENT),
                                 "frames": SEPARATE_DEPENDENT},
-    "substreams-dependent-crc": dict.fromkeys(["samples", "duration", "stream size"], FIRST_FRAME_RATE),
+    "substreams-dependent-crc": {**dict.fromkeys(["samples", "duration", "stream size"], FIRST_FRAME_RATE), "compr": COMPR_NOT_REPORTED},
     # Measured on the CI runner; the reasons below say what the figures are, not which line of its source gives them.
     "eac3-chanmap-more": {"channel layout": "MediaInfo gives no channel layout for the dependent frame's channel map of four locations (0x0220: Lrs/Rrs and two wide locations) on a frame that codes two channels"},
     "eac3-dependent-cut": {**dict.fromkeys(["bitrate", "bitrate mode"], FIRST_FRAME_RATE + "; it calls the stream constant where the analyzer's bitrate varies, as the cut leaves the last program frame without its dependent frame"),
@@ -594,8 +598,8 @@ def check_mediainfo(path, tally):
     dialnorms = [dialnorm(mi.value(f, "Bit Stream Information", "Dialogue Normalization")) for f in frames if f not in dependent]
     tally.compare("dialnorm", extra.get("dialnorm"), str(dialnorms[0]))
     tally.compare("dialnorm minimum and maximum", (extra.get("dialnorm_Minimum"), extra.get("dialnorm_Maximum")), (str(min(dialnorms)), str(max(dialnorms))))
-    # MediaInfo keeps the compr of the last frame that has one, a dependent frame's where the stream has them (A/52 Annex E 3.8.5 puts the program's words there).
-    compr = mi.value(mi.child(dependent[-1], "Bit Stream Information") if dependent else bsi, "Compression Gain")
+    # MediaInfo's compr is the first compr word of the file, a dependent frame's where the independent frames have none (measured with MediaInfo 26.01).
+    compr = next((v for v in (mi.value(mi.child(f, "Bit Stream Information"), "Compression Gain") for f in frames) if v is not None), None)
     # MediaInfo gives compr to one decimal (6.0 for the code 0x10, 6.02 dB), so both sides are compared at that precision.
     tally.compare("compr", None if extra.get("compr") is None else round(float(extra["compr"]), 1),
                   None if mi.leading_number(compr) is None else round(float(mi.leading_number(compr)), 1))

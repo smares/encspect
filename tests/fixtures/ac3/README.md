@@ -153,7 +153,7 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](dec3-dependent.expected.json), [report](dec3-dependent.report.json), [decode golden](dec3-dependent.decode.json).
 - [`dependent-compre-clear.eac3`](dependent-compre-clear.eac3): E-AC-3; origin not recorded.
   - Three access units of an independent 2/0 frame and a dependent frame with compre 0, where Annex E 3.8.5 requires compre 1 in the last dependent frame of a program.
-  - Alongside: [manifest](dependent-compre-clear.expected.json).
+  - Alongside: [manifest](dependent-compre-clear.expected.json), [report](dependent-compre-clear.report.json), [decode golden](dependent-compre-clear.decode.json).
 - [`dependent-first.eac3`](dependent-first.eac3): E-AC-3; origin not recorded.
   - A dependent frame, then three independent 2/0 frames.
   - Alongside: [manifest](dependent-first.expected.json), [report](dependent-first.report.json), [decode golden](dependent-first.decode.json).
@@ -273,7 +273,7 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](frame-exponents.expected.json), [report](frame-exponents.report.json), [decode golden](frame-exponents.decode.json).
 - [`gain-words-1plus1.ac3`](gain-words-1plus1.ac3): AC-3; origin not recorded.
   - Four 1+1 frames with compr and compr2 words (+6.02 dB and -6.30 dB) and dynrng and dynrng2 words in block 0 (+4.22 dB and -20.56 dB).
-  - Alongside: [manifest](gain-words-1plus1.expected.json).
+  - Alongside: [manifest](gain-words-1plus1.expected.json), [report](gain-words-1plus1.report.json), [decode golden](gain-words-1plus1.decode.json).
 - [`joc-after-blocks.eac3`](joc-after-blocks.eac3): E-AC-3; origin not recorded.
   - Four access units of a 5.1 substream and a dependent substream with the rear surround pair: the dependent frames hold an EMDF container for 15 objects in the bits after their last block and set the addbsi extension.
   - Alongside: [manifest](joc-after-blocks.expected.json), [report](joc-after-blocks.report.json), [decode golden](joc-after-blocks.decode.json).

@@ -179,7 +179,7 @@ def build():
     data = b"".join(frames)
     fixture("gain-words-1plus1", ".ac3", "Four 1+1 frames with compr and compr2 words (+6.02 dB and -6.30 dB) and dynrng and dynrng2 words in block 0 (+4.22 dB and -20.56 dB).",
             data, frames_of(data), [stream("AC-3", 48000, 0, 0, 4 * 1536)], [],
-            crosscheck={"ffprobe": True, "decode": True, "liba52": True})
+            crosscheck={"ffprobe": True, "ffprobe_channels": 2, "decode": True, "liba52": True})
     # Clean 2/0 frames with metadata in the bit stream information and a dynamic range word.
     frames = [ac3(dialnorm=24, compr=0xEF, audprod=(25, 1), timecod1=(13 << 9) | (45 << 3) | 2, timecod2=(3 << 11) | (12 << 6) | 7,
                           addbsi=b"Encspect", dynrng=0x14) for _ in range(8)]
