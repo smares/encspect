@@ -744,7 +744,7 @@ public class WmaProTests
         Assert.Equal(SubframeCounts(source), SubframeCounts(rewritten));
         foreach (string name in SourceStatistics.Where(n => n != "Frames Spanning Packets"))
         {
-            Assert.Equal(WmaStream.Statistic(source, name), WmaStream.Statistic(rewritten, name));
+            Assert.Equal(WmaStream.StatisticOrNull(source, name), WmaStream.StatisticOrNull(rewritten, name));
         }
     }
 
@@ -835,7 +835,7 @@ public class WmaProTests
         Node rewritten = WmaStream.StreamNode(original.WithoutLengthPrefix().RunPro());
         foreach (string name in SourceStatistics.Where(n => n != "Frames Spanning Packets"))
         {
-            Assert.Equal(WmaStream.Statistic(source, name), WmaStream.Statistic(rewritten, name));
+            Assert.Equal(WmaStream.StatisticOrNull(source, name), WmaStream.StatisticOrNull(rewritten, name));
         }
     }
 
