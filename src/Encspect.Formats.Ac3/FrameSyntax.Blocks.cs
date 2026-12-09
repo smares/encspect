@@ -27,6 +27,9 @@ internal sealed partial class FrameSyntax
     private bool _blockRematrixed;
     private int _blockEnd;
     private bool _blockDynamic;
+
+    // dynrng and dynrng2 in force, in hundredths of a dB: the last value sent, 0 dB before block 0 sends one (A/52 7.7.1.2).
+    private readonly int[] _dynrng = new int[2];
     private bool _blockDelta;
     private readonly int[] _blockStrategies = new int[4];
 
@@ -118,6 +121,7 @@ internal sealed partial class FrameSyntax
             _firstCplLeak = true;
         }
 
+        _dynrng[0] = _dynrng[1] = 0;
         for (int block = 0; block < _blocks; block++)
         {
             _t?.Open("Audio Block", _b.Position, Explain.AudioBlock, Topics.AudioBlocks, NodeKind.SideInfo);
@@ -151,6 +155,10 @@ internal sealed partial class FrameSyntax
         _r.RematrixedBands += _blockRematrixedBands;
         _r.RematrixingBlocks += _blockRematrixed ? 1 : 0;
         _r.DynamicRangeBlocks += _blockDynamic ? 1 : 0;
+        for (int channel = 0; channel < (_acmod == 0 ? 2 : 1); channel++)
+        {
+            _r.DynamicRangeLowest = Math.Min(_r.DynamicRangeLowest, _dynrng[channel]);
+        }
         _r.DeltaBitAllocationBlocks += _blockDelta ? 1 : 0;
         for (int i = 0; i < _blockStrategies.Length; i++)
         {
@@ -202,7 +210,9 @@ internal sealed partial class FrameSyntax
             if (Flag(channel == 0 ? "HasDynamicRange" : "HasDynamicRange 2", Explain.Dynrnge, Topics.DialogueNormalization))
             {
                 dynamic = true;
-                F(channel == 0 ? "Dynamic Range Gain" : "Dynamic Range Gain 2", 8, Explain.Dynrng, Ac3Names.DynamicRange, Topics.DialogueNormalization);
+                NoteGainFlag(channel == 0 ? "HasDynamicRange" : "HasDynamicRange 2");
+                int code = F(channel == 0 ? "Dynamic Range Gain" : "Dynamic Range Gain 2", 8, Explain.Dynrng, Ac3Names.DynamicRange, Topics.DialogueNormalization);
+                _dynrng[channel] = Tables.DynamicRangeHundredthsDb[code];
             }
         }
 

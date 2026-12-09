@@ -498,6 +498,29 @@ internal sealed class Ac3Analysis
         }
     }
 
+    // Annex E 3.8.5: of the dependent substreams of a program, only the last may state compr, compr2, dynrng and dynrng2, and its compre
+    // bit marks it as the last, as 1 there and 0 in the others (the compr2e, dynrnge and dynrng2e bits are 0 in the others).
+    private void CheckDependentGains(IReadOnlyList<Program.DependentGainFlags> dependents)
+    {
+        for (int i = 0; i < dependents.Count; i++)
+        {
+            Program.DependentGainFlags d = dependents[i];
+            if (i < dependents.Count - 1)
+            {
+                if (d.FlagName is { } name)
+                {
+                    Findings.Add(Severity.Warning, "ac-3.dependent-gain-words", () => Pieces.PlaceIn(d.Offset, Node.FromBits(name, d.Offset, d.FlagStart, d.FlagEnd)), count =>
+                        $"A dependent substream that is not the last of its program sets {name}, where A/52 Annex E 3.8.5 allows compr and dynrng words only in the last, and sets compre, compr2e, dynrnge and dynrng2e to 0 in the others; the first is at {At(d.Offset)} ({Times(count)}).");
+                }
+            }
+            else if (d.CompreStart >= 0 && !d.HasCompre)
+            {
+                Findings.Add(Severity.Warning, "ac-3.last-dependent-compre-clear", () => Pieces.PlaceIn(d.Offset, Node.FromBits("HasCompression", d.Offset, d.CompreStart, d.CompreEnd)), count =>
+                    $"The last dependent substream of a program has compre 0, where A/52 Annex E 3.8.5 sets it to 1 there so that a decoder can tell which dependent substream is the last; the first is at {At(d.Offset)} ({Times(count)}).");
+            }
+        }
+    }
+
     // The extension flag and the JOC payload are judged over an access unit, an independent frame and
     // the dependent frames after it: ETSI TS 103 420 8.3.1 puts the flag in the substream that holds the
     // container, and ffmpeg reads it from either. A unit whose frames were not all read to their end
@@ -609,6 +632,7 @@ internal sealed class Ac3Analysis
             if (_programs.Count < MaxStreams)
             {
                 program = new Program(key, index);
+                program.DependentsComplete = CheckDependentGains;
                 _programs.Add(program);
             }
             else
@@ -720,6 +744,7 @@ internal sealed class Ac3Analysis
         (string? encoderName, Confidence? encoderConfidence) = ClaimRoles.Resolved(encoder);
         (string? writerName, Confidence? writerConfidence) = ClaimRoles.Resolved(writer);
         List<Series> series = program.Figures.Series(bitrate, Cancellation);
+        List<Series> gains = program.GainSeries();
         IReadOnlyList<CategorySeries> categories = program.Recorder.Build(series.Count > 0 ? series[0].X : Array.Empty<double>(), series.Count > 0 ? series[0] : null,
             program.Figures.Time, coding, series, Cancellation);
         _context.AddStream(new StreamInfo
@@ -741,7 +766,7 @@ internal sealed class Ac3Analysis
             EncoderConfidence = encoderConfidence,
             Writer = writerName,
             WriterConfidence = writerConfidence,
-            Series = series,
+            Series = [.. series, .. gains],
             CategorySeries = categories,
             PlaybackGroup = group,
             Verification = program.Feed?.Finish(program.LostSamples),

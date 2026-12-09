@@ -302,6 +302,8 @@ internal static partial class Explain
     public const string StatExponentStrategy = "Exponent sets coded with this strategy, or reused from the block before.";
     public const string StatSkipBytes = "Bytes of skip fields in the blocks read (A/52 5.4.3.60).";
     public const string StatAuxiliary = "Bits of auxiliary data at the end of the frames read to their end (A/52 5.4.4).";
+    public const string DrcGainSeries = "The dynamic range gain each program frame states: the lowest of its dynrng and dynrng2 words over the audio blocks read, a block without one taking the previous block's and block 0 0 dB (A/52 5.4.3.4, 7.7.1.2), in dB, a lower value being more attenuation. A frame with no dynrng word has no value. It is what the stream states for a decoder that applies it; the analyzer does not apply it, written by the file's creator and not checked here. A program of more than 5.1 channels takes the words of its last dependent substream where it carries them (Annex E 3.8.5).";
+    public const string CompressionGainSeries = "The heavy compression gain each program frame states: the lowest of its compr and compr2 words (A/52 5.4.2.10, 7.7.2), in dB, a lower value being more attenuation. A frame with no compr word has no value. A decoder uses it instead of dynrng where the listener asks for heavy compression; the analyzer does not apply it, written by the file's creator and not checked here. A program of more than 5.1 channels takes the words of its last dependent substream where it carries them (Annex E 3.8.5).";
     public const string BitrateSeries = "The bitrate of each program frame, from its bytes over its samples.";
     public const string BitrateOverTimeSeries = "The bitrate of each second, from the frames that start in it.";
 
