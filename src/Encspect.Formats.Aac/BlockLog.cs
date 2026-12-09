@@ -78,9 +78,9 @@ internal sealed class BlockLog
         {
             if (element is { Kind: "CPE", StereoConfigIndex: > 0 })
             {
-                if (element.StereoConfigIndex == 3)
+                if (element.StereoConfigIndex == 3 && (element.HarmonicSbr || element.Pvc || element.InterTes))
                 {
-                    return "xHE-AAC with MPEG Surround 2-1-2 as pseudo left/right (stereoConfigIndex 3) is not decoded yet";
+                    return "xHE-AAC with MPEG Surround 2-1-2 of stereoConfigIndex 3 and harmonic SBR, predictive vector coding or inter-TES is not decoded (libxaac makes no high band there and no stream codes it)";
                 }
 
                 UsacSetup usac = new(config, config.UsacLayout!);

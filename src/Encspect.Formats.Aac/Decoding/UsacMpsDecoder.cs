@@ -2137,14 +2137,16 @@ internal sealed class UsacMpsDecoder
 
     // The 64-band synthesis of an output channel's QMF domain into samples.
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
-    public void SynthesizeSamples(int channel, Span<float> output)
+    public void SynthesizeSamples(int channel, Span<float> output) => SynthesizeSamples(channel, _qmfRe[channel], _qmfIm[channel], output);
+
+    // The same for a QMF domain made from the upmix's (stereoConfigIndex 3: the high band added).
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    public void SynthesizeSamples(int channel, ReadOnlySpan<float> re, ReadOnlySpan<float> im, Span<float> output)
     {
         Span<float> block = stackalloc float[QmfBands];
-        float[] re = _qmfRe[channel];
-        float[] im = _qmfIm[channel];
         for (int l = 0; l < _slots; l++)
         {
-            _synthesis[channel].Synthesize(re.AsSpan(l * QmfBands, QmfBands), im.AsSpan(l * QmfBands, QmfBands), block, QmfBands);
+            _synthesis[channel].Synthesize(re.Slice(l * QmfBands, QmfBands), im.Slice(l * QmfBands, QmfBands), block, QmfBands);
             for (int k = 0; k < QmfBands; k++)
             {
                 output[(l * QmfBands) + k] = block[k] * SbrElement.OutputScale;

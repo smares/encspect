@@ -94,6 +94,8 @@ internal sealed class SbrElement
     private SbrChannel? _residual;
     private const int HybridDelay = 6;
 
+    public int Bands => _bands;
+
     public int Kx => _layout?.Kx ?? 32;
 
     public int K2 => _layout?.K2 ?? 64;
@@ -108,13 +110,19 @@ internal sealed class SbrElement
 
         _secondQmf.Reset();
         _residual?.Reset(_esbr);
+        foreach (SbrChannel? analysis in _analysis)
+        {
+            analysis?.Reset(_esbr);
+        }
+
         _hasHeader = false;
         _layout = null;
         _previousKx = 32;
     }
 
     // One frame: the core's samples of each channel (the AAC LC decoder's output, scaled to full scale 1, the channels in planes of stride samples) and the frame's SBR slot, or none. Fills the QMF domain; Synthesize turns it into samples.
-    public void Process(float[] core, int firstChannel, int stride, ReadOnlySpan<int> slot)
+    // upmix: MPEG Surround 2-1-2 with stereoConfigIndex 3, whose upmixed channels (not the core's samples) are what the high band is made from (AnalyzeForUpmix ran before the upmix).
+    public void Process(float[] core, int firstChannel, int stride, ReadOnlySpan<int> slot, UsacMpsDecoder? upmix = null)
     {
         bool valid = !slot.IsEmpty && slot[SbrRecord.Valid] == 1 && (slot[SbrRecord.Pair] == 1) == (_channels == 2);
         bool reset = false;
@@ -149,6 +157,21 @@ internal sealed class SbrElement
 
         for (int c = 0; c < _channels; c++)
         {
+            if (upmix is not null)
+            {
+                if (reset)
+                {
+                    _channel[c].ResetState(_esbr);
+                    if (valid)
+                    {
+                        _channel[c].ClearUpmixedHistory(_previousKx, 2 + (slot[SbrRecord.FirstChannel + (c * SbrRecord.ChannelStride) + SbrRecord.Borders] * _borderUnit));
+                    }
+                }
+
+                _channel[c].LoadUpmixed(upmix.Real(c), upmix.Imaginary(c), valid ? Math.Min(_layout!.Kx, _bands) : _bands);
+                continue;
+            }
+
             for (int i = 0; i < _scaled.Length; i++)
             {
                 _scaled[i] = core[((firstChannel + c) * stride) + i] * InputScale;
@@ -249,6 +272,39 @@ internal sealed class SbrElement
                     _im[channel][target + k] = 0;
                 }
             }
+        }
+    }
+
+    private SbrChannel?[] _analysis = new SbrChannel?[2];
+
+    // MPEG Surround 2-1-2 with stereoConfigIndex 3: both core channels go through the analysis alone, and the QMF domains (the analysis bank's bands, the three lowest taken six slots later)
+    // are what the upmix takes (ixheaacd_mps_esbr_synthesis_regrp); the high band comes after the upmix (Process with an upmix).
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    public void AnalyzeForUpmix(float[] core, int firstChannel, int stride, float[][] re, float[][] im)
+    {
+        for (int c = 0; c < 2; c++)
+        {
+            SbrChannel analysis = _analysis[c] ??= new SbrChannel(_slots, false, 0, _esbr, _bands);
+            for (int i = 0; i < _scaled.Length; i++)
+            {
+                _scaled[i] = core[((firstChannel + c) * stride) + i] * InputScale;
+            }
+
+            analysis.Analyze(_scaled);
+            Array.Clear(re[c]);
+            Array.Clear(im[c]);
+            for (int l = 0; l < _slots; l++)
+            {
+                int row = (l + SbrChannel.Offset) * 64;
+                for (int k = 0; k < _bands; k++)
+                {
+                    int from = k < 3 ? row + (HybridDelay * 64) : row;
+                    re[c][(l * 64) + k] = analysis.LowRe[from + k];
+                    im[c][(l * 64) + k] = analysis.LowIm[from + k];
+                }
+            }
+
+            analysis.Carry();
         }
     }
 

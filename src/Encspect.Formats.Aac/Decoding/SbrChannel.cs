@@ -274,6 +274,35 @@ internal sealed class SbrChannel
         }
     }
 
+    // MPEG Surround 2-1-2 with stereoConfigIndex 3 runs SBR on the upmixed channels: the upmix's QMF domain (below limit, the crossover: ixheaacd_sbr_dec_from_mps) takes the place of the
+    // analysis in the columns after the history, and a reset clears the bands from the old crossover up to the analysis bank's width in the history columns from the first envelope on.
+    public void LoadUpmixed(ReadOnlySpan<float> re, ReadOnlySpan<float> im, int limit)
+    {
+        for (int l = 0; l < _slots; l++)
+        {
+            re.Slice(l * 64, limit).CopyTo(LowRe.AsSpan((_delay + l) * 64, limit));
+            im.Slice(l * 64, limit).CopyTo(LowIm.AsSpan((_delay + l) * 64, limit));
+        }
+    }
+
+    public void ClearUpmixedHistory(int fromBand, int firstColumn)
+    {
+        int count = _bands - fromBand;
+        if (count <= 0)
+        {
+            return;
+        }
+
+        for (int column = 0; column < _delay; column++)
+        {
+            if (column < Offset || column >= firstColumn)
+            {
+                Array.Clear(LowRe, (column * 64) + fromBand, count);
+                Array.Clear(LowIm, (column * 64) + fromBand, count);
+            }
+        }
+    }
+
     internal SbrQmf Qmf => _qmf;
 
     internal int ExtraDelay => _extra;
