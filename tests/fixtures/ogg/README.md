@@ -6,15 +6,15 @@ Ogg, Speex, Vorbis, Opus.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_ogg_fixtures.py`, `make_vorbis_opus_fixtures.py`, `make_external_ogg_fixtures.py`, `make_external_vorbis_opus_fixtures.py`.
 
-- Fixtures: 166.
-- With a manifest: 166, of which without a description: 164.
+- Fixtures: 168.
+- With a manifest: 168, of which without a description: 164.
 - Without a manifest: 0.
 
 Subfolders: [`damaged-units`](damaged-units/README.md), [`fuzz`](fuzz/README.md), [`sample-kit`](sample-kit/README.md).
 
 Back to the [index of the folders](../README.md).
 
-## Written by an encoder (78)
+## Written by an encoder (80)
 
 - [`external-aotuv-b5.7-q5.ogg`](external-aotuv-b5.7-q5.ogg): Ogg; encoder: oggenc from vorbis-tools 1.4.2 with aoTuV b5.7's libvorbis (aotuv_tool.py).
   - No description yet.
@@ -193,6 +193,9 @@ Back to the [index of the folders](../README.md).
 - [`external-opusenc-96.opus`](external-opusenc-96.opus): Ogg Opus; encoder: opusenc opus-tools 0.2 (using libopus 1.4).
   - No description yet.
   - Alongside: [manifest](external-opusenc-96.expected.json), [report](external-opusenc-96.report.json), [decode golden](external-opusenc-96.decode.json).
+- [`external-opusenc-bandlimited-24-4-hard-cbr.opus`](external-opusenc-bandlimited-24-4-hard-cbr.opus): Ogg Opus; encoder: opusenc opus-tools 0.2 (using libopus 1.4).
+  - The same encoder and settings on 13 s that start with music limited to 4 kHz (varied_signal): CELT-only frames throughout, wideband at the start and fullband after the first seconds.
+  - Alongside: [manifest](external-opusenc-bandlimited-24-4-hard-cbr.expected.json), [report](external-opusenc-bandlimited-24-4-hard-cbr.report.json), [decode golden](external-opusenc-bandlimited-24-4-hard-cbr.decode.json).
 - [`external-opusenc-cvbr.opus`](external-opusenc-cvbr.opus): Ogg Opus; encoder: opusenc opus-tools 0.2 (using libopus 1.4).
   - No description yet.
   - Alongside: [manifest](external-opusenc-cvbr.expected.json), [report](external-opusenc-cvbr.report.json), [decode golden](external-opusenc-cvbr.decode.json), [measurements](external-opusenc-cvbr.measure.json).
@@ -205,6 +208,9 @@ Back to the [index of the folders](../README.md).
 - [`external-opusenc-speech.opus`](external-opusenc-speech.opus): Ogg Opus; encoder: opusenc opus-tools 0.2 (using libopus 1.4).
   - No description yet.
   - Alongside: [manifest](external-opusenc-speech.expected.json), [report](external-opusenc-speech.report.json), [decode golden](external-opusenc-speech.decode.json).
+- [`external-opusenc-varied-24-4-hard-cbr.opus`](external-opusenc-varied-24-4-hard-cbr.opus): Ogg Opus; encoder: opusenc opus-tools 0.2 (using libopus 1.4).
+  - opusenc 0.2 (libopus 1.4) at 24.4 kbit/s in hard CBR, mono at 48 kHz, on 14 s of the project's synthesized speech, band-limited music, pink noise and a tone (varied_signal): 84 hybrid and 617 CELT-only frames, all fullband, with one frame that carries a redundant CELT frame; no SILK-only frames and no bandwidth change at this bitrate.
+  - Alongside: [manifest](external-opusenc-varied-24-4-hard-cbr.expected.json), [report](external-opusenc-varied-24-4-hard-cbr.report.json), [decode golden](external-opusenc-varied-24-4-hard-cbr.decode.json).
 - [`external-speexenc-nb.spx`](external-speexenc-nb.spx): Ogg Speex; encoder: speexenc 1.2.1.
   - No description yet.
   - Alongside: [manifest](external-speexenc-nb.expected.json), [report](external-speexenc-nb.report.json), [decode golden](external-speexenc-nb.decode.json), [measurements](external-speexenc-nb.measure.json).

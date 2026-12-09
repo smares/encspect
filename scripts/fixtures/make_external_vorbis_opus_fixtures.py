@@ -152,6 +152,12 @@ SERIALS = {
     "external-libvorbis-1.2.3-q5": 2055767113,
 }
 
+DESCRIPTIONS = {
+    "external-opusenc-varied-24-4-hard-cbr": "opusenc 0.2 (libopus 1.4) at 24.4 kbit/s in hard CBR, mono at 48 kHz, on 14 s of the project's synthesized speech, band-limited music, pink noise and a tone (varied_signal): "
+                                              "84 hybrid and 617 CELT-only frames, all fullband, with one frame that carries a redundant CELT frame; no SILK-only frames and no bandwidth change at this bitrate.",
+    "external-opusenc-bandlimited-24-4-hard-cbr": "The same encoder and settings on 13 s that start with music limited to 4 kHz (varied_signal): CELT-only frames throughout, wideband at the start and fullband after the first seconds.",
+}
+
 # Checks a tool cannot make on a fixture, with the reason.
 SKIPS = {
     "external-ffmpeg-libopus-ambisonics": {"opusdec": "libopusfile 0.12, which opusdec reads with, refuses channel mapping family 2 (\"Failed to open\": info.c, opus_head_parse accepts families 0 and 1 only (OP_EIMPL for 255, OP_EBADHEADER otherwise); checked with 0.12 and opus-tools 0.2 of Ubuntu 26.04)"},
@@ -355,12 +361,15 @@ def manifest(name, encoder, detected, findings):
         info["encoder"], info["encoder_confidence"] = named["name"], named["confidence"]
     if "writer" in detected:
         info["writer"], info["writer_confidence"] = detected["writer"]["name"], detected["writer"]["confidence"]
-    return {
+    result = {
         "length": len(data), "regions": [{"name": "Ogg", "offset": 0, "length": len(data)}], "encoder": encoder,
         "pages": records, "streams": [entry], "stream_infos": [info],
         "findings": [{"code": code, "contains": text} for code, text in findings],
         "crosscheck": {"valid": True, "skip": SKIPS[name]} if name in SKIPS else {"valid": True},
     }
+    if name in DESCRIPTIONS:
+        result["description"] = DESCRIPTIONS[name]
+    return result
 
 
 def main():
