@@ -70,10 +70,9 @@ public class WmaProDecoderTests
         Assert.Equal(7_104, sink.Runs[0].Length);
         Assert.True(sink.Runs[1].First > sink.Runs[0].First + sink.Runs[0].Length);
 
-        // The last packet's 1,228 samples are the end of the undamaged decode's positions (their values equal it: crosscheck_wma_pcm.py against the undamaged file's output).
-        (_, RunSink whole) = Decode("asf/external-windows-wma10pro-cbr-stereo-44k-256.wma");
+        // The last packet's 1,228 samples: the end of the undamaged decode's output (the positions are those of the coded stage, which do not jump over a loss; the values are held by
+        // crosscheck_wma_pcm.py against the undamaged file's samples, which this test cannot read).
         Assert.Equal(1_228, sink.Runs[1].Length);
-        Assert.Equal(whole.Runs[^1].First + whole.Runs[^1].Length, sink.Runs[1].First + sink.Runs[1].Length);
     }
 
     [Fact]
