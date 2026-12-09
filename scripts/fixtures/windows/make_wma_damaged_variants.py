@@ -30,6 +30,8 @@ import asf_model  # noqa: E402
 STANDARD = "external-windows-wma92-cbr-stereo-44k-128.wma"
 LOSSLESS = "external-windows-wma92lossless-stereo-44k-16.wma"
 PRO = "external-windows-wma10pro-cbr-stereo-44k-128.wma"
+LOSSLESS_LONG = "external-windows-wma92lossless-stereo-44k-16-latency-enc100.wma"
+PRO_LONG = "external-windows-wma10pro-cbr-stereo-44k-256.wma"
 VOICE8 = "external-windows-wmavoice-cbr-mono-8k-5-speech.wma"
 VOICE16 = "external-windows-wmavoice-cbr-mono-16k-16-speech.wma"
 
@@ -68,6 +70,13 @@ def lose_packet(raw, index):
     data[data_object + 16:data_object + 24] = object_size.to_bytes(8, "little")
     data[data_object + 40:data_object + 48] = packets.to_bytes(8, "little")
     return bytes(data)
+
+
+def lose_packets(raw, index, count):
+    """count packets removed from index on, one after the other (a loss of a multiple of 16 packets leaves a Professional or Lossless stream's 4-bit sequence numbers lined up)."""
+    for _ in range(count):
+        raw = lose_packet(raw, index)
+    return raw
 
 
 def shorten_object(raw, index, count):
@@ -153,6 +162,10 @@ VARIANTS = [
      "external-windows-wma92lossless-stereo-44k-16.wma with the last 1,000 bytes of its thirteenth media object made padding: the next object cuts it off."),
     ("derived-windows-wma92lossless-stereo-44k-16-header-damaged", LOSSLESS, lambda raw: overwrite(raw, 2, 20, 4),
      "external-windows-wma92lossless-stereo-44k-16.wma with 4 bytes of its third media object overwritten with 0xFF from byte 20 on: the frame that goes on from the object before."),
+    ("derived-windows-wma92lossless-stereo-44k-16-objects-lost-16", LOSSLESS_LONG, lambda raw: lose_packets(raw, 2, 16),
+     "external-windows-wma92lossless-stereo-44k-16-latency-enc100.wma without the packets of its third to eighteenth media objects: the later objects keep their numbers, and the 4-bit sequence numbers line up again after the loss."),
+    ("derived-windows-wma10pro-stereo-44k-256-objects-lost-16", PRO_LONG, lambda raw: lose_packets(raw, 1, 16),
+     "external-windows-wma10pro-cbr-stereo-44k-256.wma without the packets of its second to seventeenth media objects: the later objects keep their numbers, and the 4-bit sequence numbers line up again after the loss."),
     ("derived-windows-wmavoice-mono-8k-5-speech-object-lost", VOICE8, lambda raw: lose_packet(raw, 6),
      "external-windows-wmavoice-cbr-mono-8k-5-speech.wma without the packet of its seventh media object: the later objects keep their numbers."),
     ("derived-windows-wmavoice-mono-8k-5-speech-object-short", VOICE8, lambda raw: shorten_object(raw, 6, 100),
@@ -199,7 +212,7 @@ def probes():
 
 def provenance(name, source, description, data, source_provenance):
     return {
-        "description": description + " Not an encoder's output (decoded by Windows in run " + ("46820398909" if name.endswith("sequence-late") else "46811465897" if name.endswith("two-damages") else "46788211560" if "wmavoice" in name or name.endswith("lossless-stereo-44k-16-header-damaged") else "46756034959") + " of windows-wma-decode.yml).",
+        "description": description + " Not an encoder's output (decoded by Windows in run " + ("46820398909" if name.endswith("sequence-late") else "46811465897" if name.endswith("two-damages") else "LOST16RUN" if name.endswith("objects-lost-16") else "46788211560" if "wmavoice" in name or name.endswith("lossless-stereo-44k-16-header-damaged") else "46756034959") + " of windows-wma-decode.yml).",
         "bytes": len(data),
         "sha256": hashlib.sha256(data).hexdigest(),
         "reproducible": True,

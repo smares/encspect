@@ -1,0 +1,88 @@
+{
+ "description": "external-windows-wma92lossless-stereo-44k-16-latency-enc100.wma without the packets of its third to eighteenth media objects: the later objects keep their numbers, and the 4-bit sequence numbers line up again after the loss. Not an encoder's output (decoded by Windows in run LOST16RUN of windows-wma-decode.yml).",
+ "bytes": 291261,
+ "sha256": "ce9ebf925e76f817be09413b13cb2defe3faae8b20338bb59c734435937a4b7c",
+ "reproducible": true,
+ "note": "Written by the script from the committed source; running it again gives the same bytes.",
+ "derived": {
+  "from": "external-windows-wma92lossless-stereo-44k-16-latency-enc100.wma",
+  "tool": "scripts/fixtures/windows/make_wma_damaged_variants.py",
+  "note": "Not an encoder's output: the source's bytes with a cut or damage added.",
+  "source": {
+   "encoder": {
+    "tool": "Media Foundation's Sink Writer with Microsoft's WMA encoder (wmadmoe.dll), the properties set through the encoder's IPropertyStore",
+    "path": "media-foundation-sink-writer",
+    "codec": "Windows Media Audio 9.2 Lossless",
+    "mode": "vbr",
+    "format_tag": "0x0163",
+    "route": "config",
+    "properties": [
+     {
+      "name": "VBRENABLED",
+      "value": true,
+      "base": true
+     },
+     {
+      "name": "CONSTRAIN_ENUMERATED_VBRQUALITY",
+      "value": true,
+      "base": true
+     },
+     {
+      "name": "DESIRED_VBRQUALITY",
+      "value": 100,
+      "base": true
+     },
+     {
+      "name": "CONSTRAINENCLATENCY",
+      "value": true,
+      "base": false
+     },
+     {
+      "name": "MAXENCLATENCYMS",
+      "value": 100,
+      "base": false
+     }
+    ],
+    "properties_read_back_after_the_encode": {
+     "CONSTRAINENCLATENCY": true,
+     "CONSTRAIN_ENUMERATED_VBRQUALITY": true,
+     "DECODERCOMPLEXITYPROFILE": "N1",
+     "DESIRED_VBRQUALITY": 100,
+     "MAXENCLATENCYMS": 100,
+     "VBRENABLED": true
+    },
+    "output_format": "6301020044ac00008f320200100d10001200100003000000000000000000000097010000"
+   },
+   "input": {
+    "signal": "quiet",
+    "channels": 2,
+    "rate": 44100,
+    "bits": 16,
+    "seconds": 2.0,
+    "generator": "wma_signals.py",
+    "pcm_sha256": "2e83da518c96147b70bb8f1dcdf0934d754894b20e398fb3872991ece4947d4e"
+   },
+   "runner": {
+    "environment": {
+     "os": "Microsoft Windows 10.0.26100",
+     "mfStartup": "0x00000000",
+     "dotnet": ".NET 10.0.16",
+     "wmadmoe.dll": "10.0.26100.33438 (WinBuild.160101.0800)",
+     "wmvcore.dll": "12.0.26100.33648 (WinBuild.160101.0800)",
+     "wmadmod.dll": "10.0.26100.33438 (WinBuild.160101.0800)",
+     "mfreadwrite.dll": "10.0.26100.33296 (WinBuild.160101.0800)",
+     "mfasfsrcsnk.dll": "10.0.26100.33822 (WinBuild.160101.0800)",
+     "mfplat.dll": "10.0.26100.32995 (WinBuild.160101.0800)"
+    }
+   },
+   "requested_name": "lossless-2ch-44100-16-quiet-latency-enc100.wma",
+   "actual": {
+    "format_tag": 355,
+    "channels": 2,
+    "rate": 44100,
+    "bytes_per_second": 144015,
+    "bits": 16
+   }
+  }
+ }
+}

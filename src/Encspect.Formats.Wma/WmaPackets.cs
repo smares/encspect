@@ -441,8 +441,10 @@ internal sealed class WmaPacketReader
         record.IsSpliced = isSpliced;
         record.Count = isListed ? count : 0;
 
-        bool isGap = !_isLoss && _hasSequence && sequence != ((_previousSequence + 1) & 15);
-        if (isGap)
+        // Objects the container says lie missing before this one (asf.object-missing) are a loss even where the sequence numbers still line up (a loss of a multiple of 16 packets).
+        bool isSequenceGap = !_isLoss && _hasSequence && sequence != ((_previousSequence + 1) & 15);
+        bool isGap = isSequenceGap || (!_isLoss && _hasSequence && packet.FollowsGap);
+        if (isSequenceGap)
         {
             Losses++;
             int found = sequence;
@@ -451,6 +453,11 @@ internal sealed class WmaPacketReader
                 n == 1
                     ? $"A packet's sequence number does not follow the packet before ({found} for {expected}); a decoder takes packets to be lost and drops {Crossing}."
                     : $"{n} packets' sequence numbers do not follow the packet before (the first is {found} for {expected}); a decoder takes packets to be lost and drops {Crossing}.");
+        }
+
+        if (isGap && !isSequenceGap)
+        {
+            Losses++;
         }
 
         _previousSequence = sequence;
