@@ -17,6 +17,18 @@ public class FaacToolAtomTests
         Assert.Equal(64, AacEncoder.WriterName("FAAC settings, " + new string('x', 120)).Length);
 
     [Fact]
+    public void ATextWithoutTheParenthesizedTagIsCutLikeAnyOther() =>
+        Assert.Equal(64, AacEncoder.WriterName("FAAC 3.0.0, VBR quality 200, 44100Hz, cutoff 16537Hz, LC, stereo L/R, no TNS, no PNS").Length);
+
+    [Fact]
+    public void ACutNeverSplitsASurrogatePair()
+    {
+        string name = AacEncoder.WriterName("FAAC 3.0.0 (faac-3.0), " + new string('x', 136) + "\U0001F600");
+        Assert.Equal(159, name.Length);
+        Assert.False(char.IsHighSurrogate(name[^1]));
+    }
+
+    [Fact]
     public void AFaacToolAtomIsCutAtItsOwnLimit() =>
         Assert.Equal(160, AacEncoder.WriterName("FAAC 3.0.0 (faac-3.0), " + new string('x', 300)).Length);
 }

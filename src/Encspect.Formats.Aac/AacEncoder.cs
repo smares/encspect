@@ -56,7 +56,8 @@ internal static partial class AacEncoder
 {
     private const int MaxClaimedName = 64;
 
-    // FAAC 3.0's tool atom is its version and tag followed by the settings it records (rate or mode, sample rate, cutoff, profile and the
+    // FAAC 3.0's tool atom is its version and tag (a git build's `git describe`; a build without .git was not tried, so a text without the
+    // parenthesized tag is cut like any other) followed by the settings it records (rate or mode, sample rate, cutoff, profile and the
     // settings that differ from the defaults), longer than a name; it is shown whole, up to this many characters.
     private const int MaxFaacToolText = 160;
 
@@ -76,7 +77,7 @@ internal static partial class AacEncoder
     private static readonly Dictionary<string, Regex> MarkerPatterns = Families.SelectMany(f => f.Markers).ToDictionary(m => m, m =>
         new Regex(m.EndsWith('*') ? $"(?<![a-z]){Regex.Escape(m[..^1])}" : $"(?<![a-z]){Regex.Escape(m)}(?![a-z])", RegexOptions.CultureInvariant));
 
-    [GeneratedRegex(@"^FAAC \d+\.\d+\.\d+ \([^()\r\n]{1,32}\)(?:, [^\r\n]+)?$")]
+    [GeneratedRegex(@"^FAAC [0-9]+\.[0-9]+\.[0-9]+ \([^()\r\n]{1,32}\)(?:, [^\r\n]+)?$")]
     private static partial Regex FaacTool();
 
     [GeneratedRegex(@"^fdkaac\s+(\S+?),\s*libfdk-aac\s+(\S+?)(?:,|$)", RegexOptions.IgnoreCase)]

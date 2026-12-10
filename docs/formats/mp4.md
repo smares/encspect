@@ -21,7 +21,7 @@ Box by box:
 - **The run of top-level boxes** ends at the first type ISO/IEC 14496-12 does not place at the top level, which is also the end `DeclaredEnd` gives.
   - A trailing ID3v1, APEv1 or APEv2 tag after the boxes is the file's; a `TAG` inside the last box is the container's (a near miss).
   - A last box of size 0 declares no end.
-- **Movie and track:** ftyp and styp; moov, mvhd, trak, tkhd, edts and elst, mdia, mdhd (with its packed language), hdlr (QuickTime's component type and Pascal string name too), minf, smhd, dinf and dref. The gmhd box of QuickTime's text track (the chapter track of FAAC 3.0's `faam`) is a container whose children, gmin and text, are shown as unread boxes.
+- **Movie and track:** ftyp and styp; moov, mvhd, trak, tkhd, edts and elst, mdia, mdhd (with its packed language), hdlr (QuickTime's component type and Pascal string name too), minf, smhd, dinf and dref. The gmhd box of QuickTime's text track is a container whose children, gmin and text, are shown as unread boxes.
 - **Sample tables:** stbl with stsd and its sample entries, stts, ctts, stsc, stsz, stz2, stco, co64, stss, sgpd (roll and pre-roll distances) and sbgp. They are read a block at a time into arrays of the entries the box holds, never more, whatever count it declares.
 - **Sample entries:** the audio sample entry with esds and its ES_Descriptor, DecoderConfigDescriptor (object type, bitrates) and DecoderSpecificInfo, and btrt.
   - QuickTime's sound sample descriptions of version 1 and 2, with their wave box, are read where the file is QuickTime's (without ftyp, or with the brand `qt  `) or the stsd box is of version 0 (QuickTime File Format, "Sound sample descriptions" for version 1; MediaInfo's File_Mpeg4_Elements.cpp reads version 2).
@@ -55,6 +55,7 @@ Each audio track's samples go to its codec's parser: [AAC](aac.md), [MPEG audio]
 
 - **The Gapless node** under the trak box holds what the edit list (the first media edit's media time, the presented samples and the padding after them), the roll and pre-roll groups and iTunSMPB say, counted in the media's timescale: the sample rate for AAC LC, and the core's rate as fdkaac writes HE-AAC.
 - **Container Duration** and **Container Samples** under a track's "Gapless" node: the media duration of the mdhd box (ISO/IEC 14496-12, 8.4.2) in seconds, and in samples at the stream's output sample rate (the timescale of an HE-AAC track is usually the core rate, so its figure is twice the mdhd duration in timescale units; nothing for a fragmented file whose mdhd states 0); the tkhd duration and the edit list are other figures.
+- **Not covered:** the samples of a QuickTime text track, such as the chapter track of FAAC 3.0's `faam` (the chapters come from the Nero `chpl` box, and the track's `gmin` and `text` boxes are shown unread).
 
 ## Limits
 
@@ -183,7 +184,13 @@ The codec's layout counts. The chan and chnl boxes complete a stream whose codec
 
 ## Encoder detection
 
-The container's metadata (©too, QuickTime's ©swr, in an item list or in `udta`) names the writer as written (a ©too item counts only if its data atom is of a text type: UTF-8, UTF-16, S/JIS or their sort variants; the first text of a `udta` atom counts), with low confidence: QuickTime defines ©swr as the software that generated the movie, and no Apple specification defines ©too, so both go to the writer, and the encoder comes from the stream. Text that is ffmpeg's muxer version (`Lavf…`) is the writer in any case, and FAAC 3.0's front end writes its settings after its version ("FAAC 3.0.0 (faac-3.0), ABR 128kbps, 44100Hz, cutoff 19293Hz, LC"; the rate or mode, the sample rate, the cutoff and the profile always, the other settings only where they differ from the defaults), which the writer shows whole instead of cut at the 64 characters of a name (up to 160), and a libavcodec encoder ID (`Lavc…`) in either atom is an encoder claim. Encoding Params and iTunSMPB are shown but name neither. An ID32 box's TSSE frame is the encoder's, as in any ID3v2 tag.
+The container's metadata (©too, QuickTime's ©swr, in an item list or in `udta`) names the writer as written (a ©too item counts only if its data atom is of a text type: UTF-8, UTF-16, S/JIS or their sort variants; the first text of a `udta` atom counts), with low confidence: QuickTime defines ©swr as the software that generated the movie, and no Apple specification defines ©too, so both go to the writer, and the encoder comes from the stream. Text that is ffmpeg's muxer version (`Lavf…`) is the writer in any case, and a writer name is cut at 64 characters (FAAC 3.0's tool atom, below, at 160), and a libavcodec encoder ID (`Lavc…`) in either atom is an encoder claim. Encoding Params and iTunSMPB are shown but name neither. An ID32 box's TSSE frame is the encoder's, as in any ID3v2 tag.
+
+FAAC 3.0's front end writes its settings after its version, as a ©too item (git build, as the fixtures `aac/faac-3.0*` were made):
+
+- **Text:** "FAAC 3.0.0 (faac-3.0), ABR 128kbps, 44100Hz, cutoff 19293Hz, LC": the rate or mode, the sample rate, the cutoff and the profile always, the other settings (`stereo L/R`, `no TNS`, `no PNS`, `drc music (ref -23.00 LUFS)`) only where they differ from the defaults; none with `--no-encoder-info`.
+- **Shown:** the writer, whole up to 160 characters where the text has the shape of that atom (a version and a parenthesized tag, then the settings), with low confidence; any other text is cut at 64.
+- **Not tested:** a build without `.git`, which may omit the tag.
 
 Apple's AudioToolbox is named from the layout of its files (see [AAC](aac.md)):
 

@@ -164,12 +164,22 @@ def with_unlisted(path, rows):
     data = pathlib.Path(path).read_bytes()
     out = list(rows)
     # the first sample entry of each sample description box, where it is an unlisted kind (the rows' stsd boxes are in the file's order)
-    at = data.find(b"stsd")
+    # only in the movie box, found by walking the top-level boxes: the media data before it may hold the bytes by chance
+    start, end, at = 0, len(data), 0
+    while at + 8 <= len(data):
+        size = int.from_bytes(data[at:at + 4], "big") or len(data) - at
+        if data[at + 4:at + 8] == b"moov":
+            start, end = at, min(at + size, len(data))
+            break
+        if size < 8:
+            break
+        at += size
+    at = data.find(b"stsd", start, end)
     stsd_positions = []
     while at >= 4:
         if data[at + 4:at + 8] == b"\0\0\0\0":
             stsd_positions.append(at)
-        at = data.find(b"stsd", at + 1)
+        at = data.find(b"stsd", at + 1, end)
     stsd_rows = [i for i, (row_path, _) in enumerate(out) if row_path.endswith("/stsd")]
     for position, row in reversed(list(zip(stsd_positions, stsd_rows))):
         # after the type: version and flags (4 bytes), the entry count (4), then the first entry's size and type
