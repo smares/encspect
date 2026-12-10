@@ -299,7 +299,7 @@ internal sealed partial class BlockReader
                 if (_tally is not null)
                 {
                     string what = $"an EXT_UNI_DRC payload in which {char.ToLowerInvariant(message[0])}{message[1..].TrimEnd('.')}";
-                    _soft.Add(new SoftFinding(code, what, at));
+                    _soft.Add(new SoftFinding(code, what, at, severity));
                 }
             }
 
@@ -376,7 +376,7 @@ internal sealed partial class BlockReader
 
             if (end - bits.Original >= 8)
             {
-                Soft("aac.usac-drc-gain-trailing", $"a DRC payload with {Counts.Bits(end - bits.Original)} after its last gain sequence", start, start + 4, "Extension Type");
+                Soft("aac.drc-gain-trailing", $"a DRC payload with {Counts.Bits(end - bits.Original)} after its last gain sequence", start, start + 4, "Extension Type");
             }
 
             var gain = _where.Bits("UniDrcGain", gainStart, bits.Original, read.LowestEighths is { } low ? NodeValue.Decimal(low / 8.0, 3, "dB") : $"{Counts.Of(read.Sequences.Count, "sequence", "sequences")}", Explain.UniDrcGain, Topics.MpegDrc);
@@ -393,7 +393,7 @@ internal sealed partial class BlockReader
         }
         catch (Exception e) when (e is BlockOverrun or InvalidDataException)
         {
-            Soft("aac.usac-drc-gain-unreadable", "a DRC payload whose gains cannot be read to their end", start, start + 4, "Extension Type");
+            Soft("aac.drc-gain-unreadable", "a DRC payload whose gains cannot be read to their end", start, start + 4, "Extension Type");
             return false;
         }
     }

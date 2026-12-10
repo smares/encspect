@@ -1325,7 +1325,7 @@ internal sealed partial class BlockReader
 
             if (end - bits.Original >= 8)
             {
-                Soft("aac.usac-drc-gain-trailing", $"a DRC payload with {Counts.Bits(end - bits.Original)} after its last gain sequence", start, end, "UniDrcGain");
+                Soft("aac.drc-gain-trailing", $"a DRC payload with {Counts.Bits(end - bits.Original)} after its last gain sequence", start, end, "UniDrcGain");
             }
 
             if (n is not null)
@@ -1353,7 +1353,7 @@ internal sealed partial class BlockReader
         }
         catch (Exception e) when (e is BlockOverrun or InvalidDataException)
         {
-            Soft("aac.usac-drc-gain-unreadable", "a DRC payload whose gains cannot be read to their end", start, end, "Payload");
+            Soft("aac.drc-gain-unreadable", "a DRC payload whose gains cannot be read to their end", start, end, "Payload");
             return false;
         }
         finally

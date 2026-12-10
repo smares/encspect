@@ -1959,4 +1959,4 @@ internal sealed class BlockError(string code, string message, Node? node, bool t
 
 // Something a block breaks that does not stop its reading: its code, what it is, and the node, built
 // from the bits it lies at.
-internal readonly record struct SoftFinding(string Code, string Message, Node? Node);
+internal readonly record struct SoftFinding(string Code, string Message, Node? Node, Severity? Level = null);
