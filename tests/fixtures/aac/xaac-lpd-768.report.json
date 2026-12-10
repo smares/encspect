@@ -1182,6 +1182,146 @@
                                                                       "length": 1,
                                                                       "bitOffset": 4,
                                                                       "bitLength": 4
+                                                                    },
+                                                                    {
+                                                                      "name": "LoudnessInfoSet",
+                                                                      "value": "1 entry",
+                                                                      "offset": 502,
+                                                                      "length": 8,
+                                                                      "bitOffset": 0,
+                                                                      "bitLength": 62,
+                                                                      "children": [
+                                                                        {
+                                                                          "name": "Album Loudness Entries",
+                                                                          "value": 0,
+                                                                          "unit": "entries",
+                                                                          "offset": 502,
+                                                                          "length": 1,
+                                                                          "bitOffset": 0,
+                                                                          "bitLength": 6
+                                                                        },
+                                                                        {
+                                                                          "name": "Loudness Entries",
+                                                                          "value": 1,
+                                                                          "unit": "entries",
+                                                                          "offset": 502,
+                                                                          "length": 2,
+                                                                          "bitOffset": 6,
+                                                                          "bitLength": 6
+                                                                        },
+                                                                        {
+                                                                          "name": "LoudnessInfo",
+                                                                          "value": "DRC set 0, downmix 0",
+                                                                          "offset": 503,
+                                                                          "length": 7,
+                                                                          "bitOffset": 4,
+                                                                          "bitLength": 49,
+                                                                          "children": [
+                                                                            {
+                                                                              "name": "DRC Set ID",
+                                                                              "value": 0,
+                                                                              "offset": 503,
+                                                                              "length": 2,
+                                                                              "bitOffset": 4,
+                                                                              "bitLength": 6
+                                                                            },
+                                                                            {
+                                                                              "name": "Downmix ID",
+                                                                              "value": 0,
+                                                                              "offset": 504,
+                                                                              "length": 2,
+                                                                              "bitOffset": 2,
+                                                                              "bitLength": 7
+                                                                            },
+                                                                            {
+                                                                              "name": "HasSamplePeak",
+                                                                              "value": true,
+                                                                              "offset": 505,
+                                                                              "length": 1,
+                                                                              "bitOffset": 1,
+                                                                              "bitLength": 1
+                                                                            },
+                                                                            {
+                                                                              "name": "Sample Peak Level",
+                                                                              "value": -3.1875,
+                                                                              "unit": "dBFS",
+                                                                              "offset": 505,
+                                                                              "length": 2,
+                                                                              "bitOffset": 2,
+                                                                              "bitLength": 12
+                                                                            },
+                                                                            {
+                                                                              "name": "HasTruePeak",
+                                                                              "value": false,
+                                                                              "offset": 506,
+                                                                              "length": 1,
+                                                                              "bitOffset": 6,
+                                                                              "bitLength": 1
+                                                                            },
+                                                                            {
+                                                                              "name": "Measurements",
+                                                                              "value": 1,
+                                                                              "unit": "measurements",
+                                                                              "offset": 506,
+                                                                              "length": 2,
+                                                                              "bitOffset": 7,
+                                                                              "bitLength": 4
+                                                                            },
+                                                                            {
+                                                                              "name": "LoudnessMeasurement",
+                                                                              "value": -15.5,
+                                                                              "unit": "LUFS",
+                                                                              "offset": 507,
+                                                                              "length": 3,
+                                                                              "bitOffset": 3,
+                                                                              "bitLength": 18,
+                                                                              "children": [
+                                                                                {
+                                                                                  "name": "Method Definition",
+                                                                                  "value": "1 (program loudness)",
+                                                                                  "offset": 507,
+                                                                                  "length": 1,
+                                                                                  "bitOffset": 3,
+                                                                                  "bitLength": 4
+                                                                                },
+                                                                                {
+                                                                                  "name": "Method Value",
+                                                                                  "value": -15.5,
+                                                                                  "unit": "LUFS",
+                                                                                  "offset": 507,
+                                                                                  "length": 2,
+                                                                                  "bitOffset": 7,
+                                                                                  "bitLength": 8
+                                                                                },
+                                                                                {
+                                                                                  "name": "Measurement System",
+                                                                                  "value": "2 (ITU-R BS.1770-4)",
+                                                                                  "offset": 508,
+                                                                                  "length": 2,
+                                                                                  "bitOffset": 7,
+                                                                                  "bitLength": 4
+                                                                                },
+                                                                                {
+                                                                                  "name": "Reliability",
+                                                                                  "value": "3 (measured and accurate)",
+                                                                                  "offset": 509,
+                                                                                  "length": 1,
+                                                                                  "bitOffset": 3,
+                                                                                  "bitLength": 2
+                                                                                }
+                                                                              ]
+                                                                            }
+                                                                          ]
+                                                                        },
+                                                                        {
+                                                                          "name": "HasExtension",
+                                                                          "value": false,
+                                                                          "offset": 509,
+                                                                          "length": 1,
+                                                                          "bitOffset": 5,
+                                                                          "bitLength": 1
+                                                                        }
+                                                                      ]
                                                                     }
                                                                   ]
                                                                 }
@@ -2336,6 +2476,50 @@
                                   "unit": "%",
                                   "offset": 796,
                                   "length": 18078
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Loudness (Stated)",
+                              "value": 1,
+                              "unit": "entries",
+                              "offset": 796,
+                              "length": 18078,
+                              "children": [
+                                {
+                                  "name": "DRC set 0, downmix 0",
+                                  "offset": 796,
+                                  "length": 18078,
+                                  "children": [
+                                    {
+                                      "name": "Program Loudness",
+                                      "value": -15.5,
+                                      "unit": "LUFS",
+                                      "offset": 796,
+                                      "length": 18078,
+                                      "children": [
+                                        {
+                                          "name": "Measurement System",
+                                          "value": "2 (ITU-R BS.1770-4)",
+                                          "offset": 796,
+                                          "length": 18078
+                                        },
+                                        {
+                                          "name": "Reliability",
+                                          "value": "3 (measured and accurate)",
+                                          "offset": 796,
+                                          "length": 18078
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "Sample Peak",
+                                      "value": -3.1875,
+                                      "unit": "dBFS",
+                                      "offset": 796,
+                                      "length": 18078
+                                    }
+                                  ]
                                 }
                               ]
                             }

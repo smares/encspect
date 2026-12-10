@@ -1,17 +1,499 @@
 {
-  "goldens": [
-    "tests/fixtures/mp4/"
-  ],
-  "changed": [
-    {
-      "path": [
-        "MP4",
-        "mdat",
-        "Track 1 Samples"
-      ],
-      "fields": [
-        "kind"
-      ]
-    }
-  ]
+ "goldens": [
+  "tests/fixtures/mp4/xhe-aac-exhale-layout-claim.report.json",
+  "tests/fixtures/mp4/xhe-aac-exhale-layout.report.json",
+  "tests/fixtures/mp4/xhe-aac-fill-element.report.json",
+  "tests/fixtures/mp4/xhe-aac-writer-other-format.report.json"
+ ],
+ "added": [
+  {
+   "scope": "node",
+   "parent": [
+    "MP4",
+    "mdat",
+    "Track 1 Samples",
+    "AAC",
+    "Statistics"
+   ],
+   "name": "Loudness (Stated)"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "MP4",
+    "mdat",
+    "Track 1 Samples",
+    "AAC",
+    "Statistics",
+    "Loudness (Stated)"
+   ],
+   "name": "DRC set 0, downmix 0"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "MP4",
+    "mdat",
+    "Track 1 Samples",
+    "AAC",
+    "Statistics",
+    "Loudness (Stated)",
+    "DRC set 0, downmix 0"
+   ],
+   "name": "Program Loudness"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "MP4",
+    "mdat",
+    "Track 1 Samples",
+    "AAC",
+    "Statistics",
+    "Loudness (Stated)",
+    "DRC set 0, downmix 0"
+   ],
+   "name": "Sample Peak"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "MP4",
+    "mdat",
+    "Track 1 Samples",
+    "AAC",
+    "Statistics",
+    "Loudness (Stated)",
+    "DRC set 0, downmix 0",
+    "Program Loudness"
+   ],
+   "name": "Measurement System"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "MP4",
+    "mdat",
+    "Track 1 Samples",
+    "AAC",
+    "Statistics",
+    "Loudness (Stated)",
+    "DRC set 0, downmix 0",
+    "Program Loudness"
+   ],
+   "name": "Reliability"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "MP4",
+    "moov",
+    "trak",
+    "mdia",
+    "minf",
+    "stbl",
+    "stsd",
+    "mp4a",
+    "esds",
+    "ES_Descriptor",
+    "DecoderConfigDescriptor",
+    "DecoderSpecificInfo",
+    "AudioSpecificConfig",
+    "UsacConfig",
+    "UsacConfigExtension"
+   ],
+   "name": "LoudnessInfoSet"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "MP4",
+    "moov",
+    "trak",
+    "mdia",
+    "minf",
+    "stbl",
+    "stsd",
+    "mp4a",
+    "esds",
+    "ES_Descriptor",
+    "DecoderConfigDescriptor",
+    "DecoderSpecificInfo",
+    "AudioSpecificConfig",
+    "UsacConfig",
+    "UsacConfigExtension",
+    "LoudnessInfoSet"
+   ],
+   "name": "Album Loudness Entries"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "MP4",
+    "moov",
+    "trak",
+    "mdia",
+    "minf",
+    "stbl",
+    "stsd",
+    "mp4a",
+    "esds",
+    "ES_Descriptor",
+    "DecoderConfigDescriptor",
+    "DecoderSpecificInfo",
+    "AudioSpecificConfig",
+    "UsacConfig",
+    "UsacConfigExtension",
+    "LoudnessInfoSet"
+   ],
+   "name": "HasExtension"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "MP4",
+    "moov",
+    "trak",
+    "mdia",
+    "minf",
+    "stbl",
+    "stsd",
+    "mp4a",
+    "esds",
+    "ES_Descriptor",
+    "DecoderConfigDescriptor",
+    "DecoderSpecificInfo",
+    "AudioSpecificConfig",
+    "UsacConfig",
+    "UsacConfigExtension",
+    "LoudnessInfoSet"
+   ],
+   "name": "Loudness Entries"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "MP4",
+    "moov",
+    "trak",
+    "mdia",
+    "minf",
+    "stbl",
+    "stsd",
+    "mp4a",
+    "esds",
+    "ES_Descriptor",
+    "DecoderConfigDescriptor",
+    "DecoderSpecificInfo",
+    "AudioSpecificConfig",
+    "UsacConfig",
+    "UsacConfigExtension",
+    "LoudnessInfoSet"
+   ],
+   "name": "LoudnessInfo"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "MP4",
+    "moov",
+    "trak",
+    "mdia",
+    "minf",
+    "stbl",
+    "stsd",
+    "mp4a",
+    "esds",
+    "ES_Descriptor",
+    "DecoderConfigDescriptor",
+    "DecoderSpecificInfo",
+    "AudioSpecificConfig",
+    "UsacConfig",
+    "UsacConfigExtension",
+    "LoudnessInfoSet"
+   ],
+   "name": "LoudnessInfoSetExtension"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "MP4",
+    "moov",
+    "trak",
+    "mdia",
+    "minf",
+    "stbl",
+    "stsd",
+    "mp4a",
+    "esds",
+    "ES_Descriptor",
+    "DecoderConfigDescriptor",
+    "DecoderSpecificInfo",
+    "AudioSpecificConfig",
+    "UsacConfig",
+    "UsacConfigExtension",
+    "LoudnessInfoSet",
+    "LoudnessInfo"
+   ],
+   "name": "DRC Set ID"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "MP4",
+    "moov",
+    "trak",
+    "mdia",
+    "minf",
+    "stbl",
+    "stsd",
+    "mp4a",
+    "esds",
+    "ES_Descriptor",
+    "DecoderConfigDescriptor",
+    "DecoderSpecificInfo",
+    "AudioSpecificConfig",
+    "UsacConfig",
+    "UsacConfigExtension",
+    "LoudnessInfoSet",
+    "LoudnessInfo"
+   ],
+   "name": "Downmix ID"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "MP4",
+    "moov",
+    "trak",
+    "mdia",
+    "minf",
+    "stbl",
+    "stsd",
+    "mp4a",
+    "esds",
+    "ES_Descriptor",
+    "DecoderConfigDescriptor",
+    "DecoderSpecificInfo",
+    "AudioSpecificConfig",
+    "UsacConfig",
+    "UsacConfigExtension",
+    "LoudnessInfoSet",
+    "LoudnessInfo"
+   ],
+   "name": "HasSamplePeak"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "MP4",
+    "moov",
+    "trak",
+    "mdia",
+    "minf",
+    "stbl",
+    "stsd",
+    "mp4a",
+    "esds",
+    "ES_Descriptor",
+    "DecoderConfigDescriptor",
+    "DecoderSpecificInfo",
+    "AudioSpecificConfig",
+    "UsacConfig",
+    "UsacConfigExtension",
+    "LoudnessInfoSet",
+    "LoudnessInfo"
+   ],
+   "name": "HasTruePeak"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "MP4",
+    "moov",
+    "trak",
+    "mdia",
+    "minf",
+    "stbl",
+    "stsd",
+    "mp4a",
+    "esds",
+    "ES_Descriptor",
+    "DecoderConfigDescriptor",
+    "DecoderSpecificInfo",
+    "AudioSpecificConfig",
+    "UsacConfig",
+    "UsacConfigExtension",
+    "LoudnessInfoSet",
+    "LoudnessInfo"
+   ],
+   "name": "LoudnessMeasurement"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "MP4",
+    "moov",
+    "trak",
+    "mdia",
+    "minf",
+    "stbl",
+    "stsd",
+    "mp4a",
+    "esds",
+    "ES_Descriptor",
+    "DecoderConfigDescriptor",
+    "DecoderSpecificInfo",
+    "AudioSpecificConfig",
+    "UsacConfig",
+    "UsacConfigExtension",
+    "LoudnessInfoSet",
+    "LoudnessInfo"
+   ],
+   "name": "Measurements"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "MP4",
+    "moov",
+    "trak",
+    "mdia",
+    "minf",
+    "stbl",
+    "stsd",
+    "mp4a",
+    "esds",
+    "ES_Descriptor",
+    "DecoderConfigDescriptor",
+    "DecoderSpecificInfo",
+    "AudioSpecificConfig",
+    "UsacConfig",
+    "UsacConfigExtension",
+    "LoudnessInfoSet",
+    "LoudnessInfo"
+   ],
+   "name": "Sample Peak Level"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "MP4",
+    "moov",
+    "trak",
+    "mdia",
+    "minf",
+    "stbl",
+    "stsd",
+    "mp4a",
+    "esds",
+    "ES_Descriptor",
+    "DecoderConfigDescriptor",
+    "DecoderSpecificInfo",
+    "AudioSpecificConfig",
+    "UsacConfig",
+    "UsacConfigExtension",
+    "LoudnessInfoSet",
+    "LoudnessInfo",
+    "LoudnessMeasurement"
+   ],
+   "name": "Measurement System"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "MP4",
+    "moov",
+    "trak",
+    "mdia",
+    "minf",
+    "stbl",
+    "stsd",
+    "mp4a",
+    "esds",
+    "ES_Descriptor",
+    "DecoderConfigDescriptor",
+    "DecoderSpecificInfo",
+    "AudioSpecificConfig",
+    "UsacConfig",
+    "UsacConfigExtension",
+    "LoudnessInfoSet",
+    "LoudnessInfo",
+    "LoudnessMeasurement"
+   ],
+   "name": "Method Definition"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "MP4",
+    "moov",
+    "trak",
+    "mdia",
+    "minf",
+    "stbl",
+    "stsd",
+    "mp4a",
+    "esds",
+    "ES_Descriptor",
+    "DecoderConfigDescriptor",
+    "DecoderSpecificInfo",
+    "AudioSpecificConfig",
+    "UsacConfig",
+    "UsacConfigExtension",
+    "LoudnessInfoSet",
+    "LoudnessInfo",
+    "LoudnessMeasurement"
+   ],
+   "name": "Method Value"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "MP4",
+    "moov",
+    "trak",
+    "mdia",
+    "minf",
+    "stbl",
+    "stsd",
+    "mp4a",
+    "esds",
+    "ES_Descriptor",
+    "DecoderConfigDescriptor",
+    "DecoderSpecificInfo",
+    "AudioSpecificConfig",
+    "UsacConfig",
+    "UsacConfigExtension",
+    "LoudnessInfoSet",
+    "LoudnessInfo",
+    "LoudnessMeasurement"
+   ],
+   "name": "Reliability"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "MP4",
+    "moov",
+    "trak",
+    "mdia",
+    "minf",
+    "stbl",
+    "stsd",
+    "mp4a",
+    "esds",
+    "ES_Descriptor",
+    "DecoderConfigDescriptor",
+    "DecoderSpecificInfo",
+    "AudioSpecificConfig",
+    "UsacConfig",
+    "UsacConfigExtension",
+    "LoudnessInfoSet",
+    "LoudnessInfoSetExtension"
+   ],
+   "name": "Extension Type"
+  }
+ ],
+ "changed": []
 }

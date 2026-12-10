@@ -9,6 +9,7 @@ The input is a synthetic stereo signal of two seconds at 48 kHz (noise, tones an
 named for what the encoder was asked to write, and the table below is the manifest: the options of the encoder and what the walk is expected to find."""
 import argparse
 import pathlib
+import re
 import struct
 import subprocess
 import sys
@@ -16,6 +17,7 @@ import tempfile
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import libxaac_tool  # noqa: E402
 
 # name: (options, channels)
 CASES = {
@@ -32,7 +34,29 @@ CASES = {
     "xaac-switched": (["-usac:0", "-ccfl_idx:3", "-br:32000"], 2),
     "xaac-mps212": (["-usac:1", "-mps:1", "-ccfl_idx:3", "-br:24000", "-harmonic_sbr:1"], 2),
     "xaac-random-access": (["-usac:1", "-ccfl_idx:3", "-br:48000", "-rap:500"], 2),
+    # MPEG-D DRC (-drc:1): the encoder reads its DRC sets from impd_drc_config_params.txt in its working directory (README_enc_drc.md); drc_config below writes libxaac's own sample
+    # file with the gain set channel counts of the signal.
+    "xaac-drc-stereo": (["-usac:1", "-ccfl_idx:1", "-esbr:0", "-br:64000", "-nf:1", "-tns:1", "-drc:1"], 2),
+    "xaac-drc-mono": (["-usac:1", "-ccfl_idx:1", "-esbr:0", "-br:64000", "-nf:1", "-tns:1", "-drc:1"], 1),
+    # The sample file as it is, with its gain sets and instructions for 8 channels, on a stereo signal: many DRC sets, channel groups and downmix cases that the cut files do not have.
+    "xaac-drc-sets": (["-usac:1", "-ccfl_idx:1", "-esbr:0", "-br:64000", "-nf:1", "-tns:1", "-drc:1"], 2),
 }
+
+# The cases whose DRC configuration is libxaac's sample file as it stands.
+DRC_UNCUT = {"xaac-drc-sets"}
+
+
+def drc_config(channels):
+    """libxaac's sample DRC configuration (test/encoder/impd_drc_config_params.txt at the pinned commit, Apache License 2.0), which lists its gain sets for 8 channels, with
+    gain_set_channels and the gain_set_index lines of each DRC instruction cut to the channels of the signal."""
+    source = libxaac_tool.fetch(HERE.parents[1] / ".cache" / "libxaac") / "test/encoder/impd_drc_config_params.txt"
+    text = source.read_text()
+
+    def cut(match):
+        indexes = re.findall(r"gain_set_index:\d+\n", match.group(0))
+        return f"gain_set_channels:{channels}\n" + "".join(indexes[:channels])
+
+    return re.sub(r"gain_set_channels:8\n(?:gain_set_index:\d+\n)+", cut, text)
 
 
 # The tools the encoder does not write (its inter-TES and bs_sbr_preprocessing flags stay 0), set in the committed encoder-written file xaac-esbr-copy-up.m4a (the ratio 2:1, copy-up
@@ -217,10 +241,12 @@ def signal(path, channels, seconds=2):
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", source, "-f", "lavfi", "-i", noise, "-filter_complex", "amix=inputs=2:duration=first,volume=2", "-c:a", "pcm_s16le", str(path)], check=True)
 
 
-def encode(encoder, wav, options, directory):
+def encode(encoder, wav, options, directory, channels=2, cut=True):
     out = directory / "out.es"
     meta = directory / "out.txt"
-    done = subprocess.run([str(encoder), f"-ifile:{wav}", f"-ofile:{out}", "-aot:42", *options], capture_output=True, text=True)
+    if "-drc:1" in options:
+        (directory / "impd_drc_config_params.txt").write_text(drc_config(channels) if cut else drc_config(8))
+    done = subprocess.run([str(encoder), f"-ifile:{wav}", f"-ofile:{out}", "-aot:42", *options], capture_output=True, text=True, cwd=directory)
     if done.returncode != 0 or not out.exists():
         raise SystemExit(f"xaacenc failed for {options}: {done.stdout[-300:]} {done.stderr[-300:]}")
     data = out.read_bytes()
@@ -274,7 +300,7 @@ def main():
             wav = directory / f"{channels}.wav"
             if not wav.exists():
                 signal(wav, channels)
-            config, units = encode(pathlib.Path(args.encoder), wav, options, directory)
+            config, units = encode(pathlib.Path(args.encoder).resolve(), wav, options, directory, channels, name not in DRC_UNCUT)
             index = (config[1] >> 4) if False else None
             rate = 48000
             frame = 1024 if "-ccfl_idx:1" in options else 768 if "-ccfl_idx:0" in options else 2048 if "-ccfl_idx:3" in options or "-ccfl_idx:2" in options else 4096

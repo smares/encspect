@@ -11,6 +11,7 @@ internal static class Topics
     public const string ParametricStereo = "parametric-stereo";
     public const string Adts = "adts";
     public const string Usac = "usac";
+    public const string MpegDrc = "mpeg-d-drc";
     public const string Crc = "crc";
     public const string BitrateModes = "bitrate-modes";
     public const string EncoderDetection = "encoder-detection";

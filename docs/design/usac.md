@@ -289,7 +289,7 @@ Each follows the definition of done of 0.3: decoder, entropy-pass figures, codin
    - **LPD a, built** ([As built](#as-built-lpd-a)): the LPC (vector quantizer, absolute codebook, line spectral frequencies to filters with interpolation) and TCX frames, for units whose LPD frames are all TCX and whose neighbors are LPD or the stream's start. A unit with an ACELP frame or one that follows an FD unit stays withheld (mode transition), and so does the FD unit after an LPD unit (after a gap). Checked by the eight TCX-only streams.
    - **LPD b, built (#475)** ([As built](#as-built-lpd-b)): ACELP, the forward aliasing cancellation, the bass postfilter and the transitions between the cores in both directions, and LPD with eSBR. The mixed streams and libxaac's LPD and switched files decode, and `decode.lpd-not-decoded` is gone.
 5. **MPEG Surround 2-1-2:** stereoConfigIndex 1 to 3 with residual and pseudo left/right, in two parts (the coordinator, 2026-12-08). **Part a, built** ([As built](#as-built-mpeg-surround-2-1-2)): indexes 1 and 2 (bsPseudoLr with the residual), the `Mps_` and `eSbr_2_*` streams of those indexes and `Sintel_24kbps_rap5s.mp4` (index 1, decoded whole, equal to libxaac within 2 LSB). **Part b, built** (same section): index 3 (SBR after the upmix, per output channel), the three `eSbr_2_*_Mps3` streams, equal to ISO's references.
-6. **DRC and loudness as stated figures:** loudnessInfoSet and uniDrcConfig read in full, uniDrcGain per unit, the statistics and the "DRC Gain" series, and the same series queued for AC-3 and AAC's dynamic_range_info; the extension conformance streams decode as without DRC.
+6. **DRC and loudness as stated figures:** loudnessInfoSet and uniDrcConfig read in full, uniDrcGain per unit, the statistics and the "DRC Gain" series, built by the MPEG-D DRC pull request of [drc-loudness.md](drc-loudness.md#the-pull-requests) (item 2), which also queues the same series for AC-3 and AAC's dynamic_range_info; the extension conformance streams decode as without DRC.
 
 ## Decisions
 
@@ -331,7 +331,7 @@ All twelve were decided by the lead on 2026-11-30; each says what was decided. T
 8. **DRC and loudness.**
    - (a) Read and reported as stated figures; never applied (decision 9 of [lossy-decoders.md](lossy-decoders.md#decisions)), so the measurements measure the coded audio.
    - (b) Applied at a fixed target (libxaac's default effect and -24 LUFS, as some players do) to a second measurement record.
-   - **decided (the lead, 2026-11-30): (a).** The "DRC Gain" series is built for USAC in pull request 6 and queued for AC-3's dynamic range gain and AAC's dynamic_range_info in the same milestone (0.5, item 4), as the survey rule asks ([coding-graphs.md](coding-graphs.md#the-survey)). **No precedent** for the series.
+   - **decided (the lead, 2026-11-30): (a).** The "DRC Gain" series is built for USAC by the MPEG-D DRC pull request of [drc-loudness.md](drc-loudness.md#the-pull-requests) and queued for AC-3's dynamic range gain and AAC's dynamic_range_info in the same milestone (0.5, item 4), as the survey rule asks ([coding-graphs.md](coding-graphs.md#the-survey)). **No precedent** for the series.
 9. **Time-warped MDCT.**
    - (a) Read by the walk, not decoded, `decode.not-possible`; queued after 0.5 with the trigger "a file that uses it".
    - (b) Decoded from the standard alone, with hand-built files as the only check.

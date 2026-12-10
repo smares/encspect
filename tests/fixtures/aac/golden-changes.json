@@ -1,89 +1,514 @@
 {
  "goldens": [
-  "tests/fixtures/aac/apple-he-m4a-cbr-mono44.decode.json",
-  "tests/fixtures/aac/apple-he-m4a-cbr-st44.decode.json",
-  "tests/fixtures/aac/apple/apple-he-adts-cbr-st44.decode.json",
-  "tests/fixtures/aac/apple/apple-he-m4a-cbr-st44-32.decode.json",
-  "tests/fixtures/aac/apple/apple-intel-he-m4a-cbr-st44-32.decode.json",
-  "tests/fixtures/aac/apple/apple-intel-he-m4a-cbr-st44.decode.json",
-  "tests/fixtures/aac/apple/apple-intel-passthru-m4a-from-fdkaac-he-adts.decode.json",
-  "tests/fixtures/aac/apple/apple-passthru-m4a-from-fdkaac-he-adts.decode.json",
-  "tests/fixtures/aac/exhale-sbr.decode.json",
-  "tests/fixtures/aac/fdkaac-he-adts.decode.json",
-  "tests/fixtures/aac/fdkaac-he-hierarchical.decode.json",
-  "tests/fixtures/aac/fdkaac-he-implicit.decode.json",
-  "tests/fixtures/aac/fdkaac-he-v2-adts.decode.json",
-  "tests/fixtures/aac/fdkaac-he-v2-hierarchical.decode.json",
-  "tests/fixtures/aac/fdkaac-he-v2-implicit.decode.json",
-  "tests/fixtures/aac/fdkaac-he-v2.decode.json",
-  "tests/fixtures/aac/fdkaac-he.decode.json",
-  "tests/fixtures/aac/sample-kit/external-itunes-aac-he-48.decode.json",
-  "tests/fixtures/aac/sample-kit/external-nero-rom-aac-abr32.decode.json",
-  "tests/fixtures/aac/sample-kit/external-nero-rom-aac-cbr64.decode.json",
-  "tests/fixtures/aac/sample-kit/external-neroaacenc-1002-he-mono-cbr32.decode.json",
-  "tests/fixtures/aac/sample-kit/external-neroaacenc-1002-hev2-cbr32.decode.json",
-  "tests/fixtures/aac/sample-kit/external-neroaacenc-1070-he-mono-cbr32.decode.json",
-  "tests/fixtures/aac/sample-kit/external-neroaacenc-1070-hev2-cbr32.decode.json",
-  "tests/fixtures/aac/sample-kit/external-neroaacenc-11342-he-mono-cbr32.decode.json",
-  "tests/fixtures/aac/sample-kit/external-neroaacenc-11342-hev2-cbr32.decode.json",
-  "tests/fixtures/aac/sample-kit/external-neroaacenc-1330-he-mono-cbr32.decode.json",
-  "tests/fixtures/aac/sample-kit/external-neroaacenc-1330-hev2-cbr32.decode.json",
-  "tests/fixtures/aac/sample-kit/external-neroaacenc-1530-he-mono-cbr32.decode.json",
-  "tests/fixtures/aac/sample-kit/external-neroaacenc-1530-hev2-cbr32.decode.json",
-  "tests/fixtures/aac/sample-kit/external-neroaacenc-1540-he-mono-cbr32.decode.json",
-  "tests/fixtures/aac/sample-kit/external-neroaacenc-1540-hev2-cbr32.decode.json",
-  "tests/fixtures/aac/sample-kit/external-qaac-51-he-cbr160.decode.json",
-  "tests/fixtures/aac/sample-kit/external-qaac-he-cbr64-adts.decode.json",
-  "tests/fixtures/aac/sample-kit/external-qaac-he-cbr64.decode.json",
-  "tests/fixtures/aac/sample-kit/external-winamp-aacplus-16k-mono-he-cbr8-adts.decode.json",
-  "tests/fixtures/aac/sample-kit/external-winamp-aacplus-he-cbr64-adts.decode.json",
-  "tests/fixtures/aac/sample-kit/external-winamp-aacplus-hev2-cbr32.decode.json",
-  "tests/fixtures/aac/sample-kit/external-winamp-aacplus-lc-cbr128-mp4entry.decode.json",
-  "tests/fixtures/aac/sample-kit/external-winamp-fhgaac-8k-mono-cbr16.decode.json",
-  "tests/fixtures/aac/sample-kit/external-winamp-fhgaac-he-cbr64-adts.decode.json",
-  "tests/fixtures/aac/sample-kit/external-winamp-fhgaac-he-cbr64.decode.json",
-  "tests/fixtures/aac/sample-kit/external-winamp-fhgaac-hev2-cbr32.decode.json",
-  "tests/fixtures/aac/xaac-esbr-2-1.decode.json",
-  "tests/fixtures/aac/xaac-esbr-4-1.decode.json",
-  "tests/fixtures/aac/xaac-esbr-8-3.decode.json",
-  "tests/fixtures/aac/xaac-lpd.decode.json",
-  "tests/fixtures/aac/xaac-mps212.decode.json",
-  "tests/fixtures/aac/xaac-random-access.decode.json",
-  "tests/fixtures/aac/xaac-switched.decode.json",
-  "tests/fixtures/mp4/usac-mps-data-invalid.decode.json",
-  "tests/fixtures/mp4/usac-sbr-data-invalid.decode.json",
-  "tests/fixtures/mp4/usac-sbr-envelope-borders.decode.json",
-  "tests/fixtures/mp4/xhe-aac-config.decode.json",
-  "tests/fixtures/mp4/xhe-aac-mps212.decode.json"
- ],
- "changed": [
-  {
-   "scope": "decode",
-   "fields": [
-    "decoding",
-    "decodedSamples",
-    "pcmSha256",
-    "message",
-    "count",
-    "code"
-   ]
-  }
+  "tests/fixtures/aac/exhale-sbr-silent-lead.report.json",
+  "tests/fixtures/aac/exhale-sbr.report.json",
+  "tests/fixtures/aac/exhale-silent-lead.report.json",
+  "tests/fixtures/aac/exhale.report.json",
+  "tests/fixtures/aac/xaac-esbr-2-1.report.json",
+  "tests/fixtures/aac/xaac-esbr-4-1.report.json",
+  "tests/fixtures/aac/xaac-esbr-8-3.report.json",
+  "tests/fixtures/aac/xaac-esbr-copy-up-mono.report.json",
+  "tests/fixtures/aac/xaac-esbr-copy-up.report.json",
+  "tests/fixtures/aac/xaac-esbr-tools-mono.report.json",
+  "tests/fixtures/aac/xaac-esbr-tools.report.json",
+  "tests/fixtures/aac/xaac-fd-1024.report.json",
+  "tests/fixtures/aac/xaac-fd-768.report.json",
+  "tests/fixtures/aac/xaac-fd-mono.report.json",
+  "tests/fixtures/aac/xaac-lpd-768.report.json",
+  "tests/fixtures/aac/xaac-lpd.report.json",
+  "tests/fixtures/aac/xaac-mps212.report.json",
+  "tests/fixtures/aac/xaac-random-access.report.json",
+  "tests/fixtures/aac/xaac-switched.report.json"
  ],
  "added": [
   {
-   "scope": "finding",
-   "code": "decode.esbr-not-decoded"
+   "scope": "node",
+   "parent": [
+    "MP4",
+    "mdat",
+    "Track 1 Samples",
+    "AAC",
+    "Statistics"
+   ],
+   "name": "Loudness (Stated)"
   },
   {
-   "scope": "finding",
-   "code": "decode.not-possible"
+   "scope": "node",
+   "parent": [
+    "MP4",
+    "mdat",
+    "Track 1 Samples",
+    "AAC",
+    "Statistics",
+    "Loudness (Stated)"
+   ],
+   "name": "DRC set 0, downmix 0"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "MP4",
+    "mdat",
+    "Track 1 Samples",
+    "AAC",
+    "Statistics",
+    "Loudness (Stated)",
+    "DRC set 0, downmix 0"
+   ],
+   "name": "Program Loudness"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "MP4",
+    "mdat",
+    "Track 1 Samples",
+    "AAC",
+    "Statistics",
+    "Loudness (Stated)",
+    "DRC set 0, downmix 0"
+   ],
+   "name": "Sample Peak"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "MP4",
+    "mdat",
+    "Track 1 Samples",
+    "AAC",
+    "Statistics",
+    "Loudness (Stated)",
+    "DRC set 0, downmix 0",
+    "Program Loudness"
+   ],
+   "name": "Measurement System"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "MP4",
+    "mdat",
+    "Track 1 Samples",
+    "AAC",
+    "Statistics",
+    "Loudness (Stated)",
+    "DRC set 0, downmix 0",
+    "Program Loudness"
+   ],
+   "name": "Reliability"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "MP4",
+    "moov",
+    "trak",
+    "mdia",
+    "minf",
+    "stbl",
+    "stsd",
+    "mp4a",
+    "esds",
+    "ES_Descriptor",
+    "DecoderConfigDescriptor",
+    "DecoderSpecificInfo",
+    "AudioSpecificConfig",
+    "UsacConfig",
+    "UsacConfigExtension"
+   ],
+   "name": "LoudnessInfoSet"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "MP4",
+    "moov",
+    "trak",
+    "mdia",
+    "minf",
+    "stbl",
+    "stsd",
+    "mp4a",
+    "esds",
+    "ES_Descriptor",
+    "DecoderConfigDescriptor",
+    "DecoderSpecificInfo",
+    "AudioSpecificConfig",
+    "UsacConfig",
+    "UsacConfigExtension",
+    "LoudnessInfoSet"
+   ],
+   "name": "Album Loudness Entries"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "MP4",
+    "moov",
+    "trak",
+    "mdia",
+    "minf",
+    "stbl",
+    "stsd",
+    "mp4a",
+    "esds",
+    "ES_Descriptor",
+    "DecoderConfigDescriptor",
+    "DecoderSpecificInfo",
+    "AudioSpecificConfig",
+    "UsacConfig",
+    "UsacConfigExtension",
+    "LoudnessInfoSet"
+   ],
+   "name": "HasExtension"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "MP4",
+    "moov",
+    "trak",
+    "mdia",
+    "minf",
+    "stbl",
+    "stsd",
+    "mp4a",
+    "esds",
+    "ES_Descriptor",
+    "DecoderConfigDescriptor",
+    "DecoderSpecificInfo",
+    "AudioSpecificConfig",
+    "UsacConfig",
+    "UsacConfigExtension",
+    "LoudnessInfoSet"
+   ],
+   "name": "Loudness Entries"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "MP4",
+    "moov",
+    "trak",
+    "mdia",
+    "minf",
+    "stbl",
+    "stsd",
+    "mp4a",
+    "esds",
+    "ES_Descriptor",
+    "DecoderConfigDescriptor",
+    "DecoderSpecificInfo",
+    "AudioSpecificConfig",
+    "UsacConfig",
+    "UsacConfigExtension",
+    "LoudnessInfoSet"
+   ],
+   "name": "LoudnessInfo"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "MP4",
+    "moov",
+    "trak",
+    "mdia",
+    "minf",
+    "stbl",
+    "stsd",
+    "mp4a",
+    "esds",
+    "ES_Descriptor",
+    "DecoderConfigDescriptor",
+    "DecoderSpecificInfo",
+    "AudioSpecificConfig",
+    "UsacConfig",
+    "UsacConfigExtension",
+    "LoudnessInfoSet"
+   ],
+   "name": "LoudnessInfoSetExtension"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "MP4",
+    "moov",
+    "trak",
+    "mdia",
+    "minf",
+    "stbl",
+    "stsd",
+    "mp4a",
+    "esds",
+    "ES_Descriptor",
+    "DecoderConfigDescriptor",
+    "DecoderSpecificInfo",
+    "AudioSpecificConfig",
+    "UsacConfig",
+    "UsacConfigExtension",
+    "LoudnessInfoSet",
+    "LoudnessInfo"
+   ],
+   "name": "DRC Set ID"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "MP4",
+    "moov",
+    "trak",
+    "mdia",
+    "minf",
+    "stbl",
+    "stsd",
+    "mp4a",
+    "esds",
+    "ES_Descriptor",
+    "DecoderConfigDescriptor",
+    "DecoderSpecificInfo",
+    "AudioSpecificConfig",
+    "UsacConfig",
+    "UsacConfigExtension",
+    "LoudnessInfoSet",
+    "LoudnessInfo"
+   ],
+   "name": "Downmix ID"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "MP4",
+    "moov",
+    "trak",
+    "mdia",
+    "minf",
+    "stbl",
+    "stsd",
+    "mp4a",
+    "esds",
+    "ES_Descriptor",
+    "DecoderConfigDescriptor",
+    "DecoderSpecificInfo",
+    "AudioSpecificConfig",
+    "UsacConfig",
+    "UsacConfigExtension",
+    "LoudnessInfoSet",
+    "LoudnessInfo"
+   ],
+   "name": "HasSamplePeak"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "MP4",
+    "moov",
+    "trak",
+    "mdia",
+    "minf",
+    "stbl",
+    "stsd",
+    "mp4a",
+    "esds",
+    "ES_Descriptor",
+    "DecoderConfigDescriptor",
+    "DecoderSpecificInfo",
+    "AudioSpecificConfig",
+    "UsacConfig",
+    "UsacConfigExtension",
+    "LoudnessInfoSet",
+    "LoudnessInfo"
+   ],
+   "name": "HasTruePeak"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "MP4",
+    "moov",
+    "trak",
+    "mdia",
+    "minf",
+    "stbl",
+    "stsd",
+    "mp4a",
+    "esds",
+    "ES_Descriptor",
+    "DecoderConfigDescriptor",
+    "DecoderSpecificInfo",
+    "AudioSpecificConfig",
+    "UsacConfig",
+    "UsacConfigExtension",
+    "LoudnessInfoSet",
+    "LoudnessInfo"
+   ],
+   "name": "LoudnessMeasurement"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "MP4",
+    "moov",
+    "trak",
+    "mdia",
+    "minf",
+    "stbl",
+    "stsd",
+    "mp4a",
+    "esds",
+    "ES_Descriptor",
+    "DecoderConfigDescriptor",
+    "DecoderSpecificInfo",
+    "AudioSpecificConfig",
+    "UsacConfig",
+    "UsacConfigExtension",
+    "LoudnessInfoSet",
+    "LoudnessInfo"
+   ],
+   "name": "Measurements"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "MP4",
+    "moov",
+    "trak",
+    "mdia",
+    "minf",
+    "stbl",
+    "stsd",
+    "mp4a",
+    "esds",
+    "ES_Descriptor",
+    "DecoderConfigDescriptor",
+    "DecoderSpecificInfo",
+    "AudioSpecificConfig",
+    "UsacConfig",
+    "UsacConfigExtension",
+    "LoudnessInfoSet",
+    "LoudnessInfo"
+   ],
+   "name": "Sample Peak Level"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "MP4",
+    "moov",
+    "trak",
+    "mdia",
+    "minf",
+    "stbl",
+    "stsd",
+    "mp4a",
+    "esds",
+    "ES_Descriptor",
+    "DecoderConfigDescriptor",
+    "DecoderSpecificInfo",
+    "AudioSpecificConfig",
+    "UsacConfig",
+    "UsacConfigExtension",
+    "LoudnessInfoSet",
+    "LoudnessInfo",
+    "LoudnessMeasurement"
+   ],
+   "name": "Measurement System"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "MP4",
+    "moov",
+    "trak",
+    "mdia",
+    "minf",
+    "stbl",
+    "stsd",
+    "mp4a",
+    "esds",
+    "ES_Descriptor",
+    "DecoderConfigDescriptor",
+    "DecoderSpecificInfo",
+    "AudioSpecificConfig",
+    "UsacConfig",
+    "UsacConfigExtension",
+    "LoudnessInfoSet",
+    "LoudnessInfo",
+    "LoudnessMeasurement"
+   ],
+   "name": "Method Definition"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "MP4",
+    "moov",
+    "trak",
+    "mdia",
+    "minf",
+    "stbl",
+    "stsd",
+    "mp4a",
+    "esds",
+    "ES_Descriptor",
+    "DecoderConfigDescriptor",
+    "DecoderSpecificInfo",
+    "AudioSpecificConfig",
+    "UsacConfig",
+    "UsacConfigExtension",
+    "LoudnessInfoSet",
+    "LoudnessInfo",
+    "LoudnessMeasurement"
+   ],
+   "name": "Method Value"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "MP4",
+    "moov",
+    "trak",
+    "mdia",
+    "minf",
+    "stbl",
+    "stsd",
+    "mp4a",
+    "esds",
+    "ES_Descriptor",
+    "DecoderConfigDescriptor",
+    "DecoderSpecificInfo",
+    "AudioSpecificConfig",
+    "UsacConfig",
+    "UsacConfigExtension",
+    "LoudnessInfoSet",
+    "LoudnessInfo",
+    "LoudnessMeasurement"
+   ],
+   "name": "Reliability"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "MP4",
+    "moov",
+    "trak",
+    "mdia",
+    "minf",
+    "stbl",
+    "stsd",
+    "mp4a",
+    "esds",
+    "ES_Descriptor",
+    "DecoderConfigDescriptor",
+    "DecoderSpecificInfo",
+    "AudioSpecificConfig",
+    "UsacConfig",
+    "UsacConfigExtension",
+    "LoudnessInfoSet",
+    "LoudnessInfoSetExtension"
+   ],
+   "name": "Extension Type"
   }
  ],
- "removed": [
-  {
-   "scope": "finding",
-   "code": "decode.not-possible",
-   "messageContains": "eSBR is not decoded yet"
-  }
- ]
+ "changed": []
 }
