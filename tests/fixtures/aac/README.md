@@ -255,7 +255,7 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](xaac-drc-mono.expected.json), [report](xaac-drc-mono.report.json), [decode golden](xaac-drc-mono.decode.json).
 - [`xaac-drc-sets.m4a`](xaac-drc-sets.m4a): MP4; encoder: `xaacenc -aot:42 -usac:1 -ccfl_idx:1 -esbr:0 -br:64000 -nf:1 -tns:1 -drc:1`.
   - xaacenc -aot:42 -usac:1 -ccfl_idx:1 -esbr:0 -br:64000 -nf:1 -tns:1 -drc:1 on the synthetic two-second stereo signal of make_usac_fixtures.py, with libxaac's sample DRC configuration (impd_drc_config_params.txt of the pinned commit) as it stands, its gain sets and DRC instructions written for 8 channels: MPEG-D DRC with a loudnessInfoSet, a downmix, three gain sets, three DRC sets and a uniDrcGain() in every access unit (make_usac_fixtures.py).
-  - Alongside: [manifest](xaac-drc-sets.expected.json).
+  - Alongside: [manifest](xaac-drc-sets.expected.json), [report](xaac-drc-sets.report.json), [decode golden](xaac-drc-sets.decode.json).
 - [`xaac-drc-stereo.m4a`](xaac-drc-stereo.m4a): MP4; encoder: `xaacenc -aot:42 -usac:1 -ccfl_idx:1 -esbr:0 -br:64000 -nf:1 -tns:1 -drc:1`.
   - xaacenc -aot:42 -usac:1 -ccfl_idx:1 -esbr:0 -br:64000 -nf:1 -tns:1 -drc:1 on the synthetic two-second signal of make_usac_fixtures.py (noise, tones and clicks), with libxaac's sample DRC configuration (impd_drc_config_params.txt of the pinned commit, its gain set channels cut to the signal's): MPEG-D DRC with a loudnessInfoSet, a downmix, three gain sets and DRC sets of the effects night and Duck/Level self (one with its ducking-only set), and a uniDrcGain() in every access unit (make_usac_fixtures.py).
   - Alongside: [manifest](xaac-drc-stereo.expected.json), [report](xaac-drc-stereo.report.json), [decode golden](xaac-drc-stereo.decode.json).
