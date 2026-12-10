@@ -1,5 +1,5 @@
 {
- "description": "Forty MPEG-1 Layer III mono frames at 80 kbit/s and 44100 Hz with the original bit in every frame, short blocks, no scalefactor scaling and ancillary data only in the last frame, whose main_data_begin stays under 16 bytes: the traits the analyzer names BladeEnc from.",
+ "description": "Forty MPEG-1 Layer III mono frames at 80 kbit/s and 44100 Hz with the original bit in every frame, short blocks, no scalefactor scaling and ancillary data only in the last frame, whose main_data_begin stays under 16 bytes: the traits the analyzer names BladeEnc and 8hz-MP3 from.",
  "length": 10448,
  "crosscheck": true,
  "regions": [
@@ -3934,7 +3934,7 @@
   "scfsi_used": false
  },
  "detected_encoder": {
-  "name": "BladeEnc",
+  "name": "BladeEnc or 8hz-MP3",
   "confidence": "Low"
  }
 }

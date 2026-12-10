@@ -1541,8 +1541,8 @@ def mpeg2_scalefactor_scaling():
     return f
 
 
-def reservoir_habit_chain(begins):
-    """MPEG-1 mono frames at 80 kbit/s and 44100 Hz with the original bit, short blocks and no scalefactor scaling,
+def reservoir_habit_chain(begins, original=1):
+    """MPEG-1 mono frames at 80 kbit/s and 44100 Hz with the original bit (unless `original` is 0), short blocks and no scalefactor scaling,
     whose main data follows one another without a gap with the given main_data_begin values; the last frame
     leaves its rest as ancillary data."""
     padding = cbr_padding(len(begins), 80, 44100)
@@ -1555,7 +1555,7 @@ def reservoir_habit_chain(begins):
             g = granules[gr][0]
             granules[gr][0] = Granule(big_values=g.big_values, global_gain=g.global_gain, block_type=block_type,
                                       tables=(24, 25), quads=g.quads)
-        specs.append(dict(main_data_begin=begin, granules=granules, original=1))
+        specs.append(dict(main_data_begin=begin, granules=granules, original=original))
     return pack(frames_with_padding(specs, 80, 44100, mode="Mono"))
 
 
@@ -1565,10 +1565,22 @@ def bladeenc_habits_small_reservoir():
         "bladeenc-habits-small-reservoir",
         "Forty MPEG-1 Layer III mono frames at 80 kbit/s and 44100 Hz with the original bit in every frame, short blocks, no scalefactor "
         "scaling and ancillary data only in the last frame, whose main_data_begin stays under 16 bytes: the traits the analyzer names "
-        "BladeEnc from.",
+        "BladeEnc and 8hz-MP3 from.",
     )
     f.add_frames(reservoir_habit_chain([[0, 3, 5, 8, 3, 6, 7, 6, 6, 3, 5, 6, 12, 9, 4, 15][k % 16] for k in range(40)]))
-    f.extra = {"detected_encoder": {"name": "BladeEnc", "confidence": "Low"}}
+    f.extra = {"detected_encoder": {"name": "BladeEnc or 8hz-MP3", "confidence": "Low"}}
+    return f
+
+
+@fixture
+def bladeenc_habits_no_flags():
+    f = Layer3Fixture(
+        "bladeenc-habits-no-flags",
+        "The same forty mono frames as bladeenc-habits-small-reservoir with neither the copyright nor the original bit in any frame, as BladeEnc 0.94.2 "
+        "writes them with `-copy` alone: still named, since the flag bits are not part of the rule.",
+    )
+    f.add_frames(reservoir_habit_chain([[0, 3, 5, 8, 3, 6, 7, 6, 6, 3, 5, 6, 12, 9, 4, 15][k % 16] for k in range(40)], original=0))
+    f.extra = {"detected_encoder": {"name": "BladeEnc or 8hz-MP3", "confidence": "Low"}}
     return f
 
 

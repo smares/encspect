@@ -1053,8 +1053,7 @@ TRAIT_HEADS = ("uzura3", "plugger", "plugger-pro", "8hz-mp3", "m3ec", "acmenc-1.
 
 def trait_encoder(command, settings, rows, path):
     """What the traits name, as the analyzer's rules for BladeEnc and Fraunhofer apply them (low confidence). A stream of fewer
-    than 20 frames shows too few habits, and the Xing rule comes first (no short blocks or scfsi, scalefactor scaling and the bit reservoir; Helix has no rule). BladeEnc's rule needs a copyright or original
-    bit in every frame, which BladeEnc sets by default and 8hz-MP3 and Plugger do not, and a nearly empty bit reservoir, which Plugger fills."""
+    than 20 frames shows too few habits, and the Xing rule comes first (no short blocks or scfsi, scalefactor scaling and the bit reservoir; Helix has no rule). The rule of BladeEnc and 8hz-MP3 needs a nearly empty bit reservoir, which Plugger and Fastencc fill, and no flag bit."""
     found = granules(rows)
     packets = ffprobe_packets(path)
     # Only complete frames count, and a stream of fewer than 20 shows too few habits.
@@ -1068,13 +1067,13 @@ def trait_encoder(command, settings, rows, path):
     mpeg1 = settings["version"] == "1"
     # mp3guessenc's total ancillary bytes must all be the last frame's (BladeEnc 0.80 and 0.81 drain the reservoir into one segment mid-stream).
     ancillary = guessenc_summary(path)["ancillary"]
+    # BladeEnc and 8hz-MP3 leave the bit reservoir almost empty: main_data_begin averages 128 bytes at most (BladeEnc's encodes 59 at most).
+    begins = [row["main_data_begin"] for row in rows if "granules" in row]
     # Stereo or mono, at the first frame's bitrate.
     plain = all(data[offset + 3] >> 6 in (0, 3) and data[offset + 2] >> 4 == data[packets[0][0] + 2] >> 4 for offset, _ in packets)
-    # BladeEnc leaves the bit reservoir almost empty: main_data_begin averages 128 bytes at most (its encodes 59 at most).
-    begins = [row["main_data_begin"] for row in rows if "granules" in row]
-    if (mpeg1 and switching and not scaling and plain and all(f for f in flags) and sum(begins) <= 128 * len(begins)
+    if (mpeg1 and switching and not scaling and plain and sum(begins) <= 128 * len(begins)
             and ancillary[0] == last_frame_ancillary(path, packets)):
-        return {"name": "BladeEnc", "confidence": "Low"}
+        return {"name": "BladeEnc or 8hz-MP3", "confidence": "Low"}
     if mpeg1 and scaling and not scfsi and switching:
         return {"name": "Fraunhofer", "confidence": "Low"}
     return None

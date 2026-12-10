@@ -26,6 +26,7 @@ public sealed partial class MpegAudioParser
         ("LAME", ["lame"]),
         ("Xing", ["xing"]),
         ("BladeEnc", ["blade*"]),
+        ("8hz-MP3", ["8hz"]),
         ("Shine", ["shine*"]),
         ("Gogo", ["gogo*"]),
         ("Fraunhofer", ["fraunhofer", "fhg", "mp3senc", "l3enc", "mp3enc", "mp3pro"]),

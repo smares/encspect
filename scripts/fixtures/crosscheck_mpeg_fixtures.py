@@ -1157,8 +1157,8 @@ PLUGGER_NAMED = ("Plugger", "EncSpot's rule for Plugger (plain stereo without sc
                  "committed Plugger files confirm; the analyzer has no rule for it: nothing in its frames tells it from the other encoders' habits")
 PLUGGER_AS_XING = ("Xing (old)", "Plugger's mono encode and its encode with the copyright and original bits set (and a CRC of 0000) are not plain stereo without the "
                    "original bit, so EncSpot's Plugger rule does not apply and its old Xing rule (no short blocks, no scfsi) does; the analyzer names no encoder")
-HZ8_AS_GOGO = ("Gogo (before 3.0)", "EncSpot names 8hz-MP3's default encodes as it names BladeEnc's, Gogo before 3.0 (which is built on 8hz-MP3); the analyzer names none, since "
-               "its BladeEnc rule wants a copyright or original bit in every frame, which 8hz-MP3 does not set by default")
+HZ8_AS_GOGO = ("Gogo (before 3.0)", "EncSpot names 8hz-MP3's default encodes as it names BladeEnc's, Gogo before 3.0 (which is built on 8hz-MP3); the analyzer names "
+               "them \"BladeEnc or 8hz-MP3\" from the habits the two share")
 M3E_NAMED = ("Lame (old) or m3e", "EncSpot's guess for M3E's frames is old LAME or M3E; the analyzer names none from frames alone, as it has no habit rule for M3E")
 M3E_VBR_NAMED = ("Lame (old) or m3e", "EncSpot's guess for M3E's frames is old LAME or M3E; the analyzer names M3E from the version text its VBR modes write after the Xing header")
 ACM_NAMED = ("FhG (ACM or producer pro)", "EncSpot names the Fraunhofer ACM codec's frames, which the analyzer's Fraunhofer rule leaves unnamed for MPEG-2, where "
@@ -1179,7 +1179,7 @@ ENCSPOT_ENCODER_DIFFERENCES = {
                                  "name Gogo after 3.0; the analyzer reads LAME's version from the ancillary data behind ffmpeg's tag"),
     "external-blade-crc": BLADE_AS_GOGO,
     "external-blade-mono": BLADE_AS_GOGO,
-    "external-blade-copy": ("Gogo (before 3.0)", "BladeEnc 0.94.2 with -copy alone sets neither flag bit, so the analyzer's BladeEnc rule, which wants one in every frame, names none; EncSpot names it as it names the other BladeEnc encodes"),
+    "external-blade-copy": ("Gogo (before 3.0)", "BladeEnc 0.94.2 with -copy alone sets neither flag bit, and the analyzer's rule for BladeEnc and 8hz-MP3 does not need one, so it names it \"BladeEnc or 8hz-MP3\"; EncSpot names it as it names the other BladeEnc encodes"),
     "external-blade-stereo": BLADE_AS_GOGO,
     "external-blade082-stereo": BLADE_AS_GOGO,
     "external-blade084-stereo": BLADE_AS_GOGO,
@@ -1215,7 +1215,7 @@ ENCSPOT_ENCODER_DIFFERENCES = {
     "external-8hz-cbr": HZ8_AS_GOGO,
     "external-8hz-mono": HZ8_AS_GOGO,
     "external-8hz-48k": HZ8_AS_GOGO,
-    "external-8hz-flags": ("Gogo (before 3.0)", "EncSpot names 8hz-MP3's encodes as it names BladeEnc's; with the copyright and original bits set (-c -o) the analyzer's BladeEnc rule, which these habits fit, names it BladeEnc (low)"),
+    "external-8hz-flags": ("Gogo (before 3.0)", "EncSpot names 8hz-MP3's encodes as it names BladeEnc's; with the copyright and original bits set (-c -o) the analyzer's rule for BladeEnc and 8hz-MP3, which these habits fit, names it \"BladeEnc or 8hz-MP3\" (low)"),
     "external-plugger-original": ("Xing (old)", "with the original bit set (-y -o) Plugger is not EncSpot's Plugger (its rule wants the original bit clear), so its old Xing rule applies; the analyzer names it nothing, since its bit reservoir is nearly full where BladeEnc's is nearly empty"),
     "external-m3e-cbr": M3E_NAMED,
     "external-m3e-mono": M3E_NAMED,

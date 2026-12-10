@@ -22,7 +22,7 @@
           "children": [
             {
               "name": "Encoder",
-              "value": "BladeEnc",
+              "value": "BladeEnc or 8hz-MP3",
               "offset": 0,
               "length": 31765,
               "children": [
@@ -34,13 +34,7 @@
                 },
                 {
                   "name": "Evidence",
-                  "value": "Short blocks without scalefactor scaling, plain stereo or mono at one bitrate, a copyright or original bit in every frame, and ancillary data at most in the last frame, as BladeEnc writes them",
-                  "offset": 0,
-                  "length": 31765
-                },
-                {
-                  "name": "Evidence",
-                  "value": "Encspect's test file of 8hz-MP3 0.2b-04J with -c -o matches these habits too",
+                  "value": "Short blocks without scalefactor scaling, plain stereo or mono at one bitrate, a nearly empty bit reservoir and ancillary data at most in the last frame, as BladeEnc and 8hz-MP3 write them",
                   "offset": 0,
                   "length": 31765
                 }
@@ -46284,7 +46278,7 @@
             }
           ]
         },
-        "encoder": "BladeEnc",
+        "encoder": "BladeEnc or 8hz-MP3",
         "encoderConfidence": "Low",
         "series": [
           {

@@ -25,7 +25,6 @@ public sealed partial class MpegAudioParser
     internal static readonly IReadOnlyDictionary<string, string> TraitLookalikes = new Dictionary<string, string>(StringComparer.Ordinal)
     {
         ["Fraunhofer"] = "Encspect's test file of Uzura3 0.4b (MPEG-1 at 48 kHz, with mixed blocks) matches these habits too",
-        ["BladeEnc"] = "Encspect's test file of 8hz-MP3 0.2b-04J with -c -o matches these habits too",
     };
 
     private sealed record TraitRule(string Name, string Evidence);
@@ -58,21 +57,19 @@ public sealed partial class MpegAudioParser
                 rules.Add(new("Xing", "No short blocks or scfsi in any frame, scalefactor scaling and the bit reservoir used, as Xing's encoder writes them"));
             }
 
-            // BladeEnc codes plain stereo or mono at a constant bitrate, MPEG-1 only, never uses
-            // scalefactor scaling, sets the copyright or the original bit in every frame (the original
-            // bit by default) and leaves ancillary data at most in its last frame (mp3guessenc).
-            // 0.80 and 0.81 also drain an overflowing reservoir into ancillary data mid-stream, as the
-            // ISO dist10 encoder does, which leaves those encodes unnamed. The flag bits keep the default encodes
-            // of 8hz-MP3 and Plugger, which code the same way and set neither bit, from being named. The limits: 8hz-MP3 with
-            // both bits set (-c -o) is named BladeEnc, and BladeEnc with
-            // neither bit set (0.94.2 with `-copy` alone, external-blade-copy) is not named. BladeEnc also leaves the bit
-            // reservoir almost empty (main_data_begin 59 bytes at most on average in its encodes), while Fastencc 1.02's
-            // mono encodes, which match everything above, average 205 bytes or more, and Plugger+ fills it too.
-            if (first.IsMpeg1 && switching && !scaling && traits.AreAllPlainAtFirstBitrate && traits.AreAllFlagged
+            // BladeEnc codes plain stereo or mono at a constant bitrate, MPEG-1 only, never uses scalefactor scaling,
+            // keeps the bit reservoir almost empty (main_data_begin 59 bytes at most on average in its encodes) and
+            // leaves ancillary data at most in its last frame (mp3guessenc). 8hz-MP3 codes the same way in every one of
+            // these (its four test files average 40 to 52 bytes), so the rule names both. 0.80 and 0.81 also drain an
+            // overflowing reservoir into ancillary data mid-stream, as the ISO dist10 encoder does, which leaves those
+            // encodes unnamed. Fastencc 1.02's mono encodes (205 bytes or more) and Plugger+'s files (312 or more) fill
+            // the reservoir and are kept out by it. The copyright and original bits are header flags a user can set or
+            // clear (BladeEnc's `-copy` alone writes neither), so they are not part of the rule.
+            if (first.IsMpeg1 && switching && !scaling && traits.AreAllPlainAtFirstBitrate
                 && traits.AverageMainDataBegin <= MaxBladeEncMainDataBegin
                 && region.Ancillary is { } ancillary && ancillary.Bytes == ancillary.LastSegmentBytes)
             {
-                rules.Add(new("BladeEnc", "Short blocks without scalefactor scaling, plain stereo or mono at one bitrate, a copyright or original bit in every frame, and ancillary data at most in the last frame, as BladeEnc writes them"));
+                rules.Add(new(BladeEncOr8hz, "Short blocks without scalefactor scaling, plain stereo or mono at one bitrate, a nearly empty bit reservoir and ancillary data at most in the last frame, as BladeEnc and 8hz-MP3 write them"));
             }
 
             // scfsi only exists in MPEG-1.
@@ -113,6 +110,8 @@ public sealed partial class MpegAudioParser
     }
 
     private const string TwoLameOrXing = "TwoLAME or Xing";
+
+    private const string BladeEncOr8hz = "BladeEnc or 8hz-MP3";
 
     private static void AddLookalikes(Node encoder, string rule, long offset, long length)
     {

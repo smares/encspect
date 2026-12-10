@@ -6,8 +6,8 @@ MPEG audio.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_layer3_derived_fixtures.py`, `make_layer3_fixtures.py`.
 
-- Fixtures: 47.
-- With a manifest: 47, of which without a description: 0.
+- Fixtures: 48.
+- With a manifest: 48, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`mpeg-audio`](../README.md).
@@ -26,7 +26,7 @@ Back to the [index of the folders](../../README.md).
   - Xing's tompg 3.0 at 112 kbit/s, 48,000 Hz stereo, with the original bit cleared in every frame: the analyzer names it Xing from its coding (no short blocks or scfsi, scalefactor scaling, the bit reservoir), not from the flag.
   - Alongside: [manifest](derived-xing-stereo-original-cleared.expected.json), [report](derived-xing-stereo-original-cleared.report.json), [decode golden](derived-xing-stereo-original-cleared.decode.json).
 
-## Origin not recorded (44)
+## Origin not recorded (45)
 
 - [`ancillary-streams-apart.mp3`](ancillary-streams-apart.mp3): MPEG audio; origin not recorded.
   - Five MPEG-2 Layer III frames at 22050 Hz and then five MPEG-1 frames at 44100 Hz, every ancillary segment starting 0xFF 0xFF. Each stream has fewer than the eight segments that detection needs, so neither is mp3PRO, though together they have ten.
@@ -34,8 +34,11 @@ Back to the [index of the folders](../../README.md).
 - [`bladeenc-habits-full-reservoir.mp3`](bladeenc-habits-full-reservoir.mp3): MPEG audio; origin not recorded.
   - The same forty mono frames as bladeenc-habits-small-reservoir, but with main_data_begin rising by 40 bytes a frame to 400 and staying there, as the mono encodes of Fastencc 1.02 fill the bit reservoir: not named BladeEnc.
   - Alongside: [manifest](bladeenc-habits-full-reservoir.expected.json), [report](bladeenc-habits-full-reservoir.report.json), [decode golden](bladeenc-habits-full-reservoir.decode.json).
+- [`bladeenc-habits-no-flags.mp3`](bladeenc-habits-no-flags.mp3): MPEG audio; origin not recorded.
+  - The same forty mono frames as bladeenc-habits-small-reservoir with neither the copyright nor the original bit in any frame, as BladeEnc 0.94.2 writes them with `-copy` alone: still named, since the flag bits are not part of the rule.
+  - Alongside: [manifest](bladeenc-habits-no-flags.expected.json), [report](bladeenc-habits-no-flags.report.json), [decode golden](bladeenc-habits-no-flags.decode.json).
 - [`bladeenc-habits-small-reservoir.mp3`](bladeenc-habits-small-reservoir.mp3): MPEG audio; origin not recorded.
-  - Forty MPEG-1 Layer III mono frames at 80 kbit/s and 44100 Hz with the original bit in every frame, short blocks, no scalefactor scaling and ancillary data only in the last frame, whose main_data_begin stays under 16 bytes: the traits the analyzer names BladeEnc from.
+  - Forty MPEG-1 Layer III mono frames at 80 kbit/s and 44100 Hz with the original bit in every frame, short blocks, no scalefactor scaling and ancillary data only in the last frame, whose main_data_begin stays under 16 bytes: the traits the analyzer names BladeEnc and 8hz-MP3 from.
   - Alongside: [manifest](bladeenc-habits-small-reservoir.expected.json), [report](bladeenc-habits-small-reservoir.report.json), [decode golden](bladeenc-habits-small-reservoir.decode.json).
 - [`free-format-no-main-data.mp3`](free-format-no-main-data.mp3): MPEG audio; origin not recorded.
   - Free-format MPEG-1 Layer III stereo frames of 36 bytes, the header and side information and nothing else, with 37-byte frames in between: the frames without data hold no bytes of the bit reservoir, which still runs through the others. libmad rejects frames this short ("bad frame length"), so only minimp3 and mpg123 read them.
