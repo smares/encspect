@@ -6,15 +6,15 @@ MP4 and AAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`, `aac_block_fixtures.py`, `make_protection_fixtures.py`, `make_external_aac_fixtures.py`, `make_external_protection_fixtures.py`, `make_external_mp4_fixtures.py`, `make_external_mpeg_in_mp4_fixtures.py`, `import_macos_aac_fixtures.py`.
 
-- Fixtures: 74.
-- With a manifest: 74, of which without a description: 0.
+- Fixtures: 76.
+- With a manifest: 76, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`adts`](adts/README.md), [`apple`](apple/README.md), [`sample-kit`](sample-kit/README.md).
 
 Back to the [index of the folders](../README.md).
 
-## Written by an encoder (74)
+## Written by an encoder (76)
 
 - [`apple-aace-m4a-cbr-mono44.m4a`](apple-aace-m4a-cbr-mono44.m4a): MP4; encoder: `afconvert -f m4af -d aace -s 0 -b 32000 pcm/mono44.wav {out}`.
   - afconvert -f m4af -d aace -s 0 -b 32000 pcm/mono44.wav {out} on the deterministic signal of wma_signals.py (pcm/mono44.wav).
@@ -193,6 +193,12 @@ Back to the [index of the folders](../README.md).
 - [`mp4box-mux.m4a`](mp4box-mux.m4a): MP4; encoder: `MP4Box -quiet -add {fixture ffmpeg-adts.aac} -new {out}`.
   - MP4Box -quiet -add {fixture ffmpeg-adts.aac} -new {out} on 1.5 s of a 440/660 Hz tone.
   - Alongside: [manifest](mp4box-mux.expected.json), [report](mp4box-mux.report.json), [decode golden](mp4box-mux.decode.json).
+- [`xaac-drc-mono.m4a`](xaac-drc-mono.m4a): MP4; encoder: `xaacenc -aot:42 -usac:1 -ccfl_idx:1 -esbr:0 -br:64000 -nf:1 -tns:1 -drc:1`.
+  - xaacenc -aot:42 -usac:1 -ccfl_idx:1 -esbr:0 -br:64000 -nf:1 -tns:1 -drc:1 on the synthetic two-second signal of make_usac_fixtures.py (noise, tones and clicks), with libxaac's sample DRC configuration (impd_drc_config_params.txt of the pinned commit, its gain set channels cut to the signal's): MPEG-D DRC with a loudnessInfoSet, a downmix, three gain sets and DRC sets of the effects night and Duck/Level self (one with its ducking-only set), and a uniDrcGain() in every access unit (make_usac_fixtures.py).
+  - Alongside: [manifest](xaac-drc-mono.expected.json), [report](xaac-drc-mono.report.json), [decode golden](xaac-drc-mono.decode.json).
+- [`xaac-drc-stereo.m4a`](xaac-drc-stereo.m4a): MP4; encoder: `xaacenc -aot:42 -usac:1 -ccfl_idx:1 -esbr:0 -br:64000 -nf:1 -tns:1 -drc:1`.
+  - xaacenc -aot:42 -usac:1 -ccfl_idx:1 -esbr:0 -br:64000 -nf:1 -tns:1 -drc:1 on the synthetic two-second signal of make_usac_fixtures.py (noise, tones and clicks), with libxaac's sample DRC configuration (impd_drc_config_params.txt of the pinned commit, its gain set channels cut to the signal's): MPEG-D DRC with a loudnessInfoSet, a downmix, three gain sets and DRC sets of the effects night and Duck/Level self (one with its ducking-only set), and a uniDrcGain() in every access unit (make_usac_fixtures.py).
+  - Alongside: [manifest](xaac-drc-stereo.expected.json), [report](xaac-drc-stereo.report.json), [decode golden](xaac-drc-stereo.decode.json).
 - [`xaac-esbr-2-1.m4a`](xaac-esbr-2-1.m4a): MP4; encoder: `xaacenc -aot:42 -usac:1 -ccfl_idx:3 -br:48000 -nf:1 -pvc_enc:1 -harmonic_sbr:1 -inter_tes_enc:1`.
   - xaacenc -aot:42 -usac:1 -ccfl_idx:3 -br:48000 -nf:1 -pvc_enc:1 -harmonic_sbr:1 -inter_tes_enc:1 on 1.5 s of a 440/660 Hz tone.
   - Alongside: [manifest](xaac-esbr-2-1.expected.json), [report](xaac-esbr-2-1.report.json), [decode golden](xaac-esbr-2-1.decode.json).
