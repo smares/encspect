@@ -246,7 +246,7 @@ internal static class MpegDrcReader
 
         ReadTargetLoudness(b, one);
         n.Add(b.Span("DrcInstructionsBasic", at, $"DRC set {setId}", Explain.DrcInstructionsBasic, one));
-        return new DrcInstructions(false, setId, location, downmix, additional, effect, 0, -1, false);
+        return new DrcInstructions(false, setId, location, downmix, additional, effect, 0, -1, false, true);
     }
 
     private static int ReadAdditionalDownmixes(Bits b, Node one)
@@ -659,7 +659,17 @@ internal static class MpegDrcReader
                 throw new EndOfStreamException();
             }
 
-            if (type == 2)
+            if (type == 4)
+            {
+                ReadLeveling(b, one, s);
+                if (b.Position != declaredEnd)
+                {
+                    s.ExtensionSizeMismatch = true;
+                }
+
+                b.MoveTo(declaredEnd);
+            }
+            else if (type == 2)
             {
                 bool hasEqualization = ReadConfigExtensionV1(b, one, s);
                 if (b.Position != declaredEnd && !hasEqualization)
@@ -713,6 +723,25 @@ internal static class MpegDrcReader
         bool eq = !loudEq && b.Flag(one, "HasEqualization", Explain.DrcEqPresent);
         n.Add(b.Span("DrcExtensionV1", at, null, Explain.DrcExtensionV1, one));
         return loudEq || eq;
+    }
+
+    // levelingInstructions() (Table 91): for each DRC set of the effect "Duck/Level self", whether it has a leveling and a "ducking only" DRC set, which follows as one more instruction.
+    private static void ReadLeveling(Bits b, Node n, ConfigState s)
+    {
+        int at = b.Position;
+        var one = new Node("LevelingInstructions", 0, 0);
+        foreach (bool isV1 in new[] { false, true })
+        {
+            foreach (DrcInstructions set in s.Instructions.Where(i => i.IsV1 == isV1 && !i.IsBasic).ToList())
+            {
+                if ((set.Effect & 0x800) != 0 && b.Flag(one, "HasLeveling", Explain.DrcLevelingPresent) && b.Flag(one, "HasDuckingOnlyDrcSet", Explain.DrcDuckingOnlyPresent))
+                {
+                    s.Instructions.Add(ReadInstructions(b, one, s, isV1));
+                }
+            }
+        }
+
+        n.Add(b.Span("LevelingInstructions", at, null, Explain.DrcLevelingInstructions, one));
     }
 
     private static DrcCoefficients? Select(IReadOnlyList<DrcCoefficients> coefficients, int location) =>

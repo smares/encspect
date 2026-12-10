@@ -120,4 +120,7 @@ internal static partial class Explain
     public const string StatLoudnessSamplePeak = "The stated highest sample value of the audio of this DRC set and downmix, in dB relative to full scale (Table A.47).";
     public const string StatLoudnessTruePeak = "The stated highest level between the samples of the audio of this DRC set and downmix, in dB relative to full scale (Table A.48).";
     public const string StatDrcGainUnits = "The access units whose DRC payload states at least one gain; the series \"DRC Gain\" has a point for each. A unit without a payload, or whose payload could not be read, is not counted.";
+    public const string DrcLevelingInstructions = "The leveling instructions: for each DRC set of the effect \"Duck/Level self\", whether it is used for leveling and has a \"ducking only\" DRC set, which follows as one more DRC instruction (Table 91).";
+    public const string DrcLevelingPresent = "Whether the DRC set is used for loudness leveling (Table 91).";
+    public const string DrcDuckingOnlyPresent = "Whether a \"ducking only\" DRC set follows, which applies its attenuation when leveling is switched off (Table 91).";
 }

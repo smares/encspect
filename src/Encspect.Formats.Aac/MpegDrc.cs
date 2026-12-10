@@ -26,7 +26,7 @@ internal sealed record GainSet(GainSequence Parameters, int BandCount, IReadOnly
 internal sealed record DrcCoefficients(bool IsV1, int Location, int? FrameSize, IReadOnlyList<GainSet> GainSets, IReadOnlyList<GainSequence> Sequences);
 
 // One drcInstructionsUniDrc() or drcInstructionsUniDrcV1() (Tables 72 and 73), reduced to what the statistics and the next fields depend on.
-internal sealed record DrcInstructions(bool IsV1, int SetId, int Location, int DownmixId, int AdditionalDownmixIds, int Effect, int ChannelGroups, int DependsOnSet, bool NoIndependentUse);
+internal sealed record DrcInstructions(bool IsV1, int SetId, int Location, int DownmixId, int AdditionalDownmixIds, int Effect, int ChannelGroups, int DependsOnSet, bool NoIndependentUse, bool IsBasic = false);
 
 // One loudness measurement of a loudnessInfo(): its method definition (Table A.50), the value in the method's unit (null for a reserved coding), the measurement system (Table A.51) and the
 // reliability (Table A.52).
