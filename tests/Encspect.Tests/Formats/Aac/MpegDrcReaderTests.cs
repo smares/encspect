@@ -143,7 +143,7 @@ public class MpegDrcReaderTests
         body.Put(6, 1)
             .Put(6, 1).Put(4, 0).Put(4, 1).Put(1, 1).Put(7, 127).Put(1, 0).Put(1, 0).Put(16, 1)
             .Put(1, 0).Put(1, 0).Put(1, 0).Put(1, 1).Put(1, 0)
-            .Put(6, 2).Put(1, 0).Put(6, 3).Put(1, 0)
+            .Put(6, 1).Put(1, 0).Put(6, 2).Put(1, 0)
             .Put(5, 0).Put(5, 0)
             .Put(1, 0).Put(1, 0);
         BitWriter w = new BitWriter().Put(1, 0).Put(7, 0).Put(1, 0).Put(3, 0).Put(6, 0).Put(7, 2).Put(1, 0).Put(1, 1)

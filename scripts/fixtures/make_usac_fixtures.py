@@ -38,7 +38,12 @@ CASES = {
     # file with the gain set channel counts of the signal.
     "xaac-drc-stereo": (["-usac:1", "-ccfl_idx:1", "-esbr:0", "-br:64000", "-nf:1", "-tns:1", "-drc:1"], 2),
     "xaac-drc-mono": (["-usac:1", "-ccfl_idx:1", "-esbr:0", "-br:64000", "-nf:1", "-tns:1", "-drc:1"], 1),
+    # The sample file as it is, with its gain sets and instructions for 8 channels, on a stereo signal: many DRC sets, channel groups and downmix cases that the cut files do not have.
+    "xaac-drc-sets": (["-usac:1", "-ccfl_idx:1", "-esbr:0", "-br:64000", "-nf:1", "-tns:1", "-drc:1"], 2),
 }
+
+# The cases whose DRC configuration is libxaac's sample file as it stands.
+DRC_UNCUT = {"xaac-drc-sets"}
 
 
 def drc_config(channels):
@@ -236,11 +241,11 @@ def signal(path, channels, seconds=2):
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", source, "-f", "lavfi", "-i", noise, "-filter_complex", "amix=inputs=2:duration=first,volume=2", "-c:a", "pcm_s16le", str(path)], check=True)
 
 
-def encode(encoder, wav, options, directory, channels=2):
+def encode(encoder, wav, options, directory, channels=2, cut=True):
     out = directory / "out.es"
     meta = directory / "out.txt"
     if "-drc:1" in options:
-        (directory / "impd_drc_config_params.txt").write_text(drc_config(channels))
+        (directory / "impd_drc_config_params.txt").write_text(drc_config(channels) if cut else drc_config(8))
     done = subprocess.run([str(encoder), f"-ifile:{wav}", f"-ofile:{out}", "-aot:42", *options], capture_output=True, text=True, cwd=directory)
     if done.returncode != 0 or not out.exists():
         raise SystemExit(f"xaacenc failed for {options}: {done.stdout[-300:]} {done.stderr[-300:]}")
@@ -295,7 +300,7 @@ def main():
             wav = directory / f"{channels}.wav"
             if not wav.exists():
                 signal(wav, channels)
-            config, units = encode(pathlib.Path(args.encoder).resolve(), wav, options, directory, channels)
+            config, units = encode(pathlib.Path(args.encoder).resolve(), wav, options, directory, channels, name not in DRC_UNCUT)
             index = (config[1] >> 4) if False else None
             rate = 48000
             frame = 1024 if "-ccfl_idx:1" in options else 768 if "-ccfl_idx:0" in options else 2048 if "-ccfl_idx:3" in options or "-ccfl_idx:2" in options else 4096
