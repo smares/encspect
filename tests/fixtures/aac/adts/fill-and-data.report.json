@@ -397,6 +397,38 @@
                   "value": "2 elements, 316 bytes",
                   "offset": 0,
                   "length": 1040
+                },
+                {
+                  "name": "Frames With Dynamic Range Gain",
+                  "value": 2,
+                  "unit": "blocks",
+                  "offset": 0,
+                  "length": 1040,
+                  "children": [
+                    {
+                      "name": "DRC Bands",
+                      "value": 4,
+                      "unit": "bands",
+                      "offset": 0,
+                      "length": 1040
+                    }
+                  ]
+                },
+                {
+                  "name": "Program Reference Level",
+                  "value": 1,
+                  "unit": "values",
+                  "offset": 0,
+                  "length": 1040,
+                  "children": [
+                    {
+                      "name": "-20.00 dBFS",
+                      "value": 2,
+                      "unit": "payloads",
+                      "offset": 0,
+                      "length": 1040
+                    }
+                  ]
                 }
               ]
             },
@@ -841,7 +873,8 @@
                             },
                             {
                               "name": "Program Reference Level",
-                              "value": "80 (-20.00 dB)",
+                              "value": -20,
+                              "unit": "dBFS",
                               "offset": 98,
                               "length": 2,
                               "bitOffset": 4,
@@ -857,7 +890,8 @@
                             },
                             {
                               "name": "Dynamic Range",
-                              "value": "-3.00 dB",
+                              "value": -3,
+                              "unit": "dB",
                               "offset": 99,
                               "length": 2,
                               "bitOffset": 4,
@@ -865,7 +899,8 @@
                             },
                             {
                               "name": "Dynamic Range",
-                              "value": "+1.00 dB",
+                              "value": 1,
+                              "unit": "dB",
                               "offset": 100,
                               "length": 2,
                               "bitOffset": 4,
@@ -873,7 +908,8 @@
                             },
                             {
                               "name": "Dynamic Range",
-                              "value": "-10.00 dB",
+                              "value": -10,
+                              "unit": "dB",
                               "offset": 101,
                               "length": 2,
                               "bitOffset": 4,
@@ -2854,7 +2890,8 @@
                             },
                             {
                               "name": "Program Reference Level",
-                              "value": "80 (-20.00 dB)",
+                              "value": -20,
+                              "unit": "dBFS",
                               "offset": 921,
                               "length": 2,
                               "bitOffset": 4,
@@ -2870,7 +2907,8 @@
                             },
                             {
                               "name": "Dynamic Range",
-                              "value": "-2.00 dB",
+                              "value": -2,
+                              "unit": "dB",
                               "offset": 922,
                               "length": 2,
                               "bitOffset": 4,
@@ -3416,6 +3454,20 @@
             ],
             "values": [
               51
+            ]
+          },
+          {
+            "name": "DRC Gain",
+            "unit": "dB",
+            "axis": "frameOffset",
+            "quantity": "DRC Gain",
+            "x": [
+              0,
+              829
+            ],
+            "values": [
+              -10,
+              -2
             ]
           },
           {
