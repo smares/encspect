@@ -135,7 +135,7 @@ public class AncillaryDataTests
     {
         Assert.Null(AncillaryData.TryRead(Header(status: [1]).ToBytes()));
         Assert.Null(AncillaryData.TryRead(Header(status: [0, 0, 1]).Put(8, 0).ToBytes()));
-        Assert.Null(AncillaryData.TryRead(Header(status: [0, 0, 0, 1, 1]).Put(16, 0).Put(16, 0).Put(8, 0).ToBytes()));
+        Assert.Null(AncillaryData.TryRead(Header(status: [0, 0, 0, 1, 1]).Put(16, 0).Put(8, 0).ToBytes()));
         // An extension whose own status bits announce a gain pair that the data lacks.
         Assert.Null(AncillaryData.TryRead(Header(status: [0, 1]).Put(8, 0x20).Put(8, 0).ToBytes()));
     }
