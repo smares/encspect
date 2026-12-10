@@ -51,7 +51,7 @@ internal static partial class CodingStatistics
         if (tally.CompressionBlocks > 0)
         {
             compression = ancillary.Add(cover("Compression Gain", NodeValue.Integer(tally.CompressionBlocks, "blocks", "block"), Explain.StatCompressionGain, Topics.Mpeg4AncillaryData));
-            AddDistinct(compression, tally.CompressionValues, null, null, Explain.StatCompressionValue, null, "block", cover,
+            AddDistinct(compression, tally.CompressionValues, null, null, Explain.StatCompressionValue, null, "element", cover,
                 i => $"{(AncillaryData.CompressionTenThousandths(i) / 10000.0).ToString("0.0000", System.Globalization.CultureInfo.InvariantCulture)} dB");
         }
 

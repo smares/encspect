@@ -164,7 +164,7 @@ internal static partial class Explain
     public const string StatProgramReferenceLevel = "The program reference level dynamic_range_info states (prog_ref_level, 4.5.2.7.2), in dB below full scale, by value, with the number of payloads that state it. It is written by the file's creator, not measured here.";
     public const string StatProgramReferenceLevelValue = "One stated program reference level and the number of payloads that state it.";
     public const string StatCompressionGain = "The raw data blocks whose MPEG4_ancillary_data has compression_on set (4.5.2.14.2.5); the series \"Compression Gain\" has a point for each. The compression_value is written by the file's creator and is neither checked nor applied here.";
-    public const string StatCompressionValue = "One stated compression_value as a gain in dB, with the number of blocks that state it.";
+    public const string StatCompressionValue = "One stated compression_value as a gain in dB, with the number of MPEG4_ancillary_data elements that state it.";
     public const string StatDrcPresentationMode = "The drc_presentation_mode the MPEG4_ancillary_data states (Table 4.134), by value, with the number of data stream elements that state it.";
     public const string StatDrcPresentationValue = "One stated drc_presentation_mode and the number of data stream elements that state it.";
     public const string StatCenterMixLevel = "The center mix levels the MPEG4_ancillary_data states where center_mix_level_on is set (Table 4.136), by value, with the number of data stream elements that state each.";

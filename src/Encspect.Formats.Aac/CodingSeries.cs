@@ -442,6 +442,7 @@ internal sealed class CodingRecorder(StreamSetup setup)
     private readonly ChunkedList<short> _pitch = new();
     private readonly ChunkedList<int> _drcGain = new();
     private int _drcGainUnits;
+    private bool _hasUniDrcGain;
     private readonly ChunkedList<int> _compressionGain = new();
     private int _compressionGainUnits;
     private int _unitCompressionGain = int.MinValue;
@@ -571,6 +572,13 @@ internal sealed class CodingRecorder(StreamSetup setup)
     }
 
     // The lowest gain, in eighths of a dB, that the DRC payload of the unit states over its nodes (MPEG-D DRC); a unit with several payloads keeps the lowest.
+    // The gain of a uniDrcGain(), whose values are not bounded by dynamic_range_info's (23003-4:2025 Tables A.2 and A.3 reach -128 dB), so the series declares no range.
+    public void UniDrcGain(int eighths)
+    {
+        _hasUniDrcGain = true;
+        DrcGain(eighths);
+    }
+
     public void DrcGain(int eighths) => _unitDrcGain = Math.Min(_unitDrcGain, eighths);
 
     // The compression_value of the unit's MPEG4_ancillary_data in ten-thousandths of a dB, where its compression is on; a unit with several keeps the lowest.
@@ -1185,7 +1193,7 @@ internal sealed class CodingRecorder(StreamSetup setup)
         {
             Description = Explain.DrcGainSeries,
             Quantity = "DRC Gain",
-            DeclaredRange = isUsac ? null : ValueRange.Between(-31.75, 32),
+            DeclaredRange = isUsac || _hasUniDrcGain ? null : ValueRange.Between(-31.75, 32),
         });
     }
 

@@ -392,7 +392,7 @@ internal sealed partial class BlockReader
                         _blockGainCounted = true;
                     }
 
-                    _recorder?.DrcGain(lowest);
+                    _recorder?.UniDrcGain(lowest);
                 }
 
                 _tally.DrcGainSequences += read.Sequences.Count;
