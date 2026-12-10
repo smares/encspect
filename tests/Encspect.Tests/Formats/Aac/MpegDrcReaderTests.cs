@@ -1,0 +1,177 @@
+using Encspect.Core;
+using Encspect.Formats.Aac;
+
+namespace Encspect.Tests.Formats.Aac;
+
+// The uniDrcConfig and loudnessInfoSet readers on hand-built bits (ISO/IEC 23003-4:2025 Tables 57 to 59).
+public class MpegDrcReaderTests
+{
+    private sealed class BitWriter
+    {
+        private readonly List<bool> _bits = [];
+
+        public BitWriter Put(int width, long value)
+        {
+            for (int i = width - 1; i >= 0; i--)
+            {
+                _bits.Add(((value >> i) & 1) != 0);
+            }
+
+            return this;
+        }
+
+        public int Count => _bits.Count;
+
+        public byte[] ToBytes()
+        {
+            var bytes = new byte[(_bits.Count + 7) / 8 + 1];
+            for (int i = 0; i < _bits.Count; i++)
+            {
+                if (_bits[i])
+                {
+                    bytes[i / 8] |= (byte)(0x80 >> (i % 8));
+                }
+            }
+
+            return bytes;
+        }
+    }
+
+    // Two base channels, no downmixes, one basic DRC set with the given effect and no target loudness.
+    private static BitWriter Config(int effect, int baseChannels = 2)
+    {
+        BitWriter w = new BitWriter().Put(1, 0).Put(7, 0).Put(1, 1).Put(3, 0).Put(4, 1).Put(3, 0).Put(6, 0)
+            .Put(7, baseChannels).Put(1, 0)
+            .Put(6, 1).Put(4, 1).Put(7, 0).Put(1, 0).Put(16, effect);
+        if ((effect & 0xC00) == 0)
+        {
+            w.Put(1, 0);
+        }
+
+        return w.Put(1, 0).Put(1, 0);
+    }
+
+    private static BitWriter Loudness(int method, int system = 1) =>
+        new BitWriter().Put(6, 0).Put(6, 1).Put(6, 0).Put(7, 0).Put(1, 0).Put(1, 0).Put(4, 1).Put(4, method).Put(method == 8 ? 2 : method == 7 ? 5 : 8, 100).Put(4, system).Put(2, 1).Put(1, 0);
+
+    private static (MpegDrcConfig Config, Node Parent, List<(Severity, string)> Findings) ReadConfig(byte[] data, int end)
+    {
+        var f = new BitFields(new MappedBytes(data.AsMemory(), 0));
+        var parent = new Node("Root", 0, 0);
+        var findings = new List<(Severity, string)>();
+        MpegDrcConfig config = MpegDrcReader.ReadConfig(f, end, parent, (s, c, _, _) => findings.Add((s, c)));
+        return (config, parent, findings);
+    }
+
+    private static (LoudnessInfoSet Set, Node Parent, List<(Severity, string)> Findings) ReadLoudness(byte[] data, int end)
+    {
+        var f = new BitFields(new MappedBytes(data.AsMemory(), 0));
+        var parent = new Node("Root", 0, 0);
+        var findings = new List<(Severity, string)>();
+        LoudnessInfoSet set = MpegDrcReader.ReadLoudness(f, end, parent, (s, c, _, _) => findings.Add((s, c)));
+        return (set, parent, findings);
+    }
+
+    [Fact]
+    public void AConfigWithOneBasicSetIsReadInFull()
+    {
+        BitWriter w = Config(0x0001);
+        var (config, parent, findings) = ReadConfig(w.ToBytes(), w.Count);
+
+        Assert.True(config.IsComplete);
+        Assert.Equal(2, config.BaseChannelCount);
+        Assert.Single(config.Instructions);
+        Assert.Equal(1, config.Instructions[0].SetId);
+        Assert.Empty(findings);
+        Assert.Equal("UniDrcConfig", parent.Children[0].Name);
+        Assert.All(parent.Children[0].Children, c => Assert.False(string.IsNullOrEmpty(c.Description)));
+    }
+
+    [Fact]
+    public void ReservedEffectBitsAreReportedAsInfo()
+    {
+        BitWriter w = Config(0x8000);
+        var (config, _, findings) = ReadConfig(w.ToBytes(), w.Count);
+
+        Assert.True(config.IsComplete);
+        Assert.Contains((Severity.Info, "aac.usac-drc-reserved-effect"), findings);
+    }
+
+    [Fact]
+    public void ADuckingEffectCombinedWithOthersIsReported()
+    {
+        BitWriter w = Config(0x0401);
+        var (_, _, findings) = ReadConfig(w.ToBytes(), w.Count);
+
+        Assert.Contains((Severity.Info, "aac.usac-drc-reserved-effect"), findings);
+    }
+
+    [Fact]
+    public void NoBaseChannelsMakeTheConfigUnreadable()
+    {
+        BitWriter w = Config(0x0001, baseChannels: 0);
+        var (config, _, findings) = ReadConfig(w.ToBytes(), w.Count);
+
+        Assert.False(config.IsComplete);
+        Assert.Contains((Severity.Warning, "aac.usac-drc-config-unreadable"), findings);
+    }
+
+    [Theory]
+    [InlineData(5)]
+    [InlineData(20)]
+    [InlineData(40)]
+    public void ATruncatedConfigIsReportedNotThrown(int bits)
+    {
+        BitWriter w = Config(0x0001);
+        var (config, _, findings) = ReadConfig(w.ToBytes(), bits);
+
+        Assert.False(config.IsComplete);
+        Assert.Contains((Severity.Warning, "aac.usac-drc-config-unreadable"), findings);
+    }
+
+    [Fact]
+    public void ALoudnessMeasurementIsReadWithItsSystemAndReliability()
+    {
+        BitWriter w = Loudness(1);
+        var (set, parent, findings) = ReadLoudness(w.ToBytes(), w.Count);
+
+        Assert.Empty(findings);
+        LoudnessInfo info = Assert.Single(set.Infos);
+        LoudnessMeasurement m = Assert.Single(info.Measurements);
+        Assert.Equal(1, m.Method);
+        Assert.Equal(-57.75 + 100 / 4.0, m.Value);
+        Assert.Equal(1, m.System);
+        Assert.Equal(1, m.Reliability);
+        Assert.Equal("LoudnessInfoSet", parent.Children[0].Name);
+    }
+
+    [Fact]
+    public void AReservedMeasurementMethodStopsTheSet()
+    {
+        BitWriter w = Loudness(12);
+        var (_, _, findings) = ReadLoudness(w.ToBytes(), w.Count);
+
+        Assert.Contains((Severity.Warning, "aac.usac-loudness-reserved-method"), findings);
+        Assert.Contains((Severity.Warning, "aac.usac-loudness-unreadable"), findings);
+    }
+
+    [Fact]
+    public void AReservedMeasurementSystemIsReportedAndReadOn()
+    {
+        BitWriter w = Loudness(1, system: 9);
+        var (set, _, findings) = ReadLoudness(w.ToBytes(), w.Count);
+
+        Assert.Contains((Severity.Warning, "aac.usac-loudness-reserved-system"), findings);
+        Assert.DoesNotContain(findings, f => f.Item2 == "aac.usac-loudness-unreadable");
+        Assert.Single(set.Infos);
+    }
+
+    [Fact]
+    public void ATruncatedLoudnessSetIsReportedNotThrown()
+    {
+        BitWriter w = Loudness(1);
+        var (_, _, findings) = ReadLoudness(w.ToBytes(), 30);
+
+        Assert.Contains((Severity.Warning, "aac.usac-loudness-unreadable"), findings);
+    }
+}
