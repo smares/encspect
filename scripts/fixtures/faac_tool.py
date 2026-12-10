@@ -39,7 +39,12 @@ RELEASES = {
     "2.0": ("faac-2.0", "19504462aef3d444aa09b9cfcad0e2146889fb3b", "meson", "FAAC 2.0.0"),
     "2.1": ("faac-2.1", "028707109fe62da278870138e152ac664f9c6a4f", "meson", "FAAC 2.1.0"),
     "2.2": ("faac-2.2", "6acbe23ac9318d8f731ef38e0a56365f70af4797", "meson", "FAAC 2.2.0 (6acbe23)"),
+    "3.0": ("faac-3.0", "63f5a05b590b958e263be5a6998de7b8dcfda100", "meson", "FAAC 3.0.0 (faac-3.0)"),
 }
+
+# Builds of a release with other meson options, named "<version>-<variant>": 3.0 builds its parametric stereo encoder
+# (HE-AAC v2) only with -Dencoder-ps=true, off by default (the release notes: the patents have not expired).
+VARIANTS = {"3.0-ps": ("3.0", ["-Dencoder-ps=true"])}
 
 
 def tag_problems(only=None):
@@ -64,7 +69,8 @@ def tag_problems(only=None):
 def build(version):
     """Builds FAAC `version` in a new temporary directory and returns the front end, a copy that depends on
     nothing else in it: the directory is the binary's parent, to remove when done."""
-    tag, commit, system, banner = RELEASES[version]
+    release, options = VARIANTS.get(version, (version, []))
+    tag, commit, system, banner = RELEASES[release]
     root = pathlib.Path(tempfile.mkdtemp(prefix=f"faac-{version}-"))
     source = root / "src"
     for repository in REPOSITORIES:
@@ -82,7 +88,7 @@ def build(version):
     else:
         environment = dict(os.environ, GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="core.abbrev", GIT_CONFIG_VALUE_0="7")
         build_directory = root / "build"
-        subprocess.run(["meson", "setup", str(build_directory), str(source), "-Ddefault_library=static", "--buildtype=release"], check=True,
+        subprocess.run(["meson", "setup", str(build_directory), str(source), "-Ddefault_library=static", "--buildtype=release", *options], check=True,
                        capture_output=True, env=environment)
         subprocess.run(["ninja", "-C", str(build_directory)], check=True, capture_output=True, env=environment)
         built = build_directory / "frontend" / "faac"
