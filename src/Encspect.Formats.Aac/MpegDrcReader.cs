@@ -46,7 +46,7 @@ internal static class MpegDrcReader
         {
             if ((set.Effect & 0xF000) != 0 || ((set.Effect & 0xC00) != 0 && (set.Effect & 0x3FF) != 0) || (set.Effect & 0xC00) == 0xC00)
             {
-                report(Severity.Info, "aac.drc-reserved-effect", $"The DRC set {set.SetId} sets drcSetEffect bits that Table A.46 reserves, or sets a ducking effect with others (ISO/IEC 23003-4:2025 A.6.8).", node);
+                report(Severity.Info, "aac.drc-reserved-effect", $"The DRC set {set.SetId} has drcSetEffect bits that Table A.46 reserves, or a ducking effect together with others (ISO/IEC 23003-4:2025 A.6.8).", node);
                 break;
             }
         }
