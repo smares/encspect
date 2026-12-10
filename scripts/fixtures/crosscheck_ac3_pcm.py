@@ -176,13 +176,46 @@ def compare(manifest, reference, channels, label, extra=()):
 
 
 def default_files():
+    """The AC-3 files whose manifest compares them with liba52, and the E-AC-3 files; a file whose manifest says it is not compared must say why (skip.liba52) or be in NOT_LIBA52."""
     files = []
     for path in sorted(FIXTURES.glob("*.ac3")):
         manifest = FIXTURES / (path.stem + ".expected.json")
-        if manifest.exists() and json.loads(manifest.read_text(encoding="utf-8")).get("crosscheck", {}).get("liba52") is True:
+        crosscheck = json.loads(manifest.read_text(encoding="utf-8")).get("crosscheck", {}) if manifest.exists() else {}
+        if crosscheck.get("liba52") is True:
             files.append(path)
+            if path.name in NOT_LIBA52:
+                UNPINNED.append(f"{path.name}: its manifest compares it with liba52, so its NOT_LIBA52 entry is not needed: remove it")
+        elif path.name in NOT_LIBA52:
+            if "liba52" in crosscheck.get("skip", {}) or "liba52" in crosscheck:
+                UNPINNED.append(f"{path.name}: its manifest records a liba52 comparison or a reason, so its NOT_LIBA52 entry is not needed: remove it")
+        elif not crosscheck.get("skip", {}).get("liba52"):
+            UNPINNED.append(f"{path.name}: its manifest neither compares it with liba52 nor gives a reason (skip.liba52), and the file is not in NOT_LIBA52")
+    UNPINNED.extend(f"{name}: listed in NOT_LIBA52 and is no fixture" for name in sorted(set(NOT_LIBA52) - {p.name for p in FIXTURES.glob("*.ac3")}))
     files += [FIXTURES / name for name in EAC3_FILES]
     return files
+
+
+# Problems default_files and check find in the lists below, printed by main.
+UNPINNED = []
+# The files seen in each skip, for the run to check the lists against.
+SEEN = {"streams": set(), "ffmpeg": set()}
+
+# The AC-3 files left out because their manifest records no liba52 comparison and no reason for it, each with the reason here. (A file whose manifest says why, skip.liba52, needs no entry.)
+NOT_LIBA52 = {
+    "coding-ac3-core-dependent.ac3": "an AC-3 core with E-AC-3 dependent frames: the manifest records no liba52 comparison for it, and liba52 decodes AC-3 only",
+}
+
+# The files of several decoded streams (the configuration changes within the file): one stream of one configuration is compared, so they are not. A listed file of one stream, and an
+# unlisted file of several, fails the run.
+MULTIPLE_STREAMS = {
+    "stream-changes.ac3": "two 2/0 frames, two mono frames and two 2/0 frames: the configuration changes twice and each run is its own stream",
+}
+
+# The files FFmpeg's float decoder writes nothing for (the strict or the dithered pass), each with the reason; the liba52 comparison still holds. A listed file FFmpeg decodes, and an unlisted
+# file it does not, fails the run.
+FFMPEG_NOTHING = {
+    "junk-mpeg-in-frames.ac3": "observed: FFmpeg outputs nothing for the file (100 bytes of junk, then frames that each hold the bytes of an MPEG-2.5 Layer I header at their offset 500); the cause is not established",
+}
 
 
 # The E-AC-3 files compared with FFmpeg's decoder by the energy of bands (see above).
@@ -225,11 +258,11 @@ def check_eac3(args, path, work):
     dump = pcmdump(args.pcmdump, long_path, folder)
     streams = json.loads(dump.read_text(encoding="utf-8"))["streams"]
     if len(streams) != 1:
-        return [], [f"  not compared: {len(streams)} decoded streams (one stream of one configuration is compared)"]
+        return [f"{len(streams)} decoded streams, and the file is not compared (one stream of one configuration is)"], []
     channels = streams[0]["channels"]
     ffmpeg = ffmpeg_pcm(args.ffmpeg, long_path, channels)
     if ffmpeg is None:
-        return [], ["  ffmpeg: no output"]
+        return ["ffmpeg writes no output for the file"], ["  ffmpeg: no output"]
     if path.name in EAC3_STRICT:
         once = work / (path.stem + ".once")
         once.mkdir()
@@ -267,7 +300,12 @@ def check(args, lib, path, work):
         dump = pcmdump(args.pcmdump, source, folder)
         streams = json.loads(dump.read_text(encoding="utf-8"))["streams"]
         if len(streams) != 1:
-            return [], [f"  not compared: {len(streams)} decoded streams (one stream of one configuration is compared)"]
+            SEEN["streams"].add(path.name)
+            if path.name in MULTIPLE_STREAMS:
+                return problems, lines + [f"  not compared: {len(streams)} decoded streams (one stream of one configuration is compared): {MULTIPLE_STREAMS[path.name]}"]
+            return problems + [f"{len(streams)} decoded streams, and the file is not in MULTIPLE_STREAMS"], lines
+        if path.name in MULTIPLE_STREAMS:
+            problems.append("the file decodes one stream, so its MULTIPLE_STREAMS entry is not needed: remove it")
         data = source.read_bytes()
         reference, channels = liba52_pcm(lib, data, listed)
         extra = [] if variant == "strict" else ["--bands", BANDS, "--no-sample-bounds"]
@@ -276,8 +314,15 @@ def check(args, lib, path, work):
         lines.append(f"  liba52 {variant}: {'ok' if not found else 'OUTSIDE THE BOUND'}{band_summary(result)}")
         ffmpeg = ffmpeg_pcm(args.ffmpeg, source, channels)
         if ffmpeg is None:
-            lines.append(f"  ffmpeg {variant}: no output")
+            SEEN["ffmpeg"].add(path.name)
+            if path.name in FFMPEG_NOTHING:
+                lines.append(f"  ffmpeg {variant}: no output, as pinned: {FFMPEG_NOTHING[path.name]}")
+            else:
+                problems.append(f"ffmpeg writes no output ({variant}), and the file is not in FFMPEG_NOTHING")
+                lines.append(f"  ffmpeg {variant}: no output")
             continue
+        if path.name in FFMPEG_NOTHING:
+            problems.append("ffmpeg decodes the file, so its FFMPEG_NOTHING entry is not needed: remove it")
         found, result = compare(dump, ffmpeg, channels, f"ffmpeg-{variant}", extra)
         ffmpeg_compared = True
         ffmpeg_differs = ffmpeg_differs or bool(found)
@@ -317,7 +362,7 @@ def main(argv=None):
             print(f"liba52 is not installed: {error}", file=sys.stderr)
             return 2
     files = args.files or default_files()
-    failures = []
+    failures = list(UNPINNED)
     with tempfile.TemporaryDirectory() as temporary:
         root = args.keep or pathlib.Path(temporary)
         root.mkdir(parents=True, exist_ok=True)
@@ -329,6 +374,10 @@ def main(argv=None):
             for line in lines:
                 print(line)
             failures += [f"{path.name}: {p}" for p in problems]
+    if not args.files:
+        for table, seen, what in ((MULTIPLE_STREAMS, SEEN["streams"], "it decodes one stream"), (FFMPEG_NOTHING, SEEN["ffmpeg"], "FFmpeg decodes it")):
+            failures += [f"{name}: listed as left out, and {what}: remove it" for name in sorted(set(table) - seen)]
+        failures += [f"{name}: listed in EXCLUDED and is no fixture" for name in sorted(set(EXCLUDED) - {p.name for p in files})]
     for failure in failures:
         print(failure, file=sys.stderr)
     print(f"{len(files)} files, {len(failures)} problems")

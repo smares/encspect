@@ -103,9 +103,9 @@ FFMPEG_NOTHING = {
 # The files whose sample count FFmpeg's output differs from libmpcdec's, with FFmpeg's count, libmpcdec's and the reason. The two counts must be as listed, and a listed file with the same counts,
 # and an unlisted file with different ones, fails the run.
 FFMPEG_COUNT_DIFFERS = {
-    **{f"external-mppenc-{version}.mpc": (33408, 33075, "observed: the same counts in each of these 11 files, made by encoders of the 1.0 series") for version in (
+    **{f"external-mppenc-{version}.mpc": (33408, 33075, "observed counts, the same in each of these 11 files; the cause is not established") for version in (
         "1.04", "1.06-alpha", "1.06", "1.1", "1.11a", "1.11b", "1.12", "1.13g", "1.14", "1.15r", "1.15u")},
-    "sv8-tags.mpc": (67968, 66150, "observed: FFmpeg outputs more samples than the header's count, which libmpcdec stops at"),
+    "sv8-tags.mpc": (67968, 66150, "observed counts; the cause is not established"),
 }
 
 # The files with noise-substituted subbands, whose FFmpeg output is not compared sample by sample: FFmpeg fills them with a generator of its own. The list is the files whose committed report counts
