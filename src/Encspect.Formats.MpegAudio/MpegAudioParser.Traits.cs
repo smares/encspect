@@ -24,7 +24,6 @@ public sealed partial class MpegAudioParser
     // the rule too, kept in step with docs/formats/mpeg-audio.md by TraitLookalikeTests.
     internal static readonly IReadOnlyDictionary<string, string> TraitLookalikes = new Dictionary<string, string>(StringComparer.Ordinal)
     {
-        ["Xing"] = "Encspect's test files of Shine 3.1.1 (MPEG-2 at 22.05 kHz, and silence as input) and of oxideav-mp3 0.1.4 (MPEG-2.5 at 8 kHz, long blocks only) match these habits too",
         ["Fraunhofer"] = "Encspect's test file of Uzura3 0.4b (MPEG-1 at 48 kHz, with mixed blocks) matches these habits too",
         ["BladeEnc"] = "Encspect's test file of 8hz-MP3 0.2b-04J with -c -o matches these habits too",
     };
@@ -50,11 +49,13 @@ public sealed partial class MpegAudioParser
             // encodes from those of LAME, Gogo and Fraunhofer's encoders in Encspect's test files. Helix is named
             // by its tag, and a file without one is not named.
 
-            // The Xing fixtures (xing_tool.py) use no short blocks; the Helix encoder that grew out of
-            // it does, as do LAME, Fraunhofer's encoders and BladeEnc, even at the onset of a tone.
-            if (!switching && !scfsi && traits.AreAllOriginals)
+            // Xing's encoder (tompg 3.0) never switches to short blocks or uses scfsi, uses scalefactor scaling and
+            // the bit reservoir (its four test files); Shine and oxideav-mp3 use neither. The original bit, which its
+            // encodes set, is a header flag any writer can set or clear and is not in the rule. The Helix encoder that
+            // grew out of Xing's switches to short blocks, as do LAME, Fraunhofer's encoders and BladeEnc.
+            if (!switching && !scfsi && scaling && !traits.AreAllMainDataBeginsZero)
             {
-                rules.Add(new("Xing", "No short blocks or scfsi in any frame and the original bit in every one, as Xing's encoder writes them"));
+                rules.Add(new("Xing", "No short blocks or scfsi in any frame, scalefactor scaling and the bit reservoir used, as Xing's encoder writes them"));
             }
 
             // BladeEnc codes plain stereo or mono at a constant bitrate, MPEG-1 only, never uses
@@ -167,8 +168,6 @@ public sealed partial class MpegAudioParser
 
         public double AverageMainDataBegin => Frames == 0 ? 0 : (double)mainDataBeginSum / Frames;
 
-        public bool AreAllOriginals { get; private set; } = true;
-
         // At least one of the copyright and original bits, in every frame.
         public bool AreAllFlagged { get; private set; } = true;
 
@@ -198,7 +197,6 @@ public sealed partial class MpegAudioParser
 
             AreAllMainDataBeginsZero &= info.MainDataBegin.Value == 0;
             mainDataBeginSum += info.MainDataBegin.Value;
-            AreAllOriginals &= header.IsOriginal;
             AreAllFlagged &= header.IsCopyrighted || header.IsOriginal;
             AreAllPlainAtFirstBitrate &= header.ChannelModeBits is 0 or 3 && header.BitrateIndex == First.Value.BitrateIndex;
         }
