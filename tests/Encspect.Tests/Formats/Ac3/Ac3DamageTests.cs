@@ -174,4 +174,23 @@ public class Ac3DamageTests
         Assert.True(tail > mixmdate);
         AssertRaised(data, "mix-data-overrun.eac3", "ac-3.mix-data-overrun");
     }
+
+    [Fact]
+    public void Probe()
+    {
+        byte[] a = Read("external-ffmpeg-stereo-192k.ac3");
+        int last = a.AsSpan().LastIndexOf(new byte[] { 0x0B, 0x77 });
+        a[last + 4] &= 0xC0;
+        byte[] b = Read("substreams.eac3");
+        b[5680 + 2] = (byte)(b[5680 + 2] & 0xF8);
+        b[5680 + 3] = 5;
+        string o = "";
+        foreach (byte[] d in new[] { a, b })
+        {
+            Report report = Analyzer.CreateDefault().Analyze("x.ac3", new MemoryStream(d), new AnalysisOptions { Decoding = new DecodeOptions() });
+            o += string.Join(", ", report.Findings.Select(f => f.Code)) + " | ";
+        }
+
+        Assert.Fail(o);
+    }
 }
