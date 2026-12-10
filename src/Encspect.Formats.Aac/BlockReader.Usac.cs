@@ -1281,19 +1281,84 @@ internal sealed partial class BlockReader
         _ => UsacExtensionName(128),
     };
 
-    // The payload of an extension element: read by length (its bytes are shown) except the audio pre-roll element, whose structure is walked.
+    // The payload of an extension element: read by length (its bytes are shown) except the audio pre-roll element, whose structure is walked, and the DRC element, whose uniDrcGain() is read.
     private void UsacExtensionPayload(ref AacBits bits, Node? n, UsacElementLayout layout, int length)
     {
         int start = bits.Original;
+        bool shown = false;
         if (layout.ExtensionType == 3 && length > 0)
         {
             UsacAudioPreRoll(ref bits, n, length);
         }
+        else if (layout.ExtensionType == 4 && !layout.Fragmented && layout.Drc is { IsComplete: true, GainCoefficients: { } coefficients })
+        {
+            shown = UsacUniDrcGain(ref bits, n, coefficients, layout.Drc, start, length);
+        }
 
         bits.MoveTo(start + (length * 8));
-        if (layout.ExtensionType != 3)
+        if (layout.ExtensionType != 3 && !shown)
         {
             n?.Add(_where.Bits("Payload", start, start + (length * 8), NodeValue.Integer(length, "bytes", "byte"), Explain.UsacExtPayload, Topics.Usac));
+        }
+    }
+
+    // The uniDrcGain() of a DRC extension element (ISO/IEC 23003-4:2025 Table 55): the gain sequences of the coefficients that state them in the stream. A payload it cannot read is
+    // shown as bytes with a finding, and what it holds beyond its gains is a finding too; the unit's other elements are read as before.
+    private bool UsacUniDrcGain(ref AacBits bits, Node? n, DrcCoefficients coefficients, MpegDrcConfig config, int start, int length)
+    {
+        int end = start + (length * 8);
+        UsacSetup usac = _setup.Usac!;
+        int saved = bits.Narrow(end);
+        try
+        {
+            DrcGainRead read = MpegDrcGain.Read(ref bits, coefficients, config.SampleRate ?? usac.SbrSampleRate, usac.OutputFrameLength);
+            if (_tally is not null)
+            {
+                if (read.LowestEighths is { } lowest)
+                {
+                    _tally.DrcGainUnits++;
+                    _recorder?.DrcGain(lowest);
+                }
+
+                _tally.DrcGainSequences += read.Sequences.Count;
+            }
+
+            if (end - bits.Original >= 8)
+            {
+                Soft("aac.usac-drc-gain-trailing", $"a DRC payload with {Counts.Bits(end - bits.Original)} after its last gain sequence", start, end, "UniDrcGain");
+            }
+
+            if (n is not null)
+            {
+                var gain = new Node("UniDrcGain", 0, 0);
+                for (int i = 0; i < read.Sequences.Count; i++)
+                {
+                    DrcGainSequenceRead sequence = read.Sequences[i];
+                    NodeValue value = sequence.HasNodes
+                        ? $"{Counts.Of(sequence.Nodes, "node", "nodes")}, lowest {sequence.LowestEighths / 8.0:0.###} dB"
+                        : NodeValue.Decimal(sequence.LowestEighths / 8.0, 3, "dB");
+                    gain.Add(_where.Bits("DrcGainSequence", sequence.Start, sequence.End, value, sequence.HasNodes ? Explain.DrcGainSequenceNodes : Explain.DrcGainSequenceSingle, Topics.MpegDrc));
+                }
+
+                Node node = _where.Bits("UniDrcGain", start, end, read.LowestEighths is { } lowest ? NodeValue.Decimal(lowest / 8.0, 3, "dB") : $"{Counts.Of(read.Sequences.Count, "sequence", "sequences")}", Explain.UniDrcGain, Topics.MpegDrc);
+                foreach (Node child in gain.Children)
+                {
+                    node.Add(child);
+                }
+
+                n.Add(node);
+            }
+
+            return true;
+        }
+        catch (Exception e) when (e is BlockOverrun or InvalidDataException)
+        {
+            Soft("aac.usac-drc-gain-unreadable", "a DRC payload whose gains cannot be read to their end", start, end, "UniDrcGain");
+            return false;
+        }
+        finally
+        {
+            bits.Restore(saved);
         }
     }
 }

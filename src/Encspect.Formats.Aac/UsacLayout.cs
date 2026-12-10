@@ -58,12 +58,18 @@ internal sealed record UsacElementLayout
 
     public bool Fragmented { get; init; }
 
+    // The uniDrcConfig() of a DRC extension element (type 4), where its configuration holds one.
+    public MpegDrcConfig? Drc { get; init; }
+
     public int Channels => Kind switch { "CPE" => 2, "SCE" or "LFE" => 1, _ => 0 };
 }
 
 // One UsacConfigExtension() entry: its type, its length in bytes and, for loudness info, whether
-// it holds one loudnessInfo() with one measurement (AudioSpecificConfig.IsSingleLoudnessMeasurement).
-internal sealed record UsacExtensionLayout(long Type, long Length, bool SingleLoudnessMeasurement);
+// it holds one loudnessInfo() with one measurement (LoudnessInfoSet.IsSingleMeasurement) and the set itself.
+internal sealed record UsacExtensionLayout(long Type, long Length, bool SingleLoudnessMeasurement)
+{
+    public LoudnessInfoSet? Loudness { get; init; }
+}
 
 // The fields of Mps212Config (ISO/IEC 23003-3 5.2): those the syntax of the frames depends on and those the decoder takes (the downmix gain index, the decorrelator configuration, the
 // quantization of the envelope reshaping and pseudo left/right).

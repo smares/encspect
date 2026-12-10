@@ -567,6 +567,7 @@ internal static class AudioSpecificConfig
                     long length = f.Escaped(element, "Configuration Length", Explain.ExtConfigLength, 4, 8, 16);
                     bool hasDefaultLength = f.Flag(element, "HasDefaultLength", Explain.HasDefaultLength);
                     long defaultLength = 0;
+                    MpegDrcConfig? drc = null;
                     if (hasDefaultLength)
                     {
                         defaultLength = f.Escaped(element, "Default Length", Explain.DefaultLength, 8, 16, 0, add: 1);
@@ -584,12 +585,19 @@ internal static class AudioSpecificConfig
                                 $"An extension element of type {extensionType} declares {length} configuration bytes, but ISO/IEC 23003-3 reads no configuration for this type; the next fields are read where the element ends, as ffmpeg and libxaac read them, while fdk-aac skips the bytes.", node);
                         }
                     }
+                    else if (extensionType == 4 && length > 0)
+                    {
+                        // The UsacExtElementConfig of ID_EXT_ELE_UNI_DRC is a uniDrcConfig() (ISO/IEC 23003-3 Table C.3 of Annex C.5).
+                        int configStart = f.Position;
+                        drc = MpegDrcReader.ReadConfig(f, (int)Math.Min(configStart + (length * 8), f.Length), element, report);
+                        f.Skip(configStart + (length * 8) - f.Position);
+                    }
                     else
                     {
                         f.Skip(length * 8);
                     }
 
-                    layout = layout with { ExtensionType = extensionType, ConfigLength = length, HasDefaultLength = hasDefaultLength, DefaultLength = defaultLength, Fragmented = fragmented };
+                    layout = layout with { ExtensionType = extensionType, ConfigLength = length, HasDefaultLength = hasDefaultLength, DefaultLength = defaultLength, Fragmented = fragmented, Drc = drc };
                 }
 
                 layouts.Add(layout);
@@ -608,15 +616,27 @@ internal static class AudioSpecificConfig
                     long extensionType = f.Escaped(extensions, "Extension Type", Explain.ConfigExtensionType, 4, 8, 16);
                     extensions.Children[^1].Value = $"{extensionType} ({extensionType switch { 0 => "fill", 2 => "loudness info", 7 => "stream ID", _ => "reserved" }})";
                     long length = f.Escaped(extensions, "Extension Length", Explain.ConfigExtensionLength, 4, 8, 16);
-                    bool single = extensionType == 2 && IsSingleLoudnessMeasurement(f, length);
-                    f.Skip(length * 8);
-                    extensionLayouts.Add(new UsacExtensionLayout(extensionType, length, single));
+                    LoudnessInfoSet? loudness = null;
+                    int bodyStart = f.Position;
+                    if (extensionType == 2 && length > 0)
+                    {
+                        // The loudnessInfoSet() of ID_CONFIG_EXT_LOUDNESS_INFO (ISO/IEC 23003-4:2025 Tables 58 and 59, carried as in ISO/IEC 23003-3 Table C.4).
+                        loudness = MpegDrcReader.ReadLoudness(f, (int)Math.Min(bodyStart + (length * 8), f.Length), extensions, report);
+                    }
+
+                    f.Skip(bodyStart + (length * 8) - f.Position);
+                    extensionLayouts.Add(new UsacExtensionLayout(extensionType, length, loudness?.IsSingleMeasurement ?? false) { Loudness = loudness });
                 }
 
                 usac.Add(f.Span("UsacConfigExtension", extensionStart, NodeValue.Integer(count, "extensions"), Explain.UsacConfigExtension, extensions));
             }
 
             Node config = node.Add(f.Span("UsacConfig", usacStart, $"{rate} Hz, {Counts.Of(output, "sample", "samples")} per frame", Explain.UsacConfig, usac, Topics.Usac));
+            if (layouts.Any(l => l.Drc is not null) && extensionLayouts.All(e => e.Loudness is null))
+            {
+                report(Severity.Info, "aac.usac-drc-without-loudness", "The configuration holds a uniDrcConfig but no loudnessInfoSet in its configuration extensions, which ISO/IEC 23003-4:2025 6.11.1 expects with it.", config);
+            }
+
             state.UsacLayout = new UsacLayout(config, (int)frameIndex, layouts, extensionLayouts) { SampleRate = rate };
             if (index == 31)
             {
@@ -676,25 +696,6 @@ internal static class AudioSpecificConfig
 
         element.Add(f.Span("Mps212Config", start, null, Explain.Mps212Config, mps));
         return new UsacMpsConfig((int)resolution, highRate, phase, ottBands, residual, (int)shaping, (int)fixedGain, (int)decorrelation, envelopeQuantization, pseudoLr);
-    }
-
-    // Whether a loudness info configuration extension holds a loudnessInfoSet() (ISO/IEC 23003-4)
-    // of no album loudness and one loudnessInfo() with a sample peak, no true peak and one
-    // measurement, as exhale writes it: its first 43 bits, read ahead without nodes, as ffmpeg's
-    // decode_loudness_set and decode_loudness_info read them.
-    private static bool IsSingleLoudnessMeasurement(BitFields f, long length)
-    {
-        if (length * 8 < 43 || f.Remaining < 43)
-        {
-            return false;
-        }
-
-        long bits = f.Look(43);
-        long Field(int from, int width) => (bits >> (43 - from - width)) & ((1L << width) - 1);
-        // loudnessInfoAlbumCount, loudnessInfoCount, drcSetId, downmixId, samplePeakLevelPresent;
-        // bsSamplePeakLevel (12 bits) is skipped; truePeakLevelPresent, measurementCount.
-        return Field(0, 6) == 0 && Field(6, 6) == 1 && Field(12, 6) == 0 && Field(18, 7) == 0 && Field(25, 1) == 1
-            && Field(38, 1) == 0 && Field(39, 4) == 1;
     }
 
     private sealed class State

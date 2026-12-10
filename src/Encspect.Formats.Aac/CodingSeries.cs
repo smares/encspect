@@ -330,6 +330,8 @@ internal sealed record UsacNodes
     public Node? ComplexBands { get; init; }
 
     public Node? InterTes { get; init; }
+
+    public Node? DrcGain { get; init; }
 }
 
 // Records the coding series of a stream while its raw data blocks are read: the window sequence of every channel stream, the
@@ -433,6 +435,9 @@ internal sealed class CodingRecorder(StreamSetup setup)
     private readonly ChunkedList<short> _complexShare = new();
     private readonly ChunkedList<short> _interTesShare = new();
     private readonly ChunkedList<short> _pitch = new();
+    private readonly ChunkedList<int> _drcGain = new();
+    private int _drcGainUnits;
+    private int _unitDrcGain = int.MaxValue;
     private readonly ChunkedList<short> _tcxGain = new();
     private readonly ChunkedList<short> _tcxNoise = new();
     private readonly ChunkedList<short> _lags = new();
@@ -558,6 +563,9 @@ internal sealed class CodingRecorder(StreamSetup setup)
     }
 
     // A channel stream of USAC: its core (0 for FD, 1 for LPD) and, for an FD one, whether noise filling is on.
+    // The lowest gain, in eighths of a dB, that the DRC payload of the unit states over its nodes (MPEG-D DRC); a unit with several payloads keeps the lowest.
+    public void DrcGain(int eighths) => _unitDrcGain = Math.Min(_unitDrcGain, eighths);
+
     public void UsacStream(int core, bool noiseFilled)
     {
         _coreModes.Add((byte)core);
@@ -733,6 +741,9 @@ internal sealed class CodingRecorder(StreamSetup setup)
             _complexShareUnits += _unitComplexBands == 0 ? 0 : 1;
             _interTesShare.Add(_unitInterTesEnvelopes == 0 ? (short)-1 : (short)CodingStatistics.RoundHalfEven(_unitInterTes * 1000L, _unitInterTesEnvelopes));
             _interTesShareUnits += _unitInterTesEnvelopes == 0 ? 0 : 1;
+            _drcGain.Add(_unitDrcGain == int.MaxValue ? int.MinValue : _unitDrcGain);
+            _drcGainUnits += _unitDrcGain == int.MaxValue ? 0 : 1;
+            _unitDrcGain = int.MaxValue;
             _pitch.Add((short)_unitPitch);
             _pitchUnits += _unitPitch < 0 ? 0 : 1;
             _unitPitch = -1;
@@ -930,6 +941,7 @@ internal sealed class CodingRecorder(StreamSetup setup)
             AddShare(_complexShare, _complexShareUnits, "Complex Prediction Bands", Explain.ComplexBandsSeries, offsets, usac.ComplexBands, series, cancellation);
             AddShare(_interTesShare, _interTesShareUnits, "Inter-TES", Explain.InterTesSeries, offsets, usac.InterTes, series, cancellation);
             AddPitch(offsets, usac.Pitch, series, cancellation);
+            AddDrcGain(offsets, usac.DrcGain, series, cancellation);
             AddHundredths(_tcxGain, _tcxGainUnits, "TCX Global Gain", "steps", Explain.TcxGlobalGainSeries, offsets, usac.TcxGlobalGain, series, cancellation);
             AddHundredths(_tcxNoise, _tcxGainUnits, "TCX Noise Factor", "steps", Explain.TcxNoiseFactorSeries, offsets, usac.TcxNoiseFactor, series, cancellation);
             AddPitchSeries(offsets, usac.AcelpPitchLag, series, cancellation);
@@ -1122,6 +1134,42 @@ internal sealed class CodingRecorder(StreamSetup setup)
             Description = Explain.AcelpPitchLagSeries,
             Quantity = "Pitch",
             DeclaredRange = pitchMin >= 1 && top <= BlockReader.MaxAcelpLag + 1 ? ValueRange.Between(pitchMin, top) : null,
+        });
+    }
+
+    // "DRC Gain" per unit: the lowest gain the unit's DRC payload states, in dB, at the units that state one (a lower value is more attenuation).
+    private void AddDrcGain(ReadOnlyMemory<double> offsets, Node? anchor, List<Series> series, CancellationToken cancellation)
+    {
+        if (_drcGainUnits == 0 || anchor is null)
+        {
+            return;
+        }
+
+        var values = new double[_drcGainUnits];
+        double[]? own = _drcGainUnits == Count ? null : new double[_drcGainUnits];
+        for (int i = 0, n = 0; i < Count; i++)
+        {
+            if (i % 4096 == 0)
+            {
+                cancellation.ThrowIfCancellationRequested();
+            }
+
+            if (_drcGain[i] != int.MinValue)
+            {
+                values[n] = _drcGain[i] / 8.0;
+                if (own is not null)
+                {
+                    own[n] = offsets.Span[i];
+                }
+
+                n++;
+            }
+        }
+
+        series.Add(new Series("DRC Gain", "dB", SeriesAxis.FrameOffset, own is null ? offsets : own, values, anchor)
+        {
+            Description = Explain.DrcGainSeries,
+            Quantity = "DRC Gain",
         });
     }
 

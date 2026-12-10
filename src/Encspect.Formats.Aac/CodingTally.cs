@@ -106,6 +106,11 @@ internal sealed class CodingTally
 
     public long PreRollFrames { get; set; }
 
+    // The access units whose DRC payload states a gain, and the gain sequences those payloads hold (MPEG-D DRC, ISO/IEC 23003-4:2025).
+    public long DrcGainUnits { get; set; }
+
+    public long DrcGainSequences { get; set; }
+
     public long[] CoreModes { get; } = new long[2];
 
     public long[] LpdModes { get; } = new long[26];
