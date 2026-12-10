@@ -68,7 +68,6 @@ public partial class FindingCoverageTests
         ["aac.unknown-sync-extension"] = NoInputYet,
         ["aac.usac-reserved-frame-length"] = NoInputYet,
         ["decode.esbr-not-decoded"] = PvcNoFile,
-        ["decode.frame-too-large"] = NoInputYet,
         ["mpeg-audio.multichannel-in-extension"] = NoInputYet,
         ["mpeg-audio.multichannel-too-long"] = NoInputYet,
         ["opus.frame-overrun"] = "the same check as libopus's (celt_decoder.c, ec_tell > 8*len); no input is known to raise it (OpusFindingTests: 4,800 random packets of every configuration and the vectors never reach it), so it has no test file",
