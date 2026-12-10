@@ -266,10 +266,10 @@ Back to the [index of the folders](../README.md).
   - xaacenc -aot:42 -usac:1 -ccfl_idx:3 -br:32000 -nf:1 -inter_tes_enc:1 on the synthetic two-second signal of make_usac_fixtures.py (noise, tones and clicks, mono); the encoder's output differs from run to run, so this file is committed and xaac-esbr-tools derives from it.
   - Alongside: [manifest](xaac-esbr-copy-up-mono.expected.json), [report](xaac-esbr-copy-up-mono.report.json), [decode golden](xaac-esbr-copy-up-mono.decode.json).
 - [`xaac-esbr-tools.m4a`](xaac-esbr-tools.m4a): MP4; encoder: `make_usac_fixtures.py --derive xaac-esbr-copy-up`.
-  - xaac-esbr-copy-up.m4a with bs_sbr_preprocessing set in the sbr_info of its first access unit and inter-TES (bs_temp_shape and bs_inter_temp_shape_mode) inserted in two envelopes of each other access unit, by make_usac_fixtures.py --derive: the encoder writes neither tool.
+  - xaac-esbr-copy-up.m4a with bs_sbr_preprocessing set in the sbr_info of its first access unit and inter-TES (bs_temp_shape and bs_inter_temp_shape_mode) inserted in up to two envelopes of each other access unit, by make_usac_fixtures.py --derive: the encoder writes neither tool.
   - Alongside: [manifest](xaac-esbr-tools.expected.json), [report](xaac-esbr-tools.report.json), [decode golden](xaac-esbr-tools.decode.json).
 - [`xaac-esbr-tools-mono.m4a`](xaac-esbr-tools-mono.m4a): MP4; encoder: `make_usac_fixtures.py --derive xaac-esbr-copy-up-mono`.
-  - xaac-esbr-copy-up-mono.m4a with bs_sbr_preprocessing set in the sbr_info of its first access unit and inter-TES (bs_temp_shape and bs_inter_temp_shape_mode) inserted in two envelopes of each other access unit, by make_usac_fixtures.py --derive: the encoder writes neither tool.
+  - xaac-esbr-copy-up-mono.m4a with bs_sbr_preprocessing set in the sbr_info of its first access unit and inter-TES (bs_temp_shape and bs_inter_temp_shape_mode) inserted in up to two envelopes of each other access unit, by make_usac_fixtures.py --derive: the encoder writes neither tool.
   - Alongside: [manifest](xaac-esbr-tools-mono.expected.json), [report](xaac-esbr-tools-mono.report.json), [decode golden](xaac-esbr-tools-mono.decode.json).
 - [`xaac-fd-1024.m4a`](xaac-fd-1024.m4a): MP4; encoder: `xaacenc -aot:42 -usac:1 -ccfl_idx:1 -esbr:0 -br:64000 -nf:1 -tns:1 -cmpx_pred:1`.
   - xaacenc -aot:42 -usac:1 -ccfl_idx:1 -esbr:0 -br:64000 -nf:1 -tns:1 -cmpx_pred:1 on 1.5 s of a 440/660 Hz tone.
