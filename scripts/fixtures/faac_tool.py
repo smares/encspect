@@ -12,6 +12,10 @@ both repositories whether each tag still names its commit.
 - A 2.x front end writes the MP4 tool atom "FAAC <version> (<commit>)" with the abbreviated commit of
   `git describe --always --dirty`; the build pins its length to 7 (core.abbrev), which the repository
   would otherwise choose by its size. A build from a tarball, without .git, writes "FAAC <version>".
+- 3.0 builds with meson like 1.40 and later, and its front ends link the libraries statically; its parametric stereo
+  encoder (HE-AAC v2) is behind the build option -Dencoder-ps=true, off by default, and is the variant "3.0-ps".
+  Its tool atom is "FAAC <version> (<tag>)" (git describe names the release's tag, not a commit) followed by the
+  rate or mode, the sample rate, the cutoff and the profile, and then the settings that differ from the defaults.
 - FAAC refuses to overwrite its output, and 1.x writes the current time into the MP4 movie header: regenerating
   an M4A fixture changes its bytes (the 2.x files are the same each time).
 - 1.40 and 1.50 name their versions "1.40.0" and "1.50.0" (meson.build's project version), and write them
@@ -94,6 +98,9 @@ def build(version):
         built = build_directory / "frontend" / "faac"
     binary = root / "faac"
     shutil.copy2(built, binary)
+    if (built.parent / "faam").exists():
+        # 3.0's MP4 muxer and tag editor, which writes the chapters the faac front end does not
+        shutil.copy2(built.parent / "faam", root / "faam")
     shutil.rmtree(source, ignore_errors=True)
     shutil.rmtree(root / "build", ignore_errors=True)
     result = subprocess.run([str(binary), "-h"], capture_output=True, text=True)
