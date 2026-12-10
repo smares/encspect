@@ -170,6 +170,7 @@ The details of the plan's items after 0.5 that are not formats and have no desig
   - the LAME tag's ReplayGain and peak, Musepack's ReplayGain and Max Level, WAV's `bext` loudness values, MP4's iTunNORM as text;
   - tags: the ReplayGain items of APEv2 and Vorbis comments, and ID3v2's RVA2 and RVAD.
 - **The figure:** one entry per stated value on the stream: the value with its unit and the reference level its specification gives, track or album where the field says so, and the field it came from. It is the file's claim, shown as such; the measured integrated loudness stands beside it as a second figure, with no difference or verdict drawn from the two.
+- **DTS extension substream:** its dynamic range code (nuDRCCode, ETSI TS 102 114 7.5.3.3, already read and typed in dB) gets the "DRC Gain" series of the core's RANGE, so that a stream without a core has one (with 0.6).
 - **Read in the same change:** Opus's and Vorbis comments' `R128_TRACK_GAIN` and `R128_ALBUM_GAIN` (RFC 7845 section 5.2.1), the iTunNORM values, and MP4's `udta/ludt` loudness box (`tlou`), shown as an unread box today.
 - **Not in it:** applying any of these values when decoding; the decoders keep the coded samples, as the AC-3 design decided (decision 9 of [lossy-decoders.md](../design/lossy-decoders.md#decisions)).
 

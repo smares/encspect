@@ -16902,6 +16902,44 @@
             "values": [
               6844
             ]
+          },
+          {
+            "name": "Compression Gain",
+            "unit": "dB",
+            "axis": "frameOffset",
+            "quantity": "Compression Gain",
+            "declaredRange": {
+              "minimum": -48.16,
+              "maximum": 47.89
+            },
+            "x": [
+              0,
+              4096,
+              8192,
+              12288,
+              16384,
+              20480,
+              24576,
+              28672,
+              32768,
+              36864,
+              40960,
+              45056
+            ],
+            "values": [
+              6.02,
+              6.02,
+              6.02,
+              6.02,
+              6.02,
+              6.02,
+              -6.02,
+              -6.02,
+              -6.02,
+              -6.02,
+              -6.02,
+              -6.02
+            ]
           }
         ],
         "categorySeries": [

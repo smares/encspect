@@ -1,0 +1,80 @@
+{
+ "description": "Four 1+1 frames with compr and compr2 words (+6.02 dB and -6.30 dB) and dynrng and dynrng2 words in block 0 (+4.22 dB and -20.56 dB).",
+ "length": 3072,
+ "format": "AC-3",
+ "frames": [
+  [
+   0,
+   768
+  ],
+  [
+   768,
+   768
+  ],
+  [
+   1536,
+   768
+  ],
+  [
+   2304,
+   768
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "AC-3",
+   "sample_rate": 48000,
+   "channels": 2,
+   "channel_mode": "1+1",
+   "channel_layout": [
+    "discrete",
+    "discrete"
+   ],
+   "samples": 6144,
+   "is_vbr": false
+  }
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "ffprobe_channels": 2,
+  "decode": true,
+  "liba52": true
+ },
+ "block_ends": {
+  "0": [
+   260,
+   275,
+   290,
+   305,
+   320,
+   335
+  ],
+  "768": [
+   260,
+   275,
+   290,
+   305,
+   320,
+   335
+  ],
+  "1536": [
+   260,
+   275,
+   290,
+   305,
+   320,
+   335
+  ],
+  "2304": [
+   260,
+   275,
+   290,
+   305,
+   320,
+   335
+  ]
+ }
+}

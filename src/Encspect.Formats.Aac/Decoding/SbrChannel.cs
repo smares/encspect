@@ -29,6 +29,17 @@ internal sealed class SbrChannel
     private readonly int _timeSlots;
 
     private const float Epsilon = 1e-12f;
+
+    // The adjuster's bounds, so that gain * gain * estimate and the sums over a limiter band stay finite for any decoded low band, a crafted huge one included. The ones that matter are the
+    // estimates and their average (1e20, from the energy of the generated high band), which keep the products out of infinity; the envelope energies arrive already clamped by SbrElement, so
+    // their bound is a backstop. The noise and sinusoid amplitudes are held to 1e10, the root of the energy bound. The gain is not clamped here: the limiter caps it at 1e5 (ISO/IEC 14496-3
+    // 4.6.18.7.5, G_Max), before the boost of at most 1.585, and clamping it earlier would change the noise the limiter rescales. Real signals (16-bit PCM scale) are many orders below the
+    // bounds. NaN becomes 0.
+    private const float MaxEnergy = 1e20f;
+    private const float MaxAmplitude = 1e10f;
+
+    private static float Bounded(float value, float max) => float.IsNaN(value) ? 0 : Math.Clamp(value, -max, max);
+
     private const float RelaxationParameter = 0.999999f;
 
     private static readonly float[,] ChirpTable =
@@ -727,7 +738,7 @@ internal sealed class SbrChannel
             a0Im = -(phi01Im + (a1Im * phi12Re) - (a1Re * phi12Im)) * factor;
         }
 
-        if (((a0Re * a0Re) + (a0Im * a0Im) >= 16.0f) || ((a1Re * a1Re) + (a1Im * a1Im) >= 16.0f))
+        if (!(((a0Re * a0Re) + (a0Im * a0Im) < 16.0f) && ((a1Re * a1Re) + (a1Im * a1Im) < 16.0f)))
         {
             a0Re = a0Im = a1Re = a1Im = 0;
         }
@@ -843,7 +854,7 @@ internal sealed class SbrChannel
                         }
 
                         flag |= _harmonic[c] && (e >= transient || _harmonicPrevious[c + kx]);
-                        _estimate[c++] = energy / count;
+                        _estimate[c++] = Bounded(energy / count, MaxEnergy);
                     }
                 }
 
@@ -855,7 +866,7 @@ internal sealed class SbrChannel
                         sum += _estimate[k];
                     }
 
-                    average = sum / (ui - li);
+                    average = Bounded(sum / (ui - li), MaxEnergy);
                 }
 
                 c = first;
@@ -868,7 +879,7 @@ internal sealed class SbrChannel
 
                     o = Math.Min(o, noiseBands - 1);
                     ui2 = noiseTable[o + 1];
-                    float reference = energies[m];
+                    float reference = Bounded(energies[m], MaxEnergy);
                     _reference[c] = reference;
                     if (!interpolated)
                     {
@@ -896,6 +907,8 @@ internal sealed class SbrChannel
                     }
 
                     _noiseLevel[c] = (float)Math.Sqrt(reference * ratio);
+                    _tone[c] = Bounded(_tone[c], MaxAmplitude);
+                    _noiseLevel[c] = Bounded(_noiseLevel[c], MaxAmplitude);
                     c++;
                 }
 
@@ -1359,7 +1372,7 @@ internal sealed class SbrChannel
                     flag |= _harmonic[c] && (t >= sinePosition || _harmonicPrevious[c + kx]);
                 }
 
-                _pvcReference[row + c] = predicted[row + k];
+                _pvcReference[row + c] = Bounded(predicted[row + k], MaxEnergy);
                 float energy = 0;
                 for (int l = 0; l < _rate; l++)
                 {
@@ -1367,7 +1380,7 @@ internal sealed class SbrChannel
                     energy += (HighRe[at] * HighRe[at]) + (HighIm[at] * HighIm[at]);
                 }
 
-                _pvcEstimate[row + c] = energy / _rate;
+                _pvcEstimate[row + c] = Bounded(energy / _rate, MaxEnergy);
                 c++;
             }
 
@@ -1380,7 +1393,7 @@ internal sealed class SbrChannel
                     sum += _pvcEstimate[row + k];
                 }
 
-                average = sum / (ui - li);
+                average = Bounded(sum / (ui - li), MaxEnergy);
             }
 
             c = first;
@@ -1422,6 +1435,8 @@ internal sealed class SbrChannel
                 }
 
                 _pvcNoise[row + c] = (float)Math.Sqrt(reference * ratio);
+                _pvcTone[row + c] = Bounded(_pvcTone[row + c], MaxAmplitude);
+                _pvcNoise[row + c] = Bounded(_pvcNoise[row + c], MaxAmplitude);
                 c++;
             }
         }
