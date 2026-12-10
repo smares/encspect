@@ -6,7 +6,7 @@ the same file serves its pinned bytes is a warning, not a problem: the Wayback M
 it lists (BladeEnc 0.92.0, 2026-11-08), and the file is still at hand. So is any address whose server answers with an error (HTTP 5xx) while
 an address other than a Wayback Machine capture serves the pinned bytes: an outage of the original site (id3.org answered 500 for every page, 2026-11-28) is not a moved or
 changed file, as a 404 or another SHA-256 would be, and those stay problems. A file that no address serves is always a problem. FAAC's releases are pinned by
-the commits of their tags (faac_tool.py), which it asks both repositories for, Apple's ALAC source by its commit (alac_tool.py), lossyWAV for POSIX by its commit (lossywav_tool.py), r8brain-free-src by its commit (r8brain_tool.py), the Helix A1 fork by its commit (helix_tool.py), and Xiph's libvorbis releases by the commits of their tags (xiph_tool.py).
+the commits of their tags (faac_tool.py), which it asks the repositories that serve them for (both, but for 3.0, which the old one lacks), Apple's ALAC source by its commit (alac_tool.py), lossyWAV for POSIX by its commit (lossywav_tool.py), r8brain-free-src by its commit (r8brain_tool.py), the Helix A1 fork by its commit (helix_tool.py), and Xiph's libvorbis releases by the commits of their tags (xiph_tool.py).
 
 Usage: python3 scripts/fixtures/check_sources.py [--list | --only FILE]
   --list       prints every (name, SHA-256, address, kind) as sorted JSON, without downloading; the LAME svn trees
@@ -203,7 +203,7 @@ def entries():
     for version, (tag, digest) in old_lame_tool.SVN_TREES.items():
         yield "svn", tag, digest, old_lame_tool.svn_url(version)
     for faac_tag, commit, _, _ in faac_tool.RELEASES.values():
-        for repository in faac_tool.REPOSITORIES:
+        for repository in faac_tool.repositories(faac_tag):
             yield "tag", faac_tag, f"commit:{commit}", f"{repository} refs/tags/{faac_tag}"
     for tag, commit in xiph_tool.TAGS.values():
         yield "tag", tag, f"commit:{commit}", f"{xiph_tool.REPOSITORY} refs/tags/{tag}"
@@ -357,7 +357,7 @@ def main():
                 print(f"{tag}: {old_lame_tool.svn_url(version)} holds tree digest {digest}")
     # FAAC's releases are pinned by their commits, which git checks against the tree: each repository must
     # still serve each tag with its commit.
-    faac_wanted = {(tag, repository) for tag, commit, _, _ in faac_tool.RELEASES.values() for repository in faac_tool.REPOSITORIES
+    faac_wanted = {(tag, repository) for tag, commit, _, _ in faac_tool.RELEASES.values() for repository in faac_tool.repositories(tag)
                    if wanted_entry(tag, f"commit:{commit}", f"{repository} refs/tags/{tag}")}
     checked += len(faac_wanted)
     for problem in faac_tool.tag_problems(faac_wanted):
