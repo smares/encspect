@@ -52,7 +52,8 @@ public class UsacDrcDamagedInputTests
         Report report = Analyze(file);
 
         Assert.DoesNotContain(report.Findings, f => f.Code is "parse.failed");
-        Assert.Contains(report.Findings, f => f.Code == "aac.usac-drc-gain-unreadable");
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "aac.usac-drc-gain-unreadable");
+        Assert.NotNull(finding.Path);
     }
 
     [Fact]
@@ -65,7 +66,8 @@ public class UsacDrcDamagedInputTests
         Report report = Analyze(file);
 
         Assert.DoesNotContain(report.Findings, f => f.Code is "parse.failed");
-        Assert.Contains(report.Findings, f => f.Code == "aac.usac-drc-gain-trailing");
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "aac.usac-drc-gain-trailing");
+        Assert.NotNull(finding.Path);
     }
 
     // The loudness extension (type 2) of the UsacConfig renamed to a reserved type leaves a uniDrcConfig without a loudnessInfoSet.
@@ -109,6 +111,7 @@ public class UsacDrcDamagedInputTests
             Report report = Analyze(copy);
 
             Assert.DoesNotContain(report.Findings, f => f.Code is "parse.failed" or "decode.failed");
+            Assert.All(report.Findings.Where(f => f.Node is not null && f.Code.StartsWith("aac.usac-", StringComparison.Ordinal)), f => Assert.NotNull(f.Path));
         }
     }
 }

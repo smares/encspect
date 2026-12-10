@@ -1353,7 +1353,7 @@ internal sealed partial class BlockReader
         }
         catch (Exception e) when (e is BlockOverrun or InvalidDataException)
         {
-            Soft("aac.usac-drc-gain-unreadable", "a DRC payload whose gains cannot be read to their end", start, end, "UniDrcGain");
+            Soft("aac.usac-drc-gain-unreadable", "a DRC payload whose gains cannot be read to their end", start, end, "Payload");
             return false;
         }
         finally
