@@ -200,6 +200,26 @@ NO_STREAM = (
     "lone-frame-invalid-side-info.mp3", "scalefactor-overflow.mp2", "mpeg1-layer1-allocation-overflow.mp1", "mpeg1-layer1-overflow.mp1",
 )
 
+# The files minimp3 gives no comparable output for (it lists no decoded frame or changes its channel count), each with the reason. A listed file that minimp3 decodes, and an unlisted
+# file it does not, fails the run.
+MINIMP3_NOTHING = {
+    "channel-mode-change.mp3": "the stream changes from stereo to mono, and minimp3's output changes its channel count",
+    "concatenated-files.mp3": "observed (minimp3 as pinned): it lists one skipped region as long as the file and no decoded frame; the tags between the two streams are away from the frames",
+    "lone-frame-after-junk.mp3": "observed: minimp3 lists no frame of a single frame without a chain after junk",
+    "tagged-stream.mp3": "observed: minimp3 lists one skipped region as long as the file and no decoded frame, with an ID3v2 tag, an APEv2 tag and an ID3v1 tag around the frames",
+    "trailing-garbage.mp3": "observed: minimp3 lists one skipped region as long as the file and no decoded frame, with 50 bytes that are neither a frame nor a tag after the frames",
+    "mpeg25-layer2-mono.mp2": "MPEG 2.5 is defined for Layer III only, and minimp3 takes no Layer II frame of it",
+}
+
+# The files FFmpeg decodes nothing of (it exits with an error or writes no sample), each with the reason. A listed file it decodes, and an unlisted file it does not, fails the run.
+FFMPEG_NOTHING = {
+    **{name: "FFmpeg does not read free format (docs/development.md, the mpg123 frame counts of free-format streams)" for name in (
+        "external-lame-free-format-640.mp3", "external-lame-free-format-tag.mp3", "external-lame-free-format.mp3", "free-format-length-change.mp3", "free-format-no-main-data.mp3",
+        "mpeg1-layer3-free-format.mp3", "mpeg2-layer3-free-format.mp3", "mpeg25-layer3-free-format.mp3", "free-format-statistics.mp3", "free-format-44100-crc-mismatch.mp2",
+        "free-format-44100.mp2", "free-format-48000.mp2", "mpeg1-layer1-free-format-padded.mp1", "mpeg1-layer1-free-format.mp1")},
+    "lone-frame-after-junk.mp3": "FFmpeg takes no frame of a single frame without a chain after junk",
+}
+
 # The fixtures the default run leaves out, each with the reason; a name that is no fixture, or a fixture that is left out unlisted, fails the run.
 NOT_COMPARED = {
     "ape-encoder-lavc.mp3": "a tag fixture of eight frames, written for the encoder claims of the tag parsers: its audio is no decoder test",
@@ -473,6 +493,8 @@ def main(argv=None):
     failed = compared = multichannel = 0
     seen_multiple = set()
     seen_none = set()
+    seen_minimp3 = set()
+    seen_ffmpeg = set()
     decoder = None
     mixed_directory = pathlib.Path(tempfile.mkdtemp(prefix="mixed-"))
     if not args.files:
@@ -523,8 +545,14 @@ def main(argv=None):
             reference = minimp3_reference(binary, path, work, streams[0].get("frameOffsets"))
             layer = reference[3] if reference is not None else None
             if reference is None:
-                notes.append("minimp3 decodes no frames or changes its channels")
+                seen_minimp3.add(path.name)
+                if path.name in MINIMP3_NOTHING:
+                    notes.append(f"minimp3 gives no output: {MINIMP3_NOTHING[path.name]}")
+                elif not is_generated_mixed(path):
+                    problems.append("minimp3 decodes no frames or changes its channels, and the file is not in MINIMP3_NOTHING")
             else:
+                if path.name in MINIMP3_NOTHING:
+                    problems.append("minimp3 decodes the file, so its MINIMP3_NOTHING entry is not needed: remove it")
                 raw, channels, skipped, _, _ = reference
                 if streams[0]["channels"] != channels:
                     problems.append(f"the analyzer decoded {streams[0]['channels']} channels, minimp3 {channels}")
@@ -554,8 +582,14 @@ def main(argv=None):
             if is_generated_mixed(path):
                 notes.append("mixed blocks: minimp3 alone is the reference")
             elif second is None:
-                notes.append("ffmpeg decodes nothing")
+                seen_ffmpeg.add(path.name)
+                if path.name in FFMPEG_NOTHING:
+                    notes.append(f"ffmpeg decodes nothing: {FFMPEG_NOTHING[path.name]}")
+                else:
+                    problems.append("ffmpeg decodes nothing, and the file is not in FFMPEG_NOTHING")
             else:
+                if path.name in FFMPEG_NOTHING:
+                    problems.append("ffmpeg decodes the file, so its FFMPEG_NOTHING entry is not needed: remove it")
                 outcome, found = compare(manifest, second, streams[0]["channels"], "ffmpeg")
                 if outcome is not None and not found:
                     agreeing.add("ffmpeg")
@@ -593,6 +627,12 @@ def main(argv=None):
             failed += 1
         for name in sorted(set(NO_STREAM) - seen_none):
             print(f"FAIL {name}: listed in NO_STREAM and decodes a stream: remove it")
+            failed += 1
+        for name in sorted(set(MINIMP3_NOTHING) - seen_minimp3):
+            print(f"FAIL {name}: listed in MINIMP3_NOTHING and minimp3 decodes it: remove it")
+            failed += 1
+        for name in sorted(set(FFMPEG_NOTHING) - seen_ffmpeg):
+            print(f"FAIL {name}: listed in FFMPEG_NOTHING and FFmpeg decodes it, or it is not compared: remove it")
             failed += 1
     print(f"{compared} files compared with minimp3, {multichannel} with mctoolamed, {failed} failed")
     return 1 if failed else 0

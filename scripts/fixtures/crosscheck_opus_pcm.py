@@ -70,6 +70,58 @@ EXPECTED = {
 }
 
 
+# The Matroska and MP4 files that hold Opus and that FFmpeg cannot copy into an Ogg file (the container is the one it opens or the track it writes is not Opus), each with the reason. A listed
+# file that FFmpeg copies, and an unlisted file it does not, fails the run (with --containers).
+REMUX_REFUSED = {
+    "matroska/compression-private-bzlib.mka": "FFmpeg cannot write the Ogg header: the copied track stays bzlib-compressed, so its codec parameters are incorrect",
+    "matroska/cut-at-segment-seeks.mka": "FFmpeg's demuxer refuses the file (invalid data) where the Segment is cut",
+    "matroska/cut-at-segment.mka": "FFmpeg's demuxer refuses the file (invalid data) where the Segment is cut",
+    "matroska/eight-octet-id.mka": "FFmpeg's demuxer does not read an element ID of eight octets (\"Not yet implemented\")",
+    "matroska/encrypted-empty.mka": "FFmpeg's demuxer reaches the end of the file before it finds a track",
+    "matroska/external-mkvmerge-two-tracks.mka": "the first audio track is not the Opus one, and FFmpeg cannot write the other codec into Ogg",
+    "matroska/five-byte-id-in-block-group.mka": "FFmpeg's demuxer does not read an element ID of five octets (\"Not yet implemented\")",
+    "matroska/header-fields.mka": "FFmpeg's demuxer does not read an element size or ID the file uses (\"Not yet implemented\")",
+    "matroska/header-limits-large.mka": "FFmpeg's demuxer does not read an element size or ID the file uses (\"Not yet implemented\")",
+    "matroska/missing-top-level.mka": "FFmpeg finds no audio track to write (invalid argument for the output)",
+    "matroska/text-and-values.mka": "FFmpeg finds no audio track to write (invalid argument for the output)",
+    "mp4/opus-dops-version-1-in-mp4.m4a": "FFmpeg's demuxer refuses the file (invalid data): the dOps box has version 1",
+}
+
+# The container files whose Opus track FFmpeg copies and the analyzer reads no audio of, each with the reason; the comparison has nothing to hold the reference to. A listed file the analyzer decodes,
+# and an unlisted file it does not, fails the run.
+CONTAINER_NO_AUDIO = {
+    "matroska/compression-bzlib.mka": "a track compressed with bzlib, which the analyzer does not undo",
+    "matroska/compression-hides-compression.mka": "header stripping over a zlib compression: the settings are unreadable, so the frames are not read",
+    "matroska/compression-hides-encryption.mka": "header stripping over an encryption: the frames count as encrypted by an unknown algorithm and are not read",
+    "matroska/encoding-order.mka": "two ContentEncodings with the same order: they cannot be ordered, so the frames are not read",
+    "matroska/encrypted-3des-aes-settings.mka": "a track encrypted with 3DES: its frames are not read",
+    "matroska/encrypted-3des.mka": "a track encrypted with 3DES: its frames are not read",
+    "matroska/encrypted-cbc.mka": "a track encrypted with AES-CBC: its frames are not read",
+    "matroska/encrypted-chain.mka": "a chain of encryptions and stripping: the frames are encrypted and not read",
+    "matroska/encrypted-in-chain-middle.mka": "a chain with an encryption in the middle: the frames are encrypted and not read",
+    "matroska/encrypted-next-encoding.mka": "AES-CTR over header stripping: the frames are encrypted and not read",
+    "matroska/encrypted-over-3des.mka": "AES-CTR over 3DES: the frames are encrypted and not read",
+    "matroska/encrypted-over-algorithm-none.mka": "AES-CTR over an encoding of algorithm 0: the frames count as encrypted and are not read",
+    "matroska/encrypted-track-timestamp-scale.mka": "an encrypted track: its frames are not read",
+    "matroska/encrypted-under-bzlib.mka": "bzlib compression over AES-CTR: the frames are encrypted and not read",
+    "matroska/encrypted.mka": "a track encrypted with AES-CTR: its frames are not read",
+    "matroska/encryption-missing.mka": "a ContentEncoding of type 1 without a ContentEncryption: the track counts as encrypted and its frames are not read",
+    "matroska/same-order-aes-modes.mka": "two encryptions of the same order: they cannot be ordered, so the frames are not read",
+    "matroska/same-order-encryption-and-stripping.mka": "an encryption and header stripping of the same order: nothing is read",
+    "matroska/same-order-over-encryption.mka": "two compressions of the same order over an encryption: nothing is read",
+    "matroska/same-order-stray-encryption.mka": "two header strippings of the same order: nothing is read",
+    "matroska/same-order-two-compressions.mka": "header stripping and zlib of the same order: nothing is read",
+    "mp4/ffmpeg-cenc-opus.mp4": "a track protected by common encryption: its samples are not read",
+}
+
+# The files libopus decodes no sample of (opusdec's libogg drops the page the file is cut in, or the packets' lacing is invalid) while the analyzer decodes its whole packets, each with the reason.
+# A listed file libopus decodes, and an unlisted file it does not, fails the run.
+LIBOPUS_NOTHING = {
+    "opus-cut-last-packet.opus": "libogg drops the page the file is cut in, and the analyzer decodes the whole packets before it",
+    "matroska/lacing-invalid.mka": "the blocks' lacing headers do not add up, so FFmpeg's copy holds no packet libopus decodes, and the analyzer decodes the whole frames it can read",
+}
+
+
 def ogg_crc(data):
     table = []
     for i in range(256):
@@ -220,6 +272,7 @@ def main(argv=None):
     work.mkdir(parents=True, exist_ok=True)
     binary = opus_tool.build_pcm(work)
     failed = compared = 0
+    seen_refused, seen_no_audio, seen_nothing, seen_skipped = set(), set(), set(), set()
     with tempfile.TemporaryDirectory() as temporary:
         base = args.keep or pathlib.Path(temporary)
         base.mkdir(parents=True, exist_ok=True)
@@ -231,8 +284,19 @@ def main(argv=None):
                         continue
                     remuxed = base / f"remux-{folder_name}-{container.stem}.opus"
                     result = subprocess.run([args.ffmpeg, "-v", "error", "-nostdin", "-y", "-i", str(container), "-map", "0:a:0", "-c", "copy", "-f", "ogg", str(remuxed)], capture_output=True)
+                    listed = f"{folder_name}/{container.name}"
                     if result.returncode == 0 and remuxed.exists() and b"OpusHead" in remuxed.read_bytes()[:200]:
-                        inputs.append((container, f"{folder_name}/{container.name}", remuxed))
+                        inputs.append((container, listed, remuxed))
+                        if listed in REMUX_REFUSED:
+                            print(f"FAIL {listed}: FFmpeg copies the track, so its REMUX_REFUSED entry is not needed: remove it")
+                            failed += 1
+                    else:
+                        seen_refused.add(listed)
+                        if listed in REMUX_REFUSED:
+                            print(f"skip {listed}: FFmpeg cannot copy the track into an Ogg file: {REMUX_REFUSED[listed]}")
+                        else:
+                            print(f"FAIL {listed}: FFmpeg cannot copy the track into an Ogg file, and the file is not in REMUX_REFUSED")
+                            failed += 1
         if not args.files and not args.no_random:
             for random_name, random_channels, random_bit in random_streams(binary, base):
                 target = base / f"{random_name}.opus"
@@ -262,6 +326,7 @@ def main(argv=None):
             folder = base / f"work{number}"
             folder.mkdir(exist_ok=True)
             if EXPECTED.get(name, {}).get("skip"):
+                seen_skipped.add(name)
                 print(f"ok   {name} (not compared: {EXPECTED[name]['skip']})")
                 continue
             reference = opus_tool.decode_pcm(binary, "ogg", [ogg], folder / "libopus.f32")
@@ -273,15 +338,18 @@ def main(argv=None):
                 if len(audio) - 2 == len(states) and all(line["samples"] > 0 for line in reference[0][2:] if "samples" in line):
                     write_bit(args.bits / f"{pathlib.Path(name).stem}.c{reference[1]['channels']}.bit", audio[2:], states)
             if reference is None:
-                if streams:
-                    problems.append("libopus refuses the stream, and the analyzer decodes it")
-                else:
-                    notes.append("libopus refuses the stream, and the analyzer decodes nothing")
+                problems.append("libopus refuses the stream, and the analyzer " + ("decodes it" if streams else "decodes nothing"))
             elif not streams and ogg != path:
-                notes.append("the container hands the analyzer no audio it can decode (encrypted or protected frames), which FFmpeg's copy does not show")
+                seen_no_audio.add(name)
+                if name in CONTAINER_NO_AUDIO:
+                    notes.append(f"the container hands the analyzer no audio it can decode, which FFmpeg's copy does not show: {CONTAINER_NO_AUDIO[name]}")
+                else:
+                    problems.append("the container hands the analyzer no audio it can decode, and the file is not in CONTAINER_NO_AUDIO")
             elif not streams:
                 problems.append("the analyzer decodes no stream, libopus decodes one")
             else:
+                if name in CONTAINER_NO_AUDIO:
+                    problems.append("the analyzer decodes the file, so its CONTAINER_NO_AUDIO entry is not needed: remove it")
                 channels = reference[1]["channels"]
                 if streams[0]["channels"] != channels:
                     problems.append(f"the analyzer decoded {streams[0]['channels']} channels, libopus {channels}")
@@ -290,9 +358,15 @@ def main(argv=None):
                     for span in EXPECTED.get(name, {}).get("exclude", []):
                         exclude += ["--exclude", span]
                     if not (folder / "libopus.f32").stat().st_size:
-                        notes.append("libopus decodes nothing (libogg drops the page the file is cut in), and the analyzer decodes its whole packets")
-                        print(f"ok   {name} ({'; '.join(notes)})")
+                        seen_nothing.add(name)
+                        if name in LIBOPUS_NOTHING:
+                            print(f"ok   {name} (libopus decodes nothing, and the analyzer decodes its packets: {LIBOPUS_NOTHING[name]})")
+                        else:
+                            print(f"FAIL {name}: libopus decodes nothing, and the file is not in LIBOPUS_NOTHING")
+                            failed += 1
                         continue
+                    if name in LIBOPUS_NOTHING:
+                        problems.append("libopus decodes the file, so its LIBOPUS_NOTHING entry is not needed: remove it")
                     outcome, found = compare(manifest, (folder / "libopus.f32").read_bytes(), channels, "libopus", extra=exclude)
                     problems += found
                     if outcome is not None:
@@ -306,7 +380,7 @@ def main(argv=None):
                     if channels <= 2 and not problems and name.startswith("testvector"):
                         second = ffmpeg_reference(args.ffmpeg, path)
                         if second is None:
-                            notes.append("ffmpeg decodes nothing")
+                            problems.append("ffmpeg decodes nothing")
                         else:
                             notes.append("ffmpeg trims by the pre-skip and the end, as opusdec does, and is not compared sample by sample here")
             note = "; ".join(notes)
@@ -315,6 +389,12 @@ def main(argv=None):
                 print(f"FAIL {name}: " + "; ".join(problems))
             else:
                 print(f"ok   {name}" + (f" ({note})" if note else ""))
+    if not args.files and args.containers:
+        for table, seen, what in ((REMUX_REFUSED, seen_refused, "FFmpeg copies the track"), (CONTAINER_NO_AUDIO, seen_no_audio, "the analyzer decodes it or it is not compared"),
+                                  (LIBOPUS_NOTHING, seen_nothing, "libopus decodes it or it is not compared"), ({n: 1 for n, e in EXPECTED.items() if e.get("skip")}, seen_skipped, "it is not an input")):
+            for name in sorted(set(table) - seen):
+                print(f"FAIL {name}: listed as left out, and {what}: remove it")
+                failed += 1
     print(f"{compared} files compared with libopus, {failed} failed")
     return 1 if failed else 0
 
