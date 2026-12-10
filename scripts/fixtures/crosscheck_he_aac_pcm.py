@@ -314,6 +314,11 @@ NOT_COMPARED = {
 }
 
 
+# The number of files of the default set whose stream the analyzer does not read as HE-AAC (AAC LC, Main, LTP, ER AAC, xHE-AAC and others), which are counted and left out. Pinned: a change fails
+# the run until the number is checked and changed here.
+FILES_NOT_HE_AAC = 172
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--pcmdump", default=DEFAULT_PCMDUMP)
@@ -395,6 +400,9 @@ def main():
         print(f"{path.name}: shift {found[0] if found else None}, RMS of the difference to FFmpeg's {[round(r, 4) for r in found[1]] if found else None}{'' if passes else '  FAILS'}")
         failures += 0 if passes else 1
     if not args.files:
+        if not_hlc != FILES_NOT_HE_AAC:
+            print(f"{not_hlc} files are not HE-AAC, FILES_NOT_HE_AAC says {FILES_NOT_HE_AAC}  FAILS")
+            failures += 1
         for name in sorted(set(NOT_COMPARED) - left_out):
             print(f"{name}: listed in NOT_COMPARED, but it is compared or no such file  FAILS")
             failures += 1

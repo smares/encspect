@@ -67,6 +67,11 @@ NO_HEADER = {
 }
 
 
+# The number of files without a Speex stream (Vorbis, Opus and other Ogg fixtures), which the run counts and leaves out. The count is pinned: a file added or removed changes it, and the run fails
+# until the number is checked and changed here.
+FILES_WITHOUT_SPEEX = 58
+
+
 def reference_runs(prefix, index, header):
     """The runs [position, samples, offset in the samples libspeex wrote] and the samples per frame and channels of stream index of speex_pcm's output."""
     channels, frame_size, per_packet = header["channels"], header["frame-size"], header["frames-per-packet"]
@@ -209,6 +214,9 @@ def main(argv=None):
             else:
                 print(f"ok   {name}" + (f" ({'; '.join(notes)})" if notes else ""))
     if not args.files:
+        if other != FILES_WITHOUT_SPEEX:
+            print(f"FAIL: {other} files without a Speex stream, FILES_WITHOUT_SPEEX says {FILES_WITHOUT_SPEEX}")
+            failed += 1
         for name in sorted(set(NO_HEADER) - seen_no_header):
             print(f"FAIL {name}: listed in NO_HEADER and not seen without a header: remove it")
             failed += 1
