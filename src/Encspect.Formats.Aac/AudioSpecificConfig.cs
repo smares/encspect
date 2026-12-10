@@ -587,7 +587,7 @@ internal static class AudioSpecificConfig
                     }
                     else if (extensionType == 4 && length > 0)
                     {
-                        // The UsacExtElementConfig of ID_EXT_ELE_UNI_DRC is a uniDrcConfig() (ISO/IEC 23003-3 Table C.3 of Annex C.5).
+                        // The UsacExtElementConfig of ID_EXT_ELE_UNI_DRC is a uniDrcConfig() (ISO/IEC 23003-4:2025 Annex C.5.1, Table C.3).
                         int configStart = f.Position;
                         drc = MpegDrcReader.ReadConfig(f, (int)Math.Min(configStart + (length * 8), f.Length), element, report);
                         f.Skip(configStart + (length * 8) - f.Position);
@@ -620,7 +620,7 @@ internal static class AudioSpecificConfig
                     int bodyStart = f.Position;
                     if (extensionType == 2 && length > 0)
                     {
-                        // The loudnessInfoSet() of ID_CONFIG_EXT_LOUDNESS_INFO (ISO/IEC 23003-4:2025 Tables 58 and 59, carried as in ISO/IEC 23003-3 Table C.4).
+                        // The loudnessInfoSet() of ID_CONFIG_EXT_LOUDNESS_INFO (ISO/IEC 23003-4:2025 Tables 58 and 59, carried as in Annex C.5.1, Table C.4).
                         loudness = MpegDrcReader.ReadLoudness(f, (int)Math.Min(bodyStart + (length * 8), f.Length), extensions, report);
                     }
 
