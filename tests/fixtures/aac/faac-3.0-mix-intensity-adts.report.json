@@ -515,7 +515,7 @@
                 },
                 {
                   "name": "Non-Zero Coefficients",
-                  "value": 34448,
+                  "value": 34447,
                   "unit": "coefficients",
                   "offset": 0,
                   "length": 18532
@@ -2255,9 +2255,9 @@
                       "name": "CPE",
                       "value": "channel pair element, tag 0",
                       "offset": 1052,
-                      "length": 274,
+                      "length": 275,
                       "bitOffset": 0,
-                      "bitLength": 2191,
+                      "bitLength": 2193,
                       "children": [
                         {
                           "name": "Element ID",
@@ -2349,7 +2349,7 @@
                           "offset": 1054,
                           "length": 239,
                           "bitOffset": 5,
-                          "bitLength": 1901,
+                          "bitLength": 1903,
                           "children": [
                             {
                               "name": "Global Gain",
@@ -2471,12 +2471,12 @@
                             },
                             {
                               "name": "Spectral Data",
-                              "value": 1748,
+                              "value": 1750,
                               "unit": "bits",
                               "offset": 1073,
                               "length": 220,
                               "bitOffset": 6,
-                              "bitLength": 1748
+                              "bitLength": 1750
                             }
                           ]
                         },
@@ -2485,8 +2485,8 @@
                           "kind": "SideInfo",
                           "value": "global gain 159",
                           "offset": 1292,
-                          "length": 34,
-                          "bitOffset": 2,
+                          "length": 35,
+                          "bitOffset": 4,
                           "bitLength": 269,
                           "children": [
                             {
@@ -2494,7 +2494,7 @@
                               "value": 159,
                               "offset": 1292,
                               "length": 2,
-                              "bitOffset": 2,
+                              "bitOffset": 4,
                               "bitLength": 8
                             },
                             {
@@ -2504,7 +2504,7 @@
                               "unit": "sections",
                               "offset": 1293,
                               "length": 5,
-                              "bitOffset": 2,
+                              "bitOffset": 4,
                               "bitLength": 32,
                               "children": [
                                 {
@@ -2512,7 +2512,7 @@
                                   "value": "codebook 11 (unsigned pairs up to 16, which escapes to larger values), bands 0-7",
                                   "offset": 1293,
                                   "length": 2,
-                                  "bitOffset": 2,
+                                  "bitOffset": 4,
                                   "bitLength": 9
                                 },
                                 {
@@ -2520,7 +2520,7 @@
                                   "value": "codebook 15 (intensity stereo, in phase), bands 8-44",
                                   "offset": 1294,
                                   "length": 3,
-                                  "bitOffset": 3,
+                                  "bitOffset": 5,
                                   "bitLength": 14
                                 },
                                 {
@@ -2528,7 +2528,7 @@
                                   "value": "codebook 13 (noise substitution), bands 45-46",
                                   "offset": 1296,
                                   "length": 2,
-                                  "bitOffset": 1,
+                                  "bitOffset": 3,
                                   "bitLength": 9
                                 }
                               ]
@@ -2540,7 +2540,7 @@
                               "unit": "bits",
                               "offset": 1297,
                               "length": 9,
-                              "bitOffset": 2,
+                              "bitOffset": 4,
                               "bitLength": 67
                             },
                             {
@@ -2548,7 +2548,7 @@
                               "value": "45-46",
                               "offset": 1293,
                               "length": 5,
-                              "bitOffset": 2,
+                              "bitOffset": 4,
                               "bitLength": 32
                             },
                             {
@@ -2556,23 +2556,23 @@
                               "value": false,
                               "offset": 1305,
                               "length": 1,
-                              "bitOffset": 5,
+                              "bitOffset": 7,
                               "bitLength": 1
                             },
                             {
                               "name": "HasTnsData",
                               "value": false,
-                              "offset": 1305,
+                              "offset": 1306,
                               "length": 1,
-                              "bitOffset": 6,
+                              "bitOffset": 0,
                               "bitLength": 1
                             },
                             {
                               "name": "HasGainControlData",
                               "value": false,
-                              "offset": 1305,
+                              "offset": 1306,
                               "length": 1,
-                              "bitOffset": 7,
+                              "bitOffset": 1,
                               "bitLength": 1
                             },
                             {
@@ -2580,8 +2580,8 @@
                               "value": 159,
                               "unit": "bits",
                               "offset": 1306,
-                              "length": 20,
-                              "bitOffset": 0,
+                              "length": 21,
+                              "bitOffset": 2,
                               "bitLength": 159
                             },
                             {
@@ -2589,7 +2589,7 @@
                               "value": "8-44 in phase",
                               "offset": 1293,
                               "length": 5,
-                              "bitOffset": 2,
+                              "bitOffset": 4,
                               "bitLength": 32
                             }
                           ]
@@ -2599,29 +2599,29 @@
                     {
                       "name": "END",
                       "value": "end of the raw data block",
-                      "offset": 1325,
-                      "length": 2,
-                      "bitOffset": 7,
+                      "offset": 1326,
+                      "length": 1,
+                      "bitOffset": 1,
                       "bitLength": 3,
                       "children": [
                         {
                           "name": "Element ID",
                           "value": "7 (END)",
-                          "offset": 1325,
-                          "length": 2,
-                          "bitOffset": 7,
+                          "offset": 1326,
+                          "length": 1,
+                          "bitOffset": 1,
                           "bitLength": 3
                         }
                       ]
                     },
                     {
                       "name": "Byte Alignment",
-                      "value": 6,
+                      "value": 4,
                       "unit": "bits",
                       "offset": 1326,
                       "length": 1,
-                      "bitOffset": 2,
-                      "bitLength": 6
+                      "bitOffset": 4,
+                      "bitLength": 4
                     }
                   ]
                 }
@@ -19981,7 +19981,7 @@
                       "offset": 10847,
                       "length": 273,
                       "bitOffset": 0,
-                      "bitLength": 2183,
+                      "bitLength": 2182,
                       "children": [
                         {
                           "name": "Element ID",
@@ -20073,7 +20073,7 @@
                           "offset": 10849,
                           "length": 236,
                           "bitOffset": 5,
-                          "bitLength": 1883,
+                          "bitLength": 1882,
                           "children": [
                             {
                               "name": "Global Gain",
@@ -20187,12 +20187,12 @@
                             },
                             {
                               "name": "Spectral Data",
-                              "value": 1739,
+                              "value": 1738,
                               "unit": "bits",
                               "offset": 10867,
                               "length": 218,
                               "bitOffset": 5,
-                              "bitLength": 1739
+                              "bitLength": 1738
                             }
                           ]
                         },
@@ -20200,31 +20200,35 @@
                           "name": "Channel 1",
                           "kind": "SideInfo",
                           "value": "global gain 158",
-                          "offset": 11085,
-                          "length": 35,
-                          "bitOffset": 0,
+                          "offset": 11084,
+                          "length": 36,
+                          "bitOffset": 7,
                           "bitLength": 279,
                           "children": [
                             {
                               "name": "Global Gain",
                               "value": 158,
-                              "offset": 11085,
-                              "length": 1
+                              "offset": 11084,
+                              "length": 2,
+                              "bitOffset": 7,
+                              "bitLength": 8
                             },
                             {
                               "name": "Section Data",
                               "kind": "SideInfo",
                               "value": 3,
                               "unit": "sections",
-                              "offset": 11086,
-                              "length": 4,
+                              "offset": 11085,
+                              "length": 5,
+                              "bitOffset": 7,
+                              "bitLength": 32,
                               "children": [
                                 {
                                   "name": "Section",
                                   "value": "codebook 11 (unsigned pairs up to 16, which escapes to larger values), bands 0-7",
-                                  "offset": 11086,
+                                  "offset": 11085,
                                   "length": 2,
-                                  "bitOffset": 0,
+                                  "bitOffset": 7,
                                   "bitLength": 9
                                 },
                                 {
@@ -20232,7 +20236,7 @@
                                   "value": "codebook 15 (intensity stereo, in phase), bands 8-42",
                                   "offset": 11087,
                                   "length": 2,
-                                  "bitOffset": 1,
+                                  "bitOffset": 0,
                                   "bitLength": 14
                                 },
                                 {
@@ -20240,7 +20244,7 @@
                                   "value": "codebook 13 (noise substitution), bands 43-46",
                                   "offset": 11088,
                                   "length": 2,
-                                  "bitOffset": 7,
+                                  "bitOffset": 6,
                                   "bitLength": 9
                                 }
                               ]
@@ -20250,23 +20254,25 @@
                               "kind": "SideInfo",
                               "value": 73,
                               "unit": "bits",
-                              "offset": 11090,
+                              "offset": 11089,
                               "length": 10,
-                              "bitOffset": 0,
+                              "bitOffset": 7,
                               "bitLength": 73
                             },
                             {
                               "name": "Noise Substitution Bands",
                               "value": "43-46",
-                              "offset": 11086,
-                              "length": 4
+                              "offset": 11085,
+                              "length": 5,
+                              "bitOffset": 7,
+                              "bitLength": 32
                             },
                             {
                               "name": "HasPulseData",
                               "value": false,
                               "offset": 11099,
                               "length": 1,
-                              "bitOffset": 1,
+                              "bitOffset": 0,
                               "bitLength": 1
                             },
                             {
@@ -20274,7 +20280,7 @@
                               "value": false,
                               "offset": 11099,
                               "length": 1,
-                              "bitOffset": 2,
+                              "bitOffset": 1,
                               "bitLength": 1
                             },
                             {
@@ -20282,7 +20288,7 @@
                               "value": false,
                               "offset": 11099,
                               "length": 1,
-                              "bitOffset": 3,
+                              "bitOffset": 2,
                               "bitLength": 1
                             },
                             {
@@ -20291,14 +20297,16 @@
                               "unit": "bits",
                               "offset": 11099,
                               "length": 21,
-                              "bitOffset": 4,
+                              "bitOffset": 3,
                               "bitLength": 163
                             },
                             {
                               "name": "Intensity Stereo Bands",
                               "value": "8-42 in phase",
-                              "offset": 11086,
-                              "length": 4
+                              "offset": 11085,
+                              "length": 5,
+                              "bitOffset": 7,
+                              "bitLength": 32
                             }
                           ]
                         }
@@ -20309,7 +20317,7 @@
                       "value": "end of the raw data block",
                       "offset": 11119,
                       "length": 2,
-                      "bitOffset": 7,
+                      "bitOffset": 6,
                       "bitLength": 3,
                       "children": [
                         {
@@ -20317,19 +20325,19 @@
                           "value": "7 (END)",
                           "offset": 11119,
                           "length": 2,
-                          "bitOffset": 7,
+                          "bitOffset": 6,
                           "bitLength": 3
                         }
                       ]
                     },
                     {
                       "name": "Byte Alignment",
-                      "value": 6,
+                      "value": 7,
                       "unit": "bits",
                       "offset": 11120,
                       "length": 1,
-                      "bitOffset": 2,
-                      "bitLength": 6
+                      "bitOffset": 1,
+                      "bitLength": 7
                     }
                   ]
                 }
@@ -27565,7 +27573,7 @@
                       "offset": 15038,
                       "length": 281,
                       "bitOffset": 0,
-                      "bitLength": 2242,
+                      "bitLength": 2241,
                       "children": [
                         {
                           "name": "Element ID",
@@ -27657,7 +27665,7 @@
                           "offset": 15040,
                           "length": 241,
                           "bitOffset": 5,
-                          "bitLength": 1923,
+                          "bitLength": 1922,
                           "children": [
                             {
                               "name": "Global Gain",
@@ -27795,12 +27803,12 @@
                             },
                             {
                               "name": "Spectral Data",
-                              "value": 1753,
+                              "value": 1752,
                               "unit": "bits",
                               "offset": 15061,
                               "length": 220,
                               "bitOffset": 7,
-                              "bitLength": 1753
+                              "bitLength": 1752
                             }
                           ]
                         },
@@ -27808,33 +27816,35 @@
                           "name": "Channel 1",
                           "kind": "SideInfo",
                           "value": "global gain 158",
-                          "offset": 15281,
-                          "length": 38,
-                          "bitOffset": 0,
+                          "offset": 15280,
+                          "length": 39,
+                          "bitOffset": 7,
                           "bitLength": 298,
                           "children": [
                             {
                               "name": "Global Gain",
                               "value": 158,
-                              "offset": 15281,
-                              "length": 1
+                              "offset": 15280,
+                              "length": 2,
+                              "bitOffset": 7,
+                              "bitLength": 8
                             },
                             {
                               "name": "Section Data",
                               "kind": "SideInfo",
                               "value": 5,
                               "unit": "sections",
-                              "offset": 15282,
-                              "length": 7,
-                              "bitOffset": 0,
+                              "offset": 15281,
+                              "length": 8,
+                              "bitOffset": 7,
                               "bitLength": 50,
                               "children": [
                                 {
                                   "name": "Section",
                                   "value": "codebook 11 (unsigned pairs up to 16, which escapes to larger values), bands 0-7",
-                                  "offset": 15282,
+                                  "offset": 15281,
                                   "length": 2,
-                                  "bitOffset": 0,
+                                  "bitOffset": 7,
                                   "bitLength": 9
                                 },
                                 {
@@ -27842,7 +27852,7 @@
                                   "value": "codebook 15 (intensity stereo, in phase), bands 8-42",
                                   "offset": 15283,
                                   "length": 2,
-                                  "bitOffset": 1,
+                                  "bitOffset": 0,
                                   "bitLength": 14
                                 },
                                 {
@@ -27850,15 +27860,15 @@
                                   "value": "codebook 13 (noise substitution), band 43",
                                   "offset": 15284,
                                   "length": 2,
-                                  "bitOffset": 7,
+                                  "bitOffset": 6,
                                   "bitLength": 9
                                 },
                                 {
                                   "name": "Section",
                                   "value": "codebook 15 (intensity stereo, in phase), band 44",
-                                  "offset": 15286,
+                                  "offset": 15285,
                                   "length": 2,
-                                  "bitOffset": 0,
+                                  "bitOffset": 7,
                                   "bitLength": 9
                                 },
                                 {
@@ -27866,7 +27876,7 @@
                                   "value": "codebook 13 (noise substitution), bands 45-46",
                                   "offset": 15287,
                                   "length": 2,
-                                  "bitOffset": 1,
+                                  "bitOffset": 0,
                                   "bitLength": 9
                                 }
                               ]
@@ -27878,15 +27888,15 @@
                               "unit": "bits",
                               "offset": 15288,
                               "length": 9,
-                              "bitOffset": 2,
+                              "bitOffset": 1,
                               "bitLength": 69
                             },
                             {
                               "name": "Noise Substitution Bands",
                               "value": "43, 45-46",
-                              "offset": 15282,
-                              "length": 7,
-                              "bitOffset": 0,
+                              "offset": 15281,
+                              "length": 8,
+                              "bitOffset": 7,
                               "bitLength": 50
                             },
                             {
@@ -27894,15 +27904,15 @@
                               "value": false,
                               "offset": 15296,
                               "length": 1,
-                              "bitOffset": 7,
+                              "bitOffset": 6,
                               "bitLength": 1
                             },
                             {
                               "name": "HasTnsData",
                               "value": false,
-                              "offset": 15297,
+                              "offset": 15296,
                               "length": 1,
-                              "bitOffset": 0,
+                              "bitOffset": 7,
                               "bitLength": 1
                             },
                             {
@@ -27910,7 +27920,7 @@
                               "value": false,
                               "offset": 15297,
                               "length": 1,
-                              "bitOffset": 1,
+                              "bitOffset": 0,
                               "bitLength": 1
                             },
                             {
@@ -27919,15 +27929,15 @@
                               "unit": "bits",
                               "offset": 15297,
                               "length": 22,
-                              "bitOffset": 2,
+                              "bitOffset": 1,
                               "bitLength": 168
                             },
                             {
                               "name": "Intensity Stereo Bands",
                               "value": "8-42, 44 in phase",
-                              "offset": 15282,
-                              "length": 7,
-                              "bitOffset": 0,
+                              "offset": 15281,
+                              "length": 8,
+                              "bitOffset": 7,
                               "bitLength": 50
                             }
                           ]
@@ -27939,7 +27949,7 @@
                       "value": "end of the raw data block",
                       "offset": 15318,
                       "length": 1,
-                      "bitOffset": 2,
+                      "bitOffset": 1,
                       "bitLength": 3,
                       "children": [
                         {
@@ -27947,19 +27957,19 @@
                           "value": "7 (END)",
                           "offset": 15318,
                           "length": 1,
-                          "bitOffset": 2,
+                          "bitOffset": 1,
                           "bitLength": 3
                         }
                       ]
                     },
                     {
                       "name": "Byte Alignment",
-                      "value": 3,
+                      "value": 4,
                       "unit": "bits",
                       "offset": 15318,
                       "length": 1,
-                      "bitOffset": 5,
-                      "bitLength": 3
+                      "bitOffset": 4,
+                      "bitLength": 4
                     }
                   ]
                 }
@@ -28607,7 +28617,7 @@
                       "offset": 15605,
                       "length": 280,
                       "bitOffset": 0,
-                      "bitLength": 2239,
+                      "bitLength": 2238,
                       "children": [
                         {
                           "name": "Element ID",
@@ -28699,7 +28709,7 @@
                           "offset": 15607,
                           "length": 243,
                           "bitOffset": 5,
-                          "bitLength": 1939,
+                          "bitLength": 1938,
                           "children": [
                             {
                               "name": "Global Gain",
@@ -28813,12 +28823,12 @@
                             },
                             {
                               "name": "Spectral Data",
-                              "value": 1797,
+                              "value": 1796,
                               "unit": "bits",
                               "offset": 15625,
                               "length": 225,
                               "bitOffset": 3,
-                              "bitLength": 1797
+                              "bitLength": 1796
                             }
                           ]
                         },
@@ -28826,31 +28836,35 @@
                           "name": "Channel 1",
                           "kind": "SideInfo",
                           "value": "global gain 159",
-                          "offset": 15850,
-                          "length": 35,
-                          "bitOffset": 0,
+                          "offset": 15849,
+                          "length": 36,
+                          "bitOffset": 7,
                           "bitLength": 279,
                           "children": [
                             {
                               "name": "Global Gain",
                               "value": 159,
-                              "offset": 15850,
-                              "length": 1
+                              "offset": 15849,
+                              "length": 2,
+                              "bitOffset": 7,
+                              "bitLength": 8
                             },
                             {
                               "name": "Section Data",
                               "kind": "SideInfo",
                               "value": 3,
                               "unit": "sections",
-                              "offset": 15851,
-                              "length": 4,
+                              "offset": 15850,
+                              "length": 5,
+                              "bitOffset": 7,
+                              "bitLength": 32,
                               "children": [
                                 {
                                   "name": "Section",
                                   "value": "codebook 11 (unsigned pairs up to 16, which escapes to larger values), bands 0-7",
-                                  "offset": 15851,
+                                  "offset": 15850,
                                   "length": 2,
-                                  "bitOffset": 0,
+                                  "bitOffset": 7,
                                   "bitLength": 9
                                 },
                                 {
@@ -28858,7 +28872,7 @@
                                   "value": "codebook 15 (intensity stereo, in phase), bands 8-43",
                                   "offset": 15852,
                                   "length": 2,
-                                  "bitOffset": 1,
+                                  "bitOffset": 0,
                                   "bitLength": 14
                                 },
                                 {
@@ -28866,7 +28880,7 @@
                                   "value": "codebook 13 (noise substitution), bands 44-46",
                                   "offset": 15853,
                                   "length": 2,
-                                  "bitOffset": 7,
+                                  "bitOffset": 6,
                                   "bitLength": 9
                                 }
                               ]
@@ -28876,23 +28890,25 @@
                               "kind": "SideInfo",
                               "value": 67,
                               "unit": "bits",
-                              "offset": 15855,
-                              "length": 9,
-                              "bitOffset": 0,
+                              "offset": 15854,
+                              "length": 10,
+                              "bitOffset": 7,
                               "bitLength": 67
                             },
                             {
                               "name": "Noise Substitution Bands",
                               "value": "44-46",
-                              "offset": 15851,
-                              "length": 4
+                              "offset": 15850,
+                              "length": 5,
+                              "bitOffset": 7,
+                              "bitLength": 32
                             },
                             {
                               "name": "HasPulseData",
                               "value": false,
                               "offset": 15863,
                               "length": 1,
-                              "bitOffset": 3,
+                              "bitOffset": 2,
                               "bitLength": 1
                             },
                             {
@@ -28900,7 +28916,7 @@
                               "value": false,
                               "offset": 15863,
                               "length": 1,
-                              "bitOffset": 4,
+                              "bitOffset": 3,
                               "bitLength": 1
                             },
                             {
@@ -28908,7 +28924,7 @@
                               "value": false,
                               "offset": 15863,
                               "length": 1,
-                              "bitOffset": 5,
+                              "bitOffset": 4,
                               "bitLength": 1
                             },
                             {
@@ -28917,14 +28933,16 @@
                               "unit": "bits",
                               "offset": 15863,
                               "length": 22,
-                              "bitOffset": 6,
+                              "bitOffset": 5,
                               "bitLength": 169
                             },
                             {
                               "name": "Intensity Stereo Bands",
                               "value": "8-43 in phase",
-                              "offset": 15851,
-                              "length": 4
+                              "offset": 15850,
+                              "length": 5,
+                              "bitOffset": 7,
+                              "bitLength": 32
                             }
                           ]
                         }
@@ -28935,7 +28953,7 @@
                       "value": "end of the raw data block",
                       "offset": 15884,
                       "length": 2,
-                      "bitOffset": 7,
+                      "bitOffset": 6,
                       "bitLength": 3,
                       "children": [
                         {
@@ -28943,19 +28961,19 @@
                           "value": "7 (END)",
                           "offset": 15884,
                           "length": 2,
-                          "bitOffset": 7,
+                          "bitOffset": 6,
                           "bitLength": 3
                         }
                       ]
                     },
                     {
                       "name": "Byte Alignment",
-                      "value": 6,
+                      "value": 7,
                       "unit": "bits",
                       "offset": 15885,
                       "length": 1,
-                      "bitOffset": 2,
-                      "bitLength": 6
+                      "bitOffset": 1,
+                      "bitLength": 7
                     }
                   ]
                 }
