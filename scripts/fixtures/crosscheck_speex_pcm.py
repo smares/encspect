@@ -56,6 +56,17 @@ EXPECTED = {
 }
 
 
+# The files of a Speex that libspeex's reader finds no stream header in, each with the reason; the analyzer decodes none of them either. A listed file with a header, and an unlisted file of Speex
+# without one, fails the run. A file with no Speex stream at all (the "Speex   " signature is nowhere in it: Vorbis, Opus and the other Ogg fixtures) is counted, not listed.
+NO_HEADER = {
+    "bos-missing.spx": "no page carries the beginning-of-stream flag, so no reader finds the stream's first packet",
+    "header-bad-mode.spx": "the header's mode is none of the three, which libspeex rejects (speex.mode-invalid)",
+    "header-invalid.spx": "a header of a bit-stream version libspeex refuses (speex.bitstream-version)",
+    "header-short.spx": "a header of 53 bytes, fewer than the 80 libspeex needs (speex.header-short)",
+    "tags-around.spx": "an ID3v2 tag in front of the Ogg data, which the file reader of the cross-check does not skip",
+}
+
+
 def reference_runs(prefix, index, header):
     """The runs [position, samples, offset in the samples libspeex wrote] and the samples per frame and channels of stream index of speex_pcm's output."""
     channels, frame_size, per_packet = header["channels"], header["frame-size"], header["frames-per-packet"]
@@ -132,7 +143,8 @@ def main(argv=None):
     work = args.work or pathlib.Path(tempfile.mkdtemp(prefix="speex-"))
     work.mkdir(parents=True, exist_ok=True)
     binary = speex_tool.build_pcm(work / "libspeex")
-    failed = compared = 0
+    failed = compared = other = 0
+    seen_no_header = set()
     with tempfile.TemporaryDirectory() as temporary:
         base = args.keep or pathlib.Path(temporary)
         base.mkdir(parents=True, exist_ok=True)
@@ -142,7 +154,18 @@ def main(argv=None):
             result = subprocess.run([str(binary), str(path), str(prefix)], capture_output=True, text=True)
             headers = [parse_header(line) for line in result.stdout.splitlines() if line.startswith("stream ")]
             if not headers:
+                if name in NO_HEADER:
+                    seen_no_header.add(name)
+                    print(f"skip {name}: libspeex finds no stream header: {NO_HEADER[name]}")
+                elif b"Speex   " not in path.read_bytes():
+                    other += 1
+                else:
+                    print(f"FAIL {name}: libspeex finds no stream header, and the file is not in NO_HEADER")
+                    failed += 1
                 continue
+            if name in NO_HEADER:
+                print(f"FAIL {name}: libspeex finds a stream header, so its NO_HEADER entry is not needed: remove it")
+                failed += 1
             dump = base / f"dump{number}"
             result = subprocess.run(shlex.split(args.pcmdump) + [str(dump), str(path)], capture_output=True)
             if result.returncode != 0:
@@ -157,8 +180,7 @@ def main(argv=None):
                 stream = streams[index] if index < len(streams) else None
                 reference = merge(reference_runs(prefix, index, header))
                 if stream is None:
-                    if reference:
-                        problems.append(f"{label}: libspeex decodes samples, the analyzer decodes none")
+                    problems.append(f"{label}: " + ("libspeex decodes samples, the analyzer decodes none" if reference else "neither libspeex nor the analyzer decodes a sample, so there is nothing to compare"))
                     continue
                 if stream["channels"] != header["channels"]:
                     problems.append(f"{label}: the analyzer decoded {stream['channels']} channels, libspeex {header['channels']}")
@@ -186,7 +208,11 @@ def main(argv=None):
                 print("FAIL " + "; ".join(problems))
             else:
                 print(f"ok   {name}" + (f" ({'; '.join(notes)})" if notes else ""))
-    print(f"{compared} streams compared with libspeex, {failed} files failed")
+    if not args.files:
+        for name in sorted(set(NO_HEADER) - seen_no_header):
+            print(f"FAIL {name}: listed in NO_HEADER and not seen without a header: remove it")
+            failed += 1
+    print(f"{compared} streams compared with libspeex, {other} files without a Speex stream left out, {failed} files failed")
     return 1 if failed else 0
 
 
