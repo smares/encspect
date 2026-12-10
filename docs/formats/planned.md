@@ -11,6 +11,23 @@ The order follows two rules: formats whose audio the existing parsers and decode
 - **OptimFROG DualStream:** an `.ofs` is named "OptimFROG" with a claim that it is the lossy part of a DualStream (low confidence from the data blocks' reserved bytes, medium when the file name ends in `.ofs`), and a correction file opened alone "OptimFROG correction data"; the pair is checked with WavPack's, as built in 0.4 ([tak-optimfrog-headers.md](../design/tak-optimfrog-headers.md#optimfrog-dualstream)).
 - **Why no deeper in 0.2:** both are poorly documented. TAK got a decoder in 0.4 through a clean-room description of FFmpeg's decoder ([tak.md](tak.md)); OptimFROG has no open source for its coding, so no decoder is planned ([plan](../plan.md#not-planned)).
 
+## In 0.6
+
+### mp3HD
+
+- **What:** Fraunhofer's lossless extension of MP3: an ordinary MP3 stream plus a lossless residual in its ID3v2 tag.
+- **Scope:** naming the extension and the residual's size and position; no decoding of the residual.
+- **Fixtures:** Fraunhofer's mp3HD tools 1.5.0, which have a Linux command-line build (Rarewares).
+
+### MP3+V (PlusV)
+
+- **What:** VLSI Solution's PlusV, from 2001: the upper half of the bandwidth coded parametrically (sines and noise per band, in fat and lean data blocks) and carried in the unused bytes between an MPEG-2 Layer III frame's main data and the next frame's, as mp3PRO's data is. The private bit of the frame header selects blocks of 576 or 384 samples. Plain MP3 decoders play the core only.
+- **Specification:** the PlusV Specification, revision 1.1 (2001-12-17), a public document of VLSI Solution (mp3-tech.org's programmer documents, and the vendor's site in the Wayback Machine): the bit stream, the block playback, decoder compliance (upsampling, sine and noise generation, delay) and the embedding in MP3.
+- **Scope:** detecting the data and reading its blocks into the tree first; a decoder of the high band from the specification after that.
+- **Licenses:** the reference source (PlusV 1.10) is GPL and is not read. The specification grants royalty-free use of Finnish patent application FI-2001 1924 (filed 2001-10-02) to GPL software only; a Finnish patent lasts at most 20 years from filing, so whether that still binds a decoder in an MIT program is checked before the decoder is built.
+- **Fixtures:** the PlusV 1.10 command-line encoder for Windows (Rarewares), run under Wine as a black box.
+- **Detection:** the bytes sit where the MPEG audio parser looks for mp3PRO's data, so its fixtures also check that a PlusV stream is not named mp3PRO, nor its bytes reported as junk.
+
 ## After 0.6: more formats
 
 Later milestones, in this order.
@@ -94,13 +111,7 @@ Later milestones, in this order.
 - **Why late:** its reference code is not freely licensed, so it is not followed.
 - **Fixtures:** Shorten 3.6.1 from Rarewares, whose license forbids commercial use; whether its output may be committed is checked when the item starts.
 
-### 13. mp3HD
-
-- **What:** Fraunhofer's lossless extension of MP3: an ordinary MP3 stream plus a lossless residual in its ID3v2 tag.
-- **Scope:** naming the extension and the residual's size and position; no decoding of the residual.
-- **Fixtures:** Fraunhofer's mp3HD tools 1.5.0, which have a Linux command-line build (Rarewares).
-
-### 14. Formats whose only detailed public source is FFmpeg
+### 13. Formats whose only detailed public source is FFmpeg
 
 - **What,** in this order:
   - OSQ, WaveLab's lossless format;
@@ -114,41 +125,32 @@ Later milestones, in this order.
 - **How:** each is built clean-room, as TrueHD was: a format description written from FFmpeg first, then an implementation by an agent that has not read FFmpeg's code.
 - **Why this late:** FFmpeg's LGPL code is the only detailed source, so each needs the clean-room split.
 
-### 15. Game and console middleware
+### 14. Game and console middleware
 
 - **What:** ADX and HCA (CRI), BRSTM (Nintendo), VAG (Sony), FSB (FMOD) and Bink Audio.
 - **Sources:** none of them has a public specification; each is reverse-engineered. A reference whose license allows it is followed with its notice, after its license is read; where FFmpeg's LGPL code is the only detailed source, the clean-room split of item 14 applies.
 - **Moved here** from "not planned" by the lead on 2026-11-16: they are coded audio, so they fit the project's domain, and the plan already takes formats whose only source is reverse-engineered.
 
-### 16. Older lossless compressors and speech codecs
+### 15. Older lossless compressors and speech codecs
 
 - **What:** the lossless compressors and speech codecs (vocoders) no item above names. Each is named, with its sources and fixtures, when its turn comes.
 - **Moved here** from "not planned" by the lead on 2026-11-16: Shorten (item 12), AMR (item 7) and WMA Voice are already planned, so the blanket exclusion no longer held.
 
-### 17. HALAC
+### 16. HALAC
 
 - **What:** `.halac`, a lossless codec (a lossy mode since 1.6.1) by Hakan Abbas, under the MIT license (github.com/Hakan-Abbas/HALAC-High-Availability-Lossless-Audio-Compression).
 - **Specification:** none; the repository holds the source of 0.1.9, while the releases are at 1.6.1 (Windows x64 binaries).
 - **Why late:** no stated file signature and no statement that the format is stable (the levels were renumbered in 0.5.7); it starts once the source of the current format is published or the format is stated stable.
 - **Fixtures:** the release's own encoder, whose MIT license allows committing its output.
 
-### 18. LC3 and LC3plus
+### 17. LC3 and LC3plus
 
 - **What:** the Low Complexity Communication Codec of Bluetooth LE Audio, and LC3plus.
 - **Specifications:** the Bluetooth SIG's LC3 specification and ETSI TS 103 634 (LC3plus), both free.
 - **Reference code:** Google's liblc3 (github.com/google/liblc3, Apache 2.0), which implements both; the decoder follows it with its notice.
 - **Fixtures:** liblc3's tools `elc3` and `dlc3`. Their files use the non-standard format of the reference encoder and decoder tools, as liblc3's README says, so the format they write is the one read first, and any other container (such as LC3 in MP4 or Matroska) when one is found.
 
-### 19. MP3+V (PlusV)
-
-- **What:** VLSI Solution's PlusV, from 2001: the upper half of the bandwidth coded parametrically (sines and noise per band, in fat and lean data blocks) and carried in the unused bytes between an MPEG-2 Layer III frame's main data and the next frame's, as mp3PRO's data is. The private bit of the frame header selects blocks of 576 or 384 samples. Plain MP3 decoders play the core only.
-- **Specification:** the PlusV Specification, revision 1.1 (2001-12-17), a public document of VLSI Solution (mp3-tech.org's programmer documents, and the vendor's site in the Wayback Machine): the bit stream, the block playback, decoder compliance (upsampling, sine and noise generation, delay) and the embedding in MP3.
-- **Scope:** detecting the data and reading its blocks into the tree first; a decoder of the high band from the specification after that.
-- **Licenses:** the reference source (PlusV 1.10) is GPL and is not read. The specification grants royalty-free use of Finnish patent application FI-2001 1924 (filed 2001-10-02) to GPL software only; a Finnish patent lasts at most 20 years from filing, so whether that still binds a decoder in an MIT program is checked before the decoder is built.
-- **Fixtures:** the PlusV 1.10 command-line encoder for Windows (Rarewares), run under Wine as a black box.
-- **Detection:** the bytes sit where the MPEG audio parser looks for mp3PRO's data, so its fixtures also check that a PlusV stream is not named mp3PRO, nor its bytes reported as junk.
-
-### 20. HXLC
+### 18. HXLC
 
 - **What:** `.hxlc`, a lossless codec by GladosAudio, announced on Hydrogenaudio on 2026-11-04: integer PCM up to 32 channels, a layered mode that stores hi-res audio as a 44.1 or 48 kHz base layer plus lossless upper bands, and DSD from DSF and DSDIFF.
 - **Specification:** the author's bitstream description, `FORMAT.md`, shipped with each release.
