@@ -164,6 +164,7 @@ The most common formats without a free specification are decoded, from permissiv
 11. **Fastencc 1.02:** an encoder built on code leaked from Fraunhofer, run by hand, whose files are not kept ([mpeg-audio.md](formats/mpeg-audio.md#fastencc-102)).
     - **The largest MPEG-2 intensity position:** Done (#410). A crafted fixture and the decoders that read it otherwise.
     - **Its mono files named "BladeEnc":** Planned. The misnaming is examined and fixed where crafted files can test it.
+    - FLAC and Musepack encoder detection on settable fields: FFmpeg's FLAC levels and Musepack's profile rows checked against libFLAC and a quality sweep (the lead, 2026-12-10)
 12. **A time budget for the CI shards:** Done (#412, #415, #416, #421). No test job runs over 40 minutes on the slowest platform ([development.md](development.md#jobs-and-shards)).
 13. **The GUI and the ID3v2 parser, from use of 0.4.0:** Done (#413). Windows that fit the screen, a hex cursor, copy menus and version-specific ID3v2 descriptions ([gui.md](gui.md)).
 14. **A band edge at another sample rate's Nyquist frequency:** Done (#422). A figure beside the spectral cutoff ([as built: step 10](design/spectral-analysis.md#as-built-step-10)).
