@@ -254,6 +254,14 @@ FIXTURES = [
      [stream("xHE-AAC (USAC)", 48000, 2, "Stereo", 1024, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
      {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                "faad": "faad2 2.11 does not read USAC configurations."}}),
+    ("xaac-drc-stereo", ".m4a", ["xaacenc", "-aot:42", "-usac:1", "-ccfl_idx:1", "-esbr:0", "-br:64000", "-nf:1", "-tns:1", "-drc:1"],
+     [stream("xHE-AAC (USAC)", 48000, 2, "Stereo", 1024, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
+     {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
+               "faad": "faad2 2.11 does not read USAC configurations."}}),
+    ("xaac-drc-mono", ".m4a", ["xaacenc", "-aot:42", "-usac:1", "-ccfl_idx:1", "-esbr:0", "-br:64000", "-nf:1", "-tns:1", "-drc:1"],
+     [stream("xHE-AAC (USAC)", 48000, 1, "Mono", 1024, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
+     {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
+               "faad": "faad2 2.11 does not read USAC configurations."}}),
     ("xaac-fd-768", ".m4a", ["xaacenc", "-aot:42", "-usac:1", "-ccfl_idx:0", "-esbr:0", "-br:64000", "-nf:1", "-tns:1"],
      [stream("xHE-AAC (USAC)", 48000, 2, "Stereo", 768, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
      {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
@@ -452,6 +460,10 @@ def run(command, values, library):
 
 
 def description(command):
+    if command[0] == "xaacenc" and "-drc:1" in command:
+        return (f"{' '.join(command)} on the synthetic two-second signal of make_usac_fixtures.py (noise, tones and clicks), with libxaac's sample DRC configuration "
+                "(impd_drc_config_params.txt of the pinned commit, its gain set channels cut to the signal's): MPEG-D DRC with a loudnessInfoSet, a downmix, three gain sets and DRC sets of the "
+                "effects night and Duck/Level self (one with its ducking-only set), and a uniDrcGain() in every access unit (make_usac_fixtures.py).")
     if command[0] == "xaacenc" and "-inter_tes_enc:1" in command and "-pvc_enc:1" not in command:
         return f"{' '.join(command)} on the synthetic two-second signal of make_usac_fixtures.py (noise, tones and clicks, {'mono' if '-br:32000' in command else 'stereo'}); the encoder's output differs from run to run, so this file is committed and xaac-esbr-tools derives from it."
     if command[0] == "make_usac_fixtures.py":
