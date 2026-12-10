@@ -1024,7 +1024,7 @@
                             },
                             {
                               "name": "Fine Grain Timecode",
-                              "value": "3 s, frame 12, 20/64 frame",
+                              "value": "+3 s, frame 12, 20/64",
                               "offset": 101,
                               "length": 2
                             },
@@ -1089,7 +1089,7 @@
                               "bitLength": 7
                             },
                             {
-                              "name": "Downmix LFE Level",
+                              "name": "LFE Mix Level",
                               "value": 0,
                               "unit": "dB",
                               "offset": 107,
@@ -1157,7 +1157,7 @@
                               "bitLength": 3
                             },
                             {
-                              "name": "22.2 Downmix LFE Level",
+                              "name": "22.2 LFE Mix Level",
                               "value": -3,
                               "unit": "dB",
                               "offset": 111,
@@ -3235,7 +3235,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Downmix LFE Level",
+                              "name": "LFE Mix Level",
                               "value": "minus infinity dB",
                               "offset": 516,
                               "length": 1,
@@ -3854,6 +3854,10 @@
             "unit": "dB",
             "axis": "frameOffset",
             "quantity": "DRC Gain",
+            "declaredRange": {
+              "minimum": -31.75,
+              "maximum": 32
+            },
             "x": [
               309
             ],
@@ -3866,6 +3870,10 @@
             "unit": "dB",
             "axis": "frameOffset",
             "quantity": "Compression Gain",
+            "declaredRange": {
+              "minimum": -48.166,
+              "maximum": 48.164
+            },
             "x": [
               0,
               210,

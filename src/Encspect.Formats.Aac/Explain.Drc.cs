@@ -3,7 +3,7 @@ namespace Encspect.Formats.Aac;
 internal static partial class Explain
 {
     // MPEG-D DRC (ISO/IEC 23003-4:2025) in USAC: the configuration and loudness information nodes and the statistics and series built from them.
-    public const string DrcConfig = "The uniDrcConfig() of the DRC extension element: the MPEG-D DRC configuration, which states the channel layout, the downmixes, the gain sets and the DRC sets of the stream (ISO/IEC 23003-4:2025 Table 57). It is written by the file's creator and is neither checked against the audio nor applied here.";
+    public const string DrcConfig = "The uniDrcConfig(): the MPEG-D DRC configuration, which states the channel layout, the downmixes, the gain sets and the DRC sets of the stream (ISO/IEC 23003-4:2025 Table 57). It is written by the file's creator and is neither checked against the audio nor applied here.";
     public const string DrcSampleRatePresent = "Whether the configuration states a sample rate of its own for its time grid; where it does not, the audio codec's rate applies (ISO/IEC 23003-4:2025 Table 57).";
     public const string DrcSampleRate = "The sample rate the DRC gains are stated at, as bsSampleRate plus 1000 (Table 57).";
     public const string DrcDownmixCount = "How many downmix instructions follow: the downmixes to fewer channels that DRC sets can refer to (Table 57).";

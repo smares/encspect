@@ -13,7 +13,7 @@ internal sealed class AncillaryData
     // The shortest data that holds ancillary_data_sync, bs_info and the five status bits (24 bits).
     public const int MinimumBytes = 3;
 
-    // The longest a data stream element may be for its payload to be read as this structure: every field present is 26 bytes.
+    // The longest a data stream element may be for its payload to be read as this structure: every field present is 19 bytes, and the bound leaves room for bytes after the structure.
     public const int MaximumBytes = 32;
 
     public List<AncillaryField> Fields { get; } = [];
@@ -173,7 +173,7 @@ internal sealed class AncillaryData
 
         if (lfe)
         {
-            Field(r, "Downmix LFE Level", 4);
+            Field(r, "LFE Mix Level", 4);
             r.Skip(4);
         }
 
@@ -207,7 +207,7 @@ internal sealed class AncillaryData
                 Field(r, name, 3);
             }
 
-            Field(r, "22.2 Downmix LFE Level", 4);
+            Field(r, "22.2 LFE Mix Level", 4);
             r.Skip(4);
         }
         else

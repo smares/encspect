@@ -960,7 +960,7 @@ internal sealed class CodingRecorder(StreamSetup setup)
             AddPitchSeries(offsets, usac.AcelpPitchLag, series, cancellation);
         }
 
-        AddDrcGain(offsets, setup.IsUsac ? nodes.Usac?.DrcGain : nodes.DrcGain, series, cancellation);
+        AddDrcGain(offsets, setup.IsUsac ? nodes.Usac?.DrcGain : nodes.DrcGain, series, cancellation, setup.IsUsac);
         AddCompressionGain(offsets, nodes.CompressionGain, series, cancellation);
         AddMidSideBands(offsets, nodes.MidSideBands, series, cancellation);
         AddPredictionBands(offsets, nodes.PredictionBands, series, cancellation);
@@ -1153,7 +1153,7 @@ internal sealed class CodingRecorder(StreamSetup setup)
     }
 
     // "DRC Gain" per unit: the lowest gain the unit's DRC payload states, in dB, at the units that state one (a lower value is more attenuation).
-    private void AddDrcGain(ReadOnlyMemory<double> offsets, Node? anchor, List<Series> series, CancellationToken cancellation)
+    private void AddDrcGain(ReadOnlyMemory<double> offsets, Node? anchor, List<Series> series, CancellationToken cancellation, bool isUsac)
     {
         if (_drcGainUnits == 0 || anchor is null)
         {
@@ -1185,6 +1185,7 @@ internal sealed class CodingRecorder(StreamSetup setup)
         {
             Description = Explain.DrcGainSeries,
             Quantity = "DRC Gain",
+            DeclaredRange = isUsac ? null : ValueRange.Between(-31.75, 32),
         });
     }
 
@@ -1221,6 +1222,7 @@ internal sealed class CodingRecorder(StreamSetup setup)
         {
             Description = Explain.CompressionGainSeries,
             Quantity = "Compression Gain",
+            DeclaredRange = ValueRange.Between(-48.166, 48.164),
         });
     }
 

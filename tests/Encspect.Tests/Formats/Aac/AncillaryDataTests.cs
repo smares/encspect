@@ -90,7 +90,7 @@ public class AncillaryDataTests
         Assert.Equal(0xBD, a.SecondSync);
         Assert.Equal(-1575, a.Fields.Single(f => f.Name == "Downmix Gain To 5 Channels").Value);
         Assert.Equal(25, a.Fields.Single(f => f.Name == "Downmix Gain To 2 Channels").Value);
-        Assert.Equal(14, a.Fields.Single(f => f.Name == "22.2 Downmix LFE Level").Value);
+        Assert.Equal(14, a.Fields.Single(f => f.Name == "22.2 LFE Mix Level").Value);
         foreach (string name in new[] { "Downmix C Level", "Downmix D Level", "Downmix E Level", "Downmix F Level", "Downmix G Level" })
         {
             Assert.Contains(a.Fields, f => f.Name == name);

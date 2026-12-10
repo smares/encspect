@@ -35,7 +35,7 @@ internal static class MpegDrcReader
         parent.Add(node);
         if (problem is not null)
         {
-            report(Severity.Warning, "aac.drc-config-unreadable", $"The uniDrcConfig of the DRC extension element {problem} and is read no further.", node);
+            report(Severity.Warning, "aac.drc-config-unreadable", $"The uniDrcConfig {problem} and is read no further.", node);
         }
         else if (state.ExtensionSizeMismatch)
         {

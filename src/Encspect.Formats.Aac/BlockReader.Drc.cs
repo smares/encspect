@@ -9,7 +9,6 @@ internal sealed partial class BlockReader
 {
     // The stream's last uniDrcConfig() and loudnessInfoSet() read in-band, which later payloads' gains are read with; the tally pass keeps them from block to block.
     private MpegDrcConfig? _uniDrcConfig;
-    private LoudnessInfoSet? _uniDrcLoudness;
 
     // The last uniDrcConfig() the tally pass read in the block it just read, null where the block read none; BlockLog notes it with the block's position.
     public MpegDrcConfig? BlockUniDrcConfig { get; private set; }
@@ -21,6 +20,9 @@ internal sealed partial class BlockReader
     private int _ancillaryTagAt;
     private bool _blockDynamicRange;
     private bool _blockCompressionValue;
+    private bool _blockCompressionOn;
+    private int _dolbyChannelsAt;
+    private bool _blockGainCounted;
     private int _presentationAt;
 
     private void ResetDrcBlock()
@@ -31,6 +33,9 @@ internal sealed partial class BlockReader
         _ancillaryTagAt = -1;
         _blockDynamicRange = false;
         _blockCompressionValue = false;
+        _blockCompressionOn = false;
+        _dolbyChannelsAt = -1;
+        _blockGainCounted = false;
         _presentationAt = -1;
     }
 
@@ -43,7 +48,7 @@ internal sealed partial class BlockReader
     }
 
     // The checks that need the whole block: the data stream element's tag against the first audio element's (4.5.2.14.1.2), and drc_presentation_mode 1 against the block's
-    // dynamic_range_info and compression_value (4.5.2.14.2.6). Counts the block's dynamic_range_info.
+    // dynamic_range_info and compression_value (4.5.2.14.2.6).
     private void EndDrcBlock()
     {
         if (_tally is null)
@@ -51,14 +56,14 @@ internal sealed partial class BlockReader
             return;
         }
 
-        if (_blockDynamicRange)
-        {
-            _tally.DynamicRangeBlocks++;
-        }
-
         if (_ancillaryTag >= 0 && _firstAudioTag >= 0 && _ancillaryTag != _firstAudioTag)
         {
             Soft("aac.ancillary-tag-mismatch", $"MPEG4_ancillary_data in a data stream element of the instance tag {_ancillaryTag}, where 4.5.2.14.1.2 gives it the tag {_firstAudioTag} of the first audio element it applies to", _ancillaryTagAt, _ancillaryTagAt + 4, "Element Instance Tag");
+        }
+
+        if (_dolbyChannelsAt >= 0 && !(_setup.ChannelConfiguration == 1 && _hasPs))
+        {
+            Soft("aac.ancillary-dolby-surround-channels", "MPEG4_ancillary_data with a dolby_surround_mode other than 0 in a stream of other than two channels, where Table 4.133 requires 0", _dolbyChannelsAt, _dolbyChannelsAt + 2, "Dolby Surround Mode");
         }
 
         if (_presentationAt >= 0 && !(_blockDynamicRange && _blockCompressionValue))
@@ -171,7 +176,9 @@ internal sealed partial class BlockReader
         }
         else if (a.DolbySurroundMode != 0 && _setup.ChannelConfiguration is not (0 or 2))
         {
-            Flag("aac.ancillary-dolby-surround-channels", "MPEG4_ancillary_data with a dolby_surround_mode other than 0 in a stream of other than two channels, where Table 4.133 requires 0", "Dolby Surround Mode");
+            // A mono stream with parametric stereo has two output channels, which the block's SBR data tells only after this element: checked at the block's end.
+            AncillaryField dolby = At("Dolby Surround Mode");
+            _dolbyChannelsAt = start + dolby.Start;
         }
 
         if (a.CenterMixLevel >= 0 && a.IsCenterMixLevelOn)
@@ -198,7 +205,12 @@ internal sealed partial class BlockReader
             _blockCompressionValue = true;
             if (a.IsCompressionOn)
             {
-                tally.CompressionBlocks++;
+                if (!_blockCompressionOn)
+                {
+                    tally.CompressionBlocks++;
+                    _blockCompressionOn = true;
+                }
+
                 tally.CompressionValues[a.CompressionValue]++;
                 _recorder?.CompressionGain(AncillaryData.CompressionTenThousandths(a.CompressionValue));
             }
@@ -248,14 +260,13 @@ internal sealed partial class BlockReader
             "Downmix B Level" => T(MixLevel(AncillaryData.MixLevelTenths((int)f.Value)), Explain.AncDownmixB),
             "Downmix Gain To 5 Channels" => T(NodeValue.Decimal(f.Value / 100.0, 2, "dB", showsSign: true), Explain.AncGain5),
             "Downmix Gain To 2 Channels" => T(NodeValue.Decimal(f.Value / 100.0, 2, "dB", showsSign: true), Explain.AncGain2),
-            "Downmix LFE Level" => T(MixLevel(AncillaryData.LfeLevelTenths((int)f.Value)), Explain.AncLfeLevel),
+            "LFE Mix Level" => T(MixLevel(AncillaryData.LfeLevelTenths((int)f.Value)), Explain.AncLfeLevel),
             "Ancillary Data Sync 2" => T(NodeValue.Hex(f.Value, 2), Explain.AncSync2),
             "HasExtendedDownmixLevels2" => T(NodeValue.Boolean(f.Value != 0), Explain.AncHasExtendedLevels2),
-            "22.2 Downmix LFE Level" => T(MixLevel(AncillaryData.LfeLevelTenths((int)f.Value)), Explain.AncLfe222),
+            "22.2 LFE Mix Level" => T(MixLevel(AncillaryData.LfeLevelTenths((int)f.Value)), Explain.AncLfe222),
             _ => T(MixLevel(AncillaryData.MixLevelTenths((int)f.Value)), Explain.AncDownmix222),
         };
 
-        _ = a;
         return _where.Bits(f.Name, start + f.Start, start + f.Start + f.Width, value, description, topic);
     }
 
@@ -269,7 +280,7 @@ internal sealed partial class BlockReader
     // fine_grain_timecode (C.4.2.14): two flag bits, then three bits of seconds, five of video frames and six of 1/64 of a frame.
     private static string FineTimecode(int value) => (value >> 14) != 2
         ? "not set"
-        : $"{(value >> 11) & 7} s, frame {(value >> 6) & 31}, {value & 63}/64 frame";
+        : $"+{(value >> 11) & 7} s, frame {(value >> 6) & 31}, {value & 63}/64";
 
     // extension_payload of EXT_UNI_DRC (Table 4.59): uniDrc() (ISO/IEC 23003-4:2025 Table 54). A configuration in it is the one later gains are read with. Where the unit's bytes are not
     // contiguous in the file the bytes are shown as they were.
@@ -326,7 +337,6 @@ internal sealed partial class BlockReader
             if (readable)
             {
                 LoudnessInfoSet loudness = MpegDrcReader.ReadLoudness(fields, fieldsEnd, payload, Report);
-                _uniDrcLoudness = loudness;
                 if (_tally is not null)
                 {
                     _tally.UniDrcLoudness = loudness;
@@ -376,7 +386,12 @@ internal sealed partial class BlockReader
             {
                 if (read.LowestEighths is { } lowest)
                 {
-                    _tally.DrcGainUnits++;
+                    if (!_blockGainCounted)
+                    {
+                        _tally.DrcGainUnits++;
+                        _blockGainCounted = true;
+                    }
+
                     _recorder?.DrcGain(lowest);
                 }
 

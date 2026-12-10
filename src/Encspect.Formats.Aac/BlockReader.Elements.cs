@@ -699,6 +699,11 @@ internal sealed partial class BlockReader
         if (_tally is not null)
         {
             _tally.DynamicRangeBands += bands;
+            if (!_blockDynamicRange)
+            {
+                _tally.DynamicRangeBlocks++;
+            }
+
             _blockDynamicRange = true;
             _recorder?.DrcGain(lowest * 2);
         }
