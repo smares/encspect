@@ -219,8 +219,12 @@ The most common formats without a free specification are decoded, from permissiv
   - flacout (advsys.net/ken/utils.htm, a Win32 command-line tool without source or a stated license, file dated 2014), whose page says it searches exhaustively and strips headers.
   - CUETools' Flake (CUETools.Flake, github.com/gchudov/cuetools.net), whose variable block size modes (`--vbr 1` to `4`) write files that do not decode to their input: in issue #220 (2022, still open), CUETools 2.0.8 at `-8 --vbr 1` to `4` gives a file that `flac -t` 1.4.1 reports as an MD5 signature mismatch and `--vbr 0` one that passes; earlier releases stop with a validation error instead. The commit linked there (3201110) turns the variable block size modes off rather than repairing them.
 
+  Two more GPU encoders were added by the lead on 2026-12-10, both under LGPL 2.1 (FlacGPU "or later"), with levels 0 to 11 (9 to 11 need `--lax` at 48 kHz or below):
+  - FLACCL (github.com/LasmGratel/FLACCL), CUETools' OpenCL encoder as a standalone program (.NET 10, NativeAOT), where block sizes above 4,608 also need `--lax`; FlacGPU's notes on it say it writes no variable block sizes.
+  - FlacGPU (github.com/Selur/FlacGPU, Rust, December 2026), "inspired by FLACCL", whose README says its CPU, OpenCL and Metal paths write byte-identical files, so its CPU build can make the fixtures; whether it writes variable block sizes is to be checked.
+
   The item:
-  - fixtures from each, run as black boxes: Flake and flaccid built from sources pinned by SHA-256, flacout on the Windows runner or under Wine, its binary never committed;
+  - fixtures from each, run as black boxes: Flake, flaccid, FLACCL and FlacGPU built from sources pinned by SHA-256 (FLACCL on an OpenCL CPU device where no GPU is at hand), flacout on the Windows runner or under Wine, its binary never committed;
   - the encoder named only where something in the file names it (a vendor string) or where the frames' pattern is backed by the fixtures, worded as such; where neither holds, the encoder stays unnamed and [flac.md](formats/flac.md#encoder-detection) says so;
   - their levels added to the compression level rule only from settings tables recorded as data under the rule for LGPL and GPL encoders ([CLAUDE.md](../CLAUDE.md), architecture rules) and confirmed by the fixtures;
   - a fixture of CUETools.Flake's `--vbr` output from the project's own signal, whose report shows the MD5 signature mismatch with every frame's CRC valid. A black-box run of CUETools 2.1.6 under Wine on the reporter's source file (2026-12-09, private, hashes only) reproduced the issue in 2.1.6 as well:
