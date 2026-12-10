@@ -939,7 +939,7 @@ UNI_DRC_GAINS = [
 def dynamic_range_info():
     """dynamic_range_info in fill elements: one band and several, a reference level, a program config element's tag, excluded channels, two payloads in
     one block and the reserved interpolation scheme; blocks without it have no point of the series "DRC Gain"."""
-    ics = channel(M.ONLY_LONG, 1, [[(11, 4), (3, 16)]], seed=20)
+    ics = channel(M.ONLY_LONG, 1, [[(11, 4), (3, 16)]], gain=150, seed=20)
     payloads = [
         M.drc_payload(bands=((0x10, 1, 12), (0x40, 0, 4), (0xC0, 1, 40)), reference=80, interpolation=1),
         M.drc_payload(bands=((0x40, 1, 8),), reference=None),
@@ -982,7 +982,7 @@ def dynamic_range_info():
 def ancillary_blocks(entries):
     """Blocks of one single channel element each, with a data stream element of each entry (tag, data) after it, or before it where after is False,
     and a fill element with the payload of the entry's third field where it has one."""
-    ics = channel(M.ONLY_LONG, 1, [[(11, 4), (3, 16)]], seed=20)
+    ics = channel(M.ONLY_LONG, 1, [[(11, 4), (3, 16)]], gain=150, seed=20)
     blocks = []
     for tag, data, fill in entries:
         elements = [M.Element(M.SCE, ics=ics), M.Element(M.DSE, tag=tag, aligned=True, data=data)]
@@ -1093,7 +1093,7 @@ def ancillary_data_invalid():
 
 def uni_drc_fixture():
     """EXT_UNI_DRC: a uniDrcGain() before any configuration, then a payload with a uniDrcConfig(), the loudnessInfoSet() and gains, then gains alone."""
-    ics = channel(M.ONLY_LONG, 1, [[(11, 4), (3, 16)]], seed=20)
+    ics = channel(M.ONLY_LONG, 1, [[(11, 4), (3, 16)]], gain=150, seed=20)
     gains = [bit_string(*g) for g in UNI_DRC_GAINS]
     config = bit_string(*UNI_DRC_CONFIG)
     loudness = bit_string(*UNI_DRC_LOUDNESS)
