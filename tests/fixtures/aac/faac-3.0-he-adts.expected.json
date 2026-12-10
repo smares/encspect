@@ -1,0 +1,193 @@
+{
+ "description": "{faac 3.0} --profile he-v1 -b 48 -o {out} {in} on 1.5 s of a 440/660 Hz tone.",
+ "encoder": {
+  "command": [
+   "{faac 3.0}",
+   "--profile",
+   "he-v1",
+   "-b",
+   "48",
+   "-o",
+   "{out}",
+   "{in}"
+  ]
+ },
+ "length": 9631,
+ "format": "AAC",
+ "boxes": [],
+ "streams": [
+  {
+   "codec": "HE-AAC",
+   "sample_rate": 44100,
+   "channels": 2,
+   "channel_mode": "Stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "is_vbr": true,
+   "ffprobe_profile": "LC",
+   "samples": 71680
+  }
+ ],
+ "units": [
+  [
+   0,
+   341
+  ],
+  [
+   341,
+   234
+  ],
+  [
+   575,
+   197
+  ],
+  [
+   772,
+   198
+  ],
+  [
+   970,
+   223
+  ],
+  [
+   1193,
+   221
+  ],
+  [
+   1414,
+   251
+  ],
+  [
+   1665,
+   268
+  ],
+  [
+   1933,
+   267
+  ],
+  [
+   2200,
+   267
+  ],
+  [
+   2467,
+   260
+  ],
+  [
+   2727,
+   287
+  ],
+  [
+   3014,
+   284
+  ],
+  [
+   3298,
+   275
+  ],
+  [
+   3573,
+   289
+  ],
+  [
+   3862,
+   272
+  ],
+  [
+   4134,
+   293
+  ],
+  [
+   4427,
+   309
+  ],
+  [
+   4736,
+   282
+  ],
+  [
+   5018,
+   299
+  ],
+  [
+   5317,
+   316
+  ],
+  [
+   5633,
+   296
+  ],
+  [
+   5929,
+   287
+  ],
+  [
+   6216,
+   278
+  ],
+  [
+   6494,
+   288
+  ],
+  [
+   6782,
+   284
+  ],
+  [
+   7066,
+   285
+  ],
+  [
+   7351,
+   320
+  ],
+  [
+   7671,
+   292
+  ],
+  [
+   7963,
+   291
+  ],
+  [
+   8254,
+   313
+  ],
+  [
+   8567,
+   400
+  ],
+  [
+   8967,
+   595
+  ],
+  [
+   9562,
+   35
+  ],
+  [
+   9597,
+   34
+  ]
+ ],
+ "fields": {
+  "ADTS/Statistics/SBR": "35 access units (100.0%)"
+ },
+ "findings": [
+  [
+   "aac.implicit-sbr",
+   "35 of 35 raw data blocks hold SBR data"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": true,
+  "mp4box": false,
+  "mp4box_samples": false,
+  "faad": null,
+  "skip": {
+   "faad": "faad -i prints twice the rate of any ADTS stream at 24 kHz or less, whatever its frames hold; the trace check reads the SBR data instead."
+  }
+ }
+}

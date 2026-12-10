@@ -55,6 +55,9 @@ FAAC_VERSION = "FAAC 1.30"
 # The 2.0 and 2.1 front ends' tool atoms carry no commit, the 2.2 front end's tool atom: its version and, from `git describe`, the abbreviated commit (faac_tool.py).
 FAAC_2_2 = "FAAC 2.2.0 (6acbe23)"
 FAAC_2_0 = "FAAC 2.0.0"
+# 3.0's tool atom names the release's tag (git describe) and then the rate or mode, the sample rate, the cutoff and the profile, and the settings that
+# differ from the defaults; the tag is the version's source, so it does not change with the build (faac_tool.py).
+FAAC_3_0 = "FAAC 3.0.0 (faac-3.0)"
 LAVC = "FFmpeg (Lavc60.31.102)"
 FDKAAC = "fdkaac 1.0.0 (libfdk-aac 4.0.1)"
 ASC = "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig"
@@ -62,6 +65,7 @@ WINDOW_SEQUENCE = ["aac.window-slopes-differ", "a window sequence whose left slo
 MOOV_AFTER = ["mp4.moov-after-mdat", "not optimized for streaming"]
 IMPLICIT_SBR = ["aac.implicit-sbr", "35 of 35 raw data blocks hold SBR data"]
 IMPLICIT_PS = ["aac.implicit-sbr", "36 of 36 raw data blocks hold SBR data, and 36 carry the parametric stereo extension"]
+IMPLICIT_PS_35 = ["aac.implicit-sbr", "35 of 35 raw data blocks hold SBR data, and 35 carry the parametric stereo extension"]
 LAVF = "FFmpeg (Lavf60.16.100)"
 APPLE = "Apple AudioToolbox"
 APPLE_ENCODER = "Apple AAC encoder (AudioToolbox)"
@@ -213,6 +217,57 @@ FIXTURES = [
     ("faac-2.1-he-51-adts", ".aac", ["{faac 2.1}", "--object-type", "he-aac-v1", "-b", "16", "-o", "{out}", "{six}"],
      [stream("HE-AAC", 44100, 6, "5.1", 2048, True, None, "LC")], {STATS + "/SBR": "34 access units (100.0%)"},
      [["aac.implicit-sbr", "34 of 34 raw data blocks hold SBR data"], ["aac.lfe-restrictions", "34 raw data blocks hold an LFE channel stream"], ["aac.sbr-without-channel-element", "SBR data"]], {"skip": {"faad": FAAD_ADTS_RATE, "faad_trace": "faad2 does not read the stream: its SBR payload follows no channel element (aac.sbr-without-channel-element), and its trace holds one raw data block."}}),
+    # FAAC 3.0 (faac_tool.py): KBD long windows, rate or mode, gapless data and the encoder tag in every M4A; its HE-AAC v2 encoder only in the "3.0-ps" build.
+    ("faac-3.0", ".m4a", ["{faac 3.0}", "-o", "{out}", "{in}"],
+     [stream("AAC LC", 44100, 2, "Stereo", 1024, True, None, "LC", writer=(FAAC_3_0 + ", ABR 128kbps, 44100Hz, cutoff 19293Hz, LC", "Low"))],
+     {GAPLESS + "Encoder Delay (iTunSMPB)": "1024 samples", GAPLESS + "Samples (iTunSMPB)": "66150 samples", GAPLESS + "Encoder Padding (iTunSMPB)": "410 samples"},
+     [MOOV_AFTER, ["mp4.duration-mismatch", "tkhd box of track 1"]], {"faad": {"label": "LC AAC", "channels": 2, "rate": 44100}}),
+    ("faac-3.0-adts", ".aac", ["{faac 3.0}", "-o", "{out}", "{in}"],
+     [stream("AAC LC", 44100, 2, "Stereo", 1024, True, None, "LC")], {}, [], {"faad": "adts"}),
+    ("faac-3.0-vbr", ".m4a", ["{faac 3.0}", "-q", "100", "-o", "{out}", "{in}"],
+     [stream("AAC LC", 44100, 2, "Stereo", 1024, True, None, "LC", writer=(FAAC_3_0 + ", VBR quality 100, 44100Hz, cutoff 19293Hz, LC", "Low"))], {},
+     [MOOV_AFTER, ["mp4.duration-mismatch", "tkhd box of track 1"]], {"faad": {"label": "LC AAC", "channels": 2, "rate": 44100}}),
+    ("faac-3.0-vbr-adts", ".aac", ["{faac 3.0}", "-q", "100", "-o", "{out}", "{in}"],
+     [stream("AAC LC", 44100, 2, "Stereo", 1024, True, None, "LC")], {}, [], {"faad": "adts"}),
+    ("faac-3.0-cbr", ".m4a", ["{faac 3.0}", "-b", "128", "--cbr", "-o", "{out}", "{in}"],
+     [stream("AAC LC", 44100, 2, "Stereo", 1024, True, None, "LC", writer=(FAAC_3_0 + ", CBR 128kbps, 44100Hz, cutoff 19293Hz, LC", "Low"))], {},
+     [MOOV_AFTER, ["mp4.duration-mismatch", "tkhd box of track 1"]], {"faad": {"label": "LC AAC", "channels": 2, "rate": 44100}}),
+    ("faac-3.0-cbr-adts", ".aac", ["{faac 3.0}", "-b", "128", "--cbr", "-o", "{out}", "{in}"],
+     [stream("AAC LC", 44100, 2, "Stereo", 1024, False, None, "LC")], {}, [], {"faad": "adts"}),
+    ("faac-3.0-mix-adts", ".aac", ["{faac 3.0}", "--profile", "lc", "-b", "96", "-o", "{out}", "{mix}"],
+     [stream("AAC LC", 44100, 2, "Stereo", 1024, True, None, "LC")], {}, [], {"faad": "adts"}),
+    ("faac-3.0-mix-left-right-adts", ".aac", ["{faac 3.0}", "--profile", "lc", "-b", "96", "--stereo-mode", "lr", "-o", "{out}", "{mix}"],
+     [stream("AAC LC", 44100, 2, "Stereo", 1024, True, None, "LC")], {}, [], {"faad": "adts"}),
+    ("faac-3.0-mix-intensity-adts", ".aac", ["{faac 3.0}", "--profile", "lc", "-b", "96", "--stereo-mode", "is", "-o", "{out}", "{mix}"],
+     [stream("AAC LC", 44100, 2, "Stereo", 1024, True, None, "LC")], {}, [], {"faad": "adts"}),
+    ("faac-3.0-drc", ".m4a", ["{faac 3.0}", "--drc", "music", "-o", "{out}", "{mix}"],
+     [stream("AAC LC", 44100, 2, "Stereo", 1024, True, None, "LC", writer=(FAAC_3_0 + ", ABR 128kbps, 44100Hz, cutoff 19293Hz, LC, drc music (ref -23.00 LUFS)", "Low"))], {},
+     [MOOV_AFTER, ["mp4.duration-mismatch", "tkhd box of track 1"]], {"faad": {"label": "LC AAC", "channels": 2, "rate": 44100}}),
+    ("faac-3.0-drc-adts", ".aac", ["{faac 3.0}", "--drc", "film", "--drc-ref-level", "-18", "-o", "{out}", "{mix}"],
+     [stream("AAC LC", 44100, 2, "Stereo", 1024, True, None, "LC")], {}, [], {"faad": "adts"}),
+    ("faac-3.0-he", ".m4a", ["{faac 3.0}", "--profile", "he-v1", "-b", "48", "-o", "{out}", "{in}"],
+     [stream("HE-AAC", 44100, 2, "Stereo", 2048, True, None, "HE-AAC", writer=(FAAC_3_0 + ", ABR 48kbps, 44100Hz, cutoff 8268Hz, HE v1", "Low"))], {ASC + "/Sync Extension": "SBR present"},
+     [MOOV_AFTER, ["mp4.duration-mismatch", "tkhd box of track 1"]], {"faad": {"label": "HE AAC", "channels": 2, "rate": 44100}}),
+    ("faac-3.0-he-adts", ".aac", ["{faac 3.0}", "--profile", "he-v1", "-b", "48", "-o", "{out}", "{in}"],
+     [stream("HE-AAC", 44100, 2, "Stereo", 2048, True, None, "LC")], {STATS + "/SBR": "35 access units (100.0%)"},
+     [IMPLICIT_SBR], {"skip": {"faad": FAAD_ADTS_RATE}}),
+    ("faac-3.0-he-v2", ".m4a", ["{faac 3.0-ps}", "--profile", "he-v2", "-b", "24", "-o", "{out}", "{in}"],
+     [stream("HE-AAC v2", 44100, 2, "Parametric stereo", 2048, True, None, "HE-AACv2", writer=(FAAC_3_0 + ", ABR 24kbps, 44100Hz, cutoff 11025Hz, HE v2", "Low"))], {ASC + "/Sync Extension": "SBR and PS present"},
+     [MOOV_AFTER, ["mp4.duration-mismatch", "tkhd box of track 1"]], {"faad": {"label": "HE AAC", "channels": 2, "rate": 44100}}),
+    ("faac-3.0-he-v2-adts", ".aac", ["{faac 3.0-ps}", "--profile", "he-v2", "-b", "24", "-o", "{out}", "{in}"],
+     [stream("HE-AAC v2", 44100, 2, "Parametric stereo", 2048, True, None, "LC")], {STATS + "/SBR/Parametric Stereo": "35 access units (100.0%)"},
+     [IMPLICIT_PS_35], {"skip": {"faad": FAAD_ADTS_RATE}}),
+    ("faac-3.0-51-adts", ".aac", ["{faac 3.0}", "--profile", "lc", "-b", "384", "-o", "{out}", "{six}"],
+     [stream("AAC LC", 44100, 6, "5.1", 1024, True, None, "LC")], {}, [], {"faad": "adts"}),
+    ("faac-3.0-settings", ".m4a", ["{faac 3.0}", "-q", "200", "-c", "16000", "--no-tns", "--no-pns", "--stereo-mode", "lr", "-o", "{out}", "{in}"],
+     [stream("AAC LC", 44100, 2, "Stereo", 1024, True, None, "LC", writer=(FAAC_3_0 + ", VBR quality 200, 44100Hz, cutoff 16537Hz, LC, stereo L/R, no TNS, no PNS", "Low"))], {},
+     [MOOV_AFTER, ["mp4.duration-mismatch", "tkhd box of track 1"]], {"faad": {"label": "LC AAC", "channels": 2, "rate": 44100}}),
+    ("faac-3.0-no-encoder-info", ".m4a", ["{faac 3.0}", "--no-encoder-info", "-o", "{out}", "{in}"],
+     [stream("AAC LC", 44100, 2, "Stereo", 1024, True, None, "LC")], {},
+     [MOOV_AFTER, ["mp4.duration-mismatch", "tkhd box of track 1"]], {"faad": {"label": "LC AAC", "channels": 2, "rate": 44100}}),
+    ("faac-3.0-chapters", ".m4a", ["{faac 3.0}", "-o", "{out}", "{in}", "&&", "{faam 3.0}", "chapter", "import", "--chapters", "{chapters}", "{out}"],
+     [stream("AAC LC", 44100, 2, "Stereo", 1024, True, None, "LC", writer=(FAAC_3_0 + ", ABR 128kbps, 44100Hz, cutoff 19293Hz, LC", "Low"))], {},
+     [MOOV_AFTER, ["mp4.duration-mismatch", "tkhd box of track 1"]], {"faad": {"label": "LC AAC", "channels": 2, "rate": 44100}}),
     ("ffmpeg-fast", ".aac", ["ffmpeg", "-v", "error", "-y", "-i", "{mix}", "-c:a", "aac", "-b:a", "64k", "-aac_coder", "fast", "{out}"],
      [stream("AAC LC", 44100, 2, "Stereo", 1024, True, (LAVC, "High"), "LC")], {}, [], {"faad": "adts"}),
     ("ffmpeg-no-tools", ".aac", ["ffmpeg", "-v", "error", "-y", "-i", "{mix}", "-c:a", "aac", "-b:a", "64k", "-aac_tns", "0", "-aac_pns", "0", "-aac_is", "0",
@@ -435,6 +490,12 @@ def write_mix(path):
 
 
 def run(command, values, library):
+    # "&&" chains commands (a muxer after an encoder).
+    if "&&" in command:
+        at = command.index("&&")
+        run(command[:at], values, library)
+        run(command[at + 1:], values, library)
+        return
     env = None
     args = list(command)
     if args[0].startswith("FDKAAC_SBR_SIGNALING="):
@@ -443,7 +504,9 @@ def run(command, values, library):
     for arg in args:
         match = re.fullmatch(r"\{fixture (.+)\}", arg)
         faac = re.fullmatch(r"\{faac (.+)\}", arg)
-        resolved.append(str(OUT / match.group(1)) if match else str(values["faacs"][faac.group(1)]) if faac else arg.format(**values))
+        faam = re.fullmatch(r"\{faam (.+)\}", arg)
+        resolved.append(str(OUT / match.group(1)) if match else str(values["faacs"][faac.group(1)]) if faac
+                        else str(values["faacs"][faam.group(1)].parent / "faam") if faam else arg.format(**values))
     environment = None
     if resolved[0] == values["fdkaac"] or env:
         import os
@@ -464,7 +527,11 @@ def description(command):
                 "write_silent_lead): exhale writes " + ("12-byte access units for the silence, and eSBR for the high band." if command[1] == "a" else "7-byte access units for the silence; libxaac decodes it only with the units padded (er_inputs)."))
     if "{pink_equal}" in command or "{pink_side}" in command:
         return f"{' '.join(command)} on 2 s of stereo pink noise, a mid signal and a side signal {'as loud (uncorrelated channels)' if '{pink_equal}' in command else '12 dB lower'}."
-    return f"{' '.join(command)} on 1.5 s of {'pink noise with a 440 Hz tone' if '{mix}' in command else 'a 440/660 Hz tone'}."
+    signal = ("pink noise with a 440 Hz tone" if "{mix}" in command else "six tones, one per channel of a 5.1 layout (write_surround)" if "{six}" in command
+              else "a 440/660 Hz tone")
+    chapters = (", then the three chapters of 'faam chapter import' (Intro at 0 s, Middle at 0.5 s, Outro at 1 s: a Nero chpl box and a QuickTime text track)"
+                if "{chapters}" in command else "")
+    return f"{' '.join(command)} on 1.5 s of {signal}{chapters}."
 
 
 def manifest_for(name, path, command, streams, fields, findings, check, values):
@@ -536,7 +603,7 @@ def main(names):
     selected = [f for f in FIXTURES if (not names or f[0] in names) and f[2][0] not in ("afconvert", "xaacenc", "make_usac_fixtures.py")]
     commands = [" ".join(f[2]) for f in selected]
     # FAAC's releases and the other encoders are built only for the fixtures that use them.
-    versions = sorted({m for c in commands for m in re.findall(r"\{faac ([^}]+)\}", c)})
+    versions = sorted({m for c in commands for m in re.findall(r"\{faa[cm] ([^}]+)\}", c)})
     uses_fdk = any("{fdkaac}" in c for c in commands) or not names
     uses_exhale = any("{exhale}" in c for c in commands)
     fdkaac = library = checker = exhale = None
@@ -563,11 +630,13 @@ def main(names):
         pink_side = temp / "pink-side-12-db.wav"
         write_pink(pink_equal, -20.0)
         write_pink(pink_side, -32.0)
+        chapters = temp / "chapters.txt"
+        chapters.write_text("00:00:00.000\tIntro\n00:00:00.500\tMiddle\n00:00:01.000\tOutro\n", encoding="utf-8")
         silent_lead = temp / "silent-lead.wav"
         write_silent_lead(silent_lead)
         for name, extension, command, streams, fields, findings, check in selected:
             path = OUT / (name + extension)
-            values = {"in": str(stereo), "mono": str(mono), "mono48": str(mono48), "six": str(six), "mix": str(mix), "silent_lead": str(silent_lead), "pink_equal": str(pink_equal), "pink_side": str(pink_side), "out": str(path), "fdkaac": str(fdkaac),
+            values = {"in": str(stereo), "mono": str(mono), "mono48": str(mono48), "six": str(six), "mix": str(mix), "silent_lead": str(silent_lead), "chapters": str(chapters), "pink_equal": str(pink_equal), "pink_side": str(pink_side), "out": str(path), "fdkaac": str(fdkaac),
                       "exhale": str(exhale), "faacs": faacs, "checker": checker, "library": library}
             # FAAC refuses to overwrite its output.
             path.unlink(missing_ok=True)
