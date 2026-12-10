@@ -191,7 +191,7 @@ internal sealed class WmaStream(List<byte[]> objects, AudioFormat format, byte[]
 
     public static Node StreamNode(CodecContext context) => context.Parent.Children.Single(c => c.Kind == NodeKind.Stream);
 
-    // A statistic a stream does not have (the files written at complexity 0 and 50 have no "Bands Transformed", the one written with the compression flag cleared no "Frames with a Dynamic Range Gain") is null.
+    // A statistic a stream does not have (the files written at complexity 0 and 50 have no "Bands Transformed", the one written with the compression flag cleared no "Frames With Dynamic Range Gain") is null.
     public static string? StatisticOrNull(Node stream, string name) => Child(stream, "Statistics").Children.SingleOrDefault(c => c.Name == name)?.Value!.ToString();
 
     public static string Statistic(Node stream, string name) => Child(Child(stream, "Statistics"), name).Value!.ToString()!;

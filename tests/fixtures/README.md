@@ -13,7 +13,7 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. Every fol
 - [`aac/adts`](aac/adts/README.md): 91 fixtures. MP4 and AAC.
 - [`aac/apple`](aac/apple/README.md): 31 fixtures. Files written by Apple's AAC encoder (`afconvert`) on macOS runners, with their `.provenance.json` records.
 - [`aac/sample-kit`](aac/sample-kit/README.md): 45 fixtures. A selection of the files of a private sample kit, imported without running an encoder.
-- [`ac3`](ac3/README.md): 107 fixtures. AC-3 and E-AC-3.
+- [`ac3`](ac3/README.md): 112 fixtures. AC-3 and E-AC-3.
 - [`ac3/damaged-units`](ac3/damaged-units/README.md): 1 fixture. Files whose stored checksum of one unit was changed, so that unit fails its check while its data stays intact (docs/design/damaged-units.md).
 - [`ac3/sample-kit`](ac3/sample-kit/README.md): 3 fixtures. A selection of the files of a private sample kit, imported without running an encoder.
 - [`aiff`](aiff/README.md): 133 fixtures, 122 without a description. WAV, Wave64 and AIFF.
@@ -21,7 +21,7 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. Every fol
 - [`alac/sample-kit`](alac/sample-kit/README.md): 1 fixture. A selection of the files of a private sample kit, imported without running an encoder.
 - [`asf`](asf/README.md): 243 fixtures. ASF and WMA.
 - [`asf/sample-kit`](asf/sample-kit/README.md): 12 fixtures. A selection of the files of a private sample kit, imported without running an encoder.
-- [`dts`](dts/README.md): 218 fixtures. DTS and DTS-HD files.
+- [`dts`](dts/README.md): 219 fixtures. DTS and DTS-HD files.
 - [`flac`](flac/README.md): 232 fixtures, 173 without a description. FLAC.
 - [`flac/damaged-units`](flac/damaged-units/README.md): 1 fixture. Files whose stored checksum of one unit was changed, so that unit fails its check while its data stays intact (docs/design/damaged-units.md).
 - [`flac/sample-kit`](flac/sample-kit/README.md): 1 fixture. A selection of the files of a private sample kit, imported without running an encoder.
@@ -30,7 +30,7 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. Every fol
 - [`matroska/damaged-units`](matroska/damaged-units/README.md): 8 fixtures. Files whose stored checksum of one unit was changed, so that unit fails its check while its data stays intact (docs/design/damaged-units.md).
 - [`measurement`](measurement/README.md): 215 fixtures. Signals, encoder-written lossy files decoded and stored as FLAC, and resampled files, each with the figures the measurements must give (`.measure.json`). Covers several formats.
 - [`monkeys-audio`](monkeys-audio/README.md): 175 fixtures, 175 without a description. Monkey's Audio.
-- [`mp4`](mp4/README.md): 323 fixtures. MP4 and AAC.
+- [`mp4`](mp4/README.md): 327 fixtures. MP4 and AAC.
 - [`mpeg-audio`](mpeg-audio/README.md): 251 fixtures. MPEG audio.
 - [`mpeg-audio/damaged-units`](mpeg-audio/damaged-units/README.md): 3 fixtures. Files whose stored checksum of one unit was changed, so that unit fails its check while its data stays intact (docs/design/damaged-units.md).
 - [`mpeg-audio/layer2`](mpeg-audio/layer2/README.md): 69 fixtures. MPEG audio.
@@ -40,7 +40,7 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. Every fol
 - [`mpeg-audio/stats`](mpeg-audio/stats/README.md): 9 fixtures. MPEG audio.
 - [`mpeg-audio/vbr`](mpeg-audio/vbr/README.md): 63 fixtures. MPEG audio.
 - [`musepack`](musepack/README.md): 100 fixtures, 100 without a description. Musepack.
-- [`ogg`](ogg/README.md): 166 fixtures, 164 without a description. Ogg, Speex, Vorbis, Opus.
+- [`ogg`](ogg/README.md): 168 fixtures, 164 without a description. Ogg, Speex, Vorbis, Opus.
 - [`ogg/damaged-units`](ogg/damaged-units/README.md): 3 fixtures. Files whose stored checksum of one unit was changed, so that unit fails its check while its data stays intact (docs/design/damaged-units.md).
 - [`ogg/fuzz`](ogg/fuzz/README.md): 3 fixtures. Inputs the fuzzer once failed on in Ogg streams, kept as regression inputs. No manifests.
 - [`ogg/sample-kit`](ogg/sample-kit/README.md): 2 fixtures. A selection of the files of a private sample kit, imported without running an encoder.

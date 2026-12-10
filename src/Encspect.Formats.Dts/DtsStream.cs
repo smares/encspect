@@ -398,7 +398,7 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
             extensions.Add(cover("XCh", Counted(XchFrames), NodeKind.Detail, Explain.StatExtensions, Topics.CoreExtensions));
             extensions.Add(cover("X96", Counted(X96Frames), NodeKind.Detail, Explain.StatExtensions, Topics.CoreExtensions));
             extensions.Add(cover("XXCH", Counted(XxchFrames), NodeKind.Detail, Explain.StatExtensions, Topics.CoreExtensions));
-            Add("Frames With Dynamic Range Coefficients", Counted(DynamicRangeFrames), Explain.StatFlags, Topics.DynamicRange);
+            Figures.RangeNode = Add("Frames With Dynamic Range Coefficients", Counted(DynamicRangeFrames), Explain.StatFlags, Topics.DynamicRange);
             Add("Frames With Time Stamps", Counted(TimeStampFrames), Explain.StatFlags, Topics.CoreFrames);
             Add("Frames With Auxiliary Data", Counted(AuxiliaryFrames), Explain.StatFlags, Topics.CoreFrames);
             Add("Stored Frame Checksums", Counted(CrcFrames), Explain.StatStoredChecksums, Topics.Crc);

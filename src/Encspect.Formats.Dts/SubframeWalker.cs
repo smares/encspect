@@ -293,6 +293,7 @@ internal sealed class SubframeWalker
         if (a.HasDynamicRange)
         {
             range = (int)Read(8);
+            walk.RangeLowest = Math.Min(walk.RangeLowest, range - 127);
         }
 
         if (a.HasCrc)

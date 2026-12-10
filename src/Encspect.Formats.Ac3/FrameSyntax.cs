@@ -415,11 +415,7 @@ internal sealed partial class FrameSyntax
                 Report(Issue.DialnormReserved, "Dialogue Normalization" + suffix, _lastStart, _lastEnd, string.Empty);
             }
 
-            if (Flag("HasCompression" + suffix, Explain.Compre, Topics.DialogueNormalization))
-            {
-                _r.HasCompression |= channel == 0;
-                F("Compression Gain" + suffix, 8, Explain.Compr, Ac3Names.Compression, Topics.DialogueNormalization);
-            }
+            ReadCompression(channel, suffix);
 
             if (Flag("HasLanguageCode" + suffix, Explain.Langcode))
             {
@@ -590,11 +586,7 @@ internal sealed partial class FrameSyntax
                 Report(Issue.DialnormReserved, LastField(), _lastStart, _lastEnd, string.Empty);
             }
 
-            if (Flag("HasCompression" + suffix, Explain.Compre, Topics.DialogueNormalization))
-            {
-                _r.HasCompression |= channel == 0;
-                F("Compression Gain" + suffix, 8, Explain.Compr, Ac3Names.Compression, Topics.DialogueNormalization);
-            }
+            ReadCompression(channel, suffix);
         }
 
         if (_strmtyp == 1 && Flag("HasChannelMap", Explain.Chanmape, Topics.Eac3Substreams))
@@ -1051,6 +1043,39 @@ internal sealed partial class FrameSyntax
         _lastEnd = _b.Position;
         _t?.Field(name, start, _b.Position, value is null ? NodeValue.Integer(read) : value(read), description, topic);
         return read;
+    }
+
+    // compre and compr (5.4.2.9, 5.4.2.10) or compr2e and compr2: the place of channel 0's flag and the first flag set for the check
+    // of Annex E 3.8.5, and the lowest gain for the "Compression Gain" series.
+    private void ReadCompression(int channel, string suffix)
+    {
+        bool present = Flag("HasCompression" + suffix, Explain.Compre, Topics.DialogueNormalization);
+        if (channel == 0)
+        {
+            _r.CompreStart = _lastStart;
+            _r.CompreEnd = _lastEnd;
+        }
+
+        if (!present)
+        {
+            return;
+        }
+
+        NoteGainFlag("HasCompression" + suffix);
+        _r.HasCompression |= channel == 0;
+        int code = F("Compression Gain" + suffix, 8, Explain.Compr, Ac3Names.Compression, Topics.DialogueNormalization);
+        _r.CompressionLowest = Math.Min(_r.CompressionLowest, Tables.CompressionHundredthsDb[code]);
+    }
+
+    // The first of compre, compr2e, dynrnge and dynrng2e that is 1 in the frame, by the flag just read.
+    private void NoteGainFlag(string name)
+    {
+        if (_r.GainFlagName is null)
+        {
+            _r.GainFlagName = name;
+            _r.GainFlagStart = _lastStart;
+            _r.GainFlagEnd = _lastEnd;
+        }
     }
 
     private bool Flag(string name, string description, string? topic = null) => F(name, 1, description, BooleanValue, topic) != 0;

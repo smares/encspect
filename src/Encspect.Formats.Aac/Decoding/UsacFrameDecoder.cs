@@ -113,6 +113,8 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     private readonly UsacMpsDecoder?[] _mps;
     private readonly float[] _mpsResidualRe;
     private readonly float[] _mpsResidualIm;
+    private readonly float[][] _upmixRe;
+    private readonly float[][] _upmixIm;
     private const int MpsUnits = 500;
 
     // Frames withheld after a gap where MPEG Surround 2-1-2 runs: the upmix matrices ramp up from zero and the smoothing and decorrelator states converge (decided by the lead on 2026-12-08
@@ -212,13 +214,15 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         _mps = new UsacMpsDecoder?[elements];
         _mpsResidualRe = new float[_outputLines];
         _mpsResidualIm = new float[_mpsResidualRe.Length];
+        _upmixRe = [new float[_outputLines], new float[_outputLines]];
+        _upmixIm = [new float[_outputLines], new float[_outputLines]];
         int outChannel = ChannelLayout(setup.Elements.Select(x => (x.Kind, (int)x.StereoConfigIndex)).ToList(), _elementFirst, _elementWidth, _outFirst);
         for (int e = 0; e < elements; e++)
         {
             UsacElementLayout element = setup.Elements[e];
-            if (element is { Kind: "CPE", StereoConfigIndex: 1 or 2, Mps: { } mps })
+            if (element is { Kind: "CPE", StereoConfigIndex: 1 or 2 or 3, Mps: { } mps })
             {
-                _mps[e] = new UsacMpsDecoder(mps, element.StereoConfigIndex == 2, _outputLines / 64);
+                _mps[e] = new UsacMpsDecoder(mps, element.StereoConfigIndex >= 2, _outputLines / 64);
             }
         }
 
@@ -698,9 +702,10 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
 
             // libxaac's harmonic flag is stream-wide (ixheaacd_create.c ORs it over the elements, ixheaacd_sbrdecoder.c copies it to every SBR channel), so an LFE element, which has no SbrConfig of its own, is delayed like the others.
             bool isMps = _mps[e] is not null;
+            bool isUpmixFirst = isMps && layout.StereoConfigIndex == 3;
             SbrElement element = _sbrElements[e] ??= new SbrElement(_setup.SbrSampleRate, _lines, false, false, true, layout.Kind == "LFE" ? _isHarmonic : layout.HarmonicSbr, _setup.SbrRatioIndex switch { 1 => 16, 2 => 24, _ => 32 });
-            element.Configure(isMps ? 1 : width);
-            element.Regroup = isMps;
+            element.Configure(isMps && !isUpmixFirst ? 1 : width);
+            element.Regroup = isMps && !isUpmixFirst;
             ReadOnlySpan<int> slot = default;
             for (int s = 0; s < sbrSlots; s++)
             {
@@ -715,6 +720,12 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             if (isMps && width == 2 && layout.Mps is { HasPseudoLr: true })
             {
                 RotatePseudoLr(_elementFirst[e]);
+            }
+
+            if (isUpmixFirst)
+            {
+                RunUpmixFirst(record, unit, e, element, slot);
+                continue;
             }
 
             element.Process(_planar, _elementFirst[e], _lines, slot);
@@ -746,8 +757,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         }
     }
 
-    // MPEG Surround 2-1-2 of a channel pair element: the QMF domain of the downmix (and of the residual) becomes the two channels'.
-    private void RunMps(ReadOnlySpan<int> record, int unit, int e, SbrElement element, bool hasResidual)
+    private ReadOnlySpan<int> FindMps(ReadOnlySpan<int> record, int unit, int e)
     {
         int channelSlots = record[BlockRecord.Slots];
         int mpsSlots = record[BlockRecord.MpsSlots];
@@ -769,6 +779,38 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             throw new InvalidDataException("The access unit's MPEG Surround data is missing or damaged");
         }
 
+        return slot;
+    }
+
+    // stereoConfigIndex 3: both core channels (downmix and residual, or the pseudo left/right pair) go through the analysis alone, the upmix makes the two channels' QMF domains, and the
+    // high band of each is made from its upmixed low band with the pair's SBR data (ixheaacd_sbr_dec_from_mps).
+    private void RunUpmixFirst(ReadOnlySpan<int> record, int unit, int e, SbrElement element, ReadOnlySpan<int> sbrSlot)
+    {
+        ReadOnlySpan<int> slot = FindMps(record, unit, e);
+        element.AnalyzeForUpmix(_planar, _elementFirst[e], _lines, _upmixRe, _upmixIm);
+        int bands = element.Bands;
+        UsacMpsDecoder mps = _mps[e]!;
+        try
+        {
+            mps.Process(slot, _upmixRe[0], _upmixIm[0], bands, _upmixRe[1], _upmixIm[1], _setup.Elements[e].Mps is { ResidualBands: > 0 } ? bands : 0);
+        }
+        catch (InvalidDataException)
+        {
+            _lostBefore = true;
+            throw;
+        }
+
+        element.Process(_planar, _elementFirst[e], _lines, sbrSlot, mps);
+        for (int c = 0; c < 2; c++)
+        {
+            mps.SynthesizeSamples(c, element.Real(c), element.Imaginary(c), _sbrPlanar.AsSpan((_outFirst[e] + c) * _outputLines, _outputLines));
+        }
+    }
+
+    // MPEG Surround 2-1-2 of a channel pair element: the QMF domain of the downmix (and of the residual) becomes the two channels'.
+    private void RunMps(ReadOnlySpan<int> record, int unit, int e, SbrElement element, bool hasResidual)
+    {
+        ReadOnlySpan<int> slot = FindMps(record, unit, e);
         int bands1 = 0;
         if (hasResidual && _setup.Elements[e].Mps is { ResidualBands: > 0 })
         {

@@ -66,7 +66,7 @@ internal sealed class BlockLog
         }
     }
 
-    // What xHE-AAC the decoder takes: the frequency domain core (docs/design/usac.md, pull request 2) and eSBR at the ratios 2:1, 8:3 and 4:1 with copy-up patching or the QMF-based harmonic transposer, inter-TES, bs_sbr_preprocessing and PVC, with or without a low frequency element; MPEG Surround 2-1-2, time-warped MDCT and the linear prediction domain core wait.
+    // What xHE-AAC the decoder takes: the frequency domain core (docs/design/usac.md, pull request 2) and eSBR at the ratios 2:1, 8:3 and 4:1 with copy-up patching or the QMF-based harmonic transposer, inter-TES, bs_sbr_preprocessing and PVC, with or without a low frequency element, MPEG Surround 2-1-2 and the linear prediction domain core; time-warped MDCT waits.
     private static string? UsacRefusal(AacConfig config)
     {
         if (!UsacSetup.CanRead(config))
@@ -78,9 +78,9 @@ internal sealed class BlockLog
         {
             if (element is { Kind: "CPE", StereoConfigIndex: > 0 })
             {
-                if (element.StereoConfigIndex == 3)
+                if (element.StereoConfigIndex == 3 && config.UsacLayout!.Elements.Any(x => x.HarmonicSbr))
                 {
-                    return "xHE-AAC with MPEG Surround 2-1-2 as pseudo left/right (stereoConfigIndex 3) is not decoded yet";
+                    return "harmonic SBR after the MPEG Surround upmix (stereoConfigIndex 3) is not defined by ISO/IEC 23003-3";
                 }
 
                 UsacSetup usac = new(config, config.UsacLayout!);

@@ -3,7 +3,7 @@ using Encspect.Core;
 
 namespace Encspect.Formats.Aac.Decoding;
 
-// MPEG Surround 2-1-2 (ISO/IEC 23003-3 and 23003-1) of xHE-AAC for stereoConfigIndex 1 and 2: the QMF domain of the mono downmix (and, with a residual, of the residual channel) becomes the QMF
+// MPEG Surround 2-1-2 (ISO/IEC 23003-3 and 23003-1) of xHE-AAC for stereoConfigIndex 1 to 3: the QMF domain of the mono downmix (and, with a residual, of the residual channel) becomes the QMF
 // domains of the left and the right channel. The parameters of a frame (channel level differences, inter-channel coherences, phase differences) are added up against the frame before, mapped
 // to the parameter bands, interpolated over the time slots between the parameter sets, and form the upmix matrices; a hybrid filter bank splits the lowest QMF bands, a decorrelator makes
 // the diffuse signal, and temporal shaping tools reshape the envelope. The structure, the parameter decoding and the tables follow libxaac (github.com/ittiam-systems/libxaac at 2fbadd5,
@@ -2137,14 +2137,16 @@ internal sealed class UsacMpsDecoder
 
     // The 64-band synthesis of an output channel's QMF domain into samples.
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
-    public void SynthesizeSamples(int channel, Span<float> output)
+    public void SynthesizeSamples(int channel, Span<float> output) => SynthesizeSamples(channel, _qmfRe[channel], _qmfIm[channel], output);
+
+    // The same for a QMF domain made from the upmix's (stereoConfigIndex 3: the high band added).
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    public void SynthesizeSamples(int channel, ReadOnlySpan<float> re, ReadOnlySpan<float> im, Span<float> output)
     {
         Span<float> block = stackalloc float[QmfBands];
-        float[] re = _qmfRe[channel];
-        float[] im = _qmfIm[channel];
         for (int l = 0; l < _slots; l++)
         {
-            _synthesis[channel].Synthesize(re.AsSpan(l * QmfBands, QmfBands), im.AsSpan(l * QmfBands, QmfBands), block, QmfBands);
+            _synthesis[channel].Synthesize(re.Slice(l * QmfBands, QmfBands), im.Slice(l * QmfBands, QmfBands), block, QmfBands);
             for (int k = 0; k < QmfBands; k++)
             {
                 output[(l * QmfBands) + k] = block[k] * SbrElement.OutputScale;

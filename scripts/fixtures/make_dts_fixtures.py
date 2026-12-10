@@ -151,6 +151,14 @@ def build():
             rows(parts), [stream("DTS", 48000, SURROUND_5_1, "3/2", 6 * 512)], [],
             crosscheck={"ffprobe": True, "decode": True, "libdca": True})
 
+    # The same frames with a dynamic range coefficient other than code 0: RANGE 104 is -32 dB + 0.25 dB x 105 = -5.75 dB (Annex D.4).
+    parts = run(6, "16be", 1024, amode=9, lff=1, dialnorm=7, dynf=1, timef=1, fixed=0, hdcd=1, aspf=1, nch=5, subs=[30] * 5, vqsub=[31] * 5, range=104,
+                joinx=[0] * 5, thuff=[0] * 5, shuff=[6] * 5, bhuff=[5] * 5, sel=[[1, 3, 3, 3, 3, 7, 7, 7, 7, 7] for _ in range(5)])
+    data = b"".join(parts)
+    fixture("core-5-1-range", ".dts", "Six 3/2 core frames with an LFE channel, dialogue normalization 7 and a dynamic range coefficient of code 104 (-5.75 dB) in every subframe.", data,
+            rows(parts), [stream("DTS", 48000, SURROUND_5_1, "3/2", 6 * 512)], [],
+            crosscheck={"ffprobe": True, "decode": True, "libdca": True})
+
     # Mono at 11.025 kHz, which has the smallest frames.
     parts = run(8, "16be", 256, amode=0, sfreq=6, nblks=7)
     data = b"".join(parts)

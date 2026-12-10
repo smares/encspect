@@ -642,6 +642,7 @@ MEDIAINFO_READS_OTHERWISE = {
     "mp4/usac-gap-before-dependent": {"access units": UNPLACED_UNITS, "stream size": UNPLACED_SIZE},
     "mp4/usac-gap-before-independent": {"access units": UNPLACED_UNITS, "stream size": UNPLACED_SIZE},
     "mp4/usac-gap-before-resetting-dependent": {"access units": UNPLACED_UNITS, "stream size": UNPLACED_SIZE},
+    "mp4/sample-lost-mid-stream": {"access units": UNPLACED_UNITS, "stream size": UNPLACED_SIZE},
     "mp4/chunk-sample-mismatch": {"access units": UNPLACED_UNITS, "stream size": UNPLACED_SIZE},
     "mp4/truncated": {"access units": UNPLACED_UNITS, "stream size": UNPLACED_SIZE},
     "adts/truncated": {"access units": "MediaInfo counts the complete ADTS frames only, and the last one is cut 5 bytes short"},
