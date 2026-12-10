@@ -6,15 +6,15 @@ MP4 and AAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`, `aac_block_fixtures.py`, `make_protection_fixtures.py`, `make_external_aac_fixtures.py`, `make_external_protection_fixtures.py`, `make_external_mp4_fixtures.py`, `make_external_mpeg_in_mp4_fixtures.py`, `import_macos_aac_fixtures.py`.
 
-- Fixtures: 74.
-- With a manifest: 74, of which without a description: 0.
+- Fixtures: 93.
+- With a manifest: 93, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`adts`](adts/README.md), [`apple`](apple/README.md), [`sample-kit`](sample-kit/README.md).
 
 Back to the [index of the folders](../README.md).
 
-## Written by an encoder (74)
+## Written by an encoder (93)
 
 - [`apple-aace-m4a-cbr-mono44.m4a`](apple-aace-m4a-cbr-mono44.m4a): MP4; encoder: `afconvert -f m4af -d aace -s 0 -b 32000 pcm/mono44.wav {out}`.
   - afconvert -f m4af -d aace -s 0 -b 32000 pcm/mono44.wav {out} on the deterministic signal of wma_signals.py (pcm/mono44.wav).
@@ -86,7 +86,7 @@ Back to the [index of the folders](../README.md).
   - {faac 2.1} --object-type he-aac-v1 -b 24 -o {out} {in} on 1.5 s of a 440/660 Hz tone.
   - Alongside: [manifest](faac-2.1-he-24k-adts.expected.json), [report](faac-2.1-he-24k-adts.report.json), [decode golden](faac-2.1-he-24k-adts.decode.json).
 - [`faac-2.1-he-51-adts.aac`](faac-2.1-he-51-adts.aac): AAC; encoder: `{faac 2.1} --object-type he-aac-v1 -b 16 -o {out} {six}`.
-  - {faac 2.1} --object-type he-aac-v1 -b 16 -o {out} {six} on 1.5 s of a 440/660 Hz tone.
+  - {faac 2.1} --object-type he-aac-v1 -b 16 -o {out} {six} on 1.5 s of six tones, one per channel of a 5.1 layout (write_surround).
   - Alongside: [manifest](faac-2.1-he-51-adts.expected.json), [report](faac-2.1-he-51-adts.report.json), [decode golden](faac-2.1-he-51-adts.decode.json).
 - [`faac-2.2.m4a`](faac-2.2.m4a): MP4; encoder: `{faac 2.2} -o {out} {in}`.
   - {faac 2.2} -o {out} {in} on 1.5 s of a 440/660 Hz tone.
@@ -104,7 +104,7 @@ Back to the [index of the folders](../README.md).
   - {faac 2.2} --object-type he-aac-v1 -b 24 -o {out} {in} on 1.5 s of a 440/660 Hz tone.
   - Alongside: [manifest](faac-2.2-he-24k-adts.expected.json), [report](faac-2.2-he-24k-adts.report.json), [decode golden](faac-2.2-he-24k-adts.decode.json).
 - [`faac-2.2-he-51-adts.aac`](faac-2.2-he-51-adts.aac): AAC; encoder: `{faac 2.2} --object-type he-aac-v1 -b 16 -o {out} {six}`.
-  - {faac 2.2} --object-type he-aac-v1 -b 16 -o {out} {six} on 1.5 s of a 440/660 Hz tone.
+  - {faac 2.2} --object-type he-aac-v1 -b 16 -o {out} {six} on 1.5 s of six tones, one per channel of a 5.1 layout (write_surround).
   - Alongside: [manifest](faac-2.2-he-51-adts.expected.json), [report](faac-2.2-he-51-adts.report.json), [decode golden](faac-2.2-he-51-adts.decode.json).
 - [`faac-2.2-he-adts.aac`](faac-2.2-he-adts.aac): AAC; encoder: `{faac 2.2} --object-type he-aac-v1 -b 48 -o {out} {in}`.
   - {faac 2.2} --object-type he-aac-v1 -b 48 -o {out} {in} on 1.5 s of a 440/660 Hz tone.
@@ -118,6 +118,63 @@ Back to the [index of the folders](../README.md).
 - [`faac-2.2-tags.m4a`](faac-2.2-tags.m4a): MP4; encoder: `{faac 2.2} --title Two tones --artist encspect --album Fixtures --year 2026 -o {out} {in}`.
   - {faac 2.2} --title Two tones --artist encspect --album Fixtures --year 2026 -o {out} {in} on 1.5 s of a 440/660 Hz tone.
   - Alongside: [manifest](faac-2.2-tags.expected.json), [report](faac-2.2-tags.report.json), [decode golden](faac-2.2-tags.decode.json).
+- [`faac-3.0.m4a`](faac-3.0.m4a): MP4; encoder: `{faac 3.0} -o {out} {in}`.
+  - {faac 3.0} -o {out} {in} on 1.5 s of a 440/660 Hz tone.
+  - Alongside: [manifest](faac-3.0.expected.json), [report](faac-3.0.report.json), [decode golden](faac-3.0.decode.json).
+- [`faac-3.0-51-adts.aac`](faac-3.0-51-adts.aac): AAC; encoder: `{faac 3.0} --profile lc -b 384 -o {out} {six}`.
+  - {faac 3.0} --profile lc -b 384 -o {out} {six} on 1.5 s of six tones, one per channel of a 5.1 layout (write_surround).
+  - Alongside: [manifest](faac-3.0-51-adts.expected.json), [report](faac-3.0-51-adts.report.json), [decode golden](faac-3.0-51-adts.decode.json).
+- [`faac-3.0-adts.aac`](faac-3.0-adts.aac): AAC; encoder: `{faac 3.0} -o {out} {in}`.
+  - {faac 3.0} -o {out} {in} on 1.5 s of a 440/660 Hz tone.
+  - Alongside: [manifest](faac-3.0-adts.expected.json), [report](faac-3.0-adts.report.json), [decode golden](faac-3.0-adts.decode.json).
+- [`faac-3.0-cbr.m4a`](faac-3.0-cbr.m4a): MP4; encoder: `{faac 3.0} -b 128 --cbr -o {out} {in}`.
+  - {faac 3.0} -b 128 --cbr -o {out} {in} on 1.5 s of a 440/660 Hz tone.
+  - Alongside: [manifest](faac-3.0-cbr.expected.json), [report](faac-3.0-cbr.report.json), [decode golden](faac-3.0-cbr.decode.json).
+- [`faac-3.0-cbr-adts.aac`](faac-3.0-cbr-adts.aac): AAC; encoder: `{faac 3.0} -b 128 --cbr -o {out} {in}`.
+  - {faac 3.0} -b 128 --cbr -o {out} {in} on 1.5 s of a 440/660 Hz tone.
+  - Alongside: [manifest](faac-3.0-cbr-adts.expected.json), [report](faac-3.0-cbr-adts.report.json), [decode golden](faac-3.0-cbr-adts.decode.json).
+- [`faac-3.0-chapters.m4a`](faac-3.0-chapters.m4a): MP4; encoder: `{faac 3.0} -o {out} {in} && {faam 3.0} chapter import --chapters {chapters} {out}`.
+  - {faac 3.0} -o {out} {in} && {faam 3.0} chapter import --chapters {chapters} {out} on 1.5 s of a 440/660 Hz tone, then the three chapters of 'faam chapter import' (Intro at 0 s, Middle at 0.5 s, Outro at 1 s: a Nero chpl box and a QuickTime text track).
+  - Alongside: [manifest](faac-3.0-chapters.expected.json), [report](faac-3.0-chapters.report.json), [decode golden](faac-3.0-chapters.decode.json).
+- [`faac-3.0-drc.m4a`](faac-3.0-drc.m4a): MP4; encoder: `{faac 3.0} --drc music -o {out} {mix}`.
+  - {faac 3.0} --drc music -o {out} {mix} on 1.5 s of pink noise with a 440 Hz tone.
+  - Alongside: [manifest](faac-3.0-drc.expected.json), [report](faac-3.0-drc.report.json), [decode golden](faac-3.0-drc.decode.json).
+- [`faac-3.0-drc-adts.aac`](faac-3.0-drc-adts.aac): AAC; encoder: `{faac 3.0} --drc film --drc-ref-level -18 -o {out} {mix}`.
+  - {faac 3.0} --drc film --drc-ref-level -18 -o {out} {mix} on 1.5 s of pink noise with a 440 Hz tone.
+  - Alongside: [manifest](faac-3.0-drc-adts.expected.json), [report](faac-3.0-drc-adts.report.json), [decode golden](faac-3.0-drc-adts.decode.json).
+- [`faac-3.0-he.m4a`](faac-3.0-he.m4a): MP4; encoder: `{faac 3.0} --profile he-v1 -b 48 -o {out} {in}`.
+  - {faac 3.0} --profile he-v1 -b 48 -o {out} {in} on 1.5 s of a 440/660 Hz tone.
+  - Alongside: [manifest](faac-3.0-he.expected.json), [report](faac-3.0-he.report.json), [decode golden](faac-3.0-he.decode.json).
+- [`faac-3.0-he-adts.aac`](faac-3.0-he-adts.aac): AAC; encoder: `{faac 3.0} --profile he-v1 -b 48 -o {out} {in}`.
+  - {faac 3.0} --profile he-v1 -b 48 -o {out} {in} on 1.5 s of a 440/660 Hz tone.
+  - Alongside: [manifest](faac-3.0-he-adts.expected.json), [report](faac-3.0-he-adts.report.json), [decode golden](faac-3.0-he-adts.decode.json).
+- [`faac-3.0-he-v2.m4a`](faac-3.0-he-v2.m4a): MP4; encoder: `{faac 3.0-ps} --profile he-v2 -b 24 -o {out} {in}`.
+  - {faac 3.0-ps} --profile he-v2 -b 24 -o {out} {in} on 1.5 s of a 440/660 Hz tone.
+  - Alongside: [manifest](faac-3.0-he-v2.expected.json), [report](faac-3.0-he-v2.report.json), [decode golden](faac-3.0-he-v2.decode.json).
+- [`faac-3.0-he-v2-adts.aac`](faac-3.0-he-v2-adts.aac): AAC; encoder: `{faac 3.0-ps} --profile he-v2 -b 24 -o {out} {in}`.
+  - {faac 3.0-ps} --profile he-v2 -b 24 -o {out} {in} on 1.5 s of a 440/660 Hz tone.
+  - Alongside: [manifest](faac-3.0-he-v2-adts.expected.json), [report](faac-3.0-he-v2-adts.report.json), [decode golden](faac-3.0-he-v2-adts.decode.json).
+- [`faac-3.0-mix-adts.aac`](faac-3.0-mix-adts.aac): AAC; encoder: `{faac 3.0} --profile lc -b 96 -o {out} {mix}`.
+  - {faac 3.0} --profile lc -b 96 -o {out} {mix} on 1.5 s of pink noise with a 440 Hz tone.
+  - Alongside: [manifest](faac-3.0-mix-adts.expected.json), [report](faac-3.0-mix-adts.report.json), [decode golden](faac-3.0-mix-adts.decode.json).
+- [`faac-3.0-mix-intensity-adts.aac`](faac-3.0-mix-intensity-adts.aac): AAC; encoder: `{faac 3.0} --profile lc -b 96 --stereo-mode is -o {out} {mix}`.
+  - {faac 3.0} --profile lc -b 96 --stereo-mode is -o {out} {mix} on 1.5 s of pink noise with a 440 Hz tone.
+  - Alongside: [manifest](faac-3.0-mix-intensity-adts.expected.json), [report](faac-3.0-mix-intensity-adts.report.json), [decode golden](faac-3.0-mix-intensity-adts.decode.json).
+- [`faac-3.0-mix-left-right-adts.aac`](faac-3.0-mix-left-right-adts.aac): AAC; encoder: `{faac 3.0} --profile lc -b 96 --stereo-mode lr -o {out} {mix}`.
+  - {faac 3.0} --profile lc -b 96 --stereo-mode lr -o {out} {mix} on 1.5 s of pink noise with a 440 Hz tone.
+  - Alongside: [manifest](faac-3.0-mix-left-right-adts.expected.json), [report](faac-3.0-mix-left-right-adts.report.json), [decode golden](faac-3.0-mix-left-right-adts.decode.json).
+- [`faac-3.0-no-encoder-info.m4a`](faac-3.0-no-encoder-info.m4a): MP4; encoder: `{faac 3.0} --no-encoder-info -o {out} {in}`.
+  - {faac 3.0} --no-encoder-info -o {out} {in} on 1.5 s of a 440/660 Hz tone.
+  - Alongside: [manifest](faac-3.0-no-encoder-info.expected.json), [report](faac-3.0-no-encoder-info.report.json), [decode golden](faac-3.0-no-encoder-info.decode.json).
+- [`faac-3.0-settings.m4a`](faac-3.0-settings.m4a): MP4; encoder: `{faac 3.0} -q 200 -c 16000 --no-tns --no-pns --stereo-mode lr -o {out} {in}`.
+  - {faac 3.0} -q 200 -c 16000 --no-tns --no-pns --stereo-mode lr -o {out} {in} on 1.5 s of a 440/660 Hz tone.
+  - Alongside: [manifest](faac-3.0-settings.expected.json), [report](faac-3.0-settings.report.json), [decode golden](faac-3.0-settings.decode.json).
+- [`faac-3.0-vbr.m4a`](faac-3.0-vbr.m4a): MP4; encoder: `{faac 3.0} -q 100 -o {out} {in}`.
+  - {faac 3.0} -q 100 -o {out} {in} on 1.5 s of a 440/660 Hz tone.
+  - Alongside: [manifest](faac-3.0-vbr.expected.json), [report](faac-3.0-vbr.report.json), [decode golden](faac-3.0-vbr.decode.json).
+- [`faac-3.0-vbr-adts.aac`](faac-3.0-vbr-adts.aac): AAC; encoder: `{faac 3.0} -q 100 -o {out} {in}`.
+  - {faac 3.0} -q 100 -o {out} {in} on 1.5 s of a 440/660 Hz tone.
+  - Alongside: [manifest](faac-3.0-vbr-adts.expected.json), [report](faac-3.0-vbr-adts.report.json), [decode golden](faac-3.0-vbr-adts.decode.json).
 - [`faac-adts.aac`](faac-adts.aac): AAC; encoder: `faac -o {out} {in}`.
   - faac -o {out} {in} on 1.5 s of a 440/660 Hz tone.
   - Alongside: [manifest](faac-adts.expected.json), [report](faac-adts.report.json), [decode golden](faac-adts.decode.json).
