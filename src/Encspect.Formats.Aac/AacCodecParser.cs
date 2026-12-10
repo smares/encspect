@@ -474,6 +474,7 @@ public sealed class AacCodecParser : ICodecParser
             if (packet.FollowsGap)
             {
                 Blocks?.Gap();
+                Blocks?.Feed?.Gap();
             }
 
             // The container says the packet is cut by the data (MappedBytes.IsCut), and the reading says its syntax breaks.

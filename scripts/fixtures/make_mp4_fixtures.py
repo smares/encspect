@@ -343,38 +343,67 @@ def xhe_layouts():
                            "skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                                     "faad": "faad2 2.11 does not read USAC configurations (it fails to open the file)."}},
         }))
-    return out + [xhe_mps212()]
+    return out + [xhe_mps212(), xhe_mps212(3), xhe_mps212(3, 'harmonic'), xhe_mps212(3, 'tes')]
 
 
-def xhe_mps212():
-    """A channel pair element with MPEG Surround 2-1-2 stereo and residual coding (stereoConfigIndex 2), whose Mps212Config is read, then a
-    fill element: Fraunhofer's encoder writes MPEG Surround 2-1-2 at low rates, exhale never."""
+UNIT_LENGTH_INDEX3 = {None: (16, 16), 'harmonic': (17, 17), 'tes': (17, 17)}
+
+# Bit of a unit where the first envelope of the first channel says whether inter-TES is used (the two bits after it are its mode); the same in independent and dependent units.
+TES_BIT = 91
+
+
+def set_bit(unit, position):
+    unit = bytearray(unit)
+    unit[position // 8] |= 0x80 >> (position % 8)
+    return bytes(unit)
+
+
+def xhe_mps212(index=2, variant=None):
+    """A channel pair element with MPEG Surround 2-1-2 stereo and residual coding (stereoConfigIndex 2, or 3 where the SBR runs after the upmix), whose
+    Mps212Config is read, then a fill element: Fraunhofer's encoder writes MPEG Surround 2-1-2 at low rates, exhale never."""
     bits = Bits()
     bits.put(31, 5).put(42 - 32, 6).put(rate_index(44100), 4).put(2, 4)
     bits.put(rate_index(44100), 5).put(3, 3).put(2, 5)  # 2:1 SBR, stereo
     bits.put(2, 4)  # numElements - 1
     bits.put(3, 2).put(3, 4).put(0, 4).put(0, 1).put(0, 1)  # ID_USAC_EXT, ID_EXT_ELE_AUDIOPREROLL
     bits.put(1, 2).put(0, 1).put(1, 1)  # ID_USAC_CPE, tw_mdct, noiseFilling
-    bits.put(0, 1).put(0, 1).put(0, 1).put(15, 4).put(9, 4).put(0, 1).put(0, 1)  # SbrConfig without header extras
-    bits.put(2, 2)  # stereoConfigIndex 2: MPEG Surround 2-1-2 with residual coding
+    # SbrConfig: harmonicSBR, bs_interTes, bs_pvc, then the default header without extras
+    bits.put(int(variant == 'harmonic'), 1).put(int(variant == 'tes'), 1).put(0, 1).put(15, 4).put(9, 4).put(0, 1).put(0, 1)
+    bits.put(index, 2)  # stereoConfigIndex 2 or 3: MPEG Surround 2-1-2 with residual coding
     # Mps212Config: bsFreqRes 2, bsFixedGainDMX 0, bsTempShapeConfig 2, bsDecorrConfig 0, bsHighRateMode 1, bsPhaseCoding 0,
     # bsOttBandsPhasePresent 1 with bsOttBandsPhase 7, bsResidualBands 5, bsPseudoLr 1, bsEnvQuantMode 0.
     bits.put(2, 3).put(0, 3).put(2, 2).put(0, 2).put(1, 1).put(0, 1).put(1, 1).put(7, 5).put(5, 5).put(1, 1).put(0, 1)
     bits.put(3, 2).put(0, 4).put(0, 4).put(0, 1).put(0, 1)  # ID_USAC_EXT, ID_EXT_ELE_FILL
     bits.put(0, 1)  # usacConfigExtensionPresent
     config = bits.align().bytes()
-    samples = silent_usac_units(30, 13, 13, default_header_bit=64)
+    independent_length, dependent_length = (13, 13) if index == 2 else UNIT_LENGTH_INDEX3[variant]
+    samples = silent_usac_units(30, independent_length, dependent_length, default_header_bit=64)
+    if variant == 'tes':
+        samples = [set_bit(set_bit(unit, TES_BIT), TES_BIT + 2) for unit in samples]
     track = Track(1, samples, 44100, 2, aac_entry(config, 44100, 2), durations=[2048] * 30)
     data, records, offsets = movie([track], ftyp_box=ftyp(b"mp42", 0, (b"mp42", b"isom")))
     pair = ASC + "/UsacConfig/UsacDecoderConfig/Element[1]"
     mps = pair + "/Mps212Config"
-    return "xhe-aac-mps212", data, {
-        "description": "xHE-AAC with 2:1 SBR whose channel pair element uses MPEG Surround 2-1-2 with residual coding: its Mps212Config is read and the "
-                       "fill element after it too. No encoder is named.",
+    name = "xhe-aac-mps212" if index == 2 else "xhe-aac-mps212-sbr-after-upmix" + {None: "", "harmonic": "-harmonic", "tes": "-inter-tes"}[variant]
+    silence = ("Hand-built units that code silence (every tool's values are zero bits): the output is the SBR noise floor made after the upmix, about -87 dBFS, and the upmix sees zeros. "
+               "Built by make_mp4_fixtures.py; no encoder is named.")
+    refused = ("Hand-built units that code silence (every tool's values are zero bits); the decoder refuses the stream, so there is no output. Built by make_mp4_fixtures.py; no encoder is named.")
+    silence_tes = silence.replace("every tool's values", "every other tool's values")
+    descriptions = {
+        (2, None): "xHE-AAC with 2:1 SBR whose channel pair element uses MPEG Surround 2-1-2 with residual coding: its Mps212Config is read and the fill element after it too. No encoder is named.",
+        (3, None): "xHE-AAC with 2:1 SBR whose channel pair element uses MPEG Surround 2-1-2 with residual coding and stereoConfigIndex 3 (the SBR data of the pair follows the core and its high band is made after the upmix): "
+                   "its Mps212Config is read and the fill element after it too. " + silence,
+        (3, "harmonic"): "Hand-built, and kept only for the refusal: harmonic SBR in the configuration with stereoConfigIndex 3, which the decoder refuses because harmonic SBR after the MPEG Surround upmix is not defined by ISO/IEC 23003-3 "
+                         "(every unit codes sbrPatchingMode 0 and zero values). " + refused,
+        (3, "tes"): "The same with inter-TES in the configuration and in the first envelope of the first channel of every unit (mode 1), derived by setting those bits, which the high band after the upmix takes as the single channel element does. "
+                    "The comparison with libxaac runs at the noise floor (about -87 dBFS, one LSB of 16 bits), not on signal. " + silence_tes,
+    }
+    return name, data, {
+        "description": descriptions[(index, variant)],
         "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)),
         "streams": [stream("xHE-AAC (USAC)", 44100, 2, "Stereo", 30 * 2048, vbr=True)],
         "units": unit_list(offsets[0], samples, 10),
-        "fields": {ASC + "/UsacConfig/UsacDecoderConfig": "3 elements", pair + "/Stereo Config Index": "2",
+        "fields": {ASC + "/UsacConfig/UsacDecoderConfig": "3 elements", pair + "/Stereo Config Index": str(index),
                    mps + "/Frequency Resolution": "2 (20 parameter bands)", mps + "/Temporal Shaping Config": "2", mps + "/OTT Bands Phase": "7",
                    mps + "/Residual Bands": "5", mps + "/HasPseudoLr": "true", mps + "/Envelope Quantization Mode": "0",
                    ASC + "/UsacConfig/UsacDecoderConfig/Element[2]/Extension Element Type": "0 (fill)", ASC + "/UsacConfig/HasConfigExtension": "false"},
@@ -1180,6 +1209,19 @@ def corrupt():
     file("chunk-outside-file", "A chunk offset beyond the end of the file: its 10 samples are reported and left out.",
          [["mp4.sample-outside-file", "10 samples of track 1 lie outside the file"]], tracks=big, mutate=outside,
          units_rows=unit_list(movie(big)[2][0], samples, 10)[:10])
+
+    one = [Track(1, samples, 44100, 2, aac_entry(lc, 44100, 2), chunk=1)]
+
+    def lost_third(data, records):
+        # The third sample's chunk offset points beyond the end of the file: the sample is lost in the middle of the stream, and the unit after it follows a gap.
+        stco_offset = next(o for p, o, s in records if p.endswith("stco"))
+        return data[:stco_offset + 16 + 4 * 2] + u32(len(data) + 1000) + data[stco_offset + 16 + 4 * 2 + 4:]
+    rows = unit_list(movie(one)[2][0], samples, 1)
+    rows = rows[:2] + rows[3:]
+    file("sample-lost-mid-stream", "An AAC LC stream of 20 samples, one per chunk, whose third sample's chunk offset points beyond the end of the file: the sample is lost in the middle of the stream, and the decoder takes the unit after it from reset state, "
+         "so that unit and its overlap are withheld from the measurements.",
+         [["mp4.sample-outside-file", "lies outside the file"]], tracks=one, mutate=lost_third, units_rows=rows,
+         streams=[stream("AAC LC", 44100, 2, "Stereo", len(rows) * 1024, vbr=True, lost_samples=0)])
 
     def into_moov(data, records):
         stco_offset = next(o for p, o, s in records if p.endswith("stco"))
