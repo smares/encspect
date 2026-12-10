@@ -54,6 +54,15 @@ def top(granule):
     return min(result, 576)
 
 
+# The MP3 files left out, each with the reason: a file with no committed report, or with no "Coded Bandwidth" series (no frame of the file is decoded). A listed file that is compared, a name that is
+# no fixture and an unlisted file that is left out fail the run.
+NOT_COMPARED = {
+    "external-lame-crc-crc-changed.mp3": "a damaged-units fixture (the CRC of one frame changed) with a decode golden and a measure golden, and no committed report",
+    **{name: "no chain of frames follows any header, so no frame is decoded and the report has no coded bandwidth (the NO_STREAM list of crosscheck_mpeg_pcm.py)" for name in (
+        "free-format-period-4.mp3", "free-format-weak-chain.mp3", "lone-frame-invalid-side-info.mp3", "no-frames.mp3", "protected-weak-chain.mp3", "zero-bytes-after-every-frame.mp3")},
+}
+
+
 def half_even(numerator, denominator):
     quotient, remainder = divmod(numerator, denominator)
     if remainder * 2 > denominator or (remainder * 2 == denominator and quotient % 2):
@@ -65,14 +74,22 @@ def main(argv):
     binary = minimp3_coded.build()
     files = [pathlib.Path(a) for a in argv] or sorted(FIXTURES.rglob("*.mp3"))
     compared = compared_bounds = failed = 0
+    left_out = set()
     for path in files:
         report = path.with_suffix(".report.json")
-        if not report.exists():
-            continue
-        streams = json.loads(report.read_text())[0]["streams"]
-        series = [s for stream in streams for s in stream["series"] if s["name"] == "Coded Bandwidth"]
+        series = []
+        if report.exists():
+            streams = json.loads(report.read_text())[0]["streams"]
+            series = [s for stream in streams for s in stream["series"] if s["name"] == "Coded Bandwidth"]
         if not series:
+            left_out.add(path.name)
+            if path.name not in NOT_COMPARED:
+                failed += 1
+                print(f"FAIL {path.name}: no report or no Coded Bandwidth series, and the file is not in NOT_COMPARED")
             continue
+        if path.name in NOT_COMPARED:
+            failed += 1
+            print(f"FAIL {path.name}: it has a Coded Bandwidth series, so its NOT_COMPARED entry is not needed: remove it")
         values = {x: v for s in series for x, v in zip(s["x"], s["values"])}
         mismatches = []
         bounds = {}
@@ -104,6 +121,10 @@ def main(argv):
         elif mismatches:
             failed += 1
             print(f"FAIL {path.name}: {len(mismatches)} frames differ; the first: {mismatches[0]}")
+    if not argv:
+        for name in sorted(set(NOT_COMPARED) - left_out):
+            failed += 1
+            print(f"FAIL {name}: listed in NOT_COMPARED, and it is compared or no fixture: remove it")
     print(f"{compared} frames compared for the coded bandwidth, {compared_bounds} for the intensity stereo bound, {failed} files failed")
     return 1 if failed else 0
 
