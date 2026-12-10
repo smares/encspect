@@ -111,6 +111,11 @@ internal sealed class CodingTally
 
     public long DrcGainSequences { get; set; }
 
+    // The last uniDrcConfig() and loudnessInfoSet() an EXT_UNI_DRC payload of an AAC stream held.
+    public MpegDrcConfig? UniDrcConfig { get; set; }
+
+    public LoudnessInfoSet? UniDrcLoudness { get; set; }
+
     public long[] CoreModes { get; } = new long[2];
 
     public long[] LpdModes { get; } = new long[26];
@@ -262,6 +267,25 @@ internal sealed class CodingTally
     public long AncillaryBytes { get; set; }
 
     public long DynamicRangeBands { get; set; }
+
+    // dynamic_range_info (ISO/IEC 14496-3 4.4.2.7): the raw data blocks that carry it, and the payloads by prog_ref_level (0 to 127) where they state one.
+    public long DynamicRangeBlocks { get; set; }
+
+    public long[] ProgramReferenceLevels { get; } = new long[128];
+
+    // MPEG4_ancillary_data (Table 4.12): the data stream elements read as it, the blocks whose compression_value is on, and the elements by compression_value, drc_presentation_mode,
+    // dolby_surround_mode and the mix level index (Table 4.136) of each level that is on.
+    public long AncillaryDataElements { get; set; }
+
+    public long CompressionBlocks { get; set; }
+
+    public long[] CompressionValues { get; } = new long[256];
+
+    public long[] DrcPresentationModes { get; } = new long[4];
+
+    public long[] CenterMixLevels { get; } = new long[8];
+
+    public long[] SurroundMixLevels { get; } = new long[8];
 
     // Access units with SBR data, with the parametric stereo extension, and SBR headers.
     public long SbrBlocks { get; set; }

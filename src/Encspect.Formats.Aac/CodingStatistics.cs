@@ -299,10 +299,17 @@ internal static partial class CodingStatistics
             }
         }
 
+        Node? compressionNode = null;
         if (tally.Elements[4] > 0)
         {
-            statistics.Add(cover("Data Stream Elements", $"{Count(tally.Elements[4], "element")}, {Count(tally.DataStreamBytes, "byte")}", Explain.StatDse, Topics.RawDataBlocks));
+            Node dse = statistics.Add(cover("Data Stream Elements", $"{Count(tally.Elements[4], "element")}, {Count(tally.DataStreamBytes, "byte")}", Explain.StatDse, Topics.RawDataBlocks));
+            if (tally.AncillaryDataElements > 0)
+            {
+                compressionNode = AddAncillary(dse, tally, cover);
+            }
         }
+
+        Node? drcGainNode = AddAacDrc(statistics, tally, cover);
 
         return new CodingNodes(windows, sizes, stereo, bandwidth, intensityBound)
         {
@@ -327,6 +334,8 @@ internal static partial class CodingStatistics
             PsOpd = psOpdNode,
             LastCoefficient = lastCoefficient,
             Escapes = escapes,
+            DrcGain = drcGainNode,
+            CompressionGain = compressionNode,
         };
     }
 

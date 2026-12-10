@@ -28,6 +28,7 @@ import alac_tool
 import libxaac_tool
 import aotuv_tool
 import old_mkvmerge_tool
+import aac_specs
 import asf_specs
 import blade_tool
 import check_eac3_samples
@@ -180,6 +181,7 @@ def sources():
     yield qtff_specs.NAME, qtff_specs.SHA256, qtff_specs.ADDRESSES
     yield from id3_specs.SPECS
     yield dts_specs.NAME, dts_specs.SHA256, dts_specs.ADDRESSES
+    yield from aac_specs.SPECS
     yield libdca_source.ARCHIVE, libdca_source.SHA256, libdca_source.ADDRESSES
     yield from gpac_tool.sources()
     yield ffmpeg_sources.ARCHIVE, ffmpeg_sources.SHA256, ffmpeg_sources.ADDRESSES

@@ -144,6 +144,7 @@ internal sealed partial class BlockReader
         _hasSbrCrcFailure = false;
         _hasPs = false;
         _hasCoupling = false;
+        ResetDrcBlock();
         if (_setup.IsUsac)
         {
             return RunUsac(ref bits, root);
@@ -242,6 +243,7 @@ internal sealed partial class BlockReader
         if (_tally is not null)
         {
             _tally.Blocks++;
+            EndDrcBlock();
             _recorder?.Block(_hasSbr, _hasPs);
             _phases.EndBlock();
 
@@ -356,6 +358,7 @@ internal sealed partial class BlockReader
 
             _lastChannelElement = id;
             _lastChannelTag = tag;
+            NoteAudioElement(tag);
             _ics[0].Slot = _store?.Begin(id == 0 ? BlockRecord.KindSingle : BlockRecord.KindLfe, tag) ?? -1;
             ChannelStream(ref bits, n, _ics[0], false, 0, "Channel", start + idBits + tagBits);
             _elements.Add(new ElementSpan(id, start, bits.Original, -1));
@@ -400,6 +403,7 @@ internal sealed partial class BlockReader
 
             _lastChannelElement = 1;
             _lastChannelTag = tag;
+            NoteAudioElement(tag);
             int mask = 0;
             int msStart = -1;
             int maskBits = -1;
