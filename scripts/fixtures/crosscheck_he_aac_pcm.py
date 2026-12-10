@@ -303,6 +303,17 @@ def report_third_opinion(args, path, samples, reference):
             print(f"  {name}: " + ", ".join(f"line {line} ({(line + 0.5) * 22050 / 2048:.0f} Hz) {f[0]:.1f} deg {f[1]:+.2f} dB" if f else f"line {line} none" for line, f in zip(TONE_LINES, figures)))
 
 
+# The files the comparison with FFmpeg leaves out because one side gives no usable PCM, each with the reason. A listed file that is compared, and an unlisted file that is left out for this
+# reason, fails the run. (A file whose stream the analyzer does not read as HE-AAC is no HE-AAC fixture: it is counted at the end, not listed.)
+NOT_COMPARED = {
+    "sbr-after-coupling-channel.aac": "FFmpeg decodes nothing of it: the SBR data after a coupling channel element is read by no reference decoder",
+    "sbr-after-coupling-element.aac": "FFmpeg decodes nothing of it: the SBR data after a coupling channel element is read by no reference decoder",
+    "sbr-before-channel-element.aac": "FFmpeg decodes nothing of it: its SBR payloads follow no channel element, so decoders read none (observed)",
+    "sbr-header-unbuildable.aac": "FFmpeg's output is silent (RMS under 1e-4): the SBR tables cannot be built and the payloads are not read",
+    "ssr-gain-control.aac": "the analyzer decodes no stream of it: SSR gain control is not decoded",
+}
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--pcmdump", default=DEFAULT_PCMDUMP)
@@ -317,13 +328,19 @@ def main():
     failures = 0
     compared = 0
     listed = set()
+    left_out, not_hlc = set(), 0
     for path in files:
         with tempfile.TemporaryDirectory() as folder:
             dumped = analyzer_pcm(args.pcmdump, path, pathlib.Path(folder))
         if dumped is None:
+            left_out.add(path.name)
+            if path.name not in NOT_COMPARED:
+                print(f"{path.name}: the analyzer decodes no stream of it, and the file is not in NOT_COMPARED  FAILS")
+                failures += 1
             continue
         samples, fmt = dumped
         if not fmt.get("streamCodec", "").startswith("HE-AAC"):
+            not_hlc += 1
             continue
         samples = to_ffmpeg_order(samples, fmt.get("channelLayout") or LAYOUTS.get(path.name))
         # A mono core with SBR is output on two channels by both decoders (equal where no parametric stereo data comes, ISO/IEC 14496-3 1.6.6.3); where the analyzer keeps one (PS signaled absent), it is compared with FFmpeg's first.
@@ -331,7 +348,14 @@ def main():
         if reference is not None and samples.shape[1] == 1:
             reference = reference[:, :1]
         if reference is None or float(np.sqrt(np.mean(reference ** 2))) < 1e-4:
+            left_out.add(path.name)
+            if path.name not in NOT_COMPARED:
+                print(f"{path.name}: FFmpeg gives no output or a silent one, and the file is not in NOT_COMPARED  FAILS")
+                failures += 1
             continue
+        if path.name in NOT_COMPARED:
+            print(f"{path.name}: compared, so its NOT_COMPARED entry is not needed: remove it  FAILS")
+            failures += 1
         if path.name in NOISE_BANDS:
             shift = best_shift(samples[:, :1], reference[:, :1])
             difference = band_differences(samples, reference, shift[0] if shift else 0, fmt["sampleRate"])
@@ -352,7 +376,8 @@ def main():
             print(f"{path.name}: differs as listed: {DIFFERENCES[path.name]}")
             continue
         if found is None:
-            print(f"{path.name}: not compared, fewer than 2,048 samples remain after the ends are left out")
+            print(f"{path.name}: fewer than 2,048 samples remain after the ends are left out, and it is not in DIFFERENCES  FAILS")
+            failures += 1
             continue
         bound = LOW_BAND_RATIO if path.name in LOW_BAND else HIGH_CORE_RATIO if path.name in HIGH_CORE else args.max_ratio
         passes = found is not None and max(found[1]) <= bound
@@ -370,10 +395,13 @@ def main():
         print(f"{path.name}: shift {found[0] if found else None}, RMS of the difference to FFmpeg's {[round(r, 4) for r in found[1]] if found else None}{'' if passes else '  FAILS'}")
         failures += 0 if passes else 1
     if not args.files:
+        for name in sorted(set(NOT_COMPARED) - left_out):
+            print(f"{name}: listed in NOT_COMPARED, but it is compared or no such file  FAILS")
+            failures += 1
         for name in sorted(set(DIFFERENCES) - listed):
             print(f"{name}: listed in DIFFERENCES, but the analyzer decodes no such file as HE-AAC  FAILS")
             failures += 1
-    print(f"{compared} files compared, {failures} failures")
+    print(f"{compared} files compared, {len(left_out)} left out (NOT_COMPARED), {not_hlc} not HE-AAC, {failures} failures")
     return 1 if failures else 0
 
 
