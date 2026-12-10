@@ -431,6 +431,9 @@ internal static class AudioSpecificConfig
     {
         int usacStart = f.Position;
         var usac = new Node("UsacConfig", 0, 0);
+        // The DRC findings point into nodes that join the tree only when the whole configuration is read; a configuration that is cut short reports its truncation instead.
+        var deferred = new List<(Severity, string, string, Node)>();
+        void defer(Severity severity, string code, string message, Node at) => deferred.Add((severity, code, message, at));
         try
         {
             int start = f.Position;
@@ -589,7 +592,7 @@ internal static class AudioSpecificConfig
                     {
                         // The UsacExtElementConfig of ID_EXT_ELE_UNI_DRC is a uniDrcConfig() (ISO/IEC 23003-4:2025 Annex C.5.1, Table C.3).
                         int configStart = f.Position;
-                        drc = MpegDrcReader.ReadConfig(f, (int)Math.Min(configStart + (length * 8), f.Length), element, report);
+                        drc = MpegDrcReader.ReadConfig(f, (int)Math.Min(configStart + (length * 8), f.Length), element, defer);
                         f.Skip(configStart + (length * 8) - f.Position);
                     }
                     else
@@ -621,7 +624,7 @@ internal static class AudioSpecificConfig
                     if (extensionType == 2 && length > 0)
                     {
                         // The loudnessInfoSet() of ID_CONFIG_EXT_LOUDNESS_INFO (ISO/IEC 23003-4:2025 Tables 58 and 59, carried as in Annex C.5.1, Table C.4).
-                        loudness = MpegDrcReader.ReadLoudness(f, (int)Math.Min(bodyStart + (length * 8), f.Length), extensions, report);
+                        loudness = MpegDrcReader.ReadLoudness(f, (int)Math.Min(bodyStart + (length * 8), f.Length), extensions, defer);
                     }
 
                     f.Skip(bodyStart + (length * 8) - f.Position);
@@ -632,6 +635,11 @@ internal static class AudioSpecificConfig
             }
 
             Node config = node.Add(f.Span("UsacConfig", usacStart, $"{rate} Hz, {Counts.Of(output, "sample", "samples")} per frame", Explain.UsacConfig, usac, Topics.Usac));
+            foreach ((Severity severity, string code, string message, Node at) in deferred)
+            {
+                report(severity, code, message, at);
+            }
+
             if (layouts.Any(l => l.Drc is not null) && extensionLayouts.All(e => e.Loudness is null))
             {
                 report(Severity.Info, "aac.usac-drc-without-loudness", "The configuration holds a uniDrcConfig but no loudnessInfoSet in its configuration extensions, which ISO/IEC 23003-4:2025 6.11.1 expects with it.", config);

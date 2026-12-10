@@ -1,4 +1,5 @@
 using Encspect.Core;
+using Encspect.Formats.Aac;
 using Encspect.Host;
 
 namespace Encspect.Tests.Formats.Aac;
@@ -83,6 +84,31 @@ public class UsacDrcDamagedInputTests
         Assert.DoesNotContain(report.Findings, f => f.Code is "parse.failed");
         Assert.Contains(report.Findings, f => f.Code == "aac.usac-drc-without-loudness" && f.Severity == Severity.Info);
     }
+
+    // The AudioSpecificConfig of the file cut at every length: whatever findings it reports about the DRC data, their nodes are in the tree it returns.
+    [Fact]
+    public void ACutConfigNeverReportsANodeThatIsNotInTheTree()
+    {
+        byte[] file = File_();
+        Node asc = FindAll(Analyze(file), "AudioSpecificConfig")[0];
+        byte[] config = file.AsSpan((int)asc.Offset, (int)asc.Length).ToArray();
+        int checkedCuts = 0;
+        for (int length = 8; length < config.Length; length++)
+        {
+            var root = new Node("Root", 0, 0);
+            var reported = new List<(string Code, Node At)>();
+            AudioSpecificConfig.Parse(new MappedBytes(config.AsMemory(0, length), 0), root, (_, code, _, at) => reported.Add((code, at)));
+            foreach ((string code, Node at) in reported)
+            {
+                Assert.True(Contains(root, at), $"The node of {code} is not in the tree of a configuration cut to {length} bytes.");
+                checkedCuts++;
+            }
+        }
+
+        Assert.True(checkedCuts > 0);
+    }
+
+    private static bool Contains(Node tree, Node target) => ReferenceEquals(tree, target) || tree.Children.Any(c => Contains(c, target));
 
     private static List<Node> FindAll(Report report, string name) => FindAll(report.Root, name);
 
