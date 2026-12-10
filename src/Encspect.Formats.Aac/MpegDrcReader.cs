@@ -561,9 +561,8 @@ internal static class MpegDrcReader
             }
         }
 
-        var groupSets = ducking ? indexes.Where(i => i >= 0).Distinct().ToList()
-            : anyDownmix ? (indexes.Count > 0 && indexes[0] >= 0 ? [indexes[0]] : new List<int>())
-            : indexes.Where(i => i >= 0).Distinct().ToList();
+        // The channel groups are the distinct gain set indexes read (Table 15), whatever the number of channels the assignment covered.
+        List<int> groupSets = indexes.Where(i => i >= 0).Distinct().ToList();
         one.Add(b.Span("Gain Set Assignment", assignmentAt, Counts.Of(indexes.Count, "channel", "channels"), Explain.DrcGainSetAssignment, null));
         if (!ducking)
         {

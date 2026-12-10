@@ -20,6 +20,12 @@ public class MpegDrcReaderTests
             return this;
         }
 
+        public BitWriter Append(BitWriter other)
+        {
+            _bits.AddRange(other._bits);
+            return this;
+        }
+
         public int Count => _bits.Count;
 
         public byte[] ToBytes()
@@ -121,6 +127,38 @@ public class MpegDrcReaderTests
 
         Assert.True(config.IsComplete);
         Assert.Contains((Severity.Info, "aac.usac-drc-config-extension-size"), findings);
+    }
+
+    // Two base channels on different gain sets in a version 1 set that does not apply to a downmix (downmixId 0x7F): Table 15 makes two channel groups of them, each with gain modifiers.
+    [Fact]
+    public void ChannelsOnDifferentGainSetsAreTwoGroupsWhateverTheDownmixId()
+    {
+        BitWriter body = new BitWriter().Put(1, 0).Put(1, 1).Put(3, 1)
+            .Put(4, 1).Put(1, 0).Put(1, 0).Put(1, 0).Put(1, 0).Put(6, 2).Put(6, 2);
+        for (int i = 0; i < 2; i++)
+        {
+            body.Put(2, 0).Put(1, 0).Put(1, 0).Put(1, 0).Put(1, 0).Put(4, 1).Put(1, 0).Put(1, 0);
+        }
+
+        body.Put(6, 1)
+            .Put(6, 1).Put(4, 0).Put(4, 1).Put(1, 1).Put(7, 127).Put(1, 0).Put(1, 0).Put(16, 1)
+            .Put(1, 0).Put(1, 0).Put(1, 0).Put(1, 1).Put(1, 0)
+            .Put(6, 2).Put(1, 0).Put(6, 3).Put(1, 0)
+            .Put(5, 0).Put(5, 0)
+            .Put(1, 0).Put(1, 0);
+        BitWriter w = new BitWriter().Put(1, 0).Put(7, 0).Put(1, 0).Put(3, 0).Put(6, 0).Put(7, 2).Put(1, 0).Put(1, 1)
+            .Put(4, 2).Put(4, 6).Put(10, body.Count - 1).Append(body).Put(4, 0);
+        var f = new BitFields(new MappedBytes(w.ToBytes().AsMemory(), 0));
+        var findings = new List<(Severity, string)>();
+
+        MpegDrcConfig config = MpegDrcReader.ReadConfig(f, w.Count, new Node("Root", 0, 0), (s, c, _, _) => findings.Add((s, c)));
+
+        Assert.Empty(findings);
+        Assert.True(config.IsComplete);
+        Assert.Equal(w.Count, f.Position);
+        DrcInstructions set = Assert.Single(config.Instructions);
+        Assert.True(set.IsV1);
+        Assert.Equal(2, set.ChannelGroups);
     }
 
     [Fact]
