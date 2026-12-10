@@ -197,15 +197,15 @@ def windows_binary(build, directory):
     return target
 
 
-def wine(binary, arguments, directory):
+def wine(binary, arguments, directory, timeout=600):
     environment = dict(os.environ, WINEPREFIX=str(xing_tool.WINE_PREFIX), WINEDEBUG="-all")
     # Wine crashes at start where TMPDIR names a long path.
     environment.pop("TMPDIR", None)
     return subprocess.run(["wine", binary.name, *arguments], cwd=directory, env=environment, capture_output=True, text=True, errors="replace",
-                          stdin=subprocess.DEVNULL, timeout=600)
+                          stdin=subprocess.DEVNULL, timeout=timeout)
 
 
-def encode_windows(build, arguments, source, target):
+def encode_windows(build, arguments, source, target, timeout=600):
     """Encodes the WAVE file source with a Rarewares build under Wine into target. The SV4 and SV5
     encoders take the switches after the file names; they and Buschmann's MP+ builds ignore an output
     name without ".mp+"."""
@@ -213,7 +213,7 @@ def encode_windows(build, arguments, source, target):
         binary = windows_binary(build, temp)
         shutil.copy(source, pathlib.Path(temp) / "in.wav")
         output = "out.mp+" if build in ("sv4", "sv5") or build.startswith("MP+") else "out.mpc"
-        wine(binary, ["in.wav", output, *arguments] if build in ("sv4", "sv5") else [*arguments, "in.wav", output], temp)
+        wine(binary, ["in.wav", output, *arguments] if build in ("sv4", "sv5") else [*arguments, "in.wav", output], temp, timeout)
         written = pathlib.Path(temp) / output
         if not written.exists() or written.stat().st_size == 0:
             raise SystemExit(f"{build} {' '.join(arguments)} wrote nothing")

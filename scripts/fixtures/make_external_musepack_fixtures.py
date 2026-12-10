@@ -8,7 +8,7 @@ mpcchap; one SV8 file is mpc2sv8's conversion of an SV7 one. SV7 comes from mppe
 encoder, built from its source release by musepack_tool.py, and from Rarewares' Win32 builds of the
 earlier SV7 encoders under Wine, one fixture for each row of the analyzer's SV7 encoder table; every
 SV7 build's header fields, and the profile it writes at --radio and --insane, go to sv7-encoders.json
-(--sv7-encoders-only writes only that file), which the tests hold the table against. SV4 and SV5
+(--sv7-encoders-only writes only that file), which the tests hold the table against; --sv7-profile-sweep-only writes sv7-profile-sweep.json, the profile the builds that tell the profile apart write at every quality preset and at --quality 0 to 10. SV4 and SV5
 come from Rarewares' Win32 builds of Buschmann's SV4 and SV5 encoders under Wine, which take only
 stereo at 44.1 kHz: frames the decoders read, and streams with superframes, intensity stereo or a
 constant bitrate, which libmpcdec 1.2.6 does not decode. For these, mppdec under Wine decodes each
@@ -214,6 +214,40 @@ def sv7_encoders(work, mppenc):
     (OUT / "sv7-encoders.json").write_text(json.dumps(rows, indent=1) + "\n", encoding="utf-8")
 
 
+# The builds of the rows that tell two builds apart by the profile (1 against another): what profile each writes at every quality preset
+# and at --quality 0 to 10, the setting the presets stand for. --quality is tried where the build's help lists it, and a setting that does not finish in 90 seconds is left out.
+SWEEP_BUILDS = ["1.01j", "1.02", "1.04", "1.05z1", "1.05z2", "1.06 alpha", "1.11a", "1.11b", "1.13a", "1.13g", "1.15f", "1.15i", "1.15r", "1.15t", "1.15u"]
+SWEEP_SETTINGS = [["--telephone"], ["--thumb"], ["--radio"], ["--standard"], ["--xtreme"], ["--insane"], ["--braindead"],
+                  *[["--quality", str(quality)] for quality in range(11)]]
+
+
+def sv7_profile_sweep(work):
+    """Writes sv7-profile-sweep.json: the profile every build of SWEEP_BUILDS writes at every setting of SWEEP_SETTINGS."""
+    source = work / "sweep.wav"
+    wav(source, 44100, 2, SHORT)
+    target = work / "sweep.mpc"
+    rows = []
+    for build in SWEEP_BUILDS:
+        found = {}
+        with tempfile.TemporaryDirectory() as temp:
+            try:
+                result = musepack_tool.wine(musepack_tool.windows_binary(build, temp), ["--longhelp"], temp, 60)
+                help_text = result.stdout + result.stderr
+            except subprocess.TimeoutExpired:
+                help_text = ""
+        for setting in SWEEP_SETTINGS:
+            # A build that does not list --quality takes it as a file name and waits; the presets every build takes are tried whatever its help lists.
+            if setting[0] == "--quality" and setting[0] not in help_text:
+                continue
+            try:
+                musepack_tool.encode_windows(build, setting, source, target, 90)
+            except (SystemExit, subprocess.CalledProcessError, subprocess.TimeoutExpired):
+                continue
+            found[" ".join(setting)] = m.sv7_header(m.Words(target.read_bytes()))["profile"]
+        rows.append({"build": build, "profiles": found})
+    (OUT / "sv7-profile-sweep.json").write_text(json.dumps(rows, indent=1) + "\n", encoding="utf-8")
+
+
 # The builds each row of the SV7 encoder table names.
 SV7_GROUPS = [
     (("1.16",), "mppenc 1.16"),
@@ -257,13 +291,19 @@ def build_manifest(name, encoder, detected, findings):
 def main():
     only_manifests = "--manifests-only" in sys.argv
     only_encoders = "--sv7-encoders-only" in sys.argv
+    only_sweep = "--sv7-profile-sweep-only" in sys.argv
     mppenc = None
     if not only_manifests:
-        needed = ("gcc", "wine") if only_encoders else ("mpcenc", "mpcgain", "mpcchap", "mpc2sv8", "gcc", "wine")
+        needed = ("wine",) if only_sweep else ("gcc", "wine") if only_encoders else ("mpcenc", "mpcgain", "mpcchap", "mpc2sv8", "gcc", "wine")
         missing = [tool for tool in needed if shutil.which(tool) is None]
         if missing:
             raise SystemExit(f"Missing {', '.join(missing)}; install musepack-tools, gcc and Wine, or pass --manifests-only.")
     OUT.mkdir(parents=True, exist_ok=True)
+    if only_sweep:
+        with tempfile.TemporaryDirectory() as work:
+            sv7_profile_sweep(pathlib.Path(work))
+        print(f"Wrote sv7-profile-sweep.json to {OUT}")
+        return
     with tempfile.TemporaryDirectory() as work:
         if not only_manifests:
             mppenc = musepack_tool.build_mppenc(pathlib.Path(work) / "mppenc")
