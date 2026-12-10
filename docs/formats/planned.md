@@ -27,6 +27,7 @@ Later milestones, in this order.
 - **What:** `.ts`, `.m2ts`, `.mpg` and `.vob` as audio containers.
 - **Specification:** ITU-T H.222.0 (free): the packets and PES headers.
 - **Scope:** their audio streams (MPEG audio, AAC, AC-3, E-AC-3, DTS, TrueHD, LPCM) handed to the codec parsers; video streams are named, not read.
+- **DVD-Audio LPCM:** FFmpeg 9.1 demuxes it from program streams and decodes it (`pcm_dvda`), so it is the black-box cross-check of that LPCM form (the lead, 2026-12-10).
 
 ### 3. AAC in LATM and LOAS
 
@@ -51,6 +52,7 @@ Later milestones, in this order.
 - **What:** the DSD files of SACD rips and downloads (`.dsf`, `.dff`).
 - **Specifications:** Sony's DSF specification and Philips' DSDIFF specification.
 - **Scope:** headers and chunks; the DST-compressed form of DSDIFF named and measured.
+- **Fixtures:** DSD made from the project's own signals by FFmpeg 9.1's `dsd_msbf` encoder (the lead, 2026-12-10), so the files are of known origin; the same signals give WavPack further DSD inputs.
 
 ### 7. AMR and AMR-WB
 
