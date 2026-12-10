@@ -9,7 +9,10 @@ bitrates, in hard CBR and constrained VBR, mono, stereo and 5.1, with speech tun
 frame sizes; ffmpeg encodes with libvorbis and libopus (also in the ambisonic mapping family 2)
 and with its native vorbis and opus encoders. The inputs are deterministic signals written here:
 two tones under a slow tremolo with a click train and a quarter second of silence, so block
-switching, VBR and the encoders' speech and music decisions have something to do.
+switching, VBR and the encoders' speech and music decisions have something to do; and, for the
+mode and bandwidth switching of opusenc, varied_signal's mono sources of the project in turn (the
+speech of wma_signals.py, the synthetic music of make_measurement_fixtures.py band-limited or not,
+pink noise and a tone).
 
 The encoders pick random serial numbers, so the bytes depend on the run; the files are committed,
 and --manifests-only recomputes the manifests from them without the encoders. Each manifest has
@@ -103,6 +106,10 @@ FIXTURES = {
     # Step 8 (inter-channel coherence): 2 s of the measurement fixtures' pink noise at 24 kbit/s, which states an intensity stereo bound; the FLAC decodes are measurement/lossy-stereo-*opus-24k.
     "external-opusenc-24-pink-equal": ("opusenc", 48000, 2, 2.0, ["--bitrate", "24"], OPUSENC, []),
     "external-opusenc-24-pink-side-12-db": ("opusenc", 48000, 2, 2.0, ["--bitrate", "24"], OPUSENC, []),
+    # Mono at 48 kHz, 24.4 kbit/s in hard CBR, on varied_signal's sources: the speech first, which libopus 1.4 codes as hybrid and then CELT-only frames; and, with opusenc's --speech and 8 kHz music
+    # first, hybrid frames that narrow from fullband through super-wideband to a SILK-only wideband stretch and widen to fullband again: the mode and bandwidth switching of a real encode.
+    "external-opusenc-varied-24-4-hard-cbr": ("opusenc", 48000, 1, 14.0, ["--bitrate", "24.4", "--hard-cbr"], OPUSENC, []),
+    "external-opusenc-bandlimited-speech-24-4-hard-cbr": ("opusenc", 48000, 1, 13.0, ["--bitrate", "24.4", "--hard-cbr", "--speech"], OPUSENC, []),
     "external-opusenc-51": ("opusenc", 48000, 6, 1.0, ["--bitrate", "192"], OPUSENC, []),
     # Step 9 (replicated bands): 4 s at 16 and 32 kbit/s of the same stereo pink noise (a side signal 12 dB lower) and of a harmonic source whose pitch changes every 0.5 s, for CELT's
     # folding on content that is not noise alone; the FLAC decodes are measurement/lossy-opusenc-*.
@@ -146,6 +153,15 @@ SERIALS = {
     "external-libvorbis-1.2.2-q10": 1596572388,
     "external-libvorbis-1.2.3-51": 361063990,
     "external-libvorbis-1.2.3-q5": 2055767113,
+}
+
+DESCRIPTIONS = {
+    "external-opusenc-varied-24-4-hard-cbr": "opusenc 0.2 (libopus 1.4) at 24.4 kbit/s in hard CBR, mono at 48 kHz, on 14 s of the project's synthesized speech, band-limited and fullband music, pink noise and a tone "
+                                              "(varied_signal): hybrid for the first 84 frames (the speech, to 1.68 s), then CELT-only for 617, all fullband; one mode change, with one frame that carries a redundant CELT frame, "
+                                              "and no SILK-only frames or bandwidth change.",
+    "external-opusenc-bandlimited-speech-24-4-hard-cbr": "The same encoder and bitrate with --speech, on 13 s that start with music limited to 8 kHz (varied_signal): hybrid fullband for 6 frames, hybrid "
+                                                        "super-wideband for 4, SILK-only wideband for 26 (0.2 to 0.72 s), then hybrid fullband for the other 615; the mode and the bandwidth change together, "
+                                                        "with no frame that carries redundancy.",
 }
 
 # Checks a tool cannot make on a fixture, with the reason.
@@ -225,6 +241,40 @@ def harmonic_signal(rate, seconds):
     return bytes(out)
 
 
+def upsample(values, factor):
+    """The values at factor times the rate, through a Hann-windowed sinc of 32 taps per side at the lower rate's Nyquist frequency (little content above it, which the encoder's bandwidth decision sees)."""
+    taps = 32
+    kernel = [(math.sin(math.pi * k / factor) / (math.pi * k / factor) if k else 1.0) * (0.5 + 0.5 * math.cos(math.pi * k / (taps * factor))) for k in range(-taps * factor, taps * factor + 1)]
+    out = []
+    for i in range(len(values) * factor):
+        total = 0.0
+        base, phase = divmod(i, factor)
+        for j in range(-taps + 1, taps + 1):
+            n = base + j
+            if 0 <= n < len(values):
+                total += values[n] * kernel[(phase - j * factor) + taps * factor]
+        out.append(total)
+    return out
+
+
+VARIED_ORDERS = {"varied": ("sp", "m4", "m8", "m12", "mf", "pk", "tone"), "bandlimited": ("m8", "sp", "mf", "m4", "sp", "mf")}
+
+
+def varied_signal(rate, seconds, kind):
+    """Mono at 48 kHz, of seconds: the project's own sources in turn (all synthesized, no recording), so that the encoder's mode and bandwidth decisions have different material: the speech
+    of wma_signals.py (sp: vowels and a fricative, 2 s), the synthetic music of make_measurement_fixtures.py (decaying notes with noise hits) band-limited to 4, 8 and 12 kHz (m4 for 3 s, m8
+    and m12 for 2 s: generated at 8, 16 and 24 kHz and interpolated by upsample) and not at all (mf, 2 s), pink noise (pk, 1 s) and a tremolo tone (tone, 2 s), in the order VARIED_ORDERS gives for the kind."""
+    from make_measurement_fixtures import music_notes, pink
+    import wma_signals
+    available = {"sp": lambda: list(wma_signals.speech(rate, 2)), "m4": lambda: upsample(music_notes(rate // 6, rate // 6 * 3, -18.0, 11), 6),
+                 "m8": lambda: upsample(music_notes(rate // 3, rate // 3 * 2, -18.0, 12), 3), "m12": lambda: upsample(music_notes(rate // 2, rate // 2 * 2, -18.0, 13), 2),
+                 "mf": lambda: music_notes(rate, rate * 2, -18.0, 14), "pk": lambda: pink(rate, 301, -24.0, tone_db=-200.0, rate=rate),
+                 "tone": lambda: [0.3 * (0.6 + 0.4 * math.sin(2 * math.pi * 2 * i / rate)) * math.sin(2 * math.pi * 440 * i / rate) for i in range(rate * 2)]}
+    clamp = lambda v: max(-32768, min(32767, math.floor(v * 32768 + 0.5)))
+    values = [v for key in VARIED_ORDERS[kind] for v in available[key]()][:int(rate * seconds)]
+    return b"".join(struct.pack("<h", clamp(v)) for v in values)
+
+
 def pink_signal(rate, quiet_side, seconds=2):
     """Stereo pink noise of seconds (2 unless given), the measurement fixtures' source (docs/design/spectral-analysis.md, Step 8): left = mid + side, right = mid - side, the mid signal at -20 dBFS RMS and
     the side signal as loud (uncorrelated channels) or 12 dB lower."""
@@ -252,6 +302,8 @@ def encode(name, tool, rate, channels, seconds, arguments, work):
     source = work / f"in-{rate}-{channels}-{seconds}.wav"
     if "-harmonic" in name:
         raw = harmonic_signal(rate, seconds)
+    elif "-varied-" in name or "-bandlimited-" in name:
+        raw = varied_signal(rate, seconds, "varied" if "-varied-" in name else "bandlimited")
     elif "-pink-" in name:
         raw = pink_signal(rate, "-side-12-db" in name, seconds)
     elif "-ambisonics-" in name and tool == "libopus":
@@ -284,6 +336,8 @@ def encode(name, tool, rate, channels, seconds, arguments, work):
     result = {"tool": version(tool), "arguments": arguments, "rate": rate, "channels": channels, "seconds": seconds}
     if "-harmonic" in name:
         result["signal"] = "stereo harmonics up to 16 kHz of a pitch that changes every 0.5 s (harmonic_signal)"
+    elif "-varied-" in name or "-bandlimited-" in name:
+        result["signal"] = "mono sources of the project in turn (" + ", ".join(VARIED_ORDERS["varied" if "-varied-" in name else "bandlimited"]) + "; varied_signal)"
     elif "-pink-" in name:
         result["signal"] = "stereo pink noise, a mid signal and a side signal " + ("12 dB lower" if "-side-12-db" in name else "as loud (uncorrelated channels)")
     return result
@@ -313,12 +367,15 @@ def manifest(name, encoder, detected, findings):
         info["encoder"], info["encoder_confidence"] = named["name"], named["confidence"]
     if "writer" in detected:
         info["writer"], info["writer_confidence"] = detected["writer"]["name"], detected["writer"]["confidence"]
-    return {
+    result = {
         "length": len(data), "regions": [{"name": "Ogg", "offset": 0, "length": len(data)}], "encoder": encoder,
         "pages": records, "streams": [entry], "stream_infos": [info],
         "findings": [{"code": code, "contains": text} for code, text in findings],
         "crosscheck": {"valid": True, "skip": SKIPS[name]} if name in SKIPS else {"valid": True},
     }
+    if name in DESCRIPTIONS:
+        result["description"] = DESCRIPTIONS[name]
+    return result
 
 
 def main():
