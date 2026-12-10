@@ -6,15 +6,15 @@ MP4 and AAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`.
 
-- Fixtures: 95.
-- With a manifest: 95, of which without a description: 0.
+- Fixtures: 96.
+- With a manifest: 96, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`aac`](../README.md).
 
 Back to the [index of the folders](../../README.md).
 
-## Origin not recorded (95)
+## Origin not recorded (96)
 
 - [`adif.aac`](adif.aac): AAC; origin not recorded.
   - ADIF: a constant bitrate of 128000 bit/s and one program config element with a channel pair, then 20 raw data blocks.
@@ -79,6 +79,9 @@ Back to the [index of the folders](../../README.md).
 - [`drc-uni-drc.aac`](drc-uni-drc.aac): AAC; origin not recorded.
   - Four mono blocks with an EXT_UNI_DRC payload each: a uniDrcGain() before any uniDrcConfig(), one with the uniDrcConfig() of three DRC sets, the loudnessInfoSet() and gains, and two with gains only.
   - Alongside: [manifest](drc-uni-drc.expected.json), [report](drc-uni-drc.report.json), [decode golden](drc-uni-drc.decode.json).
+- [`drc-uni-drc-info.aac`](drc-uni-drc-info.aac): AAC; origin not recorded.
+  - Two mono blocks with an EXT_UNI_DRC payload each, whose uniDrcConfig() has one bit changed: a drcSetEffect bit that Table A.46 reserves, and a configuration extension that ends elsewhere than its size says. Both are reported as information.
+  - Alongside: [manifest](drc-uni-drc-info.expected.json), [report](drc-uni-drc-info.report.json), [decode golden](drc-uni-drc-info.decode.json).
 - [`elements-order-changes.aac`](elements-order-changes.aac): AAC; origin not recorded.
   - ADTS of channel configuration 3 whose blocks alternate between a single channel element and a channel pair element and the two in the other order: the counts are the configuration's, the order of every block but the first is not the block before's, so each is withheld.
   - Alongside: [manifest](elements-order-changes.expected.json), [report](elements-order-changes.report.json), [decode golden](elements-order-changes.decode.json).

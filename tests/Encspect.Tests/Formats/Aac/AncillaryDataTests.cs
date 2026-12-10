@@ -157,7 +157,7 @@ public class AncillaryDataTests
 // The four fixtures of the AAC DRC carriers damaged: whatever bytes change, the analysis ends without an unhandled exception and each finding points to a node of the tree.
 public class AacDrcCarrierDamagedInputTests
 {
-    public static TheoryData<string> Names => new() { "drc-dynamic-range-info", "drc-ancillary-data", "drc-ancillary-data-invalid", "drc-uni-drc" };
+    public static TheoryData<string> Names => new() { "drc-dynamic-range-info", "drc-ancillary-data", "drc-ancillary-data-invalid", "drc-uni-drc", "drc-uni-drc-info" };
 
     private static Report Analyze(byte[] file) => Analyzer.CreateDefault().Analyze("damaged.aac", new MemoryStream(file));
 
@@ -206,6 +206,16 @@ public class AacDrcSeriesTests
         Assert.Equal(7, series.X.Length);
         Assert.Equal("Frames With Dynamic Range Gain", series.Anchor!.Name);
         Assert.Contains(report.Findings, f => f.Code == "aac.drc-interpolation-reserved" && f.Path is not null);
+    }
+
+    [Fact]
+    public void TheReadersInformationalFindingsKeepTheirSeverityInAac()
+    {
+        Report report = Analyzer.CreateDefault().Analyze("drc-uni-drc-info.aac", File.OpenRead(Path.Combine(Fixtures.FixtureDirectory, "aac", "adts", "drc-uni-drc-info.aac")));
+
+        Assert.Equal(Severity.Info, report.Findings.Single(f => f.Code == "aac.drc-reserved-effect").Severity);
+        Assert.Equal(Severity.Info, report.Findings.Single(f => f.Code == "aac.drc-config-extension-size").Severity);
+        Assert.Equal(Severity.Warning, report.Findings.Single(f => f.Code == "aac.drc-gain-without-config").Severity);
     }
 
     [Fact]

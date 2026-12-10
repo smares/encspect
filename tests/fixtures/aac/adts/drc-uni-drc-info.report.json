@@ -1,0 +1,3126 @@
+[
+  {
+    "schemaVersion": 1,
+    "tool": {
+      "name": "encspect",
+      "version": "(build)"
+    },
+    "source": "drc-uni-drc-info.aac",
+    "root": {
+      "name": "File",
+      "value": "AAC",
+      "offset": 0,
+      "length": 434,
+      "children": [
+        {
+          "name": "ADTS",
+          "kind": "Stream",
+          "offset": 0,
+          "length": 434,
+          "children": [
+            {
+              "name": "Statistics",
+              "kind": "Statistics",
+              "offset": 0,
+              "length": 434,
+              "children": [
+                {
+                  "name": "Frames",
+                  "value": 2,
+                  "unit": "frames",
+                  "offset": 0,
+                  "length": 434
+                },
+                {
+                  "name": "Samples",
+                  "value": 2048,
+                  "unit": "samples",
+                  "offset": 0,
+                  "length": 434
+                },
+                {
+                  "name": "Duration",
+                  "value": 0.046439909297052155,
+                  "unit": "s",
+                  "offset": 0,
+                  "length": 434
+                },
+                {
+                  "name": "Average Bitrate",
+                  "value": 74.76328125,
+                  "unit": "kbps",
+                  "offset": 0,
+                  "length": 434
+                },
+                {
+                  "name": "Smallest Frame",
+                  "value": 217,
+                  "unit": "bytes",
+                  "offset": 0,
+                  "length": 434
+                },
+                {
+                  "name": "Largest Frame",
+                  "value": 217,
+                  "unit": "bytes",
+                  "offset": 0,
+                  "length": 434
+                },
+                {
+                  "name": "Minimum Bitrate",
+                  "value": 74.76328125,
+                  "unit": "kbps",
+                  "offset": 0,
+                  "length": 434
+                },
+                {
+                  "name": "Maximum Bitrate",
+                  "value": 74.76328125,
+                  "unit": "kbps",
+                  "offset": 0,
+                  "length": 434
+                },
+                {
+                  "name": "Bitrate Mode",
+                  "value": "variable",
+                  "offset": 0,
+                  "length": 434
+                },
+                {
+                  "name": "Bitrate Distribution",
+                  "offset": 0,
+                  "length": 434,
+                  "children": [
+                    {
+                      "name": "64 to 95 kbps",
+                      "value": "2 frames (100.0%)",
+                      "offset": 0,
+                      "length": 434
+                    }
+                  ]
+                },
+                {
+                  "name": "Frames Signaling Variable Bitrate",
+                  "value": 2,
+                  "unit": "frames",
+                  "offset": 0,
+                  "length": 434
+                },
+                {
+                  "name": "Raw Data Blocks",
+                  "value": 2,
+                  "unit": "blocks",
+                  "offset": 0,
+                  "length": 434
+                },
+                {
+                  "name": "Elements",
+                  "value": 4,
+                  "unit": "elements",
+                  "offset": 0,
+                  "length": 434,
+                  "children": [
+                    {
+                      "name": "SCE",
+                      "value": 2,
+                      "unit": "elements",
+                      "offset": 0,
+                      "length": 434
+                    },
+                    {
+                      "name": "FIL",
+                      "value": 2,
+                      "unit": "elements",
+                      "offset": 0,
+                      "length": 434
+                    }
+                  ]
+                },
+                {
+                  "name": "Block Usage",
+                  "value": 2,
+                  "unit": "channel streams",
+                  "offset": 0,
+                  "length": 434,
+                  "children": [
+                    {
+                      "name": "Only Long",
+                      "value": "2 channel streams (100.0%)",
+                      "offset": 0,
+                      "length": 434
+                    }
+                  ]
+                },
+                {
+                  "name": "Block Sizes",
+                  "value": 2,
+                  "unit": "channel streams",
+                  "offset": 0,
+                  "length": 434,
+                  "children": [
+                    {
+                      "name": "Long, start and stop",
+                      "value": "2 channel streams (100.0%)",
+                      "offset": 0,
+                      "length": 434
+                    }
+                  ]
+                },
+                {
+                  "name": "Window Shapes",
+                  "value": 2,
+                  "unit": "channel streams",
+                  "offset": 0,
+                  "length": 434,
+                  "children": [
+                    {
+                      "name": "KBD",
+                      "value": "2 channel streams (100.0%)",
+                      "offset": 0,
+                      "length": 434
+                    }
+                  ]
+                },
+                {
+                  "name": "Noise Substitution",
+                  "value": "0 channel streams (0.0%)",
+                  "offset": 0,
+                  "length": 434,
+                  "children": [
+                    {
+                      "name": "Noise Bands",
+                      "value": 0,
+                      "unit": "%",
+                      "offset": 0,
+                      "length": 434
+                    }
+                  ]
+                },
+                {
+                  "name": "TNS",
+                  "value": "0 channel streams (0.0%)",
+                  "offset": 0,
+                  "length": 434,
+                  "children": [
+                    {
+                      "name": "Only Long",
+                      "value": "0 of 2 (0.0%)",
+                      "offset": 0,
+                      "length": 434
+                    }
+                  ]
+                },
+                {
+                  "name": "Pulse Data",
+                  "value": "0 channel streams (0.0%)",
+                  "offset": 0,
+                  "length": 434
+                },
+                {
+                  "name": "Codebooks",
+                  "value": 40,
+                  "unit": "bands",
+                  "offset": 0,
+                  "length": 434,
+                  "children": [
+                    {
+                      "name": "Codebook 3",
+                      "value": "32 bands (80.0%)",
+                      "offset": 0,
+                      "length": 434
+                    },
+                    {
+                      "name": "Codebook 11",
+                      "value": "8 bands (20.0%)",
+                      "offset": 0,
+                      "length": 434
+                    }
+                  ]
+                },
+                {
+                  "name": "Max SFB (Long Windows)",
+                  "value": 1,
+                  "unit": "values",
+                  "offset": 0,
+                  "length": 434,
+                  "children": [
+                    {
+                      "name": "20",
+                      "value": "2 channel streams (100.0%)",
+                      "offset": 0,
+                      "length": 434
+                    }
+                  ]
+                },
+                {
+                  "name": "Coded Bandwidth",
+                  "offset": 0,
+                  "length": 434,
+                  "children": [
+                    {
+                      "name": "Lowest",
+                      "value": 2842,
+                      "unit": "Hz",
+                      "offset": 0,
+                      "length": 434
+                    },
+                    {
+                      "name": "Most Common",
+                      "value": 2842,
+                      "unit": "Hz",
+                      "offset": 0,
+                      "length": 434
+                    },
+                    {
+                      "name": "Highest",
+                      "value": 2842,
+                      "unit": "Hz",
+                      "offset": 0,
+                      "length": 434
+                    }
+                  ]
+                },
+                {
+                  "name": "Last Non-Zero Coefficient",
+                  "offset": 0,
+                  "length": 434,
+                  "children": [
+                    {
+                      "name": "Lowest",
+                      "value": 2842,
+                      "unit": "Hz",
+                      "offset": 0,
+                      "length": 434
+                    },
+                    {
+                      "name": "Most Common",
+                      "value": 2842,
+                      "unit": "Hz",
+                      "offset": 0,
+                      "length": 434
+                    },
+                    {
+                      "name": "Highest",
+                      "value": 2842,
+                      "unit": "Hz",
+                      "offset": 0,
+                      "length": 434
+                    }
+                  ]
+                },
+                {
+                  "name": "Non-Zero Coefficients",
+                  "value": 216,
+                  "unit": "coefficients",
+                  "offset": 0,
+                  "length": 434
+                },
+                {
+                  "name": "Escape-Coded Coefficients",
+                  "value": "10 coefficients (4.6%)",
+                  "offset": 0,
+                  "length": 434
+                },
+                {
+                  "name": "Global Gain",
+                  "offset": 0,
+                  "length": 434,
+                  "children": [
+                    {
+                      "name": "Channel 0",
+                      "offset": 0,
+                      "length": 434,
+                      "children": [
+                        {
+                          "name": "Minimum",
+                          "value": 150,
+                          "offset": 0,
+                          "length": 434
+                        },
+                        {
+                          "name": "Maximum",
+                          "value": 150,
+                          "offset": 0,
+                          "length": 434
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Fill Elements",
+                  "value": "2 elements, 248 bytes",
+                  "offset": 0,
+                  "length": 434,
+                  "children": [
+                    {
+                      "name": "EXT_UNI_DRC",
+                      "value": "2 payloads, 248 bytes",
+                      "offset": 0,
+                      "length": 434
+                    }
+                  ]
+                },
+                {
+                  "name": "Loudness (Stated)",
+                  "value": 1,
+                  "unit": "entries",
+                  "offset": 0,
+                  "length": 434,
+                  "children": [
+                    {
+                      "name": "DRC set 1, downmix 0",
+                      "offset": 0,
+                      "length": 434,
+                      "children": [
+                        {
+                          "name": "Program Loudness",
+                          "value": -16,
+                          "unit": "LUFS",
+                          "offset": 0,
+                          "length": 434,
+                          "children": [
+                            {
+                              "name": "Measurement System",
+                              "value": "2 (ITU-R BS.1770-4)",
+                              "offset": 0,
+                              "length": 434
+                            },
+                            {
+                              "name": "Reliability",
+                              "value": "3 (measured and accurate)",
+                              "offset": 0,
+                              "length": 434
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Sample Peak",
+                          "value": 0,
+                          "unit": "dBFS",
+                          "offset": 0,
+                          "length": 434
+                        },
+                        {
+                          "name": "True Peak",
+                          "value": 0,
+                          "unit": "dBTP",
+                          "offset": 0,
+                          "length": 434
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Units With DRC Gain",
+                  "value": 1,
+                  "unit": "raw data blocks",
+                  "offset": 0,
+                  "length": 434
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": "217 bytes, 1 raw data block",
+              "offset": 0,
+              "length": 217,
+              "children": [
+                {
+                  "name": "Sync Word",
+                  "value": 4095,
+                  "offset": 0,
+                  "length": 2,
+                  "bitOffset": 0,
+                  "bitLength": 12
+                },
+                {
+                  "name": "Version",
+                  "value": "MPEG-4",
+                  "offset": 1,
+                  "length": 1,
+                  "bitOffset": 4,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Layer",
+                  "value": 0,
+                  "offset": 1,
+                  "length": 1,
+                  "bitOffset": 5,
+                  "bitLength": 2
+                },
+                {
+                  "name": "IsProtected",
+                  "value": false,
+                  "offset": 1,
+                  "length": 1,
+                  "bitOffset": 7,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Profile",
+                  "value": "1 (AAC LC)",
+                  "offset": 2,
+                  "length": 1,
+                  "bitOffset": 0,
+                  "bitLength": 2
+                },
+                {
+                  "name": "Sample Rate",
+                  "value": 44100,
+                  "unit": "Hz",
+                  "offset": 2,
+                  "length": 1,
+                  "bitOffset": 2,
+                  "bitLength": 4
+                },
+                {
+                  "name": "IsPrivate",
+                  "value": false,
+                  "offset": 2,
+                  "length": 1,
+                  "bitOffset": 6,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Channel Configuration",
+                  "value": "1 (mono)",
+                  "offset": 2,
+                  "length": 2,
+                  "bitOffset": 7,
+                  "bitLength": 3
+                },
+                {
+                  "name": "IsOriginal",
+                  "value": false,
+                  "offset": 3,
+                  "length": 1,
+                  "bitOffset": 2,
+                  "bitLength": 1
+                },
+                {
+                  "name": "IsHome",
+                  "value": false,
+                  "offset": 3,
+                  "length": 1,
+                  "bitOffset": 3,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Copyright ID Bit",
+                  "value": 0,
+                  "offset": 3,
+                  "length": 1,
+                  "bitOffset": 4,
+                  "bitLength": 1
+                },
+                {
+                  "name": "IsCopyrightIdStart",
+                  "value": false,
+                  "offset": 3,
+                  "length": 1,
+                  "bitOffset": 5,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Frame Length",
+                  "value": 217,
+                  "unit": "bytes",
+                  "offset": 3,
+                  "length": 3,
+                  "bitOffset": 6,
+                  "bitLength": 13
+                },
+                {
+                  "name": "Buffer Fullness",
+                  "value": "0x7FF (variable bitrate)",
+                  "offset": 5,
+                  "length": 2,
+                  "bitOffset": 3,
+                  "bitLength": 11
+                },
+                {
+                  "name": "Raw Data Blocks",
+                  "value": 1,
+                  "offset": 6,
+                  "length": 1,
+                  "bitOffset": 6,
+                  "bitLength": 2
+                },
+                {
+                  "name": "Raw Data Block",
+                  "value": "SCE, FIL",
+                  "offset": 7,
+                  "length": 210,
+                  "children": [
+                    {
+                      "name": "SCE",
+                      "value": "single channel element, tag 0",
+                      "offset": 7,
+                      "length": 84,
+                      "bitOffset": 0,
+                      "bitLength": 669,
+                      "children": [
+                        {
+                          "name": "Element ID",
+                          "value": "0 (SCE)",
+                          "offset": 7,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Element Instance Tag",
+                          "value": 0,
+                          "offset": 7,
+                          "length": 1,
+                          "bitOffset": 3,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Channel",
+                          "kind": "SideInfo",
+                          "value": "global gain 150",
+                          "offset": 7,
+                          "length": 84,
+                          "bitOffset": 7,
+                          "bitLength": 662,
+                          "children": [
+                            {
+                              "name": "Global Gain",
+                              "value": 150,
+                              "offset": 7,
+                              "length": 2,
+                              "bitOffset": 7,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "ICS Info",
+                              "kind": "SideInfo",
+                              "value": "only long, KBD, max_sfb 20",
+                              "offset": 8,
+                              "length": 3,
+                              "bitOffset": 7,
+                              "bitLength": 11,
+                              "children": [
+                                {
+                                  "name": "ICS Reserved Bit",
+                                  "value": 0,
+                                  "offset": 8,
+                                  "length": 1,
+                                  "bitOffset": 7,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Window Sequence",
+                                  "value": "0 (only long)",
+                                  "offset": 9,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 2
+                                },
+                                {
+                                  "name": "Window Shape",
+                                  "value": "1 (KBD)",
+                                  "offset": 9,
+                                  "length": 1,
+                                  "bitOffset": 2,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Max SFB",
+                                  "value": 20,
+                                  "offset": 9,
+                                  "length": 2,
+                                  "bitOffset": 3,
+                                  "bitLength": 6
+                                },
+                                {
+                                  "name": "HasPredictorData",
+                                  "value": false,
+                                  "offset": 10,
+                                  "length": 1,
+                                  "bitOffset": 1,
+                                  "bitLength": 1
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Section Data",
+                              "kind": "SideInfo",
+                              "value": 2,
+                              "unit": "sections",
+                              "offset": 10,
+                              "length": 3,
+                              "bitOffset": 2,
+                              "bitLength": 18,
+                              "children": [
+                                {
+                                  "name": "Section",
+                                  "value": "codebook 11 (unsigned pairs up to 16, which escapes to larger values), bands 0-3",
+                                  "offset": 10,
+                                  "length": 2,
+                                  "bitOffset": 2,
+                                  "bitLength": 9
+                                },
+                                {
+                                  "name": "Section",
+                                  "value": "codebook 3 (unsigned quadruples up to 2), bands 4-19",
+                                  "offset": 11,
+                                  "length": 2,
+                                  "bitOffset": 3,
+                                  "bitLength": 9
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Scale Factor Data",
+                              "kind": "SideInfo",
+                              "value": 86,
+                              "unit": "bits",
+                              "offset": 12,
+                              "length": 12,
+                              "bitOffset": 4,
+                              "bitLength": 86
+                            },
+                            {
+                              "name": "HasPulseData",
+                              "value": false,
+                              "offset": 23,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasTnsData",
+                              "value": false,
+                              "offset": 23,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasGainControlData",
+                              "value": false,
+                              "offset": 23,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Spectral Data",
+                              "value": 536,
+                              "unit": "bits",
+                              "offset": 23,
+                              "length": 68,
+                              "bitOffset": 5,
+                              "bitLength": 536
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "FIL",
+                      "value": "fill element, EXT_UNI_DRC, 124 bytes",
+                      "offset": 90,
+                      "length": 127,
+                      "bitOffset": 5,
+                      "bitLength": 1007,
+                      "children": [
+                        {
+                          "name": "Element ID",
+                          "value": "6 (FIL)",
+                          "offset": 90,
+                          "length": 1,
+                          "bitOffset": 5,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Count",
+                          "value": 15,
+                          "offset": 91,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Escape Count",
+                          "value": 110,
+                          "offset": 91,
+                          "length": 2,
+                          "bitOffset": 4,
+                          "bitLength": 8
+                        },
+                        {
+                          "name": "Extension Payload",
+                          "value": "EXT_UNI_DRC, 124 bytes",
+                          "offset": 92,
+                          "length": 125,
+                          "bitOffset": 4,
+                          "bitLength": 992,
+                          "children": [
+                            {
+                              "name": "Extension Type",
+                              "value": "4 (EXT_UNI_DRC)",
+                              "offset": 92,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "UniDrc",
+                              "value": 124,
+                              "unit": "bytes",
+                              "offset": 93,
+                              "length": 124,
+                              "bitOffset": 0,
+                              "bitLength": 988,
+                              "children": [
+                                {
+                                  "name": "HasLoudnessInfoSet",
+                                  "value": true,
+                                  "offset": 93,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "HasUniDrcConfig",
+                                  "value": true,
+                                  "offset": 93,
+                                  "length": 1,
+                                  "bitOffset": 1,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "UniDrcConfig",
+                                  "value": "3 DRC sets, 1 downmix",
+                                  "offset": 93,
+                                  "length": 41,
+                                  "bitOffset": 2,
+                                  "bitLength": 323,
+                                  "children": [
+                                    {
+                                      "name": "HasSampleRate",
+                                      "value": true,
+                                      "offset": 93,
+                                      "length": 1,
+                                      "bitOffset": 2,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Sample Rate",
+                                      "value": 48000,
+                                      "unit": "Hz",
+                                      "offset": 93,
+                                      "length": 3,
+                                      "bitOffset": 3,
+                                      "bitLength": 18
+                                    },
+                                    {
+                                      "name": "Downmix Instructions",
+                                      "value": 0,
+                                      "unit": "downmixes",
+                                      "offset": 95,
+                                      "length": 2,
+                                      "bitOffset": 5,
+                                      "bitLength": 7
+                                    },
+                                    {
+                                      "name": "HasBasicDescription",
+                                      "value": false,
+                                      "offset": 96,
+                                      "length": 1,
+                                      "bitOffset": 4,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Coefficient Sets",
+                                      "value": 0,
+                                      "offset": 96,
+                                      "length": 1,
+                                      "bitOffset": 5,
+                                      "bitLength": 3
+                                    },
+                                    {
+                                      "name": "DRC Instructions",
+                                      "value": 0,
+                                      "offset": 97,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 6
+                                    },
+                                    {
+                                      "name": "ChannelLayout",
+                                      "value": 1,
+                                      "unit": "channels",
+                                      "offset": 97,
+                                      "length": 2,
+                                      "bitOffset": 6,
+                                      "bitLength": 8,
+                                      "children": [
+                                        {
+                                          "name": "Base Channel Count",
+                                          "value": 1,
+                                          "unit": "channels",
+                                          "offset": 97,
+                                          "length": 2,
+                                          "bitOffset": 6,
+                                          "bitLength": 7
+                                        },
+                                        {
+                                          "name": "HasLayoutSignaling",
+                                          "value": false,
+                                          "offset": 98,
+                                          "length": 1,
+                                          "bitOffset": 5,
+                                          "bitLength": 1
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "HasExtension",
+                                      "value": true,
+                                      "offset": 98,
+                                      "length": 1,
+                                      "bitOffset": 6,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "UniDrcConfigExtension",
+                                      "value": "2 extensions",
+                                      "offset": 98,
+                                      "length": 36,
+                                      "bitOffset": 7,
+                                      "bitLength": 278,
+                                      "children": [
+                                        {
+                                          "name": "Extension Type",
+                                          "value": "2 (version 1)",
+                                          "offset": 98,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 4
+                                        },
+                                        {
+                                          "name": "Extension Size",
+                                          "value": 199,
+                                          "unit": "bits",
+                                          "offset": 99,
+                                          "length": 2,
+                                          "bitOffset": 3,
+                                          "bitLength": 12
+                                        },
+                                        {
+                                          "name": "DrcExtensionV1",
+                                          "offset": 100,
+                                          "length": 26,
+                                          "bitOffset": 7,
+                                          "bitLength": 199,
+                                          "children": [
+                                            {
+                                              "name": "HasDownmixInstructionsV1",
+                                              "value": true,
+                                              "offset": 100,
+                                              "length": 1,
+                                              "bitOffset": 7,
+                                              "bitLength": 1
+                                            },
+                                            {
+                                              "name": "Downmix Instructions V1",
+                                              "value": 1,
+                                              "unit": "downmixes",
+                                              "offset": 101,
+                                              "length": 1,
+                                              "bitOffset": 0,
+                                              "bitLength": 7
+                                            },
+                                            {
+                                              "name": "DownmixInstructionsV1",
+                                              "value": "downmix 1",
+                                              "offset": 101,
+                                              "length": 5,
+                                              "bitOffset": 7,
+                                              "bitLength": 32,
+                                              "children": [
+                                                {
+                                                  "name": "Downmix ID",
+                                                  "value": 1,
+                                                  "offset": 101,
+                                                  "length": 2,
+                                                  "bitOffset": 7,
+                                                  "bitLength": 7
+                                                },
+                                                {
+                                                  "name": "Target Channel Count",
+                                                  "value": 1,
+                                                  "unit": "channels",
+                                                  "offset": 102,
+                                                  "length": 2,
+                                                  "bitOffset": 6,
+                                                  "bitLength": 7
+                                                },
+                                                {
+                                                  "name": "Target Layout",
+                                                  "value": 1,
+                                                  "offset": 103,
+                                                  "length": 2,
+                                                  "bitOffset": 5,
+                                                  "bitLength": 8
+                                                },
+                                                {
+                                                  "name": "HasDownmixCoefficients",
+                                                  "value": true,
+                                                  "offset": 104,
+                                                  "length": 1,
+                                                  "bitOffset": 5,
+                                                  "bitLength": 1
+                                                },
+                                                {
+                                                  "name": "Downmix Coefficients",
+                                                  "value": 1,
+                                                  "unit": "coefficients",
+                                                  "offset": 104,
+                                                  "length": 2,
+                                                  "bitOffset": 6,
+                                                  "bitLength": 9
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "name": "HasCoefficientsAndInstructionsV1",
+                                              "value": true,
+                                              "offset": 105,
+                                              "length": 1,
+                                              "bitOffset": 7,
+                                              "bitLength": 1
+                                            },
+                                            {
+                                              "name": "Coefficient Sets V1",
+                                              "value": 1,
+                                              "offset": 106,
+                                              "length": 1,
+                                              "bitOffset": 0,
+                                              "bitLength": 3
+                                            },
+                                            {
+                                              "name": "DrcCoefficientsUniDrcV1",
+                                              "value": "3 gain sets",
+                                              "offset": 106,
+                                              "length": 8,
+                                              "bitOffset": 3,
+                                              "bitLength": 56,
+                                              "children": [
+                                                {
+                                                  "name": "DRC Location",
+                                                  "value": 1,
+                                                  "offset": 106,
+                                                  "length": 1,
+                                                  "bitOffset": 3,
+                                                  "bitLength": 4
+                                                },
+                                                {
+                                                  "name": "HasFrameSize",
+                                                  "value": false,
+                                                  "offset": 106,
+                                                  "length": 1,
+                                                  "bitOffset": 7,
+                                                  "bitLength": 1
+                                                },
+                                                {
+                                                  "name": "Left Characteristics",
+                                                  "value": "none",
+                                                  "offset": 107,
+                                                  "length": 1,
+                                                  "bitOffset": 0,
+                                                  "bitLength": 1
+                                                },
+                                                {
+                                                  "name": "Right Characteristics",
+                                                  "value": "none",
+                                                  "offset": 107,
+                                                  "length": 1,
+                                                  "bitOffset": 1,
+                                                  "bitLength": 1
+                                                },
+                                                {
+                                                  "name": "Shape Filters",
+                                                  "value": "none",
+                                                  "offset": 107,
+                                                  "length": 1,
+                                                  "bitOffset": 2,
+                                                  "bitLength": 1
+                                                },
+                                                {
+                                                  "name": "Gain Sequences",
+                                                  "value": 3,
+                                                  "unit": "sequences",
+                                                  "offset": 107,
+                                                  "length": 2,
+                                                  "bitOffset": 3,
+                                                  "bitLength": 6
+                                                },
+                                                {
+                                                  "name": "Gain Sets",
+                                                  "value": 3,
+                                                  "unit": "gain sets",
+                                                  "offset": 108,
+                                                  "length": 1,
+                                                  "bitOffset": 1,
+                                                  "bitLength": 6
+                                                },
+                                                {
+                                                  "name": "GainSetParams",
+                                                  "value": "1 band",
+                                                  "offset": 108,
+                                                  "length": 3,
+                                                  "bitOffset": 7,
+                                                  "bitLength": 12,
+                                                  "children": [
+                                                    {
+                                                      "name": "Gain Coding Profile",
+                                                      "value": "0 (regular)",
+                                                      "offset": 108,
+                                                      "length": 2,
+                                                      "bitOffset": 7,
+                                                      "bitLength": 2
+                                                    },
+                                                    {
+                                                      "name": "Gain Interpolation Type",
+                                                      "value": "1 (linear)",
+                                                      "offset": 109,
+                                                      "length": 1,
+                                                      "bitOffset": 1,
+                                                      "bitLength": 1
+                                                    },
+                                                    {
+                                                      "name": "HasFullFrame",
+                                                      "value": false,
+                                                      "offset": 109,
+                                                      "length": 1,
+                                                      "bitOffset": 2,
+                                                      "bitLength": 1
+                                                    },
+                                                    {
+                                                      "name": "HasTimeAlignment",
+                                                      "value": false,
+                                                      "offset": 109,
+                                                      "length": 1,
+                                                      "bitOffset": 3,
+                                                      "bitLength": 1
+                                                    },
+                                                    {
+                                                      "name": "HasTimeDeltaMin",
+                                                      "value": false,
+                                                      "offset": 109,
+                                                      "length": 1,
+                                                      "bitOffset": 4,
+                                                      "bitLength": 1
+                                                    },
+                                                    {
+                                                      "name": "Band Count",
+                                                      "value": 1,
+                                                      "offset": 109,
+                                                      "length": 2,
+                                                      "bitOffset": 5,
+                                                      "bitLength": 4
+                                                    },
+                                                    {
+                                                      "name": "HasSequenceIndex",
+                                                      "value": false,
+                                                      "offset": 110,
+                                                      "length": 1,
+                                                      "bitOffset": 1,
+                                                      "bitLength": 1
+                                                    },
+                                                    {
+                                                      "name": "HasCharacteristic",
+                                                      "value": false,
+                                                      "offset": 110,
+                                                      "length": 1,
+                                                      "bitOffset": 2,
+                                                      "bitLength": 1
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "name": "GainSetParams",
+                                                  "value": "1 band",
+                                                  "offset": 110,
+                                                  "length": 2,
+                                                  "bitOffset": 3,
+                                                  "bitLength": 12,
+                                                  "children": [
+                                                    {
+                                                      "name": "Gain Coding Profile",
+                                                      "value": "0 (regular)",
+                                                      "offset": 110,
+                                                      "length": 1,
+                                                      "bitOffset": 3,
+                                                      "bitLength": 2
+                                                    },
+                                                    {
+                                                      "name": "Gain Interpolation Type",
+                                                      "value": "1 (linear)",
+                                                      "offset": 110,
+                                                      "length": 1,
+                                                      "bitOffset": 5,
+                                                      "bitLength": 1
+                                                    },
+                                                    {
+                                                      "name": "HasFullFrame",
+                                                      "value": false,
+                                                      "offset": 110,
+                                                      "length": 1,
+                                                      "bitOffset": 6,
+                                                      "bitLength": 1
+                                                    },
+                                                    {
+                                                      "name": "HasTimeAlignment",
+                                                      "value": false,
+                                                      "offset": 110,
+                                                      "length": 1,
+                                                      "bitOffset": 7,
+                                                      "bitLength": 1
+                                                    },
+                                                    {
+                                                      "name": "HasTimeDeltaMin",
+                                                      "value": false,
+                                                      "offset": 111,
+                                                      "length": 1,
+                                                      "bitOffset": 0,
+                                                      "bitLength": 1
+                                                    },
+                                                    {
+                                                      "name": "Band Count",
+                                                      "value": 1,
+                                                      "offset": 111,
+                                                      "length": 1,
+                                                      "bitOffset": 1,
+                                                      "bitLength": 4
+                                                    },
+                                                    {
+                                                      "name": "HasSequenceIndex",
+                                                      "value": false,
+                                                      "offset": 111,
+                                                      "length": 1,
+                                                      "bitOffset": 5,
+                                                      "bitLength": 1
+                                                    },
+                                                    {
+                                                      "name": "HasCharacteristic",
+                                                      "value": false,
+                                                      "offset": 111,
+                                                      "length": 1,
+                                                      "bitOffset": 6,
+                                                      "bitLength": 1
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "name": "GainSetParams",
+                                                  "value": "1 band",
+                                                  "offset": 111,
+                                                  "length": 3,
+                                                  "bitOffset": 7,
+                                                  "bitLength": 12,
+                                                  "children": [
+                                                    {
+                                                      "name": "Gain Coding Profile",
+                                                      "value": "0 (regular)",
+                                                      "offset": 111,
+                                                      "length": 2,
+                                                      "bitOffset": 7,
+                                                      "bitLength": 2
+                                                    },
+                                                    {
+                                                      "name": "Gain Interpolation Type",
+                                                      "value": "1 (linear)",
+                                                      "offset": 112,
+                                                      "length": 1,
+                                                      "bitOffset": 1,
+                                                      "bitLength": 1
+                                                    },
+                                                    {
+                                                      "name": "HasFullFrame",
+                                                      "value": false,
+                                                      "offset": 112,
+                                                      "length": 1,
+                                                      "bitOffset": 2,
+                                                      "bitLength": 1
+                                                    },
+                                                    {
+                                                      "name": "HasTimeAlignment",
+                                                      "value": false,
+                                                      "offset": 112,
+                                                      "length": 1,
+                                                      "bitOffset": 3,
+                                                      "bitLength": 1
+                                                    },
+                                                    {
+                                                      "name": "HasTimeDeltaMin",
+                                                      "value": false,
+                                                      "offset": 112,
+                                                      "length": 1,
+                                                      "bitOffset": 4,
+                                                      "bitLength": 1
+                                                    },
+                                                    {
+                                                      "name": "Band Count",
+                                                      "value": 1,
+                                                      "offset": 112,
+                                                      "length": 2,
+                                                      "bitOffset": 5,
+                                                      "bitLength": 4
+                                                    },
+                                                    {
+                                                      "name": "HasSequenceIndex",
+                                                      "value": false,
+                                                      "offset": 113,
+                                                      "length": 1,
+                                                      "bitOffset": 1,
+                                                      "bitLength": 1
+                                                    },
+                                                    {
+                                                      "name": "HasCharacteristic",
+                                                      "value": false,
+                                                      "offset": 113,
+                                                      "length": 1,
+                                                      "bitOffset": 2,
+                                                      "bitLength": 1
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "name": "DRC Instructions V1",
+                                              "value": 2,
+                                              "offset": 113,
+                                              "length": 2,
+                                              "bitOffset": 3,
+                                              "bitLength": 6
+                                            },
+                                            {
+                                              "name": "DrcInstructionsUniDrcV1",
+                                              "value": "DRC set 1",
+                                              "offset": 114,
+                                              "length": 7,
+                                              "bitOffset": 1,
+                                              "bitLength": 48,
+                                              "children": [
+                                                {
+                                                  "name": "DRC Set ID",
+                                                  "value": 1,
+                                                  "offset": 114,
+                                                  "length": 1,
+                                                  "bitOffset": 1,
+                                                  "bitLength": 6
+                                                },
+                                                {
+                                                  "name": "DRC Set Complexity Level",
+                                                  "value": 2,
+                                                  "offset": 114,
+                                                  "length": 2,
+                                                  "bitOffset": 7,
+                                                  "bitLength": 4
+                                                },
+                                                {
+                                                  "name": "DRC Location",
+                                                  "value": 1,
+                                                  "offset": 115,
+                                                  "length": 1,
+                                                  "bitOffset": 3,
+                                                  "bitLength": 4
+                                                },
+                                                {
+                                                  "name": "HasDownmixId",
+                                                  "value": false,
+                                                  "offset": 115,
+                                                  "length": 1,
+                                                  "bitOffset": 7,
+                                                  "bitLength": 1
+                                                },
+                                                {
+                                                  "name": "DRC Set Effect",
+                                                  "value": "0x8001 (Night, reserved)",
+                                                  "offset": 116,
+                                                  "length": 2
+                                                },
+                                                {
+                                                  "name": "HasLimiterPeakTarget",
+                                                  "value": false,
+                                                  "offset": 118,
+                                                  "length": 1,
+                                                  "bitOffset": 0,
+                                                  "bitLength": 1
+                                                },
+                                                {
+                                                  "name": "HasTargetLoudness",
+                                                  "value": false,
+                                                  "offset": 118,
+                                                  "length": 1,
+                                                  "bitOffset": 1,
+                                                  "bitLength": 1
+                                                },
+                                                {
+                                                  "name": "HasDependsOnDrcSet",
+                                                  "value": false,
+                                                  "offset": 118,
+                                                  "length": 1,
+                                                  "bitOffset": 2,
+                                                  "bitLength": 1
+                                                },
+                                                {
+                                                  "name": "HasNoIndependentUse",
+                                                  "value": false,
+                                                  "offset": 118,
+                                                  "length": 1,
+                                                  "bitOffset": 3,
+                                                  "bitLength": 1
+                                                },
+                                                {
+                                                  "name": "RequiresEq",
+                                                  "value": false,
+                                                  "offset": 118,
+                                                  "length": 1,
+                                                  "bitOffset": 4,
+                                                  "bitLength": 1
+                                                },
+                                                {
+                                                  "name": "Gain Set Assignment",
+                                                  "value": "1 channel",
+                                                  "offset": 118,
+                                                  "length": 2,
+                                                  "bitOffset": 5,
+                                                  "bitLength": 7
+                                                },
+                                                {
+                                                  "name": "Gain Modifiers",
+                                                  "value": "1 band",
+                                                  "offset": 119,
+                                                  "length": 2,
+                                                  "bitOffset": 4,
+                                                  "bitLength": 5
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "name": "DrcInstructionsUniDrcV1",
+                                              "value": "DRC set 2",
+                                              "offset": 120,
+                                              "length": 6,
+                                              "bitOffset": 1,
+                                              "bitLength": 43,
+                                              "children": [
+                                                {
+                                                  "name": "DRC Set ID",
+                                                  "value": 2,
+                                                  "offset": 120,
+                                                  "length": 1,
+                                                  "bitOffset": 1,
+                                                  "bitLength": 6
+                                                },
+                                                {
+                                                  "name": "DRC Set Complexity Level",
+                                                  "value": 2,
+                                                  "offset": 120,
+                                                  "length": 2,
+                                                  "bitOffset": 7,
+                                                  "bitLength": 4
+                                                },
+                                                {
+                                                  "name": "DRC Location",
+                                                  "value": 1,
+                                                  "offset": 121,
+                                                  "length": 1,
+                                                  "bitOffset": 3,
+                                                  "bitLength": 4
+                                                },
+                                                {
+                                                  "name": "HasDownmixId",
+                                                  "value": false,
+                                                  "offset": 121,
+                                                  "length": 1,
+                                                  "bitOffset": 7,
+                                                  "bitLength": 1
+                                                },
+                                                {
+                                                  "name": "DRC Set Effect",
+                                                  "value": "0x0800 (Duck/Level self)",
+                                                  "offset": 122,
+                                                  "length": 2
+                                                },
+                                                {
+                                                  "name": "HasTargetLoudness",
+                                                  "value": false,
+                                                  "offset": 124,
+                                                  "length": 1,
+                                                  "bitOffset": 0,
+                                                  "bitLength": 1
+                                                },
+                                                {
+                                                  "name": "HasDependsOnDrcSet",
+                                                  "value": false,
+                                                  "offset": 124,
+                                                  "length": 1,
+                                                  "bitOffset": 1,
+                                                  "bitLength": 1
+                                                },
+                                                {
+                                                  "name": "HasNoIndependentUse",
+                                                  "value": false,
+                                                  "offset": 124,
+                                                  "length": 1,
+                                                  "bitOffset": 2,
+                                                  "bitLength": 1
+                                                },
+                                                {
+                                                  "name": "RequiresEq",
+                                                  "value": false,
+                                                  "offset": 124,
+                                                  "length": 1,
+                                                  "bitOffset": 3,
+                                                  "bitLength": 1
+                                                },
+                                                {
+                                                  "name": "Gain Set Assignment",
+                                                  "value": "1 channel",
+                                                  "offset": 124,
+                                                  "length": 2,
+                                                  "bitOffset": 4,
+                                                  "bitLength": 8
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "name": "HasLoudnessEqualization",
+                                              "value": false,
+                                              "offset": 125,
+                                              "length": 1,
+                                              "bitOffset": 4,
+                                              "bitLength": 1
+                                            },
+                                            {
+                                              "name": "HasEqualization",
+                                              "value": false,
+                                              "offset": 125,
+                                              "length": 1,
+                                              "bitOffset": 5,
+                                              "bitLength": 1
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "name": "Extension Type",
+                                          "value": "4 (leveling)",
+                                          "offset": 125,
+                                          "length": 2,
+                                          "bitOffset": 6,
+                                          "bitLength": 4
+                                        },
+                                        {
+                                          "name": "Extension Size",
+                                          "value": 45,
+                                          "unit": "bits",
+                                          "offset": 126,
+                                          "length": 2,
+                                          "bitOffset": 2,
+                                          "bitLength": 10
+                                        },
+                                        {
+                                          "name": "LevelingInstructions",
+                                          "offset": 127,
+                                          "length": 7,
+                                          "bitOffset": 4,
+                                          "bitLength": 45,
+                                          "children": [
+                                            {
+                                              "name": "HasLeveling",
+                                              "value": true,
+                                              "offset": 127,
+                                              "length": 1,
+                                              "bitOffset": 4,
+                                              "bitLength": 1
+                                            },
+                                            {
+                                              "name": "HasDuckingOnlyDrcSet",
+                                              "value": true,
+                                              "offset": 127,
+                                              "length": 1,
+                                              "bitOffset": 5,
+                                              "bitLength": 1
+                                            },
+                                            {
+                                              "name": "DrcInstructionsUniDrcV1",
+                                              "value": "DRC set 3",
+                                              "offset": 127,
+                                              "length": 7,
+                                              "bitOffset": 6,
+                                              "bitLength": 43,
+                                              "children": [
+                                                {
+                                                  "name": "DRC Set ID",
+                                                  "value": 3,
+                                                  "offset": 127,
+                                                  "length": 2,
+                                                  "bitOffset": 6,
+                                                  "bitLength": 6
+                                                },
+                                                {
+                                                  "name": "DRC Set Complexity Level",
+                                                  "value": 2,
+                                                  "offset": 128,
+                                                  "length": 1,
+                                                  "bitOffset": 4,
+                                                  "bitLength": 4
+                                                },
+                                                {
+                                                  "name": "DRC Location",
+                                                  "value": 1,
+                                                  "offset": 129,
+                                                  "length": 1,
+                                                  "bitOffset": 0,
+                                                  "bitLength": 4
+                                                },
+                                                {
+                                                  "name": "HasDownmixId",
+                                                  "value": false,
+                                                  "offset": 129,
+                                                  "length": 1,
+                                                  "bitOffset": 4,
+                                                  "bitLength": 1
+                                                },
+                                                {
+                                                  "name": "DRC Set Effect",
+                                                  "value": "0x0800 (Duck/Level self)",
+                                                  "offset": 129,
+                                                  "length": 3,
+                                                  "bitOffset": 5,
+                                                  "bitLength": 16
+                                                },
+                                                {
+                                                  "name": "HasTargetLoudness",
+                                                  "value": false,
+                                                  "offset": 131,
+                                                  "length": 1,
+                                                  "bitOffset": 5,
+                                                  "bitLength": 1
+                                                },
+                                                {
+                                                  "name": "HasDependsOnDrcSet",
+                                                  "value": false,
+                                                  "offset": 131,
+                                                  "length": 1,
+                                                  "bitOffset": 6,
+                                                  "bitLength": 1
+                                                },
+                                                {
+                                                  "name": "HasNoIndependentUse",
+                                                  "value": false,
+                                                  "offset": 131,
+                                                  "length": 1,
+                                                  "bitOffset": 7,
+                                                  "bitLength": 1
+                                                },
+                                                {
+                                                  "name": "RequiresEq",
+                                                  "value": false,
+                                                  "offset": 132,
+                                                  "length": 1,
+                                                  "bitOffset": 0,
+                                                  "bitLength": 1
+                                                },
+                                                {
+                                                  "name": "Gain Set Assignment",
+                                                  "value": "1 channel",
+                                                  "offset": 132,
+                                                  "length": 2,
+                                                  "bitOffset": 1,
+                                                  "bitLength": 8
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "name": "Extension Type",
+                                          "value": "0 (end)",
+                                          "offset": 133,
+                                          "length": 1,
+                                          "bitOffset": 1,
+                                          "bitLength": 4
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "LoudnessInfoSet",
+                                  "value": "1 entry",
+                                  "offset": 133,
+                                  "length": 11,
+                                  "bitOffset": 5,
+                                  "bitLength": 80,
+                                  "children": [
+                                    {
+                                      "name": "Album Loudness Entries",
+                                      "value": 0,
+                                      "unit": "entries",
+                                      "offset": 133,
+                                      "length": 2,
+                                      "bitOffset": 5,
+                                      "bitLength": 6
+                                    },
+                                    {
+                                      "name": "Loudness Entries",
+                                      "value": 1,
+                                      "unit": "entries",
+                                      "offset": 134,
+                                      "length": 2,
+                                      "bitOffset": 3,
+                                      "bitLength": 6
+                                    },
+                                    {
+                                      "name": "LoudnessInfo",
+                                      "value": "DRC set 1, downmix 0",
+                                      "offset": 135,
+                                      "length": 9,
+                                      "bitOffset": 1,
+                                      "bitLength": 67,
+                                      "children": [
+                                        {
+                                          "name": "DRC Set ID",
+                                          "value": 1,
+                                          "offset": 135,
+                                          "length": 1,
+                                          "bitOffset": 1,
+                                          "bitLength": 6
+                                        },
+                                        {
+                                          "name": "Downmix ID",
+                                          "value": 0,
+                                          "offset": 135,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 7
+                                        },
+                                        {
+                                          "name": "HasSamplePeak",
+                                          "value": true,
+                                          "offset": 136,
+                                          "length": 1,
+                                          "bitOffset": 6,
+                                          "bitLength": 1
+                                        },
+                                        {
+                                          "name": "Sample Peak Level",
+                                          "value": 0,
+                                          "unit": "dBFS",
+                                          "offset": 136,
+                                          "length": 3,
+                                          "bitOffset": 7,
+                                          "bitLength": 12
+                                        },
+                                        {
+                                          "name": "HasTruePeak",
+                                          "value": true,
+                                          "offset": 138,
+                                          "length": 1,
+                                          "bitOffset": 3,
+                                          "bitLength": 1
+                                        },
+                                        {
+                                          "name": "True Peak Level",
+                                          "value": 0,
+                                          "unit": "dBTP",
+                                          "offset": 138,
+                                          "length": 2,
+                                          "bitOffset": 4,
+                                          "bitLength": 12
+                                        },
+                                        {
+                                          "name": "True Peak Measurement System",
+                                          "value": "2 (ITU-R BS.1770-4)",
+                                          "offset": 140,
+                                          "length": 1,
+                                          "bitOffset": 0,
+                                          "bitLength": 4
+                                        },
+                                        {
+                                          "name": "True Peak Reliability",
+                                          "value": "3 (measured and accurate)",
+                                          "offset": 140,
+                                          "length": 1,
+                                          "bitOffset": 4,
+                                          "bitLength": 2
+                                        },
+                                        {
+                                          "name": "Measurements",
+                                          "value": 1,
+                                          "unit": "measurements",
+                                          "offset": 140,
+                                          "length": 2,
+                                          "bitOffset": 6,
+                                          "bitLength": 4
+                                        },
+                                        {
+                                          "name": "LoudnessMeasurement",
+                                          "value": -16,
+                                          "unit": "LUFS",
+                                          "offset": 141,
+                                          "length": 3,
+                                          "bitOffset": 2,
+                                          "bitLength": 18,
+                                          "children": [
+                                            {
+                                              "name": "Method Definition",
+                                              "value": "1 (program loudness)",
+                                              "offset": 141,
+                                              "length": 1,
+                                              "bitOffset": 2,
+                                              "bitLength": 4
+                                            },
+                                            {
+                                              "name": "Method Value",
+                                              "value": -16,
+                                              "unit": "LUFS",
+                                              "offset": 141,
+                                              "length": 2,
+                                              "bitOffset": 6,
+                                              "bitLength": 8
+                                            },
+                                            {
+                                              "name": "Measurement System",
+                                              "value": "2 (ITU-R BS.1770-4)",
+                                              "offset": 142,
+                                              "length": 2,
+                                              "bitOffset": 6,
+                                              "bitLength": 4
+                                            },
+                                            {
+                                              "name": "Reliability",
+                                              "value": "3 (measured and accurate)",
+                                              "offset": 143,
+                                              "length": 1,
+                                              "bitOffset": 2,
+                                              "bitLength": 2
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "HasExtension",
+                                      "value": false,
+                                      "offset": 143,
+                                      "length": 1,
+                                      "bitOffset": 4,
+                                      "bitLength": 1
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "UniDrcGain",
+                                  "value": -13.25,
+                                  "unit": "dB",
+                                  "offset": 143,
+                                  "length": 74,
+                                  "bitOffset": 5,
+                                  "bitLength": 582,
+                                  "children": [
+                                    {
+                                      "name": "DrcGainSequence",
+                                      "value": "32 nodes, lowest -13.25 dB",
+                                      "offset": 143,
+                                      "length": 31,
+                                      "bitOffset": 5,
+                                      "bitLength": 241
+                                    },
+                                    {
+                                      "name": "DrcGainSequence",
+                                      "value": "23 nodes, lowest -8 dB",
+                                      "offset": 173,
+                                      "length": 18,
+                                      "bitOffset": 6,
+                                      "bitLength": 136
+                                    },
+                                    {
+                                      "name": "DrcGainSequence",
+                                      "value": "28 nodes, lowest 0 dB",
+                                      "offset": 190,
+                                      "length": 27,
+                                      "bitOffset": 6,
+                                      "bitLength": 204
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "END",
+                      "value": "end of the raw data block",
+                      "offset": 216,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 3,
+                      "children": [
+                        {
+                          "name": "Element ID",
+                          "value": "7 (END)",
+                          "offset": 216,
+                          "length": 1,
+                          "bitOffset": 4,
+                          "bitLength": 3
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Byte Alignment",
+                      "value": 1,
+                      "unit": "bits",
+                      "offset": 216,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": "217 bytes, 1 raw data block",
+              "offset": 217,
+              "length": 217,
+              "children": [
+                {
+                  "name": "Sync Word",
+                  "value": 4095,
+                  "offset": 217,
+                  "length": 2,
+                  "bitOffset": 0,
+                  "bitLength": 12
+                },
+                {
+                  "name": "Version",
+                  "value": "MPEG-4",
+                  "offset": 218,
+                  "length": 1,
+                  "bitOffset": 4,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Layer",
+                  "value": 0,
+                  "offset": 218,
+                  "length": 1,
+                  "bitOffset": 5,
+                  "bitLength": 2
+                },
+                {
+                  "name": "IsProtected",
+                  "value": false,
+                  "offset": 218,
+                  "length": 1,
+                  "bitOffset": 7,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Profile",
+                  "value": "1 (AAC LC)",
+                  "offset": 219,
+                  "length": 1,
+                  "bitOffset": 0,
+                  "bitLength": 2
+                },
+                {
+                  "name": "Sample Rate",
+                  "value": 44100,
+                  "unit": "Hz",
+                  "offset": 219,
+                  "length": 1,
+                  "bitOffset": 2,
+                  "bitLength": 4
+                },
+                {
+                  "name": "IsPrivate",
+                  "value": false,
+                  "offset": 219,
+                  "length": 1,
+                  "bitOffset": 6,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Channel Configuration",
+                  "value": "1 (mono)",
+                  "offset": 219,
+                  "length": 2,
+                  "bitOffset": 7,
+                  "bitLength": 3
+                },
+                {
+                  "name": "IsOriginal",
+                  "value": false,
+                  "offset": 220,
+                  "length": 1,
+                  "bitOffset": 2,
+                  "bitLength": 1
+                },
+                {
+                  "name": "IsHome",
+                  "value": false,
+                  "offset": 220,
+                  "length": 1,
+                  "bitOffset": 3,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Copyright ID Bit",
+                  "value": 0,
+                  "offset": 220,
+                  "length": 1,
+                  "bitOffset": 4,
+                  "bitLength": 1
+                },
+                {
+                  "name": "IsCopyrightIdStart",
+                  "value": false,
+                  "offset": 220,
+                  "length": 1,
+                  "bitOffset": 5,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Frame Length",
+                  "value": 217,
+                  "unit": "bytes",
+                  "offset": 220,
+                  "length": 3,
+                  "bitOffset": 6,
+                  "bitLength": 13
+                },
+                {
+                  "name": "Buffer Fullness",
+                  "value": "0x7FF (variable bitrate)",
+                  "offset": 222,
+                  "length": 2,
+                  "bitOffset": 3,
+                  "bitLength": 11
+                },
+                {
+                  "name": "Raw Data Blocks",
+                  "value": 1,
+                  "offset": 223,
+                  "length": 1,
+                  "bitOffset": 6,
+                  "bitLength": 2
+                },
+                {
+                  "name": "Raw Data Block",
+                  "value": "SCE, FIL",
+                  "offset": 224,
+                  "length": 210,
+                  "children": [
+                    {
+                      "name": "SCE",
+                      "value": "single channel element, tag 0",
+                      "offset": 224,
+                      "length": 84,
+                      "bitOffset": 0,
+                      "bitLength": 669,
+                      "children": [
+                        {
+                          "name": "Element ID",
+                          "value": "0 (SCE)",
+                          "offset": 224,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Element Instance Tag",
+                          "value": 0,
+                          "offset": 224,
+                          "length": 1,
+                          "bitOffset": 3,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Channel",
+                          "kind": "SideInfo",
+                          "value": "global gain 150",
+                          "offset": 224,
+                          "length": 84,
+                          "bitOffset": 7,
+                          "bitLength": 662,
+                          "children": [
+                            {
+                              "name": "Global Gain",
+                              "value": 150,
+                              "offset": 224,
+                              "length": 2,
+                              "bitOffset": 7,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "ICS Info",
+                              "kind": "SideInfo",
+                              "value": "only long, KBD, max_sfb 20",
+                              "offset": 225,
+                              "length": 3,
+                              "bitOffset": 7,
+                              "bitLength": 11,
+                              "children": [
+                                {
+                                  "name": "ICS Reserved Bit",
+                                  "value": 0,
+                                  "offset": 225,
+                                  "length": 1,
+                                  "bitOffset": 7,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Window Sequence",
+                                  "value": "0 (only long)",
+                                  "offset": 226,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 2
+                                },
+                                {
+                                  "name": "Window Shape",
+                                  "value": "1 (KBD)",
+                                  "offset": 226,
+                                  "length": 1,
+                                  "bitOffset": 2,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Max SFB",
+                                  "value": 20,
+                                  "offset": 226,
+                                  "length": 2,
+                                  "bitOffset": 3,
+                                  "bitLength": 6
+                                },
+                                {
+                                  "name": "HasPredictorData",
+                                  "value": false,
+                                  "offset": 227,
+                                  "length": 1,
+                                  "bitOffset": 1,
+                                  "bitLength": 1
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Section Data",
+                              "kind": "SideInfo",
+                              "value": 2,
+                              "unit": "sections",
+                              "offset": 227,
+                              "length": 3,
+                              "bitOffset": 2,
+                              "bitLength": 18,
+                              "children": [
+                                {
+                                  "name": "Section",
+                                  "value": "codebook 11 (unsigned pairs up to 16, which escapes to larger values), bands 0-3",
+                                  "offset": 227,
+                                  "length": 2,
+                                  "bitOffset": 2,
+                                  "bitLength": 9
+                                },
+                                {
+                                  "name": "Section",
+                                  "value": "codebook 3 (unsigned quadruples up to 2), bands 4-19",
+                                  "offset": 228,
+                                  "length": 2,
+                                  "bitOffset": 3,
+                                  "bitLength": 9
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Scale Factor Data",
+                              "kind": "SideInfo",
+                              "value": 86,
+                              "unit": "bits",
+                              "offset": 229,
+                              "length": 12,
+                              "bitOffset": 4,
+                              "bitLength": 86
+                            },
+                            {
+                              "name": "HasPulseData",
+                              "value": false,
+                              "offset": 240,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasTnsData",
+                              "value": false,
+                              "offset": 240,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasGainControlData",
+                              "value": false,
+                              "offset": 240,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Spectral Data",
+                              "value": 536,
+                              "unit": "bits",
+                              "offset": 240,
+                              "length": 68,
+                              "bitOffset": 5,
+                              "bitLength": 536
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "FIL",
+                      "value": "fill element, EXT_UNI_DRC, 124 bytes",
+                      "offset": 307,
+                      "length": 127,
+                      "bitOffset": 5,
+                      "bitLength": 1007,
+                      "children": [
+                        {
+                          "name": "Element ID",
+                          "value": "6 (FIL)",
+                          "offset": 307,
+                          "length": 1,
+                          "bitOffset": 5,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Count",
+                          "value": 15,
+                          "offset": 308,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Escape Count",
+                          "value": 110,
+                          "offset": 308,
+                          "length": 2,
+                          "bitOffset": 4,
+                          "bitLength": 8
+                        },
+                        {
+                          "name": "Extension Payload",
+                          "value": "EXT_UNI_DRC, 124 bytes",
+                          "offset": 309,
+                          "length": 125,
+                          "bitOffset": 4,
+                          "bitLength": 992,
+                          "children": [
+                            {
+                              "name": "Extension Type",
+                              "value": "4 (EXT_UNI_DRC)",
+                              "offset": 309,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "UniDrc",
+                              "value": 124,
+                              "unit": "bytes",
+                              "offset": 310,
+                              "length": 124,
+                              "bitOffset": 0,
+                              "bitLength": 988,
+                              "children": [
+                                {
+                                  "name": "HasLoudnessInfoSet",
+                                  "value": true,
+                                  "offset": 310,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "HasUniDrcConfig",
+                                  "value": true,
+                                  "offset": 310,
+                                  "length": 1,
+                                  "bitOffset": 1,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "UniDrcConfig",
+                                  "value": "0 DRC sets, 1 downmix",
+                                  "offset": 310,
+                                  "length": 41,
+                                  "bitOffset": 2,
+                                  "bitLength": 323,
+                                  "children": [
+                                    {
+                                      "name": "HasSampleRate",
+                                      "value": true,
+                                      "offset": 310,
+                                      "length": 1,
+                                      "bitOffset": 2,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Sample Rate",
+                                      "value": 48000,
+                                      "unit": "Hz",
+                                      "offset": 310,
+                                      "length": 3,
+                                      "bitOffset": 3,
+                                      "bitLength": 18
+                                    },
+                                    {
+                                      "name": "Downmix Instructions",
+                                      "value": 0,
+                                      "unit": "downmixes",
+                                      "offset": 312,
+                                      "length": 2,
+                                      "bitOffset": 5,
+                                      "bitLength": 7
+                                    },
+                                    {
+                                      "name": "HasBasicDescription",
+                                      "value": false,
+                                      "offset": 313,
+                                      "length": 1,
+                                      "bitOffset": 4,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Coefficient Sets",
+                                      "value": 0,
+                                      "offset": 313,
+                                      "length": 1,
+                                      "bitOffset": 5,
+                                      "bitLength": 3
+                                    },
+                                    {
+                                      "name": "DRC Instructions",
+                                      "value": 0,
+                                      "offset": 314,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 6
+                                    },
+                                    {
+                                      "name": "ChannelLayout",
+                                      "value": 17,
+                                      "unit": "channels",
+                                      "offset": 314,
+                                      "length": 2,
+                                      "bitOffset": 6,
+                                      "bitLength": 8,
+                                      "children": [
+                                        {
+                                          "name": "Base Channel Count",
+                                          "value": 17,
+                                          "unit": "channels",
+                                          "offset": 314,
+                                          "length": 2,
+                                          "bitOffset": 6,
+                                          "bitLength": 7
+                                        },
+                                        {
+                                          "name": "HasLayoutSignaling",
+                                          "value": false,
+                                          "offset": 315,
+                                          "length": 1,
+                                          "bitOffset": 5,
+                                          "bitLength": 1
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "HasExtension",
+                                      "value": true,
+                                      "offset": 315,
+                                      "length": 1,
+                                      "bitOffset": 6,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "UniDrcConfigExtension",
+                                      "value": "2 extensions",
+                                      "offset": 315,
+                                      "length": 36,
+                                      "bitOffset": 7,
+                                      "bitLength": 278,
+                                      "children": [
+                                        {
+                                          "name": "Extension Type",
+                                          "value": "2 (version 1)",
+                                          "offset": 315,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 4
+                                        },
+                                        {
+                                          "name": "Extension Size",
+                                          "value": 199,
+                                          "unit": "bits",
+                                          "offset": 316,
+                                          "length": 2,
+                                          "bitOffset": 3,
+                                          "bitLength": 12
+                                        },
+                                        {
+                                          "name": "DrcExtensionV1",
+                                          "offset": 317,
+                                          "length": 17,
+                                          "bitOffset": 7,
+                                          "bitLength": 123,
+                                          "children": [
+                                            {
+                                              "name": "HasDownmixInstructionsV1",
+                                              "value": true,
+                                              "offset": 317,
+                                              "length": 1,
+                                              "bitOffset": 7,
+                                              "bitLength": 1
+                                            },
+                                            {
+                                              "name": "Downmix Instructions V1",
+                                              "value": 1,
+                                              "unit": "downmixes",
+                                              "offset": 318,
+                                              "length": 1,
+                                              "bitOffset": 0,
+                                              "bitLength": 7
+                                            },
+                                            {
+                                              "name": "DownmixInstructionsV1",
+                                              "value": "downmix 1",
+                                              "offset": 318,
+                                              "length": 15,
+                                              "bitOffset": 7,
+                                              "bitLength": 112,
+                                              "children": [
+                                                {
+                                                  "name": "Downmix ID",
+                                                  "value": 1,
+                                                  "offset": 318,
+                                                  "length": 2,
+                                                  "bitOffset": 7,
+                                                  "bitLength": 7
+                                                },
+                                                {
+                                                  "name": "Target Channel Count",
+                                                  "value": 1,
+                                                  "unit": "channels",
+                                                  "offset": 319,
+                                                  "length": 2,
+                                                  "bitOffset": 6,
+                                                  "bitLength": 7
+                                                },
+                                                {
+                                                  "name": "Target Layout",
+                                                  "value": 1,
+                                                  "offset": 320,
+                                                  "length": 2,
+                                                  "bitOffset": 5,
+                                                  "bitLength": 8
+                                                },
+                                                {
+                                                  "name": "HasDownmixCoefficients",
+                                                  "value": true,
+                                                  "offset": 321,
+                                                  "length": 1,
+                                                  "bitOffset": 5,
+                                                  "bitLength": 1
+                                                },
+                                                {
+                                                  "name": "Downmix Coefficients",
+                                                  "value": 17,
+                                                  "unit": "coefficients",
+                                                  "offset": 321,
+                                                  "length": 12,
+                                                  "bitOffset": 6,
+                                                  "bitLength": 89
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "name": "HasCoefficientsAndInstructionsV1",
+                                              "value": false,
+                                              "offset": 332,
+                                              "length": 1,
+                                              "bitOffset": 7,
+                                              "bitLength": 1
+                                            },
+                                            {
+                                              "name": "HasLoudnessEqualization",
+                                              "value": false,
+                                              "offset": 333,
+                                              "length": 1,
+                                              "bitOffset": 0,
+                                              "bitLength": 1
+                                            },
+                                            {
+                                              "name": "HasEqualization",
+                                              "value": false,
+                                              "offset": 333,
+                                              "length": 1,
+                                              "bitOffset": 1,
+                                              "bitLength": 1
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "name": "Extension Type",
+                                          "value": "4 (leveling)",
+                                          "offset": 342,
+                                          "length": 2,
+                                          "bitOffset": 6,
+                                          "bitLength": 4
+                                        },
+                                        {
+                                          "name": "Extension Size",
+                                          "value": 45,
+                                          "unit": "bits",
+                                          "offset": 343,
+                                          "length": 2,
+                                          "bitOffset": 2,
+                                          "bitLength": 10
+                                        },
+                                        {
+                                          "name": "LevelingInstructions",
+                                          "offset": 344,
+                                          "length": 1,
+                                          "bitOffset": 4,
+                                          "bitLength": 0
+                                        },
+                                        {
+                                          "name": "Extension Type",
+                                          "value": "0 (end)",
+                                          "offset": 350,
+                                          "length": 1,
+                                          "bitOffset": 1,
+                                          "bitLength": 4
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "LoudnessInfoSet",
+                                  "value": "1 entry",
+                                  "offset": 350,
+                                  "length": 11,
+                                  "bitOffset": 5,
+                                  "bitLength": 80,
+                                  "children": [
+                                    {
+                                      "name": "Album Loudness Entries",
+                                      "value": 0,
+                                      "unit": "entries",
+                                      "offset": 350,
+                                      "length": 2,
+                                      "bitOffset": 5,
+                                      "bitLength": 6
+                                    },
+                                    {
+                                      "name": "Loudness Entries",
+                                      "value": 1,
+                                      "unit": "entries",
+                                      "offset": 351,
+                                      "length": 2,
+                                      "bitOffset": 3,
+                                      "bitLength": 6
+                                    },
+                                    {
+                                      "name": "LoudnessInfo",
+                                      "value": "DRC set 1, downmix 0",
+                                      "offset": 352,
+                                      "length": 9,
+                                      "bitOffset": 1,
+                                      "bitLength": 67,
+                                      "children": [
+                                        {
+                                          "name": "DRC Set ID",
+                                          "value": 1,
+                                          "offset": 352,
+                                          "length": 1,
+                                          "bitOffset": 1,
+                                          "bitLength": 6
+                                        },
+                                        {
+                                          "name": "Downmix ID",
+                                          "value": 0,
+                                          "offset": 352,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 7
+                                        },
+                                        {
+                                          "name": "HasSamplePeak",
+                                          "value": true,
+                                          "offset": 353,
+                                          "length": 1,
+                                          "bitOffset": 6,
+                                          "bitLength": 1
+                                        },
+                                        {
+                                          "name": "Sample Peak Level",
+                                          "value": 0,
+                                          "unit": "dBFS",
+                                          "offset": 353,
+                                          "length": 3,
+                                          "bitOffset": 7,
+                                          "bitLength": 12
+                                        },
+                                        {
+                                          "name": "HasTruePeak",
+                                          "value": true,
+                                          "offset": 355,
+                                          "length": 1,
+                                          "bitOffset": 3,
+                                          "bitLength": 1
+                                        },
+                                        {
+                                          "name": "True Peak Level",
+                                          "value": 0,
+                                          "unit": "dBTP",
+                                          "offset": 355,
+                                          "length": 2,
+                                          "bitOffset": 4,
+                                          "bitLength": 12
+                                        },
+                                        {
+                                          "name": "True Peak Measurement System",
+                                          "value": "2 (ITU-R BS.1770-4)",
+                                          "offset": 357,
+                                          "length": 1,
+                                          "bitOffset": 0,
+                                          "bitLength": 4
+                                        },
+                                        {
+                                          "name": "True Peak Reliability",
+                                          "value": "3 (measured and accurate)",
+                                          "offset": 357,
+                                          "length": 1,
+                                          "bitOffset": 4,
+                                          "bitLength": 2
+                                        },
+                                        {
+                                          "name": "Measurements",
+                                          "value": 1,
+                                          "unit": "measurements",
+                                          "offset": 357,
+                                          "length": 2,
+                                          "bitOffset": 6,
+                                          "bitLength": 4
+                                        },
+                                        {
+                                          "name": "LoudnessMeasurement",
+                                          "value": -16,
+                                          "unit": "LUFS",
+                                          "offset": 358,
+                                          "length": 3,
+                                          "bitOffset": 2,
+                                          "bitLength": 18,
+                                          "children": [
+                                            {
+                                              "name": "Method Definition",
+                                              "value": "1 (program loudness)",
+                                              "offset": 358,
+                                              "length": 1,
+                                              "bitOffset": 2,
+                                              "bitLength": 4
+                                            },
+                                            {
+                                              "name": "Method Value",
+                                              "value": -16,
+                                              "unit": "LUFS",
+                                              "offset": 358,
+                                              "length": 2,
+                                              "bitOffset": 6,
+                                              "bitLength": 8
+                                            },
+                                            {
+                                              "name": "Measurement System",
+                                              "value": "2 (ITU-R BS.1770-4)",
+                                              "offset": 359,
+                                              "length": 2,
+                                              "bitOffset": 6,
+                                              "bitLength": 4
+                                            },
+                                            {
+                                              "name": "Reliability",
+                                              "value": "3 (measured and accurate)",
+                                              "offset": 360,
+                                              "length": 1,
+                                              "bitOffset": 2,
+                                              "bitLength": 2
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "HasExtension",
+                                      "value": false,
+                                      "offset": 360,
+                                      "length": 1,
+                                      "bitOffset": 4,
+                                      "bitLength": 1
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Payload",
+                                  "value": 583,
+                                  "unit": "bits",
+                                  "offset": 360,
+                                  "length": 74,
+                                  "bitOffset": 5,
+                                  "bitLength": 583
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "END",
+                      "value": "end of the raw data block",
+                      "offset": 433,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 3,
+                      "children": [
+                        {
+                          "name": "Element ID",
+                          "value": "7 (END)",
+                          "offset": 433,
+                          "length": 1,
+                          "bitOffset": 4,
+                          "bitLength": 3
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Byte Alignment",
+                      "value": 1,
+                      "unit": "bits",
+                      "offset": 433,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "streams": [
+      {
+        "nodes": [
+          [
+            0
+          ]
+        ],
+        "codec": "AAC LC",
+        "codingClass": "lossy",
+        "sampleRate": 44100,
+        "channels": 1,
+        "channelMode": "Mono",
+        "channelLayout": [
+          "front center"
+        ],
+        "channelLayoutName": "mono",
+        "samples": 2048,
+        "duration": 0.046439909297052155,
+        "averageBitrate": 74.76328125,
+        "isVbr": true,
+        "series": [
+          {
+            "name": "Bitrate",
+            "unit": "kbps",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "Bitrate",
+            "x": [
+              0,
+              217
+            ],
+            "values": [
+              74.76328125,
+              74.76328125
+            ]
+          },
+          {
+            "name": "Bitrate Over Time",
+            "unit": "kbps",
+            "axis": "seconds",
+            "concept": "bitDistribution",
+            "quantity": "Bitrate",
+            "x": [
+              0
+            ],
+            "values": [
+              75
+            ]
+          },
+          {
+            "name": "DRC Gain",
+            "unit": "dB",
+            "axis": "frameOffset",
+            "quantity": "DRC Gain",
+            "x": [
+              0
+            ],
+            "values": [
+              -13.25
+            ]
+          },
+          {
+            "name": "Coded Bandwidth",
+            "unit": "Hz",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Coded Bandwidth",
+            "x": [
+              0,
+              217
+            ],
+            "values": [
+              2842,
+              2842
+            ]
+          },
+          {
+            "name": "Coded Bandwidth Over Time",
+            "unit": "Hz",
+            "axis": "seconds",
+            "concept": "codedBandwidth",
+            "quantity": "Coded Bandwidth",
+            "x": [
+              0
+            ],
+            "values": [
+              2842
+            ]
+          },
+          {
+            "name": "Last Non-Zero Coefficient",
+            "unit": "Hz",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Last Non-Zero Coefficient",
+            "x": [
+              0,
+              217
+            ],
+            "values": [
+              2842,
+              2842
+            ]
+          },
+          {
+            "name": "Last Non-Zero Coefficient Over Time",
+            "unit": "Hz",
+            "axis": "seconds",
+            "concept": "codedBandwidth",
+            "quantity": "Last Non-Zero Coefficient",
+            "x": [
+              0
+            ],
+            "values": [
+              2842
+            ]
+          },
+          {
+            "name": "Escape-Coded Coefficients",
+            "unit": "%",
+            "axis": "frameOffset",
+            "quantity": "Escape-Coded Coefficients",
+            "x": [
+              0,
+              217
+            ],
+            "values": [
+              4.6,
+              4.6
+            ]
+          }
+        ],
+        "categorySeries": [
+          {
+            "name": "Block Usage",
+            "concept": "blockSwitching",
+            "valueLabel": "channel stream",
+            "categories": [
+              {
+                "name": "Only Long",
+                "count": 2
+              },
+              {
+                "name": "Long Start",
+                "count": 0
+              },
+              {
+                "name": "Eight Short",
+                "count": 0
+              },
+              {
+                "name": "Long Stop",
+                "count": 0
+              }
+            ],
+            "total": 2,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                2
+              ]
+            ],
+            "runs": [
+              [
+                0,
+                2
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          },
+          {
+            "name": "Block Sizes",
+            "concept": "blockSwitching",
+            "valueLabel": "channel stream",
+            "categories": [
+              {
+                "name": "Long, start and stop",
+                "count": 2
+              },
+              {
+                "name": "Short",
+                "count": 0
+              }
+            ],
+            "total": 2,
+            "xSeries": "Bitrate",
+            "groupOf": "Block Usage",
+            "map": [
+              0,
+              0,
+              1,
+              0
+            ],
+            "seconds": [
+              0
+            ]
+          },
+          {
+            "name": "Window Shapes",
+            "valueLabel": "channel stream",
+            "categories": [
+              {
+                "name": "Sine",
+                "count": 0
+              },
+              {
+                "name": "KBD",
+                "count": 2
+              }
+            ],
+            "total": 2,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                2
+              ]
+            ],
+            "runs": [
+              [
+                1,
+                2
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          },
+          {
+            "name": "TNS",
+            "valueLabel": "channel stream",
+            "categories": [
+              {
+                "name": "With TNS",
+                "count": 0
+              },
+              {
+                "name": "Without TNS",
+                "count": 2
+              }
+            ],
+            "total": 2,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                2
+              ]
+            ],
+            "runs": [
+              [
+                1,
+                2
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          },
+          {
+            "name": "Pulse Data",
+            "valueLabel": "channel stream",
+            "categories": [
+              {
+                "name": "With pulse data",
+                "count": 0
+              },
+              {
+                "name": "Without pulse data",
+                "count": 2
+              }
+            ],
+            "total": 2,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                2
+              ]
+            ],
+            "runs": [
+              [
+                1,
+                2
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          },
+          {
+            "name": "Noise Substitution",
+            "valueLabel": "channel stream",
+            "categories": [
+              {
+                "name": "With noise substitution",
+                "count": 0
+              },
+              {
+                "name": "Without noise substitution",
+                "count": 2
+              }
+            ],
+            "total": 2,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                2
+              ]
+            ],
+            "runs": [
+              [
+                1,
+                2
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          }
+        ]
+      }
+    ],
+    "findings": [
+      {
+        "severity": "Info",
+        "code": "aac.drc-reserved-effect",
+        "message": "The raw data block at 0x5D holds an EXT_UNI_DRC payload in which the DRC set 1 sets drcSetEffect bits that Table A.46 reserves, or sets a ducking effect with others (ISO/IEC 23003-4:2025 A.6.8).",
+        "offset": 93,
+        "length": 41,
+        "path": [
+          0,
+          1,
+          15,
+          1,
+          3,
+          1,
+          2
+        ],
+        "count": 1
+      },
+      {
+        "severity": "Warning",
+        "code": "aac.drc-gain-without-config",
+        "message": "The raw data block at 0x135 holds an EXT_UNI_DRC payload with a uniDrcGain() that no uniDrcConfig read before it lets be read.",
+        "offset": 309,
+        "length": 1,
+        "path": [
+          0,
+          2,
+          15,
+          1,
+          3,
+          0
+        ],
+        "count": 1
+      },
+      {
+        "severity": "Info",
+        "code": "aac.drc-config-extension-size",
+        "message": "The raw data block at 0x136 holds an EXT_UNI_DRC payload in which a uniDrcConfig extension ends elsewhere than its declared size says; the next field is read where the declared size ends, or where the body ends when that is later.",
+        "offset": 310,
+        "length": 41,
+        "path": [
+          0,
+          2,
+          15,
+          1,
+          3,
+          1,
+          2
+        ],
+        "count": 1
+      }
+    ]
+  }
+]

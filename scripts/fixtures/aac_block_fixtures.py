@@ -1119,6 +1119,22 @@ def uni_drc_fixture():
         [["aac.drc-gain-without-config", "holds an EXT_UNI_DRC payload with a uniDrcGain() that no uniDrcConfig read before it lets be read"]])
 
 
+def uni_drc_info_fixture():
+    """EXT_UNI_DRC payloads whose uniDrcConfig() sets reserved drcSetEffect bits, or has an extension that ends elsewhere than its size says."""
+    ics = channel(M.ONLY_LONG, 1, [[(11, 4), (3, 16)]], gain=150, seed=20)
+    gains = bit_string(*UNI_DRC_GAINS[1])
+    config = bit_string(*UNI_DRC_CONFIG)
+    loudness = bit_string(*UNI_DRC_LOUDNESS)
+    flip = lambda bits, i: bits[:i] + ("1" if bits[i] == "0" else "0") + bits[i + 1:]
+    payloads = [M.uni_drc_payload("11" + flip(config, i) + loudness + gains) for i in (182, 38)]
+    blocks = [M.raw_data_block([M.Element(M.SCE, ics=ics), M.Element(M.FIL, payload=p)]) for p in payloads]
+    data, rows = concat(adts_frames(blocks))
+    return "drc-uni-drc-info.aac", data, manifest(
+        "Two mono blocks with an EXT_UNI_DRC payload each, whose uniDrcConfig() has one bit changed: a drcSetEffect bit that Table A.46 reserves, and a "
+        "configuration extension that ends elsewhere than its size says. Both are reported as information.", data, rows, [stream("AAC LC", RATE, 1, "Mono", 2 * 1024)], {},
+        [["aac.drc-reserved-effect", "holds an EXT_UNI_DRC payload in which"], ["aac.drc-config-extension-size", "holds an EXT_UNI_DRC payload in which"], ["aac.drc-gain-without-config", "holds an EXT_UNI_DRC payload with a uniDrcGain()"]])
+
+
 def crc_fixtures():
     out = []
     made = [pair_block(m) for m in (0, 0, 2, 0, 0, 2)]
@@ -2118,7 +2134,7 @@ def elements_order_changes():
 
 def fixtures():
     """(directory, name, data, manifest) of every fixture: "adts" or "mp4"."""
-    out = [("adts",) + f for f in [windows(), window_sequences_invalid(), stereo(), stereo_coding(), stereo_coding_reserved(), stereo_coding_elements(), intensity_noise(), implicit_sbr_adts(), ps_phase_adts(), ps_phase_then_none_adts(), sbr_fixvar_adts(), fill_and_data(), dynamic_range_info(), ancillary_data_fixture(), ancillary_data_invalid(), uni_drc_fixture()] + loud_tools() + [elements_order_changes(), stereo_tool_order(), tns_order_above_12(), first_block_kbd(), fill_with_sbr_and_other_payload(), sbr_crc_checked(), sbr_too_many_patches(), sbr_header_unbuildable(), lfe_restrictions()] + faac_style_fixtures() + crc_fixtures() + object_types() + main_ltp_decoding() + corrupt()]
+    out = [("adts",) + f for f in [windows(), window_sequences_invalid(), stereo(), stereo_coding(), stereo_coding_reserved(), stereo_coding_elements(), intensity_noise(), implicit_sbr_adts(), ps_phase_adts(), ps_phase_then_none_adts(), sbr_fixvar_adts(), fill_and_data(), dynamic_range_info(), ancillary_data_fixture(), ancillary_data_invalid(), uni_drc_fixture(), uni_drc_info_fixture()] + loud_tools() + [elements_order_changes(), stereo_tool_order(), tns_order_above_12(), first_block_kbd(), fill_with_sbr_and_other_payload(), sbr_crc_checked(), sbr_too_many_patches(), sbr_header_unbuildable(), lfe_restrictions()] + faac_style_fixtures() + crc_fixtures() + object_types() + main_ltp_decoding() + corrupt()]
     out += [("mp4",) + f for f in mp4_fixtures()]
     import aac_er_fixtures
     out += aac_er_fixtures.fixtures()
