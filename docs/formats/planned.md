@@ -1,6 +1,6 @@
 # Planned formats
 
-The formats not read yet, in the order of the [plan's milestones](../plan.md#milestones). The planned work beside the formats follows under [After 0.5: other work](#after-05-other-work). Each gets its own page when it is built, and each is its own pull request with fixtures, cross-checks and a review; a container's routes to these codecs follow as they did for the lossless formats.
+The formats not read yet, in the order of the [plan's milestones](../plan.md#milestones). The planned work beside the formats follows under [Other work](#other-work). Each gets its own page when it is built, and each is its own pull request with fixtures, cross-checks and a review; a container's routes to these codecs follow as they did for the lossless formats.
 
 The order follows two rules: formats whose audio the existing parsers and decoders already read come first, since they cost a container or a transport and no codec; among the rest, the better documented a format is, the sooner it comes, so the most exotic come last (the lead, 2026-11-17). Where a format has no reason of its own below, its place follows from these rules alone.
 
@@ -11,7 +11,7 @@ The order follows two rules: formats whose audio the existing parsers and decode
 - **OptimFROG DualStream:** an `.ofs` is named "OptimFROG" with a claim that it is the lossy part of a DualStream (low confidence from the data blocks' reserved bytes, medium when the file name ends in `.ofs`), and a correction file opened alone "OptimFROG correction data"; the pair is checked with WavPack's, as built in 0.4 ([tak-optimfrog-headers.md](../design/tak-optimfrog-headers.md#optimfrog-dualstream)).
 - **Why no deeper in 0.2:** both are poorly documented. TAK got a decoder in 0.4 through a clean-room description of FFmpeg's decoder ([tak.md](tak.md)); OptimFROG has no open source for its coding, so no decoder is planned ([plan](../plan.md#not-planned)).
 
-## After 0.5: more formats
+## After 0.6: more formats
 
 Later milestones, in this order.
 
@@ -155,9 +155,9 @@ Later milestones, in this order.
 - **Reuse:** its DSD part uses the DSD-to-PCM conversion that DSF and DSDIFF need.
 - **Fixtures:** files written by the release's own encoder from Encspect's signals.
 
-## After 0.5: other work
+## Other work
 
-The details of the plan's items after 0.5 that are not formats and have no design of their own yet.
+The details of the plan's items that are not formats and have no design of their own yet.
 
 ### Stated gain and loudness
 
@@ -184,7 +184,7 @@ The details of the plan's items after 0.5 that are not formats and have no desig
 
 ### Columns the user chooses
 
-- **What:** which columns the GUI's file list shows, with a set per format and the fields the formats share (after 0.5.0, a design first).
+- **What:** which columns the GUI's file list shows, with a set per format and the fields the formats share (after 0.6, a design first).
 - **Merged tag columns:** an "Artist" from ID3v1, ID3v2, APEv2, Vorbis comments or MP4 metadata, whichever the file holds, with a rule for tags that disagree.
 - **The CSV export:** what it does with the chosen columns.
 
@@ -197,11 +197,11 @@ The details of the plan's items after 0.5 that are not formats and have no desig
 
 ### Open-source MPEG encoders, among them the first that write mixed blocks
 
-- **What:** encodes from open-source MPEG audio encoders, among them the first that write Layer III mixed blocks (ISO/IEC 11172-3 2.4.2.7, `mixed_block_flag`), which no encoder Encspect has run writes; its mixed-block fixtures are hand-built today.
+- **What:** encodes from open-source MPEG audio encoders, among them the first that write Layer III mixed blocks (ISO/IEC 11172-3 2.4.2.7, `mixed_block_flag`). Uzura3 0.4b and OxideAV's MP3 encoder came as fixtures with #457 ([mpeg-audio.md](mpeg-audio.md#decoding)); Uzura1 and mp2enc remain (0.6).
 - **Encoders:**
-  - Uzura3 0.4a (2002, Rarewares): an open-source Fortran MP3 encoder that builds on Linux with gfortran; reported to write mixed blocks, which its encodes confirm or not when the item starts.
+  - Uzura3 (2002, Rarewares), an open-source Fortran MP3 encoder: done (#457), version 0.4b run under Wine; it writes mixed blocks.
   - Uzura1 (2002, Rarewares), an open-source Fortran Layer I encoder: a further encoder, not for mixed blocks.
-  - OxideAV's MP3 encoder (github.com/OxideAV/oxideav-mp3, Rust, MIT): its README says the start and stop granules around short blocks carry the mixed-block flag and that a forced-mixed mode exists at every rate, and that decoders differ on mixed blocks at the MPEG-2 and 2.5 rates. It has encoder examples, no command-line tool.
+  - OxideAV's MP3 encoder (github.com/OxideAV/oxideav-mp3, Rust, MIT): its README says the start and stop granules around short blocks carry the mixed-block flag and that a forced-mixed mode exists at every rate, and that decoders differ on mixed blocks at the MPEG-2 and 2.5 rates. It has encoder examples, no command-line tool. Done (#457), version 0.1.4: it writes mixed blocks only through its testing switch.
   - mp2enc 0.10 (Rarewares), an open-source Layer II encoder: a further encoder, not for mixed blocks.
 - **Checks:** the encodes cross-checked against FFmpeg, mpg123, libmad and minimp3 as the other encoders' are, with the differences explained; the encoders named where their traits allow it.
 - **Fixtures:** their licenses and whether their output may be committed are checked when the item starts.

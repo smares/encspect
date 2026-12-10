@@ -69,7 +69,7 @@ Given on 2026-11-30 and stated in the terms the lead fixed the same day (decisio
 
 - **MP4** (object type 42 in the esds), including fragmented MP4, with sync samples and the `prol` sample groups the MP4 parser reads (`Mp4Parser.SampleTable.cs`).
 - **Matroska** with `A_AAC` and an AudioSpecificConfig of type 42: routed to the AAC codec parser like the other types; no fixture holds one (**unverified** until the first pull request adds one).
-- **LATM and LOAS:** the transport of broadcast xHE-AAC; not parsed ([planned.md, item 3](../formats/planned.md#3-aac-in-latm-and-loas), after 0.5).
+- **LATM and LOAS:** the transport of broadcast xHE-AAC; not parsed ([planned.md, item 3](../formats/planned.md#3-aac-in-latm-and-loas), after 0.6).
 - **Raw:** USAC has no ADTS form; a bare stream of access units (libxaac's encoder writes one) has no framing the analyzer can detect, so it is out of scope.
 
 ## What the parser read before the walk, and what the walk must add
@@ -527,7 +527,7 @@ What the MPEG Surround item did ([the split](#the-pull-requests)): part a, stere
 - **Unverified:** the 23003-3 clauses beyond those the parser cites (5.2, 5.3.1, Tables 13 to 17, 22 and 72); whether 23003-3 clamps arithmetic escapes at 8,191; which harmonic transposer is normative; that eSBR keeps Figure 4.48's patches; how MPEG Surround's time-differential parsing depends on the previous frame; whether Matroska carries USAC in files in use; how libxaac's encoder frames its output; the lowest rates of Fraunhofer's encoder; what FFmpeg 8.0.1 decodes of USAC; whether a time-warped stream exists anywhere.
 - **Estimates:** every work weight, the per-byte figure (decision 5: measured after pull request 2), the memory figures, the withheld spans of LPD, eSBR and MPEG Surround, the walk's cost.
 - **FDK AAC's decoder** as a third opinion on PCM, as for the HE-AAC phase fixtures: the lead's rule for this item keeps FDK out but as a black-box encoder, so it is not proposed; it already gives sample counts.
-- **LATM and LOAS:** broadcast xHE-AAC waits for the transport parser after 0.5.
+- **LATM and LOAS:** broadcast xHE-AAC waits for the transport parser after 0.6.
 
 ## Sources read
 

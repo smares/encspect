@@ -994,7 +994,7 @@ What the first pull request of plan 0.5 item 3 ([aac-main-ltp-er.md](aac-main-lt
 - **TNS:** an order of up to 20 in AAC Main on long windows, 12 elsewhere; the decoder clamped to 12 before for every type.
 - **Cost:** 10 units per predicted line of every long block of every channel (the design's figure, kept: the Main cases measure 1.2 times the FLAC reference's time per unit, the LTP ones 0.7 to 0.9), LTP 34 per output sample (26 until 2026-12-01) of a channel that uses it and 1 per sample of every block of an LTP stream.
 - **Agreement** with the ISO/IEC 14496-26 reference waveforms of `am00_44`, `am01_44`, `am02_44`, `am04_44`, `am06_44` and `ap01_48` to `ap05_48`, and with FFmpeg 6.1.1 on the encoder-written Main files ([development.md](../development.md#aac-main-ltp-and-er-conformance)). `am05_44` (a coupling channel element, not applied) and `am07_44` (the elements change their order in every block, which the decoder treats as a layout change) are not in the subset.
-- **Not built:** SSR, scalable and BSAC (an item after 0.5), and the elements' tags as the key of the per-slot state (am07); the ER types are [built](#as-built-aac-er), ELD [too](#as-built-aac-eld), and frames of 960 samples [as well](#as-built-aac-frames-of-960-samples).
+- **Not built:** SSR, scalable and BSAC (an item after 0.6), and the elements' tags as the key of the per-slot state (am07); the ER types are [built](#as-built-aac-er), ELD [too](#as-built-aac-eld), and frames of 960 samples [as well](#as-built-aac-frames-of-960-samples).
 
 ## As built: AAC ER
 
