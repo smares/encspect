@@ -138,7 +138,7 @@ class ListTests(unittest.TestCase):
         for version in check_sources.old_lame_tool.SVN_TREES:
             self.assertIn(check_sources.old_lame_tool.svn_url(version), addresses)
         for tag, commit, _, _ in check_sources.faac_tool.RELEASES.values():
-            for repository in check_sources.faac_tool.REPOSITORIES:
+            for repository in check_sources.faac_tool.repositories(tag):
                 self.assertIn({"name": tag, "sha256": f"commit:{commit}", "address": f"{repository} refs/tags/{tag}", "kind": "tag"}, listed)
 
     def test_every_address_of_sources_is_listed(self):
@@ -318,7 +318,7 @@ class TagProblemTests(unittest.TestCase):
             self.assertEqual(faac.tag_problems(set()), [])
             self.assertEqual(asked, [])
             faac.tag_problems()
-            self.assertEqual(len(asked), len(faac.RELEASES) * len(faac.REPOSITORIES))
+            self.assertEqual(len(asked), sum(len(faac.repositories(tag)) for tag, _, _, _ in faac.RELEASES.values()))
 
 
 class MissingTests(unittest.TestCase):

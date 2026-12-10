@@ -1,0 +1,193 @@
+{
+ "description": "{faac 3.0-ps} --profile he-v2 -b 24 -o {out} {in} on 1.5 s of a 440/660 Hz tone.",
+ "encoder": {
+  "command": [
+   "{faac 3.0-ps}",
+   "--profile",
+   "he-v2",
+   "-b",
+   "24",
+   "-o",
+   "{out}",
+   "{in}"
+  ]
+ },
+ "length": 5066,
+ "format": "AAC",
+ "boxes": [],
+ "streams": [
+  {
+   "codec": "HE-AAC v2",
+   "sample_rate": 44100,
+   "channels": 2,
+   "channel_mode": "Parametric stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "is_vbr": true,
+   "ffprobe_profile": "LC",
+   "samples": 71680
+  }
+ ],
+ "units": [
+  [
+   0,
+   191
+  ],
+  [
+   191,
+   107
+  ],
+  [
+   298,
+   94
+  ],
+  [
+   392,
+   89
+  ],
+  [
+   481,
+   91
+  ],
+  [
+   572,
+   89
+  ],
+  [
+   661,
+   95
+  ],
+  [
+   756,
+   99
+  ],
+  [
+   855,
+   99
+  ],
+  [
+   954,
+   115
+  ],
+  [
+   1069,
+   128
+  ],
+  [
+   1197,
+   118
+  ],
+  [
+   1315,
+   141
+  ],
+  [
+   1456,
+   153
+  ],
+  [
+   1609,
+   140
+  ],
+  [
+   1749,
+   147
+  ],
+  [
+   1896,
+   153
+  ],
+  [
+   2049,
+   159
+  ],
+  [
+   2208,
+   175
+  ],
+  [
+   2383,
+   170
+  ],
+  [
+   2553,
+   153
+  ],
+  [
+   2706,
+   151
+  ],
+  [
+   2857,
+   167
+  ],
+  [
+   3024,
+   170
+  ],
+  [
+   3194,
+   150
+  ],
+  [
+   3344,
+   152
+  ],
+  [
+   3496,
+   162
+  ],
+  [
+   3658,
+   166
+  ],
+  [
+   3824,
+   165
+  ],
+  [
+   3989,
+   156
+  ],
+  [
+   4145,
+   162
+  ],
+  [
+   4307,
+   240
+  ],
+  [
+   4547,
+   382
+  ],
+  [
+   4929,
+   99
+  ],
+  [
+   5028,
+   38
+  ]
+ ],
+ "fields": {
+  "ADTS/Statistics/SBR/Parametric Stereo": "35 access units (100.0%)"
+ },
+ "findings": [
+  [
+   "aac.implicit-sbr",
+   "35 of 35 raw data blocks hold SBR data, and 35 carry the parametric stereo extension"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": true,
+  "mp4box": false,
+  "mp4box_samples": false,
+  "faad": null,
+  "skip": {
+   "faad": "faad -i prints twice the rate of any ADTS stream at 24 kHz or less, whatever its frames hold; the trace check reads the SBR data instead."
+  }
+ }
+}
