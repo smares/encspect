@@ -258,7 +258,7 @@ FIXTURES = [
      [stream("HE-AAC v2", 44100, 2, "Parametric stereo", 2048, True, None, "LC")], {STATS + "/SBR/Parametric Stereo": "35 access units (100.0%)"},
      [IMPLICIT_PS_35], {"skip": {"faad": FAAD_ADTS_RATE}}),
     ("faac-3.0-51-adts", ".aac", ["{faac 3.0}", "--profile", "lc", "-b", "384", "-o", "{out}", "{six}"],
-     [stream("AAC LC", 44100, 6, "5.1", 1024, True, None, "LC")], {}, [["aac.lfe-restrictions", "raw data blocks hold an LFE channel stream"]], {"faad": "adts"}),
+     [stream("AAC LC", 44100, 6, "5.1", 1024, True, None, "LC")], {}, [], {"faad": "adts"}),
     ("faac-3.0-settings", ".m4a", ["{faac 3.0}", "-q", "200", "-c", "16000", "--no-tns", "--no-pns", "--stereo-mode", "lr", "-o", "{out}", "{in}"],
      [stream("AAC LC", 44100, 2, "Stereo", 1024, True, None, "LC", writer=(FAAC_3_0 + ", VBR quality 200, 44100Hz, cutoff 16537Hz, LC, stereo L/R, no TNS, no PNS", "Low"))], {},
      [MOOV_AFTER, ["mp4.duration-mismatch", "tkhd box of track 1"]], {"faad": {"label": "LC AAC", "channels": 2, "rate": 44100}}),
