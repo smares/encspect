@@ -6,8 +6,8 @@ MPEG audio.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_layer2_fixtures.py`.
 
-- Fixtures: 69.
-- With a manifest: 69, of which without a description: 0.
+- Fixtures: 71.
+- With a manifest: 71, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`mpeg-audio`](../README.md).
@@ -116,7 +116,7 @@ Back to the [index of the folders](../../README.md).
   - pub_enc -L -p 3 on 0.5 s of a 5.1 tone of 440/660/550/60/330/880 Hz, 48000 Hz, 6 channels.
   - Alongside: [manifest](external-philips-5-1-psychoacoustic-3.expected.json), [report](external-philips-5-1-psychoacoustic-3.report.json), [decode golden](external-philips-5-1-psychoacoustic-3.decode.json).
 
-## Origin not recorded (36)
+## Origin not recorded (38)
 
 - [`ancillary-not-multichannel.mp2`](ancillary-not-multichannel.mp2): MPEG audio Layer II; origin not recorded.
   - MPEG-1 Layer II at 48000 Hz and 384 kbps whose ancillary data is text: no multichannel CRC holds, so no multichannel extension is reported.
@@ -190,6 +190,9 @@ Back to the [index of the folders](../../README.md).
 - [`mc-forbidden-values.mp2`](mc-forbidden-values.mp2): MPEG audio Layer II; origin not recorded.
   - MPEG-1 Layer II at 48000 Hz and 384 kbps carrying 3/2 + LFE whose frames hold values that ISO/IEC 13818-3 forbids: a nonzero tc_allocation with dematrix_procedure 3, dyn_cross_mode 15, and the LFE scalefactor index 63; the first frame's lfe_allocation 15 (16-bit LFE samples) is valid, and the fifth and sixth frames are clean. The multichannel CRCs hold.
   - Alongside: [manifest](mc-forbidden-values.expected.json), [report](mc-forbidden-values.report.json), [decode golden](mc-forbidden-values.decode.json).
+- [`mc-in-extension.mp2`](mc-in-extension.mp2): MPEG audio Layer II; origin not recorded.
+  - MPEG-1 Layer II at 48000 Hz and 128 kbps carrying 3/2 + LFE whose first four frames hold their multichannel side information with a valid CRC and 12 bytes of MPEG-1 ancillary data, and whose last two frames announce an extension bitstream and 255 bytes of ancillary data, leaving too little room in the base frame: the side information of those two continues in the extension bitstream, a separate file, so their multichannel CRC is not verified.
+  - Alongside: [manifest](mc-in-extension.expected.json), [report](mc-in-extension.report.json).
 - [`mc-phantom-center.mp2`](mc-phantom-center.mp2): MPEG audio Layer II; origin not recorded.
   - MPEG-1 Layer II at 48000 Hz and 384 kbps carrying 3/2 with phantom center coding: the center channel has no allocation above subband 11.
   - Alongside: [manifest](mc-phantom-center.expected.json), [report](mc-phantom-center.report.json), [decode golden](mc-phantom-center.decode.json).
@@ -199,6 +202,9 @@ Back to the [index of the folders](../../README.md).
 - [`mc-second-stereo-crosstalk.mp2`](mc-second-stereo-crosstalk.mp2): MPEG audio Layer II; origin not recorded.
   - MPEG-1 Layer II at 48000 Hz and 384 kbps carrying 3/0 + 2/0 with dynamic crosstalk: dyn_cross_mode 0 and 1 in the subband groups and dyn_second_stereo set in some, where the second programme's right channel copies its left.
   - Alongside: [manifest](mc-second-stereo-crosstalk.expected.json), [report](mc-second-stereo-crosstalk.report.json), [decode golden](mc-second-stereo-crosstalk.decode.json).
+- [`mc-too-long.mp2`](mc-too-long.mp2): MPEG audio Layer II; origin not recorded.
+  - MPEG-1 Layer II at 48000 Hz and 128 kbps carrying 3/2 + LFE whose first four frames hold their multichannel side information with a valid CRC, and whose last two frames announce no extension bitstream, with audio data that leaves no room for it: their multichannel side information is longer than the frame.
+  - Alongside: [manifest](mc-too-long.expected.json), [report](mc-too-long.report.json).
 - [`mc-unverified.mp2`](mc-unverified.mp2): MPEG audio Layer II; origin not recorded.
   - MPEG-1 Layer II at 48000 Hz and 128 kbps whose multichannel side information (3/2 + LFE) continues in an extension bitstream in every frame: 255 bytes of MPEG-1 ancillary data, the most n_ad_bytes can announce, leave too little room in the base frame. Without the extension bitstream no multichannel CRC can be checked, so the extension is reported as possible, not as fact, and the stream as its stereo base.
   - Alongside: [manifest](mc-unverified.expected.json), [report](mc-unverified.report.json), [decode golden](mc-unverified.decode.json).
