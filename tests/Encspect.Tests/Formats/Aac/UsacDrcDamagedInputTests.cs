@@ -1,0 +1,146 @@
+using Encspect.Core;
+using Encspect.Host;
+
+namespace Encspect.Tests.Formats.Aac;
+
+// The DRC payloads and configuration of xaac-drc-mono.m4a damaged: each is a finding of the walk, the unit's other elements are read as before, and the analysis ends.
+public class UsacDrcDamagedInputTests
+{
+    private static byte[] File_() => File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", "xaac-drc-mono.m4a"));
+
+    private static Report Analyze(byte[] file) => Analyzer.CreateDefault().Analyze("damaged.m4a", new MemoryStream(file));
+
+    private static List<Node> FindAll(Node node, string name)
+    {
+        var found = new List<Node>();
+        void Walk(Node n)
+        {
+            if (n.Name == name)
+            {
+                found.Add(n);
+            }
+
+            foreach (Node c in n.Children)
+            {
+                Walk(c);
+            }
+        }
+
+        Walk(node);
+        return found;
+    }
+
+    // A unit after the pre-roll units: findings of a pre-roll unit's own are not raised.
+    private static Node PayloadOfUnit(Report report, int index) => FindAll(report.Root, "UniDrcGain")[index];
+
+    [Fact]
+    public void ThePristineFileHasNoFinding()
+    {
+        Report report = Analyze(File_());
+
+        Assert.Empty(report.Findings);
+        Assert.NotEmpty(FindAll(report.Root, "UniDrcGain"));
+    }
+
+    [Fact]
+    public void APayloadThatCannotBeReadIsReportedAndShownAsBytes()
+    {
+        byte[] file = File_();
+        Node payload = PayloadOfUnit(Analyze(file), 2);
+        Array.Fill(file, (byte)0, (int)payload.Offset + 1, (int)payload.Length - 1);
+
+        Report report = Analyze(file);
+
+        Assert.DoesNotContain(report.Findings, f => f.Code is "parse.failed");
+        Assert.Contains(report.Findings, f => f.Code == "aac.usac-drc-gain-unreadable");
+    }
+
+    [Fact]
+    public void BitsAfterTheLastGainSequenceAreReported()
+    {
+        byte[] file = File_();
+        Node payload = PayloadOfUnit(Analyze(file), 2);
+        Array.Fill(file, (byte)0xFF, (int)payload.Offset + 8, 3);
+
+        Report report = Analyze(file);
+
+        Assert.DoesNotContain(report.Findings, f => f.Code is "parse.failed");
+        Assert.Contains(report.Findings, f => f.Code == "aac.usac-drc-gain-trailing");
+    }
+
+    // The loudness extension (type 2) of the UsacConfig renamed to a reserved type leaves a uniDrcConfig without a loudnessInfoSet.
+    [Fact]
+    public void ADrcConfigWithoutALoudnessInfoSetIsInfo()
+    {
+        byte[] file = File_();
+        Node set = FindAll(Analyze(file), "LoudnessInfoSet")[0];
+        file[set.Offset] |= 0x20;
+
+        Report report = Analyze(file);
+
+        Assert.DoesNotContain(report.Findings, f => f.Code is "parse.failed");
+        Assert.Contains(report.Findings, f => f.Code == "aac.usac-drc-without-loudness" && f.Severity == Severity.Info);
+    }
+
+    private static List<Node> FindAll(Report report, string name) => FindAll(report.Root, name);
+
+    // Whatever bits of the payloads and the configuration flip, the analysis ends without an unhandled exception.
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(4)]
+    public void FlippedBitsInTheDrcDataNeverFailTheAnalysis(int seed)
+    {
+        byte[] file = File_();
+        Report pristine = Analyze(file);
+        var ranges = FindAll(pristine.Root, "UniDrcGain").Concat(FindAll(pristine.Root, "UniDrcConfig")).Concat(FindAll(pristine.Root, "LoudnessInfoSet"))
+            .Select(n => (Start: (int)n.Offset, Length: (int)n.Length)).ToList();
+        var random = new Random(seed);
+        for (int i = 0; i < 40; i++)
+        {
+            byte[] copy = (byte[])file.Clone();
+            for (int flips = 0; flips < 4; flips++)
+            {
+                (int start, int length) = ranges[random.Next(ranges.Count)];
+                copy[start + random.Next(length)] ^= (byte)(1 << random.Next(8));
+            }
+
+            Report report = Analyze(copy);
+
+            Assert.DoesNotContain(report.Findings, f => f.Code is "parse.failed" or "decode.failed");
+        }
+    }
+}
+
+// The figures of xaac-drc-mono.m4a, whose DRC data libxaac's decoder reads the same way (scripts/fixtures/usac_drc_trace.py).
+public class UsacDrcFigureTests
+{
+    private static Report Analyze() => Analyzer.CreateDefault().Analyze("xaac-drc-mono.m4a", new MemoryStream(File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", "xaac-drc-mono.m4a"))));
+
+    [Fact]
+    public void TheDrcGainSeriesHasAPointForEachUnitThatCarriesAPayload()
+    {
+        Report report = Analyze();
+        StreamInfo stream = report.Streams[0];
+        Series gain = stream.Series.Single(s => s.Name == "DRC Gain");
+
+        Assert.Equal("dB", gain.Unit);
+        Assert.Equal(92, gain.Values.Length);
+        Assert.False(string.IsNullOrEmpty(gain.Description));
+        Assert.All(gain.Values.ToArray(), v => Assert.InRange(v, -60, 20));
+    }
+
+    [Fact]
+    public void TheStatisticsListTheSetsTheLoudnessAndTheUnits()
+    {
+        Report report = Analyze();
+        string[] names = [.. Flatten(report.Root).Select(n => n.Name)];
+
+        Assert.Contains("DRC Sets", names);
+        Assert.Contains("Loudness (Stated)", names);
+        Assert.Contains("Units With DRC Gain", names);
+    }
+
+    private static IEnumerable<Node> Flatten(Node n) => new[] { n }.Concat(n.Children.SelectMany(Flatten));
+}

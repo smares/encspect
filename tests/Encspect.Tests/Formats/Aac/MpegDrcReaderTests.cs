@@ -38,7 +38,7 @@ public class MpegDrcReaderTests
     }
 
     // Two base channels, no downmixes, one basic DRC set with the given effect and no target loudness.
-    private static BitWriter Config(int effect, int baseChannels = 2)
+    private static BitWriter Config(int effect, int baseChannels = 2, bool withExtension = false)
     {
         BitWriter w = new BitWriter().Put(1, 0).Put(7, 0).Put(1, 1).Put(3, 0).Put(4, 1).Put(3, 0).Put(6, 0)
             .Put(7, baseChannels).Put(1, 0)
@@ -48,7 +48,14 @@ public class MpegDrcReaderTests
             w.Put(1, 0);
         }
 
-        return w.Put(1, 0).Put(1, 0);
+        w.Put(1, 0);
+        if (!withExtension)
+        {
+            return w.Put(1, 0);
+        }
+
+        // A leveling extension (type 4) that declares 8 bits of body and has none to read, then the terminator.
+        return w.Put(1, 1).Put(4, 4).Put(4, 0).Put(4, 7).Put(8, 0).Put(4, 0);
     }
 
     private static BitWriter Loudness(int method, int system = 1) =>
@@ -104,6 +111,16 @@ public class MpegDrcReaderTests
         var (_, _, findings) = ReadConfig(w.ToBytes(), w.Count);
 
         Assert.Contains((Severity.Info, "aac.usac-drc-reserved-effect"), findings);
+    }
+
+    [Fact]
+    public void AnExtensionThatEndsElsewhereThanItsSizeIsInfo()
+    {
+        BitWriter w = Config(0x0001, withExtension: true);
+        var (config, _, findings) = ReadConfig(w.ToBytes(), w.Count);
+
+        Assert.True(config.IsComplete);
+        Assert.Contains((Severity.Info, "aac.usac-drc-config-extension-size"), findings);
     }
 
     [Fact]
