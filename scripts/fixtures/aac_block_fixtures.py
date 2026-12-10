@@ -1193,8 +1193,8 @@ def uni_drc_sbr_fixture():
         sbr = M.Element(M.FIL, payload=M.sbr_payload(counts, SBR_HEADER if i == 0 else None, pair=False))
         blocks.append(M.raw_data_block([M.Element(M.SCE, ics=ics), sbr, M.Element(M.FIL, payload=p)], rate_index=rate_index(24000)))
     data, rows = concat(adts_frames(blocks, rate=24000))
-    f = "ADTS/Frame[%d]/Raw Data Block/FIL[2]/Extension Payload/UniDrc/UniDrcGain"
-    fields = {f % 0: "-13.250 dB", f % 1: "-13.250 dB", f % 11: "-13.250 dB"}
+    f = "ADTS/Frame%s/Raw Data Block/FIL[1]/Extension Payload/UniDrc/UniDrcGain"
+    fields = {f % "": "-13.250 dB", f % "[1]": "-13.250 dB", f % "[11]": "-13.250 dB"}
     return "drc-uni-drc-sbr.aac", data, manifest(
         "Twelve mono blocks at a core rate of 24000 Hz, each with SBR data and an EXT_UNI_DRC payload: the uniDrcConfig() in the first states 48000 Hz, so its gains, whose time delta "
         "codes are one bit longer than for a frame of 1,024 samples, are read for a DRC frame of 2,048 samples.", data, rows,
