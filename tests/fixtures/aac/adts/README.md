@@ -6,15 +6,15 @@ MP4 and AAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`.
 
-- Fixtures: 96.
-- With a manifest: 96, of which without a description: 0.
+- Fixtures: 97.
+- With a manifest: 97, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`aac`](../README.md).
 
 Back to the [index of the folders](../../README.md).
 
-## Origin not recorded (96)
+## Origin not recorded (97)
 
 - [`adif.aac`](adif.aac): AAC; origin not recorded.
   - ADIF: a constant bitrate of 128000 bit/s and one program config element with a channel pair, then 20 raw data blocks.
@@ -82,6 +82,9 @@ Back to the [index of the folders](../../README.md).
 - [`drc-uni-drc-info.aac`](drc-uni-drc-info.aac): AAC; origin not recorded.
   - Two mono blocks with an EXT_UNI_DRC payload each, whose uniDrcConfig() has one bit changed: a drcSetEffect bit that Table A.46 reserves, and a configuration extension that ends elsewhere than its size says. Both are reported as information.
   - Alongside: [manifest](drc-uni-drc-info.expected.json), [report](drc-uni-drc-info.report.json), [decode golden](drc-uni-drc-info.decode.json).
+- [`drc-uni-drc-sbr.aac`](drc-uni-drc-sbr.aac): AAC; origin not recorded.
+  - Twelve mono blocks at a core rate of 24000 Hz, each with SBR data and an EXT_UNI_DRC payload: the uniDrcConfig() in the first states 48000 Hz, so its gains, whose time delta codes are one bit longer than for a frame of 1,024 samples, are read for a DRC frame of 2,048 samples.
+  - Alongside: [manifest](drc-uni-drc-sbr.expected.json), [report](drc-uni-drc-sbr.report.json), [decode golden](drc-uni-drc-sbr.decode.json).
 - [`elements-order-changes.aac`](elements-order-changes.aac): AAC; origin not recorded.
   - ADTS of channel configuration 3 whose blocks alternate between a single channel element and a channel pair element and the two in the other order: the counts are the configuration's, the order of every block but the first is not the block before's, so each is withheld.
   - Alongside: [manifest](elements-order-changes.expected.json), [report](elements-order-changes.report.json), [decode golden](elements-order-changes.decode.json).

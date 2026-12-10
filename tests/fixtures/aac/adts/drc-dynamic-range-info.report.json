@@ -4347,9 +4347,9 @@
     ],
     "findings": [
       {
-        "severity": "Warning",
+        "severity": "Info",
         "code": "aac.drc-interpolation-reserved",
-        "message": "The raw data block at 0x29C holds dynamic_range_info with the reserved drc_interpolation_scheme 9 (Table 4.108).",
+        "message": "The raw data block at 0x29C holds dynamic_range_info with the reserved drc_interpolation_scheme 9 (Table 4.108), which has no effect without SBR (4.5.2.7.1).",
         "offset": 668,
         "length": 2,
         "path": [

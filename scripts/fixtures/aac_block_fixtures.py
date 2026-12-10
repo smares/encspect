@@ -1138,6 +1138,72 @@ def uni_drc_info_fixture():
         [["aac.drc-reserved-effect", "holds an EXT_UNI_DRC payload in which"], ["aac.drc-config-extension-size", "holds an EXT_UNI_DRC payload in which"], ["aac.drc-gain-without-config", "holds an EXT_UNI_DRC payload with a uniDrcGain()"]])
 
 
+def drc_gains_for_frame(bits, lengths, rate, frame, wider):
+    """The uniDrcGain() bits of sequences with no slopes (Gain Interpolation Type 1), a profile 0 gain and no full frame, which were written for a DRC frame of frame samples, as they are
+    for one of wider times that (the time delta codes of prefix 3 are one bit longer for each doubling: 23003-4 Table 55 and 6.4.4); lengths are the sequences' sizes in bits."""
+    def z_of(size):
+        delta = 1
+        while delta * 2000 <= rate:
+            delta <<= 1
+        z = 1
+        while (1 << z) < 2 * (size // delta):
+            z += 1
+        return z
+    old, new = z_of(frame), z_of(frame * wider)
+    out, at = "", 0
+    for length in lengths:
+        seq = bits[at:at + length]
+        at += length
+        pos = 1
+        assert seq[0] == "1"
+        nodes = 0
+        while True:
+            nodes += 1
+            pos += 1
+            if seq[pos - 1] == "1":
+                break
+        frame_end = seq[pos] == "1"
+        pos += 1
+        head = seq[:pos]
+        for _ in range(nodes - 1 if frame_end else nodes):
+            prefix = int(seq[pos:pos + 2], 2)
+            head += seq[pos:pos + 2]
+            pos += 2
+            extra = (0, 2, 3, old)[prefix]
+            if prefix == 3:
+                head += "0" * (new - old)
+            head += seq[pos:pos + extra]
+            pos += extra
+        out += head + seq[pos:]
+    return out + bits[at:]
+
+
+def uni_drc_sbr_fixture():
+    """EXT_UNI_DRC in AAC with SBR at a core rate of 24000 Hz: the uniDrcConfig() states 48000 Hz, so the DRC frame holds the 2,048 samples of the output frame (14496-3:2019 4.5.2.16)."""
+    counts = M.sbr_bands(SBR_HEADER, 48000)
+    config = bit_string(*UNI_DRC_CONFIG)
+    loudness = bit_string(*UNI_DRC_LOUDNESS)
+    lengths = (241, 136, 204)
+    gains = bit_string(*UNI_DRC_GAINS[1])
+    wide = drc_gains_for_frame(gains[:sum(lengths)], lengths, 48000, 1024, 2) + gains[sum(lengths):]
+    payloads = [M.uni_drc_payload("11" + config + loudness + wide)] + [M.uni_drc_payload("0" + wide)] * 11
+    blocks = []
+    for i, p in enumerate(payloads):
+        ics = channel(M.ONLY_LONG, 1, [[(11, 4), (3, 16)]], seed=20 + i, rate=24000)
+        sbr = M.Element(M.FIL, payload=M.sbr_payload(counts, SBR_HEADER if i == 0 else None, pair=False))
+        blocks.append(M.raw_data_block([M.Element(M.SCE, ics=ics), sbr, M.Element(M.FIL, payload=p)], rate_index=rate_index(24000)))
+    data, rows = concat(adts_frames(blocks, rate=24000))
+    f = "ADTS/Frame[%d]/Raw Data Block/FIL[2]/Extension Payload/UniDrc/UniDrcGain"
+    fields = {f % 0: "-13.250 dB", f % 1: "-13.250 dB", f % 11: "-13.250 dB"}
+    return "drc-uni-drc-sbr.aac", data, manifest(
+        "Twelve mono blocks at a core rate of 24000 Hz, each with SBR data and an EXT_UNI_DRC payload: the uniDrcConfig() in the first states 48000 Hz, so its gains, whose time delta "
+        "codes are one bit longer than for a frame of 1,024 samples, are read for a DRC frame of 2,048 samples.", data, rows,
+        [stream("HE-AAC", 48000, 1, "Mono", 12 * 2048, ffprobe_profile="LC")], fields,
+        [["aac.implicit-sbr", "ADTS cannot signal SBR or PS explicitly, but 12 of 12 raw data blocks hold SBR data: the stream is HE-AAC"]],
+        skip={"faad": "faad -i prints twice the rate of any ADTS stream at 24 kHz or less, whatever its frames hold; the trace check reads the SBR data instead."},
+        rate=24000)
+
+
 def crc_fixtures():
     out = []
     made = [pair_block(m) for m in (0, 0, 2, 0, 0, 2)]
@@ -2137,7 +2203,7 @@ def elements_order_changes():
 
 def fixtures():
     """(directory, name, data, manifest) of every fixture: "adts" or "mp4"."""
-    out = [("adts",) + f for f in [windows(), window_sequences_invalid(), stereo(), stereo_coding(), stereo_coding_reserved(), stereo_coding_elements(), intensity_noise(), implicit_sbr_adts(), ps_phase_adts(), ps_phase_then_none_adts(), sbr_fixvar_adts(), fill_and_data(), dynamic_range_info(), ancillary_data_fixture(), ancillary_data_invalid(), uni_drc_fixture(), uni_drc_info_fixture()] + loud_tools() + [elements_order_changes(), stereo_tool_order(), tns_order_above_12(), first_block_kbd(), fill_with_sbr_and_other_payload(), sbr_crc_checked(), sbr_too_many_patches(), sbr_header_unbuildable(), lfe_restrictions()] + faac_style_fixtures() + crc_fixtures() + object_types() + main_ltp_decoding() + corrupt()]
+    out = [("adts",) + f for f in [windows(), window_sequences_invalid(), stereo(), stereo_coding(), stereo_coding_reserved(), stereo_coding_elements(), intensity_noise(), implicit_sbr_adts(), ps_phase_adts(), ps_phase_then_none_adts(), sbr_fixvar_adts(), fill_and_data(), dynamic_range_info(), ancillary_data_fixture(), ancillary_data_invalid(), uni_drc_fixture(), uni_drc_info_fixture(), uni_drc_sbr_fixture()] + loud_tools() + [elements_order_changes(), stereo_tool_order(), tns_order_above_12(), first_block_kbd(), fill_with_sbr_and_other_payload(), sbr_crc_checked(), sbr_too_many_patches(), sbr_header_unbuildable(), lfe_restrictions()] + faac_style_fixtures() + crc_fixtures() + object_types() + main_ltp_decoding() + corrupt()]
     out += [("mp4",) + f for f in mp4_fixtures()]
     import aac_er_fixtures
     out += aac_er_fixtures.fixtures()

@@ -98,7 +98,7 @@
    "file": "al14_44.mp4",
    "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/al14_44.mp4",
    "sha256": "82d2054a7fa5c177d60a38b4431b6a3b72909bee30e60ffb3fa371313ccd95bb",
-   "description": "AAC LC, stereo with a program config element: dynamic_range_info in every block, with a drc_interpolation_scheme of 10, which Table 4.108 reserves",
+   "description": "AAC LC, stereo with a program config element: dynamic_range_info in every block, with a drc_interpolation_scheme of 10, which Table 4.108 reserves and which has no effect without SBR (4.5.2.7.1)",
    "channels": 2,
    "private": "mirrors/samples/aac-conformance/al14_44.mp4",
    "references": [

@@ -655,7 +655,7 @@ internal sealed partial class BlockReader
             Field(n, "DRC Interpolation Scheme", at + 5, at + 9, NodeValue.Integer(scheme), Explain.DrcInterpolation);
             if (scheme >= 9)
             {
-                Soft("aac.drc-interpolation-reserved", $"dynamic_range_info with the reserved drc_interpolation_scheme {scheme} (Table 4.108)", at + 5, at + 9, "DRC Interpolation Scheme");
+                Soft("aac.drc-interpolation-reserved", $"dynamic_range_info with the reserved drc_interpolation_scheme {scheme} (Table 4.108), which has no effect without SBR (4.5.2.7.1)", at + 5, at + 9, "DRC Interpolation Scheme", Severity.Info);
             }
 
             bytes++;
@@ -1089,14 +1089,14 @@ internal sealed partial class BlockReader
         return error;
     }
 
-    private void Soft(string code, string what, int start, int end, string? nodeName)
+    private void Soft(string code, string what, int start, int end, string? nodeName, Severity? level = null)
     {
         if (_tally is null)
         {
             return;
         }
 
-        _soft.Add(new SoftFinding(code, what, nodeName is null ? null : _where.Bits(nodeName, start, end, null, string.Empty)));
+        _soft.Add(new SoftFinding(code, what, nodeName is null ? null : _where.Bits(nodeName, start, end, null, string.Empty), level));
     }
 
     // The bands of codebook book (13 noise substitution, 14 and 15 intensity stereo) of a channel, at

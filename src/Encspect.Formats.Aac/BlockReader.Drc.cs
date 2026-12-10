@@ -369,6 +369,11 @@ internal sealed partial class BlockReader
         }
     }
 
+    // The DRC frame is the AAC frame at the rate the DRC gains are stated for (14496-3:2019 4.5.2.16, Table 4.142): where the configuration states a rate that is a multiple of the
+    // core rate (SBR doubles it), the frame holds that multiple of the core frame's samples; any other rate leaves the core frame length.
+    internal static int DrcFrameSize(int coreFrameLength, int coreRate, int? configRate) =>
+        configRate is { } rate && coreRate > 0 && rate > coreRate && rate % coreRate == 0 && rate / coreRate <= 4 ? coreFrameLength * (rate / coreRate) : coreFrameLength;
+
     // The uniDrcGain() (Table 55) of an EXT_UNI_DRC payload, read with the stream's last configuration; false where it cannot be read.
     private bool UniDrcGain(ref AacBits bits, Node payload, int start, int end)
     {
@@ -381,7 +386,7 @@ internal sealed partial class BlockReader
         int gainStart = bits.Original;
         try
         {
-            DrcGainRead read = MpegDrcGain.Read(ref bits, coefficients, config.SampleRate ?? _setup.SampleRate, _setup.FrameLength);
+            DrcGainRead read = MpegDrcGain.Read(ref bits, coefficients, config.SampleRate ?? _setup.SampleRate, DrcFrameSize(_setup.FrameLength, _setup.SampleRate, config.SampleRate));
             if (_tally is not null)
             {
                 if (read.LowestEighths is { } lowest)

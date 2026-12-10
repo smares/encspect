@@ -157,7 +157,7 @@ public class AncillaryDataTests
 // The four fixtures of the AAC DRC carriers damaged: whatever bytes change, the analysis ends without an unhandled exception and each finding points to a node of the tree.
 public class AacDrcCarrierDamagedInputTests
 {
-    public static TheoryData<string> Names => new() { "drc-dynamic-range-info", "drc-ancillary-data", "drc-ancillary-data-invalid", "drc-uni-drc", "drc-uni-drc-info" };
+    public static TheoryData<string> Names => new() { "drc-dynamic-range-info", "drc-ancillary-data", "drc-ancillary-data-invalid", "drc-uni-drc", "drc-uni-drc-info", "drc-uni-drc-sbr" };
 
     private static Report Analyze(byte[] file) => Analyzer.CreateDefault().Analyze("damaged.aac", new MemoryStream(file));
 
@@ -205,7 +205,26 @@ public class AacDrcSeriesTests
         Assert.Equal([-10, -2, 0, -6, -4, -1.5, -31.75], series.Values.ToArray());
         Assert.Equal(7, series.X.Length);
         Assert.Equal("Frames With Dynamic Range Gain", series.Anchor!.Name);
-        Assert.Contains(report.Findings, f => f.Code == "aac.drc-interpolation-reserved" && f.Path is not null);
+        Assert.Contains(report.Findings, f => f.Code == "aac.drc-interpolation-reserved" && f.Path is not null && f.Severity == Severity.Info);
+    }
+
+    [Theory]
+    [InlineData(1024, 24000, 48000, 2048)]
+    [InlineData(1024, 48000, null, 1024)]
+    [InlineData(1024, 44100, 44100, 1024)]
+    [InlineData(960, 32000, 64000, 1920)]
+    [InlineData(1024, 44100, 48000, 1024)]
+    [InlineData(1024, 24000, 24000, 1024)]
+    public void TheDrcFrameIsTheCoreFrameAtTheRateTheConfigurationStates(int frame, int core, int? rate, int expected) =>
+        Assert.Equal(expected, BlockReader.DrcFrameSize(frame, core, rate));
+
+    [Fact]
+    public void GainsOfAStreamWithSbrAreReadForTheFrameAtTheRateTheConfigurationStates()
+    {
+        Series series = SeriesOf("drc-uni-drc-sbr", "DRC Gain", out Report report);
+
+        Assert.Equal(Enumerable.Repeat(-13.25, 12), series.Values.ToArray());
+        Assert.DoesNotContain(report.Findings, f => f.Code.StartsWith("aac.drc-", StringComparison.Ordinal));
     }
 
     [Fact]

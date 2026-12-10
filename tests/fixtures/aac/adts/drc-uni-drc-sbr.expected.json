@@ -1,0 +1,89 @@
+{
+ "description": "Twelve mono blocks at a core rate of 24000 Hz, each with SBR data and an EXT_UNI_DRC payload: the uniDrcConfig() in the first states 48000 Hz, so its gains, whose time delta codes are one bit longer than for a frame of 1,024 samples, are read for a DRC frame of 2,048 samples.",
+ "length": 2101,
+ "format": "AAC",
+ "boxes": [],
+ "streams": [
+  {
+   "codec": "HE-AAC",
+   "sample_rate": 48000,
+   "channels": 1,
+   "channel_mode": "Mono",
+   "channel_layout": [
+    "front center"
+   ],
+   "samples": 24576,
+   "is_vbr": true,
+   "ffprobe_profile": "LC"
+  }
+ ],
+ "units": [
+  [
+   0,
+   222
+  ],
+  [
+   222,
+   171
+  ],
+  [
+   393,
+   170
+  ],
+  [
+   563,
+   171
+  ],
+  [
+   734,
+   171
+  ],
+  [
+   905,
+   171
+  ],
+  [
+   1076,
+   172
+  ],
+  [
+   1248,
+   171
+  ],
+  [
+   1419,
+   171
+  ],
+  [
+   1590,
+   170
+  ],
+  [
+   1760,
+   170
+  ],
+  [
+   1930,
+   171
+  ]
+ ],
+ "fields": {
+  "ADTS/Frame[0]/Raw Data Block/FIL[2]/Extension Payload/UniDrc/UniDrcGain": "-13.250 dB",
+  "ADTS/Frame[1]/Raw Data Block/FIL[2]/Extension Payload/UniDrc/UniDrcGain": "-13.250 dB",
+  "ADTS/Frame[11]/Raw Data Block/FIL[2]/Extension Payload/UniDrc/UniDrcGain": "-13.250 dB"
+ },
+ "findings": [
+  [
+   "aac.implicit-sbr",
+   "ADTS cannot signal SBR or PS explicitly, but 12 of 12 raw data blocks hold SBR data: the stream is HE-AAC"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "faad": null,
+  "skip": {
+   "faad": "faad -i prints twice the rate of any ADTS stream at 24 kHz or less, whatever its frames hold; the trace check reads the SBR data instead."
+  }
+ }
+}
