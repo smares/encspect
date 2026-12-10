@@ -68,8 +68,8 @@ public partial class FindingCoverageTests
         ["aac.unknown-sync-extension"] = NoInputYet,
         ["aac.usac-reserved-frame-length"] = NoInputYet,
         ["decode.esbr-not-decoded"] = PvcNoFile,
-        ["mpeg-audio.multichannel-in-extension"] = NoInputYet,
-        ["mpeg-audio.multichannel-too-long"] = NoInputYet,
+        ["mpeg-audio.multichannel-in-extension"] = "needs a Layer II frame whose multichannel side information ends past the frame; committed fixtures keep it inside, and shrinking a frame breaks its audio data first, so a generator fixture in make_layer2_fixtures.py is needed",
+        ["mpeg-audio.multichannel-too-long"] = "same input as multichannel-in-extension with the extension bit cleared",
         ["opus.frame-overrun"] = "the same check as libopus's (celt_decoder.c, ec_tell > 8*len); no input is known to raise it (OpusFindingTests: 4,800 random packets of every configuration and the vectors never reach it), so it has no test file",
         ["pcm.processor-claim-differs"] = "dead in practice: processor claims come only from fact chunk text, which only WAV, FLAC, WavPack, Monkey's Audio, OptimFROG and TAK read, and none of them hands its claims to a PCM stream (PCM samples reach this parser only from MP4, Matroska and ASF); kept for a container that does",
     };
