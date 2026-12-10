@@ -4,7 +4,7 @@ namespace Encspect.Formats.Aac;
 
 // The tables of MPEG-D DRC (ISO/IEC 23003-4:2025) the readers use. The prefix codes of the gain deltas (Tables A.4 and A.5) and of the slopes (Table A.7) are format data, each entry as
 // (code length in bits, code, value), the gains in eighths of a dB; they were read from libxaac's decoder/drc_src/impd_drc_rom.c (Apache License 2.0, THIRD-PARTY-NOTICES.md) and checked
-// against the specification's tables (docs/development.md).
+// entry by entry against Tables A.4, A.5 and A.7 of the specification (docs/development.md).
 internal static class MpegDrcTables
 {
     // Table A.4: the gain deltas of the regular and fading profiles.
