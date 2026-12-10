@@ -1,0 +1,58 @@
+{
+ "description": "Four mono blocks with an EXT_UNI_DRC payload each: a uniDrcGain() before any uniDrcConfig(), one with the uniDrcConfig() of three DRC sets, the loudnessInfoSet() and gains, and two with gains only.",
+ "length": 702,
+ "format": "AAC",
+ "boxes": [],
+ "streams": [
+  {
+   "codec": "AAC LC",
+   "sample_rate": 44100,
+   "channels": 1,
+   "channel_mode": "Mono",
+   "channel_layout": [
+    "front center"
+   ],
+   "samples": 4096,
+   "is_vbr": true
+  }
+ ],
+ "units": [
+  [
+   0,
+   161
+  ],
+  [
+   161,
+   217
+  ],
+  [
+   378,
+   167
+  ],
+  [
+   545,
+   157
+  ]
+ ],
+ "fields": {
+  "ADTS/Frame[1]/Raw Data Block/FIL/Extension Payload/Extension Type": "4 (EXT_UNI_DRC)",
+  "ADTS/Frame[1]/Raw Data Block/FIL/Extension Payload/UniDrc/UniDrcConfig": "3 DRC sets, 1 downmix",
+  "ADTS/Frame[1]/Raw Data Block/FIL/Extension Payload/UniDrc/LoudnessInfoSet": "1 entry",
+  "ADTS/Statistics/DRC Sets": "3 DRC sets",
+  "ADTS/Statistics/Units With DRC Gain": "3 raw data blocks"
+ },
+ "findings": [
+  [
+   "aac.drc-gain-without-config",
+   "holds an EXT_UNI_DRC payload with a uniDrcGain() that no uniDrcConfig read before it lets be read"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "faad": {
+   "seconds": "0.093",
+   "rate": 44100
+  }
+ }
+}

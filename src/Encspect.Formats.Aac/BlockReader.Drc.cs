@@ -170,28 +170,23 @@ internal sealed partial class BlockReader
             Flag("aac.ancillary-dolby-surround-channels", "MPEG4_ancillary_data with a dolby_surround_mode other than 0 in a stream of other than two channels, where Table 4.133 requires 0", "Dolby Surround Mode");
         }
 
-        if (a.CenterMixLevel >= 0)
+        if (a.CenterMixLevel >= 0 && a.IsCenterMixLevelOn)
         {
-            if (a.IsCenterMixLevelOn)
-            {
-                tally.CenterMixLevels[a.CenterMixLevel]++;
-            }
-            else if (a.CenterMixLevel != 0)
-            {
-                Flag("aac.ancillary-mix-level-off", "MPEG4_ancillary_data with a mix level value other than 0 where its on bit is 0, which 4.5.2.14.1.1 does not allow", "Center Mix Level");
-            }
+            tally.CenterMixLevels[a.CenterMixLevel]++;
         }
 
-        if (a.SurroundMixLevel >= 0)
+        if (a.SurroundMixLevel >= 0 && a.IsSurroundMixLevelOn)
         {
-            if (a.IsSurroundMixLevelOn)
-            {
-                tally.SurroundMixLevels[a.SurroundMixLevel]++;
-            }
-            else if (a.SurroundMixLevel != 0)
-            {
-                Flag("aac.ancillary-mix-level-off", "MPEG4_ancillary_data with a mix level value other than 0 where its on bit is 0, which 4.5.2.14.1.1 does not allow", "Surround Mix Level");
-            }
+            tally.SurroundMixLevels[a.SurroundMixLevel]++;
+        }
+
+        if (a.CenterMixLevel > 0 && !a.IsCenterMixLevelOn)
+        {
+            Flag("aac.ancillary-mix-level-off", "MPEG4_ancillary_data with a mix level value other than 0 where its on bit is 0, which 4.5.2.14.1.1 does not allow", "Center Mix Level");
+        }
+        else if (a.SurroundMixLevel > 0 && !a.IsSurroundMixLevelOn)
+        {
+            Flag("aac.ancillary-mix-level-off", "MPEG4_ancillary_data with a mix level value other than 0 where its on bit is 0, which 4.5.2.14.1.1 does not allow", "Surround Mix Level");
         }
 
         if (a.HasCompression)
