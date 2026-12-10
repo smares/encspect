@@ -737,7 +737,7 @@ The project lead accepted every recommendation below on 2026-11-01.
 - Opus and other codecs in MP4 outside the AAC and AC-3 paths (`ffmpeg-cenc-opus.mp4` is encrypted anyway), and AAC in CAF (the analyzer has no CAF parser yet).
 - MP3 and MP2, which have more references than FFmpeg already (mpg123, madplay, minimp3); Speex, whose Xiph decoder `speexdec` is in the Ogg cross-check already; WMA, which has its check; the lossless formats, whose reference tools are their checks already.
 - The MPEG reference software of ISO/IEC 14496-5 for AAC: its license and build were not examined; a later step may add it.
-- AC-4, MPEG-H and the other formats planned after 0.5.
+- AC-4, MPEG-H and the other formats planned after 0.6.
 - Decrypting protected tracks whose key is not known: they have no reference. A test password the project knows (TTA's "secret") is not such a case.
 - Any change to the analyzer, until the project lead decides a difference.
 

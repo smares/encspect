@@ -51,12 +51,12 @@ Which container hands which codec to its codec parser, and which codecs are deco
 | Opus | routed | routed | routed | not planned | not planned | no | yes (measured) |
 | Speex | not planned | not planned | routed | not planned | not planned | no | yes (measured) |
 | FLAC | routed | routed | routed | not planned | not planned | yes | yes |
-| ALAC | routed | routed | not planned | not planned | not planned | no (CAF is planned after 0.5) | yes |
+| ALAC | routed | routed | not planned | not planned | not planned | no (CAF is planned after 0.6) | yes |
 | WavPack | not planned | routed | not planned | not planned | not planned | yes | yes |
 | TTA | not planned | routed | not planned | not planned | not planned | yes | yes |
 | OptimFROG | not planned | not planned | not planned | not planned | not planned | yes | no |
 | TAK | not planned | not planned | not planned | not planned | not planned | yes | yes (measured) |
-| Dolby TrueHD, MLP | routed (`mlpa`; an unprotected track) | routed | not planned | not planned | planned after 0.5 as IEC 61937 MAT bursts ([plan](../plan.md#after-05), item 9); the bursts are named and timed until then | yes | yes |
+| Dolby TrueHD, MLP | routed (`mlpa`; an unprotected track) | routed | not planned | not planned | planned after 0.6 as IEC 61937 MAT bursts ([plan](../plan.md#after-06), item 9); the bursts are named and timed until then | yes | yes |
 | WMA (versions 1 and 2, Professional, Lossless, Voice) | not planned | routed (`A_MS/ACM`, by the format tag) | not planned | routed | routed (by the format tag, blocks of the block alignment) | ASF | yes (measured) |
 | Monkey's Audio | not planned | not planned | not planned | not planned | not planned | yes | yes |
 | Musepack | not planned | not planned | not planned | not planned | not planned | yes | yes (measured) |
@@ -81,7 +81,7 @@ How far into each coding Encspect sees today, on the depth levels of the [plan](
 | MPEG audio | Layer III scalefactors and Huffman data (the entropy pass, every analysis); Layers I and II up to the samples, and their samples where decoded | measured (Layers I to III) | Stereo Coding, Channel Modes, Joint Stereo Modes, Intensity Stereo Bounds, Intensity Stereo Bound, Block Usage, Block Sizes, Scalefactor Scaling, Global Gain, Coded Bandwidth, Channel Bit Share |
 | AAC | Main, LC, SSR and LTP, and ER AAC LC, LTP, LD and ELD at epConfig 0: every raw data block with its spectral data, stored where the stream is decoded; USAC: every unit's elements and tools with the arithmetic-coded spectra | measured (LC, HE-AAC, Main, LTP and ER AAC; USAC: 0.5) | Block Usage, Block Sizes, Window Shapes, TNS, Pulse Data, Noise Substitution, Prediction, Long-Term Prediction, SBR, Parametric Stereo, Stereo Coding, Mid/Side Bands, Intensity Stereo Bound, Coded Bandwidth; for USAC also Core Modes, LPD Modes, Noise Filling, Harmonic Transposer, PVC, Inter-TES and MPEG Surround Parameter Sets |
 | AC-3, E-AC-3 | every audio block with its mantissa codes (the entropy pass, every analysis); the adaptive hybrid transform and enhanced coupling read too; the audio blocks at the reduced rates not read (not planned) | measured (the CRCs verify the coded data: "lossy stream") | Blocks With Block Switching, Blocks With Coupling, Blocks With Rematrixing, Blocks With Spectral Extension (E-AC-3), Coded Bandwidth ([ac3.md](ac3.md#what-is-graphed)) |
-| DTS | the core's subframes walked in every analysis; the extensions' data not read (follow-ups after 0.5) | measured (the core; extensions: follow-ups after 0.5) | Stereo Coding, Coded Bandwidth, Subframes With Block Switching |
+| DTS | the core's subframes walked in every analysis; the extensions' data not read (follow-ups after 0.6) | measured (the core; extensions: follow-ups after 0.6) | Stereo Coding, Coded Bandwidth, Subframes With Block Switching |
 | Vorbis | floors and residues of every packet (the entropy pass, every analysis) | measured | Block Sizes, Modes, Coded Bandwidth |
 | Opus | every SILK and CELT frame to its final range coder state (the entropy pass, every analysis) | measured | Modes, Frame Sizes, Channel Coding, Coded Bandwidth (from the TOC bytes), Block Sizes, Stereo Coding, Intensity Stereo Bound (CELT) |
 | Speex | every frame's parameters (the entropy pass, every analysis) | measured (libspeex 1.2.1's fixed-point decoder, bit for bit) | Narrowband Submodes, Wideband Submodes, Ultra-Wideband Submodes, nine Line Spectral Pairs series, Pitch Coding, Pitch Gain Index, Gain Correction Index; Pitch, Excitation Gain, Wideband Gain, Ultra-Wideband Gain, Wideband Gain Index, Stereo Balance, Stereo Energy Ratio |
