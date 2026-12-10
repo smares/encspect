@@ -191,6 +191,10 @@ internal sealed class BlockLog
         if (position >= 0)
         {
             Store.NoteSetup(position, reader.Setup, setup);
+            if (reader.BlockUniDrcConfig is { } uniDrcConfig)
+            {
+                Store.NoteUniDrcConfig(position, uniDrcConfig);
+            }
         }
 
         foreach (SoftFinding soft in report ? reader.SoftFindings : [])
@@ -279,7 +283,7 @@ internal sealed class BlockLog
 
     // The nodes of the block the store keeps at position, read again; where places them.
     public static List<Node> Nodes(UnitStore store, StreamSetup setup, long position, UnitBytes where) =>
-        new BlockReader(store.SetupAt(position) ?? setup, null).Nodes(store.Read(position), where);
+        new BlockReader(store.SetupAt(position) ?? setup, null).Nodes(store.Read(position), where, store.UniDrcConfigBefore(position));
 
     // The access unit's or frame's figures for its node's summary: its elements, by the packed IDs
     // of BlockResult.Elements.

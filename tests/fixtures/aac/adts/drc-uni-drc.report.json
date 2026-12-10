@@ -2710,13 +2710,39 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Payload",
-                                  "value": 587,
-                                  "unit": "bits",
+                                  "name": "UniDrcGain",
+                                  "value": -13.125,
+                                  "unit": "dB",
                                   "offset": 471,
                                   "length": 74,
                                   "bitOffset": 1,
-                                  "bitLength": 587
+                                  "bitLength": 584,
+                                  "children": [
+                                    {
+                                      "name": "DrcGainSequence",
+                                      "value": "32 nodes, lowest -13.125 dB",
+                                      "offset": 471,
+                                      "length": 30,
+                                      "bitOffset": 1,
+                                      "bitLength": 238
+                                    },
+                                    {
+                                      "name": "DrcGainSequence",
+                                      "value": "22 nodes, lowest -7.875 dB",
+                                      "offset": 500,
+                                      "length": 18,
+                                      "bitOffset": 7,
+                                      "bitLength": 133
+                                    },
+                                    {
+                                      "name": "DrcGainSequence",
+                                      "value": "30 nodes, lowest 0.125 dB",
+                                      "offset": 517,
+                                      "length": 27,
+                                      "bitOffset": 4,
+                                      "bitLength": 212
+                                    }
+                                  ]
                                 }
                               ]
                             }
@@ -3123,13 +3149,39 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Payload",
-                                  "value": 507,
-                                  "unit": "bits",
+                                  "name": "UniDrcGain",
+                                  "value": -13.25,
+                                  "unit": "dB",
                                   "offset": 638,
-                                  "length": 64,
+                                  "length": 63,
                                   "bitOffset": 1,
-                                  "bitLength": 507
+                                  "bitLength": 500,
+                                  "children": [
+                                    {
+                                      "name": "DrcGainSequence",
+                                      "value": "28 nodes, lowest -13.25 dB",
+                                      "offset": 638,
+                                      "length": 26,
+                                      "bitOffset": 1,
+                                      "bitLength": 202
+                                    },
+                                    {
+                                      "name": "DrcGainSequence",
+                                      "value": "16 nodes, lowest -8 dB",
+                                      "offset": 663,
+                                      "length": 14,
+                                      "bitOffset": 3,
+                                      "bitLength": 103
+                                    },
+                                    {
+                                      "name": "DrcGainSequence",
+                                      "value": "29 nodes, lowest 0 dB",
+                                      "offset": 676,
+                                      "length": 25,
+                                      "bitOffset": 2,
+                                      "bitLength": 194
+                                    }
+                                  ]
                                 }
                               ]
                             }

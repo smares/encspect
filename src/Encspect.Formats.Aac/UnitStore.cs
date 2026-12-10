@@ -57,6 +57,42 @@ internal sealed class UnitStore
         return found;
     }
 
+    // The in-band uniDrcConfig() of EXT_UNI_DRC payloads, where a block read one: the positions of those blocks, which rise, and the last configuration each read. A later block's
+    // gains are read with the last one before it. The list stops growing at MaxUniDrcConfigs; blocks after that show their gains as bits.
+    private const int MaxUniDrcConfigs = 1024;
+    private readonly List<(long Position, MpegDrcConfig Config)> _uniDrcConfigs = [];
+
+    public void NoteUniDrcConfig(long position, MpegDrcConfig config)
+    {
+        if (_uniDrcConfigs.Count < MaxUniDrcConfigs)
+        {
+            _uniDrcConfigs.Add((position, config));
+        }
+    }
+
+    // The configuration in force at the start of the block at position: that of the last block before it that read one, or null.
+    public MpegDrcConfig? UniDrcConfigBefore(long position)
+    {
+        int low = 0;
+        int high = _uniDrcConfigs.Count - 1;
+        MpegDrcConfig? found = null;
+        while (low <= high)
+        {
+            int middle = (low + high) / 2;
+            if (_uniDrcConfigs[middle].Position < position)
+            {
+                found = _uniDrcConfigs[middle].Config;
+                low = middle + 1;
+            }
+            else
+            {
+                high = middle - 1;
+            }
+        }
+
+        return found;
+    }
+
     // Stores the bits [0, end) of a block that its reader read without error, minus the cuts, which
     // lie in order inside it; returns where the entry starts.
     public long AddSkeleton(ReadOnlySpan<byte> block, int start, int end, IReadOnlyList<BlockCut> cuts)

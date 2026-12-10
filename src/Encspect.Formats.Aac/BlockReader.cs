@@ -114,8 +114,9 @@ internal sealed partial class BlockReader
     }
 
     // The block's nodes, read again from what the store kept of it; where is the block's bytes.
-    public List<Node> Nodes(UnitStore.Entry entry, UnitBytes where)
+    public List<Node> Nodes(UnitStore.Entry entry, UnitBytes where, MpegDrcConfig? uniDrcConfig = null)
     {
+        _uniDrcConfig = uniDrcConfig;
         _store = null;
         _nodes = true;
         _where = where;

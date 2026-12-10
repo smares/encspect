@@ -1112,6 +1112,9 @@ def uni_drc_fixture():
         f + "/UniDrc/LoudnessInfoSet": "1 entry",
         "ADTS/Statistics/DRC Sets": "3 DRC sets",
         "ADTS/Statistics/Units With DRC Gain": "3 raw data blocks",
+        "ADTS/Frame[1]/Raw Data Block/FIL/Extension Payload/UniDrc/UniDrcGain": "-13.250 dB",
+        "ADTS/Frame[2]/Raw Data Block/FIL/Extension Payload/UniDrc/UniDrcGain": "-13.125 dB",
+        "ADTS/Frame[3]/Raw Data Block/FIL/Extension Payload/UniDrc/UniDrcGain": "-13.250 dB",
     }
     return "drc-uni-drc.aac", data, manifest(
         "Four mono blocks with an EXT_UNI_DRC payload each: a uniDrcGain() before any uniDrcConfig(), one with the uniDrcConfig() of three DRC sets, the "

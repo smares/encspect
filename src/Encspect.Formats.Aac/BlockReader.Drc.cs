@@ -11,6 +11,9 @@ internal sealed partial class BlockReader
     private MpegDrcConfig? _uniDrcConfig;
     private LoudnessInfoSet? _uniDrcLoudness;
 
+    // The last uniDrcConfig() the tally pass read in the block it just read, null where the block read none; BlockLog notes it with the block's position.
+    public MpegDrcConfig? BlockUniDrcConfig { get; private set; }
+
     // What the block's DRC payloads state, which the findings that compare them are made from: the first MPEG4_ancillary_data's instance tag, its position and the first audio
     // element's tag; whether the block has dynamic_range_info, a compression_value and drc_presentation_mode 1.
     private int _firstAudioTag;
@@ -22,6 +25,7 @@ internal sealed partial class BlockReader
 
     private void ResetDrcBlock()
     {
+        BlockUniDrcConfig = null;
         _firstAudioTag = -1;
         _ancillaryTag = -1;
         _ancillaryTagAt = -1;
@@ -307,6 +311,11 @@ internal sealed partial class BlockReader
             {
                 MpegDrcConfig config = MpegDrcReader.ReadConfig(fields, fieldsEnd, payload, Report);
                 _uniDrcConfig = config;
+                if (_tally is not null)
+                {
+                    BlockUniDrcConfig = config;
+                }
+
                 readable = config.IsComplete;
                 if (_tally is not null)
                 {
