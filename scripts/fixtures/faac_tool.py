@@ -1,7 +1,7 @@
 """Builds FAAC, the Freeware Advanced Audio Coder, for encoder-written fixtures: the releases 1.31.1, 1.40
 and 1.50 (which write "libfaac <version>" into a fill element) and 2.0, 2.1 and 2.2 (which do not, and add
 HE-AAC), each from its tag's commit in github.com/FreewareAdvancedAudio/faac (before it,
-github.com/knik0/faac, which now redirects there; both serve the same commits).
+github.com/knik0/faac, which now redirects there; both serve the same commits of the releases up to 2.2, and 3.0 only the first).
 
 The commit is the pin, as for fdk_tool.py and exhale_tool.py: git checks the whole tree against it, where a
 tag archive's bytes (GitHub builds it on request) are not promised to stay the same. check_sources.py asks
@@ -12,6 +12,10 @@ both repositories whether each tag still names its commit.
 - A 2.x front end writes the MP4 tool atom "FAAC <version> (<commit>)" with the abbreviated commit of
   `git describe --always --dirty`; the build pins its length to 7 (core.abbrev), which the repository
   would otherwise choose by its size. A build from a tarball, without .git, writes "FAAC <version>".
+- 3.0 builds with meson like 1.40 and later, and its front ends link the libraries statically; its parametric stereo
+  encoder (HE-AAC v2) is behind the build option -Dencoder-ps=true, off by default, and is the variant "3.0-ps".
+  Its tool atom is "FAAC <version> (<tag>)" (git describe names the release's tag, not a commit) followed by the
+  rate or mode, the sample rate, the cutoff and the profile, and then the settings that differ from the defaults.
 - FAAC refuses to overwrite its output, and 1.x writes the current time into the MP4 movie header: regenerating
   an M4A fixture changes its bytes (the 2.x files are the same each time).
 - 1.40 and 1.50 name their versions "1.40.0" and "1.50.0" (meson.build's project version), and write them
@@ -31,6 +35,15 @@ import tempfile
 
 REPOSITORIES = ["https://github.com/FreewareAdvancedAudio/faac.git", "https://github.com/knik0/faac.git"]
 
+# The releases the old repository, knik0/faac, does not serve: it stops at 2.2 (its refs/tags has no faac-3.0).
+ONLY_IN_FIRST_REPOSITORY = {"faac-3.0"}
+
+
+def repositories(tag):
+    """The repositories that serve a release's tag."""
+    return REPOSITORIES[:1] if tag in ONLY_IN_FIRST_REPOSITORY else REPOSITORIES
+
+
 # version: (tag, commit, build system, what the front end prints first, then the version)
 RELEASES = {
     "1.31.1": ("faac-1.31.1", "3aec0c1cef9442fe2f8eb86a5b475c68e94f3306", "autotools", "FAAC 1.31.1"),
@@ -39,7 +52,12 @@ RELEASES = {
     "2.0": ("faac-2.0", "19504462aef3d444aa09b9cfcad0e2146889fb3b", "meson", "FAAC 2.0.0"),
     "2.1": ("faac-2.1", "028707109fe62da278870138e152ac664f9c6a4f", "meson", "FAAC 2.1.0"),
     "2.2": ("faac-2.2", "6acbe23ac9318d8f731ef38e0a56365f70af4797", "meson", "FAAC 2.2.0 (6acbe23)"),
+    "3.0": ("faac-3.0", "63f5a05b590b958e263be5a6998de7b8dcfda100", "meson", "FAAC 3.0.0 (faac-3.0)"),
 }
+
+# Builds of a release with other meson options, named "<version>-<variant>": 3.0 builds its parametric stereo encoder
+# (HE-AAC v2) only with -Dencoder-ps=true, off by default (the release notes: the patents have not expired).
+VARIANTS = {"3.0-ps": ("3.0", ["-Dencoder-ps=true"])}
 
 
 def tag_problems(only=None):
@@ -47,7 +65,7 @@ def tag_problems(only=None):
     is a set of (tag, repository) to check."""
     problems = []
     for tag, commit, _, _ in RELEASES.values():
-        for repository in REPOSITORIES:
+        for repository in repositories(tag):
             if only is not None and (tag, repository) not in only:
                 continue
             result = subprocess.run(["git", "ls-remote", repository, f"refs/tags/{tag}", f"refs/tags/{tag}^{{}}"], capture_output=True, text=True)
@@ -64,10 +82,11 @@ def tag_problems(only=None):
 def build(version):
     """Builds FAAC `version` in a new temporary directory and returns the front end, a copy that depends on
     nothing else in it: the directory is the binary's parent, to remove when done."""
-    tag, commit, system, banner = RELEASES[version]
+    release, options = VARIANTS.get(version, (version, []))
+    tag, commit, system, banner = RELEASES[release]
     root = pathlib.Path(tempfile.mkdtemp(prefix=f"faac-{version}-"))
     source = root / "src"
-    for repository in REPOSITORIES:
+    for repository in repositories(tag):
         if subprocess.run(["git", "clone", "-q", repository, str(source)], capture_output=True).returncode == 0:
             break
         shutil.rmtree(source, ignore_errors=True)
@@ -82,12 +101,15 @@ def build(version):
     else:
         environment = dict(os.environ, GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="core.abbrev", GIT_CONFIG_VALUE_0="7")
         build_directory = root / "build"
-        subprocess.run(["meson", "setup", str(build_directory), str(source), "-Ddefault_library=static", "--buildtype=release"], check=True,
+        subprocess.run(["meson", "setup", str(build_directory), str(source), "-Ddefault_library=static", "--buildtype=release", *options], check=True,
                        capture_output=True, env=environment)
         subprocess.run(["ninja", "-C", str(build_directory)], check=True, capture_output=True, env=environment)
         built = build_directory / "frontend" / "faac"
     binary = root / "faac"
     shutil.copy2(built, binary)
+    if (built.parent / "faam").exists():
+        # 3.0's MP4 muxer and tag editor, which writes the chapters the faac front end does not
+        shutil.copy2(built.parent / "faam", root / "faam")
     shutil.rmtree(source, ignore_errors=True)
     shutil.rmtree(root / "build", ignore_errors=True)
     result = subprocess.run([str(binary), "-h"], capture_output=True, text=True)

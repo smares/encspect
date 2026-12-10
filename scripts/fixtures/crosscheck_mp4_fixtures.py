@@ -151,12 +151,42 @@ def mp4box_boxes(path):
 # Boxes MP4Box skips without listing: Apple's sbtd box inside an audio sample entry (an unknown box there). The manifests
 # list them, with the size the file states, and the comparison with MP4Box's list leaves them out.
 UNLISTED_BOXES = {"sbtd"}
+# and the QuickTime text sample entry of the chapter track faam 3.0 writes, which MP4Box does not list in the sample description (it lists the media header's text box, gmhd/text)
+UNLISTED_SAMPLE_ENTRIES = {"text"}
+
+
+def is_unlisted(path):
+    return path.rsplit("/", 1)[-1] in UNLISTED_BOXES or ("/stsd/" in path and path.rsplit("/", 1)[-1] in UNLISTED_SAMPLE_ENTRIES)
 
 
 def with_unlisted(path, rows):
     """MP4Box's rows with the unlisted boxes added after the esds box of the sample entry that holds them, sized by the file."""
     data = pathlib.Path(path).read_bytes()
     out = list(rows)
+    # the first sample entry of each sample description box, where it is an unlisted kind (the rows' stsd boxes are in the file's order)
+    # only in the movie box, found by walking the top-level boxes: the media data before it may hold the bytes by chance
+    start, end, at = 0, len(data), 0
+    while at + 8 <= len(data):
+        size = int.from_bytes(data[at:at + 4], "big") or len(data) - at
+        if data[at + 4:at + 8] == b"moov":
+            start, end = at, min(at + size, len(data))
+            break
+        if size < 8:
+            break
+        at += size
+    at = data.find(b"stsd", start, end)
+    stsd_positions = []
+    while at >= 4:
+        if data[at + 4:at + 8] == b"\0\0\0\0":
+            stsd_positions.append(at)
+        at = data.find(b"stsd", at + 1, end)
+    stsd_rows = [i for i, (row_path, _) in enumerate(out) if row_path.endswith("/stsd")]
+    for position, row in reversed(list(zip(stsd_positions, stsd_rows))):
+        # after the type: version and flags (4 bytes), the entry count (4), then the first entry's size and type
+        entry_type = data[position + 16:position + 20].decode("latin-1")
+        entry_size = int.from_bytes(data[position + 12:position + 16], "big")
+        if entry_type in UNLISTED_SAMPLE_ENTRIES and entry_size >= 8:
+            out.insert(row + 1, (out[row][0] + "/" + entry_type, entry_size))
     # only inside the sample description box, not in the media data
     stsd = data.find(b"stsd")
     if stsd < 4:
@@ -947,7 +977,7 @@ def main():
                 # MP4Box reads one data atom per iTunes item, so it does not list an item's further ones (cover art with several images).
                 expected = [(b[0], b[2]) for i, b in enumerate(manifest["boxes"])
                             if not (re.search(r"/ilst/[^/]+/data$", b[0]) and i > 0 and manifest["boxes"][i - 1][0] == b[0])
-                            and b[0].rsplit("/", 1)[-1] not in UNLISTED_BOXES]
+                            and not is_unlisted(b[0])]
                 if boxes != expected:
                     if boxes is None:
                         problems.append("MP4Box cannot read the file")

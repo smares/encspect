@@ -56,6 +56,11 @@ internal static partial class AacEncoder
 {
     private const int MaxClaimedName = 64;
 
+    // FAAC 3.0's tool atom is its version and tag (a git build's `git describe`; a build without .git was not tried, so a text without the
+    // parenthesized tag is cut like any other) followed by the settings it records (rate or mode, sample rate, cutoff, profile and the
+    // settings that differ from the defaults), longer than a name; it is shown whole, up to this many characters.
+    private const int MaxFaacToolText = 160;
+
     // Families by the words their names hold, lowercase, matched where no letter comes before them
     // (and none after, but for a prefix marked "*").
     private static readonly (string Family, string[] Markers)[] Families =
@@ -71,6 +76,9 @@ internal static partial class AacEncoder
 
     private static readonly Dictionary<string, Regex> MarkerPatterns = Families.SelectMany(f => f.Markers).ToDictionary(m => m, m =>
         new Regex(m.EndsWith('*') ? $"(?<![a-z]){Regex.Escape(m[..^1])}" : $"(?<![a-z]){Regex.Escape(m)}(?![a-z])", RegexOptions.CultureInvariant));
+
+    [GeneratedRegex(@"^FAAC [0-9]+\.[0-9]+\.[0-9]+ \([^()\r\n]{1,32}\)(?:, [^\r\n]+)?$")]
+    private static partial Regex FaacTool();
 
     [GeneratedRegex(@"^fdkaac\s+(\S+?),\s*libfdk-aac\s+(\S+?)(?:,|$)", RegexOptions.IgnoreCase)]
     private static partial Regex FdkaacTool();
@@ -236,10 +244,10 @@ internal static partial class AacEncoder
         return $"The {WriterDetection.Subject(claim)} points to \"{text}\", but {winner}; the sbtd box records the source of an encode, so other software may have replaced the stream in the file.";
     }
 
-    // The writer's name for a claim's text: fdkaac's tool string in the form the encoder's claims have, anything else as ClaimRoles gives it.
+    // The writer's name for a claim's text: fdkaac's tool string in the form the encoder's claims have, FAAC's front end's whole, anything else as ClaimRoles gives it.
     public static string WriterName(string text) => FdkaacTool().Match(text.Trim()) is { Success: true } match
         ? $"fdkaac {match.Groups[1].Value} (libfdk-aac {match.Groups[2].Value})"
-        : ClaimRoles.WriterName(text, MaxClaimedName);
+        : FaacTool().IsMatch(text.Trim()) ? ClaimRoles.WriterName(text, MaxFaacToolText) : ClaimRoles.WriterName(text, MaxClaimedName);
 
     private static HashSet<string> FamiliesOf(string text)
     {

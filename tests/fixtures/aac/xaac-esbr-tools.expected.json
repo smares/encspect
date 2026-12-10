@@ -1,5 +1,5 @@
 {
- "description": "xaac-esbr-copy-up.m4a with bs_sbr_preprocessing set in the sbr_info of its first access unit and inter-TES (bs_temp_shape and bs_inter_temp_shape_mode) inserted in two envelopes of each other access unit, by make_usac_fixtures.py --derive: the encoder writes neither tool.",
+ "description": "xaac-esbr-copy-up.m4a with bs_sbr_preprocessing set in the sbr_info of its first access unit and inter-TES (bs_temp_shape and bs_inter_temp_shape_mode) inserted in up to two envelopes of each other access unit, by make_usac_fixtures.py --derive: the encoder writes neither tool.",
  "encoder": {
   "command": [
    "make_usac_fixtures.py",
