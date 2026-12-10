@@ -39,12 +39,12 @@ internal static class MpegDrcReader
         }
         else if (state.ExtensionSizeMismatch)
         {
-            report(Severity.Info, "aac.usac-drc-config-extension-size", "A uniDrcConfig extension ends elsewhere than its declared size says; the next field is read where the declared size ends.", node);
+            report(Severity.Info, "aac.usac-drc-config-extension-size", "A uniDrcConfig extension ends elsewhere than its declared size says; the next field is read where the declared size ends, or where the body ends when that is later.", node);
         }
 
         foreach (DrcInstructions set in state.Instructions)
         {
-            if ((set.Effect & 0xF000) != 0 || ((set.Effect & 0xC00) != 0 && (set.Effect & 0x3FF) != 0))
+            if ((set.Effect & 0xF000) != 0 || ((set.Effect & 0xC00) != 0 && (set.Effect & 0x3FF) != 0) || (set.Effect & 0xC00) == 0xC00)
             {
                 report(Severity.Info, "aac.usac-drc-reserved-effect", $"The DRC set {set.SetId} sets drcSetEffect bits that Table A.46 reserves, or sets a ducking effect with others (ISO/IEC 23003-4:2025 A.6.8).", node);
                 break;
@@ -222,7 +222,7 @@ internal static class MpegDrcReader
 
         Node node = b.Span(isV1 ? "DownmixInstructionsV1" : "DownmixInstructions", at, $"downmix {id}", isV1 ? Explain.DrcDownmixInstructionsV1 : Explain.DrcDownmixInstructions, one);
         n.Add(node);
-        if (s.Downmixes.Count >= MaxDownmixes)
+        if (s.Downmixes.Count(d => d.IsV1 == isV1) >= MaxDownmixes)
         {
             throw new InvalidDataException("states more downmixes than it can number");
         }
@@ -280,7 +280,7 @@ internal static class MpegDrcReader
         }
     }
 
-    // drcCoefficientsUniDrc() and drcCoefficientsUniDrcV1() (Tables 67 and 68), with the gain sets (Table 69) and the sequences they number.
+    // drcCoefficientsUniDrc() and drcCoefficientsUniDrcV1() (Tables 67 and 68), with the gain sets they hold (the same tables) and the sequences they number.
     private static DrcCoefficients ReadCoefficients(Bits b, Node n, bool isV1)
     {
         int at = b.Position;
@@ -634,7 +634,7 @@ internal static class MpegDrcReader
         n.Add(b.SpanFrom("Gain Modifiers", at, Counts.Of(bands, "band", "bands"), Explain.DrcGainModifiers));
     }
 
-    // The extensions of uniDrcConfig (Table 74): types 1 (parametric DRC), 3 and 4 are skipped by their declared size; type 2 (the V1 extension) is read as far as the DRC sets go.
+    // The extensions of uniDrcConfig (Table 75): types 1 (parametric DRC) and 3 (version 2) are skipped by their declared size, shown as a node; type 2 (the V1 extension) is read as far as the DRC sets go and type 4 (leveling) in full.
     private static void ReadConfigExtensions(Bits b, Node n, ConfigState s)
     {
         int at = b.Position;
@@ -666,7 +666,7 @@ internal static class MpegDrcReader
                     s.ExtensionSizeMismatch = true;
                 }
 
-                b.MoveTo(declaredEnd);
+                MoveToDeclaredEnd(b, declaredEnd, s);
             }
             else if (type == 2)
             {
@@ -676,17 +676,30 @@ internal static class MpegDrcReader
                     s.ExtensionSizeMismatch = true;
                 }
 
-                b.MoveTo(declaredEnd);
+                MoveToDeclaredEnd(b, declaredEnd, s);
             }
             else
             {
                 b.Skip((int)size);
+                one.Add(b.SpanFrom("Skipped Extension", bodyStart, NodeValue.Integer(size, "bits", "bit"), Explain.DrcSkippedExtension));
             }
 
             count++;
         }
 
         n.Add(b.Span("UniDrcConfigExtension", at, Counts.Of(count, "extension", "extensions"), Explain.DrcConfigExtension, one));
+    }
+
+    // A body that reads past its declared size cannot be moved back to it: the fields after it are read from where the body ended, and the size is reported.
+    private static void MoveToDeclaredEnd(Bits b, int declaredEnd, ConfigState s)
+    {
+        if (b.Position > declaredEnd)
+        {
+            s.ExtensionSizeMismatch = true;
+            return;
+        }
+
+        b.MoveTo(declaredEnd);
     }
 
     // Returns whether loudness equalization or equalization follows, which is skipped by the declared size.

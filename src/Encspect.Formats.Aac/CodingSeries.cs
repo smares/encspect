@@ -562,10 +562,10 @@ internal sealed class CodingRecorder(StreamSetup setup)
         }
     }
 
-    // A channel stream of USAC: its core (0 for FD, 1 for LPD) and, for an FD one, whether noise filling is on.
     // The lowest gain, in eighths of a dB, that the DRC payload of the unit states over its nodes (MPEG-D DRC); a unit with several payloads keeps the lowest.
     public void DrcGain(int eighths) => _unitDrcGain = Math.Min(_unitDrcGain, eighths);
 
+    // A channel stream of USAC: its core (0 for FD, 1 for LPD) and, for an FD one, whether noise filling is on.
     public void UsacStream(int core, bool noiseFilled)
     {
         _coreModes.Add((byte)core);

@@ -42,7 +42,7 @@ internal static partial class Explain
     public const string DrcGainCodingProfile = "The coding of the gain sequences of the gain set: regular, fading, clipping prevention and ducking, or a constant gain that sends no gain sequence (Table A.18).";
     public const string DrcGainInterpolation = "How the decoder interpolates between the gain nodes: with a spline, or linearly (Table A.19).";
     public const string DrcFullFrame = "Whether the last node of every gain sequence of the set lies at the end of the DRC frame (Tables 67 and 68).";
-    public const string DrcTimeAlignment = "Whether the gain sample is aligned with the end or with the center of the interval of the smallest time resolution (Tables 67 and 68, 6.4.3).";
+    public const string DrcTimeAlignment = "Whether the gain sample is aligned with the end or with the center of the interval of the smallest time resolution (Tables 67 and 68, 6.4.4).";
     public const string DrcTimeDeltaMinPresent = "Whether the gain set states its own smallest time interval; where it does not, the default of 6.4.3 applies (Tables 67 and 68).";
     public const string DrcTimeDeltaMin = "The smallest time interval between two gain nodes, in audio samples, as the coded value plus 1 (Table A.21).";
     public const string DrcBandCount = "The number of bands the gain set has, each with its own gain sequence (Tables 67 and 68).";
@@ -65,11 +65,11 @@ internal static partial class Explain
     public const string DrcAdditionalDownmixCount = "How many further downmix numbers follow (Table 72).";
     public const string DrcSetEffect = "The effects the DRC set is made for, one bit each (Table A.46): night, noisy environment, limited playback range, low playback level, dialog enhancement, general compression, expansion, artistic, clipping prevention, fade and the two ducking effects. It is what the stream states; it is not applied here.";
     public const string DrcLimiterPeakPresent = "Whether the DRC set states the peak level its output is limited to (Table 72).";
-    public const string DrcLimiterPeakTarget = "The peak level in dB that the limiter of the DRC set aims for, as 0.125 dB steps below full scale (Table 72).";
+    public const string DrcLimiterPeakTarget = "The peak level in dB that the limiter of the DRC set aims for, as 0.125 dB steps below full scale (Tables 72 and A.41).";
     public const string DrcTargetLoudnessPresent = "Whether the DRC set states the range of target loudness it is made for (Table 72).";
-    public const string DrcTargetLoudnessUpper = "The upper end of the target loudness range of the DRC set, in LUFS, as the coded value minus 63 (Table 72).";
+    public const string DrcTargetLoudnessUpper = "The upper end of the target loudness range of the DRC set, in LUFS, as the coded value minus 63 (Tables 72 and A.45).";
     public const string DrcTargetLoudnessLowerPresent = "Whether the DRC set states the lower end of its target loudness range; without it the lower end is -63 LUFS (Table 72).";
-    public const string DrcTargetLoudnessLower = "The lower end of the target loudness range of the DRC set, in LUFS, as the coded value minus 63 (Table 72).";
+    public const string DrcTargetLoudnessLower = "The lower end of the target loudness range of the DRC set, in LUFS, as the coded value minus 63 (Tables 72 and A.45).";
     public const string DrcDependsOnPresent = "Whether the DRC set depends on another DRC set, whose gains are applied before its own (Table 72).";
     public const string DrcDependsOnSet = "The DRC set whose gains this set builds on (Table 72).";
     public const string DrcNoIndependentUse = "Whether the DRC set may only be used together with a DRC set that it depends on or that depends on it (Table 72).";
@@ -79,6 +79,7 @@ internal static partial class Explain
     public const string DrcConfigExtensionPresent = "Whether extensions of the configuration follow (Table 57).";
     public const string DrcConfigExtension = "The extensions of the configuration, each by type and size (Table 75). Those this reader has no syntax for are skipped by their size.";
     public const string DrcConfigExtensionType = "The kind of this extension: parametric DRC, version 1 (more downmixes, coefficients and instructions, equalization), version 2 or leveling (Table A.12). 0 ends the list.";
+    public const string DrcSkippedExtension = "The body of a uniDrcConfig extension that is not read (parametric DRC, version 2 or a reserved type), skipped by its declared size; what it states is not reported (Table 75).";
     public const string DrcExtensionSize = "The size of the extension in bits, as the coded value plus 1 (Table 75).";
     public const string DrcExtensionV1 = "The version 1 extension: further downmix instructions, DRC coefficients and instructions, and equalization, which is skipped by size here (Table 75).";
     public const string DrcDownmixV1Present = "Whether version 1 downmix instructions follow (Table 75).";
@@ -100,7 +101,7 @@ internal static partial class Explain
     public const string LoudnessMeasurementCount = "How many loudness measurements follow (Table 59).";
     public const string LoudnessMeasurement = "One stated loudness measurement: its method, value, measurement system and reliability (Table 59).";
     public const string LoudnessMethodDefinition = "What the value measures: program, anchor or maximum loudness, loudness range, mixing level, room type or short-term loudness (Table A.50).";
-    public const string LoudnessMethodValue = "The value of the measurement in the unit of its method (Table A.50): loudness in LUFS (the specification writes LKFS), the range in LU, the mixing level in dB SPL.";
+    public const string LoudnessMethodValue = "The value of the measurement in the unit of its method (Table A.49): loudness in LUFS (the specification writes LKFS), the range in LU, the mixing level in dB SPL.";
     public const string LoudnessMeasurementSystem = "The system the measurement was made with, such as EBU R-128 or ITU-R BS.1770-4 (Table A.51).";
     public const string LoudnessReliability = "How far the stated value can be trusted according to the file's creator: unknown, unverified, a ceiling, or measured and accurate (Table A.52).";
     public const string LoudnessInfoSetExtension = "The extensions of the loudness information, each by type and size (Table 61).";

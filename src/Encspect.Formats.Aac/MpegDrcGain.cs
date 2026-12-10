@@ -1,6 +1,6 @@
 namespace Encspect.Formats.Aac;
 
-// One drcGainSequence() as read (ISO/IEC 23003-4:2025 Table 56): where it lies in the access unit's own bits, whether it codes nodes (drcGainCodingMode 1) or one gain, its nodes and its
+// One drcGainSequence() as read (ISO/IEC 23003-4:2025 Table 77): where it lies in the access unit's own bits, whether it codes nodes (drcGainCodingMode 1) or one gain, its nodes and its
 // lowest gain in eighths of a dB.
 internal readonly record struct DrcGainSequenceRead(int Start, int End, bool HasNodes, int Nodes, int LowestEighths);
 
@@ -21,9 +21,8 @@ internal static class MpegDrcGain
     // The default deltaTmin of 6.4.3 (Formulas 1 and 2): the power of two above 0.5 ms at the sample rate and up to 1 ms.
     public static int DefaultDeltaMin(int sampleRate)
     {
-        int lowerBound = (sampleRate + 1000) / 2000;
         int result = 1;
-        while (result <= lowerBound)
+        while ((long)result * 2000 <= sampleRate)
         {
             result <<= 1;
         }
