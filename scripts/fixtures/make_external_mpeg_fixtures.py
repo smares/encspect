@@ -1063,8 +1063,6 @@ def trait_encoder(command, settings, rows, path):
     data = path.read_bytes()
     flags = [data[offset + 3] >> 2 & 3 for offset, _ in packets]
     scaling, scfsi, switching = any(g["scalefac_scale"] for g in found), any(g.get("scfsi") for g in found), any(g["block_type"] for g in found)
-    if all(f == 3 for f in flags) and scfsi and scaling:
-        return {"name": "Helix MP3 Encoder", "confidence": "Low"}
     if not switching and not scfsi and all(f & 1 for f in flags):
         return {"name": "Xing", "confidence": "Low"}
     mpeg1 = settings["version"] == "1"

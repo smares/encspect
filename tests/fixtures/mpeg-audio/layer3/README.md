@@ -6,16 +6,19 @@ MPEG audio.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_layer3_derived_fixtures.py`, `make_layer3_fixtures.py`.
 
-- Fixtures: 45.
-- With a manifest: 45, of which without a description: 0.
+- Fixtures: 46.
+- With a manifest: 46, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`mpeg-audio`](../README.md).
 
 Back to the [index of the folders](../../README.md).
 
-## Derived from other files (1)
+## Derived from other files (2)
 
+- [`derived-lame370-cbr-copyright.mp3`](derived-lame370-cbr-copyright.mp3): MPEG audio; derived from `external-lame370w-cbr.mp3`. Not an encoder's output: the source file with header flag bits changed.
+  - LAME 3.70 (no tag) at 128 kbit/s CBR with the copyright bit set in every frame, as `lame -c` writes it: the stream must not be named Helix, whose encodes without a tag set both flag bits and use scfsi and scalefactor scaling too.
+  - Alongside: [manifest](derived-lame370-cbr-copyright.expected.json), [report](derived-lame370-cbr-copyright.report.json), [decode golden](derived-lame370-cbr-copyright.decode.json).
 - [`derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length.mp3`](derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length.mp3): MPEG audio; derived from `sample-kit/external-nero-rom-mp3pro-cbr64.mp3`. Not an encoder's output: the source file with one field of its side information changed.
   - Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) with the part2_3_length of the second channel of frame 300 raised by 96 bits: its ancillary data become count1 quadruples, and the last one that fits has its code word inside part2_3_length and 2 of its 3 sign bits beyond it.
   - Alongside: [manifest](derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length.expected.json), [report](derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length.report.json), [decode golden](derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length.decode.json).

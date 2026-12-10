@@ -45,11 +45,10 @@ public sealed partial class MpegAudioParser
                 rules.Add(new("Shine", "No frame uses the bit reservoir, short blocks, scalefactor scaling or ancillary data, as Shine writes them"));
             }
 
-            // Helix sets both bits by default; LAME, Shine and Fraunhofer's encoders set neither.
-            if (traits.AreAllCopyrightedOriginals && scfsi && scaling)
-            {
-                rules.Add(new("Helix MP3 Encoder", "Copyright and original bits set in every frame, with scfsi and scalefactor scaling, as the Helix encoder writes them without its tag"));
-            }
+            // No habit rule names Helix: its copyright and original bits are header flags that LAME, ffmpeg and TwoLAME
+            // can write too (LAME 3.70 with -c is such a file), and no side-information habit separates Helix's
+            // encodes from those of LAME, Gogo and Fraunhofer's encoders in Encspect's test files. Helix is named
+            // by its tag, and a file without one is not named.
 
             // The Xing fixtures (xing_tool.py) use no short blocks; the Helix encoder that grew out of
             // it does, as do LAME, Fraunhofer's encoders and BladeEnc, even at the onset of a tone.
@@ -168,8 +167,6 @@ public sealed partial class MpegAudioParser
 
         public double AverageMainDataBegin => Frames == 0 ? 0 : (double)mainDataBeginSum / Frames;
 
-        public bool AreAllCopyrightedOriginals { get; private set; } = true;
-
         public bool AreAllOriginals { get; private set; } = true;
 
         // At least one of the copyright and original bits, in every frame.
@@ -201,7 +198,6 @@ public sealed partial class MpegAudioParser
 
             AreAllMainDataBeginsZero &= info.MainDataBegin.Value == 0;
             mainDataBeginSum += info.MainDataBegin.Value;
-            AreAllCopyrightedOriginals &= header is { IsCopyrighted: true, IsOriginal: true };
             AreAllOriginals &= header.IsOriginal;
             AreAllFlagged &= header.IsCopyrighted || header.IsOriginal;
             AreAllPlainAtFirstBitrate &= header.ChannelModeBits is 0 or 3 && header.BitrateIndex == First.Value.BitrateIndex;
