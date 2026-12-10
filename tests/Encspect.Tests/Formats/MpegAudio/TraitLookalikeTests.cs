@@ -33,7 +33,6 @@ public class TraitLookalikeTests
     private static readonly string[] Listed =
     [
         "BladeEnc: external-8hz-flags.mp3",
-        "BladeEnc: external-plugger-original.mp3",
         "Fraunhofer: external-uzura-mixed-48k.mp3",
         "Xing: external-oxideav-long-8k.mp3",
         "Xing: external-shine-mpeg2.mp3",
@@ -87,7 +86,7 @@ public class TraitLookalikeTests
             "Encspect's test file of Uzura3 0.4b (MPEG-1 at 48 kHz, with mixed blocks) matches these habits too",
             MpegAudioParser.TraitLookalikes["Fraunhofer"]);
         Assert.Equal(
-            "Encspect's test files of 8hz-MP3 0.2b-04J with -c -o and Plugger+ 0.4 with -y -o match these habits too",
+            "Encspect's test file of 8hz-MP3 0.2b-04J with -c -o matches these habits too",
             MpegAudioParser.TraitLookalikes["BladeEnc"]);
     }
 

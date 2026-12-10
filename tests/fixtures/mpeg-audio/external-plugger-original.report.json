@@ -21,32 +21,6 @@
           "length": 32133,
           "children": [
             {
-              "name": "Encoder",
-              "value": "BladeEnc",
-              "offset": 0,
-              "length": 31765,
-              "children": [
-                {
-                  "name": "Confidence",
-                  "value": "Low",
-                  "offset": 0,
-                  "length": 31765
-                },
-                {
-                  "name": "Evidence",
-                  "value": "Short blocks without scalefactor scaling, plain stereo or mono at one bitrate, a copyright or original bit in every frame, and ancillary data at most in the last frame, as BladeEnc writes them",
-                  "offset": 0,
-                  "length": 31765
-                },
-                {
-                  "name": "Evidence",
-                  "value": "Encspect's test files of 8hz-MP3 0.2b-04J with -c -o and Plugger+ 0.4 with -y -o match these habits too",
-                  "offset": 0,
-                  "length": 31765
-                }
-              ]
-            },
-            {
               "name": "Statistics",
               "kind": "Statistics",
               "value": "76 frames, 2.011 s",
@@ -46706,8 +46680,6 @@
             }
           ]
         },
-        "encoder": "BladeEnc",
-        "encoderConfidence": "Low",
         "series": [
           {
             "name": "Bitrate",
@@ -47854,7 +47826,7 @@
         "length": 368,
         "path": [
           0,
-          78
+          77
         ],
         "count": 1
       }

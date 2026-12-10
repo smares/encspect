@@ -26,7 +26,7 @@ public sealed partial class MpegAudioParser
     {
         ["Xing"] = "Encspect's test files of Shine 3.1.1 (MPEG-2 at 22.05 kHz, and silence as input) and of oxideav-mp3 0.1.4 (MPEG-2.5 at 8 kHz, long blocks only) match these habits too",
         ["Fraunhofer"] = "Encspect's test file of Uzura3 0.4b (MPEG-1 at 48 kHz, with mixed blocks) matches these habits too",
-        ["BladeEnc"] = "Encspect's test files of 8hz-MP3 0.2b-04J with -c -o and Plugger+ 0.4 with -y -o match these habits too",
+        ["BladeEnc"] = "Encspect's test file of 8hz-MP3 0.2b-04J with -c -o matches these habits too",
     };
 
     private sealed record TraitRule(string Name, string Evidence);
@@ -63,8 +63,8 @@ public sealed partial class MpegAudioParser
             // bit by default) and leaves ancillary data at most in its last frame (mp3guessenc).
             // 0.80 and 0.81 also drain an overflowing reservoir into ancillary data mid-stream, as the
             // ISO dist10 encoder does, which leaves those encodes unnamed. The flag bits keep the default encodes
-            // of 8hz-MP3 and Plugger, which code the same way and set neither bit, from being named. The limits: those two
-            // encoders with the original bit set (8hz-MP3 -c -o, Plugger -y -o) are named BladeEnc, and BladeEnc with
+            // of 8hz-MP3 and Plugger, which code the same way and set neither bit, from being named. The limits: 8hz-MP3 with
+            // both bits set (-c -o) is named BladeEnc, and BladeEnc with
             // neither bit set (0.94.2 with `-copy` alone, external-blade-copy) is not named. BladeEnc also leaves the bit
             // reservoir almost empty (main_data_begin 59 bytes at most on average in its encodes), while Fastencc 1.02's
             // mono encodes, which match everything above, average 205 bytes or more, and Plugger+ fills it too.

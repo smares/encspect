@@ -1215,7 +1215,7 @@ ENCSPOT_ENCODER_DIFFERENCES = {
     "external-8hz-mono": HZ8_AS_GOGO,
     "external-8hz-48k": HZ8_AS_GOGO,
     "external-8hz-flags": ("Gogo (before 3.0)", "EncSpot names 8hz-MP3's encodes as it names BladeEnc's; with the copyright and original bits set (-c -o) the analyzer's BladeEnc rule, which these habits fit, names it BladeEnc (low)"),
-    "external-plugger-original": ("Xing (old)", "with the original bit set (-y -o) Plugger is not EncSpot's Plugger (its rule wants the original bit clear), so its old Xing rule applies; the analyzer's BladeEnc rule, which these habits fit, names it BladeEnc (low)"),
+    "external-plugger-original": ("Xing (old)", "with the original bit set (-y -o) Plugger is not EncSpot's Plugger (its rule wants the original bit clear), so its old Xing rule applies; the analyzer names it nothing, since its bit reservoir is nearly full where BladeEnc's is nearly empty"),
     "external-m3e-cbr": M3E_NAMED,
     "external-m3e-mono": M3E_NAMED,
     "external-m3e-vbr": M3E_VBR_NAMED,
