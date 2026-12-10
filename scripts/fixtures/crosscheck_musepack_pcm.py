@@ -71,6 +71,55 @@ NOT_COMPARED = {
 }
 
 
+# The files neither libmpcdec nor the analyzer decodes a sample of, each with the reason (the findings the committed report holds). A listed file one of them decodes, and an unlisted file
+# neither decodes, fails the run.
+NO_SAMPLES = {
+    "external-mppsv4-intensity-128.mpc": "the frames are not read (musepack.frames-not-read)",
+    "external-mppsv4-superframes.mpc": "the frames are not read (musepack.frames-not-read)",
+    "external-mppsv5-intensity-128.mpc": "the frames are not read (musepack.frames-not-read)",
+    "sv6-constant-bitrate.mpc": "the frames are not read (musepack.frames-not-read)",
+    "sv7-header-fields.mpc": "the header holds a maximum band that is invalid, the intensity stereo flag and unused bits (musepack.max-band-invalid)",
+    "sv7-header-truncated.mpc": "the header is cut short (musepack.header-truncated)",
+    "sv7-last-frame-samples-invalid.mpc": "the last frame's sample count is invalid (musepack.last-frame-samples-invalid)",
+    "sv7-no-frames.mpc": "the file holds no frame (musepack.no-frames)",
+    "sv7-version-unknown.mpc": "the stream version is unknown (musepack.version-unknown)",
+    "sv8-bad-crc.mpc": "the stream header's CRC does not match (musepack.header-crc-mismatch)",
+    "sv8-channels-unsupported.mpc": "the channel count is not supported (musepack.channels-unsupported)",
+    "sv8-header-cut-after-crc.mpc": "the stream header is cut short (musepack.packet-fields-truncated)",
+    "sv8-header-cut-before-coding.mpc": "the stream header is cut short (musepack.packet-fields-truncated)",
+    "sv8-header-missing.mpc": "the stream header packet is missing (musepack.header-missing)",
+    "sv8-max-band-32.mpc": "the maximum band is 32, which is invalid (musepack.max-band-invalid)",
+    "sv8-rate-reserved.mpc": "the sample rate is a reserved value (musepack.sample-rate-reserved)",
+    "sv8-sample-count-huge.mpc": "the sample count overflows (musepack.sample-count-overflows)",
+}
+
+# The files FFmpeg's decoder outputs nothing for where libmpcdec and the analyzer decode samples, each with the reason. A listed file FFmpeg decodes, and an unlisted file it does not, fails the run.
+FFMPEG_NOTHING = {
+    "sv8-header-crc-zero.mpc": "the stream header's CRC is zero (musepack.header-crc-zero), and FFmpeg outputs nothing for it (observed)",
+    "sv8-seek-table-truncated.mpc": "the seek table is cut short (musepack.seek-table-truncated), and FFmpeg outputs nothing for it (observed)",
+    "sv8-truncated.mpc": "an audio packet is cut short (musepack.packet-truncated) and the end packet is missing, and FFmpeg outputs nothing for it (observed)",
+}
+
+# The files whose sample count FFmpeg's output differs from libmpcdec's, with FFmpeg's count, libmpcdec's and the reason. The two counts must be as listed, and a listed file with the same counts,
+# and an unlisted file with different ones, fails the run.
+FFMPEG_COUNT_DIFFERS = {
+    **{f"external-mppenc-{version}.mpc": (33408, 33075, "observed: the same counts in each of these 11 files, made by encoders of the 1.0 series") for version in (
+        "1.04", "1.06-alpha", "1.06", "1.1", "1.11a", "1.11b", "1.12", "1.13g", "1.14", "1.15r", "1.15u")},
+    "sv8-tags.mpc": (67968, 66150, "observed: FFmpeg outputs more samples than the header's count, which libmpcdec stops at"),
+}
+
+# The files with noise-substituted subbands, whose FFmpeg output is not compared sample by sample: FFmpeg fills them with a generator of its own. The list is the files whose committed report counts
+# noise-substituted channels (has_noise); the run fails where the two differ.
+FFMPEG_NOISE = frozenset((
+    "external-mpcenc-apetag.mpc", "external-mpcenc-chapters.mpc", "external-mpcenc-no-ei-no-st.mpc", "external-mpcenc-packets.mpc", "external-mpcenc-pns.mpc",
+    "external-mpcenc-radio-48k.mpc", "external-mpcenc-replaygain.mpc", "external-mpcenc-telephone-mono.mpc", "external-mppenc-extra-frame.mpc", "external-mppenc-pns.mpc",
+    "external-mppenc-telephone-mono.mpc", "sv7-gapless-frame-missing-ape.mpc", "sv7-last-frame-samples-differ.mpc", "sv8-after-audio.mpc", "sv8-audio-packets-extra.mpc",
+    "sv8-chapter-items-cut.mpc", "sv8-chapter-tag-cut.mpc", "sv8-chapter-truncated.mpc", "sv8-many-unknown-first.mpc", "sv8-no-replaygain.mpc", "sv8-packet-damaged.mpc",
+    "sv8-packet-size-invalid.mpc", "sv8-replaygain-truncated.mpc", "sv8-replaygain-version.mpc", "sv8-sample-count-large.mpc", "sv8-samples-beyond-packets.mpc",
+    "sv8-seek-mismatch.mpc", "sv8-seek-table-short.mpc",
+))
+
+
 def version_of(path):
     """The stream version family by the magic number after any ID3v2 tag: 8, 7, or 6 for versions 4 to 6, which have none."""
     data = path.read_bytes()
@@ -117,6 +166,7 @@ def main(argv=None):
     binaries = {8: musepack_tool.build_pcm(work / "r495"), 6: musepack_tool.build_pcm_126(work / "126")}
     binaries[7] = binaries[8]
     failed = compared = 0
+    seen_no_samples, seen_nothing, seen_noise, seen_count = set(), set(), set(), set()
     with tempfile.TemporaryDirectory() as temporary:
         base = args.keep or pathlib.Path(temporary)
         base.mkdir(parents=True, exist_ok=True)
@@ -134,6 +184,8 @@ def main(argv=None):
             raw = base / f"{path.stem}.libmpcdec.f32"
             found = reference(binaries[version], path, raw)
             problems, notes = [], []
+            if (found is not None or (streams and streams[0]["samples"])) and name in NO_SAMPLES:
+                problems.append("a sample is decoded, so its NO_SAMPLES entry is not needed: remove it")
             if found is not None and name in NOT_COMPARED:
                 problems.append("libmpcdec decodes samples of the file, so its NOT_COMPARED entry is not needed: remove it")
             if found is None:
@@ -143,7 +195,11 @@ def main(argv=None):
                     else:
                         problems.append("libmpcdec decodes no sample and the analyzer decodes some; the file is not in NOT_COMPARED with its reason")
                 else:
-                    notes.append("libmpcdec decodes no sample, and the analyzer decodes none")
+                    seen_no_samples.add(name)
+                    if name in NO_SAMPLES:
+                        notes.append(f"libmpcdec decodes no sample, and the analyzer decodes none: {NO_SAMPLES[name]}")
+                    else:
+                        problems.append("libmpcdec decodes no sample, and the analyzer decodes none; the file is not in NO_SAMPLES")
             elif not streams:
                 problems.append("the analyzer decodes no stream, libmpcdec decodes samples")
             else:
@@ -162,16 +218,32 @@ def main(argv=None):
                     if version >= 7 and not problems:
                         second = subprocess.run([args.ffmpeg, "-v", "error", "-nostdin", "-i", str(path), "-f", "f32le", "-acodec", "pcm_f32le", "-"], capture_output=True)
                         if second.returncode != 0 or not second.stdout:
-                            notes.append("ffmpeg decodes nothing")
+                            seen_nothing.add(name)
+                            if name in FFMPEG_NOTHING:
+                                notes.append(f"ffmpeg decodes nothing: {FFMPEG_NOTHING[name]}")
+                            else:
+                                problems.append("ffmpeg decodes nothing, and the file is not in FFMPEG_NOTHING")
                         else:
+                            if name in FFMPEG_NOTHING:
+                                problems.append("ffmpeg decodes the file, so its FFMPEG_NOTHING entry is not needed: remove it")
                             # FFmpeg drops no delay: it outputs every frame from position 0 (and stops at the header's sample count in SV8 and at the last frame's samples in SV7).
                             count = len(second.stdout) // (4 * channels)
                             start = first if count == samples else 0 if count == streams[0]["samples"] else None
-                            if has_noise(path):
+                            if has_noise(path) != (name in FFMPEG_NOISE):
+                                problems.append("the committed report " + ("counts" if has_noise(path) else "does not count") + " noise-substituted channels, and FFMPEG_NOISE " + ("does not list" if has_noise(path) else "lists") + " the file")
+                            elif name in FFMPEG_NOISE:
+                                seen_noise.add(name)
                                 notes.append("ffmpeg fills the noise-substituted subbands with a generator of its own: not compared sample by sample")
                             elif start is None:
-                                notes.append(f"ffmpeg outputs {count} samples, libmpcdec {samples}: not compared sample by sample")
+                                seen_count.add(name)
+                                listed = FFMPEG_COUNT_DIFFERS.get(name)
+                                if listed is None or listed[:2] != (count, samples):
+                                    problems.append(f"ffmpeg outputs {count} samples, libmpcdec {samples}, which FFMPEG_COUNT_DIFFERS does not list for the file")
+                                else:
+                                    notes.append(f"ffmpeg outputs {count} samples, libmpcdec {samples}: not compared sample by sample ({listed[2]})")
                             else:
+                                if name in FFMPEG_COUNT_DIFFERS:
+                                    problems.append("ffmpeg outputs as many samples as libmpcdec or the analyzer, so its FFMPEG_COUNT_DIFFERS entry is not needed: remove it")
                                 (base / f"{path.stem}.ffmpeg.f32").write_bytes(second.stdout)
                                 # FFmpeg's decoders are not libmpcdec's: their window and sums are not the same single-precision code, so the bound is that of a 16-bit reference
                                 # (2 LSB largest, 1 LSB RMS of 16 bits), and the samples at full scale, which a 16-bit decoder clips, are left out.
@@ -188,6 +260,12 @@ def main(argv=None):
                 print(f"FAIL {name}: " + "; ".join(problems))
             else:
                 print(f"ok   {name}" + (f" ({note})" if note else ""))
+    if not args.files:
+        for table, seen, what in ((NO_SAMPLES, seen_no_samples, "a sample is decoded"), (FFMPEG_NOTHING, seen_nothing, "FFmpeg decodes it"), (FFMPEG_NOISE, seen_noise, "it is compared sample by sample or not reached"),
+                                  (FFMPEG_COUNT_DIFFERS, seen_count, "FFmpeg's count agrees or it is not reached")):
+            for name in sorted(set(table) - seen):
+                print(f"FAIL {name}: listed as left out, and {what}: remove it")
+                failed += 1
     print(f"{compared} files compared with libmpcdec, {failed} failed")
     return 1 if failed else 0
 
