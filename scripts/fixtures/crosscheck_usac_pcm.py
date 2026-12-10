@@ -108,6 +108,35 @@ FIXTURE_DIFFERENCES = {
 }
 
 
+# The conformance streams the analyzer does not decode whole against their reference (nothing decoded, decoded in part, or only before the reference starts), each with the reason. Empty: the
+# analyzer decodes all 265 streams of the manifest whole. A stream that is skipped and not listed fails the run, and a listed stream that is decoded whole fails it too.
+NOT_DECODED_WHOLE = {}
+
+# The fixtures the analyzer decodes no sample of (the walk refuses them, as their findings say), each with the reason. A listed file the analyzer decodes, and an unlisted file it does not, fails the run.
+ANALYZER_NOTHING = {
+    "usac-extension-past-end.m4a": "a fill extension element states a payload of 200 bytes in an access unit of 12 (aac.usac-extension-past-end)",
+    "usac-fac-invalid.m4a": "the forward aliasing cancellation data of a linear prediction frame codes a quantizer beyond the syntax (aac.usac-fac-invalid)",
+    "usac-lpd-mode-reserved.m4a": "a linear prediction domain frame states the reserved lpd_mode 31 (aac.usac-lpd-mode-reserved)",
+    "usac-max-sfb-invalid.m4a": "the first window states max_sfb 63, more bands than a long window has (aac.usac-max-sfb-invalid)",
+    "usac-mps-data-invalid.m4a": "the MPEG Surround 2-1-2 data states what the standard does not allow (aac.usac-mps-data-invalid)",
+    "usac-preroll-config-unreadable.m4a": "the pre-roll element's UsacConfig has 66 channel streams, more than the walk reads (aac.usac-units-not-read)",
+    "usac-preroll-invalid.m4a": "the pre-roll element states an access unit of 100 bytes in a payload of a few (aac.usac-preroll-invalid)",
+    "usac-sbr-data-invalid.m4a": "the eSBR data states what the standard does not allow (aac.usac-sbr-data-invalid)",
+    "usac-sbr-envelope-borders.m4a": "the eSBR envelope borders do not rise (aac.usac-sbr-data-invalid)",
+    "usac-spectral-value-invalid.m4a": "the arithmetic-coded spectrum escapes beyond the largest value decoders take (aac.usac-spectral-value-invalid)",
+    "usac-time-warped-mdct.m4a": "time-warped MDCT: the time warping data is read, not applied, so the decoder does not take the stream",
+    "usac-units-not-read.m4a": "the UsacConfig lists 66 channel streams, more than the walk reads (aac.usac-units-not-read)",
+    "xhe-aac-mps212-sbr-after-upmix-harmonic.m4a": "harmonic SBR after the MPEG Surround upmix, which the decoder refuses as the standard does not define it",
+}
+
+# The fixtures libxaac decodes nothing of where the analyzer decodes some, each with the reason. A listed file libxaac decodes, and an unlisted file it does not, fails the run.
+LIBXAAC_NOTHING = {
+    "usac-preroll-config-invalid.m4a": "the pre-roll element carries a configuration that is no UsacConfig (aac.usac-preroll-config-invalid)",
+    "usac-reserved-rate.m4a": "the UsacConfig states the reserved usacSamplingFrequencyIndex 13 (aac.reserved-sample-rate)",
+    "usac-three-channel-elements.m4a": "observed: libxaac's test decoder writes nothing for this 5.1 stream of a single channel element, two channel pair elements and a low frequency element",
+}
+
+
 def edit_list_start(data):
     """The media time of the first entry of the stream's edit list: the sample of the decoder's output that the file's first sample is."""
     at = data.find(b"elst")
@@ -177,6 +206,7 @@ def conformance_run(args, base, dump_command):
     entries = [e for e in entries if e["file"] in chosen or e["file"].startswith(tuple(args.always))]
     found = []
     failed = compared = skipped = 0
+    seen_skipped = set()
     always = tuple(args.always)
     failed_prefixes = [a for a in always if not any(e["file"].startswith(a) for e in document["streams"] if "reference" in e)]
     for prefix in failed_prefixes:
@@ -187,6 +217,10 @@ def conformance_run(args, base, dump_command):
         nonlocal skipped, failed
         skipped += 1
         print(f"skip {name}: {why}")
+        seen_skipped.add(name)
+        if name not in NOT_DECODED_WHOLE:
+            failed += 1
+            print(f"FAIL {name}: skipped, and the stream is not in NOT_DECODED_WHOLE")
         if name.startswith(always):
             failed += 1
             print(f"FAIL {name}: selected by --always and not decoded whole against its reference")
@@ -211,6 +245,9 @@ def conformance_run(args, base, dump_command):
             # Only the units before the reference's first sample are decoded (the rest uses a tool the decoder does not take: the LPD core).
             skip(name, "decoded only before the reference starts")
             continue
+        if name in NOT_DECODED_WHOLE:
+            failed += 1
+            print(f"FAIL {name}: decoded whole, so its NOT_DECODED_WHOLE entry is not needed: remove it")
         if not found:
             found.append(conformance.members())
         reference, channels = wav_samples(conformance.fetch(found[0], entry["reference"]["member"]))
@@ -269,11 +306,21 @@ def fixture_run(args, base, dump_command, xaacdec):
     dump = base / "dump"
     subprocess.run(shlex.split(dump_command) + [str(dump)] + [str(f) for f in files], capture_output=True)
     failed = compared = 0
+    seen_nothing, seen_libxaac = set(), set()
     for number, path in enumerate(files):
         manifest = dump / f"{number:04d}-{path.name}.pcm.json"
         streams = json.loads(manifest.read_text())["streams"] if manifest.exists() else []
         if not streams or not streams[0].get("samples"):
+            seen_nothing.add(path.name)
+            if path.name in ANALYZER_NOTHING:
+                print(f"skip {path.name}: the analyzer decodes no sample: {ANALYZER_NOTHING[path.name]}")
+            else:
+                failed += 1
+                print(f"FAIL {path.name}: the analyzer decodes no sample, and the file is not in ANALYZER_NOTHING")
             continue
+        if path.name in ANALYZER_NOTHING:
+            failed += 1
+            print(f"FAIL {path.name}: the analyzer decodes it, so its ANALYZER_NOTHING entry is not needed: remove it")
         stream = streams[0]
         channels = stream["channels"]
         raw, meta = aac.er_inputs(path, base)
@@ -282,8 +329,16 @@ def fixture_run(args, base, dump_command, xaacdec):
         done = subprocess.run([str(xaacdec), f"-ifile:{raw}", f"-imeta:{meta}", f"-ofile:{wav}", "-mp4:1", "-pcmsz:16", "-peak_limiter_off:1"], capture_output=True)
         values = aac.read_wav(wav) if done.returncode == 0 and wav.exists() else None
         if values is None or len(values) == 0:
-            print(f"skip {path.name}: libxaac decodes nothing")
+            seen_libxaac.add(path.name)
+            if path.name in LIBXAAC_NOTHING:
+                print(f"skip {path.name}: libxaac decodes nothing: {LIBXAAC_NOTHING[path.name]}")
+            else:
+                failed += 1
+                print(f"FAIL {path.name}: libxaac decodes nothing, and the file is not in LIBXAAC_NOTHING")
             continue
+        if path.name in LIBXAAC_NOTHING:
+            failed += 1
+            print(f"FAIL {path.name}: libxaac decodes it, so its LIBXAAC_NOTHING entry is not needed: remove it")
         reference = base / "xaac.pcm"
         reference.write_bytes(values.tobytes())
         result, problem = aac.compare(manifest, reference, channels, 0, ["--skip-full-scale", "--max-lsb", str(aac.LIBXAAC_MAX_LSB), "--rms-lsb", "1"], fmt="int16")
@@ -304,6 +359,10 @@ def fixture_run(args, base, dump_command, xaacdec):
         else:
             worst = max(c["max"] for c in result["channels"])
             print(f"ok   {path.name} (libxaac, largest difference {worst:.2g} LSB)" + (f"; {listed}" if listed else ""))
+    for table, seen, what in ((ANALYZER_NOTHING, seen_nothing, "the analyzer decodes it or it is no fixture"), (LIBXAAC_NOTHING, seen_libxaac, "libxaac decodes it or it is no fixture")):
+        for name in sorted(set(table) - seen):
+            failed += 1
+            print(f"FAIL {name}: listed as left out, and {what}: remove it")
     print(f"fixtures: {compared} compared with libxaac, {failed} failed")
     return failed
 
