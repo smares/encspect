@@ -55,6 +55,7 @@ FLAC_FIXTURES = {
     "8-stereo": (("music", 44100, 2, 8, SHORT), ["-5"]),
     "20-stereo": (("music", 44100, 2, 20, SHORT, {"valid_bits": 20}), ["-5"]),
     "24-stereo": (("music", 48000, 2, 24, SHORT), ["-5"]),
+    "24-stereo-b4608": (("music", 48000, 2, 24, SHORT), ["-5", "-b", "4608"]),
     "32-stereo": (("music", 44100, 2, 32, SHORT), ["-5", "--lax"]),
     "32-opposed": (("opposed", 44100, 2, 32, 12000), ["-8", "--lax"]),
     "16-3ch": (("music", 44100, 3, 16, 8000), ["-5"]),
@@ -157,7 +158,8 @@ FFMPEG_OGG_RELEASE_FIXTURES = {
 
 # name: the committed fixture whose stream FFmpeg copies into a new file. The remuxed file names FFmpeg's muxer in its vendor string over libFLAC's frames, which the
 # guess of the compression level must not take for FFmpeg's encoder.
-REMUXES = {"ffmpeg-remux-libflac-level-2-stereo": "external-level-2-stereo.flac", "ffmpeg-remux-libflac-level-5-stereo": "external-level-5-stereo.flac"}
+REMUXES = {"ffmpeg-remux-libflac-level-2-stereo": "external-level-2-stereo.flac", "ffmpeg-remux-libflac-level-5-stereo": "external-level-5-stereo.flac",
+           "ffmpeg-remux-libflac-24-stereo-b4608": "external-24-stereo-b4608.flac"}
 
 CUE = 'FILE "in.wav" WAVE\n  TRACK 01 AUDIO\n    INDEX 01 00:00:00\n  TRACK 02 AUDIO\n    INDEX 01 00:00:20\n'
 
@@ -230,7 +232,21 @@ def manifest_path(path):
     return path.with_name(path.name.rsplit(".", 1)[0] + ".expected.json")
 
 
+# stem of a fixture: what its manifest's description says it tests.
+DESCRIPTIONS = {
+    "external-24-stereo-b4608": "A 24-bit 48 kHz stereo file of flac 1.5.0 at level 5 with the block size set to 4,608 samples (libFLAC 1.1.0 to 1.1.3's default), the source of the remux next to it.",
+    "external-ffmpeg-remux-libflac-24-stereo-b4608": "The file external-24-stereo-b4608.flac copied by `ffmpeg -c copy`: FFmpeg's vendor string over libFLAC's frames with linear predictors of precision 15 at 24 bits and a block of 4,608, which the compression level guess must not take for FFmpeg's levels.",
+}
+
+
 def build_manifest(path, encoder):
+    result = build_frames_manifest(path, encoder)
+    if path.stem in DESCRIPTIONS:
+        result["description"] = DESCRIPTIONS[path.stem]
+    return result
+
+
+def build_frames_manifest(path, encoder):
     data = path.read_bytes()
     is_ogg = data[:4] == b"OggS"
     if is_ogg:
