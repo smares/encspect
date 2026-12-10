@@ -159,6 +159,10 @@ LIBXAAC_DIFFERENCES = {
 LIBXAAC_ER_NO_RVLC = "libxaac reads the scalefactors of ER AAC LC with Huffman codes also where aacScalefactorDataResilienceFlag is set (ixheaacd_channel.c applies RVLC to ER AAC LD and ELD only)"
 LIBXAAC_ER_NO_LTP = "libxaac refuses ER AAC LTP (object type 19) at initialization"
 LIBXAAC_ER_FIRST_BLOCK = set()
+# Hand-built DRC files whose output libxaac's test decoder cuts short: it reports "Element instance tag mismatch, because of new channel mode" (non fatal) and writes fewer samples than the
+# file holds (observed with this tool's build: 5,120 of the 8,192 of drc-dynamic-range-info, 3,072 of the 6,144 of drc-ancillary-data); the cause on each file is not traced, so they are not
+# compared with libxaac. FFmpeg's decoder agrees with the analyzer on all three.
+LIBXAAC_CUT_SHORT = {"drc-dynamic-range-info.aac", "drc-ancillary-data.aac", "drc-ancillary-data-invalid.aac"}
 # Where libxaac's test decoder differs from the analyzer on an error resilient file otherwise, with the reason and the largest difference in LSB of 16 bits it is expected not to pass.
 LDSBR_REASON = "low-delay SBR of a hand-built file: libxaac's output bursts in blocks of the file (several times the analyzer's level in some, near silence in others), where FDK AAC 2.0.2 run as a black box has the analyzer's level"
 
@@ -650,6 +654,8 @@ def main(argv=None):
             owned = path.name in DIFFERENCES and DIFFERENCES[path.name][0] == "samples"
             if xaac is not None and (not problems or owned) and max(abs(v) for v in mine) >= 1.0:
                 note = (note + "; " if note else "") + "libxaac not compared: the file has samples over full scale, which its 16-bit output does not saturate"
+            elif xaac is not None and (not problems or owned) and path.name in LIBXAAC_CUT_SHORT:
+                note = (note + "; " if note else "") + "libxaac not compared: its test decoder writes fewer samples than the file holds"
             elif xaac is not None and (not problems or owned) and channels > 2:
                 note = (note + "; " if note else "") + "libxaac not compared: more than two channels"
             elif xaac is not None and (not problems or owned):
