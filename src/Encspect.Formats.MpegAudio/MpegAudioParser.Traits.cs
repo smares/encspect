@@ -11,6 +11,10 @@ public sealed partial class MpegAudioParser
     // A short stream has too few frames to show an encoder's habits.
     private const int MinTraitFrames = 20;
 
+    // The average main_data_begin, in bytes, up to which a stream still has BladeEnc's habit of a nearly empty reservoir:
+    // between its encodes (59 at most) and the others that match its other traits (205 at least).
+    private const int MaxBladeEncMainDataBegin = 128;
+
     // Receives the names of every habit rule a region matches, in rule order, whatever evidence
     // names the encoder in the end. Tests read it to keep the lookalike lists of the rules current.
     [ThreadStatic]
@@ -61,8 +65,11 @@ public sealed partial class MpegAudioParser
             // ISO dist10 encoder does, which leaves those encodes unnamed. The flag bits keep the default encodes
             // of 8hz-MP3 and Plugger, which code the same way and set neither bit, from being named. The limits: those two
             // encoders with the original bit set (8hz-MP3 -c -o, Plugger -y -o) are named BladeEnc, and BladeEnc with
-            // neither bit set (0.94.2 with `-copy` alone, external-blade-copy) is not named.
+            // neither bit set (0.94.2 with `-copy` alone, external-blade-copy) is not named. BladeEnc also leaves the bit
+            // reservoir almost empty (main_data_begin 59 bytes at most on average in its encodes), while Fastencc 1.02's
+            // mono encodes, which match everything above, average 205 bytes or more, and Plugger+ fills it too.
             if (first.IsMpeg1 && switching && !scaling && traits.AreAllPlainAtFirstBitrate && traits.AreAllFlagged
+                && traits.AverageMainDataBegin <= MaxBladeEncMainDataBegin
                 && region.Ancillary is { } ancillary && ancillary.Bytes == ancillary.LastSegmentBytes)
             {
                 rules.Add(new("BladeEnc", "Short blocks without scalefactor scaling, plain stereo or mono at one bitrate, a copyright or original bit in every frame, and ancillary data at most in the last frame, as BladeEnc writes them"));
@@ -157,6 +164,10 @@ public sealed partial class MpegAudioParser
 
         public bool AreAllMainDataBeginsZero { get; private set; } = true;
 
+        private long mainDataBeginSum;
+
+        public double AverageMainDataBegin => Frames == 0 ? 0 : (double)mainDataBeginSum / Frames;
+
         public bool AreAllCopyrightedOriginals { get; private set; } = true;
 
         public bool AreAllOriginals { get; private set; } = true;
@@ -189,6 +200,7 @@ public sealed partial class MpegAudioParser
             }
 
             AreAllMainDataBeginsZero &= info.MainDataBegin.Value == 0;
+            mainDataBeginSum += info.MainDataBegin.Value;
             AreAllCopyrightedOriginals &= header is { IsCopyrighted: true, IsOriginal: true };
             AreAllOriginals &= header.IsOriginal;
             AreAllFlagged &= header.IsCopyrighted || header.IsOriginal;
