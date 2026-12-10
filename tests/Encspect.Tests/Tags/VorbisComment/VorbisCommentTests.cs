@@ -47,5 +47,24 @@ public class VorbisCommentTests
         }
     }
 
+    // The data ends inside the 4-byte vendor length, and inside the length of the last comment.
+    [Theory]
+    [InlineData(2, 0)]
+    [InlineData(0, 2)]
+    public void DataThatEndsInsideALengthIsReported(int vendorCut, int commentTail)
+    {
+        byte[] whole = OggBuilder.VorbisComment("vendor", "TITLE=One");
+        byte[] data = vendorCut > 0 ? whole[..vendorCut] : [.. whole, .. new byte[commentTail]];
+        if (commentTail > 0)
+        {
+            data[10] = 2;
+        }
+
+        TagProbe probe = ParseComment(data);
+
+        Finding finding = Assert.Single(probe.Findings, f => f.Code == "vorbis-comment.truncated");
+        Assert.NotNull(finding.Node);
+    }
+
     private static TagProbe ParseComment(byte[] data) => new VorbisCommentTagParser().ParseWhole(new MappedBytes(data, 0), CancellationToken.None)!;
 }
