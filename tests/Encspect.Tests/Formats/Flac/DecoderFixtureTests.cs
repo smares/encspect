@@ -143,14 +143,14 @@ public class DecoderFixtureTests
         using (var writer = new Utf8JsonWriter(stream, new JsonWriterOptions { Indented = true }))
         {
             writer.WriteStartObject();
-            if (report.Streams.SingleOrDefault()?.Verification is { } v)
+            if (report.Streams.SingleOrDefault() is { Verification: { } v } single)
             {
                 writer.WriteStartObject("verification");
                 writer.WriteString("decoding", v.Decoding.ToString());
                 writer.WriteNumber("decodedSamples", v.DecodedSamples);
                 if (hasCounts)
                 {
-                    DecodeGoldenCounts.Write(writer, report.Streams.Single());
+                    DecodeGoldenCounts.Write(writer, single);
                 }
 
                 if (v.IsVerified is { } verified)

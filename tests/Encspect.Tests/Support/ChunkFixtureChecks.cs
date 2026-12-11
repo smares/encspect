@@ -216,7 +216,7 @@ internal static class ChunkFixtureChecks
         {
             Decoding = new DecodeOptions { Measure = DecodeGoldenCounts.Measure, Output = decoded => { hashSink.Format(decoded.Format); return new TeeSink(sink.Declare(decoded), hashSink); } },
         });
-        string actual = report.Streams.Any(s => s.Verification is { IsLossy: true }) ? DecoderFixtureTests.Golden(report, hashSink.Hash(), hasCounts: report.Streams.Count == 1) : DecoderFixtureTests.Golden(report);
+        string actual = report.Streams.Any(s => s.Verification is { IsLossy: true }) ? DecoderFixtureTests.Golden(report, hashSink.Hash(), hasCounts: true) : DecoderFixtureTests.Golden(report);
         if (Fixtures.UpdateGolden)
         {
             File.WriteAllText(path, actual);
