@@ -10,6 +10,12 @@ internal readonly struct UnitBytes(long offset, int length, IReadOnlyList<ByteRa
 
     public int Length => length;
 
+    // Whether the unit's bytes lie in one run of the file, so that bytes copied out of it map back by their offset.
+    public bool IsContiguous => ranges is null;
+
+    // The bytes of a copy that starts firstByte bytes into the unit, mapped to where they came from; only for a contiguous unit.
+    public MappedBytes Map(byte[] copy, int firstByte) => new(copy, offset + firstByte);
+
     public Node Bits(string name, int startBit, int endBit, NodeValue? value, string description, string? topic = null, NodeKind kind = NodeKind.Detail) => ranges is null
         ? Node.FromBits(name, offset, startBit, endBit, value, kind, description, topic)
         : Node.FromBits(name, Mapped(), startBit, endBit, value, kind, description, topic);

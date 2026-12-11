@@ -6,15 +6,15 @@ MP4 and AAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`.
 
-- Fixtures: 91.
-- With a manifest: 91, of which without a description: 0.
+- Fixtures: 97.
+- With a manifest: 97, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`aac`](../README.md).
 
 Back to the [index of the folders](../../README.md).
 
-## Origin not recorded (91)
+## Origin not recorded (97)
 
 - [`adif.aac`](adif.aac): AAC; origin not recorded.
   - ADIF: a constant bitrate of 128000 bit/s and one program config element with a channel pair, then 20 raw data blocks.
@@ -67,6 +67,24 @@ Back to the [index of the folders](../../README.md).
 - [`damaged-length.aac`](damaged-length.aac): AAC; origin not recorded.
   - Frame 8 states a length 50 bytes too long: the next frame's header inside it cuts it short where the damage is.
   - Alongside: [manifest](damaged-length.expected.json), [report](damaged-length.report.json), [decode golden](damaged-length.decode.json).
+- [`drc-ancillary-data.aac`](drc-ancillary-data.aac): AAC; origin not recorded.
+  - Six mono blocks with MPEG4_ancillary_data in a data stream element: every status bit with the extension, the second sync and the 22.2 levels; an element of three bytes with no field; drc_presentation_mode 1 with a compression value and no dynamic_range_info, and with both; timecodes whose flags are not set, an LFE level of minus infinity; and mode 2 with the largest mix level.
+  - Alongside: [manifest](drc-ancillary-data.expected.json), [report](drc-ancillary-data.report.json), [decode golden](drc-ancillary-data.decode.json).
+- [`drc-ancillary-data-invalid.aac`](drc-ancillary-data-invalid.aac): AAC; origin not recorded.
+  - Mono blocks whose data stream element holds MPEG4_ancillary_data that breaks its syntax: the reserved Dolby surround mode, a Dolby surround mode in a mono stream, mix levels and a compression value with their on bits clear, a second sync other than 0xBD, the reserved drc_presentation_mode in an element with another instance tag than the channel element's; and bytes that are not it: mpeg_audio_type 00, another sync, status bits that announce more than the element holds.
+  - Alongside: [manifest](drc-ancillary-data-invalid.expected.json), [report](drc-ancillary-data-invalid.report.json), [decode golden](drc-ancillary-data-invalid.decode.json).
+- [`drc-dynamic-range-info.aac`](drc-dynamic-range-info.aac): AAC; origin not recorded.
+  - Eight mono blocks, seven with dynamic_range_info in a fill element: three bands with a reference level of 20 dB below full scale, a single band without a reference level, a gain of 0 dB, a program config element's tag with two bytes of excluded channels, two payloads in one block, two bands with the reserved interpolation scheme 9, and the largest gain and reference level; the third block has none.
+  - Alongside: [manifest](drc-dynamic-range-info.expected.json), [report](drc-dynamic-range-info.report.json), [decode golden](drc-dynamic-range-info.decode.json).
+- [`drc-uni-drc.aac`](drc-uni-drc.aac): AAC; origin not recorded.
+  - Four mono blocks with an EXT_UNI_DRC payload each: a uniDrcGain() before any uniDrcConfig(), one with the uniDrcConfig() of three DRC sets, the loudnessInfoSet() and gains, and two with gains only.
+  - Alongside: [manifest](drc-uni-drc.expected.json), [report](drc-uni-drc.report.json), [decode golden](drc-uni-drc.decode.json).
+- [`drc-uni-drc-info.aac`](drc-uni-drc-info.aac): AAC; origin not recorded.
+  - Two mono blocks with an EXT_UNI_DRC payload each, whose uniDrcConfig() has one bit changed: a drcSetEffect bit that Table A.46 reserves, and a configuration extension that ends elsewhere than its size says. Both are reported as information.
+  - Alongside: [manifest](drc-uni-drc-info.expected.json), [report](drc-uni-drc-info.report.json), [decode golden](drc-uni-drc-info.decode.json).
+- [`drc-uni-drc-sbr.aac`](drc-uni-drc-sbr.aac): AAC; origin not recorded.
+  - Twelve mono blocks at a core rate of 24000 Hz, each with SBR data and an EXT_UNI_DRC payload: the uniDrcConfig() in the first states 48000 Hz, so its gains, whose time delta codes are one bit longer than for a frame of 1,024 samples, are read for a DRC frame of 2,048 samples.
+  - Alongside: [manifest](drc-uni-drc-sbr.expected.json), [report](drc-uni-drc-sbr.report.json), [decode golden](drc-uni-drc-sbr.decode.json).
 - [`elements-order-changes.aac`](elements-order-changes.aac): AAC; origin not recorded.
   - ADTS of channel configuration 3 whose blocks alternate between a single channel element and a channel pair element and the two in the other order: the counts are the configuration's, the order of every block but the first is not the block before's, so each is withheld.
   - Alongside: [manifest](elements-order-changes.expected.json), [report](elements-order-changes.report.json), [decode golden](elements-order-changes.decode.json).

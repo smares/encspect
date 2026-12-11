@@ -107,7 +107,7 @@ public class MpegDrcReaderTests
         var (config, _, findings) = ReadConfig(w.ToBytes(), w.Count);
 
         Assert.True(config.IsComplete);
-        Assert.Contains((Severity.Info, "aac.usac-drc-reserved-effect"), findings);
+        Assert.Contains((Severity.Info, "aac.drc-reserved-effect"), findings);
     }
 
     [Fact]
@@ -116,7 +116,7 @@ public class MpegDrcReaderTests
         BitWriter w = Config(0x0401);
         var (_, _, findings) = ReadConfig(w.ToBytes(), w.Count);
 
-        Assert.Contains((Severity.Info, "aac.usac-drc-reserved-effect"), findings);
+        Assert.Contains((Severity.Info, "aac.drc-reserved-effect"), findings);
     }
 
     [Fact]
@@ -126,7 +126,7 @@ public class MpegDrcReaderTests
         var (config, _, findings) = ReadConfig(w.ToBytes(), w.Count);
 
         Assert.True(config.IsComplete);
-        Assert.Contains((Severity.Info, "aac.usac-drc-config-extension-size"), findings);
+        Assert.Contains((Severity.Info, "aac.drc-config-extension-size"), findings);
     }
 
     // Two base channels on different gain sets in a version 1 set that does not apply to a downmix (downmixId 0x7F): Table 15 makes two channel groups of them, each with gain modifiers.
@@ -167,7 +167,7 @@ public class MpegDrcReaderTests
         BitWriter w = Config(0x0C00);
         var (_, _, findings) = ReadConfig(w.ToBytes(), w.Count);
 
-        Assert.Contains((Severity.Info, "aac.usac-drc-reserved-effect"), findings);
+        Assert.Contains((Severity.Info, "aac.drc-reserved-effect"), findings);
     }
 
     [Fact]
@@ -189,7 +189,7 @@ public class MpegDrcReaderTests
         var (config, _, findings) = ReadConfig(w.ToBytes(), w.Count);
 
         Assert.False(config.IsComplete);
-        Assert.Contains((Severity.Warning, "aac.usac-drc-config-unreadable"), findings);
+        Assert.Contains((Severity.Warning, "aac.drc-config-unreadable"), findings);
     }
 
     [Theory]
@@ -202,7 +202,7 @@ public class MpegDrcReaderTests
         var (config, _, findings) = ReadConfig(w.ToBytes(), bits);
 
         Assert.False(config.IsComplete);
-        Assert.Contains((Severity.Warning, "aac.usac-drc-config-unreadable"), findings);
+        Assert.Contains((Severity.Warning, "aac.drc-config-unreadable"), findings);
     }
 
     [Fact]
@@ -227,8 +227,8 @@ public class MpegDrcReaderTests
         BitWriter w = Loudness(12);
         var (_, _, findings) = ReadLoudness(w.ToBytes(), w.Count);
 
-        Assert.Contains((Severity.Warning, "aac.usac-loudness-reserved-method"), findings);
-        Assert.Contains((Severity.Warning, "aac.usac-loudness-unreadable"), findings);
+        Assert.Contains((Severity.Warning, "aac.loudness-reserved-method"), findings);
+        Assert.Contains((Severity.Warning, "aac.loudness-unreadable"), findings);
     }
 
     [Fact]
@@ -237,8 +237,8 @@ public class MpegDrcReaderTests
         BitWriter w = Loudness(1, system: 9);
         var (set, _, findings) = ReadLoudness(w.ToBytes(), w.Count);
 
-        Assert.Contains((Severity.Warning, "aac.usac-loudness-reserved-system"), findings);
-        Assert.DoesNotContain(findings, f => f.Item2 == "aac.usac-loudness-unreadable");
+        Assert.Contains((Severity.Warning, "aac.loudness-reserved-system"), findings);
+        Assert.DoesNotContain(findings, f => f.Item2 == "aac.loudness-unreadable");
         Assert.Single(set.Infos);
     }
 
@@ -248,6 +248,6 @@ public class MpegDrcReaderTests
         BitWriter w = Loudness(1);
         var (_, _, findings) = ReadLoudness(w.ToBytes(), 30);
 
-        Assert.Contains((Severity.Warning, "aac.usac-loudness-unreadable"), findings);
+        Assert.Contains((Severity.Warning, "aac.loudness-unreadable"), findings);
     }
 }

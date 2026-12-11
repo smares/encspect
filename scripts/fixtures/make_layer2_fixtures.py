@@ -184,7 +184,7 @@ class Multichannel:
 
     def __init__(self, center=1, surround=2, lfe=0, audio_mix=0, dematrix=0, ml=0, ml_fs=0, ml_layer=0,
                  copyright_bit=0, copyright_start=0, n_ad_bytes=None, tc_alloc=(0,), prediction=None,
-                 lfe_alloc=0, seed=1, bad_crc=False, continues=False, declared_ad_bytes=None, empty=False, dynamic=None, lfe_scalefactor=30):
+                 lfe_alloc=0, seed=1, bad_crc=False, continues=False, declared_ad_bytes=None, empty=False, dynamic=None, lfe_scalefactor=30, accepted=False):
         self.center, self.surround, self.lfe, self.audio_mix, self.dematrix = center, surround, lfe, audio_mix, dematrix
         self.ml, self.ml_fs, self.ml_layer = ml, ml_fs, ml_layer
         self.copyright_bit, self.copyright_start = copyright_bit, copyright_start
@@ -196,6 +196,9 @@ class Multichannel:
         # The side information continues in the extension bitstream: the frame keeps only the bits
         # that fit before its n_ad_bytes of MPEG-1 ancillary data.
         self.continues = continues
+        # The stream's other frames let the extension stand, so the analyzer reads this frame as multichannel too and raises its finding; the frame's side information is cut, so the manifest
+        # lists none of its multichannel fields and only the ancillary bytes that the header announces.
+        self.accepted = accepted
         # An n_ad_bytes in the header other than the ancillary bytes the frame holds; the CRC still
         # covers the header as written.
         self.declared_ad_bytes = declared_ad_bytes
@@ -575,7 +578,10 @@ class Layer2Frame(Frame):
             # Unverifiable, so reported as a possible extension, not as multichannel nodes.
             for key in [k for k in fields if k.startswith("Multichannel")]:
                 del fields[key]
-            fields["Ancillary Data"] = bytes_text(self.length() - 4 - ancillary_start)
+            if not self.mc.accepted:
+                fields["Ancillary Data"] = bytes_text(self.length() - 4 - ancillary_start)
+            elif self.mc.n_ad_bytes:
+                fields["Ancillary Data"] = bytes_text(self.mc.n_ad_bytes)
         elif self.mc is not None:
             mc_end = self.length() - 4 - (self.mc.n_ad_bytes or 0)
             fields["Multichannel/Data"] = bytes_text(mc_end - (mc_range[1] + 7) // 8)
@@ -892,6 +898,46 @@ def mc_unverified():
                                                                   continues=True), ancillary=bytes(i % 251 for i in range(255)),
                            allocation=sparse))
     return f.finding("mpeg-audio.multichannel-unverified", "3/2 + LFE")
+
+
+@fixture
+def mc_in_extension():
+    f = Layer2Fixture(
+        "mc-in-extension",
+        "MPEG-1 Layer II at 48000 Hz and 128 kbps carrying 3/2 + LFE whose first four frames hold their multichannel side "
+        "information with a valid CRC and 12 bytes of MPEG-1 ancillary data, and whose last two frames announce an extension "
+        "bitstream and 255 bytes of ancillary data, leaving too little room in the base frame: the side information of those "
+        "two continues in the extension bitstream, a separate file, so their multichannel CRC is not verified.",
+    )
+    sparse = [[1, 1, 1, 1] + [0] * 23, [1, 1, 1, 1] + [0] * 23]
+    f.add_frames(mc_stream(6, 128, 48000, lambda i: Multichannel(center=1, surround=2, lfe=1, lfe_alloc=2, seed=i, empty=i < 4,
+                                                                  n_ad_bytes=12 if i < 4 else 255, continues=i >= 4, accepted=True),
+                           ancillary=lambda i: text(12, b"MPEG-1 anc. ") if i < 4 else bytes(i % 251 for i in range(255)),
+                           allocation=sparse))
+    return f.finding("mpeg-audio.multichannel-in-extension", "2 frames")
+
+
+@fixture
+def mc_too_long():
+    f = Layer2Fixture(
+        "mc-too-long",
+        "MPEG-1 Layer II at 48000 Hz and 128 kbps carrying 3/2 + LFE whose first four frames hold their multichannel side "
+        "information with a valid CRC, and whose last two frames announce no extension bitstream, with audio data that leaves "
+        "no room for it: their multichannel side information is longer than the frame.",
+    )
+    sparse = [[1, 1, 1, 1] + [0] * 23, [1, 1, 1, 1] + [0] * 23]
+    full = Layer2Frame(version="1", bitrate=128, rate=48000, mode="Stereo", allocation=[[0] * 27, [0] * 27])
+    for sb in range(full.sblimit):
+        for ch in range(2):
+            for index in range(len(full.table[sb]) - 1, 0, -1):
+                full.allocation[ch][sb] = index
+                if full.audio_bits() <= full.length() * 8 - 100:
+                    break
+                full.allocation[ch][sb] = 0
+    f.add_frames(mc_stream(6, 128, 48000, lambda i: Multichannel(center=1, surround=2, lfe=1, lfe_alloc=2, seed=i, empty=i < 4,
+                                                                  continues=i >= 4, accepted=True),
+                           allocation=lambda i: sparse if i < 4 else full.allocation))
+    return f.finding("mpeg-audio.multichannel-too-long", "2 frames")
 
 
 @fixture

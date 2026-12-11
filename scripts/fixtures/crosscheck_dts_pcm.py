@@ -25,13 +25,15 @@ A second reference, libdca 0.0.7 (Ubuntu's libdca-dev; dca_pcm.c, a black box us
   peak (and of its RMS): that margin is the table's rounding and is no bound for anything else.
 - Every one of the 4,096 ADPCM coefficient vectors (D.10.1) and every one of the 1,024 high-frequency vectors (D.10.2) is checked alone: one frame for each, with one coded subband (prediction) or one vector quantized subband, compared frame by frame, with a bound of 1e-5 of the
   frame's peak (the figures reached are 1e-6 or less).
-- The hand-built subframes-* files are not compared with libdca, each for the reason the script prints: its default is FILTS 1, the perfect reconstruction bank, which libdca decodes differently from the specification and FFmpeg (a gain of about 0.03 on the same frames with FILTS 0
+- The hand-built subframe files in HAND_BUILT_SKIP (the subframes-* files but the two quantizer ones, and 14le-subframes) are not compared with libdca, each for the reason the script prints; the run fails when libdca agrees with one of them: its default is FILTS 1, the perfect reconstruction bank, which libdca decodes differently from the specification and FFmpeg (a gain of about 0.03 on the same frames with FILTS 0
   agreeing to 1e-5); sum/difference coding (libdca's output differs by a factor of about 2) and ADJ (about 1% in gain) are applied differently too; joint intensity coding is not decoded (the manifests say so).
 
 Exit status 0 where every bound holds, 1 where one fails, 2 for a usage error.
 """
 
 import argparse
+import contextlib
+import io
 import json
 import os
 import pathlib
@@ -93,8 +95,13 @@ LIBDCA_STEP_MARGIN = {"real-Master-Audio-2.0-16bit.dts": 1.5e-3, "real-Master-Au
 FLOAT_RMS = 2.0 ** -15 / math.sqrt(12.0)
 FLOAT_MAX = 2.0 ** -14
 
-HAND_BUILT_SKIP = ("subframes-", "14le-subframes")
+# The hand-built files not compared with libdca, each with the reason (the causes below apply to the hand-built subframe files as a set). A listed name that is no fixture, a listed file that
+# is not decoded, and a listed file that libdca now agrees with, fail the run; every other file is compared with libdca.
 SKIP_REASON = "FILTS 1 (libdca's perfect reconstruction bank differs from the specification's), sum/difference coding and ADJ (applied differently), and joint intensity coding (not decoded)"
+
+HAND_BUILT_SKIP = {name: SKIP_REASON for name in (
+    "14le-subframes.dts", "subframes-five-one.dts", "subframes-huffman.dts", "subframes-linear.dts",
+    "subframes-reconstruct-five-one.dts", "subframes-reconstruct-stereo.dts")}
 
 
 def build_libdca(work):
@@ -244,6 +251,7 @@ def main():
         work.mkdir(parents=True, exist_ok=True)
         files = args.files or default_files() + real_files(work)
         tool = build_libdca(work)
+        seen_skipped = set()
         for path in files:
             dump = work / path.stem
             result = subprocess.run(shlex.split(args.pcmdump) + [str(dump), str(path)], capture_output=True)
@@ -267,8 +275,15 @@ def main():
                 print(output.stdout)
                 status = 1
             if tool is not None:
-                if path.name.startswith(HAND_BUILT_SKIP):
-                    print(f"  libdca skipped: {SKIP_REASON}")
+                if path.name in HAND_BUILT_SKIP:
+                    seen_skipped.add(path.name)
+                    with contextlib.redirect_stdout(io.StringIO()):
+                        differs = compare_libdca(path, args.pcmdump, tool, work)
+                    if not differs:
+                        print(f"{path.name}: libdca now agrees, so its HAND_BUILT_SKIP entry is not needed: remove it")
+                        status = 1
+                    else:
+                        print(f"  libdca skipped: {HAND_BUILT_SKIP[path.name]}")
                 else:
                     problems = compare_libdca(path, args.pcmdump, tool, work)
                     if problems:
@@ -278,6 +293,9 @@ def main():
                 args.keep.mkdir(parents=True, exist_ok=True)
                 (args.keep / f"{path.stem}.ref.f32").write_bytes(raw.read_bytes())
         if tool is not None and not args.files:
+            for name in sorted(set(HAND_BUILT_SKIP) - seen_skipped):
+                print(f"{name}: listed in HAND_BUILT_SKIP and not skipped (it is no fixture with a decode golden): remove it")
+                status = 1
             for kind in ("adpcm", "vq"):
                 if scan_libdca(kind, args.pcmdump, tool, work):
                     status = 1

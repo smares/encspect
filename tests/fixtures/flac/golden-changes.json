@@ -1,16 +1,21 @@
 {
   "goldens": [
-    "tests/fixtures/flac/"
+    "tests/fixtures/flac/external-ffmpeg-24-stereo.report.json",
+    "tests/fixtures/flac/external-ffmpeg-level-5-from-lowbits-mixed-stereo.report.json"
   ],
-  "changed": [
+  "removed": [
     {
-      "path": [
-        "Ogg",
-        "Logical Stream"
+      "parent": [
+        "FLAC"
       ],
-      "fields": [
-        "kind"
-      ]
+      "name": "Compression Level"
+    },
+    {
+      "parent": [
+        "FLAC",
+        "Statistics"
+      ],
+      "name": "Compression Level"
     }
   ]
 }

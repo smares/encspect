@@ -53,7 +53,7 @@ public class UsacDrcDamagedInputTests
         Report report = Analyze(file);
 
         Assert.DoesNotContain(report.Findings, f => f.Code is "parse.failed");
-        Finding finding = Assert.Single(report.Findings, f => f.Code == "aac.usac-drc-gain-unreadable");
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "aac.drc-gain-unreadable");
         Assert.NotNull(finding.Path);
     }
 
@@ -67,7 +67,7 @@ public class UsacDrcDamagedInputTests
         Report report = Analyze(file);
 
         Assert.DoesNotContain(report.Findings, f => f.Code is "parse.failed");
-        Finding finding = Assert.Single(report.Findings, f => f.Code == "aac.usac-drc-gain-trailing");
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "aac.drc-gain-trailing");
         Assert.NotNull(finding.Path);
     }
 
@@ -82,7 +82,7 @@ public class UsacDrcDamagedInputTests
         Report report = Analyze(file);
 
         Assert.DoesNotContain(report.Findings, f => f.Code is "parse.failed");
-        Assert.Contains(report.Findings, f => f.Code == "aac.usac-drc-without-loudness" && f.Severity == Severity.Info);
+        Assert.Contains(report.Findings, f => f.Code == "aac.drc-without-loudness" && f.Severity == Severity.Info);
     }
 
     // The AudioSpecificConfig of the file cut at every length: whatever findings it reports about the DRC data, their nodes are in the tree it returns.
