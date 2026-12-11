@@ -1,15 +1,24 @@
 {
  "goldens": [
   "tests/fixtures/asf/derived-windows-wma10pro-stereo-44k-128-header-damaged.decode.json",
+  "tests/fixtures/asf/derived-windows-wma10pro-stereo-44k-128-header-damaged.report.json",
   "tests/fixtures/asf/derived-windows-wma10pro-stereo-44k-128-no-length-prefix.decode.json",
   "tests/fixtures/asf/derived-windows-wma10pro-stereo-44k-128-object-lost.decode.json",
+  "tests/fixtures/asf/derived-windows-wma10pro-stereo-44k-128-object-lost.report.json",
   "tests/fixtures/asf/derived-windows-wma10pro-stereo-44k-128-object-short.decode.json",
+  "tests/fixtures/asf/derived-windows-wma10pro-stereo-44k-128-object-short.report.json",
   "tests/fixtures/asf/derived-windows-wma10pro-stereo-44k-128-sequence-changed.decode.json",
+  "tests/fixtures/asf/derived-windows-wma10pro-stereo-44k-128-sequence-changed.report.json",
   "tests/fixtures/asf/derived-windows-wma10pro-stereo-44k-256-objects-lost-16.decode.json",
+  "tests/fixtures/asf/derived-windows-wma10pro-stereo-44k-256-objects-lost-16.report.json",
   "tests/fixtures/asf/derived-windows-wma92-stereo-44k-128-damaged.decode.json",
+  "tests/fixtures/asf/derived-windows-wma92-stereo-44k-128-damaged.report.json",
   "tests/fixtures/asf/derived-windows-wma92-stereo-44k-128-header-damaged.decode.json",
+  "tests/fixtures/asf/derived-windows-wma92-stereo-44k-128-header-damaged.report.json",
   "tests/fixtures/asf/derived-windows-wma92-stereo-44k-128-object-lost.decode.json",
+  "tests/fixtures/asf/derived-windows-wma92-stereo-44k-128-object-lost.report.json",
   "tests/fixtures/asf/derived-windows-wma92-stereo-44k-128-object-short.decode.json",
+  "tests/fixtures/asf/derived-windows-wma92-stereo-44k-128-object-short.report.json",
   "tests/fixtures/asf/derived-windows-wma92lossless-stereo-44k-16-damaged.decode.json",
   "tests/fixtures/asf/derived-windows-wma92lossless-stereo-44k-16-frame-damaged.decode.json",
   "tests/fixtures/asf/derived-windows-wma92lossless-stereo-44k-16-header-damaged.decode.json",
@@ -69,6 +78,116 @@
     "withheldSamples",
     "withheldReasons",
     "gaps"
+   ]
+  },
+  {
+   "path": [
+    "File",
+    "ASF",
+    "Data Object",
+    "Windows Media Audio 2",
+    "Statistics"
+   ],
+   "fields": [
+    "value"
+   ]
+  },
+  {
+   "path": [
+    "File",
+    "ASF",
+    "Data Object",
+    "Windows Media Audio 2",
+    "Statistics",
+    "Samples"
+   ],
+   "fields": [
+    "value"
+   ]
+  },
+  {
+   "path": [
+    "File",
+    "ASF",
+    "Data Object",
+    "Windows Media Audio 2",
+    "Statistics",
+    "Duration"
+   ],
+   "fields": [
+    "value"
+   ]
+  },
+  {
+   "path": [
+    "File",
+    "ASF",
+    "Data Object",
+    "Windows Media Audio 2",
+    "Statistics",
+    "Average Bitrate"
+   ],
+   "fields": [
+    "value"
+   ]
+  },
+  {
+   "path": [
+    "File",
+    "ASF",
+    "Data Object",
+    "Windows Media Audio Professional",
+    "Statistics"
+   ],
+   "fields": [
+    "value"
+   ]
+  },
+  {
+   "path": [
+    "File",
+    "ASF",
+    "Data Object",
+    "Windows Media Audio Professional",
+    "Statistics",
+    "Samples"
+   ],
+   "fields": [
+    "value"
+   ]
+  },
+  {
+   "path": [
+    "File",
+    "ASF",
+    "Data Object",
+    "Windows Media Audio Professional",
+    "Statistics",
+    "Duration"
+   ],
+   "fields": [
+    "value"
+   ]
+  },
+  {
+   "path": [
+    "File",
+    "ASF",
+    "Data Object",
+    "Windows Media Audio Professional",
+    "Statistics",
+    "Average Bitrate"
+   ],
+   "fields": [
+    "value"
+   ]
+  },
+  {
+   "scope": "stream",
+   "fields": [
+    "samples",
+    "duration",
+    "averageBitrate"
    ]
   }
  ]
