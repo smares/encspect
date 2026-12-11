@@ -53,6 +53,10 @@ DEFAULT_PCMDUMP = "dotnet " + str(ROOT / "tests" / "Encspect.PcmDump" / "bin" / 
 #   80 ms after it (decision 5 of docs/design/lossy-decoders.md) and decodes the next frames on a fresh state, whose energy prediction (CELT) and filters (SILK) have not
 #   converged to libopus's in the 1,920 samples that follow the withheld span before the next frame of no bytes: the largest difference there is 1.9e-3 of full scale.
 #
+# - opus-empty-first-frame.opus and opus-multistream-empty-frames.opus: the same, for packets whose first frame (or, in the second, one frame of each stream) holds no data; the
+#   frames of a packet after the withheld span are written, and they and the packets that follow are excluded up to the next case (largest difference 1.2e-3 right after the span,
+#   7.6e-5 at 3,840 samples past it): the state libopus's concealment leaves differs from the fresh state the analyzer decodes them on, and these streams are random bytes, which converge slowly.
+#
 # Bit exact: the family 3 fixtures libopus's projection encoder wrote and the dense crafted one (EXACT_PREFIXES): the demixing matrix is applied in the order libopus adds, so the bound is 0.0, which a
 # mis-scaled matrix or another summation order would break where the general bound (2^-14) would not.
 #
@@ -66,6 +70,8 @@ EXPECTED = {
     "opus-packets-corrupt.opus": {"analyzer": [], "reference": [[960, 30720]]},
     "matroska/size-past-parent.mka": {"analyzer": [], "reference": [], "skip": "an element whose size runs past its parent: FFmpeg's demuxer reads other blocks than the analyzer, so the packets differ"},
     "matroska/block-group-damaged.mka": {"analyzer": [], "reference": [], "skip": "a damaged block group: FFmpeg's demuxer reads other blocks than the analyzer, so the packets differ"},
+    "opus-empty-first-frame.opus": {"analyzer": [], "reference": [[9600, 14400], [24960, 28920]], "exclude": ["14400:24960", "28920:38520"]},
+    "opus-multistream-empty-frames.opus": {"analyzer": [], "reference": [[9600, 15360]], "exclude": ["15360:21120"]},
     "opus-toc-configs.opus": {"analyzer": [], "reference": [[61440, 67200], [69120, 71040]], "exclude": ["67200:69120"]},
 }
 
