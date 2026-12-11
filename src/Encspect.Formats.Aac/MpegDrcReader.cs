@@ -35,18 +35,18 @@ internal static class MpegDrcReader
         parent.Add(node);
         if (problem is not null)
         {
-            report(Severity.Warning, "aac.usac-drc-config-unreadable", $"The uniDrcConfig of the DRC extension element {problem} and is read no further.", node);
+            report(Severity.Warning, "aac.drc-config-unreadable", $"The uniDrcConfig {problem} and is read no further.", node);
         }
         else if (state.ExtensionSizeMismatch)
         {
-            report(Severity.Info, "aac.usac-drc-config-extension-size", "A uniDrcConfig extension ends elsewhere than its declared size says; the next field is read where the declared size ends, or where the body ends when that is later.", node);
+            report(Severity.Info, "aac.drc-config-extension-size", "A uniDrcConfig extension ends elsewhere than its declared size says; the next field is read where the declared size ends, or where the body ends when that is later.", node);
         }
 
         foreach (DrcInstructions set in state.Instructions)
         {
             if ((set.Effect & 0xF000) != 0 || ((set.Effect & 0xC00) != 0 && (set.Effect & 0x3FF) != 0) || (set.Effect & 0xC00) == 0xC00)
             {
-                report(Severity.Info, "aac.usac-drc-reserved-effect", $"The DRC set {set.SetId} sets drcSetEffect bits that Table A.46 reserves, or sets a ducking effect with others (ISO/IEC 23003-4:2025 A.6.8).", node);
+                report(Severity.Info, "aac.drc-reserved-effect", $"The DRC set {set.SetId} has drcSetEffect bits that Table A.46 reserves, or a ducking effect together with others (ISO/IEC 23003-4:2025 A.6.8).", node);
                 break;
             }
         }
@@ -104,7 +104,7 @@ internal static class MpegDrcReader
         parent.Add(node);
         if (problem is not null)
         {
-            report(Severity.Warning, "aac.usac-loudness-unreadable", $"The loudnessInfoSet {problem} and is read no further.", node);
+            report(Severity.Warning, "aac.loudness-unreadable", $"The loudnessInfoSet {problem} and is read no further.", node);
         }
 
         foreach ((string code, string message) in found.DistinctBy(x => x.Code))
@@ -804,7 +804,7 @@ internal static class MpegDrcReader
         int method = (int)b.Read(one, "Method Definition", 4, Explain.LoudnessMethodDefinition, v => NodeValue.Text(MpegDrcTables.MethodName((int)v)));
         if (method > 9)
         {
-            found.Add(("aac.usac-loudness-reserved-method", "A loudness measurement uses a method definition that Table A.50 reserves, so its value and the fields after it cannot be read."));
+            found.Add(("aac.loudness-reserved-method", "A loudness measurement uses a method definition that Table A.50 reserves, so its value and the fields after it cannot be read."));
             throw new InvalidDataException("uses a reserved loudness method definition");
         }
 
@@ -813,7 +813,7 @@ internal static class MpegDrcReader
         int system = (int)b.Read(one, "Measurement System", 4, Explain.LoudnessMeasurementSystem, v => NodeValue.Text(MpegDrcTables.MeasurementSystemName((int)v)));
         if (system > 6)
         {
-            found.Add(("aac.usac-loudness-reserved-system", "A loudness measurement states a measurement system that Table A.51 reserves or does not permit."));
+            found.Add(("aac.loudness-reserved-system", "A loudness measurement states a measurement system that Table A.51 reserves or does not permit."));
         }
 
         int reliability = (int)b.Read(one, "Reliability", 2, Explain.LoudnessReliability, v => NodeValue.Text(MpegDrcTables.ReliabilityName((int)v)));
