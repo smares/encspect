@@ -104,7 +104,44 @@ def manifest(data, frames):
     }
 
 
+# Fixtures whose only change from an encoder-written file is the copyright or original bit in every frame's header (bits 3 and 2 of header byte 3, which the
+# frames are not protected against: no CRC), to test the encoder-detection rules that must not decide on those settable flags.
+FLAG_FIXTURES = [
+    dict(name="derived-lame370-cbr-copyright", source="external-lame370w-cbr", set_bits=0x08, copyright=True,
+         description="LAME 3.70 (no tag) at 128 kbit/s CBR with the copyright bit set in every frame, as `lame -c` writes it: the stream must not be named Helix, whose "
+                     "encodes without a tag set both flag bits and use scfsi and scalefactor scaling too.",
+         detected_encoder=None),
+    dict(name="derived-xing-stereo-original-cleared", source="external-xing-stereo", clear_bits=0x04, copyright=False,
+         description="Xing's tompg 3.0 at 112 kbit/s, 48,000 Hz stereo, with the original bit cleared in every frame: the analyzer names it Xing from its coding "
+                     "(no short blocks or scfsi, scalefactor scaling, the bit reservoir), not from the flag.",
+         detected_encoder={"name": "Xing", "confidence": "Low"}),
+]
+
+
+def derive_flags(spec):
+    source = FIXTURES / (spec["source"] + ".mp3")
+    manifest = json.loads((FIXTURES / (spec["source"] + ".expected.json")).read_text(encoding="utf-8"))
+    data = bytearray(source.read_bytes())
+    for offset, _ in manifest["ffprobe_packets"]:
+        assert data[offset + 1] & 1, "a protected frame's CRC covers the flag bits"
+        data[offset + 3] = (data[offset + 3] | spec.get("set_bits", 0)) & ~spec.get("clear_bits", 0) & 0xFF
+    changes = [f"every frame: {'copyright bit set' if 'set_bits' in spec else 'original bit cleared'}"]
+    encoder = {key: value for key, value in manifest["encoder"].items() if key not in ("command", "signal")}
+    encoder["tool"] = " ".join(manifest["encoder"]["command"]) + " (the source file's encoder)"
+    encoder["copyright"] = spec["copyright"]
+    result = dict(manifest, description=spec["description"], crosscheck=False, detected_encoder=spec["detected_encoder"], encoder=encoder)
+    result["derived"] = {"from": spec["source"] + ".mp3", "sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
+                         "note": "Not an encoder's output: the source file with header flag bits changed.", "changes": changes}
+    for key in ("mp3guessenc_guess", "mp3guessenc_encoder_string"):
+        result.pop(key, None)
+    return bytes(data), result
+
+
 def main():
+    for spec in FLAG_FIXTURES:
+        data, result = derive_flags(spec)
+        (OUT / f"{spec['name']}.mp3").write_bytes(data)
+        (OUT / f"{spec['name']}.expected.json").write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     data, frames = derive()
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / f"{NAME}.mp3").write_bytes(data)

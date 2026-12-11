@@ -1541,6 +1541,61 @@ def mpeg2_scalefactor_scaling():
     return f
 
 
+def reservoir_habit_chain(begins, original=1):
+    """MPEG-1 mono frames at 80 kbit/s and 44100 Hz with the original bit (unless `original` is 0), short blocks and no scalefactor scaling,
+    whose main data follows one another without a gap with the given main_data_begin values; the last frame
+    leaves its rest as ancillary data."""
+    padding = cbr_padding(len(begins), 80, 44100)
+    areas = [mpeg.frame_length("1", 3, 80, 44100, p) - 4 - side_info_size("1", "Mono") for p in padding]
+    lengths = [areas[k] + begins[k] - begins[k + 1] for k in range(len(begins) - 1)] + [60]
+    specs = []
+    for k, (length, begin) in enumerate(zip(lengths, begins)):
+        granules = stereo_granules(length * 8 - 3, 2, 1)
+        for gr, block_type in enumerate({5: (1, 2), 6: (2, 3)}.get(k, ())):
+            g = granules[gr][0]
+            granules[gr][0] = Granule(big_values=g.big_values, global_gain=g.global_gain, block_type=block_type,
+                                      tables=(24, 25), quads=g.quads)
+        specs.append(dict(main_data_begin=begin, granules=granules, original=original))
+    return pack(frames_with_padding(specs, 80, 44100, mode="Mono"))
+
+
+@fixture
+def bladeenc_habits_small_reservoir():
+    f = Layer3Fixture(
+        "bladeenc-habits-small-reservoir",
+        "Forty MPEG-1 Layer III mono frames at 80 kbit/s and 44100 Hz with the original bit in every frame, short blocks, no scalefactor "
+        "scaling and ancillary data only in the last frame, whose main_data_begin stays under 16 bytes: the traits the analyzer names "
+        "BladeEnc and 8hz-MP3 from.",
+    )
+    f.add_frames(reservoir_habit_chain([[0, 3, 5, 8, 3, 6, 7, 6, 6, 3, 5, 6, 12, 9, 4, 15][k % 16] for k in range(40)]))
+    f.extra = {"detected_encoder": {"name": "BladeEnc or 8hz-MP3", "confidence": "Low"}}
+    return f
+
+
+@fixture
+def bladeenc_habits_no_flags():
+    f = Layer3Fixture(
+        "bladeenc-habits-no-flags",
+        "The same forty mono frames as bladeenc-habits-small-reservoir with neither the copyright nor the original bit in any frame, as BladeEnc 0.94.2 "
+        "writes them with `-copy` alone: still named, since the flag bits are not part of the rule.",
+    )
+    f.add_frames(reservoir_habit_chain([[0, 3, 5, 8, 3, 6, 7, 6, 6, 3, 5, 6, 12, 9, 4, 15][k % 16] for k in range(40)], original=0))
+    f.extra = {"detected_encoder": {"name": "BladeEnc or 8hz-MP3", "confidence": "Low"}}
+    return f
+
+
+@fixture
+def bladeenc_habits_full_reservoir():
+    f = Layer3Fixture(
+        "bladeenc-habits-full-reservoir",
+        "The same forty mono frames as bladeenc-habits-small-reservoir, but with main_data_begin rising by 40 bytes a frame to 400 "
+        "and staying there, as the mono encodes of Fastencc 1.02 fill the bit reservoir: not named BladeEnc.",
+    )
+    f.add_frames(reservoir_habit_chain([min(40 * k, 400) for k in range(40)]))
+    f.extra = {"detected_encoder": None}
+    return f
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for path in OUT.glob("*"):

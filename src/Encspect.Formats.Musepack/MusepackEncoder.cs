@@ -33,9 +33,9 @@ internal static partial class MusepackEncoder
     // archives with true gapless. Max Level separates Klemm's builds from Buschmann's only where the
     // ReplayGain fields are 0, since ReplayGain tools fill it too; otherwise
     // both are named, with medium confidence. Some builds write profile 1 ("Unstable/Experimental") at
-    // every setting tried (the default, --radio and --insane; sv7-encoders.json), where the others
-    // write the profile asked for, which sets them apart; other settings were not tried. The rows are
-    // tried in order.
+    // every setting (the default, every quality preset and --quality 0 to 10, where the build takes
+    // it, and the expert switches the help lists; sv7-encoders.json and sv7-profile-sweep.json), where the others write the
+    // profile asked for and never 1, which sets them apart. The rows are tried in order.
     private static readonly Sv7Build[] Sv7Builds =
     [
         new(116, null, null, null, "mppenc 1.16", "mppenc 1.16 (built from source)"),

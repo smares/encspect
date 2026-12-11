@@ -1,0 +1,302 @@
+{
+ "length": 78698,
+ "metadata": [
+  {
+   "offset": 4,
+   "length": 38,
+   "type": "STREAMINFO",
+   "is_last": false,
+   "body_length": 34
+  },
+  {
+   "offset": 42,
+   "length": 48,
+   "type": "VORBIS_COMMENT",
+   "is_last": false,
+   "body_length": 44
+  },
+  {
+   "offset": 90,
+   "length": 8196,
+   "type": "PADDING",
+   "is_last": true,
+   "body_length": 8192
+  }
+ ],
+ "frames": [
+  {
+   "offset": 8286,
+   "length": 7286,
+   "variable": false,
+   "block_size": 4608,
+   "sample_rate": 48000,
+   "channel_code": 10,
+   "bits": 24,
+   "number": 0,
+   "crc8": "cd",
+   "status": [],
+   "crc16": "2319",
+   "subframes": [
+    [
+     "lpc",
+     8,
+     0,
+     2
+    ],
+    [
+     "lpc",
+     8,
+     0,
+     2
+    ]
+   ]
+  },
+  {
+   "offset": 15572,
+   "length": 6024,
+   "variable": false,
+   "block_size": 4608,
+   "sample_rate": 48000,
+   "channel_code": 1,
+   "bits": 24,
+   "number": 1,
+   "crc8": "85",
+   "status": [],
+   "crc16": "8263",
+   "subframes": [
+    [
+     "lpc",
+     8,
+     0,
+     3
+    ],
+    [
+     "lpc",
+     8,
+     0,
+     3
+    ]
+   ]
+  },
+  {
+   "offset": 21596,
+   "length": 4156,
+   "variable": false,
+   "block_size": 4608,
+   "sample_rate": 48000,
+   "channel_code": 10,
+   "bits": 24,
+   "number": 2,
+   "crc8": "c3",
+   "status": [],
+   "crc16": "fbf1",
+   "subframes": [
+    [
+     "lpc",
+     8,
+     0,
+     3
+    ],
+    [
+     "lpc",
+     6,
+     0,
+     2
+    ]
+   ]
+  },
+  {
+   "offset": 25752,
+   "length": 22916,
+   "variable": false,
+   "block_size": 4608,
+   "sample_rate": 48000,
+   "channel_code": 1,
+   "bits": 24,
+   "number": 3,
+   "crc8": "8b",
+   "status": [],
+   "crc16": "1544",
+   "subframes": [
+    [
+     "fixed",
+     1,
+     0,
+     5
+    ],
+    [
+     "fixed",
+     1,
+     0,
+     5
+    ]
+   ]
+  },
+  {
+   "offset": 48668,
+   "length": 24834,
+   "variable": false,
+   "block_size": 4608,
+   "sample_rate": 48000,
+   "channel_code": 10,
+   "bits": 24,
+   "number": 4,
+   "crc8": "d1",
+   "status": [],
+   "crc16": "f81a",
+   "subframes": [
+    [
+     "fixed",
+     0,
+     0,
+     0
+    ],
+    [
+     "fixed",
+     0,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "offset": 73502,
+   "length": 5196,
+   "variable": false,
+   "block_size": 960,
+   "sample_rate": 48000,
+   "channel_code": 10,
+   "bits": 24,
+   "number": 5,
+   "crc8": "ab",
+   "status": [],
+   "crc16": "12bd",
+   "subframes": [
+    [
+     "fixed",
+     0,
+     0,
+     0
+    ],
+    [
+     "fixed",
+     0,
+     0,
+     0
+    ]
+   ]
+  }
+ ],
+ "skipped": [],
+ "stream_info": {
+  "min_block": 4608,
+  "max_block": 4608,
+  "min_frame": 4156,
+  "max_frame": 24834,
+  "sample_rate": 48000,
+  "channels": 2,
+  "bits": 24,
+  "total": 24000,
+  "md5": "3662a220f3bcc2fe09e1b511db779ae2"
+ },
+ "stream_infos": [
+  {
+   "codec": "FLAC",
+   "sample_rate": 48000,
+   "channels": 2,
+   "samples": 24000,
+   "duration": 0.5,
+   "bits_per_sample": 24,
+   "average_bitrate": 1126.592,
+   "lost_samples": 0,
+   "layout": [
+    "front left",
+    "front right"
+   ]
+  }
+ ],
+ "findings": [],
+ "decoded_samples": 24000,
+ "decoded_pcm_md5": "3662a220f3bcc2fe09e1b511db779ae2",
+ "verification": {
+  "default": {
+   "isVerified": null,
+   "decoding": "notRequested",
+   "checksums": [
+    {
+     "name": "frame header CRC-8",
+     "covers": "header",
+     "coversAllAudio": false,
+     "stored": 6,
+     "checked": 6,
+     "failed": 0
+    },
+    {
+     "name": "frame CRC-16",
+     "covers": "codedData",
+     "coversAllAudio": true,
+     "stored": 6,
+     "checked": 6,
+     "failed": 0
+    },
+    {
+     "name": "STREAMINFO MD5",
+     "covers": "decodedAudio",
+     "coversAllAudio": true,
+     "stored": 1,
+     "checked": 0,
+     "failed": 0
+    }
+   ]
+  },
+  "verify": {
+   "isVerified": true,
+   "decoding": "decoded",
+   "checksums": [
+    {
+     "name": "frame header CRC-8",
+     "covers": "header",
+     "coversAllAudio": false,
+     "stored": 6,
+     "checked": 6,
+     "failed": 0
+    },
+    {
+     "name": "frame CRC-16",
+     "covers": "codedData",
+     "coversAllAudio": true,
+     "stored": 6,
+     "checked": 6,
+     "failed": 0
+    },
+    {
+     "name": "STREAMINFO MD5",
+     "covers": "decodedAudio",
+     "coversAllAudio": true,
+     "stored": 1,
+     "checked": 1,
+     "failed": 0
+    }
+   ]
+  }
+ },
+ "regions": [
+  {
+   "name": "FLAC",
+   "offset": 0,
+   "length": 78698
+  }
+ ],
+ "encoder": {
+  "tool": "ffmpeg version 8.0.1-3ubuntu2 Copyright (c) 2000-2025 the FFmpeg developers (ffmpeg package of Ubuntu 24.04)",
+  "arguments": [
+   "-c",
+   "copy"
+  ],
+  "remuxed": "external-24-stereo-b4608.flac"
+ },
+ "crosscheck": {
+  "flac_test": true
+ },
+ "description": "The file external-24-stereo-b4608.flac copied by `ffmpeg -c copy`: FFmpeg's vendor string over libFLAC's frames with linear predictors of precision 15 at 24 bits and a block of 4,608, which the compression level guess must not take for FFmpeg's levels."
+}
