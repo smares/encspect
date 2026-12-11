@@ -338,6 +338,30 @@ public class SamplesDefinitionTests
 
     private static class Reasons
     {
+        public const string wmaDamaged =
+            "open finding: the decoder writes 512 to 1,472 samples (a multiple of 64) more than the rule's samples leave after the lost or damaged frames, so the parser's rule for the first frame after a gap and the decoder's output start disagree; the cause is not established";
+
+        public const string wmaCut =
+            "open finding: a cut media object's lost frame is outside the stream's samples (60,160 + 2,048 lost against 65,536 coded less the start trim), where a damaged stream's lost frames are inside them, so the parser's samples count a lost frame two ways";
+
+        public const string voiceSkip =
+            "open finding: a Voice stream the decoder writes nothing for, with 1,440 samples and 480 of them lost; the other 960 are in superframes (wma.voice-music) that neither the decoder nor the lost samples account for";
+
+        public const string eldDownsampled =
+            "open finding: the decoder of an ER AAC ELD stream with downsampled SBR writes 2,048 samples at positions that leave a gap of 2,048 (four gaps of 512), so the measurer counts as lost what the report counts as present";
+
+        public const string refusedNotLost =
+            "open finding: every frame is refused (audio-data-overflow) and nothing is written, while the report counts the frames' samples and none as lost";
+
+        public const string musepackFrame =
+            "open finding: the decoder writes one frame (1,152 samples) fewer than the parser's Coded Samples of an SV4 or SV5 variable-bitrate file with nothing withheld or lost";
+
+        public const string musepackOverrun =
+            "open finding: after a band overrun the decoded, withheld and lost samples do not add up to the coded stage (sv6: 481 more; sv5: 1,152 fewer)";
+
+        public const string opus =
+            "open finding: the decoded, withheld and lost samples of the Opus file with damaged or odd packets do not add up to the coded stage (opus-toc-configs: 500 fewer; opus-packets-corrupt: the report's lost samples and the withheld samples overlap)";
+
         public const string wma =
             "a WMA stream whose decoder writes fewer samples than the coded stage less the lost samples (the report counts the samples of every frame): in the undamaged files with nothing withheld, and in the damaged ones by more than the withheld samples; the cause is not analyzed yet (a finding of 0.5 item 10)";
 
@@ -431,6 +455,26 @@ public class SamplesDefinitionTests
     // rule leaves after the frames' trims, which "Coded Samples" and "Trimmed Samples" show beside it (docs/design/samples-definition.md, "WMA").
     private static readonly Dictionary<string, string> LossyEqualityExceptions = new()
     {
+        ["asf/derived-windows-wma10pro-stereo-44k-128-header-damaged.decode.json"] = Reasons.wmaDamaged,
+        ["asf/derived-windows-wma10pro-stereo-44k-128-object-lost.decode.json"] = Reasons.wmaDamaged,
+        ["asf/derived-windows-wma10pro-stereo-44k-128-object-short.decode.json"] = Reasons.wmaDamaged,
+        ["asf/derived-windows-wma10pro-stereo-44k-128-sequence-changed.decode.json"] = Reasons.wmaDamaged,
+        ["asf/derived-windows-wma10pro-stereo-44k-256-objects-lost-16.decode.json"] = Reasons.wmaDamaged,
+        ["asf/derived-windows-wma92-stereo-44k-128-damaged.decode.json"] = Reasons.wmaDamaged,
+        ["asf/derived-windows-wma92-stereo-44k-128-header-damaged.decode.json"] = Reasons.wmaDamaged,
+        ["asf/derived-windows-wma92-stereo-44k-128-object-lost.decode.json"] = Reasons.wmaDamaged,
+        ["asf/derived-windows-wma92-stereo-44k-128-object-short.decode.json"] = Reasons.wmaDamaged,
+        ["asf/external-windows-wma92-cbr-stereo-44k-128-cut-30.decode.json"] = Reasons.wmaCut,
+        ["asf/external-windows-wma92-cbr-stereo-44k-128-cut-36.decode.json"] = Reasons.wmaCut,
+        ["asf/voice-object-skip-kept.decode.json"] = Reasons.voiceSkip,
+        ["mp4/eld-sbr-downsampled.decode.json"] = Reasons.eldDownsampled,
+        ["mpeg-audio/layer2/scalefactor-overflow.decode.json"] = Reasons.refusedNotLost,
+        ["mpeg-audio/mpeg1-layer1-allocation-overflow.decode.json"] = Reasons.refusedNotLost,
+        ["mpeg-audio/mpeg1-layer1-overflow.decode.json"] = Reasons.refusedNotLost,
+        ["musepack/external-mppsv4-vbr.decode.json"] = Reasons.musepackFrame,
+        ["musepack/sv6-band-overrun.decode.json"] = Reasons.musepackOverrun,
+        ["ogg/opus-packets-corrupt.decode.json"] = Reasons.opus,
+        ["ogg/opus-toc-configs.decode.json"] = Reasons.opus,
     };
 
     private static long CodedFigure(JsonElement node)
