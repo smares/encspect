@@ -5,7 +5,7 @@ namespace Encspect.Tests.Decoding;
 
 // A packet whose records could need more values than the host lends (2^24 over all channels) is not walked into lent buffers: the decoder writes nothing and reports decode.frame-too-large.
 // Vorbis bounds the records of a packet from its setup header alone, so a setup of 32 channels, one residue of type 2 with partitions of one value and eight stages, and blocks of 8192 samples
-// needs about 130 times the limit; every packet of such a stream is reported. FLAC and AC-3 cannot reach the limit, and no input is known to for Opus.
+// needs about 2.4 times the limit (39,845,988 values); every packet of such a stream is reported. FLAC and AC-3 cannot reach the limit, and no input is known to for Opus.
 public class FrameTooLargeTests
 {
     private const int Channels = 32;
