@@ -345,7 +345,7 @@ public class SamplesDefinitionTests
             "bug, AAC parser: an ER AAC ELD stream with downsampled SBR hands its frames over with `Samples` 1,024 while the stream counts 512 per frame and the decoder writes 512, so an intact file measures four gaps and 2,048 lost samples";
 
         public const string opusFrameZero =
-            "bug, Opus decoder: `FrameDecoder.cs` (`first = Math.Max(frame.FirstSample, _withheldUntil)`) neither writes nor withholds the valid frame 0 of a packet whose frames 1 and 2 are empty, so its 960 samples go missing (the cross-check's pinned range hides it)";
+            "bug, Opus decoder: `FrameDecoder.cs` (`first = Math.Max(frame.FirstSample, _withheldUntil)`) neither writes nor withholds the valid frame 0 of a packet whose frames 1 and 2 are empty, so its 960 samples go missing (the cross-check's pinned range hides it); once it is fixed the file stays 500 samples short, the part of an after-gap withheld span that lies in the end trim and that the measurer does not count, and it stays listed until the formula models that";
 
         public const string wmaVoiceDropped =
             "bug, WMA Voice parser: the superframes dropped for music or a bad sequence are not counted as lost samples, which samples-definition.md (\"WMA Voice\") says they are (960 of 1,440 samples)";
@@ -493,6 +493,92 @@ public class SamplesDefinitionTests
     // The decode findings that say a unit was not written (the others, such as decode.coupling-not-applied, say it was written with a tool left out).
     private static readonly HashSet<string> UnitNotWritten = new(StringComparer.Ordinal) { "decode.frame-invalid", "decode.frame-too-large" };
 
+    // What each listed file shows today, per stream: "stream:difference/excess", the difference of the samples written, withheld and lost from the coded stage and the samples the measurer
+    // counts as lost beyond the report's; a listed file whose figures change fails, so a fix that moves them is noticed.
+    private static readonly Dictionary<string, string> LossyDifferences = new()
+    {
+        ["asf/derived-windows-wma10pro-stereo-44k-128-header-damaged.decode.json"] = "0:512/820",
+        ["asf/derived-windows-wma10pro-stereo-44k-128-no-length-prefix.decode.json"] = "0:0/820",
+        ["asf/derived-windows-wma10pro-stereo-44k-128-object-lost.decode.json"] = "0:512/820",
+        ["asf/derived-windows-wma10pro-stereo-44k-128-object-short.decode.json"] = "0:512/820",
+        ["asf/derived-windows-wma10pro-stereo-44k-128-sequence-changed.decode.json"] = "0:1472/0",
+        ["asf/derived-windows-wma10pro-stereo-44k-256-objects-lost-16.decode.json"] = "0:512/820",
+        ["asf/derived-windows-wma92-stereo-44k-128-damaged.decode.json"] = "0:1280/0",
+        ["asf/derived-windows-wma92-stereo-44k-128-header-damaged.decode.json"] = "0:1408/0",
+        ["asf/derived-windows-wma92-stereo-44k-128-object-lost.decode.json"] = "0:1408/0",
+        ["asf/derived-windows-wma92-stereo-44k-128-object-short.decode.json"] = "0:512/0",
+        ["asf/external-windows-wma10pro-cbr-5.1-48k-384.decode.json"] = "0:0/1408",
+        ["asf/external-windows-wma10pro-cbr-stereo-44k-128-sdk.decode.json"] = "0:0/820",
+        ["asf/external-windows-wma10pro-cbr-stereo-44k-128.decode.json"] = "0:0/820",
+        ["asf/external-windows-wma10pro-cbr-stereo-44k-192-complexity0.decode.json"] = "0:0/1912",
+        ["asf/external-windows-wma10pro-cbr-stereo-44k-192-framesize4096.decode.json"] = "0:0/1912",
+        ["asf/external-windows-wma10pro-cbr-stereo-44k-192-framesize512.decode.json"] = "0:0/376",
+        ["asf/external-windows-wma10pro-cbr-stereo-44k-192.decode.json"] = "0:0/820",
+        ["asf/external-windows-wma10pro-cbr-stereo-44k-256.decode.json"] = "0:0/820",
+        ["asf/external-windows-wma10pro-cbr-stereo-44k-384-sdk.decode.json"] = "0:0/820",
+        ["asf/external-windows-wma10pro-cbr-stereo-44k-64.decode.json"] = "0:0/820",
+        ["asf/external-windows-wma10pro-vbr-5.1-48k-q50.decode.json"] = "0:0/1408",
+        ["asf/external-windows-wma10pro-vbr-stereo-44k-q10.decode.json"] = "0:0/820",
+        ["asf/external-windows-wma10pro-vbr-stereo-44k-q50.decode.json"] = "0:0/820",
+        ["asf/external-windows-wma10pro-vbr-stereo-44k-q98.decode.json"] = "0:0/820",
+        ["asf/voice-object-skip-kept.decode.json"] = "0:-960/0",
+        ["matroska/external-ffmpeg-acm-wma-pro.decode.json"] = "0:0/820",
+        ["mp4/eld-sbr-downsampled.decode.json"] = "0:0/2048",
+        ["mpeg-audio/layer2/mc-crc-mismatch.decode.json"] = "0:-1152/1152",
+        ["mpeg-audio/layer2/mc-too-long.decode.json"] = "0:-2304/2304",
+        ["mpeg-audio/layer2/scalefactor-overflow.decode.json"] = "0:-6912/0",
+        ["mpeg-audio/layer3/side-info-invalid.decode.json"] = "0:-2304/2304",
+        ["mpeg-audio/mpeg1-layer1-allocation-overflow.decode.json"] = "0:-2304/0",
+        ["mpeg-audio/mpeg1-layer1-overflow.decode.json"] = "0:-2304/0",
+        ["musepack/sv6-band-overrun.decode.json"] = "0:481/0",
+        ["ogg/opus-packets-corrupt.decode.json"] = "0:14400/0 1:960/0",
+        ["ogg/opus-toc-configs.decode.json"] = "0:-1460/960",
+    };
+
+    // The goldens without a report, named so that a new one is noticed.
+    private static readonly string[] WithoutReport =
+    [
+        "aac/apple/apple-he-adts-cbr-st44.decode.json",
+        "aac/apple/apple-he-m4a-cbr-mono22.decode.json",
+        "aac/apple/apple-he-m4a-cbr-st44-32.decode.json",
+        "aac/apple/apple-intel-he-m4a-cbr-mono22.decode.json",
+        "aac/apple/apple-intel-he-m4a-cbr-st44-32.decode.json",
+        "aac/apple/apple-intel-he-m4a-cbr-st44.decode.json",
+        "aac/apple/apple-intel-lc-adts-cbr-st44.decode.json",
+        "aac/apple/apple-intel-lc-m4a-cbr-mono44.decode.json",
+        "aac/apple/apple-intel-passthru-adts-from-fdkaac-m4a.decode.json",
+        "aac/apple/apple-intel-passthru-m4a-from-faac-m4a.decode.json",
+        "aac/apple/apple-intel-passthru-m4a-from-fdkaac-he-adts.decode.json",
+        "aac/apple/apple-intel-passthru-m4a-from-fdkaac-m4a.decode.json",
+        "aac/apple/apple-intel-passthru-m4a-from-ffmpeg-adts.decode.json",
+        "aac/apple/apple-lc-m4a-cbr-mono44.decode.json",
+        "aac/apple/apple-lc-m4a-cbr-six48-lout.decode.json",
+        "aac/apple/apple-lc-m4a-cbr-st44-64.decode.json",
+        "aac/apple/apple-lc-m4a-condensed-st44.decode.json",
+        "aac/apple/apple-lc-m4a-music-st44.decode.json",
+        "aac/apple/apple-lc-m4a-soundcheck-st44.decode.json",
+        "aac/apple/apple-lc-m4a-vbr-q64-st44.decode.json",
+        "aac/apple/apple-passthru-adts-from-fdkaac-m4a.decode.json",
+        "aac/apple/apple-passthru-adts-from-ffmpeg-adts.decode.json",
+        "aac/apple/apple-passthru-m4a-from-faac-m4a.decode.json",
+        "aac/apple/apple-passthru-m4a-from-fdkaac-he-adts.decode.json",
+        "aac/apple/apple-passthru-m4a-from-fdkaac-m4a.decode.json",
+        "aac/apple/apple-passthru-m4a-from-ffmpeg-adts.decode.json",
+        "aac/apple/apple-win-lc-m4a-q127-cbr128-tones.decode.json",
+        "aac/apple/apple-win-lc-m4a-q127-cbr64-clicks.decode.json",
+        "aac/apple/apple-win-lc-m4a-q127-cbr64-pluck.decode.json",
+        "ac3/damaged-units/external-ffmpeg-stereo-192k-crc1-crc2-changed.decode.json",
+        "matroska/damaged-units/external-ffmpeg-ac3-51-small-clusters-cluster-crc-changed.decode.json",
+        "matroska/damaged-units/external-ffmpeg-eac3-51-small-clusters-cluster-crc-changed.decode.json",
+        "matroska/damaged-units/external-ffmpeg-small-clusters-cluster-crc-changed.decode.json",
+        "mpeg-audio/damaged-units/external-lame-crc-crc-changed.decode.json",
+        "mpeg-audio/damaged-units/external-twolame-crc-stereo-crc-changed.decode.json",
+        "mpeg-audio/damaged-units/layer1-crc-changed.decode.json",
+        "ogg/damaged-units/external-libopus-stereo-hybrid-20ms-repaged-page-crc-changed.decode.json",
+        "ogg/damaged-units/external-oggenc-q10-page-crc-changed.decode.json",
+        "ogg/damaged-units/external-speexenc-wb-repaged-page-crc-changed.decode.json",
+    ];
+
     private static long CodedFigure(JsonElement node)
     {
         long coded = 0;
@@ -532,6 +618,7 @@ public class SamplesDefinitionTests
         var compared = new HashSet<string>(StringComparer.Ordinal);
         var failed = new HashSet<string>(StringComparer.Ordinal);
         var withoutReport = new List<string>();
+        var observed = new Dictionary<string, string>(StringComparer.Ordinal);
         var otherStreams = new List<string>();
         int equal = 0;
         int withheld = 0;
@@ -599,6 +686,11 @@ public class SamplesDefinitionTests
                 bool isListed = LossyEqualityExceptions.ContainsKey(name);
                 if (actual != wanted || isSkipped)
                 {
+                    observed[name] = (observed.TryGetValue(name, out string? before) ? before + " " : string.Empty) + string.Create(CultureInfo.InvariantCulture, $"{i}:{actual - wanted}/{(isSkipped ? lostByMeasurer - lostByReport : 0)}");
+                }
+
+                if (actual != wanted || isSkipped)
+                {
                     failed.Add(name);
                     if (!isListed && !InvariantExceptions.ContainsKey(name) && !EqualityExceptions.ContainsKey(name))
                     {
@@ -624,10 +716,14 @@ public class SamplesDefinitionTests
             {
                 failures.Add($"{listed}: equal to the coded stage and skipped by nothing; remove it from the exceptions");
             }
+            else if (LossyDifferences.TryGetValue(listed, out string? pinned) ? pinned != observed[listed] : true)
+            {
+                failures.Add($"{listed}: the figures are {observed[listed]} (stream:written and withheld less coded stage/measurer's lost samples over the report's), pinned {(LossyDifferences.TryGetValue(listed, out string? p2) ? p2 : "nothing")}");
+            }
         }
 
         Assert.Equal(["ogg/opus-head-invalid.decode.json"], otherStreams);
-        Assert.Equal(39, withoutReport.Count);
+        Assert.Equal(WithoutReport, withoutReport.Order(StringComparer.Ordinal));
         Assert.True(equal > 1500, $"Only {equal} lossy streams were equal.");
         Assert.True(withheld > 80 && lost > 20, $"Only {withheld} streams with withheld and {lost} with lost samples were compared.");
         Assert.True(failures.Count == 0, string.Join("\n", failures));
