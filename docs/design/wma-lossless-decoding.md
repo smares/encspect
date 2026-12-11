@@ -277,7 +277,7 @@ FFmpeg's choices that the files at hand do not confirm as Microsoft's. Items 2 t
 9. **A seekable raw PCM subframe, and a coded subframe after a raw PCM subframe:** what the state is there.
 10. **The tools FFmpeg does not apply:** LPC, arithmetic coding, the transient, the dynamic range gain. Run 48698351174 of `windows-wma-decode.yml` (Windows Server 2025 24H2, 10.0.26100.33828, `WMADMOD.DLL` 10.0.26100.33438) probed the first two with files that are Microsoft's, with one frame changed ([development.md](../development.md#wma-lossless-lpc-and-arithmetic-coding-probe)):
     - **LPC is applied** by Microsoft's decoder: the output of the changed frame follows the coefficients (equal to the untouched output for a coefficient of 0, the same for the same value at two scalings, so the coefficient has the scaling's fractional bits), and no other frame changes. Its filter is not determined.
-    - **Arithmetic coding is refused:** the frames from the changed one to the next packet with a seekable subframe are not output, as after a lost packet.
+    - **Arithmetic coding flag set, the rest of the subframe left in the original coding:** the frames from the changed one to the next packet with a seekable subframe are not output, as after a lost packet and as for the zero-low-bits control (an invalid frame). The probe cannot tell an unsupported mode from bits that are invalid as arithmetic-coded data, so support for arithmetic coding is not determined.
     - The transient and the dynamic range gain are not probed.
 11. **Damaged input:** which frames Microsoft's decoder drops or conceals after a gap or a cut, and whether it waits for a seekable subframe (its counts of the two derived fixtures differ from FFmpeg's and the analyzer's, below). The decoder follows the parser's walk and withholds as above; [asf-wma.md](../formats/asf-wma.md#reference-for-sample-counts) plans the damaged-input behavior from Microsoft's records.
 
@@ -299,7 +299,7 @@ The decoder of `src/Encspect.Formats.Wma/Decoding/Lossless` follows this text; M
 ## Not determined
 
 - Microsoft's handling of every item under [Points to settle](#points-to-settle-against-microsofts-decoder); its PCM of any Lossless file.
-- What the transient and the dynamic range gain do; what arithmetic coding codes (Microsoft's decoder refuses the frame); the exact LPC filter (order, recursion, place in the chain, rounding), which the decoder applies.
+- What the transient and the dynamic range gain do; what arithmetic coding codes and whether Microsoft's decoder supports it (a frame with the flag set and the original coding after it is dropped, which an unsupported mode and invalid data would both cause); the exact LPC filter (order, recursion, place in the chain, rounding), which the decoder applies.
 
 ## Implementer's sources
 
