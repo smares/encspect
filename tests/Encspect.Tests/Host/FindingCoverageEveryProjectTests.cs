@@ -40,34 +40,11 @@ public partial class FindingCoverageTests
     };
 
     // The codes no test, manifest or decode golden asserts yet, each with why (0.5 works the list down): the code, then the reason.
-    private const string NoInputYet = "the damage it reports is in none of the committed files, and no crafted input raises it yet";
-    private const string ClaimNoInput = "an encoder or writer claim the parser reports only in a case no committed file shows (for example a claim that differs from another)";
-    private const string NotCheckedNoInput = "a note that a checksum or a signaling is not checked: no committed file has the field that triggers it";
-    private const string RouteNoInput = "a stream or object the parser reads no further (no audio, an unread payload, an object type not analyzed): no committed file takes the route that reports it";
 
     private static readonly Dictionary<string, string> NotYetCovered = new(StringComparer.Ordinal)
     {
-        ["aac.adif-blocks-unread"] = NoInputYet,
-        ["aac.adif-header-invalid"] = NoInputYet,
-        ["aac.adif-header-truncated"] = NoInputYet,
-        ["aac.block-positions-invalid"] = NoInputYet,
-        ["aac.buffer-fullness-mixed"] = NoInputYet,
-        ["aac.config-truncated"] = NoInputYet,
-        ["aac.crc-not-verified"] = NotCheckedNoInput,
-        ["aac.empty-access-units"] = NoInputYet,
-        ["aac.encoder-claim-differs"] = ClaimNoInput,
-        ["aac.extension3"] = NoInputYet,
-        ["aac.fill-payload-overrun"] = NoInputYet,
-        ["aac.implicit-signaling-not-checked"] = NotCheckedNoInput,
-        ["aac.object-type-not-analyzed"] = RouteNoInput,
-        ["aac.pce-without-channels"] = NoInputYet,
-        ["aac.pulse-out-of-range"] = NoInputYet,
-        ["aac.reserved-profile"] = NoInputYet,
-        ["aac.store-mismatch"] = NoInputYet,
-        ["aac.unknown-sync-extension"] = NoInputYet,
-        ["aac.usac-reserved-frame-length"] = NoInputYet,
+        ["aac.store-mismatch"] = "unreachable by input: it checks that the second pass over a raw data block meets the cuts the first pass stored in the same order, and both passes read the same syntax; kept as a guard against a divergence between them, which would be a bug",
         ["opus.frame-overrun"] = "the same check as libopus's (celt_decoder.c, ec_tell > 8*len); no input is known to raise it (random packets of every configuration and the test vectors, tried when the check was written, never reached it; no test runs them), so it has no test file",
-        ["pcm.processor-claim-differs"] = "dead in practice: processor claims come only from fact chunk text, which only WAV, FLAC, WavPack, Monkey's Audio, OptimFROG and TAK read, and none of them hands its claims to a PCM stream (PCM samples reach this parser only from MP4, Matroska and ASF); kept for a container that does",
     };
 
     [GeneratedRegex("\"((?:[a-z0-9]+(?:-[a-z0-9]+)*)\\.[a-z0-9]+(?:-[a-z0-9]+)*)\"")]
