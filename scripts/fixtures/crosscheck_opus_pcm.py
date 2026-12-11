@@ -66,7 +66,7 @@ EXPECTED = {
     "opus-packets-corrupt.opus": {"analyzer": [], "reference": [[960, 30720]]},
     "matroska/size-past-parent.mka": {"analyzer": [], "reference": [], "skip": "an element whose size runs past its parent: FFmpeg's demuxer reads other blocks than the analyzer, so the packets differ"},
     "matroska/block-group-damaged.mka": {"analyzer": [], "reference": [], "skip": "a damaged block group: FFmpeg's demuxer reads other blocks than the analyzer, so the packets differ"},
-    "opus-toc-configs.opus": {"analyzer": [], "reference": [[60480, 67200], [69120, 71040]], "exclude": ["67200:69120"]},
+    "opus-toc-configs.opus": {"analyzer": [], "reference": [[61440, 67200], [69120, 71040]], "exclude": ["67200:69120"]},
 }
 
 

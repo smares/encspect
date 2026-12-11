@@ -344,9 +344,6 @@ public class SamplesDefinitionTests
         public const string aacEldHandoff =
             "bug, AAC parser: an ER AAC ELD stream with downsampled SBR hands its frames over with `Samples` 1,024 while the stream counts 512 per frame and the decoder writes 512, so an intact file measures four gaps and 2,048 lost samples";
 
-        public const string opusFrameZero =
-            "bug, Opus decoder: `FrameDecoder.cs` (`first = Math.Max(frame.FirstSample, _withheldUntil)`) neither writes nor withholds the valid frame 0 of a packet whose frames 1 and 2 are empty, so its 960 samples go missing (the cross-check's pinned range hides it)";
-
         public const string wmaVoiceDropped =
             "bug, WMA Voice parser: the superframes dropped for music or a bad sequence are not counted as lost samples, which samples-definition.md (\"WMA Voice\") says they are (960 of 1,440 samples)";
 
@@ -484,7 +481,6 @@ public class SamplesDefinitionTests
         ["mpeg-audio/mpeg1-layer1-allocation-overflow.decode.json"] = Reasons.mpegUnreadable,
         ["mpeg-audio/mpeg1-layer1-overflow.decode.json"] = Reasons.mpegUnreadable,
         ["musepack/sv6-band-overrun.decode.json"] = Reasons.musepackSv6Overrun,
-        ["ogg/opus-toc-configs.decode.json"] = Reasons.opusFrameZero,
 
     };
 

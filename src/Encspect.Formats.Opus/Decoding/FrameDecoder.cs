@@ -48,6 +48,7 @@ internal sealed class FrameDecoder : IFrameDecoder
     // After a packet that failed its checksum (CodedFrame.FailsChecksum) the decoder keeps its state, and the Preroll samples after the packet, the span a gap's reset withholds
     // too, depend on it: the samples still to withhold from the measurements (docs/design/damaged-units.md).
     private int _dependentLeft;
+    private readonly List<(long Start, long Length)> _pendingWithheld = [];
 
     public FrameDecoder(DecodeContext context, OpusHead head)
     {
@@ -178,6 +179,11 @@ internal sealed class FrameDecoder : IFrameDecoder
         }
 
         int samples = frame.Samples;
+        long withheldBefore = _withheldUntil;
+        int dependentBefore = _dependentLeft;
+        bool restarted = false;
+        int validEnd = samples;
+        _pendingWithheld.Clear();
         EnsureBuffers(samples);
         _context.AddWork(DecodeWork.ForSample(4) * samples * _channels);
         for (int s = 0; s < streams; s++)
@@ -198,7 +204,9 @@ internal sealed class FrameDecoder : IFrameDecoder
                     // No data: the stream starts over, and the frame and the 80 ms after it are withheld.
                     decoder.Reset();
                     _dependentLeft = 0;
-                    _context.Withhold(frame.FirstSample + position, size + Preroll, WithholdReason.EmptyFrame);
+                    restarted = true;
+                    validEnd = Math.Min(validEnd, position);
+                    _pendingWithheld.Add((frame.FirstSample + position, size + Preroll));
                     _withheldUntil = Math.Max(_withheldUntil, frame.FirstSample + position + size + Preroll);
                     for (int c = 0; c < _streamChannels[s]; c++)
                     {
@@ -225,31 +233,37 @@ internal sealed class FrameDecoder : IFrameDecoder
             MapChannels(samples);
         }
 
-        long first = Math.Max(frame.FirstSample, _withheldUntil);
-        int skip = (int)Math.Min(samples, first - frame.FirstSample);
-        int count = samples - skip;
+        // The frames before the first one of no bytes are written: the withheld span of that frame starts at it, not at the packet.
+        long first = Math.Max(frame.FirstSample, withheldBefore);
+        int skip = (int)Math.Min(validEnd, first - frame.FirstSample);
+        int count = validEnd - skip;
 
         // Both spans count from the packet's start, so where they overlap the larger one is withheld, not their sum.
-        int dependent = Math.Min(_dependentLeft, samples);
-        _dependentLeft -= dependent;
+        int dependent = Math.Min(dependentBefore, validEnd);
+        _dependentLeft = restarted ? 0 : dependentBefore - Math.Min(dependentBefore, samples);
         if (frame.FailsChecksum)
         {
             _dependentLeft = Preroll;
         }
 
-        if (count <= 0)
+        if (count > 0)
         {
-            return 0;
+            if (dependent > skip)
+            {
+                _context.WithholdFromMeasurements(first, dependent - skip);
+            }
+
+            _sink ??= _context.DeclareOutput(new PcmFormat(Rate, _channels, 32, SampleFormat.Float32));
+            _sink.Write(new PcmBlock(first, count, _channels, _stride, _planar.AsSpan(skip)));
         }
 
-        if (dependent > skip)
+        // Reported after the block they follow, in stream order.
+        foreach ((long start, long length) in _pendingWithheld)
         {
-            _context.WithholdFromMeasurements(first, dependent - skip);
+            _context.Withhold(start, length, WithholdReason.EmptyFrame);
         }
 
-        _sink ??= _context.DeclareOutput(new PcmFormat(Rate, _channels, 32, SampleFormat.Float32));
-        _sink.Write(new PcmBlock(first, count, _channels, _stride, _planar.AsSpan(skip)));
-        return count;
+        return Math.Max(count, 0);
     }
 
     public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end) => [];
