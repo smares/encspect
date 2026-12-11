@@ -89,7 +89,7 @@ EXPLAINED = {
     # The mixed variants (mixed_variant) make granules of the source mixed blocks, so their data are read in other regions than they were coded for and a count1 quadruple's
     # sign bits cross part2_3_length in some granule: minimp3 reads them from beyond it, the analyzer drops the quadruple (see derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length.mp3).
     "mixed-external-helix-r11-mono.mp3": {"minimp3": "a count1 quadruple crosses part2_3_length in the granules of MINIMP3_RANGES (positions 52,416 to 53,568; largest difference 1.2e-4 of full scale, the rest of the file within 1e-6); a scratch build of minimp3 that drops it matches the analyzer to 3.1e-7"},
-    "mixed-external-fhg-music-cbr.mp3": {"minimp3": "a count1 quadruple crosses part2_3_length in the granules of MINIMP3_RANGES (positions 80,064 to 81,792 and 87,552 to 89,280; largest difference 5.3e-4 of full scale, the rest of the file within 3.1e-5); a scratch build of minimp3 that drops it matches the analyzer to 3.3e-6"},
+    "mixed-external-fhg-music-cbr.mp3": {"minimp3": "a count1 quadruple crosses part2_3_length in the granules of MINIMP3_RANGES (positions 81,216 to 81,792 and 88,704 to 89,280; largest difference 5.3e-4 of full scale, the rest of the file within 3.1e-5); a scratch build of minimp3 that drops it matches the analyzer to 3.3e-6"},
     "intensity-mixed-windows.mp3": {
         "minimp3": "minimp3 (as of commit ea99364f) takes one intensity stereo bound for the three windows of a mixed block, where ISO/IEC 13818-3 2.4.3.2 (bullet 3) finds each window's bound individually; "
                    "its output differs from the analyzer's by 0.031 of full scale, and FFmpeg 6.1.1 (8.9e-8), mpg123 1.32.5 (3.7e-8) and madplay 0.15.2b (4.1e-7) match the analyzer; "
@@ -331,7 +331,7 @@ MINIMP3_RANGES = {
     "side-info-long-blocks.mp3": [[4032, 4608]],
     "side-info-mono.mp3": [[0, 1728]],
     "mixed-external-helix-r11-mono.mp3": [[52416, 53568]],
-    "mixed-external-fhg-music-cbr.mp3": [[80064, 81792], [87552, 89280]],
+    "mixed-external-fhg-music-cbr.mp3": [[81216, 81792], [88704, 89280]],
     "derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length.mp3": [[172800, 174528]],
 }
 
