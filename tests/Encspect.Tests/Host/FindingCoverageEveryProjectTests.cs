@@ -43,7 +43,10 @@ public partial class FindingCoverageTests
 
     private static readonly Dictionary<string, string> NotYetCovered = new(StringComparer.Ordinal)
     {
-        ["aac.store-mismatch"] = "unreachable by input: it checks that the second pass over a raw data block meets the cuts the first pass stored in the same order, and both passes read the same syntax; kept as a guard against a divergence between them, which would be a bug",
+        ["aac.adif-header-invalid"] = "raised only by a test container that hands ADIF bytes to the aac codec parser (ParseStream); no production container does, and as a file Adif.Plausible rejects such a header first, so the file is format.unrecognized and the parser never runs",
+        ["aac.adif-header-truncated"] = "raised only by a test container that hands ADIF bytes to the aac codec parser (ParseStream); no production container does, and as a file Adif.Plausible rejects a header that ends inside a field first, so the file is format.unrecognized and the parser never runs",
+        ["aac.store-mismatch"] = "unreachable by input: it checks that the second pass over a raw data block meets the cuts the first pass stored in the same order, and both passes read the same syntax, and the SBR, DRC and ELD sites take cuts without the check; kept as a guard against a divergence between them, which would be a bug",
+        ["pcm.processor-claim-differs"] = "raised only by a test container that hands the PCM parser two processor claims; processor claims come from fact chunk text, which only WAV, FLAC, WavPack, Monkey's Audio, OptimFROG and TAK read, and none of them hands its claims to a PCM stream (PCM reaches this parser only from MP4, Matroska and ASF), so no production input reaches it; kept for a container that does",
         ["opus.frame-overrun"] = "the same check as libopus's (celt_decoder.c, ec_tell > 8*len); no input is known to raise it (random packets of every configuration and the test vectors, tried when the check was written, never reached it; no test runs them), so it has no test file",
     };
 

@@ -5,7 +5,7 @@ using Encspect.Host;
 namespace Encspect.Tests.Formats.Aac;
 
 // One crafted input for each finding of the AAC parser that no fixture's manifest lists: an ADTS file or ADIF stream built from an encoder-written fixture or from raw data block bits, an
-// AudioSpecificConfig handed to its reader, a payload a container hands over, and an MP4 file whose sample table or configuration is changed. FindingCoverageTests checks that every code
+// AudioSpecificConfig handed to its reader, and an MP4 file whose sample table or configuration is changed. FindingCoverageTests checks that every code
 // the parser emits is asserted somewhere.
 public class AacFindingTests
 {
@@ -92,16 +92,16 @@ public class AacFindingTests
 
         ["aac.encoder-claim-differs"] = () => [.. TestFiles.Id3v23(("TSSE", "LAME 3.100")), .. File.ReadAllBytes(Fixture("faac-1.40-adts.aac"))],
 
-        // The first block of an ADIF stream breaks, and more than a block's longest length follows it: ADIF marks no block start, so none can be found after it.
+        // A byte of the first block's first element is set to 0xFF so that it breaks (max_sfb past the band count), and more than a block's longest length follows it: ADIF marks no block start, so none can be found after it.
         ["aac.adif-blocks-unread"] = () =>
         {
             byte[] file = [.. Adts("adif.aac"), .. new byte[70_000]];
-            file[14] = 0xFF;
+            file[18] = 0xFF;
             return file;
         },
 
-        // A fill element of 2 bytes whose data element says it holds 1 byte of data after its length: 3 bytes in all.
-        ["aac.fill-payload-overrun"] = () => Chain(Bits("110 0010 0010 0000 00000001 111"), 2),
+        // A silent single channel element, then a fill element of 2 bytes whose data element says it holds 1 byte of data after its length: 3 bytes in all.
+        ["aac.fill-payload-overrun"] = () => Chain(Bits("000 0000 01100100 0 00 0 000001 0 0000 00001 0 0 0 110 0010 0010 0000 00000001 111"), 1),
 
         // A single channel element of max_sfb 1 and a zero section, with pulse data that starts at scalefactor band 63, past the last band.
         ["aac.pulse-out-of-range"] = () => Chain(Bits("000 0000 01100100 0 00 0 000001 0 0000 00001 1 00 111111 00000 0001 0 0 111"), 1),
@@ -122,25 +122,25 @@ public class AacFindingTests
     }
 
     // AudioSpecificConfigs (ISO/IEC 14496-3 1.6.2.1, Table 1.19) written out in bits: the audio object type (5 bits), the sampling frequency index (4), the channel configuration (4), and what its object type follows.
-    private static readonly Dictionary<string, string> Configs = new()
+    private static readonly Dictionary<string, (Severity Severity, string Bits)> Configs = new()
     {
-        // Object type 2 and a rate index, cut inside the channel configuration.
-        ["aac.config-truncated"] = "00010 0100 00",
+        // Object type 2 and the first 3 bits of a sampling frequency index, which is 4 bits.
+        ["aac.config-truncated"] = (Severity.Warning, "00010 010"),
 
-        // Object type 2, 44.1 kHz, stereo, frame length 0, no core coder, extension flag 1 and then extensionFlag3 1.
-        ["aac.extension3"] = "00010 0100 0010 0 0 1 1",
+        // Object type 17 (ER AAC LC), 44.1 kHz, stereo, frame length 0, no core coder, extension flag 1, the three resilience flags 0 and then extensionFlag3 1.
+        ["aac.extension3"] = (Severity.Info, "10001 0100 0010 0 0 1 000 1"),
 
         // Object type 8 (CELP), which no part of its configuration is read for.
-        ["aac.object-type-not-analyzed"] = "01000 0100 0010 000",
+        ["aac.object-type-not-analyzed"] = (Severity.Info, "01000 0100 0010 000"),
 
         // Object type 2, 44.1 kHz, stereo, then the sync extension 0x2B7 naming object type 1, which it does not define.
-        ["aac.unknown-sync-extension"] = "00010 0100 0010 0 0 0 01010110111 00001",
+        ["aac.unknown-sync-extension"] = (Severity.Warning, "00010 0100 0010 0 0 0 01010110111 00001"),
 
         // Object type 42 (USAC), rate index 3 of its own table, coreSbrFrameLengthIndex 5 and channel configuration index 1.
-        ["aac.usac-reserved-frame-length"] = "11111 001010 0000 0000 00011 101 00001 0000000000",
+        ["aac.usac-reserved-frame-length"] = (Severity.Warning, "11111 001010 0000 0000 00011 101 00001 0000000000"),
 
         // Object type 2, 44.1 kHz, channel configuration 0 and a program config element that has no element and no comment.
-        ["aac.pce-without-channels"] = "00010 0100 0000 0 0 0" + new string('0', 49),
+        ["aac.pce-without-channels"] = (Severity.Warning, "00010 0100 0000 0 0 0" + new string('0', 48)),
     };
 
     public static TheoryData<string> ConfigCodes => [.. Configs.Keys.Order(StringComparer.Ordinal)];
@@ -151,35 +151,9 @@ public class AacFindingTests
     {
         var reports = new List<(Severity Severity, string Code)>();
         var node = new Node("AudioSpecificConfig", 0, 1);
-        AudioSpecificConfig.Parse(new MappedBytes(Bits(Configs[code]), 0), node, (severity, found, _, _) => reports.Add((severity, found)));
+        AudioSpecificConfig.Parse(new MappedBytes(Bits(Configs[code].Bits), 0), node, (severity, found, _, _) => reports.Add((severity, found)));
 
-        Assert.Contains(code, reports.Select(r => r.Code));
-    }
-
-    // A container that hands over bytes of ADIF as one payload, which no sniff of the file has checked.
-    private static Report Payload(byte[] payload)
-    {
-        byte[] file = ChunkedContainer.Build("RIFF", "TEST", ("AAC ", payload));
-        return TestFiles.Analyze(file, new ChunkedContainer(codecs: new Dictionary<string, string> { ["AAC "] = "aac" }));
-    }
-
-    [Fact]
-    public void AnAdifHeaderCutInsideAFieldIsTruncated()
-    {
-        Report report = Payload([.. "ADIF"u8.ToArray(), 0x00]);
-
-        Finding finding = Assert.Single(report.Findings, f => f.Code == "aac.adif-header-truncated");
-        Assert.NotNull(finding.Path);
-    }
-
-    // Variable bitrate, one program config element that has no channel.
-    [Fact]
-    public void AnAdifHeaderWithoutChannelsIsInvalid()
-    {
-        Report report = Payload([.. "ADIF"u8.ToArray(), 0x10, .. new byte[16]]);
-
-        Finding finding = Assert.Single(report.Findings, f => f.Code == "aac.adif-header-invalid");
-        Assert.NotNull(finding.Path);
+        Assert.Equal(Configs[code].Severity, Assert.Single(reports, r => r.Code == code).Severity);
     }
 
     private static Report Mp4(Action<byte[]> changeEntry, int[] sizes)
@@ -188,7 +162,7 @@ public class AacFindingTests
         changeEntry(entry);
         byte[] unit = Mp4Builder.AacUnit();
         byte[] data = Mp4Builder.FileWithMoov(at => Mp4Builder.Trak(1, entry, Mp4Builder.Stts(sizes.Length, 1024), Mp4Builder.Stsc(sizes.Length), Mp4Builder.Sizes(sizes),
-            Mp4Builder.ChunkOffsets([at])), [.. sizes.SelectMany(s => s == 0 ? [] : unit)]);
+            Mp4Builder.ChunkOffsets([at])), [.. sizes.SelectMany(_ => unit)]);
         return Analyzer.CreateDefault().Analyze("crafted.m4a", new MemoryStream(data));
     }
 
