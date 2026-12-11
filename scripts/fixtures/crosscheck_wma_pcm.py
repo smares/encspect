@@ -158,7 +158,7 @@ DIFFERENCES = {
 # The frames (of the stream's frame length, counted from the first sample compared with FFmpeg's) whose samples are outside the bounds, for each file of DIFFERENCES, as [first, end) ranges.
 # Pinned: a frame that differs and is not listed fails the run, and so does a listed frame that agrees. Most files differ in nearly every frame that holds signal (the noise generator, the
 # version 1 encoder's files, line spectral pairs in short blocks); the two 22 kHz files of `-32` and the version 1 stereo files of FFmpeg's own encoder differ in few. The seven files of the
-# private sample kit (music-*) are not in the repository and are not pinned.
+# private sample kit (music-*) are not in the repository and are not pinned: UNPINNED_PRIVATE names them, and every entry of DIFFERENCES is in one of the two tables.
 DIFFERENCE_FRAMES = {
     "derived-ffmpeg-wmav1-noise-probe-mono-22k.asf": [[0, 42]],
     "derived-ffmpeg-wmav2-noise-control.asf": [[0, 11], [30, 42]],
@@ -192,6 +192,17 @@ DIFFERENCE_FRAMES = {
     "external-wme9-wma9-cbr-16k-16k-stereo.wma": [[15, 193], [194, 201], [202, 208], [210, 216], [218, 224], [225, 232], [233, 289]],
     "external-wme9-wma9-cbr-20k-16k-stereo.wma": [[15, 192], [194, 200], [202, 208], [210, 216], [218, 224], [225, 232], [233, 289]],
 }
+
+UNPINNED_PRIVATE = {name for name in DIFFERENCES if name.startswith("music-")}
+
+
+def table_problems(paths):
+    """The keys of DIFFERENCES and of its two pinning tables must agree, and name files the run compares."""
+    names = {p.name for p in paths}
+    problems = [f"{k}: in DIFFERENCES, but in neither DIFFERENCE_FRAMES nor UNPINNED_PRIVATE" for k in sorted(set(DIFFERENCES) - set(DIFFERENCE_FRAMES) - UNPINNED_PRIVATE)]
+    problems += [f"{k}: in DIFFERENCE_FRAMES, but not in DIFFERENCES" for k in sorted(set(DIFFERENCE_FRAMES) - set(DIFFERENCES))]
+    problems += [f"{k}: in DIFFERENCES and DIFFERENCE_FRAMES, but the run compares no such fixture" for k in sorted(set(DIFFERENCE_FRAMES) - names)]
+    return problems
 
 
 # Damaged-input files (docs/development.md, "Damaged input"): the committed fixtures cut, shortened, lost, changed or overwritten from Windows files. Microsoft's decoder writes the samples it
@@ -761,6 +772,10 @@ def main(argv=None):
         print("no fixtures found", file=sys.stderr)
         return 2
     failures = 0
+    if not args.files and not args.samples_only:
+        for problem in table_problems(paths):
+            print(problem + "  FAILS")
+            failures += 1
     external_count = 0
     work = args.keep or tempfile.mkdtemp()
     pathlib.Path(work).mkdir(parents=True, exist_ok=True)
