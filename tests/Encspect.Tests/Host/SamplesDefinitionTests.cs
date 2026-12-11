@@ -341,9 +341,6 @@ public class SamplesDefinitionTests
         public const string mpegUnreadable =
             "bug, MPEG audio parser: frames the decoder cannot read (`CodedFrame.IsUnreadable`) are not counted as lost samples (`MpegAudioParser.Statistics.cs` counts only cut frames), although samples-definition.md (\"What counts\") and mpeg-audio.md say they are; the measurer counts the positions as lost and the report does not";
 
-        public const string aacEldHandoff =
-            "bug, AAC parser: an ER AAC ELD stream with downsampled SBR hands its frames over with `Samples` 1,024 while the stream counts 512 per frame and the decoder writes 512, so an intact file measures four gaps and 2,048 lost samples";
-
         public const string opusFrameZero =
             "bug, Opus decoder: `FrameDecoder.cs` (`first = Math.Max(frame.FirstSample, _withheldUntil)`) neither writes nor withholds the valid frame 0 of a packet whose frames 1 and 2 are empty, so its 960 samples go missing (the cross-check's pinned range hides it); once it is fixed the file stays 500 samples short, the part of an after-gap withheld span that lies in the end trim and that the measurer does not count, and it stays listed until the formula models that";
 
@@ -477,7 +474,6 @@ public class SamplesDefinitionTests
         ["asf/external-windows-wma10pro-vbr-stereo-44k-q98.decode.json"] = Reasons.wmaProEndTrim,
         ["asf/voice-object-skip-kept.decode.json"] = Reasons.wmaVoiceDropped,
         ["matroska/external-ffmpeg-acm-wma-pro.decode.json"] = Reasons.wmaProEndTrim,
-        ["mp4/eld-sbr-downsampled.decode.json"] = Reasons.aacEldHandoff,
         ["mpeg-audio/layer2/mc-crc-mismatch.decode.json"] = Reasons.mpegUnreadable,
         ["mpeg-audio/layer2/mc-too-long.decode.json"] = Reasons.mpegUnreadable,
         ["mpeg-audio/layer2/scalefactor-overflow.decode.json"] = Reasons.mpegUnreadable,
@@ -523,7 +519,6 @@ public class SamplesDefinitionTests
         ["asf/external-windows-wma10pro-vbr-stereo-44k-q98.decode.json"] = "0:0/820",
         ["asf/voice-object-skip-kept.decode.json"] = "0:-960/0",
         ["matroska/external-ffmpeg-acm-wma-pro.decode.json"] = "0:0/820",
-        ["mp4/eld-sbr-downsampled.decode.json"] = "0:0/2048",
         ["mpeg-audio/layer2/mc-crc-mismatch.decode.json"] = "0:-1152/1152",
         ["mpeg-audio/layer2/mc-too-long.decode.json"] = "0:-2304/2304",
         ["mpeg-audio/layer2/scalefactor-overflow.decode.json"] = "0:-6912/0",
