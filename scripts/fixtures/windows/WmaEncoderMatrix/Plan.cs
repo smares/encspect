@@ -7,6 +7,8 @@ public sealed record Fmt(int Channels, int Rate, int Bits)
     public string Name => $"{Channels}ch-{Rate}-{Bits}";
 }
 
+public delegate void AddJob(string id, Fmt format, string signal, string route, params (string, object)[] props);
+
 public sealed record PropSet(string Name, object Value, bool Base = false);
 
 public sealed record Job(string Id, char Codec, Fmt Format, string Signal, List<PropSet> Props, string Route, bool Probe = false)
@@ -24,6 +26,76 @@ public static class Plan
     public static uint AvgBitrate;
 
     private static readonly Fmt Cd = new(2, 44100, 16);
+
+    public static readonly string[] TargetedTypes = { "intnoise", "int2noise", "arnoise", "lftone", "lfstack", "dc", "ramp", "switch" };
+    public static readonly string[] TargetedVariants = { "mid-indep", "full-same", "full-anti", "quiet-corr" };
+
+    public static IEnumerable<string> TargetedSignals => TargetedTypes.SelectMany(t => TargetedVariants.Select(v => $"{t}-{v}"));
+
+    // Formats the encoder has no mode for, as the earlier sweeps found; asked again with the targeted signals' two kinds, so that a mode that only some rates offer would show.
+    private static IEnumerable<Fmt> TargetedProbes => new[]
+    {
+        new Fmt(1, 8000, 16), new Fmt(1, 11025, 16), new Fmt(1, 22050, 16), new Fmt(1, 44100, 16), new Fmt(1, 48000, 24), new Fmt(1, 96000, 24),
+        new Fmt(2, 8000, 16), new Fmt(2, 11025, 16), new Fmt(2, 22050, 16), new Fmt(2, 48000, 16), new Fmt(2, 176400, 24), new Fmt(2, 192000, 24),
+        new Fmt(6, 44100, 24), new Fmt(6, 48000, 16), new Fmt(6, 176400, 24), new Fmt(6, 192000, 24), new Fmt(8, 48000, 24),
+    };
+
+    private static void BuildTargeted(string part, AddJob add, List<Job> jobs)
+    {
+        Seconds = 2;
+        var stereo = new Fmt(2, 44100, 16);
+        var high = new Fmt(2, 96000, 24);
+        var surround = new Fmt(6, 48000, 24);
+        switch (part)
+        {
+            case "base":
+                foreach (var f in LosslessAccepted)
+                {
+                    foreach (var sig in TargetedSignals)
+                    {
+                        add("base", f, sig, "config");
+                    }
+                }
+
+                foreach (var f in TargetedProbes)
+                {
+                    foreach (var sig in new[] { "lftone-mid-same", "intnoise-full-indep" })
+                    {
+                        jobs.Add(new Job("base", 'L', f, sig, BaseProps('L'), "config", Probe: true));
+                    }
+                }
+
+                break;
+            case "complexity":
+                foreach (var f in LosslessAccepted)
+                {
+                    foreach (var sig in TargetedSignals)
+                    {
+                        foreach (uint c in f == stereo || f == high || f == surround ? new uint[] { 25, 50, 75, 100 } : new uint[] { 100 })
+                        {
+                            add($"cx{c}", f, sig, "config", ("CONSTRAINENCCOMPLEXITY", true), ("ENCCOMPLEXITY", c));
+                        }
+                    }
+                }
+
+                break;
+            case "properties":
+                foreach (var f in new[] { stereo, high })
+                {
+                    foreach (var sig in new[] { "intnoise-full-same", "lfstack-mid-indep" })
+                    {
+                        foreach (var (id, props) in Singles('L'))
+                        {
+                            add(id, f, sig, "config", props);
+                        }
+                    }
+                }
+
+                break;
+            default:
+                throw new ArgumentException("Unknown targeted part " + part);
+        }
+    }
 
     public static IEnumerable<Fmt> LosslessAccepted => new[]
     {
@@ -71,6 +143,23 @@ public static class Plan
                         Add($"complexity{c}", fmt, sig, "config", ("CONSTRAINENCCOMPLEXITY", true), ("ENCCOMPLEXITY", c));
                     }
                 }
+            }
+
+            return jobs;
+        }
+
+        if (plan == "targeted")
+        {
+            throw new ArgumentException("The plan targeted needs a part: targeted-base, targeted-complexity or targeted-properties.");
+        }
+
+        if (plan.StartsWith("targeted-", StringComparison.Ordinal))
+        {
+            // Signals a short-term predictor could win on (wma_signals.py, "Targeted kinds"), through the Lossless encoder: "base" (every format and signal at the defaults, and the formats
+            // the encoder has no mode for), "complexity" (the constrained complexities 25 to 100) and "properties" (every single setting of the full plan, two formats, two signals).
+            if (codec == 'L')
+            {
+                BuildTargeted(plan["targeted-".Length..], Add, jobs);
             }
 
             return jobs;
@@ -170,7 +259,25 @@ public static class Plan
             }
         }
 
-        // Single properties, in two formats and two signals each.
+        var single = Singles(codec);
+
+        foreach (var f in primary)
+        {
+            foreach (var s in sigs)
+            {
+                foreach (var (id, props) in single)
+                {
+                    Add(id, f, s, "config", props);
+                }
+            }
+        }
+
+        return jobs;
+    }
+
+    // Single properties, one setting at a time from the defaults.
+    private static List<(string Id, (string, object)[] Props)> Singles(char codec)
+    {
         var single = new List<(string Id, (string, object)[] Props)>();
 
         void Prop(string id, params (string, object)[] props)
@@ -261,18 +368,7 @@ public static class Plan
             }
         }
 
-        foreach (var f in primary)
-        {
-            foreach (var s in sigs)
-            {
-                foreach (var (id, props) in single)
-                {
-                    Add(id, f, s, "config", props);
-                }
-            }
-        }
-
-        return jobs;
+        return single;
     }
 
     public static IEnumerable<(string Kind, Fmt Format)> SignalFiles(string plan, string codecs)
