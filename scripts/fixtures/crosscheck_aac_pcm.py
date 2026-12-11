@@ -736,13 +736,11 @@ def main(argv=None):
                     _, without = outside([r for k, r in enumerate(spans) if k != number_], bounds)
                     if not without:
                         problems.append(f"within the bound without the range {span} of DIFFERENCE_RANGES: remove it")
-                    # Tight: the range's first and its last block differ, so with a block taken off either end the bound fails.
-                    if span[1] - span[0] > RANGE_UNIT:
-                        others = [r for k, r in enumerate(spans) if k != number_]
-                        for trimmed, end in (([span[0] + RANGE_UNIT, span[1]], "first"), ([span[0], span[1] - RANGE_UNIT], "last")):
-                            _, shorter = outside([*others, trimmed], bounds)
-                            if not shorter:
-                                problems.append(f"the range {span} of DIFFERENCE_RANGES is too wide: its {end} block of {RANGE_UNIT} samples agrees with FFmpeg's")
+                    # Tight: the range's first and its last block differ by themselves (compared alone, the bound fails), or the range is wider than the difference.
+                    for alone, end in (([[0, span[0]], [span[0] + RANGE_UNIT, 1 << 40]], "first"), ([[0, span[1] - RANGE_UNIT], [span[1], 1 << 40]], "last")):
+                        _, by_itself = outside(alone, bounds)
+                        if not by_itself:
+                            problems.append(f"the range {span} of DIFFERENCE_RANGES is too wide: its {end} block of {RANGE_UNIT} samples is within the bound alone")
                 if found and "no position is in both" in found:
                     found = None  # the ranges cover every position both sides have
                     outcome = None

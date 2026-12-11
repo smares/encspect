@@ -111,10 +111,10 @@ EXPLAINED = {
     "external-fhg-acm19-mpeg2.mp3": {"ffmpeg": R2},
     "external-fhg-acm34-mpeg2.mp3": {"ffmpeg": R2},
     "external-nero-rom-mp3pro-cbr64.mp3": {
-        "ffmpeg": "in the granules 327 to 355 (positions 188,352 to 205,056) " + R3 + ". The comparison with FFmpeg leaves those positions out (FFMPEG_RANGES)"
+        "ffmpeg": "in the granules 327 to 354 (positions 188,352 to 204,479) " + R3 + ". The comparison with FFmpeg leaves those positions out (FFMPEG_RANGES)"
     },
     "derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length.mp3": {
-        "ffmpeg": "the granules 327 to 355 of the Nero file it is derived from, as listed for external-nero-rom-mp3pro-cbr64.mp3: " + R3 + ". The comparison with FFmpeg leaves those positions out "
+        "ffmpeg": "the granules 327 to 354 of the Nero file it is derived from, as listed for external-nero-rom-mp3pro-cbr64.mp3: " + R3 + ". The comparison with FFmpeg leaves those positions out "
                   "(FFMPEG_RANGES) and agrees in granules 300 to 302, where the quadruple is",
         "minimp3": "in the granules 300 to 302 (positions 172,800 to 174,528; MINIMP3_RANGES) minimp3 differs from the analyzer by 0.034 of full scale (channel 1; FFmpeg 6.1.1 and libmad (madplay "
                    "0.15.2b, within 0.52 of a 16-bit step) agree with the analyzer): the last count1 quadruple of the second channel of frame 300 has its code word inside part2_3_length and "
@@ -124,7 +124,7 @@ EXPLAINED = {
                    "matches a scratch build of minimp3 that keeps the values whose sign bit lies inside",
     },
     "external-nero-rom-mp3pro-vbr-low.mp3": {
-        "ffmpeg": "the same difference in the granules 327 to 355 (positions 188,352 to 205,056), where the right channel again has scalefac_compress 90 and the largest values of its fields as positions (see "
+        "ffmpeg": "the same difference in the granules 327 to 354 (positions 188,352 to 204,479), where the right channel again has scalefac_compress 90 and the largest values of its fields as positions (see "
                   "external-nero-rom-mp3pro-cbr64.mp3), and in the granules 233 and "
                   "234 (positions 134,208 to 135,360; intensity stereo, MPEG-2) a largest difference of 1.2e-4 of full scale in 18 and 24 samples above the bound. The comparison "
                   "with FFmpeg leaves those positions out (FFMPEG_RANGES); observed with the same file, madplay 0.15.2b decodes the first as the analyzer does"
@@ -306,9 +306,9 @@ def minimp3_reference(binary, path, work, frame_offsets=None):
 # The positions of a file that the comparison with FFmpeg leaves out because FFmpeg differs there for a reason listed in EXPLAINED: [first, end), end exclusive. A difference
 # outside them fails, so a change elsewhere in these files is not hidden by the listing, and a range that is not needed fails as stale.
 FFMPEG_RANGES = {
-    "external-nero-rom-mp3pro-cbr64.mp3": [[188352, 205056]],
-    "derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length.mp3": [[188352, 205056]],
-    "external-nero-rom-mp3pro-vbr-low.mp3": [[134208, 135360], [188352, 205056]],
+    "external-nero-rom-mp3pro-cbr64.mp3": [[188352, 203904]],
+    "derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length.mp3": [[188352, 203904]],
+    "external-nero-rom-mp3pro-vbr-low.mp3": [[134208, 135360], [188352, 203904]],
     # Plugger+ 0.4 and 8hz-MP3 0.2b (old Wine encoders; Fraunhofer's l3codecp 3.4 file listed below is MPEG-2). Only FFmpeg differs from the analyzer on the MPEG-1 files, in 3 to 5 granules of channel 0 with tails into
     # the next ones (up to 0.026 of full scale): mpg123 1.32.5 (`mpg123 -e f32 --no-gapless`), madplay 0.15.2b and minimp3 all match the analyzer (largest difference 8e-7, 1.4e-6 and 3e-7),
     # FFmpeg 6.1.1 differs from all four. The first granules are the ones listed in the ranges; the granules where it begins hold long blocks of plain stereo (no intensity or
@@ -474,6 +474,16 @@ def mctoolamed_reference(decoder, path, stream):
 # The positions of a multichannel file that the comparison with mctoolamed leaves out because it differs there for the reason in EXPLAINED: [first, end), end exclusive. A difference
 # outside them fails, and a range that is not needed fails as stale. The other eight multichannel EXPLAINED files differ in every one of the six frames they hold (hand-built
 # streams that are all forbidden or unassigned values), so their entries cover the whole file.
+RANGE_UNIT = 576  # a granule of Layer III (the ranges of FFMPEG_RANGES and MINIMP3_RANGES start and end on one)
+RANGE_UNIT_MC = 1152  # a frame of Layer II
+
+
+def tight_ranges(span, unit=RANGE_UNIT):
+    """The exclusions that leave only the first unit and only the last unit of a pinned range [first, end), with the end they test. A range that is not tight fails the run: its first or
+    last unit must itself be outside the bound (compared alone), or the range is wider than the difference."""
+    return [([[0, span[0]], [span[0] + unit, 1 << 40]], "first"), ([[0, span[1] - unit], [span[1], 1 << 40]], "last")]
+
+
 MCTOOLAMED_RANGES = {
     "mc-forbidden-values.mp2": [[1152, 3456]],
 }
@@ -557,6 +567,9 @@ def main(argv=None):
                         for number_, span in enumerate(spans):
                             if not compare_multichannel(manifest, streams[0], reference, [r for k, r in enumerate(spans) if k != number_]):
                                 problems.append(f"the comparison with mctoolamed is within the bound without the range {span} of MCTOOLAMED_RANGES: remove it")
+                            for alone, end in tight_ranges(span, RANGE_UNIT_MC):
+                                if not compare_multichannel(manifest, streams[0], reference, alone):
+                                    problems.append(f"the range {span} of MCTOOLAMED_RANGES is too wide: its {end} frame is within the bound alone")
                         # Listed (and so removed below) only if the bound holds outside the ranges; the message of a failure there has no "mctoolamed:" prefix to be listed by.
                         problems = [f"mctoolamed is outside the bound beyond the positions of MCTOOLAMED_RANGES ({p})" for p in problems if p.startswith("mctoolamed:")] + \
                                    [p for p in problems if not p.startswith("mctoolamed:")] or ["mctoolamed: outside the bound only at the positions of MCTOOLAMED_RANGES"]
@@ -595,6 +608,10 @@ def main(argv=None):
                         _, without = compare(manifest, raw, channels, "minimp3", cut + others)
                         if not without:
                             problems.append(f"the comparison with minimp3 is within the bound without the range {stale} of MINIMP3_RANGES: remove it")
+                        for alone, end in tight_ranges(stale):
+                            _, shorter = compare(manifest, raw, channels, "minimp3", cut + [a for first, last in alone for a in ("--exclude", f"{first}:{last}")])
+                            if not shorter:
+                                problems.append(f"the range {stale} of MINIMP3_RANGES is too wide: its {end} granule is within the bound alone")
                     if found and path.name in MINIMP3_RANGES:
                         _, again = compare(manifest, raw, channels, "minimp3", cut + [a for first, end in MINIMP3_RANGES[path.name] for a in ("--exclude", f"{first}:{end}")])
                         found = ["minimp3: outside the bound only at the positions of MINIMP3_RANGES"] if not again else [f"minimp3 is outside the bound beyond the positions of MINIMP3_RANGES ({again[0]})"]
@@ -629,6 +646,10 @@ def main(argv=None):
                     _, without = compare(manifest, second, streams[0]["channels"], "ffmpeg", [a for first, end in others for a in ("--exclude", f"{first}:{end}")])
                     if not without:
                         problems.append(f"the comparison with FFmpeg is within the bound without the range {stale} of FFMPEG_RANGES: remove it")
+                    for alone, end in tight_ranges(stale):
+                        _, shorter = compare(manifest, second, streams[0]["channels"], "ffmpeg", [a for first, last in alone for a in ("--exclude", f"{first}:{last}")])
+                        if not shorter:
+                            problems.append(f"the range {stale} of FFMPEG_RANGES is too wide: its {end} granule is within the bound alone")
                 if found and path.name in FFMPEG_RANGES:
                     _, again = compare(manifest, second, streams[0]["channels"], "ffmpeg", [a for first, end in FFMPEG_RANGES[path.name] for a in ("--exclude", f"{first}:{end}")])
                     # Listed (and so removed below) only if the bound holds outside the ranges; the message of a failure there has no "ffmpeg:" prefix to be listed by.
