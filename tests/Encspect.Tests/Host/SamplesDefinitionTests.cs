@@ -356,9 +356,6 @@ public class SamplesDefinitionTests
         public const string musepackSv6Overrun =
             "correct behavior, Musepack SV6: libmpcdec synthesizes one more frame after the last (the extra frame of `Reasons.musepacksv6`), and after a band overrun its output meets the end trim, so the sum is 481 over the coded stage; not modelled";
 
-        public const string opusLostInWithheld =
-            "unclear, Opus: the after-gap withheld spans (80 ms) cover later lost packets, and the measurer counts a lost position inside a withheld span as withheld, so the report's lost samples (14,400 and 1,920) are counted a second time; no figure the measurer reports separately bounds the overlap, so a silent drop cannot be told from it";
-
         public const string wmaDamaged =
             "unclear, WMA damaged streams: the decoder writes 512 to 1,472 samples more than the report's `samples` leaves (for Professional the parser's fallback subtracts the full trims, 3,380, where the decoder applies Microsoft's end cut, 2,868: 512 = 3,380 - 2,868); the rest is not explained";
 
@@ -486,7 +483,6 @@ public class SamplesDefinitionTests
         ["mpeg-audio/mpeg1-layer1-allocation-overflow.decode.json"] = Reasons.mpegUnreadable,
         ["mpeg-audio/mpeg1-layer1-overflow.decode.json"] = Reasons.mpegUnreadable,
         ["musepack/sv6-band-overrun.decode.json"] = Reasons.musepackSv6Overrun,
-        ["ogg/opus-packets-corrupt.decode.json"] = Reasons.opusLostInWithheld,
 
     };
 
@@ -531,7 +527,6 @@ public class SamplesDefinitionTests
         ["mpeg-audio/mpeg1-layer1-allocation-overflow.decode.json"] = "0:-2304/0",
         ["mpeg-audio/mpeg1-layer1-overflow.decode.json"] = "0:-2304/0",
         ["musepack/sv6-band-overrun.decode.json"] = "0:481/0",
-        ["ogg/opus-packets-corrupt.decode.json"] = "0:14400/0 1:960/0",
         ["ogg/opus-toc-configs.decode.json"] = "0:-500/0",
     };
 

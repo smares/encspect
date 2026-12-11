@@ -48,7 +48,7 @@ internal sealed class FrameDecoder : IFrameDecoder
     // After a packet that failed its checksum (CodedFrame.FailsChecksum) the decoder keeps its state, and the Preroll samples after the packet, the span a gap's reset withholds
     // too, depend on it: the samples still to withhold from the measurements (docs/design/damaged-units.md).
     private int _dependentLeft;
-    private readonly List<(long Start, long Length)> _pendingWithheld = [];
+    private WithholdReason _withheldReason;
 
     public FrameDecoder(DecodeContext context, OpusHead head)
     {
@@ -167,8 +167,7 @@ internal sealed class FrameDecoder : IFrameDecoder
             _lostBefore = false;
             _dependentLeft = 0;
             ResetAll();
-            _context.Withhold(frame.FirstSample, Preroll, WithholdReason.AfterGap);
-            _withheldUntil = Math.Max(_withheldUntil, frame.FirstSample + Preroll);
+            RaiseWithheld(frame.FirstSample + Preroll, WithholdReason.AfterGap);
         }
 
         var r = new IntReader(lent.Narrow);
@@ -183,7 +182,7 @@ internal sealed class FrameDecoder : IFrameDecoder
         int dependentBefore = _dependentLeft;
         bool restarted = false;
         int validEnd = samples;
-        _pendingWithheld.Clear();
+        WithholdReason reasonBefore = _withheldReason;
         EnsureBuffers(samples);
         _context.AddWork(DecodeWork.ForSample(4) * samples * _channels);
         for (int s = 0; s < streams; s++)
@@ -206,8 +205,7 @@ internal sealed class FrameDecoder : IFrameDecoder
                     _dependentLeft = 0;
                     restarted = true;
                     validEnd = Math.Min(validEnd, position);
-                    _pendingWithheld.Add((frame.FirstSample + position, size + Preroll));
-                    _withheldUntil = Math.Max(_withheldUntil, frame.FirstSample + position + size + Preroll);
+                    RaiseWithheld(frame.FirstSample + position + size + Preroll, WithholdReason.EmptyFrame);
                     for (int c = 0; c < _streamChannels[s]; c++)
                     {
                         Array.Clear(pcm[c], position, size);
@@ -246,6 +244,9 @@ internal sealed class FrameDecoder : IFrameDecoder
             _dependentLeft = Preroll;
         }
 
+        // Only the positions of decoded packets are withheld: a packet lost inside the span is lost, and the measurer counts it so from the jump.
+        _context.Withhold(frame.FirstSample, skip, reasonBefore);
+
         if (count > 0)
         {
             if (dependent > skip)
@@ -257,16 +258,14 @@ internal sealed class FrameDecoder : IFrameDecoder
             _sink.Write(new PcmBlock(first, count, _channels, _stride, _planar.AsSpan(skip)));
         }
 
-        // Reported after the block they follow, in stream order: the streams of a multistream packet add their spans one stream after the other.
-        _pendingWithheld.Sort(static (a, b) => a.Start.CompareTo(b.Start));
-        foreach ((long start, long length) in _pendingWithheld)
-        {
-            _context.Withhold(start, length, WithholdReason.EmptyFrame);
-        }
-
         // The frames after the last withheld span in the same packet, on the state the empty frame left, are written.
         int tailSkip = restarted ? (int)Math.Min(samples, Math.Max(_withheldUntil - frame.FirstSample, validEnd)) : samples;
         int tail = samples - tailSkip;
+        if (restarted)
+        {
+            _context.Withhold(frame.FirstSample + validEnd, tailSkip - validEnd, WithholdReason.EmptyFrame);
+        }
+
         if (tail > 0)
         {
             _sink ??= _context.DeclareOutput(new PcmFormat(Rate, _channels, 32, SampleFormat.Float32));
@@ -274,6 +273,15 @@ internal sealed class FrameDecoder : IFrameDecoder
         }
 
         return Math.Max(count, 0) + tail;
+    }
+
+    private void RaiseWithheld(long end, WithholdReason reason)
+    {
+        if (end > _withheldUntil)
+        {
+            _withheldUntil = end;
+            _withheldReason = reason;
+        }
     }
 
     public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end) => [];
