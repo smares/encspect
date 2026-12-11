@@ -16,9 +16,8 @@ public class TraitLookalikeTests
     private static readonly Dictionary<string, string[]> OwnTools = new(StringComparer.Ordinal)
     {
         ["Shine"] = ["shineenc"],
-        ["Helix MP3 Encoder"] = ["hmp3", "tomp3"],
         ["Xing"] = ["tompg"],
-        ["BladeEnc"] = ["bladeenc"],
+        ["BladeEnc or 8hz-MP3"] = ["bladeenc", "8hz-mp3"],
         ["Fraunhofer"] = ["mp3sEncoder", "acmenc", "MP3 Encoder ACM Wrapper", "iTunes MP3 encoder", "Nero Burning ROM"],
         ["TwoLAME or Xing"] = ["twolame", "tompg"],
     };
@@ -26,18 +25,13 @@ public class TraitLookalikeTests
     private static readonly Dictionary<string, string> Owned = new(StringComparer.Ordinal)
     {
         ["external-ffmpeg-shine.mp3"] = "Shine",
-        ["external-ffmpeg-remux-blade.mp3"] = "BladeEnc",
+        ["external-ffmpeg-remux-blade.mp3"] = "BladeEnc or 8hz-MP3",
     };
 
     // What the table of the docs lists, as "rule: fixture" in order.
     private static readonly string[] Listed =
     [
-        "BladeEnc: external-8hz-flags.mp3",
-        "BladeEnc: external-plugger-original.mp3",
         "Fraunhofer: external-uzura-mixed-48k.mp3",
-        "Xing: external-oxideav-long-8k.mp3",
-        "Xing: external-shine-mpeg2.mp3",
-        "Xing: external-shine-silence.mp3",
     ];
 
     [Fact]
@@ -81,14 +75,8 @@ public class TraitLookalikeTests
     public void TheLinesNameTheListedEncodersAndSettings()
     {
         Assert.Equal(
-            "Encspect's test files of Shine 3.1.1 (MPEG-2 at 22.05 kHz, and silence as input) and of oxideav-mp3 0.1.4 (MPEG-2.5 at 8 kHz, long blocks only) match these habits too",
-            MpegAudioParser.TraitLookalikes["Xing"]);
-        Assert.Equal(
             "Encspect's test file of Uzura3 0.4b (MPEG-1 at 48 kHz, with mixed blocks) matches these habits too",
             MpegAudioParser.TraitLookalikes["Fraunhofer"]);
-        Assert.Equal(
-            "Encspect's test files of 8hz-MP3 0.2b-04J with -c -o and Plugger+ 0.4 with -y -o match these habits too",
-            MpegAudioParser.TraitLookalikes["BladeEnc"]);
     }
 
     [Fact]

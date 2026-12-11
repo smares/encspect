@@ -532,6 +532,42 @@ public class MusepackFixtureTests
         }
     }
 
+    // The rows that tell two builds apart by profile 1 against another rest on a sweep (sv7-profile-sweep.json, written by make_external_musepack_fixtures.py
+    // --sv7-profile-sweep-only): every preset and --quality 0 to 10 where the build takes it. A build of the profile 1 rows wrote 1 at every one, a build of the other
+    // rows never wrote 1, and the table names each build as before at every profile it wrote.
+    [Fact]
+    public void Sv7ProfileRowsHoldAtEveryQualitySetting()
+    {
+        byte[] stream = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "musepack/external-mppenc-standard.mpc"));
+        using JsonDocument encoders = JsonDocument.Parse(File.ReadAllText(Path.Combine(Fixtures.FixtureDirectory, "musepack/sv7-encoders.json")));
+        using JsonDocument sweep = JsonDocument.Parse(File.ReadAllText(Path.Combine(Fixtures.FixtureDirectory, "musepack/sv7-profile-sweep.json")));
+        int settings = 0;
+        foreach (JsonElement row in sweep.RootElement.EnumerateArray())
+        {
+            string build = row.GetProperty("build").GetString()!;
+            JsonElement header = encoders.RootElement.EnumerateArray().Single(r => r.GetProperty("build").GetString() == build);
+            bool isExperimental = header.GetProperty("profile").GetInt32() == 1;
+            byte[] data = (byte[])stream.Clone();
+            WriteBits(data, 80, 16, header.GetProperty("max_level").GetInt32());
+            WriteBits(data, 160, 1, header.GetProperty("gapless").GetBoolean() ? 1 : 0);
+            WriteBits(data, 161, 11, header.GetProperty("last").GetInt32());
+            WriteBits(data, 192, 8, header.GetProperty("encoder").GetInt32());
+            foreach (JsonProperty setting in row.GetProperty("profiles").EnumerateObject())
+            {
+                settings++;
+                int profile = setting.Value.GetInt32();
+                Assert.True((profile == 1) == isExperimental, $"{build} {setting.Name}: profile {profile}");
+                byte[] other = (byte[])data.Clone();
+                WriteBits(other, 72, 4, profile);
+                StreamInfo info = Encspect.Host.Analyzer.CreateDefault().Analyze("encoder.mpc", new MemoryStream(other)).Streams.Single();
+                Assert.True(header.GetProperty("detected").GetString() == info.Encoder, $"{build} {setting.Name}: {info.Encoder}");
+                Assert.Equal("High", info.EncoderConfidence?.ToString());
+            }
+        }
+
+        Assert.True(settings >= 350, settings.ToString());
+    }
+
     // Writes value into count bits at bit of the 32-bit little-endian words, read from their most
     // significant bit.
     private static void WriteBits(byte[] data, int bit, int count, int value)

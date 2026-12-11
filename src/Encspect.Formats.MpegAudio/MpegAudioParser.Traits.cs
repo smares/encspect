@@ -11,6 +11,10 @@ public sealed partial class MpegAudioParser
     // A short stream has too few frames to show an encoder's habits.
     private const int MinTraitFrames = 20;
 
+    // The average main_data_begin, in bytes, up to which a stream still has BladeEnc's habit of a nearly empty reservoir:
+    // between its encodes (59 at most) and the others that match its other traits (313 at least, Plugger+'s; a crafted file shows 345).
+    private const int MaxBladeEncMainDataBegin = 128;
+
     // Receives the names of every habit rule a region matches, in rule order, whatever evidence
     // names the encoder in the end. Tests read it to keep the lookalike lists of the rules current.
     [ThreadStatic]
@@ -20,9 +24,7 @@ public sealed partial class MpegAudioParser
     // the rule too, kept in step with docs/formats/mpeg-audio.md by TraitLookalikeTests.
     internal static readonly IReadOnlyDictionary<string, string> TraitLookalikes = new Dictionary<string, string>(StringComparer.Ordinal)
     {
-        ["Xing"] = "Encspect's test files of Shine 3.1.1 (MPEG-2 at 22.05 kHz, and silence as input) and of oxideav-mp3 0.1.4 (MPEG-2.5 at 8 kHz, long blocks only) match these habits too",
         ["Fraunhofer"] = "Encspect's test file of Uzura3 0.4b (MPEG-1 at 48 kHz, with mixed blocks) matches these habits too",
-        ["BladeEnc"] = "Encspect's test files of 8hz-MP3 0.2b-04J with -c -o and Plugger+ 0.4 with -y -o match these habits too",
     };
 
     private sealed record TraitRule(string Name, string Evidence);
@@ -41,31 +43,33 @@ public sealed partial class MpegAudioParser
                 rules.Add(new("Shine", "No frame uses the bit reservoir, short blocks, scalefactor scaling or ancillary data, as Shine writes them"));
             }
 
-            // Helix sets both bits by default; LAME, Shine and Fraunhofer's encoders set neither.
-            if (traits.AreAllCopyrightedOriginals && scfsi && scaling)
+            // No habit rule names Helix: its copyright and original bits are header flags that LAME, ffmpeg and TwoLAME
+            // can write too (the fixture `derived-lame370-cbr-copyright` is a LAME 3.70 encode with the bit set afterwards), and no side-information habit separates Helix's
+            // encodes from those of LAME, Gogo and Fraunhofer's encoders in Encspect's test files. Helix is named
+            // by its tag, and a file without one is not named.
+
+            // Xing's encoder (tompg 3.0) never switches to short blocks or uses scfsi, uses scalefactor scaling and
+            // the bit reservoir (its four test files); Shine and oxideav-mp3 use neither. The original bit, which its
+            // encodes set, is a header flag any writer can set or clear and is not in the rule. The Helix encoder that
+            // grew out of Xing's switches to short blocks, as do LAME, Fraunhofer's encoders and BladeEnc.
+            if (!switching && !scfsi && scaling && !traits.AreAllMainDataBeginsZero)
             {
-                rules.Add(new("Helix MP3 Encoder", "Copyright and original bits set in every frame, with scfsi and scalefactor scaling, as the Helix encoder writes them without its tag"));
+                rules.Add(new("Xing", "No short blocks or scfsi in any frame, scalefactor scaling and the bit reservoir used, as Xing's encoder writes them"));
             }
 
-            // The Xing fixtures (xing_tool.py) use no short blocks; the Helix encoder that grew out of
-            // it does, as do LAME, Fraunhofer's encoders and BladeEnc, even at the onset of a tone.
-            if (!switching && !scfsi && traits.AreAllOriginals)
-            {
-                rules.Add(new("Xing", "No short blocks or scfsi in any frame and the original bit in every one, as Xing's encoder writes them"));
-            }
-
-            // BladeEnc codes plain stereo or mono at a constant bitrate, MPEG-1 only, never uses
-            // scalefactor scaling, sets the copyright or the original bit in every frame (the original
-            // bit by default) and leaves ancillary data at most in its last frame (mp3guessenc).
-            // 0.80 and 0.81 also drain an overflowing reservoir into ancillary data mid-stream, as the
-            // ISO dist10 encoder does, which leaves those encodes unnamed. The flag bits keep the default encodes
-            // of 8hz-MP3 and Plugger, which code the same way and set neither bit, from being named. The limits: those two
-            // encoders with the original bit set (8hz-MP3 -c -o, Plugger -y -o) are named BladeEnc, and BladeEnc with
-            // neither bit set (0.94.2 with `-copy` alone, external-blade-copy) is not named.
-            if (first.IsMpeg1 && switching && !scaling && traits.AreAllPlainAtFirstBitrate && traits.AreAllFlagged
+            // BladeEnc codes plain stereo or mono at a constant bitrate, MPEG-1 only, never uses scalefactor scaling,
+            // keeps the bit reservoir almost empty (main_data_begin 59 bytes at most on average in its encodes) and
+            // leaves ancillary data at most in its last frame (mp3guessenc). 8hz-MP3 codes the same way in every one of
+            // these (its four test files average 40 to 52 bytes), so the rule names both. 0.80 and 0.81 also drain an
+            // overflowing reservoir into ancillary data mid-stream, as the ISO dist10 encoder does, which leaves those
+            // encodes unnamed. Fastencc 1.02's mono encodes (205 bytes or more) and Plugger+'s files (312 or more) fill
+            // the reservoir and are kept out by it. The copyright and original bits are header flags a user can set or
+            // clear (BladeEnc's `-copy` alone writes neither), so they are not part of the rule.
+            if (first.IsMpeg1 && switching && !scaling && traits.AreAllPlainAtFirstBitrate
+                && traits.AverageMainDataBegin <= MaxBladeEncMainDataBegin
                 && region.Ancillary is { } ancillary && ancillary.Bytes == ancillary.LastSegmentBytes)
             {
-                rules.Add(new("BladeEnc", "Short blocks without scalefactor scaling, plain stereo or mono at one bitrate, a copyright or original bit in every frame, and ancillary data at most in the last frame, as BladeEnc writes them"));
+                rules.Add(new(BladeEncOr8hz, "Short blocks without scalefactor scaling, plain stereo or mono at one bitrate, a nearly empty bit reservoir and ancillary data at most in the last frame, as BladeEnc and 8hz-MP3 write them"));
             }
 
             // scfsi only exists in MPEG-1.
@@ -106,6 +110,8 @@ public sealed partial class MpegAudioParser
     }
 
     private const string TwoLameOrXing = "TwoLAME or Xing";
+
+    private const string BladeEncOr8hz = "BladeEnc or 8hz-MP3";
 
     private static void AddLookalikes(Node encoder, string rule, long offset, long length)
     {
@@ -157,12 +163,9 @@ public sealed partial class MpegAudioParser
 
         public bool AreAllMainDataBeginsZero { get; private set; } = true;
 
-        public bool AreAllCopyrightedOriginals { get; private set; } = true;
+        private long mainDataBeginSum;
 
-        public bool AreAllOriginals { get; private set; } = true;
-
-        // At least one of the copyright and original bits, in every frame.
-        public bool AreAllFlagged { get; private set; } = true;
+        public double AverageMainDataBegin => Frames == 0 ? 0 : (double)mainDataBeginSum / Frames;
 
         // Stereo or mono, at the first frame's bitrate.
         public bool AreAllPlainAtFirstBitrate { get; private set; } = true;
@@ -189,9 +192,7 @@ public sealed partial class MpegAudioParser
             }
 
             AreAllMainDataBeginsZero &= info.MainDataBegin.Value == 0;
-            AreAllCopyrightedOriginals &= header is { IsCopyrighted: true, IsOriginal: true };
-            AreAllOriginals &= header.IsOriginal;
-            AreAllFlagged &= header.IsCopyrighted || header.IsOriginal;
+            mainDataBeginSum += info.MainDataBegin.Value;
             AreAllPlainAtFirstBitrate &= header.ChannelModeBits is 0 or 3 && header.BitrateIndex == First.Value.BitrateIndex;
         }
     }
