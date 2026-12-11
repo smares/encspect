@@ -236,6 +236,8 @@ def main():
     parser.add_argument("--seconds", type=float, default=3)
     parser.add_argument("--kind", default="tones", help="tones, quiet, clicks, speech, noise, silence or <type>-<level>-<relation> (see above)")
     args = parser.parse_args()
+    if args.kind not in ("tones", "quiet", "clicks", "speech", "noise", "silence") and args.kind.split("-")[0] not in TARGETED_TYPES:
+        parser.error(f"unknown kind {args.kind}")
     write(pathlib.Path(args.output), args.rate, args.channels, args.bits, args.seconds, args.kind)
     return 0
 
