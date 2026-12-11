@@ -375,7 +375,7 @@ ONLY_IN_MINIMP3 = {
     "external-lame320w-vbr.mp3": [[88704, 89856]],
     "external-lame334w-cbr.mp3": [[88704, 89856]],
     "external-lame357w-cbr.mp3": [[87552, 88704]],
-    "external-lame357w-vbr.mp3": [[48384, 50112]],
+    "external-lame357w-vbr.mp3": [[87552, 88704]],
     "external-lame370w-cbr.mp3": [[88704, 89856]],
     "external-lame370w-vbr.mp3": [[88704, 89856]],
     # derived from external-lame370w-cbr.mp3 with the copyright bit set in every frame, its frame cut short kept
