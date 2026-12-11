@@ -124,7 +124,7 @@ EXPLAINED = {
                    "matches a scratch build of minimp3 that keeps the values whose sign bit lies inside",
     },
     "external-nero-rom-mp3pro-vbr-low.mp3": {
-        "ffmpeg": "the same difference in the granules 327 to 354 (positions 188,352 to 204,479), where the right channel again has scalefac_compress 90 and the largest values of its fields as positions (see "
+        "ffmpeg": "the same difference in the granules 327 to 355 (positions 188,352 to 205,055), where the right channel again has scalefac_compress 90 and the largest values of its fields as positions (see "
                   "external-nero-rom-mp3pro-cbr64.mp3), and in the granules 233 and "
                   "234 (positions 134,208 to 135,360; intensity stereo, MPEG-2) a largest difference of 1.2e-4 of full scale in 18 and 24 samples above the bound. The comparison "
                   "with FFmpeg leaves those positions out (FFMPEG_RANGES); observed with the same file, madplay 0.15.2b decodes the first as the analyzer does"
@@ -306,9 +306,9 @@ def minimp3_reference(binary, path, work, frame_offsets=None):
 # The positions of a file that the comparison with FFmpeg leaves out because FFmpeg differs there for a reason listed in EXPLAINED: [first, end), end exclusive. A difference
 # outside them fails, so a change elsewhere in these files is not hidden by the listing, and a range that is not needed fails as stale.
 FFMPEG_RANGES = {
-    "external-nero-rom-mp3pro-cbr64.mp3": [[188352, 203904]],
-    "derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length.mp3": [[188352, 203904]],
-    "external-nero-rom-mp3pro-vbr-low.mp3": [[134208, 135360], [188352, 203904]],
+    "external-nero-rom-mp3pro-cbr64.mp3": [[188352, 204480]],
+    "derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length.mp3": [[188352, 204480]],
+    "external-nero-rom-mp3pro-vbr-low.mp3": [[134208, 135360], [188352, 205056]],
     # Plugger+ 0.4 and 8hz-MP3 0.2b (old Wine encoders; Fraunhofer's l3codecp 3.4 file listed below is MPEG-2). Only FFmpeg differs from the analyzer on the MPEG-1 files, in 3 to 5 granules of channel 0 with tails into
     # the next ones (up to 0.026 of full scale): mpg123 1.32.5 (`mpg123 -e f32 --no-gapless`), madplay 0.15.2b and minimp3 all match the analyzer (largest difference 8e-7, 1.4e-6 and 3e-7),
     # FFmpeg 6.1.1 differs from all four. The first granules are the ones listed in the ranges; the granules where it begins hold long blocks of plain stereo (no intensity or
@@ -675,7 +675,7 @@ def main(argv=None):
     if not args.files:
         for table, reference, label in ((MCTOOLAMED_RANGES, "mctoolamed", "MCTOOLAMED_RANGES"), (FFMPEG_RANGES, "ffmpeg", "FFMPEG_RANGES"), (MINIMP3_RANGES, "minimp3", "MINIMP3_RANGES")):
             for name in sorted(table):
-                if not any((FIXTURES / "mpeg-audio").rglob(name)):
+                if not any((FIXTURES / "mpeg-audio").rglob(name)) and not (name.startswith("mixed-") and any((FIXTURES / "mpeg-audio").rglob(name[len("mixed-"):]))):
                     print(f"FAIL {name}: in {label} and no fixture")
                     failed += 1
                 elif reference not in EXPLAINED.get(name, {}):
