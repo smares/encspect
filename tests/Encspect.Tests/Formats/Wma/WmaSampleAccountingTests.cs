@@ -97,4 +97,14 @@ public class WmaSampleAccountingTests
         Assert.Equal((133632L, 122624L, 1536L, 11520L, 11520L), (samples, written, withheld, lost, measured));
         Assert.Equal(samples + 2048, written + withheld + lost);
     }
+
+    // A Lossless stream damaged at its start: the frames after the loss are withheld until a seekable subframe, and the sum holds.
+    [Fact]
+    public void ALosslessStreamDamagedAtItsStartAddsUp()
+    {
+        var (samples, written, withheld, lost, _) = Account(Damage("asf/external-windows-wma92lossless-stereo-44k-16.wma", 100, 40, 0xFF));
+
+        Assert.Equal((82056L, 71816L, 2048L, 8192L), (samples, written, withheld, lost));
+        Assert.Equal(samples, written + withheld + lost);
+    }
 }

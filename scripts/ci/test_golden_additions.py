@@ -257,6 +257,14 @@ class CheckTests(unittest.TestCase):
         self.assertTrue(self.check(old, other, change))
         self.assertTrue(self.check(old, new, {"changed": [{"scope": "stream", "fields": ["samples"]}]}))
 
+    def test_a_decode_entry_beside_report_entries_neither_fails_nor_hides_a_change(self):
+        old = report(OLD_STATS, streams=[{"nodes": [[1]], "samples": 10, "duration": 1.0, "codec": "WMA"}])
+        new = report(OLD_STATS, streams=[{"nodes": [[1]], "samples": 12, "duration": 1.2, "codec": "WMA"}])
+        decode = {"scope": "decode", "fields": ["decodedSamples"], "reason": "a decode golden"}
+        change = {"changed": [decode, {"scope": "stream", "fields": ["samples", "duration"]}]}
+        self.assertEqual(self.check(old, new, change), [])
+        self.assertTrue(self.check(old, new, {"changed": [decode]}))
+
     def test_a_finding_field_that_the_change_lists_may_differ_for_that_code_only(self):
         old = report(OLD_STATS, findings=[{"code": "a.b", "message": "one", "severity": "warning"}, {"code": "c.d", "message": "same", "severity": "warning"}])
         new = report(OLD_STATS, findings=[{"code": "a.b", "message": "two", "severity": "warning"}, {"code": "c.d", "message": "same", "severity": "warning"}])
