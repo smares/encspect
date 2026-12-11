@@ -90,6 +90,7 @@ def main(argv):
         if path.name in NOT_COMPARED:
             failed += 1
             print(f"FAIL {path.name}: it has a Coded Bandwidth series, so its NOT_COMPARED entry is not needed: remove it")
+            continue
         values = {x: v for s in series for x, v in zip(s["x"], s["values"])}
         mismatches = []
         bounds = {}

@@ -10,9 +10,9 @@ CMD runs a built tests/Encspect.PcmDump (the default is its Release build in the
   waveform of 24 bits is fetched by range, converted and deleted at once): every stream with a reference whose tool the decoder takes (the frequency domain core, eSBR at the ratios 2:1, 8:3 and 4:1 with copy-up patching or the QMF-based harmonic transposer, PVC, the streams
   that name no tool of the walk's other parts), each compared by position within the float bound of the design (per channel the RMS of the difference at most 2^-15 / sqrt(12) of full scale and
   the largest magnitude at most 2^-14). The reference starts at the media time of the stream's edit list, which is where the analyzer's untrimmed positions are matched. A stream the analyzer
-  does not decode (eSBR's PVC mode 3, the DFT-based harmonic transposer: `decode.not-possible` or no output) or decodes in part is counted and left out. --only takes a name prefix, --every N every Nth stream.
+  does not decode whole fails the run unless it is in NOT_DECODED_WHOLE (empty: it decodes all 265). --only takes a name prefix, --every N every Nth stream.
   For the `Lpd_*` and `Cct_*` streams the conformance criterion of ISO/IEC 23003-7:2022 is computed as well (4.4.3, 4.4.4: a segmental SNR of at least 50 dB over segments of 256 samples, 40 dB for the Lpc streams, and for the Cct streams an RMS/LSB of 7 bits); a stream that fails it fails the run, whatever its float-bound entry says.
-- **Fixtures** (the xHE-AAC files of tests/fixtures/aac and tests/fixtures/mp4 that the analyzer decodes): with libxaac's test decoder (`xaacdec`, built from the pinned commit by
+- **Fixtures** (the xHE-AAC files of tests/fixtures/aac and tests/fixtures/mp4; ANALYZER_NOTHING and LIBXAAC_NOTHING name those one side decodes nothing of): with libxaac's test decoder (`xaacdec`, built from the pinned commit by
   libxaac_tool.py, or --xaacdec), 16 bits, peak limiter off, compared from position 0 as crosscheck_aac_pcm.py compares AAC (the analyzer's floats rounded to nearest, an RMS of 1 LSB and 32 LSB at most).
 - DIFFERENCES (conformance streams) and FIXTURE_DIFFERENCES (fixtures, against libxaac) list the streams that miss a bound with the reason (the stale-entry rule of docs/development.md: an entry that meets its bound again fails the run).
 
@@ -206,7 +206,6 @@ def conformance_run(args, base, dump_command):
     entries = [e for e in entries if e["file"] in chosen or e["file"].startswith(tuple(args.always))]
     found = []
     failed = compared = skipped = 0
-    seen_skipped = set()
     always = tuple(args.always)
     failed_prefixes = [a for a in always if not any(e["file"].startswith(a) for e in document["streams"] if "reference" in e)]
     for prefix in failed_prefixes:
@@ -217,7 +216,6 @@ def conformance_run(args, base, dump_command):
         nonlocal skipped, failed
         skipped += 1
         print(f"skip {name}: {why}")
-        seen_skipped.add(name)
         if name not in NOT_DECODED_WHOLE:
             failed += 1
             print(f"FAIL {name}: skipped, and the stream is not in NOT_DECODED_WHOLE")
