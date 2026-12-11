@@ -239,7 +239,12 @@
         "Windows Media Audio 2",
         "Statistics"
       ],
-      "name": "Lost Samples"
+      "name": "Lost Samples",
+      "goldens": [
+        "tests/fixtures/asf/fragments-in-two-streams.report.json",
+        "tests/fixtures/asf/writer-stamp-last.report.json",
+        "tests/fixtures/asf/writer-stamp-not-last.report.json"
+      ]
     },
     {
       "parent": [
@@ -248,7 +253,12 @@
         "Windows Media Audio 2",
         "Statistics"
       ],
-      "name": "Average Bitrate"
+      "name": "Average Bitrate",
+      "goldens": [
+        "tests/fixtures/asf/fragments-in-two-streams.report.json",
+        "tests/fixtures/asf/writer-stamp-last.report.json",
+        "tests/fixtures/asf/writer-stamp-not-last.report.json"
+      ]
     }
   ]
 }
