@@ -114,8 +114,9 @@ internal sealed partial class BlockReader
     }
 
     // The block's nodes, read again from what the store kept of it; where is the block's bytes.
-    public List<Node> Nodes(UnitStore.Entry entry, UnitBytes where)
+    public List<Node> Nodes(UnitStore.Entry entry, UnitBytes where, MpegDrcConfig? uniDrcConfig = null)
     {
+        _uniDrcConfig = uniDrcConfig;
         _store = null;
         _nodes = true;
         _where = where;
@@ -144,6 +145,7 @@ internal sealed partial class BlockReader
         _hasSbrCrcFailure = false;
         _hasPs = false;
         _hasCoupling = false;
+        ResetDrcBlock();
         if (_setup.IsUsac)
         {
             return RunUsac(ref bits, root);
@@ -242,6 +244,7 @@ internal sealed partial class BlockReader
         if (_tally is not null)
         {
             _tally.Blocks++;
+            EndDrcBlock();
             _recorder?.Block(_hasSbr, _hasPs);
             _phases.EndBlock();
 
@@ -356,6 +359,7 @@ internal sealed partial class BlockReader
 
             _lastChannelElement = id;
             _lastChannelTag = tag;
+            NoteAudioElement(tag);
             _ics[0].Slot = _store?.Begin(id == 0 ? BlockRecord.KindSingle : BlockRecord.KindLfe, tag) ?? -1;
             ChannelStream(ref bits, n, _ics[0], false, 0, "Channel", start + idBits + tagBits);
             _elements.Add(new ElementSpan(id, start, bits.Original, -1));
@@ -400,6 +404,7 @@ internal sealed partial class BlockReader
 
             _lastChannelElement = 1;
             _lastChannelTag = tag;
+            NoteAudioElement(tag);
             int mask = 0;
             int msStart = -1;
             int maskBits = -1;
@@ -1955,4 +1960,4 @@ internal sealed class BlockError(string code, string message, Node? node, bool t
 
 // Something a block breaks that does not stop its reading: its code, what it is, and the node, built
 // from the bits it lies at.
-internal readonly record struct SoftFinding(string Code, string Message, Node? Node);
+internal readonly record struct SoftFinding(string Code, string Message, Node? Node, Severity? Level = null);

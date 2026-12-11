@@ -642,7 +642,7 @@ internal static class AudioSpecificConfig
 
             if (layouts.Any(l => l.Drc is not null) && extensionLayouts.All(e => e.Loudness is null))
             {
-                report(Severity.Info, "aac.usac-drc-without-loudness", "The configuration holds a uniDrcConfig but no loudnessInfoSet in its configuration extensions, which ISO/IEC 23003-4:2025 6.11.1 expects with it.", config);
+                report(Severity.Info, "aac.drc-without-loudness", "The configuration holds a uniDrcConfig but no loudnessInfoSet in its configuration extensions, which ISO/IEC 23003-4:2025 6.11.1 expects with it.", config);
             }
 
             state.UsacLayout = new UsacLayout(config, (int)frameIndex, layouts, extensionLayouts) { SampleRate = rate };

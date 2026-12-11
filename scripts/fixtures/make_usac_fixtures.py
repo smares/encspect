@@ -24,6 +24,8 @@ CASES = {
     "xaac-fd-1024": (["-usac:1", "-ccfl_idx:1", "-esbr:0", "-br:64000", "-nf:1", "-tns:1", "-cmpx_pred:1"], 2),
     "xaac-fd-768": (["-usac:1", "-ccfl_idx:0", "-esbr:0", "-br:64000", "-nf:1", "-tns:1"], 2),
     "xaac-fd-mono": (["-usac:1", "-ccfl_idx:1", "-esbr:0", "-br:32000", "-nf:1", "-tns:1"], 1),
+    # The encoder asks for PVC here (HasPvc in the configuration) but writes bs_pvc_mode 0 in every frame; xaac-esbr-pvc-mode3 below is made from it.
+    "xaac-esbr-pvc-mono": (["-usac:1", "-ccfl_idx:3", "-br:32000", "-nf:1", "-pvc_enc:1", "-harmonic_sbr:1", "-inter_tes_enc:1"], 1),
     "xaac-esbr-2-1": (["-usac:1", "-ccfl_idx:3", "-br:48000", "-nf:1", "-pvc_enc:1", "-harmonic_sbr:1", "-inter_tes_enc:1"], 2),
     "xaac-esbr-copy-up": (["-usac:1", "-ccfl_idx:3", "-br:48000", "-nf:1", "-inter_tes_enc:1"], 2),
     "xaac-esbr-copy-up-mono": (["-usac:1", "-ccfl_idx:3", "-br:32000", "-nf:1", "-inter_tes_enc:1"], 1),
@@ -169,6 +171,14 @@ DERIVED = {
 }
 
 
+# The file with a frame of bs_pvc_mode 3, which libxaac does not decode: name -> (the committed file, the access unit, the bit of its 2-bit bs_pvc_mode, counted from the unit's first
+# bit as the analyzer's walk of the file reads it, and its channels). The 2 bits are 0 in the committed file (a patched bit that is not 0 stops the script); the SBR header is kept
+# until the next one, so the unit and the two after it read as PVC frames.
+PVC_MODE_3 = {
+    "xaac-esbr-pvc-mode3": ("xaac-esbr-pvc-mono", 41, 4506, 1),
+}
+
+
 def patch_tools(units, preprocessing_bits, temp_shape_bits):
     """The units with bs_sbr_preprocessing set and inter-TES inserted at the bits above."""
     patched = []
@@ -276,6 +286,24 @@ def derive(out):
         descriptor_at = data.index(b"\x05\x80\x80\x80") + 4
         config = data[descriptor_at + 1:descriptor_at + 1 + data[descriptor_at]]
         (out / f"{name}.m4a").write_bytes(mp4(config, patch_tools(units, preprocessing_bits, temp_shape_bits), 48000, 2048, channels))
+        print(f"{name}: {count} access units")
+    for name, (source, number, at, channels) in PVC_MODE_3.items():
+        data = (out / f"{source}.m4a").read_bytes()
+        stsz = data.index(b"stsz") + 8
+        count = struct.unpack(">I", data[stsz + 4:stsz + 8])[0]
+        sizes = struct.unpack(f">{count}I", data[stsz + 8:stsz + 8 + 4 * count])
+        position = data.index(b"mdat") + 4
+        units = []
+        for size in sizes:
+            units.append(data[position:position + size])
+            position += size
+        descriptor_at = data.index(b"\x05\x80\x80\x80") + 4
+        config = data[descriptor_at + 1:descriptor_at + 1 + data[descriptor_at]]
+        bits = "".join(f"{byte:08b}" for byte in units[number])
+        assert bits[at:at + 2] == "00"
+        bits = bits[:at] + "11" + bits[at + 2:]
+        units[number] = bytes(int(bits[i:i + 8], 2) for i in range(0, len(bits), 8))
+        (out / f"{name}.m4a").write_bytes(mp4(config, units, 48000, 2048, channels))
         print(f"{name}: {count} access units")
 
 

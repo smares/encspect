@@ -898,7 +898,7 @@ def fill_and_data():
         p.format(0, "FIL/Extension Payload/PCE Instance Tag"): "0",
         p.format(0, "FIL/Extension Payload/DRC Band Increment"): "2",
         p.format(0, "FIL/Extension Payload/DRC Band Top[2]"): "192",
-        p.format(0, "FIL/Extension Payload/Program Reference Level"): "80 (-20.00 dB)",
+        p.format(0, "FIL/Extension Payload/Program Reference Level"): "-20.00 dBFS",
         p.format(0, "FIL/Extension Payload/Dynamic Range"): "-3.00 dB",
         p.format(0, "FIL/Extension Payload/Dynamic Range[1]"): "+1.00 dB",
         p.format(1, "FIL/Extension Payload/Fill Bytes"): "19 bytes",
@@ -917,6 +917,291 @@ def fill_and_data():
         "with text, one of 300 bytes with an escape count.", data, rows, [stream("AAC LC", RATE, 1, "Mono", 7 * 1024)], fields,
         trace_skip={6: "faad2 2.11 returns from an ancillary data element after its first byte and reads the "
                        "rest of the fill element as further elements."})
+
+
+def bit_string(hex_digits, count):
+    """The first count bits of hex_digits as a string of 0 and 1."""
+    return format(int(hex_digits, 16), f"0{len(hex_digits) * 4}b")[:count]
+
+
+# The uniDrcConfig(), loudnessInfoSet() and the uniDrcGain() of four access units of xaac-drc-mono.m4a (libxaac's encoder, a mono USAC stream at 48000 Hz with
+# three DRC sets), each as the hex digits of its bits and their number; EXT_UNI_DRC carries the same syntax in an AAC fill element (ISO/IEC 14496-3 Table 4.59).
+UNI_DRC_CONFIG = ("96f3000000292634081020305c88061902102102040908000400801108200002042b30c84100001800", 323)
+UNI_DRC_LOUDNESS = ("0010404a02500588d396", 80)
+UNI_DRC_GAINS = [
+    ("80000006000002800200001667b1c58608cf43366187b08b0c32347606800060c008a120167df5dc68d74000000304000040010000000668cc163e61962346604c5f0c", 536),
+    ("80000000c000000000000000b3c8d3026186588960610cc3e10d8cc3d815c00000c11400000011189fdda8d7d6afad4000000400800000000200002916181313ebe61ec467b0c4587b", 583),
+    ("80000000c000000000000000b3b0587d6332c30f638b0c098f530f622c3e00000d00400064154009f7776ad5ab5770000000600000000000a0000260b055b0f627b1dcc0985b0f62e2", 584),
+    ("8000000c000000400101402cc761e34786658a231e18ec32346000370501411550a0571aeee34000000300000000014100001fc58be604c5b058298fa1316f", 503),
+]
+
+
+def dynamic_range_info():
+    """dynamic_range_info in fill elements: one band and several, a reference level, a program config element's tag, excluded channels, two payloads in
+    one block and the reserved interpolation scheme; blocks without it have no point of the series "DRC Gain"."""
+    ics = channel(M.ONLY_LONG, 1, [[(11, 4), (3, 16)]], gain=150, seed=20)
+    payloads = [
+        M.drc_payload(bands=((0x10, 1, 12), (0x40, 0, 4), (0xC0, 1, 40)), reference=80, interpolation=1),
+        M.drc_payload(bands=((0x40, 1, 8),), reference=None),
+        None,
+        M.drc_payload(bands=((0x40, 0, 0),), reference=80),
+        M.drc_payload(bands=((0x40, 1, 24),), reference=92, pce_tag=3, excluded=[0b0000101, 0b1000000]),
+        M.drc_payload(bands=((0x40, 1, 4),), reference=80) + M.drc_payload(bands=((0x40, 1, 16),), reference=None),
+        M.drc_payload(bands=((0x20, 0, 2), (0x80, 1, 6)), reference=80, interpolation=9),
+        M.drc_payload(bands=((0x40, 1, 127),), reference=127),
+    ]
+    blocks = [M.raw_data_block([M.Element(M.SCE, ics=ics)] + ([M.Element(M.FIL, payload=p)] if p else [])) for p in payloads]
+    data, rows = concat(adts_frames(blocks))
+    f = "ADTS/Frame[{}]/Raw Data Block/FIL/Extension Payload/{}"
+    stats = "ADTS/Statistics"
+    fields = {
+        f.format(0, "DRC Interpolation Scheme"): "1",
+        f.format(0, "Program Reference Level"): "-20.00 dBFS",
+        f.format(0, "Dynamic Range"): "-3.00 dB",
+        f.format(0, "Dynamic Range[2]"): "-10.00 dB",
+        f.format(3, "Dynamic Range"): "+0.00 dB",
+        f.format(4, "Program Reference Level"): "-23.00 dBFS",
+        f.format(4, "Excluded Channels"): "14 channel flags",
+        f.format(7, "Dynamic Range"): "-31.75 dB",
+        f.format(6, "DRC Interpolation Scheme"): "9",
+        stats + "/Frames With Dynamic Range Gain": "7 blocks",
+        stats + "/Frames With Dynamic Range Gain/DRC Bands": "11 bands",
+        stats + "/Program Reference Level": "3 values",
+        stats + "/Program Reference Level/-20.00 dBFS": "4 payloads",
+        stats + "/Program Reference Level/-23.00 dBFS": "1 payload",
+        stats + "/Program Reference Level/-31.75 dBFS": "1 payload",
+    }
+    return "drc-dynamic-range-info.aac", data, manifest(
+        "Eight mono blocks, seven with dynamic_range_info in a fill element: three bands with a reference level of 20 dB below full scale, a single "
+        "band without a reference level, a gain of 0 dB, a program config element's tag with two bytes of excluded channels, two payloads in one "
+        "block, two bands with the reserved interpolation scheme 9, and the largest gain and reference level; the third block has none.",
+        data, rows, [stream("AAC LC", RATE, 1, "Mono", 8 * 1024)], fields,
+        [["aac.drc-interpolation-reserved", "holds dynamic_range_info with the reserved drc_interpolation_scheme 9"]])
+
+
+def ancillary_blocks(entries):
+    """Blocks of one single channel element each, with a data stream element of each entry (tag, data) after it, or before it where after is False,
+    and a fill element with the payload of the entry's third field where it has one."""
+    ics = channel(M.ONLY_LONG, 1, [[(11, 4), (3, 16)]], gain=150, seed=20)
+    blocks = []
+    for tag, data, fill in entries:
+        elements = [M.Element(M.SCE, ics=ics), M.Element(M.DSE, tag=tag, aligned=True, data=data)]
+        if fill:
+            elements.append(M.Element(M.FIL, payload=fill))
+        blocks.append(M.raw_data_block(elements))
+    return blocks
+
+
+def coarse(hours, minutes, steps):
+    return (2 << 14) | (hours << 9) | (minutes << 3) | steps
+
+
+def fine(seconds, frames, fraction):
+    return (2 << 14) | (seconds << 11) | (frames << 6) | fraction
+
+
+def ancillary_data_fixture():
+    """MPEG4_ancillary_data in data stream elements: every status bit with the extension, an element of the status bits alone, drc_presentation_mode 1
+    with and without the fields it asks for."""
+    full = M.ancillary_data(stereo_downmix=1, levels=(1, 2, 1, 3), compression=(1, 0x4B), coarse=coarse(1, 23, 2), fine=fine(3, 12, 20),
+                            extension={"levels": (2, 3), "gains": (0, 10, 1, 4), "lfe": 5}, sync2=0xBD, tail=(3, 3, 3, 4, 2, 7))
+    both = M.drc_payload(bands=((0x40, 1, 8),), reference=80)
+    entries = [
+        (0, full, None),
+        (0, M.ancillary_data(), None),
+        (0, M.ancillary_data(presentation=1, compression=(1, 0x80)), None),
+        (0, M.ancillary_data(presentation=1, compression=(1, 0x8F)), both),
+        (0, M.ancillary_data(levels=(1, 4, 0, 0), compression=(0, 0), coarse=0, fine=0, extension={"lfe": 15}), None),
+        (0, M.ancillary_data(presentation=2, levels=(1, 7, 1, 0), compression=(1, 0x00)), None),
+    ]
+    data, rows = concat(adts_frames(ancillary_blocks(entries)))
+    a = "ADTS/Frame[{}]/Raw Data Block/DSE/MPEG4 Ancillary Data/{}"
+    stats = "ADTS/Statistics/Data Stream Elements/MPEG4 Ancillary Data"
+    fields = {
+        a.format(0, "Ancillary Data Sync"): "0xBC",
+        a.format(0, "Stereo Downmix Mode"): "1 (Lo/Ro or Lt/Rt)",
+        a.format(0, "Center Mix Level"): "-3.0 dB",
+        a.format(0, "Surround Mix Level"): "-4.5 dB",
+        a.format(0, "Compression Gain"): "+19.6662 dB",
+        a.format(0, "Coarse Grain Timecode"): "01:23:16",
+        a.format(0, "Fine Grain Timecode"): "+3 s, frame 12, 20/64",
+        a.format(0, "Downmix A Level"): "-3.0 dB",
+        a.format(0, "Downmix Gain To 5 Channels"): "+2.50 dB",
+        a.format(0, "Downmix Gain To 2 Channels"): "-1.00 dB",
+        a.format(0, "LFE Mix Level"): "0.0 dB",
+        a.format(0, "Ancillary Data Sync 2"): "0xBD",
+        a.format(0, "22.2 LFE Mix Level"): "-3.0 dB",
+        a.format(2, "DRC Presentation Mode"): "1 (mode 1)",
+        a.format(4, "Coarse Grain Timecode"): "not set",
+        a.format(4, "LFE Mix Level"): "minus infinity dB",
+        a.format(5, "Center Mix Level"): "minus infinity dB",
+        stats: "6 elements",
+        stats + "/Compression Gain": "4 blocks",
+        stats + "/DRC Presentation Mode": "3 values",
+        stats + "/Center Mix Level": "3 values",
+    }
+    return "drc-ancillary-data.aac", data, manifest(
+        "Six mono blocks with MPEG4_ancillary_data in a data stream element: every status bit with the extension, the second sync and the 22.2 levels; "
+        "an element of three bytes with no field; drc_presentation_mode 1 with a compression value and no dynamic_range_info, and with both; "
+        "timecodes whose flags are not set, an LFE level of minus infinity; and mode 2 with the largest mix level.", data, rows,
+        [stream("AAC LC", RATE, 1, "Mono", 6 * 1024)], fields,
+        [["aac.ancillary-presentation-mode-incomplete", "holds drc_presentation_mode 1 in a block that does not hold both dynamic_range_info and a compression_value"]])
+
+
+def ancillary_data_invalid():
+    """Data stream elements that are not MPEG4_ancillary_data and ones that break its syntax."""
+    entries = [
+        (0, M.ancillary_data(dolby=3), None),
+        (0, M.ancillary_data(dolby=1), None),
+        (0, M.ancillary_data(levels=(0, 3, 0, 5)), None),
+        (0, M.ancillary_data(compression=(0, 0x10)), None),
+        (0, M.ancillary_data(extension={"lfe": 1}, sync2=0xAA), None),
+        (3, M.ancillary_data(presentation=3), None),
+        (0, M.ancillary_data(audio_type=0, compression=(1, 0x40)), None),
+        (0, M.ancillary_data(sync=0xBB, compression=(1, 0x40)), None),
+        (0, bytes([0xBC, 0xC0, 0x10]), None),
+        (0, bytes(20), None),
+        (0, bytes([0xBC, 0xC0, 0x07, 0x00, 0x00]), None),
+    ]
+    data, rows = concat(adts_frames(ancillary_blocks(entries)))
+    d = "ADTS/Frame[{}]/Raw Data Block/DSE/{}"
+    fields = {
+        d.format(0, "MPEG4 Ancillary Data/Dolby Surround Mode"): "3 (reserved)",
+        d.format(5, "Element Instance Tag"): "3",
+        d.format(5, "MPEG4 Ancillary Data/DRC Presentation Mode"): "3 (reserved)",
+        d.format(6, "Data"): "5 bytes",
+        d.format(7, "Data"): "5 bytes",
+        d.format(8, "Data"): "3 bytes",
+        d.format(9, "Data"): "20 bytes",
+        d.format(10, "Data"): "5 bytes",
+        "ADTS/Statistics/Data Stream Elements": "11 elements, 63 bytes",
+        "ADTS/Statistics/Data Stream Elements/MPEG4 Ancillary Data": "6 elements",
+    }
+    return "drc-ancillary-data-invalid.aac", data, manifest(
+        "Mono blocks whose data stream element holds MPEG4_ancillary_data that breaks its syntax: the reserved Dolby surround mode, a Dolby surround "
+        "mode in a mono stream, mix levels and a compression value with their on bits clear, a second sync other than 0xBD, the reserved drc_presentation_mode "
+        "in an element with another instance tag than the channel element's; and bytes that are not it: mpeg_audio_type 00, another sync, "
+        "status bits that announce more than the element holds.", data, rows, [stream("AAC LC", RATE, 1, "Mono", 11 * 1024)], fields,
+        [["aac.ancillary-reserved-dolby-surround-mode", "holds MPEG4_ancillary_data with the reserved dolby_surround_mode 3"],
+         ["aac.ancillary-dolby-surround-channels", "holds MPEG4_ancillary_data with a dolby_surround_mode other than 0 in a stream of other than two channels"],
+         ["aac.ancillary-mix-level-off", "holds MPEG4_ancillary_data with a mix level value other than 0"],
+         ["aac.ancillary-compression-off", "holds MPEG4_ancillary_data with a compression_value other than 0"],
+         ["aac.ancillary-sync2", "holds MPEG4_ancillary_data whose ancillary_data_sync2 is 0xAA"],
+         ["aac.ancillary-reserved-presentation-mode", "holds MPEG4_ancillary_data with the reserved drc_presentation_mode 3"],
+         ["aac.ancillary-tag-mismatch", "holds MPEG4_ancillary_data in a data stream element of the instance tag 3"]])
+
+
+def uni_drc_fixture():
+    """EXT_UNI_DRC: a uniDrcGain() before any configuration, then a payload with a uniDrcConfig(), the loudnessInfoSet() and gains, then gains alone."""
+    ics = channel(M.ONLY_LONG, 1, [[(11, 4), (3, 16)]], gain=150, seed=20)
+    gains = [bit_string(*g) for g in UNI_DRC_GAINS]
+    config = bit_string(*UNI_DRC_CONFIG)
+    loudness = bit_string(*UNI_DRC_LOUDNESS)
+    payloads = [
+        M.uni_drc_payload("0" + gains[0]),
+        M.uni_drc_payload("11" + config + loudness + gains[1]),
+        M.uni_drc_payload("0" + gains[2]),
+        M.uni_drc_payload("0" + gains[3]),
+    ]
+    blocks = [M.raw_data_block([M.Element(M.SCE, ics=ics), M.Element(M.FIL, payload=p)]) for p in payloads]
+    data, rows = concat(adts_frames(blocks))
+    f = "ADTS/Frame[1]/Raw Data Block/FIL/Extension Payload"
+    fields = {
+        f + "/Extension Type": "4 (EXT_UNI_DRC)",
+        f + "/UniDrc/UniDrcConfig": "3 DRC sets, 1 downmix",
+        f + "/UniDrc/LoudnessInfoSet": "1 entry",
+        "ADTS/Statistics/DRC Sets": "3 DRC sets",
+        "ADTS/Statistics/Units With DRC Gain": "3 raw data blocks",
+        "ADTS/Frame[1]/Raw Data Block/FIL/Extension Payload/UniDrc/UniDrcGain": "-13.250 dB",
+        "ADTS/Frame[2]/Raw Data Block/FIL/Extension Payload/UniDrc/UniDrcGain": "-13.125 dB",
+        "ADTS/Frame[3]/Raw Data Block/FIL/Extension Payload/UniDrc/UniDrcGain": "-13.250 dB",
+    }
+    return "drc-uni-drc.aac", data, manifest(
+        "Four mono blocks with an EXT_UNI_DRC payload each: a uniDrcGain() before any uniDrcConfig(), one with the uniDrcConfig() of three DRC sets, the "
+        "loudnessInfoSet() and gains, and two with gains only.", data, rows, [stream("AAC LC", RATE, 1, "Mono", 4 * 1024)], fields,
+        [["aac.drc-gain-without-config", "holds an EXT_UNI_DRC payload with a uniDrcGain() that no uniDrcConfig read before it lets be read"]])
+
+
+def uni_drc_info_fixture():
+    """EXT_UNI_DRC payloads whose uniDrcConfig() sets reserved drcSetEffect bits, or has an extension that ends elsewhere than its size says."""
+    ics = channel(M.ONLY_LONG, 1, [[(11, 4), (3, 16)]], gain=150, seed=20)
+    gains = bit_string(*UNI_DRC_GAINS[1])
+    config = bit_string(*UNI_DRC_CONFIG)
+    loudness = bit_string(*UNI_DRC_LOUDNESS)
+    flip = lambda bits, i: bits[:i] + ("1" if bits[i] == "0" else "0") + bits[i + 1:]
+    payloads = [M.uni_drc_payload("11" + flip(config, i) + loudness + gains) for i in (182, 38)]
+    blocks = [M.raw_data_block([M.Element(M.SCE, ics=ics), M.Element(M.FIL, payload=p)]) for p in payloads]
+    data, rows = concat(adts_frames(blocks))
+    return "drc-uni-drc-info.aac", data, manifest(
+        "Two mono blocks with an EXT_UNI_DRC payload each, whose uniDrcConfig() has one bit changed: a drcSetEffect bit that Table A.46 reserves, and a "
+        "configuration extension that ends elsewhere than its size says. Both are reported as information.", data, rows, [stream("AAC LC", RATE, 1, "Mono", 2 * 1024)], {},
+        [["aac.drc-reserved-effect", "holds an EXT_UNI_DRC payload in which"], ["aac.drc-config-extension-size", "holds an EXT_UNI_DRC payload in which"], ["aac.drc-gain-without-config", "holds an EXT_UNI_DRC payload with a uniDrcGain()"]])
+
+
+def drc_gains_for_frame(bits, lengths, rate, frame, wider):
+    """The uniDrcGain() bits of sequences with no slopes (Gain Interpolation Type 1), a profile 0 gain and no full frame, which were written for a DRC frame of frame samples, as they are
+    for one of wider times that (the time delta codes of prefix 3 are one bit longer for each doubling: 23003-4 Table 55 and 6.4.4); lengths are the sequences' sizes in bits."""
+    def z_of(size):
+        delta = 1
+        while delta * 2000 <= rate:
+            delta <<= 1
+        z = 1
+        while (1 << z) < 2 * (size // delta):
+            z += 1
+        return z
+    old, new = z_of(frame), z_of(frame * wider)
+    out, at = "", 0
+    for length in lengths:
+        seq = bits[at:at + length]
+        at += length
+        pos = 1
+        assert seq[0] == "1"
+        nodes = 0
+        while True:
+            nodes += 1
+            pos += 1
+            if seq[pos - 1] == "1":
+                break
+        frame_end = seq[pos] == "1"
+        pos += 1
+        head = seq[:pos]
+        for _ in range(nodes - 1 if frame_end else nodes):
+            prefix = int(seq[pos:pos + 2], 2)
+            head += seq[pos:pos + 2]
+            pos += 2
+            extra = (0, 2, 3, old)[prefix]
+            if prefix == 3:
+                head += "0" * (new - old)
+            head += seq[pos:pos + extra]
+            pos += extra
+        out += head + seq[pos:]
+    return out + bits[at:]
+
+
+def uni_drc_sbr_fixture():
+    """EXT_UNI_DRC in AAC with SBR at a core rate of 24000 Hz: the uniDrcConfig() states 48000 Hz, so the DRC frame holds the 2,048 samples of the output frame (14496-3:2019 4.5.2.16)."""
+    counts = M.sbr_bands(SBR_HEADER, 48000)
+    config = bit_string(*UNI_DRC_CONFIG)
+    loudness = bit_string(*UNI_DRC_LOUDNESS)
+    lengths = (241, 136, 204)
+    gains = bit_string(*UNI_DRC_GAINS[1])
+    wide = drc_gains_for_frame(gains[:sum(lengths)], lengths, 48000, 1024, 2) + gains[sum(lengths):]
+    payloads = [M.uni_drc_payload("11" + config + loudness + wide)] + [M.uni_drc_payload("0" + wide)] * 11
+    blocks = []
+    for i, p in enumerate(payloads):
+        ics = channel(M.ONLY_LONG, 1, [[(11, 4), (3, 16)]], seed=20 + i, rate=24000)
+        sbr = M.Element(M.FIL, payload=M.sbr_payload(counts, SBR_HEADER if i == 0 else None, pair=False))
+        blocks.append(M.raw_data_block([M.Element(M.SCE, ics=ics), sbr, M.Element(M.FIL, payload=p)], rate_index=rate_index(24000)))
+    data, rows = concat(adts_frames(blocks, rate=24000))
+    f = "ADTS/Frame%s/Raw Data Block/FIL[1]/Extension Payload/UniDrc/UniDrcGain"
+    fields = {f % "": "-13.250 dB", f % "[1]": "-13.250 dB", f % "[11]": "-13.250 dB"}
+    return "drc-uni-drc-sbr.aac", data, manifest(
+        "Twelve mono blocks at a core rate of 24000 Hz, each with SBR data and an EXT_UNI_DRC payload: the uniDrcConfig() in the first states 48000 Hz, so its gains, whose time delta "
+        "codes are one bit longer than for a frame of 1,024 samples, are read for a DRC frame of 2,048 samples.", data, rows,
+        [stream("HE-AAC", 48000, 1, "Mono", 12 * 2048, ffprobe_profile="LC", ffprobe_channels=2)], fields,
+        [["aac.implicit-sbr", "ADTS cannot signal SBR or PS explicitly, but 12 of 12 raw data blocks hold SBR data: the stream is HE-AAC"]],
+        skip={"faad": "faad -i prints twice the rate of any ADTS stream at 24 kHz or less, whatever its frames hold; the trace check reads the SBR data instead."},
+        rate=24000)
 
 
 def crc_fixtures():
@@ -1918,7 +2203,7 @@ def elements_order_changes():
 
 def fixtures():
     """(directory, name, data, manifest) of every fixture: "adts" or "mp4"."""
-    out = [("adts",) + f for f in [windows(), window_sequences_invalid(), stereo(), stereo_coding(), stereo_coding_reserved(), stereo_coding_elements(), intensity_noise(), implicit_sbr_adts(), ps_phase_adts(), ps_phase_then_none_adts(), sbr_fixvar_adts(), fill_and_data()] + loud_tools() + [elements_order_changes(), stereo_tool_order(), tns_order_above_12(), first_block_kbd(), fill_with_sbr_and_other_payload(), sbr_crc_checked(), sbr_too_many_patches(), sbr_header_unbuildable(), lfe_restrictions()] + faac_style_fixtures() + crc_fixtures() + object_types() + main_ltp_decoding() + corrupt()]
+    out = [("adts",) + f for f in [windows(), window_sequences_invalid(), stereo(), stereo_coding(), stereo_coding_reserved(), stereo_coding_elements(), intensity_noise(), implicit_sbr_adts(), ps_phase_adts(), ps_phase_then_none_adts(), sbr_fixvar_adts(), fill_and_data(), dynamic_range_info(), ancillary_data_fixture(), ancillary_data_invalid(), uni_drc_fixture(), uni_drc_info_fixture(), uni_drc_sbr_fixture()] + loud_tools() + [elements_order_changes(), stereo_tool_order(), tns_order_above_12(), first_block_kbd(), fill_with_sbr_and_other_payload(), sbr_crc_checked(), sbr_too_many_patches(), sbr_header_unbuildable(), lfe_restrictions()] + faac_style_fixtures() + crc_fixtures() + object_types() + main_ltp_decoding() + corrupt()]
     out += [("mp4",) + f for f in mp4_fixtures()]
     import aac_er_fixtures
     out += aac_er_fixtures.fixtures()

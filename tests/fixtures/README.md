@@ -9,8 +9,8 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. Every fol
 
 ## Folders
 
-- [`aac`](aac/README.md): 96 fixtures. MP4 and AAC.
-- [`aac/adts`](aac/adts/README.md): 91 fixtures. MP4 and AAC.
+- [`aac`](aac/README.md): 98 fixtures. MP4 and AAC.
+- [`aac/adts`](aac/adts/README.md): 97 fixtures. MP4 and AAC.
 - [`aac/apple`](aac/apple/README.md): 31 fixtures. Files written by Apple's AAC encoder (`afconvert`) on macOS runners, with their `.provenance.json` records.
 - [`aac/sample-kit`](aac/sample-kit/README.md): 45 fixtures. A selection of the files of a private sample kit, imported without running an encoder.
 - [`ac3`](ac3/README.md): 112 fixtures. AC-3 and E-AC-3.
@@ -33,7 +33,7 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. Every fol
 - [`mp4`](mp4/README.md): 327 fixtures. MP4 and AAC.
 - [`mpeg-audio`](mpeg-audio/README.md): 251 fixtures. MPEG audio.
 - [`mpeg-audio/damaged-units`](mpeg-audio/damaged-units/README.md): 3 fixtures. Files whose stored checksum of one unit was changed, so that unit fails its check while its data stays intact (docs/design/damaged-units.md).
-- [`mpeg-audio/layer2`](mpeg-audio/layer2/README.md): 69 fixtures. MPEG audio.
+- [`mpeg-audio/layer2`](mpeg-audio/layer2/README.md): 71 fixtures. MPEG audio.
 - [`mpeg-audio/layer3`](mpeg-audio/layer3/README.md): 48 fixtures. MPEG audio.
 - [`mpeg-audio/music`](mpeg-audio/music/README.md): 1 fixture. MPEG audio.
 - [`mpeg-audio/sample-kit`](mpeg-audio/sample-kit/README.md): 15 fixtures. A selection of the files of a private sample kit, imported without running an encoder.

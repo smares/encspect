@@ -1,0 +1,82 @@
+{
+ "description": "Six mono blocks with MPEG4_ancillary_data in a data stream element: every status bit with the extension, the second sync and the 22.2 levels; an element of three bytes with no field; drc_presentation_mode 1 with a compression value and no dynamic_range_info, and with both; timecodes whose flags are not set, an LFE level of minus infinity; and mode 2 with the largest mix level.",
+ "length": 618,
+ "format": "AAC",
+ "boxes": [],
+ "streams": [
+  {
+   "codec": "AAC LC",
+   "sample_rate": 44100,
+   "channels": 1,
+   "channel_mode": "Mono",
+   "channel_layout": [
+    "front center"
+   ],
+   "samples": 6144,
+   "is_vbr": true
+  }
+ ],
+ "units": [
+  [
+   0,
+   113
+  ],
+  [
+   113,
+   97
+  ],
+  [
+   210,
+   99
+  ],
+  [
+   309,
+   103
+  ],
+  [
+   412,
+   106
+  ],
+  [
+   518,
+   100
+  ]
+ ],
+ "fields": {
+  "ADTS/Frame[0]/Raw Data Block/DSE/MPEG4 Ancillary Data/Ancillary Data Sync": "0xBC",
+  "ADTS/Frame[0]/Raw Data Block/DSE/MPEG4 Ancillary Data/Stereo Downmix Mode": "1 (Lo/Ro or Lt/Rt)",
+  "ADTS/Frame[0]/Raw Data Block/DSE/MPEG4 Ancillary Data/Center Mix Level": "-3.0 dB",
+  "ADTS/Frame[0]/Raw Data Block/DSE/MPEG4 Ancillary Data/Surround Mix Level": "-4.5 dB",
+  "ADTS/Frame[0]/Raw Data Block/DSE/MPEG4 Ancillary Data/Compression Gain": "+19.6662 dB",
+  "ADTS/Frame[0]/Raw Data Block/DSE/MPEG4 Ancillary Data/Coarse Grain Timecode": "01:23:16",
+  "ADTS/Frame[0]/Raw Data Block/DSE/MPEG4 Ancillary Data/Fine Grain Timecode": "+3 s, frame 12, 20/64",
+  "ADTS/Frame[0]/Raw Data Block/DSE/MPEG4 Ancillary Data/Downmix A Level": "-3.0 dB",
+  "ADTS/Frame[0]/Raw Data Block/DSE/MPEG4 Ancillary Data/Downmix Gain To 5 Channels": "+2.50 dB",
+  "ADTS/Frame[0]/Raw Data Block/DSE/MPEG4 Ancillary Data/Downmix Gain To 2 Channels": "-1.00 dB",
+  "ADTS/Frame[0]/Raw Data Block/DSE/MPEG4 Ancillary Data/LFE Mix Level": "0.0 dB",
+  "ADTS/Frame[0]/Raw Data Block/DSE/MPEG4 Ancillary Data/Ancillary Data Sync 2": "0xBD",
+  "ADTS/Frame[0]/Raw Data Block/DSE/MPEG4 Ancillary Data/22.2 LFE Mix Level": "-3.0 dB",
+  "ADTS/Frame[2]/Raw Data Block/DSE/MPEG4 Ancillary Data/DRC Presentation Mode": "1 (mode 1)",
+  "ADTS/Frame[4]/Raw Data Block/DSE/MPEG4 Ancillary Data/Coarse Grain Timecode": "not set",
+  "ADTS/Frame[4]/Raw Data Block/DSE/MPEG4 Ancillary Data/LFE Mix Level": "minus infinity dB",
+  "ADTS/Frame[5]/Raw Data Block/DSE/MPEG4 Ancillary Data/Center Mix Level": "minus infinity dB",
+  "ADTS/Statistics/Data Stream Elements/MPEG4 Ancillary Data": "6 elements",
+  "ADTS/Statistics/Data Stream Elements/MPEG4 Ancillary Data/Compression Gain": "4 blocks",
+  "ADTS/Statistics/Data Stream Elements/MPEG4 Ancillary Data/DRC Presentation Mode": "3 values",
+  "ADTS/Statistics/Data Stream Elements/MPEG4 Ancillary Data/Center Mix Level": "3 values"
+ },
+ "findings": [
+  [
+   "aac.ancillary-presentation-mode-incomplete",
+   "holds drc_presentation_mode 1 in a block that does not hold both dynamic_range_info and a compression_value"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "faad": {
+   "seconds": "0.139",
+   "rate": 44100
+  }
+ }
+}
