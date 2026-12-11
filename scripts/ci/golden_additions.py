@@ -280,6 +280,8 @@ def drop_changed(report, changed):
                     for field in entry["fields"]:
                         finding.pop(field, None)
             continue
+        if entry.get("scope") == "decode":
+            continue
         for node in matching(report["root"], entry["path"][:-1]):
             for child in node.get("children", []):
                 if child.get("name") == entry["path"][-1]:
@@ -313,7 +315,7 @@ def changed_in_old(changed, renamed, counted):
     rename goes by that name, so a change file lists such a node once, under its new name."""
     out = []
     for entry in changed:
-        if entry.get("scope") in ("stream", "finding"):
+        if entry.get("scope") in ("stream", "finding", "decode"):
             out.append(entry)
             continue
         path = list(entry["path"])
