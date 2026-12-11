@@ -434,30 +434,8 @@ internal sealed class StdStream
     // The frames whose bits are complete: the valid frames and the announced last one.
     public long CompleteFrames => ValidFrames + (HasAnnouncedLast ? 1 : 0);
 
-    public bool IsRuleApplicable
-    {
-        get
-        {
-            if (!Parameters.UsesBitReservoir || !Parameters.UsesVariableBlocks || Parameters.Version != 2 || InvalidFrames > 0 || UnreadFrames > UnfinishedLast || Skipped > 0 || CompleteFrames < 2)
-            {
-                return false;
-            }
+    public bool IsRuleApplicable => Parameters.UsesBitReservoir && Parameters.UsesVariableBlocks && Parameters.Version == 2 && CompleteFrames >= 2 && !IsDamaged;
 
-            for (int i = 0; i < Superframes.Count; i++)
-            {
-                if (Superframes[i].State is not (SuperframeState.Read or SuperframeState.Middle))
-                {
-                    return false;
-                }
-            }
-
-            return true;
-        }
-    }
-
-    // What Microsoft's decoder outputs, per the records: (K - 2) * F + (F - min(B, L)) / 2, for K the frames complete so far,
-    // B the last block of frame K and L its Next Block Size; the valid frames' count where the rule does not apply (records back it for version 2 with
-    // variable block lengths and a bit reservoir only).
     private long _tail;
 
     // The count of a damaged stream adds the tail the decoder writes after its last frame (docs/design/samples-definition.md, question 9).
@@ -469,6 +447,7 @@ internal sealed class StdStream
         }
     }
 
+    // A loss, an invalid frame or superframe, or data skipped.
     private bool IsDamaged
     {
         get
@@ -490,6 +469,9 @@ internal sealed class StdStream
         }
     }
 
+    // What Microsoft's decoder outputs, per the records: (K - 2) * F + (F - min(B, L)) / 2, for K the frames complete so far,
+    // B the last block of frame K and L its Next Block Size; the valid frames' count (plus the tail of a damaged stream) where the rule does not apply (records back it for
+    // version 2 with variable block lengths and a bit reservoir only).
     public long Samples
     {
         get

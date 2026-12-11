@@ -416,7 +416,7 @@ public class WmaProTests
     // The last frame states a start trim of 100 as well (12 bits inserted, the length prefix raised): a start trim anywhere but in the first frame
     // is a case the runs do not cover, so the decoder's count stays (a start cut of the first frame, the capped end cut).
     [Fact]
-    public void AStartTrimInTheLastFrameKeepsTheFramesCount()
+    public void AStartTrimInTheLastFrameKeepsTheDecodersCount()
     {
         WmaStream stream = WmaStream.LoadPro();
         Node root = WmaStream.StreamNode(stream.RunPro());
