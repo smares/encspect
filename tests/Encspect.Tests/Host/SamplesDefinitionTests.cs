@@ -586,10 +586,14 @@ public class SamplesDefinitionTests
                     counted = Math.Max(counted, 1152);
                 }
 
+                // The measurer leaves trimmed positions out of the withheld and lost counts, so a trim inside a withheld span (Opus's end trim under the 80 ms after an empty frame)
+                // is the coded stage's and not the sum's: at most the stream's trimmed samples.
+                long trimmed = decoded[i].TryGetProperty("trimmedSamples", out JsonElement trimmedElement) ? trimmedElement.GetInt64() : 0;
                 long actual = written + notWritten + counted;
+                long slack = notWritten > 0 ? trimmed : 0;
                 bool isSkipped = lostByMeasurer > lostByReport && !hasFinding;
                 bool isListed = LossyEqualityExceptions.ContainsKey(name);
-                if (actual != wanted || isSkipped)
+                if (wanted < actual || wanted > actual + slack || isSkipped)
                 {
                     failed.Add(name);
                     if (!isListed && !InvariantExceptions.ContainsKey(name) && !EqualityExceptions.ContainsKey(name))
