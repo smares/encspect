@@ -97,7 +97,7 @@ FLOAT_MAX = 2.0 ** -14
 
 # The hand-built files not compared with libdca, each with the reason (the causes below apply to the hand-built subframe files as a set). A listed name that is no fixture, a listed file that
 # is not decoded, and a listed file that libdca now agrees with, fail the run; every other file is compared with libdca.
-SKIP_REASON = "FILTS 1 (libdca's perfect reconstruction bank differs from the specification's), sum/difference coding and ADJ (applied differently), and joint intensity coding (not decoded)"
+SKIP_REASON = "FILTS 1 (libdca's perfect reconstruction bank differs from the specification's), sum/difference coding and ADJ (applied differently), and joint intensity coding (not decoded); the files are hand-built with these tools in every subframe, and libdca differs from the analyzer in every block of 512 samples of each of the six (checked with libdca 0.0.7), so the entry covers the whole file"
 
 HAND_BUILT_SKIP = {name: SKIP_REASON for name in (
     "14le-subframes.dts", "subframes-five-one.dts", "subframes-huffman.dts", "subframes-linear.dts",
