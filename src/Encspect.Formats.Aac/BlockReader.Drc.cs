@@ -211,7 +211,7 @@ internal sealed partial class BlockReader
                     _blockCompressionOn = true;
                 }
 
-                tally.CompressionValues[a.CompressionValue]++;
+                tally.CountCompressionValue(a.CompressionValue);
                 _recorder?.CompressionGain(AncillaryData.CompressionTenThousandths(a.CompressionValue));
             }
             else if (a.CompressionValue != 0)

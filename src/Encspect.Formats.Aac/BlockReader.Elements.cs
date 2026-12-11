@@ -677,7 +677,7 @@ internal sealed partial class BlockReader
             Field(n, "Program Reference Level", at + 1, at + 8, NodeValue.Decimal(-level * 0.25, 2, "dBFS"), Explain.DrcReferenceLevel);
             if (_tally is not null)
             {
-                _tally.ProgramReferenceLevels[level]++;
+                _tally.CountProgramReferenceLevel(level);
             }
 
             Field(n, "Program Reference Level Reserved Bit", at + 8, at + 9, NodeValue.Integer(bits.Read(1)), Explain.DrcReserved);

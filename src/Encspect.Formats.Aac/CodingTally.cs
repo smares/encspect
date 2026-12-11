@@ -271,7 +271,12 @@ internal sealed class CodingTally
     // dynamic_range_info (ISO/IEC 14496-3 4.4.2.7): the raw data blocks that carry it, and the payloads by prog_ref_level (0 to 127) where they state one.
     public long DynamicRangeBlocks { get; set; }
 
-    public long[] ProgramReferenceLevels { get; } = new long[128];
+    // Allocated on the first count, as most streams state none and a file can hold RawAacParser.MaxStreams streams.
+    private long[]? _programReferenceLevels;
+
+    public long[] ProgramReferenceLevels => _programReferenceLevels ?? [];
+
+    public void CountProgramReferenceLevel(int level) => (_programReferenceLevels ??= new long[128])[level]++;
 
     // MPEG4_ancillary_data (Table 4.12): the data stream elements read as it, the blocks whose compression_value is on, and the elements by compression_value, drc_presentation_mode,
     // dolby_surround_mode and the mix level index (Table 4.136) of each level that is on.
@@ -279,7 +284,11 @@ internal sealed class CodingTally
 
     public long CompressionBlocks { get; set; }
 
-    public long[] CompressionValues { get; } = new long[256];
+    private long[]? _compressionValues;
+
+    public long[] CompressionValues => _compressionValues ?? [];
+
+    public void CountCompressionValue(int value) => (_compressionValues ??= new long[256])[value]++;
 
     public long[] DrcPresentationModes { get; } = new long[4];
 
