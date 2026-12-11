@@ -347,9 +347,6 @@ public class SamplesDefinitionTests
         public const string opusFrameZero =
             "bug, Opus decoder: `FrameDecoder.cs` (`first = Math.Max(frame.FirstSample, _withheldUntil)`) neither writes nor withholds the valid frame 0 of a packet whose frames 1 and 2 are empty, so its 960 samples go missing (the cross-check's pinned range hides it); once it is fixed the file stays 500 samples short, the part of an after-gap withheld span that lies in the end trim and that the measurer does not count, and it stays listed until the formula models that";
 
-        public const string wmaVoiceDropped =
-            "bug, WMA Voice parser: the superframes dropped for music or a bad sequence are not counted as lost samples, which samples-definition.md (\"WMA Voice\") says they are (960 of 1,440 samples)";
-
         public const string musepackSv6Overrun =
             "correct behavior, Musepack SV6: libmpcdec synthesizes one more frame after the last (the extra frame of `Reasons.musepacksv6`), and after a band overrun its output meets the end trim, so the sum is 481 over the coded stage; not modelled";
 
@@ -457,7 +454,6 @@ public class SamplesDefinitionTests
         ["asf/derived-windows-wma92-stereo-44k-128-header-damaged.decode.json"] = Reasons.wmaDamaged,
         ["asf/derived-windows-wma92-stereo-44k-128-object-lost.decode.json"] = Reasons.wmaDamaged,
         ["asf/derived-windows-wma92-stereo-44k-128-object-short.decode.json"] = Reasons.wmaDamaged,
-        ["asf/voice-object-skip-kept.decode.json"] = Reasons.wmaVoiceDropped,
         ["mp4/eld-sbr-downsampled.decode.json"] = Reasons.aacEldHandoff,
         ["mpeg-audio/layer2/mc-crc-mismatch.decode.json"] = Reasons.mpegUnreadable,
         ["mpeg-audio/layer2/mc-too-long.decode.json"] = Reasons.mpegUnreadable,
@@ -487,7 +483,6 @@ public class SamplesDefinitionTests
         ["asf/derived-windows-wma92-stereo-44k-128-header-damaged.decode.json"] = "0:1408/0",
         ["asf/derived-windows-wma92-stereo-44k-128-object-lost.decode.json"] = "0:1408/0",
         ["asf/derived-windows-wma92-stereo-44k-128-object-short.decode.json"] = "0:512/0",
-        ["asf/voice-object-skip-kept.decode.json"] = "0:-960/0",
         ["mp4/eld-sbr-downsampled.decode.json"] = "0:0/2048",
         ["mpeg-audio/layer2/mc-crc-mismatch.decode.json"] = "0:-1152/1152",
         ["mpeg-audio/layer2/mc-too-long.decode.json"] = "0:-2304/2304",

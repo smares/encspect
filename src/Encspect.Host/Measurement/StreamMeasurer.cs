@@ -1746,8 +1746,11 @@ internal sealed class StreamMeasurer
         if (!_hasStarted)
         {
             // Every written block lay in failed units or in what the syntax trims: nothing was measured, and the positions say why (the spans hold
-            // only positions that are no trimmed ones).
-            withheld[(int)WithholdReason.ChecksumFailed] += _leading.Concat(_pending).Where(p => p.Reason == WithholdReason.ChecksumFailed).Sum(p => p.End - p.First);
+            // only positions that are no trimmed ones), so the stream's withheld spans, of every reason, are its withheld samples.
+            foreach (Span span in _leading.Concat(_pending))
+            {
+                withheld[(int)span.Reason] += span.End - span.First;
+            }
         }
 
         if (_hasCodedRange && _hasStarted && status is MeasurementStatus.Complete or MeasurementStatus.Incomplete)

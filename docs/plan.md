@@ -161,7 +161,7 @@ The most common formats without a free specification are decoded, from permissiv
     - **The MPEG audio parser counts no unreadable frame as lost:** Planned. `CodedFrame.IsUnreadable` frames (`MpegAudioParser.Statistics.cs` counts only cut frames); six goldens.
     - **The AAC parser's handoff of ER AAC ELD with downsampled SBR:** Planned. Frames are handed over with `Samples` 1,024 where the stream counts 512; `mp4/eld-sbr-downsampled`.
     - **The Opus decoder drops frame 0 of a packet whose later frames are empty:** Planned. `FrameDecoder.cs`, `first = Math.Max(frame.FirstSample, _withheldUntil)`; `ogg/opus-toc-configs`, and the cross-check's pinned range hides it.
-    - **WMA Voice counts no dropped superframe as lost:** Planned. `asf/voice-object-skip-kept`, 960 of 1,440 samples.
+    - **WMA Voice counts no dropped superframe as lost:** Done. `asf/voice-object-skip-kept`, 960 of 1,440 samples: they were withheld after a gap and, as no sample of the stream was measured, the measurer reported none of its withheld spans.
     - **WMA Professional leaves the end trim as a gap:** Done. The measurer counts 820 to 1,912 lost samples in 16 undamaged files where the report counts none.
     - **The lost and trimmed samples of damaged WMA streams disagree between the parser and the decoder:** Planned. Nine files, 512 to 1,472 samples; for Professional the parser's fallback subtracts the full trims (3,380) where the decoder applies the end cut (2,868).
     - **The first node of every stream:** Done (#486). Every container gives the node a stream starts at the Kind Stream, also where it falls back ([development.md](development.md#fixtures-and-cross-checks)).
