@@ -182,5 +182,13 @@
     "averageBitrate"
    ]
   }
+ ],
+ "bitrate": [
+  {
+   "goldens": [
+    "tests/fixtures/asf/derived-windows-wma10pro-stereo-44k-256-objects-lost-16.report.json"
+   ],
+   "reason": "the samples of a damaged stream follow the decoder's output (samples-definition.md, question 9), and the average bitrate is the bytes over that duration"
+  }
  ]
 }
