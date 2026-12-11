@@ -20,7 +20,8 @@ public static class Program
     {
         string Arg(string name, string fallback = "") => Array.IndexOf(args, name) is int i and >= 0 && i + 1 < args.Length ? args[i + 1] : fallback;
 
-        if (Arg("--plan", Arg("--list-signals", "full")) == "fixtures")
+        string planArg = Arg("--plan", Arg("--list-signals", "full"));
+        if (planArg == "fixtures" || planArg.StartsWith("targeted", StringComparison.Ordinal))
         {
             Plan.Seconds = 2;
         }
