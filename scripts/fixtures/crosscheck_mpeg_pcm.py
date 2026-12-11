@@ -582,7 +582,7 @@ def main(argv=None):
                     if listed:
                         problems = [p for p in problems if p not in listed]
                         note += f"; {name} listed: {reason}"
-                    elif name == "mctoolamed" and reference is not None and not any(p.startswith("mctoolamed") for p in problems):
+                    elif name == "mctoolamed" and reference is not None and not problems:
                         problems.append(f"{name} agrees with the analyzer, so its EXPLAINED entry for {path.name} is not needed: remove it")
                 multichannel += 1
                 failed += 1 if problems else 0
