@@ -179,7 +179,20 @@
    "fields": [
     "samples",
     "duration",
-    "averageBitrate"
+    "averageBitrate",
+    "lostSamples"
+   ]
+  },
+  {
+   "path": [
+    "ASF",
+    "Data Object",
+    "Windows Media Audio 2",
+    "Statistics",
+    "Lost Samples"
+   ],
+   "fields": [
+    "value"
    ]
   }
  ],
