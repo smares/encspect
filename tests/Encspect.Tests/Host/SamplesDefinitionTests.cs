@@ -515,12 +515,6 @@ public class SamplesDefinitionTests
         ["asf/voice-object-skip-kept.decode.json"] = "0:-960/0",
         ["matroska/external-ffmpeg-acm-wma-pro.decode.json"] = "0:0/820",
         ["mp4/eld-sbr-downsampled.decode.json"] = "0:0/2048",
-        ["mpeg-audio/layer2/mc-crc-mismatch.decode.json"] = "0:-1152/1152",
-        ["mpeg-audio/layer2/mc-too-long.decode.json"] = "0:-2304/2304",
-        ["mpeg-audio/layer2/scalefactor-overflow.decode.json"] = "0:-6912/0",
-        ["mpeg-audio/layer3/side-info-invalid.decode.json"] = "0:-2304/2304",
-        ["mpeg-audio/mpeg1-layer1-allocation-overflow.decode.json"] = "0:-2304/0",
-        ["mpeg-audio/mpeg1-layer1-overflow.decode.json"] = "0:-2304/0",
         ["musepack/sv6-band-overrun.decode.json"] = "0:481/0",
         ["ogg/opus-packets-corrupt.decode.json"] = "0:14400/0 1:960/0",
         ["ogg/opus-toc-configs.decode.json"] = "0:-1460/960",
@@ -695,6 +689,11 @@ public class SamplesDefinitionTests
                     lost += lostByReport > 0 ? 1 : 0;
                 }
             }
+        }
+
+        foreach (string pinned in LossyDifferences.Keys.Where(key => !LossyEqualityExceptions.ContainsKey(key)))
+        {
+            failures.Add($"{pinned}: pinned in the differences and not a listed exception; remove the pin");
         }
 
         foreach (string listed in LossyEqualityExceptions.Keys)
