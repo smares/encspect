@@ -800,10 +800,10 @@ public class SamplesDefinitionTests
         #endregion
 
         #region ASF and WMA
-        // Standard WMA, off Microsoft's rule: an invalid frame and the frames its superframe declares after it count a frame length and are lost.
-        { "asf/writer-stamp-last.asf", 4096, 4096 },
-        { "asf/writer-stamp-not-last.asf", 4096, 4096 },
-        { "asf/fragments-in-two-streams.asf", 4096, 4096 },
+        // Standard WMA, off Microsoft's rule: an invalid frame and the frames its superframe declares after it count a frame length and are lost, except the first two frames, which the decoder drops.
+        { "asf/writer-stamp-last.asf", 0, 0 },
+        { "asf/writer-stamp-not-last.asf", 0, 0 },
+        { "asf/fragments-in-two-streams.asf", 0, 0 },
         // Voice: a cut, broken or dropped superframe counts its stated samples, or 480, and is lost.
         // The container hands a cut media object over flagged cut, and the codec parser counts what the bytes present declare: the cut Voice
         // object finishes the superframe before it, the frames a cut standard object declares by its first byte are lost, and so is the Lossless

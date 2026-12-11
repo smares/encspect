@@ -254,7 +254,9 @@ internal sealed class StdFrameDecoder : IFrameDecoder
 
         int own = (_frame - Math.Min(_frame >> _lastSize, _frame >> _lastNext)) / 2;
         _hasLast = false;
-        if (own <= 0)
+
+        // Written from the third frame's positions on, as Emit does: the first two are dropped.
+        if (own <= 0 || (_lastFirstSample / _frame) + 1 < 2)
         {
             return 0;
         }

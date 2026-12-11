@@ -131,10 +131,36 @@ internal sealed class StdStream
     // The values of the frame being read where a session decodes, which the walk stores.
     private StdRecordWriter? Writer => _feed?.Writer;
 
+    // Frames lost from here on, before they are counted. The decoder drops the first frames (two with the bit reservoir, else one), which are no output positions: a lost frame
+    // among them is no lost sample, and the tail written before a gap counts only where it lies past them.
+    private void Lose(long count)
+    {
+        if (count <= 0)
+        {
+            return;
+        }
+
+        long index = ValidFrames + LostFrames;
+        if (!_isLostSinceValid)
+        {
+            _isLostSinceValid = true;
+            _lostAt = index;
+        }
+
+        LostDropped += Math.Max(0, Math.Min(index + count, DroppedFrames) - index);
+    }
+
+    private long DroppedFrames => Parameters.UsesBitReservoir ? 2 : 1;
+
+    private long _lostAt;
+
+    // The lost frames among the dropped first frames.
+    public long LostDropped { get; private set; }
+
     private void LoseUnread(long count, bool isUnfinished = false)
     {
+        Lose(count);
         UnreadFrames += count;
-        _isLostSinceValid |= count > 0;
         _feed?.Lost(count, isUnfinished);
     }
 
@@ -164,8 +190,8 @@ internal sealed class StdStream
     {
         // A valid frame after lost ones: the decoder writes the part of the last block's overlap that no block changes any more, after the last valid frame, as at the end of the
         // stream (docs/design/wma-standard-decoding.md, "What crosses a lost frame"). That part lies in the positions of the first lost frame, which are lost less those samples;
-        // the measurements see them as written also where they lie among the first two frames' positions, which the decoder drops, so they count there too.
-        if (_isLostSinceValid && _hasLast && Parameters.UsesBitReservoir)
+        // they count only past the first two frames, which the decoder drops.
+        if (_isLostSinceValid && _hasLast && _lostAt >= DroppedFrames && Parameters.UsesBitReservoir)
         {
             int length = Parameters.FrameLength;
             RecoveredSamples += (length - Math.Min(length >> _lastSize, length >> _lastNext)) / 2;
@@ -414,11 +440,11 @@ internal sealed class StdStream
     public int AnnouncedLastMargin { get; private set; }
 
     // The valid frames less the first, plus the lost frames, times the frame length: the count where the rule does not apply. Less the lost frames it is what
-    // FFmpeg's decoder outputs.
-    public long FramesCountSamples => (Math.Max(0, ValidFrames - 1) + LostFrames) * Parameters.FrameLength;
+    // FFmpeg's decoder outputs. A stream with no valid frame counts the lost frames past the dropped first ones only.
+    public long FramesCountSamples => (Math.Max(0, ValidFrames - 1) + LostFrames - (ValidFrames == 0 ? LostDropped : 0)) * Parameters.FrameLength;
 
     // The declared samples of the lost frames, at the coded stage: each counts a frame length. Under the rule only the frame the last superframe announces and nothing finishes (UnfinishedLast) is lost; off the rule every lost frame counts.
-    public long LostSamples => (LostFrames * Parameters.FrameLength) - RecoveredSamples;
+    public long LostSamples => ((LostFrames - LostDropped) * Parameters.FrameLength) - RecoveredSamples;
 
     // The samples the decoder writes in the positions of lost frames: the tail of the last valid frame's overlap before each gap, which are no lost samples.
     public long RecoveredSamples { get; private set; }
@@ -687,8 +713,8 @@ internal sealed class StdStream
         }
         else
         {
+            Lose(1);
             InvalidFrames++;
-            _isLostSinceValid = true;
             _feed?.Lost(1);
         }
 

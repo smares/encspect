@@ -87,15 +87,15 @@ public class WmaSampleAccountingTests
         Assert.Equal(measured, lost);
     }
 
-    // A loss among the first two frames, which the decoder drops: the measurer sees the positions between the written, trimmed blocks as lost, and the report
-    // counts the lost frames whole (docs/design/samples-definition.md, "Damaged streams"), so the sum is one frame more than the samples.
+    // A loss among the first two frames, which the decoder drops: those frames are no output positions, so they are no lost samples, and no tail is written before the gap.
     [Fact]
-    public void AStandardStreamWithALossInItsFirstFramesIsOneFrameOver()
+    public void AStandardStreamWithALossInItsFirstFramesAddsUp()
     {
         var (samples, written, withheld, lost, measured) = Account(Damage(Standard, 100, 600));
 
-        Assert.Equal((133632L, 122624L, 1536L, 11520L, 11520L), (samples, written, withheld, lost, measured));
-        Assert.Equal(samples + 2048, written + withheld + lost);
+        Assert.Equal(samples, written + withheld + lost);
+        Assert.Equal(measured, lost);
+        Assert.Equal((133632L, 121856L, 1536L, 10240L), (samples, written, withheld, lost));
     }
 
     // A Lossless stream damaged at its start: the frames after the loss are withheld until a seekable subframe, and the sum holds.
