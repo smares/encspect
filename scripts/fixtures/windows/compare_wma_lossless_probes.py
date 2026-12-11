@@ -3,8 +3,9 @@
 
     python3 compare_wma_lossless_probes.py <artifact folder of windows-wma-decode.yml run with lossless_probe>
 
-Reads decode-out's pcm/*.f32 (the Source Reader's floats at full scale) and records/*.json. Per base file, for each variant: the samples per channel, the frames (2,048 samples
-per channel) of the output that differ from the untouched file's output at the same place, and, where frames are missing, the source frame each output frame equals.
+Reads decode-out's pcm/*.f32 (the Source Reader's floats at full scale), records/*.json (the totals of the Source Reader and of the decoder DMO) and dmo-pcm/*.s16 (the DMO's 16-bit samples). Per base file, for each variant: the samples per channel, the frames (2,048 samples
+per channel) of the output that differ from the untouched file's output at the same place, and, where frames are missing, the source frame each output frame equals. Then, per file, whether the DMO's total equals the Source Reader's and, for the 16-bit file, whether the DMO's samples equal the reader's floats
+at 16 bits.
 """
 
 import array
@@ -44,6 +45,27 @@ def main(argv):
             if len(out) != len(ref):
                 line += " ; source frames " + str([same.get(f.tobytes(), ["?"])[0] if len(f) == size else "partial" for f in frames])
             print(line)
+    return dmo(folder)
+
+
+def dmo(folder):
+    differ = []
+    checked = 0
+    for path in sorted((folder / "records").glob("wmal-probe-*.json")):
+        record = json.loads(path.read_text(encoding="utf-8"))
+        checked += 1
+        reader, direct = record["sourceReader"].get("totalSamples"), record["direct"].get("totalSamples")
+        if reader != direct:
+            differ.append(f"{record['file']}: reader {reader}, DMO {direct}")
+        pcm = folder / "dmo-pcm" / (record["file"] + ".s16")
+        if "stereo16" in record["file"] and pcm.exists():
+            samples = array.array("h")
+            samples.frombytes(pcm.read_bytes())
+            floats = array.array("f")
+            floats.frombytes((folder / "pcm" / (record["file"] + ".f32")).read_bytes())
+            if len(samples) != len(floats) or any(round(f * 32768) != v for f, v in zip(floats, samples)):
+                differ.append(f"{record['file']}: the DMO's 16-bit samples differ from the reader's")
+    print(f"DMO against Source Reader: {checked} records, {len(differ)} differ" + "".join("\n  " + d for d in differ))
     return 0
 
 

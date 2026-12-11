@@ -15,6 +15,8 @@ name: WMA decoding by Microsoft's decoder
 # ci/windows-wma-decode. Nothing is released and no build is uploaded: only the records, for seven days.
 # With the input probes the run does only the WMA Voice investigation instead (docs/design/wma-voice-decoding-microsoft.md, "The probes"): the probe streams of
 # make_voice_probes.py (round 1, 2, 3 or 4) through the Source Reader's samples, and figures of wmav_8.wma (none of its samples leave the runner).
+# With lossless_probe the run does only the WMA Lossless probe instead (docs/development.md, "WMA Lossless LPC and arithmetic coding probe"): make_wma_lossless_probes.py writes the files on the runner (a Lossless fixture with LPC parameters or the
+# arithmetic coding flag in one frame), decoded by the Source Reader (floats, decode-out/pcm) and the decoder DMO (records and 16-bit samples).
 # Not part of ci.yml and not a check: a difference between decoders is a finding, not a failure.
 on:
   workflow_dispatch:

@@ -148,6 +148,11 @@ public static class Plan
             return jobs;
         }
 
+        if (plan == "targeted")
+        {
+            throw new ArgumentException("The plan targeted needs a part: targeted-base, targeted-complexity or targeted-properties.");
+        }
+
         if (plan.StartsWith("targeted-", StringComparison.Ordinal))
         {
             // Signals a short-term predictor could win on (wma_signals.py, "Targeted kinds"), through the Lossless encoder: "base" (every format and signal at the defaults, and the formats

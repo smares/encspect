@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Counts, over the WMA Lossless files of the targeted-signal run of the encoder matrix, the files and subframes that use LPC or arithmetic coding (docs/development.md, "WMA Lossless LPC and arithmetic coding probe").
+"""Counts, over the WMA Lossless files of the targeted-signal run of the encoder matrix, the files and subframes that use LPC or arithmetic coding (docs/development.md, "Targeted signals through the Lossless encoder").
 
     python3 count_wma_lossless_targeted.py <analyzer> <folder> <result folder> [--workers N]
 
 The folder holds `wma/<file>.wma` and `records/<file>.wma.json` of windows-wma-encoder-matrix.yml (any depth). Runs the analyzer's CLI (--json) on every .wma file and takes from the report
-the subframes (the "Is Raw PCM Subframe" nodes, which every subframe has), those with an "LPC Filter" other than "none", those with "Uses Arithmetic Coding" true, the statistic "Subframes with
+the subframes (the "Is Raw PCM Subframe" nodes, which every subframe has but one that stops at the arithmetic coding flag: that one counts only under arithmetic coding), those with an "LPC Filter" other than "none", those with "Uses Arithmetic Coding" true, the statistic "Subframes with
 an LPC Filter" (absent where the file's format lacks the V3 RTM flag, so that LPC cannot be coded), the findings and the seekable, raw PCM and recursive filter counts. Writes
 <result>/counts.json (one row per file), <result>/summary.txt (the totals, and per signal type, level and relation, format and setting) and copies a file with LPC or arithmetic
 coding to <result>/flagged/. Prints the summary. Exit status 0 whether or not a flag is found (the answer is the output). Standard library only.

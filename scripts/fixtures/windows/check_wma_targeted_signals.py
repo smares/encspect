@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks the targeted signals of wma_signals.py before a Windows run (docs/development.md, "WMA Lossless LPC and arithmetic coding probe").
+"""Checks the targeted signals of wma_signals.py before a Windows run (docs/development.md, "Targeted signals through the Lossless encoder").
 
     python3 check_wma_targeted_signals.py
 
