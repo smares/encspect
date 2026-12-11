@@ -316,7 +316,7 @@ NOT_COMPARED = {
 
 # The number of files of the default set whose stream the analyzer does not read as HE-AAC (AAC LC, Main, LTP, ER AAC, xHE-AAC and others), which are counted and left out. Pinned: a change fails
 # the run until the number is checked and changed here.
-FILES_NOT_HE_AAC = 172
+FILES_NOT_HE_AAC = 177
 
 
 def main():
