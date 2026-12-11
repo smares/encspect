@@ -34,8 +34,8 @@ internal static partial class MusepackEncoder
     // ReplayGain fields are 0, since ReplayGain tools fill it too; otherwise
     // both are named, with medium confidence. Some builds write profile 1 ("Unstable/Experimental") at
     // every setting (the default, every quality preset and --quality 0 to 10, where the build takes
-    // it; sv7-encoders.json and sv7-profile-sweep.json), where the others write the profile asked for
-    // and never 1, which sets them apart; the expert switches were not swept. The rows are tried in order.
+    // it, and the expert switches the help lists; sv7-encoders.json and sv7-profile-sweep.json), where the others write the
+    // profile asked for and never 1, which sets them apart. The rows are tried in order.
     private static readonly Sv7Build[] Sv7Builds =
     [
         new(116, null, null, null, "mppenc 1.16", "mppenc 1.16 (built from source)"),

@@ -565,7 +565,7 @@ public class MusepackFixtureTests
             }
         }
 
-        Assert.True(settings >= 150, settings.ToString());
+        Assert.True(settings >= 350, settings.ToString());
     }
 
     // Writes value into count bits at bit of the 32-bit little-endian words, read from their most
