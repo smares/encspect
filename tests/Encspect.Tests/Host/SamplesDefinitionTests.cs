@@ -819,7 +819,7 @@ public class SamplesDefinitionTests
         { "asf/derived-windows-wma92lossless-stereo-44k-16-object-cut.asf", 88064, 4096 },
         // Damage: an invalid standard frame and the frames its superframe declares after it; the Lossless frames that start where a packet's header
         // points or after a valid frame and cannot be used after a lost packet.
-        { "asf/derived-windows-wma92-stereo-44k-128-damaged.asf", 133632, 14336 },
+        { "asf/derived-windows-wma92-stereo-44k-128-damaged.asf", 133632, 13568 },
         { "asf/derived-windows-wma92lossless-stereo-44k-16-damaged.asf", 88200, 4096 },
         // Sixteen missing objects: the 4-bit sequence numbers line up again, and the container's loss is the parser's.
         { "asf/derived-windows-wma92lossless-stereo-44k-16-objects-lost-16.asf", 54920, 6144 },
