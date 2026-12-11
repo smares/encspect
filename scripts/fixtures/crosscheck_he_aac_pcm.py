@@ -183,6 +183,14 @@ def best_shift(a, b, skip=0):
     return best
 
 
+AGREES_AFTER = 2048
+
+
+def window_ratio(a, b, shift, start, stop):
+    stop = min(stop, len(a), len(b) - shift)
+    return [float(np.sqrt(np.mean((a[start:stop, ch] - b[start + shift:stop + shift, ch]) ** 2) / max(np.mean(b[start + shift:stop + shift, ch] ** 2), 1e-30))) for ch in range(a.shape[1])]
+
+
 def ratios(a, b, shift, skip=0):
     start = max(0, -shift, skip)
     stop = min(len(a), len(b) - shift)
@@ -396,9 +404,21 @@ def main():
             continue
         compared += 1
         if path.name in AGREES_UNTIL:
-            head = best_shift(samples[:AGREES_UNTIL[path.name]], reference, skip)
-            if head is None or max(head[1]) > bound:
-                print(f"{path.name}: differs before sample {AGREES_UNTIL[path.name]} (the ratios of the first part: {head[1] if head else None}), where AGREES_UNTIL says it agrees  FAILS")
+            point = AGREES_UNTIL[path.name]
+            head = best_shift(samples[:point], reference, skip)
+            problem = None
+            if head is None:
+                problem = "no shift fits the first part"
+            else:
+                # Both sides over their full length, without the trim of ratios(): the whole part before the point agrees, and the next block after it does not.
+                before = window_ratio(samples, reference, head[0], max(skip, -head[0]), point)
+                after = window_ratio(samples, reference, head[0], point, point + AGREES_AFTER)
+                if max(before) > bound:
+                    problem = f"differs before sample {point} (ratios {[round(r, 4) for r in before]})"
+                elif max(after) <= bound:
+                    problem = f"still agrees in the {AGREES_AFTER} samples after {point} (ratios {[round(r, 4) for r in after]}): the difference starts later"
+            if problem:
+                print(f"{path.name}: AGREES_UNTIL says it agrees up to sample {point}, but it {problem}  FAILS")
                 failures += 1
                 continue
         if path.name in DIFFERENCES:
@@ -414,6 +434,9 @@ def main():
             failures += 1
         for name in sorted(set(NOT_COMPARED) - left_out):
             print(f"{name}: listed in NOT_COMPARED, but it is compared or no such file  FAILS")
+            failures += 1
+        for name in sorted(set(AGREES_UNTIL) - set(DIFFERENCES)):
+            print(f"{name}: listed in AGREES_UNTIL, but not in DIFFERENCES  FAILS")
             failures += 1
         for name in sorted(set(DIFFERENCES) - listed):
             print(f"{name}: listed in DIFFERENCES, but the analyzer decodes no such file as HE-AAC  FAILS")
