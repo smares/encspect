@@ -424,108 +424,54 @@ public class SamplesDefinitionTests
         Assert.True(failures.Count == 0, string.Join("\n", failures));
     }
 
-    // The invariant for the lossy decoders' goldens (a `streams` array): the samples a decoder wrote plus the samples it withheld and did not write equal the coded stage
-    // less the lost samples. A span withheld for a failed checksum is written (and counted in decodedSamples), so it is not added back; the other reasons are withheld from the
-    // decoder's output. The counts are the goldens' `withheldSamples` and `withheldReasons` (absent reads 0); lost samples are the report golden's.
+    // The invariant for the decode goldens of lossy streams (both forms: a `streams` array and a `verification` object): the samples the decoder wrote, plus the samples it
+    // withheld and did not write, plus the samples the measurer counts as lost (the positions that no unit delivered: the lost units the parser reports, and the units the
+    // decoder did not write, which leave a gap), equal the stream's coded stage. A span withheld for a failed checksum is written (and counted in decodedSamples), so it is not
+    // added back. The coded stage is the stream's largest "Coded Samples" and its `samples`; for Windows Media Audio it is `samples`, since the decoder writes what Microsoft's
+    // rule leaves after the frames' trims, which "Coded Samples" and "Trimmed Samples" show beside it (docs/design/samples-definition.md, "WMA").
     private static readonly Dictionary<string, string> LossyEqualityExceptions = new()
     {
-        ["aac/adts/corrupt-soft.decode.json"] = Reasons.open,
-        ["asf/derived-windows-wma10pro-stereo-44k-128-header-damaged.decode.json"] = Reasons.wma,
-        ["asf/derived-windows-wma10pro-stereo-44k-128-no-length-prefix.decode.json"] = Reasons.wma,
-        ["asf/derived-windows-wma10pro-stereo-44k-128-object-lost.decode.json"] = Reasons.wma,
-        ["asf/derived-windows-wma10pro-stereo-44k-128-object-short.decode.json"] = Reasons.wma,
-        ["asf/derived-windows-wma10pro-stereo-44k-128-sequence-changed.decode.json"] = Reasons.wma,
-        ["asf/derived-windows-wma10pro-stereo-44k-256-objects-lost-16.decode.json"] = Reasons.wma,
-        ["asf/derived-windows-wma92-stereo-44k-128-damaged.decode.json"] = Reasons.wma,
-        ["asf/derived-windows-wma92-stereo-44k-128-header-damaged.decode.json"] = Reasons.wma,
-        ["asf/derived-windows-wma92-stereo-44k-128-object-lost.decode.json"] = Reasons.wma,
-        ["asf/derived-windows-wma92-stereo-44k-128-object-short.decode.json"] = Reasons.wma,
-        ["asf/derived-windows-wma92lossless-stereo-44k-16-damaged.decode.json"] = Reasons.wma,
-        ["asf/derived-windows-wma92lossless-stereo-44k-16-frame-damaged.decode.json"] = Reasons.wma,
-        ["asf/derived-windows-wma92lossless-stereo-44k-16-header-damaged.decode.json"] = Reasons.wma,
-        ["asf/derived-windows-wma92lossless-stereo-44k-16-object-lost.decode.json"] = Reasons.wma,
-        ["asf/derived-windows-wma92lossless-stereo-44k-16-object-short.decode.json"] = Reasons.wma,
-        ["asf/derived-windows-wma92lossless-stereo-44k-16-objects-lost-16.decode.json"] = Reasons.wma,
-        ["asf/derived-windows-wma92lossless-stereo-44k-16-sequence-late.decode.json"] = Reasons.wma,
-        ["asf/derived-windows-wma92lossless-stereo-44k-16-two-damages.decode.json"] = Reasons.wma,
-        ["asf/external-remux-ffmpeg-wma92-cbr-stereo-22k-20-sdk.decode.json"] = Reasons.wma,
-        ["asf/external-remux-ffmpeg-wma92-cbr-stereo-22k-32.decode.json"] = Reasons.wma,
-        ["asf/external-windows-wma10pro-cbr-5.1-48k-384.decode.json"] = Reasons.wma,
-        ["asf/external-windows-wma10pro-cbr-stereo-44k-128-sdk.decode.json"] = Reasons.wma,
-        ["asf/external-windows-wma10pro-cbr-stereo-44k-128.decode.json"] = Reasons.wma,
-        ["asf/external-windows-wma10pro-cbr-stereo-44k-192-complexity0.decode.json"] = Reasons.wma,
-        ["asf/external-windows-wma10pro-cbr-stereo-44k-192-complexity50.decode.json"] = Reasons.wma,
-        ["asf/external-windows-wma10pro-cbr-stereo-44k-192-framesize1024.decode.json"] = Reasons.wma,
-        ["asf/external-windows-wma10pro-cbr-stereo-44k-192-framesize4096.decode.json"] = Reasons.wma,
-        ["asf/external-windows-wma10pro-cbr-stereo-44k-192-framesize512.decode.json"] = Reasons.wma,
-        ["asf/external-windows-wma10pro-cbr-stereo-44k-192-no-drc.decode.json"] = Reasons.wma,
-        ["asf/external-windows-wma10pro-cbr-stereo-44k-192.decode.json"] = Reasons.wma,
-        ["asf/external-windows-wma10pro-cbr-stereo-44k-256.decode.json"] = Reasons.wma,
-        ["asf/external-windows-wma10pro-cbr-stereo-44k-384-sdk.decode.json"] = Reasons.wma,
-        ["asf/external-windows-wma10pro-cbr-stereo-44k-64.decode.json"] = Reasons.wma,
-        ["asf/external-windows-wma10pro-vbr-5.1-48k-q50.decode.json"] = Reasons.wma,
-        ["asf/external-windows-wma10pro-vbr-stereo-44k-q10.decode.json"] = Reasons.wma,
-        ["asf/external-windows-wma10pro-vbr-stereo-44k-q50.decode.json"] = Reasons.wma,
-        ["asf/external-windows-wma10pro-vbr-stereo-44k-q98.decode.json"] = Reasons.wma,
-        ["asf/external-windows-wma92-cbr-mono-44k-48.decode.json"] = Reasons.wma,
-        ["asf/external-windows-wma92-cbr-stereo-22k-20-sdk.decode.json"] = Reasons.wma,
-        ["asf/external-windows-wma92-cbr-stereo-22k-32.decode.json"] = Reasons.wma,
-        ["asf/external-windows-wma92-cbr-stereo-44k-128-complexity0.decode.json"] = Reasons.wma,
-        ["asf/external-windows-wma92-cbr-stereo-44k-128-complexity50.decode.json"] = Reasons.wma,
-        ["asf/external-windows-wma92-cbr-stereo-44k-128-cut-30.decode.json"] = Reasons.wma,
-        ["asf/external-windows-wma92-cbr-stereo-44k-128-cut-36.decode.json"] = Reasons.wma,
-        ["asf/external-windows-wma92-cbr-stereo-44k-128-sdk.decode.json"] = Reasons.wma,
-        ["asf/external-windows-wma92-cbr-stereo-44k-128.decode.json"] = Reasons.wma,
-        ["asf/external-windows-wma92-cbr-stereo-44k-192.decode.json"] = Reasons.wma,
-        ["asf/external-windows-wma92-cbr-stereo-44k-32-sdk.decode.json"] = Reasons.wma,
-        ["asf/external-windows-wma92-cbr-stereo-44k-48-sdk.decode.json"] = Reasons.wma,
-        ["asf/external-windows-wma92-cbr-stereo-44k-64.decode.json"] = Reasons.wma,
-        ["asf/external-windows-wma92-cbr-stereo-48k-128.decode.json"] = Reasons.wma,
-        ["asf/external-windows-wma92-vbr-stereo-44k-q10.decode.json"] = Reasons.wma,
-        ["asf/external-windows-wma92-vbr-stereo-44k-q25.decode.json"] = Reasons.wma,
-        ["asf/external-windows-wma92-vbr-stereo-44k-q75-tagged.decode.json"] = Reasons.wma,
-        ["asf/external-windows-wma92-vbr-stereo-44k-q75.decode.json"] = Reasons.wma,
-        ["asf/external-windows-wma92-vbr-stereo-44k-q90.decode.json"] = Reasons.wma,
-        ["asf/external-windows-wma92lossless-5.1-48k-24.decode.json"] = Reasons.wma,
-        ["asf/external-windows-wma92lossless-stereo-44k-16-complexity100.decode.json"] = Reasons.wma,
-        ["asf/external-windows-wma92lossless-stereo-44k-16-complexity50.decode.json"] = Reasons.wma,
-        ["asf/external-windows-wma92lossless-stereo-44k-16-latency-dec50.decode.json"] = Reasons.wma,
-        ["asf/external-windows-wma92lossless-stereo-44k-16-latency-enc100.decode.json"] = Reasons.wma,
-        ["asf/external-windows-wma92lossless-stereo-44k-16-no-drc.decode.json"] = Reasons.wma,
-        ["asf/external-windows-wma92lossless-stereo-44k-16.decode.json"] = Reasons.wma,
-        ["asf/external-windows-wma92lossless-stereo-44k-24.decode.json"] = Reasons.wma,
-        ["asf/sample-kit/external-wme9-wma9-cbr-10k-11k-mono.decode.json"] = Reasons.wma,
-        ["asf/sample-kit/external-wme9-wma9-cbr-10k-16k-mono.decode.json"] = Reasons.wma,
-        ["asf/sample-kit/external-wme9-wma9-cbr-12k-16k-mono.decode.json"] = Reasons.wma,
-        ["asf/sample-kit/external-wme9-wma9-cbr-12k-8k-stereo.decode.json"] = Reasons.wma,
-        ["asf/sample-kit/external-wme9-wma9-cbr-16k-16k-mono.decode.json"] = Reasons.wma,
-        ["asf/sample-kit/external-wme9-wma9-cbr-16k-16k-stereo.decode.json"] = Reasons.wma,
-        ["asf/sample-kit/external-wme9-wma9-cbr-20k-16k-stereo.decode.json"] = Reasons.wma,
-        ["asf/sample-kit/external-wme9-wma9-cbr-5k-8k-mono.decode.json"] = Reasons.wma,
-        ["asf/sample-kit/external-wme9-wma9-cbr-6k-8k-mono.decode.json"] = Reasons.wma,
-        ["asf/sample-kit/external-wme9-wma9-cbr-8k-11k-mono.decode.json"] = Reasons.wma,
-        ["asf/sample-kit/external-wme9-wma9-cbr-8k-8k-mono.decode.json"] = Reasons.wma,
-        ["asf/sample-kit/external-wme9-wma9-cbr2pass-16k-16k-mono.decode.json"] = Reasons.wma,
-        ["asf/voice-object-skip-kept.decode.json"] = Reasons.wma,
-        ["matroska/external-ffmpeg-acm-wma-lossless.decode.json"] = Reasons.wma,
-        ["matroska/external-ffmpeg-acm-wma-pro.decode.json"] = Reasons.wma,
-        ["mpeg-audio/layer2/mc-crc-mismatch.decode.json"] = Reasons.open,
-        ["mpeg-audio/layer2/mc-too-long.decode.json"] = Reasons.refused,
-        ["mpeg-audio/layer2/scalefactor-overflow.decode.json"] = Reasons.refused,
-        ["mpeg-audio/layer3/side-info-invalid.decode.json"] = Reasons.open,
-        ["mpeg-audio/mpeg1-layer1-allocation-overflow.decode.json"] = Reasons.refused,
-        ["mpeg-audio/mpeg1-layer1-overflow.decode.json"] = Reasons.refused,
-        ["musepack/external-mppsv4-vbr.decode.json"] = Reasons.open,
-        ["musepack/sv6-band-overrun.decode.json"] = Reasons.open,
-        ["ogg/opus-toc-configs.decode.json"] = Reasons.open,
     };
 
+    private static long CodedFigure(JsonElement node)
+    {
+        long coded = 0;
+        if (node.TryGetProperty("name", out JsonElement name) && name.GetString() == "Coded Samples" && node.TryGetProperty("value", out JsonElement value) && value.ValueKind == JsonValueKind.Number)
+        {
+            coded = value.GetInt64();
+        }
+
+        if (node.TryGetProperty("children", out JsonElement children))
+        {
+            foreach (JsonElement child in children.EnumerateArray())
+            {
+                coded = Math.Max(coded, CodedFigure(child));
+            }
+        }
+
+        return coded;
+    }
+
+    private static long StreamCodedFigure(JsonElement report, JsonElement stream)
+    {
+        JsonElement node = report.GetProperty("root");
+        foreach (JsonElement index in stream.GetProperty("nodes")[0].EnumerateArray())
+        {
+            node = node.GetProperty("children")[index.GetInt32()];
+        }
+
+        return CodedFigure(node);
+    }
+
+    private static long Number(JsonElement element, string name) => element.TryGetProperty(name, out JsonElement value) ? value.GetInt64() : 0;
+
     [Fact]
-    public void LossyDecodedAndWithheldSamplesEqualTheCodedStageLessTheLostSamplesExceptWhereListed()
+    public void DecodedWithheldAndLostSamplesOfLossyStreamsEqualTheCodedStageExceptWhereListed()
     {
         var failures = new List<string>();
         int equal = 0;
         int withheld = 0;
+        int lost = 0;
         foreach (string path in Goldens(".decode.json"))
         {
             string reportPath = path[..^".decode.json".Length] + ".report.json";
@@ -535,16 +481,16 @@ public class SamplesDefinitionTests
             }
 
             using JsonDocument decode = JsonDocument.Parse(File.ReadAllText(path));
-            if (!decode.RootElement.TryGetProperty("streams", out JsonElement streams))
+            JsonElement[] decoded = decode.RootElement.TryGetProperty("streams", out JsonElement streams) ? [.. streams.EnumerateArray()]
+                : decode.RootElement.TryGetProperty("verification", out JsonElement verification) ? [verification] : [];
+            if (decoded.Length == 0)
             {
                 continue;
             }
 
-            Scan scan = ReadGolden(reportPath);
-            JsonElement[] decoded = [.. streams.EnumerateArray()];
-
-            // The report states one coded-stage figure for the file, so a file of several streams (chained, multiplexed, several tracks) has no figure per stream.
-            if (scan.Streams.Count != decoded.Length || decoded.Length != 1)
+            using JsonDocument report = JsonDocument.Parse(File.ReadAllText(reportPath));
+            JsonElement[] reported = [.. report.RootElement[0].GetProperty("streams").EnumerateArray()];
+            if (reported.Length != decoded.Length)
             {
                 continue;
             }
@@ -552,36 +498,39 @@ public class SamplesDefinitionTests
             string name = Path.GetRelativePath(Fixtures.FixtureDirectory, path).Replace('\\', '/');
             for (int i = 0; i < decoded.Length; i++)
             {
-                if (decoded[i].GetProperty("decoding").GetString() != "Decoded")
+                if (decoded[i].GetProperty("decoding").GetString() != "Decoded" || !reported[i].TryGetProperty("codingClass", out JsonElement codingClass) || codingClass.GetString() != "lossy")
                 {
                     continue;
                 }
 
-                long written = decoded[i].GetProperty("decodedSamples").GetInt64();
-                long held = decoded[i].TryGetProperty("withheldSamples", out JsonElement w) ? w.GetInt64() : 0;
-                long failed = decoded[i].TryGetProperty("withheldReasons", out JsonElement reasons) && reasons.TryGetProperty("checksumFailed", out JsonElement c) ? c.GetInt64() : 0;
-                (long samples, long lost, _) = scan.Streams[i];
-                long wanted = Math.Max(samples, scan.Coded) - lost;
-                long actual = written + held - failed;
+                long written = Number(decoded[i], "decodedSamples");
+                long held = Number(decoded[i], "withheldSamples");
+                long failed = decoded[i].TryGetProperty("withheldReasons", out JsonElement reasons) ? Number(reasons, "checksumFailed") : 0;
+                long lostByMeasurer = Number(decoded[i], "lostSamples");
+                long samples = Number(reported[i], "samples");
+                bool isWma = reported[i].GetProperty("codec").GetString()!.StartsWith("Windows Media Audio", StringComparison.Ordinal);
+                long wanted = isWma ? samples : Math.Max(samples, StreamCodedFigure(report.RootElement[0], reported[i]));
+                long actual = written + held - failed + lostByMeasurer;
                 bool isListed = LossyEqualityExceptions.ContainsKey(name) || InvariantExceptions.ContainsKey(name) || EqualityExceptions.ContainsKey(name);
                 if (actual == wanted)
                 {
                     equal++;
                     withheld += held > 0 ? 1 : 0;
+                    lost += lostByMeasurer > 0 ? 1 : 0;
                     if (isListed)
                     {
-                        failures.Add($"{name}: stream {i} decoded {written} plus withheld {held - failed} equals the coded stage less the lost samples; remove it from the exceptions");
+                        failures.Add($"{name}: stream {i} is equal to the coded stage; remove it from the exceptions");
                     }
                 }
                 else if (!isListed)
                 {
-                    failures.Add($"{name}: stream {i} decoded {written}, withheld and not written {held - failed}, coded stage less the lost samples {wanted}");
+                    failures.Add($"{name}: stream {i} decoded {written}, withheld and not written {held - failed}, lost {lostByMeasurer}, coded stage {wanted} (samples {samples})");
                 }
             }
         }
 
-        Assert.True(equal > 1000, $"Only {equal} lossy streams were equal.");
-        Assert.True(withheld > 80, $"Only {withheld} lossy streams with withheld samples were compared.");
+        Assert.True(equal > 1500, $"Only {equal} lossy streams were equal.");
+        Assert.True(withheld > 80 && lost > 20, $"Only {withheld} streams with withheld and {lost} with lost samples were compared.");
         Assert.True(failures.Count == 0, string.Join("\n", failures));
     }
 

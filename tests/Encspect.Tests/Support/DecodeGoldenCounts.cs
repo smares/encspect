@@ -19,6 +19,11 @@ internal static class DecodeGoldenCounts
             return;
         }
 
+        if (m.LostSamples > 0)
+        {
+            writer.WriteNumber("lostSamples", m.LostSamples);
+        }
+
         if (m.WithheldSamples > 0)
         {
             writer.WriteNumber("withheldSamples", m.WithheldSamples);

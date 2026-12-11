@@ -137,7 +137,7 @@ public class DecoderFixtureTests
     // The verification of the stream and the findings the decoder and the decode route add. pcmSha256 is the hash of the PCM a lossy decoder
     // delivered (PcmHashSink), written only for lossy fixtures: the analyzer's own output pinned for determinism, not a claim of correctness
     // (docs/design/lossy-decoders.md, decision 14).
-    internal static string Golden(Report report, string? pcmSha256 = null)
+    internal static string Golden(Report report, string? pcmSha256 = null, bool hasCounts = false)
     {
         using var stream = new MemoryStream();
         using (var writer = new Utf8JsonWriter(stream, new JsonWriterOptions { Indented = true }))
@@ -148,6 +148,11 @@ public class DecoderFixtureTests
                 writer.WriteStartObject("verification");
                 writer.WriteString("decoding", v.Decoding.ToString());
                 writer.WriteNumber("decodedSamples", v.DecodedSamples);
+                if (hasCounts)
+                {
+                    DecodeGoldenCounts.Write(writer, report.Streams.Single());
+                }
+
                 if (v.IsVerified is { } verified)
                 {
                     writer.WriteBoolean("isVerified", verified);
