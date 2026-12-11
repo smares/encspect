@@ -113,14 +113,10 @@ internal static partial class LevelGuess
 
     // Name: whose levels these are ("libFLAC", "FFmpeg"). IsFromWriter: the family comes from the writer the file names (FFmpeg's muxer) and the stream's linear
     // predictors, not from an encoder claim; the claim then holds at most medium confidence.
-    public sealed record Guess(string Name, IReadOnlyList<int> Levels, bool IsReached, bool IsFromWriter, IReadOnlyList<string> Evidence)
-    {
-        public bool IsBlockShared { get; init; }
-    }
+    public sealed record Guess(string Name, IReadOnlyList<int> Levels, bool IsReached, bool IsFromWriter, IReadOnlyList<string> Evidence);
 
-    // libFLAC 1.1.0 to 1.1.3 write blocks of this size by default, which is FFmpeg's large block at 44.1 and 48 kHz. Above 16 bits libFLAC writes FFmpeg's precision of 15
-    // by default as well, so the muxer's string names no family there; at 16 bits or fewer it takes `flac -q 15`, a setting, and the claim stays at low confidence at this block.
-    private const int LibFlacOldBlock = 4608;
+    // The muxer's string names FFmpeg's levels only where precision 15 is FFmpeg's own: libFLAC writes it by default above 16 bits, so there the string names no family;
+    // at 16 bits or fewer libFLAC's precision stays lower even with `-q 15` and a block of 4,608 (external-ffmpeg-remux-libflac-16-stereo-b4608-q15 is not named).
 
     // The release the encoder claim names: by the ENCODER comment's libavcodec version, or, where no encoder is named, by the muxer's libavformat version over the
     // stream's linear predictors. The muxer's string alone does not name the encoder (FFmpeg also remuxes other encoders' streams): the stream must show FFmpeg's, by linear
@@ -265,12 +261,6 @@ internal static partial class LevelGuess
                 + (info.BitsPerSample > 16 ? " At more than 16 bits per sample libFLAC also writes it, so here only the block size tells the two encoders apart." : string.Empty));
         }
 
-        bool isBlockShared = isFromWriter && s.FirstBlockSize == LibFlacOldBlock;
-        if (isBlockShared)
-        {
-            evidence.Add("The block size is also the default of libFLAC 1.1.0 to 1.1.3, and flac writes the same precision with `-q 15`, so a remuxed libFLAC stream would look like this one.");
-        }
-
         evidence.Add($"The highest partition order is {highestPartition}.");
         if (isLibFlac && info.Channels == 2)
         {
@@ -290,7 +280,7 @@ internal static partial class LevelGuess
             : isReached
                 ? "The frames reach the highest linear predictor order and partition order of the lowest level they fit (the partition order in at least a fifth of the subframes)."
                 : "The frames do not reach the highest linear predictor order and partition order of the lowest level they fit (the partition order in at least a fifth of the subframes), so they say nothing against the levels above.");
-        return new Guess(family, numbers, isReached || isOneGroup, isFromWriter, evidence) { IsBlockShared = isBlockShared };
+        return new Guess(family, numbers, isReached || isOneGroup, isFromWriter, evidence);
     }
 
     // The subframes whose partition order is at least order: a level's highest order only shows as a limit where many subframes use it.

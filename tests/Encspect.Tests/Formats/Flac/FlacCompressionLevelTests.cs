@@ -110,11 +110,11 @@ public class FlacCompressionLevelTests
     [InlineData("flac/external-level-2-stereo.flac", "libFLAC 2", "Medium")]
     [InlineData("flac/external-level-1-stereo-libflac-1.5.0.flac", "libFLAC 1 or 2", "Medium")]
     // FFmpeg's releases from 0.11.5 to 8.0.1 write the same levels; those up to 1.0.x write orders of 7 and 10 at levels 6 and 8, below the limit of 8 and 12.
-    [InlineData("flac/external-ffmpeg-level-5-mono-ffmpeg-0.11.5.flac", "FFmpeg 5 to 12", "Low")]
+    [InlineData("flac/external-ffmpeg-level-5-mono-ffmpeg-0.11.5.flac", "FFmpeg 5 to 12", "Medium")]
     [InlineData("flac/external-ffmpeg-level-6-mono-ffmpeg-1.0.10.flac", "FFmpeg 5 to 12", "Low")]
     [InlineData("flac/external-ffmpeg-level-8-mono-ffmpeg-0.11.5.flac", "FFmpeg 8 to 12", "Low")]
-    [InlineData("flac/external-ffmpeg-level-5-mono-ffmpeg-4.4.6.flac", "FFmpeg 5 to 12", "Low")]
-    [InlineData("flac/external-ffmpeg-level-8-mono-ffmpeg-8.0.1.flac", "FFmpeg 8 to 12", "Low")]
+    [InlineData("flac/external-ffmpeg-level-5-mono-ffmpeg-4.4.6.flac", "FFmpeg 5 to 12", "Medium")]
+    [InlineData("flac/external-ffmpeg-level-8-mono-ffmpeg-8.0.1.flac", "FFmpeg 8 to 12", "Medium")]
     public void LevelsThatShareTheirSettingsAreNamedTogether(string name, string levels, string confidence)
     {
         Node node = LevelNode(Fixtures.AnalyzeMpeg(name))!;
@@ -131,10 +131,11 @@ public class FlacCompressionLevelTests
     [InlineData("flac/external-ffmpeg-16-in-24-mid-side-b512.flac")]
     public void SettingsOfTheirOwnAreNotNamed(string name) => Assert.Null(LevelNode(Fixtures.AnalyzeMpeg(name)));
 
-    // Frames of a higher level that do not use its extra room look like a lower level's: the higher levels stay named. Both files are committed measurement signals
+    // Frames of a higher level that do not use its extra room look like a lower level's: the higher levels stay named. The files are committed measurement signals
     // coded again (make_external_flac_fixtures.py, RECODES); the rule that named only the levels whose limits the frames reach named "5" and "4" alone here, at medium.
     [Theory]
     [InlineData("flac/external-level-6-from-lines-slope-mono.flac", "libFLAC 5 to 8", "Medium")]
+    [InlineData("flac/external-ffmpeg-level-5-from-aac-stereo.flac", "FFmpeg 5 to 12", "Low")]
     public void AFittingLevelIsNeverDropped(string name, string levels, string confidence)
     {
         Node node = LevelNode(Fixtures.AnalyzeMpeg(name))!;
@@ -156,20 +157,9 @@ public class FlacCompressionLevelTests
     {
         Assert.Equal("libFLAC 7 or 8", LevelNode(Fixtures.AnalyzeMpeg("flac/external-level-7-stereo.flac"))!.Value!.ToString());
         Node linear = LevelNode(Fixtures.AnalyzeMpeg("flac/external-ffmpeg-level-5-mono-96000.flac"))!;
-        Assert.StartsWith("FFmpeg ", linear.Value!.ToString(), StringComparison.Ordinal);
+        Assert.Equal("FFmpeg 5 to 12", linear.Value!.ToString());
         // FFmpeg's muxer string over linear predictors of its precision: capped at medium.
         Assert.Equal("Medium", linear.Children.Single(c => c.Name == "Confidence").Value!.ToString());
-    }
-
-    // At 44.1 and 48 kHz FFmpeg's large block is 4,608 samples, libFLAC 1.1.0 to 1.1.3's default, and `flac -q 15` writes FFmpeg's precision: the muxer's string over
-    // such frames is capped at low and says so.
-    [Fact]
-    public void ABlockLibFlacAlsoWritesCapsTheMuxerGuessAtLow()
-    {
-        Node node = LevelNode(Fixtures.AnalyzeMpeg("flac/external-ffmpeg-level-3-stereo.flac"))!;
-        Assert.Equal("FFmpeg 3 to 12", node.Value!.ToString());
-        Assert.Equal("Low", node.Children.Single(c => c.Name == "Confidence").Value!.ToString());
-        Assert.Contains(node.Children, c => c.Name == "Evidence" && c.Value!.ToString()!.Contains("libFLAC 1.1.0 to 1.1.3", StringComparison.Ordinal));
     }
 
     // FFmpeg's muxer writes its vendor string over a libFLAC stream it copies: the muxer's string alone does not name the encoder, so a stream without linear
@@ -178,8 +168,9 @@ public class FlacCompressionLevelTests
     [InlineData("flac/external-ffmpeg-remux-libflac-level-2-stereo.flac")]
     [InlineData("flac/external-ffmpeg-remux-libflac-level-5-stereo.flac")]
     [InlineData("flac/external-ffmpeg-level-1-stereo.flac")]
-    // At 24 bits libFLAC writes FFmpeg's precision of 15 as well, and 4,608 is the block of libFLAC 1.1.0 to 1.1.3 (here flac 1.5.0 at -b 4608): both are settable, so the muxer's
-    // string names no family above 16 bits or at that block size, and FFmpeg's own 24-bit file is not guessed from its muxer either.
+    // Above 16 bits libFLAC writes FFmpeg's precision of 15 by default (4,608 is also the block of libFLAC 1.1.0 to 1.1.3; here flac 1.5.0 at -b 4608), so the muxer's string
+    // names no family there, and FFmpeg's own 24-bit file is not guessed from it either. At 16 bits even `flac -q 15 -b 4608` leaves libFLAC's precision lower, so that remux is not named.
+    [InlineData("flac/external-ffmpeg-remux-libflac-16-stereo-b4608-q15.flac")]
     [InlineData("flac/external-ffmpeg-remux-libflac-24-stereo-b4608.flac")]
     [InlineData("flac/external-ffmpeg-24-stereo.flac")]
     public void AMuxerStringAloneDoesNotNameTheEncoder(string name) => Assert.Null(LevelNode(Fixtures.AnalyzeMpeg(name)));
