@@ -26,7 +26,12 @@
    "scope": "decode",
    "fields": [
     "withheldSamples",
-    "withheldReasons",
+    "withheldAfterGap",
+    "withheldEmptyFrame",
+    "withheldMainDataUnavailable",
+    "withheldModeTransition",
+    "withheldChecksumFailed",
+    "withheldFilterEdge",
     "gaps"
    ]
   }
