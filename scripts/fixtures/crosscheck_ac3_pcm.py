@@ -277,8 +277,21 @@ def check_eac3(args, path, work):
 def check(args, lib, path, work):
     if path.suffix == ".eac3":
         return check_eac3(args, path, work)
-    if path.name in EXCLUDED:
-        return [], [f"  not compared: {EXCLUDED[path.name]}"]
+    try:
+        problems, lines = check_ac3(args, lib, path, work)
+    except RuntimeError as error:
+        if path.name not in EXCLUDED:
+            raise
+        problems, lines = [str(error)], []
+    if path.name not in EXCLUDED:
+        return problems, lines
+    # An excluded file is still decoded and compared, and has to miss: where the comparison now holds, the exclusion is not needed.
+    if problems:
+        return [], lines + [f"  not compared: {EXCLUDED[path.name]} (the comparison would fail: {problems[0]})"]
+    return [f"{path.name} agrees with liba52 and FFmpeg, so its EXCLUDED entry is not needed: remove it"], lines
+
+
+def check_ac3(args, lib, path, work):
     manifest = json.loads((FIXTURES / (path.stem + ".expected.json")).read_text(encoding="utf-8"))
     frames = manifest_frames(manifest)
     problems, lines = [], []

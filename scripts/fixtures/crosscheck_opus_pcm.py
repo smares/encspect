@@ -118,7 +118,7 @@ CONTAINER_NO_AUDIO = {
 # A listed file libopus decodes, and an unlisted file it does not, fails the run.
 LIBOPUS_NOTHING = {
     "opus-cut-last-packet.opus": "libogg drops the page the file is cut in, and the analyzer decodes the whole packets before it",
-    "matroska/lacing-invalid.mka": "the blocks' lacing headers do not add up, so FFmpeg's copy holds no packet libopus decodes, and the analyzer decodes the whole frames it can read",
+    "matroska/lacing-invalid.mka": "observed: libopus decodes nothing of FFmpeg's copy (the blocks' lacing headers do not add up), and the analyzer decodes the whole frames it can read",
 }
 
 
@@ -325,10 +325,9 @@ def main(argv=None):
             streams = json.loads(manifest.read_text())["streams"] if manifest.exists() else []
             folder = base / f"work{number}"
             folder.mkdir(exist_ok=True)
-            if EXPECTED.get(name, {}).get("skip"):
+            skip_reason = EXPECTED.get(name, {}).get("skip")
+            if skip_reason:
                 seen_skipped.add(name)
-                print(f"ok   {name} (not compared: {EXPECTED[name]['skip']})")
-                continue
             reference = opus_tool.decode_pcm(binary, "ogg", [ogg], folder / "libopus.f32")
             problems, notes = [], []
             if args.bits and reference is not None and ogg == path and reference[1]["channels"] <= 2 and not name.startswith("testvector") and not name.startswith("random-"):
@@ -357,7 +356,7 @@ def main(argv=None):
                     exclude = []
                     for span in EXPECTED.get(name, {}).get("exclude", []):
                         exclude += ["--exclude", span]
-                    if not (folder / "libopus.f32").stat().st_size:
+                    if not skip_reason and not (folder / "libopus.f32").stat().st_size:
                         seen_nothing.add(name)
                         if name in LIBOPUS_NOTHING:
                             print(f"ok   {name} (libopus decodes nothing, and the analyzer decodes its packets: {LIBOPUS_NOTHING[name]})")
@@ -384,15 +383,22 @@ def main(argv=None):
                         else:
                             notes.append("ffmpeg trims by the pre-skip and the end, as opusdec does, and is not compared sample by sample here")
             note = "; ".join(notes)
-            if problems:
+            if skip_reason:
+                # A skipped file is still decoded and compared, and has to miss: where the comparison now holds, the skip is not needed.
+                if problems:
+                    print(f"ok   {name} (not compared: {skip_reason}; the comparison would fail: {problems[0]})")
+                else:
+                    failed += 1
+                    print(f"FAIL {name}: the comparison holds, so its skip entry in EXPECTED is not needed: remove it")
+            elif problems:
                 failed += 1
                 print(f"FAIL {name}: " + "; ".join(problems))
             else:
                 print(f"ok   {name}" + (f" ({note})" if note else ""))
-    if not args.files and args.containers:
+    if not args.files:
         for table, seen, what in ((REMUX_REFUSED, seen_refused, "FFmpeg copies the track"), (CONTAINER_NO_AUDIO, seen_no_audio, "the analyzer decodes it or it is not compared"),
                                   (LIBOPUS_NOTHING, seen_nothing, "libopus decodes it or it is not compared"), ({n: 1 for n, e in EXPECTED.items() if e.get("skip")}, seen_skipped, "it is not an input")):
-            for name in sorted(set(table) - seen):
+            for name in sorted(n for n in set(table) - seen if args.containers or "/" not in n):
                 print(f"FAIL {name}: listed as left out, and {what}: remove it")
                 failed += 1
     print(f"{compared} files compared with libopus, {failed} failed")

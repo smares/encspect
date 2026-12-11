@@ -498,7 +498,11 @@ def main(argv=None):
     decoder = None
     mixed_directory = pathlib.Path(tempfile.mkdtemp(prefix="mixed-"))
     if not args.files:
-        files = files + [m for name in MIXED_SOURCES if (m := mixed_variant(FIXTURES / "mpeg-audio" / name, mixed_directory, binary))]
+        variants = [(name, mixed_variant(FIXTURES / "mpeg-audio" / name, mixed_directory, binary)) for name in MIXED_SOURCES]
+        for name in [n for n, m in variants if m is None]:
+            print(f"FAIL {name}: no mixed-block variant can be built (the source has no short granule of an MPEG-1 Layer III frame)")
+            failed += 1
+        files = files + [m for _, m in variants if m]
     with tempfile.TemporaryDirectory() as temporary:
         base = args.keep or pathlib.Path(temporary)
         base.mkdir(parents=True, exist_ok=True)
@@ -548,7 +552,7 @@ def main(argv=None):
                 seen_minimp3.add(path.name)
                 if path.name in MINIMP3_NOTHING:
                     notes.append(f"minimp3 gives no output: {MINIMP3_NOTHING[path.name]}")
-                elif not is_generated_mixed(path):
+                else:
                     problems.append("minimp3 decodes no frames or changes its channels, and the file is not in MINIMP3_NOTHING")
             else:
                 if path.name in MINIMP3_NOTHING:
