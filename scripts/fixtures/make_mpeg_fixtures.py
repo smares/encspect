@@ -405,7 +405,7 @@ class Fixture:
             infos.append(stream_stats.FrameInfo(
                 entry["offset"], entry["length"], fields["Header/Version"], fields["Header/Layer"],
                 int(fields["Header/Sample Rate"].split()[0]), None if bitrate == "free" else int(bitrate.split()[0]),
-                header=layout.get("header"), truncated=entry.get("truncated", False), fill=fill,
+                header=layout.get("header"), truncated=entry.get("truncated", False), unreadable=entry.get("unreadable", False), fill=fill,
                 coding=stream_stats.read_frame(self.data, entry["offset"], entry["length"]), mode=fields.get("Header/Channel Mode")))
         for region in self.regions:
             if region["name"] != "MPEG Audio":
@@ -736,6 +736,7 @@ def layer1_overflow():
     f.add_frames(frames)
     for entry in f.frames:
         entry["fields"]["Samples"] = f"{(136 - 4) * 8 - 128 - 32 * 6} bits"
+        entry["unreadable"] = True
     return f.finding("mpeg-audio.audio-data-overflow", "Layer I")
 
 
@@ -752,6 +753,7 @@ def layer1_allocation_overflow():
     f.add_frames(stream(6, layer=1, bitrate=32, rate=48000, mode="Stereo"))
     for entry in f.frames:
         entry["fields"]["Data"] = "28 bytes"
+        entry["unreadable"] = True
     return f.finding("mpeg-audio.audio-data-overflow", "6 frames need more bits for their Layer I audio data")
 
 

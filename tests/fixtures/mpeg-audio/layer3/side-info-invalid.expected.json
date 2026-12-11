@@ -14,6 +14,7 @@
     "Statistics/Duration": "0.313 s",
     "Statistics/Bitrate Mode": "constant",
     "Statistics/Average Bitrate": "128.0 kbps",
+    "Statistics/Lost Samples": "2304",
     "Statistics/Minimum Bitrate": "128 kbps",
     "Statistics/Maximum Bitrate": "128 kbps",
     "Statistics/Bitrate Distribution": "1 bitrate",
@@ -749,6 +750,7 @@
     "Side Info/Granule 1/Channel 1/Count1 Table": "A",
     "Side Info/Reservoir Fill": "382 bytes"
    },
+   "unreadable": true,
    "reservoir": 382,
    "side_info": {
     "main_data_begin": 0,
@@ -903,6 +905,7 @@
     "Side Info/Granule 1/Channel 1/Count1 Table": "A",
     "Side Info/Reservoir Fill": "382 bytes"
    },
+   "unreadable": true,
    "reservoir": 382,
    "side_info": {
     "main_data_begin": 0,
@@ -1777,6 +1780,7 @@
    "sample_rate": 44100,
    "samples": 13824,
    "duration": "0.313 s",
+   "lost_samples": 2304,
    "channel_layout": [
     "front left",
     "front right"

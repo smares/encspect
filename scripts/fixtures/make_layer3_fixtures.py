@@ -831,6 +831,9 @@ def invalid_side_info():
         dict(granules=ok(111)),
     ]
     f.add_frames(pack(frames_with_padding(specs, 128, 44100, mode="Joint stereo")))
+    # The two frames whose coded data the parser cannot read: the Huffman tables that do not exist and the scalefactors longer than part2_3_length.
+    for index in (5, 6):
+        f.frames[index]["unreadable"] = True
     f.finding("mpeg-audio.big-values-too-large", "300")
     f.finding("mpeg-audio.block-type-reserved", "block type 0")
     f.finding("mpeg-audio.huffman-table-undefined", "table")

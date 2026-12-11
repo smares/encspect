@@ -760,6 +760,7 @@ def scalefactor_overflow():
         del entry["scale_info"]
         entry["fields"] = mpeg.Frame.fields(frame)
         entry["fields"]["Data"] = bytes_text(frame.length() - 6)
+        entry["unreadable"] = True
     f.finding("mpeg-audio.crc-mismatch", "1 frame fails")
     return f.finding("mpeg-audio.audio-data-overflow", "6 frames need more bits for their Layer II audio data")
 
@@ -937,6 +938,8 @@ def mc_too_long():
     f.add_frames(mc_stream(6, 128, 48000, lambda i: Multichannel(center=1, surround=2, lfe=1, lfe_alloc=2, seed=i, empty=i < 4,
                                                                   continues=i >= 4, accepted=True),
                            allocation=lambda i: sparse if i < 4 else full.allocation))
+    for entry in f.frames[4:]:
+        entry["unreadable"] = True
     return f.finding("mpeg-audio.multichannel-too-long", "2 frames")
 
 
@@ -976,6 +979,7 @@ def mc_crc_mismatch():
         mctoolamed={"crc_errors": 1}, guessenc=guessenc(False, False, 3, 0, "3/2"),
     )
     f.add_frames(mc_stream(6, 384, 48000, lambda i: Multichannel(center=1, surround=2, seed=i, bad_crc=i == 3)))
+    f.frames[3]["unreadable"] = True
     return f.finding("mpeg-audio.multichannel-crc-mismatch", "1 frame")
 
 

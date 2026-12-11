@@ -91,12 +91,14 @@ def samples_per_frame(version, layer):
 class FrameInfo:
     """What the statistics need of one frame."""
 
-    def __init__(self, offset, length, version, layer, rate, bitrate, header=None, truncated=False, fill=None, coding=None, mode=None):
+    def __init__(self, offset, length, version, layer, rate, bitrate, header=None, truncated=False, fill=None, coding=None, mode=None, unreadable=False):
         self.offset, self.length, self.version, self.layer, self.rate = offset, length, version, layer, rate
         self.mode = mode  # the channel mode as the report names it, where the caller knows it
         self.bitrate = bitrate  # kbps, or None for free format
         self.header = header  # the vbr_tags.read() result for a frame holding a VBR header
         self.truncated, self.fill = truncated, fill
+        # A complete frame whose syntax the parser cannot read: it stays an audio frame, and its samples are lost besides.
+        self.unreadable = unreadable
         self.coding = coding  # read_frame(), for the coding statistics
 
     @property
@@ -124,6 +126,10 @@ class FrameInfo:
     def is_cut(self):
         """A frame cut by the end of the data or the next frame: it declares its samples, which are lost, but it is no audio frame."""
         return self.header is None and self.truncated
+
+    @property
+    def lost_samples(self):
+        return self.samples if self.is_cut or (self.is_audio and self.unreadable) else 0
 
 
 def reservoir_fills(frames):
@@ -181,6 +187,7 @@ def region_fields(frames, all_frames):
     ticks = sum(f.ticks for f in audio)
     cut_ticks = sum(f.ticks for f in cut)
     samples = sum(f.samples for f in audio + cut)
+    lost = sum(f.lost_samples for f in frames)
     bits = sum(f.length * 8 for f in audio)
     fields = {
         "Statistics": f"{frames_text(len(audio))}, {duration_text(ticks + cut_ticks)}",
@@ -190,8 +197,8 @@ def region_fields(frames, all_frames):
         "Statistics/Bitrate Mode": "unknown" if len(audio) == 1 else "variable" if len({f.bitrate for f in audio}) > 1 else "constant",
         "Statistics/Average Bitrate": kbps_tenths_text(bits, ticks),
     }
-    if cut:
-        fields["Statistics/Lost Samples"] = str(sum(f.samples for f in cut))
+    if lost:
+        fields["Statistics/Lost Samples"] = str(lost)
     fixed = sorted({f.bitrate for f in audio if f.bitrate is not None})
     if fixed:
         fields["Statistics/Minimum Bitrate"] = f"{fixed[0]} kbps"
@@ -250,6 +257,7 @@ def stream_fields(frames):
     first = frames[0]
     audio = [f for f in frames if f.is_audio]
     cut = [f for f in frames if f.is_cut]
+    lost = sum(f.lost_samples for f in frames)
     ticks = sum(f.ticks for f in audio)
     fields = {
         "codec": f"{first.version} Layer {first.layer}",
@@ -257,8 +265,8 @@ def stream_fields(frames):
         "samples": sum(f.samples for f in audio + cut),
         "duration": duration_text(ticks + sum(f.ticks for f in cut)),
     }
-    if cut:
-        fields["lost_samples"] = sum(f.samples for f in cut)
+    if lost:
+        fields["lost_samples"] = lost
     if first.mode is not None:
         fields["channel_layout"] = channel_layout(first.mode)
     if not audio:
