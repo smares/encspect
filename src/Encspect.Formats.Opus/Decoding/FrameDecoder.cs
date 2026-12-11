@@ -264,7 +264,16 @@ internal sealed class FrameDecoder : IFrameDecoder
             _context.Withhold(start, length, WithholdReason.EmptyFrame);
         }
 
-        return Math.Max(count, 0);
+        // The frames after the last withheld span in the same packet, on the state the empty frame left, are written.
+        int tailSkip = restarted ? (int)Math.Min(samples, Math.Max(_withheldUntil - frame.FirstSample, validEnd)) : samples;
+        int tail = samples - tailSkip;
+        if (tail > 0)
+        {
+            _sink ??= _context.DeclareOutput(new PcmFormat(Rate, _channels, 32, SampleFormat.Float32));
+            _sink.Write(new PcmBlock(frame.FirstSample + tailSkip, tail, _channels, _stride, _planar.AsSpan(tailSkip)));
+        }
+
+        return Math.Max(count, 0) + tail;
     }
 
     public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end) => [];
