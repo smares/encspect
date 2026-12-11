@@ -356,6 +356,9 @@ public class SamplesDefinitionTests
         public const string musepackSv6Overrun =
             "correct behavior, Musepack SV6: libmpcdec synthesizes one more frame after the last (the extra frame of `Reasons.musepacksv6`), and after a band overrun its output meets the end trim, so the sum is 481 over the coded stage; not modelled";
 
+        public const string opusLostInWithheld =
+            "unclear, Opus: the after-gap withheld spans (80 ms) cover later lost packets, and the measurer counts a lost position inside a withheld span as withheld, so the report's lost samples (14,400 and 1,920) are counted a second time; no figure the measurer reports separately bounds the overlap, so a silent drop cannot be told from it";
+
         public const string wmaDamaged =
             "unclear, WMA damaged streams: the decoder writes 512 to 1,472 samples more than the report's `samples` leaves (for Professional the parser's fallback subtracts the full trims, 3,380, where the decoder applies Microsoft's end cut, 2,868: 512 = 3,380 - 2,868); the rest is not explained";
 
@@ -439,8 +442,6 @@ public class SamplesDefinitionTests
     // The invariant for the decode goldens of lossy streams (both forms: a `streams` array and a `verification` object): the samples the decoder wrote, plus those it withheld and
     // did not write ("checksum failed" spans are written), plus the report's lost samples, equal the stream's coded stage (the larger of its `samples` and its largest "Coded
     // Samples"), as for the lossless decoders. Where the stream is counted differently, the formula says how:
-    // - a lost position the measurer did not count as lost lies in the trimmed tail (coded stage less `samples`) or inside a withheld span, which counts it; when more is unseen
-    //   than the trim covers, the report's lost samples are counted once, less what the withheld span covers;
     // - where the decode golden has a `decode.*` finding (a unit the decoder refused), the measurer's lost samples count where they exceed the report's;
     // - Windows Media Audio's coded stage is `samples`, since the decoder writes what Microsoft's rule leaves after the trims, and under the rule (a stream of version 1 or 2 with a
     //   "Coded Samples" figure) the frame the last superframe announces is lost outside `samples` (samples-definition.md, "Standard WMA");
@@ -485,6 +486,7 @@ public class SamplesDefinitionTests
         ["mpeg-audio/mpeg1-layer1-overflow.decode.json"] = Reasons.mpegUnreadable,
         ["musepack/sv6-band-overrun.decode.json"] = Reasons.musepackSv6Overrun,
         ["ogg/opus-toc-configs.decode.json"] = Reasons.opusFrameZero,
+        ["ogg/opus-packets-corrupt.decode.json"] = Reasons.opusLostInWithheld,
 
     };
 
@@ -578,8 +580,7 @@ public class SamplesDefinitionTests
                 bool isWma = codec.StartsWith("Windows Media Audio", StringComparison.Ordinal);
 
                 long wanted = isWma ? samples : Math.Max(samples, coded);
-                long unseen = Math.Max(lostByReport - lostByMeasurer, 0);
-                long counted = hasFinding ? Math.Max(lostByReport, lostByMeasurer) : unseen > Math.Max(coded - samples, 0) ? lostByReport - Math.Min(unseen, notWritten) : lostByReport;
+                long counted = hasFinding ? Math.Max(lostByReport, lostByMeasurer) : lostByReport;
                 if (isWma && coded > 0 && codec is "Windows Media Audio 1" or "Windows Media Audio 2")
                 {
                     counted = 0;
