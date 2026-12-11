@@ -1198,7 +1198,7 @@ def uni_drc_sbr_fixture():
     return "drc-uni-drc-sbr.aac", data, manifest(
         "Twelve mono blocks at a core rate of 24000 Hz, each with SBR data and an EXT_UNI_DRC payload: the uniDrcConfig() in the first states 48000 Hz, so its gains, whose time delta "
         "codes are one bit longer than for a frame of 1,024 samples, are read for a DRC frame of 2,048 samples.", data, rows,
-        [stream("HE-AAC", 48000, 1, "Mono", 12 * 2048, ffprobe_profile="LC")], fields,
+        [stream("HE-AAC", 48000, 1, "Mono", 12 * 2048, ffprobe_profile="LC", ffprobe_channels=2)], fields,
         [["aac.implicit-sbr", "ADTS cannot signal SBR or PS explicitly, but 12 of 12 raw data blocks hold SBR data: the stream is HE-AAC"]],
         skip={"faad": "faad -i prints twice the rate of any ADTS stream at 24 kHz or less, whatever its frames hold; the trace check reads the SBR data instead."},
         rate=24000)
