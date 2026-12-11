@@ -353,9 +353,6 @@ public class SamplesDefinitionTests
         public const string opusLostInWithheld =
             "unclear, Opus: the after-gap withheld spans (80 ms) cover later lost packets, and the measurer counts a lost position inside a withheld span as withheld, so the report's lost samples (14,400 and 1,920) are counted a second time; no figure the measurer reports separately bounds the overlap, so a silent drop cannot be told from it";
 
-        public const string wmaStdOverlap =
-            "correct behavior, standard WMA: where a frame is lost the decoder still writes the part of its positions that the overlap of its neighbors completes (768 or 896 samples, equal to the undamaged decode), which Microsoft's decoder withholds; the report counts the whole frame as lost (docs/formats/asf-wma.md, \"Differences\")";
-
         public const string wmaProGapTail =
             "correct behavior, WMA Professional: the decoder writes the 960 samples before the second gap that the frame it lost would cover (equal to the undamaged decode), where Microsoft's decoder resumes 960 later (docs/formats/asf-wma.md, \"Differences\"); the report counts the lost frame whole";
 
@@ -449,9 +446,6 @@ public class SamplesDefinitionTests
     private static readonly Dictionary<string, string> LossyEqualityExceptions = new()
     {
         ["asf/derived-windows-wma10pro-stereo-44k-128-sequence-changed.decode.json"] = Reasons.wmaProGapTail,
-        ["asf/derived-windows-wma92-stereo-44k-128-damaged.decode.json"] = Reasons.wmaStdOverlap,
-        ["asf/derived-windows-wma92-stereo-44k-128-header-damaged.decode.json"] = Reasons.wmaStdOverlap,
-        ["asf/derived-windows-wma92-stereo-44k-128-object-lost.decode.json"] = Reasons.wmaStdOverlap,
         ["mp4/eld-sbr-downsampled.decode.json"] = Reasons.aacEldHandoff,
         ["mpeg-audio/layer2/mc-crc-mismatch.decode.json"] = Reasons.mpegUnreadable,
         ["mpeg-audio/layer2/mc-too-long.decode.json"] = Reasons.mpegUnreadable,
@@ -473,9 +467,6 @@ public class SamplesDefinitionTests
     private static readonly Dictionary<string, string> LossyDifferences = new()
     {
         ["asf/derived-windows-wma10pro-stereo-44k-128-sequence-changed.decode.json"] = "0:960/0",
-        ["asf/derived-windows-wma92-stereo-44k-128-damaged.decode.json"] = "0:768/0",
-        ["asf/derived-windows-wma92-stereo-44k-128-header-damaged.decode.json"] = "0:896/0",
-        ["asf/derived-windows-wma92-stereo-44k-128-object-lost.decode.json"] = "0:896/0",
         ["mp4/eld-sbr-downsampled.decode.json"] = "0:0/2048",
         ["mpeg-audio/layer2/mc-crc-mismatch.decode.json"] = "0:-1152/1152",
         ["mpeg-audio/layer2/mc-too-long.decode.json"] = "0:-2304/2304",

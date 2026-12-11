@@ -134,6 +134,7 @@ internal sealed class StdStream
     private void LoseUnread(long count, bool isUnfinished = false)
     {
         UnreadFrames += count;
+        _isLostSinceValid = true;
         _feed?.Lost(count, isUnfinished);
     }
 
@@ -159,8 +160,20 @@ internal sealed class StdStream
     }
 
     // Hands a valid frame whose values the walk stored to the decoding.
-    private void Feed(ReadOnlyMemory<byte> bytes, in StdFrameRecord frame, int startBit, int frameIndex, StdNodes nodes)
+    private void Feed(ReadOnlyMemory<byte> bytes, in StdFrameRecord frame, int startBit, int frameIndex, StdNodes nodes, in FrameState state)
     {
+        // A valid frame after lost ones: the decoder writes the part of the last block's overlap that no block changes any more, after the last valid frame, as at the end of the
+        // stream (docs/design/wma-standard-decoding.md, "What crosses a lost frame"). That part lies in the positions of the first lost frame, which are lost less those samples.
+        if (_isLostSinceValid && _hasLast && Parameters.UsesBitReservoir)
+        {
+            int length = Parameters.FrameLength;
+            RecoveredSamples += (length - Math.Min(length >> _lastSize, length >> _lastNext)) / 2;
+        }
+
+        _isLostSinceValid = false;
+        _hasLast = true;
+        _lastSize = state.Current;
+        _lastNext = state.Next;
         _feed?.Frame(bytes, startBit, frame.Bits, _feed.IsDecoding ? nodes.Frame(frameIndex) : null, FailsChecksum(frame.StartSuperframe, frame.Superframe));
     }
 
@@ -404,7 +417,15 @@ internal sealed class StdStream
     public long FramesCountSamples => (Math.Max(0, ValidFrames - 1) + LostFrames) * Parameters.FrameLength;
 
     // The declared samples of the lost frames, at the coded stage: each counts a frame length. Under the rule only the frame the last superframe announces and nothing finishes (UnfinishedLast) is lost; off the rule every lost frame counts.
-    public long LostSamples => LostFrames * Parameters.FrameLength;
+    public long LostSamples => (LostFrames * Parameters.FrameLength) - RecoveredSamples;
+
+    // The samples the decoder writes in the positions of lost frames: the tail of the last valid frame's overlap before each gap, which are no lost samples.
+    public long RecoveredSamples { get; private set; }
+
+    private bool _isLostSinceValid;
+    private bool _hasLast;
+    private int _lastSize;
+    private int _lastNext;
 
     // The valid frames, the lost frames and the frame the last superframe announces where the file holds it whole, times the frame length, before any overlap is taken off.
     public long CodedSamples => (ValidFrames + LostFrames + (HasAnnouncedLast ? 1 : 0)) * Parameters.FrameLength;
@@ -580,7 +601,7 @@ internal sealed class StdStream
             int frameIndex = AddFrame(frame);
             if (fault == FrameFault.None)
             {
-                Feed(buffer, frame, frame.StartBit, frameIndex, nodes);
+                Feed(buffer, frame, frame.StartBit, frameIndex, nodes, state);
             }
 
             if (fault != FrameFault.None)
@@ -636,7 +657,7 @@ internal sealed class StdStream
         int frameIndex = AddFrame(frame);
         if (fault == FrameFault.None)
         {
-            Feed(buffer.Data, frame, buffer.Start, frameIndex, nodes);
+            Feed(buffer.Data, frame, buffer.Start, frameIndex, nodes, state);
         }
 
         if (frame.Filler != FrameFiller.None)
@@ -684,6 +705,7 @@ internal sealed class StdStream
         else
         {
             InvalidFrames++;
+            _isLostSinceValid = true;
             _feed?.Lost(1);
         }
 
@@ -747,7 +769,7 @@ internal sealed class StdStream
         }
 
         Superframes.Add(record);
-        Feed(buffer, frame, 0, frameIndex, nodes);
+        Feed(buffer, frame, 0, frameIndex, nodes, state);
     }
 
     // Keeps the file ranges of a media object that is not one run of bytes.
