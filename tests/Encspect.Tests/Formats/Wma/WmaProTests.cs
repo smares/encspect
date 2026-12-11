@@ -29,10 +29,10 @@ public class WmaProTests
     // frames after it in the packet (and the one it announces into the next packet) are declared and in the file, thrown away unread by the loss;
     // each counts a frame length and is lost, and the stream keeps the 66 frames of the file.
     [Theory]
-    [InlineData(12_000)]
-    [InlineData(20_000)]
-    [InlineData(45_000)]
-    public void FramesAfterAnInvalidFrameInItsPacketAreLost(int at)
+    [InlineData(12_000, 4096L)]
+    [InlineData(20_000, 9728L)]
+    [InlineData(45_000, 11520L)]
+    public void FramesAfterAnInvalidFrameInItsPacketAreLost(int at, long lost)
     {
         byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "asf/external-windows-wma10pro-cbr-stereo-44k-128.wma"));
         for (int i = 0; i < 6; i++)
@@ -46,7 +46,8 @@ public class WmaProTests
         Node statistics = WmaStream.Child(stream.Nodes[0], "Statistics");
         Assert.Equal(66 * 2048L, WmaStream.Child(statistics, "Coded Samples").Value!.AsInteger());
         Assert.True(stream.LostSamples > 2048);
-        Assert.Equal(0, stream.LostSamples % 2048);
+        // The lost frames count a frame length each, less the tail the decoder writes in the first lost frame before a gap (512 and 768 here).
+        Assert.Equal(lost, stream.LostSamples);
     }
 
     // The packet before the cut one is declared by its header and walked as every run is, and so are the cut one's bytes from where its header
@@ -878,7 +879,7 @@ public class WmaProTests
         int flushed = Assert.Single(Count(node, "Frames")).Children.Count(f => f.Offset >= lastPacket);
         Assert.True(flushed > 0);
         // The decoder reads those frames too, and the count follows what it writes (samples-definition.md, question 9).
-        Assert.Equal(107724L, context.Streams[0].Samples - context.Streams[0].LostSamples);
+        Assert.Equal(108236L, context.Streams[0].Samples - context.Streams[0].LostSamples);
     }
 
     // Without the length prefix a frame's end is found by reading it, and the frames of a packet are read when the next one has supplied their

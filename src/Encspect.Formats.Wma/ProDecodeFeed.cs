@@ -53,6 +53,11 @@ internal sealed class ProDecodeFeed : IFrameFeed
         });
     }
 
+    // The samples the decoder writes in the positions of lost frames, which are no lost samples: the tail before each gap that a valid frame ends, and the one that waits for it.
+    public long RecoveredSamples { get; private set; }
+
+    private long _pendingTail;
+
     public bool IsDecoding => _session.IsDecoding;
 
     // The values of the frame being read, or null where nothing is decoded.
@@ -72,6 +77,9 @@ internal sealed class ProDecodeFeed : IFrameFeed
             HandOverLost();
         }
 
+        // A valid frame after lost ones: the decoder wrote the tail of the last valid frame's overlap in the first lost frame's positions (ProFrameDecoder.FlushBeforeGap).
+        RecoveredSamples += _pendingTail;
+        _pendingTail = 0;
         Release(isLast: false);
         _previousLastLength = _lastLength;
         _lastLength = result.LastSize;
@@ -110,6 +118,11 @@ internal sealed class ProDecodeFeed : IFrameFeed
     public void Lost(long count, bool isUnfinished = false)
     {
         int length = _parameters.FrameLength;
+        if (count > 0 && _isLastValid && !isUnfinished && _validFrames > 0)
+        {
+            _pendingTail = Tail();
+        }
+
         for (long i = 0; i < count; i++)
         {
             long first = _next++ * length;

@@ -107,4 +107,26 @@ public class WmaSampleAccountingTests
         Assert.Equal((82056L, 71816L, 2048L, 8192L), (samples, written, withheld, lost));
         Assert.Equal(samples, written + withheld + lost);
     }
+
+    // A Professional stream with a lost frame between valid ones: the decoder writes the tail of the last valid frame's overlap, (F - its last subframe) / 2, in the first lost
+    // frame's positions, so the lost samples are the frame length less that tail (768, 512 and, in a file with a changed sequence number, 960).
+    [Theory]
+    [InlineData(-16000, 122060L, 118732L, 2048L, 1280L)]
+    [InlineData(-9000, 122060L, 118476L, 2048L, 1536L)]
+    public void AProfessionalLostFrameIsLostLessTheTailTheDecoderWritesBeforeTheGap(int start, long samples, long written, long withheld, long lost)
+    {
+        var account = Account(Damage(Pro, start, 3000));
+
+        Assert.Equal((samples, written, withheld, lost, lost), account);
+        Assert.Equal(samples, written + withheld + lost);
+    }
+
+    [Fact]
+    public void AChangedSequenceNumberLosesTheFrameLessTheTailBeforeTheGap()
+    {
+        var (samples, written, withheld, lost, measured) = Account(File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "asf/derived-windows-wma10pro-stereo-44k-128-sequence-changed.asf")));
+
+        Assert.Equal((0L, 0L), (samples - (written + withheld + lost), measured - lost));
+        Assert.Equal(3136L, lost);
+    }
 }
