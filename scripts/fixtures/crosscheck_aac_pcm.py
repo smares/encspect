@@ -320,7 +320,7 @@ DIFFERENCES = {
     "ltp-lags.aac": ("absolute", "a hand-built file of patterned values with a peak of 0.4 to 2 LSB of 16 bits: FFmpeg's float decoder and the analyzer differ by 10^-8 to 10^-7 of full scale (about 10^-3 of the file's peak), the noise floor of float arithmetic that the same two decoders show on the ISO reference stream ap01_48 (0.001 LSB of 16 bits), which is over the relative bound a file this quiet gets"),
     "ltp-feedback-growth.aac": ("samples", "long-term prediction that feeds its output back at a gain of 1.37 in every block for 259 blocks: FFmpeg's float output overflows to infinity and NaN near block 210, where the analyzer holds the spectrum to 10^18 and its output stays finite"),
     "tns-overflow.aac": ("samples", "a TNS filter on the largest scalefactors: FFmpeg's float decoder overflows to infinity and NaN, the analyzer saturates the spectrum"),
-    "corrupt-soft.aac": ("positions ranges", "raw data blocks with more channel streams than the stream's configuration states: the analyzer does not decode them (decode.frame-invalid), FFmpeg decodes the channels it can ; both output blocks at positions 8,192 to 12,287, where the analyzer's samples reach 2.0 x 10^6 of full scale and FFmpeg's stay at 6 x 10^-6: the cause is the frame with a scalefactor of 270 (aac.scalefactor-out-of-range): the analyzer clamps it to the 255 of 4.6.2.3.2 and decodes with the gain 2^38.75 that range allows, where FFmpeg rejects the access unit; the rest of the file agrees"),
+    "corrupt-soft.aac": ("positions ranges", "raw data blocks with more channel streams than the stream's configuration states: the analyzer does not decode them (decode.frame-invalid), FFmpeg decodes the channels it can; both output the frame with a scalefactor of 270 (aac.scalefactor-out-of-range) and its overlap, at positions 10,240 to 12,287, where the analyzer's samples reach 2.0 x 10^6 of full scale and FFmpeg's stay at 6 x 10^-6: the analyzer clamps it to the 255 of 4.6.2.3.2 and decodes with the gain 2^38.75 that range allows, where FFmpeg rejects the access unit; the rest of the file agrees"),
     "window-sequences-invalid.aac": ("ranges", "five windows whose slopes do not match those of the window before: FFmpeg windows those transitions differently, in the blocks that hold them and the "
                                                 "block after (a copy of the file 1,000 times as loud differs from FFmpeg's by up to 0.02 of full scale there and from libxaac's by 1 LSB at the most, so the analyzer follows libxaac; "
                                                 "this file's own peak, -88 dBFS, is 1.3 LSB of 16 bits, too quiet for libxaac's output to show it)"),
@@ -345,13 +345,14 @@ DIFFERENCES = {
 # DIFFERENCE_RANGES) and "absolute" (the relative bounds of a quiet file fail and the design's absolute ones hold). "absolute ranges" and "positions ranges" combine them.
 # DIFFERENCE_RANGES: the positions [first, end), end exclusive, at the coded stage, that a "ranges" or "positions" entry leaves out of the comparison with FFmpeg. A difference outside
 # them fails, and a range the bound does not need (with every other range left out) fails as stale.
+RANGE_UNIT = 1024
 DIFFERENCE_RANGES = {
     "stereo-tool-order.aac": [[1024, 3072], [5120, 15360]],
     "window-sequences-invalid.aac": [[0, 3072], [4096, 5120], [6144, 9216], [10240, 11264]],
     "sbr-in-one-block.aac": [[4096, 6144]],
     "sbr-in-three-blocks.aac": [[1024, 3072]],
     "sbr-in-all-but-first-block.aac": [[1024, 10240]],
-    "corrupt-soft.aac": [[8192, 12288]],
+    "corrupt-soft.aac": [[10240, 12288]],
 }
 # The first position of FFmpeg's output at the coded stage for the files whose output differs too much for find_start to find it (it searches, and an entry's differences would
 # make it settle on another alignment): 0 for ADTS.
@@ -735,6 +736,13 @@ def main(argv=None):
                     _, without = outside([r for k, r in enumerate(spans) if k != number_], bounds)
                     if not without:
                         problems.append(f"within the bound without the range {span} of DIFFERENCE_RANGES: remove it")
+                    # Tight: the range's first and its last block differ, so with a block taken off either end the bound fails.
+                    if span[1] - span[0] > RANGE_UNIT:
+                        others = [r for k, r in enumerate(spans) if k != number_]
+                        for trimmed, end in (([span[0] + RANGE_UNIT, span[1]], "first"), ([span[0], span[1] - RANGE_UNIT], "last")):
+                            _, shorter = outside([*others, trimmed], bounds)
+                            if not shorter:
+                                problems.append(f"the range {span} of DIFFERENCE_RANGES is too wide: its {end} block of {RANGE_UNIT} samples agrees with FFmpeg's")
                 if found and "no position is in both" in found:
                     found = None  # the ranges cover every position both sides have
                     outcome = None
