@@ -306,10 +306,10 @@ def report_third_opinion(args, path, samples, reference):
 # The files the comparison with FFmpeg leaves out because one side gives no usable PCM, each with the reason. A listed file that is compared, and an unlisted file that is left out for this
 # reason, fails the run. (A file whose stream the analyzer does not read as HE-AAC is no HE-AAC fixture: it is counted at the end, not listed.)
 NOT_COMPARED = {
-    "sbr-after-coupling-channel.aac": "FFmpeg decodes nothing of it: the SBR data after a coupling channel element is read by no reference decoder",
-    "sbr-after-coupling-element.aac": "FFmpeg decodes nothing of it: the SBR data after a coupling channel element is read by no reference decoder",
-    "sbr-before-channel-element.aac": "FFmpeg decodes nothing of it: its SBR payloads follow no channel element, so decoders read none (observed)",
-    "sbr-header-unbuildable.aac": "FFmpeg's output is silent (RMS under 1e-4): the SBR tables cannot be built and the payloads are not read",
+    "sbr-after-coupling-channel.aac": "observed: FFmpeg decodes nothing of it (the SBR data follows a coupling channel element)",
+    "sbr-after-coupling-element.aac": "observed: FFmpeg decodes nothing of it (the SBR data follows a coupling channel element)",
+    "sbr-before-channel-element.aac": "observed: FFmpeg decodes nothing of it (its SBR payloads follow no channel element)",
+    "sbr-header-unbuildable.aac": "observed: FFmpeg's output is silent (RMS under 1e-4); the SBR tables of the stream cannot be built and the analyzer reads no payload",
     "ssr-gain-control.aac": "the analyzer decodes no stream of it: SSR gain control is not decoded",
 }
 
