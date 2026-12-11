@@ -354,7 +354,7 @@ public class SamplesDefinitionTests
             "unclear, Opus: the after-gap withheld spans (80 ms) cover later lost packets, and the measurer counts a lost position inside a withheld span as withheld, so the report's lost samples (14,400 and 1,920) are counted a second time; no figure the measurer reports separately bounds the overlap, so a silent drop cannot be told from it";
 
         public const string wmaProGapTail =
-            "correct behavior, WMA Professional: the decoder writes the 960 samples before the second gap that the frame it lost would cover (equal to the undamaged decode), where Microsoft's decoder resumes 960 later (docs/formats/asf-wma.md, \"Differences\"); the report counts the lost frame whole";
+            "unclear, WMA Professional: Microsoft's rule is not known here; the decoder writes the 960 samples before the second gap that the frame it lost would cover (equal to the undamaged decode), where Microsoft's decoder resumes 960 later (docs/formats/asf-wma.md, \"Differences\"); the report counts the lost frame whole";
 
         public const string blocks =
             "the codings of blocks (ADPCM, GSM 6.10) state their samples by the fact chunk or none (a WAVE file's Samples, an AIFF-C GSM file has no length), where the decoder writes every whole sample of the blocks the data holds: a file without a fact chunk states none, and a count past what the blocks hold is not reached";
@@ -456,7 +456,6 @@ public class SamplesDefinitionTests
         ["musepack/sv6-band-overrun.decode.json"] = Reasons.musepackSv6Overrun,
         ["ogg/opus-toc-configs.decode.json"] = Reasons.opusFrameZero,
         ["ogg/opus-packets-corrupt.decode.json"] = Reasons.opusLostInWithheld,
-
     };
 
     // The decode findings that say a unit was not written (the others, such as decode.coupling-not-applied, say it was written with a tool left out).
