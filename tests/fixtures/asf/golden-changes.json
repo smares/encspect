@@ -59,6 +59,7 @@
     "tests/fixtures/asf/external-windows-wma92lossless-stereo-44k-16-no-drc.decode.json",
     "tests/fixtures/asf/external-windows-wma92lossless-stereo-44k-16.decode.json",
     "tests/fixtures/asf/external-windows-wma92lossless-stereo-44k-24.decode.json",
+    "tests/fixtures/asf/fragments-in-two-streams.report.json",
     "tests/fixtures/asf/mpeg-audio-object-fragmented-cut.decode.json",
     "tests/fixtures/asf/voice-cache-overflow.decode.json",
     "tests/fixtures/asf/voice-invalid-superframes.decode.json",
@@ -69,7 +70,9 @@
     "tests/fixtures/asf/voice-object-short.decode.json",
     "tests/fixtures/asf/voice-object-skip-kept.decode.json",
     "tests/fixtures/asf/voice-spillover.decode.json",
-    "tests/fixtures/asf/voice-truncated.decode.json"
+    "tests/fixtures/asf/voice-truncated.decode.json",
+    "tests/fixtures/asf/writer-stamp-last.report.json",
+    "tests/fixtures/asf/writer-stamp-not-last.report.json"
   ],
   "changed": [
     {
@@ -207,6 +210,17 @@
       "fields": [
         "value"
       ]
+    },
+    {
+      "path": [
+        "ASF",
+        "Data Object",
+        "Windows Media Audio 2",
+        "Statistics"
+      ],
+      "fields": [
+        "value"
+      ]
     }
   ],
   "bitrate": [
@@ -215,6 +229,26 @@
         "tests/fixtures/asf/derived-windows-wma10pro-stereo-44k-256-objects-lost-16.report.json"
       ],
       "reason": "the samples of a damaged stream follow the decoder's output (samples-definition.md, question 9), and the average bitrate is the bytes over that duration"
+    }
+  ],
+  "removed": [
+    {
+      "parent": [
+        "ASF",
+        "Data Object",
+        "Windows Media Audio 2",
+        "Statistics"
+      ],
+      "name": "Lost Samples"
+    },
+    {
+      "parent": [
+        "ASF",
+        "Data Object",
+        "Windows Media Audio 2",
+        "Statistics"
+      ],
+      "name": "Average Bitrate"
     }
   ]
 }
