@@ -412,6 +412,11 @@ public class WmaProTests
         Node node = WmaStream.StreamNode(context);
         Assert.Equal("4", WmaStream.Statistic(node, "Frames"));
         Assert.Equal("7104 samples", WmaStream.Statistic(node, "Samples"));
+
+        // The unfinished frame is lost outside the samples (question 9 (c)), so the samples invariant of SamplesDefinitionTests leaves such a stream out.
+        Assert.Equal(2048, context.Streams[0].LostSamples);
+        Assert.True(Host.SamplesDefinitionTests.IsUnfinishedUnderTheRule("Windows Media Audio Professional", context.Findings.Select(f => f.Code)));
+        Assert.False(Host.SamplesDefinitionTests.IsUnfinishedUnderTheRule("Windows Media Audio 2", context.Findings.Select(f => f.Code)));
     }
 
     // The last frame states a start trim of 100 as well (12 bits inserted, the length prefix raised): a start trim anywhere but in the first frame

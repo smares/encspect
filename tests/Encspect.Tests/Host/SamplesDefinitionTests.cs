@@ -549,6 +549,11 @@ public class SamplesDefinitionTests
 
     private static long Number(JsonElement element, string name) => element.TryGetProperty(name, out JsonElement value) ? value.GetInt64() : 0;
 
+    // A Professional stream that ends in an unfinished frame (wma.frame-unfinished) keeps Microsoft's rule for its samples and counts the frame as lost outside them (question 9 (c)),
+    // like the standard streams that the rule counts.
+    public static bool IsUnfinishedUnderTheRule(string codec, IEnumerable<string> findingCodes) =>
+        codec == "Windows Media Audio Professional" && findingCodes.Contains("wma.frame-unfinished");
+
     [Fact]
     public void DecodedWithheldAndLostSamplesOfLossyStreamsEqualTheCodedStageExceptWhereListed()
     {
@@ -610,6 +615,11 @@ public class SamplesDefinitionTests
                 long wanted = isWma ? samples : Math.Max(samples, coded);
                 long counted = hasFinding ? Math.Max(lostByReport, lostByMeasurer) : lostByReport;
                 if (isWma && coded > 0 && codec is "Windows Media Audio 1" or "Windows Media Audio 2")
+                {
+                    counted = 0;
+                }
+
+                if (IsUnfinishedUnderTheRule(codec, report.RootElement[0].GetProperty("findings").EnumerateArray().Select(f => f.GetProperty("code").GetString()!)))
                 {
                     counted = 0;
                 }

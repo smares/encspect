@@ -99,6 +99,7 @@ public class WmaSampleAccountingTests
     }
 
     // A Lossless stream damaged at its start: the frames after the loss are withheld until a seekable subframe, and the sum holds.
+    // No committed fixture withholds a Lossless stream whole, so the declared-before-withheld order of LosslessFrameDecoder has no test of its own: this stream keeps measured blocks.
     [Fact]
     public void ALosslessStreamDamagedAtItsStartAddsUp()
     {
