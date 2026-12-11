@@ -1,3 +1,4 @@
+using Encspect.Host;
 using Encspect.Core;
 using Encspect.Tags.VorbisComment;
 
@@ -60,10 +61,15 @@ public class VorbisCommentTests
             data[10] = 2;
         }
 
-        TagProbe probe = ParseComment(data);
+        // The comment header of a Vorbis stream whose data are cut or damaged: the Vorbis parser hands them to this parser.
+        List<byte[]> packets = VorbisStreams.Packets("ogg/external-aotuv-b6.03-q5.ogg");
+        byte[] file = new OggBuilder().Page(1, 0, 2, packets[0]).Page(1, 0, 0, [3, .. "vorbis"u8, .. data], packets[2]).Bytes;
 
-        Finding finding = Assert.Single(probe.Findings, f => f.Code == "vorbis-comment.truncated");
+        Report report = Analyzer.CreateDefault().Analyze("comment.ogg", new MemoryStream(file));
+
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "vorbis-comment.truncated");
         Assert.NotNull(finding.Node);
+        Assert.DoesNotContain(report.Findings, f => f.Code is "parse.failed");
     }
 
     private static TagProbe ParseComment(byte[] data) => new VorbisCommentTagParser().ParseWhole(new MappedBytes(data, 0), CancellationToken.None)!;
