@@ -134,7 +134,7 @@ internal sealed class StdStream
     private void LoseUnread(long count, bool isUnfinished = false)
     {
         UnreadFrames += count;
-        _isLostSinceValid = true;
+        _isLostSinceValid |= count > 0;
         _feed?.Lost(count, isUnfinished);
     }
 
@@ -163,7 +163,8 @@ internal sealed class StdStream
     private void Feed(ReadOnlyMemory<byte> bytes, in StdFrameRecord frame, int startBit, int frameIndex, StdNodes nodes, in FrameState state)
     {
         // A valid frame after lost ones: the decoder writes the part of the last block's overlap that no block changes any more, after the last valid frame, as at the end of the
-        // stream (docs/design/wma-standard-decoding.md, "What crosses a lost frame"). That part lies in the positions of the first lost frame, which are lost less those samples.
+        // stream (docs/design/wma-standard-decoding.md, "What crosses a lost frame"). That part lies in the positions of the first lost frame, which are lost less those samples;
+        // the measurements see them as written also where they lie among the first two frames' positions, which the decoder drops, so they count there too.
         if (_isLostSinceValid && _hasLast && Parameters.UsesBitReservoir)
         {
             int length = Parameters.FrameLength;
