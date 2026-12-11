@@ -339,6 +339,9 @@ DIFFERENCES = {
                                                  "the rate, so it has twice the samples and the ones both have differ"),
 }
 
+# A "samples" waiver covers the whole file, and the reason printed says so.
+DIFFERENCES = {name: (kind, f"{reason}; this waiver covers the whole file" if kind == "samples" else reason) for name, (kind, reason) in DIFFERENCES.items()}
+
 
 # The kinds of DIFFERENCES: "samples" (every block of the file differs: the waiver covers FFmpeg's comparison whole, and the reason says why), "ranges" (the samples differ in the
 # positions DIFFERENCE_RANGES lists and agree outside them), "positions" (one decoder outputs positions the other does not; the positions both output agree, or differ in
@@ -840,6 +843,12 @@ def main(argv=None):
             else:
                 print(f"ok   {path.name}" + (f" ({note})" if note else ""))
     if args.files == [] or not args.files:
+        for key in sorted(set(DIFFERENCE_START) - set(DIFFERENCES)):
+            failed += 1
+            print(f"FAIL {key}: listed in DIFFERENCE_START, but not in DIFFERENCES")
+        for key in sorted(set(DIFFERENCE_RANGES) - set(DIFFERENCES)):
+            failed += 1
+            print(f"FAIL {key}: listed in DIFFERENCE_RANGES, but not in DIFFERENCES")
         for key in DIFFERENCES:
             if key not in seen:
                 failed += 1
