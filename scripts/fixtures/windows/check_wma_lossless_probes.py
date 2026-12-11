@@ -59,7 +59,7 @@ def main(argv):
         notes = []
         # The analyzer does not walk past an arithmetic coding flag or a zero low bits count above the sample size: it stops that frame and waits for a seekable subframe.
         walks = k is None or info["variant"].startswith("lpc")
-        if walks and len(b) != info["frames"]:
+        if walks and len(b) != info.get("frames", len(a)):
             notes.append(f"{len(b)} frames, written {info['frames']}")
         limit = len(a) if walks else k
         diff = [i for i in range(min(limit, len(b))) if bits(a[i]) != bits(b[i])]
