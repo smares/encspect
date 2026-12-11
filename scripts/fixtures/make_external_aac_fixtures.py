@@ -341,6 +341,14 @@ FIXTURES = [
      [stream("xHE-AAC (USAC)", 48000, 1, "Mono", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
      {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                "faad": "faad2 2.11 does not read USAC configurations."}}),
+    ("xaac-esbr-pvc-mono", ".m4a", ["xaacenc", "-aot:42", "-usac:1", "-ccfl_idx:3", "-br:32000", "-nf:1", "-pvc_enc:1", "-harmonic_sbr:1", "-inter_tes_enc:1"],
+     [stream("xHE-AAC (USAC)", 48000, 1, "Mono", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
+     {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
+               "faad": "faad2 2.11 does not read USAC configurations."}}),
+    ("xaac-esbr-pvc-mode3", ".m4a", ["make_usac_fixtures.py", "--derive", "xaac-esbr-pvc-mono"],
+     [stream("xHE-AAC (USAC)", 48000, 1, "Mono", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [["aac.unit-trailing-bytes", "access units hold bytes after the last element of their unit"]],
+     {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
+               "faad": "faad2 2.11 does not read USAC configurations."}}),
     ("xaac-esbr-tools", ".m4a", ["make_usac_fixtures.py", "--derive", "xaac-esbr-copy-up"],
      [stream("xHE-AAC (USAC)", 48000, 2, "Stereo", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [["aac.unit-trailing-bytes", "access units hold bytes after the last element of their unit"]],
      {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
@@ -537,6 +545,12 @@ def description(command, name=None):
                 "effects night and Duck/Level self (one with its ducking-only set), and a uniDrcGain() in every access unit (make_usac_fixtures.py).")
     if command[0] == "xaacenc" and "-inter_tes_enc:1" in command and "-pvc_enc:1" not in command:
         return f"{' '.join(command)} on the synthetic two-second signal of make_usac_fixtures.py (noise, tones and clicks, {'mono' if '-br:32000' in command else 'stereo'}); the encoder's output differs from run to run, so this file is committed and xaac-esbr-tools derives from it."
+    if command[0] == "xaacenc" and name == "xaac-esbr-pvc-mono":
+        return (f"{' '.join(command)} on the synthetic two-second mono signal of make_usac_fixtures.py (noise, tones and clicks): PVC is enabled in the configuration, but the encoder writes bs_pvc_mode 0 "
+                "in every frame; the encoder's output differs from run to run, so this file is committed and xaac-esbr-pvc-mode3 derives from it.")
+    if command[0] == "make_usac_fixtures.py" and command[-1] == "xaac-esbr-pvc-mono":
+        return ("xaac-esbr-pvc-mono.m4a with bs_pvc_mode set to 3 in the 42nd access unit (make_usac_fixtures.py --derive): the SBR header stays until the next one, so that unit and the two after it "
+                "read as PVC frames of mode 3, which libxaac does not decode and the analyzer withholds; the encoder writes no PVC.")
     if command[0] == "make_usac_fixtures.py":
         return (f"{command[-1]}.m4a with bs_sbr_preprocessing set in the sbr_info of its first access unit and inter-TES (bs_temp_shape and bs_inter_temp_shape_mode) inserted in up to two envelopes of each other "
                 "access unit, by make_usac_fixtures.py --derive: the encoder writes neither tool.")

@@ -192,7 +192,7 @@ Back to the [index of the folders](../../README.md).
   - Alongside: [manifest](mc-forbidden-values.expected.json), [report](mc-forbidden-values.report.json), [decode golden](mc-forbidden-values.decode.json).
 - [`mc-in-extension.mp2`](mc-in-extension.mp2): MPEG audio Layer II; origin not recorded.
   - MPEG-1 Layer II at 48000 Hz and 128 kbps carrying 3/2 + LFE whose first four frames hold their multichannel side information with a valid CRC and 12 bytes of MPEG-1 ancillary data, and whose last two frames announce an extension bitstream and 255 bytes of ancillary data, leaving too little room in the base frame: the side information of those two continues in the extension bitstream, a separate file, so their multichannel CRC is not verified.
-  - Alongside: [manifest](mc-in-extension.expected.json), [report](mc-in-extension.report.json).
+  - Alongside: [manifest](mc-in-extension.expected.json), [report](mc-in-extension.report.json), [decode golden](mc-in-extension.decode.json).
 - [`mc-phantom-center.mp2`](mc-phantom-center.mp2): MPEG audio Layer II; origin not recorded.
   - MPEG-1 Layer II at 48000 Hz and 384 kbps carrying 3/2 with phantom center coding: the center channel has no allocation above subband 11.
   - Alongside: [manifest](mc-phantom-center.expected.json), [report](mc-phantom-center.report.json), [decode golden](mc-phantom-center.decode.json).
@@ -204,7 +204,7 @@ Back to the [index of the folders](../../README.md).
   - Alongside: [manifest](mc-second-stereo-crosstalk.expected.json), [report](mc-second-stereo-crosstalk.report.json), [decode golden](mc-second-stereo-crosstalk.decode.json).
 - [`mc-too-long.mp2`](mc-too-long.mp2): MPEG audio Layer II; origin not recorded.
   - MPEG-1 Layer II at 48000 Hz and 128 kbps carrying 3/2 + LFE whose first four frames hold their multichannel side information with a valid CRC, and whose last two frames announce no extension bitstream, with audio data that leaves no room for it: their multichannel side information is longer than the frame.
-  - Alongside: [manifest](mc-too-long.expected.json), [report](mc-too-long.report.json).
+  - Alongside: [manifest](mc-too-long.expected.json), [report](mc-too-long.report.json), [decode golden](mc-too-long.decode.json).
 - [`mc-unverified.mp2`](mc-unverified.mp2): MPEG audio Layer II; origin not recorded.
   - MPEG-1 Layer II at 48000 Hz and 128 kbps whose multichannel side information (3/2 + LFE) continues in an extension bitstream in every frame: 255 bytes of MPEG-1 ancillary data, the most n_ad_bytes can announce, leave too little room in the base frame. Without the extension bitstream no multichannel CRC can be checked, so the extension is reported as possible, not as fact, and the stream as its stereo base.
   - Alongside: [manifest](mc-unverified.expected.json), [report](mc-unverified.report.json), [decode golden](mc-unverified.decode.json).

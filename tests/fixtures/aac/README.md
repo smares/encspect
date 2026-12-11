@@ -6,15 +6,15 @@ MP4 and AAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`, `aac_block_fixtures.py`, `make_protection_fixtures.py`, `make_external_aac_fixtures.py`, `make_external_protection_fixtures.py`, `make_external_mp4_fixtures.py`, `make_external_mpeg_in_mp4_fixtures.py`, `import_macos_aac_fixtures.py`.
 
-- Fixtures: 96.
-- With a manifest: 96, of which without a description: 0.
+- Fixtures: 98.
+- With a manifest: 98, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`adts`](adts/README.md), [`apple`](apple/README.md), [`sample-kit`](sample-kit/README.md).
 
 Back to the [index of the folders](../README.md).
 
-## Written by an encoder (96)
+## Written by an encoder (98)
 
 - [`apple-aace-m4a-cbr-mono44.m4a`](apple-aace-m4a-cbr-mono44.m4a): MP4; encoder: `afconvert -f m4af -d aace -s 0 -b 32000 pcm/mono44.wav {out}`.
   - afconvert -f m4af -d aace -s 0 -b 32000 pcm/mono44.wav {out} on the deterministic signal of wma_signals.py (pcm/mono44.wav).
@@ -274,6 +274,12 @@ Back to the [index of the folders](../README.md).
 - [`xaac-esbr-copy-up-mono.m4a`](xaac-esbr-copy-up-mono.m4a): MP4; encoder: `xaacenc -aot:42 -usac:1 -ccfl_idx:3 -br:32000 -nf:1 -inter_tes_enc:1`.
   - xaacenc -aot:42 -usac:1 -ccfl_idx:3 -br:32000 -nf:1 -inter_tes_enc:1 on the synthetic two-second signal of make_usac_fixtures.py (noise, tones and clicks, mono); the encoder's output differs from run to run, so this file is committed and xaac-esbr-tools derives from it.
   - Alongside: [manifest](xaac-esbr-copy-up-mono.expected.json), [report](xaac-esbr-copy-up-mono.report.json), [decode golden](xaac-esbr-copy-up-mono.decode.json).
+- [`xaac-esbr-pvc-mode3.m4a`](xaac-esbr-pvc-mode3.m4a): MP4; encoder: `make_usac_fixtures.py --derive xaac-esbr-pvc-mono`.
+  - xaac-esbr-pvc-mono.m4a with bs_pvc_mode set to 3 in the 42nd access unit (make_usac_fixtures.py --derive): the SBR header stays until the next one, so that unit and the two after it read as PVC frames of mode 3, which libxaac does not decode and the analyzer withholds; the encoder writes no PVC.
+  - Alongside: [manifest](xaac-esbr-pvc-mode3.expected.json), [report](xaac-esbr-pvc-mode3.report.json), [decode golden](xaac-esbr-pvc-mode3.decode.json).
+- [`xaac-esbr-pvc-mono.m4a`](xaac-esbr-pvc-mono.m4a): MP4; encoder: `xaacenc -aot:42 -usac:1 -ccfl_idx:3 -br:32000 -nf:1 -pvc_enc:1 -harmonic_sbr:1 -inter_tes_enc:1`.
+  - xaacenc -aot:42 -usac:1 -ccfl_idx:3 -br:32000 -nf:1 -pvc_enc:1 -harmonic_sbr:1 -inter_tes_enc:1 on the synthetic two-second mono signal of make_usac_fixtures.py (noise, tones and clicks): PVC is enabled in the configuration, but the encoder writes bs_pvc_mode 0 in every frame; the encoder's output differs from run to run, so this file is committed and xaac-esbr-pvc-mode3 derives from it.
+  - Alongside: [manifest](xaac-esbr-pvc-mono.expected.json), [report](xaac-esbr-pvc-mono.report.json), [decode golden](xaac-esbr-pvc-mono.decode.json).
 - [`xaac-esbr-tools.m4a`](xaac-esbr-tools.m4a): MP4; encoder: `make_usac_fixtures.py --derive xaac-esbr-copy-up`.
   - xaac-esbr-copy-up.m4a with bs_sbr_preprocessing set in the sbr_info of its first access unit and inter-TES (bs_temp_shape and bs_inter_temp_shape_mode) inserted in up to two envelopes of each other access unit, by make_usac_fixtures.py --derive: the encoder writes neither tool.
   - Alongside: [manifest](xaac-esbr-tools.expected.json), [report](xaac-esbr-tools.report.json), [decode golden](xaac-esbr-tools.decode.json).

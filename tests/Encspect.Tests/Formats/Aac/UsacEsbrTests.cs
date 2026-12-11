@@ -22,6 +22,7 @@ public class UsacEsbrTests
     [InlineData("xaac-esbr-tools.m4a")]
     [InlineData("xaac-esbr-tools-mono.m4a")]
     [InlineData("xaac-esbr-2-1.m4a")]
+    [InlineData("xaac-esbr-pvc-mono.m4a")]
     [InlineData("xaac-esbr-8-3.m4a")]
     [InlineData("xaac-esbr-4-1.m4a")]
     public void AStreamOfCopyUpPatchingOrTheHarmonicTransposerDecodesWhole(string name)
@@ -59,6 +60,17 @@ public class UsacEsbrTests
 
         int[] ids = record.AsSpan(SbrRecord.FirstChannel + SbrRecord.PvcIds, 16).ToArray();
         Assert.All(ids, id => Assert.Equal(5, id));
+    }
+
+    // xaac-esbr-pvc-mode3 is xaac-esbr-pvc-mono with bs_pvc_mode 3 in the 42nd access unit (make_usac_fixtures.py --derive); the SBR header stays, so that unit and the two after it read as
+    // PVC frames of mode 3, which are withheld.
+    [Fact]
+    public void AMonoFrameOfPvcModeThreeIsNotDecoded()
+    {
+        Report report = Analyze("xaac-esbr-pvc-mode3.m4a");
+
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "decode.esbr-not-decoded");
+        Assert.Contains("3 access units use tools of eSBR that are not decoded, first bs_pvc_mode 3", finding.Message);
     }
 
     // The units of an audio pre-roll element are decoded only where the unit primes the state: a pre-roll unit's bs_pvc_mode 3 frame withholds the access unit only then.
