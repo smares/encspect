@@ -11,9 +11,10 @@ public class SpeexDamageTests
     private static Finding Raised(byte[] data, string code)
     {
         Report report = Analyzer.CreateDefault().Analyze("damage.spx", new MemoryStream(data));
-        Finding? finding = report.Findings.FirstOrDefault(f => f.Code == code);
-        Assert.NotNull(finding);
+        Finding finding = Assert.Single(report.Findings, f => f.Code == code);
         Assert.NotNull(finding.Path);
+        Node node = Assert.IsType<Node>(finding.Node);
+        Assert.True(node.Offset >= 0 && node.Length > 0 && node.Offset + node.Length <= data.Length, $"{code} is on 0x{node.Offset:X}+{node.Length}, outside the {data.Length} bytes.");
         Assert.DoesNotContain(report.Findings, f => f.Code is "parse.failed" or "decode.failed");
         return finding;
     }
