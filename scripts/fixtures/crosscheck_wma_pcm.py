@@ -155,6 +155,45 @@ DIFFERENCES = {
 }
 
 
+# The frames (of the stream's frame length, counted from the first sample compared with FFmpeg's) whose samples are outside the bounds, for each file of DIFFERENCES, as [first, end) ranges.
+# Pinned: a frame that differs and is not listed fails the run, and so does a listed frame that agrees. Most files differ in nearly every frame that holds signal (the noise generator, the
+# version 1 encoder's files, line spectral pairs in short blocks); the two 22 kHz files of `-32` and the version 1 stereo files of FFmpeg's own encoder differ in few. The seven files of the
+# private sample kit (music-*) are not in the repository and are not pinned.
+DIFFERENCE_FRAMES = {
+    "derived-ffmpeg-wmav1-noise-probe-mono-22k.asf": [[0, 42]],
+    "derived-ffmpeg-wmav2-noise-control.asf": [[0, 11], [30, 42]],
+    "derived-ffmpeg-wmav2-noise-flagged-band.asf": [[0, 11], [30, 42]],
+    "external-ffmpeg-wmav1-mono-22k-24k.wma": [[0, 42]],
+    "external-ffmpeg-wmav2-stereo-44k-32k.wma": [[0, 42]],
+    "external-msaudio-wma1-mono-22k-12.wma": [[0, 31], [32, 44]],
+    "external-msaudio-v2-wma1-mono-22k-12.wma": [[0, 31], [32, 44]],
+    "external-wme9-wma9-cbr-10k-11k-mono.wma": [[10, 109], [122, 125], [128, 200]],
+    "external-wme9-wma9-cbr-12k-8k-stereo.wma": [[7, 145]],
+    "external-wme9-wma9-cbr-5k-8k-mono.wma": [[7, 150]],
+    "external-wme9-wma9-cbr-6k-8k-mono.wma": [[7, 150]],
+    "external-wme9-wma9-cbr-8k-11k-mono.wma": [[10, 116], [117, 118], [119, 120], [121, 125], [127, 200]],
+    "external-msaudio-wma1-stereo-44k-128.wma": [[0, 31], [32, 44]],
+    "external-msaudio-wma1-stereo-44k-48.wma": [[0, 30], [32, 44]],
+    "external-msaudio-wma1-mono-8k-8.wma": [[0, 22], [23, 32]],
+    "external-msaudio-v2-wma1-stereo-44k-128.wma": [[0, 31], [32, 44]],
+    "external-msaudio-v2-wma1-stereo-44k-48.wma": [[0, 30], [32, 44]],
+    "external-msaudio-v2-wma1-mono-8k-8.wma": [[0, 22], [23, 32]],
+    "external-ffmpeg-wmav1-stereo-44k-128k.wma": [[0, 1], [6, 9], [10, 18], [19, 23], [28, 31], [32, 40]],
+    "external-ffmpeg-wmav1-stereo-44k-48k.wma": [[11, 13], [14, 17], [19, 21], [36, 40]],
+    "external-remux-ffmpeg-wma92-cbr-stereo-22k-20-sdk.wma": [[0, 64]],
+    "external-remux-ffmpeg-wma92-cbr-stereo-22k-32.wma": [[8, 9]],
+    "external-windows-wma92-cbr-stereo-22k-20-sdk.wma": [[0, 64]],
+    "external-windows-wma92-cbr-stereo-22k-32.wma": [[8, 9]],
+    "external-windows-wma92-cbr-stereo-44k-32-sdk.wma": [[0, 64]],
+    "external-wme9-wma9-cbr-10k-16k-mono.wma": [[15, 193], [194, 201], [202, 209], [210, 217], [218, 298]],
+    "external-wme9-wma9-cbr-12k-16k-mono.wma": [[15, 193], [194, 201], [202, 209], [210, 217], [218, 298]],
+    "external-wme9-wma9-cbr-16k-16k-mono.wma": [[15, 193], [194, 201], [202, 208], [210, 216], [218, 224], [225, 232], [233, 298]],
+    "external-wme9-wma9-cbr2pass-16k-16k-mono.wma": [[15, 193], [194, 201], [202, 208], [210, 216], [218, 298]],
+    "external-wme9-wma9-cbr-16k-16k-stereo.wma": [[15, 193], [194, 201], [202, 208], [210, 216], [218, 224], [225, 232], [233, 289]],
+    "external-wme9-wma9-cbr-20k-16k-stereo.wma": [[15, 192], [194, 200], [202, 208], [210, 216], [218, 224], [225, 232], [233, 289]],
+}
+
+
 # Damaged-input files (docs/development.md, "Damaged input"): the committed fixtures cut, shortened, lost, changed or overwritten from Windows files. Microsoft's decoder writes the samples it
 # decodes one after the other, and the analyzer writes them at their positions, so the runs of the analyzer end to end are compared with Microsoft's output: the sample counts must be
 # equal and the samples too (bit for bit for Lossless, within the bounds above for the others). DAMAGED_EXPLAINED lists the files that differ, each as (kind, index, count, reason): "analyzer"
@@ -195,6 +234,20 @@ def channel_figures(analyzer, reference, channels, count, limit=None):
                 largest = abs(d)
         figures.append((math.sqrt(total / max(count, 1)), largest))
     return figures
+
+
+def differing_frames(analyzer, reference, channels, count, frame):
+    """The frames of `frame` samples, as [first, end) ranges of frame numbers, in which a channel's RMS or largest difference is outside the bounds."""
+    ranges = []
+    for k in range((count + frame - 1) // frame):
+        low, high = k * frame, min((k + 1) * frame, count)
+        outside = any(rms > RMS_BOUND or largest > MAX_BOUND for rms, largest in channel_figures(analyzer[low * channels:], reference[low * channels:], channels, high - low))
+        if outside:
+            if ranges and ranges[-1][1] == k:
+                ranges[-1][1] = k + 1
+            else:
+                ranges.append([k, k + 1])
+    return ranges
 
 
 def dump(pcmdump, folder, path):
@@ -581,6 +634,11 @@ def check(path, args, work):
         if holds:
             messages.append(f"is listed as different ({known}) and no longer differs")
             failed = True
+        elif path.name in DIFFERENCE_FRAMES:
+            frames_out = differing_frames(mine[ahead:], reference, channels, max(count, 0), frame)
+            if frames_out != DIFFERENCE_FRAMES[path.name]:
+                messages.append(f"differs in the frames {frames_out}, the entry in DIFFERENCE_FRAMES lists {DIFFERENCE_FRAMES[path.name]}")
+                failed = True
     elif not holds:
         messages.append(f"differs from ffmpeg: RMS {rms:.2e}, largest {largest:.2e} (bounds {RMS_BOUND:.2e} and {MAX_BOUND:.2e})")
         failed = True
