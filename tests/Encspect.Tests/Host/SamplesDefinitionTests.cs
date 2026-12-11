@@ -566,8 +566,10 @@ public class SamplesDefinitionTests
 
     // A Professional stream that ends in an unfinished frame (wma.frame-unfinished) keeps Microsoft's rule for its samples and counts the frame as lost outside them (question 9 (c)),
     // like the standard streams that the rule counts.
+    // The report carries no figure that says the rule counts a Professional stream, so the exemption reads the findings: the unfinished frame is the only finding of the codec, which
+    // leaves no loss, invalid frame, long packet or skipped data that would take the stream off the rule (WmaPacketReader.SetDecoderRule); off the rule the frame is in the samples.
     public static bool IsUnfinishedUnderTheRule(string codec, IEnumerable<string> findingCodes) =>
-        codec == "Windows Media Audio Professional" && findingCodes.Contains("wma.frame-unfinished");
+        codec == "Windows Media Audio Professional" && findingCodes.Where(c => c.StartsWith("wma.", StringComparison.Ordinal)).Distinct().SequenceEqual(["wma.frame-unfinished"]);
 
     [Fact]
     public void DecodedWithheldAndLostSamplesOfLossyStreamsEqualTheCodedStageExceptWhereListed()

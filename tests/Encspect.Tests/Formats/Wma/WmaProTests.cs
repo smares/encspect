@@ -417,6 +417,7 @@ public class WmaProTests
         Assert.Equal(2048, context.Streams[0].LostSamples);
         Assert.True(Host.SamplesDefinitionTests.IsUnfinishedUnderTheRule("Windows Media Audio Professional", context.Findings.Select(f => f.Code)));
         Assert.False(Host.SamplesDefinitionTests.IsUnfinishedUnderTheRule("Windows Media Audio 2", context.Findings.Select(f => f.Code)));
+        Assert.False(Host.SamplesDefinitionTests.IsUnfinishedUnderTheRule("Windows Media Audio Professional", context.Findings.Select(f => f.Code).Append("wma.frame-invalid")));
     }
 
     // The last frame states a start trim of 100 as well (12 bits inserted, the length prefix raised): a start trim anywhere but in the first frame

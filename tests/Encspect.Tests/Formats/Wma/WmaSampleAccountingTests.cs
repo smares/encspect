@@ -130,4 +130,16 @@ public class WmaSampleAccountingTests
         Assert.Equal((0L, 0L), (samples - (written + withheld + lost), measured - lost));
         Assert.Equal(3136L, lost);
     }
+
+    // An invalid frame in the middle (a media object zeroed) and the file cut 300 bytes short: off the rule, the output ends after the cut object's frames, each of which counts a frame
+    // length and is lost, less the tail of the last valid frame's overlap that the decoder writes into the first of them.
+    [Fact]
+    public void AProfessionalStreamOffTheRuleThatEndsInCutFramesCountsThemAndTheTailBeforeThem()
+    {
+        byte[] file = ChangeObject(Pro, 5, b => Array.Clear(b, 2, b.Length - 2));
+        var (samples, written, withheld, lost, measured) = Account(file[..^300]);
+
+        Assert.Equal((122880L, 103168L, 2048L, 17664L, 17664L), (samples, written, withheld, lost, measured));
+        Assert.Equal(samples, written + withheld + lost);
+    }
 }
