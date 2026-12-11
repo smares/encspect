@@ -415,6 +415,76 @@ public class SamplesDefinitionTests
         Assert.True(failures.Count == 0, string.Join("\n", failures));
     }
 
+    // The invariant for the lossy decoders' goldens (a `streams` array): the samples a decoder wrote plus the samples it withheld and did not write equal the coded stage
+    // less the lost samples. A span withheld for a failed checksum is written (and counted in decodedSamples), so it is not added back; the other reasons are withheld from the
+    // decoder's output. The counts are the goldens' `withheldSamples` and `withheldReasons` (absent reads 0); lost samples are the report golden's.
+    private static readonly Dictionary<string, string> LossyEqualityExceptions = new()
+    {
+    };
+
+    [Fact]
+    public void LossyDecodedAndWithheldSamplesEqualTheCodedStageLessTheLostSamplesExceptWhereListed()
+    {
+        var failures = new List<string>();
+        int equal = 0;
+        int withheld = 0;
+        foreach (string path in Goldens(".decode.json"))
+        {
+            string reportPath = path[..^".decode.json".Length] + ".report.json";
+            if (!File.Exists(reportPath))
+            {
+                continue;
+            }
+
+            using JsonDocument decode = JsonDocument.Parse(File.ReadAllText(path));
+            if (!decode.RootElement.TryGetProperty("streams", out JsonElement streams))
+            {
+                continue;
+            }
+
+            Scan scan = ReadGolden(reportPath);
+            JsonElement[] decoded = [.. streams.EnumerateArray()];
+            if (scan.Streams.Count != decoded.Length)
+            {
+                continue;
+            }
+
+            string name = Path.GetRelativePath(Fixtures.FixtureDirectory, path).Replace('\\', '/');
+            for (int i = 0; i < decoded.Length; i++)
+            {
+                if (decoded[i].GetProperty("decoding").GetString() != "Decoded")
+                {
+                    continue;
+                }
+
+                long written = decoded[i].GetProperty("decodedSamples").GetInt64();
+                long held = decoded[i].TryGetProperty("withheldSamples", out JsonElement w) ? w.GetInt64() : 0;
+                long failed = decoded[i].TryGetProperty("withheldReasons", out JsonElement reasons) && reasons.TryGetProperty("checksumFailed", out JsonElement c) ? c.GetInt64() : 0;
+                (long samples, long lost, _) = scan.Streams[i];
+                long wanted = Math.Max(samples, scan.Coded) - lost;
+                long actual = written + held - failed;
+                bool isListed = LossyEqualityExceptions.ContainsKey(name) || InvariantExceptions.ContainsKey(name) || EqualityExceptions.ContainsKey(name);
+                if (actual == wanted)
+                {
+                    equal++;
+                    withheld += held > 0 ? 1 : 0;
+                    if (isListed)
+                    {
+                        failures.Add($"{name}: stream {i} decoded {written} plus withheld {held - failed} equals the coded stage less the lost samples; remove it from the exceptions");
+                    }
+                }
+                else if (!isListed)
+                {
+                    failures.Add($"{name}: stream {i} decoded {written}, withheld and not written {held - failed}, coded stage less the lost samples {wanted}");
+                }
+            }
+        }
+
+        Assert.True(equal > 1000, $"Only {equal} lossy streams were equal.");
+        Assert.True(withheld > 80, $"Only {withheld} lossy streams with withheld samples were compared.");
+        Assert.True(failures.Count == 0, string.Join("\n", failures));
+    }
+
     [Fact]
     public void LostSamplesAreWrittenAboveZeroOnlyAndTheSummaryAndCsvCarryThem()
     {

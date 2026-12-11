@@ -3,6 +3,11 @@
     {
       "decoding": "Decoded",
       "decodedSamples": 48000,
+      "withheldSamples": 8128,
+      "withheldReasons": {
+        "checksumFailed": 8128
+      },
+      "gaps": 1,
       "pcmSha256": "089caf045c48b57501fdca9541101378fd23def6715278a9945266f2228e46d1"
     }
   ],
