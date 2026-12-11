@@ -196,7 +196,8 @@ class Multichannel:
         # The side information continues in the extension bitstream: the frame keeps only the bits
         # that fit before its n_ad_bytes of MPEG-1 ancillary data.
         self.continues = continues
-        # The stream's other frames let the extension stand, so the frame keeps its multichannel nodes and only its ancillary bytes show as data.
+        # The stream's other frames let the extension stand, so the analyzer reads this frame as multichannel too and raises its finding; the frame's side information is cut, so the manifest
+        # lists none of its multichannel fields and only the ancillary bytes that the header announces.
         self.accepted = accepted
         # An n_ad_bytes in the header other than the ancillary bytes the frame holds; the CRC still
         # covers the header as written.

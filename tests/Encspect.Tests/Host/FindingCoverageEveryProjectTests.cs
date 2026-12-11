@@ -66,7 +66,7 @@ public partial class FindingCoverageTests
         ["aac.store-mismatch"] = NoInputYet,
         ["aac.unknown-sync-extension"] = NoInputYet,
         ["aac.usac-reserved-frame-length"] = NoInputYet,
-        ["opus.frame-overrun"] = "the same check as libopus's (celt_decoder.c, ec_tell > 8*len); no input is known to raise it (OpusFindingTests: 4,800 random packets of every configuration and the vectors never reach it), so it has no test file",
+        ["opus.frame-overrun"] = "the same check as libopus's (celt_decoder.c, ec_tell > 8*len); no input is known to raise it (random packets of every configuration and the test vectors, tried when the check was written, never reached it; no test runs them), so it has no test file",
         ["pcm.processor-claim-differs"] = "dead in practice: processor claims come only from fact chunk text, which only WAV, FLAC, WavPack, Monkey's Audio, OptimFROG and TAK read, and none of them hands its claims to a PCM stream (PCM samples reach this parser only from MP4, Matroska and ASF); kept for a container that does",
     };
 
