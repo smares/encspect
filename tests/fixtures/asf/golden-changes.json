@@ -1,6 +1,73 @@
 {
-  "goldens": ["tests/fixtures/asf/"],
-  "renamed": [
-    {"parent": ["ASF", "Data Object", "Windows Media Audio Professional", "Statistics"], "from": "Frames with a Dynamic Range Gain", "to": "Frames With Dynamic Range Gain"}
-  ]
+ "goldens": [
+  "tests/fixtures/asf/derived-windows-wma10pro-stereo-44k-128-header-damaged.decode.json",
+  "tests/fixtures/asf/derived-windows-wma10pro-stereo-44k-128-no-length-prefix.decode.json",
+  "tests/fixtures/asf/derived-windows-wma10pro-stereo-44k-128-object-lost.decode.json",
+  "tests/fixtures/asf/derived-windows-wma10pro-stereo-44k-128-object-short.decode.json",
+  "tests/fixtures/asf/derived-windows-wma10pro-stereo-44k-128-sequence-changed.decode.json",
+  "tests/fixtures/asf/derived-windows-wma10pro-stereo-44k-256-objects-lost-16.decode.json",
+  "tests/fixtures/asf/derived-windows-wma92-stereo-44k-128-damaged.decode.json",
+  "tests/fixtures/asf/derived-windows-wma92-stereo-44k-128-header-damaged.decode.json",
+  "tests/fixtures/asf/derived-windows-wma92-stereo-44k-128-object-lost.decode.json",
+  "tests/fixtures/asf/derived-windows-wma92-stereo-44k-128-object-short.decode.json",
+  "tests/fixtures/asf/derived-windows-wma92lossless-stereo-44k-16-damaged.decode.json",
+  "tests/fixtures/asf/derived-windows-wma92lossless-stereo-44k-16-frame-damaged.decode.json",
+  "tests/fixtures/asf/derived-windows-wma92lossless-stereo-44k-16-header-damaged.decode.json",
+  "tests/fixtures/asf/derived-windows-wma92lossless-stereo-44k-16-object-cut.decode.json",
+  "tests/fixtures/asf/derived-windows-wma92lossless-stereo-44k-16-object-lost.decode.json",
+  "tests/fixtures/asf/derived-windows-wma92lossless-stereo-44k-16-object-short.decode.json",
+  "tests/fixtures/asf/derived-windows-wma92lossless-stereo-44k-16-objects-lost-16.decode.json",
+  "tests/fixtures/asf/derived-windows-wma92lossless-stereo-44k-16-sequence-late.decode.json",
+  "tests/fixtures/asf/derived-windows-wma92lossless-stereo-44k-16-two-damages.decode.json",
+  "tests/fixtures/asf/derived-windows-wmavoice-mono-16k-16-speech-damaged.decode.json",
+  "tests/fixtures/asf/derived-windows-wmavoice-mono-16k-16-speech-object-cut.decode.json",
+  "tests/fixtures/asf/derived-windows-wmavoice-mono-16k-16-speech-object-lost.decode.json",
+  "tests/fixtures/asf/derived-windows-wmavoice-mono-16k-16-speech-object-short.decode.json",
+  "tests/fixtures/asf/derived-windows-wmavoice-mono-8k-5-speech-damaged.decode.json",
+  "tests/fixtures/asf/derived-windows-wmavoice-mono-8k-5-speech-object-cut.decode.json",
+  "tests/fixtures/asf/derived-windows-wmavoice-mono-8k-5-speech-object-lost.decode.json",
+  "tests/fixtures/asf/derived-windows-wmavoice-mono-8k-5-speech-object-short.decode.json",
+  "tests/fixtures/asf/external-windows-wma10pro-cbr-5.1-48k-384.decode.json",
+  "tests/fixtures/asf/external-windows-wma10pro-cbr-stereo-44k-128-sdk.decode.json",
+  "tests/fixtures/asf/external-windows-wma10pro-cbr-stereo-44k-128.decode.json",
+  "tests/fixtures/asf/external-windows-wma10pro-cbr-stereo-44k-192-complexity0.decode.json",
+  "tests/fixtures/asf/external-windows-wma10pro-cbr-stereo-44k-192-framesize4096.decode.json",
+  "tests/fixtures/asf/external-windows-wma10pro-cbr-stereo-44k-192-framesize512.decode.json",
+  "tests/fixtures/asf/external-windows-wma10pro-cbr-stereo-44k-192.decode.json",
+  "tests/fixtures/asf/external-windows-wma10pro-cbr-stereo-44k-256.decode.json",
+  "tests/fixtures/asf/external-windows-wma10pro-cbr-stereo-44k-384-sdk.decode.json",
+  "tests/fixtures/asf/external-windows-wma10pro-cbr-stereo-44k-64.decode.json",
+  "tests/fixtures/asf/external-windows-wma10pro-vbr-5.1-48k-q50.decode.json",
+  "tests/fixtures/asf/external-windows-wma10pro-vbr-stereo-44k-q10.decode.json",
+  "tests/fixtures/asf/external-windows-wma10pro-vbr-stereo-44k-q50.decode.json",
+  "tests/fixtures/asf/external-windows-wma10pro-vbr-stereo-44k-q98.decode.json",
+  "tests/fixtures/asf/external-windows-wma92lossless-5.1-48k-24.decode.json",
+  "tests/fixtures/asf/external-windows-wma92lossless-stereo-44k-16-complexity100.decode.json",
+  "tests/fixtures/asf/external-windows-wma92lossless-stereo-44k-16-complexity50.decode.json",
+  "tests/fixtures/asf/external-windows-wma92lossless-stereo-44k-16-latency-dec50.decode.json",
+  "tests/fixtures/asf/external-windows-wma92lossless-stereo-44k-16-latency-enc100.decode.json",
+  "tests/fixtures/asf/external-windows-wma92lossless-stereo-44k-16-no-drc.decode.json",
+  "tests/fixtures/asf/external-windows-wma92lossless-stereo-44k-16.decode.json",
+  "tests/fixtures/asf/external-windows-wma92lossless-stereo-44k-24.decode.json",
+  "tests/fixtures/asf/mpeg-audio-object-fragmented-cut.decode.json",
+  "tests/fixtures/asf/voice-cache-overflow.decode.json",
+  "tests/fixtures/asf/voice-invalid-superframes.decode.json",
+  "tests/fixtures/asf/voice-object-dropped-blocks.decode.json",
+  "tests/fixtures/asf/voice-object-dropped.decode.json",
+  "tests/fixtures/asf/voice-object-not-whole.decode.json",
+  "tests/fixtures/asf/voice-object-remainder-first.decode.json",
+  "tests/fixtures/asf/voice-object-short.decode.json",
+  "tests/fixtures/asf/voice-spillover.decode.json",
+  "tests/fixtures/asf/voice-truncated.decode.json"
+ ],
+ "changed": [
+  {
+   "scope": "decode",
+   "fields": [
+    "withheldSamples",
+    "withheldReasons",
+    "gaps"
+   ]
+  }
+ ]
 }

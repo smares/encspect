@@ -1,6 +1,26 @@
 {
-  "goldens": ["tests/fixtures/matroska/external-ffmpeg-acm-wma-pro.report.json"],
-  "renamed": [
-    {"parent": ["Matroska", "Track 1 Frames", "Windows Media Audio Professional", "Statistics"], "from": "Frames with a Dynamic Range Gain", "to": "Frames With Dynamic Range Gain"}
-  ]
+ "goldens": [
+  "tests/fixtures/matroska/ac3-header-stripped-cut.decode.json",
+  "tests/fixtures/matroska/crc-damaged.decode.json",
+  "tests/fixtures/matroska/damaged-units/external-ffmpeg-ac3-51-small-clusters-cluster-crc-changed.decode.json",
+  "tests/fixtures/matroska/damaged-units/external-ffmpeg-eac3-51-small-clusters-cluster-crc-changed.decode.json",
+  "tests/fixtures/matroska/damaged-units/external-ffmpeg-small-clusters-cluster-crc-changed.decode.json",
+  "tests/fixtures/matroska/external-ffmpeg-acm-wma-lossless.decode.json",
+  "tests/fixtures/matroska/external-ffmpeg-acm-wma-pro.decode.json",
+  "tests/fixtures/matroska/lacing-modes.decode.json",
+  "tests/fixtures/matroska/lacing-zero-size-frame.decode.json",
+  "tests/fixtures/matroska/live-truncated-unknown-element.decode.json",
+  "tests/fixtures/matroska/size-past-parent.decode.json",
+  "tests/fixtures/matroska/truncated-cluster.decode.json"
+ ],
+ "changed": [
+  {
+   "scope": "decode",
+   "fields": [
+    "withheldSamples",
+    "withheldReasons",
+    "gaps"
+   ]
+  }
+ ]
 }

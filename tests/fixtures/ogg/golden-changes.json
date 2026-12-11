@@ -1,16 +1,31 @@
 {
-  "goldens": [
-    "tests/fixtures/ogg/"
-  ],
-  "changed": [
-    {
-      "path": [
-        "Ogg",
-        "Logical Stream"
-      ],
-      "fields": [
-        "kind"
-      ]
-    }
-  ]
+ "goldens": [
+  "tests/fixtures/ogg/bad-crc.decode.json",
+  "tests/fixtures/ogg/continuation-errors.decode.json",
+  "tests/fixtures/ogg/damaged-units/external-libopus-stereo-hybrid-20ms-repaged-page-crc-changed.decode.json",
+  "tests/fixtures/ogg/damaged-units/external-oggenc-q10-page-crc-changed.decode.json",
+  "tests/fixtures/ogg/damaged-units/external-speexenc-wb-repaged-page-crc-changed.decode.json",
+  "tests/fixtures/ogg/eos-inside-packet.decode.json",
+  "tests/fixtures/ogg/frames-corrupt.decode.json",
+  "tests/fixtures/ogg/huge-lacing.decode.json",
+  "tests/fixtures/ogg/opus-cut-last-packet.decode.json",
+  "tests/fixtures/ogg/opus-packets-corrupt.decode.json",
+  "tests/fixtures/ogg/opus-toc-configs.decode.json",
+  "tests/fixtures/ogg/sequence-gap.decode.json",
+  "tests/fixtures/ogg/speex-wideband-layer-skip.decode.json",
+  "tests/fixtures/ogg/truncated-page-empty-packet.decode.json",
+  "tests/fixtures/ogg/truncated-page.decode.json",
+  "tests/fixtures/ogg/vorbis-cut-last-packet.decode.json",
+  "tests/fixtures/ogg/vorbis-end-page-repeated.decode.json"
+ ],
+ "changed": [
+  {
+   "scope": "decode",
+   "fields": [
+    "withheldSamples",
+    "withheldReasons",
+    "gaps"
+   ]
+  }
+ ]
 }
