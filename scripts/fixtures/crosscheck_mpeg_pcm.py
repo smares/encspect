@@ -373,6 +373,8 @@ ONLY_IN_MINIMP3 = {
     "external-lame357w-vbr.mp3": [[87552, 88704]],
     "external-lame370w-cbr.mp3": [[88704, 89856]],
     "external-lame370w-vbr.mp3": [[88704, 89856]],
+    # derived from external-lame370w-cbr.mp3 with the copyright bit set in every frame, its frame cut short kept
+    "derived-lame370-cbr-copyright.mp3": [[88704, 89856]],
     # Plugger+, 8hz-MP3, M3E and Fraunhofer's l3codeca 1.9 (through acmenc) end every one of their test files with a frame cut short (l3codecp 3.3 and 3.4's files end whole) (mpeg-audio.frame-truncated, which each manifest lists):
     # the analyzer decodes whole frames only, as ISO/IEC 11172-3 and 13818-3 define a frame by its length, and so do mpg123 and libmad (checked on external-plugger-cbr and
     # external-fhg-acm19-mono-16k with mpg123 1.32 and madplay 0.15.2b: 76 and 52 frames, the analyzer's samples); only minimp3 outputs the last frame's samples.
