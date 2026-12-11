@@ -199,7 +199,7 @@ internal sealed class ProDecodeFeed : IFrameFeed
 
         if (_isTrimmed)
         {
-            _session.Trim(_startCut, Math.Max(_startCut, boundary + tail));
+            _session.Trim(_startCut, Math.Max(_startCut, end));
         }
 
         return _session.Finish([]);

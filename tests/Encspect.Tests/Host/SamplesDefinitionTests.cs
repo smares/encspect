@@ -350,9 +350,6 @@ public class SamplesDefinitionTests
         public const string wmaVoiceDropped =
             "bug, WMA Voice parser: the superframes dropped for music or a bad sequence are not counted as lost samples, which samples-definition.md (\"WMA Voice\") says they are (960 of 1,440 samples)";
 
-        public const string wmaProEndTrim =
-            "bug, WMA Professional decoder: the end trim of Microsoft's rule is left as a gap in the positions, which the measurer counts as lost samples (820 to 1,912 in an undamaged file) although the report counts none";
-
         public const string musepackSv6Overrun =
             "correct behavior, Musepack SV6: libmpcdec synthesizes one more frame after the last (the extra frame of `Reasons.musepacksv6`), and after a band overrun its output meets the end trim, so the sum is 481 over the coded stage; not modelled";
 
@@ -452,7 +449,6 @@ public class SamplesDefinitionTests
     private static readonly Dictionary<string, string> LossyEqualityExceptions = new()
     {
         ["asf/derived-windows-wma10pro-stereo-44k-128-header-damaged.decode.json"] = Reasons.wmaDamaged,
-        ["asf/derived-windows-wma10pro-stereo-44k-128-no-length-prefix.decode.json"] = Reasons.wmaProEndTrim,
         ["asf/derived-windows-wma10pro-stereo-44k-128-object-lost.decode.json"] = Reasons.wmaDamaged,
         ["asf/derived-windows-wma10pro-stereo-44k-128-object-short.decode.json"] = Reasons.wmaDamaged,
         ["asf/derived-windows-wma10pro-stereo-44k-128-sequence-changed.decode.json"] = Reasons.wmaDamaged,
@@ -461,22 +457,7 @@ public class SamplesDefinitionTests
         ["asf/derived-windows-wma92-stereo-44k-128-header-damaged.decode.json"] = Reasons.wmaDamaged,
         ["asf/derived-windows-wma92-stereo-44k-128-object-lost.decode.json"] = Reasons.wmaDamaged,
         ["asf/derived-windows-wma92-stereo-44k-128-object-short.decode.json"] = Reasons.wmaDamaged,
-        ["asf/external-windows-wma10pro-cbr-5.1-48k-384.decode.json"] = Reasons.wmaProEndTrim,
-        ["asf/external-windows-wma10pro-cbr-stereo-44k-128-sdk.decode.json"] = Reasons.wmaProEndTrim,
-        ["asf/external-windows-wma10pro-cbr-stereo-44k-128.decode.json"] = Reasons.wmaProEndTrim,
-        ["asf/external-windows-wma10pro-cbr-stereo-44k-192-complexity0.decode.json"] = Reasons.wmaProEndTrim,
-        ["asf/external-windows-wma10pro-cbr-stereo-44k-192-framesize4096.decode.json"] = Reasons.wmaProEndTrim,
-        ["asf/external-windows-wma10pro-cbr-stereo-44k-192-framesize512.decode.json"] = Reasons.wmaProEndTrim,
-        ["asf/external-windows-wma10pro-cbr-stereo-44k-192.decode.json"] = Reasons.wmaProEndTrim,
-        ["asf/external-windows-wma10pro-cbr-stereo-44k-256.decode.json"] = Reasons.wmaProEndTrim,
-        ["asf/external-windows-wma10pro-cbr-stereo-44k-384-sdk.decode.json"] = Reasons.wmaProEndTrim,
-        ["asf/external-windows-wma10pro-cbr-stereo-44k-64.decode.json"] = Reasons.wmaProEndTrim,
-        ["asf/external-windows-wma10pro-vbr-5.1-48k-q50.decode.json"] = Reasons.wmaProEndTrim,
-        ["asf/external-windows-wma10pro-vbr-stereo-44k-q10.decode.json"] = Reasons.wmaProEndTrim,
-        ["asf/external-windows-wma10pro-vbr-stereo-44k-q50.decode.json"] = Reasons.wmaProEndTrim,
-        ["asf/external-windows-wma10pro-vbr-stereo-44k-q98.decode.json"] = Reasons.wmaProEndTrim,
         ["asf/voice-object-skip-kept.decode.json"] = Reasons.wmaVoiceDropped,
-        ["matroska/external-ffmpeg-acm-wma-pro.decode.json"] = Reasons.wmaProEndTrim,
         ["mp4/eld-sbr-downsampled.decode.json"] = Reasons.aacEldHandoff,
         ["mpeg-audio/layer2/mc-crc-mismatch.decode.json"] = Reasons.mpegUnreadable,
         ["mpeg-audio/layer2/mc-too-long.decode.json"] = Reasons.mpegUnreadable,
@@ -497,32 +478,16 @@ public class SamplesDefinitionTests
     // counts as lost beyond the report's; a listed file whose figures change fails, so a fix that moves them is noticed.
     private static readonly Dictionary<string, string> LossyDifferences = new()
     {
-        ["asf/derived-windows-wma10pro-stereo-44k-128-header-damaged.decode.json"] = "0:512/820",
-        ["asf/derived-windows-wma10pro-stereo-44k-128-no-length-prefix.decode.json"] = "0:0/820",
-        ["asf/derived-windows-wma10pro-stereo-44k-128-object-lost.decode.json"] = "0:512/820",
-        ["asf/derived-windows-wma10pro-stereo-44k-128-object-short.decode.json"] = "0:512/820",
+        ["asf/derived-windows-wma10pro-stereo-44k-128-header-damaged.decode.json"] = "0:512/0",
+        ["asf/derived-windows-wma10pro-stereo-44k-128-object-lost.decode.json"] = "0:512/0",
+        ["asf/derived-windows-wma10pro-stereo-44k-128-object-short.decode.json"] = "0:512/0",
         ["asf/derived-windows-wma10pro-stereo-44k-128-sequence-changed.decode.json"] = "0:1472/0",
-        ["asf/derived-windows-wma10pro-stereo-44k-256-objects-lost-16.decode.json"] = "0:512/820",
+        ["asf/derived-windows-wma10pro-stereo-44k-256-objects-lost-16.decode.json"] = "0:512/0",
         ["asf/derived-windows-wma92-stereo-44k-128-damaged.decode.json"] = "0:1280/0",
         ["asf/derived-windows-wma92-stereo-44k-128-header-damaged.decode.json"] = "0:1408/0",
         ["asf/derived-windows-wma92-stereo-44k-128-object-lost.decode.json"] = "0:1408/0",
         ["asf/derived-windows-wma92-stereo-44k-128-object-short.decode.json"] = "0:512/0",
-        ["asf/external-windows-wma10pro-cbr-5.1-48k-384.decode.json"] = "0:0/1408",
-        ["asf/external-windows-wma10pro-cbr-stereo-44k-128-sdk.decode.json"] = "0:0/820",
-        ["asf/external-windows-wma10pro-cbr-stereo-44k-128.decode.json"] = "0:0/820",
-        ["asf/external-windows-wma10pro-cbr-stereo-44k-192-complexity0.decode.json"] = "0:0/1912",
-        ["asf/external-windows-wma10pro-cbr-stereo-44k-192-framesize4096.decode.json"] = "0:0/1912",
-        ["asf/external-windows-wma10pro-cbr-stereo-44k-192-framesize512.decode.json"] = "0:0/376",
-        ["asf/external-windows-wma10pro-cbr-stereo-44k-192.decode.json"] = "0:0/820",
-        ["asf/external-windows-wma10pro-cbr-stereo-44k-256.decode.json"] = "0:0/820",
-        ["asf/external-windows-wma10pro-cbr-stereo-44k-384-sdk.decode.json"] = "0:0/820",
-        ["asf/external-windows-wma10pro-cbr-stereo-44k-64.decode.json"] = "0:0/820",
-        ["asf/external-windows-wma10pro-vbr-5.1-48k-q50.decode.json"] = "0:0/1408",
-        ["asf/external-windows-wma10pro-vbr-stereo-44k-q10.decode.json"] = "0:0/820",
-        ["asf/external-windows-wma10pro-vbr-stereo-44k-q50.decode.json"] = "0:0/820",
-        ["asf/external-windows-wma10pro-vbr-stereo-44k-q98.decode.json"] = "0:0/820",
         ["asf/voice-object-skip-kept.decode.json"] = "0:-960/0",
-        ["matroska/external-ffmpeg-acm-wma-pro.decode.json"] = "0:0/820",
         ["mp4/eld-sbr-downsampled.decode.json"] = "0:0/2048",
         ["mpeg-audio/layer2/mc-crc-mismatch.decode.json"] = "0:-1152/1152",
         ["mpeg-audio/layer2/mc-too-long.decode.json"] = "0:-2304/2304",
