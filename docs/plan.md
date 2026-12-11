@@ -234,13 +234,14 @@ The most common formats without a free specification are decoded, from permissiv
   - Uncommon files 10 and 11 start at a frame header, or at bytes that do not parse, with no `fLaC` marker and no metadata. Every frame is parsed, but nothing is decoded (`decode.not-possible`), although the parser reads the sample rate, the number of channels and the bit depth from their frame headers.
   - Subset file 27 is written by Flake 0.11 in the old variable block size format (the subset README). The parser reads its frame numbers as sample numbers, reports a gap of 21,229,056 samples (`flac.sample-number-discontinuity`), and leaves the MD5 unchecked. This goes with Flake 0.11 in the item above.
 
-  Faulty files 03 and 04 state a wrong bit depth or number of channels in STREAMINFO, and nothing is decoded. That stays as it is.
+  Faulty files 03 and 04 state a wrong bit depth or number of channels in STREAMINFO, and nothing is decoded, although their frame headers state the right ones.
 
   The item:
   - the bench downloaded by a script, each file pinned by SHA-256 through `scripts/fixtures/downloads.py`, never committed in bulk;
   - a cross-check that records each file's expected outcome (decoded and verified, or the findings it draws) and fails on any change, run in CI;
-  - the decoder following changes of the number of channels and the bit depth between frames, as it already follows changes of the sample rate;
+  - the decoder following changes of the number of channels and the bit depth between frames, as it already follows changes of the sample rate (the same change as the next point);
   - streams without the marker decoded from their frame headers;
+  - frames whose header states a number of channels or a bit depth other than STREAMINFO's decoded with the header's, the warning `flac.frame-differs-from-streaminfo` kept and the MD5 checked as stored; a frame whose header takes its bit depth from STREAMINFO keeps STREAMINFO's;
   - the old variable block size format recognized, with its frames placed by their block sizes and the MD5 checked;
   - each fix brought with a committed fixture and its golden, and [flac.md](formats/flac.md) updated.
 - **FLAC's escaped partitions as a series:** Planned. The share of escaped partitions per frame, the counterpart of WMA Lossless's "Escape-Coded Residuals" ([coding-graphs.md](design/coding-graphs.md#flac)).
