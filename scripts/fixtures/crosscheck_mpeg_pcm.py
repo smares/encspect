@@ -471,11 +471,19 @@ def mctoolamed_reference(decoder, path, stream):
     return bytes(out)
 
 
-def compare_multichannel(manifest, stream, reference):
+# The positions of a multichannel file that the comparison with mctoolamed leaves out because it differs there for the reason in EXPLAINED: [first, end), end exclusive. A difference
+# outside them fails, and a range that is not needed fails as stale. The other eight multichannel EXPLAINED files differ in every one of the six frames they hold (hand-built
+# streams that are all forbidden or unassigned values), so their entries cover the whole file.
+MCTOOLAMED_RANGES = {
+    "mc-forbidden-values.mp2": [[1152, 3456]],
+}
+
+
+def compare_multichannel(manifest, stream, reference, ranges=()):
     raw = manifest.parent / "mctoolamed.s16"
     raw.write_bytes(reference)
     output = subprocess.run([sys.executable, str(HERE / "compare_pcm.py"), str(manifest), "--reference", str(raw), "--reference-format", "int16",
-                             "--reference-channels", str(stream["channels"]), "--json"], capture_output=True, text=True)
+                             "--reference-channels", str(stream["channels"]), "--json", *[a for first, end in ranges for a in ("--exclude", f"{first}:{end}")]], capture_output=True, text=True)
     if output.returncode == 2:
         return [f"mctoolamed: {output.stderr.strip()}"]
     result = json.loads(output.stdout)
@@ -540,7 +548,18 @@ def main(argv=None):
                 # The multichannel extension: minimp3 and FFmpeg decode the base stereo only, so mctoolamed is the reference.
                 decoder = decoder or mctoolamed_tool.build()
                 reference = mctoolamed_reference(decoder, path, streams[0])
-                problems = [f"mctoolamed writes other channels than the analyzer's {streams[0]['channels']}"] if reference is None else compare_multichannel(manifest, streams[0], reference)
+                spans = MCTOOLAMED_RANGES.get(path.name, [])
+                if reference is None:
+                    problems = [f"mctoolamed writes other channels than the analyzer's {streams[0]['channels']}"]
+                else:
+                    problems = compare_multichannel(manifest, streams[0], reference, spans)
+                    if spans:
+                        for number_, span in enumerate(spans):
+                            if not compare_multichannel(manifest, streams[0], reference, [r for k, r in enumerate(spans) if k != number_]):
+                                problems.append(f"the comparison with mctoolamed is within the bound without the range {span} of MCTOOLAMED_RANGES: remove it")
+                        # Listed (and so removed below) only if the bound holds outside the ranges; the message of a failure there has no "mctoolamed:" prefix to be listed by.
+                        problems = [f"mctoolamed is outside the bound beyond the positions of MCTOOLAMED_RANGES ({p})" for p in problems if p.startswith("mctoolamed:")] + \
+                                   [p for p in problems if not p.startswith("mctoolamed:")] or ["mctoolamed: outside the bound only at the positions of MCTOOLAMED_RANGES"]
                 note = f"mctoolamed, {streams[0]['channels']} channels"
                 for name, reason in EXPLAINED.get(path.name, {}).items():
                     listed = [p for p in problems if p.startswith(name + ":")]
