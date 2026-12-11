@@ -68,7 +68,7 @@ R8 = (
     "minimp3 differs from the analyzer (and from FFmpeg 6.1.1 and mpg123 1.32.5, which agree with the analyzer to 3.4e-6) in every granule: the file is oxideav-mp3 0.1.4's mixed blocks at 8 kHz (MPEG-2.5), which it codes "
     "with six long bands (72 lines) and then the short bands from the fourth, and a window switch after the first two subbands (36 lines). minimp3's row for mixed blocks at 8 kHz covers 498 of the 576 lines "
     "(its long bands end at 48 lines, then short bands that start at 12 lines of each window), so it reorders and requantizes the lines past the first 72 differently. The analyzer's row was minimp3's until 0.5, "
-    "when it was changed to the one above (docs/formats/mpeg-audio.md, \"Mixed blocks at 8 kHz\"); the encoder's input, reconstructed from the three decodes that agree, is the evidence (relative error 0.03 to 0.07, as for its long-only and short-only files)")
+    "when it was changed to the one above (docs/formats/mpeg-audio.md, \"Mixed blocks at 8 kHz\"); the encoder's input, reconstructed from the three decodes that agree, is the evidence (relative error 0.03 to 0.07, as for its long-only and short-only files); every granule of the two files differs, so the entries cover the whole file")
 
 EXPLAINED = {
     "mc-3-1-crosstalk-decided.mp2": {"mctoolamed": "dyn_cross_mode 5 to 7, which 13818-3 2.5.2.15 forbids in 3/1, are in the fixture and read differently by the two decoders; the allowed modes of 3/1, 3/2, 3/0, 2/1 and the second stereo program agree within 1 LSB (see development.md, \"Multichannel extension\")"},
@@ -84,7 +84,7 @@ EXPLAINED = {
         "ffmpeg": "FFmpeg 6.1.1 differs from the analyzer by 0.0196 of full scale (minimp3 and the analyzer agree): "
                   "it decodes the largest value a position's slen can code (1 of slen 1, 3 of slen 2, 7 of slen 3, in this MPEG-2 fixture) as an ordinary intensity position, where ISO/IEC 13818-3 2.4.3.2 (bullet 2) makes it "
                   "the illegal position, whose band is decoded with the mid/side equations; the right channel of the fixture is all zero, so every band is intensity coded. mpg123 1.32.5 (not a reference of this script) "
-                  "does the same for slen 1 and 2 and follows the analyzer for slen 3. The analyzer and minimp3 follow the standard",
+                  "does the same for slen 1 and 2 and follows the analyzer for slen 3. The analyzer and minimp3 follow the standard; every granule of the file differs, so the entry covers the whole file",
     },
     # The mixed variants (mixed_variant) make granules of the source mixed blocks, so their data are read in other regions than they were coded for and a count1 quadruple's
     # sign bits cross part2_3_length in some granule: minimp3 reads them from beyond it, the analyzer drops the quadruple (see derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length.mp3).
@@ -93,16 +93,16 @@ EXPLAINED = {
     "intensity-mixed-windows.mp3": {
         "minimp3": "minimp3 (as of commit ea99364f) takes one intensity stereo bound for the three windows of a mixed block, where ISO/IEC 13818-3 2.4.3.2 (bullet 3) finds each window's bound individually; "
                    "its output differs from the analyzer's by 0.031 of full scale, and FFmpeg 6.1.1 (8.9e-8), mpg123 1.32.5 (3.7e-8) and madplay 0.15.2b (4.1e-7) match the analyzer; "
-                   "a scratch build of minimp3 that takes the bound of each window (the long bands the highest of the three) is bit-identical to the analyzer's output"
+                   "a scratch build of minimp3 that takes the bound of each window (the long bands the highest of the three) is bit-identical to the analyzer's output; every granule of the file's two frames differs, so the entry covers the whole file"
     },
     "intensity-mixed-windows-mpeg2.mp3": {
-        "minimp3": "the same cause in an MPEG-2 frame (0.058 of full scale): FFmpeg 6.1.1 (2.2e-7) and madplay 0.15.2b (4.4e-7) match the analyzer; mpg123 1.32.5 differs (0.023) for another reason, listed in docs/formats/mpeg-audio.md (it applies position 0 to short band 11 of windows 1 and 2 of an MPEG-2 mixed block)",
+        "minimp3": "the same cause in an MPEG-2 frame (0.058 of full scale): FFmpeg 6.1.1 (2.2e-7) and madplay 0.15.2b (4.4e-7) match the analyzer; mpg123 1.32.5 differs (0.023) for another reason, listed in docs/formats/mpeg-audio.md (it applies position 0 to short band 11 of windows 1 and 2 of an MPEG-2 mixed block); every granule of the file's four frames differs, so the entry covers the whole file",
     },
     "external-oxideav-mixed-8k.mp3": {"minimp3": R8},
     "external-oxideav-mixed-8k-clicks.mp3": {"minimp3": R8},
-    "mixed-region-boundary-mpeg2.mp3": {"ffmpeg": "the file's region 1 starts at line 48 (Huffman table 1 below it, table 2 above); FFmpeg 6.1.1 starts it at line 36 (as mpg123 1.32.5 does), so it reads the pairs between the two lines with the wrong table and loses its place (largest difference 0.0127 of full scale); minimp3 and the analyzer start it at 48 (docs/formats/mpeg-audio.md, \"Mixed blocks and region 1\")"},
+    "mixed-region-boundary-mpeg2.mp3": {"ffmpeg": "the file's region 1 starts at line 48 (Huffman table 1 below it, table 2 above); FFmpeg 6.1.1 starts it at line 36 (as mpg123 1.32.5 does), so it reads the pairs between the two lines with the wrong table and loses its place (largest difference 0.0127 of full scale); minimp3 and the analyzer start it at 48 (docs/formats/mpeg-audio.md, \"Mixed blocks and region 1\"); every granule of the file differs, so the entry covers the whole file"},
     "mixed-region-boundary-mpeg25.mp3": {"minimp3": "the file's region 1 starts at line 96 (Huffman table 1 below it, table 2 above); minimp3 starts it at line 64 (as libmad does), so it reads the pairs between the two lines with the wrong table and loses its place; the analyzer's start is 96, which follows its band row (docs/formats/mpeg-audio.md, \"Mixed blocks and region 1\"), not a start that any decoder probed uses",
-                                         "ffmpeg": "FFmpeg 6.1.1 starts region 1 at line 72 and so differs from the analyzer (largest 0.0151 of full scale); mpg123 starts it at line 108"},
+                                         "ffmpeg": "FFmpeg 6.1.1 starts region 1 at line 72 and so differs from the analyzer (largest 0.0151 of full scale); mpg123 starts it at line 108; every granule of the file differs from both references, so the entries cover the whole file"},
     "external-plugger-pro-cbr.mp3": {"ffmpeg": R1},
     "external-plugger-cbr.mp3": {"ffmpeg": R1},
     "external-plugger-original.mp3": {"ffmpeg": R1},
@@ -579,7 +579,7 @@ def main(argv=None):
                     if listed:
                         problems = [p for p in problems if p not in listed]
                         note += f"; {name} listed: {reason}"
-                    elif name == "mctoolamed" and reference is not None:
+                    elif name == "mctoolamed" and reference is not None and not any(p.startswith("mctoolamed") for p in problems):
                         problems.append(f"{name} agrees with the analyzer, so its EXPLAINED entry for {path.name} is not needed: remove it")
                 multichannel += 1
                 failed += 1 if problems else 0
@@ -673,6 +673,14 @@ def main(argv=None):
             else:
                 print(f"ok   {path.name}" + (f" ({note})" if note else ""))
     if not args.files:
+        for table, reference, label in ((MCTOOLAMED_RANGES, "mctoolamed", "MCTOOLAMED_RANGES"), (FFMPEG_RANGES, "ffmpeg", "FFMPEG_RANGES"), (MINIMP3_RANGES, "minimp3", "MINIMP3_RANGES")):
+            for name in sorted(table):
+                if not any((FIXTURES / "mpeg-audio").rglob(name)):
+                    print(f"FAIL {name}: in {label} and no fixture")
+                    failed += 1
+                elif reference not in EXPLAINED.get(name, {}):
+                    print(f"FAIL {name}: in {label} and has no {reference} entry in EXPLAINED")
+                    failed += 1
         for name in sorted(set(MULTIPLE_STREAMS) - seen_multiple):
             print(f"FAIL {name}: listed in MULTIPLE_STREAMS and has one decoded stream: remove it")
             failed += 1
