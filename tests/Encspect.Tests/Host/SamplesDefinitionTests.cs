@@ -442,11 +442,11 @@ public class SamplesDefinitionTests
     // The invariant for the decode goldens of lossy streams (both forms: a `streams` array and a `verification` object): the samples the decoder wrote, plus those it withheld and
     // did not write ("checksum failed" spans are written), plus the report's lost samples, equal the stream's coded stage (the larger of its `samples` and its largest "Coded
     // Samples"), as for the lossless decoders. Where the stream is counted differently, the formula says how:
-    // - where the decode golden has a `decode.*` finding (a unit the decoder refused), the measurer's lost samples count where they exceed the report's;
+    // - where the decode golden has a finding that a unit was not written (`UnitNotWritten`), the measurer's lost samples count where they exceed the report's;
     // - Windows Media Audio's coded stage is `samples`, since the decoder writes what Microsoft's rule leaves after the trims, and under the rule (a stream of version 1 or 2 with a
     //   "Coded Samples" figure) the frame the last superframe announces is lost outside `samples` (samples-definition.md, "Standard WMA");
     // - in Musepack SV4 and SV5 the last frame is coded and not decoded (musepack.md, "Units counted"), so a frame length is never written, lost or not.
-    // A second check holds the measurer to the report: where the measurer counts more lost samples than the report and the golden has no `decode.*` finding, the decoder skipped
+    // A second check holds the measurer to the report: where the measurer counts more lost samples than the report and the golden has no such finding, the decoder skipped
     // a unit the parser did not know was lost, and the file is listed. The files that fail either check are listed with what they are; a listed file that is not compared, or that
     // passes both, fails, so the list never keeps a stale entry. Goldens without a report and files whose report has other streams than the golden are counted and pinned.
     private static readonly Dictionary<string, string> LossyEqualityExceptions = new()
@@ -489,6 +489,9 @@ public class SamplesDefinitionTests
         ["ogg/opus-packets-corrupt.decode.json"] = Reasons.opusLostInWithheld,
 
     };
+
+    // The decode findings that say a unit was not written (the others, such as decode.coupling-not-applied, say it was written with a tool left out).
+    private static readonly HashSet<string> UnitNotWritten = new(StringComparer.Ordinal) { "decode.frame-invalid", "decode.frame-too-large" };
 
     private static long CodedFigure(JsonElement node)
     {
@@ -559,7 +562,7 @@ public class SamplesDefinitionTests
                 continue;
             }
 
-            bool hasFinding = decode.RootElement.GetProperty("findings").EnumerateArray().Any(f => f.GetProperty("code").GetString()!.StartsWith("decode.", StringComparison.Ordinal));
+            bool hasFinding = decode.RootElement.GetProperty("findings").EnumerateArray().Any(f => UnitNotWritten.Contains(f.GetProperty("code").GetString()!));
             for (int i = 0; i < decoded.Length; i++)
             {
                 if (decoded[i].GetProperty("decoding").GetString() != "Decoded" || !reported[i].TryGetProperty("codingClass", out JsonElement codingClass) || codingClass.GetString() != "lossy")
