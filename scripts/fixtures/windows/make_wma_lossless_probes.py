@@ -10,7 +10,7 @@ frames that no longer fit in the packets left out at the end. Not an encoder's o
 (the analyzer's nodes), so no decoder of Encspect is needed to write them; `check_wma_lossless_probes.py` reads the files back with the analyzer.
 
 Names: wmal-probe-<base>-<variant>.asf, with base stereo16, stereo24 or surround24 and the variants of VARIANTS; `identity` is the source's frames repacked (it must equal
-the source in every packet byte up to the end of the last frame), and `ctl-object-lost` is the committed derived file whose third media object is gone.
+the source in every byte up to the last bit of the last frame, with zero bits after it, where the encoder's files hold other bits), and `ctl-object-lost` is the committed derived file whose third media object is gone.
 """
 
 import json
@@ -122,7 +122,11 @@ class Source:
 
     def field(self, k, name):
         node = next(c for c in self.first_subframe(k)["children"] if c["name"] == name)
-        return self.position(node) - self.frames[k][0], node
+        return self.position(node) - self.frames[k][0]
+
+    def channel_count(self):
+        coded = next(c for c in self.first_subframe(0)["children"] if c["name"] == "Coded Channels")["value"]
+        return len(str(coded).split(","))
 
     def frame_bits(self, k):
         s, e = self.frames[k]
@@ -176,6 +180,19 @@ def write(source, objects):
     return data
 
 
+def check_identity(source, data):
+    """The repacked file equals the source in every byte up to the last bit of the last frame (the bits after it, which the encoder fills with whatever, are zero) and after the last packet."""
+    end = source.frames[-1][1]
+    last = (end - 1) // source.payload
+    bit = source.header + (end - 1) % source.payload
+    at = source.starts[last] + bit // 8
+    keep = 0xFF << (7 - bit % 8) & 0xFF
+    assert data[:at] == source.raw[:at], "identity differs before the last frame's last bit"
+    assert data[at] & keep == source.raw[at] & keep, "identity differs in the byte of the last frame's last bit"
+    after = source.starts[-1] + source.block
+    assert not any(data[at + 1:after]) and data[after:] == source.raw[after:], "identity differs after the last frame"
+
+
 def pick_frames(source):
     count = len(source.frames)
     middle = count // 2
@@ -189,29 +206,20 @@ def build(source, kind, parameters):
     frames = [source.frame_bits(k) for k in range(len(source.frames))]
     flags = [source.is_seekable_frame(k) for k in range(len(source.frames))]
     if kind == "lpc":
-        at, node = source.field(plain, "LPC Filter")
+        at = source.field(plain, "LPC Filter")
         assert frames[plain][at] == "0"
         order, scaling, int_code, coefficients = parameters
-        frames[plain] = frames[plain][:at] + "1" + lpc_bits(order, scaling, int_code, coefficients, source.channel_count_of_frame(plain)) + frames[plain][at + 1:]
+        frames[plain] = frames[plain][:at] + "1" + lpc_bits(order, scaling, int_code, coefficients, source.channel_count()) + frames[plain][at + 1:]
     elif kind == "arith":
-        at, node = source.field(seekable_frame, "Uses Arithmetic Coding")
+        at = source.field(seekable_frame, "Uses Arithmetic Coding")
         assert frames[seekable_frame][at] == "0"
         frames[seekable_frame] = frames[seekable_frame][:at] + "1" + frames[seekable_frame][at + 1:]
     elif kind == "zlb":
-        at, node = source.field(plain, "Zero Low Bits")
+        at = source.field(plain, "Zero Low Bits")
         assert frames[plain][at] == "0"
         frames[plain] = frames[plain][:at] + "1" + format(source.bits_per_sample + 1, "05b") + frames[plain][at + 1:]
     objects, kept = repack(source, frames, flags)
     return write(source, objects), kept, (plain if kind in ("lpc", "zlb") else seekable_frame if kind == "arith" else None)
-
-
-def channels_of(source):
-    first = source.first_subframe(0)
-    coded = next(c for c in first["children"] if c["name"] == "Coded Channels")["value"]
-    return len(str(coded).split(","))
-
-
-Source.channel_count_of_frame = lambda self, k: channels_of(self)
 
 
 def main():
@@ -231,7 +239,7 @@ def main():
         for variant, kind, parameters in VARIANTS:
             data, kept, frame = build(source, kind, parameters)
             if kind == "identity":
-                assert data[:source.starts[-1]] == raw[:source.starts[-1]], "identity differs"
+                check_identity(source, data)
             file = f"wmal-probe-{base}-{variant}.asf"
             (target / file).write_bytes(data)
             index[file] = {"base": base, "variant": variant, "frame": frame, "frames": kept, "of": len(source.frames), "bytes": len(data)}
