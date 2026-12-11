@@ -3,8 +3,11 @@
     {
       "decoding": "Decoded",
       "decodedSamples": 9408,
+      "lostSamples": 2304,
       "withheldSamples": 2112,
-      "withheldAfterGap": 2112,
+      "withheldReasons": {
+        "afterGap": 2112
+      },
       "gaps": 2,
       "isVerified": null,
       "checksums": [

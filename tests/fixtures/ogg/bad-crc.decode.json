@@ -4,7 +4,9 @@
       "decoding": "Decoded",
       "decodedSamples": 4800,
       "withheldSamples": 3200,
-      "withheldChecksumFailed": 3200,
+      "withheldReasons": {
+        "checksumFailed": 3200
+      },
       "gaps": 1,
       "pcmSha256": "f7b1309a27a1a89df22b839801cd7e67f4ef25d353c87370f50c889bc85cbcad"
     }

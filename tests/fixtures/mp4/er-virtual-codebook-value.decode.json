@@ -3,8 +3,11 @@
     {
       "decoding": "Decoded",
       "decodedSamples": 1536,
+      "lostSamples": 512,
       "withheldSamples": 512,
-      "withheldAfterGap": 512,
+      "withheldReasons": {
+        "afterGap": 512
+      },
       "gaps": 1,
       "pcmSha256": "d906477f32baf316e261d8669815d3f8dcba200f43458199ce92b66a32e56be7"
     }

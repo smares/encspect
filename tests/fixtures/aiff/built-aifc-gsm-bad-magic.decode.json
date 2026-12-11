@@ -2,6 +2,12 @@
   "verification": {
     "decoding": "Decoded",
     "decodedSamples": 320,
+    "lostSamples": 160,
+    "withheldSamples": 320,
+    "withheldReasons": {
+      "afterGap": 320
+    },
+    "gaps": 1,
     "isVerified": null,
     "checksums": []
   },

@@ -4,7 +4,9 @@
       "decoding": "Decoded",
       "decodedSamples": 11712,
       "withheldSamples": 2112,
-      "withheldAfterGap": 2112,
+      "withheldReasons": {
+        "afterGap": 2112
+      },
       "gaps": 2,
       "isVerified": null,
       "checksums": [

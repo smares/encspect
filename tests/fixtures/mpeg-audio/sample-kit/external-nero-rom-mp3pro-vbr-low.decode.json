@@ -4,8 +4,10 @@
       "decoding": "Decoded",
       "decodedSamples": 221184,
       "withheldSamples": 1152,
-      "withheldAfterGap": 576,
-      "withheldMainDataUnavailable": 576,
+      "withheldReasons": {
+        "afterGap": 576,
+        "mainDataUnavailable": 576
+      },
       "gaps": 1,
       "isVerified": null,
       "checksums": [

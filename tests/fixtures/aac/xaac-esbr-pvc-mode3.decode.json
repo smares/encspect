@@ -4,7 +4,9 @@
       "decoding": "Decoded",
       "decodedSamples": 83968,
       "withheldSamples": 6144,
-      "withheldModeTransition": 6144,
+      "withheldReasons": {
+        "modeTransition": 6144
+      },
       "gaps": 1,
       "pcmSha256": "fc8af872e803ad1303d456f5265356d69925023d4fec35b3c5b055261e0f2373"
     }
