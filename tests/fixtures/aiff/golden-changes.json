@@ -1,15 +1,16 @@
 {
-  "goldens": [
-    "tests/fixtures/aiff/"
-  ],
-  "changed": [
-    {
-      "path": [
-        "FORM"
-      ],
-      "fields": [
-        "kind"
-      ]
-    }
-  ]
+ "goldens": [
+  "tests/fixtures/aiff/built-aifc-gsm-bad-magic.decode.json"
+ ],
+ "changed": [
+  {
+   "scope": "decode",
+   "fields": [
+    "lostSamples",
+    "withheldSamples",
+    "withheldReasons",
+    "gaps"
+   ]
+  }
+ ]
 }
