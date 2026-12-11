@@ -59,6 +59,13 @@ FFMPEG_DIFFERS = {
     "external-aften-stereo-192k-blocksw.ac3": "block 47: a block switched left channel and a long right channel with rematrixing flags in force",
 }
 
+# The positions of the file's strict comparison that FFmpeg's difference is confined to, [first, end), end exclusive (block 47: 47 x 256 = 12,032): a difference outside them fails,
+# and a range that is not needed fails as stale. The dithered comparison (energies of bands over the repeated file) must agree with FFmpeg.
+BLOCK = 256  # an audio block of AC-3
+FFMPEG_RANGES = {
+    "external-aften-stereo-192k-blocksw.ac3": [[12032, 12288]],
+}
+
 LIBA52_FLAGS = {0: 2, 1: 1, 2: 2, 3: 3, 4: 3, 5: 4, 6: 4, 7: 5}
 A52_LFE = 0x10
 
@@ -339,8 +346,31 @@ def check_ac3(args, lib, path, work):
         found, result = compare(dump, ffmpeg, channels, f"ffmpeg-{variant}", extra)
         ffmpeg_compared = True
         ffmpeg_differs = ffmpeg_differs or bool(found)
-        if path.name in FFMPEG_DIFFERS:
-            lines.append(f"  ffmpeg {variant}: {'agrees' if not found else 'differs, as pinned: ' + FFMPEG_DIFFERS[path.name]}{band_summary(result)}")
+        if path.name in FFMPEG_DIFFERS and variant == "strict":
+            spans = FFMPEG_RANGES.get(path.name, [])
+
+            def run_without(kept):
+                return compare(dump, ffmpeg, channels, f"ffmpeg-{variant}", [*extra, *[a for first, end in kept for a in ("--exclude", f"{first}:{end}")]])
+
+            def outside(kept):
+                return run_without(kept)[0]
+
+            wrong = []
+            for number, span in enumerate(spans):
+                if not outside([r for k, r in enumerate(spans) if k != number]):
+                    wrong.append(f"the comparison with FFmpeg is within the bound without the range {span} of FFMPEG_RANGES: remove it")
+                # Tight: with the range shrunk by one block at either end (the other ranges as they are) the comparison must fail the bound, or the range is wider than the difference;
+                # a comparison without a position in both (compare_pcm exits with 2) is within the bound.
+                others = [r for k, r in enumerate(spans) if k != number]
+                for shrunk, end in (([span[0] + BLOCK, span[1]], "first"), ([span[0], span[1] - BLOCK], "last")):
+                    problems_, result_ = run_without([*others, shrunk] if shrunk[0] < shrunk[1] else others)
+                    if not problems_ or result_ is None:
+                        wrong.append(f"the range {span} of FFMPEG_RANGES is too wide: without its {end} block of {BLOCK} samples it is still within the bound")
+            beyond = outside(spans)
+            if beyond:
+                wrong.append(f"FFmpeg is outside the bound beyond the positions of FFMPEG_RANGES ({beyond[0]})")
+            problems += wrong
+            lines.append(f"  ffmpeg {variant}: {'FAILS: ' + '; '.join(wrong) if wrong else 'agrees' if not found else 'differs in the positions of FFMPEG_RANGES, as pinned: ' + FFMPEG_DIFFERS[path.name]}{band_summary(result)}")
         else:
             problems += found
             lines.append(f"  ffmpeg {variant}: {'ok' if not found else 'OUTSIDE THE BOUND'}{band_summary(result)}")
@@ -358,6 +388,14 @@ def band_summary(result):
     return f" (largest {max(c['max'] for c in result['channels']):.2g}, RMS {max(c['rms'] for c in result['channels']):.2g} of full scale)"
 
 
+def table_problems():
+    """The keys of FFMPEG_DIFFERS and FFMPEG_RANGES must be the same files, and each a fixture."""
+    found = [f"{name}: in FFMPEG_DIFFERS and not in FFMPEG_RANGES (pin its positions)" for name in FFMPEG_DIFFERS if name not in FFMPEG_RANGES]
+    found += [f"{name}: in FFMPEG_RANGES and not in FFMPEG_DIFFERS" for name in FFMPEG_RANGES if name not in FFMPEG_DIFFERS]
+    found += [f"{name}: listed in FFMPEG_DIFFERS and no fixture" for name in FFMPEG_DIFFERS if not (FIXTURES / name).exists()]
+    return found
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("files", nargs="*", type=pathlib.Path)
@@ -366,6 +404,11 @@ def main(argv=None):
     parser.add_argument("--ffmpeg", default="ffmpeg")
     parser.add_argument("--keep", type=pathlib.Path)
     args = parser.parse_args(argv)
+    wrong = table_problems()
+    for line in wrong:
+        print(f"FAIL {line}")
+    if wrong:
+        return 1
     try:
         lib = load_liba52()
     except OSError as error:

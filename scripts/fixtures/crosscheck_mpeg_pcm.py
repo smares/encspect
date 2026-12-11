@@ -68,7 +68,7 @@ R8 = (
     "minimp3 differs from the analyzer (and from FFmpeg 6.1.1 and mpg123 1.32.5, which agree with the analyzer to 3.4e-6) in every granule: the file is oxideav-mp3 0.1.4's mixed blocks at 8 kHz (MPEG-2.5), which it codes "
     "with six long bands (72 lines) and then the short bands from the fourth, and a window switch after the first two subbands (36 lines). minimp3's row for mixed blocks at 8 kHz covers 498 of the 576 lines "
     "(its long bands end at 48 lines, then short bands that start at 12 lines of each window), so it reorders and requantizes the lines past the first 72 differently. The analyzer's row was minimp3's until 0.5, "
-    "when it was changed to the one above (docs/formats/mpeg-audio.md, \"Mixed blocks at 8 kHz\"); the encoder's input, reconstructed from the three decodes that agree, is the evidence (relative error 0.03 to 0.07, as for its long-only and short-only files)")
+    "when it was changed to the one above (docs/formats/mpeg-audio.md, \"Mixed blocks at 8 kHz\"); the encoder's input, reconstructed from the three decodes that agree, is the evidence (relative error 0.03 to 0.07, as for its long-only and short-only files); every granule of the two files differs, so the entries cover the whole file")
 
 EXPLAINED = {
     "mc-3-1-crosstalk-decided.mp2": {"mctoolamed": "dyn_cross_mode 5 to 7, which 13818-3 2.5.2.15 forbids in 3/1, are in the fixture and read differently by the two decoders; the allowed modes of 3/1, 3/2, 3/0, 2/1 and the second stereo program agree within 1 LSB (see development.md, \"Multichannel extension\")"},
@@ -84,25 +84,25 @@ EXPLAINED = {
         "ffmpeg": "FFmpeg 6.1.1 differs from the analyzer by 0.0196 of full scale (minimp3 and the analyzer agree): "
                   "it decodes the largest value a position's slen can code (1 of slen 1, 3 of slen 2, 7 of slen 3, in this MPEG-2 fixture) as an ordinary intensity position, where ISO/IEC 13818-3 2.4.3.2 (bullet 2) makes it "
                   "the illegal position, whose band is decoded with the mid/side equations; the right channel of the fixture is all zero, so every band is intensity coded. mpg123 1.32.5 (not a reference of this script) "
-                  "does the same for slen 1 and 2 and follows the analyzer for slen 3. The analyzer and minimp3 follow the standard",
+                  "does the same for slen 1 and 2 and follows the analyzer for slen 3. The analyzer and minimp3 follow the standard; every granule of the file differs, so the entry covers the whole file",
     },
     # The mixed variants (mixed_variant) make granules of the source mixed blocks, so their data are read in other regions than they were coded for and a count1 quadruple's
     # sign bits cross part2_3_length in some granule: minimp3 reads them from beyond it, the analyzer drops the quadruple (see derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length.mp3).
     "mixed-external-helix-r11-mono.mp3": {"minimp3": "a count1 quadruple crosses part2_3_length in the granules of MINIMP3_RANGES (positions 52,416 to 53,568; largest difference 1.2e-4 of full scale, the rest of the file within 1e-6); a scratch build of minimp3 that drops it matches the analyzer to 3.1e-7"},
-    "mixed-external-fhg-music-cbr.mp3": {"minimp3": "a count1 quadruple crosses part2_3_length in the granules of MINIMP3_RANGES (positions 80,064 to 81,792 and 87,552 to 89,280; largest difference 5.3e-4 of full scale, the rest of the file within 3.1e-5); a scratch build of minimp3 that drops it matches the analyzer to 3.3e-6"},
+    "mixed-external-fhg-music-cbr.mp3": {"minimp3": "a count1 quadruple crosses part2_3_length in the granules of MINIMP3_RANGES (positions 81,216 to 81,792 and 88,704 to 89,280; largest difference 5.3e-4 of full scale, the rest of the file within 3.1e-5); a scratch build of minimp3 that drops it matches the analyzer to 3.3e-6"},
     "intensity-mixed-windows.mp3": {
         "minimp3": "minimp3 (as of commit ea99364f) takes one intensity stereo bound for the three windows of a mixed block, where ISO/IEC 13818-3 2.4.3.2 (bullet 3) finds each window's bound individually; "
                    "its output differs from the analyzer's by 0.031 of full scale, and FFmpeg 6.1.1 (8.9e-8), mpg123 1.32.5 (3.7e-8) and madplay 0.15.2b (4.1e-7) match the analyzer; "
-                   "a scratch build of minimp3 that takes the bound of each window (the long bands the highest of the three) is bit-identical to the analyzer's output"
+                   "a scratch build of minimp3 that takes the bound of each window (the long bands the highest of the three) is bit-identical to the analyzer's output; every granule of the file's two frames differs, so the entry covers the whole file"
     },
     "intensity-mixed-windows-mpeg2.mp3": {
-        "minimp3": "the same cause in an MPEG-2 frame (0.058 of full scale): FFmpeg 6.1.1 (2.2e-7) and madplay 0.15.2b (4.4e-7) match the analyzer; mpg123 1.32.5 differs (0.023) for another reason, listed in docs/formats/mpeg-audio.md (it applies position 0 to short band 11 of windows 1 and 2 of an MPEG-2 mixed block)",
+        "minimp3": "the same cause in an MPEG-2 frame (0.058 of full scale): FFmpeg 6.1.1 (2.2e-7) and madplay 0.15.2b (4.4e-7) match the analyzer; mpg123 1.32.5 differs (0.023) for another reason, listed in docs/formats/mpeg-audio.md (it applies position 0 to short band 11 of windows 1 and 2 of an MPEG-2 mixed block); every granule of the file's four frames differs, so the entry covers the whole file",
     },
     "external-oxideav-mixed-8k.mp3": {"minimp3": R8},
     "external-oxideav-mixed-8k-clicks.mp3": {"minimp3": R8},
-    "mixed-region-boundary-mpeg2.mp3": {"ffmpeg": "the file's region 1 starts at line 48 (Huffman table 1 below it, table 2 above); FFmpeg 6.1.1 starts it at line 36 (as mpg123 1.32.5 does), so it reads the pairs between the two lines with the wrong table and loses its place (largest difference 0.0127 of full scale); minimp3 and the analyzer start it at 48 (docs/formats/mpeg-audio.md, \"Mixed blocks and region 1\")"},
+    "mixed-region-boundary-mpeg2.mp3": {"ffmpeg": "the file's region 1 starts at line 48 (Huffman table 1 below it, table 2 above); FFmpeg 6.1.1 starts it at line 36 (as mpg123 1.32.5 does), so it reads the pairs between the two lines with the wrong table and loses its place (largest difference 0.0127 of full scale); minimp3 and the analyzer start it at 48 (docs/formats/mpeg-audio.md, \"Mixed blocks and region 1\"); every granule of the file differs, so the entry covers the whole file"},
     "mixed-region-boundary-mpeg25.mp3": {"minimp3": "the file's region 1 starts at line 96 (Huffman table 1 below it, table 2 above); minimp3 starts it at line 64 (as libmad does), so it reads the pairs between the two lines with the wrong table and loses its place; the analyzer's start is 96, which follows its band row (docs/formats/mpeg-audio.md, \"Mixed blocks and region 1\"), not a start that any decoder probed uses",
-                                         "ffmpeg": "FFmpeg 6.1.1 starts region 1 at line 72 and so differs from the analyzer (largest 0.0151 of full scale); mpg123 starts it at line 108"},
+                                         "ffmpeg": "FFmpeg 6.1.1 starts region 1 at line 72 and so differs from the analyzer (largest 0.0151 of full scale); mpg123 starts it at line 108; every granule of the file differs from both references, so the entries cover the whole file"},
     "external-plugger-pro-cbr.mp3": {"ffmpeg": R1},
     "external-plugger-cbr.mp3": {"ffmpeg": R1},
     "external-plugger-original.mp3": {"ffmpeg": R1},
@@ -111,10 +111,10 @@ EXPLAINED = {
     "external-fhg-acm19-mpeg2.mp3": {"ffmpeg": R2},
     "external-fhg-acm34-mpeg2.mp3": {"ffmpeg": R2},
     "external-nero-rom-mp3pro-cbr64.mp3": {
-        "ffmpeg": "in the granules 327 to 355 (positions 188,352 to 205,056) " + R3 + ". The comparison with FFmpeg leaves those positions out (FFMPEG_RANGES)"
+        "ffmpeg": "in the granules 327 to 354 (positions 188,352 to 204,479) " + R3 + ". The comparison with FFmpeg leaves those positions out (FFMPEG_RANGES)"
     },
     "derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length.mp3": {
-        "ffmpeg": "the granules 327 to 355 of the Nero file it is derived from, as listed for external-nero-rom-mp3pro-cbr64.mp3: " + R3 + ". The comparison with FFmpeg leaves those positions out "
+        "ffmpeg": "the granules 327 to 354 of the Nero file it is derived from, as listed for external-nero-rom-mp3pro-cbr64.mp3: " + R3 + ". The comparison with FFmpeg leaves those positions out "
                   "(FFMPEG_RANGES) and agrees in granules 300 to 302, where the quadruple is",
         "minimp3": "in the granules 300 to 302 (positions 172,800 to 174,528; MINIMP3_RANGES) minimp3 differs from the analyzer by 0.034 of full scale (channel 1; FFmpeg 6.1.1 and libmad (madplay "
                    "0.15.2b, within 0.52 of a 16-bit step) agree with the analyzer): the last count1 quadruple of the second channel of frame 300 has its code word inside part2_3_length and "
@@ -124,7 +124,7 @@ EXPLAINED = {
                    "matches a scratch build of minimp3 that keeps the values whose sign bit lies inside",
     },
     "external-nero-rom-mp3pro-vbr-low.mp3": {
-        "ffmpeg": "the same difference in the granules 327 to 355 (positions 188,352 to 205,056), where the right channel again has scalefac_compress 90 and the largest values of its fields as positions (see "
+        "ffmpeg": "the same difference in the granules 327 to 355 (positions 188,352 to 205,055), where the right channel again has scalefac_compress 90 and the largest values of its fields as positions (see "
                   "external-nero-rom-mp3pro-cbr64.mp3), and in the granules 233 and "
                   "234 (positions 134,208 to 135,360; intensity stereo, MPEG-2) a largest difference of 1.2e-4 of full scale in 18 and 24 samples above the bound. The comparison "
                   "with FFmpeg leaves those positions out (FFMPEG_RANGES); observed with the same file, madplay 0.15.2b decodes the first as the analyzer does"
@@ -132,24 +132,24 @@ EXPLAINED = {
     "external-xing-mpeg2.mp3": {
         "ffmpeg": "the references disagree: in the granules of frames 61 to 64 of this tompg file (MPEG-2 joint stereo, intensity and mid/side stereo, a transient after near silence) the largest "
                   "differences are 0.0236 of full scale between minimp3 and FFmpeg 6.1.1 (mp3float and mp3 agree to 3e-5), 0.0221 between minimp3 and mpg123 1.32.5 and 0.0174 between FFmpeg and "
-                  "mpg123; the analyzer keeps minimp3, the reference it follows operation by operation"
+                  "mpg123; the analyzer keeps minimp3, the reference it follows operation by operation; the comparison with FFmpeg leaves out positions 35,136 to 37,439 (FFMPEG_RANGES)"
     },
     "external-lame357w-vbr.mp3": {
         "minimp3": "in one granule (frame 42, granule 0, side channel: big_values 1, a count1 region of 144 quadruples) the last quadruple starts at line 574 and does not fit in the 576 lines; "
                    "minimp3 decodes its first two values (lines 574 and 575, both nonzero here), and the analyzer, libmad, mpg123 and FFmpeg do not: 0.0084 of full scale near 22 kHz. A minimp3 "
-                   "changed to stop before a quadruple that does not fit equals the analyzer's output (docs/development.md, MPEG audio decoding)"
+                   "changed to stop before a quadruple that does not fit equals the analyzer's output (docs/development.md, MPEG audio decoding); the comparison leaves out positions 48,384 to 50,111 (MINIMP3_RANGES: the granule and the two after it that its overlap and reservoir reach)"
     },
     "side-info-mono.mp3": {
-        "minimp3": "the private bits of this hand-built mono stream are set, and minimp3 reads them as scfsi bits that its decoder uses; the analyzer reads the side info as the specification lays it out"
+        "minimp3": "the private bits of this hand-built mono stream are set, and minimp3 reads them as scfsi bits that its decoder uses; the analyzer reads the side info as the specification lays it out; the comparison leaves out positions 0 to 1,727 (MINIMP3_RANGES)"
     },
     "side-info-long-blocks.mp3": {
         "minimp3": "the private bits of this hand-built stereo stream are 111, which minimp3 reads as scfsi bits of the first granule (as in side-info-mono.mp3): it takes the scalefactors of "
-                   "the second channel's first granule from the previous values and reads 6 bits of them instead of 41, so its Huffman data start 35 bits earlier than the specification places them"
+                   "the second channel's first granule from the previous values and reads 6 bits of them instead of 41, so its Huffman data start 35 bits earlier than the specification places them; the comparison leaves out the last granule (positions 4,032 to 4,607, MINIMP3_RANGES)"
     },
     "reservoir-across-gap.mp3": {
         "ffmpeg": "after the 40 bytes of junk (less than a frame) the analyzer withholds 1,056 samples and decodes the frames whose main data reach back across the junk from the bytes before it; "
                   "minimp3 lists no frame before the junk (its first sync search does not take the four frames before it) and starts after it with an empty reservoir, outputting nothing for the two frames that reach back, and libmad (madplay 0.15.2b: \"lost synchronization\") skips those two frames too, so both agree with the analyzer exactly from the next one on; "
-                  "FFmpeg keeps the reservoir and outputs those frames, and differs from the analyzer in positions that both output (largest 11.4 of full scale, positions 5,824 to 7,356); the cause is not established"
+                  "FFmpeg keeps the reservoir and outputs those frames, and differs from the analyzer in positions that both output (largest 11.4 of full scale, positions 5,824 to 7,356); the cause is not established; the comparison with FFmpeg leaves out positions 5,760 to 7,487 (FFMPEG_RANGES)"
     },
 }
 
@@ -306,8 +306,8 @@ def minimp3_reference(binary, path, work, frame_offsets=None):
 # The positions of a file that the comparison with FFmpeg leaves out because FFmpeg differs there for a reason listed in EXPLAINED: [first, end), end exclusive. A difference
 # outside them fails, so a change elsewhere in these files is not hidden by the listing, and a range that is not needed fails as stale.
 FFMPEG_RANGES = {
-    "external-nero-rom-mp3pro-cbr64.mp3": [[188352, 205056]],
-    "derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length.mp3": [[188352, 205056]],
+    "external-nero-rom-mp3pro-cbr64.mp3": [[188352, 204480]],
+    "derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length.mp3": [[188352, 204480]],
     "external-nero-rom-mp3pro-vbr-low.mp3": [[134208, 135360], [188352, 205056]],
     # Plugger+ 0.4 and 8hz-MP3 0.2b (old Wine encoders; Fraunhofer's l3codecp 3.4 file listed below is MPEG-2). Only FFmpeg differs from the analyzer on the MPEG-1 files, in 3 to 5 granules of channel 0 with tails into
     # the next ones (up to 0.026 of full scale): mpg123 1.32.5 (`mpg123 -e f32 --no-gapless`), madplay 0.15.2b and minimp3 all match the analyzer (largest difference 8e-7, 1.4e-6 and 3e-7),
@@ -320,13 +320,18 @@ FFMPEG_RANGES = {
     "external-plugger-48k.mp3": [[65664, 67392]],
     "external-8hz-flags.mp3": [[52992, 54720]],
     "external-fhg-acm19-mpeg2.mp3": [[1152, 1728], [36288, 37440]],
+    "external-xing-mpeg2.mp3": [[35136, 37440]],
+    "reservoir-across-gap.mp3": [[5760, 7488]],
     "external-fhg-acm34-mpeg2.mp3": [[0, 1728], [5760, 10944], [17856, 20736], [22464, 24192], [26496, 29376], [31680, 33408], [35712, 36864], [44928, 46080]],
 }
 
 # The positions of a file that the comparison with minimp3 leaves out because minimp3 differs there for a reason listed in EXPLAINED, as FFMPEG_RANGES does for FFmpeg.
 MINIMP3_RANGES = {
+    "external-lame357w-vbr.mp3": [[48384, 50112]],
+    "side-info-long-blocks.mp3": [[4032, 4608]],
+    "side-info-mono.mp3": [[0, 1728]],
     "mixed-external-helix-r11-mono.mp3": [[52416, 53568]],
-    "mixed-external-fhg-music-cbr.mp3": [[80064, 81792], [87552, 89280]],
+    "mixed-external-fhg-music-cbr.mp3": [[81216, 81792], [88704, 89280]],
     "derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length.mp3": [[172800, 174528]],
 }
 
@@ -466,11 +471,32 @@ def mctoolamed_reference(decoder, path, stream):
     return bytes(out)
 
 
-def compare_multichannel(manifest, stream, reference):
+# The positions of a multichannel file that the comparison with mctoolamed leaves out because it differs there for the reason in EXPLAINED: [first, end), end exclusive. A difference
+# outside them fails, and a range that is not needed fails as stale. The other eight multichannel EXPLAINED files differ in every one of the six frames they hold (hand-built
+# streams that are all forbidden or unassigned values), so their entries cover the whole file.
+RANGE_UNIT = 576  # a granule of Layer III (the ranges of FFMPEG_RANGES and MINIMP3_RANGES start and end on one)
+RANGE_UNIT_MC = 1152  # a frame of Layer II
+
+
+def shrunk_ranges(spans, number, unit=RANGE_UNIT):
+    """The range lists with the range `number` of `spans` shrunk by one unit at its start and at its end (the other ranges as they are), with the end they test. A range that is not tight
+    fails the run: with it shrunk by a unit the comparison must still fail the bound, or the range is wider than the difference (a comparison with no position in both counts as within
+    the bound)."""
+    first, end = spans[number]
+    others = [r for k, r in enumerate(spans) if k != number]
+    return [([*others, [first + unit, end]] if first + unit < end else others, "first"), ([*others, [first, end - unit]] if first < end - unit else others, "last")]
+
+
+MCTOOLAMED_RANGES = {
+    "mc-forbidden-values.mp2": [[1152, 3456]],
+}
+
+
+def compare_multichannel(manifest, stream, reference, ranges=()):
     raw = manifest.parent / "mctoolamed.s16"
     raw.write_bytes(reference)
     output = subprocess.run([sys.executable, str(HERE / "compare_pcm.py"), str(manifest), "--reference", str(raw), "--reference-format", "int16",
-                             "--reference-channels", str(stream["channels"]), "--json"], capture_output=True, text=True)
+                             "--reference-channels", str(stream["channels"]), "--json", *[a for first, end in ranges for a in ("--exclude", f"{first}:{end}")]], capture_output=True, text=True)
     if output.returncode == 2:
         return [f"mctoolamed: {output.stderr.strip()}"]
     result = json.loads(output.stdout)
@@ -535,14 +561,28 @@ def main(argv=None):
                 # The multichannel extension: minimp3 and FFmpeg decode the base stereo only, so mctoolamed is the reference.
                 decoder = decoder or mctoolamed_tool.build()
                 reference = mctoolamed_reference(decoder, path, streams[0])
-                problems = [f"mctoolamed writes other channels than the analyzer's {streams[0]['channels']}"] if reference is None else compare_multichannel(manifest, streams[0], reference)
+                spans = MCTOOLAMED_RANGES.get(path.name, [])
+                if reference is None:
+                    problems = [f"mctoolamed writes other channels than the analyzer's {streams[0]['channels']}"]
+                else:
+                    problems = compare_multichannel(manifest, streams[0], reference, spans)
+                    if spans:
+                        for number_, span in enumerate(spans):
+                            if not compare_multichannel(manifest, streams[0], reference, [r for k, r in enumerate(spans) if k != number_]):
+                                problems.append(f"the comparison with mctoolamed is within the bound without the range {span} of MCTOOLAMED_RANGES: remove it")
+                            for smaller, end in shrunk_ranges(spans, number_, RANGE_UNIT_MC):
+                                if not any("outside the bound" in p for p in compare_multichannel(manifest, streams[0], reference, smaller)):
+                                    problems.append(f"the range {span} of MCTOOLAMED_RANGES is too wide: without its {end} frame of {RANGE_UNIT_MC} samples it is still within the bound")
+                        # Listed (and so removed below) only if the bound holds outside the ranges; the message of a failure there has no "mctoolamed:" prefix to be listed by.
+                        problems = [f"mctoolamed is outside the bound beyond the positions of MCTOOLAMED_RANGES ({p})" for p in problems if p.startswith("mctoolamed:")] + \
+                                   [p for p in problems if not p.startswith("mctoolamed:")] or ["mctoolamed: outside the bound only at the positions of MCTOOLAMED_RANGES"]
                 note = f"mctoolamed, {streams[0]['channels']} channels"
                 for name, reason in EXPLAINED.get(path.name, {}).items():
                     listed = [p for p in problems if p.startswith(name + ":")]
                     if listed:
                         problems = [p for p in problems if p not in listed]
                         note += f"; {name} listed: {reason}"
-                    elif name == "mctoolamed" and reference is not None:
+                    elif name == "mctoolamed" and reference is not None and not problems:
                         problems.append(f"{name} agrees with the analyzer, so its EXPLAINED entry for {path.name} is not needed: remove it")
                 multichannel += 1
                 failed += 1 if problems else 0
@@ -571,6 +611,10 @@ def main(argv=None):
                         _, without = compare(manifest, raw, channels, "minimp3", cut + others)
                         if not without:
                             problems.append(f"the comparison with minimp3 is within the bound without the range {stale} of MINIMP3_RANGES: remove it")
+                        for smaller, end in shrunk_ranges(MINIMP3_RANGES[path.name], number_):
+                            result_, shorter = compare(manifest, raw, channels, "minimp3", cut + [a for first, last in smaller for a in ("--exclude", f"{first}:{last}")])
+                            if result_ is None or not shorter:
+                                problems.append(f"the range {stale} of MINIMP3_RANGES is too wide: without its {end} granule it is still within the bound")
                     if found and path.name in MINIMP3_RANGES:
                         _, again = compare(manifest, raw, channels, "minimp3", cut + [a for first, end in MINIMP3_RANGES[path.name] for a in ("--exclude", f"{first}:{end}")])
                         found = ["minimp3: outside the bound only at the positions of MINIMP3_RANGES"] if not again else [f"minimp3 is outside the bound beyond the positions of MINIMP3_RANGES ({again[0]})"]
@@ -605,6 +649,10 @@ def main(argv=None):
                     _, without = compare(manifest, second, streams[0]["channels"], "ffmpeg", [a for first, end in others for a in ("--exclude", f"{first}:{end}")])
                     if not without:
                         problems.append(f"the comparison with FFmpeg is within the bound without the range {stale} of FFMPEG_RANGES: remove it")
+                    for smaller, end in shrunk_ranges(FFMPEG_RANGES[path.name], number_):
+                        result_, shorter = compare(manifest, second, streams[0]["channels"], "ffmpeg", [a for first, last in smaller for a in ("--exclude", f"{first}:{last}")])
+                        if result_ is None or not shorter:
+                            problems.append(f"the range {stale} of FFMPEG_RANGES is too wide: without its {end} granule it is still within the bound")
                 if found and path.name in FFMPEG_RANGES:
                     _, again = compare(manifest, second, streams[0]["channels"], "ffmpeg", [a for first, end in FFMPEG_RANGES[path.name] for a in ("--exclude", f"{first}:{end}")])
                     # Listed (and so removed below) only if the bound holds outside the ranges; the message of a failure there has no "ffmpeg:" prefix to be listed by.
@@ -628,6 +676,14 @@ def main(argv=None):
             else:
                 print(f"ok   {path.name}" + (f" ({note})" if note else ""))
     if not args.files:
+        for table, reference, label in ((MCTOOLAMED_RANGES, "mctoolamed", "MCTOOLAMED_RANGES"), (FFMPEG_RANGES, "ffmpeg", "FFMPEG_RANGES"), (MINIMP3_RANGES, "minimp3", "MINIMP3_RANGES")):
+            for name in sorted(table):
+                if not any((FIXTURES / "mpeg-audio").rglob(name)) and not (name.startswith("mixed-") and any((FIXTURES / "mpeg-audio").rglob(name[len("mixed-"):]))):
+                    print(f"FAIL {name}: in {label} and no fixture")
+                    failed += 1
+                elif reference not in EXPLAINED.get(name, {}):
+                    print(f"FAIL {name}: in {label} and has no {reference} entry in EXPLAINED")
+                    failed += 1
         for name in sorted(set(MULTIPLE_STREAMS) - seen_multiple):
             print(f"FAIL {name}: listed in MULTIPLE_STREAMS and has one decoded stream: remove it")
             failed += 1
