@@ -265,7 +265,11 @@ HE960 = {
 FF_ER_TOOLS = ("FFmpeg refuses to open the decoder for this error resilient track (\"Not yet implemented in FFmpeg\"): the track's syntax uses an error resilience tool FFmpeg's decoder "
                "has none of")
 FF_ER_LTP = "FFmpeg refuses to open the decoder for this error resilient track with long-term prediction (\"Function not implemented\", ER AAC LTP, object type 19)"
+FF_ELD_SBR = ("FFmpeg refuses to open the decoder for this enhanced low delay track (\"Not yet implemented in FFmpeg\"): the track's syntax uses a tool FFmpeg's decoder has none of; "
+              "the track carries low-delay SBR, and eld.m4a and eld-mono-plain.m4a, which have none, decode")
 FFMPEG_NOTHING = {
+    **{name: FF_ELD_SBR for name in ("eld-sbr-crc.m4a", "eld-sbr-downsampled.m4a", "eld-sbr-mono-480.m4a", "eld-sbr-mono-fixfix.m4a", "eld-sbr-mono-ldtran.m4a", "eld-sbr-stereo.m4a",
+                                     "eld-sbr-truncated.m4a", "eld-sbr-unfilled-bands.m4a")},
     "adif.aac": "FFmpeg refuses to open the file (\"End of file\"): an ADIF stream, which its AAC demuxer does not read",
     "junk-around.aac": "FFmpeg refuses to open the file (\"Invalid data found when processing input\"): the stream has junk before it and after it",
     "coupling.aac": "FFmpeg's decoder does not allocate a coupling channel element (\"channel element 2.0 is not allocated\"), and every block of the file holds one",
@@ -379,7 +383,7 @@ def conformance_files(cache):
 def default_files():
     # The hand-built error resilient files (aac_er_fixtures.py) are MP4 files of tests/fixtures/mp4, whose names start with "er-"; those of frames of 960 samples (aac_960_fixtures.py) start
     # with "lc-960-" and "ltp-960".
-    mp4 = [p for pattern in ("er-*", "lc-960-*", "ltp-960*", "sbr-960-*", "ps-960*", "sbr-crossover-rises*", "implicit-sbr*") for p in (FIXTURES / "mp4").glob(pattern) if p.suffix in EXTENSIONS]
+    mp4 = [p for pattern in ("er-*", "eld*", "lc-960-*", "ltp-960*", "sbr-960-*", "ps-960*", "sbr-crossover-rises*", "implicit-sbr*") for p in (FIXTURES / "mp4").glob(pattern) if p.suffix in EXTENSIONS]
     return sorted([p for p in (FIXTURES / "aac").rglob("*") if p.suffix in EXTENSIONS] + mp4)
 
 
@@ -578,6 +582,7 @@ def main(argv=None):
     failed = compared = decoded = hand_over = 0
     seen = set()
     seen_ffmpeg_nothing = set()
+    seen_er = set()
     seen_libxaac_nothing = set()
     with tempfile.TemporaryDirectory() as temporary:
         base = args.keep or pathlib.Path(temporary)
@@ -641,6 +646,7 @@ def main(argv=None):
             problems = []
             note = ""
             if xaac is not None and path.name in LIBXAAC_ER:
+                seen_er.add(path.name)
                 # The error resilient files go to xaacdec's MP4 mode, whatever FFmpeg does with them; the ones it cannot decode are listed in LIBXAAC_ER with the reason.
                 reason = LIBXAAC_ER[path.name]
                 raw, meta = er_inputs(path, base)
@@ -858,6 +864,9 @@ def main(argv=None):
                 failed += 1
                 print(f"FAIL {key}: listed in FFMPEG_NOTHING, but the analyzer decodes no such file or ffmpeg decodes it")
         if xaac is not None:
+            for key in sorted((set(LIBXAAC_ER) | set(LIBXAAC_ER_DIFFERENCES)) - seen_er):
+                failed += 1
+                print(f"FAIL {key}: listed in LIBXAAC_ER or LIBXAAC_ER_DIFFERENCES, but the run did not compare it with libxaac (no such file, or not in the default files)")
             for key in LIBXAAC_NOTHING:
                 if key not in seen_libxaac_nothing:
                     failed += 1

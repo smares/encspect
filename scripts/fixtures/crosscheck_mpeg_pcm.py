@@ -478,10 +478,13 @@ RANGE_UNIT = 576  # a granule of Layer III (the ranges of FFMPEG_RANGES and MINI
 RANGE_UNIT_MC = 1152  # a frame of Layer II
 
 
-def tight_ranges(span, unit=RANGE_UNIT):
-    """The exclusions that leave only the first unit and only the last unit of a pinned range [first, end), with the end they test. A range that is not tight fails the run: its first or
-    last unit must itself be outside the bound (compared alone), or the range is wider than the difference."""
-    return [([[0, span[0]], [span[0] + unit, 1 << 40]], "first"), ([[0, span[1] - unit], [span[1], 1 << 40]], "last")]
+def shrunk_ranges(spans, number, unit=RANGE_UNIT):
+    """The range lists with the range `number` of `spans` shrunk by one unit at its start and at its end (the other ranges as they are), with the end they test. A range that is not tight
+    fails the run: with it shrunk by a unit the comparison must still fail the bound, or the range is wider than the difference (a comparison with no position in both counts as within
+    the bound)."""
+    first, end = spans[number]
+    others = [r for k, r in enumerate(spans) if k != number]
+    return [([*others, [first + unit, end]] if first + unit < end else others, "first"), ([*others, [first, end - unit]] if first < end - unit else others, "last")]
 
 
 MCTOOLAMED_RANGES = {
@@ -567,9 +570,9 @@ def main(argv=None):
                         for number_, span in enumerate(spans):
                             if not compare_multichannel(manifest, streams[0], reference, [r for k, r in enumerate(spans) if k != number_]):
                                 problems.append(f"the comparison with mctoolamed is within the bound without the range {span} of MCTOOLAMED_RANGES: remove it")
-                            for alone, end in tight_ranges(span, RANGE_UNIT_MC):
-                                if not compare_multichannel(manifest, streams[0], reference, alone):
-                                    problems.append(f"the range {span} of MCTOOLAMED_RANGES is too wide: its {end} frame is within the bound alone")
+                            for smaller, end in shrunk_ranges(spans, number_, RANGE_UNIT_MC):
+                                if not any("outside the bound" in p for p in compare_multichannel(manifest, streams[0], reference, smaller)):
+                                    problems.append(f"the range {span} of MCTOOLAMED_RANGES is too wide: without its {end} frame of {RANGE_UNIT_MC} samples it is still within the bound")
                         # Listed (and so removed below) only if the bound holds outside the ranges; the message of a failure there has no "mctoolamed:" prefix to be listed by.
                         problems = [f"mctoolamed is outside the bound beyond the positions of MCTOOLAMED_RANGES ({p})" for p in problems if p.startswith("mctoolamed:")] + \
                                    [p for p in problems if not p.startswith("mctoolamed:")] or ["mctoolamed: outside the bound only at the positions of MCTOOLAMED_RANGES"]
@@ -579,7 +582,7 @@ def main(argv=None):
                     if listed:
                         problems = [p for p in problems if p not in listed]
                         note += f"; {name} listed: {reason}"
-                    elif name == "mctoolamed" and reference is not None and not any(p.startswith("mctoolamed") for p in problems):
+                    elif name == "mctoolamed" and reference is not None and not problems:
                         problems.append(f"{name} agrees with the analyzer, so its EXPLAINED entry for {path.name} is not needed: remove it")
                 multichannel += 1
                 failed += 1 if problems else 0
@@ -608,10 +611,10 @@ def main(argv=None):
                         _, without = compare(manifest, raw, channels, "minimp3", cut + others)
                         if not without:
                             problems.append(f"the comparison with minimp3 is within the bound without the range {stale} of MINIMP3_RANGES: remove it")
-                        for alone, end in tight_ranges(stale):
-                            _, shorter = compare(manifest, raw, channels, "minimp3", cut + [a for first, last in alone for a in ("--exclude", f"{first}:{last}")])
-                            if not shorter:
-                                problems.append(f"the range {stale} of MINIMP3_RANGES is too wide: its {end} granule is within the bound alone")
+                        for smaller, end in shrunk_ranges(MINIMP3_RANGES[path.name], number_):
+                            result_, shorter = compare(manifest, raw, channels, "minimp3", cut + [a for first, last in smaller for a in ("--exclude", f"{first}:{last}")])
+                            if result_ is None or not shorter:
+                                problems.append(f"the range {stale} of MINIMP3_RANGES is too wide: without its {end} granule it is still within the bound")
                     if found and path.name in MINIMP3_RANGES:
                         _, again = compare(manifest, raw, channels, "minimp3", cut + [a for first, end in MINIMP3_RANGES[path.name] for a in ("--exclude", f"{first}:{end}")])
                         found = ["minimp3: outside the bound only at the positions of MINIMP3_RANGES"] if not again else [f"minimp3 is outside the bound beyond the positions of MINIMP3_RANGES ({again[0]})"]
@@ -646,10 +649,10 @@ def main(argv=None):
                     _, without = compare(manifest, second, streams[0]["channels"], "ffmpeg", [a for first, end in others for a in ("--exclude", f"{first}:{end}")])
                     if not without:
                         problems.append(f"the comparison with FFmpeg is within the bound without the range {stale} of FFMPEG_RANGES: remove it")
-                    for alone, end in tight_ranges(stale):
-                        _, shorter = compare(manifest, second, streams[0]["channels"], "ffmpeg", [a for first, last in alone for a in ("--exclude", f"{first}:{last}")])
-                        if not shorter:
-                            problems.append(f"the range {stale} of FFMPEG_RANGES is too wide: its {end} granule is within the bound alone")
+                    for smaller, end in shrunk_ranges(FFMPEG_RANGES[path.name], number_):
+                        result_, shorter = compare(manifest, second, streams[0]["channels"], "ffmpeg", [a for first, last in smaller for a in ("--exclude", f"{first}:{last}")])
+                        if result_ is None or not shorter:
+                            problems.append(f"the range {stale} of FFMPEG_RANGES is too wide: without its {end} granule it is still within the bound")
                 if found and path.name in FFMPEG_RANGES:
                     _, again = compare(manifest, second, streams[0]["channels"], "ffmpeg", [a for first, end in FFMPEG_RANGES[path.name] for a in ("--exclude", f"{first}:{end}")])
                     # Listed (and so removed below) only if the bound holds outside the ranges; the message of a failure there has no "ffmpeg:" prefix to be listed by.

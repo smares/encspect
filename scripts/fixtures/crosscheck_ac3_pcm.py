@@ -349,17 +349,23 @@ def check_ac3(args, lib, path, work):
         if path.name in FFMPEG_DIFFERS and variant == "strict":
             spans = FFMPEG_RANGES.get(path.name, [])
 
+            def run_without(kept):
+                return compare(dump, ffmpeg, channels, f"ffmpeg-{variant}", [*extra, *[a for first, end in kept for a in ("--exclude", f"{first}:{end}")]])
+
             def outside(kept):
-                return compare(dump, ffmpeg, channels, f"ffmpeg-{variant}", [*extra, *[a for first, end in kept for a in ("--exclude", f"{first}:{end}")]])[0]
+                return run_without(kept)[0]
 
             wrong = []
             for number, span in enumerate(spans):
                 if not outside([r for k, r in enumerate(spans) if k != number]):
                     wrong.append(f"the comparison with FFmpeg is within the bound without the range {span} of FFMPEG_RANGES: remove it")
-                # Tight: the range's first and its last block of 256 samples are outside the bound alone, or the range is wider than the difference.
-                for alone, end in (([[0, span[0]], [span[0] + BLOCK, 1 << 40]], "first"), ([[0, span[1] - BLOCK], [span[1], 1 << 40]], "last")):
-                    if not outside(alone):
-                        wrong.append(f"the range {span} of FFMPEG_RANGES is too wide: its {end} block of {BLOCK} samples is within the bound alone")
+                # Tight: with the range shrunk by one block at either end (the other ranges as they are) the comparison must fail the bound, or the range is wider than the difference;
+                # a comparison without a position in both (compare_pcm exits with 2) is within the bound.
+                others = [r for k, r in enumerate(spans) if k != number]
+                for shrunk, end in (([span[0] + BLOCK, span[1]], "first"), ([span[0], span[1] - BLOCK], "last")):
+                    problems_, result_ = run_without([*others, shrunk] if shrunk[0] < shrunk[1] else others)
+                    if not problems_ or result_ is None:
+                        wrong.append(f"the range {span} of FFMPEG_RANGES is too wide: without its {end} block of {BLOCK} samples it is still within the bound")
             beyond = outside(spans)
             if beyond:
                 wrong.append(f"FFmpeg is outside the bound beyond the positions of FFMPEG_RANGES ({beyond[0]})")
