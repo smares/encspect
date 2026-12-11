@@ -154,7 +154,7 @@ internal sealed class StdStream
 
     private long _lostAt;
 
-    // The lost frames among the dropped first frames.
+    // The lost frames among the dropped first frames: they count as lost at the coded stage (docs/design/samples-definition.md), and lie outside the samples.
     public long LostDropped { get; private set; }
 
     private void LoseUnread(long count, bool isUnfinished = false)
@@ -444,7 +444,7 @@ internal sealed class StdStream
     public long FramesCountSamples => (Math.Max(0, ValidFrames - 1) + LostFrames - (ValidFrames == 0 ? LostDropped : 0)) * Parameters.FrameLength;
 
     // The declared samples of the lost frames, at the coded stage: each counts a frame length. Under the rule only the frame the last superframe announces and nothing finishes (UnfinishedLast) is lost; off the rule every lost frame counts.
-    public long LostSamples => ((LostFrames - LostDropped) * Parameters.FrameLength) - RecoveredSamples;
+    public long LostSamples => (LostFrames * Parameters.FrameLength) - RecoveredSamples;
 
     // The samples the decoder writes in the positions of lost frames: the tail of the last valid frame's overlap before each gap, which are no lost samples.
     public long RecoveredSamples { get; private set; }

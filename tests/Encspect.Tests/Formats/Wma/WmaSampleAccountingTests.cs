@@ -87,15 +87,15 @@ public class WmaSampleAccountingTests
         Assert.Equal(measured, lost);
     }
 
-    // A loss among the first two frames, which the decoder drops: those frames are no output positions, so they are no lost samples, and no tail is written before the gap.
+    // A loss among the first two frames, which the decoder drops: the frame counts as lost at the coded stage (samples-definition.md, "Reference for sample counts"), though its
+    // positions lie in the start trim, so the sum is one frame over the samples and the measurer, which sees no lost sample there, counts one frame less.
     [Fact]
-    public void AStandardStreamWithALossInItsFirstFramesAddsUp()
+    public void AStandardStreamWithALossInItsFirstFramesCountsThemLostAtTheCodedStage()
     {
         var (samples, written, withheld, lost, measured) = Account(Damage(Standard, 100, 600));
 
-        Assert.Equal(samples, written + withheld + lost);
-        Assert.Equal(measured, lost);
-        Assert.Equal((133632L, 121856L, 1536L, 10240L), (samples, written, withheld, lost));
+        Assert.Equal((133632L, 121856L, 1536L, 12288L, 10240L), (samples, written, withheld, lost, measured));
+        Assert.Equal(samples + 2048, written + withheld + lost);
     }
 
     // A Lossless stream damaged at its start: the frames after the loss are withheld until a seekable subframe, and the sum holds.

@@ -2234,6 +2234,13 @@
                           "length": 1586
                         },
                         {
+                          "name": "Lost Samples",
+                          "value": 4096,
+                          "unit": "samples",
+                          "offset": 392,
+                          "length": 1586
+                        },
+                        {
                           "name": "Duration",
                           "value": 0,
                           "unit": "s",
@@ -2497,6 +2504,13 @@
                           "length": 1586
                         },
                         {
+                          "name": "Lost Samples",
+                          "value": 4096,
+                          "unit": "samples",
+                          "offset": 392,
+                          "length": 1586
+                        },
+                        {
                           "name": "Duration",
                           "value": 0,
                           "unit": "s",
@@ -2689,6 +2703,7 @@
         ],
         "channelLayoutName": "stereo",
         "samples": 0,
+        "lostSamples": 4096,
         "duration": 0,
         "isVbr": false,
         "playbackGroup": 1,
@@ -2804,6 +2819,7 @@
         ],
         "channelLayoutName": "stereo",
         "samples": 0,
+        "lostSamples": 4096,
         "duration": 0,
         "isVbr": false,
         "playbackGroup": 1,

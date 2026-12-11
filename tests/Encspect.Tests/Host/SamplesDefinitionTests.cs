@@ -113,7 +113,7 @@ public class SamplesDefinitionTests
             foreach ((long samples, long lost, bool isProtected) in scan.Streams)
             {
                 long coded = Math.Max(samples, scan.Coded);
-                if (lost < 0 || lost > coded)
+                if (lost < 0 || (lost > coded && !IsStartTrimLost(Path.GetRelativePath(Fixtures.FixtureDirectory, path).Replace('\\', '/'))))
                 {
                     failures.Add($"{Path.GetRelativePath(Fixtures.FixtureDirectory, path)}: lostSamples {lost} outside 0 to {coded}");
                 }
@@ -132,6 +132,12 @@ public class SamplesDefinitionTests
     // than the coded stage less the lost samples. Equality holds where the decoding is Decoded, the stream is not DSD, nothing is decoded
     // that the parser did not flag and no unit repeats; the exceptions are named by the per-format commits as they change the goldens.
     // Fixtures whose cut units Encspect's decoder decodes in full (question 4 of the design), with the reason; the per-format commits add theirs.
+    // Standard WMA streams whose lost frames lie inside the start trim: they count as lost at the coded stage (samples-definition.md:68) and no figure of the report gives how many do,
+    // so the two checks against the coded stage leave these goldens out (the equality check lists them with their figures).
+    private static readonly string[] StartTrimLost = ["asf/writer-stamp-last", "asf/writer-stamp-not-last", "asf/fragments-in-two-streams"];
+
+    private static bool IsStartTrimLost(string name) => StartTrimLost.Any(n => name.StartsWith(n + ".", StringComparison.Ordinal));
+
     private static readonly Dictionary<string, string> InvariantExceptions = new()
     {
         #region ADPCM and GSM 6.10
@@ -216,7 +222,7 @@ public class SamplesDefinitionTests
                 long decoded = decodedStreams[i].Samples;
                 (long samples, long lost, _) = scan.Streams[i];
                 long coded = Math.Max(samples, scan.Coded);
-                if (decoded > coded - lost && !InvariantExceptions.ContainsKey(name))
+                if (decoded > coded - lost && !InvariantExceptions.ContainsKey(name) && !IsStartTrimLost(name))
                 {
                     failures.Add($"{name}: stream {i} decoded {decoded}, coded stage {coded}, lost {lost}");
                 }
@@ -353,6 +359,9 @@ public class SamplesDefinitionTests
         public const string opusLostInWithheld =
             "unclear, Opus: the after-gap withheld spans (80 ms) cover later lost packets, and the measurer counts a lost position inside a withheld span as withheld, so the report's lost samples (14,400 and 1,920) are counted a second time; no figure the measurer reports separately bounds the overlap, so a silent drop cannot be told from it";
 
+        public const string wmaStdStartTrim =
+            "correct behavior, standard WMA: lost frames inside the start trim count as lost at the coded stage (samples-definition.md:68), outside the samples";
+
         public const string blocks =
             "the codings of blocks (ADPCM, GSM 6.10) state their samples by the fact chunk or none (a WAVE file's Samples, an AIFF-C GSM file has no length), where the decoder writes every whole sample of the blocks the data holds: a file without a fact chunk states none, and a count past what the blocks hold is not reached";
 
@@ -452,6 +461,9 @@ public class SamplesDefinitionTests
         ["musepack/sv6-band-overrun.decode.json"] = Reasons.musepackSv6Overrun,
         ["ogg/opus-toc-configs.decode.json"] = Reasons.opusFrameZero,
         ["ogg/opus-packets-corrupt.decode.json"] = Reasons.opusLostInWithheld,
+        ["asf/writer-stamp-last.decode.json"] = Reasons.wmaStdStartTrim,
+        ["asf/writer-stamp-not-last.decode.json"] = Reasons.wmaStdStartTrim,
+        ["asf/fragments-in-two-streams.decode.json"] = Reasons.wmaStdStartTrim,
     };
 
     // The decode findings that say a unit was not written (the others, such as decode.coupling-not-applied, say it was written with a tool left out).
@@ -461,6 +473,9 @@ public class SamplesDefinitionTests
     // counts as lost beyond the report's; a listed file whose figures change fails, so a fix that moves them is noticed.
     private static readonly Dictionary<string, string> LossyDifferences = new()
     {
+        ["asf/writer-stamp-last.decode.json"] = "0:4096/0",
+        ["asf/writer-stamp-not-last.decode.json"] = "0:4096/0",
+        ["asf/fragments-in-two-streams.decode.json"] = "0:4096/0 1:4096/0",
         ["mp4/eld-sbr-downsampled.decode.json"] = "0:0/2048",
         ["mpeg-audio/layer2/mc-crc-mismatch.decode.json"] = "0:-1152/1152",
         ["mpeg-audio/layer2/mc-too-long.decode.json"] = "0:-2304/2304",
@@ -810,10 +825,10 @@ public class SamplesDefinitionTests
         #endregion
 
         #region ASF and WMA
-        // Standard WMA, off Microsoft's rule: an invalid frame and the frames its superframe declares after it count a frame length and are lost, except the first two frames, which the decoder drops.
-        { "asf/writer-stamp-last.asf", 0, 0 },
-        { "asf/writer-stamp-not-last.asf", 0, 0 },
-        { "asf/fragments-in-two-streams.asf", 0, 0 },
+        // Standard WMA, off Microsoft's rule: an invalid frame and the frames its superframe declares after it count a frame length and are lost, and so do the first two frames, which the decoder drops and which lie outside the samples.
+        { "asf/writer-stamp-last.asf", 0, 4096 },
+        { "asf/writer-stamp-not-last.asf", 0, 4096 },
+        { "asf/fragments-in-two-streams.asf", 0, 4096 },
         // Voice: a cut, broken or dropped superframe counts its stated samples, or 480, and is lost.
         // The container hands a cut media object over flagged cut, and the codec parser counts what the bytes present declare: the cut Voice
         // object finishes the superframe before it, the frames a cut standard object declares by its first byte are lost, and so is the Lossless
