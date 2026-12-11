@@ -344,6 +344,9 @@ public class SamplesDefinitionTests
         public const string aacEldHandoff =
             "bug, AAC parser: an ER AAC ELD stream with downsampled SBR hands its frames over with `Samples` 1,024 while the stream counts 512 per frame and the decoder writes 512, so an intact file measures four gaps and 2,048 lost samples";
 
+        public const string opusEndTrim =
+            "stage mix (S3 of the review): the end trim of 500 samples lies under the 80 ms withheld after the last empty frame; `decodedSamples` is at the coded stage while the measurer's withheld count leaves trimmed positions out, so the sum is 500 short (`OpusTrimTests` pins the exact figures)";
+
         public const string wmaVoiceDropped =
             "bug, WMA Voice parser: the superframes dropped for music or a bad sequence are not counted as lost samples, which samples-definition.md (\"WMA Voice\") says they are (960 of 1,440 samples)";
 
@@ -471,6 +474,7 @@ public class SamplesDefinitionTests
         ["asf/external-windows-wma10pro-vbr-stereo-44k-q10.decode.json"] = Reasons.wmaProEndTrim,
         ["asf/external-windows-wma10pro-vbr-stereo-44k-q50.decode.json"] = Reasons.wmaProEndTrim,
         ["asf/external-windows-wma10pro-vbr-stereo-44k-q98.decode.json"] = Reasons.wmaProEndTrim,
+        ["ogg/opus-toc-configs.decode.json"] = Reasons.opusEndTrim,
         ["asf/voice-object-skip-kept.decode.json"] = Reasons.wmaVoiceDropped,
         ["matroska/external-ffmpeg-acm-wma-pro.decode.json"] = Reasons.wmaProEndTrim,
         ["mp4/eld-sbr-downsampled.decode.json"] = Reasons.aacEldHandoff,
@@ -586,14 +590,10 @@ public class SamplesDefinitionTests
                     counted = Math.Max(counted, 1152);
                 }
 
-                // The measurer leaves trimmed positions out of the withheld and lost counts, so a trim inside a withheld span (Opus's end trim under the 80 ms after an empty frame)
-                // is the coded stage's and not the sum's: at most the stream's trimmed samples.
-                long trimmed = decoded[i].TryGetProperty("trimmedSamples", out JsonElement trimmedElement) ? trimmedElement.GetInt64() : 0;
                 long actual = written + notWritten + counted;
-                long slack = notWritten > 0 ? trimmed : 0;
                 bool isSkipped = lostByMeasurer > lostByReport && !hasFinding;
                 bool isListed = LossyEqualityExceptions.ContainsKey(name);
-                if (wanted < actual || wanted > actual + slack || isSkipped)
+                if (actual != wanted || isSkipped)
                 {
                     failed.Add(name);
                     if (!isListed && !InvariantExceptions.ContainsKey(name) && !EqualityExceptions.ContainsKey(name))
