@@ -327,3 +327,4 @@ JSON files that belong to no fixture of this folder:
 
 - [`golden-changes.json`](golden-changes.json)
 - [`sv7-encoders.json`](sv7-encoders.json)
+- [`sv7-profile-sweep.json`](sv7-profile-sweep.json)

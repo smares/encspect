@@ -6,8 +6,8 @@ FLAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_flac_fixtures.py`, `make_external_flac_fixtures.py`.
 
-- Fixtures: 232.
-- With a manifest: 232, of which without a description: 173.
+- Fixtures: 234.
+- With a manifest: 234, of which without a description: 173.
 - Without a manifest: 0.
 
 Subfolders: [`damaged-units`](damaged-units/README.md), [`sample-kit`](sample-kit/README.md).
@@ -194,7 +194,7 @@ Back to the [index of the folders](../README.md).
   - Every frame header counts samples instead of frames (variable block size); the blocks keep their sizes.
   - Alongside: [manifest](built-variable-block-strategy.expected.json), [report](built-variable-block-strategy.report.json), [decode golden](built-variable-block-strategy.decode.json).
 
-## Written by an encoder (173)
+## Written by an encoder (175)
 
 - [`external-11025-stereo.flac`](external-11025-stereo.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
   - No description yet.
@@ -292,6 +292,9 @@ Back to the [index of the folders](../README.md).
 - [`external-24-stereo.flac`](external-24-stereo.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-24-stereo.expected.json), [report](external-24-stereo.report.json), [decode golden](external-24-stereo.decode.json).
+- [`external-24-stereo-b4608.flac`](external-24-stereo-b4608.flac): FLAC; encoder: flac 1.5.0 (flac package of Ubuntu 24.04).
+  - A 24-bit 48 kHz stereo file of flac 1.5.0 at level 5 with the block size set to 4,608 samples (libFLAC 1.1.0 to 1.1.3's default), the source of the remux next to it.
+  - Alongside: [manifest](external-24-stereo-b4608.expected.json), [report](external-24-stereo-b4608.report.json), [decode golden](external-24-stereo-b4608.decode.json).
 - [`external-32-opposed.flac`](external-32-opposed.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-32-opposed.expected.json), [report](external-32-opposed.report.json), [decode golden](external-32-opposed.decode.json).
@@ -520,6 +523,9 @@ Back to the [index of the folders](../README.md).
 - [`external-ffmpeg-pipe.flac`](external-ffmpeg-pipe.flac): FLAC; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-ffmpeg-pipe.expected.json), [report](external-ffmpeg-pipe.report.json), [decode golden](external-ffmpeg-pipe.decode.json).
+- [`external-ffmpeg-remux-libflac-24-stereo-b4608.flac`](external-ffmpeg-remux-libflac-24-stereo-b4608.flac): FLAC; encoder: ffmpeg version 8.0.1-3ubuntu2 Copyright (c) 2000-2025 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - The file external-24-stereo-b4608.flac copied by `ffmpeg -c copy`: FFmpeg's vendor string over libFLAC's frames with linear predictors of precision 15 at 24 bits and a block of 4,608, which the compression level guess must not take for FFmpeg's levels.
+  - Alongside: [manifest](external-ffmpeg-remux-libflac-24-stereo-b4608.expected.json), [report](external-ffmpeg-remux-libflac-24-stereo-b4608.report.json), [decode golden](external-ffmpeg-remux-libflac-24-stereo-b4608.decode.json).
 - [`external-ffmpeg-remux-libflac-level-2-stereo.flac`](external-ffmpeg-remux-libflac-level-2-stereo.flac): FLAC; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-ffmpeg-remux-libflac-level-2-stereo.expected.json), [report](external-ffmpeg-remux-libflac-level-2-stereo.report.json), [decode golden](external-ffmpeg-remux-libflac-level-2-stereo.decode.json).

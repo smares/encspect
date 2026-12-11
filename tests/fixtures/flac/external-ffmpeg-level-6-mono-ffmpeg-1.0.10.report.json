@@ -343,6 +343,12 @@
                 },
                 {
                   "name": "Evidence",
+                  "value": "The block size is also the default of libFLAC 1.1.0 to 1.1.3, and flac writes the same precision with `-q 15`, so a remuxed libFLAC stream would look like this one.",
+                  "offset": 0,
+                  "length": 32324
+                },
+                {
+                  "name": "Evidence",
                   "value": "The highest partition order is 7.",
                   "offset": 0,
                   "length": 32324
