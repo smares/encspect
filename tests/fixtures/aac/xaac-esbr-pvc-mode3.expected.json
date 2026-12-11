@@ -1,5 +1,5 @@
 {
- "description": "xaac-esbr-pvc-mono.m4a with bs_pvc_mode set to 3 in the 42nd access unit (make_usac_fixtures.py --derive): the SBR header stays until the next one, so that unit and the two after it read as PVC frames of mode 3, which libxaac does not decode and the analyzer withholds; the encoder writes no PVC.",
+ "description": "xaac-esbr-pvc-mono.m4a with bs_pvc_mode set to 3 in the 42nd access unit (make_usac_fixtures.py --derive): the SBR header stays until the next one, so that unit and the two after it read as PVC frames of mode 3, which libxaac does not decode (its test decoder stops with an error) and the analyzer withholds; the encoder writes no PVC.",
  "encoder": {
   "command": [
    "make_usac_fixtures.py",

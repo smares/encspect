@@ -98,6 +98,11 @@ DIFFERENCES = {
 # Fixtures that miss the libxaac bound, each with what the difference is (the same stale-entry rule). libxaac sets the SBR mode of a pair's second channel only from the frame before, so at the
 # start of a stream that channel gets no eSBR in its first frame and its noise index (4.6.18.7.6, reset to 0 at the start) stays one frame behind the first channel's. The analyzer follows
 # the specification; libxaac with that one line changed (the mode taken as the original SBR where it is still unset) equals the analyzer within 1 LSB.
+# Fixtures libxaac's test decoder refuses, each with why (the stale-entry rule: one it decodes again fails the run).
+FIXTURE_REFUSED = {
+    "xaac-esbr-pvc-mode3.m4a": "libxaac has no tables for bs_pvc_mode 3 and stops with a fatal error in the unit that has it, so the file is not compared",
+}
+
 FIXTURE_DIFFERENCES = {
     "xaac-random-access.m4a": "libxaac takes the SBR mode of a pair's second channel from the frame before, so that channel's noise index stays one frame behind the first channel's in every frame (see docs/design/usac.md, as built eSBR 3a)",
     "xaac-esbr-copy-up.m4a": "libxaac takes the SBR mode of a pair's second channel from the frame before (noise index one frame behind in every frame); the first channel is within 1 LSB",
@@ -281,8 +286,13 @@ def fixture_run(args, base, dump_command, xaacdec):
         wav.unlink(missing_ok=True)
         done = subprocess.run([str(xaacdec), f"-ifile:{raw}", f"-imeta:{meta}", f"-ofile:{wav}", "-mp4:1", "-pcmsz:16", "-peak_limiter_off:1"], capture_output=True)
         values = aac.read_wav(wav) if done.returncode == 0 and wav.exists() else None
+        refused = FIXTURE_REFUSED.get(path.name)
+        if refused is not None and values is not None and len(values) > 0:
+            failed += 1
+            print(f"FAIL {path.name}: listed in FIXTURE_REFUSED, but libxaac decodes it")
+            continue
         if values is None or len(values) == 0:
-            print(f"skip {path.name}: libxaac decodes nothing")
+            print(f"skip {path.name}: {refused or 'libxaac decodes nothing'}")
             continue
         reference = base / "xaac.pcm"
         reference.write_bytes(values.tobytes())

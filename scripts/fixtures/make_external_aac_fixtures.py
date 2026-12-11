@@ -550,7 +550,7 @@ def description(command, name=None):
                 "in every frame; the encoder's output differs from run to run, so this file is committed and xaac-esbr-pvc-mode3 derives from it.")
     if command[0] == "make_usac_fixtures.py" and command[-1] == "xaac-esbr-pvc-mono":
         return ("xaac-esbr-pvc-mono.m4a with bs_pvc_mode set to 3 in the 42nd access unit (make_usac_fixtures.py --derive): the SBR header stays until the next one, so that unit and the two after it "
-                "read as PVC frames of mode 3, which libxaac does not decode and the analyzer withholds; the encoder writes no PVC.")
+                "read as PVC frames of mode 3, which libxaac does not decode (its test decoder stops with an error) and the analyzer withholds; the encoder writes no PVC.")
     if command[0] == "make_usac_fixtures.py":
         return (f"{command[-1]}.m4a with bs_sbr_preprocessing set in the sbr_info of its first access unit and inter-TES (bs_temp_shape and bs_inter_temp_shape_mode) inserted in up to two envelopes of each other "
                 "access unit, by make_usac_fixtures.py --derive: the encoder writes neither tool.")
