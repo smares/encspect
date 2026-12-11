@@ -426,7 +426,7 @@ public class SamplesDefinitionTests
 
     // The invariant for the lossy decoders' goldens (a `streams` array): the samples a decoder wrote plus the samples it withheld and did not write equal the coded stage
     // less the lost samples. A span withheld for a failed checksum is written (and counted in decodedSamples), so it is not added back; the other reasons are withheld from the
-    // decoder's output. The counts are the goldens' `withheldSamples` and its reasons, `withheldAfterGap` and the like (absent reads 0); lost samples are the report golden's.
+    // decoder's output. The counts are the goldens' `withheldSamples` and `withheldReasons` (absent reads 0); lost samples are the report golden's.
     private static readonly Dictionary<string, string> LossyEqualityExceptions = new()
     {
         ["aac/adts/corrupt-soft.decode.json"] = Reasons.open,
@@ -559,7 +559,7 @@ public class SamplesDefinitionTests
 
                 long written = decoded[i].GetProperty("decodedSamples").GetInt64();
                 long held = decoded[i].TryGetProperty("withheldSamples", out JsonElement w) ? w.GetInt64() : 0;
-                long failed = decoded[i].TryGetProperty("withheldChecksumFailed", out JsonElement c) ? c.GetInt64() : 0;
+                long failed = decoded[i].TryGetProperty("withheldReasons", out JsonElement reasons) && reasons.TryGetProperty("checksumFailed", out JsonElement c) ? c.GetInt64() : 0;
                 (long samples, long lost, _) = scan.Streams[i];
                 long wanted = Math.Max(samples, scan.Coded) - lost;
                 long actual = written + held - failed;

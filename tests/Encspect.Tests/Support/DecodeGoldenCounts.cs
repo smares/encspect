@@ -6,7 +6,7 @@ namespace Encspect.Tests.Support;
 
 // The withheld and gap counts a lossy stream's .decode.json golden holds beside its decoded samples (docs/development.md, "Planned (0.5 item 10)"). The decoders
 // report withheld spans through DecodeContext.Withhold and the measurer counts them, so the decode runs of the lossy fixture tests ask for the levels, the
-// cheapest measurement, and the golden reads the counts from the stream's measurements. The reasons are flat fields (withheldAfterGap, withheldChecksumFailed, ...) so that a golden-change file can state them as added fields. Like the report's lostSamples they are written above 0 only, so a stream
+// cheapest measurement, and the golden reads the counts from the stream's measurements. The reasons are named as the report's JSON names them (withheldReasons). Like the report's lostSamples they are written above 0 only, so a stream
 // with none reads as before.
 internal static class DecodeGoldenCounts
 {
@@ -22,14 +22,16 @@ internal static class DecodeGoldenCounts
         if (m.WithheldSamples > 0)
         {
             writer.WriteNumber("withheldSamples", m.WithheldSamples);
+            writer.WriteStartObject("withheldReasons");
             for (int i = 0; i < WithholdReasons.Count; i++)
             {
                 if (m.WithheldByReason[(WithholdReason)i] > 0)
                 {
-                    string key = WithholdReasons.Key((WithholdReason)i);
-                    writer.WriteNumber("withheld" + char.ToUpperInvariant(key[0]) + key[1..], m.WithheldByReason[(WithholdReason)i]);
+                    writer.WriteNumber(WithholdReasons.Key((WithholdReason)i), m.WithheldByReason[(WithholdReason)i]);
                 }
             }
+
+            writer.WriteEndObject();
         }
 
         if (m.Gaps > 0)
