@@ -436,14 +436,14 @@ internal sealed class StdStream
     // What Microsoft's decoder outputs, per the records: (K - 2) * F + (F - min(B, L)) / 2, for K the frames complete so far,
     // B the last block of frame K and L its Next Block Size; the valid frames' count where the rule does not apply (records back it for version 2 with
     // variable block lengths and a bit reservoir only).
-    private long? _decodedOutput;
+    private long _tail;
 
-    // The count of a damaged stream follows what the decoder writes (docs/design/samples-definition.md, question 9).
-    internal void SetDecodedOutput(long positions)
+    // The count of a damaged stream adds the tail the decoder writes after its last frame (docs/design/samples-definition.md, question 9).
+    internal void SetTail(long positions)
     {
         if (!IsRuleApplicable && Parameters.UsesBitReservoir && IsDamaged)
         {
-            _decodedOutput = positions;
+            _tail = positions;
         }
     }
 
@@ -474,7 +474,7 @@ internal sealed class StdStream
         {
             if (!IsRuleApplicable)
             {
-                return _decodedOutput ?? FramesCountSamples;
+                return FramesCountSamples + _tail;
             }
 
             int f = Parameters.FrameLength;

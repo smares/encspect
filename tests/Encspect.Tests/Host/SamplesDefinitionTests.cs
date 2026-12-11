@@ -353,8 +353,11 @@ public class SamplesDefinitionTests
         public const string opusLostInWithheld =
             "unclear, Opus: the after-gap withheld spans (80 ms) cover later lost packets, and the measurer counts a lost position inside a withheld span as withheld, so the report's lost samples (14,400 and 1,920) are counted a second time; no figure the measurer reports separately bounds the overlap, so a silent drop cannot be told from it";
 
-        public const string wmaDamaged =
-            "unclear, WMA damaged streams: the decoder writes 512 to 1,472 samples more than the report's `samples` leaves (for Professional the parser's fallback subtracts the full trims, 3,380, where the decoder applies Microsoft's end cut, 2,868: 512 = 3,380 - 2,868); the rest is not explained";
+        public const string wmaStdOverlap =
+            "correct behavior, standard WMA: where a frame is lost the decoder still writes the part of its positions that the overlap of its neighbors completes (768 or 896 samples, equal to the undamaged decode), which Microsoft's decoder withholds; the report counts the whole frame as lost (docs/formats/asf-wma.md, \"Differences\")";
+
+        public const string wmaProGapTail =
+            "correct behavior, WMA Professional: the decoder writes the 960 samples before the second gap that the frame it lost would cover (equal to the undamaged decode), where Microsoft's decoder resumes 960 later (docs/formats/asf-wma.md, \"Differences\"); the report counts the lost frame whole";
 
         public const string blocks =
             "the codings of blocks (ADPCM, GSM 6.10) state their samples by the fact chunk or none (a WAVE file's Samples, an AIFF-C GSM file has no length), where the decoder writes every whole sample of the blocks the data holds: a file without a fact chunk states none, and a count past what the blocks hold is not reached";
@@ -445,6 +448,10 @@ public class SamplesDefinitionTests
     // passes both, fails, so the list never keeps a stale entry. Goldens without a report and files whose report has other streams than the golden are counted and pinned.
     private static readonly Dictionary<string, string> LossyEqualityExceptions = new()
     {
+        ["asf/derived-windows-wma10pro-stereo-44k-128-sequence-changed.decode.json"] = Reasons.wmaProGapTail,
+        ["asf/derived-windows-wma92-stereo-44k-128-damaged.decode.json"] = Reasons.wmaStdOverlap,
+        ["asf/derived-windows-wma92-stereo-44k-128-header-damaged.decode.json"] = Reasons.wmaStdOverlap,
+        ["asf/derived-windows-wma92-stereo-44k-128-object-lost.decode.json"] = Reasons.wmaStdOverlap,
         ["mp4/eld-sbr-downsampled.decode.json"] = Reasons.aacEldHandoff,
         ["mpeg-audio/layer2/mc-crc-mismatch.decode.json"] = Reasons.mpegUnreadable,
         ["mpeg-audio/layer2/mc-too-long.decode.json"] = Reasons.mpegUnreadable,
@@ -465,6 +472,10 @@ public class SamplesDefinitionTests
     // counts as lost beyond the report's; a listed file whose figures change fails, so a fix that moves them is noticed.
     private static readonly Dictionary<string, string> LossyDifferences = new()
     {
+        ["asf/derived-windows-wma10pro-stereo-44k-128-sequence-changed.decode.json"] = "0:960/0",
+        ["asf/derived-windows-wma92-stereo-44k-128-damaged.decode.json"] = "0:768/0",
+        ["asf/derived-windows-wma92-stereo-44k-128-header-damaged.decode.json"] = "0:896/0",
+        ["asf/derived-windows-wma92-stereo-44k-128-object-lost.decode.json"] = "0:896/0",
         ["mp4/eld-sbr-downsampled.decode.json"] = "0:0/2048",
         ["mpeg-audio/layer2/mc-crc-mismatch.decode.json"] = "0:-1152/1152",
         ["mpeg-audio/layer2/mc-too-long.decode.json"] = "0:-2304/2304",
@@ -817,11 +828,11 @@ public class SamplesDefinitionTests
         { "asf/derived-windows-wma92lossless-stereo-44k-16-object-cut.asf", 88064, 4096 },
         // Damage: an invalid standard frame and the frames its superframe declares after it; the Lossless frames that start where a packet's header
         // points or after a valid frame and cannot be used after a lost packet.
-        { "asf/derived-windows-wma92-stereo-44k-128-damaged.asf", 133120, 14336 },
+        { "asf/derived-windows-wma92-stereo-44k-128-damaged.asf", 133632, 14336 },
         { "asf/derived-windows-wma92lossless-stereo-44k-16-damaged.asf", 88200, 4096 },
         // Sixteen missing objects: the 4-bit sequence numbers line up again, and the container's loss is the parser's.
         { "asf/derived-windows-wma92lossless-stereo-44k-16-objects-lost-16.asf", 54920, 6144 },
-        { "asf/derived-windows-wma10pro-stereo-44k-256-objects-lost-16.asf", 8908, 0 },
+        { "asf/derived-windows-wma10pro-stereo-44k-256-objects-lost-16.asf", 9420, 0 },
         { "asf/voice-invalid-superframes.asf", 11520, 1440 },
         { "asf/voice-object-not-whole.asf", 8160, 480 },
         { "asf/voice-spillover.asf", 8160, 960 },
