@@ -181,6 +181,7 @@ LDSBR_REASON = "low-delay SBR of a hand-built file: libxaac's output bursts in b
 LTP_960 = ("long-term prediction over frames of 960 samples, which libxaac's decoder does not follow: the file's output differs from the analyzer's by up to 25,700 LSB, where the analyzer's equals the "
            "standard's N = 1,920 formulas (4.6.7.3) with the filter bank of the frame length and agrees with the ISO/IEC 14496-26 reference waveforms of the 1,024-sample streams")
 LIBXAAC_ER_DIFFERENCES = {
+    "apple-aacl-m4a-cbr-mono44.m4a": ("AAC LD (object type 23) of an Apple encoder, decoded by libxaac's MP4 mode: its output differs from the analyzer's by an RMS of 7.6 LSB over the file, in block 0 (the largest difference is below); the cause is unverified", 143),
     "ltp-960.m4a": (LTP_960, 26000),
     "eld-sbr-mono-fixfix.m4a": (LDSBR_REASON, 563),
     "eld-sbr-mono-ldtran.m4a": (LDSBR_REASON, 494),
@@ -226,6 +227,7 @@ LIBXAAC_ER = {
     "apple-aace-m4a-cbr-mono44.m4a": None,
     "er-lc-twin-plain.m4a": None,
     "er-ld-window-sequence.m4a": None,
+    "apple-aacl-m4a-cbr-mono44.m4a": None,
     "er-ld-twin-plain.m4a": None,
     "er-lc-960-plain.m4a": None,
     "er-lc-960-pair-all-tools.m4a": LIBXAAC_ER_NO_RVLC,
@@ -293,7 +295,6 @@ LIBXAAC_NOTHING = {
     "streams-limited.aac": "the stream holds more channels than libxaac's test decoder takes (\"No. of channels in stream greater than max channels defined\", a fatal error: exit status 1)",
     "faac-3.0-drc-adts.aac": LX_SYNC,
     "faac-3.0-drc.m4a": LX_SYNC,
-    "apple-aacl-m4a-cbr-mono44.m4a": "AAC LD (object type 23): FFmpeg cannot copy it into ADTS (\"MPEG-4 AOT 23 is not allowed in ADTS\"), so libxaac's test decoder gets no input (its MP4 mode, as used for LIBXAAC_ER, decodes the file and differs from the analyzer by an RMS of 7.6 LSB and 143 at the most; not explained)",
     "ffmpeg-mp3.mp4": "the track holds MP3, not AAC: FFmpeg cannot copy it into ADTS for libxaac's test decoder",
 }
 
