@@ -98,6 +98,7 @@ DIFFERENCES = {
 # Fixtures that miss the libxaac bound, each with what the difference is (the same stale-entry rule). libxaac sets the SBR mode of a pair's second channel only from the frame before, so at the
 # start of a stream that channel gets no eSBR in its first frame and its noise index (4.6.18.7.6, reset to 0 at the start) stays one frame behind the first channel's. The analyzer follows
 # the specification; libxaac with that one line changed (the mode taken as the original SBR where it is still unset) equals the analyzer within 1 LSB.
+# Fixtures libxaac's test decoder refuses, each with why (the stale-entry rule: one it decodes again fails the run).
 FIXTURE_DIFFERENCES = {
     "xaac-random-access.m4a": "libxaac takes the SBR mode of a pair's second channel from the frame before, so that channel's noise index stays one frame behind the first channel's in every frame (see docs/design/usac.md, as built eSBR 3a)",
     "xaac-esbr-copy-up.m4a": "libxaac takes the SBR mode of a pair's second channel from the frame before (noise index one frame behind in every frame); the first channel is within 1 LSB",
@@ -134,6 +135,7 @@ LIBXAAC_NOTHING = {
     "usac-preroll-config-invalid.m4a": "the pre-roll element carries a configuration that is no UsacConfig (aac.usac-preroll-config-invalid)",
     "usac-reserved-rate.m4a": "the UsacConfig states the reserved usacSamplingFrequencyIndex 13 (aac.reserved-sample-rate)",
     "usac-three-channel-elements.m4a": "observed: libxaac's test decoder writes nothing for this 5.1 stream of a single channel element, two channel pair elements and a low frequency element",
+    "xaac-esbr-pvc-mode3.m4a": "observed: libxaac's test decoder stops with a fatal error in the unit with bs_pvc_mode 3 and writes nothing",
 }
 
 

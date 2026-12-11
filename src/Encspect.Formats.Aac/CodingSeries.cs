@@ -229,7 +229,7 @@ internal static class CodingCategories
     public static readonly Category[] SbrFrameClassesUsac =
     [
         .. SbrFrameClasses,
-        new("PVC", Explain.SbrFrameClassPvc) { Topic = Topics.Pvc },
+        new("PVC Grid", Explain.SbrFrameClassPvc) { Topic = Topics.Pvc },
     ];
 
     public static readonly Category[] SbrEnvelopesUsac = EnvelopeCategories(1, 8, Explain.SbrEnvelopeCount, Topics.Sbr);
