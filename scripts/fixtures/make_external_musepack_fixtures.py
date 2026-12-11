@@ -8,7 +8,7 @@ mpcchap; one SV8 file is mpc2sv8's conversion of an SV7 one. SV7 comes from mppe
 encoder, built from its source release by musepack_tool.py, and from Rarewares' Win32 builds of the
 earlier SV7 encoders under Wine, one fixture for each row of the analyzer's SV7 encoder table; every
 SV7 build's header fields, and the profile it writes at --radio and --insane, go to sv7-encoders.json
-(--sv7-encoders-only writes only that file), which the tests hold the table against; --sv7-profile-sweep-only writes sv7-profile-sweep.json, the profile the builds that tell the profile apart write at every quality preset and at --quality 0 to 10. SV4 and SV5
+(--sv7-encoders-only writes only that file), which the tests hold the table against; --sv7-profile-sweep-only writes sv7-profile-sweep.json, the profile the builds that tell the profile apart write at every quality preset, at --quality 0 to 10 and at the expert switches (--nmt, --tmn, --pns, --ms, --bw, --ans, --cvd, --minSMR, --shortthr, --xlevel). SV4 and SV5
 come from Rarewares' Win32 builds of Buschmann's SV4 and SV5 encoders under Wine, which take only
 stereo at 44.1 kHz: frames the decoders read, and streams with superframes, intensity stereo or a
 constant bitrate, which libmpcdec 1.2.6 does not decode. For these, mppdec under Wine decodes each
@@ -215,10 +215,13 @@ def sv7_encoders(work, mppenc):
 
 
 # The builds of the rows that tell two builds apart by the profile (1 against another): what profile each writes at every quality preset
-# and at --quality 0 to 10, the setting the presets stand for. --quality is tried where the build's help lists it, and a setting that does not finish in 90 seconds is left out.
+# and at --quality 0 to 10, the setting the presets stand for. Every other switch is tried where the build's help lists it, and a setting that does not finish in 90 seconds is left out.
 SWEEP_BUILDS = ["1.01j", "1.02", "1.04", "1.05z1", "1.05z2", "1.06 alpha", "1.11a", "1.11b", "1.13a", "1.13g", "1.15f", "1.15i", "1.15r", "1.15t", "1.15u"]
+PRESETS = {"--telephone", "--thumb", "--radio", "--standard", "--xtreme", "--insane", "--braindead"}
 SWEEP_SETTINGS = [["--telephone"], ["--thumb"], ["--radio"], ["--standard"], ["--xtreme"], ["--insane"], ["--braindead"],
-                  *[["--quality", str(quality)] for quality in range(11)]]
+                  *[["--quality", str(quality)] for quality in range(11)],
+                  ["--nmt", "12"], ["--tmn", "28"], ["--pns", "0.25"], ["--ms", "0"], ["--ms", "2"], ["--bw", "16000"], ["--ans", "0"], ["--cvd", "0"],
+                  ["--minSMR", "5"], ["--shortthr", "2"], ["--xlevel"]]
 
 
 def sv7_profile_sweep(work):
@@ -236,8 +239,8 @@ def sv7_profile_sweep(work):
             except subprocess.TimeoutExpired:
                 help_text = ""
         for setting in SWEEP_SETTINGS:
-            # A build that does not list --quality takes it as a file name and waits; the presets every build takes are tried whatever its help lists.
-            if setting[0] == "--quality" and setting[0] not in help_text:
+            # A build that does not list a switch takes it as a file name and waits; the presets every build takes are tried whatever its help lists.
+            if setting[0] not in PRESETS and setting[0] not in help_text:
                 continue
             try:
                 musepack_tool.encode_windows(build, setting, source, target, 90)
