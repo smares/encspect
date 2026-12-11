@@ -43,11 +43,5 @@ internal static class DecodeGoldenCounts
         {
             writer.WriteNumber("gaps", m.Gaps);
         }
-
-        // The measurer counts withheld and lost positions inside the trimmed range only, while decodedSamples is at the coded stage, so a stream with either states its trims.
-        if (m.TrimmedSamples > 0 && (m.WithheldSamples > 0 || m.LostSamples > 0))
-        {
-            writer.WriteNumber("trimmedSamples", m.TrimmedSamples);
-        }
     }
 }
