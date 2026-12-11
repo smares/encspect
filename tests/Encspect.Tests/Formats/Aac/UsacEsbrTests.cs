@@ -73,6 +73,18 @@ public class UsacEsbrTests
         Assert.Contains("3 access units use tools of eSBR that are not decoded, first bs_pvc_mode 3", finding.Message);
     }
 
+    // The statistic of the frames with PVC and the frame class of PVC were both named "PVC", which the category summary reads as one tally counted twice (44 frames and 3 with PVC as 88 and 6)
+    // as soon as a file had a PVC frame; the frame class is "PVC Grid".
+    [Fact]
+    public void OnlyTheStatisticOfPvcFramesIsNamedPvc()
+    {
+        Report report = Analyze("xaac-esbr-pvc-mode3.m4a");
+
+        static IEnumerable<Node> All(Node node) => new[] { node }.Concat(node.Children.SelectMany(All));
+        Assert.Single(All(report.Root), n => n.Name == "PVC");
+        Assert.Contains(All(report.Root), n => n.Name == "PVC Grid");
+    }
+
     // The units of an audio pre-roll element are decoded only where the unit primes the state: a pre-roll unit's bs_pvc_mode 3 frame withholds the access unit only then.
     [Theory]
     [InlineData(false, null)]
