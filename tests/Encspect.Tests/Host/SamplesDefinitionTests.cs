@@ -488,7 +488,7 @@ public class SamplesDefinitionTests
                 continue;
             }
 
-            using JsonDocument report = JsonDocument.Parse(File.ReadAllText(reportPath));
+            using JsonDocument report = JsonDocument.Parse(File.ReadAllText(reportPath), new JsonDocumentOptions { MaxDepth = 4 * Node.MaxDepth });
             JsonElement[] reported = [.. report.RootElement[0].GetProperty("streams").EnumerateArray()];
             if (reported.Length != decoded.Length)
             {
@@ -510,7 +510,11 @@ public class SamplesDefinitionTests
                 long samples = Number(reported[i], "samples");
                 bool isWma = reported[i].GetProperty("codec").GetString()!.StartsWith("Windows Media Audio", StringComparison.Ordinal);
                 long wanted = isWma ? samples : Math.Max(samples, StreamCodedFigure(report.RootElement[0], reported[i]));
-                long actual = written + held - failed + lostByMeasurer;
+                long lostByReport = Number(reported[i], "lostSamples");
+
+                // A decoder of Windows Media Audio leaves its trims as jumps of the positions, which the measurer counts as lost although the stream's samples already exclude them, so its
+                // lost samples are the report's. For the others the measurer's lost samples cover the report's, unless the decoder wrote nothing at all (nothing to measure).
+                long actual = written + held - failed + (isWma ? lostByReport : Math.Max(lostByMeasurer, lostByReport));
                 bool isListed = LossyEqualityExceptions.ContainsKey(name) || InvariantExceptions.ContainsKey(name) || EqualityExceptions.ContainsKey(name);
                 if (actual == wanted)
                 {
@@ -524,7 +528,7 @@ public class SamplesDefinitionTests
                 }
                 else if (!isListed)
                 {
-                    failures.Add($"{name}: stream {i} decoded {written}, withheld and not written {held - failed}, lost {lostByMeasurer}, coded stage {wanted} (samples {samples})");
+                    failures.Add($"{name}: stream {i} decoded {written}, withheld and not written {held - failed}, lost {lostByMeasurer} by the measurer and {lostByReport} by the report, coded stage {wanted} (samples {samples})");
                 }
             }
         }
