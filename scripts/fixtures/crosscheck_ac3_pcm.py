@@ -59,6 +59,12 @@ FFMPEG_DIFFERS = {
     "external-aften-stereo-192k-blocksw.ac3": "block 47: a block switched left channel and a long right channel with rematrixing flags in force",
 }
 
+# The positions of the file's strict comparison that FFmpeg's difference is confined to, [first, end), end exclusive (block 47: 47 x 256 = 12,032): a difference outside them fails,
+# and a range that is not needed fails as stale. The dithered comparison (energies of bands over the repeated file) must agree with FFmpeg.
+FFMPEG_RANGES = {
+    "external-aften-stereo-192k-blocksw.ac3": [[12032, 12288]],
+}
+
 LIBA52_FLAGS = {0: 2, 1: 1, 2: 2, 3: 3, 4: 3, 5: 4, 6: 4, 7: 5}
 A52_LFE = 0x10
 
@@ -339,8 +345,22 @@ def check_ac3(args, lib, path, work):
         found, result = compare(dump, ffmpeg, channels, f"ffmpeg-{variant}", extra)
         ffmpeg_compared = True
         ffmpeg_differs = ffmpeg_differs or bool(found)
-        if path.name in FFMPEG_DIFFERS:
-            lines.append(f"  ffmpeg {variant}: {'agrees' if not found else 'differs, as pinned: ' + FFMPEG_DIFFERS[path.name]}{band_summary(result)}")
+        if path.name in FFMPEG_DIFFERS and variant == "strict":
+            spans = FFMPEG_RANGES.get(path.name, [])
+
+            def outside(kept):
+                return compare(dump, ffmpeg, channels, f"ffmpeg-{variant}", [*extra, *[a for first, end in kept for a in ("--exclude", f"{first}:{end}")]])[0]
+
+            for number, span in enumerate(spans):
+                if not outside([r for k, r in enumerate(spans) if k != number]):
+                    problems.append(f"the comparison with FFmpeg is within the bound without the range {span} of FFMPEG_RANGES: remove it")
+            beyond = outside(spans)
+            if beyond:
+                problems.append(f"FFmpeg is outside the bound beyond the positions of FFMPEG_RANGES ({beyond[0]})")
+            lines.append(f"  ffmpeg {variant}: {'agrees' if not found else 'differs in the positions of FFMPEG_RANGES, as pinned: ' + FFMPEG_DIFFERS[path.name]}{band_summary(result)}")
+        elif path.name in FFMPEG_DIFFERS:
+            problems += found
+            lines.append(f"  ffmpeg {variant}: {'ok' if not found else 'OUTSIDE THE BOUND'}{band_summary(result)}")
         else:
             problems += found
             lines.append(f"  ffmpeg {variant}: {'ok' if not found else 'OUTSIDE THE BOUND'}{band_summary(result)}")
