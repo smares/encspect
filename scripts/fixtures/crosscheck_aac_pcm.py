@@ -118,7 +118,7 @@ LIBXAAC_MAX_LSB = 32
 # for that reason alone (FIRST_BLOCK_KBD, found by the run: a file that agrees with FFmpeg without the exclusion fails the run, as a stale entry does) the first 1,024 samples (the first
 # block's output) are left out of both comparisons.
 FIRST_BLOCK = 1024
-FIRST_BLOCK_KBD = {"blocks-missing.aac", "blocks-trailing-bytes.aac", "corrupt-syntax.aac", "crc-short-element.aac", "crc-stereo-damaged.aac", "crc-stereo.aac", "fill-and-data.aac",
+FIRST_BLOCK_KBD = {"blocks-missing.aac", "blocks-trailing-bytes.aac", "corrupt-syntax.aac", "crc-short-element.aac", "crc-stereo-damaged.aac", "crc-stereo.aac", "fill-and-data.aac", "drc-ancillary-data.aac", "drc-ancillary-data-invalid.aac", "drc-dynamic-range-info.aac", "drc-uni-drc.aac", "drc-uni-drc-info.aac",
                    "first-block-kbd.aac", "lfe-restrictions-pce.aac", "tns-order-above-12.aac", "loud-pulse-tns.aac", "sbr-in-truncated-frame.aac", "streams-limited.aac", "two-signature-streams.aac", "loud-noise-pair.aac",
                    "windows.aac", "main-prediction.aac", "main-prediction-bands.aac", "main-prediction-crc-failed.aac", "main-prediction-gap.aac", "main-prediction-largest.aac", "main-prediction-overdue.aac", "main-prediction-reset-cycle.aac",
                    "main-prediction-short.aac", "main-tns-order-20.aac", "ltp.aac", "ltp-crc-failed.aac", "ltp-feedback-growth.aac", "ltp-lags.aac", "ltp-gap.aac", "ltp-tns-noise.aac"}
@@ -159,6 +159,13 @@ LIBXAAC_DIFFERENCES = {
 LIBXAAC_ER_NO_RVLC = "libxaac reads the scalefactors of ER AAC LC with Huffman codes also where aacScalefactorDataResilienceFlag is set (ixheaacd_channel.c applies RVLC to ER AAC LD and ELD only)"
 LIBXAAC_ER_NO_LTP = "libxaac refuses ER AAC LTP (object type 19) at initialization"
 LIBXAAC_ER_FIRST_BLOCK = set()
+# Hand-built DRC files whose output libxaac's test decoder cuts short: it reports "Element instance tag mismatch, because of new channel mode" (non fatal) and writes fewer samples than the
+# file holds (observed with this tool's build: 5,120 of the 8,192 of drc-dynamic-range-info, 3,072 of the 6,144 of drc-ancillary-data). A bisection with this build (blocks of one
+# SCE with the fill and data stream elements below, each stream four blocks long) found two triggers, each with every block decoding fully when read alone:
+#   - a block with two dynamic_range_info payloads in its fill elements (two payloads in one fill element, or two fill elements);
+#   - in a stream whose blocks carry a data stream element, a block with dynamic_range_info that follows a block without it.
+# Why libxaac drops its output there is not traced. FFmpeg's decoder agrees with the analyzer on all three files.
+LIBXAAC_CUT_SHORT = {"drc-dynamic-range-info.aac", "drc-ancillary-data.aac", "drc-ancillary-data-invalid.aac"}
 # Where libxaac's test decoder differs from the analyzer on an error resilient file otherwise, with the reason and the largest difference in LSB of 16 bits it is expected not to pass.
 LDSBR_REASON = "low-delay SBR of a hand-built file: libxaac's output bursts in blocks of the file (several times the analyzer's level in some, near silence in others), where FDK AAC 2.0.2 run as a black box has the analyzer's level"
 
@@ -650,6 +657,8 @@ def main(argv=None):
             owned = path.name in DIFFERENCES and DIFFERENCES[path.name][0] == "samples"
             if xaac is not None and (not problems or owned) and max(abs(v) for v in mine) >= 1.0:
                 note = (note + "; " if note else "") + "libxaac not compared: the file has samples over full scale, which its 16-bit output does not saturate"
+            elif xaac is not None and (not problems or owned) and path.name in LIBXAAC_CUT_SHORT:
+                note = (note + "; " if note else "") + "libxaac not compared: its test decoder writes fewer samples than the file holds"
             elif xaac is not None and (not problems or owned) and channels > 2:
                 note = (note + "; " if note else "") + "libxaac not compared: more than two channels"
             elif xaac is not None and (not problems or owned):

@@ -1,7 +1,7 @@
 ---
 id: usac
 title: USAC (xHE-AAC)
-related: sbr, aac-object-types, audio-specific-config, parametric-stereo, usac-arithmetic-coding, usac-lpd-core, usac-mpeg-surround, usac-audio-pre-roll
+related: mpeg-d-drc, sbr, aac-object-types, audio-specific-config, parametric-stereo, usac-arithmetic-coding, usac-lpd-core, usac-mpeg-surround, usac-audio-pre-roll
 references: ISO/IEC 23003-3 5.2, 6.1; exhale 1.2.2 source (bitStreamWriter.cpp); Fraunhofer's demonstration files, libxaac's output and eight conformance streams
 ---
 
@@ -15,4 +15,4 @@ references: ISO/IEC 23003-3 5.2, 6.1; exhale 1.2.2 source (bitStreamWriter.cpp);
 
 **Encoders.** exhale, an open-source encoder, lists an audio pre-roll element first, then only channel elements, and adds loudness information; Fraunhofer's demonstration files, libxaac and the eight conformance streams checked end the list with a fill element. That layout, with exhale's fixed settings, names exhale with medium confidence.
 
-**What you see.** xHE-AAC (USAC) as the codec, the UsacConfig with its elements, and each access unit read element by element: the channel streams of both cores with their tools, the SBR data, the MPEG Surround 2-1-2 frame and the extension elements, with the statistics and series of their coding. Where the core is the linear prediction domain one, the access unit shows its ACELP and TCX frames; the audio itself is not decoded.
+**What you see.** xHE-AAC (USAC) as the codec, the UsacConfig with its elements, and each access unit read element by element: the channel streams of both cores with their tools, the SBR data, the MPEG Surround 2-1-2 frame and the extension elements, the DRC element among them, whose gains are read with the configuration of [MPEG-D DRC](mpeg-d-drc), with the statistics and series of their coding. Where the core is the linear prediction domain one, the access unit shows its ACELP and TCX frames; the audio itself is not decoded.

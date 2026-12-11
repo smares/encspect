@@ -24,6 +24,7 @@ internal static class Topics
     public const string Pns = "pns";
     public const string PulseData = "aac-pulse-data";
     public const string DynamicRange = "aac-dynamic-range-control";
+    public const string Mpeg4AncillaryData = "aac-ancillary-data";
     public const string MidSide = "mid-side-stereo";
     public const string Intensity = "intensity-stereo";
     public const string ChannelLayouts = "channel-layouts";

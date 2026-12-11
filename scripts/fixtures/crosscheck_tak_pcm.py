@@ -293,6 +293,14 @@ def main(argv=None):
                 compared += 1
                 column = "Takc -d (records) and ffmpeg" if records is not None else "Takc -d (the provenance's decode check) and ffmpeg"
                 print(f"ok   {path.name}: {entry['samples']} samples per channel equal {column}")
+        if not args.files and not args.no_damaged and records is not None:
+            # Every committed file is compared with FFmpeg (the encoder-written ones) or reported against the SDK's audio read (the others, by their records): none falls out of both.
+            covered = {p.name for p in files} | {p.name for p in damaged_files(records)}
+            left_out = sorted(p.name for p in FIXTURES.glob("tak/*.tak") if p.name not in covered)
+            missing = sorted(n for n in records.get("files", {}) if not (FIXTURES / "tak" / n).exists())
+            if left_out or missing:
+                print("FAIL: " + (", ".join(left_out) + " are neither compared with FFmpeg nor in the SDK records with an audio read. " if left_out else "") + (", ".join(missing) + " are in the SDK records and no fixture." if missing else ""))
+                failed += 1
         if not args.no_damaged and records is not None:
             agreed, unexplained, needless = report_damaged(args, records, base)
             print(f"damaged fixtures against the SDK's audio read: {agreed} agree, {len(unexplained)} differ and are not explained")

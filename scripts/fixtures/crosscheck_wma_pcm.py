@@ -602,13 +602,14 @@ def external(path, args, work):
         theirs = pathlib.Path(args.microsoft or ".") / (path.name + ".f32")
         if args.microsoft and theirs.exists():
             print(f"  Microsoft's decoder gives {len(read_floats(theirs))} floats of it")
-        return [], False
+        return ([] if path.name in UNREAD else ["is downloaded, not read by the analyzer and not in UNREAD: add it with its reason"]), path.name not in UNREAD
     stream = streams[0]
     mine = read_floats(pathlib.Path(folder) / stream["pcm"])
     channels = stream["channels"]
     frame = frame_length(stream, path, True)
     messages = []
-    if path.name in UNREAD:
+    listed_unread = path.name in UNREAD
+    if listed_unread:
         messages.append("is listed as not read and now is: update UNREAD")
     runs = stream["runs"]
     print(f"{path.name}: {stream['samples']} samples, {channels} channels at {stream['sampleRate']} Hz, runs {runs[:4]}{' ...' if len(runs) > 4 else ''}")
@@ -624,7 +625,7 @@ def external(path, args, work):
         messages.append(f"ffmpeg does not decode it: {error}")
     if args.microsoft:
         messages += microsoft(path, mine, channels, args, frame)
-    return messages, False
+    return messages, listed_unread
 
 
 MICROSOFT_STARTS_LATER = {"derived-ffmpeg-wmav1-noise-probe-mono-22k.asf"}
@@ -716,9 +717,10 @@ def main(argv=None):
             if not path.exists():
                 print(f"{sample['file']}: not downloaded, left out")
                 continue
-            messages, _ = external(path, args, work)
+            messages, bad = external(path, args, work)
             for message in messages:
                 print(f"  {path.name}: {message}")
+            failures += bool(bad)
         external_count = len(wma1_microsoft_samples.samples())
     extra = f" and {external_count} of the version 1 encoder of Microsoft" if args.samples else ""
     print(f"{len(paths)} files{extra}, {failures} failed")
