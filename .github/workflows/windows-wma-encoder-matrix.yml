@@ -4,14 +4,15 @@ name: WMA encoder matrix
 # makes the Lossless encoder use arithmetic coding or LPC. scripts/fixtures/windows/WmaEncoderMatrix encodes the WAVs of wma_signals.py through Media Foundation's Sink Writer with the WMA
 # encoder, sets the properties one at a time from the defaults, and writes one JSON record per file (the HRESULT of every stage, every property read back). The artifact holds the files and
 # the records; the plan fixtures is the source of the committed encoder property fixtures (scripts/fixtures/import_windows_wma_encoder_fixtures.py), and nothing else is committed from it. Run by hand (Actions, Run workflow) on a branch; not part of ci.yml and not a check.
-# Dispatch only: plan full (the matrix), smoke, fixtures (the committed files) or music (60 seconds of Sintel through Lossless).
+# Dispatch only: plan full (the matrix), smoke, fixtures (the committed files), music (60 seconds of Sintel through Lossless) or targeted (the job `targeted`: synthetic signals a short-term predictor could win on,
+# through the Lossless encoder in three parts, then counted with the analyzer on the runner: docs/development.md, "WMA Lossless LPC and arithmetic coding probe").
 on:
   workflow_dispatch:
     inputs:
       plan:
-        description: "full (the matrix), smoke, fixtures (the files the project commits) or music (60 seconds of Sintel through Lossless)"
+        description: "full (the matrix), smoke, fixtures (the files the project commits), music (60 seconds of Sintel through Lossless) or targeted (synthetic signals through Lossless, counted)"
         type: choice
-        options: [full, smoke, fixtures, music]
+        options: [full, smoke, fixtures, music, targeted]
         default: smoke
       probe:
         description: "Also decode the encoder's own files with Microsoft's decoders (the probe of windows-wma-decode.yml: sample counts)"
@@ -28,6 +29,7 @@ env:
 
 jobs:
   encode:
+    if: ${{ inputs.plan != 'targeted' }}
     name: encode ${{ matrix.codec }} on windows-2025
     runs-on: windows-2025
     timeout-minutes: 150
@@ -98,3 +100,79 @@ jobs:
           path: out
           retention-days: 14
           if-no-files-found: error
+
+  targeted:
+    if: ${{ inputs.plan == 'targeted' }}
+    name: targeted ${{ matrix.part }} on windows-2025
+    runs-on: windows-2025
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [base, complexity, properties]
+    env:
+      PART: ${{ matrix.part }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: ./.github/actions/setup-dotnet
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Generate the property keys from the Windows SDK header
+        shell: bash
+        run: python scripts/fixtures/windows/gen_wma_keys.py "C:/Program Files (x86)/Windows Kits/10/Include" scripts/fixtures/windows/WmaEncoderMatrix/Keys.g.cs
+
+      - name: Build the tool
+        shell: bash
+        run: dotnet publish scripts/fixtures/windows/WmaEncoderMatrix -c Release -o tool-bin
+
+      - name: Build the analyzer
+        shell: bash
+        continue-on-error: true
+        run: dotnet publish src/Encspect.Cli -c Release -o cli-bin
+
+      - name: Check the generator
+        shell: bash
+        run: python scripts/fixtures/windows/check_wma_targeted_signals.py | tail -3
+
+      - name: Write the signals
+        shell: bash
+        run: |
+          mkdir -p signals
+          ./tool-bin/wma-encoder-matrix.exe --list-signals "targeted-$PART" --codec lossless > signals.txt
+          wc -l signals.txt
+          while read -r kind ch rate bits seconds; do
+            python scripts/fixtures/wma_signals.py "signals/$kind-${ch}ch-$rate-$bits.wav" --channels "$ch" --rate "$rate" --bits "$bits" --seconds "$seconds" --kind "$kind"
+          done < signals.txt
+          ls signals | wc -l
+
+      - name: Encode
+        shell: bash
+        run: ./tool-bin/wma-encoder-matrix.exe --codec lossless --plan "targeted-$PART" --signals signals --out out
+
+      - name: Count with the analyzer
+        if: ${{ always() && hashFiles('cli-bin/encspect.exe') != '' }}
+        shell: bash
+        run: python scripts/fixtures/windows/count_wma_lossless_targeted.py ./cli-bin/encspect.exe out result 2>&1 | tee result-log.txt
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: windows-wma-targeted-${{ matrix.part }}-counts
+          path: |
+            out/records
+            out/summary-*.jsonl
+            out/environment-*.json
+            result
+            result-log.txt
+          retention-days: 14
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: windows-wma-targeted-${{ matrix.part }}-wma
+          path: out/wma
+          retention-days: 3
+          if-no-files-found: warn
