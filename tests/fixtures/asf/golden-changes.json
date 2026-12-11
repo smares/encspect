@@ -229,6 +229,14 @@
         "tests/fixtures/asf/derived-windows-wma10pro-stereo-44k-256-objects-lost-16.report.json"
       ],
       "reason": "the samples of a damaged stream follow the decoder's output (samples-definition.md, question 9), and the average bitrate is the bytes over that duration"
+    },
+    {
+      "goldens": [
+        "tests/fixtures/asf/fragments-in-two-streams.report.json",
+        "tests/fixtures/asf/writer-stamp-last.report.json",
+        "tests/fixtures/asf/writer-stamp-not-last.report.json"
+      ],
+      "reason": "the stream's frames are all among the dropped first ones, so it has no samples and no duration, and no average bitrate"
     }
   ],
   "removed": [
