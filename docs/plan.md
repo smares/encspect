@@ -224,6 +224,25 @@ The most common formats without a free specification are decoded, from permissiv
     - the wrong samples are halved copies of the source, in the one frame that follows a frame that codes one wasted bit; the broken frame states no wasted bits;
     - STREAMINFO states a minimum block size of 0.
     So the signal needs silence followed by a span of even samples. The damage is visible only to the decoder's MD5 check, so the fixture's golden is made with decoding on; a finding that points to the frames comes only if the fixtures show a property the parser can see, and the name of the bug stays in the docs, never in a finding.
+- **The FLAC decoder test bench:** Planned. Decided by the lead on 2026-12-11. Martijn van Beurden's FLAC decoder test bench (github.com/ietf-wg-cellar/flac-test-files, CC0 1.0, commit aa7b0c6 of 2023-08-03) has three groups, each with a README that says what each file tests:
+  - `subset`: 64 files that any decoder should play or reject;
+  - `uncommon`: 11 valid files with features outside the subset or rarely used;
+  - `faulty`: 11 files with invalid or corrupted data.
+
+  A run of `encspect --verify` on every file (2026-12-11) gave no exception and no hang. 63 of the 64 subset files decoded with their STREAMINFO MD5 checked and passing, and each faulty file drew warnings for its fault. The run showed three gaps:
+  - Uncommon files 02 to 04 change the number of channels or the bit depth mid-stream. The decoder stops at the first change with `decode.frame-invalid`, after 23 to 48 percent of the samples.
+  - Uncommon files 10 and 11 start at a frame header, or at bytes that do not parse, with no `fLaC` marker and no metadata. Every frame is parsed, but nothing is decoded (`decode.not-possible`), although the parser reads the sample rate, the number of channels and the bit depth from their frame headers.
+  - Subset file 27 is written by Flake 0.11 in the old variable block size format (the subset README). The parser reads its frame numbers as sample numbers, reports a gap of 21,229,056 samples (`flac.sample-number-discontinuity`), and leaves the MD5 unchecked. This goes with Flake 0.11 in the item above.
+
+  Faulty files 03 and 04 state a wrong bit depth or number of channels in STREAMINFO, and nothing is decoded. That stays as it is.
+
+  The item:
+  - the bench downloaded by a script, each file pinned by SHA-256 through `scripts/fixtures/downloads.py`, never committed in bulk;
+  - a cross-check that records each file's expected outcome (decoded and verified, or the findings it draws) and fails on any change, run in CI;
+  - the decoder following changes of the number of channels and the bit depth between frames, as it already follows changes of the sample rate;
+  - streams without the marker decoded from their frame headers;
+  - the old variable block size format recognized, with its frames placed by their block sizes and the MD5 checked;
+  - each fix brought with a committed fixture and its golden, and [flac.md](formats/flac.md) updated.
 - **FLAC's escaped partitions as a series:** Planned. The share of escaped partitions per frame, the counterpart of WMA Lossless's "Escape-Coded Residuals" ([coding-graphs.md](design/coding-graphs.md#flac)).
 - **A "Pitch" series for SILK and for AAC's long-term prediction:** Planned. Speex, WMA Voice, GSM 6.10 and USAC's ACELP graph the lag of each subframe as "Pitch" (samples); the lag of each SILK subframe (the Opus walk reads it) and AAC LTP's ltp_lag are the same concept and are built under that name, unit and axis, with "Shortest Pitch" and "Longest Pitch" ([coding-graphs.md](design/coding-graphs.md#opus)).
 
