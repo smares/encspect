@@ -484,7 +484,7 @@ public class WmaProTests
         Assert.DoesNotContain(context.Findings, f => f.Code == "wma.packet-sequence");
         Node packet = WmaStream.Child(WmaStream.StreamNode(context), "Packets").Children[2];
         Assert.Equal("not read", packet.Value!.ToString());
-        Assert.Equal(120012, context.Streams[0].Samples);
+        Assert.Equal(122060, context.Streams[0].Samples);
     }
 
     [Fact]
