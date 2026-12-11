@@ -1,0 +1,100 @@
+using Encspect.Core;
+using Encspect.Host;
+
+namespace Encspect.Tests.Formats.Wma;
+
+// The samples invariant of docs/design/samples-definition.md on committed fixtures damaged in memory: what the decoder writes, what the measurements
+// withhold (not for a failed checksum, which is written) and the lost samples the report counts equal the report's samples.
+public class WmaSampleAccountingTests
+{
+    private const string Pro = "asf/external-windows-wma10pro-cbr-stereo-44k-128.wma";
+    private const string Standard = "asf/external-windows-wma92-cbr-stereo-44k-128.wma";
+
+    private static readonly byte[] DataObject = new Guid("75B22636-668E-11CF-A6D9-00AA0062CE6C").ToByteArray();
+
+    // Zeroes length bytes from start, counted from the first byte of the first data packet (from the end of the data when start is negative).
+    private static byte[] Damage(string fixture, int start, int length, int fill = 0)
+    {
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, fixture));
+        int data = file.AsSpan().IndexOf(DataObject) + 50;
+        int at = start >= 0 ? data + start : file.Length + start;
+        Array.Fill(file, (byte)fill, at, length);
+        return file;
+    }
+
+    // The file with the media object at index changed by change (the object's bytes are found in the file).
+    private static byte[] ChangeObject(string fixture, int index, Action<byte[]> change)
+    {
+        WmaStream stream = WmaStream.LoadPro(fixture);
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, fixture));
+        byte[] original = stream.Objects[index < 0 ? stream.Objects.Count + index : index];
+        int at = file.AsSpan().IndexOf(original);
+        Assert.True(at >= 0);
+        byte[] changed = (byte[])original.Clone();
+        change(changed);
+        changed.CopyTo(file, at);
+        return file;
+    }
+
+    // What the decoder writes, what the measurements withhold for a reason other than a failed checksum, the lost samples the report counts and the lost samples the measurer saw.
+    private static (long Samples, long Written, long Withheld, long Lost, long MeasuredLost) Account(byte[] file)
+    {
+        var options = new AnalysisOptions { Decoding = new DecodeOptions { Measure = new MeasureOptions { Include = MeasurementKinds.Levels } } };
+        Report report = Analyzer.CreateDefault().Analyze("damaged.wma", new MemoryStream(file), options);
+        StreamInfo stream = Assert.Single(report.Streams);
+        StreamMeasurements m = stream.Measurements!;
+        Assert.DoesNotContain(report.Findings, f => f.Code is "decode.failed" or "measure.failed" or "parse.failed");
+        return (stream.Samples, stream.Verification!.DecodedSamples, m.WithheldSamples - m.WithheldByReason[WithholdReason.ChecksumFailed], stream.LostSamples, m.LostSamples);
+    }
+
+    // A Professional stream whose last media object holds no frame: the lost frame lies after the last valid one, and the output ends after it.
+    [Fact]
+    public void AProfessionalStreamThatEndsInALostFrameCountsItInTheSamplesAndTheLostSamples()
+    {
+        var (samples, written, withheld, lost, measured) = Account(ChangeObject(Pro, -1, b => Array.Clear(b, 2, b.Length - 2)));
+
+        Assert.Equal((118784L, 116736L, 0L, 2048L, 2048L), (samples, written, withheld, lost, measured));
+        Assert.Equal(samples, written + withheld + lost);
+    }
+
+    // A Professional stream whose first frame is invalid: the lost frame counts whole and the stream cuts nothing at its start.
+    [Fact]
+    public void AProfessionalStreamThatStartsWithALostFrameCountsItWholeAndCutsNothingAtItsStart()
+    {
+        var (samples, written, withheld, lost, measured) = Account(ChangeObject(Pro, 0, b => WmaStream.SetBits(b, 22, 16, WmaStream.GetBits(b, 22, 16) + 1)));
+
+        Assert.Equal((120012L, 116684L, 1280L, 2048L, 2048L), (samples, written, withheld, lost, measured));
+        Assert.Equal(samples, written + withheld + lost);
+    }
+
+    // The Professional stream with its second media object zeroed (a lost frame between valid ones).
+    [Fact]
+    public void AProfessionalStreamWithALostFrameBetweenValidOnesAddsUp()
+    {
+        var (samples, written, withheld, lost, _) = Account(ChangeObject(Pro, 1, b => Array.Clear(b, 2, b.Length - 2)));
+
+        Assert.Equal((113868L, 110732L, 1088L, 2048L), (samples, written, withheld, lost));
+        Assert.Equal(samples, written + withheld + lost);
+    }
+
+    // A standard stream damaged in the middle of its data adds up: the tail written before the gap is no lost sample.
+    [Fact]
+    public void AStandardStreamDamagedInTheMiddleAddsUp()
+    {
+        var (samples, written, withheld, lost, measured) = Account(Damage(Standard, -9000, 3000));
+
+        Assert.Equal(samples, written + withheld + lost);
+        Assert.Equal(measured, lost);
+    }
+
+    // A loss among the first two frames, which the decoder drops: the measurer sees the positions between the written, trimmed blocks as lost, and the report
+    // counts the lost frames whole (docs/design/samples-definition.md, "Damaged streams"), so the sum is one frame more than the samples.
+    [Fact]
+    public void AStandardStreamWithALossInItsFirstFramesIsOneFrameOver()
+    {
+        var (samples, written, withheld, lost, measured) = Account(Damage(Standard, 100, 600));
+
+        Assert.Equal((133632L, 122624L, 1536L, 11520L, 11520L), (samples, written, withheld, lost, measured));
+        Assert.Equal(samples + 2048, written + withheld + lost);
+    }
+}

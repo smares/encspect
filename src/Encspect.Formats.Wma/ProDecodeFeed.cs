@@ -66,7 +66,8 @@ internal sealed class ProDecodeFeed : IFrameFeed
         {
             _isTrimmed = true;
             int frame = _parameters.FrameLength;
-            _startCut = result.HasStartTrim ? result.TrimStart : (frame / 2) + (result.FirstSize / 2);
+            // Frames lost before the first valid one count whole, so a stream that starts with them cuts nothing at its start.
+            _startCut = _next > 0 ? 0 : result.HasStartTrim ? result.TrimStart : (frame / 2) + (result.FirstSize / 2);
             _session.Trim(_startCut, long.MaxValue);
             HandOverLost();
         }
@@ -180,6 +181,9 @@ internal sealed class ProDecodeFeed : IFrameFeed
     // The positions after the last frame that its blocks no longer change: the part of the last overlap that comes before the last subframe's falling window.
     private long Tail() => (_parameters.FrameLength - _lastLength) / 2;
 
+    // Where the output ends: at the end position of a valid last frame, else after the last frame handed over, lost ones included (each counts a frame length).
+    private long OutputEnd() => _isLastValid && _validFrames > 0 ? EndPosition() : _next * _parameters.FrameLength;
+
     // The positions the decoder writes: from the start cut to the end of the last overlap's complete part, less the capped end cut where the last frame is valid (docs/design/samples-definition.md, question 9). Zero before a valid frame.
     public long OutputPositions()
     {
@@ -188,17 +192,16 @@ internal sealed class ProDecodeFeed : IFrameFeed
             return 0;
         }
 
-        long end = _isLastValid && _validFrames > 0 ? EndPosition() : _tailFrame * _parameters.FrameLength;
-        return Math.Max(0, end - _startCut);
+        return Math.Max(0, OutputEnd() - _startCut);
     }
 
     public StreamVerification Finish()
     {
         long boundary = _tailFrame * _parameters.FrameLength;
-        long end = _isLastValid && _validFrames > 0 ? EndPosition() : boundary;
+        long end = OutputEnd();
         Release(isLast: _isLastValid);
         HandOverLost();
-        long tail = Math.Max(0, end - boundary);
+        long tail = _isLastValid ? Math.Max(0, end - boundary) : 0;
         if (tail > 0 && _session.IsDecoding)
         {
             SampleBuffers lent = _session.Lend(1, 1);

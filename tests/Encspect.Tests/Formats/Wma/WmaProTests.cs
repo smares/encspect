@@ -484,7 +484,7 @@ public class WmaProTests
         Assert.DoesNotContain(context.Findings, f => f.Code == "wma.packet-sequence");
         Node packet = WmaStream.Child(WmaStream.StreamNode(context), "Packets").Children[2];
         Assert.Equal("not read", packet.Value!.ToString());
-        Assert.True(context.Streams[0].Samples < 132300);
+        Assert.Equal(120012, context.Streams[0].Samples);
     }
 
     [Fact]
@@ -513,7 +513,7 @@ public class WmaProTests
         Assert.StartsWith("invalid: its length prefix", finding.Node.Value!.ToString(), StringComparison.Ordinal);
         Node statistics = WmaStream.Child(WmaStream.StreamNode(context), "Statistics");
         Assert.Equal("1", WmaStream.Child(statistics, "Invalid Frames").Value!.ToString());
-        Assert.True(context.Streams[0].Samples < 132300);
+        Assert.Equal(120012, context.Streams[0].Samples);
     }
 
     public static TheoryData<string, string> Unsupported => new()
