@@ -989,6 +989,13 @@ jobs:
           python3 -I scripts/fixtures/make_usac_lpd_tables.py --check "$libxaac"
           python3 -I scripts/fixtures/make_mps_tables.py --check "$libxaac"
 
+      # What the analyzer reads of AAC's dynamic_range_info and of MPEG4_ancillary_data in the data stream element equals what libxaac reads (a copy of its pinned commit with trace lines, built here), on the
+      # DRC fixtures of the ADTS folder and the FAAC 3.0 DRC file (docs/development.md, "AAC DRC trace").
+      - name: Compare AAC DRC data with libxaac's trace
+        run: |
+          dotnet build --configuration Release src/Encspect.Cli
+          python3 -I scripts/fixtures/crosscheck_aac_drc_trace.py --build "$RUNNER_TEMP/libxaac-aac-drc"
+
       # The HE-AAC streams (SBR, parametric stereo) against FFmpeg's decoder within 6 % of its RMS, at the shift the two decoders' cuts differ by (docs/development.md, "AAC decoding").
       - name: Compare the decoded PCM of the HE-AAC fixtures
         run: |
