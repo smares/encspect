@@ -332,7 +332,7 @@ def compare(xaac, encspect, path, source, used):
             x = a["dse"][k] if k < len(a["dse"]) else None
             y = o["dse"][k] if k < len(o["dse"]) else None
             if x is None or y is None:
-                if key in NOT_ANCILLARY:
+                if key in NOT_ANCILLARY and k < len(o["dse"]):
                     used.add(key)
                 else:
                     problems.append(f"block {b} element {k}: libxaac {'reads no fields' if x is None else 'reads its fields'}, the analyzer {'has none' if k >= len(o['dse']) else 'leaves it as bytes' if y is None else 'reads it'}")
