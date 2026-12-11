@@ -132,24 +132,24 @@ EXPLAINED = {
     "external-xing-mpeg2.mp3": {
         "ffmpeg": "the references disagree: in the granules of frames 61 to 64 of this tompg file (MPEG-2 joint stereo, intensity and mid/side stereo, a transient after near silence) the largest "
                   "differences are 0.0236 of full scale between minimp3 and FFmpeg 6.1.1 (mp3float and mp3 agree to 3e-5), 0.0221 between minimp3 and mpg123 1.32.5 and 0.0174 between FFmpeg and "
-                  "mpg123; the analyzer keeps minimp3, the reference it follows operation by operation"
+                  "mpg123; the analyzer keeps minimp3, the reference it follows operation by operation; the comparison with FFmpeg leaves out positions 35,136 to 37,439 (FFMPEG_RANGES)"
     },
     "external-lame357w-vbr.mp3": {
         "minimp3": "in one granule (frame 42, granule 0, side channel: big_values 1, a count1 region of 144 quadruples) the last quadruple starts at line 574 and does not fit in the 576 lines; "
                    "minimp3 decodes its first two values (lines 574 and 575, both nonzero here), and the analyzer, libmad, mpg123 and FFmpeg do not: 0.0084 of full scale near 22 kHz. A minimp3 "
-                   "changed to stop before a quadruple that does not fit equals the analyzer's output (docs/development.md, MPEG audio decoding)"
+                   "changed to stop before a quadruple that does not fit equals the analyzer's output (docs/development.md, MPEG audio decoding); the comparison leaves out positions 48,384 to 50,111 (MINIMP3_RANGES: the granule and the two after it that its overlap and reservoir reach)"
     },
     "side-info-mono.mp3": {
-        "minimp3": "the private bits of this hand-built mono stream are set, and minimp3 reads them as scfsi bits that its decoder uses; the analyzer reads the side info as the specification lays it out"
+        "minimp3": "the private bits of this hand-built mono stream are set, and minimp3 reads them as scfsi bits that its decoder uses; the analyzer reads the side info as the specification lays it out; the comparison leaves out positions 0 to 1,727 (MINIMP3_RANGES)"
     },
     "side-info-long-blocks.mp3": {
         "minimp3": "the private bits of this hand-built stereo stream are 111, which minimp3 reads as scfsi bits of the first granule (as in side-info-mono.mp3): it takes the scalefactors of "
-                   "the second channel's first granule from the previous values and reads 6 bits of them instead of 41, so its Huffman data start 35 bits earlier than the specification places them"
+                   "the second channel's first granule from the previous values and reads 6 bits of them instead of 41, so its Huffman data start 35 bits earlier than the specification places them; the comparison leaves out the last granule (positions 4,032 to 4,607, MINIMP3_RANGES)"
     },
     "reservoir-across-gap.mp3": {
         "ffmpeg": "after the 40 bytes of junk (less than a frame) the analyzer withholds 1,056 samples and decodes the frames whose main data reach back across the junk from the bytes before it; "
                   "minimp3 lists no frame before the junk (its first sync search does not take the four frames before it) and starts after it with an empty reservoir, outputting nothing for the two frames that reach back, and libmad (madplay 0.15.2b: \"lost synchronization\") skips those two frames too, so both agree with the analyzer exactly from the next one on; "
-                  "FFmpeg keeps the reservoir and outputs those frames, and differs from the analyzer in positions that both output (largest 11.4 of full scale, positions 5,824 to 7,356); the cause is not established"
+                  "FFmpeg keeps the reservoir and outputs those frames, and differs from the analyzer in positions that both output (largest 11.4 of full scale, positions 5,824 to 7,356); the cause is not established; the comparison with FFmpeg leaves out positions 5,760 to 7,487 (FFMPEG_RANGES)"
     },
 }
 
@@ -320,11 +320,16 @@ FFMPEG_RANGES = {
     "external-plugger-48k.mp3": [[65664, 67392]],
     "external-8hz-flags.mp3": [[52992, 54720]],
     "external-fhg-acm19-mpeg2.mp3": [[1152, 1728], [36288, 37440]],
+    "external-xing-mpeg2.mp3": [[35136, 37440]],
+    "reservoir-across-gap.mp3": [[5760, 7488]],
     "external-fhg-acm34-mpeg2.mp3": [[0, 1728], [5760, 10944], [17856, 20736], [22464, 24192], [26496, 29376], [31680, 33408], [35712, 36864], [44928, 46080]],
 }
 
 # The positions of a file that the comparison with minimp3 leaves out because minimp3 differs there for a reason listed in EXPLAINED, as FFMPEG_RANGES does for FFmpeg.
 MINIMP3_RANGES = {
+    "external-lame357w-vbr.mp3": [[48384, 50112]],
+    "side-info-long-blocks.mp3": [[4032, 4608]],
+    "side-info-mono.mp3": [[0, 1728]],
     "mixed-external-helix-r11-mono.mp3": [[52416, 53568]],
     "mixed-external-fhg-music-cbr.mp3": [[80064, 81792], [87552, 89280]],
     "derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length.mp3": [[172800, 174528]],
@@ -370,7 +375,7 @@ ONLY_IN_MINIMP3 = {
     "external-lame320w-vbr.mp3": [[88704, 89856]],
     "external-lame334w-cbr.mp3": [[88704, 89856]],
     "external-lame357w-cbr.mp3": [[87552, 88704]],
-    "external-lame357w-vbr.mp3": [[87552, 88704]],
+    "external-lame357w-vbr.mp3": [[48384, 50112]],
     "external-lame370w-cbr.mp3": [[88704, 89856]],
     "external-lame370w-vbr.mp3": [[88704, 89856]],
     # derived from external-lame370w-cbr.mp3 with the copyright bit set in every frame, its frame cut short kept
