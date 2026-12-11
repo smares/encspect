@@ -745,11 +745,12 @@ def main(argv=None):
                     _, without = outside([r for k, r in enumerate(spans) if k != number_], bounds)
                     if not without:
                         problems.append(f"within the bound without the range {span} of DIFFERENCE_RANGES: remove it")
-                    # Tight: the range's first and its last block differ by themselves (compared alone, the bound fails), or the range is wider than the difference.
-                    for alone, end in (([[0, span[0]], [span[0] + RANGE_UNIT, 1 << 40]], "first"), ([[0, span[1] - RANGE_UNIT], [span[1], 1 << 40]], "last")):
-                        _, by_itself = outside(alone, bounds)
-                        if not by_itself:
-                            problems.append(f"the range {span} of DIFFERENCE_RANGES is too wide: its {end} block of {RANGE_UNIT} samples is within the bound alone")
+                    # Tight: with the range shrunk by one block at either end (the other ranges as they are) the bound must fail, or the range is wider than the difference.
+                    others = [r for k, r in enumerate(spans) if k != number_]
+                    for shrunk, end in (([span[0] + RANGE_UNIT, span[1]], "first"), ([span[0], span[1] - RANGE_UNIT], "last")):
+                        _, smaller = outside([*others, shrunk] if shrunk[0] < shrunk[1] else others, bounds)
+                        if not smaller or "no position is in both" in smaller:
+                            problems.append(f"the range {span} of DIFFERENCE_RANGES is too wide: without its {end} block of {RANGE_UNIT} samples it is still within the bound")
                 if found and "no position is in both" in found:
                     found = None  # the ranges cover every position both sides have
                     outcome = None
