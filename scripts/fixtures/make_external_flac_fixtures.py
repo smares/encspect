@@ -239,7 +239,7 @@ def manifest_path(path):
 DESCRIPTIONS = {
     "external-ffmpeg-level-5-from-aac-stereo": "The 16-bit stereo decode of a 64 kbps AAC file (measurement/lossy-stereo-aac-64k.flac) coded again by FFmpeg's native encoder at level 5, a signal whose frames do not use all the room of level 5 (the guess names every level that fits).",
     "external-16-stereo-b4608-q15": "A 16-bit 44.1 kHz stereo file of flac 1.5.0 at level 5 with the block size set to 4,608 samples and the coefficient precision to 15 (`-q 15`), the source of the remux next to it.",
-    "external-ffmpeg-remux-libflac-16-stereo-b4608-q15": "The file external-16-stereo-b4608-q15.flac copied by `ffmpeg -c copy`: FFmpeg's vendor string over libFLAC's frames, written with the block and precision FFmpeg's levels use at 44.1 kHz.",
+    "external-ffmpeg-remux-libflac-16-stereo-b4608-q15": "The file external-16-stereo-b4608-q15.flac copied by `ffmpeg -c copy`: FFmpeg's vendor string over libFLAC's frames, written by `flac -5 -b 4608 -q 15`, which gives predictors of 13 to 15 bits.",
     "external-24-stereo-b4608": "A 24-bit 48 kHz stereo file of flac 1.5.0 at level 5 with the block size set to 4,608 samples (libFLAC 1.1.0 to 1.1.3's default), the source of the remux next to it.",
     "external-ffmpeg-remux-libflac-24-stereo-b4608": "The file external-24-stereo-b4608.flac copied by `ffmpeg -c copy`: FFmpeg's vendor string over libFLAC's frames with linear predictors of precision 15 at 24 bits and a block of 4,608, which the compression level guess must not take for FFmpeg's levels.",
 }

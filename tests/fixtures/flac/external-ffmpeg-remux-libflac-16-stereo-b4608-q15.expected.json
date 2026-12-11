@@ -298,5 +298,5 @@
  "crosscheck": {
   "flac_test": true
  },
- "description": "The file external-16-stereo-b4608-q15.flac copied by `ffmpeg -c copy`: FFmpeg's vendor string over libFLAC's frames, written with the block and precision FFmpeg's levels use at 44.1 kHz."
+ "description": "The file external-16-stereo-b4608-q15.flac copied by `ffmpeg -c copy`: FFmpeg's vendor string over libFLAC's frames, written by `flac -5 -b 4608 -q 15`, which gives predictors of 13 to 15 bits."
 }

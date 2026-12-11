@@ -530,7 +530,7 @@ Back to the [index of the folders](../README.md).
   - No description yet.
   - Alongside: [manifest](external-ffmpeg-pipe.expected.json), [report](external-ffmpeg-pipe.report.json), [decode golden](external-ffmpeg-pipe.decode.json).
 - [`external-ffmpeg-remux-libflac-16-stereo-b4608-q15.flac`](external-ffmpeg-remux-libflac-16-stereo-b4608-q15.flac): FLAC; encoder: ffmpeg version 8.0.1-3ubuntu2 Copyright (c) 2000-2025 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
-  - The file external-16-stereo-b4608-q15.flac copied by `ffmpeg -c copy`: FFmpeg's vendor string over libFLAC's frames, written with the block and precision FFmpeg's levels use at 44.1 kHz.
+  - The file external-16-stereo-b4608-q15.flac copied by `ffmpeg -c copy`: FFmpeg's vendor string over libFLAC's frames, written by `flac -5 -b 4608 -q 15`, which gives predictors of 13 to 15 bits.
   - Alongside: [manifest](external-ffmpeg-remux-libflac-16-stereo-b4608-q15.expected.json), [report](external-ffmpeg-remux-libflac-16-stereo-b4608-q15.report.json), [decode golden](external-ffmpeg-remux-libflac-16-stereo-b4608-q15.decode.json).
 - [`external-ffmpeg-remux-libflac-24-stereo-b4608.flac`](external-ffmpeg-remux-libflac-24-stereo-b4608.flac): FLAC; encoder: ffmpeg version 8.0.1-3ubuntu2 Copyright (c) 2000-2025 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
   - The file external-24-stereo-b4608.flac copied by `ffmpeg -c copy`: FFmpeg's vendor string over libFLAC's frames with linear predictors of precision 15 at 24 bits and a block of 4,608, which the compression level guess must not take for FFmpeg's levels.

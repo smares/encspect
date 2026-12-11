@@ -44,7 +44,7 @@ public sealed partial class MpegAudioParser
             }
 
             // No habit rule names Helix: its copyright and original bits are header flags that LAME, ffmpeg and TwoLAME
-            // can write too (the fixture `lame370-copyright` is a LAME 3.70 encode with the bit set afterwards), and no side-information habit separates Helix's
+            // can write too (the fixture `derived-lame370-cbr-copyright` is a LAME 3.70 encode with the bit set afterwards), and no side-information habit separates Helix's
             // encodes from those of LAME, Gogo and Fraunhofer's encoders in Encspect's test files. Helix is named
             // by its tag, and a file without one is not named.
 
