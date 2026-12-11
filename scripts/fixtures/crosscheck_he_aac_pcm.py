@@ -70,6 +70,9 @@ DIFFERENCES = {
 # start at 0) and of the SBR, and a start-up this large is most of a file this short; from block 3 the phase-free files and ps-phase-high-core.m4a agree to 0.003 to 0.02 %.
 START_UP = ["ps-34-bands.m4a", "ps-mixed-bands.m4a", "ps-phase-10-bands.m4a", "ps-phase-20-bands.m4a", "ps-phase-34-bands.m4a", "ps-phase-high-core.m4a", "ps-phase-then-none.aac", "ps-phase.aac"]
 START_UP_SAMPLES = 6144
+# The files of DIFFERENCES that agree with FFmpeg up to this many output samples (block 6 of 2,048 is where the entry's difference starts): the comparison of the samples before it must
+# hold the bound, so a difference there fails; the file as a whole must still differ.
+AGREES_UNTIL = {"ps-phase-then-none.aac": 12288}
 
 # Files whose phase differences FFmpeg's decoder applies otherwise below 344 Hz, the sub subbands of the lowest QMF channel (the 8-band split of Figure 8.20, Table 8.48): the cores of these
 # fixtures lie in the first sixteen lines (5 to 170 Hz). In `flat_const`-style variants 99 % of the difference energy lies below 344 Hz, 85 % below 86 Hz, and above 344 Hz the two agree to -77 dB;
@@ -392,6 +395,12 @@ def main():
             compared += 1
             continue
         compared += 1
+        if path.name in AGREES_UNTIL:
+            head = best_shift(samples[:AGREES_UNTIL[path.name]], reference, skip)
+            if head is None or max(head[1]) > bound:
+                print(f"{path.name}: differs before sample {AGREES_UNTIL[path.name]} (the ratios of the first part: {head[1] if head else None}), where AGREES_UNTIL says it agrees  FAILS")
+                failures += 1
+                continue
         if path.name in DIFFERENCES:
             listed.add(path.name)
             print(f"{path.name}: {'listed in DIFFERENCES, but the decoders no longer differ on it  FAILS' if passes else 'differs as listed: ' + DIFFERENCES[path.name]}")
