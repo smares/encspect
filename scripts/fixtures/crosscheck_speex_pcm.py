@@ -41,11 +41,10 @@ DEFAULT_PCMDUMP = "dotnet " + str(ROOT / "tests" / "Encspect.PcmDump" / "bin" / 
 # analyzer's, not of the decoder:
 # - After a gap the analyzer starts its decoder over and withholds the next 20 frames (docs/design/lossy-decoders.md, "As built: Speex"); libspeex goes on from the state it has.
 # - A packet the analyzer's parser calls corrupt is lost whole, including the frames before the fault, which libspeex decodes.
-# - libogg, which speexdec reads with, drops a page whose checksum fails or that follows garbage, and a page that ends the file short, which the analyzer's Ogg parser keeps.
+# - libogg, which speexdec reads with, drops a page whose checksum fails and a page that ends the file short, which the analyzer's Ogg parser keeps.
 # - speex_pcm starts one decoder for a serial number, so a chain whose second link repeats it is decoded as the first link's audio.
 EXPECTED = {
     "bad-crc.spx#0": {"only-analyzer": [[1600, 4800]]},
-    "garbage-between-pages.spx#0": {"only-analyzer": [[1600, 4800]]},
     "chained-same-serial.ogg#0": {"only-reference": [[3360, 6720]]},
     "continuation-errors.spx#0": {"only-reference": [[800, 3200]]},
     "sequence-gap.spx#0": {"only-reference": [[1600, 4800]]},
@@ -56,14 +55,13 @@ EXPECTED = {
 }
 
 
-# The files of a Speex that libspeex's reader finds no stream header in, each with the reason; the analyzer decodes none of them either. A listed file with a header, and an unlisted file of Speex
+# The files of a Speex that libspeex's reader finds no stream header in, each with the reason; the analyzer decodes none of them either (speex_pcm.c skips libogg's "skipped bytes" result, so a file with a tag or garbage in front is read). A listed file with a header, and an unlisted file of Speex
 # without one, fails the run. A file with no Speex stream at all (the "Speex   " signature is nowhere in it: Vorbis, Opus and the other Ogg fixtures) is counted, not listed.
 NO_HEADER = {
     "bos-missing.spx": "no page carries the beginning-of-stream flag, so no reader finds the stream's first packet",
     "header-bad-mode.spx": "the header's mode is none of the three, which libspeex rejects (speex.mode-invalid)",
     "header-invalid.spx": "a header of a bit-stream version libspeex refuses (speex.bitstream-version)",
     "header-short.spx": "a header of 53 bytes, fewer than the 80 libspeex needs (speex.header-short)",
-    "tags-around.spx": "an ID3v2 tag in front of the Ogg data, which the file reader of the cross-check does not skip",
 }
 
 
@@ -171,6 +169,7 @@ def main(argv=None):
             if name in NO_HEADER:
                 print(f"FAIL {name}: libspeex finds a stream header, so its NO_HEADER entry is not needed: remove it")
                 failed += 1
+                continue
             dump = base / f"dump{number}"
             result = subprocess.run(shlex.split(args.pcmdump) + [str(dump), str(path)], capture_output=True)
             if result.returncode != 0:
