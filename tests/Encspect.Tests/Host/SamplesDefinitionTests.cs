@@ -338,9 +338,6 @@ public class SamplesDefinitionTests
 
     private static class Reasons
     {
-        public const string mpegUnreadable =
-            "bug, MPEG audio parser: frames the decoder cannot read (`CodedFrame.IsUnreadable`) are not counted as lost samples (`MpegAudioParser.Statistics.cs` counts only cut frames), although samples-definition.md (\"What counts\") and mpeg-audio.md say they are; the measurer counts the positions as lost and the report does not";
-
         public const string aacEldHandoff =
             "bug, AAC parser: an ER AAC ELD stream with downsampled SBR hands its frames over with `Samples` 1,024 while the stream counts 512 per frame and the decoder writes 512, so an intact file measures four gaps and 2,048 lost samples";
 
@@ -477,12 +474,6 @@ public class SamplesDefinitionTests
         ["asf/voice-object-skip-kept.decode.json"] = Reasons.wmaVoiceDropped,
         ["matroska/external-ffmpeg-acm-wma-pro.decode.json"] = Reasons.wmaProEndTrim,
         ["mp4/eld-sbr-downsampled.decode.json"] = Reasons.aacEldHandoff,
-        ["mpeg-audio/layer2/mc-crc-mismatch.decode.json"] = Reasons.mpegUnreadable,
-        ["mpeg-audio/layer2/mc-too-long.decode.json"] = Reasons.mpegUnreadable,
-        ["mpeg-audio/layer2/scalefactor-overflow.decode.json"] = Reasons.mpegUnreadable,
-        ["mpeg-audio/layer3/side-info-invalid.decode.json"] = Reasons.mpegUnreadable,
-        ["mpeg-audio/mpeg1-layer1-allocation-overflow.decode.json"] = Reasons.mpegUnreadable,
-        ["mpeg-audio/mpeg1-layer1-overflow.decode.json"] = Reasons.mpegUnreadable,
         ["musepack/sv6-band-overrun.decode.json"] = Reasons.musepackSv6Overrun,
         ["ogg/opus-toc-configs.decode.json"] = Reasons.opusFrameZero,
 
