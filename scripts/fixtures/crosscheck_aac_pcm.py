@@ -133,6 +133,8 @@ LIBXAAC_TNS = ("libxaac's 16-bit path for TNS filters in one or two channels (ix
                "standard's real values (a libxaac build with 32-bit TNS agrees within 22 LSB on all four files)")
 LIBXAAC_ORDER = ("the order of the tools: libxaac generates noise after intensity stereo (ixheaacd_channel.c), so an intensity band over a noise band of the first channel copies zeros, where "
                  "Figure 4.2 and 4.6.8.2.3 scale the noise (FFmpeg's decoder gives the second channel the noise too); block 0 differs by the first block's window shape (4.6.11.3.2)")
+LIBXAAC_SBR_SPARSE = ("SBR data in blocks after the first of an AAC LC stream, as for FFmpeg's decoder (DIFFERENCES): the analyzer stays at the core rate (the first block decides, aac.sbr-data-sparse) and writes "
+                      "10,240 samples a channel, where libxaac writes {} and its samples differ from the analyzer's after the first blocks; the cause is not established")
 LIBXAAC_DIFFERENCES = {
     "faac-1.31.1-adts.aac": (LIBXAAC_ORDER, [0, 1], 340),
     "faac-1.31.1.m4a": (LIBXAAC_ORDER, [0, 1], 340),
@@ -148,6 +150,13 @@ LIBXAAC_DIFFERENCES = {
                             "last window of the group (ixheaacd_pns_js_thumb.c), so the second channel draws other noise there; the analyzer gives both the same noise in each window", [1, 2], 4862),
     "stereo-coding.aac": ("block 10, a pair without a common window: libxaac reads the mid/side flags only for a common window and never clears them (ixheaacd_read_ms_data), so its "
                           "intensity stereo inverts bands by the pair before's flags, where the standard transmits none and inverts nothing", [10], 8111),
+    "stereo-tool-order.aac": ("intensity bands under ms_mask_present 2 and noise substitution, as for FFmpeg's decoder (DIFFERENCES): libxaac's output differs from the analyzer's in the same stretches, "
+                              "block 1 (and 2, the overlap) and blocks 5 to 14, up to 993 LSB; each decoder draws its own noise, and the cause of the rest is not established", [1, 2, 5, 6, 9, 10, 11, 12, 13, 14], 993),
+    "sbr-in-one-block.aac": (LIBXAAC_SBR_SPARSE.format(11154), [6, 7, 8, 9], 961),
+    "sbr-in-three-blocks.aac": (LIBXAAC_SBR_SPARSE.format(13202), [4, 5, 6, 7, 8, 9], 8479),
+    "sbr-in-all-but-first-block.aac": (LIBXAAC_SBR_SPARSE.format(19346), [5, 6, 7, 8, 9], 8479),
+    "tns-order-above-12.aac": ("a TNS filter of an order above 12, which FFmpeg's decoder refuses (DIFFERENCES): libxaac decodes blocks 2 to 4 and its output differs from the analyzer's, which takes the first 12 "
+                               "coefficients (4.6.9.3, Table 4.174), in blocks 2 and 3, up to 6,198 LSB; the cause is not established", [2, 3], 6198),
     "apple-win-lc-m4a-q127-cbr128-tones.m4a": (LIBXAAC_TNS, [130], 57),
     "external-nero-rom-aac-22k-vbr-q050.mp4": (LIBXAAC_TNS, [146], 154),
     "apple-win-lc-m4a-q127-cbr64-clicks.m4a": (LIBXAAC_TNS + "; up to 30 % of full scale at the clicks", [72, 85, 86, 103, 117, 148, 207, 238], 9739),
@@ -284,7 +293,7 @@ LIBXAAC_NOTHING = {
     "streams-limited.aac": "the stream holds more channels than libxaac's test decoder takes (\"No. of channels in stream greater than max channels defined\", a fatal error: exit status 1)",
     "faac-3.0-drc-adts.aac": LX_SYNC,
     "faac-3.0-drc.m4a": LX_SYNC,
-    "apple-aacl-m4a-cbr-mono44.m4a": "AAC LD (object type 23): FFmpeg cannot copy it into ADTS (\"MPEG-4 AOT 23 is not allowed in ADTS\"), so libxaac's test decoder gets no input",
+    "apple-aacl-m4a-cbr-mono44.m4a": "AAC LD (object type 23): FFmpeg cannot copy it into ADTS (\"MPEG-4 AOT 23 is not allowed in ADTS\"), so libxaac's test decoder gets no input (its MP4 mode, as used for LIBXAAC_ER, decodes the file and differs from the analyzer by an RMS of 7.6 LSB and 143 at the most; not explained)",
     "ffmpeg-mp3.mp4": "the track holds MP3, not AAC: FFmpeg cannot copy it into ADTS for libxaac's test decoder",
 }
 
@@ -310,7 +319,7 @@ DIFFERENCES = {
     "ltp-lags.aac": ("absolute", "a hand-built file of patterned values with a peak of 0.4 to 2 LSB of 16 bits: FFmpeg's float decoder and the analyzer differ by 10^-8 to 10^-7 of full scale (about 10^-3 of the file's peak), the noise floor of float arithmetic that the same two decoders show on the ISO reference stream ap01_48 (0.001 LSB of 16 bits), which is over the relative bound a file this quiet gets"),
     "ltp-feedback-growth.aac": ("samples", "long-term prediction that feeds its output back at a gain of 1.37 in every block for 259 blocks: FFmpeg's float output overflows to infinity and NaN near block 210, where the analyzer holds the spectrum to 10^18 and its output stays finite"),
     "tns-overflow.aac": ("samples", "a TNS filter on the largest scalefactors: FFmpeg's float decoder overflows to infinity and NaN, the analyzer saturates the spectrum"),
-    "corrupt-soft.aac": ("positions ranges", "raw data blocks with more channel streams than the stream's configuration states: the analyzer does not decode them (decode.frame-invalid), FFmpeg decodes the channels it can"),
+    "corrupt-soft.aac": ("positions ranges", "raw data blocks with more channel streams than the stream's configuration states: the analyzer does not decode them (decode.frame-invalid), FFmpeg decodes the channels it can (the blocks it decodes in positions 8,192 to 12,287 differ from the analyzer's by up to 2 x 10^6 of full scale; the rest agree)"),
     "window-sequences-invalid.aac": ("ranges", "five windows whose slopes do not match those of the window before: FFmpeg windows those transitions differently, in the blocks that hold them and the "
                                                 "block after (a copy of the file 1,000 times as loud differs from FFmpeg's by up to 0.02 of full scale there and from libxaac's by 1 LSB at the most, so the analyzer follows libxaac; "
                                                 "this file's own peak, -88 dBFS, is 1.3 LSB of 16 bits, too quiet for libxaac's output to show it)"),
@@ -321,10 +330,10 @@ DIFFERENCES = {
     "er-ld-480-no-prediction.m4a": ("samples", "frames of 480 samples of ER AAC LD, which FFmpeg 6.1.1 decodes far from the ISO/IEC 14496-26 reference waveform of er_ad1100np_22 (an RMS of 6,891 LSB of 16 bits, where "
                                                "the analyzer's output is within 0.0014 LSB)"),
     "sbr-in-one-block.aac": ("absolute ranges", "a raw data block with SBR data in a stream whose first block holds none, so that it stays AAC LC: FFmpeg reads the SBR data and its output differs in that block and the next "
-                                        "by up to 0.06 of full scale, where the analyzer decodes the core (the first block decides, aac.sbr-data-sparse)"),
+                                        "by up to 0.06 of full scale, where the analyzer decodes the core (the first block decides, aac.sbr-data-sparse); the file's own peak is 7.7e-6 of full scale, so the design's absolute bounds hold it, with the later blocks within them (1e-5)"),
     "sbr-in-three-blocks.aac": ("absolute ranges", "raw data blocks with SBR data in a stream whose first block holds none, so that it stays AAC LC: FFmpeg reads the SBR data of the first of them (its output differs in that block and the next), where the analyzer decodes the core "
-                                           "(the first block decides, aac.sbr-data-sparse)"),
-    "sbr-in-all-but-first-block.aac": ("absolute ranges", "SBR data in every block but the first, which decides: the stream stays AAC LC at the core rate, and FFmpeg's output differs in every block that holds SBR data"),
+                                           "(the first block decides, aac.sbr-data-sparse); the file's own peak is 7.7e-6 of full scale, so the design's absolute bounds hold it, with the later blocks within them (1e-5)"),
+    "sbr-in-all-but-first-block.aac": ("absolute ranges", "SBR data in every block but the first, which decides: the stream stays AAC LC at the core rate, and FFmpeg's output differs in every block that holds SBR data (all but the first); the file's own peak is 7.7e-6 of full scale, so the design's absolute bounds hold it"),
     "sbr-in-frames-failing-crc.aac": ("samples", "SBR data in frames that all fail their CRC: the analyzer takes no evidence from them and stays AAC LC at the core rate; FFmpeg checks no CRC and decodes HE-AAC at twice "
                                                  "the rate, so it has twice the samples and the ones both have differ"),
 }
@@ -805,7 +814,7 @@ def main(argv=None):
                     waived = [p for p in problems if p.startswith("ffmpeg: ")]
                     if waived:
                         problems = [p for p in problems if p not in waived]
-                        note = (note + "; " if note else "") + "differs in every block: " + reason
+                        note = (note + "; " if note else "") + "differs throughout: " + reason
                     else:
                         problems.append("listed in DIFFERENCES, but the decoders no longer differ on it")
                 elif "positions" in words and not one_sided:
