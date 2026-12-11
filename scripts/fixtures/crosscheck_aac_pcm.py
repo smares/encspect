@@ -248,6 +248,45 @@ HE960 = {
     "al960_sbr_ps_06.mp4": (HE960_PS_CHECKS, 25, 260),
 }
 
+# The files FFmpeg's decoder decodes nothing of (observed with FFmpeg 8.0.1), each with the reason. The stale-entry rule of docs/development.md holds both ways: a file in the table
+# that FFmpeg now decodes fails the run, and a file that FFmpeg decodes nothing of and that is in no table fails it.
+FF_ER_TOOLS = ("FFmpeg refuses to open the decoder for this error resilient track (\"Not yet implemented in FFmpeg\"): the track's syntax uses an error resilience tool FFmpeg's decoder "
+               "has none of")
+FF_ER_LTP = "FFmpeg refuses to open the decoder for this error resilient track with long-term prediction (\"Function not implemented\", ER AAC LTP, object type 19)"
+FFMPEG_NOTHING = {
+    "adif.aac": "FFmpeg refuses to open the file (\"End of file\"): an ADIF stream, which its AAC demuxer does not read",
+    "junk-around.aac": "FFmpeg refuses to open the file (\"Invalid data found when processing input\"): the stream has junk before it and after it",
+    "coupling.aac": "FFmpeg's decoder does not allocate a coupling channel element (\"channel element 2.0 is not allocated\"), and every block of the file holds one",
+    "ltp-dependent-coupling.aac": "FFmpeg's decoder does not allocate a coupling channel element (\"channel element 2.0 is not allocated\"), and every block of the file holds one",
+    "crc-blocks.aac": "FFmpeg's decoder rejects every block (\"Reserved bit set\", \"Prediction is not allowed in AAC-LC\"); the cause is not established",
+    "crc-blocks-damaged.aac": "FFmpeg's decoder rejects every block (\"Reserved bit set\", \"Prediction is not allowed in AAC-LC\"); the cause is not established",
+    **{name: FF_ER_TOOLS for name in (
+        "er-hcr-length-mismatch.m4a", "er-hcr-no-codewords-length.m4a", "er-hcr-no-segment.m4a", "er-hcr-reserved-lengths.m4a", "er-lc-960-pair-all-tools.m4a", "er-lc-hcr.m4a",
+        "er-lc-pair-all-tools.m4a", "er-lc-rvlc.m4a", "er-lc-twin-tools.m4a", "er-lc-virtual-codebooks.m4a", "er-ld-480-all-tools.m4a", "er-ld-480-rvlc.m4a", "er-ld-51.m4a",
+        "er-ld-512-all-tools.m4a", "er-ld-512-hcr.m4a", "er-ld-512-pair-all-tools.m4a", "er-ld-lag-after-loss.m4a", "er-ld-twin-tools.m4a", "er-rvlc-forbidden-codeword.m4a",
+        "er-rvlc-length-mismatch.m4a", "er-rvlc-reverse-gain.m4a", "er-virtual-codebook-value.m4a")},
+    **{name: FF_ER_LTP for name in ("er-ltp-960-mono.m4a", "er-ltp-960-pair-all-tools.m4a", "er-ltp-mono.m4a", "er-ltp-pair-all-tools.m4a", "er-ltp-twin-plain.m4a", "er-ltp-twin-tools.m4a")},
+}
+
+# The files outside LIBXAAC_ER that libxaac's test decoder writes no sample of (observed with the build of the pinned commit), each with the reason: the files of LIBXAAC_ER go
+# through their own table above. The same rule, both ways.
+LX_OBJECT = "AAC {} (libxaac's test decoder reports \"Audio object type is not supported\" at initialization or, for the first block, \"Input bytes insufficient for decoding\"): it decodes AAC LC only"
+LX_MAIN = LX_OBJECT.format("Main")
+LX_LTP = LX_OBJECT.format("LTP")
+LX_SYNC = "libxaac's test decoder loses ADTS synchronization at the start (\"ADTS syncronization is lost. Re-syncing\") and writes no sample"
+LIBXAAC_NOTHING = {
+    **{name: LX_MAIN for name in ("main-prediction-bands.aac", "main-prediction-crc-failed.aac", "main-prediction-gap.aac", "main-prediction-overdue.aac", "main-prediction-reset-cycle.aac",
+                                  "main-prediction-reset-group-invalid.aac", "main-prediction-short.aac", "main-prediction.aac", "main-tns-order-20.aac", "ffmpeg-main-mono.m4a",
+                                  "ffmpeg-main-no-noise.aac", "ffmpeg-main.aac")},
+    **{name: LX_LTP for name in ("ltp-crc-failed.aac", "ltp-gap.aac", "ltp-lags.aac", "ltp-tns-noise.aac", "ltp.aac", "ffmpeg-ltp.aac")},
+    "sbr-in-frames-failing-crc.aac": "every frame fails its CRC, which libxaac's test decoder answers with \"ADTS Header CRC failed. Re-syncing\" and no sample",
+    "streams-limited.aac": "the stream holds more channels than libxaac's test decoder takes (\"No. of channels in stream greater than max channels defined\", a fatal error: exit status 1)",
+    "faac-3.0-drc-adts.aac": LX_SYNC,
+    "faac-3.0-drc.m4a": LX_SYNC,
+    "apple-aacl-m4a-cbr-mono44.m4a": "AAC LD (object type 23): FFmpeg cannot copy it into ADTS (\"MPEG-4 AOT 23 is not allowed in ADTS\"), so libxaac's test decoder gets no input",
+    "ffmpeg-mp3.mp4": "the track holds MP3, not AAC: FFmpeg cannot copy it into ADTS for libxaac's test decoder",
+}
+
 # Each entry says what differs: "positions", positions that only one of the two decodes (a block the analyzer refuses, or one FFmpeg refuses), and the samples the two share then
 # differ too, since FFmpeg reads such a block its own way.
 # Files whose output FFmpeg's decoder differs from the analyzer's, with the reason. The analyzer follows libxaac (docs/design/lossy-decoders.md, decision 1); the differences are
@@ -505,6 +544,8 @@ def main(argv=None):
     xaac = None
     failed = compared = decoded = hand_over = 0
     seen = set()
+    seen_ffmpeg_nothing = set()
+    seen_libxaac_nothing = set()
     with tempfile.TemporaryDirectory() as temporary:
         base = args.keep or pathlib.Path(temporary)
         base.mkdir(parents=True, exist_ok=True)
@@ -606,13 +647,20 @@ def main(argv=None):
                     else:
                         print(f"ok   {path.name} (libxaac agrees from sample {lag})")
             reference_bytes = decode_ffmpeg(args.ffmpeg, path)
-            if reference_bytes is None:
-                print(f"ok   {path.name} (ffmpeg decodes nothing)")
+            if reference_bytes is None or len(reference_bytes) < 4 * channels:
+                seen_ffmpeg_nothing.add(path.name)
+                if path.name in FFMPEG_NOTHING:
+                    print(f"ok   {path.name} (ffmpeg decodes nothing: {FFMPEG_NOTHING[path.name]})")
+                else:
+                    failed += 1
+                    print(f"FAIL {path.name}: ffmpeg decodes nothing, and the file is not in FFMPEG_NOTHING")
+                continue
+            if path.name in FFMPEG_NOTHING:
+                failed += 1
+                print(f"FAIL {path.name}: listed in FFMPEG_NOTHING, but ffmpeg decodes it")
                 continue
             reference = array.array("f")
             reference.frombytes(reference_bytes)
-            if len(reference) // channels == 0:
-                continue
             start = find_start(to_ffmpeg_order(mine, stream.get("channelLayout") or [""] * channels), reference, channels)
             raw = base / "ffmpeg.f32"
             raw.write_bytes(reference_bytes)
@@ -657,6 +705,8 @@ def main(argv=None):
             owned = path.name in DIFFERENCES and DIFFERENCES[path.name][0] == "samples"
             if xaac is not None and (not problems or owned) and max(abs(v) for v in mine) >= 1.0:
                 note = (note + "; " if note else "") + "libxaac not compared: the file has samples over full scale, which its 16-bit output does not saturate"
+            elif xaac is not None and (not problems or owned) and path.name in LIBXAAC_ER:
+                pass  # compared with libxaac's MP4 mode above
             elif xaac is not None and (not problems or owned) and path.name in LIBXAAC_CUT_SHORT:
                 note = (note + "; " if note else "") + "libxaac not compared: its test decoder writes fewer samples than the file holds"
             elif xaac is not None and (not problems or owned) and channels > 2:
@@ -672,7 +722,13 @@ def main(argv=None):
                 done = subprocess.run([str(xaac), f"-ifile:{source}", f"-ofile:{wav}", "-pcmsz:16", "-peak_limiter_off:1"], capture_output=True)
                 values = read_wav(wav) if done.returncode == 0 and wav.exists() else None
                 if values is None or len(values) == 0 or not source.exists():
-                    note = (note + "; " if note else "") + "libxaac decodes nothing"
+                    seen_libxaac_nothing.add(path.name)
+                    if path.name in LIBXAAC_NOTHING:
+                        note = (note + "; " if note else "") + f"libxaac decodes nothing: {LIBXAAC_NOTHING[path.name]}"
+                    else:
+                        problems.append("libxaac decodes nothing, and the file is not in LIBXAAC_NOTHING")
+                elif path.name in LIBXAAC_NOTHING:
+                    problems.append("listed in LIBXAAC_NOTHING, but libxaac decodes it")
                 else:
                     pcm = base / "xaac.pcm"
                     pcm.write_bytes(values.tobytes())
@@ -717,6 +773,15 @@ def main(argv=None):
             if key not in seen:
                 failed += 1
                 print(f"FAIL {key}: listed in DIFFERENCES, but the analyzer decodes no such file")
+        for key in FFMPEG_NOTHING:
+            if key not in seen_ffmpeg_nothing:
+                failed += 1
+                print(f"FAIL {key}: listed in FFMPEG_NOTHING, but the analyzer decodes no such file or ffmpeg decodes it")
+        if xaac is not None:
+            for key in LIBXAAC_NOTHING:
+                if key not in seen_libxaac_nothing:
+                    failed += 1
+                    print(f"FAIL {key}: listed in LIBXAAC_NOTHING, but libxaac decodes it or the file is not compared with it")
     print(f"{decoded} files decoded, {hand_over} of them as HE-AAC (compared by crosscheck_he_aac_pcm.py), {compared} compared with FFmpeg, {failed} failed")
     return 1 if failed else 0
 
