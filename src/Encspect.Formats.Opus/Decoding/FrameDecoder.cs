@@ -257,7 +257,8 @@ internal sealed class FrameDecoder : IFrameDecoder
             _sink.Write(new PcmBlock(first, count, _channels, _stride, _planar.AsSpan(skip)));
         }
 
-        // Reported after the block they follow, in stream order.
+        // Reported after the block they follow, in stream order: the streams of a multistream packet add their spans one stream after the other.
+        _pendingWithheld.Sort(static (a, b) => a.Start.CompareTo(b.Start));
         foreach ((long start, long length) in _pendingWithheld)
         {
             _context.Withhold(start, length, WithholdReason.EmptyFrame);
