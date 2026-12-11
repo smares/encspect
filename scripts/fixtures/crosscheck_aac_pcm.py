@@ -181,18 +181,18 @@ LDSBR_REASON = "low-delay SBR of a hand-built file: libxaac's output bursts in b
 LTP_960 = ("long-term prediction over frames of 960 samples, which libxaac's decoder does not follow: the file's output differs from the analyzer's by up to 25,700 LSB, where the analyzer's equals the "
            "standard's N = 1,920 formulas (4.6.7.3) with the filter bank of the frame length and agrees with the ISO/IEC 14496-26 reference waveforms of the 1,024-sample streams")
 LIBXAAC_ER_DIFFERENCES = {
-    "apple-aacl-m4a-cbr-mono44.m4a": ("AAC LD (object type 23) of an Apple encoder, decoded by libxaac's MP4 mode: its output differs from the analyzer's by an RMS of 7.6 LSB over the file, in block 0 (the largest difference is below); the cause is unverified", 143),
-    "ltp-960.m4a": (LTP_960, 26000),
-    "eld-sbr-mono-fixfix.m4a": (LDSBR_REASON, 563),
-    "eld-sbr-mono-ldtran.m4a": (LDSBR_REASON, 494),
-    "eld-sbr-mono-480.m4a": (LDSBR_REASON, 583),
-    "eld-sbr-stereo.m4a": (LDSBR_REASON, 562),
-    "eld-sbr-crc.m4a": (LDSBR_REASON, 109),
-    "eld-sbr-downsampled.m4a": (LDSBR_REASON, 130),
-    "eld-sbr-truncated.m4a": (LDSBR_REASON, 435),
-    "eld-sbr-unfilled-bands.m4a": (LDSBR_REASON, 232),
+    "apple-aacl-m4a-cbr-mono44.m4a": ("AAC LD (object type 23) of an Apple encoder, decoded by libxaac's MP4 mode: its output differs from the analyzer's by an RMS of 7.6 LSB over the file, in block 0 (the largest difference is below); the cause is unverified", [0], 143),
+    "ltp-960.m4a": (LTP_960, [2, 5, 6, 9, 10, 12, 13], 26000),
+    "eld-sbr-mono-fixfix.m4a": (LDSBR_REASON, [0, 1, 2, 3, 4, 5], 563),
+    "eld-sbr-mono-ldtran.m4a": (LDSBR_REASON, [0, 1, 2, 3, 4], 494),
+    "eld-sbr-mono-480.m4a": (LDSBR_REASON, [0, 1, 2, 3, 4], 583),
+    "eld-sbr-stereo.m4a": (LDSBR_REASON, [0, 1, 2, 3, 4], 562),
+    "eld-sbr-crc.m4a": (LDSBR_REASON, [0, 1, 2, 3], 109),
+    "eld-sbr-downsampled.m4a": (LDSBR_REASON, [0], 130),
+    "eld-sbr-truncated.m4a": (LDSBR_REASON, [0, 1, 3], 435),
+    "eld-sbr-unfilled-bands.m4a": (LDSBR_REASON, [0, 1, 2, 3, 4], 232),
     "er-lc-tns-pulse.m4a": ("libxaac's 16-bit path for TNS filters in one channel (ixheaacd_tns_decode_coef, ixheaacd_tns_parcor_lpc_convert and ixheaacd_tns_ar_filter in ixheaacd_pns_js_thumb.c): "
-                            "the filter's coefficients are 16 bits, and the all-pole filter of order 8 amplifies their rounding, where the analyzer filters with the standard's real values", 40),
+                            "the filter's coefficients are 16 bits, and the all-pole filter of order 8 amplifies their rounding, where the analyzer filters with the standard's real values", [3], 40),
 }
 LIBXAAC_ER = {
     "er-lc-plain.m4a": None,
@@ -661,14 +661,14 @@ def main(argv=None):
                     outcome2, found2 = compare(manifest, pcm, channels, lag, ["--skip-full-scale", "--max-lsb", str(LIBXAAC_MAX_LSB), "--rms-lsb", "1"], fmt="int16",
                                                exclude_first=path.name in LIBXAAC_ER_FIRST_BLOCK)
                     if path.name in LIBXAAC_ER_DIFFERENCES:
-                        reason, expected_largest = LIBXAAC_ER_DIFFERENCES[path.name]
+                        reason, expected_blocks, expected_largest = LIBXAAC_ER_DIFFERENCES[path.name]
                         blocks, largest = libxaac_difference(mine, values, channels, lag, 0)
                         if not found2:
                             failed += 1
                             print(f"FAIL {path.name}: listed in LIBXAAC_ER_DIFFERENCES, but libxaac agrees")
-                        elif largest > expected_largest:
+                        elif blocks != expected_blocks or largest > expected_largest:
                             failed += 1
-                            print(f"FAIL {path.name}: libxaac differs by {largest} LSB, more than the {expected_largest} the entry says")
+                            print(f"FAIL {path.name}: libxaac differs otherwise than the entry says: blocks {blocks} (expected {expected_blocks}), largest {largest} LSB (at most {expected_largest})")
                         else:
                             print(f"ok   {path.name} (libxaac differs in blocks {blocks} by {largest} LSB at the most: {reason})")
                     elif found2:
