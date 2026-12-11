@@ -16,7 +16,6 @@ public class TraitLookalikeTests
     private static readonly Dictionary<string, string[]> OwnTools = new(StringComparer.Ordinal)
     {
         ["Shine"] = ["shineenc"],
-        ["Helix MP3 Encoder"] = ["hmp3", "tomp3"],
         ["Xing"] = ["tompg"],
         ["BladeEnc or 8hz-MP3"] = ["bladeenc", "8hz-mp3"],
         ["Fraunhofer"] = ["mp3sEncoder", "acmenc", "MP3 Encoder ACM Wrapper", "iTunes MP3 encoder", "Nero Burning ROM"],

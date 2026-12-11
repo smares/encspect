@@ -12,7 +12,7 @@ public sealed partial class MpegAudioParser
     private const int MinTraitFrames = 20;
 
     // The average main_data_begin, in bytes, up to which a stream still has BladeEnc's habit of a nearly empty reservoir:
-    // between its encodes (59 at most) and the others that match its other traits (205 at least).
+    // between its encodes (59 at most) and the others that match its other traits (313 at least, Plugger+'s; a crafted file shows 345).
     private const int MaxBladeEncMainDataBegin = 128;
 
     // Receives the names of every habit rule a region matches, in rule order, whatever evidence
@@ -44,7 +44,7 @@ public sealed partial class MpegAudioParser
             }
 
             // No habit rule names Helix: its copyright and original bits are header flags that LAME, ffmpeg and TwoLAME
-            // can write too (LAME 3.70 with -c is such a file), and no side-information habit separates Helix's
+            // can write too (the fixture `lame370-copyright` is a LAME 3.70 encode with the bit set afterwards), and no side-information habit separates Helix's
             // encodes from those of LAME, Gogo and Fraunhofer's encoders in Encspect's test files. Helix is named
             // by its tag, and a file without one is not named.
 
@@ -167,9 +167,6 @@ public sealed partial class MpegAudioParser
 
         public double AverageMainDataBegin => Frames == 0 ? 0 : (double)mainDataBeginSum / Frames;
 
-        // At least one of the copyright and original bits, in every frame.
-        public bool AreAllFlagged { get; private set; } = true;
-
         // Stereo or mono, at the first frame's bitrate.
         public bool AreAllPlainAtFirstBitrate { get; private set; } = true;
 
@@ -196,7 +193,6 @@ public sealed partial class MpegAudioParser
 
             AreAllMainDataBeginsZero &= info.MainDataBegin.Value == 0;
             mainDataBeginSum += info.MainDataBegin.Value;
-            AreAllFlagged &= header.IsCopyrighted || header.IsOriginal;
             AreAllPlainAtFirstBitrate &= header.ChannelModeBits is 0 or 3 && header.BitrateIndex == First.Value.BitrateIndex;
         }
     }

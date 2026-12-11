@@ -358,7 +358,7 @@ FIXTURES = [
     ("external-blade-flags", ".mp3", 44100, 2, ["bladeenc", "-320", "-p", "-c", "-copy"],
      dict(version="1", layer=3, sample_rate=44100, channel_mode="Stereo", bitrate=320, info_frame=False, signal="music")),
     # BladeEnc 0.94.2's -copy alone clears the original bit and sets no copyright bit (-c is its other flag option, set in external-blade-flags), so no frame
-    # carries a flag bit: the flag-bit condition of the analyzer's BladeEnc rule leaves it unnamed.
+    # carries a flag bit; the analyzer's BladeEnc rule reads no flag bits and names it "BladeEnc or 8hz-MP3" at low confidence.
     ("external-blade-copy", ".mp3", 44100, 2, ["bladeenc", "-128", "-copy"],
      dict(version="1", layer=3, sample_rate=44100, channel_mode="Stereo", bitrate=128, info_frame=False, signal="music")),
     # One encode per older release that writes other bytes. 0.80 and 0.81 drain the bit reservoir
