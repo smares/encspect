@@ -61,6 +61,7 @@ FFMPEG_DIFFERS = {
 
 # The positions of the file's strict comparison that FFmpeg's difference is confined to, [first, end), end exclusive (block 47: 47 x 256 = 12,032): a difference outside them fails,
 # and a range that is not needed fails as stale. The dithered comparison (energies of bands over the repeated file) must agree with FFmpeg.
+BLOCK = 256  # an audio block of AC-3
 FFMPEG_RANGES = {
     "external-aften-stereo-192k-blocksw.ac3": [[12032, 12288]],
 }
@@ -351,16 +352,19 @@ def check_ac3(args, lib, path, work):
             def outside(kept):
                 return compare(dump, ffmpeg, channels, f"ffmpeg-{variant}", [*extra, *[a for first, end in kept for a in ("--exclude", f"{first}:{end}")]])[0]
 
+            wrong = []
             for number, span in enumerate(spans):
                 if not outside([r for k, r in enumerate(spans) if k != number]):
-                    problems.append(f"the comparison with FFmpeg is within the bound without the range {span} of FFMPEG_RANGES: remove it")
+                    wrong.append(f"the comparison with FFmpeg is within the bound without the range {span} of FFMPEG_RANGES: remove it")
+                # Tight: the range's first and its last block of 256 samples are outside the bound alone, or the range is wider than the difference.
+                for alone, end in (([[0, span[0]], [span[0] + BLOCK, 1 << 40]], "first"), ([[0, span[1] - BLOCK], [span[1], 1 << 40]], "last")):
+                    if not outside(alone):
+                        wrong.append(f"the range {span} of FFMPEG_RANGES is too wide: its {end} block of {BLOCK} samples is within the bound alone")
             beyond = outside(spans)
             if beyond:
-                problems.append(f"FFmpeg is outside the bound beyond the positions of FFMPEG_RANGES ({beyond[0]})")
-            lines.append(f"  ffmpeg {variant}: {'agrees' if not found else 'differs in the positions of FFMPEG_RANGES, as pinned: ' + FFMPEG_DIFFERS[path.name]}{band_summary(result)}")
-        elif path.name in FFMPEG_DIFFERS:
-            problems += found
-            lines.append(f"  ffmpeg {variant}: {'ok' if not found else 'OUTSIDE THE BOUND'}{band_summary(result)}")
+                wrong.append(f"FFmpeg is outside the bound beyond the positions of FFMPEG_RANGES ({beyond[0]})")
+            problems += wrong
+            lines.append(f"  ffmpeg {variant}: {'FAILS: ' + '; '.join(wrong) if wrong else 'agrees' if not found else 'differs in the positions of FFMPEG_RANGES, as pinned: ' + FFMPEG_DIFFERS[path.name]}{band_summary(result)}")
         else:
             problems += found
             lines.append(f"  ffmpeg {variant}: {'ok' if not found else 'OUTSIDE THE BOUND'}{band_summary(result)}")
@@ -378,6 +382,14 @@ def band_summary(result):
     return f" (largest {max(c['max'] for c in result['channels']):.2g}, RMS {max(c['rms'] for c in result['channels']):.2g} of full scale)"
 
 
+def table_problems():
+    """The keys of FFMPEG_DIFFERS and FFMPEG_RANGES must be the same files, and each a fixture."""
+    found = [f"{name}: in FFMPEG_DIFFERS and not in FFMPEG_RANGES (pin its positions)" for name in FFMPEG_DIFFERS if name not in FFMPEG_RANGES]
+    found += [f"{name}: in FFMPEG_RANGES and not in FFMPEG_DIFFERS" for name in FFMPEG_RANGES if name not in FFMPEG_DIFFERS]
+    found += [f"{name}: listed in FFMPEG_DIFFERS and no fixture" for name in FFMPEG_DIFFERS if not (FIXTURES / name).exists()]
+    return found
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("files", nargs="*", type=pathlib.Path)
@@ -386,6 +398,11 @@ def main(argv=None):
     parser.add_argument("--ffmpeg", default="ffmpeg")
     parser.add_argument("--keep", type=pathlib.Path)
     args = parser.parse_args(argv)
+    wrong = table_problems()
+    for line in wrong:
+        print(f"FAIL {line}")
+    if wrong:
+        return 1
     try:
         lib = load_liba52()
     except OSError as error:
