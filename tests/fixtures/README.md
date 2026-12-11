@@ -10,7 +10,7 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. Every fol
 ## Folders
 
 - [`aac`](aac/README.md): 96 fixtures. MP4 and AAC.
-- [`aac/adts`](aac/adts/README.md): 91 fixtures. MP4 and AAC.
+- [`aac/adts`](aac/adts/README.md): 97 fixtures. MP4 and AAC.
 - [`aac/apple`](aac/apple/README.md): 31 fixtures. Files written by Apple's AAC encoder (`afconvert`) on macOS runners, with their `.provenance.json` records.
 - [`aac/sample-kit`](aac/sample-kit/README.md): 45 fixtures. A selection of the files of a private sample kit, imported without running an encoder.
 - [`ac3`](ac3/README.md): 112 fixtures. AC-3 and E-AC-3.

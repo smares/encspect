@@ -1,0 +1,115 @@
+{
+ "description": "Mono blocks whose data stream element holds MPEG4_ancillary_data that breaks its syntax: the reserved Dolby surround mode, a Dolby surround mode in a mono stream, mix levels and a compression value with their on bits clear, a second sync other than 0xBD, the reserved drc_presentation_mode in an element with another instance tag than the channel element's; and bytes that are not it: mpeg_audio_type 00, another sync, status bits that announce more than the element holds.",
+ "length": 1097,
+ "format": "AAC",
+ "boxes": [],
+ "streams": [
+  {
+   "codec": "AAC LC",
+   "sample_rate": 44100,
+   "channels": 1,
+   "channel_mode": "Mono",
+   "channel_layout": [
+    "front center"
+   ],
+   "samples": 11264,
+   "is_vbr": true
+  }
+ ],
+ "units": [
+  [
+   0,
+   97
+  ],
+  [
+   97,
+   97
+  ],
+  [
+   194,
+   98
+  ],
+  [
+   292,
+   99
+  ],
+  [
+   391,
+   101
+  ],
+  [
+   492,
+   97
+  ],
+  [
+   589,
+   99
+  ],
+  [
+   688,
+   99
+  ],
+  [
+   787,
+   97
+  ],
+  [
+   884,
+   114
+  ],
+  [
+   998,
+   99
+  ]
+ ],
+ "fields": {
+  "ADTS/Frame[0]/Raw Data Block/DSE/MPEG4 Ancillary Data/Dolby Surround Mode": "3 (reserved)",
+  "ADTS/Frame[5]/Raw Data Block/DSE/Element Instance Tag": "3",
+  "ADTS/Frame[5]/Raw Data Block/DSE/MPEG4 Ancillary Data/DRC Presentation Mode": "3 (reserved)",
+  "ADTS/Frame[6]/Raw Data Block/DSE/Data": "5 bytes",
+  "ADTS/Frame[7]/Raw Data Block/DSE/Data": "5 bytes",
+  "ADTS/Frame[8]/Raw Data Block/DSE/Data": "3 bytes",
+  "ADTS/Frame[9]/Raw Data Block/DSE/Data": "20 bytes",
+  "ADTS/Frame[10]/Raw Data Block/DSE/Data": "5 bytes",
+  "ADTS/Statistics/Data Stream Elements": "11 elements, 63 bytes",
+  "ADTS/Statistics/Data Stream Elements/MPEG4 Ancillary Data": "6 elements"
+ },
+ "findings": [
+  [
+   "aac.ancillary-reserved-dolby-surround-mode",
+   "holds MPEG4_ancillary_data with the reserved dolby_surround_mode 3"
+  ],
+  [
+   "aac.ancillary-dolby-surround-channels",
+   "holds MPEG4_ancillary_data with a dolby_surround_mode other than 0 in a stream of other than two channels"
+  ],
+  [
+   "aac.ancillary-mix-level-off",
+   "holds MPEG4_ancillary_data with a mix level value other than 0"
+  ],
+  [
+   "aac.ancillary-compression-off",
+   "holds MPEG4_ancillary_data with a compression_value other than 0"
+  ],
+  [
+   "aac.ancillary-sync2",
+   "holds MPEG4_ancillary_data whose ancillary_data_sync2 is 0xAA"
+  ],
+  [
+   "aac.ancillary-reserved-presentation-mode",
+   "holds MPEG4_ancillary_data with the reserved drc_presentation_mode 3"
+  ],
+  [
+   "aac.ancillary-tag-mismatch",
+   "holds MPEG4_ancillary_data in a data stream element of the instance tag 3"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "faad": {
+   "seconds": "0.255",
+   "rate": 44100
+  }
+ }
+}

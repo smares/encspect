@@ -524,6 +524,38 @@
                       "length": 407
                     }
                   ]
+                },
+                {
+                  "name": "Frames With Dynamic Range Gain",
+                  "value": 6,
+                  "unit": "blocks",
+                  "offset": 0,
+                  "length": 407,
+                  "children": [
+                    {
+                      "name": "DRC Bands",
+                      "value": 6,
+                      "unit": "bands",
+                      "offset": 0,
+                      "length": 407
+                    }
+                  ]
+                },
+                {
+                  "name": "Program Reference Level",
+                  "value": 1,
+                  "unit": "values",
+                  "offset": 0,
+                  "length": 407,
+                  "children": [
+                    {
+                      "name": "-20.00 dBFS",
+                      "value": 6,
+                      "unit": "payloads",
+                      "offset": 0,
+                      "length": 407
+                    }
+                  ]
                 }
               ]
             },
@@ -1001,7 +1033,8 @@
                             },
                             {
                               "name": "Program Reference Level",
-                              "value": "80 (-20.00 dB)",
+                              "value": -20,
+                              "unit": "dBFS",
                               "offset": 48,
                               "length": 1,
                               "bitOffset": 1,
@@ -1017,7 +1050,8 @@
                             },
                             {
                               "name": "Dynamic Range",
-                              "value": "-2.00 dB",
+                              "value": -2,
+                              "unit": "dB",
                               "offset": 49,
                               "length": 2,
                               "bitOffset": 1,
@@ -1631,7 +1665,8 @@
                             },
                             {
                               "name": "Program Reference Level",
-                              "value": "80 (-20.00 dB)",
+                              "value": -20,
+                              "unit": "dBFS",
                               "offset": 117,
                               "length": 2,
                               "bitOffset": 3,
@@ -1647,7 +1682,8 @@
                             },
                             {
                               "name": "Dynamic Range",
-                              "value": "-2.00 dB",
+                              "value": -2,
+                              "unit": "dB",
                               "offset": 118,
                               "length": 2,
                               "bitOffset": 3,
@@ -2195,7 +2231,8 @@
                             },
                             {
                               "name": "Program Reference Level",
-                              "value": "80 (-20.00 dB)",
+                              "value": -20,
+                              "unit": "dBFS",
                               "offset": 184,
                               "length": 2,
                               "bitOffset": 3,
@@ -2211,7 +2248,8 @@
                             },
                             {
                               "name": "Dynamic Range",
-                              "value": "-2.00 dB",
+                              "value": -2,
+                              "unit": "dB",
                               "offset": 185,
                               "length": 2,
                               "bitOffset": 3,
@@ -2757,7 +2795,8 @@
                             },
                             {
                               "name": "Program Reference Level",
-                              "value": "80 (-20.00 dB)",
+                              "value": -20,
+                              "unit": "dBFS",
                               "offset": 251,
                               "length": 2,
                               "bitOffset": 7,
@@ -2773,7 +2812,8 @@
                             },
                             {
                               "name": "Dynamic Range",
-                              "value": "-2.00 dB",
+                              "value": -2,
+                              "unit": "dB",
                               "offset": 252,
                               "length": 2,
                               "bitOffset": 7,
@@ -3319,7 +3359,8 @@
                             },
                             {
                               "name": "Program Reference Level",
-                              "value": "80 (-20.00 dB)",
+                              "value": -20,
+                              "unit": "dBFS",
                               "offset": 320,
                               "length": 1,
                               "bitOffset": 0,
@@ -3335,7 +3376,8 @@
                             },
                             {
                               "name": "Dynamic Range",
-                              "value": "-2.00 dB",
+                              "value": -2,
+                              "unit": "dB",
                               "offset": 321,
                               "length": 1
                             }
@@ -3879,7 +3921,8 @@
                             },
                             {
                               "name": "Program Reference Level",
-                              "value": "80 (-20.00 dB)",
+                              "value": -20,
+                              "unit": "dBFS",
                               "offset": 387,
                               "length": 2,
                               "bitOffset": 7,
@@ -3895,7 +3938,8 @@
                             },
                             {
                               "name": "Dynamic Range",
-                              "value": "-2.00 dB",
+                              "value": -2,
+                              "unit": "dB",
                               "offset": 388,
                               "length": 2,
                               "bitOffset": 7,
@@ -4031,6 +4075,32 @@
             ],
             "values": [
               12
+            ]
+          },
+          {
+            "name": "DRC Gain",
+            "unit": "dB",
+            "axis": "frameOffset",
+            "quantity": "DRC Gain",
+            "declaredRange": {
+              "minimum": -31.75,
+              "maximum": 32
+            },
+            "x": [
+              0,
+              69,
+              136,
+              203,
+              271,
+              339
+            ],
+            "values": [
+              -2,
+              -2,
+              -2,
+              -2,
+              -2,
+              -2
             ]
           },
           {
