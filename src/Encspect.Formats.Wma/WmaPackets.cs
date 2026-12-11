@@ -171,6 +171,16 @@ internal sealed class WmaPacketReader
 
     public bool IsDecoderRule { get; private set; }
 
+    // A stream off the rule counts what the decoder writes, which follows Microsoft's decoder in its start cut, its capped end cut and the tail it writes before a gap
+    // (docs/design/samples-definition.md, question 9). Only a Professional stream with a valid frame takes it.
+    internal void SetDecodedOutput(long positions)
+    {
+        if (!_isLossless && !IsDecoderRule && ValidFrames > 0)
+        {
+            Samples = positions;
+        }
+    }
+
     // Losses a decoder counts (a gap in the sequence numbers, a short packet, a frame or a run it refuses), and packets longer than the block alignment.
     public long Losses { get; private set; }
 

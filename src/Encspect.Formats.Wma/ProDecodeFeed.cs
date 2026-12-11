@@ -180,6 +180,18 @@ internal sealed class ProDecodeFeed : IFrameFeed
     // The positions after the last frame that its blocks no longer change: the part of the last overlap that comes before the last subframe's falling window.
     private long Tail() => (_parameters.FrameLength - _lastLength) / 2;
 
+    // The positions the decoder writes: from the start cut to the end of the last overlap's complete part, less the capped end cut where the last frame is valid (docs/design/samples-definition.md, question 9). Zero before a valid frame.
+    public long OutputPositions()
+    {
+        if (!_isTrimmed)
+        {
+            return 0;
+        }
+
+        long end = _isLastValid && _validFrames > 0 ? EndPosition() : _tailFrame * _parameters.FrameLength;
+        return Math.Max(0, end - _startCut);
+    }
+
     public StreamVerification Finish()
     {
         long boundary = _tailFrame * _parameters.FrameLength;

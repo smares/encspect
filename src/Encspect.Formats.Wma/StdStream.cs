@@ -436,13 +436,45 @@ internal sealed class StdStream
     // What Microsoft's decoder outputs, per the records: (K - 2) * F + (F - min(B, L)) / 2, for K the frames complete so far,
     // B the last block of frame K and L its Next Block Size; the valid frames' count where the rule does not apply (records back it for version 2 with
     // variable block lengths and a bit reservoir only).
+    private long? _decodedOutput;
+
+    // The count of a damaged stream follows what the decoder writes (docs/design/samples-definition.md, question 9).
+    internal void SetDecodedOutput(long positions)
+    {
+        if (!IsRuleApplicable && Parameters.UsesBitReservoir && IsDamaged)
+        {
+            _decodedOutput = positions;
+        }
+    }
+
+    private bool IsDamaged
+    {
+        get
+        {
+            if (InvalidFrames > 0 || UnreadFrames > UnfinishedLast || Skipped > 0)
+            {
+                return true;
+            }
+
+            for (int i = 0; i < Superframes.Count; i++)
+            {
+                if (Superframes[i].State is not (SuperframeState.Read or SuperframeState.Middle))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+    }
+
     public long Samples
     {
         get
         {
             if (!IsRuleApplicable)
             {
-                return FramesCountSamples;
+                return _decodedOutput ?? FramesCountSamples;
             }
 
             int f = Parameters.FrameLength;

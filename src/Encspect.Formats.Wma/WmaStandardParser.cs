@@ -67,6 +67,7 @@ public sealed class WmaStandardParser : ICodecParser
         stream.Read(packets, MaxPackets, nodes, findings, feed, context.CancellationToken);
         StreamVerification verification = feed.Finish(stream.FinalBlockSize, stream.FinalNextBlockSize);
 
+        stream.SetDecodedOutput(feed.OutputPositions(stream.FinalBlockSize, stream.FinalNextBlockSize));
         long samples = stream.Samples;
         double duration = (double)samples / parameters.SampleRate;
         streamNode.Value = Count(stream.ValidFrames, "frame", "frames");

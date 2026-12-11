@@ -118,6 +118,7 @@ public sealed class WmaProParser : ICodecParser
         }
 
         StreamVerification verification = feed.Finish();
+        reader.SetDecodedOutput(feed.OutputPositions());
 
         var nodes = new ProNodes(reader.Data, p);
         var packetNodes = new PacketNodes(reader.Data, p, false);
