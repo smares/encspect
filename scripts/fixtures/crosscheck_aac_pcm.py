@@ -717,6 +717,7 @@ def main(argv=None):
                 cut = [a for f, e in kept for a in ("--exclude", f"{f}:{e}")]
                 return compare(manifest, raw, channels, start, [*extra, *bounds_, *cut] if path.name not in NOISE else [*extra, *cut], exclude_first=first)
 
+            quiet_bounds = bounds
             if "ranges" in kind.split() and spans is None:
                 problems.append("listed in DIFFERENCES with ranges, but not in DIFFERENCE_RANGES")
             if spans is not None and "ranges" not in kind.split():
@@ -739,6 +740,11 @@ def main(argv=None):
                     outcome = None
                 elif found:
                     found = f"outside the bound beyond the ranges of DIFFERENCE_RANGES ({found})"
+            if first_kbd and path.name not in NOISE:
+                # The stale-entry rule of FIRST_BLOCK_KBD: with the first block not left out (and the entry's ranges left out) the file must still miss the bound.
+                whole, whole_found = outside(spans or [], quiet_bounds, first=False)
+                if whole is not None and not whole_found:
+                    problems.append("listed in FIRST_BLOCK_KBD, but the first block agrees with FFmpeg's")
             compared += 1
             if path.name in NOISE:
                 plain, plain_found = compare(manifest, raw, channels, start, bounds, exclude_first=first_kbd)
