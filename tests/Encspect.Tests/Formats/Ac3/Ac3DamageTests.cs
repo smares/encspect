@@ -26,12 +26,16 @@ public class Ac3DamageTests
         }
     }
 
-    private static void AssertRaised(byte[] data, string name, string code)
+    // The finding is raised once, on a node that holds the byte the test damaged or, with to, overlaps the bytes from it to there (a field of the frame, or the frame that follows).
+    private static void AssertRaised(byte[] data, string name, string code, long damagedAt, long? to = null)
     {
         Report report = Analyzer.CreateDefault().Analyze(name, new MemoryStream(data));
-        Finding? finding = report.Findings.FirstOrDefault(f => f.Code == code);
-        Assert.True(finding is not null, $"{code} is not raised; the findings are {string.Join(", ", report.Findings.Select(f => f.Code))}.");
+        Finding[] found = [.. report.Findings.Where(f => f.Code == code)];
+        Assert.True(found.Length == 1, $"{code} is raised {found.Length} times; the findings are {string.Join(", ", report.Findings.Select(f => f.Code))}.");
+        Finding finding = found[0];
         Assert.NotNull(finding.Path);
+        Node node = Assert.IsType<Node>(finding.Node);
+        Assert.True(node.Offset < (to ?? damagedAt + 1) && node.Offset + node.Length > damagedAt, $"{code} is on 0x{node.Offset:X}+{node.Length}, not on 0x{damagedAt:X}.");
         Assert.DoesNotContain(report.Findings, f => f.Code is "parse.failed" or "decode.failed");
     }
 
@@ -60,7 +64,7 @@ public class Ac3DamageTests
         byte[] data = Read("external-ffmpeg-stereo-192k.ac3");
         int last = data.AsSpan().LastIndexOf(new byte[] { 0x0B, 0x77 });
         data[last + 4] &= 0xC0;
-        AssertRaised(data, "overrun.ac3", "ac-3.block-overrun");
+        AssertRaised(data, "overrun.ac3", "ac-3.block-overrun", last, data.Length);
     }
 
     // The independent frame of substream 1 states a frame size of six words, which its own header does not fit.
@@ -70,7 +74,7 @@ public class Ac3DamageTests
         byte[] data = Read("substreams.eac3");
         data[5680 + 2] = (byte)(data[5680 + 2] & 0xF8);
         data[5680 + 3] = 5;
-        AssertRaised(data, "header-overrun.eac3", "ac-3.header-overrun");
+        AssertRaised(data, "header-overrun.eac3", "ac-3.header-overrun", 5680, 5680 + 12);
     }
 
     // auxdatal of 16,383 bits in a frame whose auxiliary data field holds fewer.
@@ -81,7 +85,7 @@ public class Ac3DamageTests
         Report report = Analyzer.CreateDefault().Analyze("aux.eac3", new MemoryStream(data));
         Node length = Find(report.Root, "Auxiliary Data Length")!;
         SetBits(data, (length.Offset * 8) + (length.BitOffset ?? 0), 14, 0x3FFF);
-        AssertRaised(data, "auxiliary-length.eac3", "ac-3.auxiliary-length");
+        AssertRaised(data, "auxiliary-length.eac3", "ac-3.auxiliary-length", length.Offset);
     }
 
     // The first independent substream is of stream type 2, converted from AC-3, and a dependent substream follows it.
@@ -90,7 +94,7 @@ public class Ac3DamageTests
     {
         byte[] data = Read("substreams.eac3");
         data[2] |= 0x80;
-        AssertRaised(data, "converted.eac3", "ac-3.dependent-after-converted");
+        AssertRaised(data, "converted.eac3", "ac-3.dependent-after-converted", 0, 1120);
     }
 
     // Independent substream 1 holds three audio blocks where substream 0 holds six.
@@ -99,7 +103,7 @@ public class Ac3DamageTests
     {
         byte[] data = Read("substreams.eac3");
         data[5680 + 4] = (byte)((data[5680 + 4] & ~0x30) | 0x20);
-        AssertRaised(data, "blocks-differ.eac3", "ac-3.substream-blocks-differ");
+        AssertRaised(data, "blocks-differ.eac3", "ac-3.substream-blocks-differ", 5680 + 4);
     }
 
     // emdf_version of 3 with a variable_bits extension that asks for a fifth group.
@@ -112,7 +116,7 @@ public class Ac3DamageTests
         long at = (version.Offset * 8) + (version.BitOffset ?? 0);
         SetBits(data, at, 2, 3);
         SetBits(data, at + 2, 12, 0b001001001001);
-        AssertRaised(data, "emdf-limit.eac3", "ac-3.emdf-limit");
+        AssertRaised(data, "emdf-limit.eac3", "ac-3.emdf-limit", version.Offset);
     }
 
     // A sample that starts with the sync word in little-endian byte order (0x770B).
@@ -123,7 +127,7 @@ public class Ac3DamageTests
         int mdat = data.AsSpan().IndexOf("mdat"u8);
         int sync = mdat + data.AsSpan(mdat).IndexOf(new byte[] { 0x0B, 0x77 });
         (data[sync], data[sync + 1]) = (data[sync + 1], data[sync]);
-        AssertRaised(data, "little-endian.mp4", "ac-3.little-endian");
+        AssertRaised(data, "little-endian.mp4", "ac-3.little-endian", sync);
     }
 
     // An ac-3 sample entry that holds a dec3 box.
@@ -132,7 +136,7 @@ public class Ac3DamageTests
     {
         byte[] data = Read("external-ffmpeg-mp4-5.1-448k.mp4");
         "dec3"u8.CopyTo(data.AsSpan(data.AsSpan().IndexOf("dac3"u8)));
-        AssertRaised(data, "box-type.mp4", "ac-3.config-box-type");
+        AssertRaised(data, "box-type.mp4", "ac-3.config-box-type", data.AsSpan().IndexOf("dec3"u8));
     }
 
     // A dac3 box of one byte, where its fields take three.
@@ -142,7 +146,7 @@ public class Ac3DamageTests
         byte[] data = Read("external-ffmpeg-mp4-5.1-448k.mp4");
         int at = data.AsSpan().IndexOf("dac3"u8) - 4;
         data[at + 3] = 9;
-        AssertRaised(data, "truncated-box.mp4", "ac-3.config-truncated");
+        AssertRaised(data, "truncated-box.mp4", "ac-3.config-truncated", at);
     }
 
     // The mixing metadata of the first frame of substreams.eac3 (an independent 5.1 frame that has none) gets a mix definition of 3 and a mixdeflen of 0, which holds two bytes,
@@ -172,6 +176,6 @@ public class Ac3DamageTests
         }
 
         Assert.True(tail > mixmdate);
-        AssertRaised(data, "mix-data-overrun.eac3", "ac-3.mix-data-overrun");
+        AssertRaised(data, "mix-data-overrun.eac3", "ac-3.mix-data-overrun", 0, frameBytes);
     }
 }
