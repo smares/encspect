@@ -301,7 +301,7 @@ internal sealed class ProFrameDecoder : IFrameDecoder
             Array.Copy(_accumulation[c], 0, _planar, c * _frame, _frame);
         }
 
-        // The tail is the end of the last frame's overlap: its positions keep the marks the last frame's blocks set (stale state, a failed frame's exponents), and where that frame
+        // The tail is the end of the last frame's overlap: its positions keep the marks the last frame's subframes set (scale factors kept from before a gap), and where that frame
         // failed its checksum, what depends on it is left out of the measurements.
         if (_followsFailedUnit)
         {
