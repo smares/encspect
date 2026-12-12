@@ -1,0 +1,50 @@
+using Encspect.Core;
+using Encspect.Host;
+using Xunit;
+
+namespace Encspect.Tests.Formats.Aac;
+
+// After a gap the SBR envelope and noise floor values that are coded across time start from nothing, so the output stays withheld until the first frame that codes the first envelope and
+// the first noise floor across frequency (docs/design/lossy-decoders.md); the core's overlap alone would end the span one frame after the gap.
+public class AacSbrGapTests
+{
+    // Zeroes the sync word of ADTS frame number frame (0-based): the frame is lost and the one after it follows a gap.
+    private static byte[] CutAdtsFrame(byte[] file, int frame)
+    {
+        byte[] d = (byte[])file.Clone();
+        int at = 0;
+        for (int k = 0; at < d.Length - 7; k++)
+        {
+            Assert.True(d[at] == 0xFF && (d[at + 1] & 0xF6) == 0xF0, "the fixture is not a plain ADTS stream");
+            int length = ((d[at + 3] & 3) << 11) | (d[at + 4] << 3) | (d[at + 5] >> 5);
+            if (k == frame)
+            {
+                d[at] = 0;
+                d[at + 1] = 0;
+                return d;
+            }
+
+            at += length;
+        }
+
+        throw new InvalidOperationException("the stream has fewer frames");
+    }
+
+    // The measured samples, the lost and the withheld ones of the stream with one frame cut, and the stream's own count of the intact file.
+    [Theory]
+    [InlineData("sample-kit/external-winamp-aacplus-he-cbr64-adts.aac", 60, 8192)]
+    [InlineData("apple-hev2-adts-cbr-st44.aac", 10, 4096)]
+    public void TheOutputAfterAGapIsWithheldUntilTheEnvelopesAreCodedAcrossFrequency(string name, int frame, long withheld)
+    {
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", name));
+        var options = new AnalysisOptions { Decoding = new DecodeOptions { Measure = new MeasureOptions() } };
+        long intact = Analyzer.CreateDefault().Analyze(name, new MemoryStream(file), options).Streams.Single().Measurements!.Samples;
+
+        StreamMeasurements m = Analyzer.CreateDefault().Analyze(name, new MemoryStream(CutAdtsFrame(file, frame)), options).Streams.Single().Measurements!;
+
+        // One frame is lost; the core's overlap alone would withhold one more (2,048 samples at the doubled rate).
+        Assert.Equal(withheld, m.WithheldSamples);
+        Assert.True(m.WithheldSamples > 2048, "only the core's overlap was withheld");
+        Assert.Equal(intact, m.Samples + m.LostSamples + m.WithheldSamples + 2048);
+    }
+}
