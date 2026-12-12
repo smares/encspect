@@ -16,6 +16,12 @@ the Windows Media Format SDK on a Windows runner encode the same audio.
   vowel with other resonances (the pulses 130 Hz gliding to 100 Hz) and a pause. The same for every
   channel.
 
+- Targeted kinds, "<type>-<level>-<relation>" (for the Lossless encoder probe of docs/development.md, "WMA Lossless LPC and arithmetic coding probe"): signals a short-term predictor
+  could win on. Types: intnoise (integrated noise, 6 dB per octave tilt), int2noise (twice integrated, 12 dB), arnoise (noise through two resonators with poles at radius 0.998 near
+  0.5 and 2 percent of the sampling rate's half), lftone (20 Hz tone), lfstack (five tones from 20 to 109 Hz), dc (a large offset with faint noise), ramp (a triangle of 0.7 Hz with faint
+  noise) and switch (the other types in turn, a new one every three frames of the encoder's frame length). Levels: full (0.98 of full scale), mid (0.3), quiet (1.2e-4, a few steps of 16 bits).
+  Relations between the channels: same, anti (odd channels inverted), indep (other seeds and tone frequencies) and corr (0.7 of a common signal plus 0.3 of an own one).
+
 Bits are 16 or 24. The noise is a linear congruential generator, so the files do not depend on the
 interpreter. The WAV is a plain PCM one (the wave module), which the Windows script reads.
 """
@@ -104,11 +110,112 @@ def speech(rate, seconds):
         yield max(-1.0, min(1.0, result))
 
 
+TARGETED_TYPES = ("intnoise", "int2noise", "arnoise", "lftone", "lfstack", "dc", "ramp", "switch")
+LEVELS = {"full": 0.98, "mid": 0.3, "quiet": 1.2e-4}
+RELATIONS = ("same", "anti", "indep", "corr")
+SWITCH_ORDER = ("intnoise", "lftone", "dc", "ramp", "arnoise", "lfstack", "int2noise")
+
+
+def lcg(seed):
+    while True:
+        seed = (seed * 1103515245 + 12345) & 0x7FFFFFFF
+        yield seed / 0x7FFFFFFF * 2 - 1
+
+
+def unit(values):
+    peak = max(max(values), -min(values), 1e-12)
+    return [v / peak for v in values]
+
+
+def frame_length(rate):
+    return 1 << (9 if rate <= 16000 else 10 if rate <= 22050 else 11 if rate <= 48000 else 12 if rate <= 96000 else 13)
+
+
+def one_type(kind, rate, n, seed, shift):
+    """n samples in [-1, 1] of one type; `shift` (0 for a common signal, else the channel number) moves the tone frequencies."""
+    noise = lcg(seed)
+    if kind in ("intnoise", "int2noise"):
+        out = []
+        a = b = 0.0
+        for _ in range(n):
+            a = 0.9995 * a + next(noise)
+            if kind == "int2noise":
+                b = 0.999 * b + a
+                out.append(b)
+            else:
+                out.append(a)
+        return unit(out)
+    if kind == "arnoise":
+        out = []
+        stages = []
+        for angle in (0.005, 0.02):
+            radius = 0.998
+            stages.append((2 * radius * math.cos(math.pi * angle), -radius * radius, [0.0, 0.0]))
+        for _ in range(n):
+            v = next(noise)
+            for a1, a2, state in stages:
+                y = v + a1 * state[0] + a2 * state[1]
+                state[1] = state[0]
+                state[0] = y
+                v = y
+            out.append(v)
+        return unit(out)
+    scale = 1 + 0.37 * shift
+    if kind == "lftone":
+        return [math.sin(2 * math.pi * 20 * scale * i / rate) for i in range(n)]
+    if kind == "lfstack":
+        freqs = (20, 31, 47, 73, 109)
+        return unit([sum(math.sin(2 * math.pi * f * scale * i / rate + k) for k, f in enumerate(freqs)) for i in range(n)])
+    if kind == "dc":
+        smooth = 0.0
+        out = []
+        for _ in range(n):
+            smooth = 0.99 * smooth + 0.01 * next(noise)
+            out.append(0.85 + 0.1 * smooth * 10)
+        return [min(1.0, max(-1.0, v)) for v in out]
+    if kind == "ramp":
+        period = rate / (0.7 * scale)
+        return [4 * abs((i / period) % 1 - 0.5) - 1 + 0.0005 * next(noise) for i in range(n)]
+    raise SystemExit(f"Unknown type {kind}.")
+
+
+def targeted_channel(kind, rate, n, seed, shift):
+    if kind != "switch":
+        return one_type(kind, rate, n, seed, shift)
+    length = 3 * frame_length(rate)
+    parts = {k: one_type(k, rate, n, seed + 17 * j, shift) for j, k in enumerate(SWITCH_ORDER)}
+    return [parts[SWITCH_ORDER[(i // length) % len(SWITCH_ORDER)]][i] for i in range(n)]
+
+
+def targeted(rate, channels, bits, seconds, kind):
+    """Interleaved integer samples of a targeted kind."""
+    parts = kind.split("-")
+    if len(parts) != 3 or parts[0] not in TARGETED_TYPES or parts[1] not in LEVELS or parts[2] not in RELATIONS:
+        raise SystemExit(f"Unknown kind {kind}.")
+    kind, level, relation = parts
+    n = int(rate * seconds)
+    full = (1 << (bits - 1)) - 1
+    common = targeted_channel(kind, rate, n, 101, 0)
+    columns = []
+    for ch in range(channels):
+        if relation == "same":
+            x = common
+        elif relation == "anti":
+            x = common if ch % 2 == 0 else [-v for v in common]
+        else:
+            own = targeted_channel(kind, rate, n, 101 + 1000 * ch, ch) if ch else common
+            x = own if relation == "indep" or ch == 0 else [0.7 * c + 0.3 * o for c, o in zip(common, own)]
+        columns.append([int(round(max(-1.0, min(1.0, v * LEVELS[level])) * full)) for v in x])
+    return [columns[ch][i] for i in range(n) for ch in range(channels)]
+
+
 def write(path, rate, channels, bits, seconds, kind):
     if bits not in (16, 24):
         raise SystemExit("Bits are 16 or 24.")
     pack = (lambda v: struct.pack("<h", v)) if bits == 16 else (lambda v: struct.pack("<i", v)[:3])
-    if kind == "speech":
+    if kind.split("-")[0] in TARGETED_TYPES:
+        data = b"".join(pack(v) for v in targeted(rate, channels, bits, seconds, kind))
+    elif kind == "speech":
         full = (1 << (bits - 1)) - 1
         data = b"".join(pack(int(value * full * 0.98)) * channels for value in speech(rate, seconds))
     else:
@@ -127,8 +234,10 @@ def main():
     parser.add_argument("--rate", type=int, default=44100)
     parser.add_argument("--bits", type=int, default=16)
     parser.add_argument("--seconds", type=float, default=3)
-    parser.add_argument("--kind", choices=("tones", "quiet", "clicks", "speech", "noise", "silence"), default="tones")
+    parser.add_argument("--kind", default="tones", help="tones, quiet, clicks, speech, noise, silence or <type>-<level>-<relation> (see above)")
     args = parser.parse_args()
+    if args.kind not in ("tones", "quiet", "clicks", "speech", "noise", "silence") and args.kind.split("-")[0] not in TARGETED_TYPES:
+        parser.error(f"unknown kind {args.kind}")
     write(pathlib.Path(args.output), args.rate, args.channels, args.bits, args.seconds, args.kind)
     return 0
 

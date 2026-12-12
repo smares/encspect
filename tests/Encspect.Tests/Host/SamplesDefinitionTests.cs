@@ -338,9 +338,6 @@ public class SamplesDefinitionTests
 
     private static class Reasons
     {
-        public const string mpegUnreadable =
-            "bug, MPEG audio parser: frames the decoder cannot read (`CodedFrame.IsUnreadable`) are not counted as lost samples (`MpegAudioParser.Statistics.cs` counts only cut frames), although samples-definition.md (\"What counts\") and mpeg-audio.md say they are; the measurer counts the positions as lost and the report does not";
-
         public const string opusFrameZero =
             "bug, Opus decoder: `FrameDecoder.cs` (`first = Math.Max(frame.FirstSample, _withheldUntil)`) neither writes nor withholds the valid frame 0 of a packet whose frames 1 and 2 are empty, so its 960 samples go missing (the cross-check's pinned range hides it); once it is fixed the file stays 500 samples short, the part of an after-gap withheld span that lies in the end trim and that the measurer does not count, and it stays listed until the formula models that";
 
@@ -474,12 +471,6 @@ public class SamplesDefinitionTests
         ["asf/external-windows-wma10pro-vbr-stereo-44k-q98.decode.json"] = Reasons.wmaProEndTrim,
         ["asf/voice-object-skip-kept.decode.json"] = Reasons.wmaVoiceDropped,
         ["matroska/external-ffmpeg-acm-wma-pro.decode.json"] = Reasons.wmaProEndTrim,
-        ["mpeg-audio/layer2/mc-crc-mismatch.decode.json"] = Reasons.mpegUnreadable,
-        ["mpeg-audio/layer2/mc-too-long.decode.json"] = Reasons.mpegUnreadable,
-        ["mpeg-audio/layer2/scalefactor-overflow.decode.json"] = Reasons.mpegUnreadable,
-        ["mpeg-audio/layer3/side-info-invalid.decode.json"] = Reasons.mpegUnreadable,
-        ["mpeg-audio/mpeg1-layer1-allocation-overflow.decode.json"] = Reasons.mpegUnreadable,
-        ["mpeg-audio/mpeg1-layer1-overflow.decode.json"] = Reasons.mpegUnreadable,
         ["musepack/sv6-band-overrun.decode.json"] = Reasons.musepackSv6Overrun,
         ["ogg/opus-toc-configs.decode.json"] = Reasons.opusFrameZero,
         ["ogg/opus-packets-corrupt.decode.json"] = Reasons.opusLostInWithheld,
@@ -519,12 +510,6 @@ public class SamplesDefinitionTests
         ["asf/external-windows-wma10pro-vbr-stereo-44k-q98.decode.json"] = "0:0/820",
         ["asf/voice-object-skip-kept.decode.json"] = "0:-960/0",
         ["matroska/external-ffmpeg-acm-wma-pro.decode.json"] = "0:0/820",
-        ["mpeg-audio/layer2/mc-crc-mismatch.decode.json"] = "0:-1152/1152",
-        ["mpeg-audio/layer2/mc-too-long.decode.json"] = "0:-2304/2304",
-        ["mpeg-audio/layer2/scalefactor-overflow.decode.json"] = "0:-6912/0",
-        ["mpeg-audio/layer3/side-info-invalid.decode.json"] = "0:-2304/2304",
-        ["mpeg-audio/mpeg1-layer1-allocation-overflow.decode.json"] = "0:-2304/0",
-        ["mpeg-audio/mpeg1-layer1-overflow.decode.json"] = "0:-2304/0",
         ["musepack/sv6-band-overrun.decode.json"] = "0:481/0",
         ["ogg/opus-packets-corrupt.decode.json"] = "0:14400/0 1:960/0",
         ["ogg/opus-toc-configs.decode.json"] = "0:-1460/960",
@@ -699,6 +684,11 @@ public class SamplesDefinitionTests
                     lost += lostByReport > 0 ? 1 : 0;
                 }
             }
+        }
+
+        foreach (string pinned in LossyDifferences.Keys.Where(key => !LossyEqualityExceptions.ContainsKey(key)))
+        {
+            failures.Add($"{pinned}: pinned in the differences and not a listed exception; remove the pin");
         }
 
         foreach (string listed in LossyEqualityExceptions.Keys)

@@ -127,7 +127,7 @@ As of origin/main `607d4d6b`.
 
 - Goldens of every file above; description, finding-coverage and corrupt-file tests (truncated payloads, forbidden values).
 - Unit tests of the MPEG-D DRC reader against libxaac's trace of the same streams: every DRC set, loudnessInfo and node gain equal.
-- The ancillary reader against the same trace up to the timecodes (libxaac reads no extension). **Not done in pull request 3:** the trace (and the one for dynamic_range_info) needs trace lines in libxaac's AAC reader, and libxaac's DRC trace prints nothing for an AAC file with EXT_UNI_DRC (checked on `drc-uni-drc`). The fixtures' values rest on the specification's tables; the item is queued in [the plan](../plan.md). `drc-dynamic-range-info` and `drc-ancillary-data` are also left out of the libxaac PCM comparison (the cross-check names the triggers).
+- dynamic_range_info and the ancillary reader against libxaac's AAC readers, instrumented with trace lines of their own (`scripts/fixtures/crosscheck_aac_drc_trace.py`, in CI; [development](../development.md)): per block, every field libxaac keeps or reads, the timecodes as bits; libxaac reads no extension, and its decoder stops early on some files, which the script pins. EXT_UNI_DRC has no libxaac side for AAC (checked on `drc-uni-drc`: libxaac's DRC trace prints nothing for it). `drc-dynamic-range-info` and `drc-ancillary-data` are also left out of the libxaac PCM comparison (the cross-check names the triggers).
 - AC-3: the FFmpeg ratio check on the Aften files, if it recovers the gains; MediaInfo's averages and extremes otherwise.
 - `DecoderDeterminismTests` unchanged: decoding does not change.
 
