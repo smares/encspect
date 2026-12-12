@@ -83,6 +83,13 @@ internal sealed class StdDecodeFeed
         }
     }
 
+    // The positions the decoder writes after the last frame: the part of the last block's overlap that no block changes any more (docs/design/samples-definition.md, question 9).
+    public long TailPositions(int blockSize, int nextSize)
+    {
+        int length = _parameters.FrameLength;
+        return _parameters.UsesBitReservoir && _isLastValid && _tailFrame >= 2 ? (length - Math.Min(length >> blockSize, length >> nextSize)) / 2 : 0;
+    }
+
     // The end of the stream: the part of the last block's overlap that is complete follows the last frame (at most half a frame), where the last frame was valid and
     // at least two frames were handed over; blockSize and nextSize are the size indexes of the last block and of the one after it.
     public StreamVerification Finish(int blockSize, int nextSize)

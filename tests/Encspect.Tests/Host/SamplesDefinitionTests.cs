@@ -113,7 +113,7 @@ public class SamplesDefinitionTests
             foreach ((long samples, long lost, bool isProtected) in scan.Streams)
             {
                 long coded = Math.Max(samples, scan.Coded);
-                if (lost < 0 || lost > coded)
+                if (lost < 0 || (lost > coded && !IsStartTrimLost(Path.GetRelativePath(Fixtures.FixtureDirectory, path).Replace('\\', '/'))))
                 {
                     failures.Add($"{Path.GetRelativePath(Fixtures.FixtureDirectory, path)}: lostSamples {lost} outside 0 to {coded}");
                 }
@@ -132,6 +132,12 @@ public class SamplesDefinitionTests
     // than the coded stage less the lost samples. Equality holds where the decoding is Decoded, the stream is not DSD, nothing is decoded
     // that the parser did not flag and no unit repeats; the exceptions are named by the per-format commits as they change the goldens.
     // Fixtures whose cut units Encspect's decoder decodes in full (question 4 of the design), with the reason; the per-format commits add theirs.
+    // Standard WMA streams whose lost frames lie inside the start trim: they count as lost at the coded stage (samples-definition.md:68) and no figure of the report gives how many do,
+    // so the two checks against the coded stage leave these goldens out (the equality check lists them with their figures).
+    private static readonly string[] StartTrimLost = ["asf/writer-stamp-last", "asf/writer-stamp-not-last", "asf/fragments-in-two-streams"];
+
+    private static bool IsStartTrimLost(string name) => StartTrimLost.Any(n => name.StartsWith(n + ".", StringComparison.Ordinal));
+
     private static readonly Dictionary<string, string> InvariantExceptions = new()
     {
         #region ADPCM and GSM 6.10
@@ -216,7 +222,7 @@ public class SamplesDefinitionTests
                 long decoded = decodedStreams[i].Samples;
                 (long samples, long lost, _) = scan.Streams[i];
                 long coded = Math.Max(samples, scan.Coded);
-                if (decoded > coded - lost && !InvariantExceptions.ContainsKey(name))
+                if (decoded > coded - lost && !InvariantExceptions.ContainsKey(name) && !IsStartTrimLost(name))
                 {
                     failures.Add($"{name}: stream {i} decoded {decoded}, coded stage {coded}, lost {lost}");
                 }
@@ -341,17 +347,11 @@ public class SamplesDefinitionTests
         public const string opusEndTrim =
             "stage mix (S3 of the review): the end trim of 500 samples lies under the 80 ms withheld after the last empty frame; `decodedSamples` is at the coded stage while the measurer's withheld count leaves trimmed positions out, so the sum is 500 short (`OpusTrimTests` pins the exact figures)";
 
-        public const string wmaVoiceDropped =
-            "bug, WMA Voice parser: the superframes dropped for music or a bad sequence are not counted as lost samples, which samples-definition.md (\"WMA Voice\") says they are (960 of 1,440 samples)";
-
-        public const string wmaProEndTrim =
-            "bug, WMA Professional decoder: the end trim of Microsoft's rule is left as a gap in the positions, which the measurer counts as lost samples (820 to 1,912 in an undamaged file) although the report counts none";
-
         public const string musepackSv6Overrun =
-            "correct behavior, Musepack SV6: libmpcdec synthesizes one more frame after the last (the extra frame of `Reasons.musepacksv6`), and after a band overrun its output meets the end trim, so the sum is 481 over the coded stage; not modelled";
+            "correct behavior, Musepack SV6: libmpcdec synthesizes one more frame after the last (the extra frame of `Reasons.musepacksv6`), and after a band overrun its output meets the end trim, so the sum is 481 over the coded stage; not modeled";
 
-        public const string wmaDamaged =
-            "unclear, WMA damaged streams: the decoder writes 512 to 1,472 samples more than the report's `samples` leaves (for Professional the parser's fallback subtracts the full trims, 3,380, where the decoder applies Microsoft's end cut, 2,868: 512 = 3,380 - 2,868); the rest is not explained";
+        public const string wmaStdStartTrim =
+            "correct behavior, standard WMA: lost frames inside the start trim count as lost at the coded stage (samples-definition.md:68), outside the samples";
 
         public const string blocks =
             "the codings of blocks (ADPCM, GSM 6.10) state their samples by the fact chunk or none (a WAVE file's Samples, an AIFF-C GSM file has no length), where the decoder writes every whole sample of the blocks the data holds: a file without a fact chunk states none, and a count past what the blocks hold is not reached";
@@ -442,35 +442,11 @@ public class SamplesDefinitionTests
     // passes both, fails, so the list never keeps a stale entry. Goldens without a report and files whose report has other streams than the golden are counted and pinned.
     private static readonly Dictionary<string, string> LossyEqualityExceptions = new()
     {
-        ["asf/derived-windows-wma10pro-stereo-44k-128-header-damaged.decode.json"] = Reasons.wmaDamaged,
-        ["asf/derived-windows-wma10pro-stereo-44k-128-no-length-prefix.decode.json"] = Reasons.wmaProEndTrim,
-        ["asf/derived-windows-wma10pro-stereo-44k-128-object-lost.decode.json"] = Reasons.wmaDamaged,
-        ["asf/derived-windows-wma10pro-stereo-44k-128-object-short.decode.json"] = Reasons.wmaDamaged,
-        ["asf/derived-windows-wma10pro-stereo-44k-128-sequence-changed.decode.json"] = Reasons.wmaDamaged,
-        ["asf/derived-windows-wma10pro-stereo-44k-256-objects-lost-16.decode.json"] = Reasons.wmaDamaged,
-        ["asf/derived-windows-wma92-stereo-44k-128-damaged.decode.json"] = Reasons.wmaDamaged,
-        ["asf/derived-windows-wma92-stereo-44k-128-header-damaged.decode.json"] = Reasons.wmaDamaged,
-        ["asf/derived-windows-wma92-stereo-44k-128-object-lost.decode.json"] = Reasons.wmaDamaged,
-        ["asf/derived-windows-wma92-stereo-44k-128-object-short.decode.json"] = Reasons.wmaDamaged,
-        ["asf/external-windows-wma10pro-cbr-5.1-48k-384.decode.json"] = Reasons.wmaProEndTrim,
-        ["asf/external-windows-wma10pro-cbr-stereo-44k-128-sdk.decode.json"] = Reasons.wmaProEndTrim,
-        ["asf/external-windows-wma10pro-cbr-stereo-44k-128.decode.json"] = Reasons.wmaProEndTrim,
-        ["asf/external-windows-wma10pro-cbr-stereo-44k-192-complexity0.decode.json"] = Reasons.wmaProEndTrim,
-        ["asf/external-windows-wma10pro-cbr-stereo-44k-192-framesize4096.decode.json"] = Reasons.wmaProEndTrim,
-        ["asf/external-windows-wma10pro-cbr-stereo-44k-192-framesize512.decode.json"] = Reasons.wmaProEndTrim,
-        ["asf/external-windows-wma10pro-cbr-stereo-44k-192.decode.json"] = Reasons.wmaProEndTrim,
-        ["asf/external-windows-wma10pro-cbr-stereo-44k-256.decode.json"] = Reasons.wmaProEndTrim,
-        ["asf/external-windows-wma10pro-cbr-stereo-44k-384-sdk.decode.json"] = Reasons.wmaProEndTrim,
-        ["asf/external-windows-wma10pro-cbr-stereo-44k-64.decode.json"] = Reasons.wmaProEndTrim,
-        ["asf/external-windows-wma10pro-vbr-5.1-48k-q50.decode.json"] = Reasons.wmaProEndTrim,
-        ["asf/external-windows-wma10pro-vbr-stereo-44k-q10.decode.json"] = Reasons.wmaProEndTrim,
-        ["asf/external-windows-wma10pro-vbr-stereo-44k-q50.decode.json"] = Reasons.wmaProEndTrim,
-        ["asf/external-windows-wma10pro-vbr-stereo-44k-q98.decode.json"] = Reasons.wmaProEndTrim,
-        ["asf/voice-object-skip-kept.decode.json"] = Reasons.wmaVoiceDropped,
-        ["matroska/external-ffmpeg-acm-wma-pro.decode.json"] = Reasons.wmaProEndTrim,
         ["musepack/sv6-band-overrun.decode.json"] = Reasons.musepackSv6Overrun,
+        ["asf/writer-stamp-last.decode.json"] = Reasons.wmaStdStartTrim,
+        ["asf/writer-stamp-not-last.decode.json"] = Reasons.wmaStdStartTrim,
+        ["asf/fragments-in-two-streams.decode.json"] = Reasons.wmaStdStartTrim,
         ["ogg/opus-toc-configs.decode.json"] = Reasons.opusEndTrim,
-
     };
 
     // The decode findings that say a unit was not written (the others, such as decode.coupling-not-applied, say it was written with a tool left out).
@@ -480,32 +456,9 @@ public class SamplesDefinitionTests
     // counts as lost beyond the report's; a listed file whose figures change fails, so a fix that moves them is noticed.
     private static readonly Dictionary<string, string> LossyDifferences = new()
     {
-        ["asf/derived-windows-wma10pro-stereo-44k-128-header-damaged.decode.json"] = "0:512/820",
-        ["asf/derived-windows-wma10pro-stereo-44k-128-no-length-prefix.decode.json"] = "0:0/820",
-        ["asf/derived-windows-wma10pro-stereo-44k-128-object-lost.decode.json"] = "0:512/820",
-        ["asf/derived-windows-wma10pro-stereo-44k-128-object-short.decode.json"] = "0:512/820",
-        ["asf/derived-windows-wma10pro-stereo-44k-128-sequence-changed.decode.json"] = "0:1472/0",
-        ["asf/derived-windows-wma10pro-stereo-44k-256-objects-lost-16.decode.json"] = "0:512/820",
-        ["asf/derived-windows-wma92-stereo-44k-128-damaged.decode.json"] = "0:1280/0",
-        ["asf/derived-windows-wma92-stereo-44k-128-header-damaged.decode.json"] = "0:1408/0",
-        ["asf/derived-windows-wma92-stereo-44k-128-object-lost.decode.json"] = "0:1408/0",
-        ["asf/derived-windows-wma92-stereo-44k-128-object-short.decode.json"] = "0:512/0",
-        ["asf/external-windows-wma10pro-cbr-5.1-48k-384.decode.json"] = "0:0/1408",
-        ["asf/external-windows-wma10pro-cbr-stereo-44k-128-sdk.decode.json"] = "0:0/820",
-        ["asf/external-windows-wma10pro-cbr-stereo-44k-128.decode.json"] = "0:0/820",
-        ["asf/external-windows-wma10pro-cbr-stereo-44k-192-complexity0.decode.json"] = "0:0/1912",
-        ["asf/external-windows-wma10pro-cbr-stereo-44k-192-framesize4096.decode.json"] = "0:0/1912",
-        ["asf/external-windows-wma10pro-cbr-stereo-44k-192-framesize512.decode.json"] = "0:0/376",
-        ["asf/external-windows-wma10pro-cbr-stereo-44k-192.decode.json"] = "0:0/820",
-        ["asf/external-windows-wma10pro-cbr-stereo-44k-256.decode.json"] = "0:0/820",
-        ["asf/external-windows-wma10pro-cbr-stereo-44k-384-sdk.decode.json"] = "0:0/820",
-        ["asf/external-windows-wma10pro-cbr-stereo-44k-64.decode.json"] = "0:0/820",
-        ["asf/external-windows-wma10pro-vbr-5.1-48k-q50.decode.json"] = "0:0/1408",
-        ["asf/external-windows-wma10pro-vbr-stereo-44k-q10.decode.json"] = "0:0/820",
-        ["asf/external-windows-wma10pro-vbr-stereo-44k-q50.decode.json"] = "0:0/820",
-        ["asf/external-windows-wma10pro-vbr-stereo-44k-q98.decode.json"] = "0:0/820",
-        ["asf/voice-object-skip-kept.decode.json"] = "0:-960/0",
-        ["matroska/external-ffmpeg-acm-wma-pro.decode.json"] = "0:0/820",
+        ["asf/writer-stamp-last.decode.json"] = "0:4096/0",
+        ["asf/writer-stamp-not-last.decode.json"] = "0:4096/0",
+        ["asf/fragments-in-two-streams.decode.json"] = "0:4096/0 1:4096/0",
         ["musepack/sv6-band-overrun.decode.json"] = "0:481/0",
         ["ogg/opus-toc-configs.decode.json"] = "0:-500/0",
     };
@@ -586,6 +539,13 @@ public class SamplesDefinitionTests
 
     private static long Number(JsonElement element, string name) => element.TryGetProperty(name, out JsonElement value) ? value.GetInt64() : 0;
 
+    // A Professional stream that ends in an unfinished frame (wma.frame-unfinished) keeps Microsoft's rule for its samples and counts the frame as lost outside them (question 9 (c)),
+    // like the standard streams that the rule counts.
+    // The report carries no figure that says the rule counts a Professional stream, so the exemption reads the findings: the unfinished frame is the only finding of the codec, which
+    // leaves no loss, invalid frame, long packet or skipped data that would take the stream off the rule (WmaPacketReader.SetDecoderRule); off the rule the frame is in the samples.
+    public static bool IsUnfinishedUnderTheRule(string codec, IEnumerable<string> findingCodes) =>
+        codec == "Windows Media Audio Professional" && findingCodes.Where(c => c.StartsWith("wma.", StringComparison.Ordinal)).Distinct().SequenceEqual(["wma.frame-unfinished"]);
+
     [Fact]
     public void DecodedWithheldAndLostSamplesOfLossyStreamsEqualTheCodedStageExceptWhereListed()
     {
@@ -647,6 +607,11 @@ public class SamplesDefinitionTests
                 long wanted = isWma ? samples : Math.Max(samples, coded);
                 long counted = hasFinding ? Math.Max(lostByReport, lostByMeasurer) : lostByReport;
                 if (isWma && coded > 0 && codec is "Windows Media Audio 1" or "Windows Media Audio 2")
+                {
+                    counted = 0;
+                }
+
+                if (IsUnfinishedUnderTheRule(codec, report.RootElement[0].GetProperty("findings").EnumerateArray().Select(f => f.GetProperty("code").GetString()!)))
                 {
                     counted = 0;
                 }
@@ -842,10 +807,10 @@ public class SamplesDefinitionTests
         #endregion
 
         #region ASF and WMA
-        // Standard WMA, off Microsoft's rule: an invalid frame and the frames its superframe declares after it count a frame length and are lost.
-        { "asf/writer-stamp-last.asf", 4096, 4096 },
-        { "asf/writer-stamp-not-last.asf", 4096, 4096 },
-        { "asf/fragments-in-two-streams.asf", 4096, 4096 },
+        // Standard WMA, off Microsoft's rule: an invalid frame and the frames its superframe declares after it count a frame length and are lost, and so do the first two frames, which the decoder drops and which lie outside the samples.
+        { "asf/writer-stamp-last.asf", 0, 4096 },
+        { "asf/writer-stamp-not-last.asf", 0, 4096 },
+        { "asf/fragments-in-two-streams.asf", 0, 4096 },
         // Voice: a cut, broken or dropped superframe counts its stated samples, or 480, and is lost.
         // The container hands a cut media object over flagged cut, and the codec parser counts what the bytes present declare: the cut Voice
         // object finishes the superframe before it, the frames a cut standard object declares by its first byte are lost, and so is the Lossless
@@ -855,11 +820,11 @@ public class SamplesDefinitionTests
         { "asf/derived-windows-wma92lossless-stereo-44k-16-object-cut.asf", 88064, 4096 },
         // Damage: an invalid standard frame and the frames its superframe declares after it; the Lossless frames that start where a packet's header
         // points or after a valid frame and cannot be used after a lost packet.
-        { "asf/derived-windows-wma92-stereo-44k-128-damaged.asf", 133120, 14336 },
+        { "asf/derived-windows-wma92-stereo-44k-128-damaged.asf", 133632, 13568 },
         { "asf/derived-windows-wma92lossless-stereo-44k-16-damaged.asf", 88200, 4096 },
         // Sixteen missing objects: the 4-bit sequence numbers line up again, and the container's loss is the parser's.
         { "asf/derived-windows-wma92lossless-stereo-44k-16-objects-lost-16.asf", 54920, 6144 },
-        { "asf/derived-windows-wma10pro-stereo-44k-256-objects-lost-16.asf", 8908, 0 },
+        { "asf/derived-windows-wma10pro-stereo-44k-256-objects-lost-16.asf", 9420, 0 },
         { "asf/voice-invalid-superframes.asf", 11520, 1440 },
         { "asf/voice-object-not-whole.asf", 8160, 480 },
         { "asf/voice-spillover.asf", 8160, 960 },

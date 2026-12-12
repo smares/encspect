@@ -29,10 +29,10 @@ public class WmaProTests
     // frames after it in the packet (and the one it announces into the next packet) are declared and in the file, thrown away unread by the loss;
     // each counts a frame length and is lost, and the stream keeps the 66 frames of the file.
     [Theory]
-    [InlineData(12_000)]
-    [InlineData(20_000)]
-    [InlineData(45_000)]
-    public void FramesAfterAnInvalidFrameInItsPacketAreLost(int at)
+    [InlineData(12_000, 4096L)]
+    [InlineData(20_000, 9728L)]
+    [InlineData(45_000, 11520L)]
+    public void FramesAfterAnInvalidFrameInItsPacketAreLost(int at, long lost)
     {
         byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "asf/external-windows-wma10pro-cbr-stereo-44k-128.wma"));
         for (int i = 0; i < 6; i++)
@@ -46,7 +46,8 @@ public class WmaProTests
         Node statistics = WmaStream.Child(stream.Nodes[0], "Statistics");
         Assert.Equal(66 * 2048L, WmaStream.Child(statistics, "Coded Samples").Value!.AsInteger());
         Assert.True(stream.LostSamples > 2048);
-        Assert.Equal(0, stream.LostSamples % 2048);
+        // The lost frames count a frame length each, less the tail the decoder writes in the first lost frame before a gap (512 and 768 here).
+        Assert.Equal(lost, stream.LostSamples);
     }
 
     // The packet before the cut one is declared by its header and walked as every run is, and so are the cut one's bytes from where its header
@@ -223,7 +224,7 @@ public class WmaProTests
         stream.Objects[2][0] = (byte)((stream.Objects[2][0] & 0x0F) | 0xA0);
         CodecContext context = stream.RunPro();
         // The frames the loss drops are declared and lost: they count in the samples, and the samples less the lost ones are the frames read.
-        Assert.Equal(131788 - (2 * 2048), context.Streams[0].Samples - context.Streams[0].LostSamples);
+        Assert.Equal(132300 - (2 * 2048), context.Streams[0].Samples - context.Streams[0].LostSamples);
         Assert.StartsWith("The samples counted from the frames", WmaStream.Child(WmaStream.Child(WmaStream.StreamNode(context), "Statistics"), "Samples").Description, StringComparison.Ordinal);
     }
 
@@ -241,7 +242,7 @@ public class WmaProTests
     {
         WmaStream stream = WmaStream.LoadPro();
         stream.Objects[1] = [.. stream.Objects[1], .. new byte[50]];
-        Assert.Equal(131788, stream.RunPro().Streams[0].Samples);
+        Assert.Equal(132300, stream.RunPro().Streams[0].Samples);
     }
 
     [Fact]
@@ -411,12 +412,18 @@ public class WmaProTests
         Node node = WmaStream.StreamNode(context);
         Assert.Equal("4", WmaStream.Statistic(node, "Frames"));
         Assert.Equal("7104 samples", WmaStream.Statistic(node, "Samples"));
+
+        // The unfinished frame is lost outside the samples (question 9 (c)), so the samples invariant of SamplesDefinitionTests leaves such a stream out.
+        Assert.Equal(2048, context.Streams[0].LostSamples);
+        Assert.True(Host.SamplesDefinitionTests.IsUnfinishedUnderTheRule("Windows Media Audio Professional", context.Findings.Select(f => f.Code)));
+        Assert.False(Host.SamplesDefinitionTests.IsUnfinishedUnderTheRule("Windows Media Audio 2", context.Findings.Select(f => f.Code)));
+        Assert.False(Host.SamplesDefinitionTests.IsUnfinishedUnderTheRule("Windows Media Audio Professional", context.Findings.Select(f => f.Code).Append("wma.frame-invalid")));
     }
 
     // The last frame states a start trim of 100 as well (12 bits inserted, the length prefix raised): a start trim anywhere but in the first frame
-    // is a case the runs do not cover, so the frames' count stays: 65 x 2,048 - 100 - 1,332.
+    // is a case the runs do not cover, so the decoder's count stays (a start cut of the first frame, the capped end cut).
     [Fact]
-    public void AStartTrimInTheLastFrameKeepsTheFramesCount()
+    public void AStartTrimInTheLastFrameKeepsTheDecodersCount()
     {
         WmaStream stream = WmaStream.LoadPro();
         Node root = WmaStream.StreamNode(stream.RunPro());
@@ -436,7 +443,7 @@ public class WmaProTests
         WmaStream.SetBits(last, lengthAt, 16, WmaStream.GetBits(last, lengthAt, 16) + 12);
         CodecContext context = stream.RunPro();
         Assert.Empty(context.Findings);
-        Assert.Equal(65 * 2048 - 100 - 1332, context.Streams[0].Samples);
+        Assert.Equal(132300, context.Streams[0].Samples);
         Assert.StartsWith(FramesCount, DescriptionOfSamples(context), StringComparison.Ordinal);
     }
 
@@ -467,7 +474,7 @@ public class WmaProTests
         Assert.StartsWith("2 packets' sequence numbers do not follow the packet before (the first is 10 for 2)", gap.Message, StringComparison.Ordinal);
         Assert.Equal("Packet", gap.Node!.Name);
         // The frames the loss drops are declared and lost: they count in the samples, and the samples less the lost ones are the frames read.
-        Assert.Equal(131788 - (2 * 2048), context.Streams[0].Samples - context.Streams[0].LostSamples);
+        Assert.Equal(132300 - (2 * 2048), context.Streams[0].Samples - context.Streams[0].LostSamples);
         Assert.DoesNotContain(context.Findings, f => f.Code == "wma.frame-invalid");
     }
 
@@ -484,7 +491,7 @@ public class WmaProTests
         Assert.DoesNotContain(context.Findings, f => f.Code == "wma.packet-sequence");
         Node packet = WmaStream.Child(WmaStream.StreamNode(context), "Packets").Children[2];
         Assert.Equal("not read", packet.Value!.ToString());
-        Assert.True(context.Streams[0].Samples < 131788);
+        Assert.Equal(122060, context.Streams[0].Samples);
     }
 
     [Fact]
@@ -496,7 +503,7 @@ public class WmaProTests
         Finding finding = Assert.Single(context.Findings);
         Assert.Equal("wma.packet-long", finding.Code);
         Assert.Equal(Severity.Info, finding.Severity);
-        Assert.Equal(131788, context.Streams[0].Samples);
+        Assert.Equal(132300, context.Streams[0].Samples);
     }
 
     // The length prefix of the first frame is raised by 1: the frame's data ends where it did, which is no longer where the prefix says.
@@ -513,7 +520,7 @@ public class WmaProTests
         Assert.StartsWith("invalid: its length prefix", finding.Node.Value!.ToString(), StringComparison.Ordinal);
         Node statistics = WmaStream.Child(WmaStream.StreamNode(context), "Statistics");
         Assert.Equal("1", WmaStream.Child(statistics, "Invalid Frames").Value!.ToString());
-        Assert.True(context.Streams[0].Samples < 131788);
+        Assert.Equal(120012, context.Streams[0].Samples);
     }
 
     public static TheoryData<string, string> Unsupported => new()
@@ -877,7 +884,8 @@ public class WmaProTests
         int listed = Assert.Single(Count(node, "Frames")).Children.Count;
         int flushed = Assert.Single(Count(node, "Frames")).Children.Count(f => f.Offset >= lastPacket);
         Assert.True(flushed > 0);
-        Assert.Equal((listed - flushed - 1) * 2048L, context.Streams[0].Samples - context.Streams[0].LostSamples);
+        // The decoder reads those frames too, and the count follows what it writes (samples-definition.md, question 9).
+        Assert.Equal(108236L, context.Streams[0].Samples - context.Streams[0].LostSamples);
     }
 
     // Without the length prefix a frame's end is found by reading it, and the frames of a packet are read when the next one has supplied their

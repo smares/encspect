@@ -185,6 +185,8 @@ internal sealed class LosslessFrameDecoder : IFrameDecoder
         }
 
         _context.CancellationToken.ThrowIfCancellationRequested();
+        // Declared before a span is withheld: a stream withheld whole has no other call, and its spans would reach no measurer.
+        _sink ??= _context.DeclareOutput(new PcmFormat(_p.SampleRate, _channels, _bits, SampleFormat.Integer) { ChannelLayout = WmaStreams.Layout(_p.ChannelMask, _channels) });
         if (isWithheld && first == count)
         {
             _context.Withhold(frame.FirstSample, written, WithholdReason.AfterGap);
@@ -236,7 +238,6 @@ internal sealed class LosslessFrameDecoder : IFrameDecoder
             Array.Copy(_output[c], 0, _planar, c * _frame, _frame);
         }
 
-        _sink ??= _context.DeclareOutput(new PcmFormat(_p.SampleRate, _channels, _bits, SampleFormat.Integer) { ChannelLayout = WmaStreams.Layout(_p.ChannelMask, _channels) });
         _sink.Write(new PcmBlock(frame.FirstSample, written, _channels, _frame, _planar));
         return written;
     }
