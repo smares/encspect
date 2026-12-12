@@ -50,7 +50,7 @@ jobs:
 
       - name: Install the decoders' packages and the compiler
         run: |
-          sudo apt-get update
+          bash scripts/ci/apt_update.sh
           sudo apt-get install -y opus-tools vorbis-tools libogg-dev libopus-dev libvorbis-dev build-essential cmake git
 
       # A different version is a warning, not a failure: the records name what ran, and a moved image is one of the reasons to run this again.
@@ -287,7 +287,7 @@ jobs:
 
       - name: Install ffmpeg
         run: |
-          sudo apt-get update
+          bash scripts/ci/apt_update.sh
           sudo apt-get install -y ffmpeg
 
       - uses: actions/download-artifact@v8
@@ -351,7 +351,7 @@ jobs:
 
       - name: Install the decoders' packages and the compilers
         run: |
-          sudo apt-get update
+          bash scripts/ci/apt_update.sh
           sudo apt-get install -y ffmpeg opus-tools vorbis-tools libogg-dev libopus-dev libvorbis-dev build-essential cmake git
 
       # The versions the probe's figures were taken with (run 41304419984 on image ubuntu26 20261026.180.1). A different version is a warning, not

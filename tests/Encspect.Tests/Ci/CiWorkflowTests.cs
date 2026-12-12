@@ -140,6 +140,25 @@ public sealed class CiWorkflowTests
         }
     }
 
+    // The runner image's packages.microsoft.com source answered 403 on some runs and failed `apt-get update`;
+    // scripts/ci/apt_update.sh drops it first, so no workflow calls the update itself.
+    [Fact]
+    public void EveryAptUpdateGoesThroughTheScriptThatDropsTheMicrosoftSource()
+    {
+        string root = FindRepositoryRoot();
+        int calls = 0;
+        foreach (string workflow in Directory.EnumerateFiles(Path.Combine(root, ".github", "workflows"), "*.yml"))
+        {
+            string text = File.ReadAllText(workflow);
+            Assert.False(Regex.IsMatch(text, @"(?m)^[^#\n]*apt-get update"), $"{Path.GetFileName(workflow)} runs apt-get update without scripts/ci/apt_update.sh");
+            calls += Regex.Matches(text, @"(?m)^\s*bash scripts/ci/apt_update\.sh\s*$").Count;
+        }
+
+        Assert.True(calls > 20, $"Only {calls} steps call scripts/ci/apt_update.sh.");
+        string script = File.ReadAllText(Path.Combine(root, "scripts", "ci", "apt_update.sh"));
+        Assert.Contains("packages\\.microsoft\\.com", script, StringComparison.Ordinal);
+    }
+
     // Ubuntu 26.04 does not package GPAC: the MP4 cross-check builds MP4Box from the pinned source release
     // (scripts/fixtures/gpac_tool.py), caches the build under a key that holds that script, and puts it on the PATH.
     [Fact]
