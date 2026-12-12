@@ -338,9 +338,6 @@ public class SamplesDefinitionTests
 
     private static class Reasons
     {
-        public const string aacEldHandoff =
-            "bug, AAC parser: an ER AAC ELD stream with downsampled SBR hands its frames over with `Samples` 1,024 while the stream counts 512 per frame and the decoder writes 512, so an intact file measures four gaps and 2,048 lost samples";
-
         public const string opusFrameZero =
             "bug, Opus decoder: `FrameDecoder.cs` (`first = Math.Max(frame.FirstSample, _withheldUntil)`) neither writes nor withholds the valid frame 0 of a packet whose frames 1 and 2 are empty, so its 960 samples go missing (the cross-check's pinned range hides it); once it is fixed the file stays 500 samples short, the part of an after-gap withheld span that lies in the end trim and that the measurer does not count, and it stays listed until the formula models that";
 
@@ -474,7 +471,6 @@ public class SamplesDefinitionTests
         ["asf/external-windows-wma10pro-vbr-stereo-44k-q98.decode.json"] = Reasons.wmaProEndTrim,
         ["asf/voice-object-skip-kept.decode.json"] = Reasons.wmaVoiceDropped,
         ["matroska/external-ffmpeg-acm-wma-pro.decode.json"] = Reasons.wmaProEndTrim,
-        ["mp4/eld-sbr-downsampled.decode.json"] = Reasons.aacEldHandoff,
         ["musepack/sv6-band-overrun.decode.json"] = Reasons.musepackSv6Overrun,
         ["ogg/opus-toc-configs.decode.json"] = Reasons.opusFrameZero,
         ["ogg/opus-packets-corrupt.decode.json"] = Reasons.opusLostInWithheld,
@@ -514,7 +510,6 @@ public class SamplesDefinitionTests
         ["asf/external-windows-wma10pro-vbr-stereo-44k-q98.decode.json"] = "0:0/820",
         ["asf/voice-object-skip-kept.decode.json"] = "0:-960/0",
         ["matroska/external-ffmpeg-acm-wma-pro.decode.json"] = "0:0/820",
-        ["mp4/eld-sbr-downsampled.decode.json"] = "0:0/2048",
         ["musepack/sv6-band-overrun.decode.json"] = "0:481/0",
         ["ogg/opus-packets-corrupt.decode.json"] = "0:14400/0 1:960/0",
         ["ogg/opus-toc-configs.decode.json"] = "0:-1460/960",
