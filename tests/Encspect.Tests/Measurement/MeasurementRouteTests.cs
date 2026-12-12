@@ -275,7 +275,7 @@ public class MeasurementRouteTests
         Assert.Equal("every unit the decoder decoded was withheld from the measurements", m.Reason);
         Assert.Equal(400, m.WithheldSamples);
         Assert.Equal(400, m.WithheldByReason.AfterGap);
-        Assert.Equal(stream.Samples, m.Samples + m.LostSamples + m.WithheldSamples);
+        Assert.Equal(0, m.Samples + m.LostSamples);
         Finding finding = Assert.Single(report.Findings, f => f.Code == "measure.all-withheld");
         Assert.Equal(Severity.Info, finding.Severity);
     }

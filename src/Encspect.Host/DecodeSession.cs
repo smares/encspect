@@ -501,7 +501,7 @@ internal sealed class DecodeSession : IDecodeSession
                 Reason = "every unit the decoder decoded was withheld from the measurements",
                 WithheldSamples = counts.Total,
                 WithheldByReason = counts,
-                LostSamples = Math.Max(0, (_setup.Samples ?? 0) - counts.Total),
+                LostSamples = Math.Max(0, Math.Max(_setup.Samples ?? 0, _hasCodedRange ? _codedEnd : 0) - counts.Total),
                 Channels = _setup.Channels,
             };
             Add(Severity.Info, "measure.all-withheld", $"The decoder withheld all {counts.Total.ToString("N0", CultureInfo.InvariantCulture)} samples it decoded from the measurements (after a gap or a failed checksum), so none of the stream is measured.", null, 1);
