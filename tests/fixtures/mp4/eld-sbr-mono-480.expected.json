@@ -1,6 +1,6 @@
 {
- "description": "ER AAC ELD with frames of 480 samples (15 time slots), mono at 24000 Hz, dual-rate low-delay SBR: FIXFIX with one, two and four envelopes (borders 0, 4, 8, 12 and 15) and LD_TRAN at positions 3 and 10 (whose entry has two envelopes for 480).",
- "length": 2474,
+ "description": "ER AAC ELD with frames of 480 samples (15 time slots), mono at 24000 Hz, dual-rate low-delay SBR: FIXFIX with one and two envelopes and LD_TRAN at positions 3 and 10 (whose entry has two envelopes for 480).",
+ "length": 2159,
  "format": "MP4",
  "boxes": [
   [
@@ -11,7 +11,7 @@
   [
    "moov",
    28,
-   592
+   588
   ],
   [
    "moov/mvhd",
@@ -21,7 +21,7 @@
   [
    "moov/trak",
    144,
-   476
+   472
   ],
   [
    "moov/trak/tkhd",
@@ -31,7 +31,7 @@
   [
    "moov/trak/mdia",
    244,
-   376
+   372
   ],
   [
    "moov/trak/mdia/mdhd",
@@ -46,7 +46,7 @@
   [
    "moov/trak/mdia/minf",
    329,
-   291
+   287
   ],
   [
    "moov/trak/mdia/minf/smhd",
@@ -71,7 +71,7 @@
   [
    "moov/trak/mdia/minf/stbl",
    389,
-   231
+   227
   ],
   [
    "moov/trak/mdia/minf/stbl/stsd",
@@ -101,17 +101,17 @@
   [
    "moov/trak/mdia/minf/stbl/stsz",
    556,
-   44
+   40
   ],
   [
    "moov/trak/mdia/minf/stbl/stco",
-   600,
+   596,
    20
   ],
   [
    "mdat",
-   620,
-   1854
+   616,
+   1543
   ]
  ],
  "streams": [
@@ -123,34 +123,30 @@
    "channel_layout": [
     "front center"
    ],
-   "samples": 5760,
+   "samples": 4800,
    "is_vbr": true
   }
  ],
  "units": [
   [
-   628,
+   624,
    306
   ],
   [
-   934,
+   930,
    307
   ],
   [
-   1241,
+   1237,
    311
   ],
   [
-   1552,
+   1548,
    307
   ],
   [
-   1859,
+   1855,
    304
-  ],
-  [
-   2163,
-   311
   ]
  ],
  "fields": {

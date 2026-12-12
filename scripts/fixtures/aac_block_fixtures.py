@@ -1002,14 +1002,15 @@ def fine(seconds, frames, fraction):
 
 def ancillary_data_fixture():
     """MPEG4_ancillary_data in data stream elements: every status bit with the extension, an element of the status bits alone, drc_presentation_mode 1
-    in a stream that never sends dynamic_range_info."""
+    with and without the fields it asks for."""
     full = M.ancillary_data(stereo_downmix=1, levels=(1, 2, 1, 3), compression=(1, 0x4B), coarse=coarse(1, 23, 2), fine=fine(3, 12, 20),
                             extension={"levels": (2, 3), "gains": (0, 10, 1, 4), "lfe": 5}, sync2=0xBD, tail=(3, 3, 3, 4, 2, 7))
+    both = M.drc_payload(bands=((0x40, 1, 8),), reference=80)
     entries = [
         (0, full, None),
         (0, M.ancillary_data(), None),
         (0, M.ancillary_data(presentation=1, compression=(1, 0x80)), None),
-        (0, M.ancillary_data(presentation=1, compression=(1, 0x8F)), None),
+        (0, M.ancillary_data(presentation=1, compression=(1, 0x8F)), both),
         (0, M.ancillary_data(levels=(1, 4, 0, 0), compression=(0, 0), coarse=0, fine=0, extension={"lfe": 15}), None),
         (0, M.ancillary_data(presentation=2, levels=(1, 7, 1, 0), compression=(1, 0x00)), None),
     ]
@@ -1041,9 +1042,23 @@ def ancillary_data_fixture():
     }
     return "drc-ancillary-data.aac", data, manifest(
         "Six mono blocks with MPEG4_ancillary_data in a data stream element: every status bit with the extension, the second sync and the 22.2 levels; "
-        "an element of three bytes with no field; drc_presentation_mode 1 with a compression value in two blocks and no dynamic_range_info in the stream; "
+        "an element of three bytes with no field; drc_presentation_mode 1 with a compression value and no dynamic_range_info, and with both; "
         "timecodes whose flags are not set, an LFE level of minus infinity; and mode 2 with the largest mix level.", data, rows,
-        [stream("AAC LC", RATE, 1, "Mono", 6 * 1024)], fields,
+        [stream("AAC LC", RATE, 1, "Mono", 6 * 1024)], fields, [])
+
+
+def ancillary_mode_one_fixture():
+    """drc_presentation_mode 1 in a stream that sends a compression value and never dynamic_range_info: a value sent once stays in force, so one block alone is no finding."""
+    entries = [
+        (0, M.ancillary_data(presentation=1, compression=(1, 0x80)), None),
+        (0, M.ancillary_data(presentation=1, compression=(1, 0x8F)), None),
+        (0, M.ancillary_data(compression=(1, 0x10)), None),
+    ]
+    data, rows = concat(adts_frames(ancillary_blocks(entries)))
+    return "drc-ancillary-mode-one.aac", data, manifest(
+        "Three mono blocks with MPEG4_ancillary_data: drc_presentation_mode 1 with a compression value in two of them, and a third with a compression value only; "
+        "the stream sends no dynamic_range_info, which mode 1 asks for.", data, rows,
+        [stream("AAC LC", RATE, 1, "Mono", 3 * 1024)], {},
         [["aac.ancillary-presentation-mode-incomplete", "uses drc_presentation_mode 1 but no raw data block holds dynamic_range_info"]])
 
 
@@ -2202,7 +2217,7 @@ def elements_order_changes():
 
 def fixtures():
     """(directory, name, data, manifest) of every fixture: "adts" or "mp4"."""
-    out = [("adts",) + f for f in [windows(), window_sequences_invalid(), stereo(), stereo_coding(), stereo_coding_reserved(), stereo_coding_elements(), intensity_noise(), implicit_sbr_adts(), ps_phase_adts(), ps_phase_then_none_adts(), sbr_fixvar_adts(), fill_and_data(), dynamic_range_info(), ancillary_data_fixture(), ancillary_data_invalid(), uni_drc_fixture(), uni_drc_info_fixture(), uni_drc_sbr_fixture()] + loud_tools() + [elements_order_changes(), stereo_tool_order(), tns_order_above_12(), first_block_kbd(), fill_with_sbr_and_other_payload(), sbr_crc_checked(), sbr_too_many_patches(), sbr_header_unbuildable(), lfe_restrictions()] + faac_style_fixtures() + crc_fixtures() + object_types() + main_ltp_decoding() + corrupt()]
+    out = [("adts",) + f for f in [windows(), window_sequences_invalid(), stereo(), stereo_coding(), stereo_coding_reserved(), stereo_coding_elements(), intensity_noise(), implicit_sbr_adts(), ps_phase_adts(), ps_phase_then_none_adts(), sbr_fixvar_adts(), fill_and_data(), dynamic_range_info(), ancillary_data_fixture(), ancillary_mode_one_fixture(), ancillary_data_invalid(), uni_drc_fixture(), uni_drc_info_fixture(), uni_drc_sbr_fixture()] + loud_tools() + [elements_order_changes(), stereo_tool_order(), tns_order_above_12(), first_block_kbd(), fill_with_sbr_and_other_payload(), sbr_crc_checked(), sbr_too_many_patches(), sbr_header_unbuildable(), lfe_restrictions()] + faac_style_fixtures() + crc_fixtures() + object_types() + main_ltp_decoding() + corrupt()]
     out += [("mp4",) + f for f in mp4_fixtures()]
     import aac_er_fixtures
     out += aac_er_fixtures.fixtures()

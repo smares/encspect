@@ -225,6 +225,9 @@ internal static partial class Sbr
         [3, 8, 12, 1], [3, 9, 13, 1], [3, 10, 14, 1], [2, 11, -1, 1], [2, 12, -1, 1], [2, 13, -1, 1], [2, 14, -1, 1], [2, 15, -1, 1],
     ];
 
+    // The border of envelope e of a FIXFIX frame: e times NINT(numTimeSlots / count) (4.6.18.3.3; the low delay grid takes the same, 4.6.19.3.3).
+    internal static int FixFixBorder(int e, int slots, int count) => e * ((((2 * slots) / count) + 1) / 2);
+
     private static readonly int[] LdEnvelopes480Position10 = [2, 10, -1, 1];
 
     // sbr_ld_grid (Table 4.197) with the borders of 4.6.19.3.3: FIXFIX divides the frame into 1, 2 or 4 envelopes, NINT(numTimeSlots / envelopes) slots apart as the standard grid does (0, 4, 8, 12 of 15 slots; libxaac's 15-slot table agrees), LD_TRAN places one border by bs_transient_position. The frame class is stored
@@ -257,7 +260,7 @@ internal static partial class Sbr
             for (int e = 0; e < count; e++)
             {
                 resolution[e] = shared;
-                border[e] = e * ((((2 * slots) / count) + 1) / 2);
+                border[e] = FixFixBorder(e, slots, count);
             }
 
             border[count] = slots;
@@ -340,7 +343,7 @@ internal static partial class Sbr
                 for (int e = 0; e < count; e++)
                 {
                     resolution[e] = shared;
-                    border[e] = e * ((((2 * slots) / count) + 1) / 2);
+                    border[e] = FixFixBorder(e, slots, count);
                 }
 
                 // relBordLead is NINT(numTimeSlots / LE) (4.6.18.3.3); the noise floor's middle border is the envelope border at half of the envelopes.
