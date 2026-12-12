@@ -41,7 +41,7 @@ every child of that name. A change file:
     }
 
 A decode golden (*.decode.json, the JSON object {"verification": ..., "findings": ...} or {"streams": [...]} that the decoder fixture tests write) is compared the same way,
-with {"scope": "decode", "fields": ["decodedSamples", "decoding"]} under "changed" (the fields may differ wherever they occur, "goldens" names the files) and
+with {"scope": "decode", "fields": ["decodedSamples", "decoding"]} under "changed" (the fields may differ wherever they occur, and may be only in the new golden or only in the old one; "goldens" names the files) and
 {"scope": "decode", "path": ["verification"], "from": "withCorrection", "to": "isCorrected"} under "renamedKeys". A key renamed in the streams of a report golden is
 listed the same way with "scope": "stream" (the path starts at the stream).
 
@@ -527,7 +527,8 @@ def check_decode_golden(old, new, change):
         return [problem]
     fields = {field for entry in change.get("changed", []) if entry.get("scope") == "decode" for field in entry["fields"]}
     # A decoder that starts decoding a stream it refused has the finding of its refusal gone and the findings of its decoding new: the change lists their codes as removed and added
-    # ({"scope": "finding", "code": ...}), and a field it lists as changed that only the new golden has (the hash of the samples, an object such as `withheldReasons`) is the decoder's addition.
+    # ({"scope": "finding", "code": ...}), and a field it lists as changed that only the new golden has (the hash of the samples, an object such as `withheldReasons`) is the decoder's addition;
+    # one that only the old golden has is a count that fell to 0, which the goldens leave out.
     old = copy.deepcopy(old)
     for entry in change.get("removed", []):
         if entry.get("scope") == "finding" and isinstance(old, dict) and "findings" in old:
@@ -540,6 +541,8 @@ def check_decode_golden(old, new, change):
         if isinstance(before, dict) and isinstance(after, dict):
             for key in [k for k in after if k not in before and k in fields and not isinstance(after[k], list)]:
                 del after[key]
+            for key in [k for k in before if k not in after and k in fields and not isinstance(before[k], list)]:
+                after[key] = before[key]
             for key in after:
                 if key in before:
                     if key in fields and not isinstance(after[key], (dict, list)):

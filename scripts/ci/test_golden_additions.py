@@ -614,6 +614,13 @@ class RepositoryTests(unittest.TestCase):
         before = {"streams": [{"decoding": "Decoded", "decodedSamples": 100, "withheldReasons": {"afterGap": 4}}], "findings": []}
         self.assertTrue(golden_additions.check_decode_golden(before, new, {"changed": [{"scope": "decode", "fields": ["withheldSamples", "gaps"]}]}))
 
+    def test_a_decode_golden_may_lose_a_count_the_change_file_lists(self):
+        old = {"streams": [{"decoding": "Decoded", "decodedSamples": 100, "lostSamples": 820, "gaps": 2}], "findings": []}
+        new = {"streams": [{"decoding": "Decoded", "decodedSamples": 100, "gaps": 1}], "findings": []}
+        self.assertEqual(golden_additions.check_decode_golden(old, new, {"changed": [{"scope": "decode", "fields": ["lostSamples", "gaps"]}]}), [])
+        # A count the change file does not list may not go.
+        self.assertTrue(golden_additions.check_decode_golden(old, new, {"changed": [{"scope": "decode", "fields": ["gaps"]}]}))
+
     def test_a_key_renamed_in_the_streams_of_a_report_golden_is_put_back(self):
         old = report(OLD_STATS, streams=[{"nodes": [[1]], "verification": {"withCorrection": True}}])
         new = report(OLD_STATS, streams=[{"nodes": [[1]], "verification": {"isCorrected": True}}])
