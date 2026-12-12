@@ -508,6 +508,7 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
             ("esbr-4-1", "aac", "xaac-esbr-4-1.m4a"),
             ("mps212-residual", "aac", "xaac-mps212.m4a"),
             ("mps212-sbr-after-upmix", "mp4", "xhe-aac-mps212-sbr-after-upmix.m4a"),
+            ("esbr-pvc", "aac", "xaac-esbr-pvc-mode3.m4a"),
             ("lpd-tcx", "mp4", "usac-lpd-tcx.m4a"),
             ("lpd-acelp", "aac", "xaac-lpd.m4a"),
             ("lpd-switched", "aac", "xaac-switched.m4a"),
