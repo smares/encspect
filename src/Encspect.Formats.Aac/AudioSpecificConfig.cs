@@ -320,8 +320,8 @@ internal static class AudioSpecificConfig
             var parsed = new List<SbrHeader>();
             // One sbr_header() per single channel and channel pair element of the configuration (Table 4.200 gives configuration 7 four headers and none for the others in the 2009 edition;
             // 11, 12 and 14 are a later amendment's); the low
-            // frequency elements carry none. fdk-aac's EldSpecificConfig_Parse (tpdec_asc.cpp) gives these
-            // counts and none for any other configuration, 13 included (MediaInfo's ld_sbr_header reads none for it either).
+            // frequency elements carry none. The counts are the single channel and channel pair elements of the channel configurations
+            // (ISO/IEC 14496-3 Table 1.19); no other configuration has a header, 13 included (MediaInfoLib's ld_sbr_header reads none for it either).
             int headers = configuration switch
             {
                 1 or 2 => 1,
