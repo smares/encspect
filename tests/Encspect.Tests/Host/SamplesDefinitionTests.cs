@@ -338,8 +338,8 @@ public class SamplesDefinitionTests
 
     private static class Reasons
     {
-        public const string opusFrameZero =
-            "bug, Opus decoder: `FrameDecoder.cs` (`first = Math.Max(frame.FirstSample, _withheldUntil)`) neither writes nor withholds the valid frame 0 of a packet whose frames 1 and 2 are empty, so its 960 samples go missing (the cross-check's pinned range hides it); once it is fixed the file stays 500 samples short, the part of an after-gap withheld span that lies in the end trim and that the measurer does not count, and it stays listed until the formula models that";
+        public const string opusEndTrim =
+            "stage mix (S3 of the review): the end trim of 500 samples lies under the 80 ms withheld after the last empty frame; `decodedSamples` is at the coded stage while the measurer's withheld count leaves trimmed positions out, so the sum is 500 short (`OpusTrimTests` pins the exact figures)";
 
         public const string wmaVoiceDropped =
             "bug, WMA Voice parser: the superframes dropped for music or a bad sequence are not counted as lost samples, which samples-definition.md (\"WMA Voice\") says they are (960 of 1,440 samples)";
@@ -349,9 +349,6 @@ public class SamplesDefinitionTests
 
         public const string musepackSv6Overrun =
             "correct behavior, Musepack SV6: libmpcdec synthesizes one more frame after the last (the extra frame of `Reasons.musepacksv6`), and after a band overrun its output meets the end trim, so the sum is 481 over the coded stage; not modelled";
-
-        public const string opusLostInWithheld =
-            "unclear, Opus: the after-gap withheld spans (80 ms) cover later lost packets, and the measurer counts a lost position inside a withheld span as withheld, so the report's lost samples (14,400 and 1,920) are counted a second time; no figure the measurer reports separately bounds the overlap, so a silent drop cannot be told from it";
 
         public const string wmaDamaged =
             "unclear, WMA damaged streams: the decoder writes 512 to 1,472 samples more than the report's `samples` leaves (for Professional the parser's fallback subtracts the full trims, 3,380, where the decoder applies Microsoft's end cut, 2,868: 512 = 3,380 - 2,868); the rest is not explained";
@@ -472,8 +469,7 @@ public class SamplesDefinitionTests
         ["asf/voice-object-skip-kept.decode.json"] = Reasons.wmaVoiceDropped,
         ["matroska/external-ffmpeg-acm-wma-pro.decode.json"] = Reasons.wmaProEndTrim,
         ["musepack/sv6-band-overrun.decode.json"] = Reasons.musepackSv6Overrun,
-        ["ogg/opus-toc-configs.decode.json"] = Reasons.opusFrameZero,
-        ["ogg/opus-packets-corrupt.decode.json"] = Reasons.opusLostInWithheld,
+        ["ogg/opus-toc-configs.decode.json"] = Reasons.opusEndTrim,
 
     };
 
@@ -511,8 +507,7 @@ public class SamplesDefinitionTests
         ["asf/voice-object-skip-kept.decode.json"] = "0:-960/0",
         ["matroska/external-ffmpeg-acm-wma-pro.decode.json"] = "0:0/820",
         ["musepack/sv6-band-overrun.decode.json"] = "0:481/0",
-        ["ogg/opus-packets-corrupt.decode.json"] = "0:14400/0 1:960/0",
-        ["ogg/opus-toc-configs.decode.json"] = "0:-1460/960",
+        ["ogg/opus-toc-configs.decode.json"] = "0:-500/0",
     };
 
     // The goldens without a report, named so that a new one is noticed.
