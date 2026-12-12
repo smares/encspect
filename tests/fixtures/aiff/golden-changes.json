@@ -141,5 +141,14 @@
    "from": "Amplitude 56 To 63",
    "to": "Amplitude 56 to 63"
   }
+ ],
+ "bitrate": [
+  {
+   "goldens": [
+    "tests/fixtures/aiff/built-aifc-gsm-bad-magic.report.json",
+    "tests/fixtures/aiff/built-aifc-gsm-random-mono.report.json"
+   ],
+   "reason": "the length of an AIFF-C GSM stream is the samples of the whole frames the sound data holds, so it has a duration and a bitrate"
+  }
  ]
 }
