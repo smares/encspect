@@ -53,6 +53,11 @@ DEFAULT_PCMDUMP = "dotnet " + str(ROOT / "tests" / "Encspect.PcmDump" / "bin" / 
 #   80 ms after it (decision 5 of docs/design/lossy-decoders.md) and decodes the next frames on a fresh state, whose energy prediction (CELT) and filters (SILK) have not
 #   converged to libopus's in the 1,920 samples that follow the withheld span before the next frame of no bytes: the largest difference there is 1.9e-3 of full scale.
 #
+# - opus-empty-first-frame.opus and opus-multistream-empty-frames.opus: the same, for packets whose first frame (or, in the second, one frame of each stream) holds no data; the
+#   frames of a packet after the withheld span are written, and they and the packets that follow are excluded for as long as the difference is outside the bound (largest 1.2e-3 right after the span). The tail
+#   frames the fix writes lie inside these ranges and are not compared by value, because libopus conceals where the analyzer starts over; their presence is pinned all the same, since a
+#   dropped tail grows the reference-only part: the state libopus's concealment leaves differs from the fresh state the analyzer decodes them on, and these streams are random bytes, which converge slowly.
+#
 # Bit exact: the family 3 fixtures libopus's projection encoder wrote and the dense crafted one (EXACT_PREFIXES): the demixing matrix is applied in the order libopus adds, so the bound is 0.0, which a
 # mis-scaled matrix or another summation order would break where the general bound (2^-14) would not.
 #
@@ -66,7 +71,9 @@ EXPECTED = {
     "opus-packets-corrupt.opus": {"analyzer": [], "reference": [[960, 30720]]},
     "matroska/size-past-parent.mka": {"analyzer": [], "reference": [], "skip": "an element whose size runs past its parent: FFmpeg's demuxer reads other blocks than the analyzer, so the packets differ"},
     "matroska/block-group-damaged.mka": {"analyzer": [], "reference": [], "skip": "a damaged block group: FFmpeg's demuxer reads other blocks than the analyzer, so the packets differ"},
-    "opus-toc-configs.opus": {"analyzer": [], "reference": [[60480, 67200], [69120, 71040]], "exclude": ["67200:69120"]},
+    "opus-empty-first-frame.opus": {"analyzer": [], "reference": [[9600, 14400], [24960, 28920]], "exclude": ["14400:19200", "28920:32760"]},
+    "opus-multistream-empty-frames.opus": {"analyzer": [], "reference": [[9600, 15360]], "exclude": ["15360:20160"]},
+    "opus-toc-configs.opus": {"analyzer": [], "reference": [[61440, 67200], [69120, 71040]], "exclude": ["67200:69120"]},
 }
 
 
@@ -334,7 +341,9 @@ def main(argv=None):
                 args.bits.mkdir(parents=True, exist_ok=True)
                 audio = ogg_packets(ogg)
                 states = [line.get("range", 0) for line in reference[0] if "samples" in line][2:]
-                if len(audio) - 2 == len(states) and all(line["samples"] > 0 for line in reference[0][2:] if "samples" in line):
+                # A packet of several streams (RFC 7845, section 5.1.1) holds self-delimited packets, which the .bit format and OpusRangeStateTests do not model.
+                single_stream = len(audio[0]) > 18 and (audio[0][18] == 0 or (len(audio[0]) > 19 and audio[0][19] == 1))
+                if single_stream and len(audio) - 2 == len(states) and all(line["samples"] > 0 for line in reference[0][2:] if "samples" in line):
                     write_bit(args.bits / f"{pathlib.Path(name).stem}.c{reference[1]['channels']}.bit", audio[2:], states)
             if reference is None:
                 problems.append("libopus refuses the stream, and the analyzer " + ("decodes it" if streams else "decodes nothing"))
