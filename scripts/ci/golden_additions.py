@@ -525,7 +525,7 @@ def check_decode_golden(old, new, change):
         return [problem]
     fields = {field for entry in change.get("changed", []) if entry.get("scope") == "decode" for field in entry["fields"]}
     # A decoder that starts decoding a stream it refused has the finding of its refusal gone and the findings of its decoding new: the change lists their codes as removed and added
-    # ({"scope": "finding", "code": ...}), and a field it lists as changed that only the new golden has (the hash of the samples) is the decoder's addition.
+    # ({"scope": "finding", "code": ...}), and a field it lists as changed that only the new golden has (the hash of the samples, an object such as `withheldReasons`) is the decoder's addition.
     old = copy.deepcopy(old)
     for entry in change.get("removed", []):
         if entry.get("scope") == "finding" and isinstance(old, dict) and "findings" in old:
@@ -536,7 +536,7 @@ def check_decode_golden(old, new, change):
 
     def restore(before, after):
         if isinstance(before, dict) and isinstance(after, dict):
-            for key in [k for k in after if k not in before and k in fields and not isinstance(after[k], (dict, list))]:
+            for key in [k for k in after if k not in before and k in fields and not isinstance(after[k], list)]:
                 del after[key]
             for key in after:
                 if key in before:

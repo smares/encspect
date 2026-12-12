@@ -47,6 +47,7 @@ public class WmaDecoderFixtureTests
         {
             Decoding = new DecodeOptions
             {
+                Measure = DecodeGoldenCounts.Measure,
                 Output = stream =>
                 {
                     var sink = new PcmHashSink();
@@ -140,6 +141,7 @@ public class WmaDecoderFixtureTests
                 writer.WriteStartObject();
                 writer.WriteString("decoding", v.Decoding.ToString());
                 writer.WriteNumber("decodedSamples", v.DecodedSamples);
+                DecodeGoldenCounts.Write(writer, info);
                 if (v.DecodedSamples > 0 && hashed < sinks.Count)
                 {
                     writer.WriteString("pcmSha256", sinks[hashed++].Hash());

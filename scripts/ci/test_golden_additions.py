@@ -596,6 +596,16 @@ class RepositoryTests(unittest.TestCase):
         self.commit()
         self.assertEqual(golden_additions.run(self.dir, "main", "HEAD", files), 1)
 
+    def test_a_decode_golden_may_gain_an_object_the_change_file_lists(self):
+        old = {"streams": [{"decoding": "Decoded", "decodedSamples": 100}], "findings": []}
+        new = {"streams": [{"decoding": "Decoded", "decodedSamples": 100, "withheldSamples": 5, "withheldReasons": {"afterGap": 5}, "gaps": 1}], "findings": []}
+        change = {"changed": [{"scope": "decode", "fields": ["withheldSamples", "withheldReasons", "gaps"]}]}
+        self.assertEqual(golden_additions.check_decode_golden(old, new, change), [])
+        # An object the change file does not list, or one whose key already existed and changed, fails.
+        self.assertTrue(golden_additions.check_decode_golden(old, new, {"changed": [{"scope": "decode", "fields": ["withheldSamples", "gaps"]}]}))
+        before = {"streams": [{"decoding": "Decoded", "decodedSamples": 100, "withheldReasons": {"afterGap": 4}}], "findings": []}
+        self.assertTrue(golden_additions.check_decode_golden(before, new, {"changed": [{"scope": "decode", "fields": ["withheldSamples", "gaps"]}]}))
+
     def test_a_key_renamed_in_the_streams_of_a_report_golden_is_put_back(self):
         old = report(OLD_STATS, streams=[{"nodes": [[1]], "verification": {"withCorrection": True}}])
         new = report(OLD_STATS, streams=[{"nodes": [[1]], "verification": {"isCorrected": True}}])
