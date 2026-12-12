@@ -75,7 +75,7 @@ Back to the [index of the folders](../../README.md).
   - Alongside: [manifest](drc-ancillary-data-invalid.expected.json), [report](drc-ancillary-data-invalid.report.json), [decode golden](drc-ancillary-data-invalid.decode.json).
 - [`drc-ancillary-mode-one.aac`](drc-ancillary-mode-one.aac): AAC; origin not recorded.
   - Three mono blocks with MPEG4_ancillary_data: drc_presentation_mode 1 with a compression value in two of them, and a third with a compression value only; the stream sends no dynamic_range_info, which mode 1 asks for.
-  - Alongside: [manifest](drc-ancillary-mode-one.expected.json).
+  - Alongside: [manifest](drc-ancillary-mode-one.expected.json), [report](drc-ancillary-mode-one.report.json), [decode golden](drc-ancillary-mode-one.decode.json).
 - [`drc-dynamic-range-info.aac`](drc-dynamic-range-info.aac): AAC; origin not recorded.
   - Eight mono blocks, seven with dynamic_range_info in a fill element: three bands with a reference level of 20 dB below full scale, a single band without a reference level, a gain of 0 dB, a program config element's tag with two bytes of excluded channels, two payloads in one block, two bands with the reserved interpolation scheme 9, and the largest gain and reference level; the third block has none.
   - Alongside: [manifest](drc-dynamic-range-info.expected.json), [report](drc-dynamic-range-info.report.json), [decode golden](drc-dynamic-range-info.decode.json).
