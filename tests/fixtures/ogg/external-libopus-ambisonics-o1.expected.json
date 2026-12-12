@@ -626,5 +626,6 @@
    "opusdec": "libopusfile 0.12, which opusdec reads with, refuses channel mapping family 3 (\"Failed to open\"; opusinfo lists the header); the PCM is compared with libopus's projection decoder by crosscheck_opus_pcm.py",
    "ffprobe": "FFmpeg's Opus decoder refuses channel mapping family 3 (\"Mapping type 3 is not implemented\", so ffprobe lists no stream and no packets; seen with FFmpeg 6.1.1 and the pinned 8.0.1); oggz and opusinfo read the packets and the header"
   }
- }
+ },
+ "description": "libopus 1.5.2's projection encoder (mapping family 3, RFC 8486) on a first-order ambisonic scene of four channels at 48 kHz, 0.5 s, 64 kbit/s: a tremolo tone moving from the front left to the back and a click train from above."
 }

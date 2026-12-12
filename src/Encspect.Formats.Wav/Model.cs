@@ -2,10 +2,10 @@ using Encspect.Core;
 
 namespace Encspect.Formats.Wav;
 
-// The WAVEFORMATEX of the fmt chunk as far as it was read, and what the stream's figures are taken from.
 // What the format chunk's extra fields give a block decoder; ListedPairs is the count the chunk states, of which Pairs holds those it has bytes for.
 internal sealed record BlockExtra(int SamplesPerBlock, IReadOnlyList<(int First, int Second)> Pairs, int ListedPairs);
 
+// The WAVEFORMATEX of the fmt chunk as far as it was read, and what the stream's figures are taken from.
 internal sealed record WaveFormat(int Tag, int Channels, long SampleRate, long BytesPerSecond, int BlockAlign, int Bits, int ExtraSize, int FormatSize)
 {
     // WAVEFORMATEXTENSIBLE's valid bits per sample (or samples per block for some compressed codings), channel mask and sub-format.

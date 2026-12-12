@@ -984,6 +984,13 @@ def opus_ambisonics3():
 
 
 def opus_ambisonics3_counts():
+    DESCRIPTIONS3 = {
+        "opus-ambisonics-family-3-fewer-decoded": "A family 3 Opus file (RFC 8486) with nine output channels from four decoded channels, four of the output rows being zeros and a fifth holding one extra coefficient. "
+                                                  "It tests a demixing matrix with fewer decoded channels than outputs, which libopus's projection decoder refuses.",
+        "opus-ambisonics-family-3-more-decoded": "A family 3 Opus file (RFC 8486) with four output channels from six decoded channels, each output summing two or three of them. "
+                                                 "It tests a demixing matrix with more decoded channels than outputs, of which libopus's projection decoder drops the last two columns.",
+    }
+
     # Family 3 where the decoded channel count N + M differs from the output channel count C (RFC 8486, section 3.2 allows it): nine outputs from four decoded channels, four of
     # them rows of zeros (a fifth row holds one coefficient), and four outputs from six, where each sums two or three decoded channels. libopus's projection decoder refuses the first and drops
     # the last two columns of the second, so the crosscheck skips both (crosscheck_opus_pcm.py, EXPECTED).
@@ -998,6 +1005,7 @@ def opus_ambisonics3_counts():
         head = v.opus_head(channels, family=3, streams=streams, coupled=streams, mapping=matrix)
         packets, granules = opus_stream(head, audio)
         f = single(name, packets, granules, opus_cuts(len(audio)), serial=serial, extension=".opus", codec="Opus")
+        f.description = DESCRIPTIONS3[name]
         f.crosscheck = {"valid": True, "skip": {
             "opusdec": "libopusfile 0.12 refuses channel mapping family 3 (see opus-ambisonics-family-3)",
             "ffprobe": "FFmpeg 8.0.1 returns AVERROR_PATCHWELCOME for family 3 (see opus-ambisonics-family-3)"}}
@@ -1013,6 +1021,8 @@ def opus_ambisonics3_dense():
     audio = [multistream_packet([(31, 0, [3 + (s + i) % 5], {}) for s in range(171)]) for i in range(15)]
     packets, granules = opus_stream(head, audio)
     f = single("opus-ambisonics-family-3-dense", packets, granules, opus_cuts(len(audio)), serial=0x0F0F0009, extension=".opus", codec="Opus")
+    f.description = ("A family 3 Opus file (RFC 8486) of 171 mono streams and a 171 by 171 demixing matrix of seeded coefficients, the largest the header can hold. "
+                     "It tests the demixing weight of the decoder's work charge, which DecoderWorkTests measures on it.")
     f.crosscheck = {"valid": True, "skip": {
         "opusdec": "libopusfile 0.12 refuses channel mapping family 3 (see opus-ambisonics-family-3)",
         "ffprobe": "FFmpeg 8.0.1 returns AVERROR_PATCHWELCOME for family 3 (see opus-ambisonics-family-3)"}}
