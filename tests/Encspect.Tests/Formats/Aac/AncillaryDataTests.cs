@@ -270,7 +270,7 @@ public class AacDrcSeriesTests
         Assert.DoesNotContain(report.Findings, f => f.Code == "aac.drc-gain-trailing");
         Series series = report.Streams.Single().Series.Single(s => s.Name == "DRC Gain");
         Assert.DoesNotContain(-15.0, series.Values.ToArray());
-        Assert.Equal([-13.25, -13.125, -13.25], series.Values.ToArray());
+        Assert.Equal([-13.125, -13.25], series.Values.ToArray());
     }
 
     // A block that follows no other keeps the stated figures without a series.

@@ -1,3 +1,5 @@
+using Encspect.Core;
+
 namespace Encspect.Formats.Aac;
 
 // The coding statistics of a stream's raw data blocks, counted while they are read, so nothing is

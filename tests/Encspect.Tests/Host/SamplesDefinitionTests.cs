@@ -233,6 +233,10 @@ public class SamplesDefinitionTests
         ["flac/built-frame-differs-from-streaminfo.decode.json"] = Reasons.flac,
         #endregion
 
+        #region ADPCM and GSM 6.10
+        ["aiff/built-aifc-gsm-bad-magic.decode.json"] = Reasons.gsmInvalidFrame,
+        #endregion
+
         #region Monkey's Audio
         ["monkeys-audio/built-audio-byte-flipped.decode.json"] = Reasons.monkeysaudio,
         ["monkeys-audio/built-final-frame-blocks-too-large.decode.json"] = Reasons.monkeysaudio,
@@ -352,6 +356,9 @@ public class SamplesDefinitionTests
 
         public const string truehd =
             "the decoder refuses units that the parser reads without flagging them (a change of the stream's parameters, an odd-length end trimmed from the samples)";
+
+        public const string gsmInvalidFrame =
+            "the five frames after an invalid GSM 6.10 frame are decoded, withheld from the measurements and not written, which the invariant of the withheld samples counts (decode.frame-invalid)";
 
         public const string musepacksv6 =
             "after the last frame of an SV6 stream whose last frame gives no samples (0) or more than 670, libmpcdec 1.2.6 synthesizes one more frame of no coded subband, the synthesis filter's decay (mpc_decoder_decode_internal), and outputs the samples the stream states from it; the decoder decodes that frame too, so its decoded samples at the coded stage, before the trimming, are one frame more than the frames the stream codes (the cross-check finds the output of libmpcdec and of the decoder equal)";

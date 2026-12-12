@@ -91,10 +91,10 @@ internal static class DataChunks
         bool isBlockCoded = layout is { Refusal: null };
         if (layout is { Refusal: null })
         {
-            long held = layout.SamplesIn(data.Available);
-            if (s.FactNode is null || (!data.IsSizeUnknown && s.FactSamples64 > (ulong)held))
+            long blocksHold = layout.SamplesIn(data.Available);
+            if (s.FactNode is null || (!data.IsSizeUnknown && s.FactSamples64 > (ulong)blocksHold))
             {
-                samples = held;
+                samples = blocksHold;
             }
         }
 

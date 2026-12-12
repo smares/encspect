@@ -147,8 +147,15 @@
                       "length": 264
                     },
                     {
+                      "name": "Samples",
+                      "value": 505,
+                      "unit": "samples",
+                      "offset": 40,
+                      "length": 264
+                    },
+                    {
                       "name": "Duration",
-                      "value": 0,
+                      "value": 0.04580498866213152,
                       "unit": "s",
                       "offset": 40,
                       "length": 264
@@ -175,7 +182,7 @@
                     },
                     {
                       "name": "Average Bitrate",
-                      "value": 44.896,
+                      "value": 44.711287128712875,
                       "unit": "kbps",
                       "offset": 40,
                       "length": 264
@@ -205,9 +212,9 @@
           "front center"
         ],
         "channelLayoutName": "mono",
-        "samples": 0,
-        "duration": 0,
-        "averageBitrate": 44.896,
+        "samples": 505,
+        "duration": 0.04580498866213152,
+        "averageBitrate": 44.711287128712875,
         "isVbr": false,
         "series": []
       }
