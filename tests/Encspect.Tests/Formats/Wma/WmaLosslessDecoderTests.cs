@@ -256,9 +256,9 @@ public class WmaLosslessDecoderTests
     }
 
     // A frame of one raw PCM subframe: the end trim, one subframe, then its position, length, members, flags, the zero low bits and the samples of both channels.
-    private static int[] RawFrame(int sample)
+    private static int[] RawFrame(int sample, bool isInSeekablePacket = false)
     {
-        var record = new List<int> { 0, 1, 0, Direct.F, 3, LosslessRecordWriter.RawFlag, 0 };
+        var record = new List<int> { 0, 1 | (isInSeekablePacket ? LosslessRecordWriter.SeekablePacketFlag : 0), 0, Direct.F, 3, LosslessRecordWriter.RawFlag, 0 };
         record.AddRange(Enumerable.Repeat(sample, Direct.F));
         record.AddRange(Enumerable.Repeat(sample, Direct.F));
         return [.. record];
@@ -277,13 +277,14 @@ public class WmaLosslessDecoderTests
         return [.. record];
     }
 
-    // A frame of raw samples needs no state, so after a gap it is written whole while a frame that needs the state is withheld.
+    // A frame of raw samples needs no state, so after a gap it is written whole where it starts in a packet whose seekable bit is set (where Microsoft's decoder restarts),
+    // while a frame that needs the state, and a raw frame read from a packet between (with stale sums, from bits that may be no frame start), are withheld.
     [Fact]
-    public void AfterAGapAFrameOfRawSamplesIsWrittenAndAnyOtherIsWithheld()
+    public void AfterAGapAFrameOfRawSamplesInASeekablePacketIsWrittenAndAnyOtherIsWithheld()
     {
         var direct = new Direct { Record = RawFrame(100) };
         Assert.Equal(Direct.F, direct.Decode(0));
-        direct.Record = RawFrame(-3);
+        direct.Record = RawFrame(-3, isInSeekablePacket: true);
 
         Assert.Equal(Direct.F, direct.Decode(Direct.F, followsGap: true));
         Assert.Equal(-3, direct.Written[^1].Sample);
@@ -291,6 +292,19 @@ public class WmaLosslessDecoderTests
         direct.Record = StatefulFrame;
         Assert.Equal(0, direct.Decode(2 * Direct.F));
         Assert.Equal([(2L * Direct.F, (long)Direct.F)], direct.Withheld);
+    }
+
+    // The frame the review found after a lost packet of a Lossless file: read as raw samples from a packet that is not seekable, it is no frame and is not written.
+    [Fact]
+    public void AfterAGapAFrameOfRawSamplesInAPacketThatIsNotSeekableIsWithheld()
+    {
+        var direct = new Direct { Record = RawFrame(100) };
+        direct.Decode(0);
+        direct.Record = RawFrame(-3);
+
+        Assert.Equal(0, direct.Decode(Direct.F, followsGap: true));
+        Assert.Equal([(1L * Direct.F, (long)Direct.F)], direct.Withheld);
+        Assert.Single(direct.Written);
     }
 
     // The failed frame's state reaches the positions up to the first seekable subframe of the frames after it, also where that subframe is not the first of its frame.

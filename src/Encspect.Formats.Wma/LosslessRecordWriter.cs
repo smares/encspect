@@ -3,7 +3,7 @@ namespace Encspect.Formats.Wma;
 // The values a Lossless frame's walk stores for the decoder (docs/design/wma-lossless-decoding.md names what the decoder needs): one int sequence for the frame, read back by
 // Decoding.Lossless.LosslessFrameDecoder in the same order. The layout:
 //
-//   the frame's end trim, the count of subframes, then for each subframe
+//   the frame's end trim, the count of subframes (with SeekablePacketFlag where the feed sets it), then for each subframe
 //     start (the sample of the frame it starts at), length, members (bit mask over the channels), flags (bit 0 seekable, bit 1 raw PCM)
 //     where it is seekable, its parameters:
 //       flags (bit 0 AC filter, bit 1 mid/side, bit 2 multichannel filter)
@@ -19,6 +19,9 @@ internal sealed class LosslessRecordWriter
 {
     public const int SeekableFlag = 1;
     public const int RawFlag = 2;
+
+    // Set by the feed in the count of subframes where the frame starts in a packet whose seekable bit is set.
+    public const int SeekablePacketFlag = 1 << 24;
 
     private int[] _data = new int[8192];
 

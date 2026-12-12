@@ -38,6 +38,10 @@ internal sealed class LosslessDecodeFeed : IFrameFeed
 
     public void Gap() => _isGap = true;
 
+    private bool _isInSeekablePacket;
+
+    public void StartsInSeekablePacket(bool isSeekable) => _isInSeekablePacket = isSeekable;
+
     public void Frame(byte[] data, int startBit, int bitCount, long fileStart, in FrameOutcome result, bool failsChecksum)
     {
         long first = _next++ * _parameters.FrameLength;
@@ -53,6 +57,10 @@ internal sealed class LosslessDecodeFeed : IFrameFeed
         if (!lent.IsEmpty)
         {
             values.CopyTo(lent.Narrow);
+            if (_isInSeekablePacket)
+            {
+                lent.Narrow[1] |= LosslessRecordWriter.SeekablePacketFlag;
+            }
         }
 
         int from = Math.Clamp(startBit >> 3, 0, data.Length);
