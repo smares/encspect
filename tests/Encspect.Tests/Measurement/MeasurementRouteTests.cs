@@ -244,6 +244,42 @@ public class MeasurementRouteTests
         Assert.All(report.Streams, s => Assert.Equal(DecodeStatus.Decoded, s.Verification!.Decoding));
     }
 
+    // A decoder that withholds every unit it decodes never declares an output (the first unit it writes would).
+    private sealed class WithholdingDecoder : IDecoder
+    {
+        public string Id => "test";
+
+        public IFrameDecoder Open(DecodeContext context) => new Frames(context);
+
+        private sealed class Frames(DecodeContext context) : IFrameDecoder
+        {
+            public int Decode(in CodedFrame frame)
+            {
+                context.AddWork(DecodeRouteTests.Charge(context.Setup, frame.Samples));
+                context.Withhold(frame.FirstSample, frame.Samples, WithholdReason.AfterGap);
+                return 0;
+            }
+
+            public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end) => [];
+        }
+    }
+
+    [Fact]
+    public void AStreamWhoseDecodedUnitsAreAllWithheldKeepsItsCountsAndSaysSo()
+    {
+        Report report = Analyze(new DecodeRouteTests.FrameParser(), [new WithholdingDecoder()]);
+
+        StreamInfo stream = Assert.Single(report.Streams);
+        StreamMeasurements m = stream.Measurements!;
+        Assert.Equal(MeasurementStatus.NotPossible, m.Status);
+        Assert.Equal("every unit the decoder decoded was withheld from the measurements", m.Reason);
+        Assert.Equal(400, m.WithheldSamples);
+        Assert.Equal(400, m.WithheldByReason.AfterGap);
+        Assert.Equal(stream.Samples, m.Samples + m.LostSamples + m.WithheldSamples);
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "measure.all-withheld");
+        Assert.Equal(Severity.Info, finding.Severity);
+    }
+
     [Fact]
     public void TheLimitFindingNamesTheBudgetAndWhatWasMeasured()
     {

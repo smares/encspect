@@ -479,6 +479,33 @@ internal sealed class DecodeSession : IDecodeSession
             // The parser states 0 samples and handed no frame (a data chunk with no whole sample frame); a stream whose frames all failed stays Stopped.
             record = new StreamMeasurements { Status = MeasurementStatus.NotPossible, Reason = "the stream holds no samples" };
         }
+        else if (_status == DecodeStatus.Decoded && !_isEnded && !_isFailed && _framesDecoded > 0 && _decodedSamples == 0 && !run.IsStopRequested && !run.IsOutOfBudget && !run.HasSinkFailure
+            && (_earlyWithheld is { Count: > 0 } || _earlyOverflow.Any(static x => x > 0)))
+        {
+            // The decoder withheld the output of every unit it decoded, so it never declared an output and no measurer saw the spans: the record keeps their counts.
+            var byReason = new long[WithholdReasons.Count];
+            foreach ((long _, long samples, WithholdReason reason) in _earlyWithheld ?? [])
+            {
+                byReason[(int)reason] += samples;
+            }
+
+            for (int i = 0; i < byReason.Length; i++)
+            {
+                byReason[i] += _earlyOverflow[i];
+            }
+
+            WithheldCounts counts = WithheldCounts.From(byReason);
+            record = new StreamMeasurements
+            {
+                Status = MeasurementStatus.NotPossible,
+                Reason = "every unit the decoder decoded was withheld from the measurements",
+                WithheldSamples = counts.Total,
+                WithheldByReason = counts,
+                LostSamples = Math.Max(0, (_setup.Samples ?? 0) - counts.Total),
+                Channels = _setup.Channels,
+            };
+            Add(Severity.Info, "measure.all-withheld", $"The decoder withheld all {counts.Total.ToString("N0", CultureInfo.InvariantCulture)} samples it decoded from the measurements (after a gap or a failed checksum), so none of the stream is measured.", null, 1);
+        }
         else
         {
             record = new StreamMeasurements { Status = MeasurementStatus.Stopped };

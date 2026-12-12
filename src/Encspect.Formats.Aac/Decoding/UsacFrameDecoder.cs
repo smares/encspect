@@ -141,7 +141,8 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     private bool _isFirst = true;
     private bool _lostBefore;
     private int _untrusted;
-    private bool _isSbrDependent;
+    // Per element and channel: the SBR envelope or noise floor values are still wrong after a gap, until a frame codes the channel's first envelope and first noise floor across frequency.
+    private readonly bool[][] _sbrPending;
     private FailSpan _fail;
 
     public UsacFrameDecoder(DecodeContext context, DecodeConfig config, UsacSetup setup)
@@ -207,6 +208,11 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
 
         int elements = setup.Elements.Count;
         _sbrElements = new SbrElement?[elements];
+        _sbrPending = new bool[elements][];
+        for (int e = 0; e < elements; e++)
+        {
+            _sbrPending[e] = new bool[2];
+        }
         _chargedTables = new int[]?[elements];
         _elementFirst = new int[elements];
         _elementWidth = new int[elements];
@@ -252,12 +258,14 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
 
     // The units whose output the measurements leave out after a failed checksum: the dependent ones up to the next independent unit and, where MPEG Surround's matrices, smoothing and
     // decorrelators cross that unit, the after-gap span from it (MpsUntrusted frames in all).
+    private int AfterGapSpan => _hasMps ? MpsUntrusted : _isHarmonic ? 2 : 1;
+
     internal struct FailSpan
     {
         private bool _isUntrusted;
         private int _tail;
 
-        public bool Next(bool fails, bool isIndependent, bool hasMps)
+        public bool Next(bool fails, bool isIndependent, int afterGap)
         {
             bool withheld = _isUntrusted || _tail > 0 || fails;
             if (_tail > 0 && !_isUntrusted)
@@ -273,7 +281,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             else if (_isUntrusted && isIndependent)
             {
                 _isUntrusted = false;
-                _tail = hasMps ? MpsUntrusted - 1 : 0;
+                _tail = afterGap - 1;
             }
 
             return withheld;
@@ -332,8 +340,15 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
 
         if (follows)
         {
-            _untrusted = _hasMps ? MpsUntrusted : _isHarmonic ? 2 : 1;
-            _isSbrDependent = _isSbr;
+            _untrusted = AfterGapSpan;
+            if (_isSbr)
+            {
+                // An LFE element has no SBR data, so it has no state to wait for.
+                for (int e = 0; e < _sbrPending.Length; e++)
+                {
+                    Array.Fill(_sbrPending[e], _setup.Elements[e].Kind != "LFE");
+                }
+            }
         }
 
         _isFirst = false;
@@ -367,15 +382,10 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             at = end;
         }
 
-        // The envelope and noise floor values that are coded across time start from the unit before: right again from the next independent unit.
-        bool isWithheld = _untrusted > 0 || _isLpdTainted || (_isSbrDependent && !isIndependent);
+        // The envelope and noise floor values that are coded across time start from the unit before: right again, per channel, from the first frame that codes them across frequency.
+        bool isWithheld = _untrusted > 0 || _isLpdTainted || _sbrPending.Any(static x => x[0] || x[1]);
         _isLpdTainted = false;
-        if (isIndependent)
-        {
-            _isSbrDependent = false;
-        }
-
-        bool isFailWithheld = _fail.Next(frame.FailsChecksum, isIndependent, _hasMps);
+        bool isFailWithheld = _fail.Next(frame.FailsChecksum, isIndependent, AfterGapSpan);
         _untrusted = Math.Max(0, _untrusted - 1);
 
         if (isWithheld)
@@ -722,13 +732,16 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
                 RotatePseudoLr(_elementFirst[e]);
             }
 
+            int sbrChannels = isMps && !isUpmixFirst ? 1 : width;
             if (isUpmixFirst)
             {
                 RunUpmixFirst(record, unit, e, element, slot);
+                SettleEnvelope(e, element, slot, sbrChannels);
                 continue;
             }
 
             element.Process(_planar, _elementFirst[e], _lines, slot);
+            SettleEnvelope(e, element, slot, sbrChannels);
             if (isMps)
             {
                 RunMps(record, unit, e, element, width == 2);
@@ -738,6 +751,17 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             for (int c = 0; c < width; c++)
             {
                 element.Synthesize(c, element.Real(c), element.Imaginary(c), _sbrPlanar.AsSpan((_outFirst[e] + c) * _outputLines, _outputLines));
+            }
+        }
+    }
+
+    private void SettleEnvelope(int e, SbrElement element, ReadOnlySpan<int> slot, int channels)
+    {
+        for (int c = 0; c < channels && c < 2; c++)
+        {
+            if (_sbrPending[e][c] && SbrElement.CodesAcrossFrequency(element, slot, c, true))
+            {
+                _sbrPending[e][c] = false;
             }
         }
     }

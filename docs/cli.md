@@ -178,6 +178,7 @@ Measurements raise no finding about the audio, since a figure is not a verdict; 
 - `measure.limit` (info): measuring stopped at the budget.
 - `measure.channels-limited` (info): more than 32 channels; the first 32 were measured.
 - `measure.streams-limited` (info): more streams than the memory bound allows were decoded; this one is not measured.
+- `measure.all-withheld` (info): the decoder withheld every sample it decoded (after a gap or a failed checksum), so none of the stream is measured; the record keeps the withheld and lost counts.
 - `measure.positions-jump` (info): a block's position went back; measuring stopped there.
 - `measure.format-changed` (info): a block's channels or sample format differed from the declared output; measuring stopped there.
 - `measure.failed` (error): a bug in a measurement; that stream's figures are dropped and the analysis goes on.
