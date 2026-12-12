@@ -7,7 +7,7 @@ WAV, Wave64 and AIFF.
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_wav_fixtures.py`, `make_aiff_fixtures.py`, `make_external_wav_fixtures.py`, `make_external_aiff_fixtures.py`, `import_lossywav_fixtures.py`.
 
 - Fixtures: 281.
-- With a manifest: 281, of which without a description: 259.
+- With a manifest: 281, of which without a description: 257.
 - Without a manifest: 0.
 
 Back to the [index of the folders](../README.md).
@@ -843,10 +843,10 @@ Back to the [index of the folders](../README.md).
   - No description yet.
   - Alongside: [manifest](external-w64-pcm-u8-mono-8000.expected.json), [report](external-w64-pcm-u8-mono-8000.report.json), [decode golden](external-w64-pcm-u8-mono-8000.decode.json).
 - [`external-wmav1-in-wav.wav`](external-wmav1-in-wav.wav): WAV; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
-  - No description yet.
+  - Windows Media Audio version 1 in a WAV file (format tag 0x0160), written by FFmpeg 6.1.1's wmav1 encoder at 128 kbit/s from 0.25 s of a stereo sine at 44,100 Hz. It tests the route from a WAV format tag to the WMA parser and its decoder.
   - Alongside: [manifest](external-wmav1-in-wav.expected.json), [report](external-wmav1-in-wav.report.json).
 - [`external-wmav2-in-wav.wav`](external-wmav2-in-wav.wav): WAV; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
-  - No description yet.
+  - Windows Media Audio version 2 in a WAV file (format tag 0x0161), written by FFmpeg 6.1.1's wmav2 encoder at 128 kbit/s from 0.25 s of a stereo sine at 44,100 Hz. It tests the route from a WAV format tag to the WMA parser and its decoder.
   - Alongside: [manifest](external-wmav2-in-wav.expected.json), [report](external-wmav2-in-wav.report.json).
 - [`lossywav-standard.wav`](lossywav-standard.wav): WAV; encoder: lossyWAV 1.4.2 (POSIX port).
   - No description yet.

@@ -37,6 +37,8 @@ DESCRIPTIONS = {
     "aiff/built-aifc-gsm-bad-magic": "AIFF-C GSM, mono, five frames of which the third lacks the magic nibble 0xD, and 20 bytes of a sixth. It tests that the frame without the magic is lost (libgsm refuses it: a finding, no output, the filters reset) with the two frames after it decoded and withheld, and that the partial frame is not decoded.",
     "aiff/external-ima4-noise-mono-22050": "AIFF-C ima4, mono at 22,050 Hz, written by FFmpeg 6.1.1's adpcm_ima_qt encoder from noise. " + NOISE + " It tests the decoder against the model that starts every packet from its header; FFmpeg's decoder keeps the running predictor between packets and differs by at most 127 least significant bits at each packet's start.",
     "aiff/external-ima4-noise-stereo-8000": "AIFF-C ima4, stereo at 8,000 Hz, written by FFmpeg 6.1.1's adpcm_ima_qt encoder from noise. " + NOISE + " It tests the decoder against the model that starts every packet from its header; FFmpeg's decoder keeps the running predictor between packets and differs by at most 127 least significant bits at each packet's start.",
+    "wav/external-wmav1-in-wav": "Windows Media Audio version 1 in a WAV file (format tag 0x0160), written by FFmpeg 6.1.1's wmav1 encoder at 128 kbit/s from 0.25 s of a stereo sine at 44,100 Hz. It tests the route from a WAV format tag to the WMA parser and its decoder.",
+    "wav/external-wmav2-in-wav": "Windows Media Audio version 2 in a WAV file (format tag 0x0161), written by FFmpeg 6.1.1's wmav2 encoder at 128 kbit/s from 0.25 s of a stereo sine at 44,100 Hz. It tests the route from a WAV format tag to the WMA parser and its decoder.",
 }
 
 
