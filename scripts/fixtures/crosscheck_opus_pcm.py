@@ -341,7 +341,9 @@ def main(argv=None):
                 args.bits.mkdir(parents=True, exist_ok=True)
                 audio = ogg_packets(ogg)
                 states = [line.get("range", 0) for line in reference[0] if "samples" in line][2:]
-                if len(audio) - 2 == len(states) and all(line["samples"] > 0 for line in reference[0][2:] if "samples" in line):
+                # A packet of several streams (RFC 7845, section 5.1.1) holds self-delimited packets, which the .bit format and OpusRangeStateTests do not model.
+                single_stream = len(audio[0]) > 18 and (audio[0][18] == 0 or (len(audio[0]) > 19 and audio[0][19] == 1))
+                if single_stream and len(audio) - 2 == len(states) and all(line["samples"] > 0 for line in reference[0][2:] if "samples" in line):
                     write_bit(args.bits / f"{pathlib.Path(name).stem}.c{reference[1]['channels']}.bit", audio[2:], states)
             if reference is None:
                 problems.append("libopus refuses the stream, and the analyzer " + ("decodes it" if streams else "decodes nothing"))
