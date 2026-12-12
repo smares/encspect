@@ -490,8 +490,8 @@ def manifest(data, extra_codec=None, base=0, carried=None):
         bits = None
         codec = extra_codec
         pcm = block_decoding(riff, fmt, chunk, data, base, wavl_bytes, silent)
-        if "fact" in riff and riff["fact"] == 0 and pcm and pcm.get("samples"):
-            # A count of 0 is no count: the samples are what the blocks hold.
+        if pcm and pcm.get("samples") and ("fact" not in riff or riff["fact"] == 0 or riff["fact"] > pcm["samples"]):
+            # No count, a count of 0 (a placeholder) and a count past the blocks: the samples are what the blocks hold.
             samples = pcm["samples"]
     duration = samples / fmt["rate"]
     result["stream"] = {

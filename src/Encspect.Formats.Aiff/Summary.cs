@@ -134,6 +134,11 @@ internal static class Summary
 
                 frames = packets * packed.PacketSamples;
             }
+            else if (s.Sound is not null && BlockCodingOf(common, type) is { } gsm && BlockBytesOf(s, gsm) is var (_, wholeBytes))
+            {
+                // No source read says what the Common Chunk's count means for "GSM ", so the stream's length is the samples of the whole frames the sound data holds, as for the decoder.
+                frames = gsm.SamplesIn(wholeBytes);
+            }
             else
             {
                 frames = 0;

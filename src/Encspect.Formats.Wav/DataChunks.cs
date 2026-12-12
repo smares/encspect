@@ -86,6 +86,18 @@ internal static class DataChunks
                 $"The fact chunk states 0 samples, but the blocks of the data chunk hold {Counts.Of(counted, "sample", "samples")}; they are counted, and nothing is trimmed.");
         }
 
+        // Where the blocks' layout is known, the samples the blocks hold are the stream's where the fact chunk is missing or states more than they hold; a smaller count trims them.
+        BlockCoding? layout = isLinear ? null : BlockRoute.CodingOf(s, format);
+        bool isBlockCoded = layout is { Refusal: null };
+        if (layout is { Refusal: null })
+        {
+            long held = layout.SamplesIn(data.Available);
+            if (s.FactNode is null || (!data.IsSizeUnknown && s.FactSamples64 > (ulong)held))
+            {
+                samples = held;
+            }
+        }
+
         if (isLinear && s.FactNode is not null && s.FactSamples64 != (ulong)samples && !data.IsSizeUnknown)
         {
             ulong fact = s.FactSamples64;
@@ -100,7 +112,7 @@ internal static class DataChunks
             ulong fact = s.FactSamples64;
             long coded = held.SamplesIn(data.Available);
             s.Findings.Add(Severity.Warning, "wav.fact-samples-mismatch", s.FactNode, _ =>
-                $"The fact chunk states {fact} samples, but the blocks of the data chunk hold {Counts.Of(coded, "sample", "samples")}; the decoded stage is what the blocks hold.", "blocks");
+                $"The fact chunk states {fact} samples, but the blocks of the data chunk hold {Counts.Of(coded, "sample", "samples")}; the samples and the decoded stage are what the blocks hold.", "blocks");
         }
 
         if (s.Burst is { Type.Codec: null } unread)
@@ -174,7 +186,7 @@ internal static class DataChunks
             }
         }
 
-        AddStream(s, format, data, samples, stored, blockAlign);
+        AddStream(s, format, data, samples, stored, blockAlign, isBlockCoded);
     }
 
     // The codec parser whose stream the samples of a PCM file carry, or null: IEC 61937 bursts of AC-3, E-AC-3 or DTS in the 16-bit stereo samples
@@ -248,7 +260,7 @@ internal static class DataChunks
         }
     }
 
-    private static void AddStream(State s, WaveFormat format, DataChunk data, long samples, long stored, long blockAlign)
+    private static void AddStream(State s, WaveFormat format, DataChunk data, long samples, long stored, long blockAlign, bool isBlockCoded)
     {
         ParseContext context = s.Context;
         int coding = format.CodingTag;
@@ -269,7 +281,7 @@ internal static class DataChunks
         {
             statistics.Add(Cover("Sample Frames", NodeValue.Integer(samples, "sample frames", "sample frame"), Explain.StatSampleFrames, Topics.PcmSamples));
         }
-        else if (s.FactNode is not null)
+        else if (s.FactNode is not null || isBlockCoded)
         {
             statistics.Add(Cover("Samples", NodeValue.Integer(samples, "samples"), Explain.StatSamples, Topics.WaveCompressed));
         }

@@ -300,8 +300,8 @@ public sealed class BlockFigures
             categories[i] = new Category("Coefficient Set " + i.ToString(CultureInfo.InvariantCulture), "The block predicts each sample from the two before it with the pair of coefficients at this index of the format chunk's list (Microsoft's ADPCM format).");
         }
 
-        categories[^2] = new Category("Coefficient Sets 253 To 255", "The block predicts each sample from the two before it with the pair of coefficients at index 253, 254 or 255 of the format chunk's list, which holds that many pairs.");
-        categories[^1] = new Category("Past The Listed Sets", "The block's predictor index is past the format chunk's list, which the format does not allow; the decoder takes the last pair (wav.adpcm-predictor-invalid).") { IsReserved = true };
+        categories[^2] = new Category("Coefficient Sets 253 to 255", "The block predicts each sample from the two before it with the pair of coefficients at index 253, 254 or 255 of the format chunk's list, which holds that many pairs.");
+        categories[^1] = new Category("Past the Listed Sets", "The block's predictor index is past the format chunk's list, which the format does not allow; the decoder takes the last pair (wav.adpcm-predictor-invalid).") { IsReserved = true };
         return categories;
     }
 
@@ -310,7 +310,7 @@ public sealed class BlockFigures
         var categories = new Category[8];
         for (int i = 0; i < 8; i++)
         {
-            categories[i] = new Category($"Amplitude {i * 8} To {(i * 8) + 7}", $"The coded block amplitude of the subframe (xmaxc) is {i * 8} to {(i * 8) + 7}: its top three bits, the exponent group, are {i} (ETSI GSM 06.10 section 4.2.15).");
+            categories[i] = new Category($"Amplitude {i * 8} to {(i * 8) + 7}", $"The coded block amplitude of the subframe (xmaxc) is {i * 8} to {(i * 8) + 7}: its top three bits, the exponent group, are {i} (ETSI GSM 06.10 section 4.2.15).");
         }
 
         return categories;
