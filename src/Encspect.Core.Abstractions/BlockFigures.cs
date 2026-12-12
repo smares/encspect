@@ -76,6 +76,9 @@ public sealed class BlockFigures
     // The decoders take the last pair and the last step; the parsers report them (wav.adpcm-predictor-invalid, wav.ima-step-index-invalid, aiff.ima4-step-index-invalid).
     public long InvalidBlocks { get; private set; }
 
+    // The GSM 6.10 frames whose first nibble is not the magic (the AIFF-C coding): the decoder refuses them, so their samples are lost.
+    public long FramesWithoutMagic { get; private set; }
+
     // The byte offset of the first of them.
     public long FirstInvalidOffset { get; private set; }
 
@@ -177,6 +180,7 @@ public sealed class BlockFigures
                 {
                     if ((data[0] >> 4) != Gsm610Syntax.Magic)
                     {
+                        FramesWithoutMagic++;
                         continue;
                     }
 

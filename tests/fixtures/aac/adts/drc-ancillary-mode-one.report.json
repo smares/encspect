@@ -2204,7 +2204,7 @@
       {
         "severity": "Warning",
         "code": "aac.ancillary-presentation-mode-incomplete",
-        "message": "The stream uses drc_presentation_mode 1 but no raw data block holds dynamic_range_info, which 4.5.2.14.2.6 asks for with it; a value sent once stays in force until it is sent again.",
+        "message": "The stream uses drc_presentation_mode 1 but no raw data block holds dynamic_range_info, where ETSI TS 101 154 C.5.4 asks for both with it; a value sent once stays in force until it is sent again (C.5.2.8).",
         "offset": 94,
         "length": 1,
         "path": [

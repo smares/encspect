@@ -18,6 +18,18 @@
     "Statistics"
    ],
    "name": "Average Bitrate"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "FORM",
+    "Sound Data Chunk",
+    "Statistics"
+   ],
+   "name": "Lost Samples",
+   "goldens": [
+    "tests/fixtures/aiff/built-aifc-gsm-bad-magic.report.json"
+   ]
   }
  ],
  "changed": [
@@ -57,6 +69,15 @@
    "name": "Block Amplitudes",
    "fields": [
     "categories"
+   ]
+  },
+  {
+   "scope": "stream",
+   "fields": [
+    "lostSamples"
+   ],
+   "goldens": [
+    "tests/fixtures/aiff/built-aifc-gsm-bad-magic.report.json"
    ]
   }
  ],

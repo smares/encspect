@@ -317,9 +317,9 @@ internal sealed class BlockLog
         CodingTally tally = Tally;
         if (tally.PresentationModeOne is { } modeOne && (tally.DynamicRangeBlocks == 0 || !tally.CompressionValueSeen))
         {
-            string lacks = tally.DynamicRangeBlocks == 0 ? (tally.CompressionValueSeen ? "dynamic_range_info" : "dynamic_range_info or a compression_value") : "a compression_value";
+            string lacks = tally.DynamicRangeBlocks == 0 ? (tally.CompressionValueSeen ? "dynamic_range_info" : "neither dynamic_range_info nor a compression_value") : "a compression_value";
             findings.AddNow(Severity.Warning, "aac.ancillary-presentation-mode-incomplete",
-                $"The stream uses drc_presentation_mode 1 but no raw data block holds {lacks}, which 4.5.2.14.2.6 asks for with it; a value sent once stays in force until it is sent again.", modeOne);
+                $"The stream uses drc_presentation_mode 1 but no raw data block holds {lacks}, where ETSI TS 101 154 C.5.4 asks for both with it; a value sent once stays in force until it is sent again (C.5.2.8).", modeOne);
         }
 
         if (config.Ps != false && config.Channels is > 1 && (config.Ps == true || tally.PsEvidenceBlocks > 0))

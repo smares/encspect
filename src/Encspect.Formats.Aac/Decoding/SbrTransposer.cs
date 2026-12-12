@@ -119,6 +119,7 @@ internal sealed class SbrTransposer
 
     // The synthesis matrix is the cosine modulation that libxaac's real FFT and its twiddle table compute, cos(pi (2k + 1) (l - size / 2) / (2 size)) / size; the analysis bank's rows are
     // the complex exponentials exp(i pi (2k + 1) (n - A) / (2 A)) of its A = 2 size bands.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void BuildMatrices()
     {
         int size = _synthesisSize;

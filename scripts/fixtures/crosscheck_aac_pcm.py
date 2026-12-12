@@ -186,6 +186,7 @@ LIBXAAC_ER_DIFFERENCES = {
     "eld-sbr-mono-fixfix.m4a": (LDSBR_REASON, [0, 1, 2, 3, 4, 5], 563),
     "eld-sbr-mono-ldtran.m4a": (LDSBR_REASON, [0, 1, 2, 3, 4], 494),
     "eld-sbr-mono-480.m4a": (LDSBR_REASON, [0, 1, 2, 3, 4], 583),
+    "eld-sbr-mono-480-fixfix4.m4a": (LDSBR_REASON, [0, 1], 94),
     "eld-sbr-stereo.m4a": (LDSBR_REASON, [0, 1, 2, 3, 4], 562),
     "eld-sbr-crc.m4a": (LDSBR_REASON, [0, 1, 2, 3], 109),
     "eld-sbr-downsampled.m4a": (LDSBR_REASON, [0], 130),
@@ -218,6 +219,7 @@ LIBXAAC_ER = {
     "eld-sbr-mono-fixfix.m4a": None,
     "eld-sbr-mono-ldtran.m4a": None,
     "eld-sbr-mono-480.m4a": None,
+    "eld-sbr-mono-480-fixfix4.m4a": None,
     "eld-sbr-stereo.m4a": None,
     "eld-sbr-crc.m4a": None,
     "eld-sbr-downsampled.m4a": None,
@@ -268,7 +270,7 @@ FF_ER_LTP = "FFmpeg refuses to open the decoder for this error resilient track w
 FF_ELD_SBR = ("FFmpeg refuses to open the decoder for this enhanced low delay track (\"Not yet implemented in FFmpeg\"): the track's syntax uses a tool FFmpeg's decoder has none of; "
               "the track carries low-delay SBR, and eld.m4a and eld-mono-plain.m4a, which have none, decode")
 FFMPEG_NOTHING = {
-    **{name: FF_ELD_SBR for name in ("eld-sbr-crc.m4a", "eld-sbr-downsampled.m4a", "eld-sbr-mono-480.m4a", "eld-sbr-mono-fixfix.m4a", "eld-sbr-mono-ldtran.m4a", "eld-sbr-stereo.m4a",
+    **{name: FF_ELD_SBR for name in ("eld-sbr-crc.m4a", "eld-sbr-downsampled.m4a", "eld-sbr-mono-480.m4a", "eld-sbr-mono-480-fixfix4.m4a", "eld-sbr-mono-fixfix.m4a", "eld-sbr-mono-ldtran.m4a", "eld-sbr-stereo.m4a",
                                      "eld-sbr-truncated.m4a", "eld-sbr-unfilled-bands.m4a")},
     "adif.aac": "FFmpeg refuses to open the file (\"End of file\"): an ADIF stream, which its AAC demuxer does not read",
     "junk-around.aac": "FFmpeg refuses to open the file (\"Invalid data found when processing input\"): the stream has junk before it and after it",

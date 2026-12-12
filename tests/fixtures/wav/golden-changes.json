@@ -45,6 +45,14 @@
     "samples",
     "duration",
     "averageBitrate"
+   ],
+   "goldens": [
+    "tests/fixtures/wav/built-fact-missing-compressed.report.json",
+    "tests/fixtures/wav/built-gsm-610-fact-missing.report.json",
+    "tests/fixtures/wav/built-gsm-610-fact-past-blocks.report.json",
+    "tests/fixtures/wav/built-ima-adpcm-fact-past-blocks.report.json",
+    "tests/fixtures/wav/built-ms-adpcm-fact-missing.report.json",
+    "tests/fixtures/wav/built-ms-adpcm-fact-past-blocks.report.json"
    ]
   },
   {

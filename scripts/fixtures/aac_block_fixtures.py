@@ -1048,7 +1048,7 @@ def ancillary_data_fixture():
 
 
 def ancillary_mode_one_fixture():
-    """drc_presentation_mode 1 in a stream that sends a compression value and never dynamic_range_info: a value sent once stays in force, so one block alone is no finding."""
+    """drc_presentation_mode 1 in a stream that sends a compression value and never dynamic_range_info: the stream-level finding."""
     entries = [
         (0, M.ancillary_data(presentation=1, compression=(1, 0x80)), None),
         (0, M.ancillary_data(presentation=1, compression=(1, 0x8F)), None),
