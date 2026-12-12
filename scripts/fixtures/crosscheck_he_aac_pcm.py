@@ -70,6 +70,9 @@ DIFFERENCES = {
 # start at 0) and of the SBR, and a start-up this large is most of a file this short; from block 3 the phase-free files and ps-phase-high-core.m4a agree to 0.003 to 0.02 %.
 START_UP = ["ps-34-bands.m4a", "ps-mixed-bands.m4a", "ps-phase-10-bands.m4a", "ps-phase-20-bands.m4a", "ps-phase-34-bands.m4a", "ps-phase-high-core.m4a", "ps-phase-then-none.aac", "ps-phase.aac"]
 START_UP_SAMPLES = 6144
+# The files of DIFFERENCES that agree with FFmpeg up to this many output samples (block 6 of 2,048 is where the entry's difference starts): the comparison of the samples before it must
+# hold the bound, so a difference there fails; the file as a whole must still differ.
+AGREES_UNTIL = {"ps-phase-then-none.aac": 12288}
 
 # Files whose phase differences FFmpeg's decoder applies otherwise below 344 Hz, the sub subbands of the lowest QMF channel (the 8-band split of Figure 8.20, Table 8.48): the cores of these
 # fixtures lie in the first sixteen lines (5 to 170 Hz). In `flat_const`-style variants 99 % of the difference energy lies below 344 Hz, 85 % below 86 Hz, and above 344 Hz the two agree to -77 dB;
@@ -178,6 +181,14 @@ def best_shift(a, b, skip=0):
         if ratio is not None and (best is None or max(ratio) < max(best[1])):
             best = (s, ratio)
     return best
+
+
+AGREES_AFTER = 2048
+
+
+def window_ratio(a, b, shift, start, stop):
+    stop = min(stop, len(a), len(b) - shift)
+    return [float(np.sqrt(np.mean((a[start:stop, ch] - b[start + shift:stop + shift, ch]) ** 2) / max(np.mean(b[start + shift:stop + shift, ch] ** 2), 1e-30))) for ch in range(a.shape[1])]
 
 
 def ratios(a, b, shift, skip=0):
@@ -392,6 +403,24 @@ def main():
             compared += 1
             continue
         compared += 1
+        if path.name in AGREES_UNTIL:
+            point = AGREES_UNTIL[path.name]
+            head = best_shift(samples[:point], reference, skip)
+            problem = None
+            if head is None:
+                problem = "no shift fits the first part"
+            else:
+                # Both sides over their full length, without the trim of ratios(): the whole part before the point agrees, and the next block after it does not.
+                before = window_ratio(samples, reference, head[0], max(skip, -head[0]), point)
+                after = window_ratio(samples, reference, head[0], point, point + AGREES_AFTER)
+                if max(before) > bound:
+                    problem = f"differs before sample {point} (ratios {[round(r, 4) for r in before]})"
+                elif max(after) <= bound:
+                    problem = f"still agrees in the {AGREES_AFTER} samples after {point} (ratios {[round(r, 4) for r in after]}): the difference starts later"
+            if problem:
+                print(f"{path.name}: AGREES_UNTIL says it agrees up to sample {point}, but it {problem}  FAILS")
+                failures += 1
+                continue
         if path.name in DIFFERENCES:
             listed.add(path.name)
             print(f"{path.name}: {'listed in DIFFERENCES, but the decoders no longer differ on it  FAILS' if passes else 'differs as listed: ' + DIFFERENCES[path.name]}")
@@ -405,6 +434,9 @@ def main():
             failures += 1
         for name in sorted(set(NOT_COMPARED) - left_out):
             print(f"{name}: listed in NOT_COMPARED, but it is compared or no such file  FAILS")
+            failures += 1
+        for name in sorted(set(AGREES_UNTIL) - set(DIFFERENCES)):
+            print(f"{name}: listed in AGREES_UNTIL, but not in DIFFERENCES  FAILS")
             failures += 1
         for name in sorted(set(DIFFERENCES) - listed):
             print(f"{name}: listed in DIFFERENCES, but the analyzer decodes no such file as HE-AAC  FAILS")

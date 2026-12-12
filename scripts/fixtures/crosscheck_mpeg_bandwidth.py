@@ -19,12 +19,13 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
 import minimp3_coded  # noqa: E402
 
-# Files whose frames minimp3 reads differently from the specification.
+# Files whose frames minimp3 reads differently from the specification, each with the reason and the offsets of the frames that differ (pinned: a frame that differs and is not
+# listed fails the run, and so does a listed frame that agrees).
 EXPLAINED = {
-    "side-info-long-blocks.mp3": "the private bits are 111, which minimp3 reads as scfsi bits of the first granule, so its Huffman data of the second channel start 35 bits early",
-    "intensity-mixed-windows.mp3": "the right channel's windows of a mixed block end in different short bands; the analyzer takes the intensity stereo bound per window as ISO/IEC 11172-3 2.4.3.4.9.3 and ISO/IEC 13818-3 2.4.3.2 require, minimp3 takes one bound for the block",
-    "derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length.mp3": "the last count1 quadruple of the second channel of frame 300 has its code word inside part2_3_length and 2 of its 3 sign bits beyond it; ISO/IEC 11172-3 2.4.2.7 ends the granule's Huffman data at part2_3_length and 2.4.3.4.6 says nothing of a quadruple that crosses it; minimp3 reads the sign bits from beyond the granule and counts the quadruple's lines, the analyzer drops the quadruple (as the outputs of FFmpeg 6.1.1 and libmad on this file show), so its coded bandwidth of that frame is 9,685 Hz against minimp3's 9,762 Hz",
-    "intensity-mixed-windows-mpeg2.mp3": "the right channel's windows of a mixed block end in different short bands; the analyzer takes the intensity stereo bound per window as ISO/IEC 11172-3 2.4.3.4.9.3 and ISO/IEC 13818-3 2.4.3.2 require, minimp3 takes one bound for the block",
+    "side-info-long-blocks.mp3": ("the private bits are 111, which minimp3 reads as scfsi bits of the first granule, so its Huffman data of the second channel start 35 bits early", [1253]),
+    "intensity-mixed-windows.mp3": ("the right channel's windows of a mixed block end in different short bands; the analyzer takes the intensity stereo bound per window as ISO/IEC 11172-3 2.4.3.4.9.3 and ISO/IEC 13818-3 2.4.3.2 require, minimp3 takes one bound for the block", [0, 417]),
+    "derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length.mp3": ("the last count1 quadruple of the second channel of frame 300 has its code word inside part2_3_length and 2 of its 3 sign bits beyond it; ISO/IEC 11172-3 2.4.2.7 ends the granule's Huffman data at part2_3_length and 2.4.3.4.6 says nothing of a quadruple that crosses it; minimp3 reads the sign bits from beyond the granule and counts the quadruple's lines, the analyzer drops the quadruple (as the outputs of FFmpeg 6.1.1 and libmad on this file show), so its coded bandwidth of that frame is 9,685 Hz against minimp3's 9,762 Hz", [63718]),
+    "intensity-mixed-windows-mpeg2.mp3": ("the right channel's windows of a mixed block end in different short bands; the analyzer takes the intensity stereo bound per window as ISO/IEC 11172-3 2.4.3.4.9.3 and ISO/IEC 13818-3 2.4.3.2 require, minimp3 takes one bound for the block", [0, 208, 417, 626]),
 }
 
 FIXTURES = pathlib.Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "mpeg-audio"
@@ -105,7 +106,7 @@ def main(argv):
             expected = half_even(max(top(g) for g in frame["granules"]) * frame["hz"], 1152)
             compared += 1
             if values[frame["offset"]] != expected:
-                mismatches.append(f"frame at {frame['offset']}: {values[frame['offset']]} Hz, minimp3 gives {expected}")
+                mismatches.append((frame["offset"], f"frame at {frame['offset']}: {values[frame['offset']]} Hz, minimp3 gives {expected}"))
         for frame in frames:
             if frame["offset"] not in values or not frame["granules"]:
                 continue
@@ -113,15 +114,21 @@ def main(argv):
             expected = half_even(min(starts) * frame["hz"], 1152) if starts else None
             compared_bounds += 1
             if bounds.get(frame["offset"]) != expected:
-                mismatches.append(f"frame at {frame['offset']}: intensity stereo bound {bounds.get(frame['offset'])} Hz, minimp3 gives {expected}")
-        if mismatches and path.name in EXPLAINED:
-            print(f"ok   {path.name}: {len(mismatches)} frames differ, listed: {EXPLAINED[path.name]}")
-        elif not mismatches and path.name in EXPLAINED:
-            failed += 1
-            print(f"FAIL {path.name}: minimp3 agrees with the analyzer in every frame, so its EXPLAINED entry is not needed: remove it")
+                mismatches.append((frame["offset"], f"frame at {frame['offset']}: intensity stereo bound {bounds.get(frame['offset'])} Hz, minimp3 gives {expected}"))
+        offsets = sorted({offset for offset, _ in mismatches})
+        if path.name in EXPLAINED:
+            reason, listed = EXPLAINED[path.name]
+            if not mismatches:
+                failed += 1
+                print(f"FAIL {path.name}: minimp3 agrees with the analyzer in every frame, so its EXPLAINED entry is not needed: remove it")
+            elif offsets != listed:
+                failed += 1
+                print(f"FAIL {path.name}: the frames that differ are at {offsets}, the entry lists {listed}")
+            else:
+                print(f"ok   {path.name}: {len(offsets)} frames differ, as listed: {reason}")
         elif mismatches:
             failed += 1
-            print(f"FAIL {path.name}: {len(mismatches)} frames differ; the first: {mismatches[0]}")
+            print(f"FAIL {path.name}: {len(mismatches)} frames differ; the first: {mismatches[0][1]}")
     if not argv:
         for name in sorted(set(NOT_COMPARED) - left_out):
             failed += 1

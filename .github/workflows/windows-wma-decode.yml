@@ -15,6 +15,8 @@ name: WMA decoding by Microsoft's decoder
 # ci/windows-wma-decode. Nothing is released and no build is uploaded: only the records, for seven days.
 # With the input probes the run does only the WMA Voice investigation instead (docs/design/wma-voice-decoding-microsoft.md, "The probes"): the probe streams of
 # make_voice_probes.py (round 1, 2, 3 or 4) through the Source Reader's samples, and figures of wmav_8.wma (none of its samples leave the runner).
+# With lossless_probe the run does only the WMA Lossless probe instead (docs/development.md, "WMA Lossless LPC and arithmetic coding probe"): make_wma_lossless_probes.py writes the files on the runner (a Lossless fixture with LPC parameters or the
+# arithmetic coding flag in one frame), decoded by the Source Reader (floats, decode-out/pcm) and the decoder DMO (records and 16-bit samples).
 # Not part of ci.yml and not a check: a difference between decoders is a finding, not a failure.
 on:
   workflow_dispatch:
@@ -25,6 +27,11 @@ on:
         default: ""
       probes:
         description: "Run only the WMA Voice probe streams (scripts/fixtures/make_voice_probes.py) and wmav_8.wma, in place of the fixtures"
+        type: boolean
+        required: false
+        default: false
+      lossless_probe:
+        description: "Run only the WMA Lossless LPC and arithmetic coding probe (scripts/fixtures/windows/make_wma_lossless_probes.py), in place of the fixtures"
         type: boolean
         required: false
         default: false
@@ -75,8 +82,20 @@ jobs:
           ./probe-bin/wma-decode-probe.exe wma-pcm decode-out/probe-pcm decode-out/probes-asf/*.asf 2>&1 | tee decode-out/probe-pcm/log.txt
           python scripts/fixtures/wmav8_figures.py "$RUNNER_TEMP/wmav8" decode-out/wmav8 ./probe-bin/wma-decode-probe.exe 2>&1 | tee decode-out/wmav8/log.txt
 
+      # The WMA Lossless probe (docs/development.md, "WMA Lossless LPC and arithmetic coding probe"): the committed Lossless fixtures with LPC parameters or the arithmetic coding flag written into one
+      # frame, decoded by the Source Reader (floats, decode-out/pcm) and by the decoder DMO (records, with 16-bit samples next to them). Run with lossless_probe set to true.
+      - name: WMA Lossless probe
+        if: ${{ github.event.inputs.lossless_probe == 'true' }}
+        shell: bash
+        timeout-minutes: 30
+        run: |
+          mkdir -p decode-out/probe-asf decode-out/pcm
+          python scripts/fixtures/windows/make_wma_lossless_probes.py tests/fixtures/asf decode-out/probe-asf 2>&1 | tail -5
+          ./probe-bin/wma-decode-probe.exe --out decode-out --timeout 60 decode-out/probe-asf 2>&1 | tee decode-out/log.txt
+          ./probe-bin/wma-decode-probe.exe wma-pcm decode-out/pcm decode-out/probe-asf/*.asf 2>&1 | tee decode-out/pcm/log.txt
+
       - name: Smoke test on one file
-        if: ${{ github.event.inputs.probes != 'true' }}
+        if: ${{ github.event.inputs.probes != 'true' && github.event.inputs.lossless_probe != 'true' }}
         shell: bash
         timeout-minutes: 3
         continue-on-error: true
@@ -86,7 +105,7 @@ jobs:
           head -c 3000 smoke-out/records/*.json
 
       - name: Decode every fixture (three runs each)
-        if: ${{ github.event.inputs.probes != 'true' }}
+        if: ${{ github.event.inputs.probes != 'true' && github.event.inputs.lossless_probe != 'true' }}
         shell: bash
         # The artifact is uploaded even if this step runs out of time (environment.json is written first).
         timeout-minutes: 45
@@ -102,7 +121,7 @@ jobs:
       # decoder of versions 1 and 2, docs/design/wma-standard-decoding.md).
       # The derived-windows-* files (a media object cut, short, lost or damaged, docs/development.md, "Damaged input") are in the list too: the analyzer's samples of them follow Microsoft's.
       - name: Write the decoded samples of the version 1 and 2 fixtures
-        if: ${{ always() && github.event.inputs.probes != 'true' }}
+        if: ${{ always() && github.event.inputs.probes != 'true' && github.event.inputs.lossless_probe != 'true' }}
         shell: bash
         continue-on-error: true
         timeout-minutes: 10
@@ -111,14 +130,14 @@ jobs:
           ./probe-bin/wma-decode-probe.exe wma-pcm decode-out/pcm tests/fixtures/asf/external-ffmpeg-wmav*.wma tests/fixtures/asf/external-msaudio-*.wma tests/fixtures/asf/external-windows-wma92-[cv]*.wma tests/fixtures/asf/external-remux-ffmpeg-wma92-*.wma tests/fixtures/asf/derived-ffmpeg-wmav2-*.asf tests/fixtures/asf/derived-ffmpeg-wmav1-noise-probe-*.asf tests/fixtures/asf/sample-kit/external-wme9-*.wma tests/fixtures/asf/external-windows-wma10pro-*.wma tests/fixtures/asf/derived-windows-wma10pro-*.asf tests/fixtures/asf/external-windows-wma92lossless-*.wma tests/fixtures/asf/derived-windows-wma92lossless-*.asf tests/fixtures/asf/external-windows-wmavoice-*.wma tests/fixtures/asf/voice-config-denoise.asf tests/fixtures/asf/derived-windows-wma92-*.asf 2>&1 | tee decode-out/pcm/log.txt
 
       - name: Install ffmpeg for the sample counts
-        if: always()
+        if: ${{ always() && github.event.inputs.lossless_probe != 'true' }}
         shell: powershell
         continue-on-error: true
         run: choco install ffmpeg --version=9.0.2 --no-progress -y
 
       # The ffmpeg column of comparison.txt comes from this version; the script run on Linux uses the local ffmpeg.
       - name: Record the ffmpeg version
-        if: always()
+        if: ${{ always() && github.event.inputs.lossless_probe != 'true' }}
         shell: bash
         continue-on-error: true
         run: |
@@ -129,7 +148,7 @@ jobs:
       # decoded there: neither the files nor any samples derived from them are uploaded or committed. Only figures leave the runner: the probe's records (counts), the SHA-256 of
       # Microsoft's samples and the output of crosscheck_wma_pcm.py --samples (RMS and largest differences), in decode-out/wma1-microsoft/.
       - name: Compare the version 1 files of Microsoft's encoder (figures only)
-        if: ${{ always() && github.event.inputs.probes != 'true' }}
+        if: ${{ always() && github.event.inputs.probes != 'true' && github.event.inputs.lossless_probe != 'true' }}
         shell: bash
         continue-on-error: true
         timeout-minutes: 25
@@ -142,7 +161,7 @@ jobs:
           python scripts/fixtures/crosscheck_wma_pcm.py --samples "$RUNNER_TEMP/wma1-samples" --microsoft "$RUNNER_TEMP/wma1-pcm" --samples-only --pcmdump "dotnet $(cygpath -m "$PWD")/tests/Encspect.PcmDump/bin/Release/net10.0/Encspect.PcmDump.dll" 2>&1 | tee decode-out/wma1-microsoft/crosscheck.txt
 
       - name: Compare with the analyzer and ffmpeg
-        if: ${{ always() && github.event.inputs.probes != 'true' }}
+        if: ${{ always() && github.event.inputs.probes != 'true' && github.event.inputs.lossless_probe != 'true' }}
         shell: bash
         continue-on-error: true
         run: |

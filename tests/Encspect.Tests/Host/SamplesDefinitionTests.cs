@@ -344,20 +344,11 @@ public class SamplesDefinitionTests
 
     private static class Reasons
     {
-        public const string mpegUnreadable =
-            "bug, MPEG audio parser: frames the decoder cannot read (`CodedFrame.IsUnreadable`) are not counted as lost samples (`MpegAudioParser.Statistics.cs` counts only cut frames), although samples-definition.md (\"What counts\") and mpeg-audio.md say they are; the measurer counts the positions as lost and the report does not";
-
-        public const string aacEldHandoff =
-            "bug, AAC parser: an ER AAC ELD stream with downsampled SBR hands its frames over with `Samples` 1,024 while the stream counts 512 per frame and the decoder writes 512, so an intact file measures four gaps and 2,048 lost samples";
-
-        public const string opusFrameZero =
-            "bug, Opus decoder: `FrameDecoder.cs` (`first = Math.Max(frame.FirstSample, _withheldUntil)`) neither writes nor withholds the valid frame 0 of a packet whose frames 1 and 2 are empty, so its 960 samples go missing (the cross-check's pinned range hides it); once it is fixed the file stays 500 samples short, the part of an after-gap withheld span that lies in the end trim and that the measurer does not count, and it stays listed until the formula models that";
+        public const string opusEndTrim =
+            "stage mix (S3 of the review): the end trim of 500 samples lies under the 80 ms withheld after the last empty frame; `decodedSamples` is at the coded stage while the measurer's withheld count leaves trimmed positions out, so the sum is 500 short (`OpusTrimTests` pins the exact figures)";
 
         public const string musepackSv6Overrun =
-            "correct behavior, Musepack SV6: libmpcdec synthesizes one more frame after the last (the extra frame of `Reasons.musepacksv6`), and after a band overrun its output meets the end trim, so the sum is 481 over the coded stage; not modelled";
-
-        public const string opusLostInWithheld =
-            "unclear, Opus: the after-gap withheld spans (80 ms) cover later lost packets, and the measurer counts a lost position inside a withheld span as withheld, so the report's lost samples (14,400 and 1,920) are counted a second time; no figure the measurer reports separately bounds the overlap, so a silent drop cannot be told from it";
+            "correct behavior, Musepack SV6: libmpcdec synthesizes one more frame after the last (the extra frame of `Reasons.musepacksv6`), and after a band overrun its output meets the end trim, so the sum is 481 over the coded stage; not modeled";
 
         public const string wmaStdStartTrim =
             "correct behavior, standard WMA: lost frames inside the start trim count as lost at the coded stage (samples-definition.md:68), outside the samples";
@@ -451,19 +442,11 @@ public class SamplesDefinitionTests
     // passes both, fails, so the list never keeps a stale entry. Goldens without a report and files whose report has other streams than the golden are counted and pinned.
     private static readonly Dictionary<string, string> LossyEqualityExceptions = new()
     {
-        ["mp4/eld-sbr-downsampled.decode.json"] = Reasons.aacEldHandoff,
-        ["mpeg-audio/layer2/mc-crc-mismatch.decode.json"] = Reasons.mpegUnreadable,
-        ["mpeg-audio/layer2/mc-too-long.decode.json"] = Reasons.mpegUnreadable,
-        ["mpeg-audio/layer2/scalefactor-overflow.decode.json"] = Reasons.mpegUnreadable,
-        ["mpeg-audio/layer3/side-info-invalid.decode.json"] = Reasons.mpegUnreadable,
-        ["mpeg-audio/mpeg1-layer1-allocation-overflow.decode.json"] = Reasons.mpegUnreadable,
-        ["mpeg-audio/mpeg1-layer1-overflow.decode.json"] = Reasons.mpegUnreadable,
         ["musepack/sv6-band-overrun.decode.json"] = Reasons.musepackSv6Overrun,
-        ["ogg/opus-toc-configs.decode.json"] = Reasons.opusFrameZero,
-        ["ogg/opus-packets-corrupt.decode.json"] = Reasons.opusLostInWithheld,
         ["asf/writer-stamp-last.decode.json"] = Reasons.wmaStdStartTrim,
         ["asf/writer-stamp-not-last.decode.json"] = Reasons.wmaStdStartTrim,
         ["asf/fragments-in-two-streams.decode.json"] = Reasons.wmaStdStartTrim,
+        ["ogg/opus-toc-configs.decode.json"] = Reasons.opusEndTrim,
     };
 
     // The decode findings that say a unit was not written (the others, such as decode.coupling-not-applied, say it was written with a tool left out).
@@ -476,16 +459,8 @@ public class SamplesDefinitionTests
         ["asf/writer-stamp-last.decode.json"] = "0:4096/0",
         ["asf/writer-stamp-not-last.decode.json"] = "0:4096/0",
         ["asf/fragments-in-two-streams.decode.json"] = "0:4096/0 1:4096/0",
-        ["mp4/eld-sbr-downsampled.decode.json"] = "0:0/2048",
-        ["mpeg-audio/layer2/mc-crc-mismatch.decode.json"] = "0:-1152/1152",
-        ["mpeg-audio/layer2/mc-too-long.decode.json"] = "0:-2304/2304",
-        ["mpeg-audio/layer2/scalefactor-overflow.decode.json"] = "0:-6912/0",
-        ["mpeg-audio/layer3/side-info-invalid.decode.json"] = "0:-2304/2304",
-        ["mpeg-audio/mpeg1-layer1-allocation-overflow.decode.json"] = "0:-2304/0",
-        ["mpeg-audio/mpeg1-layer1-overflow.decode.json"] = "0:-2304/0",
         ["musepack/sv6-band-overrun.decode.json"] = "0:481/0",
-        ["ogg/opus-packets-corrupt.decode.json"] = "0:14400/0 1:960/0",
-        ["ogg/opus-toc-configs.decode.json"] = "0:-1460/960",
+        ["ogg/opus-toc-configs.decode.json"] = "0:-500/0",
     };
 
     // The goldens without a report, named so that a new one is noticed.
@@ -669,6 +644,11 @@ public class SamplesDefinitionTests
                     lost += lostByReport > 0 ? 1 : 0;
                 }
             }
+        }
+
+        foreach (string pinned in LossyDifferences.Keys.Where(key => !LossyEqualityExceptions.ContainsKey(key)))
+        {
+            failures.Add($"{pinned}: pinned in the differences and not a listed exception; remove the pin");
         }
 
         foreach (string listed in LossyEqualityExceptions.Keys)
