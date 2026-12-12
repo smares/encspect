@@ -125,15 +125,15 @@ public class WmaStandardStateTests
         Assert.Equal(0, Rig.Covered(rig.Withheld, 3 * Frame, Frame));
     }
 
-    // Two gaps close together: the frame after the first one reuses exponents it never received, so its blocks' windows are withheld, and the tail of its overlap, which the
-    // second gap makes the decoder write, lies in those windows and stays withheld.
+    // Two gaps close together: the frame after the first one reuses exponents it never received, so its blocks' windows are withheld, and so is the tail of the overlap, which the second gap
+    // makes the decoder write (the second frame is far enough on not to share its positions).
     [Fact]
     public void TheTailWrittenBeforeASecondGapKeepsTheMarksOfTheLastFramesBlocks()
     {
         var rig = new Rig(16_000);
         rig.Decode(0, Record(Block(0, BothSent)));
         rig.Decode(1, Record(Block(2, BothReused), Block(2, BothReused), Block(2, BothReused), Block(2, BothReused)), follows: true);
-        rig.Decode(2, Record(Block(0, BothSent)), follows: true);
+        rig.Decode(5, Record(Block(0, BothSent)), follows: true);
 
         int tail = (Frame - (Frame >> 2)) / 2;
         Assert.Equal(tail, Rig.Covered(rig.Withheld, 2 * Frame, tail));
