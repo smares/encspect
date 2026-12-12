@@ -351,7 +351,7 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](opus-cut-last-packet.expected.json), [report](opus-cut-last-packet.report.json), [decode golden](opus-cut-last-packet.decode.json).
 - [`opus-empty-first-frame.opus`](opus-empty-first-frame.opus): Ogg Opus; origin not recorded.
   - A mono Opus stream of 20 ms packets with two packets whose first frame holds no data: six frames of 20 ms and 48 frames of 2.5 ms. The empty frame and the 80 ms after it are withheld, and the frames of the same packet after that span are written.
-  - Alongside: [manifest](opus-empty-first-frame.expected.json).
+  - Alongside: [manifest](opus-empty-first-frame.expected.json), [report](opus-empty-first-frame.report.json), [decode golden](opus-empty-first-frame.decode.json).
 - [`opus-encoder-fields.opus`](opus-encoder-fields.opus): Ogg Opus; origin not recorded.
   - No description yet.
   - Alongside: [manifest](opus-encoder-fields.expected.json), [report](opus-encoder-fields.report.json), [decode golden](opus-encoder-fields.decode.json).
@@ -375,7 +375,7 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](opus-multistream-51.expected.json), [report](opus-multistream-51.report.json), [decode golden](opus-multistream-51.decode.json).
 - [`opus-multistream-empty-frames.opus`](opus-multistream-empty-frames.opus): Ogg Opus; origin not recorded.
   - A family 1 Opus file of two mono streams, with one packet in which stream 0 holds a frame and then an empty one and stream 1 an empty one and then a frame, so the withheld spans of the streams are not in position order.
-  - Alongside: [manifest](opus-multistream-empty-frames.expected.json).
+  - Alongside: [manifest](opus-multistream-empty-frames.expected.json), [report](opus-multistream-empty-frames.report.json), [decode golden](opus-multistream-empty-frames.decode.json).
 - [`opus-packets-corrupt.opus`](opus-packets-corrupt.opus): Ogg Opus; origin not recorded.
   - No description yet.
   - Alongside: [manifest](opus-packets-corrupt.expected.json), [report](opus-packets-corrupt.report.json), [decode golden](opus-packets-corrupt.decode.json).
