@@ -171,6 +171,20 @@ internal sealed class WmaPacketReader
 
     public bool IsDecoderRule { get; private set; }
 
+    // A stream off the rule counts what the decoder writes, which follows Microsoft's decoder in its start cut, its capped end cut and the tail it writes before a gap
+    // (docs/design/samples-definition.md, question 9). Only a Professional stream with a valid frame takes it.
+    internal void SetDecodedOutput(long positions, long recovered)
+    {
+        if (!_isLossless && !IsDecoderRule && ValidFrames > 0)
+        {
+            Samples = positions;
+            _recovered = recovered;
+        }
+    }
+
+    // The samples the decoder writes in the positions of lost frames, the tail of the overlap before a gap: they are no lost samples.
+    private long _recovered;
+
     // Losses a decoder counts (a gap in the sequence numbers, a short packet, a frame or a run it refuses), and packets longer than the block alignment.
     public long Losses { get; private set; }
 
@@ -180,7 +194,7 @@ internal sealed class WmaPacketReader
     // the frame the last packet starts and no packet finishes (wma.frame-unfinished) count a frame length. Lossless: each invalid frame that starts at
     // a declared frame start counts a frame length; bits read after a loss before the next declared start, which include the bits that finish a lost
     // frame, count nothing.
-    public long LostSamples => _isLossless ? (DeclaredInvalidFrames + DroppedFrames + CutFrames) * _p.FrameLength : (InvalidFrames + UnfinishedFrames + CutFrames + DroppedFrames) * _p.FrameLength;
+    public long LostSamples => _isLossless ? (DeclaredInvalidFrames + DroppedFrames + CutFrames) * _p.FrameLength : ((InvalidFrames + UnfinishedFrames + CutFrames + DroppedFrames) * _p.FrameLength) - _recovered;
 
     // The frames that start at a declared start and are in the file, but that a loss throws away unread (a sequence gap, a refused run, a short or
     // cut packet): they count a frame length and are lost (docs/design/samples-definition.md, rule 1).
@@ -289,8 +303,8 @@ internal sealed class WmaPacketReader
     // The rule is applied to streams without damage: no loss, no invalid frame, no long packet, nothing skipped, the first packet starting at a
     // frame, for a stream of one frame no end trim, and trims only where the files had them (a start trim in the first frame, an end trim in the
     // last). A short packet, a refused run and a gap are all counted in Losses. A stream with the length prefix that ends in an unfinished frame
-    // (wma.frame-unfinished) and one without the length prefix, whose last packet's frames are read, are counted by it too. Any other stream keeps
-    // the frames' count.
+    // (wma.frame-unfinished) and one without the length prefix, whose last packet's frames are read, are counted by it too. Any other stream with a valid
+    // frame is counted by what the decoder writes (SetDecodedOutput); the frames' count is left to a stream with no valid frame.
     private void SetDecoderRule()
     {
         IStreamParameters p = _p;

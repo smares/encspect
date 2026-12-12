@@ -1482,7 +1482,7 @@
                     {
                       "name": "Statistics",
                       "kind": "Statistics",
-                      "value": "1 frame, 0.093 s",
+                      "value": "1 frame, 0.000 s",
                       "offset": 498,
                       "length": 1074,
                       "children": [
@@ -1513,7 +1513,7 @@
                         },
                         {
                           "name": "Samples",
-                          "value": 4096,
+                          "value": 0,
                           "unit": "samples",
                           "offset": 498,
                           "length": 1074
@@ -1527,7 +1527,7 @@
                         },
                         {
                           "name": "Duration",
-                          "value": 0.09287981859410431,
+                          "value": 0,
                           "unit": "s",
                           "offset": 498,
                           "length": 1074
@@ -1550,13 +1550,6 @@
                           "name": "Block Alignment",
                           "value": 100,
                           "unit": "bytes",
-                          "offset": 498,
-                          "length": 1074
-                        },
-                        {
-                          "name": "Average Bitrate",
-                          "value": 17.2265625,
-                          "unit": "kbps",
                           "offset": 498,
                           "length": 1074
                         },
@@ -1891,10 +1884,9 @@
           "front right"
         ],
         "channelLayoutName": "stereo",
-        "samples": 4096,
+        "samples": 0,
         "lostSamples": 4096,
-        "duration": 0.09287981859410431,
-        "averageBitrate": 17.2265625,
+        "duration": 0,
         "isVbr": false,
         "playbackGroup": 1,
         "encoder": "Microsoft's Windows Media Audio encoder",

@@ -195,6 +195,8 @@ internal sealed class VoiceFrameDecoder : IFrameDecoder
             _failedLeft = (int)Math.Ceiling(0.65 * _p.SampleRate / SuperframeSamples);
         }
 
+        // The output is declared before a span is withheld: a stream whose every superframe is withheld has no other call, and its spans would reach no measurer.
+        _sink ??= _context.DeclareOutput(new PcmFormat(_p.SampleRate, 1, 32, SampleFormat.Float32) { ChannelLayout = ChannelLayouts.Mono });
         if (_withholdLeft > 0)
         {
             _withholdLeft--;
@@ -202,7 +204,6 @@ internal sealed class VoiceFrameDecoder : IFrameDecoder
             return 0;
         }
 
-        _sink ??= _context.DeclareOutput(new PcmFormat(_p.SampleRate, 1, 32, SampleFormat.Float32) { ChannelLayout = ChannelLayouts.Mono });
         if (samples > 0)
         {
             if (isDependent)
