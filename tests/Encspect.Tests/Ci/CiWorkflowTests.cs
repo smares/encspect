@@ -140,18 +140,32 @@ public sealed class CiWorkflowTests
         }
     }
 
-    // The runner image's packages.microsoft.com source answered 403 on some runs and failed `apt-get update`;
-    // scripts/ci/apt_update.sh drops it first, so no workflow calls the update itself.
+    // The runner image's packages.microsoft.com source answered 403 on some runs and failed `apt-get update`, so the
+    // source is dropped first: by scripts/ci/apt_update.sh, or on the line before in the NativeAOT toolchain step, which
+    // release.yml shares and whose repeated runs check out a tag that may predate the script.
     [Fact]
-    public void EveryAptUpdateGoesThroughTheScriptThatDropsTheMicrosoftSource()
+    public void EveryAptUpdateDropsTheMicrosoftSourceFirst()
     {
         string root = FindRepositoryRoot();
         int calls = 0;
-        foreach (string workflow in Directory.EnumerateFiles(Path.Combine(root, ".github", "workflows"), "*.yml"))
+        foreach (string workflow in Directory.EnumerateFiles(Path.Combine(root, ".github"), "*.*", SearchOption.AllDirectories)
+            .Where(f => f.EndsWith(".yml", StringComparison.Ordinal) || f.EndsWith(".yaml", StringComparison.Ordinal)))
         {
-            string text = File.ReadAllText(workflow);
-            Assert.False(Regex.IsMatch(text, @"(?m)^[^#\n]*apt-get update"), $"{Path.GetFileName(workflow)} runs apt-get update without scripts/ci/apt_update.sh");
-            calls += Regex.Matches(text, @"(?m)^\s*bash scripts/ci/apt_update\.sh\s*$").Count;
+            string name = Path.GetRelativePath(root, workflow);
+            string[] lines = File.ReadAllLines(workflow);
+            for (int i = 0; i < lines.Length; i++)
+            {
+                string line = lines[i].TrimStart();
+                if (line.StartsWith('#') || !Regex.IsMatch(line, @"\bapt(-get)?\b.*\bupdate\b"))
+                {
+                    continue;
+                }
+
+                bool dropped = i > 0 && lines[i - 1].Contains(@"packages\.microsoft\.com", StringComparison.Ordinal) && lines[i - 1].Contains("-delete", StringComparison.Ordinal);
+                Assert.True(dropped, $"{name}:{i + 1} updates the package lists without scripts/ci/apt_update.sh");
+            }
+
+            calls += lines.Count(l => Regex.IsMatch(l, @"^\s*bash scripts/ci/apt_update\.sh\s*$"));
         }
 
         Assert.True(calls > 20, $"Only {calls} steps call scripts/ci/apt_update.sh.");

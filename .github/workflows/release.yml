@@ -218,9 +218,12 @@ jobs:
       # The CLI is a NativeAOT executable, which cannot be cross-compiled between operating systems, hence a runner per platform.
       - name: Install the NativeAOT toolchain
         if: runner.os == 'Linux'
-        # The one apt-get update of the job: the Wayland self-check below installs its packages from the same lists.
+        # The one apt-get update of the job: the Wayland self-check below installs its packages from the same lists. The
+        # Microsoft source is dropped inline, not by scripts/ci/apt_update.sh: this step is the same in release.yml, whose
+        # repeated runs check out a tag that may predate the script.
         run: |
-          bash scripts/ci/apt_update.sh
+          sudo find /etc/apt/sources.list.d -type f -exec grep -q 'packages\.microsoft\.com' {} ';' -delete
+          sudo apt-get update
           sudo apt-get install -y clang lld
 
       # NativeAOT links the C library it is given; linked on the runner's glibc the CLI would need that glibc or newer. The Linux

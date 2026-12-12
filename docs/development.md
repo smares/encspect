@@ -552,7 +552,7 @@ What changed (each its own commit; `--json` and `--csv` of every fixture folder 
 - **The cross-check jobs** (`mpeg-`, `mp4-`, `ogg-`, `musepack-`, `wavpack-`, `flac-`, `monkeys-audio-`, `tta-`, `optimfrog-`, `tak-`, `alac-`, `wav-`, `asf-`, `matroska-`, `ac3-`, `dts-` and `truehd-crosscheck`) moved from `ubuntu-24.04` to `ubuntu-26.04` and run the tools of its archive; see "Tool versions" below.
   - Their results depend on the packaged versions, which the golden reports and the encoder strings in the committed fixtures name. Those files stay as the older tools wrote them; the mappings, skips and explained differences in the scripts are adapted to the new versions job by job.
   - Each script asserts the versions it was written for and fails naming the tool when they differ.
-- **Package lists:** every step that updates them runs `scripts/ci/apt_update.sh`, never `apt-get update` itself.
+- **Package lists:** every step that updates them runs `scripts/ci/apt_update.sh`, never `apt-get update` itself; the NativeAOT toolchain step, the same in `ci.yml` and `release.yml`, drops the source on the line before its update instead, since a repeated release checks out a tag that may predate the script.
   - The script first drops the image's `packages.microsoft.com` source, from which no job installs anything.
   - That source answered 403 Forbidden on some runs (2026-12-11 and 2026-12-12), and the failed update stopped the job before any check ran.
 - **No early-warning leg:** the nightly and manual runs have the same six platforms as a push to main. The leg on `ubuntu-latest` only covered `build-test` and `unit-tests` on 24.04, which duplicated the pinned legs, and never the cross-checks. After the rollout it would repeat the `ubuntu-26.04` leg; the pins are updated deliberately at the next move.
@@ -560,8 +560,8 @@ What changed (each its own commit; `--json` and `--csv` of every fixture folder 
   - any workflow or `changes.py` names `ubuntu-latest`, or `changes.py` names `ubuntu-24.04`, or lacks the `ubuntu-26.04` and `ubuntu-26.04-arm` platform entries;
   - any `runs-on` line of any workflow that names Ubuntu (quotes, brackets and comments ignored) is not `ubuntu-26.04`;
   - a job of `ci.yml` has other than one `runs-on` line, `build-test` or `unit-tests` does not use the platform matrix, or any other job is not on `ubuntu-26.04`;
-  - the `mp4-crosscheck` job installs `gpac` with apt instead of building MP4Box with `gpac_tool.py`, or lacks the cache keyed by that script or the `GITHUB_PATH` line that puts the build on the path.
-  - a workflow runs `apt-get update` other than through `scripts/ci/apt_update.sh`.
+  - the `mp4-crosscheck` job installs `gpac` with apt instead of building MP4Box with `gpac_tool.py`, or lacks the cache keyed by that script or the `GITHUB_PATH` line that puts the build on the path;
+  - a workflow updates the package lists without dropping the Microsoft source first, through `scripts/ci/apt_update.sh` or, in the NativeAOT toolchain step, on the line before.
 - `test_changes.py` checks the platform lists per event.
 
 - The platform lists and the sharded test matrix are computed by `scripts/ci/changes.py` from the event.
