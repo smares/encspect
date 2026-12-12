@@ -125,6 +125,20 @@ public class WmaStandardStateTests
         Assert.Equal(0, Rig.Covered(rig.Withheld, 3 * Frame, Frame));
     }
 
+    // Two gaps close together: the frame after the first one reuses exponents it never received, so its blocks' windows are withheld, and the tail of its overlap, which the
+    // second gap makes the decoder write, lies in those windows and stays withheld.
+    [Fact]
+    public void TheTailWrittenBeforeASecondGapKeepsTheMarksOfTheLastFramesBlocks()
+    {
+        var rig = new Rig(16_000);
+        rig.Decode(0, Record(Block(0, BothSent)));
+        rig.Decode(1, Record(Block(2, BothReused), Block(2, BothReused), Block(2, BothReused), Block(2, BothReused)), follows: true);
+        rig.Decode(2, Record(Block(0, BothSent)), follows: true);
+
+        int tail = (Frame - (Frame >> 2)) / 2;
+        Assert.Equal(tail, Rig.Covered(rig.Withheld, 2 * Frame, tail));
+    }
+
     // Exponents that were never received (a frame failed after sending them, which the parser counts as received) are not 1: the block is withheld and nothing infinite or NaN is written.
     [Fact]
     public void ReusingExponentsThatWereNeverHeldWritesNoNaNAndWithholdsTheBlock()
