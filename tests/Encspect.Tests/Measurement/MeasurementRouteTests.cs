@@ -145,7 +145,7 @@ public class MeasurementRouteTests
     // The table of crafted inputs: each measure.* code the host raises, asserted present.
     public static TheoryData<string> Codes() => new()
     {
-        "measure.limit", "measure.failed", "measure.streams-limited", "measure.channels-limited", "measure.positions-jump", "measure.format-changed", "measure.non-finite-samples",
+        "measure.limit", "measure.failed", "measure.streams-limited", "measure.channels-limited", "measure.positions-jump", "measure.format-changed", "measure.non-finite-samples", "measure.all-withheld",
     };
 
     private static Report Raise(string code)
@@ -179,6 +179,8 @@ public class MeasurementRouteTests
                 float[] bad = new float[200];
                 bad.AsSpan().Fill(float.NaN);
                 return Analyze(new DecodeRouteTests.FrameParser(), [new EmittingDecoder(new PcmFormat(44100, 2, 32, SampleFormat.Float32), (sink, index) => sink.Write(new PcmBlock(index * 100, 100, 2, 100, bad)))]);
+            case "measure.all-withheld":
+                return Analyze(new DecodeRouteTests.FrameParser(), [new WithholdingDecoder()]);
             default:
                 return RaiseStreamsLimited();
         }
@@ -234,7 +236,7 @@ public class MeasurementRouteTests
         {
             "measure.failed" => MeasurementStatus.Failed,
             "measure.format-changed" => MeasurementStatus.FormatChanged,
-            "measure.streams-limited" => MeasurementStatus.NotPossible,
+            "measure.streams-limited" or "measure.all-withheld" => MeasurementStatus.NotPossible,
             "measure.channels-limited" or "measure.non-finite-samples" => MeasurementStatus.Complete,
             _ => MeasurementStatus.Stopped,
         }, m.Status);
