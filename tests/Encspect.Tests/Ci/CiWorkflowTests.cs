@@ -140,6 +140,39 @@ public sealed class CiWorkflowTests
         }
     }
 
+    // The runner image's packages.microsoft.com source answered 403 on some runs and failed `apt-get update`, so the
+    // source is dropped first: by scripts/ci/apt_update.sh, or on the line before in the NativeAOT toolchain step, which
+    // release.yml shares and whose repeated runs check out a tag that may predate the script.
+    [Fact]
+    public void EveryAptUpdateDropsTheMicrosoftSourceFirst()
+    {
+        string root = FindRepositoryRoot();
+        int calls = 0;
+        foreach (string workflow in Directory.EnumerateFiles(Path.Combine(root, ".github"), "*.*", SearchOption.AllDirectories)
+            .Where(f => f.EndsWith(".yml", StringComparison.Ordinal) || f.EndsWith(".yaml", StringComparison.Ordinal)))
+        {
+            string name = Path.GetRelativePath(root, workflow);
+            string[] lines = File.ReadAllLines(workflow);
+            for (int i = 0; i < lines.Length; i++)
+            {
+                string line = lines[i].TrimStart();
+                if (line.StartsWith('#') || !Regex.IsMatch(line, @"\bapt(-get)?\b.*\bupdate\b"))
+                {
+                    continue;
+                }
+
+                bool dropped = i > 0 && lines[i - 1].Contains(@"packages\.microsoft\.com", StringComparison.Ordinal) && lines[i - 1].Contains("-delete", StringComparison.Ordinal);
+                Assert.True(dropped, $"{name}:{i + 1} updates the package lists without scripts/ci/apt_update.sh");
+            }
+
+            calls += lines.Count(l => Regex.IsMatch(l, @"^\s*bash scripts/ci/apt_update\.sh\s*$"));
+        }
+
+        Assert.True(calls > 20, $"Only {calls} steps call scripts/ci/apt_update.sh.");
+        string script = File.ReadAllText(Path.Combine(root, "scripts", "ci", "apt_update.sh"));
+        Assert.Contains("packages\\.microsoft\\.com", script, StringComparison.Ordinal);
+    }
+
     // Ubuntu 26.04 does not package GPAC: the MP4 cross-check builds MP4Box from the pinned source release
     // (scripts/fixtures/gpac_tool.py), caches the build under a key that holds that script, and puts it on the PATH.
     [Fact]
