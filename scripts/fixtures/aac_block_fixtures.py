@@ -1002,15 +1002,14 @@ def fine(seconds, frames, fraction):
 
 def ancillary_data_fixture():
     """MPEG4_ancillary_data in data stream elements: every status bit with the extension, an element of the status bits alone, drc_presentation_mode 1
-    with and without the fields it asks for."""
+    in a stream that never sends dynamic_range_info."""
     full = M.ancillary_data(stereo_downmix=1, levels=(1, 2, 1, 3), compression=(1, 0x4B), coarse=coarse(1, 23, 2), fine=fine(3, 12, 20),
                             extension={"levels": (2, 3), "gains": (0, 10, 1, 4), "lfe": 5}, sync2=0xBD, tail=(3, 3, 3, 4, 2, 7))
-    both = M.drc_payload(bands=((0x40, 1, 8),), reference=80)
     entries = [
         (0, full, None),
         (0, M.ancillary_data(), None),
         (0, M.ancillary_data(presentation=1, compression=(1, 0x80)), None),
-        (0, M.ancillary_data(presentation=1, compression=(1, 0x8F)), both),
+        (0, M.ancillary_data(presentation=1, compression=(1, 0x8F)), None),
         (0, M.ancillary_data(levels=(1, 4, 0, 0), compression=(0, 0), coarse=0, fine=0, extension={"lfe": 15}), None),
         (0, M.ancillary_data(presentation=2, levels=(1, 7, 1, 0), compression=(1, 0x00)), None),
     ]
@@ -1042,10 +1041,10 @@ def ancillary_data_fixture():
     }
     return "drc-ancillary-data.aac", data, manifest(
         "Six mono blocks with MPEG4_ancillary_data in a data stream element: every status bit with the extension, the second sync and the 22.2 levels; "
-        "an element of three bytes with no field; drc_presentation_mode 1 with a compression value and no dynamic_range_info, and with both; "
+        "an element of three bytes with no field; drc_presentation_mode 1 with a compression value in two blocks and no dynamic_range_info in the stream; "
         "timecodes whose flags are not set, an LFE level of minus infinity; and mode 2 with the largest mix level.", data, rows,
         [stream("AAC LC", RATE, 1, "Mono", 6 * 1024)], fields,
-        [["aac.ancillary-presentation-mode-incomplete", "holds drc_presentation_mode 1 in a block that does not hold both dynamic_range_info and a compression_value"]])
+        [["aac.ancillary-presentation-mode-incomplete", "uses drc_presentation_mode 1 but no raw data block holds dynamic_range_info"]])
 
 
 def ancillary_data_invalid():

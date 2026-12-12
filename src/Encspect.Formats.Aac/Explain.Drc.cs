@@ -130,7 +130,7 @@ internal static partial class Explain
     public const string AncSync = "ancillary_data_sync: 0xBC, which marks MPEG-4 audio ancillary data (4.5.2.14.1.1).";
     public const string AncAudioType = "mpeg_audio_type: '11' for MPEG-4 audio data; the other values are reserved (Table 4.132).";
     public const string AncDolbySurround = "dolby_surround_mode: whether a two-channel signal is Dolby surround encoded; it is 0 where the stream does not have two channels (Table 4.133).";
-    public const string AncDrcPresentation = "drc_presentation_mode: whether dynamic_range_info is to be preferred over the compression value, mode 1, or not indicated (Table 4.134).";
+    public const string AncDrcPresentation = "drc_presentation_mode: which dynamic range control a receiver applies at the target level of -23 dB: mode 1 sends both dynamic_range_info and compression_value and applies the compression value; mode 2 applies dynamic_range_info on stereo and multichannel output and the compression value on mono output; 0 is not indicated (Table 4.134, ETSI TS 101 154 C.5.2.2.3 and C.5.4).";
     public const string AncStereoDownmix = "stereo_downmix_mode: the downmix procedure to two channels, Lo/Ro or Lo/Ro or Lt/Rt (Table 4.135).";
     public const string AncHasDownmixLevels = "downmixing_levels_MPEG4_status: whether the center and surround mix levels follow (Table 4.12).";
     public const string AncHasExtension = "ancillary_data_extension_status: whether the extension with the further downmix levels, gains and LFE level follows (Table 4.12).";

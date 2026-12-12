@@ -19,11 +19,9 @@ internal sealed partial class BlockReader
     private int _ancillaryTag;
     private int _ancillaryTagAt;
     private bool _blockDynamicRange;
-    private bool _blockCompressionValue;
     private bool _blockCompressionOn;
     private int _dolbyChannelsAt;
     private bool _blockGainCounted;
-    private int _presentationAt;
 
     private void ResetDrcBlock()
     {
@@ -32,11 +30,9 @@ internal sealed partial class BlockReader
         _ancillaryTag = -1;
         _ancillaryTagAt = -1;
         _blockDynamicRange = false;
-        _blockCompressionValue = false;
         _blockCompressionOn = false;
         _dolbyChannelsAt = -1;
         _blockGainCounted = false;
-        _presentationAt = -1;
     }
 
     private void NoteAudioElement(int tag)
@@ -66,10 +62,6 @@ internal sealed partial class BlockReader
             Soft("aac.ancillary-dolby-surround-channels", "MPEG4_ancillary_data with a dolby_surround_mode other than 0 in a stream of other than two channels, where Table 4.133 requires 0", _dolbyChannelsAt, _dolbyChannelsAt + 2, "Dolby Surround Mode");
         }
 
-        if (_presentationAt >= 0 && !(_blockDynamicRange && _blockCompressionValue))
-        {
-            Soft("aac.ancillary-presentation-mode-incomplete", "drc_presentation_mode 1 in a block that does not hold both dynamic_range_info and a compression_value, which 4.5.2.14.2.6 asks for", _presentationAt, _presentationAt + 2, "DRC Presentation Mode");
-        }
     }
 
     // The bytes of a data stream element: MPEG4_ancillary_data where they are it, else bytes as ever. A payload of a size the structure can have is kept whole in a skeleton, so the
@@ -160,9 +152,9 @@ internal sealed partial class BlockReader
         }
 
         AncillaryField mode = At("DRC Presentation Mode");
-        if (a.DrcPresentationMode == 1)
+        if (a.DrcPresentationMode == 1 && tally.PresentationModeOne is null)
         {
-            _presentationAt = start + mode.Start;
+            tally.PresentationModeOne = _where.Bits("DRC Presentation Mode", start + mode.Start, start + mode.Start + 2, null, string.Empty);
         }
 
         if (a.DrcPresentationMode == 3)
@@ -202,7 +194,7 @@ internal sealed partial class BlockReader
 
         if (a.HasCompression)
         {
-            _blockCompressionValue = true;
+            tally.CompressionValueSeen = true;
             if (a.IsCompressionOn)
             {
                 if (!_blockCompressionOn)
@@ -341,6 +333,8 @@ internal sealed partial class BlockReader
                 {
                     _tally.UniDrcLoudness = loudness;
                 }
+
+                readable = loudness.IsComplete;
             }
 
             bits.MoveTo(baseBit + fields.Position);

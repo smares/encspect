@@ -315,6 +315,13 @@ internal sealed class BlockLog
     public void ReportSignaling(AacConfig config, Node node, string where)
     {
         CodingTally tally = Tally;
+        if (tally.PresentationModeOne is { } modeOne && (tally.DynamicRangeBlocks == 0 || !tally.CompressionValueSeen))
+        {
+            string lacks = tally.DynamicRangeBlocks == 0 ? (tally.CompressionValueSeen ? "dynamic_range_info" : "dynamic_range_info or a compression_value") : "a compression_value";
+            findings.AddNow(Severity.Warning, "aac.ancillary-presentation-mode-incomplete",
+                $"The stream uses drc_presentation_mode 1 but no raw data block holds {lacks}, which 4.5.2.14.2.6 asks for with it; a value sent once stays in force until it is sent again.", modeOne);
+        }
+
         if (config.Ps != false && config.Channels is > 1 && (config.Ps == true || tally.PsEvidenceBlocks > 0))
         {
             string signaled = config.Ps == true ? $"{where} signals PS" : string.Empty;

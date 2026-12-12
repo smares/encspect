@@ -1,6 +1,6 @@
 {
- "description": "Six mono blocks with MPEG4_ancillary_data in a data stream element: every status bit with the extension, the second sync and the 22.2 levels; an element of three bytes with no field; drc_presentation_mode 1 with a compression value and no dynamic_range_info, and with both; timecodes whose flags are not set, an LFE level of minus infinity; and mode 2 with the largest mix level.",
- "length": 618,
+ "description": "Six mono blocks with MPEG4_ancillary_data in a data stream element: every status bit with the extension, the second sync and the 22.2 levels; an element of three bytes with no field; drc_presentation_mode 1 with a compression value in two blocks and no dynamic_range_info in the stream; timecodes whose flags are not set, an LFE level of minus infinity; and mode 2 with the largest mix level.",
+ "length": 614,
  "format": "AAC",
  "boxes": [],
  "streams": [
@@ -31,14 +31,14 @@
   ],
   [
    309,
-   103
+   99
   ],
   [
-   412,
+   408,
    106
   ],
   [
-   518,
+   514,
    100
   ]
  ],
@@ -68,7 +68,7 @@
  "findings": [
   [
    "aac.ancillary-presentation-mode-incomplete",
-   "holds drc_presentation_mode 1 in a block that does not hold both dynamic_range_info and a compression_value"
+   "uses drc_presentation_mode 1 but no raw data block holds dynamic_range_info"
   ]
  ],
  "crosscheck": {
