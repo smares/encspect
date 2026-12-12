@@ -1,16 +1,145 @@
 {
  "goldens": [
-  "tests/fixtures/aiff/built-aifc-gsm-bad-magic.decode.json"
+  "tests/fixtures/aiff/built-aifc-gsm-bad-magic.report.json",
+  "tests/fixtures/aiff/built-aifc-gsm-random-mono.report.json"
+ ],
+ "removed": [
+  {
+   "scope": "finding",
+   "code": "aiff.length-unknown"
+  }
+ ],
+ "added": [
+  {
+   "scope": "node",
+   "parent": [
+    "FORM",
+    "Sound Data Chunk",
+    "Statistics"
+   ],
+   "name": "Average Bitrate"
+  }
  ],
  "changed": [
   {
-   "scope": "decode",
+   "scope": "stream",
    "fields": [
-    "lostSamples",
-    "withheldSamples",
-    "withheldReasons",
-    "gaps"
+    "samples",
+    "duration",
+    "averageBitrate"
    ]
+  },
+  {
+   "path": [
+    "FORM",
+    "Sound Data Chunk",
+    "Statistics",
+    "Sample Frames"
+   ],
+   "fields": [
+    "value"
+   ]
+  },
+  {
+   "path": [
+    "FORM",
+    "Sound Data Chunk",
+    "Statistics",
+    "Duration"
+   ],
+   "fields": [
+    "value"
+   ]
+  },
+  {
+   "scope": "stream",
+   "array": "categorySeries",
+   "name": "Block Amplitudes",
+   "fields": [
+    "categories"
+   ]
+  }
+ ],
+ "renamed": [
+  {
+   "parent": [
+    "FORM",
+    "Sound Data Chunk",
+    "Statistics",
+    "Block Amplitudes"
+   ],
+   "from": "Amplitude 0 To 7",
+   "to": "Amplitude 0 to 7"
+  },
+  {
+   "parent": [
+    "FORM",
+    "Sound Data Chunk",
+    "Statistics",
+    "Block Amplitudes"
+   ],
+   "from": "Amplitude 8 To 15",
+   "to": "Amplitude 8 to 15"
+  },
+  {
+   "parent": [
+    "FORM",
+    "Sound Data Chunk",
+    "Statistics",
+    "Block Amplitudes"
+   ],
+   "from": "Amplitude 16 To 23",
+   "to": "Amplitude 16 to 23"
+  },
+  {
+   "parent": [
+    "FORM",
+    "Sound Data Chunk",
+    "Statistics",
+    "Block Amplitudes"
+   ],
+   "from": "Amplitude 24 To 31",
+   "to": "Amplitude 24 to 31"
+  },
+  {
+   "parent": [
+    "FORM",
+    "Sound Data Chunk",
+    "Statistics",
+    "Block Amplitudes"
+   ],
+   "from": "Amplitude 32 To 39",
+   "to": "Amplitude 32 to 39"
+  },
+  {
+   "parent": [
+    "FORM",
+    "Sound Data Chunk",
+    "Statistics",
+    "Block Amplitudes"
+   ],
+   "from": "Amplitude 40 To 47",
+   "to": "Amplitude 40 to 47"
+  },
+  {
+   "parent": [
+    "FORM",
+    "Sound Data Chunk",
+    "Statistics",
+    "Block Amplitudes"
+   ],
+   "from": "Amplitude 48 To 55",
+   "to": "Amplitude 48 to 55"
+  },
+  {
+   "parent": [
+    "FORM",
+    "Sound Data Chunk",
+    "Statistics",
+    "Block Amplitudes"
+   ],
+   "from": "Amplitude 56 To 63",
+   "to": "Amplitude 56 to 63"
   }
  ]
 }

@@ -1,33 +1,11 @@
 {
  "goldens": [
-  "tests/fixtures/aac/adts/corrupt-soft.decode.json",
-  "tests/fixtures/aac/adts/corrupt-syntax.decode.json",
-  "tests/fixtures/aac/adts/crc-blocks-damaged.decode.json",
-  "tests/fixtures/aac/adts/crc-mono-damaged.decode.json",
-  "tests/fixtures/aac/adts/crc-stereo-damaged.decode.json",
-  "tests/fixtures/aac/adts/damaged-header.decode.json",
-  "tests/fixtures/aac/adts/damaged-length.decode.json",
-  "tests/fixtures/aac/adts/elements-order-changes.decode.json",
-  "tests/fixtures/aac/adts/ltp-crc-failed.decode.json",
-  "tests/fixtures/aac/adts/ltp-gap.decode.json",
-  "tests/fixtures/aac/adts/main-prediction-crc-failed.decode.json",
-  "tests/fixtures/aac/adts/main-prediction-gap.decode.json",
-  "tests/fixtures/aac/adts/sbr-after-first-frame-failing-crc.decode.json",
-  "tests/fixtures/aac/adts/sbr-crc-checked.decode.json",
-  "tests/fixtures/aac/adts/sbr-in-frames-failing-crc.decode.json",
-  "tests/fixtures/aac/adts/sbr-in-truncated-frame.decode.json",
-  "tests/fixtures/aac/adts/truncated.decode.json",
-  "tests/fixtures/aac/xaac-esbr-pvc-mode3.decode.json"
+  "tests/fixtures/aac/adts/drc-ancillary-data.report.json"
  ],
- "changed": [
+ "removed": [
   {
-   "scope": "decode",
-   "fields": [
-    "lostSamples",
-    "withheldSamples",
-    "withheldReasons",
-    "gaps"
-   ]
+   "scope": "finding",
+   "code": "aac.ancillary-presentation-mode-incomplete"
   }
  ]
 }
