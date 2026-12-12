@@ -202,9 +202,9 @@ def fixtures():
                             dict(grid="FIXFIX2", header=dict(HEADER, start=6)), dict(grid="FIXFIX2", time=True)]))
     out.append(eld_fixture("eld-sbr-mono-ldtran", "ER AAC ELD, mono, dual-rate low-delay SBR: LD_TRAN frames at bs_transient_position 0, 2, 7, 10 and 15 (two or three envelopes), the "
                            "noise floor in two parts.", mono(), [dict(grid="LDTRAN", position=p) for p in (0, 2, 7, 10, 15, 4)]))
-    out.append(eld_fixture("eld-sbr-mono-480", "ER AAC ELD with frames of 480 samples (15 time slots), mono at 24000 Hz, dual-rate low-delay SBR: FIXFIX with one and two envelopes and LD_TRAN "
-                           "at positions 3 and 10 (whose entry has two envelopes for 480).", mono(frame=480),
-                           [dict(grid="FIXFIX1", amp_res=1), dict(grid="FIXFIX2"), dict(grid="LDTRAN", position=3), dict(grid="LDTRAN", position=10), dict(grid="FIXFIX1", amp_res=0)]))
+    out.append(eld_fixture("eld-sbr-mono-480", "ER AAC ELD with frames of 480 samples (15 time slots), mono at 24000 Hz, dual-rate low-delay SBR: FIXFIX with one, two and four envelopes (borders 0, 4, 8, 12 and 15) and "
+                           "LD_TRAN at positions 3 and 10 (whose entry has two envelopes for 480).", mono(frame=480),
+                           [dict(grid="FIXFIX1", amp_res=1), dict(grid="FIXFIX2"), dict(grid="LDTRAN", position=3), dict(grid="LDTRAN", position=10), dict(grid="FIXFIX1", amp_res=0), dict(grid="FIXFIX4")]))
     # A header whose patches stop two bands short of its range (k2 23, patches to 21: the last patch is narrower than 3 bands and dropped, Figure 4.48) after one that fills
     # bands 21 and 22: the bands the patches leave out are zero, not what the block before generated there.
     fills = dict(start=3, stop=3, xover=0, amp_res=1)

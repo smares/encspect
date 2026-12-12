@@ -227,7 +227,7 @@ internal static partial class Sbr
 
     private static readonly int[] LdEnvelopes480Position10 = [2, 10, -1, 1];
 
-    // sbr_ld_grid (Table 4.197) with the borders of 4.6.19.3.3: FIXFIX divides the frame into 1, 2 or 4 envelopes, LD_TRAN places one border by bs_transient_position. The frame class is stored
+    // sbr_ld_grid (Table 4.197) with the borders of 4.6.19.3.3: FIXFIX divides the frame into 1, 2 or 4 envelopes, NINT(numTimeSlots / envelopes) slots apart as the standard grid does (0, 4, 8, 12 of 15 slots; libxaac's 15-slot table agrees), LD_TRAN places one border by bs_transient_position. The frame class is stored
     // as 0 for FIXFIX and 4 for LD_TRAN.
     private static string? LdGrid(ref AacBits bits, SbrHeader header, int channel, scoped Span<int> envelopes, scoped Span<int> noises, scoped Span<int> ampRes, Span<int> record, ref bool plain)
     {
@@ -257,7 +257,7 @@ internal static partial class Sbr
             for (int e = 0; e < count; e++)
             {
                 resolution[e] = shared;
-                border[e] = ((e * slots * 2) + count) / (2 * count);
+                border[e] = e * ((((2 * slots) / count) + 1) / 2);
             }
 
             border[count] = slots;
