@@ -53,6 +53,152 @@
    "fields": [
     "message"
    ]
+  },
+  {
+   "path": [
+    "RIFF",
+    "Data Chunk",
+    "Statistics",
+    "Samples"
+   ],
+   "fields": [
+    "value"
+   ]
+  },
+  {
+   "path": [
+    "RIFF",
+    "Data Chunk",
+    "Statistics",
+    "Duration"
+   ],
+   "fields": [
+    "value"
+   ]
+  },
+  {
+   "path": [
+    "RIFF",
+    "Data Chunk",
+    "Statistics",
+    "Average Bitrate"
+   ],
+   "fields": [
+    "value"
+   ]
+  }
+ ],
+ "renamed": [
+  {
+   "parent": [
+    "RIFF",
+    "Data Chunk",
+    "Statistics",
+    "Block Amplitudes"
+   ],
+   "from": "Amplitude 0 To 7",
+   "to": "Amplitude 0 to 7"
+  },
+  {
+   "parent": [
+    "RIFF",
+    "Data Chunk",
+    "Statistics",
+    "Block Amplitudes"
+   ],
+   "from": "Amplitude 8 To 15",
+   "to": "Amplitude 8 to 15"
+  },
+  {
+   "parent": [
+    "RIFF",
+    "Data Chunk",
+    "Statistics",
+    "Block Amplitudes"
+   ],
+   "from": "Amplitude 16 To 23",
+   "to": "Amplitude 16 to 23"
+  },
+  {
+   "parent": [
+    "RIFF",
+    "Data Chunk",
+    "Statistics",
+    "Block Amplitudes"
+   ],
+   "from": "Amplitude 24 To 31",
+   "to": "Amplitude 24 to 31"
+  },
+  {
+   "parent": [
+    "RIFF",
+    "Data Chunk",
+    "Statistics",
+    "Block Amplitudes"
+   ],
+   "from": "Amplitude 32 To 39",
+   "to": "Amplitude 32 to 39"
+  },
+  {
+   "parent": [
+    "RIFF",
+    "Data Chunk",
+    "Statistics",
+    "Block Amplitudes"
+   ],
+   "from": "Amplitude 40 To 47",
+   "to": "Amplitude 40 to 47"
+  },
+  {
+   "parent": [
+    "RIFF",
+    "Data Chunk",
+    "Statistics",
+    "Block Amplitudes"
+   ],
+   "from": "Amplitude 48 To 55",
+   "to": "Amplitude 48 to 55"
+  },
+  {
+   "parent": [
+    "RIFF",
+    "Data Chunk",
+    "Statistics",
+    "Block Amplitudes"
+   ],
+   "from": "Amplitude 56 To 63",
+   "to": "Amplitude 56 to 63"
+  },
+  {
+   "parent": [
+    "RIFF",
+    "Data Chunk",
+    "Statistics",
+    "Block Predictors"
+   ],
+   "from": "Coefficient Sets 253 To 255",
+   "to": "Coefficient Sets 253 to 255"
+  },
+  {
+   "parent": [
+    "RIFF",
+    "Data Chunk",
+    "Statistics",
+    "Block Predictors"
+   ],
+   "from": "Past The Listed Sets",
+   "to": "Past the Listed Sets"
+  }
+ ],
+ "added": [
+  {
+   "scope": "node",
+   "parent": [
+    "RIFF",
+    "Data Chunk",
+    "Statistics"
+   ],
+   "name": "Samples"
   }
  ]
 }
