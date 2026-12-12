@@ -241,8 +241,11 @@ jobs:
       # Linux clang and lld are installed here, since the image's set is not promised.
       - name: Install the NativeAOT toolchain
         if: runner.os == 'Linux'
-        # The one apt-get update of the job: the Wayland self-check below installs its packages from the same lists.
+        # The one apt-get update of the job: the Wayland self-check below installs its packages from the same lists. The
+        # Microsoft source is dropped inline, not by scripts/ci/apt_update.sh: this step is the same in release.yml, whose
+        # repeated runs check out a tag that may predate the script.
         run: |
+          sudo find /etc/apt/sources.list.d -type f -exec grep -q 'packages\.microsoft\.com' {} ';' -delete
           sudo apt-get update
           sudo apt-get install -y clang lld
 
@@ -777,7 +780,7 @@ jobs:
       # minimp3, mp3guessenc and EncSpot are built from third_party with the runner's C and C++ compilers.
       - name: Install ffmpeg, madplay and mpg123
         run: |
-          sudo apt-get update
+          bash scripts/ci/apt_update.sh
           sudo apt-get install -y ffmpeg madplay mpg123 php-cli mediainfo
 
       - name: Cross-check the MPEG fixtures
@@ -926,7 +929,7 @@ jobs:
       # ffmpeg 8.0.1, faad2 2.11.2 and MediaInfo 26.01 from Ubuntu 26.04, which does not package GPAC.
       - name: Install ffmpeg, faad and mediainfo
         run: |
-          sudo apt-get update
+          bash scripts/ci/apt_update.sh
           sudo apt-get install -y ffmpeg faad mediainfo build-essential cmake git
 
       # MP4Box from GPAC 2.2.1's source release, pinned by its SHA-256 and built minimal and static by gpac_tool.py,
@@ -1100,7 +1103,7 @@ jobs:
 
       - name: Install ffmpeg, oggz-tools, vorbis-tools, libvorbis-dev, speex and opus-tools
         run: |
-          sudo apt-get update
+          bash scripts/ci/apt_update.sh
           sudo apt-get install -y ffmpeg oggz-tools vorbis-tools libvorbis-dev libogg-dev speex opus-tools mediainfo
 
       - name: Cross-check the Ogg fixtures
@@ -1219,7 +1222,7 @@ jobs:
       # written and says so.
       - name: Install musepack-tools and ffmpeg
         run: |
-          sudo apt-get update
+          bash scripts/ci/apt_update.sh
           sudo apt-get install -y musepack-tools ffmpeg mediainfo
 
       # The Portable Musepack decoder's archive is only in the private repository, read with a read-only token.
@@ -1301,7 +1304,7 @@ jobs:
       # manifests were checked with 5.6.0, 6.1.1 and 24.01); libwavpack's block reader is built from the pinned 5.6.0 source with the runner's gcc.
       - name: Install wavpack, ffmpeg and mediainfo
         run: |
-          sudo apt-get update
+          bash scripts/ci/apt_update.sh
           sudo apt-get install -y wavpack ffmpeg mediainfo build-essential python3-numpy
 
       - name: Cross-check the WavPack fixtures
@@ -1365,7 +1368,7 @@ jobs:
       # mac is built from the pinned Monkey's Audio SDK 13.44 source with CMake and the runner's compiler.
       - name: Install ffmpeg, mediainfo and the build tools
         run: |
-          sudo apt-get update
+          bash scripts/ci/apt_update.sh
           sudo apt-get install -y ffmpeg mediainfo build-essential cmake
 
       - name: Cross-check the Monkey's Audio fixtures
@@ -1421,7 +1424,7 @@ jobs:
       # manifests were checked with 1.4.3, 6.1.1 and 24.01).
       - name: Install flac, ffmpeg and mediainfo
         run: |
-          sudo apt-get update
+          bash scripts/ci/apt_update.sh
           sudo apt-get install -y flac ffmpeg mediainfo
 
       - name: Cross-check the FLAC fixtures
@@ -1478,7 +1481,7 @@ jobs:
       # archive (libtta_tool.py; gcc and make from build-essential) and runs it as a black box.
       - name: Install ffmpeg, mediainfo and the compilers
         run: |
-          sudo apt-get update
+          bash scripts/ci/apt_update.sh
           sudo apt-get install -y ffmpeg mediainfo build-essential
 
       - name: Cross-check the TTA fixtures
@@ -1511,7 +1514,7 @@ jobs:
       # are installed to confirm that neither reads OptimFROG.
       - name: Install ffmpeg and mediainfo
         run: |
-          sudo apt-get update
+          bash scripts/ci/apt_update.sh
           sudo apt-get install -y ffmpeg mediainfo
 
       - name: Cross-check the OptimFROG fixtures
@@ -1533,7 +1536,7 @@ jobs:
       # boxes. Takc.exe and the TAK library never run here (tak-fixtures.yml runs them on Windows).
       - name: Install ffmpeg and mediainfo
         run: |
-          sudo apt-get update
+          bash scripts/ci/apt_update.sh
           sudo apt-get install -y ffmpeg mediainfo
 
       - name: Cross-check the TAK fixtures
@@ -1567,7 +1570,7 @@ jobs:
       # is built unpatched by alac_tool.py from the commit of Apple's source that is pinned there (gcc and g++ from build-essential, git).
       - name: Install ffmpeg, mediainfo and the compilers
         run: |
-          sudo apt-get update
+          bash scripts/ci/apt_update.sh
           sudo apt-get install -y ffmpeg mediainfo build-essential git
 
       - name: Cross-check the ALAC fixtures
@@ -1599,7 +1602,7 @@ jobs:
       # ffmpeg 8.0.1 and MediaInfo 26.01 from Ubuntu 26.04, the versions the script asserts (it was run with 8.0.1 built from the release tarball and with 6.1.1: docs/development.md).
       - name: Install ffmpeg and mediainfo
         run: |
-          sudo apt-get update
+          bash scripts/ci/apt_update.sh
           sudo apt-get install -y ffmpeg mediainfo
 
       - name: Cross-check the WAV and AIFF fixtures
@@ -1659,7 +1662,7 @@ jobs:
       # SHA-256; the check fails if Tables.cs differs from what wma_tables.py writes.
       - name: Install ffmpeg, mediainfo and numpy
         run: |
-          sudo apt-get update
+          bash scripts/ci/apt_update.sh
           sudo apt-get install -y ffmpeg mediainfo python3-numpy
 
       - name: Check the WMA tables against FFmpeg's source
@@ -1752,7 +1755,7 @@ jobs:
       # assert (the manifests were checked with 82.0, 6.1.1 and 24.01).
       - name: Install MKVToolNix, ffmpeg and mediainfo
         run: |
-          sudo apt-get update
+          bash scripts/ci/apt_update.sh
           sudo apt-get install -y mkvtoolnix ffmpeg mediainfo
 
       - name: Check the element table against the RFCs
@@ -1825,7 +1828,7 @@ jobs:
       # ffmpeg 8.0.1 and liba52 0.7.4 from Ubuntu 26.04; a52_blocks.c is built against liba52.
       - name: Install ffmpeg and liba52
         run: |
-          sudo apt-get update
+          bash scripts/ci/apt_update.sh
           sudo apt-get install -y ffmpeg liba52-0.7.4-dev mediainfo
 
       - uses: ./.github/actions/setup-dotnet
@@ -1915,7 +1918,7 @@ jobs:
       # manifests were checked with ffmpeg 6.1.1 and MediaInfo 24.01); dca_frames.c is built against libdca. The cross-check stops on another MediaInfo.
       - name: Install ffmpeg, libdca, mediainfo and pdftotext
         run: |
-          sudo apt-get update
+          bash scripts/ci/apt_update.sh
           sudo apt-get install -y ffmpeg libdca-dev mediainfo build-essential poppler-utils
 
       - uses: ./.github/actions/setup-dotnet
@@ -2003,7 +2006,7 @@ jobs:
       # decoded audio of 8.0.1 must match them, which the cross-check compares). The cross-check stops on another MediaInfo.
       - name: Install ffmpeg and mediainfo
         run: |
-          sudo apt-get update
+          bash scripts/ci/apt_update.sh
           sudo apt-get install -y ffmpeg mediainfo
 
       - uses: ./.github/actions/setup-dotnet
@@ -2065,7 +2068,7 @@ jobs:
       # script compares only what both versions read the same). No encoder runs here: the files are committed, and both tools are black boxes.
       - name: Install ffmpeg and mediainfo
         run: |
-          sudo apt-get update
+          bash scripts/ci/apt_update.sh
           sudo apt-get install -y ffmpeg mediainfo
 
       - name: Cross-check the sample kit fixtures
