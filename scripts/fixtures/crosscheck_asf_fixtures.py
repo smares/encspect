@@ -198,7 +198,8 @@ def check_standard_frames(path, samples, problems):
 
 # What ffmpeg's decoder says of the hand-built Windows Media Audio streams that are damaged on purpose, in the order of the superframes (the media
 # objects are constant bytes, not encoder output), and the samples it decodes: none. The analyzer's golden report has the same: a superframe inside a
-# frame, an invalid frame, and a bit offset past the superframe.
+# frame, an invalid frame, and a bit offset past the superframe, and no samples; its lost frames lie inside the start trim, so they count as lost
+# outside the samples (samples-definition.md, "WMA").
 DAMAGED_WMA = {
     "writer-stamp-last": ["nb_frames is 0 bits left 792", "overflow (117 > 116) in spectral RLE, ignoring"],
     "writer-stamp-not-last": ["nb_frames is 0 bits left 792", "overflow (117 > 116) in spectral RLE, ignoring"],
@@ -212,7 +213,7 @@ def check_damaged_wma(name, path, problems):
         if message not in errors:
             problems.append(f"ffmpeg does not report {message!r}; it says {errors.splitlines()[:3]}")
     report = golden_report(path)
-    analyzed = sum(s["samples"] - s.get("lostSamples", 0) for s in report["streams"] if s["codec"].startswith("Windows Media Audio ")) if report else None
+    analyzed = sum(s["samples"] for s in report["streams"] if s["codec"].startswith("Windows Media Audio ")) if report else None
     if pcm or analyzed != 0:
         problems.append(f"ffmpeg decodes {len(pcm) // 4} samples, the analyzer's golden report has {analyzed}")
 
