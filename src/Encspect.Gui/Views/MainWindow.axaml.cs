@@ -183,9 +183,9 @@ public partial class MainWindow : Window
     // A click on a header sorts by its column, ascending and then descending; the clicked header shows the direction.
     private void SortByClickedHeaders()
     {
-        Files.AddHandler(TappedEvent, (_, e) =>
+        Files.AddHandler(PointerReleasedEvent, (_, e) =>
         {
-            if (e.Source is Avalonia.Visual visual && visual.FindAncestorOfType<TableViewColumnHeader>() is { Column: { Name: { } key } } && visual.FindAncestorOfType<Thumb>() is null && FileListView.CanSortBy(key))
+            if (e.InitialPressMouseButton == MouseButton.Left && e.Source is Avalonia.Visual visual && visual.FindAncestorOfType<TableViewColumnHeader>(includeSelf: true) is { Column: { Name: { } key } } && visual.FindAncestorOfType<Thumb>(includeSelf: true) is null && FileListView.CanSortBy(key))
             {
                 Model.RowsView.SortBy(key, Model.RowsView.Sort is { } sort && sort.Key == key && sort.Direction == System.ComponentModel.ListSortDirection.Ascending ? System.ComponentModel.ListSortDirection.Descending : System.ComponentModel.ListSortDirection.Ascending);
             }
@@ -231,9 +231,12 @@ public partial class MainWindow : Window
         int page = first is { Bounds.Height: > 0 } ? Math.Max(1, (int)(viewport / first.Bounds.Height) - 1) : 1;
         int from = Files.SelectedItem is FileRow row ? Model.RowsView.IndexOf(row) : -1;
         int target = Math.Clamp(from < 0 ? (direction > 0 ? page - 1 : 0) : from + direction * page, 0, count - 1);
-        Files.SelectedItem = Model.RowsView.GetItemAt(target);
-        Files.ScrollIntoView(Model.RowsView.GetItemAt(target));
-        Files.Focus();
+        FileRow chosen = Model.RowsView.GetItemAt(target);
+        Files.SelectedItem = chosen;
+        Files.ScrollIntoView(chosen);
+        // The keyboard stays in the list: the row that had the focus may have scrolled away.
+        Files.UpdateLayout();
+        (Files.ContainerFromItem(chosen) as Control)?.Focus();
     }
 
     private NativeMenu CreateMenu()
