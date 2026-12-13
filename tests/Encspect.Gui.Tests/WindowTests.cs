@@ -52,6 +52,26 @@ public sealed class WindowTests : IDisposable
         main.Close();
     }
 
+    // Avalonia 12.2 (#22795) skips a disabled element when focus moves; 12.1 chose it, the move failed and the focus stayed on the next button.
+    [AvaloniaFact]
+    public void Focus_moves_past_the_disabled_previous_button()
+    {
+        MainWindow main = OpenMain();
+        FileRow first = main.Model.RowsView.Cast<FileRow>().First();
+        DetailWindow window = main.DetailWindows.Open(first);
+        Assert.False(window.Model.CanGoPrevious);
+        window.Activate();
+
+        Assert.True(window.NextButton.Focus());
+
+        bool moved = window.FocusManager!.TryMoveFocus(NavigationDirection.Previous);
+        IInputElement? focused = window.FocusManager!.GetFocusedElement();
+        Assert.True(moved);
+        Assert.NotSame(window.PreviousButton, focused);
+        Assert.NotSame(window.NextButton, focused);
+        main.Close();
+    }
+
     [AvaloniaFact]
     public void Previous_and_next_step_through_the_list_in_its_order()
     {
