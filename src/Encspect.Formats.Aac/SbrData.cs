@@ -225,12 +225,12 @@ internal static partial class Sbr
         [3, 8, 12, 1], [3, 9, 13, 1], [3, 10, 14, 1], [2, 11, -1, 1], [2, 12, -1, 1], [2, 13, -1, 1], [2, 14, -1, 1], [2, 15, -1, 1],
     ];
 
-    // The border of envelope e of a FIXFIX frame: e times NINT(numTimeSlots / count), as the standard grid has it (4.6.18.3.3); the low delay grid is taken the same, which no source read states.
+    // The border of envelope e of a FIXFIX frame: e times NINT(numTimeSlots / count), as 4.6.18.3.3 gives it; the low delay grid keeps it for FIXFIX (4.6.19.3.3 changes LD_TRAN only).
     internal static int FixFixBorder(int e, int slots, int count) => e * ((((2 * slots) / count) + 1) / 2);
 
     private static readonly int[] LdEnvelopes480Position10 = [2, 10, -1, 1];
 
-    // sbr_ld_grid (Table 4.197) with the borders of 4.6.19.3.3: FIXFIX divides the frame into 1, 2 or 4 envelopes, NINT(numTimeSlots / envelopes) slots apart as the standard grid does (0, 4, 8, 12 of 15 slots); libxaac's low delay path gives 0, 0, 0, 0 for four envelopes (ixheaacd_extract_frame_info_ld), which settles nothing, LD_TRAN places one border by bs_transient_position. The frame class is stored
+    // sbr_ld_grid (Table 4.197) with the borders of 4.6.19.3.3: FIXFIX divides the frame into 1, 2 or 4 envelopes, NINT(numTimeSlots / envelopes) slots apart as 4.6.18.3.3 gives them (0, 4, 8, 12 of 15 slots; 4.6.19.3.3 changes the borders of LD_TRAN only); libxaac's low delay path (ixheaacd_extract_frame_info_ld, ixheaacd_ld_env_table_time_slot) gives 0, 0, 0, 0 for four envelopes, which differs from the standard, LD_TRAN places one border by bs_transient_position. The frame class is stored
     // as 0 for FIXFIX and 4 for LD_TRAN.
     private static string? LdGrid(ref AacBits bits, SbrHeader header, int channel, scoped Span<int> envelopes, scoped Span<int> noises, scoped Span<int> ampRes, Span<int> record, ref bool plain)
     {

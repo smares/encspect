@@ -435,7 +435,7 @@ Back to the [index of the folders](../README.md).
   - ER AAC ELD with frames of 480 samples (15 time slots), mono at 24000 Hz, dual-rate low-delay SBR: FIXFIX with one and two envelopes and LD_TRAN at positions 3 and 10 (whose entry has two envelopes for 480).
   - Alongside: [manifest](eld-sbr-mono-480.expected.json), [report](eld-sbr-mono-480.report.json), [decode golden](eld-sbr-mono-480.decode.json).
 - [`eld-sbr-mono-480-fixfix4.m4a`](eld-sbr-mono-480-fixfix4.m4a): MP4; origin not recorded.
-  - ER AAC ELD with frames of 480 samples (15 time slots), mono at 24000 Hz, dual-rate low-delay SBR: a FIXFIX block of one envelope, then two of four envelopes (borders 0, 4, 8, 12 and 15 as the analyzer reads them; libxaac's low delay grid gives four envelopes of no width).
+  - ER AAC ELD with frames of 480 samples (15 time slots), mono at 24000 Hz, dual-rate low-delay SBR: a FIXFIX block of one envelope, then two of four envelopes (borders 0, 4, 8, 12 and 15 as 4.6.18.3.3 gives them; libxaac's low delay grid gives four envelopes of no width).
   - Alongside: [manifest](eld-sbr-mono-480-fixfix4.expected.json), [report](eld-sbr-mono-480-fixfix4.report.json), [decode golden](eld-sbr-mono-480-fixfix4.decode.json).
 - [`eld-sbr-mono-fixfix.m4a`](eld-sbr-mono-fixfix.m4a): MP4; origin not recorded.
   - ER AAC ELD (512 samples, dual-rate low-delay SBR), mono at 24000 Hz: FIXFIX with one envelope of 3 dB steps, then of 1.5 dB, then two and four envelopes, and one block with an SBR header of its own.
