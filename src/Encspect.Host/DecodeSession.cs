@@ -498,13 +498,13 @@ internal sealed class DecodeSession : IDecodeSession
             record = new StreamMeasurements
             {
                 Status = MeasurementStatus.NotPossible,
-                Reason = "every unit the decoder decoded was withheld from the measurements",
+                Reason = "every unit the decoder decoded was withheld from the measurements (the withheld counts say why); the rest of the stream's samples are counted as lost",
                 WithheldSamples = counts.Total,
                 WithheldByReason = counts,
                 LostSamples = Math.Max(0, Math.Max(_setup.Samples ?? 0, _hasCodedRange ? _codedEnd : 0) - counts.Total),
                 Channels = _setup.Channels,
             };
-            Add(Severity.Info, "measure.all-withheld", $"The decoder withheld all {counts.Total.ToString("N0", CultureInfo.InvariantCulture)} samples it decoded from the measurements (after a gap or a failed checksum), so none of the stream is measured.", null, 1);
+            Add(Severity.Info, "measure.all-withheld", $"The decoder withheld all {counts.Total.ToString("N0", CultureInfo.InvariantCulture)} samples it decoded from the measurements (see the withheld samples by reason), so none of the stream is measured.", null, 1);
         }
         else
         {

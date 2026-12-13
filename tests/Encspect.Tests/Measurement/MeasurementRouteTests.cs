@@ -274,7 +274,8 @@ public class MeasurementRouteTests
         StreamInfo stream = Assert.Single(report.Streams);
         StreamMeasurements m = stream.Measurements!;
         Assert.Equal(MeasurementStatus.NotPossible, m.Status);
-        Assert.Equal("every unit the decoder decoded was withheld from the measurements", m.Reason);
+        Assert.StartsWith("every unit the decoder decoded was withheld from the measurements", m.Reason);
+        Assert.Contains("counted as lost", m.Reason);
         Assert.Equal(400, m.WithheldSamples);
         Assert.Equal(400, m.WithheldByReason.AfterGap);
         Assert.Equal(0, m.Samples + m.LostSamples);
