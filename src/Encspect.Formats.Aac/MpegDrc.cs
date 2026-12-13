@@ -36,8 +36,11 @@ internal sealed record LoudnessMeasurement(int Method, double Value, int System,
 internal sealed record LoudnessInfo(bool IsAlbum, bool IsV1, int DrcSetId, int DownmixId, double? SamplePeak, double? TruePeak, IReadOnlyList<LoudnessMeasurement> Measurements);
 
 // A loudnessInfoSet(): the album entries, then the track entries, with the entries of the V1 extension (Table 61) after the others.
-internal sealed class LoudnessInfoSet(IReadOnlyList<LoudnessInfo> infos, byte[] bytes) : IEquatable<LoudnessInfoSet>
+internal sealed class LoudnessInfoSet(IReadOnlyList<LoudnessInfo> infos, byte[] bytes, bool isComplete = true) : IEquatable<LoudnessInfoSet>
 {
+    // Whether the payload read to its end; where it did not, the reader stands inside it and what follows is not at a known position.
+    public bool IsComplete => isComplete;
+
     public IReadOnlyList<LoudnessInfo> Infos => infos;
 
     // The payload as it stands in the stream, to tell a repeated one from a changed one.

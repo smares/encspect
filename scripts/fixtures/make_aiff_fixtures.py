@@ -151,8 +151,8 @@ fixture("built-aifc-ima4-count-zero", aifc([chunk("COMM", comm(1, 0, 16, 22050, 
 fixture("built-aifc-ima4-count-past-data", aifc([chunk("COMM", comm(1, 8, 16, 22050, "ima4", "IMA 4:1")), chunk("SSND", ssnd(random_ima4(22, 1, 4)))]), ["aiff.sound-data-short"], extension="aifc")
 fixture("built-aifc-ima4-step-index-past-88", aifc([chunk("COMM", comm(1, 4, 16, 22050, "ima4", "IMA 4:1")), chunk("SSND", ssnd(ima4_with_indexes([5, 88, 89, 127])))]), [("aiff.ima4-step-index-invalid", 2)], extension="aifc")
 fixture("built-aifc-ima4-random-three-channels-cut-packet", aifc([chunk("COMM", comm(3, 2, 16, 22050, "ima4", "IMA 4:1")), chunk("SSND", ssnd(random_ima4(3, 3, 2)[:-50]))]), ["aiff.sound-data-short"], extension="aifc")
-fixture("built-aifc-gsm-random-mono", aifc([chunk("COMM", comm(1, 6, 16, 8000, "GSM ", "GSM")), chunk("SSND", ssnd(random_gsm_frames(4, 6)))]), ["aiff.length-unknown"], extension="aifc")
-fixture("built-aifc-gsm-bad-magic", aifc([chunk("COMM", comm(1, 5, 16, 8000, "GSM ", "GSM")), chunk("SSND", ssnd(random_gsm_frames(5, 5, bad=(2,)) + bytes(20)))]), ["aiff.length-unknown"], extension="aifc")
+fixture("built-aifc-gsm-random-mono", aifc([chunk("COMM", comm(1, 6, 16, 8000, "GSM ", "GSM")), chunk("SSND", ssnd(random_gsm_frames(4, 6)))]), [], extension="aifc")
+fixture("built-aifc-gsm-bad-magic", aifc([chunk("COMM", comm(1, 5, 16, 8000, "GSM ", "GSM")), chunk("SSND", ssnd(random_gsm_frames(5, 5, bad=(2,)) + bytes(20)))]), [], extension="aifc")
 # The compressed sample frames of appendix C of the AIFF-C draft: bytes of one channel's frame (MACE 3:1 2, MACE 6:1 1, ACE 2:1 1, ACE 8:3 3), 20 frames of two channels.
 for kind, name, size in (("MAC3", "MACE 3-to-1", 2), ("MAC6", "MACE 6-to-1", 1), ("ACE2", "ACE 2-to-1", 1), ("ACE8", "ACE 8-to-3", 3)):
     fixture(f"built-aifc-{kind.strip().lower()}", aifc([chunk("COMM", comm(2, 20, 16, 22050, kind, name)), chunk("SSND", ssnd(b"\0" * (20 * 2 * size)))]), extension="aifc")

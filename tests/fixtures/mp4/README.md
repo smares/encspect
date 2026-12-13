@@ -6,8 +6,8 @@ MP4 and AAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`, `aac_block_fixtures.py`, `make_protection_fixtures.py`, `make_external_aac_fixtures.py`, `make_external_protection_fixtures.py`, `make_external_mp4_fixtures.py`, `make_external_mpeg_in_mp4_fixtures.py`, `import_macos_aac_fixtures.py`.
 
-- Fixtures: 327.
-- With a manifest: 327, of which without a description: 0.
+- Fixtures: 328.
+- With a manifest: 328, of which without a description: 0.
 - Without a manifest: 0.
 
 Back to the [index of the folders](../README.md).
@@ -117,7 +117,7 @@ Back to the [index of the folders](../README.md).
   - MP4Box -quiet -crypt {crypt} {clear} -out {out} on 1.5 s of a 440/660 Hz tone, with the test key and key ID of this script.
   - Alongside: [manifest](mp4box-cens-aac.expected.json), [report](mp4box-cens-aac.report.json), [decode golden](mp4box-cens-aac.decode.json).
 
-## Origin not recorded (293)
+## Origin not recorded (294)
 
 - [`aac-too-lavc.m4a`](aac-too-lavc.m4a): MP4; origin not recorded.
   - AAC LC with ffmpeg's signature in a fill element of its first access unit, laid out as the first access unit of tests/fixtures/aac/ffmpeg-adts.aac shows it, and a tool atom set to a libavcodec encoder ID: the atom adds to the encoder's evidence and names no writer.
@@ -434,6 +434,9 @@ Back to the [index of the folders](../README.md).
 - [`eld-sbr-mono-480.m4a`](eld-sbr-mono-480.m4a): MP4; origin not recorded.
   - ER AAC ELD with frames of 480 samples (15 time slots), mono at 24000 Hz, dual-rate low-delay SBR: FIXFIX with one and two envelopes and LD_TRAN at positions 3 and 10 (whose entry has two envelopes for 480).
   - Alongside: [manifest](eld-sbr-mono-480.expected.json), [report](eld-sbr-mono-480.report.json), [decode golden](eld-sbr-mono-480.decode.json).
+- [`eld-sbr-mono-480-fixfix4.m4a`](eld-sbr-mono-480-fixfix4.m4a): MP4; origin not recorded.
+  - ER AAC ELD with frames of 480 samples (15 time slots), mono at 24000 Hz, dual-rate low-delay SBR: a FIXFIX block of one envelope, then two of four envelopes (borders 0, 4, 8, 12 and 15 as 4.6.18.3.3 gives them; libxaac's low delay grid gives four envelopes of no width).
+  - Alongside: [manifest](eld-sbr-mono-480-fixfix4.expected.json), [report](eld-sbr-mono-480-fixfix4.report.json), [decode golden](eld-sbr-mono-480-fixfix4.decode.json).
 - [`eld-sbr-mono-fixfix.m4a`](eld-sbr-mono-fixfix.m4a): MP4; origin not recorded.
   - ER AAC ELD (512 samples, dual-rate low-delay SBR), mono at 24000 Hz: FIXFIX with one envelope of 3 dB steps, then of 1.5 dB, then two and four envelopes, and one block with an SBR header of its own.
   - Alongside: [manifest](eld-sbr-mono-fixfix.expected.json), [report](eld-sbr-mono-fixfix.report.json), [decode golden](eld-sbr-mono-fixfix.decode.json).

@@ -38,6 +38,7 @@ internal sealed class LosslessFrameDecoder : IFrameDecoder
     private readonly List<Subframe> _subframes = [];
     private readonly int[] _filled;
     private int _used;
+    private bool _isRestarted;
     private readonly int[] _y = new int[MaxMembers];
     private int[] _acCoefficients = new int[16];
     private int _acOrder;
@@ -172,8 +173,9 @@ internal sealed class LosslessFrameDecoder : IFrameDecoder
             first = FirstSeekable(count);
             if (first < 0)
             {
-                // No state to rebuild from: a frame of raw samples needs none and is written whole, any other frame is withheld.
-                bool isRaw = AllRaw(count);
+                // No state to rebuild from: a frame of raw samples only needs none, but is written once the walk has reached a packet whose seekable bit is set after the loss (where
+                // Microsoft's decoder restarts and then decodes on); the frames of the packets before it are not decoded, and one read there with stale sums is no frame.
+                bool isRaw = _isRestarted && AllRaw(count);
                 first = isRaw ? 0 : count;
                 isWithheld = !isRaw;
             }
@@ -284,7 +286,8 @@ internal sealed class LosslessFrameDecoder : IFrameDecoder
         }
 
         int trimEnd = r[0];
-        int count = r[1];
+        _isRestarted = (r[1] & LosslessRecordWriter.RestartedFlag) != 0;
+        int count = r[1] & (LosslessRecordWriter.RestartedFlag - 1);
         if (count < 1 || count > _channels * 32)
         {
             throw new InvalidDataException("the walk stored no subframes");

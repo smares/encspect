@@ -1335,6 +1335,7 @@ internal sealed class WmaPacketReader
             }
             else
             {
+                feed.StartsInSeekablePacket(_isLossless && parts.Count > 0 && Record(parts[0].Packet).IsSeekable);
                 feed.Frame(bits.Data, start, result.Bits, feed.IsDecoding ? BitNodes.OffsetOf(Data.Table, parts.ToArray(), 0) : 0, result, parts.Any(part => _failedPackets.Contains(part.Packet)));
             }
         }

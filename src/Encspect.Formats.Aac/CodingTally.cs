@@ -1,3 +1,5 @@
+using Encspect.Core;
+
 namespace Encspect.Formats.Aac;
 
 // The coding statistics of a stream's raw data blocks, counted while they are read, so nothing is
@@ -291,6 +293,12 @@ internal sealed class CodingTally
     public void CountCompressionValue(int value) => (_compressionValues ??= new long[256])[value]++;
 
     public long[] DrcPresentationModes { get; } = new long[4];
+
+    // The first drc_presentation_mode 1 of the stream, and whether any block states a compression_value (dynamic_range_info is DynamicRangeBlocks): the finding that mode 1 lacks one of
+    // them is the stream's, since a sent value stays in force until it is sent again (ETSI TS 101 154 C.5.2.8).
+    public Node? PresentationModeOne { get; set; }
+
+    public bool CompressionValueSeen { get; set; }
 
     public long[] CenterMixLevels { get; } = new long[8];
 

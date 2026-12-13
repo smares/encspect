@@ -35,12 +35,12 @@
   "sample_rate": 8000,
   "channels": 1,
   "bits": null,
-  "samples": 0,
-  "duration": 0.0,
+  "samples": 960,
+  "duration": 0.12,
   "layout": [
    "front center"
   ],
-  "average_bitrate": null,
+  "average_bitrate": 13.2,
   "type": "GSM ",
   "pcm": {
    "samples": 960,
@@ -49,9 +49,5 @@
    "format": "integer"
   }
  },
- "findings": [
-  {
-   "code": "aiff.length-unknown"
-  }
- ]
+ "findings": []
 }

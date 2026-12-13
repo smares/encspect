@@ -177,14 +177,14 @@
                     },
                     {
                       "name": "Samples",
-                      "value": 5000,
+                      "value": 640,
                       "unit": "samples",
                       "offset": 52,
                       "length": 138
                     },
                     {
                       "name": "Duration",
-                      "value": 0.625,
+                      "value": 0.08,
                       "unit": "s",
                       "offset": 52,
                       "length": 138
@@ -225,7 +225,7 @@
                     },
                     {
                       "name": "Average Bitrate",
-                      "value": 1.664,
+                      "value": 13,
                       "unit": "kbps",
                       "offset": 52,
                       "length": 138
@@ -318,49 +318,49 @@
                       "length": 138,
                       "children": [
                         {
-                          "name": "Amplitude 0 To 7",
+                          "name": "Amplitude 0 to 7",
                           "value": "1 subframe (6.2%)",
                           "offset": 52,
                           "length": 138
                         },
                         {
-                          "name": "Amplitude 8 To 15",
+                          "name": "Amplitude 8 to 15",
                           "value": "2 subframes (12.5%)",
                           "offset": 52,
                           "length": 138
                         },
                         {
-                          "name": "Amplitude 16 To 23",
+                          "name": "Amplitude 16 to 23",
                           "value": "1 subframe (6.2%)",
                           "offset": 52,
                           "length": 138
                         },
                         {
-                          "name": "Amplitude 24 To 31",
+                          "name": "Amplitude 24 to 31",
                           "value": "2 subframes (12.5%)",
                           "offset": 52,
                           "length": 138
                         },
                         {
-                          "name": "Amplitude 32 To 39",
+                          "name": "Amplitude 32 to 39",
                           "value": "2 subframes (12.5%)",
                           "offset": 52,
                           "length": 138
                         },
                         {
-                          "name": "Amplitude 40 To 47",
+                          "name": "Amplitude 40 to 47",
                           "value": "1 subframe (6.2%)",
                           "offset": 52,
                           "length": 138
                         },
                         {
-                          "name": "Amplitude 48 To 55",
+                          "name": "Amplitude 48 to 55",
                           "value": "5 subframes (31.2%)",
                           "offset": 52,
                           "length": 138
                         },
                         {
-                          "name": "Amplitude 56 To 63",
+                          "name": "Amplitude 56 to 63",
                           "value": "2 subframes (12.5%)",
                           "offset": 52,
                           "length": 138
@@ -392,9 +392,9 @@
           "front center"
         ],
         "channelLayoutName": "mono",
-        "samples": 5000,
-        "duration": 0.625,
-        "averageBitrate": 1.664,
+        "samples": 640,
+        "duration": 0.08,
+        "averageBitrate": 13,
         "isVbr": false,
         "series": [
           {
@@ -621,35 +621,35 @@
             "valueLabel": "subframe",
             "categories": [
               {
-                "name": "Amplitude 0 To 7",
+                "name": "Amplitude 0 to 7",
                 "count": 1
               },
               {
-                "name": "Amplitude 8 To 15",
+                "name": "Amplitude 8 to 15",
                 "count": 2
               },
               {
-                "name": "Amplitude 16 To 23",
+                "name": "Amplitude 16 to 23",
                 "count": 1
               },
               {
-                "name": "Amplitude 24 To 31",
+                "name": "Amplitude 24 to 31",
                 "count": 2
               },
               {
-                "name": "Amplitude 32 To 39",
+                "name": "Amplitude 32 to 39",
                 "count": 2
               },
               {
-                "name": "Amplitude 40 To 47",
+                "name": "Amplitude 40 to 47",
                 "count": 1
               },
               {
-                "name": "Amplitude 48 To 55",
+                "name": "Amplitude 48 to 55",
                 "count": 5
               },
               {
-                "name": "Amplitude 56 To 63",
+                "name": "Amplitude 56 to 63",
                 "count": 2
               }
             ],
@@ -732,7 +732,7 @@
       {
         "severity": "Warning",
         "code": "wav.fact-samples-mismatch",
-        "message": "The fact chunk states 5000 samples, but the blocks of the data chunk hold 640 samples; the decoded stage is what the blocks hold.",
+        "message": "The fact chunk states 5000 samples, but the blocks of the data chunk hold 640 samples; the samples and the decoded stage are what the blocks hold.",
         "offset": 48,
         "length": 4,
         "path": [

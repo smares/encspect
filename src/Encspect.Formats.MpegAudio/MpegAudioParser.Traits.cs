@@ -12,7 +12,7 @@ public sealed partial class MpegAudioParser
     private const int MinTraitFrames = 20;
 
     // The average main_data_begin, in bytes, up to which a stream still has BladeEnc's habit of a nearly empty reservoir:
-    // between its encodes (59 at most) and the others that match its other traits (313 at least, Plugger+'s; a crafted file shows 345).
+    // between its encodes (59 at most) and the others that match its other traits (205 at least, Fastencc 1.02's mono files, and Plugger+'s 312; a crafted file shows 345).
     private const int MaxBladeEncMainDataBegin = 128;
 
     // Receives the names of every habit rule a region matches, in rule order, whatever evidence

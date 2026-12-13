@@ -258,6 +258,21 @@ public class AacDrcSeriesTests
         Assert.NotNull(finding.Path);
     }
 
+    // The reserved method definition of the first block's loudnessInfoSet (byte 0x12E of the fixture) ends the set; the gain after it is not at a known position, so it is shown as unread bits.
+    [Fact]
+    public void AnUnreadableLoudnessInfoSetLeavesNoGainPointForItsBlock()
+    {
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", "adts", "drc-uni-drc.aac"));
+        file[0x12E] = 0x72;
+        Report report = Analyzer.CreateDefault().Analyze("a.aac", new MemoryStream(file));
+
+        Assert.Contains(report.Findings, f => f.Code == "aac.loudness-unreadable");
+        Assert.DoesNotContain(report.Findings, f => f.Code == "aac.drc-gain-trailing");
+        Series series = report.Streams.Single().Series.Single(s => s.Name == "DRC Gain");
+        Assert.DoesNotContain(-15.0, series.Values.ToArray());
+        Assert.Equal([-13.125, -13.25], series.Values.ToArray());
+    }
+
     // A block that follows no other keeps the stated figures without a series.
     [Fact]
     public void TheDynamicRangeFixtureHasNoCompressionSeries()

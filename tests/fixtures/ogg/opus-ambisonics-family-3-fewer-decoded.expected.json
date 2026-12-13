@@ -1,4 +1,5 @@
 {
+ "description": "A family 3 Opus file (RFC 8486) with nine output channels from four decoded channels, four of the output rows being zeros and a fifth holding one extra coefficient. It tests a demixing matrix with fewer decoded channels than outputs, which libopus's projection decoder refuses.",
  "length": 1505,
  "regions": [
   {

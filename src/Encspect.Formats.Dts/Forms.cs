@@ -61,7 +61,7 @@ internal static class Forms
     };
 
     // Converts file bytes to the bit-packed stream; returns its length in bytes. A 14-bit form holds
-    // 14 bits per two bytes, so n bytes make n / 2 * 14 bits, rounded up to whole bytes as FFmpeg's flush_put_bits does.
+    // 14 bits per two bytes, so n bytes make n / 2 * 14 bits, rounded up to whole bytes.
     public static int Unpack(ReadOnlySpan<byte> file, StreamForm form, Span<byte> packed)
     {
         switch (form)

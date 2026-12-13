@@ -7,8 +7,8 @@ namespace Encspect.Formats.Wav.Decoding;
 // Every block is self-contained (its header restarts the predictor), so the decoder keeps nothing from block to block, and a gap changes nothing. It is integer-only.
 //
 // IMA ADPCM: the IMA Digital Audio Focus and Technical Working Groups' "Recommended Practices for Enhancing Digital Audio Compatibility in Multimedia Systems", version 3.00
-// (1992), the step table and the index adjustments; the block layouts are Microsoft's "Multimedia Standards Update" (1994) for WAVE and Apple's QuickTime File Format for "ima4".
-// Microsoft ADPCM: the block layout, the adaptation table and the prediction of Microsoft's "Multimedia Standards Update" (1994), with the coefficient pairs the format chunk lists.
+// (1992), the step table and the index adjustments; the block layouts are Microsoft's "Multimedia Data Standards Update" (1994) for WAVE and Apple's QuickTime File Format for "ima4".
+// Microsoft ADPCM: the block layout, the adaptation table and the prediction of Microsoft's "Multimedia Data Standards Update" (1994), with the coefficient pairs the format chunk lists.
 public sealed class AdpcmDecoder : IDecoder
 {
     public string Id => BlockCoding.AdpcmCodecId;

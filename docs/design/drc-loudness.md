@@ -1,6 +1,6 @@
 # DRC and loudness: the design of the last part of plan 0.5 item 4
 
-Status: approved by the lead on 2026-12-09 with every recommendation of its Decisions section (1 to 11); pull requests 1 (AC-3, E-AC-3, DTS) and 2 (the MPEG-D DRC reader with USAC) are built, pull request 3 (AAC) is in review. It designs the "DRC and loudness" part of item 4 of [plan.md](../plan.md#05-aac-and-wma): stated figures, never applied, with the "DRC Gain" series for USAC, AC-3 and AAC, and for AAC MPEG4_ancillary_data in the data stream element (the lead, 2026-12-07). It replaces pull request 6 of [usac.md](usac.md#the-pull-requests) and builds the two survey rows queued with it ([coding-graphs.md](coding-graphs.md#the-survey)). The [decisions](#decisions) are the lead's. Claims no source read here confirms are marked **unverified**, figures worked out rather than measured **estimate**, and a choice with no precedent in the parsers **no precedent**.
+Status: approved by the lead on 2026-12-09 with every recommendation of its Decisions section (1 to 11); pull requests 1 (AC-3, E-AC-3, DTS) and 2 (the MPEG-D DRC reader with USAC) are built, pull request 3 (AAC) is built (#500, #507). It designs the "DRC and loudness" part of item 4 of [plan.md](../plan.md#05-aac-and-wma): stated figures, never applied, with the "DRC Gain" series for USAC, AC-3 and AAC, and for AAC MPEG4_ancillary_data in the data stream element (the lead, 2026-12-07). It replaces pull request 6 of [usac.md](usac.md#the-pull-requests) and builds the two survey rows queued with it ([coding-graphs.md](coding-graphs.md#the-survey)). The [decisions](#decisions) are the lead's. Claims no source read here confirms are marked **unverified**, figures worked out rather than measured **estimate**, and a choice with no precedent in the parsers **no precedent**.
 
 ## In short
 
@@ -38,7 +38,7 @@ As of origin/main `607d4d6b`.
 
 ### Formats with the same concept, kept out unless decided
 
-- **DTS:** RANGE, the dynamic range coefficient per subframe (ETSI TS 102 114 5.5.1, D.4: 8 bits, ±31.75 dB in 0.25 dB steps), is read by `SubframeWalker` and not kept; dialnorm is read; the extension substream's nuDRCCode (7.5.3.3) is named. The shared-concept rule asks for "DRC Gain" here too ([decision 9](#decisions)).
+- **DTS:** RANGE, the dynamic range coefficient per subframe (ETSI TS 102 114 5.5.1, D.4: 8 bits, -31.75 to +32.00 dB in 0.25 dB steps), is read by `SubframeWalker` and not kept; dialnorm is read; the extension substream's nuDRCCode (7.5.3.3) is named. The shared-concept rule asks for "DRC Gain" here too ([decision 9](#decisions)).
 - **WMA Professional:** "Dynamic Range Gain" is read as a raw integer; no source at hand maps it to dB, so it gets no series, and [asf-wma.md](../formats/asf-wma.md) says so under what is not covered. Its statistic "Frames with a Dynamic Range Gain" is renamed to the AC-3 wording ("Frames With Dynamic Range Gain") in the AC-3 pull request (one concept, one name; Title Case).
 - **Stated loudness of other formats** (the LAME tag's ReplayGain, Musepack, WAV `bext`, MP4 iTunNORM and `ludt`, the tags): 0.6's "Stated gain and loudness" ([planned.md](../formats/planned.md#stated-gain-and-loudness)).
 - **MPEG-H 3D Audio** carries MPEG-D DRC too (23003-4 C.6): with the MPEG-H parser (item 11), which reuses this reader.
