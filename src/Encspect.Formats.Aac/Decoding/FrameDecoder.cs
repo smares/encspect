@@ -433,7 +433,7 @@ internal sealed class FrameDecoder : IFrameDecoder
             }
 
             _failPs = _isPs && _hadPs;
-            _failSettle = SbrSettleFrames + 1;
+            _failSettle = _isSbr ? SbrSettleFrames + 1 : 0;
         }
 
         if (_predictors is not null)

@@ -71,6 +71,21 @@ public class AacSbrGapTests
         Assert.InRange(m.WithheldSamples, 1, 16384);
     }
 
+    // Without SBR a block that fails its checksum withholds only itself and the block after it (its overlap): the settle frames are an SBR rule.
+    [Theory]
+    [InlineData("adts/crc-mono-damaged.aac", 2048)]
+    [InlineData("adts/crc-stereo-damaged.aac", 2048)]
+    [InlineData("adts/crc-blocks-damaged.aac", 9216)]
+    public void ALowComplexityBlockThatFailsItsChecksumWithholdsNoSettleFrames(string name, long withheld)
+    {
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", name));
+        var options = new AnalysisOptions { Decoding = new DecodeOptions { Measure = new MeasureOptions() } };
+
+        StreamMeasurements m = Analyzer.CreateDefault().Analyze(name, new MemoryStream(file), options).Streams.Single().Measurements!;
+
+        Assert.Equal(withheld, m.WithheldSamples);
+    }
+
     // The block whose SBR CRC fails is written and left out of the measurements; its own envelope values are not trusted, so it does not clear the flags that the blocks after it wait on, and they
     // stay out until a block codes across frequency, then two blocks more.
     [Fact]
