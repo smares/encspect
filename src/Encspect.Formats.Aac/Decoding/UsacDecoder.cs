@@ -12,8 +12,8 @@ public sealed class UsacDecoder : IDecoder
 
     public bool DeclaresChecksums => false;
 
-    // The cheapest legitimate case the frequency domain core decodes: see docs/design/usac.md, "As built".
-    public long WorkPerInputByte => 32768;
+    // Stereo with MPEG Surround 2-1-2 and eSBR at xHE-AAC's lowest rates, twice over: decision 5 of docs/design/usac.md, "Per-byte allowance". Silence is covered by the floor.
+    public long WorkPerInputByte => 262144;
 
     public IFrameDecoder Open(DecodeContext context)
     {
