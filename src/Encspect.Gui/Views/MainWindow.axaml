@@ -11,7 +11,7 @@
   <DockPanel>
     <NativeMenuBar DockPanel.Dock="Top" />
 
-    <Border DockPanel.Dock="Bottom" Classes="pane divider" BorderThickness="0,1,0,0" Padding="12,4" MinHeight="32">
+    <Border DockPanel.Dock="Bottom" Classes="divider" BorderThickness="0,1,0,0" Padding="12,4" MinHeight="32">
       <Grid ColumnDefinitions="Auto,*,Auto,Auto">
         <StackPanel Orientation="Horizontal" Spacing="12">
           <TextBlock Name="StatusText" Text="{Binding Status}" VerticalAlignment="Center" Classes="secondary" TextTrimming="CharacterEllipsis" />
@@ -26,7 +26,7 @@
     </Border>
 
     <Grid ColumnDefinitions="220,1,*">
-      <Border Classes="pane">
+      <Border>
         <TreeView Name="FolderTree" ItemsSource="{Binding Folders}" SelectedItem="{Binding SelectedFolder}" Padding="4,6" Background="Transparent">
           <TreeView.Styles>
             <Style Selector="TreeViewItem" x:DataType="vm:FolderItem">
