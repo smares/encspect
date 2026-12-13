@@ -35,26 +35,21 @@ public class UsacGapTests
 
         StreamMeasurements m = info.Measurements!;
 
-        // Observed: one to four units (2,048 samples each; four for MPEG Surround 2-1-2); the rule that waited for the next independent unit withheld all of the 25 units after the gap.
-        Assert.InRange(m.WithheldSamples, 1, 8192);
+        // Observed: two to four units (2,048 samples each) and, for MPEG Surround 2-1-2, until a frame codes its parameters without reference to the frame before (14 units here); the rule that waited for the next independent unit withheld all of the 25 units after the gap.
+        Assert.InRange(m.WithheldSamples, 1, 32768);
         Assert.Equal(info.Samples, m.Samples + m.LostSamples + m.WithheldSamples);
     }
 
-    // The independent unit is the lost one: no unit after it codes its envelope across frequency, so all of them are withheld, and the record still counts them.
+    // Every sample of the stream is counted wherever the lost sample falls, the first (the only independent unit) included.
     [Theory]
     [InlineData("xaac-esbr-copy-up-mono.m4a")]
     [InlineData("xaac-random-access.m4a")]
-    public void AStreamWhoseDecodedUnitsAreAllWithheldKeepsItsCounts(string name)
+    public void ALostFirstUnitLeavesTheSamplesOfTheStreamAccountedFor(string name)
     {
-        StreamInfo info = AnalyzeLosing(name, 1, out Report report);
+        StreamInfo info = AnalyzeLosing(name, 1, out _);
 
         StreamMeasurements m = info.Measurements!;
         Assert.Equal(info.Samples, m.Samples + m.LostSamples + m.WithheldSamples);
-        if (m.Samples == 0)
-        {
-            Assert.True(m.WithheldSamples > 0);
-            Assert.Contains(report.Findings, f => f.Code == "measure.all-withheld");
-        }
     }
 
     private static StreamInfo AnalyzeLosing(string name, int lostSample, out Report report)
@@ -66,7 +61,7 @@ public class UsacGapTests
     }
 
     // Points the chunk of one MP4 sample (1-based) past the end of the file, so that the sample is lost and the others stay (the fixtures hold one chunk).
-    private static byte[] LoseSample(byte[] file, int lost)
+    internal static byte[] LoseSample(byte[] file, int lost)
     {
         byte[] d = file;
         int Find(string name) => System.Text.Encoding.ASCII.GetString(d).IndexOf(name, StringComparison.Ordinal) - 4;

@@ -251,9 +251,9 @@ internal sealed class SbrElement
 
     // Whether the frame's first envelope and first noise floor of the channel are coded across frequency, so that the values of the frame before no longer matter (ISO/IEC 14496-3 4.6.18.3.2,
     // bs_df_env and bs_df_noise of sbr_dtdf). A frame without usable SBR data, and an eSBR frame that predicts its envelopes from the core's spectrum (PVC), leaves the state as it was.
-    internal static bool CodesAcrossFrequency(SbrElement element, ReadOnlySpan<int> slot, int channel, bool esbr)
+    internal static bool CodesAcrossFrequency(bool isActive, ReadOnlySpan<int> slot, int channel, bool esbr)
     {
-        if (!element.IsActive || slot.IsEmpty || slot[SbrRecord.Valid] != 1)
+        if (!isActive || slot.IsEmpty || slot[SbrRecord.Valid] != 1)
         {
             return false;
         }

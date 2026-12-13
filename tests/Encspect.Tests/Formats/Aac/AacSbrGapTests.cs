@@ -9,7 +9,7 @@ namespace Encspect.Tests.Formats.Aac;
 public class AacSbrGapTests
 {
     // Zeroes the sync word of ADTS frame number frame (0-based): the frame is lost and the one after it follows a gap.
-    private static byte[] CutAdtsFrame(byte[] file, int frame)
+    internal static byte[] CutAdtsFrame(byte[] file, int frame)
     {
         byte[] d = (byte[])file.Clone();
         int at = 0;
@@ -39,8 +39,8 @@ public class AacSbrGapTests
 
     // The measured samples, the lost and the withheld ones of the stream with one frame cut, and the stream's own count of the intact file.
     [Theory]
-    [InlineData("sample-kit/external-winamp-aacplus-he-cbr64-adts.aac", 60, 8192)]
-    [InlineData("apple-hev2-adts-cbr-st44.aac", 10, 4096)]
+    [InlineData("sample-kit/external-winamp-aacplus-he-cbr64-adts.aac", 60, 14336)]
+    [InlineData("apple-hev2-adts-cbr-st44.aac", 10, 28672)]
     public void TheOutputAfterAGapIsWithheldUntilTheEnvelopesAreCodedAcrossFrequency(string name, int frame, long withheld)
     {
         byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", name));
@@ -49,7 +49,8 @@ public class AacSbrGapTests
 
         StreamMeasurements m = Analyzer.CreateDefault().Analyze(name, new MemoryStream(CutAdtsFrame(file, frame)), options).Streams.Single().Measurements!;
 
-        // One frame is lost; the core's overlap alone would withhold one more (2,048 samples at the doubled rate).
+        // One frame is lost; the core's overlap alone would withhold one more (2,048 samples at the doubled rate). The first frame that codes across frequency, then two more frames, are withheld too; parametric stereo
+        // waits for ps_data that codes IID and ICC across frequency (13 frames in the second file).
         Assert.Equal(withheld, m.WithheldSamples);
         Assert.True(m.WithheldSamples > 2048, "only the core's overlap was withheld");
         Assert.Equal(intact, m.Samples + m.LostSamples + m.WithheldSamples + 2048);

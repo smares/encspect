@@ -143,6 +143,13 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     private int _untrusted;
     // Per element and channel: the SBR envelope or noise floor values are still wrong after a gap, until a frame codes the channel's first envelope and first noise floor across frequency.
     private readonly bool[][] _sbrPending;
+
+    // Per element with MPEG Surround 2-1-2: whether its parameters, which a frame codes across time or keeps, still add to ones that the gap lost.
+    private readonly bool[] _mpsPending;
+
+    // The units after the one that clears the flags whose output still carries the wrong unit's QMF analysis history and the generator's history of it (the design's "plus the core's 1,024").
+    internal const int SbrSettleUnits = 2;
+    private int _sbrSettle;
     private FailSpan _fail;
 
     public UsacFrameDecoder(DecodeContext context, DecodeConfig config, UsacSetup setup)
@@ -209,6 +216,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         int elements = setup.Elements.Count;
         _sbrElements = new SbrElement?[elements];
         _sbrPending = new bool[elements][];
+        _mpsPending = new bool[elements];
         for (int e = 0; e < elements; e++)
         {
             _sbrPending[e] = new bool[2];
@@ -347,6 +355,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
                 {
                     Array.Clear(_sbrPending[e]);
                     Array.Fill(_sbrPending[e], true, 0, SbrChannels(e));
+                    _mpsPending[e] = _mps[e] is not null;
                 }
             }
         }
@@ -354,6 +363,12 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         _isFirst = false;
         _context.CancellationToken.ThrowIfCancellationRequested();
         Charge(record, slots, primes);
+        bool sbrPending = _sbrPending.Any(static x => x[0] || x[1]) || _mpsPending.Any(static x => x);
+        if (follows)
+        {
+            _sbrSettle = 0;
+        }
+
         int at = 0;
         bool isIndependent = true;
         while (at < slots)
@@ -383,7 +398,9 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         }
 
         // The envelope and noise floor values that are coded across time start from the unit before: right again, per channel, from the first frame that codes them across frequency.
-        bool isWithheld = _untrusted > 0 || _isLpdTainted || _sbrPending.Any(static x => x[0] || x[1]);
+        bool sbrStillPending = _sbrPending.Any(static x => x[0] || x[1]) || _mpsPending.Any(static x => x);
+        bool isWithheld = _untrusted > 0 || _isLpdTainted || sbrPending || _sbrSettle > 0;
+        _sbrSettle = sbrPending && !sbrStillPending ? SbrSettleUnits : sbrPending ? 0 : Math.Max(0, _sbrSettle - 1);
         _isLpdTainted = false;
         bool isFailWithheld = _fail.Next(frame.FailsChecksum, isIndependent, AfterGapSpan);
         _untrusted = Math.Max(0, _untrusted - 1);
@@ -768,7 +785,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     {
         for (int c = 0; c < channels && c < 2; c++)
         {
-            if (_sbrPending[e][c] && SbrElement.CodesAcrossFrequency(element, slot, c, true))
+            if (_sbrPending[e][c] && SbrElement.CodesAcrossFrequency(element.IsActive, slot, c, true))
             {
                 _sbrPending[e][c] = false;
             }
@@ -810,6 +827,11 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         {
             _lostBefore = true;
             throw new InvalidDataException("The access unit's MPEG Surround data is missing or damaged");
+        }
+
+        if (_mpsPending[e] && UsacMpsDecoder.CodesAcrossFrequency(slot))
+        {
+            _mpsPending[e] = false;
         }
 
         return slot;

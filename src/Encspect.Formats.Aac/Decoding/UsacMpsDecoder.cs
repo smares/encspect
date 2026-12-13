@@ -310,6 +310,47 @@ internal sealed class UsacMpsDecoder
         _isFirst = false;
     }
 
+    // Whether the frame's parameters no longer depend on the frame before: it is independent, or in every kind of data in use its first set resets to the default (data mode 0) or carries values
+    // that do not add to the previous ones (not coded across time; a pair predicted from its second set looks at the second). The sets after the first add to the frame's own.
+    internal static bool CodesAcrossFrequency(ReadOnlySpan<int> r)
+    {
+        if (r[MpsRecord.Valid] != 1)
+        {
+            return false;
+        }
+
+        if (r[MpsRecord.Independent] != 0)
+        {
+            return true;
+        }
+
+        int kinds = r[MpsRecord.PhaseMode] != 0 ? 3 : 2;
+        for (int kind = 0; kind < kinds; kind++)
+        {
+            int mode = r[MpsRecord.KindAt(kind) + MpsRecord.Modes];
+            if (mode == 0)
+            {
+                continue;
+            }
+
+            if (mode != 3)
+            {
+                return false;
+            }
+
+            ReadOnlySpan<int> first = r.Slice(MpsRecord.SetAt(kind, 0), MpsRecord.SetStride);
+            bool dependsOnTheFrameBefore = first[MpsRecord.Pair] == 1 && first[MpsRecord.Direction] != 0
+                ? r[MpsRecord.SetAt(kind, 1) + MpsRecord.Coding] == MpsRecord.CodingTime
+                : first[MpsRecord.Coding] == MpsRecord.CodingTime;
+            if (dependsOnTheFrameBefore)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     // ---- The parameters of the frame (ixheaacd_mps_ecdata_decoding, ixheaacd_mps_frame_decode)
 
     private void FrameDecode(ReadOnlySpan<int> r)

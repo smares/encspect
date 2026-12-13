@@ -145,6 +145,11 @@ internal sealed class FrameDecoder : IFrameDecoder
     private bool _gapPs;
     private bool _failPs;
 
+    // The frames after the one that clears the flags whose output still carries the wrong frame's QMF analysis history and the generator's history of it (the design's "plus the core's 1,024").
+    internal const int SbrSettleFrames = 2;
+    private int _gapSettle;
+    private int _failSettle;
+
     // The position of the next block in samples of the core, which the history of long-term prediction counts in.
     private long _clock;
 
@@ -299,6 +304,8 @@ internal sealed class FrameDecoder : IFrameDecoder
 
             _gapPs = _isPs;
             _failPs = false;
+            _gapSettle = 0;
+            _failSettle = 0;
 
             Array.Clear(_failEnvelope);
         }
@@ -395,6 +402,8 @@ internal sealed class FrameDecoder : IFrameDecoder
         int count = _lines;
         float[] pcm = _planar;
         int stride = _lines;
+        bool gapPending = _gapPs || Array.IndexOf(_gapEnvelope, true) >= 0;
+        bool failPending = _failPs || Array.IndexOf(_failEnvelope, true) >= 0;
         if (_isSbr)
         {
             RunSbr(record);
@@ -404,8 +413,12 @@ internal sealed class FrameDecoder : IFrameDecoder
         }
 
         // A block is wrong where it uses what was lost, and the one after it adds to its second half (DependencyTrust).
-        bool isGapWithheld = _gap.IsOverlapUntrusted || gapDepends || _gapPs || Array.IndexOf(_gapEnvelope, true) >= 0;
-        bool isFailWithheld = _fail.IsOverlapUntrusted || failDepends || _failPs || Array.IndexOf(_failEnvelope, true) >= 0;
+        bool isGapWithheld = _gap.IsOverlapUntrusted || gapDepends || gapPending || _gapSettle > 0;
+        bool isFailWithheld = _fail.IsOverlapUntrusted || failDepends || failPending || _failSettle > 0;
+        bool gapStillPending = _gapPs || Array.IndexOf(_gapEnvelope, true) >= 0;
+        bool failStillPending = _failPs || Array.IndexOf(_failEnvelope, true) >= 0;
+        _gapSettle = gapPending && !gapStillPending ? SbrSettleFrames : gapPending ? 0 : Math.Max(0, _gapSettle - 1);
+        _failSettle = failPending && !failStillPending ? SbrSettleFrames : failPending ? 0 : Math.Max(0, _failSettle - 1);
         _gap.Settle(isGapWithheld, gapDepends, position + _lines);
         _fail.Settle(isFailWithheld, failDepends, position + _lines);
         if (frame.FailsChecksum)
@@ -473,7 +486,7 @@ internal sealed class FrameDecoder : IFrameDecoder
             element.Process(_planar, ch, _lines, slot);
             for (int c = 0; c < width; c++)
             {
-                if ((_gapEnvelope[ch + c] || _failEnvelope[ch + c]) && SbrElement.CodesAcrossFrequency(element, slot, c, false))
+                if ((_gapEnvelope[ch + c] || _failEnvelope[ch + c]) && SbrElement.CodesAcrossFrequency(element.IsActive, slot, c, false))
                 {
                     _gapEnvelope[ch + c] = false;
                     _failEnvelope[ch + c] = false;
