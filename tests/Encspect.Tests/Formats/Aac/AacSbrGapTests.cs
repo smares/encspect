@@ -69,4 +69,19 @@ public class AacSbrGapTests
         Assert.True(m.Samples > 0, "the whole stream was withheld after the gap");
         Assert.InRange(m.WithheldSamples, 1, 16384);
     }
+
+    // The block whose SBR CRC fails is written and left out of the measurements; its own envelope values are not trusted, so it does not clear the flags that the blocks after it wait on, and they
+    // stay out until a block codes across frequency, then two blocks more.
+    [Fact]
+    public void ABlockThatFailsItsChecksumDoesNotClearItsOwnEnvelopeFlag()
+    {
+        const string name = "adts/sbr-crc-checked.aac";
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", name));
+        var options = new AnalysisOptions { Decoding = new DecodeOptions { Measure = new MeasureOptions() } };
+
+        StreamMeasurements m = Analyzer.CreateDefault().Analyze(name, new MemoryStream(file), options).Streams.Single().Measurements!;
+
+        Assert.Equal(4096, m.Samples);
+        Assert.Equal(8192, m.WithheldSamples);
+    }
 }
