@@ -9,7 +9,7 @@
     <!-- A single-file publish carries Skia's and HarfBuzz's native libraries inside the file. -->
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <!-- A NativeAOT publish of the GUI (-p:PublishAot=true) shows each trim and AOT warning on its own, as an error (TreatWarningsAsErrors
-         of Directory.Build.props), instead of one per assembly; the one method it warns about is substituted by ILLink.Substitutions.xml. -->
+         of Directory.Build.props), instead of one per assembly; CI publishes it so, which keeps it free of them. -->
     <TrimmerSingleWarn>false</TrimmerSingleWarn>
   </PropertyGroup>
   <ItemGroup>
@@ -17,7 +17,6 @@
     <PackageReference Include="Avalonia.Desktop" />
     <PackageReference Include="Avalonia.Themes.Fluent" />
     <PackageReference Include="Avalonia.Wayland" />
-    <PackageReference Include="TreeDataGrid" />
   </ItemGroup>
   <ItemGroup>
     <!-- The window icon and the About window's picture; on Windows the window icon is built from the .ico, which also serves the executable. -->
@@ -27,11 +26,6 @@
   <ItemGroup>
     <!-- Shown by the About window; the file itself also ships beside the executables. -->
     <EmbeddedResource Include="..\..\THIRD-PARTY-NOTICES.md" LogicalName="THIRD-PARTY-NOTICES.md" Link="THIRD-PARTY-NOTICES.md" />
-  </ItemGroup>
-  <ItemGroup>
-    <!-- The NativeAOT compiler's substitutions for the one method of TreeDataGrid it warns about (docs/development.md, "The GUI"); the compiler
-         has no argument for attributes of another assembly, which would suppress the warning without changing the method. -->
-    <IlcArg Include="--substitution:$(MSBuildProjectDirectory)/ILLink.Substitutions.xml" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Encspect.Host\Encspect.Host.csproj" />

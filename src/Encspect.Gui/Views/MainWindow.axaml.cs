@@ -1,7 +1,6 @@
 using System.Linq.Expressions;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Models.TreeDataGrid;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Selection;
 using Avalonia.Controls.Templates;
@@ -40,9 +39,9 @@ public partial class MainWindow : Window
 
     static MainWindow()
     {
-        // Headers are made by the grid's template and reused, so their tooltips follow their content.
-        TreeDataGridColumnHeader.HeaderProperty.Changed.AddClassHandler<TreeDataGridColumnHeader>((header, _) =>
-            ToolTip.SetTip(header, header.Header is string text && ColumnTips.TryGetValue(text, out string? tip) ? tip : null));
+        // A header belongs to a column, whose header text names the tooltip.
+        TableViewColumnHeader.ColumnProperty.Changed.AddClassHandler<TableViewColumnHeader>((header, _) =>
+            ToolTip.SetTip(header, header.Column?.Header is string text && ColumnTips.TryGetValue(text, out string? tip) ? tip : null));
     }
 
     // For the XAML previewer and loader only.
@@ -71,31 +70,35 @@ public partial class MainWindow : Window
         {
             if (Model.SelectedRow is { } row)
             {
-                int index = Model.RowsView.IndexOf(row);
-                if (index >= 0)
+                if (Model.RowsView.Contains(row))
                 {
-                    Files.RowsPresenter?.BringIntoView(index);
+                    Files.ScrollIntoView(row);
                 }
             }
         };
 
-        FileListView list = Model.RowsView;
-        FileListColumns.AddTo(list.Source, new ColumnSizer(Files, list.Source.Columns));
-        SelectRowsLikeTheModel(Files, list.Source.RowSelection!);
+        FileListColumns.AddTo(Files, new ColumnSizer(Files));
+        SelectRowsLikeTheModel();
+        SortByClickedHeaders();
         Files.DoubleTapped += (_, e) =>
         {
-            if (e.Source is Avalonia.Visual visual && visual.FindAncestorOfType<TreeDataGridRow>() is { Model: FileRow row })
+            if (e.Source is Avalonia.Visual visual && visual.FindAncestorOfType<TableViewRow>() is { DataContext: FileRow row })
             {
                 DetailWindows.Open(row);
             }
         };
 
-        // The grid moves to the next row on Enter; here Enter opens the file.
+        // Enter opens the file; Page Up and Page Down move the selection by a page, which the list itself only scrolls.
         Files.AddHandler(KeyDownEvent, (_, e) =>
         {
             if (e.Key == Key.Enter && e.KeyModifiers == KeyModifiers.None && Model.SelectedRow is { } row)
             {
                 DetailWindows.Open(row);
+                e.Handled = true;
+            }
+            else if (e.Key is Key.PageUp or Key.PageDown && e.KeyModifiers is KeyModifiers.None or KeyModifiers.Shift)
+            {
+                MoveByPage(e.Key == Key.PageDown ? 1 : -1);
                 e.Handled = true;
             }
         }, RoutingStrategies.Tunnel);
@@ -130,19 +133,18 @@ public partial class MainWindow : Window
     internal const string OpenFilesTitle = "Open Files";
 
     // The grid's selected row and the model's are one: a row the model selects (Previous and Next, keeping the selection through a refresh) is selected in the grid,
-    // and a row the user selects is the model's.
-    private void SelectRowsLikeTheModel(TreeDataGrid grid, ITreeDataGridRowSelectionModel<FileRow> selection)
+    // and a row the user selects is the model's. A refresh empties the grid's selection while it moves the rows, which says nothing, so it is ignored.
+    private void SelectRowsLikeTheModel()
     {
         bool copying = false;
-        selection.SelectionChanged += (_, _) =>
+        Files.SelectionChanged += (_, _) =>
         {
             if (!copying && !Model.RowsView.IsRefreshing)
             {
                 copying = true;
                 try
                 {
-                    // The item the selection reports is the source's at that index, not the sorted list's, so the row is taken from the list.
-                    Model.SelectedRow = selection.SelectedIndex is { Count: > 0 } at && at[0] < Model.RowsView.Count ? Model.RowsView.GetItemAt(at[0]) : null;
+                    Model.SelectedRow = Files.SelectedItem as FileRow;
                 }
                 finally
                 {
@@ -152,14 +154,7 @@ public partial class MainWindow : Window
         };
         void Show()
         {
-            if (copying)
-            {
-                return;
-            }
-
-            // The selection keeps an index, and a sort moves the rows under it, so the index is what is compared.
-            int shown = Model.SelectedRow is { } selected ? Model.RowsView.IndexOf(selected) : -1;
-            if (shown < 0 ? selection.SelectedIndex.Count == 0 : selection.SelectedIndex == new IndexPath(shown))
+            if (copying || ReferenceEquals(Files.SelectedItem, Model.SelectedRow))
             {
                 return;
             }
@@ -167,15 +162,7 @@ public partial class MainWindow : Window
             copying = true;
             try
             {
-                if (shown >= 0)
-                {
-                    selection.Clear();
-                    selection.SelectedIndex = new IndexPath(shown);
-                }
-                else
-                {
-                    selection.Clear();
-                }
+                Files.SelectedItem = Model.SelectedRow is { } row && Model.RowsView.Contains(row) ? row : null;
             }
             finally
             {
@@ -191,6 +178,62 @@ public partial class MainWindow : Window
             }
         };
         Model.RowsView.Refreshed += Show;
+    }
+
+    // A click on a header sorts by its column, ascending and then descending; the clicked header shows the direction.
+    private void SortByClickedHeaders()
+    {
+        Files.AddHandler(TappedEvent, (_, e) =>
+        {
+            if (e.Source is Avalonia.Visual visual && visual.FindAncestorOfType<TableViewColumnHeader>() is { Column: { Name: { } key } } && visual.FindAncestorOfType<Thumb>() is null && FileListView.CanSortBy(key))
+            {
+                Model.RowsView.SortBy(key, Model.RowsView.Sort is { } sort && sort.Key == key && sort.Direction == System.ComponentModel.ListSortDirection.Ascending ? System.ComponentModel.ListSortDirection.Descending : System.ComponentModel.ListSortDirection.Ascending);
+            }
+        });
+        void Show()
+        {
+            foreach (TableViewColumnHeader header in Files.GetVisualDescendants().OfType<TableViewColumnHeader>())
+            {
+                ShowSort(header);
+            }
+        }
+
+        void ShowSort(TableViewColumnHeader header)
+        {
+            (string Key, System.ComponentModel.ListSortDirection Direction)? sort = Model.RowsView.Sort;
+            bool mine = sort is { } s && header.Column?.Name == s.Key;
+            header.Classes.Set("ascending", mine && sort!.Value.Direction == System.ComponentModel.ListSortDirection.Ascending);
+            header.Classes.Set("descending", mine && sort!.Value.Direction == System.ComponentModel.ListSortDirection.Descending);
+        }
+
+        Model.RowsView.SortChanged += Show;
+        // A header made after the sort (the grid realizes them as it scrolls) shows the sort when it gets its column.
+        Files.AddHandler(Control.LoadedEvent, (_, e) =>
+        {
+            if (e.Source is TableViewColumnHeader header)
+            {
+                ShowSort(header);
+            }
+        });
+    }
+
+    // Moves the selection by the rows that fit in the list's view, as the list's own Page Down only scrolls.
+    private void MoveByPage(int direction)
+    {
+        int count = Model.RowsView.Count;
+        if (count == 0)
+        {
+            return;
+        }
+
+        TableViewRow? first = Files.GetVisualDescendants().OfType<TableViewRow>().FirstOrDefault();
+        double viewport = (Files.Scroll as ScrollViewer)?.Viewport.Height ?? 0;
+        int page = first is { Bounds.Height: > 0 } ? Math.Max(1, (int)(viewport / first.Bounds.Height) - 1) : 1;
+        int from = Files.SelectedItem is FileRow row ? Model.RowsView.IndexOf(row) : -1;
+        int target = Math.Clamp(from < 0 ? (direction > 0 ? page - 1 : 0) : from + direction * page, 0, count - 1);
+        Files.SelectedItem = Model.RowsView.GetItemAt(target);
+        Files.ScrollIntoView(Model.RowsView.GetItemAt(target));
+        Files.Focus();
     }
 
     private NativeMenu CreateMenu()

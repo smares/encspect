@@ -58,17 +58,17 @@
           </StackPanel>
         </Grid>
         <Panel>
-          <TreeDataGrid Name="Files" Source="{Binding RowsView.Source}" CanUserResizeColumns="True" CanUserSortColumns="True"
-                        Background="Transparent" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource DividerBrush}">
-            <TreeDataGrid.ContextMenu>
+          <TableView Name="Files" ItemsSource="{Binding RowsView}" SelectionMode="Single" CanUserResizeColumns="True"
+                   Background="Transparent" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource DividerBrush}">
+            <TableView.ContextMenu>
               <ContextMenu>
                 <MenuItem Header="Open" Click="OnOpenSelected" />
                 <MenuItem Header="Open in New Window" Click="OnOpenSelectedInNewWindow" />
                 <Separator />
                 <MenuItem Header="Copy Path" Click="OnCopyPath" />
               </ContextMenu>
-            </TreeDataGrid.ContextMenu>
-          </TreeDataGrid>
+            </TableView.ContextMenu>
+          </TableView>
           <StackPanel Name="Hint" IsVisible="{Binding !HasSource}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="6">
             <TextBlock Text="Choose a folder, or drop files and folders here." HorizontalAlignment="Center" FontSize="15" />
             <TextBlock Text="Each file is analyzed in the background; open one to see its structure." HorizontalAlignment="Center" Classes="secondary" />

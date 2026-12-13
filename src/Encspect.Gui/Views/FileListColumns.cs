@@ -1,7 +1,6 @@
 using System.Linq.Expressions;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Models.TreeDataGrid;
 using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Data.Converters;
@@ -18,22 +17,21 @@ internal static class FileListColumns
     private const double FindingsSpacing = 10;
     private const double FindingsMargin = 10;
 
-    internal static void AddTo(FlatTreeDataGridSource<FileRow> source, ColumnSizer? sizer = null)
+    internal static void AddTo(TableView grid, ColumnSizer? sizer = null)
     {
-        ColumnList<FileRow> columns = source.Columns;
-        columns.Add(Column("Name", r => r.Name, nameof(FileRow.Name), (a, b) => string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase), NameWidth));
-        columns.Add(Column("Format", r => r.FormatText, nameof(FileRow.FormatText), (a, b) => string.Compare(a.FormatText, b.FormatText, StringComparison.OrdinalIgnoreCase), 104));
-        columns.Add(CellColumn("Codec", () => CodecCell(), nameof(FileRow.Codec), (a, b) => string.Compare(a.Codec, b.Codec, StringComparison.OrdinalIgnoreCase), 128));
-        columns.Add(Column("Duration", r => r.DurationText, nameof(FileRow.Duration), (a, b) => Nullable.Compare(a.Duration, b.Duration), 82, numeric: true));
-        columns.Add(Column("Bitrate", r => r.BitrateText, nameof(FileRow.Bitrate), (a, b) => Nullable.Compare(a.Bitrate, b.Bitrate), 112, numeric: true));
-        columns.Add(Column("Sample Rate", r => r.SampleRateText, nameof(FileRow.SampleRate), (a, b) => Nullable.Compare(a.SampleRate, b.SampleRate), 98, numeric: true));
-        columns.Add(Column("Channel Mode", r => r.ChannelMode, nameof(FileRow.ChannelMode), (a, b) => string.Compare(a.ChannelMode, b.ChannelMode, StringComparison.OrdinalIgnoreCase), 110));
-        columns.Add(CellColumn("Channel Layout", () => LayoutCell(), nameof(FileRow.ChannelLayout), (a, b) => string.Compare(a.ChannelLayout, b.ChannelLayout, StringComparison.OrdinalIgnoreCase), 110));
-        columns.Add(Column("Encoder", r => r.EncoderText, nameof(FileRow.EncoderText), (a, b) => string.Compare(a.EncoderText, b.EncoderText, StringComparison.OrdinalIgnoreCase), 150));
-        columns.Add(Column("Written by", r => r.WriterText, nameof(FileRow.WriterText), (a, b) => string.Compare(a.WriterText, b.WriterText, StringComparison.OrdinalIgnoreCase), 150));
-        columns.Add(Column("Tags", r => r.Tags, nameof(FileRow.Tags), (a, b) => string.Compare(a.Tags, b.Tags, StringComparison.OrdinalIgnoreCase), 110));
-        columns.Add(CellColumn("Protection", () => ProtectionCell(), nameof(FileRow.ProtectionText), (a, b) => string.Compare(a.ProtectionText, b.ProtectionText, StringComparison.OrdinalIgnoreCase), 92));
-        columns.Add(CellColumn("Findings", () => FindingsCell(), nameof(FileRow.FindingsRank), (a, b) => Nullable.Compare(a.FindingsRank, b.FindingsRank), 112));
+        Column(grid, "Name", nameof(FileRow.Name), NameWidth, Text(r => r.Name));
+        Column(grid, "Format", nameof(FileRow.FormatText), 104, Text(r => r.FormatText));
+        Column(grid, "Codec", nameof(FileRow.Codec), 128, CodecCell);
+        Column(grid, "Duration", nameof(FileRow.Duration), 82, Text(r => r.DurationText, numeric: true));
+        Column(grid, "Bitrate", nameof(FileRow.Bitrate), 112, Text(r => r.BitrateText, numeric: true));
+        Column(grid, "Sample Rate", nameof(FileRow.SampleRate), 98, Text(r => r.SampleRateText, numeric: true));
+        Column(grid, "Channel Mode", nameof(FileRow.ChannelMode), 110, Text(r => r.ChannelMode));
+        Column(grid, "Channel Layout", nameof(FileRow.ChannelLayout), 110, LayoutCell);
+        Column(grid, "Encoder", nameof(FileRow.EncoderText), 150, Text(r => r.EncoderText));
+        Column(grid, "Written by", nameof(FileRow.WriterText), 150, Text(r => r.WriterText));
+        Column(grid, "Tags", nameof(FileRow.Tags), 110, Text(r => r.Tags));
+        Column(grid, "Protection", nameof(FileRow.ProtectionText), 92, ProtectionCell);
+        Column(grid, "Findings", nameof(FileRow.FindingsRank), 112, FindingsCell);
 
         // The widths above are what the columns start at where their headers fit; see ColumnSizer.
         if (sizer is null)
@@ -41,9 +39,9 @@ internal static class FileListColumns
             return;
         }
 
-        foreach (ColumnBase<FileRow> column in columns.Cast<ColumnBase<FileRow>>())
+        foreach (TableViewColumn column in grid.Columns)
         {
-            if (column == columns[0])
+            if (column == grid.Columns[0])
             {
                 sizer.AddFill(column, NameWidth);
             }
@@ -54,12 +52,53 @@ internal static class FileListColumns
         }
     }
 
+    // A column sorts by the property its name gives (the column's Name), which FileListView knows how to compare.
+    private static void Column(TableView grid, string header, string sortBy, double width, Func<Control> cell) =>
+        grid.Columns.Add(new TableViewColumn
+        {
+            Header = header,
+            Name = sortBy,
+            Width = new GridLength(width),
+            HeaderTemplate = new FuncDataTemplate<object>((header, _) => HeaderCell(header)),
+            CellTemplate = new FuncDataTemplate<FileRow>((_, _) => cell()),
+        });
+
+    // The header's text and, after it, the sort indicator, an arrow that points up for ascending and down for descending and shows on the sorted column.
+    private static Control HeaderCell(object? header)
+    {
+        var cell = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = 6 };
+        cell.Children.Add(new TextBlock { Text = header as string, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center });
+        var arrow = new Avalonia.Controls.Shapes.Path
+        {
+            Data = Avalonia.Media.Geometry.Parse("M0,6 L4,0 L8,6 Z"),
+            Fill = Avalonia.Media.Brushes.Gray,
+            VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+            RenderTransformOrigin = Avalonia.RelativePoint.Center,
+        };
+        arrow.Classes.Add("sort");
+        cell.Children.Add(arrow);
+        return cell;
+    }
+
+    private static Func<Control> Text(Expression<Func<FileRow, string?>> text, bool numeric = false) => () =>
+    {
+        var cell = new TextBlock
+        {
+            Margin = new Avalonia.Thickness(12, 0),
+            VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+            TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis,
+            TextAlignment = numeric ? Avalonia.Media.TextAlignment.Right : Avalonia.Media.TextAlignment.Left,
+        };
+        cell.Bind(TextBlock.TextProperty, CompiledBinding.Create(text));
+        return cell;
+    };
+
     // The width of the findings cell holding all three counts, each of up to three digits.
     private static double FindingsCellWidth(ColumnSizer.FontSpec font) =>
         2 * FindingsMargin + 3 * (SeverityDot + CountGap + font.TextWidth("999")) + 2 * FindingsSpacing;
 
     // "Protected", with the scheme and DRM systems as the tooltip.
-    private static TextBlock ProtectionCell()
+    private static Control ProtectionCell()
     {
         var text = new TextBlock { Margin = new Avalonia.Thickness(12, 0), VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
         text.Bind(TextBlock.TextProperty, CompiledBinding.Create<FileRow, string?>(r => r.ProtectionText));
@@ -67,38 +106,8 @@ internal static class FileListColumns
         return text;
     }
 
-    // Each column shows text and sorts by the typed figure behind it, so durations and bitrates sort as numbers. Equal figures keep the files'
-    // names' order, so the order of a sorted list never depends on how the grid sorts.
-    private static Comparison<FileRow?> Ordered(Comparison<FileRow> by, bool descending) => (a, b) =>
-    {
-        int result = descending ? by(b!, a!) : by(a!, b!);
-        return result != 0 ? result : string.Compare(a!.Path, b!.Path, StringComparison.Ordinal);
-    };
-
-    private static TextColumn<FileRow, string?> Column(string header, Expression<Func<FileRow, string?>> text, string sortBy, Comparison<FileRow> by, double width, bool numeric = false) =>
-        new(header, text, new GridLength(width), new TextColumnOptions<FileRow>
-        {
-            CanUserSortColumn = true,
-            CanUserResizeColumn = true,
-            CompareAscending = Ordered(by, false),
-            CompareDescending = Ordered(by, true),
-            TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis,
-            TextAlignment = numeric ? Avalonia.Media.TextAlignment.Right : Avalonia.Media.TextAlignment.Left,
-        })
-        { Tag = sortBy };
-
-    private static TemplateColumn<FileRow> CellColumn(string header, Func<Control> cell, string sortBy, Comparison<FileRow> by, double width) =>
-        new(header, new FuncDataTemplate<FileRow>((_, _) => cell()), null, new GridLength(width), new TemplateColumnOptions<FileRow>
-        {
-            CanUserSortColumn = true,
-            CanUserResizeColumn = true,
-            CompareAscending = Ordered(by, false),
-            CompareDescending = Ordered(by, true),
-        })
-        { Tag = sortBy };
-
     // The codec, with the pairing with its correction file as the tooltip.
-    private static TextBlock CodecCell()
+    private static Control CodecCell()
     {
         var text = new TextBlock { Margin = new Avalonia.Thickness(12, 0), VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center, TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis };
         text.Bind(TextBlock.TextProperty, CompiledBinding.Create<FileRow, string?>(r => r.Codec));
@@ -107,7 +116,7 @@ internal static class FileListColumns
     }
 
     // The layout's name, with its speakers as the tooltip.
-    private static TextBlock LayoutCell()
+    private static Control LayoutCell()
     {
         var text = new TextBlock { Margin = new Avalonia.Thickness(12, 0), VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center, TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis };
         text.Bind(TextBlock.TextProperty, CompiledBinding.Create<FileRow, string?>(r => r.ChannelLayout));
@@ -117,7 +126,7 @@ internal static class FileListColumns
 
     // The counts of errors, warnings and infos, each after a dot of its severity's color; zero
     // counts are left out.
-    private static StackPanel FindingsCell()
+    private static Control FindingsCell()
     {
         var cell = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = FindingsSpacing, Margin = new Avalonia.Thickness(FindingsMargin, 0), HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
         cell.Children.Add(Count("error", CompiledBinding.Create<FileRow, string?>(r => r.ErrorsText)));

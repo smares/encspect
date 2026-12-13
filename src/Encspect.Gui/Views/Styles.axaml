@@ -54,12 +54,6 @@
   </Styles.Resources>
 
   <!-- The file list's rows take the same selected colors as the other lists, which the TreeView resources above hold. -->
-  <Style Selector="TreeDataGridRow:selected /template/ TreeDataGridCellsPresenter">
-    <Setter Property="Background" Value="{DynamicResource TreeViewItemBackgroundSelected}" />
-  </Style>
-  <Style Selector="TreeDataGridRow:selected:pointerover /template/ TreeDataGridCellsPresenter">
-    <Setter Property="Background" Value="{DynamicResource TreeViewItemBackgroundSelectedPointerOver}" />
-  </Style>
 
   <Style Selector="TextBlock.secondary">
     <Setter Property="Opacity" Value="0.65" />
@@ -157,12 +151,23 @@
   </Style>
 
   <!-- A denser file list than Fluent's default. -->
-  <Style Selector="TreeDataGridTextCell, TreeDataGridTemplateCell">
+  <Style Selector="TableViewCell">
     <Setter Property="FontSize" Value="13" />
     <Setter Property="MinHeight" Value="28" />
   </Style>
-  <Style Selector="TreeDataGridColumnHeader">
+  <Style Selector="TableViewColumnHeader">
     <Setter Property="Padding" Value="10,0,0,0" />
+  </Style>
+  <!-- The sort indicator of a column header, always laid out so that a sorted header does not grow. -->
+  <Style Selector="TableViewColumnHeader Path.sort">
+    <Setter Property="Opacity" Value="0" />
+  </Style>
+  <Style Selector="TableViewColumnHeader.ascending Path.sort">
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+  <Style Selector="TableViewColumnHeader.descending Path.sort">
+    <Setter Property="Opacity" Value="1" />
+    <Setter Property="RenderTransform" Value="scaleY(-1)" />
   </Style>
 
   <!-- Severity filters: quiet chips, dimmed when their findings are hidden. -->
