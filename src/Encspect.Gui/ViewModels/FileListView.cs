@@ -9,7 +9,7 @@ namespace Encspect.Gui.ViewModels;
 
 // The file list as the grid shows it: the rows that pass the filter, in the order of the column the user sorted by. The grid's source does
 // both; this class reads the result back as a plain list, for the previous and next files, the count of hidden files and the selection.
-public sealed class FileListView : IList, INotifyCollectionChanged
+public sealed class FileListView : IList, IEnumerable<FileRow>, INotifyCollectionChanged
 {
     private readonly ObservableCollection<FileRow> _rows;
 
@@ -65,6 +65,18 @@ public sealed class FileListView : IList, INotifyCollectionChanged
 
     // The name of the property the sorted column sorts by.
     public string? SortKey => Sort is { Column.Tag: string key } ? key : null;
+
+    // Sorts by the column that sorts by the named property; the columns are the view's, and a list without them cannot be sorted.
+    public void SortBy(string key, ListSortDirection direction) =>
+        ((ITreeDataGridSource)Source).SortBy(Source.Columns.Cast<IColumn>().First(c => c.Tag is string tag && tag == key), direction);
+
+    public void ClearSort()
+    {
+        if (Sort is { } sort)
+        {
+            Source.ClearSort(sort.Column);
+        }
+    }
 
     // Looks at the filter again and puts the rows in order again, as the figures a column sorts by arrive after the rows do.
     public void Refresh()

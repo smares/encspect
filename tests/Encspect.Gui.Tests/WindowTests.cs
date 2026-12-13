@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Reflection;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
@@ -83,8 +84,8 @@ public sealed class WindowTests : IDisposable
     {
         MainWindow main = OpenMain();
         // The grid sorts on the UI thread's next turn, as after a click on the header.
-        main.Files.Columns.Single(c => (string)c.Header! == "Duration").Sort(ListSortDirection.Descending);
-        UiPump.Until(() => main.Model.RowsView.SortDescriptions.Count == 1);
+        main.Model.RowsView.SortBy(nameof(FileRow.Duration), ListSortDirection.Descending);
+        UiPump.Until(() => main.Model.RowsView.Sort is not null);
         FileRow[] order = main.Model.RowsView.Cast<FileRow>().ToArray();
         Assert.Equal(order.Select(r => r.Duration).OrderDescending(), order.Select(r => r.Duration));
 
@@ -163,7 +164,7 @@ public sealed class WindowTests : IDisposable
         Assert.Same(main.Model.Rows[1], main.Model.SelectedRow);
         main.DetailWindows.Shared.Close();
 
-        DataGridRow row = main.Files.GetVisualDescendants().OfType<DataGridRow>().First(r => r.DataContext == main.Model.Rows[2]);
+        TreeDataGridRow row = main.Files.GetVisualDescendants().OfType<TreeDataGridRow>().First(r => r.Model == main.Model.Rows[2]);
         Point center = row.TranslatePoint(new Point(40, row.Bounds.Height / 2), main)!.Value;
         main.MouseDown(center, MouseButton.Left);
         main.MouseUp(center, MouseButton.Left);
@@ -442,7 +443,7 @@ public sealed class WindowTests : IDisposable
         UiPump.Until(() => !main.Model.IsRunning && shared.Model.Report is { } a && a != sharedReport && other.Model.Report is { } b && b != otherReport);
 
         Assert.Same(main.Model.Rows[1], main.Model.SelectedRow);
-        Assert.Same(main.Model.SelectedRow, main.Files.SelectedItem);
+        Assert.Same(main.Model.SelectedRow, main.Files.RowSelection!.SelectedItem);
         Assert.Same(main.Model.Rows[1], shared.Row);
         Assert.Same(main.Model.Rows[3], other.Row);
         Assert.Contains("LAME 3.100", shared.Model.StreamsText, StringComparison.Ordinal);
@@ -658,8 +659,8 @@ public sealed class WindowTests : IDisposable
             rows.Add(row);
         }
 
-        main.Files.Columns.Single(c => (string)c.Header! == "Duration").Sort(ListSortDirection.Ascending);
-        UiPump.Until(() => model.RowsView.SortDescriptions.Count == 1);
+        main.Model.RowsView.SortBy(nameof(FileRow.Duration), ListSortDirection.Ascending);
+        UiPump.Until(() => model.RowsView.Sort is not null);
         model.SelectedRow = rows[5];
         UiPump.Until(() => true);
         int changes = 0;
@@ -674,7 +675,7 @@ public sealed class WindowTests : IDisposable
 
         Assert.Equal(["59", "58", "57"], model.RowsView.Cast<FileRow>().Take(3).Select(r => r.Name));
         Assert.Same(rows[5], model.SelectedRow);
-        Assert.Same(rows[5], main.Files.SelectedItem);
+        Assert.Same(rows[5], main.Files.RowSelection!.SelectedItem);
         Assert.Equal(0, changes);
         main.Close();
     }
@@ -683,8 +684,8 @@ public sealed class WindowTests : IDisposable
     public void A_run_ends_sorted_by_the_column_chosen_before_it()
     {
         MainWindow main = OpenMain();
-        main.Files.Columns.Single(c => (string)c.Header! == "Duration").Sort(ListSortDirection.Descending);
-        UiPump.Until(() => main.Model.RowsView.SortDescriptions.Count == 1);
+        main.Model.RowsView.SortBy(nameof(FileRow.Duration), ListSortDirection.Descending);
+        UiPump.Until(() => main.Model.RowsView.Sort is not null);
 
         // Refreshing lists the rows again, unsorted until they fill in.
         main.Model.Refresh();

@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using Avalonia.Collections;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Interactivity;
@@ -64,7 +65,7 @@ public sealed class NavigationTests
     public void Neighbors_stay_right_as_rows_are_inserted_in_sorted_order()
     {
         var model = new MainViewModel(Analyzer.CreateDefault(), new TestDispatcher().Post, roots: []);
-        model.RowsView.SortDescriptions.Add(DataGridSortDescription.FromPath(nameof(FileRow.Duration), ListSortDirection.Ascending));
+        FileListSort.By(model, nameof(FileRow.Duration), ListSortDirection.Ascending);
         var neighbors = new ListNeighbors(model.RowsView);
         model.RowsView.CollectionChanged += (_, e) => neighbors.Update(e);
         var random = new Random(5);
@@ -128,9 +129,9 @@ public sealed class NavigationTests
         AvaloniaHeadlessPlatform.ForceRenderTimerTick();
 
         Assert.Same(model.Rows[120], model.SelectedRow);
-        DataGridRow[] shown = [.. main.Files.GetVisualDescendants().OfType<DataGridRow>().Where(r => r.IsVisible)];
-        Assert.Contains(shown, r => r.DataContext == model.Rows[120]);
-        Assert.DoesNotContain(shown, r => r.DataContext == model.Rows[0]);
+        TreeDataGridRow[] shown = [.. main.Files.GetVisualDescendants().OfType<TreeDataGridRow>().Where(r => r.IsVisible)];
+        Assert.Contains(shown, r => r.Model == model.Rows[120]);
+        Assert.DoesNotContain(shown, r => r.Model == model.Rows[0]);
         main.Close();
     }
 
