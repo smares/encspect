@@ -100,6 +100,7 @@ Each milestone is something a user can do that they could not do before.
 
 The most common formats without a free specification are decoded, from permissively licensed sources (AAC and USAC: libxaac) or clean-room ones (WMA), in the order of [lossy-decoders.md, "Order"](design/lossy-decoders.md#order).
 
+- **Gate and release:** Done (#516, #517, #518, #519, #520). Items 1 to 19 are done; the gate passed on 2026-12-13 at 9c9f2305a, with independent reviews and the fixes of those pull requests, and 0.5.0 was released ([notes](releases/0.5.0.md)).
 - **Test namespaces:** Done (#411). Every test file takes the namespace of its folder ([development.md](development.md#tests)).
 
 **AAC**
