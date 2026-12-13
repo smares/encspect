@@ -4,7 +4,7 @@ Encspect is released under the [MIT License](LICENSE). The published builds, the
 
 Each license text below is copied from a file, never written by hand (the attribution of the Matroska element registry, which is licensed by reference, is the one short text written here; the header of TAK's takStream.pas is a file's text too); `scripts/release/make_notices.py` regenerates this file and the release workflow fails when it differs:
 
-- **Licensors' own license files:** for the packages that carry only a license expression (`MIT`), the license file of the licensor's repository at the commit the package's nuspec names: Avalonia and Avalonia.Controls.DataGrid (`licence.md`), NWayland (`licence.md`), Tmds.DBus (`COPYING`) and MicroCom (`LICENSE`). The copyright line of the package's nuspec is given as well where the package has one.
+- **Licensors' own license files:** for the packages that carry only a license expression (`MIT`), the license file of the licensor's repository at the commit the package's nuspec names: Avalonia (`licence.md`), NWayland (`licence.md`), Tmds.DBus (`COPYING`), MicroCom (`LICENSE`) and System.Reactive (`LICENSE`), and, for TreeDataGrid, whose packages carry neither a license expression nor a license file, its two (`licence.md` and `LICENSE-AVALONIA`). The copyright line of the package's nuspec is given as well where the package has one.
 - **libwavpack:** the `COPYING` of libwavpack 5.6.0, extracted from `wavpack-5.6.0.tar.bz2`, the archive `scripts/fixtures/wavpack_tool.py` pins by SHA-256 (`8cbfa15927d29bcf953db35c0cfca7424344ff43ebe4083daf161577fb839cc1`); `scripts/release/make_notices.py --fetch` checks the hash and refreshes the committed copy `scripts/release/licenses/libwavpack.txt`.
 - **libspeex:** the `COPYING` of libspeex 1.2.1, extracted from `speex-1.2.1.tar.gz`, the archive `scripts/fixtures/speex_tool.py` pins by SHA-256 (`4b44d4f2b38a370a2d98a78329fefc56a0cf93d1c1be70029217baae6628feea`); `make_notices.py --fetch` checks the hash and refreshes the committed copy `scripts/release/licenses/libspeex.txt`.
 - **libvorbis:** the `COPYING` of libvorbis 1.3.7, extracted from `libvorbis-1.3.7.tar.xz`, the archive `scripts/fixtures/vorbis_tool.py` pins by SHA-256 (`b33cc4934322bcbf6efcbacf49e3ca01aadbea4114ec9589d1b1e9d20f72954b`); `make_notices.py --fetch` checks the hash and refreshes the committed copy `scripts/release/licenses/libvorbis.txt`.
@@ -30,7 +30,8 @@ Each license text below is copied from a file, never written by hand (the attrib
 | Avalonia.Wayland | 12.2.1 | MIT | GUI |
 | Avalonia.Native: the managed `Avalonia.Native.dll` | 12.2.1 | MIT | GUI, all platforms |
 | Avalonia.Native: the native library `libAvaloniaNative.dylib` | 12.2.1 | MIT | GUI on macOS only |
-| Avalonia.Controls.DataGrid | 12.1.2 | MIT | GUI |
+| TreeDataGrid, TreeDataGrid.Core | 12.2.0 | MIT | GUI |
+| System.Reactive | 5.0.0 | MIT | GUI |
 | NWayland | 0.11.0 | MIT | GUI |
 | MicroCom.Runtime | 0.11.7 | MIT | GUI |
 | Tmds.DBus.Protocol | 0.94.1 | MIT | GUI |
@@ -87,17 +88,74 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## MIT License: Avalonia.Controls.DataGrid
+## MIT License: TreeDataGrid and TreeDataGrid.Core
 
-Package copyright line: Copyright 2013-2026 © The AvaloniaUI Project
+Package copyright line: Copyright © Wiesław Šoltés 2026
 
-The license file of AvaloniaUI/Avalonia.Controls.DataGrid:
+The packages carry no license file. The repository wieslawsoltes/TreeDataGrid at the commit the package's nuspec names holds two MIT license files, one for the repository's own code (`licence.md`) and one for the code it took over from the Avalonia project (`LICENSE-AVALONIA`):
 
 ```
 The MIT License (MIT)
 
-Copyright (c) AvaloniaUI OÜ
+Copyright (c) 2026 Wiesław Šoltés
 All Rights Reserved
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+```
+The MIT License (MIT)
+
+Copyright (c) .NET Foundation and Contributors
+All Rights Reserved
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## MIT License: System.Reactive
+
+Package copyright line: Copyright (c) .NET Foundation and Contributors.
+
+The license file of dotnet/reactive:
+
+```
+The MIT License (MIT)
+
+Copyright (c) .NET Foundation and Contributors
+
+All rights reserved.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

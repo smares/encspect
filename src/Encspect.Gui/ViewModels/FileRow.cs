@@ -11,8 +11,8 @@ public enum FileState
 }
 
 // One file in the list. The typed properties (Duration, Bitrate, SampleRate, the finding counts)
-// are what columns sort by; the *Text properties are what they show. The grid reads the sort figures
-// by property name (SortMemberPath), which is reflection, so a trimmed or ahead-of-time compiled build keeps them.
+// are what columns sort by; the *Text properties are what they show. The grid's text columns read the
+// properties through expressions, which an ahead-of-time compiled build runs by reflection, so the properties' metadata is kept.
 [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)]
 public sealed class FileRow : ObservableObject
 {

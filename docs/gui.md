@@ -31,6 +31,7 @@ Columns sort by the figures behind them, so durations and bitrates sort as numbe
   - A column starts at a set width, or at the width its header needs where that is more: the header text, padding and sort glyph, measured at run time with the font in use, so no header is cut off whatever the system font.
   - The findings column also holds three counts of up to three digits, each after its dot, left-aligned.
   - Columns can be dragged wider, or narrower down to the width their header needs, not further.
+  - Columns cannot be dragged into another order: the file list's grid (TreeDataGrid) has no column reordering, which the previous grid had. It may return as a Columns window that sets the order and the visible columns, as a separate item after 0.6.
   - Where the columns together are wider than the window, the list scrolls horizontally.
   - Name takes the width left over when the window is resized, never less than its set width, until you drag it; after that it keeps your width.
 
@@ -328,7 +329,7 @@ The form "Frame Map" draws every unit of a series (a frame, packet or block; the
 - **Selected rows:** a selected row or item is drawn the same in the file list, the folder tree, the detail tree and the findings list, in light and dark mode, with the focus in or out of the list:
   - the accent color at 40% over the surface in light mode and 60% in dark mode (the ListBox's), and at 60% and 80% under the pointer;
   - set once in `Styles.axaml` for the folder tree's items and the file list's rows, which Fluent draws stronger by default, so black text read poorly on them;
-  - `RowSelectionTests` renders a ListBox, a TreeView and a DataGrid in each state, holds that they draw the same pixels, and holds the text on them to at least 4.5:1 (11.96 and 8.77:1 in light mode, 9.36 and 6.42:1 in dark mode, for the selected row and the one under the pointer, with the default accent).
+  - `RowSelectionTests` renders a ListBox, a TreeView and a TreeDataGrid in each state, holds that they draw the same pixels, and holds the text on them to at least 4.5:1 (11.96 and 8.77:1 in light mode, 9.36 and 6.42:1 in dark mode, for the selected row and the one under the pointer, with the default accent).
 - The file dialogs are the system's (on Linux, the desktop portal's; see "Linux: X11 and Wayland").
 - On macOS the menus are in the menu bar; the About item is in the application menu.
 - Linux runs on X11 by default, which on a Wayland desktop means XWayland. Native Wayland is experimental and opt-in. See "Linux: X11 and Wayland".
