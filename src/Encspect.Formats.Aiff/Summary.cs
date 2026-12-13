@@ -134,6 +134,11 @@ internal static class Summary
 
                 frames = packets * packed.PacketSamples;
             }
+            else if (s.Sound is not null && BlockCodingOf(common, type) is { } gsm && BlockBytesOf(s, gsm) is var (_, wholeBytes))
+            {
+                // No source read says what the Common Chunk's count means for "GSM ", so the stream's length is the samples of the whole frames the sound data holds, as for the decoder.
+                frames = gsm.SamplesIn(wholeBytes);
+            }
             else
             {
                 frames = 0;
@@ -175,6 +180,14 @@ internal static class Summary
         var statistics = new Node("Statistics", node.Offset, node.Length) { Kind = NodeKind.Statistics, Description = Explain.Statistics };
         IReadOnlyList<CategorySeries> categorySeries = [];
         Series? pitch = null;
+        BlockFigures? figures = null;
+        if (BlockCodingOf(common, type) is { } blocks && BlockBytesOf(s, blocks) is var (blockStart, blockBytes) && BlockFigures.For(blocks, null, Topics.Gsm610) is { } walked)
+        {
+            figures = walked;
+            figures.Walk(s.Reader.Slice(blockStart, blockBytes), blockStart, blockBytes);
+        }
+
+        long lostSamples = figures is null ? 0 : figures.FramesWithoutMagic * Gsm610Syntax.FrameSamples;
         statistics.Add(Cover("Codec", codec, Explain.StatCodec, Topics.Compression));
         if (s.IsAifc)
         {
@@ -185,6 +198,11 @@ internal static class Summary
         if (codedSamples is { } coded)
         {
             statistics.Add(Cover("Coded Samples", NodeValue.Integer(coded, "samples", "sample"), Explain.StatCodedSamples, Topics.Compression));
+        }
+
+        if (lostSamples > 0)
+        {
+            statistics.Add(Cover("Lost Samples", NodeValue.Integer(lostSamples, "samples", "sample"), StreamInfo.LostSamplesDescription, StreamInfo.LostSamplesTopic));
         }
 
         statistics.Add(Cover("Duration", NodeValue.Decimal(duration, 3, "s"), Explain.StatDuration));
@@ -220,9 +238,8 @@ internal static class Summary
         }
 
         // The syntax of GSM 6.10's frames and ima4's packet headers, which the decoders read (Core.Abstractions' BlockFigures); ima4 has no figure to show, only fields to check.
-        if (BlockCodingOf(common, type) is { } blocks && BlockBytesOf(s, blocks) is var (blockStart, blockBytes) && BlockFigures.For(blocks, null, Topics.Gsm610) is { } figures)
+        if (figures is not null)
         {
-            figures.Walk(s.Reader.Slice(blockStart, blockBytes), blockStart, blockBytes);
             figures.AddTo(statistics, Cover);
             categorySeries = figures.Build();
             pitch = figures.BuildPitch();
@@ -250,6 +267,7 @@ internal static class Summary
             ChannelLayout = layout,
             BitsPerSample = bits,
             Samples = frames,
+            LostSamples = lostSamples,
             Duration = duration,
             AverageBitrate = bitrate,
         });

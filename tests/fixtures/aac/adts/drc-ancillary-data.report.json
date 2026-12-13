@@ -4177,23 +4177,6 @@
         ]
       }
     ],
-    "findings": [
-      {
-        "severity": "Warning",
-        "code": "aac.ancillary-presentation-mode-incomplete",
-        "message": "The raw data block at 0x130 holds drc_presentation_mode 1 in a block that does not hold both dynamic_range_info and a compression_value, which 4.5.2.14.2.6 asks for.",
-        "offset": 304,
-        "length": 1,
-        "path": [
-          0,
-          3,
-          15,
-          1,
-          4,
-          3
-        ],
-        "count": 1
-      }
-    ]
+    "findings": []
   }
 ]

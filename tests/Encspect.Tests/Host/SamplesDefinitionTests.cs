@@ -140,14 +140,6 @@ public class SamplesDefinitionTests
 
     private static readonly Dictionary<string, string> InvariantExceptions = new()
     {
-        #region ADPCM and GSM 6.10
-        ["wav/built-gsm-610-fact-missing.decode.json"] = Reasons.blocks,
-        ["wav/built-ms-adpcm-fact-missing.decode.json"] = Reasons.blocks,
-        ["aiff/built-aifc-gsm-bad-magic.decode.json"] = Reasons.blocks,
-        ["aiff/built-aifc-gsm-random-mono.decode.json"] = Reasons.blocks,
-        ["wav/built-fact-missing-compressed.decode.json"] = Reasons.blocks,
-        #endregion
-
         #region Monkey's Audio
         ["monkeys-audio/built-frame-data-bytes-too-large.decode.json"] = "frame 2 is flagged cut from the descriptor's size and decodes in full",
         ["monkeys-audio/built-seek-first-entry-off-by-two.decode.json"] = "frame 2 is flagged cut from the seek table and decodes in full",
@@ -237,19 +229,12 @@ public class SamplesDefinitionTests
     // The per-format owners keep their group: a listed file that comes to equal fails the test, so the list never keeps a stale entry.
     private static readonly Dictionary<string, string> EqualityExceptions = new()
     {
-        #region ADPCM and GSM 6.10
-        ["wav/built-ms-adpcm-fact-past-blocks.decode.json"] = Reasons.blocks,
-        ["wav/built-ms-adpcm-fact-missing.decode.json"] = Reasons.blocks,
-        ["wav/built-ima-adpcm-fact-past-blocks.decode.json"] = Reasons.blocks,
-        ["wav/built-gsm-610-fact-past-blocks.decode.json"] = Reasons.blocks,
-        ["wav/built-gsm-610-fact-missing.decode.json"] = Reasons.blocks,
-        ["aiff/built-aifc-gsm-bad-magic.decode.json"] = Reasons.blocks,
-        ["aiff/built-aifc-gsm-random-mono.decode.json"] = Reasons.blocks,
-        ["wav/built-fact-missing-compressed.decode.json"] = Reasons.blocks,
-        #endregion
-
         #region FLAC
         ["flac/built-frame-differs-from-streaminfo.decode.json"] = Reasons.flac,
+        #endregion
+
+        #region ADPCM and GSM 6.10
+        ["aiff/built-aifc-gsm-bad-magic.decode.json"] = Reasons.gsmInvalidFrame,
         #endregion
 
         #region Monkey's Audio
@@ -353,9 +338,6 @@ public class SamplesDefinitionTests
         public const string wmaStdStartTrim =
             "correct behavior, standard WMA: lost frames inside the start trim count as lost at the coded stage (samples-definition.md:68), outside the samples";
 
-        public const string blocks =
-            "the codings of blocks (ADPCM, GSM 6.10) state their samples by the fact chunk or none (a WAVE file's Samples, an AIFF-C GSM file has no length), where the decoder writes every whole sample of the blocks the data holds: a file without a fact chunk states none, and a count past what the blocks hold is not reached";
-
         public const string aacdiscardpadding =
             "Matroska's DiscardPadding trims the stream's samples, which is all the AAC report states (it has no Coded Samples figure), while the decoder decodes the coded stage";
 
@@ -373,6 +355,9 @@ public class SamplesDefinitionTests
 
         public const string truehd =
             "the decoder refuses units that the parser reads without flagging them (a change of the stream's parameters, an odd-length end trimmed from the samples)";
+
+        public const string gsmInvalidFrame =
+            "the five frames after an invalid GSM 6.10 frame (one without the magic nibble, which the report counts as lost samples) are decoded, withheld from the measurements and not written (decode.frame-invalid), which the equality of the decoded samples to the coded stage less the lost samples does not count; the invariant that adds the withheld samples holds";
 
         public const string musepacksv6 =
             "after the last frame of an SV6 stream whose last frame gives no samples (0) or more than 670, libmpcdec 1.2.6 synthesizes one more frame of no coded subband, the synthesis filter's decay (mpc_decoder_decode_internal), and outputs the samples the stream states from it; the decoder decodes that frame too, so its decoded samples at the coded stage, before the trimming, are one frame more than the frames the stream codes (the cross-check finds the output of libmpcdec and of the decoder equal)";

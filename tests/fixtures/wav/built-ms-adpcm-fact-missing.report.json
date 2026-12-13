@@ -205,8 +205,15 @@
                       "length": 520
                     },
                     {
+                      "name": "Samples",
+                      "value": 1000,
+                      "unit": "samples",
+                      "offset": 70,
+                      "length": 520
+                    },
+                    {
                       "name": "Duration",
-                      "value": 0,
+                      "value": 0.09070294784580499,
                       "unit": "s",
                       "offset": 70,
                       "length": 520
@@ -233,7 +240,7 @@
                     },
                     {
                       "name": "Average Bitrate",
-                      "value": 45.152,
+                      "value": 45.1584,
                       "unit": "kbps",
                       "offset": 70,
                       "length": 520
@@ -284,9 +291,9 @@
           "front center"
         ],
         "channelLayoutName": "mono",
-        "samples": 0,
-        "duration": 0,
-        "averageBitrate": 45.152,
+        "samples": 1000,
+        "duration": 0.09070294784580499,
+        "averageBitrate": 45.1584,
         "isVbr": false,
         "series": [],
         "categorySeries": [
@@ -1308,11 +1315,11 @@
                 "count": 0
               },
               {
-                "name": "Coefficient Sets 253 To 255",
+                "name": "Coefficient Sets 253 to 255",
                 "count": 0
               },
               {
-                "name": "Past The Listed Sets",
+                "name": "Past the Listed Sets",
                 "count": 0,
                 "isReserved": true
               }

@@ -65,12 +65,7 @@
   "ADTS/Statistics/Data Stream Elements/MPEG4 Ancillary Data/DRC Presentation Mode": "3 values",
   "ADTS/Statistics/Data Stream Elements/MPEG4 Ancillary Data/Center Mix Level": "3 values"
  },
- "findings": [
-  [
-   "aac.ancillary-presentation-mode-incomplete",
-   "holds drc_presentation_mode 1 in a block that does not hold both dynamic_range_info and a compression_value"
-  ]
- ],
+ "findings": [],
  "crosscheck": {
   "ffprobe": true,
   "decode": true,

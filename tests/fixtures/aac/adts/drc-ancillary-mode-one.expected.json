@@ -1,0 +1,48 @@
+{
+ "description": "Three mono blocks with MPEG4_ancillary_data: drc_presentation_mode 1 with a compression value in two of them, and a third with a compression value only; the stream sends no dynamic_range_info, which mode 1 asks for.",
+ "length": 297,
+ "format": "AAC",
+ "boxes": [],
+ "streams": [
+  {
+   "codec": "AAC LC",
+   "sample_rate": 44100,
+   "channels": 1,
+   "channel_mode": "Mono",
+   "channel_layout": [
+    "front center"
+   ],
+   "samples": 3072,
+   "is_vbr": true
+  }
+ ],
+ "units": [
+  [
+   0,
+   99
+  ],
+  [
+   99,
+   99
+  ],
+  [
+   198,
+   99
+  ]
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "aac.ancillary-presentation-mode-incomplete",
+   "uses drc_presentation_mode 1 but no raw data block holds dynamic_range_info"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "faad": {
+   "seconds": "0.070",
+   "rate": 44100
+  }
+ }
+}

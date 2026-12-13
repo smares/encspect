@@ -205,6 +205,9 @@ def fixtures():
     out.append(eld_fixture("eld-sbr-mono-480", "ER AAC ELD with frames of 480 samples (15 time slots), mono at 24000 Hz, dual-rate low-delay SBR: FIXFIX with one and two envelopes and LD_TRAN "
                            "at positions 3 and 10 (whose entry has two envelopes for 480).", mono(frame=480),
                            [dict(grid="FIXFIX1", amp_res=1), dict(grid="FIXFIX2"), dict(grid="LDTRAN", position=3), dict(grid="LDTRAN", position=10), dict(grid="FIXFIX1", amp_res=0)]))
+    out.append(eld_fixture("eld-sbr-mono-480-fixfix4", "ER AAC ELD with frames of 480 samples (15 time slots), mono at 24000 Hz, dual-rate low-delay SBR: a FIXFIX block of one envelope, then two of four "
+                           "envelopes (borders 0, 4, 8, 12 and 15 as 4.6.18.3.3 gives them; libxaac's low delay grid gives four envelopes of no width).", mono(frame=480),
+                           [dict(grid="FIXFIX1", amp_res=1), dict(grid="FIXFIX4"), dict(grid="FIXFIX4")]))
     # A header whose patches stop two bands short of its range (k2 23, patches to 21: the last patch is narrower than 3 bands and dropped, Figure 4.48) after one that fills
     # bands 21 and 22: the bands the patches leave out are zero, not what the block before generated there.
     fills = dict(start=3, stop=3, xover=0, amp_res=1)
