@@ -151,7 +151,12 @@
   </Style>
 
   <!-- A denser file list than Fluent's default. -->
+  <Style Selector="TableViewRow">
+    <Setter Property="MinHeight" Value="28" />
+    <Setter Property="Padding" Value="0" />
+  </Style>
   <Style Selector="TableViewCell">
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
     <Setter Property="Padding" Value="0" />
     <Setter Property="FontSize" Value="13" />
     <Setter Property="MinHeight" Value="28" />
