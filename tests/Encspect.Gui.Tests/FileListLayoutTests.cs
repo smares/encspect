@@ -260,6 +260,20 @@ public sealed class FileListLayoutTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void The_header_band_is_as_high_as_a_row_and_each_header_is_over_its_cells()
+    {
+        TableView grid = Open("default", 1400);
+        TableViewColumnHeader header = grid.GetVisualDescendants().OfType<TableViewColumnHeader>().First(h => h.Column is not null);
+        TableViewRow row = grid.GetVisualDescendants().OfType<TableViewRow>().First();
+        Assert.True(Math.Abs(header.Bounds.Height - row.Bounds.Height) <= 2, $"The header is {header.Bounds.Height} high and a row {row.Bounds.Height}.");
+        foreach (TableViewColumnHeader h in grid.GetVisualDescendants().OfType<TableViewColumnHeader>().Where(h => h.Column is not null))
+        {
+            TableViewCell cell = row.GetVisualDescendants().OfType<TableViewCell>().First(c => ReferenceEquals(c.Column, h.Column));
+            Assert.True(Math.Abs(h.TranslatePoint(new Point(0, 0), grid)!.Value.X - cell.TranslatePoint(new Point(0, 0), grid)!.Value.X) <= 1, $"{h.Column!.Header}: header and cells differ.");
+        }
+    }
+
+    [AvaloniaFact]
     public void A_font_change_keeps_a_dragged_width_and_raises_the_minimum_to_the_header_need()
     {
         TableView grid = Open("default", 3000);
