@@ -60,10 +60,12 @@ internal sealed class LosslessDecodeFeed : IFrameFeed
 
         ReadOnlySpan<int> values = _writer.Values;
         SampleBuffers lent = _session.Lend(values.Length, 1);
+        // The latch opens at the first frame in a seekable packet even when that frame is too large to lend buffers for.
+        bool isRestarted = _latch.IsRestarted(_isInSeekablePacket);
         if (!lent.IsEmpty)
         {
             values.CopyTo(lent.Narrow);
-            if (_latch.IsRestarted(_isInSeekablePacket))
+            if (isRestarted)
             {
                 lent.Narrow[1] |= LosslessRecordWriter.RestartedFlag;
             }
