@@ -141,7 +141,15 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     private bool _isFirst = true;
     private bool _lostBefore;
     private int _untrusted;
-    private bool _isSbrDependent;
+    // Per element and channel: the SBR envelope or noise floor values are still wrong after a gap, until a frame codes the channel's first envelope and first noise floor across frequency.
+    private readonly bool[][] _sbrPending;
+
+    // Per element with MPEG Surround 2-1-2: whether its parameters, which a frame codes across time or keeps, still add to ones that the gap lost.
+    private readonly bool[] _mpsPending;
+
+    // The units after the one that clears the flags whose output still carries the wrong unit's QMF analysis history and the generator's history of it (the design's "plus the core's 1,024").
+    internal const int SbrSettleUnits = 2;
+    private int _sbrSettle;
     private FailSpan _fail;
 
     public UsacFrameDecoder(DecodeContext context, DecodeConfig config, UsacSetup setup)
@@ -207,6 +215,12 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
 
         int elements = setup.Elements.Count;
         _sbrElements = new SbrElement?[elements];
+        _sbrPending = new bool[elements][];
+        _mpsPending = new bool[elements];
+        for (int e = 0; e < elements; e++)
+        {
+            _sbrPending[e] = new bool[2];
+        }
         _chargedTables = new int[]?[elements];
         _elementFirst = new int[elements];
         _elementWidth = new int[elements];
@@ -252,12 +266,14 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
 
     // The units whose output the measurements leave out after a failed checksum: the dependent ones up to the next independent unit and, where MPEG Surround's matrices, smoothing and
     // decorrelators cross that unit, the after-gap span from it (MpsUntrusted frames in all).
+    private int AfterGapSpan => _hasMps ? MpsUntrusted : _isHarmonic ? 2 : 1;
+
     internal struct FailSpan
     {
         private bool _isUntrusted;
         private int _tail;
 
-        public bool Next(bool fails, bool isIndependent, bool hasMps)
+        public bool Next(bool fails, bool isIndependent, int afterGap)
         {
             bool withheld = _isUntrusted || _tail > 0 || fails;
             if (_tail > 0 && !_isUntrusted)
@@ -273,7 +289,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             else if (_isUntrusted && isIndependent)
             {
                 _isUntrusted = false;
-                _tail = hasMps ? MpsUntrusted - 1 : 0;
+                _tail = afterGap - 1;
             }
 
             return withheld;
@@ -332,13 +348,27 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
 
         if (follows)
         {
-            _untrusted = _hasMps ? MpsUntrusted : _isHarmonic ? 2 : 1;
-            _isSbrDependent = _isSbr;
+            _untrusted = AfterGapSpan;
+            if (_isSbr)
+            {
+                for (int e = 0; e < _sbrPending.Length; e++)
+                {
+                    Array.Clear(_sbrPending[e]);
+                    Array.Fill(_sbrPending[e], true, 0, SbrChannels(e));
+                    _mpsPending[e] = _mps[e] is not null;
+                }
+            }
         }
 
         _isFirst = false;
         _context.CancellationToken.ThrowIfCancellationRequested();
         Charge(record, slots, primes);
+        bool sbrPending = _sbrPending.Any(static x => x[0] || x[1]) || _mpsPending.Any(static x => x);
+        if (follows)
+        {
+            _sbrSettle = _isSbr ? SbrSettleUnits + 1 : 0;
+        }
+
         int at = 0;
         bool isIndependent = true;
         while (at < slots)
@@ -367,15 +397,11 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             at = end;
         }
 
-        // The envelope and noise floor values that are coded across time start from the unit before: right again from the next independent unit.
-        bool isWithheld = _untrusted > 0 || _isLpdTainted || (_isSbrDependent && !isIndependent);
+        // The envelope and noise floor values that are coded across time start from the unit before: right again, per channel, from the first frame that codes them across frequency.
+        bool isWithheld = _untrusted > 0 || _isLpdTainted || sbrPending || _sbrSettle > 0;
+        _sbrSettle = Math.Max(0, _sbrSettle - 1);
         _isLpdTainted = false;
-        if (isIndependent)
-        {
-            _isSbrDependent = false;
-        }
-
-        bool isFailWithheld = _fail.Next(frame.FailsChecksum, isIndependent, _hasMps);
+        bool isFailWithheld = _fail.Next(frame.FailsChecksum, isIndependent, AfterGapSpan);
         _untrusted = Math.Max(0, _untrusted - 1);
 
         if (isWithheld)
@@ -722,13 +748,16 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
                 RotatePseudoLr(_elementFirst[e]);
             }
 
+            int sbrChannels = SbrChannels(e);
             if (isUpmixFirst)
             {
                 RunUpmixFirst(record, unit, e, element, slot);
+                SettleEnvelope(e, element, slot, sbrChannels);
                 continue;
             }
 
             element.Process(_planar, _elementFirst[e], _lines, slot);
+            SettleEnvelope(e, element, slot, sbrChannels);
             if (isMps)
             {
                 RunMps(record, unit, e, element, width == 2);
@@ -738,6 +767,26 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             for (int c = 0; c < width; c++)
             {
                 element.Synthesize(c, element.Real(c), element.Imaginary(c), _sbrPlanar.AsSpan((_outFirst[e] + c) * _outputLines, _outputLines));
+            }
+        }
+    }
+
+    // The channels of the element whose SBR data the unit codes: none for an LFE element and an element without channels, one for a single channel element and for MPEG Surround 2-1-2
+    // with stereoConfigIndex 1 and 2 (the SBR stage runs before the upmix), two for a pair and for stereoConfigIndex 3.
+    private int SbrChannels(int e)
+    {
+        int width = _elementWidth[e];
+        UsacElementLayout layout = _setup.Elements[e];
+        return width == 0 || layout.Kind == "LFE" ? 0 : _mps[e] is not null && layout.StereoConfigIndex != 3 ? 1 : Math.Min(width, 2);
+    }
+
+    private void SettleEnvelope(int e, SbrElement element, ReadOnlySpan<int> slot, int channels)
+    {
+        for (int c = 0; c < channels && c < 2; c++)
+        {
+            if (_sbrPending[e][c] && SbrElement.CodesAcrossFrequency(element.IsActive, slot, c, true))
+            {
+                _sbrPending[e][c] = false;
             }
         }
     }
@@ -777,6 +826,11 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         {
             _lostBefore = true;
             throw new InvalidDataException("The access unit's MPEG Surround data is missing or damaged");
+        }
+
+        if (_mpsPending[e] && UsacMpsDecoder.CodesAcrossFrequency(slot))
+        {
+            _mpsPending[e] = false;
         }
 
         return slot;

@@ -295,7 +295,7 @@ public class WmaLosslessDecoderTests
     }
 
     // Once the stream has restarted at a frame in a seekable packet, a later raw frame in a packet without the bit is written as well (Microsoft's decoder decodes on from the
-    // restart), and so is one after a frame the decoder could not decode with no packet lost; a frame that needs state is withheld.
+    // restart); a frame that needs state is withheld while the span after the gap waits, and a raw frame after it is written.
     [Fact]
     public void AfterTheRestartLaterFramesOfRawSamplesAreWrittenWhateverTheirPacket()
     {

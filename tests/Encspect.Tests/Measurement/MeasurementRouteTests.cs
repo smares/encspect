@@ -145,7 +145,7 @@ public class MeasurementRouteTests
     // The table of crafted inputs: each measure.* code the host raises, asserted present.
     public static TheoryData<string> Codes() => new()
     {
-        "measure.limit", "measure.failed", "measure.streams-limited", "measure.channels-limited", "measure.positions-jump", "measure.format-changed", "measure.non-finite-samples",
+        "measure.limit", "measure.failed", "measure.streams-limited", "measure.channels-limited", "measure.positions-jump", "measure.format-changed", "measure.non-finite-samples", "measure.all-withheld",
     };
 
     private static Report Raise(string code)
@@ -179,6 +179,8 @@ public class MeasurementRouteTests
                 float[] bad = new float[200];
                 bad.AsSpan().Fill(float.NaN);
                 return Analyze(new DecodeRouteTests.FrameParser(), [new EmittingDecoder(new PcmFormat(44100, 2, 32, SampleFormat.Float32), (sink, index) => sink.Write(new PcmBlock(index * 100, 100, 2, 100, bad)))]);
+            case "measure.all-withheld":
+                return Analyze(new DecodeRouteTests.FrameParser(), [new WithholdingDecoder()]);
             default:
                 return RaiseStreamsLimited();
         }
@@ -234,7 +236,7 @@ public class MeasurementRouteTests
         {
             "measure.failed" => MeasurementStatus.Failed,
             "measure.format-changed" => MeasurementStatus.FormatChanged,
-            "measure.streams-limited" => MeasurementStatus.NotPossible,
+            "measure.streams-limited" or "measure.all-withheld" => MeasurementStatus.NotPossible,
             "measure.channels-limited" or "measure.non-finite-samples" => MeasurementStatus.Complete,
             _ => MeasurementStatus.Stopped,
         }, m.Status);
@@ -242,6 +244,43 @@ public class MeasurementRouteTests
         // None of them changes the verification or the decode findings.
         Assert.DoesNotContain(report.Findings, f => f.Code.StartsWith("decode.", StringComparison.Ordinal));
         Assert.All(report.Streams, s => Assert.Equal(DecodeStatus.Decoded, s.Verification!.Decoding));
+    }
+
+    // A decoder that withholds every unit it decodes never declares an output (the first unit it writes would).
+    private sealed class WithholdingDecoder : IDecoder
+    {
+        public string Id => "test";
+
+        public IFrameDecoder Open(DecodeContext context) => new Frames(context);
+
+        private sealed class Frames(DecodeContext context) : IFrameDecoder
+        {
+            public int Decode(in CodedFrame frame)
+            {
+                context.AddWork(DecodeRouteTests.Charge(context.Setup, frame.Samples));
+                context.Withhold(frame.FirstSample, frame.Samples, WithholdReason.AfterGap);
+                return 0;
+            }
+
+            public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end) => [];
+        }
+    }
+
+    [Fact]
+    public void AStreamWhoseDecodedUnitsAreAllWithheldKeepsItsCountsAndSaysSo()
+    {
+        Report report = Analyze(new DecodeRouteTests.FrameParser(), [new WithholdingDecoder()]);
+
+        StreamInfo stream = Assert.Single(report.Streams);
+        StreamMeasurements m = stream.Measurements!;
+        Assert.Equal(MeasurementStatus.NotPossible, m.Status);
+        Assert.StartsWith("every unit the decoder decoded was withheld from the measurements", m.Reason);
+        Assert.Contains("counted as lost", m.Reason);
+        Assert.Equal(400, m.WithheldSamples);
+        Assert.Equal(400, m.WithheldByReason.AfterGap);
+        Assert.Equal(0, m.Samples + m.LostSamples);
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "measure.all-withheld");
+        Assert.Equal(Severity.Info, finding.Severity);
     }
 
     [Fact]

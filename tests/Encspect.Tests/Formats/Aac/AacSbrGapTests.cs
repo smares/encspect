@@ -1,0 +1,103 @@
+using Encspect.Core;
+using Encspect.Host;
+using Xunit;
+
+namespace Encspect.Tests.Formats.Aac;
+
+// After a gap the SBR envelope and noise floor values that are coded across time start from nothing, so the output stays withheld until the first frame that codes the first envelope and
+// the first noise floor across frequency (docs/design/lossy-decoders.md); the core's overlap alone would end the span one frame after the gap.
+public class AacSbrGapTests
+{
+    // Zeroes the sync word of ADTS frame number frame (0-based): the frame is lost and the one after it follows a gap.
+    internal static byte[] CutAdtsFrame(byte[] file, int frame)
+    {
+        byte[] d = (byte[])file.Clone();
+        int at = 0;
+        int k = 0;
+        while (at < d.Length - 7)
+        {
+            if (d[at] != 0xFF || (d[at + 1] & 0xF6) != 0xF0)
+            {
+                at++;
+                continue;
+            }
+
+            int length = ((d[at + 3] & 3) << 11) | (d[at + 4] << 3) | (d[at + 5] >> 5);
+            if (k == frame)
+            {
+                d[at] = 0;
+                d[at + 1] = 0;
+                return d;
+            }
+
+            at += length;
+            k++;
+        }
+
+        throw new InvalidOperationException("the stream has fewer frames");
+    }
+
+    // The measured samples, the lost and the withheld ones of the stream with one frame cut, and the stream's own count of the intact file.
+    [Theory]
+    [InlineData("sample-kit/external-winamp-aacplus-he-cbr64-adts.aac", 60, 10240)]
+    [InlineData("apple-hev2-adts-cbr-st44.aac", 10, 24576)]
+    public void TheOutputAfterAGapIsWithheldUntilTheEnvelopesAreCodedAcrossFrequency(string name, int frame, long withheld)
+    {
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", name));
+        var options = new AnalysisOptions { Decoding = new DecodeOptions { Measure = new MeasureOptions() } };
+        long intact = Analyzer.CreateDefault().Analyze(name, new MemoryStream(file), options).Streams.Single().Measurements!.Samples;
+
+        StreamMeasurements m = Analyzer.CreateDefault().Analyze(name, new MemoryStream(CutAdtsFrame(file, frame)), options).Streams.Single().Measurements!;
+
+        // One frame is lost; the core's overlap alone would withhold one more (2,048 samples at the doubled rate). The first frame that codes across frequency, then two more frames, are withheld too; parametric stereo
+        // waits for ps_data that codes IID and ICC across frequency (13 frames in the second file).
+        Assert.Equal(withheld, m.WithheldSamples);
+        Assert.True(m.WithheldSamples > 2048, "only the core's overlap was withheld");
+        Assert.Equal(intact, m.Samples + m.LostSamples + m.WithheldSamples + 2048);
+    }
+
+    // An LFE channel has no SBR data, and neither has the first single channel element of faac 2.1's 5.1 streams: they must not keep the stream withheld after the gap.
+    [Theory]
+    [InlineData("faac-2.2-he-51-adts.aac")]
+    [InlineData("faac-2.1-he-51-adts.aac")]
+    public void AChannelWithoutSbrDataDoesNotKeepTheStreamWithheld(string name)
+    {
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", name));
+        var options = new AnalysisOptions { Decoding = new DecodeOptions { Measure = new MeasureOptions() } };
+
+        StreamMeasurements m = Analyzer.CreateDefault().Analyze(name, new MemoryStream(CutAdtsFrame(file, 10)), options).Streams.Single().Measurements!;
+
+        Assert.True(m.Samples > 0, "the whole stream was withheld after the gap");
+        Assert.InRange(m.WithheldSamples, 1, 16384);
+    }
+
+    // Without SBR a block that fails its checksum withholds only itself and the block after it (its overlap): the settle frames are an SBR rule.
+    [Theory]
+    [InlineData("adts/crc-mono-damaged.aac", 2048)]
+    [InlineData("adts/crc-stereo-damaged.aac", 2048)]
+    [InlineData("adts/crc-blocks-damaged.aac", 9216)]
+    public void ALowComplexityBlockThatFailsItsChecksumWithholdsNoSettleFrames(string name, long withheld)
+    {
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", name));
+        var options = new AnalysisOptions { Decoding = new DecodeOptions { Measure = new MeasureOptions() } };
+
+        StreamMeasurements m = Analyzer.CreateDefault().Analyze(name, new MemoryStream(file), options).Streams.Single().Measurements!;
+
+        Assert.Equal(withheld, m.WithheldSamples);
+    }
+
+    // The block whose SBR CRC fails is written and left out of the measurements; its own envelope values are not trusted, so it does not clear the flags that the blocks after it wait on, and they
+    // stay out until a block codes across frequency, then two blocks more.
+    [Fact]
+    public void ABlockThatFailsItsChecksumDoesNotClearItsOwnEnvelopeFlag()
+    {
+        const string name = "adts/sbr-after-first-frame-failing-crc.aac";
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", name));
+        var options = new AnalysisOptions { Decoding = new DecodeOptions { Measure = new MeasureOptions() } };
+
+        StreamMeasurements m = Analyzer.CreateDefault().Analyze(name, new MemoryStream(file), options).Streams.Single().Measurements!;
+
+        Assert.Equal(12288, m.Samples);
+        Assert.Equal(8192, m.WithheldSamples);
+    }
+}

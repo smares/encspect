@@ -1,25 +1,6 @@
 {
  "goldens": [
-  "tests/fixtures/mp4/chunk-sample-mismatch.decode.json",
-  "tests/fixtures/mp4/eld-sbr-crc.decode.json",
-  "tests/fixtures/mp4/eld-sbr-downsampled.decode.json",
-  "tests/fixtures/mp4/er-hcr-length-mismatch.decode.json",
-  "tests/fixtures/mp4/er-hcr-no-codewords-length.decode.json",
-  "tests/fixtures/mp4/er-hcr-no-segment.decode.json",
-  "tests/fixtures/mp4/er-ld-lag-after-loss.decode.json",
-  "tests/fixtures/mp4/er-ld-window-sequence.decode.json",
-  "tests/fixtures/mp4/er-rvlc-forbidden-codeword.decode.json",
-  "tests/fixtures/mp4/er-rvlc-length-mismatch.decode.json",
-  "tests/fixtures/mp4/er-rvlc-reverse-gain.decode.json",
-  "tests/fixtures/mp4/er-virtual-codebook-value.decode.json",
-  "tests/fixtures/mp4/sample-lost-mid-stream.decode.json",
-  "tests/fixtures/mp4/sample-outside-mdat.decode.json",
-  "tests/fixtures/mp4/sbr-960-crc-failed.decode.json",
-  "tests/fixtures/mp4/truncated.decode.json",
-  "tests/fixtures/mp4/usac-gap-before-dependent.decode.json",
-  "tests/fixtures/mp4/usac-gap-before-independent.decode.json",
-  "tests/fixtures/mp4/usac-gap-before-resetting-dependent.decode.json",
-  "tests/fixtures/mp4/usac-starts-dependent.decode.json"
+  "tests/fixtures/mp4/sbr-960-crc-failed.decode.json"
  ],
  "changed": [
   {
@@ -28,8 +9,10 @@
     "lostSamples",
     "withheldSamples",
     "withheldReasons",
+    "checksumFailed",
     "gaps"
-   ]
+   ],
+   "reason": "HE-AAC output after a gap or a failed SBR checksum is withheld until each channel's envelope and noise floor values are coded across frequency again, plus the first frame after it and two more (docs/design/lossy-decoders.md)"
   }
  ]
 }

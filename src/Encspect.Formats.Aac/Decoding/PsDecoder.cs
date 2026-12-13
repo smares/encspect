@@ -306,6 +306,14 @@ internal sealed class PsDecoder
         _previousPresent = _present;
     }
 
+    // Whether the frame's ps_data restarts the parameters the next frames add to: it has an envelope, and its first envelope codes IID, ICC, IPD and OPD across frequency (or does not
+    // enable them), ISO/IEC 14496-3 8.6.4.6.2. A frame without ps_data, or one that keeps the previous parameters (no envelope), leaves them as they were.
+    internal static bool CodesAcrossFrequency(ReadOnlySpan<int> ps) =>
+        !ps.IsEmpty && ps[SbrRecord.PsEnvelopes] > 0
+        && (ps[SbrRecord.PsEnableIid] == 0 || ps[SbrRecord.PsIidTime] == 0)
+        && (ps[SbrRecord.PsEnableIcc] == 0 || ps[SbrRecord.PsIccTime] == 0)
+        && (ps[SbrRecord.PsEnableIpdopd] == 0 || (ps[SbrRecord.PsIpdTime] == 0 && ps[SbrRecord.PsOpdTime] == 0));
+
     // The parameters of the frame: the envelopes' IID and ICC indices in the bands in use, the borders and whether the 34-band resolution is in use (ixheaacd_decode_ps_data).
     private bool Parameters(ReadOnlySpan<int> ps)
     {
