@@ -79,7 +79,7 @@ public class RowSelectionTests
                 Point inRow = new(row.Bounds.Width - 8, row.Bounds.Height / 2);
                 if (name == "TableView")
                 {
-                    inRow = new Point(20, row.Bounds.Height / 2);
+                    inRow = new Point(100, row.Bounds.Height / 2);
                 }
 
                 if (name == "TreeView")

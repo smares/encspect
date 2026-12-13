@@ -231,14 +231,6 @@ public sealed class FileListLayoutTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void The_header_band_is_not_taller_than_the_densest_row()
-    {
-        TableView grid = Open("default", 1200);
-        TableViewColumnHeader header = grid.GetVisualDescendants().OfType<TableViewColumnHeader>().First(h => h.Column is not null);
-        Assert.InRange(header.Bounds.Height, 28, 36);
-    }
-
-    [AvaloniaFact]
     public void A_font_change_keeps_a_dragged_width_and_raises_the_minimum_to_the_header_need()
     {
         TableView grid = Open("default", 3000);

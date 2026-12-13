@@ -139,21 +139,13 @@
     <Setter Property="RenderTransform" Value="rotate(90deg)" />
   </Style>
 
-  <!-- A denser file list than Fluent's default. -->
-  <Style Selector="TableViewRow">
-    <Setter Property="MinHeight" Value="28" />
-    <Setter Property="Padding" Value="0" />
-  </Style>
   <Style Selector="TableViewCell">
     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
     <Setter Property="Padding" Value="0" />
-    <Setter Property="FontSize" Value="13" />
-    <Setter Property="MinHeight" Value="28" />
   </Style>
   <Style Selector="TableViewColumnHeader">
     <Setter Property="Padding" Value="10,0,0,0" />
     <Setter Property="Background" Value="Transparent" />
-    <Setter Property="Height" Value="32" />
   </Style>
   <!-- The sort indicator of a column header, always laid out so that a sorted header does not grow. -->
   <Style Selector="TableViewColumnHeader Path.sort">
