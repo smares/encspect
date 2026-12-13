@@ -156,6 +156,16 @@ SERIALS = {
 }
 
 DESCRIPTIONS = {
+    "external-libopus-ambisonics-o1": "libopus 1.5.2's projection encoder (mapping family 3, RFC 8486) on a first-order ambisonic scene of four channels at 48 kHz, 0.5 s, 64 kbit/s: a tremolo tone moving from the front left to the back and a click train from above.",
+    "external-libopus-ambisonics-o1-stereo": "The same encoder on a first-order ambisonic scene with a non-diegetic stereo pair (six channels, 96 kbit/s): the same two sources and two other tones in the pair.",
+    "external-libopus-ambisonics-o2": "libopus 1.5.2's projection encoder (mapping family 3) on a second-order ambisonic scene of nine channels at 48 kHz, 0.5 s, 144 kbit/s, with the same two sources as the first-order file.",
+    "external-libopus-ambisonics-o2-stereo": "The same encoder on a second-order scene with a non-diegetic stereo pair (11 channels, 176 kbit/s).",
+    "external-libopus-ambisonics-o3": "libopus 1.5.2's projection encoder (mapping family 3) on a third-order ambisonic scene of 16 channels at 48 kHz, 0.5 s, with the same two sources as the first-order file.",
+    "external-libopus-ambisonics-o3-stereo": "The same encoder on a third-order scene with a non-diegetic stereo pair (18 channels).",
+    "external-opusenc-16-pink-side-12-db": "opusenc at 16 kbit/s on 4 s of stereo pink noise with a side signal 12 dB lower, at 48 kHz, a source for CELT's folded high bands (the replicated bands figure).",
+    "external-opusenc-32-pink-side-12-db": "opusenc at 32 kbit/s on the same 4 s of stereo pink noise, again with a side signal 12 dB lower.",
+    "external-opusenc-16-harmonic": "opusenc at 16 kbit/s on 4 s of stereo harmonics up to 16 kHz of a pitch that changes every 0.5 s, at 48 kHz, a source for CELT's folded high bands on content that is not noise alone.",
+    "external-opusenc-32-harmonic": "opusenc at 32 kbit/s on the same 4 s of changing-pitch harmonics.",
     "external-opusenc-varied-24-4-hard-cbr": "opusenc 0.2 (libopus 1.4) at 24.4 kbit/s in hard CBR, mono at 48 kHz, on 14 s of the project's synthesized speech, band-limited and fullband music, pink noise and a tone "
                                               "(varied_signal): hybrid for the first 84 frames (the speech, to 1.68 s), then CELT-only for 617, all fullband; one mode change, with one frame that carries a redundant CELT frame, "
                                               "and no SILK-only frames or bandwidth change.",

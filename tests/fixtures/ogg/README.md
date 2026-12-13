@@ -7,7 +7,7 @@ Ogg, Speex, Vorbis, Opus.
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_ogg_fixtures.py`, `make_vorbis_opus_fixtures.py`, `make_external_ogg_fixtures.py`, `make_external_vorbis_opus_fixtures.py`.
 
 - Fixtures: 170.
-- With a manifest: 170, of which without a description: 164.
+- With a manifest: 170, of which without a description: 151.
 - Without a manifest: 0.
 
 Subfolders: [`damaged-units`](damaged-units/README.md), [`fuzz`](fuzz/README.md), [`sample-kit`](sample-kit/README.md).
@@ -71,22 +71,22 @@ Back to the [index of the folders](../README.md).
   - No description yet.
   - Alongside: [manifest](external-ffmpeg-vorbis.expected.json), [report](external-ffmpeg-vorbis.report.json), [decode golden](external-ffmpeg-vorbis.decode.json).
 - [`external-libopus-ambisonics-o1.opus`](external-libopus-ambisonics-o1.opus): Ogg Opus; encoder: opus_enc.c (opus_tool.py) with libopus 1.5.2.
-  - No description yet.
+  - libopus 1.5.2's projection encoder (mapping family 3, RFC 8486) on a first-order ambisonic scene of four channels at 48 kHz, 0.5 s, 64 kbit/s: a tremolo tone moving from the front left to the back and a click train from above.
   - Alongside: [manifest](external-libopus-ambisonics-o1.expected.json), [report](external-libopus-ambisonics-o1.report.json), [decode golden](external-libopus-ambisonics-o1.decode.json).
 - [`external-libopus-ambisonics-o1-stereo.opus`](external-libopus-ambisonics-o1-stereo.opus): Ogg Opus; encoder: opus_enc.c (opus_tool.py) with libopus 1.5.2.
-  - No description yet.
+  - The same encoder on a first-order ambisonic scene with a non-diegetic stereo pair (six channels, 96 kbit/s): the same two sources and two other tones in the pair.
   - Alongside: [manifest](external-libopus-ambisonics-o1-stereo.expected.json), [report](external-libopus-ambisonics-o1-stereo.report.json), [decode golden](external-libopus-ambisonics-o1-stereo.decode.json).
 - [`external-libopus-ambisonics-o2.opus`](external-libopus-ambisonics-o2.opus): Ogg Opus; encoder: opus_enc.c (opus_tool.py) with libopus 1.5.2.
-  - No description yet.
+  - libopus 1.5.2's projection encoder (mapping family 3) on a second-order ambisonic scene of nine channels at 48 kHz, 0.5 s, 144 kbit/s, with the same two sources as the first-order file.
   - Alongside: [manifest](external-libopus-ambisonics-o2.expected.json), [report](external-libopus-ambisonics-o2.report.json), [decode golden](external-libopus-ambisonics-o2.decode.json).
 - [`external-libopus-ambisonics-o2-stereo.opus`](external-libopus-ambisonics-o2-stereo.opus): Ogg Opus; encoder: opus_enc.c (opus_tool.py) with libopus 1.5.2.
-  - No description yet.
+  - The same encoder on a second-order scene with a non-diegetic stereo pair (11 channels, 176 kbit/s).
   - Alongside: [manifest](external-libopus-ambisonics-o2-stereo.expected.json), [report](external-libopus-ambisonics-o2-stereo.report.json), [decode golden](external-libopus-ambisonics-o2-stereo.decode.json).
 - [`external-libopus-ambisonics-o3.opus`](external-libopus-ambisonics-o3.opus): Ogg Opus; encoder: opus_enc.c (opus_tool.py) with libopus 1.5.2.
-  - No description yet.
+  - libopus 1.5.2's projection encoder (mapping family 3) on a third-order ambisonic scene of 16 channels at 48 kHz, 0.5 s, with the same two sources as the first-order file.
   - Alongside: [manifest](external-libopus-ambisonics-o3.expected.json), [report](external-libopus-ambisonics-o3.report.json), [decode golden](external-libopus-ambisonics-o3.decode.json).
 - [`external-libopus-ambisonics-o3-stereo.opus`](external-libopus-ambisonics-o3-stereo.opus): Ogg Opus; encoder: opus_enc.c (opus_tool.py) with libopus 1.5.2.
-  - No description yet.
+  - The same encoder on a third-order scene with a non-diegetic stereo pair (18 channels).
   - Alongside: [manifest](external-libopus-ambisonics-o3-stereo.expected.json), [report](external-libopus-ambisonics-o3-stereo.report.json), [decode golden](external-libopus-ambisonics-o3-stereo.decode.json).
 - [`external-libopus-mono-silk-60ms-fec.opus`](external-libopus-mono-silk-60ms-fec.opus): Ogg Opus; encoder: opus_enc.c (opus_tool.py) with libopus 1.5.2.
   - No description yet.
@@ -167,10 +167,10 @@ Back to the [index of the folders](../README.md).
   - No description yet.
   - Alongside: [manifest](external-oggenc2-lancer-sse2.expected.json), [report](external-oggenc2-lancer-sse2.report.json), [decode golden](external-oggenc2-lancer-sse2.decode.json).
 - [`external-opusenc-16-harmonic.opus`](external-opusenc-16-harmonic.opus): Ogg Opus; encoder: opusenc opus-tools 0.2 (using libopus 1.4).
-  - No description yet.
+  - opusenc at 16 kbit/s on 4 s of stereo harmonics up to 16 kHz of a pitch that changes every 0.5 s, at 48 kHz, a source for CELT's folded high bands on content that is not noise alone.
   - Alongside: [manifest](external-opusenc-16-harmonic.expected.json), [report](external-opusenc-16-harmonic.report.json), [decode golden](external-opusenc-16-harmonic.decode.json).
 - [`external-opusenc-16-pink-side-12-db.opus`](external-opusenc-16-pink-side-12-db.opus): Ogg Opus; encoder: opusenc opus-tools 0.2 (using libopus 1.4).
-  - No description yet.
+  - opusenc at 16 kbit/s on 4 s of stereo pink noise with a side signal 12 dB lower, at 48 kHz, a source for CELT's folded high bands (the replicated bands figure).
   - Alongside: [manifest](external-opusenc-16-pink-side-12-db.expected.json), [report](external-opusenc-16-pink-side-12-db.report.json), [decode golden](external-opusenc-16-pink-side-12-db.decode.json).
 - [`external-opusenc-24-mono.opus`](external-opusenc-24-mono.opus): Ogg Opus; encoder: opusenc opus-tools 0.2 (using libopus 1.4).
   - No description yet.
@@ -182,10 +182,10 @@ Back to the [index of the folders](../README.md).
   - No description yet.
   - Alongside: [manifest](external-opusenc-24-pink-side-12-db.expected.json), [report](external-opusenc-24-pink-side-12-db.report.json), [decode golden](external-opusenc-24-pink-side-12-db.decode.json), [measurements](external-opusenc-24-pink-side-12-db.measure.json).
 - [`external-opusenc-32-harmonic.opus`](external-opusenc-32-harmonic.opus): Ogg Opus; encoder: opusenc opus-tools 0.2 (using libopus 1.4).
-  - No description yet.
+  - opusenc at 32 kbit/s on the same 4 s of changing-pitch harmonics.
   - Alongside: [manifest](external-opusenc-32-harmonic.expected.json), [report](external-opusenc-32-harmonic.report.json), [decode golden](external-opusenc-32-harmonic.decode.json).
 - [`external-opusenc-32-pink-side-12-db.opus`](external-opusenc-32-pink-side-12-db.opus): Ogg Opus; encoder: opusenc opus-tools 0.2 (using libopus 1.4).
-  - No description yet.
+  - opusenc at 32 kbit/s on the same 4 s of stereo pink noise, again with a side signal 12 dB lower.
   - Alongside: [manifest](external-opusenc-32-pink-side-12-db.expected.json), [report](external-opusenc-32-pink-side-12-db.report.json), [decode golden](external-opusenc-32-pink-side-12-db.decode.json).
 - [`external-opusenc-51.opus`](external-opusenc-51.opus): Ogg Opus; encoder: opusenc opus-tools 0.2 (using libopus 1.4).
   - No description yet.
@@ -338,13 +338,13 @@ Back to the [index of the folders](../README.md).
   - No description yet.
   - Alongside: [manifest](opus-ambisonics-family-3.expected.json), [report](opus-ambisonics-family-3.report.json), [decode golden](opus-ambisonics-family-3.decode.json).
 - [`opus-ambisonics-family-3-dense.opus`](opus-ambisonics-family-3-dense.opus): Ogg Opus; origin not recorded.
-  - No description yet.
+  - A family 3 Opus file (RFC 8486) of 171 mono streams and a 171 by 171 demixing matrix of seeded coefficients, the largest the header can hold. It tests the demixing weight of the decoder's work charge, which DecoderWorkTests measures on it.
   - Alongside: [manifest](opus-ambisonics-family-3-dense.expected.json), [report](opus-ambisonics-family-3-dense.report.json), [decode golden](opus-ambisonics-family-3-dense.decode.json).
 - [`opus-ambisonics-family-3-fewer-decoded.opus`](opus-ambisonics-family-3-fewer-decoded.opus): Ogg Opus; origin not recorded.
-  - No description yet.
+  - A family 3 Opus file (RFC 8486) with nine output channels from four decoded channels, four of the output rows being zeros and a fifth holding one extra coefficient. It tests a demixing matrix with fewer decoded channels than outputs, which libopus's projection decoder refuses.
   - Alongside: [manifest](opus-ambisonics-family-3-fewer-decoded.expected.json), [report](opus-ambisonics-family-3-fewer-decoded.report.json), [decode golden](opus-ambisonics-family-3-fewer-decoded.decode.json).
 - [`opus-ambisonics-family-3-more-decoded.opus`](opus-ambisonics-family-3-more-decoded.opus): Ogg Opus; origin not recorded.
-  - No description yet.
+  - A family 3 Opus file (RFC 8486) with four output channels from six decoded channels, each output summing two or three of them. It tests a demixing matrix with more decoded channels than outputs, of which libopus's projection decoder drops the last two columns.
   - Alongside: [manifest](opus-ambisonics-family-3-more-decoded.expected.json), [report](opus-ambisonics-family-3-more-decoded.report.json), [decode golden](opus-ambisonics-family-3-more-decoded.decode.json).
 - [`opus-cut-last-packet.opus`](opus-cut-last-packet.opus): Ogg Opus; origin not recorded.
   - No description yet.

@@ -6,15 +6,15 @@ MP4 and AAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`.
 
-- Fixtures: 97.
-- With a manifest: 97, of which without a description: 0.
+- Fixtures: 98.
+- With a manifest: 98, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`aac`](../README.md).
 
 Back to the [index of the folders](../../README.md).
 
-## Origin not recorded (97)
+## Origin not recorded (98)
 
 - [`adif.aac`](adif.aac): AAC; origin not recorded.
   - ADIF: a constant bitrate of 128000 bit/s and one program config element with a channel pair, then 20 raw data blocks.
@@ -73,6 +73,9 @@ Back to the [index of the folders](../../README.md).
 - [`drc-ancillary-data-invalid.aac`](drc-ancillary-data-invalid.aac): AAC; origin not recorded.
   - Mono blocks whose data stream element holds MPEG4_ancillary_data that breaks its syntax: the reserved Dolby surround mode, a Dolby surround mode in a mono stream, mix levels and a compression value with their on bits clear, a second sync other than 0xBD, the reserved drc_presentation_mode in an element with another instance tag than the channel element's; and bytes that are not it: mpeg_audio_type 00, another sync, status bits that announce more than the element holds.
   - Alongside: [manifest](drc-ancillary-data-invalid.expected.json), [report](drc-ancillary-data-invalid.report.json), [decode golden](drc-ancillary-data-invalid.decode.json).
+- [`drc-ancillary-mode-one.aac`](drc-ancillary-mode-one.aac): AAC; origin not recorded.
+  - Three mono blocks with MPEG4_ancillary_data: drc_presentation_mode 1 with a compression value in two of them, and a third with a compression value only; the stream sends no dynamic_range_info, which mode 1 asks for.
+  - Alongside: [manifest](drc-ancillary-mode-one.expected.json), [report](drc-ancillary-mode-one.report.json), [decode golden](drc-ancillary-mode-one.decode.json).
 - [`drc-dynamic-range-info.aac`](drc-dynamic-range-info.aac): AAC; origin not recorded.
   - Eight mono blocks, seven with dynamic_range_info in a fill element: three bands with a reference level of 20 dB below full scale, a single band without a reference level, a gain of 0 dB, a program config element's tag with two bytes of excluded channels, two payloads in one block, two bands with the reserved interpolation scheme 9, and the largest gain and reference level; the third block has none.
   - Alongside: [manifest](drc-dynamic-range-info.expected.json), [report](drc-dynamic-range-info.report.json), [decode golden](drc-dynamic-range-info.decode.json).

@@ -109,6 +109,7 @@ FILES = [
     "adts/drc-dynamic-range-info.aac",
     "adts/drc-ancillary-data.aac",
     "adts/drc-ancillary-data-invalid.aac",
+    "adts/drc-ancillary-mode-one.aac",
     "adts/drc-uni-drc.aac",
     "adts/drc-uni-drc-info.aac",
     "adts/drc-uni-drc-sbr.aac",

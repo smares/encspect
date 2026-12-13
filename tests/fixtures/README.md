@@ -10,7 +10,7 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. Every fol
 ## Folders
 
 - [`aac`](aac/README.md): 98 fixtures. MP4 and AAC.
-- [`aac/adts`](aac/adts/README.md): 97 fixtures. MP4 and AAC.
+- [`aac/adts`](aac/adts/README.md): 98 fixtures. MP4 and AAC.
 - [`aac/apple`](aac/apple/README.md): 31 fixtures. Files written by Apple's AAC encoder (`afconvert`) on macOS runners, with their `.provenance.json` records.
 - [`aac/sample-kit`](aac/sample-kit/README.md): 45 fixtures. A selection of the files of a private sample kit, imported without running an encoder.
 - [`ac3`](ac3/README.md): 112 fixtures. AC-3 and E-AC-3.
@@ -30,7 +30,7 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. Every fol
 - [`matroska/damaged-units`](matroska/damaged-units/README.md): 8 fixtures. Files whose stored checksum of one unit was changed, so that unit fails its check while its data stays intact (docs/design/damaged-units.md).
 - [`measurement`](measurement/README.md): 215 fixtures. Signals, encoder-written lossy files decoded and stored as FLAC, and resampled files, each with the figures the measurements must give (`.measure.json`). Covers several formats.
 - [`monkeys-audio`](monkeys-audio/README.md): 175 fixtures, 175 without a description. Monkey's Audio.
-- [`mp4`](mp4/README.md): 327 fixtures. MP4 and AAC.
+- [`mp4`](mp4/README.md): 328 fixtures. MP4 and AAC.
 - [`mpeg-audio`](mpeg-audio/README.md): 251 fixtures. MPEG audio.
 - [`mpeg-audio/damaged-units`](mpeg-audio/damaged-units/README.md): 3 fixtures. Files whose stored checksum of one unit was changed, so that unit fails its check while its data stays intact (docs/design/damaged-units.md).
 - [`mpeg-audio/layer2`](mpeg-audio/layer2/README.md): 71 fixtures. MPEG audio.
@@ -40,7 +40,7 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. Every fol
 - [`mpeg-audio/stats`](mpeg-audio/stats/README.md): 9 fixtures. MPEG audio.
 - [`mpeg-audio/vbr`](mpeg-audio/vbr/README.md): 63 fixtures. MPEG audio.
 - [`musepack`](musepack/README.md): 100 fixtures, 100 without a description. Musepack.
-- [`ogg`](ogg/README.md): 170 fixtures, 164 without a description. Ogg, Speex, Vorbis, Opus.
+- [`ogg`](ogg/README.md): 170 fixtures, 151 without a description. Ogg, Speex, Vorbis, Opus.
 - [`ogg/damaged-units`](ogg/damaged-units/README.md): 3 fixtures. Files whose stored checksum of one unit was changed, so that unit fails its check while its data stays intact (docs/design/damaged-units.md).
 - [`ogg/fuzz`](ogg/fuzz/README.md): 3 fixtures. Inputs the fuzzer once failed on in Ogg streams, kept as regression inputs. No manifests.
 - [`ogg/sample-kit`](ogg/sample-kit/README.md): 2 fixtures. A selection of the files of a private sample kit, imported without running an encoder.
@@ -49,7 +49,7 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. Every fol
 - [`tak`](tak/README.md): 55 fixtures, 55 without a description. TAK.
 - [`truehd`](truehd/README.md): 70 fixtures, 39 without a description. Dolby TrueHD and MLP.
 - [`tta`](tta/README.md): 71 fixtures, 28 without a description. TTA.
-- [`wav`](wav/README.md): 281 fixtures, 259 without a description. WAV, Wave64 and AIFF.
+- [`wav`](wav/README.md): 281 fixtures, 257 without a description. WAV, Wave64 and AIFF.
 - [`wavpack`](wavpack/README.md): 201 fixtures, 101 without a description. WavPack.
 - [`wavpack/damaged-units`](wavpack/damaged-units/README.md): 2 fixtures. Files whose stored checksum of one unit was changed, so that unit fails its check while its data stays intact (docs/design/damaged-units.md).
 - [`wavpack/legacy`](wavpack/legacy/README.md): 159 fixtures, 155 without a description. WavPack 1 to 3 (and 4.31).

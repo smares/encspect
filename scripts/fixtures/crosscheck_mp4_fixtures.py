@@ -646,6 +646,7 @@ LD_SBR_DUAL_RATE = ("MediaInfo 26.01 skips ldSbrSamplingRate in ELDSpecificConfi
 MEDIAINFO_READS_OTHERWISE = {
     "mp4/eld-sbr-crc": {"sample rate": LD_SBR_DUAL_RATE},
     "mp4/eld-sbr-mono-480": {"sample rate": LD_SBR_DUAL_RATE},
+    "mp4/eld-sbr-mono-480-fixfix4": {"sample rate": LD_SBR_DUAL_RATE},
     "mp4/eld-sbr-mono-fixfix": {"sample rate": LD_SBR_DUAL_RATE},
     "mp4/eld-sbr-mono-ldtran": {"sample rate": LD_SBR_DUAL_RATE},
     "mp4/eld-sbr-stereo": {"sample rate": LD_SBR_DUAL_RATE},

@@ -112,7 +112,7 @@ internal static class MpegDrcReader
             report(Severity.Warning, code, message, node);
         }
 
-        return new LoudnessInfoSet(infos, Extract(f, start, endRead));
+        return new LoudnessInfoSet(infos, Extract(f, start, endRead), problem is null);
     }
 
     private static void ReadConfigBody(Bits b, Node n, ConfigState s)

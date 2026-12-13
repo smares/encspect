@@ -213,14 +213,21 @@
                     },
                     {
                       "name": "Sample Frames",
-                      "value": 0,
+                      "value": 800,
                       "unit": "sample frames",
                       "offset": 58,
                       "length": 202
                     },
                     {
+                      "name": "Lost Samples",
+                      "value": 160,
+                      "unit": "samples",
+                      "offset": 58,
+                      "length": 202
+                    },
+                    {
                       "name": "Duration",
-                      "value": 0,
+                      "value": 0.1,
                       "unit": "s",
                       "offset": 58,
                       "length": 202
@@ -242,6 +249,13 @@
                     {
                       "name": "Channel Layout",
                       "value": "mono (front center)",
+                      "offset": 58,
+                      "length": 202
+                    },
+                    {
+                      "name": "Average Bitrate",
+                      "value": 14.8,
+                      "unit": "kbps",
                       "offset": 58,
                       "length": 202
                     },
@@ -333,49 +347,49 @@
                       "length": 202,
                       "children": [
                         {
-                          "name": "Amplitude 0 To 7",
+                          "name": "Amplitude 0 to 7",
                           "value": "4 subframes (25.0%)",
                           "offset": 58,
                           "length": 202
                         },
                         {
-                          "name": "Amplitude 8 To 15",
+                          "name": "Amplitude 8 to 15",
                           "value": "1 subframe (6.2%)",
                           "offset": 58,
                           "length": 202
                         },
                         {
-                          "name": "Amplitude 16 To 23",
+                          "name": "Amplitude 16 to 23",
                           "value": "1 subframe (6.2%)",
                           "offset": 58,
                           "length": 202
                         },
                         {
-                          "name": "Amplitude 24 To 31",
+                          "name": "Amplitude 24 to 31",
                           "value": "1 subframe (6.2%)",
                           "offset": 58,
                           "length": 202
                         },
                         {
-                          "name": "Amplitude 32 To 39",
+                          "name": "Amplitude 32 to 39",
                           "value": "2 subframes (12.5%)",
                           "offset": 58,
                           "length": 202
                         },
                         {
-                          "name": "Amplitude 40 To 47",
+                          "name": "Amplitude 40 to 47",
                           "value": "3 subframes (18.8%)",
                           "offset": 58,
                           "length": 202
                         },
                         {
-                          "name": "Amplitude 48 To 55",
+                          "name": "Amplitude 48 to 55",
                           "value": "2 subframes (12.5%)",
                           "offset": 58,
                           "length": 202
                         },
                         {
-                          "name": "Amplitude 56 To 63",
+                          "name": "Amplitude 56 to 63",
                           "value": "2 subframes (12.5%)",
                           "offset": 58,
                           "length": 202
@@ -407,8 +421,10 @@
           "front center"
         ],
         "channelLayoutName": "mono",
-        "samples": 0,
-        "duration": 0,
+        "samples": 800,
+        "lostSamples": 160,
+        "duration": 0.1,
+        "averageBitrate": 14.8,
         "isVbr": false,
         "series": [
           {
@@ -629,35 +645,35 @@
             "valueLabel": "subframe",
             "categories": [
               {
-                "name": "Amplitude 0 To 7",
+                "name": "Amplitude 0 to 7",
                 "count": 4
               },
               {
-                "name": "Amplitude 8 To 15",
+                "name": "Amplitude 8 to 15",
                 "count": 1
               },
               {
-                "name": "Amplitude 16 To 23",
+                "name": "Amplitude 16 to 23",
                 "count": 1
               },
               {
-                "name": "Amplitude 24 To 31",
+                "name": "Amplitude 24 to 31",
                 "count": 1
               },
               {
-                "name": "Amplitude 32 To 39",
+                "name": "Amplitude 32 to 39",
                 "count": 2
               },
               {
-                "name": "Amplitude 40 To 47",
+                "name": "Amplitude 40 to 47",
                 "count": 3
               },
               {
-                "name": "Amplitude 48 To 55",
+                "name": "Amplitude 48 to 55",
                 "count": 2
               },
               {
-                "name": "Amplitude 56 To 63",
+                "name": "Amplitude 56 to 63",
                 "count": 2
               }
             ],
@@ -744,19 +760,6 @@
         ]
       }
     ],
-    "findings": [
-      {
-        "severity": "Info",
-        "code": "aiff.length-unknown",
-        "message": "The coding is GSM 6.10, which packs samples in blocks of a size no source read gives; the Common Chunk's count of frames is not taken for a number of sample frames, so the stream has no length.",
-        "offset": 24,
-        "length": 34,
-        "path": [
-          0,
-          4
-        ],
-        "count": 1
-      }
-    ]
+    "findings": []
   }
 ]

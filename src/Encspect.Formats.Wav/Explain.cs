@@ -95,7 +95,7 @@ internal static class Explain
     public const string StatCodec = "The coding of the audio, from the format tag of the fmt chunk.";
     public const string StatSampleFrames = "The number of sample frames in the data chunk: the bytes of the chunk divided by the block alignment. A sample frame holds one sample of every channel.";
     public const string StatCodedSamples = "The samples the blocks hold, the padding of the last block included, before the fact chunk's count trims them: the decoded stage, from which the count drops the end.";
-    public const string StatSamples = "The number of samples of each channel, from the fact chunk.";
+    public const string StatSamples = "The number of samples of each channel, from the fact chunk; for the codings of blocks (Microsoft ADPCM, IMA ADPCM, GSM 6.10), the samples the blocks hold where the fact chunk is missing or states more.";
     public const string StatDuration = "The length of the audio: the samples divided by the sample rate.";
     public const string StatRate = "The sample rate in Hz, from the fmt chunk.";
     public const string StatChannels = "The number of channels, from the fmt chunk.";

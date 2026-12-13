@@ -118,7 +118,7 @@ LIBXAAC_MAX_LSB = 32
 # for that reason alone (FIRST_BLOCK_KBD, found by the run: a file that agrees with FFmpeg without the exclusion fails the run, as a stale entry does) the first 1,024 samples (the first
 # block's output) are left out of both comparisons.
 FIRST_BLOCK = 1024
-FIRST_BLOCK_KBD = {"blocks-missing.aac", "blocks-trailing-bytes.aac", "corrupt-syntax.aac", "crc-short-element.aac", "crc-stereo-damaged.aac", "crc-stereo.aac", "fill-and-data.aac", "drc-ancillary-data.aac", "drc-ancillary-data-invalid.aac", "drc-dynamic-range-info.aac", "drc-uni-drc.aac", "drc-uni-drc-info.aac",
+FIRST_BLOCK_KBD = {"blocks-missing.aac", "blocks-trailing-bytes.aac", "corrupt-syntax.aac", "crc-short-element.aac", "crc-stereo-damaged.aac", "crc-stereo.aac", "fill-and-data.aac", "drc-ancillary-data.aac", "drc-ancillary-mode-one.aac", "drc-ancillary-data-invalid.aac", "drc-dynamic-range-info.aac", "drc-uni-drc.aac", "drc-uni-drc-info.aac",
                    "first-block-kbd.aac", "lfe-restrictions-pce.aac", "tns-order-above-12.aac", "loud-pulse-tns.aac", "sbr-in-truncated-frame.aac", "streams-limited.aac", "two-signature-streams.aac", "loud-noise-pair.aac",
                    "windows.aac", "main-prediction.aac", "main-prediction-bands.aac", "main-prediction-crc-failed.aac", "main-prediction-gap.aac", "main-prediction-largest.aac", "main-prediction-overdue.aac", "main-prediction-reset-cycle.aac",
                    "main-prediction-short.aac", "main-tns-order-20.aac", "ltp.aac", "ltp-crc-failed.aac", "ltp-feedback-growth.aac", "ltp-lags.aac", "ltp-gap.aac", "ltp-tns-noise.aac"}
@@ -186,6 +186,7 @@ LIBXAAC_ER_DIFFERENCES = {
     "eld-sbr-mono-fixfix.m4a": (LDSBR_REASON, [0, 1, 2, 3, 4, 5], 563),
     "eld-sbr-mono-ldtran.m4a": (LDSBR_REASON, [0, 1, 2, 3, 4], 494),
     "eld-sbr-mono-480.m4a": (LDSBR_REASON, [0, 1, 2, 3, 4], 583),
+    "eld-sbr-mono-480-fixfix4.m4a": (LDSBR_REASON, [0, 1], 94),
     "eld-sbr-stereo.m4a": (LDSBR_REASON, [0, 1, 2, 3, 4], 562),
     "eld-sbr-crc.m4a": (LDSBR_REASON, [0, 1, 2, 3], 109),
     "eld-sbr-downsampled.m4a": (LDSBR_REASON, [0], 130),
@@ -218,6 +219,7 @@ LIBXAAC_ER = {
     "eld-sbr-mono-fixfix.m4a": None,
     "eld-sbr-mono-ldtran.m4a": None,
     "eld-sbr-mono-480.m4a": None,
+    "eld-sbr-mono-480-fixfix4.m4a": None,
     "eld-sbr-stereo.m4a": None,
     "eld-sbr-crc.m4a": None,
     "eld-sbr-downsampled.m4a": None,
@@ -268,7 +270,7 @@ FF_ER_LTP = "FFmpeg refuses to open the decoder for this error resilient track w
 FF_ELD_SBR = ("FFmpeg refuses to open the decoder for this enhanced low delay track (\"Not yet implemented in FFmpeg\"): the track's syntax uses a tool FFmpeg's decoder has none of; "
               "the track carries low-delay SBR, and eld.m4a and eld-mono-plain.m4a, which have none, decode")
 FFMPEG_NOTHING = {
-    **{name: FF_ELD_SBR for name in ("eld-sbr-crc.m4a", "eld-sbr-downsampled.m4a", "eld-sbr-mono-480.m4a", "eld-sbr-mono-fixfix.m4a", "eld-sbr-mono-ldtran.m4a", "eld-sbr-stereo.m4a",
+    **{name: FF_ELD_SBR for name in ("eld-sbr-crc.m4a", "eld-sbr-downsampled.m4a", "eld-sbr-mono-480.m4a", "eld-sbr-mono-480-fixfix4.m4a", "eld-sbr-mono-fixfix.m4a", "eld-sbr-mono-ldtran.m4a", "eld-sbr-stereo.m4a",
                                      "eld-sbr-truncated.m4a", "eld-sbr-unfilled-bands.m4a")},
     "adif.aac": "FFmpeg refuses to open the file (\"End of file\"): an ADIF stream, which its AAC demuxer does not read",
     "junk-around.aac": "FFmpeg refuses to open the file (\"Invalid data found when processing input\"): the stream has junk before it and after it",
