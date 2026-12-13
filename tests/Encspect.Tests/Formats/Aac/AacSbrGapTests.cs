@@ -75,13 +75,13 @@ public class AacSbrGapTests
     [Fact]
     public void ABlockThatFailsItsChecksumDoesNotClearItsOwnEnvelopeFlag()
     {
-        const string name = "adts/sbr-crc-checked.aac";
+        const string name = "adts/sbr-after-first-frame-failing-crc.aac";
         byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", name));
         var options = new AnalysisOptions { Decoding = new DecodeOptions { Measure = new MeasureOptions() } };
 
         StreamMeasurements m = Analyzer.CreateDefault().Analyze(name, new MemoryStream(file), options).Streams.Single().Measurements!;
 
-        Assert.Equal(4096, m.Samples);
+        Assert.Equal(12288, m.Samples);
         Assert.Equal(8192, m.WithheldSamples);
     }
 }
