@@ -129,9 +129,9 @@ public sealed class NavigationTests
         AvaloniaHeadlessPlatform.ForceRenderTimerTick();
 
         Assert.Same(model.Rows[120], model.SelectedRow);
-        TreeDataGridRow[] shown = [.. main.Files.GetVisualDescendants().OfType<TreeDataGridRow>().Where(r => r.IsVisible)];
-        Assert.Contains(shown, r => r.Model == model.Rows[120]);
-        Assert.DoesNotContain(shown, r => r.Model == model.Rows[0]);
+        TableViewRow[] shown = [.. main.Files.GetVisualDescendants().OfType<TableViewRow>().Where(r => r.IsVisible)];
+        Assert.Contains(shown, r => r.DataContext == model.Rows[120]);
+        Assert.DoesNotContain(shown, r => r.DataContext == model.Rows[0]);
         main.Close();
     }
 

@@ -1,6 +1,5 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Models.TreeDataGrid;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
@@ -40,16 +39,16 @@ public sealed class FileListLayoutTests : IDisposable
     [InlineData("wide", 1000)]
     public void Every_header_shows_its_whole_text(string font, int width)
     {
-        TreeDataGrid grid = Open(font, width);
+        TableView grid = Open(font, width);
 
         // Saved after the header checks have scrolled to the last column too.
         using var shot = new Shot(() => Save($"{width}-{font}-scrolled.png"));
         int seen = ForEachHeader(grid, header =>
         {
             TextBlock text = header.GetVisualDescendants().OfType<TextBlock>().First();
-            Assert.True(text.Bounds.Width >= Natural(text) - 0.5, $"The header '{header.Header}' is {text.Bounds.Width} wide for a text of {Natural(text)}.");
+            Assert.True(text.Bounds.Width >= Natural(text) - 0.5, $"The header '{header.Column?.Header}' is {text.Bounds.Width} wide for a text of {Natural(text)}.");
             header.Measure(Size.Infinity);
-            Assert.True(header.Bounds.Width >= header.DesiredSize.Width - 0.5, $"The header '{header.Header}' is {header.Bounds.Width} wide, where it needs {header.DesiredSize.Width}.");
+            Assert.True(header.Bounds.Width >= header.DesiredSize.Width - 0.5, $"The header '{header.Column?.Header}' is {header.Bounds.Width} wide, where it needs {header.DesiredSize.Width}.");
         });
 
         Assert.Equal(ColumnCount, seen);
@@ -60,7 +59,7 @@ public sealed class FileListLayoutTests : IDisposable
     [InlineData("wide")]
     public void The_findings_cell_with_three_counts_fits_its_column(string font)
     {
-        TreeDataGrid grid = Open(font, 3000);
+        TableView grid = Open(font, 3000);
 
         var cell = grid.GetVisualDescendants().OfType<StackPanel>().First(p => p.Spacing == 10 && p.Children.Count == 3);
         foreach (StackPanel count in cell.Children.Cast<StackPanel>())
@@ -70,7 +69,7 @@ public sealed class FileListLayoutTests : IDisposable
         }
 
         _main!.UpdateLayout();
-        var column = (Control)cell.GetVisualAncestors().OfType<TreeDataGridCell>().First();
+        var column = (Control)cell.GetVisualAncestors().OfType<TableViewCell>().First();
         Assert.Equal(cell.Margin.Left, cell.Bounds.X);
         Assert.True(cell.Children[^1].Bounds.Right <= cell.Bounds.Width, "The third count is cut off.");
         Assert.True(cell.Bounds.Right + cell.Margin.Right <= column.Bounds.Width + 0.5, $"The counts end at {cell.Bounds.Right + cell.Margin.Right} in a column {column.Bounds.Width} wide.");
@@ -82,22 +81,22 @@ public sealed class FileListLayoutTests : IDisposable
     [InlineData("wide")]
     public void A_narrow_window_scrolls_sideways_and_squeezes_no_column(string font)
     {
-        TreeDataGrid grid = Open(font, 800);
+        TableView grid = Open(font, 800);
 
         ScrollBar bar = HorizontalBar(grid);
         Assert.True(bar.IsVisible, "The list does not scroll sideways.");
         Assert.True(Cols(grid).Sum(c => c.ActualWidth) > grid.Bounds.Width);
-        TreeDataGridColumnHeader sample = grid.GetVisualDescendants().OfType<TreeDataGridColumnHeader>().First(h => h.Header is string);
+        TableViewColumnHeader sample = grid.GetVisualDescendants().OfType<TableViewColumnHeader>().First(h => h.Content is string);
         TextBlock label = sample.GetVisualDescendants().OfType<TextBlock>().First();
         sample.Measure(Size.Infinity);
         double overhead = sample.DesiredSize.Width - Natural(label);
-        foreach (ColumnBase<FileRow> column in Cols(grid))
+        foreach (TableViewColumn column in Cols(grid))
         {
             double needed = Natural(new TextBlock { Text = (string)column.Header!, FontFamily = label.FontFamily, FontSize = label.FontSize, FontWeight = label.FontWeight }) + overhead;
             Assert.True(column.ActualWidth >= needed - 0.5, $"The column '{column.Header}' is {column.ActualWidth} wide, where its header needs {needed}.");
         }
 
-        Assert.Equal(ColumnCount, ForEachHeader(grid, header => Assert.True(header.GetVisualDescendants().OfType<TextBlock>().First().Bounds.Width > 0, $"The header '{header.Header}' shows no text.")));
+        Assert.Equal(ColumnCount, ForEachHeader(grid, header => Assert.True(header.GetVisualDescendants().OfType<TextBlock>().First().Bounds.Width > 0, $"The header '{header.Column?.Header}' shows no text.")));
     }
 
     [AvaloniaTheory]
@@ -106,7 +105,7 @@ public sealed class FileListLayoutTests : IDisposable
     [InlineData("default", 1400)]
     public void No_scrollbar_shows_where_the_columns_fit(string font, int width)
     {
-        TreeDataGrid grid = Open(font, width);
+        TableView grid = Open(font, width);
 
         double sum = Cols(grid).Sum(c => c.ActualWidth);
         ScrollBar bar = HorizontalBar(grid);
@@ -122,10 +121,10 @@ public sealed class FileListLayoutTests : IDisposable
     [InlineData("wide")]
     public void A_column_can_be_dragged_narrower_down_to_its_header_and_no_further(string font)
     {
-        TreeDataGrid grid = Open(font, 3000);
-        ColumnBase<FileRow> codec = Cols(grid)[2];
+        TableView grid = Open(font, 3000);
+        TableViewColumn codec = Cols(grid)[2];
         double[] before = Cols(grid).Select(c => c.ActualWidth).ToArray();
-        double need = codec.Options.MinWidth.Value;
+        double need = codec.MinWidth;
         Assert.True(before[2] > need + 20, "The Codec column starts at its header width.");
 
         Drag(grid, codec, -40);
@@ -142,8 +141,8 @@ public sealed class FileListLayoutTests : IDisposable
     [InlineData("wide", 1000)]
     public void A_column_can_be_dragged_wider(string font, int width)
     {
-        TreeDataGrid grid = Open(font, width);
-        ColumnBase<FileRow> codec = Cols(grid)[2];
+        TableView grid = Open(font, width);
+        TableViewColumn codec = Cols(grid)[2];
         double before = codec.ActualWidth;
         double other = Cols(grid)[3].ActualWidth;
         double name = Cols(grid)[0].ActualWidth;
@@ -158,8 +157,8 @@ public sealed class FileListLayoutTests : IDisposable
     [AvaloniaFact]
     public void Name_can_be_dragged_and_then_keeps_its_width()
     {
-        TreeDataGrid grid = Open("default", 3000);
-        ColumnBase<FileRow> name = Cols(grid)[0];
+        TableView grid = Open("default", 3000);
+        TableViewColumn name = Cols(grid)[0];
         double before = name.ActualWidth;
         Assert.True(before > 260, "Name does not fill the list.");
 
@@ -175,8 +174,8 @@ public sealed class FileListLayoutTests : IDisposable
     [AvaloniaFact]
     public void Name_fills_the_list_and_never_goes_below_its_preferred_width()
     {
-        TreeDataGrid grid = Open("default", 3000);
-        ColumnBase<FileRow> name = Cols(grid)[0];
+        TableView grid = Open("default", 3000);
+        TableViewColumn name = Cols(grid)[0];
         Assert.False(HorizontalBar(grid).IsVisible);
 
         _main!.Width = 1400;
@@ -194,14 +193,14 @@ public sealed class FileListLayoutTests : IDisposable
     [AvaloniaFact]
     public void A_font_change_keeps_a_dragged_width_and_raises_the_minimum_to_the_header_need()
     {
-        TreeDataGrid grid = Open("default", 3000);
-        ColumnBase<FileRow> findings = Cols(grid)[12];
-        double need = findings.Options.MinWidth.Value;
+        TableView grid = Open("default", 3000);
+        TableViewColumn findings = Cols(grid)[12];
+        double need = findings.MinWidth;
         Drag(grid, findings, 50);
         double dragged = findings.ActualWidth;
         Assert.True(dragged > need + 20);
 
-        foreach (Type type in new[] { typeof(TreeDataGridColumnHeader), typeof(TreeDataGridTextCell) })
+        foreach (Type type in new[] { typeof(TableViewColumnHeader), typeof(TableViewCell) })
         {
             _main!.Styles.Add(new Style(s => s.Is(type)) { Setters = { new Setter(TemplatedControl.FontSizeProperty, 20.0) } });
         }
@@ -209,16 +208,16 @@ public sealed class FileListLayoutTests : IDisposable
         Pump();
         Pump();
 
-        Assert.True(findings.Options.MinWidth.Value > need, $"The minimum is still {findings.Options.MinWidth.Value}: the font change did not apply again.");
-        Assert.True(findings.Options.MinWidth.Value < dragged, $"The minimum rose to the dragged width {dragged}.");
+        Assert.True(findings.MinWidth > need, $"The minimum is still {findings.MinWidth}: the font change did not apply again.");
+        Assert.True(findings.MinWidth < dragged, $"The minimum rose to the dragged width {dragged}.");
         Assert.Equal(dragged, findings.ActualWidth, 1);
     }
 
     // Drags the column's right edge on its header with real pointer events, by the given distance.
-    private void Drag(TreeDataGrid grid, ColumnBase<FileRow> column, double dx)
+    private void Drag(TableView grid, TableViewColumn column, double dx)
     {
         ScrollTo(grid, column);
-        TreeDataGridColumnHeader header = grid.GetVisualDescendants().OfType<TreeDataGridColumnHeader>().First(h => Equals(h.Header, column.Header));
+        TableViewColumnHeader header = grid.GetVisualDescendants().OfType<TableViewColumnHeader>().First(h => h.Column == column);
         Point start = header.TranslatePoint(new Point(header.Bounds.Width - 1, header.Bounds.Height / 2), _main!)!.Value;
         _main!.MouseMove(start);
         Pump();
@@ -234,12 +233,12 @@ public sealed class FileListLayoutTests : IDisposable
         Pump();
     }
 
-    private static List<ColumnBase<FileRow>> Cols(TreeDataGrid grid) => [.. ((FlatTreeDataGridSource<FileRow>)grid.Source!).Columns.Cast<ColumnBase<FileRow>>()];
+    private static List<TableViewColumn> Cols(TableView grid) => [.. grid.Columns];
 
     // The grid scrolls sideways in its own scroll viewer; this brings the column to the left edge, or as far as the scroll goes.
-    private void ScrollTo(TreeDataGrid grid, ColumnBase<FileRow> column)
+    private void ScrollTo(TableView grid, TableViewColumn column)
     {
-        ScrollViewer viewer = RowsViewer(grid);
+        ScrollViewer viewer = (ScrollViewer)grid.Scroll!;
         double left = Cols(grid).TakeWhile(c => c != column).Sum(c => c.ActualWidth);
         if (left + column.ActualWidth > viewer.Viewport.Width)
         {
@@ -254,12 +253,12 @@ public sealed class FileListLayoutTests : IDisposable
         _main!.UpdateLayout();
     }
 
-    private static ScrollViewer RowsViewer(TreeDataGrid grid) => grid.RowsPresenter!.FindAncestorOfType<ScrollViewer>()!;
+    private static ScrollViewer RowsViewer(TableView grid) => (ScrollViewer)grid.Scroll!;
 
-    private static ScrollBar HorizontalBar(TreeDataGrid grid) =>
-        RowsViewer(grid).GetVisualDescendants().OfType<ScrollBar>().Single(b => b.Orientation == Avalonia.Layout.Orientation.Horizontal);
+    private static ScrollBar HorizontalBar(TableView grid) =>
+        ((ScrollViewer)grid.Scroll!).GetVisualDescendants().OfType<ScrollBar>().Single(b => b.Orientation == Avalonia.Layout.Orientation.Horizontal);
 
-    private TreeDataGrid Open(string font, int width)
+    private TableView Open(string font, int width)
     {
         foreach (string name in new[] { "external-lame-cbr128-joint.mp3", "external-lame-vbr-v2.mp3", "damaged-bitrate.mp3", "concatenated-files.mp3" })
         {
@@ -269,7 +268,7 @@ public sealed class FileListLayoutTests : IDisposable
         _main = new MainWindow(Analyzer.CreateDefault(), new Settings()) { Width = width, Height = 600 };
         if (font == "wide")
         {
-            foreach (Type type in new[] { typeof(TreeDataGridColumnHeader), typeof(TreeDataGridTextCell) })
+            foreach (Type type in new[] { typeof(TableViewColumnHeader), typeof(TableViewCell) })
             {
                 _main.Styles.Add(new Style(s => s.Is(type))
                 {
@@ -284,21 +283,21 @@ public sealed class FileListLayoutTests : IDisposable
         UiPump.Until(() => true);
         _main.UpdateLayout();
         Save($"{width}-{font}.png");
-        return _main.FindControl<TreeDataGrid>("Files")!;
+        return _main.FindControl<TableView>("Files")!;
     }
 
     // Runs the check on the headers as they are, then on those a scroll to each column brings into
     // view; returns how many different columns' headers were checked.
-    private int ForEachHeader(TreeDataGrid grid, Action<TreeDataGridColumnHeader> check)
+    private int ForEachHeader(TableView grid, Action<TableViewColumnHeader> check)
     {
         var seen = new HashSet<string>();
-        foreach (ColumnBase<FileRow> column in Cols(grid).Prepend(Cols(grid)[0]))
+        foreach (TableViewColumn column in Cols(grid).Prepend(Cols(grid)[0]))
         {
             ScrollTo(grid, column);
-            foreach (TreeDataGridColumnHeader header in grid.GetVisualDescendants().OfType<TreeDataGridColumnHeader>().Where(h => h.Header is string))
+            foreach (TableViewColumnHeader header in grid.GetVisualDescendants().OfType<TableViewColumnHeader>().Where(h => h.Content is string))
             {
                 check(header);
-                seen.Add((string)header.Header!);
+                seen.Add((string)header.Column!.Header!);
             }
         }
 

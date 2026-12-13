@@ -127,10 +127,10 @@ public sealed class ExplanationTests : IDisposable
         UiPump.Until(() => !main.Model.IsRunning);
         AvaloniaHeadlessPlatform.ForceRenderTimerTick();
 
-        TreeDataGridColumnHeader[] headers = [.. main.Files.GetVisualDescendants().OfType<TreeDataGridColumnHeader>().Where(h => h.Header is string)];
-        Assert.StartsWith("Which program encoded the file", (string?)ToolTip.GetTip(headers.Single(h => (string)h.Header! == "Encoder")));
-        Assert.StartsWith("Which software wrote the file around the audio", (string?)ToolTip.GetTip(headers.Single(h => (string)h.Header! == "Written by")));
-        Assert.StartsWith("Problems and notes found", (string?)ToolTip.GetTip(headers.Single(h => (string)h.Header! == "Findings")));
+        TableViewColumnHeader[] headers = [.. main.Files.GetVisualDescendants().OfType<TableViewColumnHeader>().Where(h => h.Content is string)];
+        Assert.StartsWith("Which program encoded the file", (string?)ToolTip.GetTip(headers.Single(h => (string)h.Column!.Header! == "Encoder")));
+        Assert.StartsWith("Which software wrote the file around the audio", (string?)ToolTip.GetTip(headers.Single(h => (string)h.Column!.Header! == "Written by")));
+        Assert.StartsWith("Problems and notes found", (string?)ToolTip.GetTip(headers.Single(h => (string)h.Column!.Header! == "Findings")));
         Assert.All(headers, h => Assert.NotNull(ToolTip.GetTip(h)));
         main.Close();
     }
@@ -148,7 +148,7 @@ public sealed class ExplanationTests : IDisposable
         UiPump.Until(() => !main.Model.IsRunning);
         AvaloniaHeadlessPlatform.ForceRenderTimerTick();
 
-        TreeDataGridColumnHeader header = main.Files.GetVisualDescendants().OfType<TreeDataGridColumnHeader>().Single(h => h.Header as string == "Channel Layout");
+        TableViewColumnHeader header = main.Files.GetVisualDescendants().OfType<TableViewColumnHeader>().Single(h => h.Column?.Header as string == "Channel Layout");
         Assert.StartsWith("Which speakers the first stream's channels feed", (string?)ToolTip.GetTip(header));
         string speakers = "front left, front right, front center, back left, back right, LFE";
         TextBlock cell = main.Files.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == "5.1");

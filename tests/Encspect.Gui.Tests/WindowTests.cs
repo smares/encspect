@@ -156,7 +156,7 @@ public sealed class WindowTests : IDisposable
         MainWindow main = OpenMain();
         main.Model.SelectedRow = main.Model.Rows[1];
         UiPump.Until(() => true);
-        Point first = main.Files.GetVisualDescendants().OfType<TreeDataGridRow>().First(r => r.Model == main.Model.Rows[1]).TranslatePoint(new Point(40, 10), main)!.Value;
+        Point first = main.Files.GetVisualDescendants().OfType<TableViewRow>().First(r => r.DataContext == main.Model.Rows[1]).TranslatePoint(new Point(40, 10), main)!.Value;
         main.MouseDown(first, MouseButton.Left);
         main.MouseUp(first, MouseButton.Left);
 
@@ -167,7 +167,7 @@ public sealed class WindowTests : IDisposable
         Assert.Same(main.Model.Rows[1], main.Model.SelectedRow);
         main.DetailWindows.Shared.Close();
 
-        TreeDataGridRow row = main.Files.GetVisualDescendants().OfType<TreeDataGridRow>().First(r => r.Model == main.Model.Rows[2]);
+        TableViewRow row = main.Files.GetVisualDescendants().OfType<TableViewRow>().First(r => r.DataContext == main.Model.Rows[2]);
         Point center = row.TranslatePoint(new Point(40, row.Bounds.Height / 2), main)!.Value;
         main.MouseDown(center, MouseButton.Left);
         main.MouseUp(center, MouseButton.Left);
@@ -446,7 +446,7 @@ public sealed class WindowTests : IDisposable
         UiPump.Until(() => !main.Model.IsRunning && shared.Model.Report is { } a && a != sharedReport && other.Model.Report is { } b && b != otherReport);
 
         Assert.Same(main.Model.Rows[1], main.Model.SelectedRow);
-        Assert.Same(main.Model.SelectedRow, main.Files.RowSelection!.SelectedItem);
+        Assert.Same(main.Model.SelectedRow, main.Files.SelectedItem);
         Assert.Same(main.Model.Rows[1], shared.Row);
         Assert.Same(main.Model.Rows[3], other.Row);
         Assert.Contains("LAME 3.100", shared.Model.StreamsText, StringComparison.Ordinal);
@@ -678,7 +678,7 @@ public sealed class WindowTests : IDisposable
 
         Assert.Equal(["59", "58", "57"], model.RowsView.Cast<FileRow>().Take(3).Select(r => r.Name));
         Assert.Same(rows[5], model.SelectedRow);
-        Assert.Equal(new IndexPath(model.RowsView.IndexOf(rows[5])), main.Files.RowSelection!.SelectedIndex);
+        Assert.Same(rows[5], main.Files.SelectedItem);
         Assert.Equal(0, changes);
         main.Close();
     }

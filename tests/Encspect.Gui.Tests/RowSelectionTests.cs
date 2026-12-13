@@ -1,6 +1,5 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Models.TreeDataGrid;
 using Avalonia.Controls.Primitives;
 using Avalonia.Data;
 using Avalonia.Headless;
@@ -15,14 +14,14 @@ using Encspect.Gui.Views;
 
 namespace Encspect.Gui.Tests;
 
-// A selected row looks the same in every list of the GUI: the file list (a TreeDataGrid), the folder tree (a TreeView) and the detail
+// A selected row looks the same in every list of the GUI: the file list (a TableView), the folder tree (a TreeView) and the detail
 // tree and findings list (ListBoxes), in light and dark mode, with the focus in or out of the list and with the pointer over the
 // row. The colors are those the controls draw, read from a rendered frame, and the text on them keeps the contrast of WCAG AA.
 public class RowSelectionTests
 {
     private const double MinimumContrast = 4.5;
 
-    private static readonly string[] Controls = ["ListBox", "TreeView", "TreeDataGrid"];
+    private static readonly string[] Controls = ["ListBox", "TreeView", "TableView"];
 
     public static TheoryData<string, string> Cases()
     {
@@ -62,8 +61,7 @@ public class RowSelectionTests
         string[] items = ["Alpha", "Beta", "Gamma"];
         var list = new ListBox { ItemsSource = items, SelectedIndex = 1, Width = 200, Height = 140, Background = Brushes.Transparent };
         var tree = new TreeView { ItemsSource = items, SelectedItem = "Beta", Width = 200, Height = 140 };
-        var source = new FlatTreeDataGridSource<string>(items) { Columns = { new TextColumn<string, string>(null, s => s, new GridLength(1, GridUnitType.Star)) } };
-        var grid = new TreeDataGrid { Source = source, Width = 200, Height = 140, ShowColumnHeaders = false };
+        var grid = new TableView { ItemsSource = items, SelectedIndex = 1, Width = 200, Height = 140, Background = Brushes.Transparent, Columns = { new TableViewColumn { Width = new GridLength(190), CellTemplate = new Avalonia.Controls.Templates.FuncDataTemplate<string>((s, _) => new TextBlock { Text = s }) } } };
         var other = new TextBox { Width = 200 };
         var panel = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = 10, Children = { list, tree, grid, other } };
         var window = new Window { Width = 900, Height = 200, Content = panel };
@@ -71,13 +69,16 @@ public class RowSelectionTests
         {
             window.Show();
             Settle();
-            source.RowSelection!.SelectedIndex = new IndexPath(1);
-            Settle();
             var result = new Dictionary<string, (Color, Color)>();
-            foreach ((string name, Control control) in new (string, Control)[] { ("ListBox", list), ("TreeView", tree), ("TreeDataGrid", grid) })
+            foreach ((string name, Control control) in new (string, Control)[] { ("ListBox", list), ("TreeView", tree), ("TableView", grid) })
             {
-                Control row = control.GetVisualDescendants().OfType<Control>().FirstOrDefault(c => c is ListBoxItem or TreeViewItem or TreeDataGridRow && IsSelected(c)) ?? throw new InvalidOperationException($"{name} has no selected row: {string.Join(", ", control.GetVisualDescendants().Select(v => v.GetType().Name).Distinct())}");
+                Control row = control.GetVisualDescendants().OfType<Control>().FirstOrDefault(c => c is ListBoxItem or TreeViewItem or TableViewRow && IsSelected(c)) ?? throw new InvalidOperationException($"{name} has no selected row: {string.Join(", ", control.GetVisualDescendants().Select(v => v.GetType().Name).Distinct())}");
                 Point inRow = new(row.Bounds.Width - 8, row.Bounds.Height / 2);
+                if (name == "TableView")
+                {
+                    inRow = new Point(20, row.Bounds.Height / 2);
+                }
+
                 if (name == "TreeView")
                 {
                     inRow = new Point(row.Bounds.Width - 8, 12);
@@ -122,7 +123,6 @@ public class RowSelectionTests
     {
         ListBoxItem item => item.IsSelected,
         TreeViewItem item => item.IsSelected,
-        TreeDataGridRow grid => grid.IsSelected,
         _ => false,
     };
 

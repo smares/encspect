@@ -83,9 +83,9 @@ public class ReadmeScreenshotTests
         musicItem.IsExpanded = true;
         main.Model.Open(FileSource.ForItems(files));
         UiPump.Until(() => !main.Model.IsRunning && main.Model.Rows.Count == files.Count);
-        foreach (Avalonia.Controls.Models.TreeDataGrid.IColumn<FileRow> column in main.Model.RowsView.Source.Columns.OfType<Avalonia.Controls.Models.TreeDataGrid.IColumn<FileRow>>().Where(c => c.Header is "Channel Layout" or "Written by" or "Tags" or "Protection").ToList())
+        foreach (TableViewColumn column in main.Files.Columns.Where(c => c.Header is "Channel Layout" or "Written by" or "Tags" or "Protection").ToList())
         {
-            main.Model.RowsView.Source.Columns.Remove(column);
+            main.Files.Columns.Remove(column);
         }
 
         main.Model.SelectedRow = main.Model.Rows.First(r => r.Name == "Joint Stereo.mp3");

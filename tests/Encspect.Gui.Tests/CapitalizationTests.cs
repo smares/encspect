@@ -66,12 +66,12 @@ public sealed class CapitalizationTests
         var main = new MainWindow(Analyzer.CreateDefault(), new Settings(), new MainViewModel(Analyzer.CreateDefault(), roots: []));
         main.Show();
         List<string> labels = [.. MenuLabels(main), .. ControlLabels(main)];
-        foreach (Avalonia.Controls.Models.TreeDataGrid.IColumn column in main.Model.RowsView.Source.Columns)
+        foreach (TableViewColumn column in main.FindControl<TableView>("Files")!.Columns)
         {
             labels.Add((string)column.Header!);
         }
 
-        foreach (MenuItem item in main.FindControl<TreeDataGrid>("Files")!.ContextMenu!.Items.OfType<MenuItem>())
+        foreach (MenuItem item in main.FindControl<TableView>("Files")!.ContextMenu!.Items.OfType<MenuItem>())
         {
             labels.Add((string)item.Header!);
         }
