@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Input.Platform;
 using Avalonia.VisualTree;
 using Encspect.Core;
 using Encspect.Gui.ViewModels;
@@ -176,6 +177,89 @@ public class FileListGridTests
         Assert.True(main.Files.ContextMenu!.IsOpen);
         Assert.Same(rows[2], main.Model.SelectedRow);
         Assert.Equal(["Open", "Open in New Window", "Copy Path"], main.Files.ContextMenu.Items.OfType<MenuItem>().Select(i => (string)i.Header!));
+        main.Close();
+    }
+
+    public static TheoryData<string> Headers => new(
+        "Name", "Format", "Codec", "Duration", "Bitrate", "Sample Rate", "Channel Mode", "Channel Layout", "Encoder", "Written by", "Tags", "Protection", "Findings");
+
+    [AvaloniaTheory]
+    [MemberData(nameof(Headers))]
+    public void A_click_on_each_header_sorts_by_its_column_and_a_ctrl_click_clears_the_sort(string header)
+    {
+        MainWindow main = Show(12, out _);
+        Point at = HeaderPoint(main, header);
+
+        Click(main, at);
+        Assert.NotNull(main.Model.RowsView.Sort);
+        Assert.Equal(ListSortDirection.Ascending, main.Model.RowsView.Sort!.Value.Direction);
+        Click(main, at);
+        Assert.Equal(ListSortDirection.Descending, main.Model.RowsView.Sort!.Value.Direction);
+
+        main.MouseDown(at, MouseButton.Left, RawInputModifiers.Control);
+        main.MouseUp(at, MouseButton.Left, RawInputModifiers.Control);
+        UiPump.Until(() => true);
+        Assert.Null(main.Model.RowsView.Sort);
+        main.Close();
+    }
+
+    [AvaloniaFact]
+    public void Equal_figures_break_the_tie_by_path_even_when_the_files_were_added_in_another_order()
+    {
+        var model = new MainViewModel(Analyzer.CreateDefault(), roots: []);
+        var main = new MainWindow(Analyzer.CreateDefault(), new Settings(), model) { Width = 3000, Height = 600 };
+        main.Show();
+        string[] paths = ["/c", "/a", "/d", "/b", "/B", "/A"];
+        List<FileRow> rows = [.. paths.Select(p => new FileRow(p, p[1..] + ".mp3"))];
+        foreach (FileRow row in rows)
+        {
+            model.Rows.Add(row);
+        }
+
+        Measure(rows, _ => 60);
+        model.RowsView.SortBy(nameof(FileRow.Duration), ListSortDirection.Ascending);
+        string[] expected = [.. paths.Order(StringComparer.Ordinal)];
+        Assert.Equal(expected, model.RowsView.Select(r => r.Path));
+        model.RowsView.SortBy(nameof(FileRow.Duration), ListSortDirection.Descending);
+        Assert.Equal(expected, model.RowsView.Select(r => r.Path));
+        main.Close();
+    }
+
+    [AvaloniaFact]
+    public void Up_down_home_and_end_move_the_selection_by_a_row_or_to_an_end()
+    {
+        MainWindow main = Show(30, out List<FileRow> rows);
+        Click(main, RowPoint(main, rows[5]));
+
+        void Press(Key key)
+        {
+            main.KeyPress(key, RawInputModifiers.None, key switch { Key.Down => PhysicalKey.ArrowDown, Key.Up => PhysicalKey.ArrowUp, Key.End => PhysicalKey.End, _ => PhysicalKey.Home }, null);
+            UiPump.Until(() => true);
+        }
+
+        Press(Key.Down);
+        Assert.Same(rows[6], main.Model.SelectedRow);
+        Press(Key.Up);
+        Press(Key.Up);
+        Assert.Same(rows[4], main.Model.SelectedRow);
+        Press(Key.End);
+        Assert.Same(rows[^1], main.Model.SelectedRow);
+        Press(Key.Home);
+        Assert.Same(rows[0], main.Model.SelectedRow);
+        main.Close();
+    }
+
+    [AvaloniaFact]
+    public void Copy_Path_puts_the_selected_row_s_path_on_the_clipboard()
+    {
+        MainWindow main = Show(5, out List<FileRow> rows);
+        Click(main, RowPoint(main, rows[3]), MouseButton.Right);
+        MenuItem copy = main.Files.ContextMenu!.Items.OfType<MenuItem>().First(i => (string?)i.Header == "Copy Path");
+        copy.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));
+        UiPump.Until(() => true);
+
+        string? text = main.Clipboard!.TryGetTextAsync().GetAwaiter().GetResult();
+        Assert.Equal(rows[3].Path, text);
         main.Close();
     }
 }

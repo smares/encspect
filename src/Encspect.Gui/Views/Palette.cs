@@ -19,9 +19,9 @@ internal static class Palette
     // Hairlines such as a chart's grid: the text color, faint.
     public static IBrush Grid(Control control, double opacity = 0.14) => WithOpacity(Foreground(control), opacity);
 
-    // The window's background, for gaps and rings that separate marks.
+    // The graphs' surface (see Styles.axaml), for gaps and rings that separate marks.
     public static IBrush Surface(Control control) =>
-        control.TryFindResource("SystemRegionBrush", control.ActualThemeVariant, out object? value) && value is IBrush brush ? brush : Brushes.White;
+        control.TryFindResource("GraphSurfaceBrush", control.ActualThemeVariant, out object? value) && value is IBrush brush ? brush : Brushes.White;
 
     public static Color SurfaceColor(Control control) => Surface(control) is ISolidColorBrush solid ? solid.Color : Colors.White;
 

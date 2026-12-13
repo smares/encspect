@@ -188,6 +188,54 @@ public sealed class FileListLayoutTests : IDisposable
         _main.UpdateLayout();
         Assert.True(name.ActualWidth > 260);
         Assert.False(HorizontalBar(grid).IsVisible);
+        Assert.Equal(RowsViewer(grid).Viewport.Width, Cols(grid).Sum(c => c.ActualWidth), 1);
+    }
+
+    [AvaloniaFact]
+    public void Each_header_starts_where_its_column_s_cells_start_at_rest_and_scrolled_sideways()
+    {
+        TableView grid = Open("default", 1200);
+        Assert.True(Cols(grid).Sum(c => c.ActualWidth) > RowsViewer(grid).Viewport.Width);
+
+        foreach (double offset in new[] { 0, 400, 900 })
+        {
+            RowsViewer(grid).Offset = new Vector(offset, 0);
+            Pump();
+            Pump();
+            TableViewRow row = grid.GetVisualDescendants().OfType<TableViewRow>().First();
+            List<TableViewCell> cells = [.. row.GetVisualDescendants().OfType<TableViewCell>()];
+            List<TableViewColumnHeader> headers = [.. grid.GetVisualDescendants().OfType<TableViewColumnHeader>().Where(h => h.Column is not null)];
+            int compared = 0;
+            foreach (TableViewColumnHeader header in headers)
+            {
+                TableViewCell? cell = cells.FirstOrDefault(c => ReferenceEquals(c.Column, header.Column));
+                if (cell is null)
+                {
+                    continue;
+                }
+
+                // A column scrolled out of view has no header to compare.
+                if (cell.TranslatePoint(new Point(cell.Bounds.Width, 0), grid)!.Value.X <= 0)
+                {
+                    continue;
+                }
+
+                compared++;
+                double headerLeft = header.TranslatePoint(new Point(0, 0), grid)!.Value.X;
+                double cellLeft = cell.TranslatePoint(new Point(0, 0), grid)!.Value.X;
+                Assert.True(Math.Abs(headerLeft - cellLeft) <= 1, $"{header.Column!.Header} at offset {offset}: header at {headerLeft}, cells at {cellLeft}.");
+            }
+
+            Assert.True(compared >= 5, $"Only {compared} columns could be compared at offset {offset}.");
+        }
+    }
+
+    [AvaloniaFact]
+    public void The_header_band_is_not_taller_than_the_densest_row()
+    {
+        TableView grid = Open("default", 1200);
+        TableViewColumnHeader header = grid.GetVisualDescendants().OfType<TableViewColumnHeader>().First(h => h.Column is not null);
+        Assert.InRange(header.Bounds.Height, 28, 36);
     }
 
     [AvaloniaFact]

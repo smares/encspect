@@ -13,18 +13,18 @@ public sealed class FileListView : IList, IEnumerable<FileRow>, INotifyCollectio
     // The property each sortable column sorts by, with how it compares two rows.
     private static readonly Dictionary<string, Comparison<FileRow>> Comparisons = new()
     {
-        [nameof(FileRow.Name)] = (a, b) => string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase),
-        [nameof(FileRow.FormatText)] = (a, b) => string.Compare(a.FormatText, b.FormatText, StringComparison.OrdinalIgnoreCase),
-        [nameof(FileRow.Codec)] = (a, b) => string.Compare(a.Codec, b.Codec, StringComparison.OrdinalIgnoreCase),
+        [nameof(FileRow.Name)] = (a, b) => string.Compare(a.Name, b.Name, StringComparison.Ordinal),
+        [nameof(FileRow.FormatText)] = (a, b) => string.Compare(a.FormatText, b.FormatText, StringComparison.Ordinal),
+        [nameof(FileRow.Codec)] = (a, b) => string.Compare(a.Codec, b.Codec, StringComparison.Ordinal),
         [nameof(FileRow.Duration)] = (a, b) => Nullable.Compare(a.Duration, b.Duration),
         [nameof(FileRow.Bitrate)] = (a, b) => Nullable.Compare(a.Bitrate, b.Bitrate),
         [nameof(FileRow.SampleRate)] = (a, b) => Nullable.Compare(a.SampleRate, b.SampleRate),
-        [nameof(FileRow.ChannelMode)] = (a, b) => string.Compare(a.ChannelMode, b.ChannelMode, StringComparison.OrdinalIgnoreCase),
-        [nameof(FileRow.ChannelLayout)] = (a, b) => string.Compare(a.ChannelLayout, b.ChannelLayout, StringComparison.OrdinalIgnoreCase),
-        [nameof(FileRow.EncoderText)] = (a, b) => string.Compare(a.EncoderText, b.EncoderText, StringComparison.OrdinalIgnoreCase),
-        [nameof(FileRow.WriterText)] = (a, b) => string.Compare(a.WriterText, b.WriterText, StringComparison.OrdinalIgnoreCase),
-        [nameof(FileRow.Tags)] = (a, b) => string.Compare(a.Tags, b.Tags, StringComparison.OrdinalIgnoreCase),
-        [nameof(FileRow.ProtectionText)] = (a, b) => string.Compare(a.ProtectionText, b.ProtectionText, StringComparison.OrdinalIgnoreCase),
+        [nameof(FileRow.ChannelMode)] = (a, b) => string.Compare(a.ChannelMode, b.ChannelMode, StringComparison.Ordinal),
+        [nameof(FileRow.ChannelLayout)] = (a, b) => string.Compare(a.ChannelLayout, b.ChannelLayout, StringComparison.Ordinal),
+        [nameof(FileRow.EncoderText)] = (a, b) => string.Compare(a.EncoderText, b.EncoderText, StringComparison.Ordinal),
+        [nameof(FileRow.WriterText)] = (a, b) => string.Compare(a.WriterText, b.WriterText, StringComparison.Ordinal),
+        [nameof(FileRow.Tags)] = (a, b) => string.Compare(a.Tags, b.Tags, StringComparison.Ordinal),
+        [nameof(FileRow.ProtectionText)] = (a, b) => string.Compare(a.ProtectionText, b.ProtectionText, StringComparison.Ordinal),
         [nameof(FileRow.FindingsRank)] = (a, b) => Nullable.Compare(a.FindingsRank, b.FindingsRank),
     };
 

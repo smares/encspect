@@ -587,7 +587,7 @@ public class FrameMapViewTests
         bool isDark = variant == "dark";
         FrameMapGraph map = Numbers(distinct * 2, i => 10 + (i % distinct * 10));
         (GraphView view, Window window) = Show(map, 900, 300);
-        Assert.True(view.TryFindResource("SystemRegionBrush", view.ActualThemeVariant, out object? region));
+        Assert.True(view.TryFindResource("GraphSurfaceBrush", view.ActualThemeVariant, out object? region));
         Color surface = ((ISolidColorBrush)region!).Color;
         Assert.Equal(isDark ? Colors.Black : Colors.White, surface);
 

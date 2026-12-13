@@ -118,7 +118,7 @@ def versions(assets_path):
 # The packages the notices cover, and the build-time ones that ship in no build. A restored package in neither list
 # fails the run, so a new dependency cannot ship without its notice.
 COVERED = {
-    "Avalonia", "Avalonia.Desktop", "Avalonia.Themes.Fluent", "Avalonia.Skia", "Avalonia.HarfBuzz", "Avalonia.Win32",
+    "Avalonia", "Avalonia.Desktop", "Avalonia.Themes.Fluent2", "Avalonia.Skia", "Avalonia.HarfBuzz", "Avalonia.Win32",
     "Avalonia.X11", "Avalonia.FreeDesktop", "Avalonia.FreeDesktop.AtSpi", "Avalonia.Remote.Protocol", "Avalonia.Wayland",
     "Avalonia.Native", "Avalonia.Angle.Windows.Natives", "NWayland", "MicroCom.Runtime",
     "Tmds.DBus.Protocol", "SkiaSharp", "HarfBuzzSharp",
@@ -365,7 +365,7 @@ def build(packages, version_of, runtime_deps):
         line = nuspec_field(nuspec(packages, package, v[package]), "copyright")
         return f"Package copyright line: {line}\n\n" if line else ""
 
-    avalonia_ids = ["Avalonia", "Avalonia.Desktop", "Avalonia.Themes.Fluent", "Avalonia.Skia", "Avalonia.HarfBuzz", "Avalonia.Win32",
+    avalonia_ids = ["Avalonia", "Avalonia.Desktop", "Avalonia.Themes.Fluent2", "Avalonia.Skia", "Avalonia.HarfBuzz", "Avalonia.Win32",
                     "Avalonia.X11", "Avalonia.FreeDesktop", "Avalonia.FreeDesktop.AtSpi", "Avalonia.Remote.Protocol"]
     out = []
     a = out.append

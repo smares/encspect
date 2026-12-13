@@ -17,7 +17,7 @@ namespace Encspect.Gui.Tests;
 // Previous and Next while the list fills in, is sorted and is listed again.
 public sealed class NavigationTests
 {
-    [AvaloniaFact]
+    [Fact]
     public void A_growing_list_does_not_look_the_row_up_for_each_row_added()
     {
         var rows = new ObservableCollection<object>();
@@ -61,11 +61,11 @@ public sealed class NavigationTests
         Assert.Equal(3, neighbors.Lookups);
     }
 
-    [AvaloniaFact]
+    [Fact]
     public void Neighbors_stay_right_as_rows_are_inserted_in_sorted_order()
     {
         var model = new MainViewModel(Analyzer.CreateDefault(), new TestDispatcher().Post, roots: []);
-        FileListSort.By(model, nameof(FileRow.Duration), ListSortDirection.Ascending);
+        model.RowsView.SortBy(nameof(FileRow.Duration), ListSortDirection.Ascending);
         var neighbors = new ListNeighbors(model.RowsView);
         model.RowsView.CollectionChanged += (_, e) => neighbors.Update(e);
         var random = new Random(5);

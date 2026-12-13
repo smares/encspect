@@ -52,12 +52,17 @@ internal static class FileListColumns
         }
     }
 
-    // A column sorts by the property its name gives (the column's Name), which FileListView knows how to compare.
+    // The property a column sorts by, which FileListView knows how to compare.
+    public static readonly AttachedProperty<string?> SortKeyProperty =
+        AvaloniaProperty.RegisterAttached<TableViewColumn, string?>("SortKey", typeof(FileListColumns));
+
+    public static string? GetSortKey(TableViewColumn column) => column.GetValue(SortKeyProperty);
+
     private static void Column(TableView grid, string header, string sortBy, double width, Func<Control> cell) =>
         grid.Columns.Add(new TableViewColumn
         {
             Header = header,
-            Name = sortBy,
+            [SortKeyProperty] = sortBy,
             Width = new GridLength(width),
             HeaderTemplate = new FuncDataTemplate<object>((header, _) => HeaderCell(header)),
             CellTemplate = new FuncDataTemplate<FileRow>((_, _) => cell()),
@@ -71,7 +76,6 @@ internal static class FileListColumns
         var arrow = new Avalonia.Controls.Shapes.Path
         {
             Data = Avalonia.Media.Geometry.Parse("M0,6 L4,0 L8,6 Z"),
-            Fill = Avalonia.Media.Brushes.Gray,
             VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
             RenderTransformOrigin = Avalonia.RelativePoint.Center,
         };

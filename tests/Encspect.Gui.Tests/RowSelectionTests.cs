@@ -49,7 +49,10 @@ public class RowSelectionTests
 
         foreach (string control in Controls)
         {
-            Assert.Equal(rows["ListBox"].Background, rows[control].Background);
+            // Fluent 2 draws the selected row under the pointer a little apart in a TreeView and in a ListBox (3 of 255 in light mode, 4 in dark mode); every other state is exact.
+            Color expected = rows["ListBox"].Background, drawn = rows[control].Background;
+            int allowed = state.StartsWith("hovered", StringComparison.Ordinal) ? 4 : 0;
+            Assert.True(Math.Abs(expected.R - drawn.R) <= allowed && Math.Abs(expected.G - drawn.G) <= allowed && Math.Abs(expected.B - drawn.B) <= allowed, $"{control}, {variant}, {state}: {drawn} against the ListBox's {expected}.");
             double contrast = CategoryColors.ContrastRatio(rows[control].Background, rows[control].Foreground);
             Assert.True(contrast >= MinimumContrast, $"{control}, {variant}, {state}: text {rows[control].Foreground} on {rows[control].Background} has {contrast:0.00}:1.");
         }

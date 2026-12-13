@@ -1,8 +1,6 @@
-using System.Linq.Expressions;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
-using Avalonia.Controls.Selection;
 using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Data.Converters;
@@ -180,16 +178,30 @@ public partial class MainWindow : Window
         Model.RowsView.Refreshed += Show;
     }
 
-    // A click on a header sorts by its column, ascending and then descending; the clicked header shows the direction.
+    // A click on a header sorts by its column, ascending and then descending, and a Ctrl+click clears the sort; the clicked header shows the direction.
     private void SortByClickedHeaders()
     {
-        Files.AddHandler(PointerReleasedEvent, (_, e) =>
+        // The second click of a quick pair is a double tap, not a tap: it sorts again like the first.
+        void SortByClick(object? sender, TappedEventArgs e)
         {
-            if (e.InitialPressMouseButton == MouseButton.Left && e.Source is Avalonia.Visual visual && visual.FindAncestorOfType<TableViewColumnHeader>(includeSelf: true) is { Column: { Name: { } key } } && visual.FindAncestorOfType<Thumb>(includeSelf: true) is null && FileListView.CanSortBy(key))
+            if (e.Source is not Avalonia.Visual visual || visual.FindAncestorOfType<TableViewColumnHeader>(includeSelf: true) is not { Column: { } column }
+                || visual.FindAncestorOfType<Thumb>(includeSelf: true) is not null || FileListColumns.GetSortKey(column) is not { } key || !FileListView.CanSortBy(key))
+            {
+                return;
+            }
+
+            if (e.KeyModifiers.HasFlag(KeyModifiers.Control))
+            {
+                Model.RowsView.ClearSort();
+            }
+            else
             {
                 Model.RowsView.SortBy(key, Model.RowsView.Sort is { } sort && sort.Key == key && sort.Direction == System.ComponentModel.ListSortDirection.Ascending ? System.ComponentModel.ListSortDirection.Descending : System.ComponentModel.ListSortDirection.Ascending);
             }
-        });
+        }
+
+        Files.AddHandler(TappedEvent, SortByClick);
+        Files.AddHandler(DoubleTappedEvent, SortByClick);
         void Show()
         {
             foreach (TableViewColumnHeader header in Files.GetVisualDescendants().OfType<TableViewColumnHeader>())
@@ -201,7 +213,7 @@ public partial class MainWindow : Window
         void ShowSort(TableViewColumnHeader header)
         {
             (string Key, System.ComponentModel.ListSortDirection Direction)? sort = Model.RowsView.Sort;
-            bool mine = sort is { } s && header.Column?.Name == s.Key;
+            bool mine = sort is { } s && header.Column is { } c && FileListColumns.GetSortKey(c) == s.Key;
             header.Classes.Set("ascending", mine && sort!.Value.Direction == System.ComponentModel.ListSortDirection.Ascending);
             header.Classes.Set("descending", mine && sort!.Value.Direction == System.ComponentModel.ListSortDirection.Descending);
         }

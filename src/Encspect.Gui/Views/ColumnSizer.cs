@@ -1,6 +1,5 @@
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
-using Encspect.Gui.ViewModels;
 using Avalonia.Media;
 using Avalonia.VisualTree;
 
@@ -133,10 +132,7 @@ internal sealed class ColumnSizer
 
         _fillViewport = viewer.Viewport.Width;
         double others = _columns.Keys.Where(x => x != fill).Sum(x => x.Width.IsAbsolute ? x.Width.Value : x.ActualWidth);
-        // The grid's rows are a little wider than their columns (a gutter at the end, which Fluent's theme sets aside for the vertical scrollbar);
-        // Name leaves that room, or the list would scroll sideways by it.
-        double gutter = Math.Clamp(viewer.Extent.Width - (others + (fill.Width.IsAbsolute ? fill.Width.Value : fill.ActualWidth)), 0, 40);
-        double target = Math.Max(Math.Max(_fillPreferred, fill.MinWidth), Math.Floor(viewer.Viewport.Width - others - gutter));
+        double target = Math.Max(Math.Max(_fillPreferred, fill.MinWidth), Math.Floor(viewer.Viewport.Width - others));
         if (Math.Abs(target - fill.Width.Value) > 0.5)
         {
             _fillWidth = target;

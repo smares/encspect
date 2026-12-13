@@ -11,7 +11,7 @@
     <FontFamily x:Key="MonospaceFontFamily">Cascadia Mono, Consolas, Menlo, SF Mono, DejaVu Sans Mono, Liberation Mono, Noto Sans Mono, monospace</FontFamily>
   </Application.Resources>
   <Application.Styles>
-    <FluentTheme />
+    <Fluent2Theme />
     <StyleInclude Source="avares://encspect-gui/Views/Styles.axaml" />
   </Application.Styles>
   <NativeMenu.Menu>
