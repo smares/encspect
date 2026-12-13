@@ -17,9 +17,9 @@
           <SolidColorBrush x:Key="ToggleButtonForegroundChecked" Color="#E4000000" />
           <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPointerOver" Color="#E4000000" />
           <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPressed" Color="#E4000000" />
-          <SolidColorBrush x:Key="ToggleButtonBorderBrushChecked" Color="#E0E0E0" />
-          <SolidColorBrush x:Key="ToggleButtonBorderBrushCheckedPointerOver" Color="#D0D0D0" />
-          <SolidColorBrush x:Key="ToggleButtonBorderBrushCheckedPressed" Color="#C0C0C0" />
+          <StaticResource x:Key="ToggleButtonBorderBrushChecked" ResourceKey="DividerStrokeColorDefaultBrush" />
+          <StaticResource x:Key="ToggleButtonBorderBrushCheckedPointerOver" ResourceKey="DividerStrokeColorDefaultBrush" />
+          <StaticResource x:Key="ToggleButtonBorderBrushCheckedPressed" ResourceKey="DividerStrokeColorDefaultBrush" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="Dark">
           <SolidColorBrush x:Key="GraphSurfaceBrush" Color="#000000" />
@@ -34,9 +34,9 @@
           <SolidColorBrush x:Key="ToggleButtonForegroundChecked" Color="#FFFFFFFF" />
           <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPointerOver" Color="#FFFFFFFF" />
           <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPressed" Color="#FFFFFFFF" />
-          <SolidColorBrush x:Key="ToggleButtonBorderBrushChecked" Color="#3A3A3A" />
-          <SolidColorBrush x:Key="ToggleButtonBorderBrushCheckedPointerOver" Color="#4A4A4A" />
-          <SolidColorBrush x:Key="ToggleButtonBorderBrushCheckedPressed" Color="#5A5A5A" />
+          <StaticResource x:Key="ToggleButtonBorderBrushChecked" ResourceKey="DividerStrokeColorDefaultBrush" />
+          <StaticResource x:Key="ToggleButtonBorderBrushCheckedPointerOver" ResourceKey="DividerStrokeColorDefaultBrush" />
+          <StaticResource x:Key="ToggleButtonBorderBrushCheckedPressed" ResourceKey="DividerStrokeColorDefaultBrush" />
         </ResourceDictionary>
       </ResourceDictionary.ThemeDictionaries>
     </ResourceDictionary>
