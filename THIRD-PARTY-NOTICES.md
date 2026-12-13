@@ -26,7 +26,7 @@ Each license text below is copied from a file, never written by hand (the attrib
 | Component | Version | License | In |
 |---|---|---|---|
 | .NET runtime and base class libraries | 10.0.13 | MIT, with the notices of its own third-party code | both builds, all platforms |
-| Avalonia (Avalonia, Avalonia.Desktop, Avalonia.Themes.Fluent, Avalonia.Skia, Avalonia.HarfBuzz, Avalonia.Win32, Avalonia.X11, Avalonia.FreeDesktop, Avalonia.FreeDesktop.AtSpi, Avalonia.Remote.Protocol) | 12.2.1 | MIT | GUI |
+| Avalonia (Avalonia, Avalonia.Desktop, Avalonia.Themes.Fluent2, Avalonia.Skia, Avalonia.HarfBuzz, Avalonia.Win32, Avalonia.X11, Avalonia.FreeDesktop, Avalonia.FreeDesktop.AtSpi, Avalonia.Remote.Protocol) | 12.2.1 | MIT | GUI |
 | Avalonia.Wayland | 12.2.1 | MIT | GUI |
 | Avalonia.Native: the managed `Avalonia.Native.dll` | 12.2.1 | MIT | GUI, all platforms |
 | Avalonia.Native: the native library `libAvaloniaNative.dylib` | 12.2.1 | MIT | GUI on macOS only |

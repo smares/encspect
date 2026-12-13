@@ -33,7 +33,8 @@ The main window lists a folder's files on the right, with these columns:
   - Name takes the width left over when the window is resized, never less than its set width, until you drag it; after that it keeps your width.
 
 - **Sorting and selection:**
-  - Columns keep their order; a Columns window that sets the order and the visible columns is planned (plan.md).
+  - Shift+click for a second sort column is not offered: one column sorts at a time.
+  - Columns keep their order; a Columns window that sets the order and the visible columns is planned (see the [plan](plan.md)).
   - A click on a header sorts by its column, ascending and then descending; an arrow on the header shows the direction. Ctrl+click clears the sort. Each column sorts by the figure behind its text, so durations and bitrates sort as numbers; text sorts by ordinal comparison, and equal figures stay in the order of the files' paths.
   - One row is selected at a time. Page Up and Page Down move the selection by a page; Up, Down, Home and End move it by a row or to an end; Enter opens the file.
 
@@ -328,10 +329,10 @@ The form "Frame Map" draws every unit of a series (a frame, packet or block; the
   - A trailing ellipsis (…) marks a command that asks for more input.
   - `CapitalizationTests` walks the menus, buttons, checkboxes and tabs of the main and detail windows.
 - Light and dark mode, the accent color and the UI font follow the system.
+- **Theme:** Avalonia's Fluent 2 theme (`Avalonia.Themes.Fluent2`, MIT), in light and dark mode; the graphs draw on white in light mode and black in dark mode (`GraphSurfaceBrush` in `Styles.axaml`), the contrast their colors are checked against.
 - **Selected rows:** a selected row or item is drawn the same in the file list, the folder tree, the detail tree and the findings list, in light and dark mode, with the focus in or out of the list:
-  - the accent color at 40% over the surface in light mode and 60% in dark mode (the ListBox's), and at 60% and 80% under the pointer;
-  - set once in `Styles.axaml` for the folder tree's items and the file list's rows, which Fluent 2 draws stronger by default, so black text read poorly on them;
-  - `RowSelectionTests` renders a ListBox, a TreeView and a TableView in each state, holds that they draw the same pixels, and holds the text on them to at least 4.5:1 (11.96 and 8.77:1 in light mode, 9.36 and 6.42:1 in dark mode, for the selected row and the one under the pointer, with the default accent).
+  - the theme's own selection (a subtle fill and an accent bar), with no override of ours;
+  - `RowSelectionTests` renders a ListBox, a TreeView and a TableView in each state, holds that they draw the same pixels (the row under the pointer within 4 of 255 per channel, where Fluent 2 draws a TreeView's a little apart from a ListBox's), and holds the text on them to at least 4.5:1.
 - The file dialogs are the system's (on Linux, the desktop portal's; see "Linux: X11 and Wayland").
 - On macOS the menus are in the menu bar; the About item is in the application menu.
 - Linux runs on X11 by default, which on a Wayland desktop means XWayland. Native Wayland is experimental and opt-in. See "Linux: X11 and Wayland".

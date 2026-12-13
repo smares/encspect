@@ -45,7 +45,7 @@ The code is checked by tests and review agents rather than line by line by a per
 | Decision | Choice | Why |
 | --- | --- | --- |
 | Language | C# (.NET) | A malformed file raises a catchable exception instead of corrupting memory; one `dotnet publish` per OS and architecture |
-| GUI | Avalonia UI (Fluent theme, its own TableView for the file list; no DataGrid, no TreeDataGrid) | Native OS dialogs and tree view on Windows, macOS and Linux, x64 and ARM64 |
+| GUI | Avalonia UI (Fluent 2 theme, its own TableView for the file list; no DataGrid, no TreeDataGrid) | Native OS dialogs and tree view on Windows, macOS and Linux, x64 and ARM64 |
 | CLI | Console app on the same core | Thin front end over the shared library |
 | Parsers | Written here, one project per format | Libraries hide the fields this tool exists to show; TagLib# is used only to cross-check |
 | Playback | None | A pure analyzer: no native audio binaries and no licensing questions |
