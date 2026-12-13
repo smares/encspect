@@ -231,6 +231,35 @@ public sealed class FileListLayoutTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Name_refills_where_columns_are_removed_and_added()
+    {
+        TableView grid = Open("default", 3000);
+        TableViewColumn name = Cols(grid)[0];
+        List<TableViewColumn> removed = [.. Cols(grid).Where(c => c.Header is "Tags" or "Protection" or "Written by")];
+        double before = name.ActualWidth;
+
+        foreach (TableViewColumn column in removed)
+        {
+            grid.Columns.Remove(column);
+        }
+
+        Pump();
+        Pump();
+        Assert.True(name.ActualWidth > before + 100, $"Name did not take the room of the removed columns: {before} to {name.ActualWidth}.");
+        Assert.Equal(RowsViewer(grid).Viewport.Width, Cols(grid).Sum(c => c.ActualWidth), 1);
+
+        foreach (TableViewColumn column in removed)
+        {
+            grid.Columns.Add(column);
+        }
+
+        Pump();
+        Pump();
+        Assert.Equal(before, name.ActualWidth, 1);
+        Assert.Equal(RowsViewer(grid).Viewport.Width, Cols(grid).Sum(c => c.ActualWidth), 1);
+    }
+
+    [AvaloniaFact]
     public void A_font_change_keeps_a_dragged_width_and_raises_the_minimum_to_the_header_need()
     {
         TableView grid = Open("default", 3000);
