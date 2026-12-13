@@ -358,9 +358,8 @@ jobs:
           grep -q 'Platform backend' "$RUNNER_TEMP/gui.txt"
           grep -q 'LAME 3.100' "$RUNNER_TEMP/gui.txt"
 
-      # Every trim and AOT warning of the GUI's NativeAOT publish is an error (TreatWarningsAsErrors), each shown on its own, and the one the
-      # grid's package brings is substituted by src/Encspect.Gui/ILLink.Substitutions.xml (docs/development.md, "The GUI"). The publish fails
-      # on a new warning and on a package update that leaves the substitution naming no method, and the GUI runs from the native file.
+      # Every trim and AOT warning of the GUI's NativeAOT publish is an error (TreatWarningsAsErrors), each shown on its own, and nothing
+      # is suppressed (docs/development.md, "The GUI"): the publish fails on a new warning, and the GUI runs from the native file.
       - name: Publish the GUI with NativeAOT
         if: matrix.rid == 'linux-x64'
         run: dotnet publish src/Encspect.Gui --configuration Release --runtime ${{ matrix.rid }} -p:PublishAot=true --output publish/gui-aot-${{ matrix.rid }}

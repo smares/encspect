@@ -77,9 +77,6 @@ COLORMAPS_SHA256 = "b7478d10e2ccfdb22128867e137f16f55b687e9c225065e91bcbd6bb9e6c
 # Package whose nuspec names the repository commit, the license file in that repository, and the committed copy.
 FETCHED = [
     ("avalonia", "Avalonia", "licence.md"),
-    ("treedatagrid", "TreeDataGrid", "licence.md"),
-    ("treedatagrid-avalonia", "TreeDataGrid", "LICENSE-AVALONIA"),
-    ("system-reactive", "System.Reactive", "LICENSE"),
     ("nwayland", "NWayland", "licence.md"),
     ("tmds-dbus", "Tmds.DBus.Protocol", "COPYING"),
     ("microcom", "MicroCom.Runtime", "LICENSE"),
@@ -123,7 +120,7 @@ def versions(assets_path):
 COVERED = {
     "Avalonia", "Avalonia.Desktop", "Avalonia.Themes.Fluent", "Avalonia.Skia", "Avalonia.HarfBuzz", "Avalonia.Win32",
     "Avalonia.X11", "Avalonia.FreeDesktop", "Avalonia.FreeDesktop.AtSpi", "Avalonia.Remote.Protocol", "Avalonia.Wayland",
-    "Avalonia.Native", "TreeDataGrid", "TreeDataGrid.Core", "System.Reactive", "Avalonia.Angle.Windows.Natives", "NWayland", "MicroCom.Runtime",
+    "Avalonia.Native", "Avalonia.Angle.Windows.Natives", "NWayland", "MicroCom.Runtime",
     "Tmds.DBus.Protocol", "SkiaSharp", "HarfBuzzSharp",
 }
 COVERED_PREFIXES = ("SkiaSharp.NativeAssets.", "HarfBuzzSharp.NativeAssets.")
@@ -378,7 +375,7 @@ Encspect is released under the [MIT License](LICENSE). The published builds, the
 
 Each license text below is copied from a file, never written by hand (the attribution of the Matroska element registry, which is licensed by reference, is the one short text written here; the header of TAK's takStream.pas is a file's text too); `scripts/release/make_notices.py` regenerates this file and the release workflow fails when it differs:
 
-- **Licensors' own license files:** for the packages that carry only a license expression (`MIT`), the license file of the licensor's repository at the commit the package's nuspec names: Avalonia (`licence.md`), NWayland (`licence.md`), Tmds.DBus (`COPYING`), MicroCom (`LICENSE`) and System.Reactive (`LICENSE`), and, for TreeDataGrid, whose packages carry neither a license expression nor a license file, its two (`licence.md` and `LICENSE-AVALONIA`). The copyright line of the package's nuspec is given as well where the package has one.
+- **Licensors' own license files:** for the packages that carry only a license expression (`MIT`), the license file of the licensor's repository at the commit the package's nuspec names: Avalonia (`licence.md`), NWayland (`licence.md`), Tmds.DBus (`COPYING`) and MicroCom (`LICENSE`). The copyright line of the package's nuspec is given as well where the package has one.
 - **libwavpack:** the `COPYING` of libwavpack 5.6.0, extracted from `wavpack-5.6.0.tar.bz2`, the archive `scripts/fixtures/wavpack_tool.py` pins by SHA-256 (`8cbfa15927d29bcf953db35c0cfca7424344ff43ebe4083daf161577fb839cc1`); `scripts/release/make_notices.py --fetch` checks the hash and refreshes the committed copy `scripts/release/licenses/libwavpack.txt`.
 - **libspeex:** the `COPYING` of libspeex 1.2.1, extracted from `speex-1.2.1.tar.gz`, the archive `scripts/fixtures/speex_tool.py` pins by SHA-256 (`4b44d4f2b38a370a2d98a78329fefc56a0cf93d1c1be70029217baae6628feea`); `make_notices.py --fetch` checks the hash and refreshes the committed copy `scripts/release/licenses/libspeex.txt`.
 - **libvorbis:** the `COPYING` of libvorbis 1.3.7, extracted from `libvorbis-1.3.7.tar.xz`, the archive `scripts/fixtures/vorbis_tool.py` pins by SHA-256 (`b33cc4934322bcbf6efcbacf49e3ca01aadbea4114ec9589d1b1e9d20f72954b`); `make_notices.py --fetch` checks the hash and refreshes the committed copy `scripts/release/licenses/libvorbis.txt`.
@@ -404,8 +401,6 @@ Each license text below is copied from a file, never written by hand (the attrib
 | Avalonia.Wayland | {v["Avalonia.Wayland"]} | MIT | GUI |
 | Avalonia.Native: the managed `Avalonia.Native.dll` | {v["Avalonia.Native"]} | MIT | GUI, all platforms |
 | Avalonia.Native: the native library `libAvaloniaNative.dylib` | {v["Avalonia.Native"]} | MIT | GUI on macOS only |
-| TreeDataGrid, TreeDataGrid.Core | {v["TreeDataGrid"]} | MIT | GUI |
-| System.Reactive | {v["System.Reactive"]} | MIT | GUI |
 | NWayland | {v["NWayland"]} | MIT | GUI |
 | MicroCom.Runtime | {v["MicroCom.Runtime"]} | MIT | GUI |
 | Tmds.DBus.Protocol | {v["Tmds.DBus.Protocol"]} | MIT | GUI |
@@ -437,23 +432,6 @@ The sources in `third_party/` (minimp3, getID3, EncSpot, mp3guessenc) are test t
 
 ```
 {licenses["avalonia"]}```
-
-## MIT License: TreeDataGrid and TreeDataGrid.Core
-
-{copyright_line("TreeDataGrid")}The packages carry no license file. The repository wieslawsoltes/TreeDataGrid at the commit the package's nuspec names holds two MIT license files, one for the repository's own code (`licence.md`) and one for the code it took over from the Avalonia project (`LICENSE-AVALONIA`):
-
-```
-{licenses["treedatagrid"]}```
-
-```
-{licenses["treedatagrid-avalonia"]}```
-
-## MIT License: System.Reactive
-
-{copyright_line("System.Reactive")}The license file of dotnet/reactive:
-
-```
-{licenses["system-reactive"]}```
 
 ## MIT License: NWayland
 
