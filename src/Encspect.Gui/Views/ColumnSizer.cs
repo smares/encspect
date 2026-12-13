@@ -28,6 +28,8 @@ internal sealed class ColumnSizer
     public ColumnSizer(TableView grid)
     {
         _grid = grid;
+        // Name takes the room again where columns come or go.
+        grid.Columns.CollectionChanged += (_, _) => _fillViewport = double.NaN;
         grid.LayoutUpdated += (_, _) =>
         {
             Apply();
@@ -131,7 +133,7 @@ internal sealed class ColumnSizer
         }
 
         _fillViewport = viewer.Viewport.Width;
-        double others = _columns.Keys.Where(x => x != fill).Sum(x => x.Width.IsAbsolute ? x.Width.Value : x.ActualWidth);
+        double others = _columns.Keys.Where(x => x != fill && _grid.Columns.Contains(x)).Sum(x => x.Width.IsAbsolute ? x.Width.Value : x.ActualWidth);
         double target = Math.Max(Math.Max(_fillPreferred, fill.MinWidth), Math.Floor(viewer.Viewport.Width - others));
         if (Math.Abs(target - fill.Width.Value) > 0.5)
         {

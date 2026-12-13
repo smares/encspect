@@ -160,7 +160,7 @@ public sealed class FileListLayoutTests : IDisposable
         TableView grid = Open("default", 3000);
         TableViewColumn name = Cols(grid)[0];
         double before = name.ActualWidth;
-        Assert.True(before > 260, "Name does not fill the list.");
+        Assert.True(before > 180, "Name does not fill the list.");
 
         Drag(grid, name, -100);
         Assert.Equal(before - 100, name.ActualWidth, 1);
@@ -181,12 +181,12 @@ public sealed class FileListLayoutTests : IDisposable
         _main!.Width = 1400;
         UiPump.Until(() => true);
         _main.UpdateLayout();
-        Assert.Equal(260, name.ActualWidth, 1);
+        Assert.Equal(180, name.ActualWidth, 1);
 
         _main.Width = 3200;
         UiPump.Until(() => true);
         _main.UpdateLayout();
-        Assert.True(name.ActualWidth > 260);
+        Assert.True(name.ActualWidth > 180);
         Assert.False(HorizontalBar(grid).IsVisible);
         Assert.Equal(RowsViewer(grid).Viewport.Width, Cols(grid).Sum(c => c.ActualWidth), 1);
     }

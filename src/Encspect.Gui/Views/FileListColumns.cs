@@ -11,7 +11,7 @@ namespace Encspect.Gui.Views;
 // The columns of the file list.
 internal static class FileListColumns
 {
-    private const double NameWidth = 260;
+    private const double NameWidth = 180;
     private const double SeverityDot = 8;
     private const double CountGap = 4;
     private const double FindingsSpacing = 10;
@@ -20,10 +20,10 @@ internal static class FileListColumns
     internal static void AddTo(TableView grid, ColumnSizer? sizer = null)
     {
         Column(grid, "Name", nameof(FileRow.Name), NameWidth, Text(r => r.Name));
-        Column(grid, "Format", nameof(FileRow.FormatText), 104, Text(r => r.FormatText));
-        Column(grid, "Codec", nameof(FileRow.Codec), 128, CodecCell);
+        Column(grid, "Format", nameof(FileRow.FormatText), 116, Text(r => r.FormatText));
+        Column(grid, "Codec", nameof(FileRow.Codec), 148, CodecCell);
         Column(grid, "Duration", nameof(FileRow.Duration), 82, Text(r => r.DurationText, numeric: true));
-        Column(grid, "Bitrate", nameof(FileRow.Bitrate), 112, Text(r => r.BitrateText, numeric: true));
+        Column(grid, "Bitrate", nameof(FileRow.Bitrate), 132, Text(r => r.BitrateText, numeric: true));
         Column(grid, "Sample Rate", nameof(FileRow.SampleRate), 98, Text(r => r.SampleRateText, numeric: true));
         Column(grid, "Channel Mode", nameof(FileRow.ChannelMode), 110, Text(r => r.ChannelMode));
         Column(grid, "Channel Layout", nameof(FileRow.ChannelLayout), 110, LayoutCell);
