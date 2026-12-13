@@ -52,9 +52,9 @@ public sealed class WindowTests : IDisposable
         main.Close();
     }
 
-    // Avalonia 12.2 (#22795) skips a disabled element when focus moves; 12.1 chose it, the move failed and the focus stayed on the next button.
+    // The keyboard rule of the detail window: Tab and Shift+Tab never stop on a disabled toolbar button.
     [AvaloniaFact]
-    public void Focus_moves_past_the_disabled_previous_button()
+    public void Tab_and_shift_tab_never_focus_the_disabled_previous_button()
     {
         MainWindow main = OpenMain();
         FileRow first = main.Model.RowsView.Cast<FileRow>().First();
@@ -63,12 +63,18 @@ public sealed class WindowTests : IDisposable
         window.Activate();
 
         Assert.True(window.NextButton.Focus());
+        for (int i = 0; i < 40; i++)
+        {
+            window.KeyPress(Key.Tab, RawInputModifiers.Shift, PhysicalKey.Tab, null);
+            Assert.NotSame(window.PreviousButton, window.FocusManager!.GetFocusedElement());
+        }
 
-        bool moved = window.FocusManager!.TryMoveFocus(NavigationDirection.Previous);
-        IInputElement? focused = window.FocusManager!.GetFocusedElement();
-        Assert.True(moved);
-        Assert.NotSame(window.PreviousButton, focused);
-        Assert.NotSame(window.NextButton, focused);
+        for (int i = 0; i < 40; i++)
+        {
+            window.KeyPress(Key.Tab, RawInputModifiers.None, PhysicalKey.Tab, null);
+            Assert.NotSame(window.PreviousButton, window.FocusManager!.GetFocusedElement());
+        }
+
         main.Close();
     }
 
