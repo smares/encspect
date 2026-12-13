@@ -323,6 +323,56 @@ public sealed class CiWorkflowTests
         Assert.True(found > 0, "no workflow filters on a test class; the check has nothing to read");
     }
 
+    // The GUI's NativeAOT publish is the guard that nothing trim- or AOT-unsafe enters the GUI: every warning is an error and none
+    // is suppressed, so a step that loses -p:PublishAot=true, is limited to another platform, or sets a flag that hides a warning
+    // would pass while guarding nothing.
+    [Fact]
+    public void TheGuiIsPublishedWithNativeAotOnLinuxWithEveryWarningAnErrorAndSelfChecked()
+    {
+        string[] job = ReadJobs()["build-test"];
+        string[] publish = ReadStep(job, "Publish the GUI with NativeAOT");
+        string[] check = ReadStep(job, "Run the NativeAOT GUI's self-check");
+
+        Assert.Contains(publish, l => l.Trim() == "if: matrix.rid == 'linux-x64'");
+        Assert.Contains(publish, l => l.Contains("dotnet publish src/Encspect.Gui") && l.Contains("-p:PublishAot=true"));
+        string text = string.Join('\n', publish.Where(l => !l.TrimStart().StartsWith('#')));
+        foreach (string banned in new[] { "TreatWarningsAsErrors", "IlcTreatWarningsAsErrors", "NoWarn", "WarningsNotAsErrors", "--nowarn", "--substitution" })
+        {
+            Assert.DoesNotContain(banned, text);
+        }
+
+        Assert.Contains(check, l => l.Trim() == "if: matrix.rid == 'linux-x64'");
+        foreach (string expected in new[] { "Skia and HarfBuzz loaded", "Platform backend", "LAME 3.100" })
+        {
+            Assert.Contains(check, l => l.Contains("grep -q '" + expected + "'"));
+        }
+
+        Assert.Contains(check, l => l.Contains("publish/gui-aot-") && l.Contains("--self-check"));
+        Assert.True(Array.FindIndex(job, l => l.Contains("- name: Publish the GUI with NativeAOT")) <
+            Array.FindIndex(job, l => l.Contains("- name: Run the NativeAOT GUI's self-check")));
+    }
+
+    // The publish above shows each warning on its own (TrimmerSingleWarn=false) and fails on it; a suppression in the project would
+    // hide a warning from it.
+    [Fact]
+    public void TheGuiProjectSuppressesNoTrimOrAotWarning()
+    {
+        string project = File.ReadAllText(Path.Combine(FindRepositoryRoot(), "src", "Encspect.Gui", "Encspect.Gui.csproj"));
+        Assert.Contains("<TrimmerSingleWarn>false</TrimmerSingleWarn>", project);
+        foreach (string banned in new[] { "NoWarn", "WarningsNotAsErrors", "IlcArg", "--nowarn", "--substitution", "ILLink.Substitutions", "SuppressTrimAnalysisWarnings", "TrimmerRootDescriptor" })
+        {
+            Assert.DoesNotContain(banned, project);
+        }
+    }
+
+    private static string[] ReadStep(string[] jobLines, string name)
+    {
+        int start = Array.FindIndex(jobLines, l => l.Trim() == "- name: " + name);
+        Assert.True(start >= 0, "build-test has no step " + name);
+        int end = Array.FindIndex(jobLines, start + 1, l => Regex.IsMatch(l, @"^      - "));
+        return jobLines[start..(end < 0 ? jobLines.Length : end)];
+    }
+
     private static Dictionary<string, string[]> ReadJobs()
     {
         string[] lines = File.ReadAllLines(Path.Combine(FindRepositoryRoot(), ".github", "workflows", "ci.yml"));

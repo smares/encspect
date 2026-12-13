@@ -369,6 +369,8 @@ jobs:
         shell: bash
         run: |
           publish/gui-aot-${{ matrix.rid }}/encspect-gui --self-check tests/fixtures/mpeg-audio/external-lame-tagged.mp3 | tee "$RUNNER_TEMP/gui-aot.txt"
+          grep -q 'Skia and HarfBuzz loaded' "$RUNNER_TEMP/gui-aot.txt"
+          grep -q 'Platform backend' "$RUNNER_TEMP/gui-aot.txt"
           grep -q 'LAME 3.100' "$RUNNER_TEMP/gui-aot.txt"
 
       # Linux has two windowing backends, both managed code over the system's libraries: X11, the
