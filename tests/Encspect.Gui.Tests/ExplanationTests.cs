@@ -121,6 +121,7 @@ public sealed class ExplanationTests : IDisposable
     {
         _folder.Copy(Fixtures.Mpeg("external-lame-cbr128-joint.mp3"), "a.mp3");
         var main = new MainWindow(Analyzer.CreateDefault(), new Settings(), new MainViewModel(Analyzer.CreateDefault(), roots: []));
+        main.Width = 3000;
         main.Show();
         main.Model.Open(FileSource.ForFolder(_folder.Path));
         UiPump.Until(() => !main.Model.IsRunning);
@@ -141,6 +142,7 @@ public sealed class ExplanationTests : IDisposable
     {
         _folder.Copy(Path.Combine(Fixtures.Directory, "mpeg-audio", "layer2", "mc-3-2-lfe.mp2"), "surround.mp2");
         var main = new MainWindow(Analyzer.CreateDefault(), new Settings(), new MainViewModel(Analyzer.CreateDefault(), roots: []));
+        main.Width = 3000;
         main.Show();
         main.Model.Open(FileSource.ForFolder(_folder.Path));
         UiPump.Until(() => !main.Model.IsRunning);

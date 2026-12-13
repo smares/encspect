@@ -155,7 +155,10 @@ public sealed class WindowTests : IDisposable
     {
         MainWindow main = OpenMain();
         main.Model.SelectedRow = main.Model.Rows[1];
-        main.Files.Focus();
+        UiPump.Until(() => true);
+        Point first = main.Files.GetVisualDescendants().OfType<TreeDataGridRow>().First(r => r.Model == main.Model.Rows[1]).TranslatePoint(new Point(40, 10), main)!.Value;
+        main.MouseDown(first, MouseButton.Left);
+        main.MouseUp(first, MouseButton.Left);
 
         main.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null);
 
@@ -675,7 +678,7 @@ public sealed class WindowTests : IDisposable
 
         Assert.Equal(["59", "58", "57"], model.RowsView.Cast<FileRow>().Take(3).Select(r => r.Name));
         Assert.Same(rows[5], model.SelectedRow);
-        Assert.Same(rows[5], main.Files.RowSelection!.SelectedItem);
+        Assert.Equal(new IndexPath(model.RowsView.IndexOf(rows[5])), main.Files.RowSelection!.SelectedIndex);
         Assert.Equal(0, changes);
         main.Close();
     }

@@ -141,7 +141,8 @@ public partial class MainWindow : Window
                 copying = true;
                 try
                 {
-                    Model.SelectedRow = selection.SelectedItem;
+                    // The item the selection reports is the source's at that index, not the sorted list's, so the row is taken from the list.
+                    Model.SelectedRow = selection.SelectedIndex is { Count: > 0 } at && at[0] < Model.RowsView.Count ? Model.RowsView.GetItemAt(at[0]) : null;
                 }
                 finally
                 {
@@ -151,7 +152,14 @@ public partial class MainWindow : Window
         };
         void Show()
         {
-            if (copying || ReferenceEquals(selection.SelectedItem, Model.SelectedRow))
+            if (copying)
+            {
+                return;
+            }
+
+            // The selection keeps an index, and a sort moves the rows under it, so the index is what is compared.
+            int shown = Model.SelectedRow is { } selected ? Model.RowsView.IndexOf(selected) : -1;
+            if (shown < 0 ? selection.SelectedIndex.Count == 0 : selection.SelectedIndex == new IndexPath(shown))
             {
                 return;
             }
@@ -159,9 +167,10 @@ public partial class MainWindow : Window
             copying = true;
             try
             {
-                if (Model.SelectedRow is { } row && Model.RowsView.IndexOf(row) is >= 0 and var index)
+                if (shown >= 0)
                 {
-                    selection.SelectedIndex = new IndexPath(index);
+                    selection.Clear();
+                    selection.SelectedIndex = new IndexPath(shown);
                 }
                 else
                 {
