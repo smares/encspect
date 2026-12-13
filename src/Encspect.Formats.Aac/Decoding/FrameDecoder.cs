@@ -141,6 +141,10 @@ internal sealed class FrameDecoder : IFrameDecoder
     private readonly bool[] _gapEnvelope;
     private readonly bool[] _failEnvelope;
 
+    // The same for the parametric stereo parameters (IID, ICC, IPD and OPD), which a frame adds to the ones before where it codes them across time.
+    private bool _gapPs;
+    private bool _failPs;
+
     // The position of the next block in samples of the core, which the history of long-term prediction counts in.
     private long _clock;
 
@@ -293,6 +297,9 @@ internal sealed class FrameDecoder : IFrameDecoder
                 _gapEnvelope[ch] = _isSbr && _layout[ch] != BlockRecord.KindLfe;
             }
 
+            _gapPs = _isPs;
+            _failPs = false;
+
             Array.Clear(_failEnvelope);
         }
 
@@ -397,8 +404,8 @@ internal sealed class FrameDecoder : IFrameDecoder
         }
 
         // A block is wrong where it uses what was lost, and the one after it adds to its second half (DependencyTrust).
-        bool isGapWithheld = _gap.IsOverlapUntrusted || gapDepends || Array.IndexOf(_gapEnvelope, true) >= 0;
-        bool isFailWithheld = _fail.IsOverlapUntrusted || failDepends || Array.IndexOf(_failEnvelope, true) >= 0;
+        bool isGapWithheld = _gap.IsOverlapUntrusted || gapDepends || _gapPs || Array.IndexOf(_gapEnvelope, true) >= 0;
+        bool isFailWithheld = _fail.IsOverlapUntrusted || failDepends || _failPs || Array.IndexOf(_failEnvelope, true) >= 0;
         _gap.Settle(isGapWithheld, gapDepends, position + _lines);
         _fail.Settle(isFailWithheld, failDepends, position + _lines);
         if (frame.FailsChecksum)
@@ -408,6 +415,8 @@ internal sealed class FrameDecoder : IFrameDecoder
             {
                 _failEnvelope[ch] = _isSbr && _layout[ch] != BlockRecord.KindLfe;
             }
+
+            _failPs = _isPs;
         }
 
         if (_predictors is not null)
@@ -476,6 +485,12 @@ internal sealed class FrameDecoder : IFrameDecoder
                 // Parametric stereo: the single channel's QMF domain becomes two, which the two syntheses turn into the output's left and right.
                 PsDecoder ps = _ps ??= new PsDecoder(_lines / 32);
                 ReadOnlySpan<int> data = !slot.IsEmpty && slot[SbrRecord.HasPs] == 1 ? slot.Slice(SbrRecord.Ps) : default;
+                if ((_gapPs || _failPs) && PsDecoder.CodesAcrossFrequency(data))
+                {
+                    _gapPs = false;
+                    _failPs = false;
+                }
+
                 ps.Process(element.Real(0), element.Imaginary(0), element.LookAheadReal(0), element.LookAheadImaginary(0), data, element.K2);
                 element.Synthesize(0, ps.LeftRe, ps.LeftIm, _sbrPlanar.AsSpan(0, 2 * _lines));
                 element.SynthesizeSecond(ps.RightRe, ps.RightIm, _sbrPlanar.AsSpan(2 * _lines, 2 * _lines));
