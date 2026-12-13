@@ -149,9 +149,8 @@
   </Style>
 
   <!-- A denser file list than Fluent's default. -->
-  <Style Selector="TreeDataGridTextCell">
+  <Style Selector="TreeDataGridTextCell, TreeDataGridTemplateCell">
     <Setter Property="FontSize" Value="13" />
-    <Setter Property="Padding" Value="10,0" />
     <Setter Property="MinHeight" Value="28" />
   </Style>
   <Style Selector="TreeDataGridColumnHeader">

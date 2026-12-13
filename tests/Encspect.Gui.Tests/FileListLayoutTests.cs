@@ -84,7 +84,7 @@ public sealed class FileListLayoutTests : IDisposable
     {
         TreeDataGrid grid = Open(font, 800);
 
-        ScrollBar bar = grid.GetVisualDescendants().OfType<ScrollBar>().Single(b => b.Orientation == Avalonia.Layout.Orientation.Horizontal);
+        ScrollBar bar = HorizontalBar(grid);
         Assert.True(bar.IsVisible, "The list does not scroll sideways.");
         Assert.True(Cols(grid).Sum(c => c.ActualWidth) > grid.Bounds.Width);
         TreeDataGridColumnHeader sample = grid.GetVisualDescendants().OfType<TreeDataGridColumnHeader>().First(h => h.Header is string);
@@ -131,7 +131,7 @@ public sealed class FileListLayoutTests : IDisposable
         Drag(grid, codec, -40);
         Assert.Equal(before[2] - 40, codec.ActualWidth, 1);
 
-        Drag(grid, codec, -1000);
+        Drag(grid, codec, -300);
         Assert.Equal(need, codec.ActualWidth, 1);
         Assert.Equal(before[3], Cols(grid)[3].ActualWidth, 1);
     }
@@ -150,7 +150,7 @@ public sealed class FileListLayoutTests : IDisposable
 
         Drag(grid, codec, 60);
         Assert.Equal(name, Cols(grid)[0].ActualWidth, 1);
-
+        
         Assert.Equal(before + 60, codec.ActualWidth, 1);
         Assert.Equal(other, Cols(grid)[3].ActualWidth, 1);
     }
@@ -218,7 +218,7 @@ public sealed class FileListLayoutTests : IDisposable
     private void Drag(TreeDataGrid grid, ColumnBase<FileRow> column, double dx)
     {
         ScrollTo(grid, column);
-        TreeDataGridColumnHeader header = grid.GetVisualDescendants().OfType<TreeDataGridColumnHeader>().First(h => ReferenceEquals(h.Content, column.Header));
+        TreeDataGridColumnHeader header = grid.GetVisualDescendants().OfType<TreeDataGridColumnHeader>().First(h => Equals(h.Header, column.Header));
         Point start = header.TranslatePoint(new Point(header.Bounds.Width - 1, header.Bounds.Height / 2), _main!)!.Value;
         _main!.MouseMove(start);
         Pump();
@@ -239,9 +239,13 @@ public sealed class FileListLayoutTests : IDisposable
     // The grid scrolls sideways in its own scroll viewer; this brings the column to the left edge, or as far as the scroll goes.
     private void ScrollTo(TreeDataGrid grid, ColumnBase<FileRow> column)
     {
-        ScrollViewer viewer = grid.GetVisualDescendants().OfType<ScrollViewer>().First();
-        viewer.Offset = new Vector(Cols(grid).TakeWhile(c => c != column).Sum(c => c.ActualWidth), viewer.Offset.Y);
-        Pump();
+        ScrollViewer viewer = RowsViewer(grid);
+        double left = Cols(grid).TakeWhile(c => c != column).Sum(c => c.ActualWidth);
+        if (left + column.ActualWidth > viewer.Viewport.Width)
+        {
+            viewer.Offset = new Vector(left, viewer.Offset.Y);
+            Pump();
+        }
     }
 
     private void Pump()
@@ -250,8 +254,10 @@ public sealed class FileListLayoutTests : IDisposable
         _main!.UpdateLayout();
     }
 
+    private static ScrollViewer RowsViewer(TreeDataGrid grid) => grid.RowsPresenter!.FindAncestorOfType<ScrollViewer>()!;
+
     private static ScrollBar HorizontalBar(TreeDataGrid grid) =>
-        grid.GetVisualDescendants().OfType<ScrollBar>().Single(b => b.Orientation == Avalonia.Layout.Orientation.Horizontal);
+        RowsViewer(grid).GetVisualDescendants().OfType<ScrollBar>().Single(b => b.Orientation == Avalonia.Layout.Orientation.Horizontal);
 
     private TreeDataGrid Open(string font, int width)
     {

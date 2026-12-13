@@ -121,8 +121,8 @@ internal sealed class ColumnSizer
             return;
         }
 
-        // The headers' own row is as wide as the columns, so the room is the scroll viewer's.
-        if (_grid.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault() is not { } viewer)
+        // The headers' row is as wide as the columns, so the room is the rows' scroll viewer's.
+        if (_grid.RowsPresenter?.FindAncestorOfType<ScrollViewer>() is not { } viewer)
         {
             return;
         }
