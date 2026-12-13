@@ -13,9 +13,15 @@ public class AacSbrGapTests
     {
         byte[] d = (byte[])file.Clone();
         int at = 0;
-        for (int k = 0; at < d.Length - 7; k++)
+        int k = 0;
+        while (at < d.Length - 7)
         {
-            Assert.True(d[at] == 0xFF && (d[at + 1] & 0xF6) == 0xF0, "the fixture is not a plain ADTS stream");
+            if (d[at] != 0xFF || (d[at + 1] & 0xF6) != 0xF0)
+            {
+                at++;
+                continue;
+            }
+
             int length = ((d[at + 3] & 3) << 11) | (d[at + 4] << 3) | (d[at + 5] >> 5);
             if (k == frame)
             {
@@ -25,6 +31,7 @@ public class AacSbrGapTests
             }
 
             at += length;
+            k++;
         }
 
         throw new InvalidOperationException("the stream has fewer frames");

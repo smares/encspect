@@ -23,13 +23,18 @@ public class UsacGapTests
 
     // libxaac's encoder writes one independent unit per file, so after a lost unit no independent one follows; the eSBR state comes back at the first unit that codes its envelope and
     // noise floor across frequency instead (docs/design/usac.md, "Withheld after a gap, per tool").
-    [Fact]
-    public void AnEsbrStreamWhoseOnlyIndependentUnitIsBeforeTheGapIsMeasuredAgain()
+    [Theory]
+    [InlineData("xaac-esbr-8-3.m4a", 10)]
+    [InlineData("xaac-esbr-2-1.m4a", 10)]
+    [InlineData("xaac-random-access.m4a", 10)]
+    public void AnEsbrStreamWhoseOnlyIndependentUnitIsBeforeTheGapIsMeasuredAgain(string name, int lostSample)
     {
-        StreamInfo info = AnalyzeLosing("xaac-esbr-copy-up-mono.m4a", 10, out _);
+        StreamInfo info = AnalyzeLosing(name, lostSample, out _);
 
         StreamMeasurements m = info.Measurements!;
-        Assert.True(m.Samples > 0, "every unit after the lost one was withheld");
+
+        // Observed: one or two units (2,048 samples each); the rule that waited for the next independent unit withheld all of the 25 units after the gap.
+        Assert.InRange(m.WithheldSamples, 1, 4096);
         Assert.Equal(info.Samples, m.Samples + m.LostSamples + m.WithheldSamples);
     }
 

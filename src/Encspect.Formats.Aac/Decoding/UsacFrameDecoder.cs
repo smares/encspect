@@ -343,10 +343,10 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             _untrusted = AfterGapSpan;
             if (_isSbr)
             {
-                // An LFE element has no SBR data, so it has no state to wait for.
+                // An LFE element and an element that holds no channels have no SBR data, so no state to wait for.
                 for (int e = 0; e < _sbrPending.Length; e++)
                 {
-                    Array.Fill(_sbrPending[e], _setup.Elements[e].Kind != "LFE");
+                    Array.Fill(_sbrPending[e], _elementWidth[e] != 0 && _setup.Elements[e].Kind != "LFE");
                 }
             }
         }
