@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Data;
@@ -78,6 +79,7 @@ public partial class MainWindow : Window
         FileListColumns.AddTo(Files, new ColumnSizer(Files));
         SelectRowsLikeTheModel();
         SortByClickedHeaders();
+        KeepHeadersOverTheirColumns();
         Files.DoubleTapped += (_, e) =>
         {
             if (e.Source is Avalonia.Visual visual && visual.FindAncestorOfType<TableViewRow>() is { DataContext: FileRow row })
@@ -176,6 +178,23 @@ public partial class MainWindow : Window
             }
         };
         Model.RowsView.Refreshed += Show;
+    }
+
+    // The headers' presenter arranges them by the rows' horizontal offset but listens for it before Fluent 2's template has given the grid its scroll
+    // viewer (Avalonia 12.2.1), so it never re-arranges when the list scrolls sideways: it is told to, at each scroll.
+    private void KeepHeadersOverTheirColumns()
+    {
+        ScrollViewer? watched = null;
+        Files.LayoutUpdated += (_, _) =>
+        {
+            if (Files.Scroll is not ScrollViewer rows || ReferenceEquals(rows, watched))
+            {
+                return;
+            }
+
+            watched = rows;
+            rows.ScrollChanged += (_, _) => Files.GetVisualDescendants().OfType<TableViewColumnHeadersPresenter>().FirstOrDefault()?.InvalidateArrange();
+        };
     }
 
     // A click on a header sorts by its column, ascending and then descending, and a Ctrl+click clears the sort; the clicked header shows the direction.
