@@ -22,7 +22,7 @@ public class ShowOnlyAudioTests
 
     private static string[] Shown(MainViewModel model) => [.. model.RowsView.Cast<FileRow>().Select(r => r.Name)];
 
-    [Fact]
+    [AvaloniaFact]
     public void The_switch_hides_the_files_without_audio_and_shows_them_again_and_the_list_counts_them()
     {
         using var temp = new TempFolder();
@@ -48,7 +48,7 @@ public class ShowOnlyAudioTests
         Assert.Equal(string.Empty, model.HiddenText);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void The_hidden_files_stay_analyzed_and_listed()
     {
         using var temp = new TempFolder();
@@ -73,7 +73,7 @@ public class ShowOnlyAudioTests
     }
 
     // The detected format decides, never the name: audio under a .txt name shows, and a text file under an .mp3 name is hidden.
-    [Fact]
+    [AvaloniaFact]
     public void A_mislabeled_file_is_shown_or_hidden_by_its_content()
     {
         using var temp = new TempFolder();
@@ -89,7 +89,7 @@ public class ShowOnlyAudioTests
         Assert.Equal(1, model.HiddenCount);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void A_file_that_cannot_be_read_is_not_hidden_as_one_without_audio()
     {
         var unread = new FileRow("x", "x", "The folder cannot be listed.");
@@ -98,7 +98,7 @@ public class ShowOnlyAudioTests
         Assert.False(unread.HasNoAudio);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void A_file_that_turns_out_to_have_no_audio_leaves_the_list_as_its_analysis_arrives()
     {
         using var temp = new TempFolder();
@@ -115,7 +115,7 @@ public class ShowOnlyAudioTests
     }
 
     // A detected format without a stream (a damaged header, a parser that keeps its audio out of the streams) says nothing about the audio.
-    [Fact]
+    [AvaloniaFact]
     public void A_file_with_a_format_and_no_stream_is_not_hidden()
     {
         using var temp = new TempFolder();
@@ -131,7 +131,7 @@ public class ShowOnlyAudioTests
     }
 
     // The count is what the list does not show, at every step of a run.
-    [Fact]
+    [AvaloniaFact]
     public void The_hidden_count_agrees_with_the_rows_shown_during_the_run()
     {
         using var temp = new TempFolder();
@@ -158,7 +158,7 @@ public class ShowOnlyAudioTests
         Assert.Equal(40, Shown(model).Length);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void A_row_filled_from_the_cache_is_hidden_like_an_analyzed_one()
     {
         using var temp = new TempFolder();
@@ -176,7 +176,7 @@ public class ShowOnlyAudioTests
         Assert.Equal(1, model.HiddenCount);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Refresh_does_not_select_a_hidden_row_again()
     {
         using var temp = new TempFolder();
@@ -215,7 +215,7 @@ public class ShowOnlyAudioTests
         main.Close();
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void A_hidden_row_steps_by_the_lists_sort()
     {
         using var temp = new TempFolder();

@@ -15,7 +15,7 @@ public sealed class CacheTests : IDisposable
 
     public void Dispose() => _folder.Dispose();
 
-    [Fact]
+    [AvaloniaFact]
     public void A_cached_summary_is_found_while_the_file_is_unchanged_also_in_a_later_session()
     {
         string file = _folder.Copy(Fixtures.Mpeg("external-lame-vbr-v2.mp3"), "song.mp3");
@@ -33,7 +33,7 @@ public sealed class CacheTests : IDisposable
         Assert.Null(later.TryGet(_folder["other.mp3"], fingerprint));
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void The_writer_survives_the_cache_apart_from_the_encoder()
     {
         string file = _folder.Copy(Path.Combine(Fixtures.Directory, "aac", "faac-2.2-he.m4a"), "faac.m4a");
@@ -53,13 +53,13 @@ public sealed class CacheTests : IDisposable
     }
 
     // The writer (version 4) and the protection (version 5) changed what a summary holds and so the store's layout, and version 7 dropped the verification verdict, which nothing read, and version 8 added the correction line and the companion files' fingerprints, and version 10 the tag names with their versions ("APEv2", "Lyrics3 v2"): an older store reads as empty, and the folder is analyzed again.
-    [Fact]
+    [AvaloniaFact]
     public void The_store_format_was_bumped_for_the_writer_the_protection_the_dropped_verdict_the_companions_and_the_versioned_tag_names()
     {
         Assert.Equal(10, SummaryCache.FormatVersion);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Object_audio_survives_the_cache()
     {
         string file = _folder.Copy(Path.Combine(Fixtures.Directory, "ac3", "joc-atmos.eac3"), "atmos.eac3");
@@ -78,7 +78,7 @@ public sealed class CacheTests : IDisposable
         Assert.Equal(15, read.Summary.JocObjectCount);
     }
 
-    [Theory]
+    [AvaloniaTheory]
     [InlineData(true)]
     [InlineData(false)]
     public void No_verification_verdict_is_cached(bool verdict)
@@ -96,7 +96,7 @@ public sealed class CacheTests : IDisposable
         Assert.Null(read!.Summary.IsVerified);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Protection_survives_the_cache()
     {
         string file = _folder.Copy(Path.Combine(Fixtures.Directory, "mp4", "cenc-aac.m4a"), "protected.m4a");
@@ -115,7 +115,7 @@ public sealed class CacheTests : IDisposable
         Assert.True(read!.Summary.IsProtected);
     }
 
-    [Theory]
+    [AvaloniaTheory]
     [InlineData("size")]
     [InlineData("time")]
     [InlineData("head")]
@@ -165,7 +165,7 @@ public sealed class CacheTests : IDisposable
         Assert.Null(cache.TryGet(file, changed));
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Bytes_between_the_first_and_last_64_KiB_are_not_read()
     {
         string file = _folder.Write("long.mp3", Long(3));
@@ -182,7 +182,7 @@ public sealed class CacheTests : IDisposable
         Assert.True(before.Matches(FileFingerprint.Read(file)!));
     }
 
-    [Theory]
+    [AvaloniaTheory]
     [InlineData("analyzer")]
     [InlineData("schema")]
     public void Another_analyzer_or_schema_version_misses(string part)
@@ -200,7 +200,7 @@ public sealed class CacheTests : IDisposable
         Assert.NotNull(same.TryGet(file, fingerprint));
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void The_analyzer_version_names_the_commit_and_the_analyzers_code()
     {
         string version = AnalyzerVersion.Current;
@@ -217,7 +217,7 @@ public sealed class CacheTests : IDisposable
         }
     }
 
-    [Theory]
+    [AvaloniaTheory]
     [InlineData("garbage")]
     [InlineData("truncated")]
     [InlineData("flipped")]
@@ -252,7 +252,7 @@ public sealed class CacheTests : IDisposable
         Assert.NotNull(rebuilt.TryGet(file, fingerprint));
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Two_instances_writing_at_once_leave_a_valid_store()
     {
         string file = _folder.Copy(Fixtures.Mpeg("external-lame-vbr-v2.mp3"), "song.mp3");
@@ -283,7 +283,7 @@ public sealed class CacheTests : IDisposable
         Assert.NotNull(reader.TryGet("/writer0/batch19/49.mp3", fingerprint) ?? reader.TryGet("/writer1/batch19/49.mp3", fingerprint));
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void The_least_recently_used_entries_are_evicted_past_the_bound()
     {
         string file = _folder.Copy(Fixtures.Mpeg("external-lame-vbr-v2.mp3"), "song.mp3");
@@ -312,7 +312,7 @@ public sealed class CacheTests : IDisposable
         Assert.True(new FileInfo(StorePath).Length < 10 * 1024);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void A_hit_does_not_rewrite_the_store_until_the_final_flush()
     {
         string file = _folder.Copy(Fixtures.Mpeg("external-lame-vbr-v2.mp3"), "song.mp3");
@@ -351,7 +351,7 @@ public sealed class CacheTests : IDisposable
         Assert.Null(later.TryGet(file + ".other", fingerprint));
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Progress_never_counts_more_files_analyzed_than_listed()
     {
         string song = _folder.Copy(Fixtures.Mpeg("external-lame-cbr128-joint.mp3"), "song.mp3");
@@ -382,7 +382,7 @@ public sealed class CacheTests : IDisposable
         Assert.True(model.Rows[0].IsCached);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Clear_forgets_every_entry_and_deletes_the_store()
     {
         string file = _folder.Copy(Fixtures.Mpeg("external-lame-vbr-v2.mp3"), "song.mp3");
@@ -400,7 +400,7 @@ public sealed class CacheTests : IDisposable
         Assert.Equal(0, later.Count);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void A_folder_view_takes_unchanged_files_from_the_cache_and_analyzes_only_the_changed_one()
     {
         string music = Path.Combine(_folder.Path, "music");
@@ -463,7 +463,7 @@ public sealed class CacheTests : IDisposable
         main.Close();
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void A_file_ID_is_the_same_through_a_hard_link_and_differs_between_files()
     {
         string file = _folder.Write("a.bin", [1, 2, 3]);
@@ -480,7 +480,7 @@ public sealed class CacheTests : IDisposable
         Assert.Equal(id!.Value.Volume, IdOf(other)!.Value.Volume);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void A_file_ID_on_unix_is_the_device_and_inode_stat_reports()
     {
         Assert.SkipUnless(OperatingSystem.IsLinux() || OperatingSystem.IsMacOS(), "Device and inode are what Linux and macOS use.");

@@ -136,7 +136,7 @@ public partial class MainWindow : Window
         bool copying = false;
         selection.SelectionChanged += (_, _) =>
         {
-            if (!copying)
+            if (!copying && !Model.RowsView.IsRefreshing)
             {
                 copying = true;
                 try
@@ -149,14 +149,17 @@ public partial class MainWindow : Window
                 }
             }
         };
-        Model.PropertyChanged += (_, e) =>
+        void Show()
         {
-            if (e.PropertyName == nameof(MainViewModel.SelectedRow) && !copying && !ReferenceEquals(selection.SelectedItem, Model.SelectedRow))
+            if (copying || ReferenceEquals(selection.SelectedItem, Model.SelectedRow))
             {
-                copying = true;
-                try
-                {
-                    if (Model.SelectedRow is { } row && Model.RowsView.IndexOf(row) is >= 0 and var index)
+                return;
+            }
+
+            copying = true;
+            try
+            {
+                if (Model.SelectedRow is { } row && Model.RowsView.IndexOf(row) is >= 0 and var index)
                 {
                     selection.SelectedIndex = new IndexPath(index);
                 }
@@ -164,13 +167,21 @@ public partial class MainWindow : Window
                 {
                     selection.Clear();
                 }
-                }
-                finally
-                {
-                    copying = false;
-                }
+            }
+            finally
+            {
+                copying = false;
+            }
+        }
+
+        Model.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(MainViewModel.SelectedRow))
+            {
+                Show();
             }
         };
+        Model.RowsView.Refreshed += Show;
     }
 
     private NativeMenu CreateMenu()

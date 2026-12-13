@@ -49,7 +49,7 @@ public sealed class CorrectionFileTests : IDisposable
         return model;
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void The_file_list_keeps_a_row_per_file_and_the_main_rows_codec_tooltip_gives_the_pairing()
     {
         (string main, string companion) = Consistent();
@@ -66,7 +66,7 @@ public sealed class CorrectionFileTests : IDisposable
         Assert.True(File.Exists(companion) && File.Exists(main));
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void The_hex_header_is_announced_visible_when_a_pair_is_opened_and_again_after_a_refresh()
     {
         (string main, _) = Consistent();
@@ -138,7 +138,7 @@ public sealed class CorrectionFileTests : IDisposable
         main.Close();
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void A_pair_whose_companion_is_damaged_counts_the_companions_findings_with_the_files()
     {
         (string main, _) = Broken();
@@ -155,7 +155,7 @@ public sealed class CorrectionFileTests : IDisposable
         Assert.Contains("inconsistent (song.wvc:", row.CodecTip, StringComparison.Ordinal);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void An_optimfrog_pair_reads_the_same()
     {
         (string ofs, _) = OptimFrog("external-ofs-mono-quality3.ofs", "external-ofs-mono-quality3-correction-data.ofc");
@@ -163,7 +163,7 @@ public sealed class CorrectionFileTests : IDisposable
         Assert.Equal("Correction file: consistent (song.ofc), lossless with its correction file", Row(ofs).CodecTip);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void A_file_without_a_correction_concept_has_no_tooltip()
     {
         string file = _folder.Copy(Fixtures.Mpeg("external-lame-cbr128-joint.mp3"), "a.mp3");
@@ -171,7 +171,7 @@ public sealed class CorrectionFileTests : IDisposable
         Assert.Null(Row(file).CodecTip);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void The_detail_windows_streams_line_shows_the_pairing()
     {
         (string main, _) = Consistent();
@@ -181,7 +181,7 @@ public sealed class CorrectionFileTests : IDisposable
         Assert.Contains(" · hybrid coding (lossless with its correction file) · ", model.StreamsText, StringComparison.Ordinal);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void The_structure_tree_gets_a_second_top_level_row_named_for_the_correction_file()
     {
         (string main, _) = Consistent();
@@ -208,7 +208,7 @@ public sealed class CorrectionFileTests : IDisposable
         Assert.Same(tree.Root, tree[0]);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void The_hex_view_shows_the_file_of_the_selected_nodes_tree_and_names_it()
     {
         (string main, string companion) = Consistent();
@@ -236,7 +236,7 @@ public sealed class CorrectionFileTests : IDisposable
         Assert.Equal("song.wv", model.HexTitle);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void A_file_without_companions_has_no_hex_header()
     {
         using DetailViewModel model = Load(Fixtures.Mpeg("external-lame-cbr128-joint.mp3"), out _);
@@ -246,7 +246,7 @@ public sealed class CorrectionFileTests : IDisposable
         Assert.Single(model.Tree!.Roots);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void The_companions_findings_are_listed_and_select_their_node_in_the_companions_tree()
     {
         (string main, _) = Broken();
@@ -264,7 +264,7 @@ public sealed class CorrectionFileTests : IDisposable
         Assert.Equal(withPath.Finding.Node!.Offset, model.SelectedNode.Node.Offset);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void A_reload_selects_the_same_place_in_the_companions_tree()
     {
         (string main, _) = Consistent();
@@ -280,7 +280,7 @@ public sealed class CorrectionFileTests : IDisposable
         Assert.Equal("song.wvc", model.HexTitle);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Decode_Audio_decodes_the_pair_and_keeps_its_companion_and_the_selection()
     {
         (string main, _) = Consistent();
@@ -301,7 +301,7 @@ public sealed class CorrectionFileTests : IDisposable
         Assert.Contains("Correction file: consistent (song.wvc)", model.StreamsText, StringComparison.Ordinal);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void The_cache_key_holds_the_companion_so_a_changed_added_or_removed_correction_file_analyzes_the_pair_again()
     {
         (string main, string companion) = Consistent();
@@ -345,7 +345,7 @@ public sealed class CorrectionFileTests : IDisposable
         }
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void A_file_with_no_correction_file_beside_it_is_keyed_by_its_absence_and_the_store_keeps_it()
     {
         (string main, string companion) = Consistent();
@@ -370,7 +370,7 @@ public sealed class CorrectionFileTests : IDisposable
         Assert.Null(later.TryGet(main, fingerprint));
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void An_optimfrog_pair_is_keyed_by_its_correction_file_too()
     {
         (string ofs, string ofc) = OptimFrog("external-ofs-mono-quality3.ofs", "external-ofs-mono-quality3-correction-data.ofc");
@@ -386,7 +386,7 @@ public sealed class CorrectionFileTests : IDisposable
         Assert.Null(cache.TryGet(ofs, fingerprint));
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void A_summary_that_a_companion_contradicts_is_not_kept()
     {
         (string main, string companion) = Consistent();
@@ -415,7 +415,7 @@ public sealed class CorrectionFileTests : IDisposable
         Assert.Equal(0, other.Count);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void The_changed_file_notice_names_the_file_that_changed()
     {
         (string main, string companion) = Consistent();

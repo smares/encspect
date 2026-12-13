@@ -121,21 +121,22 @@ internal sealed class ColumnSizer
             return;
         }
 
-        if (_grid.GetVisualDescendants().OfType<TreeDataGridColumnHeadersPresenter>().FirstOrDefault() is not { } presenter)
+        // The headers' own row is as wide as the columns, so the room is the scroll viewer's.
+        if (_grid.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault() is not { } viewer)
         {
             return;
         }
 
         // Only a change of the list's own width (or a re-apply) refills Name: a drag of another
         // column keeps Name as it is, so the dragged edge follows the pointer.
-        if (Math.Abs(presenter.Bounds.Width - _fillViewport) < 0.5)
+        if (Math.Abs(viewer.Viewport.Width - _fillViewport) < 0.5)
         {
             return;
         }
 
-        _fillViewport = presenter.Bounds.Width;
+        _fillViewport = viewer.Viewport.Width;
         double others = _columns.Keys.Where(x => x != fill).Sum(x => x.Width.IsAbsolute ? x.Width.Value : x.ActualWidth);
-        double target = Math.Max(Math.Max(_fillPreferred, fill.Options.MinWidth.Value), Math.Floor(presenter.Bounds.Width - others));
+        double target = Math.Max(Math.Max(_fillPreferred, fill.Options.MinWidth.Value), Math.Floor(viewer.Viewport.Width - others));
         if (Math.Abs(target - fill.Width.Value) > 0.5)
         {
             _fillWidth = target;

@@ -12,13 +12,19 @@ namespace Encspect.Gui.ViewModels;
 public sealed class FileListView : IList, IEnumerable<FileRow>, INotifyCollectionChanged
 {
     private readonly ObservableCollection<FileRow> _rows;
+    private readonly ObservableCollection<FileRow> _shown = [];
+    private readonly Func<FileRow, bool> _filter;
 
+    // The grid's own filter takes a snapshot that follows the rows added later only where it is asked again, so the rows it shows are kept here, in the order
+    // of the rows, and the grid sorts them.
     public FileListView(ObservableCollection<FileRow> rows, Func<FileRow, bool> filter)
     {
         _rows = rows;
-        Source = new FlatTreeDataGridSource<FileRow>(rows);
-        Source.Filter(filter);
+        _filter = filter;
+        Source = new FlatTreeDataGridSource<FileRow>(_shown);
+        _rows.CollectionChanged += OnSourceChanged;
         ((INotifyCollectionChanged)Source.Rows).CollectionChanged += OnRowsChanged;
+        Source.Sorted += () => CollectionChanged?.Invoke(this, new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Reset));
     }
 
     public FlatTreeDataGridSource<FileRow> Source { get; }
@@ -81,12 +87,28 @@ public sealed class FileListView : IList, IEnumerable<FileRow>, INotifyCollectio
     // Looks at the filter again and puts the rows in order again, as the figures a column sorts by arrive after the rows do.
     public void Refresh()
     {
-        Source.RefreshFilter();
-        if (Sort is { } sort)
+        IsRefreshing = true;
+        try
         {
-            ((ITreeDataGridSource)Source).SortBy(sort.Column, sort.Direction);
+            Reconcile();
+            if (Sort is { } sort)
+            {
+                ((ITreeDataGridSource)Source).SortBy(sort.Column, sort.Direction);
+            }
         }
+        finally
+        {
+            IsRefreshing = false;
+        }
+
+        Refreshed?.Invoke();
     }
+
+    // True while a refresh moves rows around: the grid's selection, which it keeps by index, says nothing then.
+    public bool IsRefreshing { get; private set; }
+
+    // Raised after a refresh, when the model's selected row is the one to select in the grid again.
+    public event Action? Refreshed;
 
     // The rows in the order the sort gives, for rows that are not in the list.
     public IEnumerable<FileRow> Order(IEnumerable<FileRow> rows) =>
@@ -123,6 +145,51 @@ public sealed class FileListView : IList, IEnumerable<FileRow>, INotifyCollectio
     void IList.Remove(object? value) => throw new NotSupportedException();
 
     void IList.RemoveAt(int index) => throw new NotSupportedException();
+
+    // The shown rows stay a subsequence of the rows, so a row that is not at the next place is not shown.
+    private void Reconcile()
+    {
+        int at = 0;
+        foreach (FileRow row in _rows)
+        {
+            bool passes = _filter(row);
+            if (at < _shown.Count && ReferenceEquals(_shown[at], row))
+            {
+                if (passes)
+                {
+                    at++;
+                }
+                else
+                {
+                    _shown.RemoveAt(at);
+                }
+            }
+            else if (passes)
+            {
+                _shown.Insert(at++, row);
+            }
+        }
+
+        while (_shown.Count > at)
+        {
+            _shown.RemoveAt(_shown.Count - 1);
+        }
+    }
+
+    private void OnSourceChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        if (e is { Action: NotifyCollectionChangedAction.Add, NewItems: [FileRow row], NewStartingIndex: var index } && index == _rows.Count - 1)
+        {
+            if (_filter(row))
+            {
+                _shown.Add(row);
+            }
+        }
+        else
+        {
+            Reconcile();
+        }
+    }
 
     private void OnRowsChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {

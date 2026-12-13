@@ -1,5 +1,5 @@
+using Avalonia.Headless.XUnit;
 using System.ComponentModel;
-using Avalonia.Collections;
 using Encspect.Core;
 using Encspect.Gui.ViewModels;
 using Encspect.Host;
@@ -10,7 +10,7 @@ public class FileListTests
 {
     private static readonly string[] Names = ["external-lame-cbr128-joint.mp3", "external-lame-vbr-v2.mp3", "damaged-bitrate.mp3"];
 
-    [Fact]
+    [AvaloniaFact]
     public void Rows_fill_in_as_the_background_analysis_reaches_them()
     {
         using var temp = new TempFolder();
@@ -46,7 +46,7 @@ public class FileListTests
     // would never be drained, so the run's end drains once more. The UI thread here misses the drain
     // post altogether, which is that window at its widest: every result then waits in the queue for
     // the run's end, and none may be left unapplied (and its row marked canceled).
-    [Fact]
+    [AvaloniaFact]
     public void Every_result_of_a_large_folder_reaches_its_row_when_the_drain_post_is_missed()
     {
         using var temp = new TempFolder();
@@ -70,7 +70,7 @@ public class FileListTests
 
     // Many tiny files and a UI thread that spins: the drains and the workers race as they do in a
     // window. A smoke test, since whether a result is stranded depends on timing.
-    [Fact]
+    [AvaloniaFact]
     public void Every_result_of_a_large_folder_reaches_its_row()
     {
         using var temp = new TempFolder();
@@ -97,7 +97,7 @@ public class FileListTests
     }
 
     // The list reads streams, so MP4 and raw AAC fill in as MPEG audio does.
-    [Fact]
+    [AvaloniaFact]
     public void Mp4_and_aac_files_fill_in_from_their_streams()
     {
         using var temp = new TempFolder();
@@ -121,7 +121,7 @@ public class FileListTests
         Assert.EndsWith("VBR", lc.BitrateText, StringComparison.Ordinal);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void A_protected_file_says_so_in_its_row_and_a_clear_one_does_not()
     {
         using var temp = new TempFolder();
@@ -147,7 +147,7 @@ public class FileListTests
         }
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void An_ogg_speex_file_fills_its_row_from_its_streams()
     {
         using var temp = new TempFolder();
@@ -174,7 +174,7 @@ public class FileListTests
         Assert.Equal(1.5 + (23857 / 16000.0), chained.Duration!.Value, 6);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Ogg_vorbis_and_opus_files_fill_their_rows_from_their_streams()
     {
         using var temp = new TempFolder();
@@ -197,7 +197,7 @@ public class FileListTests
         Assert.EndsWith("kbps CBR", cbr.BitrateText, StringComparison.Ordinal);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Include_subfolders_analyzes_the_whole_tree()
     {
         using var temp = new TempFolder();
@@ -216,7 +216,7 @@ public class FileListTests
         Assert.All(model.Rows, r => Assert.Equal("MPEG Audio", r.Format));
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Cancel_stops_the_run_and_leaves_the_rest_not_analyzed()
     {
         using var temp = new TempFolder();
@@ -242,7 +242,7 @@ public class FileListTests
         Assert.StartsWith("Stopped after", model.Status, StringComparison.Ordinal);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Opening_another_folder_cancels_the_run_before_it()
     {
         using var first = new TempFolder();
@@ -265,7 +265,7 @@ public class FileListTests
         Assert.Equal("1 file", model.Status);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void A_file_whose_analysis_fails_unexpectedly_says_so_and_the_run_goes_on()
     {
         using var temp = new TempFolder();
@@ -284,7 +284,7 @@ public class FileListTests
         Assert.Null(model.Error);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Opening_a_source_outside_the_folder_tree_clears_its_selection()
     {
         using var first = new TempFolder();
@@ -305,7 +305,7 @@ public class FileListTests
         ui.Until(() => !model.IsRunning);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Listing_the_folder_again_keeps_the_selected_file_selected()
     {
         using var temp = new TempFolder();
@@ -335,7 +335,7 @@ public class FileListTests
         Assert.Null(model.SelectedRow);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Rows_keep_the_summary_not_the_report()
     {
         Type[] held = typeof(FileRow).GetFields(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public)
@@ -346,7 +346,7 @@ public class FileListTests
         Assert.DoesNotContain(typeof(Report), typeof(FileSummary).GetProperties().Select(p => p.PropertyType));
     }
 
-    [Theory]
+    [AvaloniaTheory]
     [InlineData(nameof(FileRow.Duration))]
     [InlineData(nameof(FileRow.Bitrate))]
     public void Durations_and_bitrates_sort_as_numbers(string column)
@@ -372,7 +372,7 @@ public class FileListTests
         Assert.NotEqual(new[] { 2.0, 9.5, 10, 100, 1000 }.Select(v => v.ToString()), byText);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void The_findings_column_sorts_by_errors_then_warnings_then_infos()
     {
         var model = new MainViewModel(Analyzer.CreateDefault(), new TestDispatcher().Post, roots: []);
@@ -389,7 +389,7 @@ public class FileListTests
         Assert.Equal(["100", "020", "015", "009"], model.RowsView.Cast<FileRow>().Select(r => r.Name));
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Neighbors_follow_the_order_the_list_shows()
     {
         var model = new MainViewModel(Analyzer.CreateDefault(), new TestDispatcher().Post, roots: []);
