@@ -54,4 +54,18 @@ public class AacSbrGapTests
         Assert.True(m.WithheldSamples > 2048, "only the core's overlap was withheld");
         Assert.Equal(intact, m.Samples + m.LostSamples + m.WithheldSamples + 2048);
     }
+
+    // An LFE channel has no SBR data: it must not keep the stream withheld after the gap.
+    [Fact]
+    public void AnLfeChannelDoesNotKeepTheStreamWithheld()
+    {
+        const string name = "faac-2.2-he-51-adts.aac";
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", name));
+        var options = new AnalysisOptions { Decoding = new DecodeOptions { Measure = new MeasureOptions() } };
+
+        StreamMeasurements m = Analyzer.CreateDefault().Analyze(name, new MemoryStream(CutAdtsFrame(file, 10)), options).Streams.Single().Measurements!;
+
+        Assert.True(m.Samples > 0, "the whole stream was withheld after the gap");
+        Assert.InRange(m.WithheldSamples, 1, 16384);
+    }
 }

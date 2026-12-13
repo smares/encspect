@@ -27,14 +27,16 @@ public class UsacGapTests
     [InlineData("xaac-esbr-8-3.m4a", 10)]
     [InlineData("xaac-esbr-2-1.m4a", 10)]
     [InlineData("xaac-random-access.m4a", 10)]
+    [InlineData("xaac-esbr-copy-up-mono.m4a", 10)]
+    [InlineData("xaac-mps212.m4a", 10)]
     public void AnEsbrStreamWhoseOnlyIndependentUnitIsBeforeTheGapIsMeasuredAgain(string name, int lostSample)
     {
         StreamInfo info = AnalyzeLosing(name, lostSample, out _);
 
         StreamMeasurements m = info.Measurements!;
 
-        // Observed: one or two units (2,048 samples each); the rule that waited for the next independent unit withheld all of the 25 units after the gap.
-        Assert.InRange(m.WithheldSamples, 1, 4096);
+        // Observed: one to four units (2,048 samples each; four for MPEG Surround 2-1-2); the rule that waited for the next independent unit withheld all of the 25 units after the gap.
+        Assert.InRange(m.WithheldSamples, 1, 8192);
         Assert.Equal(info.Samples, m.Samples + m.LostSamples + m.WithheldSamples);
     }
 

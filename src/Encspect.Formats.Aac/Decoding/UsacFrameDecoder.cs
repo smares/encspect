@@ -343,10 +343,10 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             _untrusted = AfterGapSpan;
             if (_isSbr)
             {
-                // An LFE element and an element that holds no channels have no SBR data, so no state to wait for.
                 for (int e = 0; e < _sbrPending.Length; e++)
                 {
-                    Array.Fill(_sbrPending[e], _elementWidth[e] != 0 && _setup.Elements[e].Kind != "LFE");
+                    Array.Clear(_sbrPending[e]);
+                    Array.Fill(_sbrPending[e], true, 0, SbrChannels(e));
                 }
             }
         }
@@ -732,7 +732,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
                 RotatePseudoLr(_elementFirst[e]);
             }
 
-            int sbrChannels = isMps && !isUpmixFirst ? 1 : width;
+            int sbrChannels = SbrChannels(e);
             if (isUpmixFirst)
             {
                 RunUpmixFirst(record, unit, e, element, slot);
@@ -753,6 +753,15 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
                 element.Synthesize(c, element.Real(c), element.Imaginary(c), _sbrPlanar.AsSpan((_outFirst[e] + c) * _outputLines, _outputLines));
             }
         }
+    }
+
+    // The channels of the element whose SBR data the unit codes: none for an LFE element and an element without channels, one for a single channel element and for MPEG Surround 2-1-2
+    // with stereoConfigIndex 1 and 2 (the SBR stage runs before the upmix), two for a pair and for stereoConfigIndex 3.
+    private int SbrChannels(int e)
+    {
+        int width = _elementWidth[e];
+        UsacElementLayout layout = _setup.Elements[e];
+        return width == 0 || layout.Kind == "LFE" ? 0 : _mps[e] is not null && layout.StereoConfigIndex != 3 ? 1 : Math.Min(width, 2);
     }
 
     private void SettleEnvelope(int e, SbrElement element, ReadOnlySpan<int> slot, int channels)

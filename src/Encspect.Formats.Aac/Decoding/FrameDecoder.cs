@@ -287,7 +287,12 @@ internal sealed class FrameDecoder : IFrameDecoder
             Reset();
             _gap.Lose(position, true);
             _fail.Clear(position);
-            Array.Fill(_gapEnvelope, _isSbr);
+            for (int ch = 0; ch < _channels; ch++)
+            {
+                // An LFE channel has no SBR data, so no state to wait for.
+                _gapEnvelope[ch] = _isSbr && _layout[ch] != BlockRecord.KindLfe;
+            }
+
             Array.Clear(_failEnvelope);
         }
 
@@ -399,7 +404,10 @@ internal sealed class FrameDecoder : IFrameDecoder
         if (frame.FailsChecksum)
         {
             _fail.Lose(position + _lines, true);
-            Array.Fill(_failEnvelope, _isSbr);
+            for (int ch = 0; ch < _channels; ch++)
+            {
+                _failEnvelope[ch] = _isSbr && _layout[ch] != BlockRecord.KindLfe;
+            }
         }
 
         if (_predictors is not null)
