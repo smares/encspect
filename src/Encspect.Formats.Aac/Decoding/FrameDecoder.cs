@@ -309,7 +309,7 @@ internal sealed class FrameDecoder : IFrameDecoder
 
             _gapPs = _isPs && _hadPs;
             _failPs = false;
-            _gapSettle = SbrSettleFrames + 1;
+            _gapSettle = _isSbr ? SbrSettleFrames + 1 : 0;
             _failSettle = 0;
 
             Array.Clear(_failEnvelope);
