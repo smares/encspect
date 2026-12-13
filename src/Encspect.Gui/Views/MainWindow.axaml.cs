@@ -1,5 +1,9 @@
+using System.Linq.Expressions;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Models.TreeDataGrid;
+using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Selection;
 using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Data.Converters;
@@ -36,9 +40,9 @@ public partial class MainWindow : Window
 
     static MainWindow()
     {
-        // Headers are made by the grid's template, so their tooltips follow their content.
-        DataGridColumnHeader.ContentProperty.Changed.AddClassHandler<DataGridColumnHeader>((header, _) =>
-            ToolTip.SetTip(header, header.Content is string text && ColumnTips.TryGetValue(text, out string? tip) ? tip : null));
+        // Headers are made by the grid's template and reused, so their tooltips follow their content.
+        TreeDataGridColumnHeader.HeaderProperty.Changed.AddClassHandler<TreeDataGridColumnHeader>((header, _) =>
+            ToolTip.SetTip(header, header.Header is string text && ColumnTips.TryGetValue(text, out string? tip) ? tip : null));
     }
 
     // For the XAML previewer and loader only.
@@ -67,14 +71,20 @@ public partial class MainWindow : Window
         {
             if (Model.SelectedRow is { } row)
             {
-                Files.ScrollIntoView(row, null);
+                int index = Model.RowsView.IndexOf(row);
+                if (index >= 0)
+                {
+                    Files.RowsPresenter?.BringIntoView(index);
+                }
             }
         };
 
-        AddColumns(Files);
+        FileListView list = Model.RowsView;
+        AddColumns(list.Source, new ColumnSizer(Files, list.Source.Columns));
+        SelectRowsLikeTheModel(Files, list.Source.RowSelection!);
         Files.DoubleTapped += (_, e) =>
         {
-            if (e.Source is Avalonia.Visual visual && visual.FindAncestorOfType<DataGridRow>() is { DataContext: FileRow row })
+            if (e.Source is Avalonia.Visual visual && visual.FindAncestorOfType<TreeDataGridRow>() is { Model: FileRow row })
             {
                 DetailWindows.Open(row);
             }
@@ -124,52 +134,33 @@ public partial class MainWindow : Window
     private const double FindingsSpacing = 10;
     private const double FindingsMargin = 10;
 
-    private static void AddColumns(DataGrid grid)
+    private static void AddColumns(FlatTreeDataGridSource<FileRow> source, ColumnSizer sizer)
     {
-        grid.Columns.Add(Column("Name", CompiledBinding.Create<FileRow, string>(r => r.Name), nameof(FileRow.Name), new DataGridLength(NameWidth)));
-        grid.Columns.Add(Column("Format", CompiledBinding.Create<FileRow, string>(r => r.FormatText), nameof(FileRow.FormatText), new DataGridLength(104)));
-        grid.Columns.Add(new DataGridTemplateColumn
-        {
-            Header = "Codec",
-            SortMemberPath = nameof(FileRow.Codec),
-            Width = new DataGridLength(128),
-            CellTemplate = new FuncDataTemplate<FileRow>((_, _) => CodecCell()),
-        });
-        grid.Columns.Add(Column("Duration", CompiledBinding.Create<FileRow, string?>(r => r.DurationText), nameof(FileRow.Duration), new DataGridLength(82), 0, "numeric"));
-        grid.Columns.Add(Column("Bitrate", CompiledBinding.Create<FileRow, string?>(r => r.BitrateText), nameof(FileRow.Bitrate), new DataGridLength(112), 0, "numeric"));
-        grid.Columns.Add(Column("Sample Rate", CompiledBinding.Create<FileRow, string?>(r => r.SampleRateText), nameof(FileRow.SampleRate), new DataGridLength(98), 0, "numeric"));
-        grid.Columns.Add(Column("Channel Mode", CompiledBinding.Create<FileRow, string?>(r => r.ChannelMode), nameof(FileRow.ChannelMode), new DataGridLength(110)));
-        grid.Columns.Add(new DataGridTemplateColumn
-        {
-            Header = "Channel Layout",
-            SortMemberPath = nameof(FileRow.ChannelLayout),
-            Width = new DataGridLength(110),
-            CellTemplate = new FuncDataTemplate<FileRow>((_, _) => LayoutCell()),
-        });
-        grid.Columns.Add(Column("Encoder", CompiledBinding.Create<FileRow, string?>(r => r.EncoderText), nameof(FileRow.EncoderText), new DataGridLength(150)));
-        grid.Columns.Add(Column("Written by", CompiledBinding.Create<FileRow, string?>(r => r.WriterText), nameof(FileRow.WriterText), new DataGridLength(150)));
-        grid.Columns.Add(Column("Tags", CompiledBinding.Create<FileRow, string?>(r => r.Tags), nameof(FileRow.Tags), new DataGridLength(110)));
-        AddProtectionColumn(grid);
-        var findings = new DataGridTemplateColumn
-        {
-            Header = "Findings",
-            SortMemberPath = nameof(FileRow.FindingsRank),
-            Width = new DataGridLength(112),
-            CellTemplate = new FuncDataTemplate<FileRow>((_, _) => FindingsCell()),
-        };
-        grid.Columns.Add(findings);
+        ColumnList<FileRow> columns = source.Columns;
+        columns.Add(Column("Name", r => r.Name, nameof(FileRow.Name), (a, b) => string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase), NameWidth));
+        columns.Add(Column("Format", r => r.FormatText, nameof(FileRow.FormatText), (a, b) => string.Compare(a.FormatText, b.FormatText, StringComparison.OrdinalIgnoreCase), 104));
+        columns.Add(CellColumn("Codec", () => CodecCell(), nameof(FileRow.Codec), (a, b) => string.Compare(a.Codec, b.Codec, StringComparison.OrdinalIgnoreCase), 128));
+        columns.Add(Column("Duration", r => r.DurationText, nameof(FileRow.Duration), (a, b) => Nullable.Compare(a.Duration, b.Duration), 82, numeric: true));
+        columns.Add(Column("Bitrate", r => r.BitrateText, nameof(FileRow.Bitrate), (a, b) => Nullable.Compare(a.Bitrate, b.Bitrate), 112, numeric: true));
+        columns.Add(Column("Sample Rate", r => r.SampleRateText, nameof(FileRow.SampleRate), (a, b) => Nullable.Compare(a.SampleRate, b.SampleRate), 98, numeric: true));
+        columns.Add(Column("Channel Mode", r => r.ChannelMode, nameof(FileRow.ChannelMode), (a, b) => string.Compare(a.ChannelMode, b.ChannelMode, StringComparison.OrdinalIgnoreCase), 110));
+        columns.Add(CellColumn("Channel Layout", () => LayoutCell(), nameof(FileRow.ChannelLayout), (a, b) => string.Compare(a.ChannelLayout, b.ChannelLayout, StringComparison.OrdinalIgnoreCase), 110));
+        columns.Add(Column("Encoder", r => r.EncoderText, nameof(FileRow.EncoderText), (a, b) => string.Compare(a.EncoderText, b.EncoderText, StringComparison.OrdinalIgnoreCase), 150));
+        columns.Add(Column("Written by", r => r.WriterText, nameof(FileRow.WriterText), (a, b) => string.Compare(a.WriterText, b.WriterText, StringComparison.OrdinalIgnoreCase), 150));
+        columns.Add(Column("Tags", r => r.Tags, nameof(FileRow.Tags), (a, b) => string.Compare(a.Tags, b.Tags, StringComparison.OrdinalIgnoreCase), 110));
+        columns.Add(CellColumn("Protection", () => ProtectionCell(), nameof(FileRow.ProtectionText), (a, b) => string.Compare(a.ProtectionText, b.ProtectionText, StringComparison.OrdinalIgnoreCase), 92));
+        columns.Add(CellColumn("Findings", () => FindingsCell(), nameof(FileRow.FindingsRank), (a, b) => Nullable.Compare(a.FindingsRank, b.FindingsRank), 112));
 
         // The widths above are what the columns start at where their headers fit; see ColumnSizer.
-        var sizer = new ColumnSizer(grid);
-        foreach (DataGridColumn column in grid.Columns)
+        foreach (ColumnBase<FileRow> column in columns.Cast<ColumnBase<FileRow>>())
         {
-            if (column == grid.Columns[0])
+            if (column == columns[0])
             {
                 sizer.AddFill(column, NameWidth);
             }
             else
             {
-                sizer.Add(column, column.Width.Value, column == findings ? FindingsCellWidth : null);
+                sizer.Add(column, column.Width.Value, column.Header is "Findings" ? FindingsCellWidth : null);
             }
         }
     }
@@ -177,15 +168,6 @@ public partial class MainWindow : Window
     // The width of the findings cell holding all three counts, each of up to three digits.
     private static double FindingsCellWidth(ColumnSizer.FontSpec font) =>
         2 * FindingsMargin + 3 * (SeverityDot + CountGap + font.TextWidth("999")) + 2 * FindingsSpacing;
-
-    private static void AddProtectionColumn(DataGrid grid) =>
-        grid.Columns.Add(new DataGridTemplateColumn
-        {
-            Header = "Protection",
-            SortMemberPath = nameof(FileRow.ProtectionText),
-            Width = new DataGridLength(92),
-            CellTemplate = new FuncDataTemplate<FileRow>((_, _) => ProtectionCell()),
-        });
 
     // "Protected", with the scheme and DRM systems as the tooltip.
     private static TextBlock ProtectionCell()
@@ -196,22 +178,78 @@ public partial class MainWindow : Window
         return text;
     }
 
-    // Each column shows text and sorts by the typed figure behind it (SortMemberPath), so durations
-    // and bitrates sort as numbers.
-    private static DataGridTextColumn Column(string header, CompiledBinding binding, string sortBy, DataGridLength width, double minWidth = 0, string? cellClass = null)
+    // Each column shows text and sorts by the typed figure behind it, so durations and bitrates sort as numbers. Equal figures keep the files'
+    // names' order, so the order of a sorted list never depends on how the grid sorts.
+    private static Comparison<FileRow?> Ordered(Comparison<FileRow> by, bool descending) => (a, b) =>
     {
-        var column = new DataGridTextColumn { Header = header, Binding = binding, SortMemberPath = sortBy, Width = width };
-        if (minWidth > 0)
-        {
-            column.MinWidth = minWidth;
-        }
+        int result = descending ? by(b!, a!) : by(a!, b!);
+        return result != 0 ? result : string.Compare(a!.Path, b!.Path, StringComparison.Ordinal);
+    };
 
-        if (cellClass is not null)
+    private static TextColumn<FileRow, string?> Column(string header, Expression<Func<FileRow, string?>> text, string sortBy, Comparison<FileRow> by, double width, bool numeric = false) =>
+        new(header, text, new GridLength(width), new TextColumnOptions<FileRow>
         {
-            column.CellStyleClasses.Add(cellClass);
-        }
+            CanUserSortColumn = true,
+            CanUserResizeColumn = true,
+            CompareAscending = Ordered(by, false),
+            CompareDescending = Ordered(by, true),
+            TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis,
+            TextAlignment = numeric ? Avalonia.Media.TextAlignment.Right : Avalonia.Media.TextAlignment.Left,
+        })
+        { Tag = sortBy };
 
-        return column;
+    private static TemplateColumn<FileRow> CellColumn(string header, Func<Control> cell, string sortBy, Comparison<FileRow> by, double width) =>
+        new(header, new FuncDataTemplate<FileRow>((_, _) => cell()), null, new GridLength(width), new TemplateColumnOptions<FileRow>
+        {
+            CanUserSortColumn = true,
+            CanUserResizeColumn = true,
+            CompareAscending = Ordered(by, false),
+            CompareDescending = Ordered(by, true),
+        })
+        { Tag = sortBy };
+
+    // The grid's selected row and the model's are one: a row the model selects (Previous and Next, keeping the selection through a refresh) is selected in the grid,
+    // and a row the user selects is the model's.
+    private void SelectRowsLikeTheModel(TreeDataGrid grid, ITreeDataGridRowSelectionModel<FileRow> selection)
+    {
+        bool copying = false;
+        selection.SelectionChanged += (_, _) =>
+        {
+            if (!copying)
+            {
+                copying = true;
+                try
+                {
+                    Model.SelectedRow = selection.SelectedItem;
+                }
+                finally
+                {
+                    copying = false;
+                }
+            }
+        };
+        Model.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(MainViewModel.SelectedRow) && !copying && !ReferenceEquals(selection.SelectedItem, Model.SelectedRow))
+            {
+                copying = true;
+                try
+                {
+                    if (Model.SelectedRow is { } row && Model.RowsView.IndexOf(row) is >= 0 and var index)
+                {
+                    selection.SelectedIndex = new IndexPath(index);
+                }
+                else
+                {
+                    selection.Clear();
+                }
+                }
+                finally
+                {
+                    copying = false;
+                }
+            }
+        };
     }
 
     // The codec, with the pairing with its correction file as the tooltip.

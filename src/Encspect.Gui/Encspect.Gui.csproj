@@ -11,10 +11,10 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia" />
-    <PackageReference Include="Avalonia.Controls.DataGrid" />
     <PackageReference Include="Avalonia.Desktop" />
     <PackageReference Include="Avalonia.Themes.Fluent" />
     <PackageReference Include="Avalonia.Wayland" />
+    <PackageReference Include="TreeDataGrid" />
   </ItemGroup>
   <ItemGroup>
     <!-- The window icon and the About window's picture; on Windows the window icon is built from the .ico, which also serves the executable. -->
