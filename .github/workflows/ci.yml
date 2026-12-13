@@ -358,6 +358,20 @@ jobs:
           grep -q 'Platform backend' "$RUNNER_TEMP/gui.txt"
           grep -q 'LAME 3.100' "$RUNNER_TEMP/gui.txt"
 
+      # Every trim and AOT warning of the GUI's NativeAOT publish is an error (TreatWarningsAsErrors), each shown on its own, and the one the
+      # grid's package brings is substituted by src/Encspect.Gui/ILLink.Substitutions.xml (docs/development.md, "The GUI"). The publish fails
+      # on a new warning and on a package update that leaves the substitution naming no method, and the GUI runs from the native file.
+      - name: Publish the GUI with NativeAOT
+        if: matrix.rid == 'linux-x64'
+        run: dotnet publish src/Encspect.Gui --configuration Release --runtime ${{ matrix.rid }} -p:PublishAot=true --output publish/gui-aot-${{ matrix.rid }}
+
+      - name: Run the NativeAOT GUI's self-check
+        if: matrix.rid == 'linux-x64'
+        shell: bash
+        run: |
+          publish/gui-aot-${{ matrix.rid }}/encspect-gui --self-check tests/fixtures/mpeg-audio/external-lame-tagged.mp3 | tee "$RUNNER_TEMP/gui-aot.txt"
+          grep -q 'LAME 3.100' "$RUNNER_TEMP/gui-aot.txt"
+
       # Linux has two windowing backends, both managed code over the system's libraries: X11, the
       # default (also under Wayland, through XWayland), and Wayland, which ENCSPECT_GUI_BACKEND=wayland
       # opts in to. Weston's headless backend with the pixman renderer is a compositor without a GPU
