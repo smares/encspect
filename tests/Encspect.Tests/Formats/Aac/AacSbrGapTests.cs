@@ -39,8 +39,8 @@ public class AacSbrGapTests
 
     // The measured samples, the lost and the withheld ones of the stream with one frame cut, and the stream's own count of the intact file.
     [Theory]
-    [InlineData("sample-kit/external-winamp-aacplus-he-cbr64-adts.aac", 60, 14336)]
-    [InlineData("apple-hev2-adts-cbr-st44.aac", 10, 28672)]
+    [InlineData("sample-kit/external-winamp-aacplus-he-cbr64-adts.aac", 60, 10240)]
+    [InlineData("apple-hev2-adts-cbr-st44.aac", 10, 24576)]
     public void TheOutputAfterAGapIsWithheldUntilTheEnvelopesAreCodedAcrossFrequency(string name, int frame, long withheld)
     {
         byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", name));
@@ -56,11 +56,12 @@ public class AacSbrGapTests
         Assert.Equal(intact, m.Samples + m.LostSamples + m.WithheldSamples + 2048);
     }
 
-    // An LFE channel has no SBR data: it must not keep the stream withheld after the gap.
-    [Fact]
-    public void AnLfeChannelDoesNotKeepTheStreamWithheld()
+    // An LFE channel has no SBR data, and neither has the first single channel element of faac 2.1's 5.1 streams: they must not keep the stream withheld after the gap.
+    [Theory]
+    [InlineData("faac-2.2-he-51-adts.aac")]
+    [InlineData("faac-2.1-he-51-adts.aac")]
+    public void AChannelWithoutSbrDataDoesNotKeepTheStreamWithheld(string name)
     {
-        const string name = "faac-2.2-he-51-adts.aac";
         byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", name));
         var options = new AnalysisOptions { Decoding = new DecodeOptions { Measure = new MeasureOptions() } };
 

@@ -145,6 +145,10 @@ internal sealed class FrameDecoder : IFrameDecoder
     private bool _gapPs;
     private bool _failPs;
 
+    // Whether a channel's element has carried SBR data (and the stream parametric stereo data) so far: an element that never does, as the first single channel element of some 5.1 streams, has no state to wait for.
+    private readonly bool[] _hadSbr;
+    private bool _hadPs;
+
     // The frames after the one that clears the flags whose output still carries the wrong frame's QMF analysis history and the generator's history of it (the design's "plus the core's 1,024").
     internal const int SbrSettleFrames = 2;
     private int _gapSettle;
@@ -220,6 +224,7 @@ internal sealed class FrameDecoder : IFrameDecoder
         _fail = new DependencyTrust(_channels, _isEld ? 3 : 1);
         _gapEnvelope = new bool[_channels];
         _failEnvelope = new bool[_channels];
+        _hadSbr = new bool[_channels];
         _bandGroups = new uint[_longBands + 1];
         _predictionLines = _longOffsets[Math.Min(BandTables.PredictionMax[index], _longBands)];
         for (int sfb = 0; sfb < _longBands; sfb++)
@@ -299,12 +304,12 @@ internal sealed class FrameDecoder : IFrameDecoder
             for (int ch = 0; ch < _channels; ch++)
             {
                 // An LFE channel has no SBR data, so no state to wait for.
-                _gapEnvelope[ch] = _isSbr && _layout[ch] != BlockRecord.KindLfe;
+                _gapEnvelope[ch] = _hadSbr[ch] && _layout[ch] != BlockRecord.KindLfe;
             }
 
-            _gapPs = _isPs;
+            _gapPs = _isPs && _hadPs;
             _failPs = false;
-            _gapSettle = 0;
+            _gapSettle = SbrSettleFrames + 1;
             _failSettle = 0;
 
             Array.Clear(_failEnvelope);
@@ -415,10 +420,8 @@ internal sealed class FrameDecoder : IFrameDecoder
         // A block is wrong where it uses what was lost, and the one after it adds to its second half (DependencyTrust).
         bool isGapWithheld = _gap.IsOverlapUntrusted || gapDepends || gapPending || _gapSettle > 0;
         bool isFailWithheld = _fail.IsOverlapUntrusted || failDepends || failPending || _failSettle > 0;
-        bool gapStillPending = _gapPs || Array.IndexOf(_gapEnvelope, true) >= 0;
-        bool failStillPending = _failPs || Array.IndexOf(_failEnvelope, true) >= 0;
-        _gapSettle = gapPending && !gapStillPending ? SbrSettleFrames : gapPending ? 0 : Math.Max(0, _gapSettle - 1);
-        _failSettle = failPending && !failStillPending ? SbrSettleFrames : failPending ? 0 : Math.Max(0, _failSettle - 1);
+        _gapSettle = Math.Max(0, _gapSettle - 1);
+        _failSettle = Math.Max(0, _failSettle - 1);
         _gap.Settle(isGapWithheld, gapDepends, position + _lines);
         _fail.Settle(isFailWithheld, failDepends, position + _lines);
         if (frame.FailsChecksum)
@@ -426,10 +429,11 @@ internal sealed class FrameDecoder : IFrameDecoder
             _fail.Lose(position + _lines, true);
             for (int ch = 0; ch < _channels; ch++)
             {
-                _failEnvelope[ch] = _isSbr && _layout[ch] != BlockRecord.KindLfe;
+                _failEnvelope[ch] = _hadSbr[ch] && _layout[ch] != BlockRecord.KindLfe;
             }
 
-            _failPs = _isPs;
+            _failPs = _isPs && _hadPs;
+            _failSettle = SbrSettleFrames + 1;
         }
 
         if (_predictors is not null)
@@ -486,6 +490,7 @@ internal sealed class FrameDecoder : IFrameDecoder
             element.Process(_planar, ch, _lines, slot);
             for (int c = 0; c < width; c++)
             {
+                _hadSbr[ch + c] |= element.IsActive;
                 if ((_gapEnvelope[ch + c] || _failEnvelope[ch + c]) && SbrElement.CodesAcrossFrequency(element.IsActive, slot, c, false))
                 {
                     _gapEnvelope[ch + c] = false;
@@ -498,6 +503,7 @@ internal sealed class FrameDecoder : IFrameDecoder
                 // Parametric stereo: the single channel's QMF domain becomes two, which the two syntheses turn into the output's left and right.
                 PsDecoder ps = _ps ??= new PsDecoder(_lines / 32);
                 ReadOnlySpan<int> data = !slot.IsEmpty && slot[SbrRecord.HasPs] == 1 ? slot.Slice(SbrRecord.Ps) : default;
+                _hadPs |= !data.IsEmpty;
                 if ((_gapPs || _failPs) && PsDecoder.CodesAcrossFrequency(data))
                 {
                     _gapPs = false;

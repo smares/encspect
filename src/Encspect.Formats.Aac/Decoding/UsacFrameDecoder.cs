@@ -366,7 +366,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         bool sbrPending = _sbrPending.Any(static x => x[0] || x[1]) || _mpsPending.Any(static x => x);
         if (follows)
         {
-            _sbrSettle = 0;
+            _sbrSettle = _isSbr ? SbrSettleUnits + 1 : 0;
         }
 
         int at = 0;
@@ -398,9 +398,8 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         }
 
         // The envelope and noise floor values that are coded across time start from the unit before: right again, per channel, from the first frame that codes them across frequency.
-        bool sbrStillPending = _sbrPending.Any(static x => x[0] || x[1]) || _mpsPending.Any(static x => x);
         bool isWithheld = _untrusted > 0 || _isLpdTainted || sbrPending || _sbrSettle > 0;
-        _sbrSettle = sbrPending && !sbrStillPending ? SbrSettleUnits : sbrPending ? 0 : Math.Max(0, _sbrSettle - 1);
+        _sbrSettle = Math.Max(0, _sbrSettle - 1);
         _isLpdTainted = false;
         bool isFailWithheld = _fail.Next(frame.FailsChecksum, isIndependent, AfterGapSpan);
         _untrusted = Math.Max(0, _untrusted - 1);

@@ -24,19 +24,19 @@ public class UsacGapTests
     // libxaac's encoder writes one independent unit per file, so after a lost unit no independent one follows; the eSBR state comes back at the first unit that codes its envelope and
     // noise floor across frequency instead (docs/design/usac.md, "Withheld after a gap, per tool").
     [Theory]
-    [InlineData("xaac-esbr-8-3.m4a", 10)]
-    [InlineData("xaac-esbr-2-1.m4a", 10)]
-    [InlineData("xaac-random-access.m4a", 10)]
-    [InlineData("xaac-esbr-copy-up-mono.m4a", 10)]
-    [InlineData("xaac-mps212.m4a", 10)]
-    public void AnEsbrStreamWhoseOnlyIndependentUnitIsBeforeTheGapIsMeasuredAgain(string name, int lostSample)
+    [InlineData("xaac-esbr-8-3.m4a", 10, 6144)]
+    [InlineData("xaac-esbr-2-1.m4a", 10, 6144)]
+    [InlineData("xaac-random-access.m4a", 10, 6144)]
+    [InlineData("xaac-esbr-copy-up-mono.m4a", 10, 6144)]
+    [InlineData("xaac-mps212.m4a", 10, 26624)]
+    public void AnEsbrStreamWhoseOnlyIndependentUnitIsBeforeTheGapIsMeasuredAgain(string name, int lostSample, long withheld)
     {
         StreamInfo info = AnalyzeLosing(name, lostSample, out _);
 
         StreamMeasurements m = info.Measurements!;
 
-        // Observed: two to four units (2,048 samples each) and, for MPEG Surround 2-1-2, until a frame codes its parameters without reference to the frame before (14 units here); the rule that waited for the next independent unit withheld all of the 25 units after the gap.
-        Assert.InRange(m.WithheldSamples, 1, 32768);
+        // Observed: three units (2,048 samples each; the first after the gap and two more) and, for MPEG Surround 2-1-2, until a frame codes its parameters without reference to the frame before (13 units here); the rule that waited for the next independent unit withheld all of the 25 units after the gap.
+        Assert.Equal(withheld, m.WithheldSamples);
         Assert.Equal(info.Samples, m.Samples + m.LostSamples + m.WithheldSamples);
     }
 
