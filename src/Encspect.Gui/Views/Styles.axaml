@@ -53,6 +53,14 @@
     </ResourceDictionary>
   </Styles.Resources>
 
+  <!-- The file list's rows take the same selected colors as the other lists, which the TreeView resources above hold. -->
+  <Style Selector="TreeDataGridRow:selected /template/ TreeDataGridCellsPresenter">
+    <Setter Property="Background" Value="{DynamicResource TreeViewItemBackgroundSelected}" />
+  </Style>
+  <Style Selector="TreeDataGridRow:selected:pointerover /template/ TreeDataGridCellsPresenter">
+    <Setter Property="Background" Value="{DynamicResource TreeViewItemBackgroundSelectedPointerOver}" />
+  </Style>
+
   <Style Selector="TextBlock.secondary">
     <Setter Property="Opacity" Value="0.65" />
   </Style>
