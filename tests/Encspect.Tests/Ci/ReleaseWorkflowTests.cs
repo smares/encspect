@@ -301,7 +301,7 @@ public sealed class ReleaseWorkflowTests
         }
 
         Assert.Contains("encspect-gui$ext\" --self-check", run, StringComparison.Ordinal);
-        Assert.Contains("grep -q 'Platform backend'", run, StringComparison.Ordinal);
+        Assert.Contains("grep -Eq 'Platform backend: (.* loaded\\.|no native library", run, StringComparison.Ordinal);
         Assert.DoesNotContain("PublishSingleFile", Workflow(), StringComparison.Ordinal);
     }
 

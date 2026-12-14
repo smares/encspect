@@ -343,10 +343,13 @@ public sealed class CiWorkflowTests
         }
 
         Assert.DoesNotContain(check, l => l.TrimStart().StartsWith("if:", StringComparison.Ordinal));
-        foreach (string expected in new[] { "Skia and HarfBuzz loaded", "Platform backend", "LAME 3.100" })
+        foreach (string expected in new[] { "Skia and HarfBuzz loaded", "LAME 3.100" })
         {
             Assert.Contains(check, l => l.Contains("grep -q '" + expected + "'"));
         }
+
+        // A library that does not load prints "not loaded: ..." under the same heading, which must not pass.
+        Assert.Contains(check, l => l.Contains("grep -Eq 'Platform backend: (.* loaded\\.|no native library"));
 
         Assert.Contains(check, l => l.Contains("publish/gui-${{ matrix.rid }}/encspect-gui") && l.Contains("--self-check"));
         Assert.True(Array.FindIndex(job, l => l.Contains("- name: Publish the NativeAOT GUI")) <
