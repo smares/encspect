@@ -26,13 +26,13 @@ Each license text below is copied from a file, never written by hand (the attrib
 | Component | Version | License | In |
 |---|---|---|---|
 | .NET runtime and base class libraries | 10.0.13 | MIT, with the notices of its own third-party code | both builds, all platforms |
-| Avalonia (Avalonia, Avalonia.Desktop, Avalonia.Themes.Fluent, Avalonia.Skia, Avalonia.HarfBuzz, Avalonia.Win32, Avalonia.X11, Avalonia.FreeDesktop, Avalonia.FreeDesktop.AtSpi, Avalonia.Remote.Protocol) | 12.1.4 | MIT | GUI |
-| Avalonia.Wayland | 12.1.4 | MIT | GUI |
-| Avalonia.Native: the managed `Avalonia.Native.dll` | 12.1.4 | MIT | GUI, all platforms |
-| Avalonia.Native: the native library `libAvaloniaNative.dylib` | 12.1.4 | MIT | GUI on macOS only |
+| Avalonia (Avalonia, Avalonia.Desktop, Avalonia.Themes.Fluent, Avalonia.Skia, Avalonia.HarfBuzz, Avalonia.Win32, Avalonia.X11, Avalonia.FreeDesktop, Avalonia.FreeDesktop.AtSpi, Avalonia.Remote.Protocol) | 12.2.1 | MIT | GUI |
+| Avalonia.Wayland | 12.2.1 | MIT | GUI |
+| Avalonia.Native: the managed `Avalonia.Native.dll` | 12.2.1 | MIT | GUI, all platforms |
+| Avalonia.Native: the native library `libAvaloniaNative.dylib` | 12.2.1 | MIT | GUI on macOS only |
 | Avalonia.Controls.DataGrid | 12.1.2 | MIT | GUI |
 | NWayland | 0.11.0 | MIT | GUI |
-| MicroCom.Runtime | 0.11.6 | MIT | GUI |
+| MicroCom.Runtime | 0.11.7 | MIT | GUI |
 | Tmds.DBus.Protocol | 0.94.1 | MIT | GUI |
 | ANGLE, as Avalonia.Angle.Windows.Natives (`av_libglesv2.dll`) | 2.1.27548.20260419 | BSD 3-Clause | GUI on Windows |
 | SkiaSharp, with the Skia native library | 3.119.4 | MIT (SkiaSharp); Skia is BSD 3-Clause, see the notices of SkiaSharp below | GUI |

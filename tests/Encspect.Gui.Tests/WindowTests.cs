@@ -52,6 +52,32 @@ public sealed class WindowTests : IDisposable
         main.Close();
     }
 
+    // The keyboard rule of the detail window: Tab and Shift+Tab never stop on a disabled toolbar button.
+    [AvaloniaFact]
+    public void Tab_and_shift_tab_never_focus_the_disabled_previous_button()
+    {
+        MainWindow main = OpenMain();
+        FileRow first = main.Model.RowsView.Cast<FileRow>().First();
+        DetailWindow window = main.DetailWindows.Open(first);
+        Assert.False(window.Model.CanGoPrevious);
+        window.Activate();
+
+        Assert.True(window.NextButton.Focus());
+        for (int i = 0; i < 40; i++)
+        {
+            window.KeyPress(Key.Tab, RawInputModifiers.Shift, PhysicalKey.Tab, null);
+            Assert.NotSame(window.PreviousButton, window.FocusManager!.GetFocusedElement());
+        }
+
+        for (int i = 0; i < 40; i++)
+        {
+            window.KeyPress(Key.Tab, RawInputModifiers.None, PhysicalKey.Tab, null);
+            Assert.NotSame(window.PreviousButton, window.FocusManager!.GetFocusedElement());
+        }
+
+        main.Close();
+    }
+
     [AvaloniaFact]
     public void Previous_and_next_step_through_the_list_in_its_order()
     {
