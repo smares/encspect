@@ -13,8 +13,8 @@ public sealed class WmaVoiceDecoder : IDecoder
 
     public bool DeclaresChecksums => false;
 
-    // The declared allowance (docs/design/wma-voice-decoding.md, "Cost per sample"): the cheapest superframes at the weights cost up to 3,066 units a byte, whole files 2,900.
-    public long WorkPerInputByte => 8192;
+    // The declared allowance (docs/design/wma-voice-decoding.md, "Work"): an 8 kHz superframe is charged up to 282,840 units (280,440 without the DC filter, as in the fixtures), so 16,384 a byte holds superframes down to 17.3 bytes (2.3 kbit/s).
+    public long WorkPerInputByte => 16384;
 
     public IFrameDecoder Open(DecodeContext context)
     {
