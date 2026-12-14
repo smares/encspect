@@ -8,11 +8,7 @@ An audio file analyzer. This folder holds:
 - `LICENSE`: the MIT License of Encspect.
 - [`THIRD-PARTY-NOTICES.md`](../../THIRD-PARTY-NOTICES.md): the licenses of the libraries in and beside the two programs.
 
-<<<<<<< HEAD
 `encspect` and `encspect-gui` are native executables that carry what they need of the .NET runtime; neither needs .NET installed. On x64, `encspect` and `encspect-gui` need a processor with SSSE3, SSE4.1, SSE4.2 and POPCNT (x86-64-v2: Intel Core since Nehalem, 2008, AMD since Bulldozer, 2011, and Jaguar, 2013; not AMD Phenom II, Athlon II or Bobcat, or Intel Atom before Silvermont) and do not start without them.
-=======
-`encspect` and `encspect-gui` are native executables that carry what they need of the .NET runtime; neither needs .NET installed. On x64, `encspect` needs a processor with SSSE3, SSE4.1, SSE4.2 and POPCNT (x86-64-v2: Intel Core since Nehalem, 2008, AMD since Bulldozer, 2011, and Jaguar, 2013; not AMD Phenom II, Athlon II or Bobcat, or Intel Atom before Silvermont) and does not start without them.
->>>>>>> origin/main
 
 ## Which download
 
