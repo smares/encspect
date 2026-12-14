@@ -1,5 +1,4 @@
 using System.ComponentModel;
-using Avalonia.Collections;
 using Encspect.Core;
 using Encspect.Gui.ViewModels;
 using Encspect.Host;
@@ -360,18 +359,16 @@ public class FileListTests
             model.Rows.Add(row);
         }
 
-        model.RowsView.SortDescriptions.Add(DataGridSortDescription.FromPath(column, ListSortDirection.Ascending));
+        model.RowsView.SortBy(column, ListSortDirection.Ascending);
         Assert.Equal([2, 9.5, 10, 100, 1000], Order(model.RowsView, column));
 
-        model.RowsView.SortDescriptions.Clear();
-        model.RowsView.SortDescriptions.Add(DataGridSortDescription.FromPath(column, ListSortDirection.Descending));
+        model.RowsView.ClearSort();
+        model.RowsView.SortBy(column, ListSortDirection.Descending);
         Assert.Equal([1000, 100, 10, 9.5, 2], Order(model.RowsView, column));
 
         // The text the cells show would sort differently: "10" before "2", "1:40" before "0:09.5".
-        string text = column == nameof(FileRow.Duration) ? nameof(FileRow.DurationText) : nameof(FileRow.BitrateText);
-        model.RowsView.SortDescriptions.Clear();
-        model.RowsView.SortDescriptions.Add(DataGridSortDescription.FromPath(text, ListSortDirection.Ascending));
-        Assert.NotEqual([2, 9.5, 10, 100, 1000], Order(model.RowsView, column));
+        string[] byText = model.Rows.OrderBy(r => column == nameof(FileRow.Duration) ? r.DurationText : r.BitrateText, StringComparer.Ordinal).Select(r => column == nameof(FileRow.Duration) ? r.Duration!.Value : r.Bitrate!.Value).Select(v => v.ToString()).ToArray();
+        Assert.NotEqual(new[] { 2.0, 9.5, 10, 100, 1000 }.Select(v => v.ToString()), byText);
     }
 
     [Fact]
@@ -386,7 +383,7 @@ public class FileListTests
             model.Rows.Add(row);
         }
 
-        model.RowsView.SortDescriptions.Add(DataGridSortDescription.FromPath(nameof(FileRow.FindingsRank), ListSortDirection.Descending));
+        model.RowsView.SortBy(nameof(FileRow.FindingsRank), ListSortDirection.Descending);
 
         Assert.Equal(["100", "020", "015", "009"], model.RowsView.Cast<FileRow>().Select(r => r.Name));
     }
@@ -402,8 +399,8 @@ public class FileListTests
             model.Rows.Add(row);
         }
 
-        model.RowsView.SortDescriptions.Add(DataGridSortDescription.FromPath(nameof(FileRow.Duration), ListSortDirection.Ascending));
-        FileRow first = (FileRow)model.RowsView.GetItemAt(0)!;
+        model.RowsView.SortBy(nameof(FileRow.Duration), ListSortDirection.Ascending);
+        FileRow first = model.RowsView.GetItemAt(0);
 
         Assert.Equal("1", first.Name);
         Assert.Equal("2", model.Neighbor(first, 1)!.Name);
@@ -412,8 +409,8 @@ public class FileListTests
         Assert.Null(model.Neighbor(first, 3));
     }
 
-    private static double[] Order(DataGridCollectionView view, string column) =>
-        view.Cast<FileRow>().Select(r => column == nameof(FileRow.Duration) ? r.Duration!.Value : r.Bitrate!.Value).ToArray();
+    private static double[] Order(FileListView view, string column) =>
+        view.Select(r => column == nameof(FileRow.Duration) ? r.Duration!.Value : r.Bitrate!.Value).ToArray();
 
     private static FileSummary Summary(double value) => new(
         new ReportSummary("x", "MPEG Audio", 1, "MPEG-1 Layer III", value, 1152, value, 44100, "Stereo", ChannelLayouts.Stereo, null, null, null, null, [], 0, 0, 0),

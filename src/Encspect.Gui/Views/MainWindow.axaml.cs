@@ -1,5 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
+using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Data.Converters;
@@ -36,9 +38,9 @@ public partial class MainWindow : Window
 
     static MainWindow()
     {
-        // Headers are made by the grid's template, so their tooltips follow their content.
-        DataGridColumnHeader.ContentProperty.Changed.AddClassHandler<DataGridColumnHeader>((header, _) =>
-            ToolTip.SetTip(header, header.Content is string text && ColumnTips.TryGetValue(text, out string? tip) ? tip : null));
+        // A header belongs to a column, whose header text names the tooltip.
+        TableViewColumnHeader.ColumnProperty.Changed.AddClassHandler<TableViewColumnHeader>((header, _) =>
+            ToolTip.SetTip(header, header.Column?.Header is string text && ColumnTips.TryGetValue(text, out string? tip) ? tip : null));
     }
 
     // For the XAML previewer and loader only.
@@ -67,25 +69,36 @@ public partial class MainWindow : Window
         {
             if (Model.SelectedRow is { } row)
             {
-                Files.ScrollIntoView(row, null);
+                if (Model.RowsView.Contains(row))
+                {
+                    Files.ScrollIntoView(row);
+                }
             }
         };
 
-        AddColumns(Files);
+        FileListColumns.AddTo(Files, new ColumnSizer(Files));
+        SelectRowsLikeTheModel();
+        SortByClickedHeaders();
+        KeepHeadersOverTheirColumns();
         Files.DoubleTapped += (_, e) =>
         {
-            if (e.Source is Avalonia.Visual visual && visual.FindAncestorOfType<DataGridRow>() is { DataContext: FileRow row })
+            if (e.Source is Avalonia.Visual visual && visual.FindAncestorOfType<TableViewRow>() is { DataContext: FileRow row })
             {
                 DetailWindows.Open(row);
             }
         };
 
-        // The grid moves to the next row on Enter; here Enter opens the file.
+        // Enter opens the file; Page Up and Page Down move the selection by a page, which the list itself only scrolls.
         Files.AddHandler(KeyDownEvent, (_, e) =>
         {
             if (e.Key == Key.Enter && e.KeyModifiers == KeyModifiers.None && Model.SelectedRow is { } row)
             {
                 DetailWindows.Open(row);
+                e.Handled = true;
+            }
+            else if (e.Key is Key.PageUp or Key.PageDown && e.KeyModifiers is KeyModifiers.None or KeyModifiers.Shift)
+            {
+                MoveByPage(e.Key == Key.PageDown ? 1 : -1);
                 e.Handled = true;
             }
         }, RoutingStrategies.Tunnel);
@@ -118,143 +131,143 @@ public partial class MainWindow : Window
 
     internal const string OpenFolderTitle = "Open Folder";
     internal const string OpenFilesTitle = "Open Files";
-    private const double NameWidth = 260;
-    private const double SeverityDot = 8;
-    private const double CountGap = 4;
-    private const double FindingsSpacing = 10;
-    private const double FindingsMargin = 10;
 
-    private static void AddColumns(DataGrid grid)
+    // The grid's selected row and the model's are one: a row the model selects (Previous and Next, keeping the selection through a refresh) is selected in the grid,
+    // and a row the user selects is the model's. A refresh empties the grid's selection while it moves the rows, which says nothing, so it is ignored.
+    private void SelectRowsLikeTheModel()
     {
-        grid.Columns.Add(Column("Name", CompiledBinding.Create<FileRow, string>(r => r.Name), nameof(FileRow.Name), new DataGridLength(NameWidth)));
-        grid.Columns.Add(Column("Format", CompiledBinding.Create<FileRow, string>(r => r.FormatText), nameof(FileRow.FormatText), new DataGridLength(104)));
-        grid.Columns.Add(new DataGridTemplateColumn
+        bool copying = false;
+        Files.SelectionChanged += (_, _) =>
         {
-            Header = "Codec",
-            SortMemberPath = nameof(FileRow.Codec),
-            Width = new DataGridLength(128),
-            CellTemplate = new FuncDataTemplate<FileRow>((_, _) => CodecCell()),
-        });
-        grid.Columns.Add(Column("Duration", CompiledBinding.Create<FileRow, string?>(r => r.DurationText), nameof(FileRow.Duration), new DataGridLength(82), 0, "numeric"));
-        grid.Columns.Add(Column("Bitrate", CompiledBinding.Create<FileRow, string?>(r => r.BitrateText), nameof(FileRow.Bitrate), new DataGridLength(112), 0, "numeric"));
-        grid.Columns.Add(Column("Sample Rate", CompiledBinding.Create<FileRow, string?>(r => r.SampleRateText), nameof(FileRow.SampleRate), new DataGridLength(98), 0, "numeric"));
-        grid.Columns.Add(Column("Channel Mode", CompiledBinding.Create<FileRow, string?>(r => r.ChannelMode), nameof(FileRow.ChannelMode), new DataGridLength(110)));
-        grid.Columns.Add(new DataGridTemplateColumn
-        {
-            Header = "Channel Layout",
-            SortMemberPath = nameof(FileRow.ChannelLayout),
-            Width = new DataGridLength(110),
-            CellTemplate = new FuncDataTemplate<FileRow>((_, _) => LayoutCell()),
-        });
-        grid.Columns.Add(Column("Encoder", CompiledBinding.Create<FileRow, string?>(r => r.EncoderText), nameof(FileRow.EncoderText), new DataGridLength(150)));
-        grid.Columns.Add(Column("Written by", CompiledBinding.Create<FileRow, string?>(r => r.WriterText), nameof(FileRow.WriterText), new DataGridLength(150)));
-        grid.Columns.Add(Column("Tags", CompiledBinding.Create<FileRow, string?>(r => r.Tags), nameof(FileRow.Tags), new DataGridLength(110)));
-        AddProtectionColumn(grid);
-        var findings = new DataGridTemplateColumn
-        {
-            Header = "Findings",
-            SortMemberPath = nameof(FileRow.FindingsRank),
-            Width = new DataGridLength(112),
-            CellTemplate = new FuncDataTemplate<FileRow>((_, _) => FindingsCell()),
-        };
-        grid.Columns.Add(findings);
-
-        // The widths above are what the columns start at where their headers fit; see ColumnSizer.
-        var sizer = new ColumnSizer(grid);
-        foreach (DataGridColumn column in grid.Columns)
-        {
-            if (column == grid.Columns[0])
+            if (!copying && !Model.RowsView.IsRefreshing)
             {
-                sizer.AddFill(column, NameWidth);
+                copying = true;
+                try
+                {
+                    Model.SelectedRow = Files.SelectedItem as FileRow;
+                }
+                finally
+                {
+                    copying = false;
+                }
+            }
+        };
+        void Show()
+        {
+            if (copying || ReferenceEquals(Files.SelectedItem, Model.SelectedRow))
+            {
+                return;
+            }
+
+            copying = true;
+            try
+            {
+                Files.SelectedItem = Model.SelectedRow is { } row && Model.RowsView.Contains(row) ? row : null;
+            }
+            finally
+            {
+                copying = false;
+            }
+        }
+
+        Model.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(MainViewModel.SelectedRow))
+            {
+                Show();
+            }
+        };
+        Model.RowsView.Refreshed += Show;
+    }
+
+    // The headers' presenter arranges them by the rows' horizontal offset but listens for it before Fluent 2's template has given the grid its scroll
+    // viewer (Avalonia 12.2.1), so it never re-arranges when the list scrolls sideways: it is told to, at each scroll.
+    private void KeepHeadersOverTheirColumns()
+    {
+        ScrollViewer? watched = null;
+        Files.LayoutUpdated += (_, _) =>
+        {
+            if (Files.Scroll is not ScrollViewer rows || ReferenceEquals(rows, watched))
+            {
+                return;
+            }
+
+            watched = rows;
+            rows.ScrollChanged += (_, _) => Files.GetVisualDescendants().OfType<TableViewColumnHeadersPresenter>().FirstOrDefault()?.InvalidateArrange();
+        };
+    }
+
+    // A click on a header sorts by its column, ascending and then descending, and a Ctrl+click clears the sort; the clicked header shows the direction.
+    private void SortByClickedHeaders()
+    {
+        // The second click of a quick pair is a double tap, not a tap: it sorts again like the first.
+        void SortByClick(object? sender, TappedEventArgs e)
+        {
+            if (e.Source is not Avalonia.Visual visual || visual.FindAncestorOfType<TableViewColumnHeader>(includeSelf: true) is not { Column: { } column }
+                || visual.FindAncestorOfType<Thumb>(includeSelf: true) is not null || FileListColumns.GetSortKey(column) is not { } key || !FileListView.CanSortBy(key))
+            {
+                return;
+            }
+
+            if (e.KeyModifiers.HasFlag(KeyModifiers.Control))
+            {
+                Model.RowsView.ClearSort();
             }
             else
             {
-                sizer.Add(column, column.Width.Value, column == findings ? FindingsCellWidth : null);
+                Model.RowsView.SortBy(key, Model.RowsView.Sort is { } sort && sort.Key == key && sort.Direction == System.ComponentModel.ListSortDirection.Ascending ? System.ComponentModel.ListSortDirection.Descending : System.ComponentModel.ListSortDirection.Ascending);
             }
         }
-    }
 
-    // The width of the findings cell holding all three counts, each of up to three digits.
-    private static double FindingsCellWidth(ColumnSizer.FontSpec font) =>
-        2 * FindingsMargin + 3 * (SeverityDot + CountGap + font.TextWidth("999")) + 2 * FindingsSpacing;
-
-    private static void AddProtectionColumn(DataGrid grid) =>
-        grid.Columns.Add(new DataGridTemplateColumn
+        Files.AddHandler(TappedEvent, SortByClick);
+        Files.AddHandler(DoubleTappedEvent, SortByClick);
+        void Show()
         {
-            Header = "Protection",
-            SortMemberPath = nameof(FileRow.ProtectionText),
-            Width = new DataGridLength(92),
-            CellTemplate = new FuncDataTemplate<FileRow>((_, _) => ProtectionCell()),
+            foreach (TableViewColumnHeader header in Files.GetVisualDescendants().OfType<TableViewColumnHeader>())
+            {
+                ShowSort(header);
+            }
+        }
+
+        void ShowSort(TableViewColumnHeader header)
+        {
+            (string Key, System.ComponentModel.ListSortDirection Direction)? sort = Model.RowsView.Sort;
+            bool mine = sort is { } s && header.Column is { } c && FileListColumns.GetSortKey(c) == s.Key;
+            header.Classes.Set("ascending", mine && sort!.Value.Direction == System.ComponentModel.ListSortDirection.Ascending);
+            header.Classes.Set("descending", mine && sort!.Value.Direction == System.ComponentModel.ListSortDirection.Descending);
+        }
+
+        Model.RowsView.SortChanged += Show;
+        // A header made after the sort (the grid realizes them as it scrolls) shows the sort when it gets its column.
+        Files.AddHandler(Control.LoadedEvent, (_, e) =>
+        {
+            if (e.Source is TableViewColumnHeader header)
+            {
+                ShowSort(header);
+            }
         });
-
-    // "Protected", with the scheme and DRM systems as the tooltip.
-    private static TextBlock ProtectionCell()
-    {
-        var text = new TextBlock { Margin = new Avalonia.Thickness(12, 0), VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
-        text.Bind(TextBlock.TextProperty, CompiledBinding.Create<FileRow, string?>(r => r.ProtectionText));
-        text.Bind(ToolTip.TipProperty, CompiledBinding.Create<FileRow, string?>(r => r.ProtectionTip));
-        return text;
     }
 
-    // Each column shows text and sorts by the typed figure behind it (SortMemberPath), so durations
-    // and bitrates sort as numbers.
-    private static DataGridTextColumn Column(string header, CompiledBinding binding, string sortBy, DataGridLength width, double minWidth = 0, string? cellClass = null)
+    // Moves the selection by the rows that fit in the list's view, as the list's own Page Down only scrolls.
+    private void MoveByPage(int direction)
     {
-        var column = new DataGridTextColumn { Header = header, Binding = binding, SortMemberPath = sortBy, Width = width };
-        if (minWidth > 0)
+        int count = Model.RowsView.Count;
+        if (count == 0)
         {
-            column.MinWidth = minWidth;
+            return;
         }
 
-        if (cellClass is not null)
-        {
-            column.CellStyleClasses.Add(cellClass);
-        }
-
-        return column;
-    }
-
-    // The codec, with the pairing with its correction file as the tooltip.
-    private static TextBlock CodecCell()
-    {
-        var text = new TextBlock { Margin = new Avalonia.Thickness(12, 0), VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center, TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis };
-        text.Bind(TextBlock.TextProperty, CompiledBinding.Create<FileRow, string?>(r => r.Codec));
-        text.Bind(ToolTip.TipProperty, CompiledBinding.Create<FileRow, string?>(r => r.CodecTip));
-        return text;
-    }
-
-    // The layout's name, with its speakers as the tooltip.
-    private static TextBlock LayoutCell()
-    {
-        var text = new TextBlock { Margin = new Avalonia.Thickness(12, 0), VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center, TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis };
-        text.Bind(TextBlock.TextProperty, CompiledBinding.Create<FileRow, string?>(r => r.ChannelLayout));
-        text.Bind(ToolTip.TipProperty, CompiledBinding.Create<FileRow, string?>(r => r.ChannelLayoutTip));
-        return text;
-    }
-
-    // The counts of errors, warnings and infos, each after a dot of its severity's color; zero
-    // counts are left out.
-    private static StackPanel FindingsCell()
-    {
-        var cell = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = FindingsSpacing, Margin = new Avalonia.Thickness(FindingsMargin, 0), HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
-        cell.Children.Add(Count("error", CompiledBinding.Create<FileRow, string?>(r => r.ErrorsText)));
-        cell.Children.Add(Count("warning", CompiledBinding.Create<FileRow, string?>(r => r.WarningsText)));
-        cell.Children.Add(Count("info", CompiledBinding.Create<FileRow, string?>(r => r.InfosText)));
-        return cell;
-
-        static StackPanel Count(string severity, CompiledBinding text)
-        {
-            var dot = new Avalonia.Controls.Shapes.Ellipse { Width = SeverityDot, Height = SeverityDot, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
-            dot.Classes.Add("severity");
-            dot.Classes.Add(severity);
-            var label = new TextBlock { VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
-            label.Bind(TextBlock.TextProperty, text);
-            var count = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = CountGap };
-            count.Children.Add(dot);
-            count.Children.Add(label);
-            count.Bind(IsVisibleProperty, new CompiledBinding(text.Path!) { Converter = ObjectConverters.IsNotNull });
-            return count;
-        }
+        TableViewRow? first = Files.GetVisualDescendants().OfType<TableViewRow>().FirstOrDefault();
+        double viewport = (Files.Scroll as ScrollViewer)?.Viewport.Height ?? 0;
+        int page = first is { Bounds.Height: > 0 } ? Math.Max(1, (int)(viewport / first.Bounds.Height) - 1) : 1;
+        int from = Files.SelectedItem is FileRow row ? Model.RowsView.IndexOf(row) : -1;
+        int target = Math.Clamp(from < 0 ? (direction > 0 ? page - 1 : 0) : from + direction * page, 0, count - 1);
+        FileRow chosen = Model.RowsView.GetItemAt(target);
+        Files.SelectedItem = chosen;
+        Files.ScrollIntoView(chosen);
+        // The keyboard stays in the list: the row that had the focus may have scrolled away.
+        Files.UpdateLayout();
+        (Files.ContainerFromItem(chosen) as Control)?.Focus();
     }
 
     private NativeMenu CreateMenu()

@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
@@ -120,15 +121,16 @@ public sealed class ExplanationTests : IDisposable
     {
         _folder.Copy(Fixtures.Mpeg("external-lame-cbr128-joint.mp3"), "a.mp3");
         var main = new MainWindow(Analyzer.CreateDefault(), new Settings(), new MainViewModel(Analyzer.CreateDefault(), roots: []));
+        main.Width = 3000;
         main.Show();
         main.Model.Open(FileSource.ForFolder(_folder.Path));
         UiPump.Until(() => !main.Model.IsRunning);
         AvaloniaHeadlessPlatform.ForceRenderTimerTick();
 
-        DataGridColumnHeader[] headers = [.. main.Files.GetVisualDescendants().OfType<DataGridColumnHeader>().Where(h => h.Content is string)];
-        Assert.StartsWith("Which program encoded the file", (string?)ToolTip.GetTip(headers.Single(h => (string)h.Content! == "Encoder")));
-        Assert.StartsWith("Which software wrote the file around the audio", (string?)ToolTip.GetTip(headers.Single(h => (string)h.Content! == "Written by")));
-        Assert.StartsWith("Problems and notes found", (string?)ToolTip.GetTip(headers.Single(h => (string)h.Content! == "Findings")));
+        TableViewColumnHeader[] headers = [.. main.Files.GetVisualDescendants().OfType<TableViewColumnHeader>().Where(h => h.Content is string)];
+        Assert.StartsWith("Which program encoded the file", (string?)ToolTip.GetTip(headers.Single(h => (string)h.Column!.Header! == "Encoder")));
+        Assert.StartsWith("Which software wrote the file around the audio", (string?)ToolTip.GetTip(headers.Single(h => (string)h.Column!.Header! == "Written by")));
+        Assert.StartsWith("Problems and notes found", (string?)ToolTip.GetTip(headers.Single(h => (string)h.Column!.Header! == "Findings")));
         Assert.All(headers, h => Assert.NotNull(ToolTip.GetTip(h)));
         main.Close();
     }
@@ -140,12 +142,13 @@ public sealed class ExplanationTests : IDisposable
     {
         _folder.Copy(Path.Combine(Fixtures.Directory, "mpeg-audio", "layer2", "mc-3-2-lfe.mp2"), "surround.mp2");
         var main = new MainWindow(Analyzer.CreateDefault(), new Settings(), new MainViewModel(Analyzer.CreateDefault(), roots: []));
+        main.Width = 3000;
         main.Show();
         main.Model.Open(FileSource.ForFolder(_folder.Path));
         UiPump.Until(() => !main.Model.IsRunning);
         AvaloniaHeadlessPlatform.ForceRenderTimerTick();
 
-        DataGridColumnHeader header = main.Files.GetVisualDescendants().OfType<DataGridColumnHeader>().Single(h => h.Content as string == "Channel Layout");
+        TableViewColumnHeader header = main.Files.GetVisualDescendants().OfType<TableViewColumnHeader>().Single(h => h.Column?.Header as string == "Channel Layout");
         Assert.StartsWith("Which speakers the first stream's channels feed", (string?)ToolTip.GetTip(header));
         string speakers = "front left, front right, front center, back left, back right, LFE";
         TextBlock cell = main.Files.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == "5.1");

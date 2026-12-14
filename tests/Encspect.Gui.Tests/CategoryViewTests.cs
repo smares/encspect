@@ -359,7 +359,7 @@ public class CategoryViewTests
         AvaloniaHeadlessPlatform.ForceRenderTimerTick(2);
 
         // The graph surfaces the palette was validated against.
-        Assert.True(view.TryFindResource("SystemRegionBrush", view.ActualThemeVariant, out object? region));
+        Assert.True(view.TryFindResource("GraphSurfaceBrush", view.ActualThemeVariant, out object? region));
         Color surface = ((ISolidColorBrush)region!).Color;
         Assert.Equal(variant == "dark" ? Colors.Black : Colors.White, surface);
 

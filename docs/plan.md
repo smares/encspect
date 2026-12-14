@@ -45,7 +45,7 @@ The code is checked by tests and review agents rather than line by line by a per
 | Decision | Choice | Why |
 | --- | --- | --- |
 | Language | C# (.NET) | A malformed file raises a catchable exception instead of corrupting memory; one `dotnet publish` per OS and architecture |
-| GUI | Avalonia UI (Fluent theme, the MIT DataGrid; no TreeDataGrid, which moved to a commercial license) | Native OS dialogs and tree view on Windows, macOS and Linux, x64 and ARM64 |
+| GUI | Avalonia UI (Fluent 2 theme, its own TableView for the file list; no DataGrid, no TreeDataGrid) | Native OS dialogs and tree view on Windows, macOS and Linux, x64 and ARM64 |
 | CLI | Console app on the same core | Thin front end over the shared library |
 | Parsers | Written here, one project per format | Libraries hide the fields this tool exists to show; TagLib# is used only to cross-check |
 | Playback | None | A pure analyzer: no native audio binaries and no licensing questions |
@@ -108,7 +108,7 @@ Each milestone is something a user can do that they could not do before.
 - **Gate:** Planned. Independent reviews, their findings fixed, and the push and nightly runs green on every platform; then the v0.5.5 tag and its GitHub release. The website's update for 0.5.5 ([encspect.org](https://encspect.org)) is the step after the release: it merges once the GitHub release with its builds exists (the lead, 2026-12-13).
 
 1. **Avalonia 12.2.1:** Done (#524). Avalonia 12.1.4 to 12.2.1, the latest on NuGet on 2026-12-13, in a pull request of its own. Of the changes in 12.2, none alters the GUI: none of its 13 two-way bindings writes a value back that 12.2 now keeps, and Tab already skipped disabled controls with 12.1.4 (a test with real key presses holds it). The DataGrid stays until item 2 replaces it, and the Fluent 2 theme comes with item 2, since the DataGrid has no Fluent 2 style (the lead, 2026-12-05 and 2026-12-13).
-2. **The file list's grid:** In progress. On the branch `feat/file-list-grid`, whose pull request follows item 1's. `Avalonia.Controls.DataGrid` is deprecated (bug fixes only), and its 13 trim and AOT warnings (counted with `TrimmerSingleWarn=false`, DataGrid 12.1.2 on Avalonia 12.1.4 and on 12.2.1, all inside the package) keep the GUI from NativeAOT ([development.md](development.md#the-gui)). The file list uses the TableView of Avalonia 12.2.1's own controls, decided by the lead on 2026-12-13 after a trial: it adds no dependency and gives a NativeAOT publish without warnings. With it:
+2. **The file list's grid:** Done (#525). `Avalonia.Controls.DataGrid` is deprecated (bug fixes only), and its 13 trim and AOT warnings (counted with `TrimmerSingleWarn=false`, DataGrid 12.1.2 on Avalonia 12.1.4 and on 12.2.1, all inside the package) keep the GUI from NativeAOT ([development.md](development.md#the-gui)). The file list uses the TableView of Avalonia 12.2.1's own controls, decided by the lead on 2026-12-13 after a trial: it adds no dependency and gives a NativeAOT publish without warnings. With it:
    - the Fluent 2 theme (`Avalonia.Themes.Fluent2` 12.2.1, MIT, by the Avalonia Team, which styles TableView), with Fluent 2's default row height, its pane colors and its default selection; the row grid lines stay, rows do not alternate, and the Format, Codec and Bitrate columns are wider;
    - sorting by a column's header, and Page Up and Page Down, done by the GUI, since TableView leaves them to the application;
    - the default window keeps its sideways scrolling; fitting the columns to the window waits for the Columns window (after 0.6);
