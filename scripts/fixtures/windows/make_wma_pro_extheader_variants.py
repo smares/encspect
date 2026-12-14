@@ -164,6 +164,18 @@ def make(positions_path, fixtures, public, out, mode=None):
         return f["subframes"][j]
 
     c64 = "external-windows-wma10pro-cbr-stereo-44k-64.wma"
+    if mode == "enum":
+        # round 4: every value of the 9-bit field of three bands of v3c frame 4 (channel 1: bits 771, 798 and 807 on), other bits as written
+        v3c_name = "classical_22_16_2_16000_v3c_0_exclusive_0_29.wma"
+        s = one_sub(v3c_name, 4, 0)
+        variant(v3c_name, "cut6-ctl", lambda d: None, cut=6)
+        for first in (798, 771, 807):
+            for v in range(512):
+                bits = [(v >> (8 - i)) & 1 for i in range(9)]
+                variant(v3c_name, f"cut6-f4-e{first}-{v}",
+                        lambda d, first=first, bits=bits: put(d, v3c_name, 4, s, first, bits), cut=6)
+        print(len(written), "variants")
+        return
     if mode == "zero":
         # round 4: from an all-zero fill (an empty layer), one bit set at a time
         v3c_name = "classical_22_16_2_16000_v3c_0_exclusive_0_29.wma"
