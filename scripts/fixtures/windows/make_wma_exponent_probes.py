@@ -47,7 +47,7 @@ import make_wma_damaged_variants as damaged  # noqa: E402
 ROOT = HERE.parents[2]
 NOISE_TEMPLATE = "external-windows-wma92-cbr-stereo-22k-20-sdk.wma"
 PLAIN_TEMPLATE = "external-windows-wma92-cbr-stereo-22k-32.wma"
-GAIN = 21
+GAIN = 75
 LEVEL = 60
 
 
