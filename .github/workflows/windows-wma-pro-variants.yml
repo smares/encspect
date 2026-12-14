@@ -16,6 +16,11 @@ on:
         type: boolean
         required: false
         default: false
+      exthdr_mode:
+        description: "With exthdr: the variant set of make_wma_pro_extheader_variants.py (extra or zero)"
+        type: string
+        required: false
+        default: extra
   push:
     branches: [ci/windows-wma-pro]
 
@@ -58,7 +63,7 @@ jobs:
         shell: bash
         timeout-minutes: 40
         run: |
-          python scripts/fixtures/windows/make_wma_pro_extheader_variants.py make scripts/fixtures/windows/wma_pro_extheader_positions.json tests/fixtures/asf public exthdr extra
+          python scripts/fixtures/windows/make_wma_pro_extheader_variants.py make scripts/fixtures/windows/wma_pro_extheader_positions.json tests/fixtures/asf public exthdr ${{ github.event.inputs.exthdr_mode || 'extra' }}
           mkdir -p decode-out/pcm
           ls exthdr/*.wma | xargs -n 40 ./probe-bin/wma-decode-probe.exe wma-pcm decode-out/pcm 2>&1 | tail -30 > decode-out/log.txt
           tar -C decode-out -czf decode-out-pcm.tgz pcm

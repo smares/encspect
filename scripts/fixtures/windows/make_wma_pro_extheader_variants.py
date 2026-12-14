@@ -105,7 +105,7 @@ def positions(dll, files):
     return out
 
 
-def make(positions_path, fixtures, public, out, extra=False):
+def make(positions_path, fixtures, public, out, mode=None):
     pos = json.loads(pathlib.Path(positions_path).read_text())
     out = pathlib.Path(out)
     out.mkdir(parents=True, exist_ok=True)
@@ -164,7 +164,19 @@ def make(positions_path, fixtures, public, out, extra=False):
         return f["subframes"][j]
 
     c64 = "external-windows-wma10pro-cbr-stereo-44k-64.wma"
-    if extra:
+    if mode == "zero":
+        # round 4: from an all-zero fill (an empty layer), one bit set at a time
+        v3c_name = "classical_22_16_2_16000_v3c_0_exclusive_0_29.wma"
+        for name, frame, cut in ((v3c_name, 4, 6), (c64, 2, 4), (c64, 0, 1)):
+            s = one_sub(name, frame, 0)
+            variant(name, f"cut{cut}-f{frame}-zero", lambda d, name=name, frame=frame, s=s: put(d, name, frame, s, 0, [0] * s["n"]), cut=cut)
+            for b in range(s["n"]):
+                variant(name, f"cut{cut}-f{frame}-z{b}",
+                        lambda d, name=name, frame=frame, s=s, b=b: (put(d, name, frame, s, 0, [0] * s["n"]), put(d, name, frame, s, b, [1])),
+                        cut=cut)
+        print(len(written), "variants")
+        return
+    if mode == "extra":
         # round 2: the bits round 1 skipped, so that every bit of one 2,048-sample and one 128-sample subframe and of a v3c frame is flipped
         v3c_name = "classical_22_16_2_16000_v3c_0_exclusive_0_29.wma"
         s = one_sub(c64, 2, 0)
@@ -218,7 +230,7 @@ def main():
         json.dump(positions(sys.argv[2], sys.argv[3:]), sys.stdout)
         return 0
     if len(sys.argv) in (6, 7) and sys.argv[1] == "make":
-        make(*sys.argv[2:6], extra=len(sys.argv) == 7)
+        make(*sys.argv[2:6], mode=sys.argv[6] if len(sys.argv) == 7 else None)
         return 0
     print(__doc__)
     return 2
