@@ -17,6 +17,32 @@ CRATES = {
 }
 
 
+def pins():
+    """(name, repository, commit) of every source third_decoders.py clones that no other tool module pins: the two crates and FDK AAC (fdk_tool.py's commit)."""
+    import fdk_tool
+    return [("oxideav-aac", CRATES["aac"][0], CRATES["aac"][1]), ("oxideav-dts", CRATES["dts"][0], CRATES["dts"][1]), ("fdk-aac", fdk_tool.FDK_REPOSITORY, fdk_tool.FDK_COMMIT)]
+
+
+def commit_problems(only=None):
+    """For check_sources.py: the problems, if any, with the repositories serving the pinned commits; only, if given, is a set of addresses to check."""
+    import tempfile
+    found = []
+    for _, repository, commit in pins():
+        address = f"{repository} {commit}"
+        if only is not None and address not in only:
+            continue
+        with tempfile.TemporaryDirectory(prefix="third-decoders-check-") as directory:
+            subprocess.run(["git", "init", "-q", directory], check=True)
+            result = subprocess.run(["git", "-C", directory, "fetch", "-q", "--depth", "1", repository, commit], capture_output=True, text=True)
+            if result.returncode != 0:
+                found.append(f"{address}: {result.stderr.strip().splitlines()[-1] if result.stderr.strip() else f'git exit {result.returncode}'}")
+                continue
+            head = subprocess.run(["git", "-C", directory, "rev-parse", "FETCH_HEAD"], capture_output=True, text=True).stdout.strip()
+            if head != commit:
+                found.append(f"{address}: serves {head}")
+    return found
+
+
 def build(part, cache):
     """Clones the crate into the cache at its pinned commit, builds its decoder program with the lock file next to this script (--locked) and returns the program's path."""
     for tool in ("git", "cargo"):
