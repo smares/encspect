@@ -741,6 +741,66 @@ The project lead accepted every recommendation below on 2026-11-01.
 - Decrypting protected tracks whose key is not known: they have no reference. A test password the project knows (TTA's "secret") is not such a case.
 - Any change to the analyzer, until the project lead decides a difference.
 
+## Third decoders on the reference decoders' differences
+
+Run on 2026-12-14 with `scripts/fixtures/third_decoders.py` (`usac`, `usac-conformance`, `aac`, `dts`; `dts --variants`); each decoder is a black box, and the analyzer's PCM comes from `tests/Encspect.PcmDump`.
+
+- **What a figure is:** the RMS of the difference of two outputs in LSB of 16 bits, at the lag where they agree best (found within 4,096 samples), over the samples both have; "dB under" is the signal's RMS over that difference. No bound is applied.
+- **"Disputed blocks"** are blocks of 1,024 samples in which the analyzer and the reference differ by more than the threshold of the entry (4 LSB for USAC, 32 for AAC and DTS). There the third decoder is called near one of them where its distance from it is at most a quarter of their distance (12 dB less), else near neither.
+- **Agreement is weak evidence:** FDK is a licensed implementation of the specification, OxideAV's decoders are written from the specifications with Claude, as the analyzer is; two decoders that agree can share a misreading, and one that disagrees with both marks a passage to read again, not a verdict.
+- **Builds:** FDK 2.0.2 at the commit `fdk_tool.py` pins, driven by `fdk_third_pcm.c` (one decode call per access unit, the peak limiter off, loudness normalization off with `AAC_DRC_REFERENCE_LEVEL` -1; with the library's default of -24 dBFS its output is 0.27 times the analyzer's). oxideav-aac 0.2.0 at 18f9487 (its `aac_tool` example, 16-bit output) and oxideav-dts 0.0.4 at 1a994ea (`oxideav_dts_pcm.rs`), each with its lock file next to the script.
+
+### FDK on the xHE-AAC files listed against libxaac
+
+- **The six files of `FIXTURE_DIFFERENCES`** (libxaac takes the eSBR mode of a pair's second channel from the frame before):
+  - `xaac-random-access`, `xaac-esbr-8-3` and `exhale-sbr-silent-lead`: FDK equals the analyzer in both channels (0.42 and 0.46, 0.46 and 0.46, 0.66 and 0.43 LSB, 82 to 73 dB under the signal) and differs from libxaac's second channel by 55, 64 and 2,145 LSB. In every disputed block (105, 90 and 90 blocks of the second channel) FDK is near the analyzer.
+  - `xaac-esbr-copy-up` and `xaac-esbr-tools`: FDK answers every access unit with `AAC_DEC_PARSE_ERROR` (0x4002) and writes nothing. It does the same for `xaac-esbr-2-1`, `-copy-up-mono`, `-tools-mono`, `-pvc-mode3` and `-pvc-mono`, and decodes `xaac-esbr-4-1`, `-8-3`, `-random-access`, `-switched` and the `exhale*` files. Why is not known.
+  - `xaac-switched`: FDK equals neither. Its first channel differs by 41 LSB from the analyzer and from libxaac (which equal each other within 0.6), its second by 55 and 78.
+- **Where `xaac-switched` differs:**
+  - in bursts of up to 250 LSB (about 4 percent of the signal) that decay over 1,000 to 2,000 samples; by a rough alignment of access units to output frames they go with frames that hold TCX512 or TCX1024, and the frames of ACELP and TCX256 only differ by 0.3 to 0.7 LSB;
+  - the frequency domain files equal the analyzer within 0.3 to 0.5 LSB (`xaac-fd-1024`, `-fd-768`, `-fd-mono`, `exhale`, `exhale-sbr`, `xaac-mps212`, `xaac-esbr-4-1`);
+  - the two other linear prediction domain files differ too, and again libxaac and the analyzer equal each other: `xaac-lpd` by 18 LSB (50 dB under), `xaac-lpd-768` by 35 LSB (35 dB under).
+- **The conformance streams do not show it:** on 17 `Lpd_*` and `Cct_*` streams of ISO/IEC 23003-3's conformance set (`usac-conformance`) FDK is 1.0 to 2.2 LSB from ISO's waveforms (the analyzer 0.04 to 0.25 where it decodes the stream whole, libxaac 0.55 to 0.9; the exceptions are `Lpd_1_c0_Lpc_0x1b` with FDK 10.5, analyzer 4.5, libxaac 4.5, and `Cct_2_c0_Cnf_0x08` with FDK 6.3 and 4.8, analyzer 3.2 and 2.3).
+  - So FDK is not generally wrong on the linear prediction domain core, and its difference on the three encoder-written files comes from something those streams do not use, or use differently. It is not located.
+- **To read again:** the linear prediction domain core of ISO/IEC 23003-3 for what the three files have and the conformance subset lacks (TCX512 and TCX1024 frames are where the bursts are; no cause is named). The analyzer follows libxaac there, and the conformance streams above are the only reference in the repository that decides between them.
+- **Also seen:** the three `xaac-drc-*` files differ from FDK by 3,460 to 3,500 LSB (about 5 dB under the signal: a gain, with the library's loudness normalization off; what else it applies is not looked into).
+
+### OxideAV's AAC decoder on the files listed against libxaac
+
+- **Files:** the 36 of `LIBXAAC_DIFFERENCES` (21), `LIBXAAC_ER_DIFFERENCES` (12) and `LIBXAAC_CUT_SHORT` (3), run through `aac_tool dec` (ADTS directly, the MP4 files as access units with their configuration).
+- **Equals the analyzer (0.3 LSB or less, which is its rounding to 16 bits) and not libxaac** in 9 files: `apple-win-lc-m4a-q127-cbr128-tones` and `-cbr64-clicks`, `loud-pulse-tns`, `er-lc-tns-pulse` (the 16-bit TNS path of libxaac), `tns-order-above-12`, `ltp-960` (libxaac off by up to 2,300 LSB RMS in a block), `apple-aacl-m4a-cbr-mono44` (AAC LD) and `drc-ancillary-data` and `-invalid`. OxideAV reads the same as the analyzer where libxaac's own choices differ, so those entries stand. In `external-nero-rom-aac-22k-vbr-q050` all three are within 0.8 LSB.
+- **Equals libxaac in the second channel and not the analyzer** in `faac-1.40-pink-equal-adts` and `faac-1.40-pink-side-12-db-adts` (0.6 LSB from libxaac, 260 to 700 LSB from the analyzer, in all 160 disputed block-and-channel pairs); its first channel differs from both by 360 to 970 LSB. These are the files whose entry says libxaac generates noise after intensity stereo.
+  - In `faac-1.31.1`, `-1.40` and `-1.50` (ADTS and MP4) and the two `apple-*passthru` copies, OxideAV is near libxaac in the one disputed block of the second channel (3 LSB, the analyzer 48), and differs from both by 3 to 7 LSB RMS over the whole file; the cause is not known.
+  - To read again: the order of noise substitution and intensity stereo in a channel pair, and what each reads from the first channel's noise (ISO/IEC 14496-3 Subpart 4, the clauses on those two tools; not looked up here).
+- **Differs from both:**
+  - `loud-noise-pair` (noise shared by grouped short windows): 870 to 915 LSB RMS over the file from both, which are at most 670 LSB RMS apart in a block;
+  - `stereo-tool-order`: near the analyzer in 5, near libxaac in 5 and near neither in one of the 11 disputed block-and-channel pairs;
+  - `stereo-coding`: OxideAV refuses block 10 (the pair without a common window that the entry names) as inconsistent, so its output is one block short and cannot be aligned with the others;
+  - `drc-dynamic-range-info`: OxideAV refuses one extension payload (Table 4.51 and following) and drops the frame.
+- **Not comparable:** the eight `eld-sbr-*` files, where OxideAV writes the core rate (24 kHz; its README says so) and the analyzer 48 kHz, and `sbr-in-one-block`, `-in-three-blocks` and `-in-all-but-first-block`, where OxideAV decodes the SBR data at 44.1 kHz and the analyzer stays at the core rate.
+
+### OxideAV's DTS decoder on the files listed against libdca
+
+- **Scale:** its 32-bit output is the analyzer's float times 2^31, exactly, so the comparison needs no gain.
+- **`external-ffmpeg-5.1-11k-384k`** (the file whose entry is libdca's quantizer step sizes): OxideAV equals the analyzer to 0.01 LSB in all six channels, and libdca is 0.9 LSB from both, the difference the entry attributes to libdca's quantizer step sizes. The two real DTS-HD files are not in the cache and were not run.
+- **The six hand-built files of `HAND_BUILT_SKIP`:**
+  - `subframes-linear` and `subframes-reconstruct-stereo` (the second with sum/difference coding, ADJ, Huffman codes and the default perfect reconstruction filter bank): OxideAV equals the analyzer exactly (0.00 LSB, over 120 dB under), and libdca differs by about the size of the signal (22 to 35 LSB).
+  - `subframes-huffman`: 2.4 and 12 LSB (22 and 8 dB under); traced below.
+  - `subframes-five-one` and `subframes-reconstruct-five-one` (joint intensity coding, an LFE channel, sync words after every subsubframe, dynamic range coefficients, four subframes of different lengths): OxideAV decodes all frames, and its output has nothing in common with the analyzer's on any channel (0 dB under), so it is no witness. Not bisected.
+  - `14le-subframes`: OxideAV's frame iterator reports an error on the first frame (the 14-bit little-endian form), so there is no output.
+- **Where `subframes-huffman` differs:** `scripts/fixtures/third_decoders.py dts --variants` takes the tools away one at a time.
+  - OxideAV equals the analyzer exactly with subband prediction alone, with vector quantization alone and with neither, and differs only with both together.
+  - The generator (`dts_coded.py`) writes a prediction mode (PMODE) for every active subband, the subbands from VQSUB on included; with PMODE 0 from VQSUB on, OxideAV equals the analyzer exactly again.
+  - So the two disagree on a subband that has PMODE 1 and is vector quantized. Which one applies prediction there, or whether such a stream is allowed, is not determined here: the passage to read is the prediction side information and the high-frequency vector quantization of ETSI TS 102 114 (5.4.3 and 5.5, as [coding-graphs.md](coding-graphs.md) cites them).
+  - The fixture and its golden stay as they are until that is read; a stream with PMODE 1 above VQSUB may be one no encoder writes.
+
+### Proposals for the lead
+
+- Read the TCX and noise filling clauses of ISO/IEC 23003-3 against the three encoder-written linear prediction domain files, with FDK as the witness that differs; the analyzer's agreement with libxaac there is not independent (the analyzer follows libxaac in those functions).
+- Read the DTS prediction and vector quantization clauses for PMODE at or above VQSUB; then either keep the hand-built stream or change the generator to write PMODE 0 there.
+- Read the AAC noise substitution and intensity stereo order against OxideAV and libxaac, which agree in the second channel of the two pink noise files.
+- None of this changes the cross-check scripts' lists. A decision on whether to add a third-decoder column to the exception lists can wait for these readings.
+
 ## Unverified claims and estimates
 
 - **Unverified:**

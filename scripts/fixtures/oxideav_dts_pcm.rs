@@ -27,7 +27,7 @@ fn main() {
             if let Frame::Audio(a) = frame {
                 frames += 1;
                 channels = a.data.len();
-                let n = a.data[0].len() / 4;
+                let n = a.data.iter().map(|plane| plane.len() / 4).min().unwrap();
                 samples += n;
                 let mut bytes = Vec::with_capacity(n * channels * 4);
                 for i in 0..n {
