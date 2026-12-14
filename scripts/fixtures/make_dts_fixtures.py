@@ -408,8 +408,8 @@ def build_coded():
           "(SEL 0 to 6, block codes and no further encoding), ADJ, subband prediction, vector quantization from subband 28 (prediction modes only below it), two subframes of different lengths.", 3,
           subs=[30, 30], vqsub=[27, 27], bhuff=[0, 3], shuff=[1, 4], thuff=[2, 1], sel=sel_a, adj=adj, adpcm=True, ssc=[3, 1], nblks=31, scale_range=(5, 30))
     # The one file whose vector quantized subbands (the last three of 30, subbands 28 to 30 counted from 1) carry prediction modes. FILTS 0, no ADJ and no sum/difference coding, so libdca compares it.
-    coded("subframes-prediction-vector-quantized", "Two stereo core frames with prediction modes set on the vector quantized subbands (28 to 30) as well as below them, which 5.6, Table 5-29 does not apply there: "
-          "the modes and their vector indexes are read and the subbands are the vectors times their scale factors. It tests that rule; FFmpeg's decoder predicts on those subbands and so differs.", 2,
+    coded("subframes-prediction-vector-quantized", "Two stereo core frames with prediction modes set on the vector quantized subbands (28 to 30) as well as below them. The analyzer reads 5.6, Table 5-29 as applying no prediction there: "
+          "the modes and their vector indexes are read and the subbands are the vectors times their scale factors. FFmpeg's decoder predicts on those subbands and differs.", 2,
           subs=[30, 30], vqsub=[27, 27], bhuff=[1, 0], shuff=[2, 3], thuff=[0, 1], sel=sel_a, adpcm=True, adpcm_vq=True, ssc=[2, 2], nblks=31, filts=0, scale_range=(5, 30))
     coded("subframes-linear", "Three stereo core frames with linear codes: 4-bit and 5-bit bit allocation, 6-bit and 7-bit scale factors, quantizers of up to 26 bits, a transient mode in one book.", 3,
           subs=[22, 30], vqsub=[21, 31], bhuff=[5, 6], shuff=[5, 6], thuff=[3, 0], sel=[[0] * 10, [1, 3, 3, 3, 3, 7, 7, 7, 7, 7]], ssc=[2, 2], nblks=31, scale_range=(5, 30))

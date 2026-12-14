@@ -399,7 +399,7 @@ Back to the [index of the folders](../README.md).
   - Three stereo core frames with linear codes: 4-bit and 5-bit bit allocation, 6-bit and 7-bit scale factors, quantizers of up to 26 bits, a transient mode in one book.
   - Alongside: [manifest](subframes-linear.expected.json), [report](subframes-linear.report.json), [decode golden](subframes-linear.decode.json).
 - [`subframes-prediction-vector-quantized.dts`](subframes-prediction-vector-quantized.dts): DTS; origin not recorded.
-  - Two stereo core frames with prediction modes set on the vector quantized subbands (28 to 30) as well as below them, which 5.6, Table 5-29 does not apply there: the modes and their vector indexes are read and the subbands are the vectors times their scale factors. It tests that rule; FFmpeg's decoder predicts on those subbands and so differs.
+  - Two stereo core frames with prediction modes set on the vector quantized subbands (28 to 30) as well as below them. The analyzer reads 5.6, Table 5-29 as applying no prediction there: the modes and their vector indexes are read and the subbands are the vectors times their scale factors. FFmpeg's decoder predicts on those subbands and differs.
   - Alongside: [manifest](subframes-prediction-vector-quantized.expected.json), [report](subframes-prediction-vector-quantized.report.json), [decode golden](subframes-prediction-vector-quantized.decode.json).
 - [`subframes-quantizer-d129.dts`](subframes-quantizer-d129.dts): DTS; origin not recorded.
   - Three mono core frames whose first subband codes quantization indexes 37, -37, 36 and -36 with the book D129 (ABITS 10, SEL 3), where the PDF lists 37 twice.

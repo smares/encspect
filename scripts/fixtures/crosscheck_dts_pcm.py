@@ -113,8 +113,8 @@ HAND_BUILT_SKIP = {name: SKIP_REASON for name in (
 FFMPEG_DIFFERENCES = {
     "subframes-prediction-vector-quantized.dts": (
         "FFmpeg 8.0.1 applies subband prediction to the vector quantized subbands (28 to 30 counted from 1) where the file sets a prediction mode, and the analyzer does not. The analyzer reads ETSI TS 102 114 "
-        "5.6, Table 5-29 so (its loop over the subbands below nVQSUB holds InverseADPCM; the text is not explicit, C.3.3 gives no exception, and X96's Table 6-10 predicts there) is the analyzer's, "
-        "and libdca 0.0.7 (compared on this file, 1e-8 or less) and oxideav-dts (MIT, commit 1a994ea, a black-box run) agree with it. Measured against FFmpeg: RMS 1.3e-4 and largest 5.8e-4 in channel 1, "
+        "5.6, Table 5-29 so (its loop over the subbands below nVQSUB holds InverseADPCM; the text is not explicit, C.3.3 gives no exception, and X96's Table 6-10 predicts there), "
+        "and libdca 0.0.7 (compared on this file, within 1.4e-8) and oxideav-dts (MIT, commit 1a994ea, a black-box run) agree with it. Measured against FFmpeg: RMS 1.3e-4 and largest 5.8e-4 in channel 1, "
         "9e-6 and 3.5e-5 in channel 0",
         3e-4, 1e-3),
 }
@@ -297,7 +297,7 @@ def main():
                     capped = subprocess.run(command + ["--rms", str(rms_cap), "--max-abs", str(max_cap)], capture_output=True, text=True)
                     print(f"{path.name}: DIFFERS as listed, within its caps (RMS {rms_cap:.1e}, largest {max_cap:.1e}): {reason}" if capped.returncode == 0
                           else f"{path.name}: DIFFERS beyond its caps (RMS {rms_cap:.1e}, largest {max_cap:.1e}), more than the listed reason explains")
-                    print(output.stdout)
+                    print(capped.stdout)
                     if capped.returncode != 0:
                         status = 1
             else:

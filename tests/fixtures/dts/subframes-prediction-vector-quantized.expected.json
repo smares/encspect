@@ -1,5 +1,5 @@
 {
- "description": "Two stereo core frames with prediction modes set on the vector quantized subbands (28 to 30) as well as below them, which 5.6, Table 5-29 does not apply there: the modes and their vector indexes are read and the subbands are the vectors times their scale factors. It tests that rule; FFmpeg's decoder predicts on those subbands and so differs.",
+ "description": "Two stereo core frames with prediction modes set on the vector quantized subbands (28 to 30) as well as below them. The analyzer reads 5.6, Table 5-29 as applying no prediction there: the modes and their vector indexes are read and the subbands are the vectors times their scale factors. FFmpeg's decoder predicts on those subbands and differs.",
  "length": 2676,
  "format": "DTS",
  "frames": [
