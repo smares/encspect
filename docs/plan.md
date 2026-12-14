@@ -119,7 +119,7 @@ Each milestone is something a user can do that they could not do before.
 ### 0.6: Stated loudness and the MP3 extensions
 
 - What a file states about its gain and loudness, in every format under one name and unit, next to the measured loudness; mp3PRO and MP3 Surround decoded on top of the MP3 core, mp3HD named and sized and MP3+V read; and the depth items below (decided by the lead, 2026-12-09).
-- 0.6 starts with the GUI: 0.5.5 comes first, right after this plan, and the audio formats follow it (the lead, 2026-12-13).
+- 0.5.5 (the GUI) comes first, right after the plan for 0.6; the audio formats of 0.6 follow it (the lead, 2026-12-13).
 - **Gate:** Planned. Independent reviews, their findings fixed, and the push and nightly runs green on every platform; then the v0.6.0 tag and its GitHub release. The website's update for 0.6.0 ([encspect.org](https://encspect.org)) is the step after the release: it merges once the GitHub release with its builds exists.
 
 - **Stated gain and loudness:** Planned. What a file states about its gain or loudness, under one name and unit for every format, next to the measured loudness, and the "DRC Gain" series of DTS's extension substream from nuDRCCode ([planned.md](formats/planned.md#stated-gain-and-loudness)).
