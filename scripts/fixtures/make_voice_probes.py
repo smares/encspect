@@ -223,6 +223,39 @@ def round_four():
                 probe(f"r4-sweep-{b}-{k}-{n}-off", clean_stream(stages, tuned(f"hardcoded-{b}-{k}-{n}", gain)), postfilter=False, denoise=5, dc_level=3)
 
 
+PITCH_GAINS = {"a005": 6, "a02": 7, "a04": 30, "a06": 34, "a08": 55, "a10": 107}  # gain indexes whose adaptive codebook gain is 0.05, 0.2, 0.4, 0.6, 0.8 and 1.0 with the larger fixed gain corrections that keep the pulse frames near the level of the lead-in
+
+
+def round_five():
+    """The fifth round (docs/design/wma-voice-decoding-microsoft.md, "Round 6: pulse frames and the postfilter flag"): do pulse frames pass a long-term postfilter.
+
+    r5-<type>-l<lag field>-<gain>-<off|on>: 9 hardcoded frames (the fade-in settled), 5 frames of one pulse pattern with a fixed pitch field (the lag is the
+    field plus 20) and the gain index of PITCH_GAINS (the adaptive codebook gain; the fixed gain follows the index and the stream), then silence frames of the
+    same LSPs, on the base set b1 (b0 and b2 at one gain and lag), types 3 and 5, the postfilter off and on. r5-lead-<b>-<off|on>: the lead-in alone.
+    """
+    PROBES.clear()
+    for tag, pf in (("off", False), ("on", True)):
+        cfg = {"postfilter": pf, "denoise": 5, "dc_level": 3}
+
+        def stream(b, type_, lag, gain_key):
+            lsps = IMPULSE_BASES[b]
+            frames = [clean(i, lsps, tuned(f"hardcoded-{b}", 30)) for i in range(9)]
+            frames += [pulses(type_, pitch=lag, gain=PITCH_GAINS[gain_key], signs=[1, 0, 1, 1, 0], first=[0, 1, 2, 3, 0], second=[1, 0, 1, 0, 1], lsps=lsps)] * 5
+            return groups_of(frames + [silence(0, lsps)] * 10)
+
+        for b in IMPULSE_BASES:
+            lsps = IMPULSE_BASES[b]
+            if b in ("b0", "b1", "b2"):
+                probe(f"r5-lead-{b}-{tag}", groups_of([clean(i, lsps, tuned(f"hardcoded-{b}", 30)) for i in range(9)] + [silence(0, lsps)] * 10), **cfg)
+        for gain_key in PITCH_GAINS:
+            for lag in (10, 50):
+                probe(f"r5-t3-l{lag:02d}-{gain_key}-b1-{tag}", stream("b1", 3, lag, gain_key), **cfg)
+        for gain_key in ("a02", "a06"):
+            probe(f"r5-t5-l10-{gain_key}-b1-{tag}", stream("b1", 5, 10, gain_key), **cfg)
+        for b in ("b0", "b2"):
+            probe(f"r5-t3-l10-a06-{b}-{tag}", stream(b, 3, 10, "a06"), **cfg)
+
+
 def build(name):
     frames, kw = PROBES[name]
     config = v.Config(8000, 120, residual=False, **kw)
@@ -234,7 +267,7 @@ def build(name):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("folder")
-    parser.add_argument("round", nargs="?", choices=["1", "2", "3", "4"], default="1")
+    parser.add_argument("round", nargs="?", choices=["1", "2", "3", "4", "5"], default="1")
     args = parser.parse_args()
     if args.round == "2":
         round_two()
@@ -242,6 +275,8 @@ def main():
         round_three()
     elif args.round == "4":
         round_four()
+    elif args.round == "5":
+        round_five()
     out = pathlib.Path(args.folder)
     out.mkdir(parents=True, exist_ok=True)
     for name in PROBES:

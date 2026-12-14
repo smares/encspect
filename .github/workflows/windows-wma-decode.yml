@@ -14,7 +14,7 @@ name: WMA decoding by Microsoft's decoder
 # Microsoft's decoder", Run workflow, optionally with a list of more files) or by pushing the branch
 # ci/windows-wma-decode. Nothing is released and no build is uploaded: only the records, for seven days.
 # With the input probes the run does only the WMA Voice investigation instead (docs/design/wma-voice-decoding-microsoft.md, "The probes"): the probe streams of
-# make_voice_probes.py (round 1, 2, 3 or 4) through the Source Reader's samples, and figures of wmav_8.wma (none of its samples leave the runner).
+# make_voice_probes.py (round 1, 2, 3, 4 or 5) through the Source Reader's samples, the Source Reader's samples of the six Windows Voice fixtures, and figures of wmav_8.wma (none of its samples leave the runner).
 # With lossless_probe the run does only the WMA Lossless probe instead (docs/development.md, "WMA Lossless LPC and arithmetic coding probe"): make_wma_lossless_probes.py writes the files on the runner (a Lossless fixture with LPC parameters or the
 # arithmetic coding flag in one frame), decoded by the Source Reader (floats, decode-out/pcm) and the decoder DMO (records and 16-bit samples).
 # Not part of ci.yml and not a check: a difference between decoders is a finding, not a failure.
@@ -38,7 +38,7 @@ on:
       round:
         description: "The probe round (make_voice_probes.py), used with probes"
         type: choice
-        options: ["1", "2", "3", "4"]
+        options: ["1", "2", "3", "4", "5"]
         required: false
         default: "1"
   push:
@@ -81,6 +81,8 @@ jobs:
           python scripts/fixtures/make_voice_probes.py decode-out/probes-asf "$ROUND"
           ./probe-bin/wma-decode-probe.exe wma-pcm decode-out/probe-pcm decode-out/probes-asf/*.asf 2>&1 | tee decode-out/probe-pcm/log.txt
           python scripts/fixtures/wmav8_figures.py "$RUNNER_TEMP/wmav8" decode-out/wmav8 ./probe-bin/wma-decode-probe.exe 2>&1 | tee decode-out/wmav8/log.txt
+          mkdir -p decode-out/voice-fixtures-pcm
+          ./probe-bin/wma-decode-probe.exe wma-pcm decode-out/voice-fixtures-pcm tests/fixtures/asf/external-windows-wmavoice-*.wma 2>&1 | tee decode-out/voice-fixtures-pcm/log.txt
 
       # The WMA Lossless probe (docs/development.md, "WMA Lossless LPC and arithmetic coding probe"): the committed Lossless fixtures with LPC parameters or the arithmetic coding flag written into one
       # frame, decoded by the Source Reader (floats, decode-out/pcm) and by the decoder DMO (records, with 16-bit samples next to them). Run with lossless_probe set to true.
