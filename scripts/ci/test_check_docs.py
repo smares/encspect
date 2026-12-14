@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Tests of check_docs.py's unlinked-reference and plan status checks: python3 scripts/ci/test_check_docs.py"""
+"""Tests of check_docs.py's unlinked-reference, plan status and conflict marker checks: python3 scripts/ci/test_check_docs.py"""
 
 import pathlib
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -92,6 +93,24 @@ class PlanStatusTests(unittest.TestCase):
     def test_an_entry_under_not_planned_without_a_trigger_is_found(self):
         stale = PLAN.replace(" **Trigger:** a file.", "")
         self.assertEqual([line for line, _ in check_docs.plan_statuses(stale)], [15])
+
+
+class ConflictMarkerTests(unittest.TestCase):
+    def markers(self, files):
+        root = pathlib.Path(tempfile.mkdtemp())
+        subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+        for name, data in files.items():
+            (root / name).write_bytes(data)
+        subprocess.run(["git", "add", "."], cwd=root, check=True)
+        return check_docs.conflict_markers(root)
+
+    def test_the_markers_a_merge_leaves_are_found(self):
+        text = b"a\n<<<<<<< HEAD\nours\n=======\ntheirs\n>>>>>>> origin/main\n"
+        self.assertEqual(self.markers({"gui.md": text}), [("gui.md", 2), ("gui.md", 6)])
+
+    def test_headings_indented_markers_and_binary_files_are_left_alone(self):
+        files = {"page.md": b"Title\n=======\n    <<<<<<< HEAD\n", "audio.bin": b"\0\0<<<<<<< HEAD\n"}
+        self.assertEqual(self.markers(files), [])
 
 
 if __name__ == "__main__":

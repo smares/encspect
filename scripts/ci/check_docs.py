@@ -7,7 +7,9 @@
   as docs/formats/<name>.md, and anything in a code block, is not a reference);
 - every page in docs/formats and docs/tags is linked from its folder's README.md;
 - in docs/plan.md, every item of a milestone has a status (Done with its pull requests, In progress, Next or Planned) or parts
-  that have one, and every entry under "Not planned" names its trigger or reason.
+  that have one, and every entry under "Not planned" names its trigger or reason;
+- no tracked text file on disk holds a merge conflict marker (a line that starts with "<<<<<<< " or ">>>>>>> ", or is either alone),
+  which a merge resolved in haste can leave behind; binary files and files the sparse checkout leaves out are not read.
 
 Anchors (#section) are not followed.
 """
@@ -117,6 +119,19 @@ def plan_statuses(text):
     return problems
 
 
+def conflict_markers(root):
+    """(path, line) of each merge conflict marker in the tracked text files of the working tree (git grep leaves out binary files and
+    those outside a sparse checkout), or None outside a git checkout."""
+    result = subprocess.run(["git", "grep", "-n", "-I", "-E", "^(<{7}|>{7})( |\r?$)"], cwd=root, capture_output=True, text=True)
+    if result.returncode not in (0, 1):
+        return None
+    found = []
+    for line in result.stdout.splitlines():
+        name, number, _ = line.split(":", 2)
+        found.append((name, int(number)))
+    return found
+
+
 def main():
     problems = []
     known = tracked()
@@ -142,6 +157,8 @@ def main():
     plan = ROOT / "docs" / "plan.md"
     for number, message in plan_statuses(plan.read_text(encoding="utf-8")):
         problems.append(f"docs/plan.md:{number}: {message}")
+    for name, number in conflict_markers(ROOT) or []:
+        problems.append(f"{name}:{number}: a merge conflict marker")
     for problem in problems:
         print(f"::error::{problem}")
     print(f"Checked {len(pages)} pages, {len(problems)} problems.")
