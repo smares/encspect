@@ -13,22 +13,20 @@ to the held exponents.
   external-windows-wma92-cbr-stereo-22k-20-sdk     on                   1,024   1,024 to 128    (the questions with noise substitution)
   external-windows-wma92-cbr-stereo-22k-32         off                  1,024   1,024 to 128    (the questions without it)
 
-File names: expo-<key>-<case>.asf. The cases (block sizes are indexes: 0 is the frame length, 1 half of it, 2 a quarter, 3 an eighth; "held" is the block that sent the exponents the channel holds):
+File names: expo-<case>.asf. Every case is blocks in whole frames with no silent block between them, so that the blocks it asks about sit in one frame (a first run, 49290740550, put the block that
+reuses at the start of a second frame and Microsoft's decoder wrote nothing from that frame on: see the design doc). Block sizes are indexes: 0 is the frame length, 1 half of it, and so on.
+"held" is the block that sent the exponents the channel holds, "send" the block that sends exponents for one channel only, "reuse" a block that sends none (both channels coded).
 
-  noise (template 22k-20-sdk):
-    n-eq-ms-2     held size 1, the block size 1, mid/side, channel 2 uncoded                    (rule 1: e = k, the new question)
-    n-eq-ms-1     the same with channel 1 uncoded
-    n-eq-lr-2     the same without mid/side
-    n-short-ms-2  held size 2 (shorter), the block size 1, mid/side, channel 2 uncoded          (control: known to be flat)
-    n-long-ms-2   held size 1 (longer), the block size 2, mid/side, channel 2 uncoded           (control: known to be flat)
-  no noise (template 22k-32):
-    s-short-ms-2  held size 2 (shorter), the block size 1, mid/side, channel 2 uncoded          (rule 2, the new question)
-    s-far-ms-2    held size 3, the block size 1                                                  (rule 2, two sizes apart)
-    s-short-ms-1  the first with channel 1 uncoded
-    s-short-lr-2  the first without mid/side
-    s-eq-ms-2     held size 1, the block size 1 (e = k)
-    s-long-ms-2   held size 1 (longer), the block size 2                                         (control: known conversion, the largest value of the band)
-    s-long-lr-2   the same without mid/side
+  noise (template 22k-20-sdk, frame 1,024):
+    n-eq-ms-2, n-eq-ms-1, n-eq-lr-2   held 2, send 2, reuse 2, reuse 2     (rule 1: e = k; channel 2 or 1 not coded; mid/side or not)
+    n-short-ms-2                      held 3 (shorter), send 2, reuse 2 ...  (control: noise substitution, e > k, known to be flat)
+    n-long-ms-2                       held 1 (longer), send 2, reuse 2       (control: known to be flat)
+  no noise (template 22k-32, frame 1,024):
+    s-short-ms-2, s-short-ms-1, s-short-lr-2   held 3 (shorter), send 2, reuse 2 ...   (rule 2: e > k)
+    s-eq-ms-2                                  held 2, send 2, reuse 2, reuse 2        (e = k)
+    s-long-ms-2                                held 1 (longer), send 2, reuse 2        (e < k)
+  no noise, 44.1 kHz (template 44k-64, frame 2,048):
+    w-far-ms-2, w-far-lr-2            held 4 (128 lines), send 2 (512 lines)           (rule 2, two sizes apart)
 
 Not committed as fixtures: the workflow's `exponent_probe` input writes them on the runner. `--list` prints the names. The writer's own check is the analyzer's: every file must read with no finding.
 """
@@ -47,7 +45,8 @@ import make_wma_damaged_variants as damaged  # noqa: E402
 ROOT = HERE.parents[2]
 NOISE_TEMPLATE = "external-windows-wma92-cbr-stereo-22k-20-sdk.wma"
 PLAIN_TEMPLATE = "external-windows-wma92-cbr-stereo-22k-32.wma"
-GAIN = 75
+WIDE_TEMPLATE = "external-windows-wma92-cbr-stereo-44k-64.wma"
+GAIN = 69
 LEVEL = 60
 
 
@@ -72,6 +71,7 @@ def read_tables():
     names = ["CriticalFrequencies", "ExponentCodes", "ExponentLengths", "HighBandGainSymbols", "HighBandGainLengths"]
     tables = {n: numbers(n) for n in names}
     tables["ExponentBands22050"] = numbers("ExponentBands22050", True)
+    tables["ExponentBands44100"] = numbers("ExponentBands44100", True)
     tables["CoefficientCodes"] = [numbers(f"Coefficient{i}Codes") for i in range(6)]
     tables["CoefficientLengths"] = [numbers(f"Coefficient{i}Lengths") for i in range(6)]
     return tables
@@ -115,22 +115,24 @@ class Params:
         n = min(n, self.frame_bits - 7)
         self.sizes = n + 1
         self.size_bits = floor_log2(self.sizes - 1) + 1
-        assert 22050 <= rate < 44100
         h = f32(rate * 0.5)
-        if b_stereo >= 1.16:
+        if rate >= 44100:
+            assert b_stereo >= 0.61, "noise substitution at 44.1 kHz is not written by this script"
+            self.high = None
+        elif b_stereo >= 1.16:
             self.high = None
         else:
             self.high = f32(h * (0.7 if b_stereo >= 0.72 else 0.6))
         self.lists = [self.band_list(self.frame >> k) for k in range(self.sizes)]
         self.ends = [(self.frame - 9 * self.frame // 100) >> k for k in range(self.sizes)]
         self.highs = [self.high_widths(self.lists[k], self.frame >> k, self.high, self.ends[k]) if self.high is not None else [] for k in range(self.sizes)]
-        self.pair = 2
+        self.pair = 2 if rate < 32000 else (0 if b_stereo < 0.72 else 1 if b_stereo < 1.16 else 2)
         self.payload = self.align * 8 - 8 - self.offset_bits
 
     def band_list(self, length):
         log = floor_log2(length) - 7
         if 0 <= log <= 2:
-            row = self.t["ExponentBands22050"][log]
+            row = self.t["ExponentBands44100" if self.rate >= 44100 else "ExponentBands22050"][log]
             return row[1:1 + row[0]]
         out, previous = [], 0
         for a in self.t["CriticalFrequencies"]:
@@ -314,10 +316,18 @@ def full(p, size, ms, seeds, sent=True, coded=(True, True)):
 
 
 def frames_for(p, case):
-    """The frames of a case: a block of size `held` sends exponents for both channels, a block of size `size` sends them for one channel (the other not coded), and blocks of that size reuse them."""
-    kind, held, size, ms, uncoded = case
+    """The blocks of a case, with no silent block between them and all of them in whole frames: `held` sends exponents for both channels, `send` sends them for one channel (the other not coded), `reuse`
+    blocks reuse them. A block that sends or reuses has the case's size, `held` its own size; the blocks add up to whole frames."""
+    name, steps, ms, uncoded = case
     coded = (uncoded != 1, uncoded != 2)
-    blocks = [full(p, held, ms, (101, 202)), full(p, size, ms, (303, 404), True, coded), full(p, size, ms, (0, 0), False)]
+    blocks = []
+    for kind, size in steps:
+        if kind == "held":
+            blocks.append(full(p, size, ms, (101, 202)))
+        elif kind == "send":
+            blocks.append(full(p, size, ms, (303, 404), True, coded))
+        else:
+            blocks.append(full(p, size, ms, (0, 0), False))
     return blocks
 
 
@@ -365,25 +375,31 @@ def fill(p, blocks):
     return out
 
 
+SAME = [("held", 2), ("send", 2), ("reuse", 2), ("reuse", 2)]  # held size = block size = 2 (e = k), a frame of 1,024
+SHORTER = [("held", 3), ("send", 2), ("reuse", 2), ("reuse", 2), ("reuse", 3)]  # held size 3 (shorter than the block's 2: e > k)
+LONGER = [("held", 1), ("send", 2), ("reuse", 2)]  # held size 1 (longer than the block's 2: e < k)
+FAR = [("held", 4), ("send", 2), ("reuse", 2), ("reuse", 2), ("reuse", 3), ("reuse", 4)]  # 44.1 kHz, a frame of 2,048: held size 4 (128), block size 2 (512)
 CASES = {
     "noise": [
-        ("n-eq-ms-2", 1, 1, True, 2),
-        ("n-eq-ms-1", 1, 1, True, 1),
-        ("n-eq-lr-2", 1, 1, False, 2),
-        ("n-short-ms-2", 2, 1, True, 2),
-        ("n-long-ms-2", 1, 2, True, 2),
+        ("n-eq-ms-2", SAME, True, 2),
+        ("n-eq-ms-1", SAME, True, 1),
+        ("n-eq-lr-2", SAME, False, 2),
+        ("n-short-ms-2", SHORTER, True, 2),
+        ("n-long-ms-2", LONGER, True, 2),
     ],
     "plain": [
-        ("s-short-ms-2", 2, 1, True, 2),
-        ("s-far-ms-2", 3, 1, True, 2),
-        ("s-short-ms-1", 2, 1, True, 1),
-        ("s-short-lr-2", 2, 1, False, 2),
-        ("s-eq-ms-2", 1, 1, True, 2),
-        ("s-long-ms-2", 1, 2, True, 2),
-        ("s-long-lr-2", 1, 2, False, 2),
+        ("s-short-ms-2", SHORTER, True, 2),
+        ("s-short-ms-1", SHORTER, True, 1),
+        ("s-short-lr-2", SHORTER, False, 2),
+        ("s-eq-ms-2", SAME, True, 2),
+        ("s-long-ms-2", LONGER, True, 2),
+    ],
+    "wide": [
+        ("w-far-ms-2", FAR, True, 2),
+        ("w-far-lr-2", FAR, False, 2),
     ],
 }
-TEMPLATES = {"noise": NOISE_TEMPLATE, "plain": PLAIN_TEMPLATE}
+TEMPLATES = {"noise": NOISE_TEMPLATE, "plain": PLAIN_TEMPLATE, "wide": WIDE_TEMPLATE}
 
 
 def build(raw, p, case):
