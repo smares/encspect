@@ -132,6 +132,47 @@ def compare(name, outputs):
     sys.stdout.flush()
 
 
+def disputed(outputs, reference, third, threshold, block=1024):
+    """Where the analyzer and the reference differ (blocks of `block` samples in which they differ by more than `threshold` LSB), which of the two the third decoder is near: per block, near
+    the analyzer where its distance from it is at most a quarter of the analyzer's from the reference (12 dB less), near the reference likewise, else near neither."""
+    if any(outputs.get(n) is None for n in ("analyzer", reference, third)):
+        return
+    a, x, o = (outputs[n][0] for n in ("analyzer", reference, third))
+    if not (outputs["analyzer"][1] == outputs[reference][1] == outputs[third][1]):
+        print(f"  disputed blocks: not compared, the rates differ ({outputs['analyzer'][1]}, {outputs[reference][1]}, {outputs[third][1]})")
+        return
+    lx, lo = best_lag(a, x), best_lag(a, o)
+    start = max(0, -lx, -lo)
+    end = min(a.shape[1], x.shape[1] - lx, o.shape[1] - lo)
+    channels = min(a.shape[0], x.shape[0], o.shape[0])
+    counts = {"analyzer": 0, reference: 0, "neither": 0}
+    total = 0
+    worst = {}
+    for first in range(start, end - block + 1, block):
+        rows = []
+        for c in range(channels):
+            ta = a[c, first:first + block] * 32768.0
+            tx = x[c, first + lx:first + lx + block] * 32768.0
+            to = o[c, first + lo:first + lo + block] * 32768.0
+            rows.append((ta, tx, to))
+        if max(float(numpy.abs(ta - tx).max()) for ta, tx, _ in rows) <= threshold:
+            continue
+        total += 1
+        for c, (ta, tx, to) in enumerate(rows):
+            dax = float(numpy.sqrt(numpy.mean((ta - tx) ** 2)))
+            da = float(numpy.sqrt(numpy.mean((to - ta) ** 2)))
+            dx = float(numpy.sqrt(numpy.mean((to - tx) ** 2)))
+            if dax <= 1.0:
+                continue
+            kind = "analyzer" if da <= dax / 4 else reference if dx <= dax / 4 else "neither"
+            counts[kind] += 1
+            w = worst.setdefault(c, [0.0, 0.0, 0.0])
+            w[0], w[1], w[2] = max(w[0], dax), max(w[1], da), max(w[2], dx)
+    print(f"  disputed blocks of {block} ({threshold} LSB between analyzer and {reference}): {total}; per channel and block the {third} is near the analyzer {counts['analyzer']}, near {reference} {counts[reference]}, near neither {counts['neither']}"
+          + "".join(f"; ch{c} largest RMS: analyzer/{reference} {w[0]:.0f}, {third}/analyzer {w[1]:.0f}, {third}/{reference} {w[2]:.0f} LSB" for c, w in sorted(worst.items())))
+    sys.stdout.flush()
+
+
 # ---- usac ----
 
 def usac_files():
@@ -181,24 +222,84 @@ def run_usac(files, work, pcmdump):
         if mine and out.exists() and out.stat().st_size:
             third = (int16_pcm(out.read_bytes(), mine[0].shape[0]), mine[1])
         print(f"  FDK: {info.stdout.strip()}")
-        compare(path.name, {"analyzer": mine, "libxaac": xaac, "FDK": third})
+        outputs = {"analyzer": mine, "libxaac": xaac, "FDK": third}
+        compare(path.name, outputs)
+        disputed(outputs, "libxaac", "FDK", 4)
+
+
+CONFORMANCE = ("Lpd_1_c0_Ace_0x1b", "Lpd_1_c0_Lpd_0x1b", "Lpd_1_c0_Tcx_0x1b", "Lpd_1_c1_Lpd_0x1a", "Lpd_1_c1_Tcx_0x1a", "Lpd_2_c0_Lpd_0x1b", "Lpd_2_c0_Tcx_0x1b", "Lpd_2_c1_Lpd_0x1a",
+               "Lpd_2_c1_Tcx_0x1a", "Cct_1_c0_Cnf_0x08", "Cct_2_c0_Cnf_0x08")
+
+
+def reference_pcm(entry, found):
+    """(channels x samples floats of ISO's reference waveform of 24 bits, rate)."""
+    import usac_conformance as conformance
+    data = conformance.fetch(found[0], entry["reference"]["member"])
+    fmt = data.find(b"fmt ")
+    channels = int.from_bytes(data[fmt + 10:fmt + 12], "little")
+    rate = int.from_bytes(data[fmt + 12:fmt + 16], "little")
+    start = data.find(b"data")
+    size = int.from_bytes(data[start + 4:start + 8], "little")
+    raw = numpy.frombuffer(data[start + 8:start + 8 + size // 3 * 3], dtype=numpy.uint8).reshape(-1, 3).astype(numpy.int32)
+    values = (raw[:, 0] | raw[:, 1] << 8 | raw[:, 2] << 16)
+    values = numpy.where(values >= 1 << 23, values - (1 << 24), values) / float(1 << 23)
+    return values[:len(values) // channels * channels].reshape(-1, channels).T, rate
+
+
+def run_usac_conformance(names, work, pcmdump):
+    """FDK, libxaac and the analyzer against ISO's reference waveforms of the linear prediction domain streams (the three decoders' distance from the reference, per channel)."""
+    import crosscheck_aac_pcm as aac
+    import libxaac_tool
+    import usac_conformance as conformance
+    xaacdec = libxaac_tool.build(CACHE / "libxaac")
+    fdk, library = build_fdk()
+    document = json.loads(conformance.MANIFEST.read_text(encoding="utf-8"))
+    found = [conformance.members()]
+    for name in names:
+        entry = next(e for e in document["streams"] if e["file"].split(".")[0] == name or e["file"] == name)
+        path = work / entry["file"]
+        path.write_bytes(conformance.stream_bytes(found, entry))
+        print(entry["file"])
+        reference = reference_pcm(entry, found)
+        mine = analyzer_pcm(path, work, pcmdump)
+        raw, meta = aac.er_inputs(path, work)
+        wav = work / "xaac.wav"
+        wav.unlink(missing_ok=True)
+        subprocess.run([str(xaacdec), f"-ifile:{raw}", f"-imeta:{meta}", f"-ofile:{wav}", "-mp4:1", "-pcmsz:16", "-peak_limiter_off:1"], capture_output=True)
+        xaac = wav_pcm(wav) if wav.exists() else None
+        tsv = work / "units.tsv"
+        tsv.write_bytes(subprocess.run([sys.executable, str(HERE / "unit_list.py"), "--tsv", str(path)], capture_output=True).stdout)
+        out = work / "fdk.pcm"
+        out.unlink(missing_ok=True)
+        info = subprocess.run([str(fdk), str(path), str(tsv), str(out)], capture_output=True, text=True, env={"LD_LIBRARY_PATH": str(library)})
+        third = (int16_pcm(out.read_bytes(), reference[0].shape[0]), reference[1]) if out.exists() and out.stat().st_size else None
+        print(f"  FDK: {info.stdout.strip()}")
+        compare(path.name, {"reference": reference, "analyzer": mine, "libxaac": xaac, "FDK": third})
+        path.unlink()
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("part", choices=["usac", "aac", "dts"])
+    parser.add_argument("part", choices=["usac", "usac-conformance", "aac", "dts"])
     parser.add_argument("files", nargs="*", type=pathlib.Path)
     parser.add_argument("--pcmdump", default=DEFAULT_PCMDUMP)
     parser.add_argument("--work", type=pathlib.Path)
+    parser.add_argument("--variants", action="store_true", help="dts: the files of subframes-huffman's tools taken away one at a time (dts_model.py), in place of the listed files")
     args = parser.parse_args(argv)
     with tempfile.TemporaryDirectory() as temporary:
         work = args.work or pathlib.Path(temporary)
         work.mkdir(parents=True, exist_ok=True)
-        if args.part == "usac":
+        if args.part == "usac-conformance":
+            run_usac_conformance([f.name for f in args.files] or CONFORMANCE, work, args.pcmdump)
+        elif args.part == "usac":
             run_usac(args.files or usac_files(), work, args.pcmdump)
         else:
             import third_decoders_oxideav
-            third_decoders_oxideav.run(args.part, args.files, work, args.pcmdump, sys.modules[__name__])
+            files = args.files
+            if args.variants:
+                sys.path.insert(0, str(HERE))
+                files = third_decoders_oxideav.dts_variants(work)
+            third_decoders_oxideav.run(args.part, files, work, args.pcmdump, sys.modules[__name__])
     return 0
 
 
