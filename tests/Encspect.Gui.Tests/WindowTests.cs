@@ -167,6 +167,10 @@ public sealed class WindowTests : IDisposable
         Assert.Same(main.Model.Rows[1], main.Model.SelectedRow);
         main.DetailWindows.Shared.Close();
 
+        // The headless platform stamps presses with the wall clock and counts two as a double tap only within half a second, which the selection's work between
+        // the presses once took longer than on the macOS runner, so the row is selected first and only the pointer events stay between them.
+        main.Model.SelectedRow = main.Model.Rows[2];
+        UiPump.Until(() => true);
         TableViewRow row = main.Files.GetVisualDescendants().OfType<TableViewRow>().First(r => r.DataContext == main.Model.Rows[2]);
         Point center = row.TranslatePoint(new Point(40, row.Bounds.Height / 2), main)!.Value;
         main.MouseDown(center, MouseButton.Left);
