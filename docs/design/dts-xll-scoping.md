@@ -133,7 +133,7 @@ Each stage says whether the text is complete, what is missing or ambiguous, and 
 - **Extension bands:** keep them out of the plan item until a real file with them is found; the item's "what is not covered" says so.
 - **Clean room:** not needed for the plan as proposed, since nobody reads FFmpeg's source; if the experiments stall, a reader of FFmpeg's XLL code is the only way on, and the project's clean-room split applies (one agent reads and describes, another implements).
 
-## Proposed text for the plan item
+## The plan item (decided by the lead, 2026-12-14)
 
 > **The DTS extension decoders:** Planned. XCh, XXCH, X96, XBR, LBR and DTS-HD's lossless extension XLL ([lossy-decoders.md](lossy-decoders.md#what-each-decoder-covers)). XLL comes first. Its scoping (this note) finds ETSI TS 102 114 V1.6.1 sufficient for the syntax, the entropy codes, the predictors and the pairwise decorrelation (with three values the real files settle: the width of hybrid Rice positions, the decorrelation shift and the reading of the navigation index), and not for the lossy core's bit-exact integer output, the downmix reversal's arithmetic and the extension bands above 96 kHz. XLL is built in two steps: the stages the specification supports, tested against hand-built streams with real residuals and FFmpeg as a black box; then, if experiments on that oracle find an arithmetic that reproduces it to the bit, the integer core and the downmix reversal. Extension bands wait for a real file.
 
