@@ -13,7 +13,7 @@ public sealed class WmaVoiceDecoder : IDecoder
 
     public bool DeclaresChecksums => false;
 
-    // The declared allowance (docs/design/wma-voice-decoding.md, "Work"): an 8 kHz superframe is charged up to 282,840 units (280,440 without the DC filter, as in the fixtures), so 16,384 a byte holds superframes down to 17.3 bytes (2.3 kbit/s).
+    // The declared allowance (docs/design/wma-voice-decoding.md, "Work"): an 8 kHz superframe is charged up to 282,840 units (280,440 without the DC filter, as in the fixtures), so 16,384 a byte holds superframes down to 17.3 bytes at 8 kHz (2.3 kbit/s); at 16 kHz the limit is 17.8 bytes.
     public long WorkPerInputByte => 16384;
 
     public IFrameDecoder Open(DecodeContext context)
