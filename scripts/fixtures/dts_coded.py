@@ -99,7 +99,8 @@ def write_subframes(bits, p, nch, subs, vqsub, joinx, bhuff, shuff, thuff, sel, 
     for sf, count in enumerate(ssc_list):
         bits.put(count - 1, 2)
         bits.put(0, 3)
-        pmode = [[rng.randrange(2) if p.get("adpcm") else 0 for _ in range(subs[ch])] for ch in range(nch)]
+        # Prediction modes below nVQSUB, where 5.6 applies them; adpcm_vq also sets modes on the vector quantized subbands (read there and not applied).
+        pmode = [[rng.randrange(2) if p.get("adpcm") and (n < vqsub[ch] or p.get("adpcm_vq")) else 0 for n in range(subs[ch])] for ch in range(nch)]
         for ch in range(nch):
             for m in pmode[ch]:
                 bits.put(m, 1)

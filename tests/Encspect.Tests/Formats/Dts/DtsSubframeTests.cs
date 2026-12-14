@@ -108,6 +108,7 @@ public class DtsSubframeTests
     // The coded fixtures walk to the end: every subframe ends with its synchronization word, so none of the walk's findings is raised.
     [Theory]
     [InlineData("subframes-huffman.dts")]
+    [InlineData("subframes-prediction-vector-quantized.dts")]
     [InlineData("subframes-linear.dts")]
     [InlineData("subframes-five-one.dts")]
     [InlineData("14le-subframes.dts")]

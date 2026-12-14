@@ -22,6 +22,7 @@ public class DtsDecoderFixtureTests
         "dts/subframes-reconstruct-stereo.dts",
         "dts/subframes-reconstruct-five-one.dts",
         "dts/subframes-huffman.dts",
+        "dts/subframes-prediction-vector-quantized.dts",
         "dts/subframes-linear.dts",
         "dts/subframes-five-one.dts",
         "dts/14le-subframes.dts",

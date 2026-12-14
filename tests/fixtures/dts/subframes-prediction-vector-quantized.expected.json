@@ -1,0 +1,43 @@
+{
+ "description": "Two stereo core frames with prediction modes set on the vector quantized subbands (28 to 30) as well as below them, which 5.6, Table 5-29 does not apply there: the modes and their vector indexes are read and the subbands are the vectors times their scale factors. It tests that rule; FFmpeg's decoder predicts on those subbands and so differs.",
+ "length": 2676,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   1340
+  ],
+  [
+   1340,
+   1336
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS",
+   "sample_rate": 48000,
+   "channels": 2,
+   "channel_mode": "2/0",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 2048,
+   "is_vbr": true
+  }
+ ],
+ "fields": {
+  "DTS/Statistics/Coded Bandwidth/Lowest": "24000 Hz",
+  "DTS/Statistics/Coded Bandwidth/Most Common": "24000 Hz",
+  "DTS/Statistics/Coded Bandwidth/Highest": "24000 Hz",
+  "DTS/Statistics/Subframes Read": "4 subframes",
+  "DTS/Statistics/Subframes With Block Switching": "4 subframes"
+ },
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "libdca": true
+ }
+}
