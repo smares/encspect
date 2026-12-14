@@ -373,7 +373,7 @@ jobs:
         run: |
           publish/gui-${{ matrix.rid }}/encspect-gui --self-check tests/fixtures/mpeg-audio/external-lame-tagged.mp3 | tee "$RUNNER_TEMP/gui.txt"
           grep -q 'Skia and HarfBuzz loaded' "$RUNNER_TEMP/gui.txt"
-          grep -Eq 'Platform backend: (.* loaded\.|no native library beyond Skia and HarfBuzz\.)' "$RUNNER_TEMP/gui.txt"
+          grep -Eq 'Platform backend: ([^ ]+ loaded\.|no native library beyond Skia and HarfBuzz\.)' "$RUNNER_TEMP/gui.txt"
           grep -q 'LAME 3.100' "$RUNNER_TEMP/gui.txt"
 
       # Linux has two windowing backends, both managed code over the system's libraries: X11, the

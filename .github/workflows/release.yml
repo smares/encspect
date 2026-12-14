@@ -334,7 +334,7 @@ jobs:
         run: |
           publish/gui-${{ matrix.rid }}/encspect-gui --self-check tests/fixtures/mpeg-audio/external-lame-tagged.mp3 | tee "$RUNNER_TEMP/gui.txt"
           grep -q 'Skia and HarfBuzz loaded' "$RUNNER_TEMP/gui.txt"
-          grep -Eq 'Platform backend: (.* loaded\.|no native library beyond Skia and HarfBuzz\.)' "$RUNNER_TEMP/gui.txt"
+          grep -Eq 'Platform backend: ([^ ]+ loaded\.|no native library beyond Skia and HarfBuzz\.)' "$RUNNER_TEMP/gui.txt"
           grep -q 'LAME 3.100' "$RUNNER_TEMP/gui.txt"
 
       # Linux has two windowing backends, both managed code over the system's libraries: X11, the
@@ -463,7 +463,7 @@ jobs:
             # The GUI as well: a lost executable bit or signature would show here.
             "$unpacked/encspect-gui$ext" --self-check tests/fixtures/mpeg-audio/external-lame-tagged.mp3 | tee "$RUNNER_TEMP/packed-gui.txt"
             grep -q 'Skia and HarfBuzz loaded' "$RUNNER_TEMP/packed-gui.txt"
-            grep -Eq 'Platform backend: (.* loaded\.|no native library beyond Skia and HarfBuzz\.)' "$RUNNER_TEMP/packed-gui.txt"
+            grep -Eq 'Platform backend: ([^ ]+ loaded\.|no native library beyond Skia and HarfBuzz\.)' "$RUNNER_TEMP/packed-gui.txt"
             case "$RUNNER_OS" in
               Linux) libs="libSkiaSharp.so libHarfBuzzSharp.so" ;;
               macOS) libs="libSkiaSharp.dylib libHarfBuzzSharp.dylib libAvaloniaNative.dylib" ;;

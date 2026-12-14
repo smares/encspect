@@ -349,7 +349,7 @@ public sealed class CiWorkflowTests
         }
 
         // A library that does not load prints "not loaded: ..." under the same heading, which must not pass.
-        Assert.Contains(check, l => l.Contains("grep -Eq 'Platform backend: (.* loaded\\.|no native library"));
+        Assert.Contains(check, l => l.Contains("grep -Eq 'Platform backend: ([^ ]+ loaded\\.|no native library"));
 
         Assert.Contains(check, l => l.Contains("publish/gui-${{ matrix.rid }}/encspect-gui") && l.Contains("--self-check"));
         Assert.True(Array.FindIndex(job, l => l.Contains("- name: Publish the NativeAOT GUI")) <
