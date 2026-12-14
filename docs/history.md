@@ -31,6 +31,7 @@ MP3 came first, then the other lossy formats, then the lossless ones. Each phase
 | Gate 0.3 | Pipeline green, review findings fixed | passed, 2026-11-16 at 752cd3f9 |
 | Gate 0.4 | Pipeline green, review findings fixed | passed, 2026-11-25 at 501a00790 |
 | Gate 0.5 | Pipeline green, review findings fixed | passed, 2026-12-13 at 9c9f2305a |
+| Gate 0.5.5 | Pipeline green, review findings fixed | in progress |
 
 - **Release 0.1.0:** a GitHub pre-release after Gate 2 (the project lead, 2026-10-17). It replaced the earlier rule of no public version until development ends.
 - **Phases 4 to 6** were planned as TAK and OptimFROG at header level, more formats, and the sequenced formats. The milestones of the [plan](plan.md#milestones) replaced them on 2026-11-08.
@@ -65,6 +66,8 @@ MP3 came first, then the other lossy formats, then the lossless ones. Each phase
 - **Gate 0.5** (2026-12-13, 9c9f2305a): independent reviews of the milestone's areas (AAC, USAC, Windows Media Audio, DRC and loudness, the cross-checks and the remaining items), then a review of their fixes.
   - Every finding was fixed in #516 to #520: the documents, Windows Media Audio, small fixes, the USAC work allowance, and SBR, parametric stereo and MPEG Surround after a gap or a failed checksum.
   - Release 0.5.0 follows it.
+- **Gate 0.5.5** (in progress): the milestone review of the GUI release found 2 blocking findings (the keyboard focus lost after a list rebuild; the GUI's x86-64-v2 floor undocumented) and 6 others, all fixed on fix/gate-055, then a review of the fixes. Main was red after #523 (a timing test on the macOS Intel runner); its bound was widened.
+  - Release 0.5.5 follows it.
 - Each gate's push run and nightly run were green on every platform.
 
 ## Phase 1 (v1): MP3
