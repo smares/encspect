@@ -104,6 +104,13 @@ HAND_BUILT_SKIP = {name: SKIP_REASON for name in (
     "subframes-reconstruct-five-one.dts", "subframes-reconstruct-stereo.dts")}
 
 
+# The hand-built files where FFmpeg's decoder differs from the analyzer's, each with the reason. The run fails when FFmpeg agrees with a listed file (remove the entry) and when a listed name is no
+# fixture with a decode golden. The files are still compared with libdca where HAND_BUILT_SKIP does not list them.
+FFMPEG_DIFFERENCES = {
+    "subframes-huffman.dts": "FFmpeg applies subband prediction to the vector quantized subbands (27 to 29) where the file sets a prediction mode; ETSI TS 102 114 5.6, Table 5-29 runs InverseADPCM only below nVQSUB, as the analyzer and OxideAV do",
+}
+
+
 def build_libdca(work):
     tool = work / "dca_pcm"
     result = subprocess.run(["cc", "-O2", "-o", str(tool), str(HERE / "dca_pcm.c"), "-ldca"], capture_output=True, text=True)
@@ -252,6 +259,7 @@ def main():
         files = args.files or default_files() + real_files(work)
         tool = build_libdca(work)
         seen_skipped = set()
+        seen_differences = set()
         for path in files:
             dump = work / path.stem
             result = subprocess.run(shlex.split(args.pcmdump) + [str(dump), str(path)], capture_output=True)
@@ -270,10 +278,18 @@ def main():
             raw.write_bytes(reorder(reference.stdout, info["channelLayout"]))
             output = subprocess.run([sys.executable, str(HERE / "compare_pcm.py"), str(manifest), "--reference", str(raw), "--reference-format", "float32",
                                      "--reference-channels", str(info["channels"])], capture_output=True, text=True)
-            print(f"{path.name}: {'agrees' if output.returncode == 0 else 'DIFFERS'}")
-            if output.returncode != 0:
-                print(output.stdout)
-                status = 1
+            if path.name in FFMPEG_DIFFERENCES:
+                seen_differences.add(path.name)
+                if output.returncode == 0:
+                    print(f"{path.name}: FFmpeg now agrees, so its FFMPEG_DIFFERENCES entry is not needed: remove it")
+                    status = 1
+                else:
+                    print(f"{path.name}: DIFFERS as listed: {FFMPEG_DIFFERENCES[path.name]}")
+            else:
+                print(f"{path.name}: {'agrees' if output.returncode == 0 else 'DIFFERS'}")
+                if output.returncode != 0:
+                    print(output.stdout)
+                    status = 1
             if tool is not None:
                 if path.name in HAND_BUILT_SKIP:
                     seen_skipped.add(path.name)
@@ -292,6 +308,10 @@ def main():
             if args.keep:
                 args.keep.mkdir(parents=True, exist_ok=True)
                 (args.keep / f"{path.stem}.ref.f32").write_bytes(raw.read_bytes())
+        if not args.files:
+            for name in sorted(set(FFMPEG_DIFFERENCES) - seen_differences):
+                print(f"{name}: listed in FFMPEG_DIFFERENCES and not compared (it is no fixture with a decode golden): remove it")
+                status = 1
         if tool is not None and not args.files:
             for name in sorted(set(HAND_BUILT_SKIP) - seen_skipped):
                 print(f"{name}: listed in HAND_BUILT_SKIP and not skipped (it is no fixture with a decode golden): remove it")
