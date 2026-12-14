@@ -202,3 +202,47 @@ Written on 2026-12-07, offline: no new Windows run, only the samples of the four
 - **What the fit keeps:** a minimum-phase filter whose magnitude is a compressed function of the normalized inverse spectrum, which is the structure of the patent and of the supplement's denoise filter; the constants and the compression law are not the patent's.
 - **The decoder:** it cannot follow the patent's constants on hardcoded frames (they are farther from Microsoft's output than no filter). A patent-form filter with fitted constants would be at about the level of the table model, 8 to 11 dB above no filter (21.6 dB, the decoder's figure on these streams), and still far from Microsoft's output. Nothing was changed in the decoder.
 - **Open:** the compression law between the normalized spectrum and the gain (the residual of about 2 percent in magnitude growing with the log-power range, round 4); the pulse frames; and whether the patent's continuation (US 7,124,077 B2, same specification) or the pitch filter and gain controller of its FIG. 3, whose parameters the patent does not give (col. 4), contribute.
+
+## Round 6: where the difference lies and the pulse frames
+
+Written on 2026-12-14 for the plan's item "WMA Voice: the filter of Microsoft's decoder". One Windows run of `windows-wma-decode.yml` (49259786235, `probes`, `round` 5, branch `research/wma-voice-filter`; the run's probe round is `make_voice_probes.py` round 5, which this section calls round 6 of the investigation, because the document's round 5 is the offline patent analysis) also wrote the Source Reader's samples of the six Windows fixtures again, whose first run's artifact had expired. The archive of both (int16; keys `fx/<fixture>` and `r5/<stream>`) is private, SHA-256 `82590edb064a3c149dd6dc8e4d0e006d6c48ecf74202619a1d5db4ed51791c9f`. `analyze_voice_filter.py` prints every figure below. One of the item's two runs is used.
+
+### Where the difference lies (the item's first step)
+
+- **By frame type** (Microsoft's samples against the decoder's, in dB; frames in brackets): hardcoded frames (type 1) 22.2 (16 kHz speech), 24.8 (4 kbit/s), 25.1 (5 kbit/s speech) and 6.6 (8 kbit/s speech, the file with the tilt flag; 88 frames); the other types 8.8 to 24.6, the lowest on type 3 (9.3 and 8.8, five frames each) and types 2, 7, 11 to 16 at 13 to 15. The overall figures are those of [the six Windows fixtures](#the-six-windows-fixtures) (15.1 to 23.2).
+- **Measurement figures** (the host's `--measure` of Microsoft's samples and of the decoder's, as 16-bit WAV files):
+  - no spectral cutoff is found in either on any fixture; the bandwidth reason is the same in five of six (the 8 kbit/s speech file differs: "reaches the top" against "slope");
+  - RMS level within 0.2 dB, integrated loudness within 0.2 LU, loudness range within 0.5 LU;
+  - sample peak and true peak differ by up to 3.3 dB (5 kbit/s tones -5.2 against -1.9 dBFS; 8 kbit/s speech -2.5 against -4.2);
+  - the average spectrum, Microsoft minus decoder: mean 0.2 to 1.3 dB, rms 0.5 to 2.4 dB, largest bin 3.6 to 9.0 dB.
+  - So the figures a user reads (levels, loudness, cutoff, average spectrum) agree closely, the peaks and the fine spectrum less; the waveforms do not (15 to 23 dB).
+- **The pitch-direction variants** (branch `exp/wma-voice-pitch-direction`, `ENCSPECT_PITCH_VARIANT` 0 to 5; the variants reverse the interpolation of the block pitch (1), swap the frame pitch and the previous one (2), both (3), reverse the pitch per sample (4) and with the block pitch (5)):
+  - only the 4 and 5 kbit/s speech files change at all (the others have no frame whose pitch moves in a way a variant sees); variant 1 changes only the 4 kbit/s file: 15.1 to 13.6 dB (type 2 frames 14.1 to 12.0; the spectrum rms 0.70 to 0.99 dB), the loudness range 0.7 LU against Microsoft's 0.2 (0.4 with the variant);
+  - variants 2 to 5 fall to 6.5 to 7.0 dB on those two files;
+  - on the 880 probe streams of rounds 1 to 4, variant 1 equals the decoder to 0.1 dB (the probes have no pitch-adaptive window frame, type 2) and variants 2 to 5 are 8 dB or more worse on types 3, 5 and 7 and equal elsewhere.
+  - None improves on the decoder; the direction of the decoder is not contradicted.
+- **Verdict of the step:** the measurement figures agree except for peaks (up to 3.3 dB) and the fine spectrum, while the waveform differences stay; the gate's "figures already agree" is a judgment for the lead (see the report), not applied here.
+
+### Hardcoded frames (the item's second step, offline)
+
+Over round 4's 82 LSP sets (the free-table model of [round 4](#round-4-clean-sweeps), 0.0099 rms in log10 of the filter's magnitude, 32.3 dB held out):
+
+- **The filter is 17 taps long:** the fitted taps from the 18th on are at most 0.0002 (median; 0.0018 largest) and the 17th at most 0.026.
+- **Same LSPs, other excitation, same filter:** the fit of `r3-type-01` (L0, other gains and positions) and that of `r4-base-b0` differ by 51.4 dB; so the filter is a function of the LSPs, and about 50 dB is the floor of what the fits resolve, which is close to the 45 dB aimed at.
+- **Tested without effect** (free-table residual in log10 rms; 0.0099 is the model's): the index rounding (floor, ceiling, offsets -1 to 1: 0.0098 to 0.0101), 32 to 256 levels (0.0107 to 0.0094), interpolating the table (0.0098 to 0.0094), a second power of the log-power range (0.0092 held out), bandwidth expansion of the LPC (0.9 to 0.98: best 0.0090), smoothing of the spectrum (0.0095), a clamp of the log-power range (low end -3.5 to -4: 0.0097), a spectrum on a grid offset by a quarter bin (worse, 0.0109), the tilt removal of 0.1 to 0.35 (worse), a 64-point grid with 17 taps and a nonlinear fit of the table through the minimum-phase construction (32.3 dB held out, as before). The residual correlates with the highest log power (0.94), not with the table's resolution.
+- **A linear map from the LPC's cepstrum** (24 by 24 values, 576 parameters) reaches 36.8 dB held out; it is a fit, not a rule from the format.
+- **Verdict:** a rule reaching 45 dB is not found; no fixed-point variant tested (quantized indexes, clamps, grid, 17-tap truncation) moves the 32 dB. The decoder stays unchanged.
+
+### Pulse frames and the postfilter flag (the item's third step)
+
+38 streams (`make_voice_probes.py` round 5): nine hardcoded frames, five type 3 or type 5 frames of one pulse pattern with a fixed frame pitch (lag 30 or 70) and a gain index giving an adaptive codebook gain of 0.05, 0.2, 0.4, 0.6, 0.8 or 1.0, then silence frames, on the L1 set (L0 and L2 at one gain), the flag on and off. All decode in ffmpeg; no sample clips (peaks 9,120 to 11,236 in the lead-in).
+
+- **Microsoft's flag changes the pulse frames of type 3 by 23 to 40 dB** (on against off, signal to difference) at gains 0.05 to 0.8, by 53 to 60 dB at gain 1.0 and by 71 to 77 dB on type 5; the silence frames after them are identical; the hardcoded lead-in differs by 46 to 56 dB (the fade-in of earlier rounds).
+- **No long-term filter is seen:** a filter fitted from Microsoft's off output to its on output over the pulse frames (taps from -lag-4 to 2 lag + 4) has its main tap at 0.95 to 1.03 and its taps at the lag and twice the lag at most 0.038 (0.001 at gain 1.0), without a consistent sign; per half frame the on output is the off output scaled by 0.92 to 1.02 (not a pure scale: 28 to 41 dB). A comb at the pitch lag of any size above a few percent does not act, whatever the pitch gain.
+- **The pulse frames' extra effect is present with the flag off and depends on the adaptive codebook gain:** Microsoft's off output against the model of the hardcoded frames (the set's own filter and the half-frame gain control) is 53.8 dB in the steady state at gain 0.05, 28.5 at 0.2 (lag 70), 14 to 20 at 0.4 to 0.8 and 35 at 1.0; unfiltered 14 to 26 dB. The peaks per pitch period agree with the decoder's within a few percent, so the excitation's level is right; what differs is time varying inside a period (a 17-tap fit on the pulse frames reaches only 15 to 35 dB).
+- **Verdict:** the flag's effect on pulse frames is a few percent and not a postfilter at the pitch lag; the extra effect of round 4 belongs to the adaptive codebook's contribution, whichever stage of Microsoft's decoder it lies in; it does not follow the flag. The postfilter flag item's question is answered (no long-term postfilter acts); why the difference grows with the adaptive gain is open.
+
+### Verdict of the item
+
+- **No rule from the format reaching about 40 dB on the real fixtures** (their figures are 15 to 23 dB; hardcoded frames fit at 32 dB held out by tables). The decoder stays unchanged and the second Windows run is not used.
+- **What would still decide it:** the adaptive-codebook dependence of the pulse frames, probed with gain 0.4 to 0.8 and flag off in streams with the pitch lag as the one variable (not planned).
