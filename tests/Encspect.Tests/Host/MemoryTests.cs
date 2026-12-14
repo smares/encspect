@@ -634,8 +634,9 @@ public sealed class MemoryTests(ITestOutputHelper output) : MemoryTestBase(outpu
         StreamInfo stream = Assert.Single(report.Streams);
         Assert.Equal("Windows Media Audio Lossless", stream.Codec);
 
-        // At each seam of the repeated file the last packet's bits after the final frame are read as the end of a run.
-        Assert.All(report.Findings.Where(f => f.Code.StartsWith("wma.", StringComparison.Ordinal)), f => Assert.Equal("wma.frame-boundary", f.Code));
+        // At each seam of the repeated file the last packet's bits after the final frame are followed by the first packet, which states a count of
+        // 0, so no decoder reads them: filler.
+        Assert.All(report.Findings.Where(f => f.Code.StartsWith("wma.", StringComparison.Ordinal)), f => Assert.Equal("wma.frame-filler", f.Code));
         long frames = Assert.Single(stream.Nodes[0].Children, n => n.Name == "Frames").Children.Count;
         Assert.Equal(packets / 15 * 44L, frames);
         Output.WriteLine($"{kept / frames} bytes kept and {peak / frames} bytes peak per frame");

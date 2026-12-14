@@ -161,7 +161,7 @@ internal static class ProReport
 
         if (p.HasDynamicRange)
         {
-            Add("Frames with a Dynamic Range Gain", NodeValue.Integer(reader.DynamicRangeFrames), ProExplain.StatDynamicRangeFrames);
+            Add("Frames With Dynamic Range Gain", NodeValue.Integer(reader.DynamicRangeFrames), ProExplain.StatDynamicRangeFrames);
         }
 
         Add("Trimmed Frames", NodeValue.Integer(reader.TrimmedFrames), ProExplain.StatTrimmedFrames);

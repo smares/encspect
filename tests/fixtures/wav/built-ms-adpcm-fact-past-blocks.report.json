@@ -235,14 +235,14 @@
                     },
                     {
                       "name": "Samples",
-                      "value": 5000,
+                      "value": 1000,
                       "unit": "samples",
                       "offset": 82,
                       "length": 520
                     },
                     {
                       "name": "Duration",
-                      "value": 0.45351473922902497,
+                      "value": 0.09070294784580499,
                       "unit": "s",
                       "offset": 82,
                       "length": 520
@@ -283,7 +283,7 @@
                     },
                     {
                       "name": "Average Bitrate",
-                      "value": 9.03168,
+                      "value": 45.1584,
                       "unit": "kbps",
                       "offset": 82,
                       "length": 520
@@ -334,9 +334,9 @@
           "front center"
         ],
         "channelLayoutName": "mono",
-        "samples": 5000,
-        "duration": 0.45351473922902497,
-        "averageBitrate": 9.03168,
+        "samples": 1000,
+        "duration": 0.09070294784580499,
+        "averageBitrate": 45.1584,
         "isVbr": false,
         "series": [],
         "categorySeries": [
@@ -1358,11 +1358,11 @@
                 "count": 0
               },
               {
-                "name": "Coefficient Sets 253 To 255",
+                "name": "Coefficient Sets 253 to 255",
                 "count": 0
               },
               {
-                "name": "Past The Listed Sets",
+                "name": "Past the Listed Sets",
                 "count": 0,
                 "isReserved": true
               }
@@ -1396,7 +1396,7 @@
       {
         "severity": "Warning",
         "code": "wav.fact-samples-mismatch",
-        "message": "The fact chunk states 5000 samples, but the blocks of the data chunk hold 1000 samples; the decoded stage is what the blocks hold.",
+        "message": "The fact chunk states 5000 samples, but the blocks of the data chunk hold 1000 samples; the samples and the decoded stage are what the blocks hold.",
         "offset": 78,
         "length": 4,
         "path": [

@@ -52,6 +52,8 @@ public class UsacDamagedInputTests
     [InlineData("exhale-sbr.m4a", "aac")]
     [InlineData("xhe-aac-config.m4a", "mp4")]
     [InlineData("xhe-aac-mps212.m4a", "mp4")]
+    [InlineData("xhe-aac-mps212-sbr-after-upmix.m4a", "mp4")]
+    [InlineData("xhe-aac-mps212-sbr-after-upmix-inter-tes.m4a", "mp4")]
     [InlineData("xhe-aac-exhale-layout.m4a", "mp4")]
     public void FlippedBitsNeverFailTheAnalysis(string name, string folder)
     {

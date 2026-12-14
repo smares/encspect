@@ -14,6 +14,7 @@
     "Statistics/Duration": "0.052 s",
     "Statistics/Bitrate Mode": "constant",
     "Statistics/Average Bitrate": "125.0 kbps",
+    "Statistics/Lost Samples": "2304",
     "Statistics/Minimum Bitrate": "128 kbps",
     "Statistics/Maximum Bitrate": "128 kbps",
     "Statistics/Bitrate Distribution": "1 bitrate",
@@ -110,7 +111,8 @@
     "Scalefactors/Subband 30/Channel 0": "24",
     "Scalefactors/Subband 31/Channel 0": "29",
     "Samples": "736 bits"
-   }
+   },
+   "unreadable": true
   },
   {
    "offset": 136,
@@ -188,7 +190,8 @@
     "Scalefactors/Subband 30/Channel 0": "24",
     "Scalefactors/Subband 31/Channel 0": "29",
     "Samples": "736 bits"
-   }
+   },
+   "unreadable": true
   },
   {
    "offset": 272,
@@ -266,7 +269,8 @@
     "Scalefactors/Subband 30/Channel 0": "24",
     "Scalefactors/Subband 31/Channel 0": "29",
     "Samples": "736 bits"
-   }
+   },
+   "unreadable": true
   },
   {
    "offset": 408,
@@ -344,7 +348,8 @@
     "Scalefactors/Subband 30/Channel 0": "24",
     "Scalefactors/Subband 31/Channel 0": "29",
     "Samples": "736 bits"
-   }
+   },
+   "unreadable": true
   },
   {
    "offset": 544,
@@ -422,7 +427,8 @@
     "Scalefactors/Subband 30/Channel 0": "24",
     "Scalefactors/Subband 31/Channel 0": "29",
     "Samples": "736 bits"
-   }
+   },
+   "unreadable": true
   },
   {
    "offset": 680,
@@ -500,7 +506,8 @@
     "Scalefactors/Subband 30/Channel 0": "24",
     "Scalefactors/Subband 31/Channel 0": "29",
     "Samples": "736 bits"
-   }
+   },
+   "unreadable": true
   }
  ],
  "gaps": [],
@@ -510,6 +517,7 @@
    "sample_rate": 44100,
    "samples": 2304,
    "duration": "0.052 s",
+   "lost_samples": 2304,
    "channel_layout": [
     "front center"
    ],

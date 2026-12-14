@@ -136,6 +136,24 @@ internal sealed class FrameDecoder : IFrameDecoder
     private readonly DependencyTrust _gap;
     private readonly DependencyTrust _fail;
 
+    // Per channel of an SBR stream: whether its envelope and noise floor values are still wrong after a gap (_gapEnvelope) or a block that failed its checksum (_failEnvelope). The values
+    // coded across time add to the ones before, so they stay wrong until a frame codes the channel's first envelope and first noise floor across frequency (docs/design/lossy-decoders.md).
+    private readonly bool[] _gapEnvelope;
+    private readonly bool[] _failEnvelope;
+
+    // The same for the parametric stereo parameters (IID, ICC, IPD and OPD), which a frame adds to the ones before where it codes them across time.
+    private bool _gapPs;
+    private bool _failPs;
+
+    // Whether a channel's element has carried SBR data (and the stream parametric stereo data) so far: an element that never does, as the first single channel element of some 5.1 streams, has no state to wait for.
+    private readonly bool[] _hadSbr;
+    private bool _hadPs;
+
+    // The frames after the one that clears the flags whose output still carries the wrong frame's QMF analysis history and the generator's history of it (the design's "plus the core's 1,024").
+    internal const int SbrSettleFrames = 2;
+    private int _gapSettle;
+    private int _failSettle;
+
     // The position of the next block in samples of the core, which the history of long-term prediction counts in.
     private long _clock;
 
@@ -204,6 +222,9 @@ internal sealed class FrameDecoder : IFrameDecoder
         _ltpLag = new int[_channels];
         _gap = new DependencyTrust(_channels, _isEld ? 3 : 1);
         _fail = new DependencyTrust(_channels, _isEld ? 3 : 1);
+        _gapEnvelope = new bool[_channels];
+        _failEnvelope = new bool[_channels];
+        _hadSbr = new bool[_channels];
         _bandGroups = new uint[_longBands + 1];
         _predictionLines = _longOffsets[Math.Min(BandTables.PredictionMax[index], _longBands)];
         for (int sfb = 0; sfb < _longBands; sfb++)
@@ -280,6 +301,18 @@ internal sealed class FrameDecoder : IFrameDecoder
             Reset();
             _gap.Lose(position, true);
             _fail.Clear(position);
+            for (int ch = 0; ch < _channels; ch++)
+            {
+                // An LFE channel has no SBR data, so no state to wait for.
+                _gapEnvelope[ch] = _hadSbr[ch] && _layout[ch] != BlockRecord.KindLfe;
+            }
+
+            _gapPs = _isPs && _hadPs;
+            _failPs = false;
+            _gapSettle = _isSbr ? SbrSettleFrames + 1 : 0;
+            _failSettle = 0;
+
+            Array.Clear(_failEnvelope);
         }
 
         FlushStates();
@@ -374,6 +407,8 @@ internal sealed class FrameDecoder : IFrameDecoder
         int count = _lines;
         float[] pcm = _planar;
         int stride = _lines;
+        bool gapPending = _gapPs || Array.IndexOf(_gapEnvelope, true) >= 0;
+        bool failPending = _failPs || Array.IndexOf(_failEnvelope, true) >= 0;
         if (_isSbr)
         {
             RunSbr(record);
@@ -383,13 +418,22 @@ internal sealed class FrameDecoder : IFrameDecoder
         }
 
         // A block is wrong where it uses what was lost, and the one after it adds to its second half (DependencyTrust).
-        bool isGapWithheld = _gap.IsOverlapUntrusted || gapDepends;
-        bool isFailWithheld = _fail.IsOverlapUntrusted || failDepends;
+        bool isGapWithheld = _gap.IsOverlapUntrusted || gapDepends || gapPending || _gapSettle > 0;
+        bool isFailWithheld = _fail.IsOverlapUntrusted || failDepends || failPending || _failSettle > 0;
+        _gapSettle = Math.Max(0, _gapSettle - 1);
+        _failSettle = Math.Max(0, _failSettle - 1);
         _gap.Settle(isGapWithheld, gapDepends, position + _lines);
         _fail.Settle(isFailWithheld, failDepends, position + _lines);
         if (frame.FailsChecksum)
         {
             _fail.Lose(position + _lines, true);
+            for (int ch = 0; ch < _channels; ch++)
+            {
+                _failEnvelope[ch] = _hadSbr[ch] && _layout[ch] != BlockRecord.KindLfe;
+            }
+
+            _failPs = _isPs && _hadPs;
+            _failSettle = _isSbr ? SbrSettleFrames + 1 : 0;
         }
 
         if (_predictors is not null)
@@ -444,11 +488,28 @@ internal sealed class FrameDecoder : IFrameDecoder
             }
 
             element.Process(_planar, ch, _lines, slot);
+            for (int c = 0; c < width; c++)
+            {
+                _hadSbr[ch + c] |= element.IsActive;
+                if ((_gapEnvelope[ch + c] || _failEnvelope[ch + c]) && SbrElement.CodesAcrossFrequency(element.IsActive, slot, c, false))
+                {
+                    _gapEnvelope[ch + c] = false;
+                    _failEnvelope[ch + c] = false;
+                }
+            }
+
             if (_isPs)
             {
                 // Parametric stereo: the single channel's QMF domain becomes two, which the two syntheses turn into the output's left and right.
                 PsDecoder ps = _ps ??= new PsDecoder(_lines / 32);
                 ReadOnlySpan<int> data = !slot.IsEmpty && slot[SbrRecord.HasPs] == 1 ? slot.Slice(SbrRecord.Ps) : default;
+                _hadPs |= !data.IsEmpty;
+                if ((_gapPs || _failPs) && PsDecoder.CodesAcrossFrequency(data))
+                {
+                    _gapPs = false;
+                    _failPs = false;
+                }
+
                 ps.Process(element.Real(0), element.Imaginary(0), element.LookAheadReal(0), element.LookAheadImaginary(0), data, element.K2);
                 element.Synthesize(0, ps.LeftRe, ps.LeftIm, _sbrPlanar.AsSpan(0, 2 * _lines));
                 element.SynthesizeSecond(ps.RightRe, ps.RightIm, _sbrPlanar.AsSpan(2 * _lines, 2 * _lines));

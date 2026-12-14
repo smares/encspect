@@ -113,7 +113,7 @@ public class SamplesDefinitionTests
             foreach ((long samples, long lost, bool isProtected) in scan.Streams)
             {
                 long coded = Math.Max(samples, scan.Coded);
-                if (lost < 0 || lost > coded)
+                if (lost < 0 || (lost > coded && !IsStartTrimLost(Path.GetRelativePath(Fixtures.FixtureDirectory, path).Replace('\\', '/'))))
                 {
                     failures.Add($"{Path.GetRelativePath(Fixtures.FixtureDirectory, path)}: lostSamples {lost} outside 0 to {coded}");
                 }
@@ -132,16 +132,14 @@ public class SamplesDefinitionTests
     // than the coded stage less the lost samples. Equality holds where the decoding is Decoded, the stream is not DSD, nothing is decoded
     // that the parser did not flag and no unit repeats; the exceptions are named by the per-format commits as they change the goldens.
     // Fixtures whose cut units Encspect's decoder decodes in full (question 4 of the design), with the reason; the per-format commits add theirs.
+    // Standard WMA streams whose lost frames lie inside the start trim: they count as lost at the coded stage (samples-definition.md:68) and no figure of the report gives how many do,
+    // so the two checks against the coded stage leave these goldens out (the equality check lists them with their figures).
+    private static readonly string[] StartTrimLost = ["asf/writer-stamp-last", "asf/writer-stamp-not-last", "asf/fragments-in-two-streams"];
+
+    private static bool IsStartTrimLost(string name) => StartTrimLost.Any(n => name.StartsWith(n + ".", StringComparison.Ordinal));
+
     private static readonly Dictionary<string, string> InvariantExceptions = new()
     {
-        #region ADPCM and GSM 6.10
-        ["wav/built-gsm-610-fact-missing.decode.json"] = Reasons.blocks,
-        ["wav/built-ms-adpcm-fact-missing.decode.json"] = Reasons.blocks,
-        ["aiff/built-aifc-gsm-bad-magic.decode.json"] = Reasons.blocks,
-        ["aiff/built-aifc-gsm-random-mono.decode.json"] = Reasons.blocks,
-        ["wav/built-fact-missing-compressed.decode.json"] = Reasons.blocks,
-        #endregion
-
         #region Monkey's Audio
         ["monkeys-audio/built-frame-data-bytes-too-large.decode.json"] = "frame 2 is flagged cut from the descriptor's size and decodes in full",
         ["monkeys-audio/built-seek-first-entry-off-by-two.decode.json"] = "frame 2 is flagged cut from the seek table and decodes in full",
@@ -216,7 +214,7 @@ public class SamplesDefinitionTests
                 long decoded = decodedStreams[i].Samples;
                 (long samples, long lost, _) = scan.Streams[i];
                 long coded = Math.Max(samples, scan.Coded);
-                if (decoded > coded - lost && !InvariantExceptions.ContainsKey(name))
+                if (decoded > coded - lost && !InvariantExceptions.ContainsKey(name) && !IsStartTrimLost(name))
                 {
                     failures.Add($"{name}: stream {i} decoded {decoded}, coded stage {coded}, lost {lost}");
                 }
@@ -231,19 +229,12 @@ public class SamplesDefinitionTests
     // The per-format owners keep their group: a listed file that comes to equal fails the test, so the list never keeps a stale entry.
     private static readonly Dictionary<string, string> EqualityExceptions = new()
     {
-        #region ADPCM and GSM 6.10
-        ["wav/built-ms-adpcm-fact-past-blocks.decode.json"] = Reasons.blocks,
-        ["wav/built-ms-adpcm-fact-missing.decode.json"] = Reasons.blocks,
-        ["wav/built-ima-adpcm-fact-past-blocks.decode.json"] = Reasons.blocks,
-        ["wav/built-gsm-610-fact-past-blocks.decode.json"] = Reasons.blocks,
-        ["wav/built-gsm-610-fact-missing.decode.json"] = Reasons.blocks,
-        ["aiff/built-aifc-gsm-bad-magic.decode.json"] = Reasons.blocks,
-        ["aiff/built-aifc-gsm-random-mono.decode.json"] = Reasons.blocks,
-        ["wav/built-fact-missing-compressed.decode.json"] = Reasons.blocks,
-        #endregion
-
         #region FLAC
         ["flac/built-frame-differs-from-streaminfo.decode.json"] = Reasons.flac,
+        #endregion
+
+        #region ADPCM and GSM 6.10
+        ["aiff/built-aifc-gsm-bad-magic.decode.json"] = Reasons.gsmInvalidFrame,
         #endregion
 
         #region Monkey's Audio
@@ -338,8 +329,14 @@ public class SamplesDefinitionTests
 
     private static class Reasons
     {
-        public const string blocks =
-            "the codings of blocks (ADPCM, GSM 6.10) state their samples by the fact chunk or none (a WAVE file's Samples, an AIFF-C GSM file has no length), where the decoder writes every whole sample of the blocks the data holds: a file without a fact chunk states none, and a count past what the blocks hold is not reached";
+        public const string opusEndTrim =
+            "stage mix: the end trim of 500 samples lies under the 80 ms withheld after the last empty frame; `decodedSamples` is at the coded stage while the measurer's withheld count leaves trimmed positions out, so the sum is 500 short (`OpusTrimTests` pins the exact figures)";
+
+        public const string musepackSv6Overrun =
+            "correct behavior, Musepack SV6: libmpcdec synthesizes one more frame after the last (the extra frame of `Reasons.musepacksv6`), and after a band overrun its output meets the end trim, so the sum is 481 over the coded stage; not modeled";
+
+        public const string wmaStdStartTrim =
+            "correct behavior, standard WMA: lost frames inside the start trim count as lost at the coded stage (samples-definition.md:68), outside the samples";
 
         public const string aacdiscardpadding =
             "Matroska's DiscardPadding trims the stream's samples, which is all the AAC report states (it has no Coded Samples figure), while the decoder decodes the coded stage";
@@ -358,6 +355,9 @@ public class SamplesDefinitionTests
 
         public const string truehd =
             "the decoder refuses units that the parser reads without flagging them (a change of the stream's parameters, an odd-length end trimmed from the samples)";
+
+        public const string gsmInvalidFrame =
+            "the five frames after an invalid GSM 6.10 frame (one without the magic nibble, which the report counts as lost samples) are decoded, withheld from the measurements and not written (decode.frame-invalid), which the equality of the decoded samples to the coded stage less the lost samples does not count; the invariant that adds the withheld samples holds";
 
         public const string musepacksv6 =
             "after the last frame of an SV6 stream whose last frame gives no samples (0) or more than 670, libmpcdec 1.2.6 synthesizes one more frame of no coded subband, the synthesis filter's decay (mpc_decoder_decode_internal), and outputs the samples the stream states from it; the decoder decodes that frame too, so its decoded samples at the coded stage, before the trimming, are one frame more than the frames the stream codes (the cross-check finds the output of libmpcdec and of the decoder equal)";
@@ -412,6 +412,250 @@ public class SamplesDefinitionTests
         }
 
         Assert.True(equal > 600, $"Only {equal} decode goldens were equal.");
+        Assert.True(failures.Count == 0, string.Join("\n", failures));
+    }
+
+    // The invariant for the decode goldens of lossy streams (both forms: a `streams` array and a `verification` object): the samples the decoder wrote, plus those it withheld and
+    // did not write ("checksum failed" spans are written), plus the report's lost samples, equal the stream's coded stage (the larger of its `samples` and its largest "Coded
+    // Samples"), as for the lossless decoders. Where the stream is counted differently, the formula says how:
+    // - where the decode golden has a finding that a unit was not written (`UnitNotWritten`), the measurer's lost samples count where they exceed the report's;
+    // - Windows Media Audio's coded stage is `samples`, since the decoder writes what Microsoft's rule leaves after the trims, and under the rule (a stream of version 1 or 2 with a
+    //   "Coded Samples" figure) the frame the last superframe announces is lost outside `samples` (samples-definition.md, "Standard WMA");
+    // - in Musepack SV4 and SV5 the last frame is coded and not decoded (musepack.md, "Units counted"), so a frame length is never written, lost or not.
+    // A second check holds the measurer to the report: where the measurer counts more lost samples than the report and the golden has no such finding, the decoder skipped
+    // a unit the parser did not know was lost, and the file is listed. The files that fail either check are listed with what they are; a listed file that is not compared, or that
+    // passes both, fails, so the list never keeps a stale entry. Goldens without a report and files whose report has other streams than the golden are counted and pinned.
+    private static readonly Dictionary<string, string> LossyEqualityExceptions = new()
+    {
+        ["musepack/sv6-band-overrun.decode.json"] = Reasons.musepackSv6Overrun,
+        ["asf/writer-stamp-last.decode.json"] = Reasons.wmaStdStartTrim,
+        ["asf/writer-stamp-not-last.decode.json"] = Reasons.wmaStdStartTrim,
+        ["asf/fragments-in-two-streams.decode.json"] = Reasons.wmaStdStartTrim,
+        ["ogg/opus-toc-configs.decode.json"] = Reasons.opusEndTrim,
+    };
+
+    // The decode findings that say a unit was not written (the others, such as decode.coupling-not-applied, say it was written with a tool left out).
+    private static readonly HashSet<string> UnitNotWritten = new(StringComparer.Ordinal) { "decode.frame-invalid", "decode.frame-too-large" };
+
+    // What each listed file shows today, per stream: "stream:difference/excess", the difference of the samples written, withheld and lost from the coded stage and the samples the measurer
+    // counts as lost beyond the report's; a listed file whose figures change fails, so a fix that moves them is noticed.
+    private static readonly Dictionary<string, string> LossyDifferences = new()
+    {
+        ["asf/writer-stamp-last.decode.json"] = "0:4096/0",
+        ["asf/writer-stamp-not-last.decode.json"] = "0:4096/0",
+        ["asf/fragments-in-two-streams.decode.json"] = "0:4096/0 1:4096/0",
+        ["musepack/sv6-band-overrun.decode.json"] = "0:481/0",
+        ["ogg/opus-toc-configs.decode.json"] = "0:-500/0",
+    };
+
+    // The goldens without a report, named so that a new one is noticed.
+    private static readonly string[] WithoutReport =
+    [
+        "aac/apple/apple-he-adts-cbr-st44.decode.json",
+        "aac/apple/apple-he-m4a-cbr-mono22.decode.json",
+        "aac/apple/apple-he-m4a-cbr-st44-32.decode.json",
+        "aac/apple/apple-intel-he-m4a-cbr-mono22.decode.json",
+        "aac/apple/apple-intel-he-m4a-cbr-st44-32.decode.json",
+        "aac/apple/apple-intel-he-m4a-cbr-st44.decode.json",
+        "aac/apple/apple-intel-lc-adts-cbr-st44.decode.json",
+        "aac/apple/apple-intel-lc-m4a-cbr-mono44.decode.json",
+        "aac/apple/apple-intel-passthru-adts-from-fdkaac-m4a.decode.json",
+        "aac/apple/apple-intel-passthru-m4a-from-faac-m4a.decode.json",
+        "aac/apple/apple-intel-passthru-m4a-from-fdkaac-he-adts.decode.json",
+        "aac/apple/apple-intel-passthru-m4a-from-fdkaac-m4a.decode.json",
+        "aac/apple/apple-intel-passthru-m4a-from-ffmpeg-adts.decode.json",
+        "aac/apple/apple-lc-m4a-cbr-mono44.decode.json",
+        "aac/apple/apple-lc-m4a-cbr-six48-lout.decode.json",
+        "aac/apple/apple-lc-m4a-cbr-st44-64.decode.json",
+        "aac/apple/apple-lc-m4a-condensed-st44.decode.json",
+        "aac/apple/apple-lc-m4a-music-st44.decode.json",
+        "aac/apple/apple-lc-m4a-soundcheck-st44.decode.json",
+        "aac/apple/apple-lc-m4a-vbr-q64-st44.decode.json",
+        "aac/apple/apple-passthru-adts-from-fdkaac-m4a.decode.json",
+        "aac/apple/apple-passthru-adts-from-ffmpeg-adts.decode.json",
+        "aac/apple/apple-passthru-m4a-from-faac-m4a.decode.json",
+        "aac/apple/apple-passthru-m4a-from-fdkaac-he-adts.decode.json",
+        "aac/apple/apple-passthru-m4a-from-fdkaac-m4a.decode.json",
+        "aac/apple/apple-passthru-m4a-from-ffmpeg-adts.decode.json",
+        "aac/apple/apple-win-lc-m4a-q127-cbr128-tones.decode.json",
+        "aac/apple/apple-win-lc-m4a-q127-cbr64-clicks.decode.json",
+        "aac/apple/apple-win-lc-m4a-q127-cbr64-pluck.decode.json",
+        "ac3/damaged-units/external-ffmpeg-stereo-192k-crc1-crc2-changed.decode.json",
+        "matroska/damaged-units/external-ffmpeg-ac3-51-small-clusters-cluster-crc-changed.decode.json",
+        "matroska/damaged-units/external-ffmpeg-eac3-51-small-clusters-cluster-crc-changed.decode.json",
+        "matroska/damaged-units/external-ffmpeg-small-clusters-cluster-crc-changed.decode.json",
+        "mpeg-audio/damaged-units/external-lame-crc-crc-changed.decode.json",
+        "mpeg-audio/damaged-units/external-twolame-crc-stereo-crc-changed.decode.json",
+        "mpeg-audio/damaged-units/layer1-crc-changed.decode.json",
+        "ogg/damaged-units/external-libopus-stereo-hybrid-20ms-repaged-page-crc-changed.decode.json",
+        "ogg/damaged-units/external-oggenc-q10-page-crc-changed.decode.json",
+        "ogg/damaged-units/external-speexenc-wb-repaged-page-crc-changed.decode.json",
+    ];
+
+    private static long CodedFigure(JsonElement node)
+    {
+        long coded = 0;
+        if (node.TryGetProperty("name", out JsonElement name) && name.GetString() == "Coded Samples" && node.TryGetProperty("value", out JsonElement value) && value.ValueKind == JsonValueKind.Number)
+        {
+            coded = value.GetInt64();
+        }
+
+        if (node.TryGetProperty("children", out JsonElement children))
+        {
+            foreach (JsonElement child in children.EnumerateArray())
+            {
+                coded = Math.Max(coded, CodedFigure(child));
+            }
+        }
+
+        return coded;
+    }
+
+    private static long StreamCodedFigure(JsonElement report, JsonElement stream)
+    {
+        JsonElement node = report.GetProperty("root");
+        foreach (JsonElement index in stream.GetProperty("nodes")[0].EnumerateArray())
+        {
+            node = node.GetProperty("children")[index.GetInt32()];
+        }
+
+        return CodedFigure(node);
+    }
+
+    private static long Number(JsonElement element, string name) => element.TryGetProperty(name, out JsonElement value) ? value.GetInt64() : 0;
+
+    // A Professional stream that ends in an unfinished frame (wma.frame-unfinished) keeps Microsoft's rule for its samples and counts the frame as lost outside them (question 9 (c)),
+    // like the standard streams that the rule counts.
+    // The report carries no figure that says the rule counts a Professional stream, so the exemption reads the findings: the unfinished frame is the only finding of the codec, which
+    // leaves no loss, invalid frame, long packet or skipped data that would take the stream off the rule (WmaPacketReader.SetDecoderRule); off the rule the frame is in the samples.
+    public static bool IsUnfinishedUnderTheRule(string codec, IEnumerable<string> findingCodes) =>
+        codec == "Windows Media Audio Professional" && findingCodes.Where(c => c.StartsWith("wma.", StringComparison.Ordinal)).Distinct().SequenceEqual(["wma.frame-unfinished"]);
+
+    [Fact]
+    public void DecodedWithheldAndLostSamplesOfLossyStreamsEqualTheCodedStageExceptWhereListed()
+    {
+        var failures = new List<string>();
+        var compared = new HashSet<string>(StringComparer.Ordinal);
+        var failed = new HashSet<string>(StringComparer.Ordinal);
+        var withoutReport = new List<string>();
+        var observed = new Dictionary<string, string>(StringComparer.Ordinal);
+        var otherStreams = new List<string>();
+        int equal = 0;
+        int withheld = 0;
+        int lost = 0;
+        foreach (string path in Goldens(".decode.json"))
+        {
+            string name = Path.GetRelativePath(Fixtures.FixtureDirectory, path).Replace('\\', '/');
+            string reportPath = path[..^".decode.json".Length] + ".report.json";
+            using JsonDocument decode = JsonDocument.Parse(File.ReadAllText(path));
+            JsonElement[] decoded = decode.RootElement.TryGetProperty("streams", out JsonElement streams) ? [.. streams.EnumerateArray()]
+                : decode.RootElement.TryGetProperty("verification", out JsonElement verification) ? [verification] : [];
+            if (decoded.Length == 0)
+            {
+                continue;
+            }
+
+            if (!File.Exists(reportPath))
+            {
+                withoutReport.Add(name);
+                continue;
+            }
+
+            using JsonDocument report = JsonDocument.Parse(File.ReadAllText(reportPath), new JsonDocumentOptions { MaxDepth = 4 * Node.MaxDepth });
+            JsonElement[] reported = [.. report.RootElement[0].GetProperty("streams").EnumerateArray()];
+            if (reported.Length != decoded.Length)
+            {
+                otherStreams.Add(name);
+                continue;
+            }
+
+            bool hasFinding = decode.RootElement.GetProperty("findings").EnumerateArray().Any(f => UnitNotWritten.Contains(f.GetProperty("code").GetString()!));
+            for (int i = 0; i < decoded.Length; i++)
+            {
+                if (decoded[i].GetProperty("decoding").GetString() != "Decoded" || !reported[i].TryGetProperty("codingClass", out JsonElement codingClass) || codingClass.GetString() != "lossy")
+                {
+                    continue;
+                }
+
+                compared.Add(name);
+                long written = Number(decoded[i], "decodedSamples");
+                long held = Number(decoded[i], "withheldSamples");
+                long failedWritten = decoded[i].TryGetProperty("withheldReasons", out JsonElement reasons) ? Number(reasons, "checksumFailed") : 0;
+                long notWritten = held - failedWritten;
+                long lostByMeasurer = Number(decoded[i], "lostSamples");
+                long lostByReport = Number(reported[i], "lostSamples");
+                long samples = Number(reported[i], "samples");
+                string codec = reported[i].GetProperty("codec").GetString()!;
+                long coded = StreamCodedFigure(report.RootElement[0], reported[i]);
+                bool isWma = codec.StartsWith("Windows Media Audio", StringComparison.Ordinal);
+
+                long wanted = isWma ? samples : Math.Max(samples, coded);
+                long counted = hasFinding ? Math.Max(lostByReport, lostByMeasurer) : lostByReport;
+                if (isWma && coded > 0 && codec is "Windows Media Audio 1" or "Windows Media Audio 2")
+                {
+                    counted = 0;
+                }
+
+                if (IsUnfinishedUnderTheRule(codec, report.RootElement[0].GetProperty("findings").EnumerateArray().Select(f => f.GetProperty("code").GetString()!)))
+                {
+                    counted = 0;
+                }
+
+                if (codec is "Musepack SV4" or "Musepack SV5")
+                {
+                    counted = Math.Max(counted, 1152);
+                }
+
+                long actual = written + notWritten + counted;
+                bool isSkipped = lostByMeasurer > lostByReport && !hasFinding;
+                bool isListed = LossyEqualityExceptions.ContainsKey(name);
+                if (actual != wanted || isSkipped)
+                {
+                    observed[name] = (observed.TryGetValue(name, out string? before) ? before + " " : string.Empty) + string.Create(CultureInfo.InvariantCulture, $"{i}:{actual - wanted}/{(isSkipped ? lostByMeasurer - lostByReport : 0)}");
+                }
+
+                if (actual != wanted || isSkipped)
+                {
+                    failed.Add(name);
+                    if (!isListed && !InvariantExceptions.ContainsKey(name) && !EqualityExceptions.ContainsKey(name))
+                    {
+                        failures.Add($"{name}: stream {i} decoded {written}, withheld and not written {notWritten}, lost {lostByReport} by the report and {lostByMeasurer} by the measurer, coded stage {wanted}");
+                    }
+                }
+                else
+                {
+                    equal++;
+                    withheld += held > 0 ? 1 : 0;
+                    lost += lostByReport > 0 ? 1 : 0;
+                }
+            }
+        }
+
+        foreach (string pinned in LossyDifferences.Keys.Where(key => !LossyEqualityExceptions.ContainsKey(key)))
+        {
+            failures.Add($"{pinned}: pinned in the differences and not a listed exception; remove the pin");
+        }
+
+        foreach (string listed in LossyEqualityExceptions.Keys)
+        {
+            if (!compared.Contains(listed))
+            {
+                failures.Add($"{listed}: listed, and no lossy stream of it is compared");
+            }
+            else if (!failed.Contains(listed))
+            {
+                failures.Add($"{listed}: equal to the coded stage and skipped by nothing; remove it from the exceptions");
+            }
+            else if (LossyDifferences.TryGetValue(listed, out string? pinned) ? pinned != observed[listed] : true)
+            {
+                failures.Add($"{listed}: the figures are {observed[listed]} (stream:written and withheld less coded stage/measurer's lost samples over the report's), pinned {(LossyDifferences.TryGetValue(listed, out string? p2) ? p2 : "nothing")}");
+            }
+        }
+
+        Assert.Equal(["ogg/opus-head-invalid.decode.json"], otherStreams);
+        Assert.Equal(WithoutReport, withoutReport.Order(StringComparer.Ordinal));
+        Assert.True(equal > 1500, $"Only {equal} lossy streams were equal.");
+        Assert.True(withheld > 80 && lost > 20, $"Only {withheld} streams with withheld and {lost} with lost samples were compared.");
         Assert.True(failures.Count == 0, string.Join("\n", failures));
     }
 
@@ -548,10 +792,10 @@ public class SamplesDefinitionTests
         #endregion
 
         #region ASF and WMA
-        // Standard WMA, off Microsoft's rule: an invalid frame and the frames its superframe declares after it count a frame length and are lost.
-        { "asf/writer-stamp-last.asf", 4096, 4096 },
-        { "asf/writer-stamp-not-last.asf", 4096, 4096 },
-        { "asf/fragments-in-two-streams.asf", 4096, 4096 },
+        // Standard WMA, off Microsoft's rule: an invalid frame and the frames its superframe declares after it count a frame length and are lost, and so do the first two frames, which the decoder drops and which lie outside the samples.
+        { "asf/writer-stamp-last.asf", 0, 4096 },
+        { "asf/writer-stamp-not-last.asf", 0, 4096 },
+        { "asf/fragments-in-two-streams.asf", 0, 4096 },
         // Voice: a cut, broken or dropped superframe counts its stated samples, or 480, and is lost.
         // The container hands a cut media object over flagged cut, and the codec parser counts what the bytes present declare: the cut Voice
         // object finishes the superframe before it, the frames a cut standard object declares by its first byte are lost, and so is the Lossless
@@ -561,8 +805,11 @@ public class SamplesDefinitionTests
         { "asf/derived-windows-wma92lossless-stereo-44k-16-object-cut.asf", 88064, 4096 },
         // Damage: an invalid standard frame and the frames its superframe declares after it; the Lossless frames that start where a packet's header
         // points or after a valid frame and cannot be used after a lost packet.
-        { "asf/derived-windows-wma92-stereo-44k-128-damaged.asf", 133120, 14336 },
+        { "asf/derived-windows-wma92-stereo-44k-128-damaged.asf", 133632, 13568 },
         { "asf/derived-windows-wma92lossless-stereo-44k-16-damaged.asf", 88200, 4096 },
+        // Sixteen missing objects: the 4-bit sequence numbers line up again, and the container's loss is the parser's.
+        { "asf/derived-windows-wma92lossless-stereo-44k-16-objects-lost-16.asf", 54920, 6144 },
+        { "asf/derived-windows-wma10pro-stereo-44k-256-objects-lost-16.asf", 9420, 0 },
         { "asf/voice-invalid-superframes.asf", 11520, 1440 },
         { "asf/voice-object-not-whole.asf", 8160, 480 },
         { "asf/voice-spillover.asf", 8160, 960 },

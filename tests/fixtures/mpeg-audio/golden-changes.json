@@ -1,89 +1,74 @@
 {
-  "goldens": [
-    "tests/fixtures/mpeg-audio/",
-    "tests/fixtures/asf/external-ffmpeg-mp3-vbr.report.json"
-  ],
-  "added": [
-    {
-      "scope": "finding",
-      "code": "mpeg-audio.mixed-block-region-boundary"
-    },
-    {
-      "scope": "node",
-      "parent": [
-        "MPEG Audio",
-        "Encoder"
-      ],
-      "name": "Evidence",
-      "last": 1
-    },
-    {
-      "scope": "finding",
-      "code": "mpeg-audio.lame-stereo-mode-differs"
-    }
-  ],
-  "changed": [
-    {
-      "scope": "finding",
-      "code": "mpeg-audio.main-data-begin-exceeds-buffer",
-      "fields": [
-        "message"
-      ]
-    },
-    {
-      "path": [
-        "MPEG Audio",
-        "Encoder",
-        "Evidence"
-      ],
-      "fields": [
-        "value"
-      ]
-    },
-    {
-      "path": [
-        "MPEG Audio",
-        "Frame",
-        "LAME Tag",
-        "Stereo Mode"
-      ],
-      "fields": [
-        "value"
-      ]
-    },
-    {
-      "path": [
-        "MPEG Audio",
-        "Frame",
-        "LAME Tag",
-        "Tag CRC"
-      ],
-      "fields": [
-        "value"
-      ]
-    },
-    {
-      "path": [
-        "MPEG Audio",
-        "Frame",
-        "LAME Tag",
-        "Tag CRC",
-        "Computed"
-      ],
-      "fields": [
-        "value"
-      ]
-    },
-    {
-      "path": [
-        "MPEG Audio",
-        "Frame",
-        "LAME Tag",
-        "MP3 Gain"
-      ],
-      "fields": [
-        "value"
-      ]
-    }
-  ]
+ "goldens": [
+  "tests/fixtures/mpeg-audio/concatenated-files.decode.json",
+  "tests/fixtures/mpeg-audio/cut-frame-stream-change.decode.json",
+  "tests/fixtures/mpeg-audio/damaged-bitrate.decode.json",
+  "tests/fixtures/mpeg-audio/damaged-units/external-lame-crc-crc-changed.decode.json",
+  "tests/fixtures/mpeg-audio/damaged-units/external-twolame-crc-stereo-crc-changed.decode.json",
+  "tests/fixtures/mpeg-audio/damaged-units/layer1-crc-changed.decode.json",
+  "tests/fixtures/mpeg-audio/external-8hz-48k.decode.json",
+  "tests/fixtures/mpeg-audio/external-8hz-cbr.decode.json",
+  "tests/fixtures/mpeg-audio/external-8hz-flags.decode.json",
+  "tests/fixtures/mpeg-audio/external-8hz-mono.decode.json",
+  "tests/fixtures/mpeg-audio/external-blade080-stereo.decode.json",
+  "tests/fixtures/mpeg-audio/external-blade082-stereo.decode.json",
+  "tests/fixtures/mpeg-audio/external-fhg-acm19-mono-16k.decode.json",
+  "tests/fixtures/mpeg-audio/external-fhg-acm19-mpeg2.decode.json",
+  "tests/fixtures/mpeg-audio/external-lame320w-cbr.decode.json",
+  "tests/fixtures/mpeg-audio/external-lame320w-vbr.decode.json",
+  "tests/fixtures/mpeg-audio/external-lame334w-cbr.decode.json",
+  "tests/fixtures/mpeg-audio/external-lame357w-cbr.decode.json",
+  "tests/fixtures/mpeg-audio/external-lame357w-vbr.decode.json",
+  "tests/fixtures/mpeg-audio/external-lame370w-cbr.decode.json",
+  "tests/fixtures/mpeg-audio/external-lame370w-vbr.decode.json",
+  "tests/fixtures/mpeg-audio/external-m3e-48k.decode.json",
+  "tests/fixtures/mpeg-audio/external-m3e-cbr.decode.json",
+  "tests/fixtures/mpeg-audio/external-m3e-mono.decode.json",
+  "tests/fixtures/mpeg-audio/external-m3e-vbr.decode.json",
+  "tests/fixtures/mpeg-audio/external-m3e-vbr4.decode.json",
+  "tests/fixtures/mpeg-audio/external-plugger-48k.decode.json",
+  "tests/fixtures/mpeg-audio/external-plugger-cbr.decode.json",
+  "tests/fixtures/mpeg-audio/external-plugger-flags.decode.json",
+  "tests/fixtures/mpeg-audio/external-plugger-mono.decode.json",
+  "tests/fixtures/mpeg-audio/external-plugger-original.decode.json",
+  "tests/fixtures/mpeg-audio/external-plugger-pro-cbr.decode.json",
+  "tests/fixtures/mpeg-audio/external-shine-joint.decode.json",
+  "tests/fixtures/mpeg-audio/external-shine-music.decode.json",
+  "tests/fixtures/mpeg-audio/layer2/crc-mismatch.decode.json",
+  "tests/fixtures/mpeg-audio/layer2/free-format-44100-crc-mismatch.decode.json",
+  "tests/fixtures/mpeg-audio/layer2/mc-crc-mismatch.decode.json",
+  "tests/fixtures/mpeg-audio/layer2/mc-too-long.decode.json",
+  "tests/fixtures/mpeg-audio/layer3/derived-lame370-cbr-copyright.decode.json",
+  "tests/fixtures/mpeg-audio/layer3/main-data-overflow.decode.json",
+  "tests/fixtures/mpeg-audio/layer3/reservoir-across-gap.decode.json",
+  "tests/fixtures/mpeg-audio/layer3/reservoir-before-stream-later.decode.json",
+  "tests/fixtures/mpeg-audio/layer3/reservoir-cut-start.decode.json",
+  "tests/fixtures/mpeg-audio/layer3/reservoir-free-to-fixed.decode.json",
+  "tests/fixtures/mpeg-audio/layer3/reservoir-splice.decode.json",
+  "tests/fixtures/mpeg-audio/layer3/reservoir-stream-change.decode.json",
+  "tests/fixtures/mpeg-audio/layer3/side-info-invalid.decode.json",
+  "tests/fixtures/mpeg-audio/mpeg1-layer3-crc-mismatch.decode.json",
+  "tests/fixtures/mpeg-audio/sample-kit/external-nero-rom-mp3pro-vbr-low.decode.json",
+  "tests/fixtures/mpeg-audio/sync-inside-header.decode.json",
+  "tests/fixtures/mpeg-audio/sync-lost.decode.json",
+  "tests/fixtures/mpeg-audio/truncated-last-frame.decode.json",
+  "tests/fixtures/mpeg-audio/vbr/lame-after-gap.decode.json",
+  "tests/fixtures/mpeg-audio/vbr/lame-mid-stream-junk-after.decode.json",
+  "tests/fixtures/mpeg-audio/vbr/lame-truncated-last-frame.decode.json",
+  "tests/fixtures/mpeg-audio/vbr/main-data-before-header-frame.decode.json",
+  "tests/fixtures/mpeg-audio/vbr/main-data-in-header-frame-after-junk.decode.json",
+  "tests/fixtures/mpeg-audio/vbr/main-data-in-header-frame.decode.json",
+  "tests/fixtures/mpeg-audio/zero-bytes-between-chains.decode.json"
+ ],
+ "changed": [
+  {
+   "scope": "decode",
+   "fields": [
+    "lostSamples",
+    "withheldSamples",
+    "withheldReasons",
+    "gaps"
+   ]
+  }
+ ]
 }

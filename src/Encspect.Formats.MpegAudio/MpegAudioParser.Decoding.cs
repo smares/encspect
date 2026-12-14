@@ -57,11 +57,11 @@ public sealed partial class MpegAudioParser
 
         // One audio frame of the current stream: the coded lines of a walked Layer III frame (-1 where the frame was not walked), the lowest line from which its right channel
         // codes intensity positions (-1 where none does) and the granules and channels whose Huffman data ran past their part2_3_length.
-        public (int CodedLines, int Overruns, int IntensityLine) Feed(StreamState state, int index, long position, long available, int length, bool isComplete, MpegHeader header, MainDataPlacement? placement, int runsBefore, bool failsChecksum)
+        public (int CodedLines, int Overruns, int IntensityLine, bool IsUnreadable) Feed(StreamState state, int index, long position, long available, int length, bool isComplete, MpegHeader header, MainDataPlacement? placement, int runsBefore, bool failsChecksum)
         {
             if (IsDeferred)
             {
-                return (-1, 0, -1);
+                return (-1, 0, -1, false);
             }
 
             if (Session is null)
@@ -87,6 +87,7 @@ public sealed partial class MpegAudioParser
             int codedLines = -1;
             int intensityLine = -1;
             int overruns = 0;
+            bool isLost = false;
             if (!isComplete || length > _frame.Length)
             {
                 if (isDecoding)
@@ -95,7 +96,7 @@ public sealed partial class MpegAudioParser
                 }
 
                 PendingGap = false;
-                return (codedLines, overruns, intensityLine);
+                return (codedLines, overruns, intensityLine, false);
             }
 
             // Without a decoder a Layer III frame is read as far as its side information; the main data come through the reservoir's runs.
@@ -138,6 +139,7 @@ public sealed partial class MpegAudioParser
                 }
 
                 bool isUnreadable = (facts.Problems & (WalkProblems.Unreadable | WalkProblems.PartsExceedData)) != 0;
+                isLost = isUnreadable;
                 if (isAvailable && !isUnreadable)
                 {
                     codedLines = facts.CodedLines;
@@ -157,28 +159,33 @@ public sealed partial class MpegAudioParser
                     });
                 }
             }
-            else if (isDecoding)
+            else
             {
+                // Without a decoder the sample codes are read to count the bits only, so the report says the same whether or not anything is decoded.
                 state.Blocks.ReadInto(position, frame);
-                SampleBuffers lent = session.Lend(LentLayout.PerChannel, header.IsMono ? 1 : 2);
-                bool isReadable = !lent.IsEmpty && _scale.Read(header, frame);
+                SampleBuffers lent = isDecoding ? session.Lend(LentLayout.PerChannel, header.IsMono ? 1 : 2) : default;
+                bool isReadable = _scale.Read(header, frame);
                 if (isReadable)
                 {
                     lent.Narrow.Clear();
                     isReadable = _scale.ReadSamples(header, frame, lent.Narrow, lent.Stride);
                 }
 
-                session.Decode(new CodedFrame(new MappedBytes(_frame.AsMemory(0, length), position), "Frame", first0, samples)
+                isLost = !isReadable;
+                if (isDecoding)
                 {
-                    IsWalked = isReadable,
-                    IsUnreadable = !isReadable,
-                    FailsChecksum = failsChecksum,
-                    FollowsGap = PendingGap,
-                });
+                    session.Decode(new CodedFrame(new MappedBytes(_frame.AsMemory(0, length), position), "Frame", first0, samples)
+                    {
+                        IsWalked = isReadable && !lent.IsEmpty,
+                        IsUnreadable = !isReadable || lent.IsEmpty,
+                        FailsChecksum = failsChecksum,
+                        FollowsGap = PendingGap,
+                    });
+                }
             }
 
             PendingGap = false;
-            return (codedLines, overruns, intensityLine);
+            return (codedLines, overruns, intensityLine, isLost);
         }
 
         // Feeds the streams of MPEG-1 Layer II once the file is read, from the frame records, in the order and with the gap marks the frame loop would have given them.
@@ -243,33 +250,37 @@ public sealed partial class MpegAudioParser
                         Sessions[start] = session;
                     }
 
-                    if (!session.IsDecoding)
-                    {
-                        break;
-                    }
-
                     long firstSample = position;
                     position += header.Samples;
-                    FeedLayer2(session, state, entry, header, plan, firstSample, isPending);
+                    if (FeedLayer2(session, state, entry, header, plan, firstSample, isPending))
+                    {
+                        frames.Set(i, entry with { IsUnreadable = true });
+                    }
+
                     isPending = false;
                 }
             }
         }
 
-        private void FeedLayer2(IDecodeSession session, StreamState state, in Entry entry, MpegHeader header, MultichannelPlan? plan, long firstSample, bool isPending)
+        private bool FeedLayer2(IDecodeSession session, StreamState state, in Entry entry, MpegHeader header, MultichannelPlan? plan, long firstSample, bool isPending)
         {
             int length = (int)entry.Length;
             bool isComplete = !entry.IsTruncated;
+            bool isDecoding = session.IsDecoding;
             if (!isComplete || length > _frame.Length)
             {
-                session.Decode(new CodedFrame(new MappedBytes(ReadOnlyMemory<byte>.Empty, state.Build.Map?.FileOf(entry.Offset) ?? entry.Offset), "Frame", firstSample, header.Samples) { IsUnreadable = true });
-                return;
+                if (isDecoding)
+                {
+                    session.Decode(new CodedFrame(new MappedBytes(ReadOnlyMemory<byte>.Empty, state.Build.Map?.FileOf(entry.Offset) ?? entry.Offset), "Frame", firstSample, header.Samples) { IsUnreadable = true });
+                }
+
+                return false;
             }
 
             state.Blocks.ReadInto(entry.Offset, _frame.AsSpan(0, length));
             int channels = plan is null ? (header.IsMono ? 1 : 2) : 6;
-            SampleBuffers lent = session.Lend(LentLayout.PerChannel, channels);
-            bool isReadable = !lent.IsEmpty && _scale.Read(header, _frame.AsSpan(0, length));
+            SampleBuffers lent = isDecoding ? session.Lend(LentLayout.PerChannel, channels) : default;
+            bool isReadable = _scale.Read(header, _frame.AsSpan(0, length));
             if (isReadable)
             {
                 lent.Narrow.Clear();
@@ -281,13 +292,18 @@ public sealed partial class MpegAudioParser
                 isReadable = !header.IsMono && ReadMultichannelData(header, _frame.AsSpan(0, length).ToArray(), plan, lent, firstSample, _scale);
             }
 
-            session.Decode(new CodedFrame(new MappedBytes(_frame.AsMemory(0, length), state.Build.Map?.FileOf(entry.Offset) ?? entry.Offset), "Frame", firstSample, header.Samples)
+            if (isDecoding)
             {
-                IsWalked = isReadable,
-                IsUnreadable = !isReadable,
-                FailsChecksum = entry.FailsCrc || state.Build.FailsContainerCheck(entry.Offset, entry.Length),
-                FollowsGap = isPending,
-            });
+                session.Decode(new CodedFrame(new MappedBytes(_frame.AsMemory(0, length), state.Build.Map?.FileOf(entry.Offset) ?? entry.Offset), "Frame", firstSample, header.Samples)
+                {
+                    IsWalked = isReadable && !lent.IsEmpty,
+                    IsUnreadable = !isReadable || lent.IsEmpty,
+                    FailsChecksum = entry.FailsCrc || state.Build.FailsContainerCheck(entry.Offset, entry.Length),
+                    FollowsGap = isPending,
+                });
+            }
+
+            return !isReadable;
         }
 
         // Reads the sample codes of the additional channels and the LFE into the lent planes; false where the extension is not the stream's, fails its CRC or runs past the frame.
@@ -301,7 +317,7 @@ public sealed partial class MpegAudioParser
             }
 
             mc.ReadData(bytes, lent.Narrow, lent.Stride);
-            if (mc.DataFits)
+            if (mc.DataFits && !lent.IsEmpty)
             {
                 plan.Offer(firstSample, scale, mc);
             }

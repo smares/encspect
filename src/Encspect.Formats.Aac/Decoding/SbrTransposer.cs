@@ -119,6 +119,7 @@ internal sealed class SbrTransposer
 
     // The synthesis matrix is the cosine modulation that libxaac's real FFT and its twiddle table compute, cos(pi (2k + 1) (l - size / 2) / (2 size)) / size; the analysis bank's rows are
     // the complex exponentials exp(i pi (2k + 1) (n - A) / (2 A)) of its A = 2 size bands.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void BuildMatrices()
     {
         int size = _synthesisSize;
@@ -419,6 +420,7 @@ internal sealed class SbrTransposer
 
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private static float Cbrt(float magnitude)
     {
         // ixheaac_cbrt_calc(a) is cbrt(1.0f / a) of the single-precision quotient.
@@ -426,6 +428,7 @@ internal sealed class SbrTransposer
         return q <= 0 ? 0 : (float)DetMath.Exp(DetMath.Ln(q) / 3.0);
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private static float Normalization(float re, float im)
     {
         double b = 1e-17;
@@ -1048,6 +1051,7 @@ internal sealed class SbrTransposer
     }
 
     // The fourth-root form of the normalization of the factor 4: 1 / (sqrt(sqrt(b)) * sqrt(sqrt(sqrt(b)))) of the energy plus 1e-17.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private static float Normalization4(float re, float im)
     {
         double b = 1e-17;

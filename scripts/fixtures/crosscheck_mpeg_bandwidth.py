@@ -19,12 +19,13 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
 import minimp3_coded  # noqa: E402
 
-# Files whose frames minimp3 reads differently from the specification.
+# Files whose frames minimp3 reads differently from the specification, each with the reason and the offsets of the frames that differ (pinned: a frame that differs and is not
+# listed fails the run, and so does a listed frame that agrees).
 EXPLAINED = {
-    "side-info-long-blocks.mp3": "the private bits are 111, which minimp3 reads as scfsi bits of the first granule, so its Huffman data of the second channel start 35 bits early",
-    "intensity-mixed-windows.mp3": "the right channel's windows of a mixed block end in different short bands; the analyzer takes the intensity stereo bound per window as ISO/IEC 11172-3 2.4.3.4.9.3 and ISO/IEC 13818-3 2.4.3.2 require, minimp3 takes one bound for the block",
-    "derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length.mp3": "the last count1 quadruple of the second channel of frame 300 has its code word inside part2_3_length and 2 of its 3 sign bits beyond it; ISO/IEC 11172-3 2.4.2.7 ends the granule's Huffman data at part2_3_length and 2.4.3.4.6 says nothing of a quadruple that crosses it; minimp3 reads the sign bits from beyond the granule and counts the quadruple's lines, the analyzer drops the quadruple (as the outputs of FFmpeg 6.1.1 and libmad on this file show), so its coded bandwidth of that frame is 9,685 Hz against minimp3's 9,762 Hz",
-    "intensity-mixed-windows-mpeg2.mp3": "the right channel's windows of a mixed block end in different short bands; the analyzer takes the intensity stereo bound per window as ISO/IEC 11172-3 2.4.3.4.9.3 and ISO/IEC 13818-3 2.4.3.2 require, minimp3 takes one bound for the block",
+    "side-info-long-blocks.mp3": ("the private bits are 111, which minimp3 reads as scfsi bits of the first granule, so its Huffman data of the second channel start 35 bits early", [1253]),
+    "intensity-mixed-windows.mp3": ("the right channel's windows of a mixed block end in different short bands; the analyzer takes the intensity stereo bound per window as ISO/IEC 11172-3 2.4.3.4.9.3 and ISO/IEC 13818-3 2.4.3.2 require, minimp3 takes one bound for the block", [0, 417]),
+    "derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length.mp3": ("the last count1 quadruple of the second channel of frame 300 has its code word inside part2_3_length and 2 of its 3 sign bits beyond it; ISO/IEC 11172-3 2.4.2.7 ends the granule's Huffman data at part2_3_length and 2.4.3.4.6 says nothing of a quadruple that crosses it; minimp3 reads the sign bits from beyond the granule and counts the quadruple's lines, the analyzer drops the quadruple (as the outputs of FFmpeg 6.1.1 and libmad on this file show), so its coded bandwidth of that frame is 9,685 Hz against minimp3's 9,762 Hz", [63718]),
+    "intensity-mixed-windows-mpeg2.mp3": ("the right channel's windows of a mixed block end in different short bands; the analyzer takes the intensity stereo bound per window as ISO/IEC 11172-3 2.4.3.4.9.3 and ISO/IEC 13818-3 2.4.3.2 require, minimp3 takes one bound for the block", [0, 208, 417, 626]),
 }
 
 FIXTURES = pathlib.Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "mpeg-audio"
@@ -54,6 +55,15 @@ def top(granule):
     return min(result, 576)
 
 
+# The MP3 files left out, each with the reason: a file with no committed report, or with no "Coded Bandwidth" series (no frame of the file is decoded). A listed file that is compared, a name that is
+# no fixture and an unlisted file that is left out fail the run.
+NOT_COMPARED = {
+    "external-lame-crc-crc-changed.mp3": "a damaged-units fixture (the CRC of one frame changed) with a decode golden and a measure golden, and no committed report",
+    **{name: "no chain of frames follows any header, so no frame is decoded and the report has no coded bandwidth (the NO_STREAM list of crosscheck_mpeg_pcm.py)" for name in (
+        "free-format-period-4.mp3", "free-format-weak-chain.mp3", "lone-frame-invalid-side-info.mp3", "no-frames.mp3", "protected-weak-chain.mp3", "zero-bytes-after-every-frame.mp3")},
+}
+
+
 def half_even(numerator, denominator):
     quotient, remainder = divmod(numerator, denominator)
     if remainder * 2 > denominator or (remainder * 2 == denominator and quotient % 2):
@@ -65,13 +75,22 @@ def main(argv):
     binary = minimp3_coded.build()
     files = [pathlib.Path(a) for a in argv] or sorted(FIXTURES.rglob("*.mp3"))
     compared = compared_bounds = failed = 0
+    left_out = set()
     for path in files:
         report = path.with_suffix(".report.json")
-        if not report.exists():
-            continue
-        streams = json.loads(report.read_text())[0]["streams"]
-        series = [s for stream in streams for s in stream["series"] if s["name"] == "Coded Bandwidth"]
+        series = []
+        if report.exists():
+            streams = json.loads(report.read_text())[0]["streams"]
+            series = [s for stream in streams for s in stream["series"] if s["name"] == "Coded Bandwidth"]
         if not series:
+            left_out.add(path.name)
+            if path.name not in NOT_COMPARED:
+                failed += 1
+                print(f"FAIL {path.name}: no report or no Coded Bandwidth series, and the file is not in NOT_COMPARED")
+            continue
+        if path.name in NOT_COMPARED:
+            failed += 1
+            print(f"FAIL {path.name}: it has a Coded Bandwidth series, so its NOT_COMPARED entry is not needed: remove it")
             continue
         values = {x: v for s in series for x, v in zip(s["x"], s["values"])}
         mismatches = []
@@ -87,7 +106,7 @@ def main(argv):
             expected = half_even(max(top(g) for g in frame["granules"]) * frame["hz"], 1152)
             compared += 1
             if values[frame["offset"]] != expected:
-                mismatches.append(f"frame at {frame['offset']}: {values[frame['offset']]} Hz, minimp3 gives {expected}")
+                mismatches.append((frame["offset"], f"frame at {frame['offset']}: {values[frame['offset']]} Hz, minimp3 gives {expected}"))
         for frame in frames:
             if frame["offset"] not in values or not frame["granules"]:
                 continue
@@ -95,15 +114,25 @@ def main(argv):
             expected = half_even(min(starts) * frame["hz"], 1152) if starts else None
             compared_bounds += 1
             if bounds.get(frame["offset"]) != expected:
-                mismatches.append(f"frame at {frame['offset']}: intensity stereo bound {bounds.get(frame['offset'])} Hz, minimp3 gives {expected}")
-        if mismatches and path.name in EXPLAINED:
-            print(f"ok   {path.name}: {len(mismatches)} frames differ, listed: {EXPLAINED[path.name]}")
-        elif not mismatches and path.name in EXPLAINED:
-            failed += 1
-            print(f"FAIL {path.name}: minimp3 agrees with the analyzer in every frame, so its EXPLAINED entry is not needed: remove it")
+                mismatches.append((frame["offset"], f"frame at {frame['offset']}: intensity stereo bound {bounds.get(frame['offset'])} Hz, minimp3 gives {expected}"))
+        offsets = sorted({offset for offset, _ in mismatches})
+        if path.name in EXPLAINED:
+            reason, listed = EXPLAINED[path.name]
+            if not mismatches:
+                failed += 1
+                print(f"FAIL {path.name}: minimp3 agrees with the analyzer in every frame, so its EXPLAINED entry is not needed: remove it")
+            elif offsets != listed:
+                failed += 1
+                print(f"FAIL {path.name}: the frames that differ are at {offsets}, the entry lists {listed}")
+            else:
+                print(f"ok   {path.name}: {len(offsets)} frames differ, as listed: {reason}")
         elif mismatches:
             failed += 1
-            print(f"FAIL {path.name}: {len(mismatches)} frames differ; the first: {mismatches[0]}")
+            print(f"FAIL {path.name}: {len(mismatches)} frames differ; the first: {mismatches[0][1]}")
+    if not argv:
+        for name in sorted(set(NOT_COMPARED) - left_out):
+            failed += 1
+            print(f"FAIL {name}: listed in NOT_COMPARED, and it is compared or no fixture: remove it")
     print(f"{compared} frames compared for the coded bandwidth, {compared_bounds} for the intensity stereo bound, {failed} files failed")
     return 1 if failed else 0
 

@@ -66,7 +66,7 @@ internal sealed class BlockLog
         }
     }
 
-    // What xHE-AAC the decoder takes: the frequency domain core (docs/design/usac.md, pull request 2) and eSBR at the ratios 2:1, 8:3 and 4:1 with copy-up patching or the QMF-based harmonic transposer, inter-TES, bs_sbr_preprocessing and PVC, with or without a low frequency element; MPEG Surround 2-1-2, time-warped MDCT and the linear prediction domain core wait.
+    // What xHE-AAC the decoder takes: the frequency domain core (docs/design/usac.md, pull request 2) and eSBR at the ratios 2:1, 8:3 and 4:1 with copy-up patching or the QMF-based harmonic transposer, inter-TES, bs_sbr_preprocessing and PVC, with or without a low frequency element, MPEG Surround 2-1-2 and the linear prediction domain core; time-warped MDCT waits.
     private static string? UsacRefusal(AacConfig config)
     {
         if (!UsacSetup.CanRead(config))
@@ -78,9 +78,9 @@ internal sealed class BlockLog
         {
             if (element is { Kind: "CPE", StereoConfigIndex: > 0 })
             {
-                if (element.StereoConfigIndex == 3)
+                if (element.StereoConfigIndex == 3 && config.UsacLayout!.Elements.Any(x => x.HarmonicSbr))
                 {
-                    return "xHE-AAC with MPEG Surround 2-1-2 as pseudo left/right (stereoConfigIndex 3) is not decoded yet";
+                    return "harmonic SBR after the MPEG Surround upmix (stereoConfigIndex 3) is not defined by ISO/IEC 23003-3";
                 }
 
                 UsacSetup usac = new(config, config.UsacLayout!);
@@ -191,6 +191,10 @@ internal sealed class BlockLog
         if (position >= 0)
         {
             Store.NoteSetup(position, reader.Setup, setup);
+            if (reader.BlockUniDrcConfig is { } uniDrcConfig)
+            {
+                Store.NoteUniDrcConfig(position, uniDrcConfig);
+            }
         }
 
         foreach (SoftFinding soft in report ? reader.SoftFindings : [])
@@ -198,7 +202,7 @@ internal sealed class BlockLog
             Node node = soft.Node ?? unitNode();
             long offset = node.Offset;
             string what = soft.Message;
-            findings.Add(SeverityOf(soft.Code), soft.Code, node, count => count == 1
+            findings.Add(soft.Level ?? SeverityOf(soft.Code), soft.Code, node, count => count == 1
                 ? $"The {(setup.IsUsac ? "access unit" : "raw data block")} at 0x{offset:X} holds {what}."
                 : $"{count} {(setup.IsUsac ? "access units hold" : "raw data blocks hold")} {what}; the first at 0x{offset:X}.");
         }
@@ -279,7 +283,7 @@ internal sealed class BlockLog
 
     // The nodes of the block the store keeps at position, read again; where places them.
     public static List<Node> Nodes(UnitStore store, StreamSetup setup, long position, UnitBytes where) =>
-        new BlockReader(store.SetupAt(position) ?? setup, null).Nodes(store.Read(position), where);
+        new BlockReader(store.SetupAt(position) ?? setup, null).Nodes(store.Read(position), where, store.UniDrcConfigBefore(position));
 
     // The access unit's or frame's figures for its node's summary: its elements, by the packed IDs
     // of BlockResult.Elements.
@@ -311,6 +315,13 @@ internal sealed class BlockLog
     public void ReportSignaling(AacConfig config, Node node, string where)
     {
         CodingTally tally = Tally;
+        if (tally.PresentationModeOne is { } modeOne && (tally.DynamicRangeBlocks == 0 || !tally.CompressionValueSeen))
+        {
+            string lacks = tally.DynamicRangeBlocks == 0 ? (tally.CompressionValueSeen ? "dynamic_range_info" : "neither dynamic_range_info nor a compression_value") : "a compression_value";
+            findings.AddNow(Severity.Warning, "aac.ancillary-presentation-mode-incomplete",
+                $"The stream uses drc_presentation_mode 1 but no raw data block holds {lacks}, where ETSI TS 101 154 C.5.4 asks for both with it; a value sent once stays in force until it is sent again (C.5.2.8).", modeOne);
+        }
+
         if (config.Ps != false && config.Channels is > 1 && (config.Ps == true || tally.PsEvidenceBlocks > 0))
         {
             string signaled = config.Ps == true ? $"{where} signals PS" : string.Empty;

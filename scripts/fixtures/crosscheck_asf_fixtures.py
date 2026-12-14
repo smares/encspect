@@ -148,7 +148,8 @@ def statistic_of(stream_node, name):
 
 
 # What Microsoft's decoder (WMADMOD.DLL 10.0.26100.33438, the DMO and the Source Reader agree) outputs for the committed standard files that
-# have a bit reservoir (records of windows-wma-decode.yml, run 41252306359; the two cuts: windows-wma-std.yml, run 41375872453), samples per channel.
+# have a bit reservoir (records of windows-wma-decode.yml, run 41252306359; the two cuts: windows-wma-std.yml, run 41375872453; the two encoder-complexity
+# files: windows-wma-decode.yml, run 48218423853), samples per channel.
 MICROSOFT_STANDARD_SAMPLES = {
     "external-windows-wma92-cbr-mono-44k-48": 133632, "external-windows-wma92-cbr-stereo-22k-20-sdk": 66816,
     "external-windows-wma92-cbr-stereo-22k-32": 66816, "external-windows-wma92-cbr-stereo-44k-128-sdk": 133632,
@@ -160,6 +161,7 @@ MICROSOFT_STANDARD_SAMPLES = {
     "external-windows-wma92-vbr-stereo-44k-q90": 133632, "external-remux-ffmpeg-wma92-cbr-stereo-22k-20-sdk": 66816,
     "external-windows-wma92-cbr-stereo-44k-128-cut-30": 60160, "external-windows-wma92-cbr-stereo-44k-128-cut-36": 72448,
     "external-remux-ffmpeg-wma92-cbr-stereo-22k-32": 66816,
+    "external-windows-wma92-cbr-stereo-44k-128-complexity0": 90112, "external-windows-wma92-cbr-stereo-44k-128-complexity50": 90112,
 }
 
 
@@ -196,7 +198,8 @@ def check_standard_frames(path, samples, problems):
 
 # What ffmpeg's decoder says of the hand-built Windows Media Audio streams that are damaged on purpose, in the order of the superframes (the media
 # objects are constant bytes, not encoder output), and the samples it decodes: none. The analyzer's golden report has the same: a superframe inside a
-# frame, an invalid frame, and a bit offset past the superframe.
+# frame, an invalid frame, and a bit offset past the superframe, and no samples; its lost frames lie inside the start trim, so they count as lost
+# outside the samples (samples-definition.md, "WMA").
 DAMAGED_WMA = {
     "writer-stamp-last": ["nb_frames is 0 bits left 792", "overflow (117 > 116) in spectral RLE, ignoring"],
     "writer-stamp-not-last": ["nb_frames is 0 bits left 792", "overflow (117 > 116) in spectral RLE, ignoring"],
@@ -210,7 +213,7 @@ def check_damaged_wma(name, path, problems):
         if message not in errors:
             problems.append(f"ffmpeg does not report {message!r}; it says {errors.splitlines()[:3]}")
     report = golden_report(path)
-    analyzed = sum(s["samples"] - s.get("lostSamples", 0) for s in report["streams"] if s["codec"].startswith("Windows Media Audio ")) if report else None
+    analyzed = sum(s["samples"] for s in report["streams"] if s["codec"].startswith("Windows Media Audio ")) if report else None
     if pcm or analyzed != 0:
         problems.append(f"ffmpeg decodes {len(pcm) // 4} samples, the analyzer's golden report has {analyzed}")
 

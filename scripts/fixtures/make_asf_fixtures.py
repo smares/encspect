@@ -611,6 +611,12 @@ damaged_fixture("derived-windows-wma92lossless-stereo-44k-16-object-lost",
                 [finding("asf.object-missing", "skips ahead"), finding("asf.index-offset", "past the data packets"), finding("wma.packet-sequence", "does not follow the packet before"),
                  finding("wma.frame-invalid", "needs more bits than it has")],
                 "a media object is missing from the file.")
+damaged_fixture("derived-windows-wma92lossless-stereo-44k-16-objects-lost-16",
+                [finding("asf.object-missing", "skips ahead"), finding("wma.frame-invalid", "needs more bits than it has")],
+                "sixteen media objects are missing from the file, so the 4-bit sequence numbers line up again after the loss.")
+damaged_fixture("derived-windows-wma10pro-stereo-44k-256-objects-lost-16",
+                [finding("asf.object-missing", "skips ahead")],
+                "sixteen media objects are missing from the file, so the 4-bit sequence numbers line up again after the loss.")
 damaged_fixture("derived-windows-wma92lossless-stereo-44k-16-object-short",
                 [finding("asf.object-incomplete", "handed to the codec's parser"), finding("wma.packet-short", "fewer bytes than the block alignment"), finding("wma.frame-invalid", "needs more bits than it has")],
                 "a media object arrives short.")

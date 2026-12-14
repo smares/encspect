@@ -295,6 +295,17 @@ public class WmaLosslessRunTests
         Assert.Equal("44", WmaStream.Statistic(WmaStream.StreamNode(context), "Frames"));
     }
 
+    // The Lossless encoder at a decoder latency limit of 50 ms writes one frame to a packet, with bits left in its payload after it and a count of 0 in the next packet: a decoder reads none of them,
+    // so they are info findings (the bits are the encoder's stale buffer, zero in the first packets), and no warning.
+    [Fact]
+    public void BitsAfterAFrameWhereTheNextPacketStatesNoCountAreInfo()
+    {
+        Report report = Fixtures.AnalyzeMpeg("asf/external-windows-wma92lossless-stereo-44k-16-latency-dec50.wma");
+        Assert.DoesNotContain(report.Findings, f => f.Code == "wma.frame-boundary");
+        Assert.Contains(report.Findings, f => f.Code == "wma.frame-stuffing" && f.Severity == Severity.Info);
+        Assert.Contains(report.Findings, f => f.Code == "wma.frame-filler" && f.Severity == Severity.Info);
+    }
+
     // A later frame that says that no frame follows it ends the run: the bits left are not read.
     [Fact]
     public void TheTrailerBitOfALaterFrameEndsTheRun()

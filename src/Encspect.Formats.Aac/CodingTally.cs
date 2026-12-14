@@ -1,3 +1,5 @@
+using Encspect.Core;
+
 namespace Encspect.Formats.Aac;
 
 // The coding statistics of a stream's raw data blocks, counted while they are read, so nothing is
@@ -105,6 +107,16 @@ internal sealed class CodingTally
     public long PreRollUnits { get; set; }
 
     public long PreRollFrames { get; set; }
+
+    // The access units whose DRC payload states a gain, and the gain sequences those payloads hold (MPEG-D DRC, ISO/IEC 23003-4:2025).
+    public long DrcGainUnits { get; set; }
+
+    public long DrcGainSequences { get; set; }
+
+    // The last uniDrcConfig() and loudnessInfoSet() an EXT_UNI_DRC payload of an AAC stream held.
+    public MpegDrcConfig? UniDrcConfig { get; set; }
+
+    public LoudnessInfoSet? UniDrcLoudness { get; set; }
 
     public long[] CoreModes { get; } = new long[2];
 
@@ -257,6 +269,40 @@ internal sealed class CodingTally
     public long AncillaryBytes { get; set; }
 
     public long DynamicRangeBands { get; set; }
+
+    // dynamic_range_info (ISO/IEC 14496-3 4.4.2.7): the raw data blocks that carry it, and the payloads by prog_ref_level (0 to 127) where they state one.
+    public long DynamicRangeBlocks { get; set; }
+
+    // Allocated on the first count, as most streams state none and a file can hold RawAacParser.MaxStreams streams.
+    private long[]? _programReferenceLevels;
+
+    public long[] ProgramReferenceLevels => _programReferenceLevels ?? [];
+
+    public void CountProgramReferenceLevel(int level) => (_programReferenceLevels ??= new long[128])[level]++;
+
+    // MPEG4_ancillary_data (Table 4.12): the data stream elements read as it, the blocks whose compression_value is on, and the elements by compression_value, drc_presentation_mode,
+    // dolby_surround_mode and the mix level index (Table 4.136) of each level that is on.
+    public long AncillaryDataElements { get; set; }
+
+    public long CompressionBlocks { get; set; }
+
+    private long[]? _compressionValues;
+
+    public long[] CompressionValues => _compressionValues ?? [];
+
+    public void CountCompressionValue(int value) => (_compressionValues ??= new long[256])[value]++;
+
+    public long[] DrcPresentationModes { get; } = new long[4];
+
+    // The first drc_presentation_mode 1 of the stream, and whether any block states a compression_value (dynamic_range_info is DynamicRangeBlocks): the finding that mode 1 lacks one of
+    // them is the stream's, since a sent value stays in force until it is sent again (ETSI TS 101 154 C.5.2.8).
+    public Node? PresentationModeOne { get; set; }
+
+    public bool CompressionValueSeen { get; set; }
+
+    public long[] CenterMixLevels { get; } = new long[8];
+
+    public long[] SurroundMixLevels { get; } = new long[8];
 
     // Access units with SBR data, with the parametric stereo extension, and SBR headers.
     public long SbrBlocks { get; set; }

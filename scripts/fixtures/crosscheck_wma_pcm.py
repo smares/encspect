@@ -155,16 +155,68 @@ DIFFERENCES = {
 }
 
 
+# The frames (of the stream's frame length, counted from the first sample compared with FFmpeg's) whose samples are outside the bounds, for each file of DIFFERENCES, as [first, end) ranges.
+# Pinned: a frame that differs and is not listed fails the run, and so does a listed frame that agrees. Most files differ in nearly every frame that holds signal (the noise generator, the
+# version 1 encoder's files, line spectral pairs in short blocks); the two 22 kHz files of `-32` and the version 1 stereo files of FFmpeg's own encoder differ in few. The seven files of the
+# private sample kit (music-*) are not in the repository and are not pinned: UNPINNED_PRIVATE names them, and every entry of DIFFERENCES is in one of the two tables.
+DIFFERENCE_FRAMES = {
+    "derived-ffmpeg-wmav1-noise-probe-mono-22k.asf": [[0, 42]],
+    "derived-ffmpeg-wmav2-noise-control.asf": [[0, 11], [30, 42]],
+    "derived-ffmpeg-wmav2-noise-flagged-band.asf": [[0, 11], [30, 42]],
+    "external-ffmpeg-wmav1-mono-22k-24k.wma": [[0, 42]],
+    "external-ffmpeg-wmav2-stereo-44k-32k.wma": [[0, 42]],
+    "external-msaudio-wma1-mono-22k-12.wma": [[0, 31], [32, 44]],
+    "external-msaudio-v2-wma1-mono-22k-12.wma": [[0, 31], [32, 44]],
+    "external-wme9-wma9-cbr-10k-11k-mono.wma": [[10, 109], [122, 125], [128, 200]],
+    "external-wme9-wma9-cbr-12k-8k-stereo.wma": [[7, 145]],
+    "external-wme9-wma9-cbr-5k-8k-mono.wma": [[7, 150]],
+    "external-wme9-wma9-cbr-6k-8k-mono.wma": [[7, 150]],
+    "external-wme9-wma9-cbr-8k-11k-mono.wma": [[10, 116], [117, 118], [119, 120], [121, 125], [127, 200]],
+    "external-msaudio-wma1-stereo-44k-128.wma": [[0, 31], [32, 44]],
+    "external-msaudio-wma1-stereo-44k-48.wma": [[0, 30], [32, 44]],
+    "external-msaudio-wma1-mono-8k-8.wma": [[0, 22], [23, 32]],
+    "external-msaudio-v2-wma1-stereo-44k-128.wma": [[0, 31], [32, 44]],
+    "external-msaudio-v2-wma1-stereo-44k-48.wma": [[0, 30], [32, 44]],
+    "external-msaudio-v2-wma1-mono-8k-8.wma": [[0, 22], [23, 32]],
+    "external-ffmpeg-wmav1-stereo-44k-128k.wma": [[0, 1], [6, 9], [10, 18], [19, 23], [28, 31], [32, 40]],
+    "external-ffmpeg-wmav1-stereo-44k-48k.wma": [[11, 13], [14, 17], [19, 21], [36, 40]],
+    "external-remux-ffmpeg-wma92-cbr-stereo-22k-20-sdk.wma": [[0, 64]],
+    "external-remux-ffmpeg-wma92-cbr-stereo-22k-32.wma": [[8, 9]],
+    "external-windows-wma92-cbr-stereo-22k-20-sdk.wma": [[0, 64]],
+    "external-windows-wma92-cbr-stereo-22k-32.wma": [[8, 9]],
+    "external-windows-wma92-cbr-stereo-44k-32-sdk.wma": [[0, 64]],
+    "external-wme9-wma9-cbr-10k-16k-mono.wma": [[15, 193], [194, 201], [202, 209], [210, 217], [218, 298]],
+    "external-wme9-wma9-cbr-12k-16k-mono.wma": [[15, 193], [194, 201], [202, 209], [210, 217], [218, 298]],
+    "external-wme9-wma9-cbr-16k-16k-mono.wma": [[15, 193], [194, 201], [202, 208], [210, 216], [218, 224], [225, 232], [233, 298]],
+    "external-wme9-wma9-cbr2pass-16k-16k-mono.wma": [[15, 193], [194, 201], [202, 208], [210, 216], [218, 298]],
+    "external-wme9-wma9-cbr-16k-16k-stereo.wma": [[15, 193], [194, 201], [202, 208], [210, 216], [218, 224], [225, 232], [233, 289]],
+    "external-wme9-wma9-cbr-20k-16k-stereo.wma": [[15, 192], [194, 200], [202, 208], [210, 216], [218, 224], [225, 232], [233, 289]],
+}
+
+UNPINNED_PRIVATE = {name for name in DIFFERENCES if name.startswith("music-")}
+
+
+def table_problems(paths):
+    """The keys of DIFFERENCES and of its two pinning tables must agree, and name files the run compares."""
+    names = {p.name for p in paths}
+    problems = [f"{k}: in DIFFERENCES, but in neither DIFFERENCE_FRAMES nor UNPINNED_PRIVATE" for k in sorted(set(DIFFERENCES) - set(DIFFERENCE_FRAMES) - UNPINNED_PRIVATE)]
+    problems += [f"{k}: in DIFFERENCE_FRAMES, but not in DIFFERENCES" for k in sorted(set(DIFFERENCE_FRAMES) - set(DIFFERENCES))]
+    problems += [f"{k}: in DIFFERENCES and DIFFERENCE_FRAMES, but the run compares no such fixture" for k in sorted(set(DIFFERENCE_FRAMES) - names)]
+    return problems
+
+
 # Damaged-input files (docs/development.md, "Damaged input"): the committed fixtures cut, shortened, lost, changed or overwritten from Windows files. Microsoft's decoder writes the samples it
 # decodes one after the other, and the analyzer writes them at their positions, so the runs of the analyzer end to end are compared with Microsoft's output: the sample counts must be
 # equal and the samples too (bit for bit for Lossless, within the bounds above for the others). DAMAGED_EXPLAINED lists the files that differ, each as (kind, index, count, reason): "analyzer"
 # and "microsoft" name who writes `count` samples at `index` (of the samples end to end) that the other does not; "values" says that exactly `count` samples differ. The samples are left out, or
 # counted, before the comparison, and an entry that no longer differs in the way it lists fails the run (the stale-entry rule).
-DAMAGED = re.compile(r"^derived-windows-wma(92|10pro|92lossless)-.*-(object-cut|object-lost|object-short|damaged|sequence-changed|sequence-late|two-damages)\.asf$")
+DAMAGED = re.compile(r"^derived-windows-wma(92|10pro|92lossless)-.*-(object-cut|object-lost|objects-lost-16|object-short|damaged|sequence-changed|sequence-late|two-damages)\.asf$")
 DAMAGED_EXPLAINED = {
     "derived-windows-wma92-stereo-44k-128-damaged.asf": ("microsoft", 60160, 2176, "Microsoft's decoder decodes the frame that goes on in the damaged object, whose last 86 bits are overwritten; the analyzer takes a coefficient run past the end of the block as an invalid frame"),
     "derived-windows-wma92-stereo-44k-128-object-lost.asf": ("analyzer", 25472, 896, "after the third media object is missing (or short) Microsoft's decoder withholds the first 896 samples the analyzer writes of the frames after it (after the seventh it does not, nor after an invalid frame)"),
     "derived-windows-wma10pro-stereo-44k-128-sequence-changed.asf": ("analyzer", 95936, 960, "after the second gap Microsoft's decoder resumes at 103,360 of the undamaged decode and the analyzer at 102,400: its 960 extra samples equal the undamaged decode"),
+    "derived-windows-wma92lossless-stereo-44k-16-objects-lost-16.asf": ("microsoft", 2560, 512, "after 16 missing objects Microsoft's decoder writes 512 samples more than the analyzer at the loss (a partial frame of the one that goes on across it, as in -header-damaged: the first 222 equal the undamaged decode, the rest do not), and the frames from the next seekable packet are equal"),
+    "derived-windows-wma10pro-stereo-44k-256-objects-lost-16.asf": ("analyzer", 7104, 1228, "after 16 missing objects Microsoft's decoder writes nothing from the last packet, which the analyzer decodes (1,228 samples, equal to the end of the undamaged decode); the 7,104 samples before, the tail before the loss included, are equal"),
     "derived-windows-wma92lossless-stereo-44k-16-two-damages.asf": ("microsoft", 55296, 2048, "as -header-damaged, after an earlier loss (the changed sequence number): Microsoft's decoder writes the garbage frame of the damaged crossing frame, which the analyzer loses; everything else, the restart at the seekable packet included, is equal"),
     "derived-windows-wma92lossless-stereo-44k-16-header-damaged.asf": ("microsoft", 10240, 2048, "Microsoft's decoder writes the frame that goes on in the overwritten bytes as a garbage frame, and the analyzer loses it; the frames from the next packet with a seekable bit equal the undamaged decode in both"),
     "derived-windows-wma92lossless-stereo-44k-16-frame-damaged.asf": ("values", 0, 45, "45 samples of a frame decoded from overwritten bytes differ, whose values lie far outside the sample size: the decoders limit them at other stages"),
@@ -193,6 +245,20 @@ def channel_figures(analyzer, reference, channels, count, limit=None):
                 largest = abs(d)
         figures.append((math.sqrt(total / max(count, 1)), largest))
     return figures
+
+
+def differing_frames(analyzer, reference, channels, count, frame):
+    """The frames of `frame` samples, as [first, end) ranges of frame numbers, in which a channel's RMS or largest difference is outside the bounds."""
+    ranges = []
+    for k in range((count + frame - 1) // frame):
+        low, high = k * frame, min((k + 1) * frame, count)
+        outside = any(rms > RMS_BOUND or largest > MAX_BOUND for rms, largest in channel_figures(analyzer[low * channels:], reference[low * channels:], channels, high - low))
+        if outside:
+            if ranges and ranges[-1][1] == k:
+                ranges[-1][1] = k + 1
+            else:
+                ranges.append([k, k + 1])
+    return ranges
 
 
 def dump(pcmdump, folder, path):
@@ -579,6 +645,11 @@ def check(path, args, work):
         if holds:
             messages.append(f"is listed as different ({known}) and no longer differs")
             failed = True
+        elif path.name in DIFFERENCE_FRAMES:
+            frames_out = differing_frames(mine[ahead:], reference, channels, max(count, 0), frame)
+            if frames_out != DIFFERENCE_FRAMES[path.name]:
+                messages.append(f"differs in the frames {frames_out}, the entry in DIFFERENCE_FRAMES lists {DIFFERENCE_FRAMES[path.name]}")
+                failed = True
     elif not holds:
         messages.append(f"differs from ffmpeg: RMS {rms:.2e}, largest {largest:.2e} (bounds {RMS_BOUND:.2e} and {MAX_BOUND:.2e})")
         failed = True
@@ -600,13 +671,14 @@ def external(path, args, work):
         theirs = pathlib.Path(args.microsoft or ".") / (path.name + ".f32")
         if args.microsoft and theirs.exists():
             print(f"  Microsoft's decoder gives {len(read_floats(theirs))} floats of it")
-        return [], False
+        return ([] if path.name in UNREAD else ["is downloaded, not read by the analyzer and not in UNREAD: add it with its reason"]), path.name not in UNREAD
     stream = streams[0]
     mine = read_floats(pathlib.Path(folder) / stream["pcm"])
     channels = stream["channels"]
     frame = frame_length(stream, path, True)
     messages = []
-    if path.name in UNREAD:
+    listed_unread = path.name in UNREAD
+    if listed_unread:
         messages.append("is listed as not read and now is: update UNREAD")
     runs = stream["runs"]
     print(f"{path.name}: {stream['samples']} samples, {channels} channels at {stream['sampleRate']} Hz, runs {runs[:4]}{' ...' if len(runs) > 4 else ''}")
@@ -622,7 +694,7 @@ def external(path, args, work):
         messages.append(f"ffmpeg does not decode it: {error}")
     if args.microsoft:
         messages += microsoft(path, mine, channels, args, frame)
-    return messages, False
+    return messages, listed_unread
 
 
 MICROSOFT_STARTS_LATER = {"derived-ffmpeg-wmav1-noise-probe-mono-22k.asf"}
@@ -700,6 +772,10 @@ def main(argv=None):
         print("no fixtures found", file=sys.stderr)
         return 2
     failures = 0
+    if not args.files and not args.samples_only:
+        for problem in table_problems(paths):
+            print(problem + "  FAILS")
+            failures += 1
     external_count = 0
     work = args.keep or tempfile.mkdtemp()
     pathlib.Path(work).mkdir(parents=True, exist_ok=True)
@@ -714,9 +790,10 @@ def main(argv=None):
             if not path.exists():
                 print(f"{sample['file']}: not downloaded, left out")
                 continue
-            messages, _ = external(path, args, work)
+            messages, bad = external(path, args, work)
             for message in messages:
                 print(f"  {path.name}: {message}")
+            failures += bool(bad)
         external_count = len(wma1_microsoft_samples.samples())
     extra = f" and {external_count} of the version 1 encoder of Microsoft" if args.samples else ""
     print(f"{len(paths)} files{extra}, {failures} failed")

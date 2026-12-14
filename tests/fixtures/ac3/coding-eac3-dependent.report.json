@@ -117,7 +117,7 @@
                 },
                 {
                   "name": "Frames With Compression Gain",
-                  "value": 0,
+                  "value": 1,
                   "unit": "frames",
                   "offset": 0,
                   "length": 832
@@ -237,7 +237,7 @@
                 },
                 {
                   "name": "Auxiliary Data",
-                  "value": 5867,
+                  "value": 5859,
                   "unit": "bits",
                   "offset": 0,
                   "length": 832
@@ -370,7 +370,7 @@
                 },
                 {
                   "name": "Frames With Compression Gain",
-                  "value": 0,
+                  "value": 1,
                   "unit": "frames",
                   "offset": 832,
                   "length": 832
@@ -490,7 +490,7 @@
                 },
                 {
                   "name": "Auxiliary Data",
-                  "value": 6230,
+                  "value": 6222,
                   "unit": "bits",
                   "offset": 832,
                   "length": 832
@@ -869,7 +869,7 @@
                 },
                 {
                   "name": "Frames With Compression Gain",
-                  "value": 0,
+                  "value": 1,
                   "unit": "frames",
                   "offset": 2176,
                   "length": 832
@@ -989,7 +989,7 @@
                 },
                 {
                   "name": "Auxiliary Data",
-                  "value": 5865,
+                  "value": 5857,
                   "unit": "bits",
                   "offset": 2176,
                   "length": 832
@@ -2065,9 +2065,9 @@
                 {
                   "name": "Bit Stream Information",
                   "offset": 514,
-                  "length": 7,
+                  "length": 8,
                   "bitOffset": 0,
-                  "bitLength": 55,
+                  "bitLength": 63,
                   "children": [
                     {
                       "name": "Stream Type",
@@ -2147,16 +2147,25 @@
                     },
                     {
                       "name": "HasCompression",
-                      "value": false,
+                      "value": true,
                       "offset": 518,
                       "length": 1,
                       "bitOffset": 2,
                       "bitLength": 1
                     },
                     {
+                      "name": "Compression Gain",
+                      "value": 0,
+                      "unit": "dB",
+                      "offset": 518,
+                      "length": 2,
+                      "bitOffset": 3,
+                      "bitLength": 8
+                    },
+                    {
                       "name": "HasChannelMap",
                       "value": true,
-                      "offset": 518,
+                      "offset": 519,
                       "length": 1,
                       "bitOffset": 3,
                       "bitLength": 1
@@ -2164,7 +2173,7 @@
                     {
                       "name": "Channel Map",
                       "value": "0x0200 (left/right rear surround)",
-                      "offset": 518,
+                      "offset": 519,
                       "length": 3,
                       "bitOffset": 4,
                       "bitLength": 16
@@ -2172,7 +2181,7 @@
                     {
                       "name": "HasMixingMetadata",
                       "value": false,
-                      "offset": 520,
+                      "offset": 521,
                       "length": 1,
                       "bitOffset": 4,
                       "bitLength": 1
@@ -2180,7 +2189,7 @@
                     {
                       "name": "HasInformationalMetadata",
                       "value": false,
-                      "offset": 520,
+                      "offset": 521,
                       "length": 1,
                       "bitOffset": 5,
                       "bitLength": 1
@@ -2188,7 +2197,7 @@
                     {
                       "name": "HasAdditionalInfo",
                       "value": false,
-                      "offset": 520,
+                      "offset": 521,
                       "length": 1,
                       "bitOffset": 6,
                       "bitLength": 1
@@ -2197,7 +2206,7 @@
                 },
                 {
                   "name": "Audio Frame",
-                  "offset": 520,
+                  "offset": 521,
                   "length": 8,
                   "bitOffset": 7,
                   "bitLength": 53,
@@ -2205,7 +2214,7 @@
                     {
                       "name": "HasBlockExponentStrategies",
                       "value": true,
-                      "offset": 520,
+                      "offset": 521,
                       "length": 1,
                       "bitOffset": 7,
                       "bitLength": 1
@@ -2213,7 +2222,7 @@
                     {
                       "name": "HasAht",
                       "value": false,
-                      "offset": 521,
+                      "offset": 522,
                       "length": 1,
                       "bitOffset": 0,
                       "bitLength": 1
@@ -2221,7 +2230,7 @@
                     {
                       "name": "SNR Offset Strategy",
                       "value": "0 (one offset per frame)",
-                      "offset": 521,
+                      "offset": 522,
                       "length": 1,
                       "bitOffset": 1,
                       "bitLength": 2
@@ -2229,7 +2238,7 @@
                     {
                       "name": "HasTransientProcessing",
                       "value": false,
-                      "offset": 521,
+                      "offset": 522,
                       "length": 1,
                       "bitOffset": 3,
                       "bitLength": 1
@@ -2237,7 +2246,7 @@
                     {
                       "name": "HasBlockSwitchFlags",
                       "value": true,
-                      "offset": 521,
+                      "offset": 522,
                       "length": 1,
                       "bitOffset": 4,
                       "bitLength": 1
@@ -2245,7 +2254,7 @@
                     {
                       "name": "HasDitherFlags",
                       "value": false,
-                      "offset": 521,
+                      "offset": 522,
                       "length": 1,
                       "bitOffset": 5,
                       "bitLength": 1
@@ -2253,7 +2262,7 @@
                     {
                       "name": "HasBitAllocationFields",
                       "value": false,
-                      "offset": 521,
+                      "offset": 522,
                       "length": 1,
                       "bitOffset": 6,
                       "bitLength": 1
@@ -2261,7 +2270,7 @@
                     {
                       "name": "HasFastGainCodes",
                       "value": false,
-                      "offset": 521,
+                      "offset": 522,
                       "length": 1,
                       "bitOffset": 7,
                       "bitLength": 1
@@ -2269,7 +2278,7 @@
                     {
                       "name": "HasDeltaBitAllocation",
                       "value": false,
-                      "offset": 522,
+                      "offset": 523,
                       "length": 1,
                       "bitOffset": 0,
                       "bitLength": 1
@@ -2277,7 +2286,7 @@
                     {
                       "name": "HasSkipFields",
                       "value": false,
-                      "offset": 522,
+                      "offset": 523,
                       "length": 1,
                       "bitOffset": 1,
                       "bitLength": 1
@@ -2285,7 +2294,7 @@
                     {
                       "name": "HasSpectralExtensionAttenuation",
                       "value": false,
-                      "offset": 522,
+                      "offset": 523,
                       "length": 1,
                       "bitOffset": 2,
                       "bitLength": 1
@@ -2293,7 +2302,7 @@
                     {
                       "name": "IsCouplingInUse",
                       "value": false,
-                      "offset": 522,
+                      "offset": 523,
                       "length": 1,
                       "bitOffset": 3,
                       "bitLength": 1
@@ -2301,7 +2310,7 @@
                     {
                       "name": "HasCouplingStrategy",
                       "value": false,
-                      "offset": 522,
+                      "offset": 523,
                       "length": 1,
                       "bitOffset": 4,
                       "bitLength": 1
@@ -2309,7 +2318,7 @@
                     {
                       "name": "HasCouplingStrategy",
                       "value": false,
-                      "offset": 522,
+                      "offset": 523,
                       "length": 1,
                       "bitOffset": 5,
                       "bitLength": 1
@@ -2317,7 +2326,7 @@
                     {
                       "name": "HasCouplingStrategy",
                       "value": false,
-                      "offset": 522,
+                      "offset": 523,
                       "length": 1,
                       "bitOffset": 6,
                       "bitLength": 1
@@ -2325,7 +2334,7 @@
                     {
                       "name": "HasCouplingStrategy",
                       "value": false,
-                      "offset": 522,
+                      "offset": 523,
                       "length": 1,
                       "bitOffset": 7,
                       "bitLength": 1
@@ -2333,7 +2342,7 @@
                     {
                       "name": "HasCouplingStrategy",
                       "value": false,
-                      "offset": 523,
+                      "offset": 524,
                       "length": 1,
                       "bitOffset": 0,
                       "bitLength": 1
@@ -2341,7 +2350,7 @@
                     {
                       "name": "Exponent Strategy (left)",
                       "value": "D45",
-                      "offset": 523,
+                      "offset": 524,
                       "length": 1,
                       "bitOffset": 1,
                       "bitLength": 2
@@ -2349,38 +2358,6 @@
                     {
                       "name": "Exponent Strategy (right)",
                       "value": "D45",
-                      "offset": 523,
-                      "length": 1,
-                      "bitOffset": 3,
-                      "bitLength": 2
-                    },
-                    {
-                      "name": "Exponent Strategy (left)",
-                      "value": "reuse",
-                      "offset": 523,
-                      "length": 1,
-                      "bitOffset": 5,
-                      "bitLength": 2
-                    },
-                    {
-                      "name": "Exponent Strategy (right)",
-                      "value": "reuse",
-                      "offset": 523,
-                      "length": 2,
-                      "bitOffset": 7,
-                      "bitLength": 2
-                    },
-                    {
-                      "name": "Exponent Strategy (left)",
-                      "value": "reuse",
-                      "offset": 524,
-                      "length": 1,
-                      "bitOffset": 1,
-                      "bitLength": 2
-                    },
-                    {
-                      "name": "Exponent Strategy (right)",
-                      "value": "reuse",
                       "offset": 524,
                       "length": 1,
                       "bitOffset": 3,
@@ -2430,6 +2407,38 @@
                       "name": "Exponent Strategy (right)",
                       "value": "reuse",
                       "offset": 525,
+                      "length": 2,
+                      "bitOffset": 7,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Exponent Strategy (left)",
+                      "value": "reuse",
+                      "offset": 526,
+                      "length": 1,
+                      "bitOffset": 1,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Exponent Strategy (right)",
+                      "value": "reuse",
+                      "offset": 526,
+                      "length": 1,
+                      "bitOffset": 3,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Exponent Strategy (left)",
+                      "value": "reuse",
+                      "offset": 526,
+                      "length": 1,
+                      "bitOffset": 5,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Exponent Strategy (right)",
+                      "value": "reuse",
+                      "offset": 526,
                       "length": 2,
                       "bitOffset": 7,
                       "bitLength": 2
@@ -2437,7 +2446,7 @@
                     {
                       "name": "Frame Coarse SNR Offset",
                       "value": 0,
-                      "offset": 526,
+                      "offset": 527,
                       "length": 1,
                       "bitOffset": 1,
                       "bitLength": 6
@@ -2445,7 +2454,7 @@
                     {
                       "name": "Frame Fine SNR Offset",
                       "value": 0,
-                      "offset": 526,
+                      "offset": 527,
                       "length": 2,
                       "bitOffset": 7,
                       "bitLength": 4
@@ -2453,7 +2462,7 @@
                     {
                       "name": "HasBlockStartInfo",
                       "value": false,
-                      "offset": 527,
+                      "offset": 528,
                       "length": 1,
                       "bitOffset": 3,
                       "bitLength": 1
@@ -2464,7 +2473,7 @@
                   "name": "Audio Block",
                   "kind": "SideInfo",
                   "value": 0,
-                  "offset": 527,
+                  "offset": 528,
                   "length": 29,
                   "bitOffset": 4,
                   "bitLength": 222,
@@ -2472,7 +2481,7 @@
                     {
                       "name": "IsBlockSwitched (left)",
                       "value": false,
-                      "offset": 527,
+                      "offset": 528,
                       "length": 1,
                       "bitOffset": 4,
                       "bitLength": 1
@@ -2480,7 +2489,7 @@
                     {
                       "name": "IsBlockSwitched (right)",
                       "value": false,
-                      "offset": 527,
+                      "offset": 528,
                       "length": 1,
                       "bitOffset": 5,
                       "bitLength": 1
@@ -2488,7 +2497,7 @@
                     {
                       "name": "HasDynamicRange",
                       "value": false,
-                      "offset": 527,
+                      "offset": 528,
                       "length": 1,
                       "bitOffset": 6,
                       "bitLength": 1
@@ -2496,7 +2505,7 @@
                     {
                       "name": "IsSpectralExtensionInUse",
                       "value": true,
-                      "offset": 527,
+                      "offset": 528,
                       "length": 1,
                       "bitOffset": 7,
                       "bitLength": 1
@@ -2504,7 +2513,7 @@
                     {
                       "name": "IsInSpectralExtension (left)",
                       "value": true,
-                      "offset": 528,
+                      "offset": 529,
                       "length": 1,
                       "bitOffset": 0,
                       "bitLength": 1
@@ -2512,7 +2521,7 @@
                     {
                       "name": "IsInSpectralExtension (right)",
                       "value": true,
-                      "offset": 528,
+                      "offset": 529,
                       "length": 1,
                       "bitOffset": 1,
                       "bitLength": 1
@@ -2520,7 +2529,7 @@
                     {
                       "name": "Spectral Extension Copy Start Code",
                       "value": "0 (from bin 25)",
-                      "offset": 528,
+                      "offset": 529,
                       "length": 1,
                       "bitOffset": 2,
                       "bitLength": 2
@@ -2528,7 +2537,7 @@
                     {
                       "name": "Spectral Extension Begin Code",
                       "value": "3 (sub-band 5)",
-                      "offset": 528,
+                      "offset": 529,
                       "length": 1,
                       "bitOffset": 4,
                       "bitLength": 3
@@ -2536,7 +2545,7 @@
                     {
                       "name": "Spectral Extension End Code",
                       "value": "5 (to sub-band 13)",
-                      "offset": 528,
+                      "offset": 529,
                       "length": 2,
                       "bitOffset": 7,
                       "bitLength": 3
@@ -2544,7 +2553,7 @@
                     {
                       "name": "HasSpectralExtensionBandStructure",
                       "value": true,
-                      "offset": 529,
+                      "offset": 530,
                       "length": 1,
                       "bitOffset": 2,
                       "bitLength": 1
@@ -2552,7 +2561,7 @@
                     {
                       "name": "Spectral Extension Band Structure",
                       "value": "0100100",
-                      "offset": 529,
+                      "offset": 530,
                       "length": 2,
                       "bitOffset": 3,
                       "bitLength": 7
@@ -2561,7 +2570,7 @@
                       "name": "Spectral Extension Coordinates (left)",
                       "value": 6,
                       "unit": "bands",
-                      "offset": 530,
+                      "offset": 531,
                       "length": 6,
                       "bitOffset": 2,
                       "bitLength": 43,
@@ -2569,7 +2578,7 @@
                         {
                           "name": "Spectral Extension Blend",
                           "value": 0,
-                          "offset": 530,
+                          "offset": 531,
                           "length": 1,
                           "bitOffset": 2,
                           "bitLength": 5
@@ -2577,7 +2586,7 @@
                         {
                           "name": "Master Spectral Extension Coordinate",
                           "value": 0,
-                          "offset": 530,
+                          "offset": 531,
                           "length": 2,
                           "bitOffset": 7,
                           "bitLength": 2
@@ -2585,25 +2594,9 @@
                         {
                           "name": "Spectral Extension Coordinate Exponent",
                           "value": 0,
-                          "offset": 531,
+                          "offset": 532,
                           "length": 1,
                           "bitOffset": 1,
-                          "bitLength": 4
-                        },
-                        {
-                          "name": "Spectral Extension Coordinate Mantissa",
-                          "value": 0,
-                          "offset": 531,
-                          "length": 1,
-                          "bitOffset": 5,
-                          "bitLength": 2
-                        },
-                        {
-                          "name": "Spectral Extension Coordinate Exponent",
-                          "value": 0,
-                          "offset": 531,
-                          "length": 2,
-                          "bitOffset": 7,
                           "bitLength": 4
                         },
                         {
@@ -2611,7 +2604,7 @@
                           "value": 0,
                           "offset": 532,
                           "length": 1,
-                          "bitOffset": 3,
+                          "bitOffset": 5,
                           "bitLength": 2
                         },
                         {
@@ -2619,7 +2612,7 @@
                           "value": 0,
                           "offset": 532,
                           "length": 2,
-                          "bitOffset": 5,
+                          "bitOffset": 7,
                           "bitLength": 4
                         },
                         {
@@ -2627,13 +2620,29 @@
                           "value": 0,
                           "offset": 533,
                           "length": 1,
-                          "bitOffset": 1,
+                          "bitOffset": 3,
                           "bitLength": 2
                         },
                         {
                           "name": "Spectral Extension Coordinate Exponent",
                           "value": 0,
                           "offset": 533,
+                          "length": 2,
+                          "bitOffset": 5,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Spectral Extension Coordinate Mantissa",
+                          "value": 0,
+                          "offset": 534,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 2
+                        },
+                        {
+                          "name": "Spectral Extension Coordinate Exponent",
+                          "value": 0,
+                          "offset": 534,
                           "length": 1,
                           "bitOffset": 3,
                           "bitLength": 4
@@ -2641,7 +2650,7 @@
                         {
                           "name": "Spectral Extension Coordinate Mantissa",
                           "value": 0,
-                          "offset": 533,
+                          "offset": 534,
                           "length": 2,
                           "bitOffset": 7,
                           "bitLength": 2
@@ -2649,31 +2658,31 @@
                         {
                           "name": "Spectral Extension Coordinate Exponent",
                           "value": 0,
-                          "offset": 534,
+                          "offset": 535,
                           "length": 1,
                           "bitOffset": 1,
-                          "bitLength": 4
-                        },
-                        {
-                          "name": "Spectral Extension Coordinate Mantissa",
-                          "value": 0,
-                          "offset": 534,
-                          "length": 1,
-                          "bitOffset": 5,
-                          "bitLength": 2
-                        },
-                        {
-                          "name": "Spectral Extension Coordinate Exponent",
-                          "value": 0,
-                          "offset": 534,
-                          "length": 2,
-                          "bitOffset": 7,
                           "bitLength": 4
                         },
                         {
                           "name": "Spectral Extension Coordinate Mantissa",
                           "value": 0,
                           "offset": 535,
+                          "length": 1,
+                          "bitOffset": 5,
+                          "bitLength": 2
+                        },
+                        {
+                          "name": "Spectral Extension Coordinate Exponent",
+                          "value": 0,
+                          "offset": 535,
+                          "length": 2,
+                          "bitOffset": 7,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Spectral Extension Coordinate Mantissa",
+                          "value": 0,
+                          "offset": 536,
                           "length": 1,
                           "bitOffset": 3,
                           "bitLength": 2
@@ -2684,7 +2693,7 @@
                       "name": "Spectral Extension Coordinates (right)",
                       "value": 6,
                       "unit": "bands",
-                      "offset": 535,
+                      "offset": 536,
                       "length": 6,
                       "bitOffset": 5,
                       "bitLength": 43,
@@ -2692,7 +2701,7 @@
                         {
                           "name": "Spectral Extension Blend",
                           "value": 0,
-                          "offset": 535,
+                          "offset": 536,
                           "length": 2,
                           "bitOffset": 5,
                           "bitLength": 5
@@ -2700,7 +2709,7 @@
                         {
                           "name": "Master Spectral Extension Coordinate",
                           "value": 0,
-                          "offset": 536,
+                          "offset": 537,
                           "length": 1,
                           "bitOffset": 2,
                           "bitLength": 2
@@ -2708,7 +2717,7 @@
                         {
                           "name": "Spectral Extension Coordinate Exponent",
                           "value": 0,
-                          "offset": 536,
+                          "offset": 537,
                           "length": 1,
                           "bitOffset": 4,
                           "bitLength": 4
@@ -2716,7 +2725,7 @@
                         {
                           "name": "Spectral Extension Coordinate Mantissa",
                           "value": 0,
-                          "offset": 537,
+                          "offset": 538,
                           "length": 1,
                           "bitOffset": 0,
                           "bitLength": 2
@@ -2724,7 +2733,7 @@
                         {
                           "name": "Spectral Extension Coordinate Exponent",
                           "value": 0,
-                          "offset": 537,
+                          "offset": 538,
                           "length": 1,
                           "bitOffset": 2,
                           "bitLength": 4
@@ -2732,7 +2741,7 @@
                         {
                           "name": "Spectral Extension Coordinate Mantissa",
                           "value": 0,
-                          "offset": 537,
+                          "offset": 538,
                           "length": 1,
                           "bitOffset": 6,
                           "bitLength": 2
@@ -2740,7 +2749,7 @@
                         {
                           "name": "Spectral Extension Coordinate Exponent",
                           "value": 0,
-                          "offset": 538,
+                          "offset": 539,
                           "length": 1,
                           "bitOffset": 0,
                           "bitLength": 4
@@ -2748,7 +2757,7 @@
                         {
                           "name": "Spectral Extension Coordinate Mantissa",
                           "value": 0,
-                          "offset": 538,
+                          "offset": 539,
                           "length": 1,
                           "bitOffset": 4,
                           "bitLength": 2
@@ -2756,7 +2765,7 @@
                         {
                           "name": "Spectral Extension Coordinate Exponent",
                           "value": 0,
-                          "offset": 538,
+                          "offset": 539,
                           "length": 2,
                           "bitOffset": 6,
                           "bitLength": 4
@@ -2764,7 +2773,7 @@
                         {
                           "name": "Spectral Extension Coordinate Mantissa",
                           "value": 0,
-                          "offset": 539,
+                          "offset": 540,
                           "length": 1,
                           "bitOffset": 2,
                           "bitLength": 2
@@ -2772,7 +2781,7 @@
                         {
                           "name": "Spectral Extension Coordinate Exponent",
                           "value": 0,
-                          "offset": 539,
+                          "offset": 540,
                           "length": 1,
                           "bitOffset": 4,
                           "bitLength": 4
@@ -2780,7 +2789,7 @@
                         {
                           "name": "Spectral Extension Coordinate Mantissa",
                           "value": 0,
-                          "offset": 540,
+                          "offset": 541,
                           "length": 1,
                           "bitOffset": 0,
                           "bitLength": 2
@@ -2788,7 +2797,7 @@
                         {
                           "name": "Spectral Extension Coordinate Exponent",
                           "value": 0,
-                          "offset": 540,
+                          "offset": 541,
                           "length": 1,
                           "bitOffset": 2,
                           "bitLength": 4
@@ -2796,7 +2805,7 @@
                         {
                           "name": "Spectral Extension Coordinate Mantissa",
                           "value": 0,
-                          "offset": 540,
+                          "offset": 541,
                           "length": 1,
                           "bitOffset": 6,
                           "bitLength": 2
@@ -2806,7 +2815,7 @@
                     {
                       "name": "Rematrixing Flags",
                       "value": "left/right, left/right, left/right, sum/difference",
-                      "offset": 541,
+                      "offset": 542,
                       "length": 1,
                       "bitOffset": 0,
                       "bitLength": 4
@@ -2814,7 +2823,7 @@
                     {
                       "name": "Exponents (left)",
                       "value": "D45",
-                      "offset": 541,
+                      "offset": 542,
                       "length": 8,
                       "bitOffset": 4,
                       "bitLength": 55,
@@ -2822,7 +2831,7 @@
                         {
                           "name": "First Exponent",
                           "value": 15,
-                          "offset": 541,
+                          "offset": 542,
                           "length": 1,
                           "bitOffset": 4,
                           "bitLength": 4
@@ -2831,7 +2840,7 @@
                           "name": "Exponent Groups",
                           "value": 7,
                           "unit": "groups",
-                          "offset": 542,
+                          "offset": 543,
                           "length": 7,
                           "bitOffset": 0,
                           "bitLength": 49
@@ -2839,7 +2848,7 @@
                         {
                           "name": "Gain Range Code",
                           "value": 0,
-                          "offset": 548,
+                          "offset": 549,
                           "length": 1,
                           "bitOffset": 1,
                           "bitLength": 2
@@ -2849,7 +2858,7 @@
                     {
                       "name": "Exponents (right)",
                       "value": "D45",
-                      "offset": 548,
+                      "offset": 549,
                       "length": 8,
                       "bitOffset": 3,
                       "bitLength": 55,
@@ -2857,7 +2866,7 @@
                         {
                           "name": "First Exponent",
                           "value": 15,
-                          "offset": 548,
+                          "offset": 549,
                           "length": 1,
                           "bitOffset": 3,
                           "bitLength": 4
@@ -2866,7 +2875,7 @@
                           "name": "Exponent Groups",
                           "value": 7,
                           "unit": "groups",
-                          "offset": 548,
+                          "offset": 549,
                           "length": 7,
                           "bitOffset": 7,
                           "bitLength": 49
@@ -2874,7 +2883,7 @@
                         {
                           "name": "Gain Range Code",
                           "value": 0,
-                          "offset": 555,
+                          "offset": 556,
                           "length": 1,
                           "bitOffset": 0,
                           "bitLength": 2
@@ -2885,7 +2894,7 @@
                       "name": "Mantissas",
                       "value": 0,
                       "unit": "bits",
-                      "offset": 555,
+                      "offset": 556,
                       "length": 1,
                       "bitOffset": 2,
                       "bitLength": 0
@@ -2896,7 +2905,7 @@
                   "name": "Audio Block",
                   "kind": "SideInfo",
                   "value": 1,
-                  "offset": 555,
+                  "offset": 556,
                   "length": 4,
                   "bitOffset": 2,
                   "bitLength": 26,
@@ -2904,7 +2913,7 @@
                     {
                       "name": "IsBlockSwitched (left)",
                       "value": false,
-                      "offset": 555,
+                      "offset": 556,
                       "length": 1,
                       "bitOffset": 2,
                       "bitLength": 1
@@ -2912,7 +2921,7 @@
                     {
                       "name": "IsBlockSwitched (right)",
                       "value": false,
-                      "offset": 555,
+                      "offset": 556,
                       "length": 1,
                       "bitOffset": 3,
                       "bitLength": 1
@@ -2920,7 +2929,7 @@
                     {
                       "name": "HasDynamicRange",
                       "value": false,
-                      "offset": 555,
+                      "offset": 556,
                       "length": 1,
                       "bitOffset": 4,
                       "bitLength": 1
@@ -2928,7 +2937,7 @@
                     {
                       "name": "HasSpectralExtensionStrategy",
                       "value": true,
-                      "offset": 555,
+                      "offset": 556,
                       "length": 1,
                       "bitOffset": 5,
                       "bitLength": 1
@@ -2936,7 +2945,7 @@
                     {
                       "name": "IsSpectralExtensionInUse",
                       "value": true,
-                      "offset": 555,
+                      "offset": 556,
                       "length": 1,
                       "bitOffset": 6,
                       "bitLength": 1
@@ -2944,7 +2953,7 @@
                     {
                       "name": "IsInSpectralExtension (left)",
                       "value": true,
-                      "offset": 555,
+                      "offset": 556,
                       "length": 1,
                       "bitOffset": 7,
                       "bitLength": 1
@@ -2952,7 +2961,7 @@
                     {
                       "name": "IsInSpectralExtension (right)",
                       "value": true,
-                      "offset": 556,
+                      "offset": 557,
                       "length": 1,
                       "bitOffset": 0,
                       "bitLength": 1
@@ -2960,7 +2969,7 @@
                     {
                       "name": "Spectral Extension Copy Start Code",
                       "value": "0 (from bin 25)",
-                      "offset": 556,
+                      "offset": 557,
                       "length": 1,
                       "bitOffset": 1,
                       "bitLength": 2
@@ -2968,7 +2977,7 @@
                     {
                       "name": "Spectral Extension Begin Code",
                       "value": "3 (sub-band 5)",
-                      "offset": 556,
+                      "offset": 557,
                       "length": 1,
                       "bitOffset": 3,
                       "bitLength": 3
@@ -2976,7 +2985,7 @@
                     {
                       "name": "Spectral Extension End Code",
                       "value": "5 (to sub-band 13)",
-                      "offset": 556,
+                      "offset": 557,
                       "length": 2,
                       "bitOffset": 6,
                       "bitLength": 3
@@ -2984,7 +2993,7 @@
                     {
                       "name": "HasSpectralExtensionBandStructure",
                       "value": true,
-                      "offset": 557,
+                      "offset": 558,
                       "length": 1,
                       "bitOffset": 1,
                       "bitLength": 1
@@ -2992,7 +3001,7 @@
                     {
                       "name": "Spectral Extension Band Structure",
                       "value": "0100100",
-                      "offset": 557,
+                      "offset": 558,
                       "length": 2,
                       "bitOffset": 2,
                       "bitLength": 7
@@ -3000,7 +3009,7 @@
                     {
                       "name": "HasSpectralExtensionCoordinates (left)",
                       "value": false,
-                      "offset": 558,
+                      "offset": 559,
                       "length": 1,
                       "bitOffset": 1,
                       "bitLength": 1
@@ -3008,7 +3017,7 @@
                     {
                       "name": "HasSpectralExtensionCoordinates (right)",
                       "value": false,
-                      "offset": 558,
+                      "offset": 559,
                       "length": 1,
                       "bitOffset": 2,
                       "bitLength": 1
@@ -3016,7 +3025,7 @@
                     {
                       "name": "HasRematrixing",
                       "value": false,
-                      "offset": 558,
+                      "offset": 559,
                       "length": 1,
                       "bitOffset": 3,
                       "bitLength": 1
@@ -3025,7 +3034,7 @@
                       "name": "Mantissas",
                       "value": 0,
                       "unit": "bits",
-                      "offset": 558,
+                      "offset": 559,
                       "length": 1,
                       "bitOffset": 4,
                       "bitLength": 0
@@ -3036,7 +3045,7 @@
                   "name": "Audio Block",
                   "kind": "SideInfo",
                   "value": 2,
-                  "offset": 558,
+                  "offset": 559,
                   "length": 4,
                   "bitOffset": 4,
                   "bitLength": 26,
@@ -3044,7 +3053,7 @@
                     {
                       "name": "IsBlockSwitched (left)",
                       "value": false,
-                      "offset": 558,
+                      "offset": 559,
                       "length": 1,
                       "bitOffset": 4,
                       "bitLength": 1
@@ -3052,7 +3061,7 @@
                     {
                       "name": "IsBlockSwitched (right)",
                       "value": false,
-                      "offset": 558,
+                      "offset": 559,
                       "length": 1,
                       "bitOffset": 5,
                       "bitLength": 1
@@ -3060,7 +3069,7 @@
                     {
                       "name": "HasDynamicRange",
                       "value": false,
-                      "offset": 558,
+                      "offset": 559,
                       "length": 1,
                       "bitOffset": 6,
                       "bitLength": 1
@@ -3068,7 +3077,7 @@
                     {
                       "name": "HasSpectralExtensionStrategy",
                       "value": true,
-                      "offset": 558,
+                      "offset": 559,
                       "length": 1,
                       "bitOffset": 7,
                       "bitLength": 1
@@ -3076,7 +3085,7 @@
                     {
                       "name": "IsSpectralExtensionInUse",
                       "value": true,
-                      "offset": 559,
+                      "offset": 560,
                       "length": 1,
                       "bitOffset": 0,
                       "bitLength": 1
@@ -3084,7 +3093,7 @@
                     {
                       "name": "IsInSpectralExtension (left)",
                       "value": true,
-                      "offset": 559,
+                      "offset": 560,
                       "length": 1,
                       "bitOffset": 1,
                       "bitLength": 1
@@ -3092,7 +3101,7 @@
                     {
                       "name": "IsInSpectralExtension (right)",
                       "value": true,
-                      "offset": 559,
+                      "offset": 560,
                       "length": 1,
                       "bitOffset": 2,
                       "bitLength": 1
@@ -3100,7 +3109,7 @@
                     {
                       "name": "Spectral Extension Copy Start Code",
                       "value": "0 (from bin 25)",
-                      "offset": 559,
+                      "offset": 560,
                       "length": 1,
                       "bitOffset": 3,
                       "bitLength": 2
@@ -3108,7 +3117,7 @@
                     {
                       "name": "Spectral Extension Begin Code",
                       "value": "3 (sub-band 5)",
-                      "offset": 559,
+                      "offset": 560,
                       "length": 1,
                       "bitOffset": 5,
                       "bitLength": 3
@@ -3116,7 +3125,7 @@
                     {
                       "name": "Spectral Extension End Code",
                       "value": "5 (to sub-band 13)",
-                      "offset": 560,
+                      "offset": 561,
                       "length": 1,
                       "bitOffset": 0,
                       "bitLength": 3
@@ -3124,7 +3133,7 @@
                     {
                       "name": "HasSpectralExtensionBandStructure",
                       "value": true,
-                      "offset": 560,
+                      "offset": 561,
                       "length": 1,
                       "bitOffset": 3,
                       "bitLength": 1
@@ -3132,7 +3141,7 @@
                     {
                       "name": "Spectral Extension Band Structure",
                       "value": "0100100",
-                      "offset": 560,
+                      "offset": 561,
                       "length": 2,
                       "bitOffset": 4,
                       "bitLength": 7
@@ -3140,7 +3149,7 @@
                     {
                       "name": "HasSpectralExtensionCoordinates (left)",
                       "value": false,
-                      "offset": 561,
+                      "offset": 562,
                       "length": 1,
                       "bitOffset": 3,
                       "bitLength": 1
@@ -3148,7 +3157,7 @@
                     {
                       "name": "HasSpectralExtensionCoordinates (right)",
                       "value": false,
-                      "offset": 561,
+                      "offset": 562,
                       "length": 1,
                       "bitOffset": 4,
                       "bitLength": 1
@@ -3156,7 +3165,7 @@
                     {
                       "name": "HasRematrixing",
                       "value": false,
-                      "offset": 561,
+                      "offset": 562,
                       "length": 1,
                       "bitOffset": 5,
                       "bitLength": 1
@@ -3165,7 +3174,7 @@
                       "name": "Mantissas",
                       "value": 0,
                       "unit": "bits",
-                      "offset": 561,
+                      "offset": 562,
                       "length": 1,
                       "bitOffset": 6,
                       "bitLength": 0
@@ -3176,7 +3185,7 @@
                   "name": "Audio Block",
                   "kind": "SideInfo",
                   "value": 3,
-                  "offset": 561,
+                  "offset": 562,
                   "length": 4,
                   "bitOffset": 6,
                   "bitLength": 26,
@@ -3184,7 +3193,7 @@
                     {
                       "name": "IsBlockSwitched (left)",
                       "value": false,
-                      "offset": 561,
+                      "offset": 562,
                       "length": 1,
                       "bitOffset": 6,
                       "bitLength": 1
@@ -3192,7 +3201,7 @@
                     {
                       "name": "IsBlockSwitched (right)",
                       "value": false,
-                      "offset": 561,
+                      "offset": 562,
                       "length": 1,
                       "bitOffset": 7,
                       "bitLength": 1
@@ -3200,7 +3209,7 @@
                     {
                       "name": "HasDynamicRange",
                       "value": false,
-                      "offset": 562,
+                      "offset": 563,
                       "length": 1,
                       "bitOffset": 0,
                       "bitLength": 1
@@ -3208,7 +3217,7 @@
                     {
                       "name": "HasSpectralExtensionStrategy",
                       "value": true,
-                      "offset": 562,
+                      "offset": 563,
                       "length": 1,
                       "bitOffset": 1,
                       "bitLength": 1
@@ -3216,7 +3225,7 @@
                     {
                       "name": "IsSpectralExtensionInUse",
                       "value": true,
-                      "offset": 562,
+                      "offset": 563,
                       "length": 1,
                       "bitOffset": 2,
                       "bitLength": 1
@@ -3224,7 +3233,7 @@
                     {
                       "name": "IsInSpectralExtension (left)",
                       "value": true,
-                      "offset": 562,
+                      "offset": 563,
                       "length": 1,
                       "bitOffset": 3,
                       "bitLength": 1
@@ -3232,7 +3241,7 @@
                     {
                       "name": "IsInSpectralExtension (right)",
                       "value": true,
-                      "offset": 562,
+                      "offset": 563,
                       "length": 1,
                       "bitOffset": 4,
                       "bitLength": 1
@@ -3240,7 +3249,7 @@
                     {
                       "name": "Spectral Extension Copy Start Code",
                       "value": "0 (from bin 25)",
-                      "offset": 562,
+                      "offset": 563,
                       "length": 1,
                       "bitOffset": 5,
                       "bitLength": 2
@@ -3248,7 +3257,7 @@
                     {
                       "name": "Spectral Extension Begin Code",
                       "value": "3 (sub-band 5)",
-                      "offset": 562,
+                      "offset": 563,
                       "length": 2,
                       "bitOffset": 7,
                       "bitLength": 3
@@ -3256,7 +3265,7 @@
                     {
                       "name": "Spectral Extension End Code",
                       "value": "5 (to sub-band 13)",
-                      "offset": 563,
+                      "offset": 564,
                       "length": 1,
                       "bitOffset": 2,
                       "bitLength": 3
@@ -3264,7 +3273,7 @@
                     {
                       "name": "HasSpectralExtensionBandStructure",
                       "value": true,
-                      "offset": 563,
+                      "offset": 564,
                       "length": 1,
                       "bitOffset": 5,
                       "bitLength": 1
@@ -3272,7 +3281,7 @@
                     {
                       "name": "Spectral Extension Band Structure",
                       "value": "0100100",
-                      "offset": 563,
+                      "offset": 564,
                       "length": 2,
                       "bitOffset": 6,
                       "bitLength": 7
@@ -3280,7 +3289,7 @@
                     {
                       "name": "HasSpectralExtensionCoordinates (left)",
                       "value": false,
-                      "offset": 564,
+                      "offset": 565,
                       "length": 1,
                       "bitOffset": 5,
                       "bitLength": 1
@@ -3288,7 +3297,7 @@
                     {
                       "name": "HasSpectralExtensionCoordinates (right)",
                       "value": false,
-                      "offset": 564,
+                      "offset": 565,
                       "length": 1,
                       "bitOffset": 6,
                       "bitLength": 1
@@ -3296,7 +3305,7 @@
                     {
                       "name": "HasRematrixing",
                       "value": false,
-                      "offset": 564,
+                      "offset": 565,
                       "length": 1,
                       "bitOffset": 7,
                       "bitLength": 1
@@ -3305,7 +3314,7 @@
                       "name": "Mantissas",
                       "value": 0,
                       "unit": "bits",
-                      "offset": 565,
+                      "offset": 566,
                       "length": 0
                     }
                   ]
@@ -3314,7 +3323,7 @@
                   "name": "Audio Block",
                   "kind": "SideInfo",
                   "value": 4,
-                  "offset": 565,
+                  "offset": 566,
                   "length": 4,
                   "bitOffset": 0,
                   "bitLength": 26,
@@ -3322,7 +3331,7 @@
                     {
                       "name": "IsBlockSwitched (left)",
                       "value": false,
-                      "offset": 565,
+                      "offset": 566,
                       "length": 1,
                       "bitOffset": 0,
                       "bitLength": 1
@@ -3330,7 +3339,7 @@
                     {
                       "name": "IsBlockSwitched (right)",
                       "value": false,
-                      "offset": 565,
+                      "offset": 566,
                       "length": 1,
                       "bitOffset": 1,
                       "bitLength": 1
@@ -3338,7 +3347,7 @@
                     {
                       "name": "HasDynamicRange",
                       "value": false,
-                      "offset": 565,
+                      "offset": 566,
                       "length": 1,
                       "bitOffset": 2,
                       "bitLength": 1
@@ -3346,7 +3355,7 @@
                     {
                       "name": "HasSpectralExtensionStrategy",
                       "value": true,
-                      "offset": 565,
+                      "offset": 566,
                       "length": 1,
                       "bitOffset": 3,
                       "bitLength": 1
@@ -3354,7 +3363,7 @@
                     {
                       "name": "IsSpectralExtensionInUse",
                       "value": true,
-                      "offset": 565,
+                      "offset": 566,
                       "length": 1,
                       "bitOffset": 4,
                       "bitLength": 1
@@ -3362,7 +3371,7 @@
                     {
                       "name": "IsInSpectralExtension (left)",
                       "value": true,
-                      "offset": 565,
+                      "offset": 566,
                       "length": 1,
                       "bitOffset": 5,
                       "bitLength": 1
@@ -3370,7 +3379,7 @@
                     {
                       "name": "IsInSpectralExtension (right)",
                       "value": true,
-                      "offset": 565,
+                      "offset": 566,
                       "length": 1,
                       "bitOffset": 6,
                       "bitLength": 1
@@ -3378,7 +3387,7 @@
                     {
                       "name": "Spectral Extension Copy Start Code",
                       "value": "0 (from bin 25)",
-                      "offset": 565,
+                      "offset": 566,
                       "length": 2,
                       "bitOffset": 7,
                       "bitLength": 2
@@ -3386,7 +3395,7 @@
                     {
                       "name": "Spectral Extension Begin Code",
                       "value": "3 (sub-band 5)",
-                      "offset": 566,
+                      "offset": 567,
                       "length": 1,
                       "bitOffset": 1,
                       "bitLength": 3
@@ -3394,7 +3403,7 @@
                     {
                       "name": "Spectral Extension End Code",
                       "value": "5 (to sub-band 13)",
-                      "offset": 566,
+                      "offset": 567,
                       "length": 1,
                       "bitOffset": 4,
                       "bitLength": 3
@@ -3402,7 +3411,7 @@
                     {
                       "name": "HasSpectralExtensionBandStructure",
                       "value": true,
-                      "offset": 566,
+                      "offset": 567,
                       "length": 1,
                       "bitOffset": 7,
                       "bitLength": 1
@@ -3410,7 +3419,7 @@
                     {
                       "name": "Spectral Extension Band Structure",
                       "value": "0100100",
-                      "offset": 567,
+                      "offset": 568,
                       "length": 1,
                       "bitOffset": 0,
                       "bitLength": 7
@@ -3418,7 +3427,7 @@
                     {
                       "name": "HasSpectralExtensionCoordinates (left)",
                       "value": false,
-                      "offset": 567,
+                      "offset": 568,
                       "length": 1,
                       "bitOffset": 7,
                       "bitLength": 1
@@ -3426,7 +3435,7 @@
                     {
                       "name": "HasSpectralExtensionCoordinates (right)",
                       "value": false,
-                      "offset": 568,
+                      "offset": 569,
                       "length": 1,
                       "bitOffset": 0,
                       "bitLength": 1
@@ -3434,7 +3443,7 @@
                     {
                       "name": "HasRematrixing",
                       "value": false,
-                      "offset": 568,
+                      "offset": 569,
                       "length": 1,
                       "bitOffset": 1,
                       "bitLength": 1
@@ -3443,7 +3452,7 @@
                       "name": "Mantissas",
                       "value": 0,
                       "unit": "bits",
-                      "offset": 568,
+                      "offset": 569,
                       "length": 1,
                       "bitOffset": 2,
                       "bitLength": 0
@@ -3454,7 +3463,7 @@
                   "name": "Audio Block",
                   "kind": "SideInfo",
                   "value": 5,
-                  "offset": 568,
+                  "offset": 569,
                   "length": 4,
                   "bitOffset": 2,
                   "bitLength": 26,
@@ -3462,7 +3471,7 @@
                     {
                       "name": "IsBlockSwitched (left)",
                       "value": false,
-                      "offset": 568,
+                      "offset": 569,
                       "length": 1,
                       "bitOffset": 2,
                       "bitLength": 1
@@ -3470,7 +3479,7 @@
                     {
                       "name": "IsBlockSwitched (right)",
                       "value": false,
-                      "offset": 568,
+                      "offset": 569,
                       "length": 1,
                       "bitOffset": 3,
                       "bitLength": 1
@@ -3478,7 +3487,7 @@
                     {
                       "name": "HasDynamicRange",
                       "value": false,
-                      "offset": 568,
+                      "offset": 569,
                       "length": 1,
                       "bitOffset": 4,
                       "bitLength": 1
@@ -3486,7 +3495,7 @@
                     {
                       "name": "HasSpectralExtensionStrategy",
                       "value": true,
-                      "offset": 568,
+                      "offset": 569,
                       "length": 1,
                       "bitOffset": 5,
                       "bitLength": 1
@@ -3494,7 +3503,7 @@
                     {
                       "name": "IsSpectralExtensionInUse",
                       "value": true,
-                      "offset": 568,
+                      "offset": 569,
                       "length": 1,
                       "bitOffset": 6,
                       "bitLength": 1
@@ -3502,7 +3511,7 @@
                     {
                       "name": "IsInSpectralExtension (left)",
                       "value": true,
-                      "offset": 568,
+                      "offset": 569,
                       "length": 1,
                       "bitOffset": 7,
                       "bitLength": 1
@@ -3510,7 +3519,7 @@
                     {
                       "name": "IsInSpectralExtension (right)",
                       "value": true,
-                      "offset": 569,
+                      "offset": 570,
                       "length": 1,
                       "bitOffset": 0,
                       "bitLength": 1
@@ -3518,7 +3527,7 @@
                     {
                       "name": "Spectral Extension Copy Start Code",
                       "value": "0 (from bin 25)",
-                      "offset": 569,
+                      "offset": 570,
                       "length": 1,
                       "bitOffset": 1,
                       "bitLength": 2
@@ -3526,7 +3535,7 @@
                     {
                       "name": "Spectral Extension Begin Code",
                       "value": "3 (sub-band 5)",
-                      "offset": 569,
+                      "offset": 570,
                       "length": 1,
                       "bitOffset": 3,
                       "bitLength": 3
@@ -3534,7 +3543,7 @@
                     {
                       "name": "Spectral Extension End Code",
                       "value": "5 (to sub-band 13)",
-                      "offset": 569,
+                      "offset": 570,
                       "length": 2,
                       "bitOffset": 6,
                       "bitLength": 3
@@ -3542,7 +3551,7 @@
                     {
                       "name": "HasSpectralExtensionBandStructure",
                       "value": true,
-                      "offset": 570,
+                      "offset": 571,
                       "length": 1,
                       "bitOffset": 1,
                       "bitLength": 1
@@ -3550,7 +3559,7 @@
                     {
                       "name": "Spectral Extension Band Structure",
                       "value": "0100100",
-                      "offset": 570,
+                      "offset": 571,
                       "length": 2,
                       "bitOffset": 2,
                       "bitLength": 7
@@ -3558,7 +3567,7 @@
                     {
                       "name": "HasSpectralExtensionCoordinates (left)",
                       "value": false,
-                      "offset": 571,
+                      "offset": 572,
                       "length": 1,
                       "bitOffset": 1,
                       "bitLength": 1
@@ -3566,7 +3575,7 @@
                     {
                       "name": "HasSpectralExtensionCoordinates (right)",
                       "value": false,
-                      "offset": 571,
+                      "offset": 572,
                       "length": 1,
                       "bitOffset": 2,
                       "bitLength": 1
@@ -3574,7 +3583,7 @@
                     {
                       "name": "HasRematrixing",
                       "value": false,
-                      "offset": 571,
+                      "offset": 572,
                       "length": 1,
                       "bitOffset": 3,
                       "bitLength": 1
@@ -3583,7 +3592,7 @@
                       "name": "Mantissas",
                       "value": 0,
                       "unit": "bits",
-                      "offset": 571,
+                      "offset": 572,
                       "length": 1,
                       "bitOffset": 4,
                       "bitLength": 0
@@ -3592,12 +3601,12 @@
                 },
                 {
                   "name": "Auxiliary Data",
-                  "value": 2066,
+                  "value": 2058,
                   "unit": "bits",
-                  "offset": 571,
-                  "length": 259,
+                  "offset": 572,
+                  "length": 258,
                   "bitOffset": 4,
-                  "bitLength": 2066
+                  "bitLength": 2058
                 },
                 {
                   "name": "HasAuxiliaryLength",
@@ -3624,7 +3633,7 @@
                     },
                     {
                       "name": "CRC2",
-                      "value": 65519,
+                      "value": 62845,
                       "offset": 830,
                       "length": 2,
                       "children": [
@@ -4351,9 +4360,9 @@
                 {
                   "name": "Bit Stream Information",
                   "offset": 1346,
-                  "length": 7,
+                  "length": 8,
                   "bitOffset": 0,
-                  "bitLength": 55,
+                  "bitLength": 63,
                   "children": [
                     {
                       "name": "Stream Type",
@@ -4433,16 +4442,25 @@
                     },
                     {
                       "name": "HasCompression",
-                      "value": false,
+                      "value": true,
                       "offset": 1350,
                       "length": 1,
                       "bitOffset": 2,
                       "bitLength": 1
                     },
                     {
+                      "name": "Compression Gain",
+                      "value": 0,
+                      "unit": "dB",
+                      "offset": 1350,
+                      "length": 2,
+                      "bitOffset": 3,
+                      "bitLength": 8
+                    },
+                    {
                       "name": "HasChannelMap",
                       "value": true,
-                      "offset": 1350,
+                      "offset": 1351,
                       "length": 1,
                       "bitOffset": 3,
                       "bitLength": 1
@@ -4450,7 +4468,7 @@
                     {
                       "name": "Channel Map",
                       "value": "0x4000 (center)",
-                      "offset": 1350,
+                      "offset": 1351,
                       "length": 3,
                       "bitOffset": 4,
                       "bitLength": 16
@@ -4458,7 +4476,7 @@
                     {
                       "name": "HasMixingMetadata",
                       "value": false,
-                      "offset": 1352,
+                      "offset": 1353,
                       "length": 1,
                       "bitOffset": 4,
                       "bitLength": 1
@@ -4466,7 +4484,7 @@
                     {
                       "name": "HasInformationalMetadata",
                       "value": false,
-                      "offset": 1352,
+                      "offset": 1353,
                       "length": 1,
                       "bitOffset": 5,
                       "bitLength": 1
@@ -4474,7 +4492,7 @@
                     {
                       "name": "HasAdditionalInfo",
                       "value": false,
-                      "offset": 1352,
+                      "offset": 1353,
                       "length": 1,
                       "bitOffset": 6,
                       "bitLength": 1
@@ -4483,7 +4501,7 @@
                 },
                 {
                   "name": "Audio Frame",
-                  "offset": 1352,
+                  "offset": 1353,
                   "length": 5,
                   "bitOffset": 7,
                   "bitLength": 27,
@@ -4491,7 +4509,7 @@
                     {
                       "name": "SNR Offset Strategy",
                       "value": "0 (one offset per frame)",
-                      "offset": 1352,
+                      "offset": 1353,
                       "length": 2,
                       "bitOffset": 7,
                       "bitLength": 2
@@ -4499,7 +4517,7 @@
                     {
                       "name": "HasTransientProcessing",
                       "value": false,
-                      "offset": 1353,
+                      "offset": 1354,
                       "length": 1,
                       "bitOffset": 1,
                       "bitLength": 1
@@ -4507,7 +4525,7 @@
                     {
                       "name": "HasBlockSwitchFlags",
                       "value": true,
-                      "offset": 1353,
+                      "offset": 1354,
                       "length": 1,
                       "bitOffset": 2,
                       "bitLength": 1
@@ -4515,7 +4533,7 @@
                     {
                       "name": "HasDitherFlags",
                       "value": false,
-                      "offset": 1353,
+                      "offset": 1354,
                       "length": 1,
                       "bitOffset": 3,
                       "bitLength": 1
@@ -4523,7 +4541,7 @@
                     {
                       "name": "HasBitAllocationFields",
                       "value": false,
-                      "offset": 1353,
+                      "offset": 1354,
                       "length": 1,
                       "bitOffset": 4,
                       "bitLength": 1
@@ -4531,7 +4549,7 @@
                     {
                       "name": "HasFastGainCodes",
                       "value": false,
-                      "offset": 1353,
+                      "offset": 1354,
                       "length": 1,
                       "bitOffset": 5,
                       "bitLength": 1
@@ -4539,7 +4557,7 @@
                     {
                       "name": "HasDeltaBitAllocation",
                       "value": false,
-                      "offset": 1353,
+                      "offset": 1354,
                       "length": 1,
                       "bitOffset": 6,
                       "bitLength": 1
@@ -4547,7 +4565,7 @@
                     {
                       "name": "HasSkipFields",
                       "value": false,
-                      "offset": 1353,
+                      "offset": 1354,
                       "length": 1,
                       "bitOffset": 7,
                       "bitLength": 1
@@ -4555,7 +4573,7 @@
                     {
                       "name": "HasSpectralExtensionAttenuation",
                       "value": false,
-                      "offset": 1354,
+                      "offset": 1355,
                       "length": 1,
                       "bitOffset": 0,
                       "bitLength": 1
@@ -4563,7 +4581,7 @@
                     {
                       "name": "Exponent Strategy (center)",
                       "value": "D45",
-                      "offset": 1354,
+                      "offset": 1355,
                       "length": 1,
                       "bitOffset": 1,
                       "bitLength": 2
@@ -4571,7 +4589,7 @@
                     {
                       "name": "Exponent Strategy (center)",
                       "value": "reuse",
-                      "offset": 1354,
+                      "offset": 1355,
                       "length": 1,
                       "bitOffset": 3,
                       "bitLength": 2
@@ -4579,7 +4597,7 @@
                     {
                       "name": "Exponent Strategy (center)",
                       "value": "reuse",
-                      "offset": 1354,
+                      "offset": 1355,
                       "length": 1,
                       "bitOffset": 5,
                       "bitLength": 2
@@ -4587,7 +4605,7 @@
                     {
                       "name": "Frame Coarse SNR Offset",
                       "value": 0,
-                      "offset": 1354,
+                      "offset": 1355,
                       "length": 2,
                       "bitOffset": 7,
                       "bitLength": 6
@@ -4595,7 +4613,7 @@
                     {
                       "name": "Frame Fine SNR Offset",
                       "value": 0,
-                      "offset": 1355,
+                      "offset": 1356,
                       "length": 2,
                       "bitOffset": 5,
                       "bitLength": 4
@@ -4603,7 +4621,7 @@
                     {
                       "name": "HasBlockStartInfo",
                       "value": false,
-                      "offset": 1356,
+                      "offset": 1357,
                       "length": 1,
                       "bitOffset": 1,
                       "bitLength": 1
@@ -4614,7 +4632,7 @@
                   "name": "Audio Block",
                   "kind": "SideInfo",
                   "value": 0,
-                  "offset": 1356,
+                  "offset": 1357,
                   "length": 8,
                   "bitOffset": 2,
                   "bitLength": 57,
@@ -4622,7 +4640,7 @@
                     {
                       "name": "IsBlockSwitched (center)",
                       "value": true,
-                      "offset": 1356,
+                      "offset": 1357,
                       "length": 1,
                       "bitOffset": 2,
                       "bitLength": 1
@@ -4630,7 +4648,7 @@
                     {
                       "name": "HasDynamicRange",
                       "value": false,
-                      "offset": 1356,
+                      "offset": 1357,
                       "length": 1,
                       "bitOffset": 3,
                       "bitLength": 1
@@ -4638,7 +4656,7 @@
                     {
                       "name": "IsSpectralExtensionInUse",
                       "value": false,
-                      "offset": 1356,
+                      "offset": 1357,
                       "length": 1,
                       "bitOffset": 4,
                       "bitLength": 1
@@ -4646,7 +4664,7 @@
                     {
                       "name": "Bandwidth Code (center)",
                       "value": "0 (to bin 73)",
-                      "offset": 1356,
+                      "offset": 1357,
                       "length": 2,
                       "bitOffset": 5,
                       "bitLength": 6
@@ -4654,7 +4672,7 @@
                     {
                       "name": "Exponents (center)",
                       "value": "D45",
-                      "offset": 1357,
+                      "offset": 1358,
                       "length": 7,
                       "bitOffset": 3,
                       "bitLength": 48,
@@ -4662,7 +4680,7 @@
                         {
                           "name": "First Exponent",
                           "value": 15,
-                          "offset": 1357,
+                          "offset": 1358,
                           "length": 1,
                           "bitOffset": 3,
                           "bitLength": 4
@@ -4671,7 +4689,7 @@
                           "name": "Exponent Groups",
                           "value": 6,
                           "unit": "groups",
-                          "offset": 1357,
+                          "offset": 1358,
                           "length": 7,
                           "bitOffset": 7,
                           "bitLength": 42
@@ -4679,7 +4697,7 @@
                         {
                           "name": "Gain Range Code",
                           "value": 0,
-                          "offset": 1363,
+                          "offset": 1364,
                           "length": 1,
                           "bitOffset": 1,
                           "bitLength": 2
@@ -4690,7 +4708,7 @@
                       "name": "Mantissas",
                       "value": 0,
                       "unit": "bits",
-                      "offset": 1363,
+                      "offset": 1364,
                       "length": 1,
                       "bitOffset": 3,
                       "bitLength": 0
@@ -4701,7 +4719,7 @@
                   "name": "Audio Block",
                   "kind": "SideInfo",
                   "value": 1,
-                  "offset": 1363,
+                  "offset": 1364,
                   "length": 1,
                   "bitOffset": 3,
                   "bitLength": 4,
@@ -4709,7 +4727,7 @@
                     {
                       "name": "IsBlockSwitched (center)",
                       "value": false,
-                      "offset": 1363,
+                      "offset": 1364,
                       "length": 1,
                       "bitOffset": 3,
                       "bitLength": 1
@@ -4717,7 +4735,7 @@
                     {
                       "name": "HasDynamicRange",
                       "value": false,
-                      "offset": 1363,
+                      "offset": 1364,
                       "length": 1,
                       "bitOffset": 4,
                       "bitLength": 1
@@ -4725,7 +4743,7 @@
                     {
                       "name": "HasSpectralExtensionStrategy",
                       "value": true,
-                      "offset": 1363,
+                      "offset": 1364,
                       "length": 1,
                       "bitOffset": 5,
                       "bitLength": 1
@@ -4733,7 +4751,7 @@
                     {
                       "name": "IsSpectralExtensionInUse",
                       "value": false,
-                      "offset": 1363,
+                      "offset": 1364,
                       "length": 1,
                       "bitOffset": 6,
                       "bitLength": 1
@@ -4742,7 +4760,7 @@
                       "name": "Mantissas",
                       "value": 0,
                       "unit": "bits",
-                      "offset": 1363,
+                      "offset": 1364,
                       "length": 1,
                       "bitOffset": 7,
                       "bitLength": 0
@@ -4753,7 +4771,7 @@
                   "name": "Audio Block",
                   "kind": "SideInfo",
                   "value": 2,
-                  "offset": 1363,
+                  "offset": 1364,
                   "length": 2,
                   "bitOffset": 7,
                   "bitLength": 4,
@@ -4761,7 +4779,7 @@
                     {
                       "name": "IsBlockSwitched (center)",
                       "value": true,
-                      "offset": 1363,
+                      "offset": 1364,
                       "length": 1,
                       "bitOffset": 7,
                       "bitLength": 1
@@ -4769,7 +4787,7 @@
                     {
                       "name": "HasDynamicRange",
                       "value": false,
-                      "offset": 1364,
+                      "offset": 1365,
                       "length": 1,
                       "bitOffset": 0,
                       "bitLength": 1
@@ -4777,7 +4795,7 @@
                     {
                       "name": "HasSpectralExtensionStrategy",
                       "value": true,
-                      "offset": 1364,
+                      "offset": 1365,
                       "length": 1,
                       "bitOffset": 1,
                       "bitLength": 1
@@ -4785,7 +4803,7 @@
                     {
                       "name": "IsSpectralExtensionInUse",
                       "value": false,
-                      "offset": 1364,
+                      "offset": 1365,
                       "length": 1,
                       "bitOffset": 2,
                       "bitLength": 1
@@ -4794,7 +4812,7 @@
                       "name": "Mantissas",
                       "value": 0,
                       "unit": "bits",
-                      "offset": 1364,
+                      "offset": 1365,
                       "length": 1,
                       "bitOffset": 3,
                       "bitLength": 0
@@ -4803,12 +4821,12 @@
                 },
                 {
                   "name": "Auxiliary Data",
-                  "value": 2379,
+                  "value": 2371,
                   "unit": "bits",
-                  "offset": 1364,
-                  "length": 298,
+                  "offset": 1365,
+                  "length": 297,
                   "bitOffset": 3,
-                  "bitLength": 2379
+                  "bitLength": 2371
                 },
                 {
                   "name": "HasAuxiliaryLength",
@@ -4835,7 +4853,7 @@
                     },
                     {
                       "name": "CRC2",
-                      "value": 22623,
+                      "value": 54023,
                       "offset": 1662,
                       "length": 2,
                       "children": [
@@ -6994,9 +7012,9 @@
                 {
                   "name": "Bit Stream Information",
                   "offset": 2690,
-                  "length": 7,
+                  "length": 8,
                   "bitOffset": 0,
-                  "bitLength": 55,
+                  "bitLength": 63,
                   "children": [
                     {
                       "name": "Stream Type",
@@ -7076,16 +7094,25 @@
                     },
                     {
                       "name": "HasCompression",
-                      "value": false,
+                      "value": true,
                       "offset": 2694,
                       "length": 1,
                       "bitOffset": 2,
                       "bitLength": 1
                     },
                     {
+                      "name": "Compression Gain",
+                      "value": 0,
+                      "unit": "dB",
+                      "offset": 2694,
+                      "length": 2,
+                      "bitOffset": 3,
+                      "bitLength": 8
+                    },
+                    {
                       "name": "HasChannelMap",
                       "value": true,
-                      "offset": 2694,
+                      "offset": 2695,
                       "length": 1,
                       "bitOffset": 3,
                       "bitLength": 1
@@ -7093,7 +7120,7 @@
                     {
                       "name": "Channel Map",
                       "value": "0x0200 (left/right rear surround)",
-                      "offset": 2694,
+                      "offset": 2695,
                       "length": 3,
                       "bitOffset": 4,
                       "bitLength": 16
@@ -7101,7 +7128,7 @@
                     {
                       "name": "HasMixingMetadata",
                       "value": false,
-                      "offset": 2696,
+                      "offset": 2697,
                       "length": 1,
                       "bitOffset": 4,
                       "bitLength": 1
@@ -7109,7 +7136,7 @@
                     {
                       "name": "HasInformationalMetadata",
                       "value": false,
-                      "offset": 2696,
+                      "offset": 2697,
                       "length": 1,
                       "bitOffset": 5,
                       "bitLength": 1
@@ -7117,7 +7144,7 @@
                     {
                       "name": "HasAdditionalInfo",
                       "value": false,
-                      "offset": 2696,
+                      "offset": 2697,
                       "length": 1,
                       "bitOffset": 6,
                       "bitLength": 1
@@ -7126,7 +7153,7 @@
                 },
                 {
                   "name": "Audio Frame",
-                  "offset": 2696,
+                  "offset": 2697,
                   "length": 8,
                   "bitOffset": 7,
                   "bitLength": 53,
@@ -7134,7 +7161,7 @@
                     {
                       "name": "HasBlockExponentStrategies",
                       "value": true,
-                      "offset": 2696,
+                      "offset": 2697,
                       "length": 1,
                       "bitOffset": 7,
                       "bitLength": 1
@@ -7142,7 +7169,7 @@
                     {
                       "name": "HasAht",
                       "value": false,
-                      "offset": 2697,
+                      "offset": 2698,
                       "length": 1,
                       "bitOffset": 0,
                       "bitLength": 1
@@ -7150,7 +7177,7 @@
                     {
                       "name": "SNR Offset Strategy",
                       "value": "0 (one offset per frame)",
-                      "offset": 2697,
+                      "offset": 2698,
                       "length": 1,
                       "bitOffset": 1,
                       "bitLength": 2
@@ -7158,7 +7185,7 @@
                     {
                       "name": "HasTransientProcessing",
                       "value": false,
-                      "offset": 2697,
+                      "offset": 2698,
                       "length": 1,
                       "bitOffset": 3,
                       "bitLength": 1
@@ -7166,7 +7193,7 @@
                     {
                       "name": "HasBlockSwitchFlags",
                       "value": true,
-                      "offset": 2697,
+                      "offset": 2698,
                       "length": 1,
                       "bitOffset": 4,
                       "bitLength": 1
@@ -7174,7 +7201,7 @@
                     {
                       "name": "HasDitherFlags",
                       "value": false,
-                      "offset": 2697,
+                      "offset": 2698,
                       "length": 1,
                       "bitOffset": 5,
                       "bitLength": 1
@@ -7182,7 +7209,7 @@
                     {
                       "name": "HasBitAllocationFields",
                       "value": false,
-                      "offset": 2697,
+                      "offset": 2698,
                       "length": 1,
                       "bitOffset": 6,
                       "bitLength": 1
@@ -7190,7 +7217,7 @@
                     {
                       "name": "HasFastGainCodes",
                       "value": false,
-                      "offset": 2697,
+                      "offset": 2698,
                       "length": 1,
                       "bitOffset": 7,
                       "bitLength": 1
@@ -7198,7 +7225,7 @@
                     {
                       "name": "HasDeltaBitAllocation",
                       "value": false,
-                      "offset": 2698,
+                      "offset": 2699,
                       "length": 1,
                       "bitOffset": 0,
                       "bitLength": 1
@@ -7206,7 +7233,7 @@
                     {
                       "name": "HasSkipFields",
                       "value": false,
-                      "offset": 2698,
+                      "offset": 2699,
                       "length": 1,
                       "bitOffset": 1,
                       "bitLength": 1
@@ -7214,7 +7241,7 @@
                     {
                       "name": "HasSpectralExtensionAttenuation",
                       "value": false,
-                      "offset": 2698,
+                      "offset": 2699,
                       "length": 1,
                       "bitOffset": 2,
                       "bitLength": 1
@@ -7222,7 +7249,7 @@
                     {
                       "name": "IsCouplingInUse",
                       "value": false,
-                      "offset": 2698,
+                      "offset": 2699,
                       "length": 1,
                       "bitOffset": 3,
                       "bitLength": 1
@@ -7230,7 +7257,7 @@
                     {
                       "name": "HasCouplingStrategy",
                       "value": false,
-                      "offset": 2698,
+                      "offset": 2699,
                       "length": 1,
                       "bitOffset": 4,
                       "bitLength": 1
@@ -7238,7 +7265,7 @@
                     {
                       "name": "HasCouplingStrategy",
                       "value": false,
-                      "offset": 2698,
+                      "offset": 2699,
                       "length": 1,
                       "bitOffset": 5,
                       "bitLength": 1
@@ -7246,7 +7273,7 @@
                     {
                       "name": "HasCouplingStrategy",
                       "value": false,
-                      "offset": 2698,
+                      "offset": 2699,
                       "length": 1,
                       "bitOffset": 6,
                       "bitLength": 1
@@ -7254,7 +7281,7 @@
                     {
                       "name": "HasCouplingStrategy",
                       "value": false,
-                      "offset": 2698,
+                      "offset": 2699,
                       "length": 1,
                       "bitOffset": 7,
                       "bitLength": 1
@@ -7262,7 +7289,7 @@
                     {
                       "name": "HasCouplingStrategy",
                       "value": false,
-                      "offset": 2699,
+                      "offset": 2700,
                       "length": 1,
                       "bitOffset": 0,
                       "bitLength": 1
@@ -7270,7 +7297,7 @@
                     {
                       "name": "Exponent Strategy (left)",
                       "value": "D45",
-                      "offset": 2699,
+                      "offset": 2700,
                       "length": 1,
                       "bitOffset": 1,
                       "bitLength": 2
@@ -7278,38 +7305,6 @@
                     {
                       "name": "Exponent Strategy (right)",
                       "value": "D45",
-                      "offset": 2699,
-                      "length": 1,
-                      "bitOffset": 3,
-                      "bitLength": 2
-                    },
-                    {
-                      "name": "Exponent Strategy (left)",
-                      "value": "reuse",
-                      "offset": 2699,
-                      "length": 1,
-                      "bitOffset": 5,
-                      "bitLength": 2
-                    },
-                    {
-                      "name": "Exponent Strategy (right)",
-                      "value": "reuse",
-                      "offset": 2699,
-                      "length": 2,
-                      "bitOffset": 7,
-                      "bitLength": 2
-                    },
-                    {
-                      "name": "Exponent Strategy (left)",
-                      "value": "reuse",
-                      "offset": 2700,
-                      "length": 1,
-                      "bitOffset": 1,
-                      "bitLength": 2
-                    },
-                    {
-                      "name": "Exponent Strategy (right)",
-                      "value": "reuse",
                       "offset": 2700,
                       "length": 1,
                       "bitOffset": 3,
@@ -7359,6 +7354,38 @@
                       "name": "Exponent Strategy (right)",
                       "value": "reuse",
                       "offset": 2701,
+                      "length": 2,
+                      "bitOffset": 7,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Exponent Strategy (left)",
+                      "value": "reuse",
+                      "offset": 2702,
+                      "length": 1,
+                      "bitOffset": 1,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Exponent Strategy (right)",
+                      "value": "reuse",
+                      "offset": 2702,
+                      "length": 1,
+                      "bitOffset": 3,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Exponent Strategy (left)",
+                      "value": "reuse",
+                      "offset": 2702,
+                      "length": 1,
+                      "bitOffset": 5,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Exponent Strategy (right)",
+                      "value": "reuse",
+                      "offset": 2702,
                       "length": 2,
                       "bitOffset": 7,
                       "bitLength": 2
@@ -7366,7 +7393,7 @@
                     {
                       "name": "Frame Coarse SNR Offset",
                       "value": 0,
-                      "offset": 2702,
+                      "offset": 2703,
                       "length": 1,
                       "bitOffset": 1,
                       "bitLength": 6
@@ -7374,7 +7401,7 @@
                     {
                       "name": "Frame Fine SNR Offset",
                       "value": 0,
-                      "offset": 2702,
+                      "offset": 2703,
                       "length": 2,
                       "bitOffset": 7,
                       "bitLength": 4
@@ -7382,7 +7409,7 @@
                     {
                       "name": "HasBlockStartInfo",
                       "value": false,
-                      "offset": 2703,
+                      "offset": 2704,
                       "length": 1,
                       "bitOffset": 3,
                       "bitLength": 1
@@ -7393,7 +7420,7 @@
                   "name": "Audio Block",
                   "kind": "SideInfo",
                   "value": 0,
-                  "offset": 2703,
+                  "offset": 2704,
                   "length": 15,
                   "bitOffset": 4,
                   "bitLength": 116,
@@ -7401,7 +7428,7 @@
                     {
                       "name": "IsBlockSwitched (left)",
                       "value": false,
-                      "offset": 2703,
+                      "offset": 2704,
                       "length": 1,
                       "bitOffset": 4,
                       "bitLength": 1
@@ -7409,7 +7436,7 @@
                     {
                       "name": "IsBlockSwitched (right)",
                       "value": false,
-                      "offset": 2703,
+                      "offset": 2704,
                       "length": 1,
                       "bitOffset": 5,
                       "bitLength": 1
@@ -7417,7 +7444,7 @@
                     {
                       "name": "HasDynamicRange",
                       "value": false,
-                      "offset": 2703,
+                      "offset": 2704,
                       "length": 1,
                       "bitOffset": 6,
                       "bitLength": 1
@@ -7425,7 +7452,7 @@
                     {
                       "name": "IsSpectralExtensionInUse",
                       "value": false,
-                      "offset": 2703,
+                      "offset": 2704,
                       "length": 1,
                       "bitOffset": 7,
                       "bitLength": 1
@@ -7433,7 +7460,7 @@
                     {
                       "name": "Rematrixing Flags",
                       "value": "left/right, left/right, left/right, left/right",
-                      "offset": 2704,
+                      "offset": 2705,
                       "length": 1,
                       "bitOffset": 0,
                       "bitLength": 4
@@ -7441,7 +7468,7 @@
                     {
                       "name": "Bandwidth Code (left)",
                       "value": "0 (to bin 73)",
-                      "offset": 2704,
+                      "offset": 2705,
                       "length": 2,
                       "bitOffset": 4,
                       "bitLength": 6
@@ -7449,7 +7476,7 @@
                     {
                       "name": "Bandwidth Code (right)",
                       "value": "0 (to bin 73)",
-                      "offset": 2705,
+                      "offset": 2706,
                       "length": 1,
                       "bitOffset": 2,
                       "bitLength": 6
@@ -7457,13 +7484,13 @@
                     {
                       "name": "Exponents (left)",
                       "value": "D45",
-                      "offset": 2706,
+                      "offset": 2707,
                       "length": 6,
                       "children": [
                         {
                           "name": "First Exponent",
                           "value": 15,
-                          "offset": 2706,
+                          "offset": 2707,
                           "length": 1,
                           "bitOffset": 0,
                           "bitLength": 4
@@ -7472,7 +7499,7 @@
                           "name": "Exponent Groups",
                           "value": 6,
                           "unit": "groups",
-                          "offset": 2706,
+                          "offset": 2707,
                           "length": 6,
                           "bitOffset": 4,
                           "bitLength": 42
@@ -7480,7 +7507,7 @@
                         {
                           "name": "Gain Range Code",
                           "value": 0,
-                          "offset": 2711,
+                          "offset": 2712,
                           "length": 1,
                           "bitOffset": 6,
                           "bitLength": 2
@@ -7490,13 +7517,13 @@
                     {
                       "name": "Exponents (right)",
                       "value": "D45",
-                      "offset": 2712,
+                      "offset": 2713,
                       "length": 6,
                       "children": [
                         {
                           "name": "First Exponent",
                           "value": 15,
-                          "offset": 2712,
+                          "offset": 2713,
                           "length": 1,
                           "bitOffset": 0,
                           "bitLength": 4
@@ -7505,7 +7532,7 @@
                           "name": "Exponent Groups",
                           "value": 6,
                           "unit": "groups",
-                          "offset": 2712,
+                          "offset": 2713,
                           "length": 6,
                           "bitOffset": 4,
                           "bitLength": 42
@@ -7513,7 +7540,7 @@
                         {
                           "name": "Gain Range Code",
                           "value": 0,
-                          "offset": 2717,
+                          "offset": 2718,
                           "length": 1,
                           "bitOffset": 6,
                           "bitLength": 2
@@ -7524,7 +7551,7 @@
                       "name": "Mantissas",
                       "value": 0,
                       "unit": "bits",
-                      "offset": 2718,
+                      "offset": 2719,
                       "length": 0
                     }
                   ]
@@ -7533,7 +7560,7 @@
                   "name": "Audio Block",
                   "kind": "SideInfo",
                   "value": 1,
-                  "offset": 2718,
+                  "offset": 2719,
                   "length": 1,
                   "bitOffset": 0,
                   "bitLength": 6,
@@ -7541,7 +7568,7 @@
                     {
                       "name": "IsBlockSwitched (left)",
                       "value": true,
-                      "offset": 2718,
+                      "offset": 2719,
                       "length": 1,
                       "bitOffset": 0,
                       "bitLength": 1
@@ -7549,7 +7576,7 @@
                     {
                       "name": "IsBlockSwitched (right)",
                       "value": false,
-                      "offset": 2718,
+                      "offset": 2719,
                       "length": 1,
                       "bitOffset": 1,
                       "bitLength": 1
@@ -7557,7 +7584,7 @@
                     {
                       "name": "HasDynamicRange",
                       "value": false,
-                      "offset": 2718,
+                      "offset": 2719,
                       "length": 1,
                       "bitOffset": 2,
                       "bitLength": 1
@@ -7565,7 +7592,7 @@
                     {
                       "name": "HasSpectralExtensionStrategy",
                       "value": true,
-                      "offset": 2718,
+                      "offset": 2719,
                       "length": 1,
                       "bitOffset": 3,
                       "bitLength": 1
@@ -7573,7 +7600,7 @@
                     {
                       "name": "IsSpectralExtensionInUse",
                       "value": false,
-                      "offset": 2718,
+                      "offset": 2719,
                       "length": 1,
                       "bitOffset": 4,
                       "bitLength": 1
@@ -7581,7 +7608,7 @@
                     {
                       "name": "HasRematrixing",
                       "value": false,
-                      "offset": 2718,
+                      "offset": 2719,
                       "length": 1,
                       "bitOffset": 5,
                       "bitLength": 1
@@ -7590,7 +7617,7 @@
                       "name": "Mantissas",
                       "value": 0,
                       "unit": "bits",
-                      "offset": 2718,
+                      "offset": 2719,
                       "length": 1,
                       "bitOffset": 6,
                       "bitLength": 0
@@ -7601,7 +7628,7 @@
                   "name": "Audio Block",
                   "kind": "SideInfo",
                   "value": 2,
-                  "offset": 2718,
+                  "offset": 2719,
                   "length": 2,
                   "bitOffset": 6,
                   "bitLength": 10,
@@ -7609,7 +7636,7 @@
                     {
                       "name": "IsBlockSwitched (left)",
                       "value": false,
-                      "offset": 2718,
+                      "offset": 2719,
                       "length": 1,
                       "bitOffset": 6,
                       "bitLength": 1
@@ -7617,7 +7644,7 @@
                     {
                       "name": "IsBlockSwitched (right)",
                       "value": true,
-                      "offset": 2718,
+                      "offset": 2719,
                       "length": 1,
                       "bitOffset": 7,
                       "bitLength": 1
@@ -7625,7 +7652,7 @@
                     {
                       "name": "HasDynamicRange",
                       "value": false,
-                      "offset": 2719,
+                      "offset": 2720,
                       "length": 1,
                       "bitOffset": 0,
                       "bitLength": 1
@@ -7633,7 +7660,7 @@
                     {
                       "name": "HasSpectralExtensionStrategy",
                       "value": true,
-                      "offset": 2719,
+                      "offset": 2720,
                       "length": 1,
                       "bitOffset": 1,
                       "bitLength": 1
@@ -7641,7 +7668,7 @@
                     {
                       "name": "IsSpectralExtensionInUse",
                       "value": false,
-                      "offset": 2719,
+                      "offset": 2720,
                       "length": 1,
                       "bitOffset": 2,
                       "bitLength": 1
@@ -7649,7 +7676,7 @@
                     {
                       "name": "HasRematrixing",
                       "value": true,
-                      "offset": 2719,
+                      "offset": 2720,
                       "length": 1,
                       "bitOffset": 3,
                       "bitLength": 1
@@ -7657,7 +7684,7 @@
                     {
                       "name": "Rematrixing Flags",
                       "value": "left/right, sum/difference, left/right, left/right",
-                      "offset": 2719,
+                      "offset": 2720,
                       "length": 1,
                       "bitOffset": 4,
                       "bitLength": 4
@@ -7666,7 +7693,7 @@
                       "name": "Mantissas",
                       "value": 0,
                       "unit": "bits",
-                      "offset": 2720,
+                      "offset": 2721,
                       "length": 0
                     }
                   ]
@@ -7675,7 +7702,7 @@
                   "name": "Audio Block",
                   "kind": "SideInfo",
                   "value": 3,
-                  "offset": 2720,
+                  "offset": 2721,
                   "length": 1,
                   "bitOffset": 0,
                   "bitLength": 6,
@@ -7683,7 +7710,7 @@
                     {
                       "name": "IsBlockSwitched (left)",
                       "value": true,
-                      "offset": 2720,
+                      "offset": 2721,
                       "length": 1,
                       "bitOffset": 0,
                       "bitLength": 1
@@ -7691,7 +7718,7 @@
                     {
                       "name": "IsBlockSwitched (right)",
                       "value": true,
-                      "offset": 2720,
+                      "offset": 2721,
                       "length": 1,
                       "bitOffset": 1,
                       "bitLength": 1
@@ -7699,7 +7726,7 @@
                     {
                       "name": "HasDynamicRange",
                       "value": false,
-                      "offset": 2720,
+                      "offset": 2721,
                       "length": 1,
                       "bitOffset": 2,
                       "bitLength": 1
@@ -7707,7 +7734,7 @@
                     {
                       "name": "HasSpectralExtensionStrategy",
                       "value": true,
-                      "offset": 2720,
+                      "offset": 2721,
                       "length": 1,
                       "bitOffset": 3,
                       "bitLength": 1
@@ -7715,7 +7742,7 @@
                     {
                       "name": "IsSpectralExtensionInUse",
                       "value": false,
-                      "offset": 2720,
+                      "offset": 2721,
                       "length": 1,
                       "bitOffset": 4,
                       "bitLength": 1
@@ -7723,7 +7750,7 @@
                     {
                       "name": "HasRematrixing",
                       "value": false,
-                      "offset": 2720,
+                      "offset": 2721,
                       "length": 1,
                       "bitOffset": 5,
                       "bitLength": 1
@@ -7732,7 +7759,7 @@
                       "name": "Mantissas",
                       "value": 0,
                       "unit": "bits",
-                      "offset": 2720,
+                      "offset": 2721,
                       "length": 1,
                       "bitOffset": 6,
                       "bitLength": 0
@@ -7743,7 +7770,7 @@
                   "name": "Audio Block",
                   "kind": "SideInfo",
                   "value": 4,
-                  "offset": 2720,
+                  "offset": 2721,
                   "length": 2,
                   "bitOffset": 6,
                   "bitLength": 6,
@@ -7751,7 +7778,7 @@
                     {
                       "name": "IsBlockSwitched (left)",
                       "value": false,
-                      "offset": 2720,
+                      "offset": 2721,
                       "length": 1,
                       "bitOffset": 6,
                       "bitLength": 1
@@ -7759,7 +7786,7 @@
                     {
                       "name": "IsBlockSwitched (right)",
                       "value": false,
-                      "offset": 2720,
+                      "offset": 2721,
                       "length": 1,
                       "bitOffset": 7,
                       "bitLength": 1
@@ -7767,7 +7794,7 @@
                     {
                       "name": "HasDynamicRange",
                       "value": false,
-                      "offset": 2721,
+                      "offset": 2722,
                       "length": 1,
                       "bitOffset": 0,
                       "bitLength": 1
@@ -7775,7 +7802,7 @@
                     {
                       "name": "HasSpectralExtensionStrategy",
                       "value": true,
-                      "offset": 2721,
+                      "offset": 2722,
                       "length": 1,
                       "bitOffset": 1,
                       "bitLength": 1
@@ -7783,7 +7810,7 @@
                     {
                       "name": "IsSpectralExtensionInUse",
                       "value": false,
-                      "offset": 2721,
+                      "offset": 2722,
                       "length": 1,
                       "bitOffset": 2,
                       "bitLength": 1
@@ -7791,7 +7818,7 @@
                     {
                       "name": "HasRematrixing",
                       "value": false,
-                      "offset": 2721,
+                      "offset": 2722,
                       "length": 1,
                       "bitOffset": 3,
                       "bitLength": 1
@@ -7800,7 +7827,7 @@
                       "name": "Mantissas",
                       "value": 0,
                       "unit": "bits",
-                      "offset": 2721,
+                      "offset": 2722,
                       "length": 1,
                       "bitOffset": 4,
                       "bitLength": 0
@@ -7811,7 +7838,7 @@
                   "name": "Audio Block",
                   "kind": "SideInfo",
                   "value": 5,
-                  "offset": 2721,
+                  "offset": 2722,
                   "length": 2,
                   "bitOffset": 4,
                   "bitLength": 6,
@@ -7819,7 +7846,7 @@
                     {
                       "name": "IsBlockSwitched (left)",
                       "value": true,
-                      "offset": 2721,
+                      "offset": 2722,
                       "length": 1,
                       "bitOffset": 4,
                       "bitLength": 1
@@ -7827,7 +7854,7 @@
                     {
                       "name": "IsBlockSwitched (right)",
                       "value": false,
-                      "offset": 2721,
+                      "offset": 2722,
                       "length": 1,
                       "bitOffset": 5,
                       "bitLength": 1
@@ -7835,7 +7862,7 @@
                     {
                       "name": "HasDynamicRange",
                       "value": false,
-                      "offset": 2721,
+                      "offset": 2722,
                       "length": 1,
                       "bitOffset": 6,
                       "bitLength": 1
@@ -7843,7 +7870,7 @@
                     {
                       "name": "HasSpectralExtensionStrategy",
                       "value": true,
-                      "offset": 2721,
+                      "offset": 2722,
                       "length": 1,
                       "bitOffset": 7,
                       "bitLength": 1
@@ -7851,7 +7878,7 @@
                     {
                       "name": "IsSpectralExtensionInUse",
                       "value": false,
-                      "offset": 2722,
+                      "offset": 2723,
                       "length": 1,
                       "bitOffset": 0,
                       "bitLength": 1
@@ -7859,7 +7886,7 @@
                     {
                       "name": "HasRematrixing",
                       "value": false,
-                      "offset": 2722,
+                      "offset": 2723,
                       "length": 1,
                       "bitOffset": 1,
                       "bitLength": 1
@@ -7868,7 +7895,7 @@
                       "name": "Mantissas",
                       "value": 0,
                       "unit": "bits",
-                      "offset": 2722,
+                      "offset": 2723,
                       "length": 1,
                       "bitOffset": 2,
                       "bitLength": 0
@@ -7877,12 +7904,12 @@
                 },
                 {
                   "name": "Auxiliary Data",
-                  "value": 2268,
+                  "value": 2260,
                   "unit": "bits",
-                  "offset": 2722,
-                  "length": 284,
+                  "offset": 2723,
+                  "length": 283,
                   "bitOffset": 2,
-                  "bitLength": 2268
+                  "bitLength": 2260
                 },
                 {
                   "name": "HasAuxiliaryLength",
@@ -7909,7 +7936,7 @@
                     },
                     {
                       "name": "CRC2",
-                      "value": 9383,
+                      "value": 27045,
                       "offset": 3006,
                       "length": 2,
                       "children": [
@@ -8019,6 +8046,22 @@
             ],
             "values": [
               7969
+            ]
+          },
+          {
+            "name": "Compression Gain",
+            "unit": "dB",
+            "axis": "frameOffset",
+            "quantity": "Compression Gain",
+            "declaredRange": {
+              "minimum": -48.16,
+              "maximum": 47.89
+            },
+            "x": [
+              0
+            ],
+            "values": [
+              0
             ]
           }
         ],
@@ -8269,6 +8312,22 @@
             ],
             "values": [
               6844
+            ]
+          },
+          {
+            "name": "Compression Gain",
+            "unit": "dB",
+            "axis": "frameOffset",
+            "quantity": "Compression Gain",
+            "declaredRange": {
+              "minimum": -48.16,
+              "maximum": 47.89
+            },
+            "x": [
+              832
+            ],
+            "values": [
+              0
             ]
           }
         ],
@@ -8741,6 +8800,22 @@
             ],
             "values": [
               7969
+            ]
+          },
+          {
+            "name": "Compression Gain",
+            "unit": "dB",
+            "axis": "frameOffset",
+            "quantity": "Compression Gain",
+            "declaredRange": {
+              "minimum": -48.16,
+              "maximum": 47.89
+            },
+            "x": [
+              2176
+            ],
+            "values": [
+              0
             ]
           }
         ],

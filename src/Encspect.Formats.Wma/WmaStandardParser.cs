@@ -67,13 +67,14 @@ public sealed class WmaStandardParser : ICodecParser
         stream.Read(packets, MaxPackets, nodes, findings, feed, context.CancellationToken);
         StreamVerification verification = feed.Finish(stream.FinalBlockSize, stream.FinalNextBlockSize);
 
+        stream.SetTail(feed.TailPositions(stream.FinalBlockSize, stream.FinalNextBlockSize));
         long samples = stream.Samples;
         double duration = (double)samples / parameters.SampleRate;
         streamNode.Value = Count(stream.ValidFrames, "frame", "frames");
         parent.Add(streamNode);
         WmaEncoder.Detected detected = WmaEncoder.Apply(context, streamNode, findings, Traits(parameters, data, stream));
         Node? statistics = null;
-        if (stream.FramesRead > 0 || stream.LostSamples > 0)
+        if (stream.FramesRead > 0 || stream.LostFrames > 0)
         {
             statistics = streamNode.Add(new Node("Statistics", parent.Offset, parent.Length, $"{Count(stream.FramesRead, "frame", "frames")}, {duration.ToString("F3", CultureInfo.InvariantCulture)} s")
             {

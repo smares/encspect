@@ -34,13 +34,7 @@
                 },
                 {
                   "name": "Evidence",
-                  "value": "No short blocks or scfsi in any frame and the original bit in every one, as Xing's encoder writes them",
-                  "offset": 0,
-                  "length": 30928
-                },
-                {
-                  "name": "Evidence",
-                  "value": "Encspect's test files of Shine 3.1.1 (MPEG-2 at 22.05 kHz, and silence as input) and of oxideav-mp3 0.1.4 (MPEG-2.5 at 8 kHz, long blocks only) match these habits too",
+                  "value": "No short blocks or scfsi in any frame, scalefactor scaling and the bit reservoir used, as Xing's encoder writes them",
                   "offset": 0,
                   "length": 30928
                 }

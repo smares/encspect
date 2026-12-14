@@ -148,10 +148,14 @@ int main(int argc, char **argv)
    }
    ogg_sync_init(&oy);
    for (;;) {
-      while (ogg_sync_pageout(&oy, &og) == 1) {
-         int serial = ogg_page_serialno(&og);
+      int status;
+      while ((status = ogg_sync_pageout(&oy, &og)) != 0) {
+         int serial;
          Stream *s = NULL;
          ogg_packet op;
+         if (status < 0)
+            continue; /* libogg skipped bytes (a tag in front of the data); the next call returns the page */
+         serial = ogg_page_serialno(&og);
          for (i = 0; i < stream_count; i++)
             if (streams[i].serial == serial && streams[i].active >= 0) {
                s = &streams[i];

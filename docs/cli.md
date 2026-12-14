@@ -178,6 +178,7 @@ Measurements raise no finding about the audio, since a figure is not a verdict; 
 - `measure.limit` (info): measuring stopped at the budget.
 - `measure.channels-limited` (info): more than 32 channels; the first 32 were measured.
 - `measure.streams-limited` (info): more streams than the memory bound allows were decoded; this one is not measured.
+- `measure.all-withheld` (info): the decoder withheld every sample it decoded (the record's withheld samples by reason say why), so none of the stream is measured; the record keeps the withheld counts, and the rest of the stream's samples count as lost.
 - `measure.positions-jump` (info): a block's position went back; measuring stopped there.
 - `measure.format-changed` (info): a block's channels or sample format differed from the declared output; measuring stopped there.
 - `measure.failed` (error): a bug in a measurement; that stream's figures are dropped and the analysis goes on.
@@ -224,7 +225,7 @@ A stream of a coding that declares its checksums has a verification, with or wit
 
 ### `--version`
 
-Prints `encspect <version>` and exits with 0, for example `encspect 0.4.0+4da770c4bc662c9524f4f219682b00c7634a48fc`.
+Prints `encspect <version>` and exits with 0, for example `encspect 0.5.0+4da770c4bc662c9524f4f219682b00c7634a48fc`.
 
 - **Same string everywhere:** it is the `version` in a JSON report's `tool` object and the version the GUI's About window shows.
 - **Commit suffix:** the part after `+` names the commit the build was made from, so a bug report identifies the exact source. A build without Git metadata has no suffix.
@@ -282,7 +283,7 @@ A JSON report (schema version 1) is an object:
 ```json
 {
   "schemaVersion": 1,
-  "tool": { "name": "encspect", "version": "0.4.0+…" },
+  "tool": { "name": "encspect", "version": "0.5.0+…" },
   "source": "song.mp3",
   "root": { "name": "File", "value": "MPEG Audio", "offset": 0, "length": 4096, "children": [
     { "name": "MPEG Audio", "kind": "Stream", "value": 10, "unit": "frames", "offset": 0, "length": 4096, "children": [ … ] } ] },

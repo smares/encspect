@@ -359,6 +359,7 @@ internal static class Explain
     public const string BandwidthLowest = "The lowest coded bandwidth of any core frame whose subframes were read.";
     public const string BandwidthMostCommon = "The coded bandwidth most core frames have; the lowest of them where several are equally common.";
     public const string BandwidthHighest = "The highest coded bandwidth of any core frame whose subframes were read.";
+    public const string DrcGainSeries = "The dynamic range gain each core frame states: the lowest RANGE of its subframes, a gain of -32 dB + 0.25 dB × (code + 1) (5.5.1, Annex D.4), in dB, a lower value being more attenuation. A frame without dynamic range coefficients, cut short or unreadable has no value. It is what the stream states for a decoder that applies it; it is written by the file's creator and is neither checked nor applied here.";
     public const string CodedBandwidthSeries = "The coded bandwidth of each core frame whose subframes were read: the upper edge of the highest subband that carries audio in any of its subframes and channels, in whole hertz. The 32 subbands are each 1/64 of the core's sampling frequency wide (5.4.3); the LFE channel is left out. A frame the data cuts short or that cannot be read has none.";
     public const string CodedBandwidthOverTimeSeries = "The highest coded bandwidth of the core frames that start in each second of audio.";
     public const string StatSubframesRead = "Subframes of core frames that were read to their end, each ending with the synchronization word 5.6 requires (5.5, 5.6).";

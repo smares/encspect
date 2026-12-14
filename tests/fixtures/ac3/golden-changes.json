@@ -1,11 +1,28 @@
 {
-  "goldens": [
-    "tests/fixtures/ac3/bsid-9.report.json",
-    "tests/fixtures/ac3/bsid-10.report.json",
-    "tests/fixtures/ac3/dmixmod-reserved.report.json"
-  ],
-  "changed": [
-    {"scope": "finding", "code": "ac-3.bsid-undefined", "fields": ["message"]},
-    {"scope": "finding", "code": "ac-3.dmixmod-reserved", "fields": ["message"]}
-  ]
+ "goldens": [
+  "tests/fixtures/ac3/bad-blocks.decode.json",
+  "tests/fixtures/ac3/crc-damaged.decode.json",
+  "tests/fixtures/ac3/cut-frame.decode.json",
+  "tests/fixtures/ac3/damaged-units/external-ffmpeg-stereo-192k-crc1-crc2-changed.decode.json",
+  "tests/fixtures/ac3/eac3-dependent-blocks.decode.json",
+  "tests/fixtures/ac3/eac3-dependent-cut.decode.json",
+  "tests/fixtures/ac3/eac3-dependent-lost.decode.json",
+  "tests/fixtures/ac3/eac3-independent-lost.decode.json",
+  "tests/fixtures/ac3/junk-around.decode.json",
+  "tests/fixtures/ac3/sample-short.decode.json",
+  "tests/fixtures/ac3/substreams-dependent-crc.decode.json",
+  "tests/fixtures/ac3/truncated-in-skip.decode.json",
+  "tests/fixtures/ac3/truncated.decode.json"
+ ],
+ "changed": [
+  {
+   "scope": "decode",
+   "fields": [
+    "lostSamples",
+    "withheldSamples",
+    "withheldReasons",
+    "gaps"
+   ]
+  }
+ ]
 }

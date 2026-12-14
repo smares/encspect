@@ -16,7 +16,7 @@ from mp4_boxes import Bits
 
 ONLY_LONG, LONG_START, EIGHT_SHORT, LONG_STOP = 0, 1, 2, 3
 SCE, CPE, CCE, LFE, DSE, PCE, FIL, END = range(8)
-EXT_FILL, EXT_FILL_DATA, EXT_DATA_ELEMENT, EXT_DYNAMIC_RANGE, EXT_SBR_DATA, EXT_SBR_DATA_CRC = 0, 1, 2, 11, 13, 14
+EXT_FILL, EXT_FILL_DATA, EXT_DATA_ELEMENT, EXT_UNI_DRC, EXT_DYNAMIC_RANGE, EXT_SBR_DATA, EXT_SBR_DATA_CRC = 0, 1, 2, 4, 11, 13, 14
 
 
 class Writer(Bits):
@@ -857,8 +857,9 @@ def data_element_payload(data):
     return payload_bytes(write)
 
 
-def drc_payload(bands=((0x40, 1, 8),), reference=80, pce_tag=None, excluded=None):
-    """dynamic_range_info: bands as (top, sign, control), the first band's top ignored where there is one band."""
+def drc_payload(bands=((0x40, 1, 8),), reference=80, pce_tag=None, excluded=None, interpolation=0):
+    """dynamic_range_info: bands as (top, sign, control), the first band's top ignored where there is one band; interpolation is
+    drc_interpolation_scheme, sent with several bands."""
     def write(w):
         w.put(EXT_DYNAMIC_RANGE, 4)
         w.put(1 if pce_tag is not None else 0, 1)
@@ -870,7 +871,7 @@ def drc_payload(bands=((0x40, 1, 8),), reference=80, pce_tag=None, excluded=None
                 w.put(mask, 7).put(1 if i + 1 < len(excluded) else 0, 1)
         w.put(1 if len(bands) > 1 else 0, 1)
         if len(bands) > 1:
-            w.put(len(bands) - 1, 4).put(0, 4)
+            w.put(len(bands) - 1, 4).put(interpolation, 4)
             for top, _, _ in bands:
                 w.put(top, 8)
         w.put(1 if reference is not None else 0, 1)
@@ -879,6 +880,58 @@ def drc_payload(bands=((0x40, 1, 8),), reference=80, pce_tag=None, excluded=None
         for _, sign, control in bands:
             w.put(sign, 1).put(control, 7)
     return payload_bytes(write)
+
+
+def uni_drc_payload(bits):
+    """EXT_UNI_DRC (extension_type 4) holding uniDrc(): bits is a string of 0 and 1 (ISO/IEC 23003-4:2025 Table 54)."""
+    def write(w):
+        w.put(EXT_UNI_DRC, 4)
+        for bit in bits:
+            w.put(int(bit), 1)
+    return payload_bytes(write)
+
+
+def ancillary_data(sync=0xBC, audio_type=3, dolby=0, presentation=0, stereo_downmix=0, levels=None, compression=None, coarse=None, fine=None,
+                   extension=None, sync2=None, tail=None, tail_bits=None):
+    """MPEG4_ancillary_data (ISO/IEC 14496-3:2019 Table 4.12) as the bytes of a data stream element. levels is (center_on, center, surround_on,
+    surround), compression (compression_on, compression_value), coarse and fine the 16-bit timecodes, extension a dict with dmix_a_idx and
+    dmix_b_idx as "levels" (a, b), "gains" as (sign5, idx5, sign2, idx2) and "lfe" as dmix_lfe_idx; sync2 is written with tail, (c, d, e, f, g, l)
+    for ext_downmixing_levels_status2 (None writes its status 0); tail_bits writes bits after the fields instead, as a string."""
+    w = Writer()
+    w.put(sync, 8).put(audio_type, 2).put(dolby, 2).put(presentation, 2).put(stereo_downmix, 1).put(0, 1).put(0, 3)
+    for present in (levels is not None, extension is not None, compression is not None, coarse is not None, fine is not None):
+        w.put(1 if present else 0, 1)
+    if levels is not None:
+        on_c, value_c, on_s, value_s = levels
+        w.put(on_c, 1).put(value_c, 3).put(on_s, 1).put(value_s, 3)
+    if compression is not None:
+        w.put(0, 7).put(compression[0], 1).put(compression[1], 8)
+    if coarse is not None:
+        w.put(coarse, 16)
+    if fine is not None:
+        w.put(fine, 16)
+    if extension is not None:
+        levels_x, gains, lfe = extension.get("levels"), extension.get("gains"), extension.get("lfe")
+        w.put(0, 1).put(1 if levels_x else 0, 1).put(1 if gains else 0, 1).put(1 if lfe is not None else 0, 1).put(0, 4)
+        if levels_x:
+            w.put(levels_x[0], 3).put(levels_x[1], 3).put(0, 2)
+        if gains:
+            w.put(gains[0], 1).put(gains[1], 6).put(0, 1).put(gains[2], 1).put(gains[3], 6).put(0, 1)
+        if lfe is not None:
+            w.put(lfe, 4).put(0, 4)
+    if sync2 is not None:
+        w.put(sync2, 8)
+        if tail:
+            w.put(1, 1)
+            for value in tail[:5]:
+                w.put(value, 3)
+            w.put(tail[5], 4).put(0, 4)
+        else:
+            w.put(0, 1).put(0, 7)
+    for bit in tail_bits or "":
+        w.put(int(bit), 1)
+    w.align()
+    return w.bytes()
 
 
 def crc_regions(block, spans):

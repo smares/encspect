@@ -77,11 +77,15 @@ public static partial class ClaimRoles
 
         if (IsMuxerVersion(text) || IsEncoderId(text))
         {
-            return $"FFmpeg ({(text.Length > maxLength ? text[..maxLength] : text)})";
+            return $"FFmpeg ({Cut(text, maxLength)})";
         }
 
-        return text.Length > maxLength ? text[..maxLength] : text;
+        return Cut(text, maxLength);
     }
+
+    // At most maxLength characters, never between the two halves of a surrogate pair.
+    private static string Cut(string text, int maxLength) =>
+        text.Length <= maxLength ? text : text[..(char.IsHighSurrogate(text[maxLength - 1]) ? maxLength - 1 : maxLength)];
 
     // The version a writer claim carries, for an encoder the stream's own evidence named without one (FAAC 2.x's layout names "FAAC";
     // the front end's tool atom reads "FAAC 2.2.0 (6acbe23)"). Only a name without a digit is completed, and only by a writer claim

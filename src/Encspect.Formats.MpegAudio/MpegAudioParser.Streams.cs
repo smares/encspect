@@ -123,6 +123,7 @@ public sealed partial class MpegAudioParser
                 ticks += Ticks(frame);
                 bits += frame.Length * 8;
                 samples += new MpegHeader(frame.Header).Samples;
+                lost += frame.IsUnreadable ? new MpegHeader(frame.Header).Samples : 0;
                 hasTwoChannels |= !new MpegHeader(frame.Header).IsMono;
                 hasJointStereo |= new MpegHeader(frame.Header).ChannelModeBits == 1;
                 int? bitrate = BitrateOf(frame);

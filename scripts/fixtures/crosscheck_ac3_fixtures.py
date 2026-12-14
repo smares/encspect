@@ -482,9 +482,13 @@ MEDIAINFO_READS_OTHERWISE = {
     "truncated": dict.fromkeys(["frames", "samples", "duration", "stream size"], COMPLETE_FRAMES),
     "junk-adts-in-frames": dict.fromkeys(["samples", "duration", "stream size"], LEADING_JUNK),
     "junk-adts-in-frames-cut": dict.fromkeys(["samples", "duration", "stream size"], LEADING_JUNK),
-    "dependent-first": dict.fromkeys(["channels", "channel layout", "bitrate", "samples", "duration", "stream size"], DEPENDENT_FIRST),
+    "dependent-first": {**dict.fromkeys(["channels", "channel layout", "bitrate", "samples", "duration", "stream size"], DEPENDENT_FIRST)},
     "derived-ffmpeg-eac3-mono-48k-spx-delta": dict.fromkeys(["bitrate", "bitrate mode", "samples", "duration", "stream size"], FIRST_FRAME_RATE),
-    "substreams": dict.fromkeys(["samples", "duration", "stream size"], FIRST_FRAME_RATE),
+    "substreams": {**dict.fromkeys(["samples", "duration", "stream size"], FIRST_FRAME_RATE)},
+    "external-aften-stereo-192k-dynrng-film-light": {"DRC Gain minimum": "MediaInfo reads the dynrng word of block 0 of each frame only (dynrng_Count 16 is the frame count), so its minimum, -1.32 dB, is the lowest of the blocks 0; the lowest word of a frame is in block 5 of the frame at 8448, -1.48 dB, which the series takes"},
+    "gain-words-1plus1": {"DRC Gain minimum": "MediaInfo reads the dynrng word of the first channel only (+4.22 dB), where the series takes the lowest of dynrng and dynrng2 (-20.56 dB)"},
+    "dependent-gain-words": {"channel layout": "MediaInfo gives no channel layout for the channel maps of two dependent substreams, the second of which adds the left and right of center locations",
+                             "frames": "MediaInfo counts each dependent frame as a frame (6 of the 3 program frames the analyzer counts)"},
     "dependent-repeated": dict.fromkeys(["frames", "samples", "duration", "stream size"], FIRST_FRAME_RATE + "; it does not leave out the repeated dependent substreams that the analyzer leaves out of its program frames"),
     "stream-changes": dict.fromkeys(["samples", "duration"], "MediaInfo describes the whole file as one stream and counts all six frames (9216 samples), where the analyzer's first stream is the first two 2/0 frames"),
     "truncated-in-skip": dict.fromkeys(["frames", "samples", "duration", "stream size"], COMPLETE_FRAMES),
@@ -497,7 +501,7 @@ MEDIAINFO_READS_OTHERWISE = {
     "coding-eac3-dependent": dict.fromkeys(["samples", "duration", "stream size"], VARYING_BLOCKS),
     "coding-eac3-nine-frames": {**dict.fromkeys(["bitrate", "samples", "duration", "stream size"], VARYING_BLOCKS + "; " + EIGHTH_DEPENDENT),
                                 "frames": SEPARATE_DEPENDENT},
-    "substreams-dependent-crc": dict.fromkeys(["samples", "duration", "stream size"], FIRST_FRAME_RATE),
+    "substreams-dependent-crc": {**dict.fromkeys(["samples", "duration", "stream size"], FIRST_FRAME_RATE)},
     # Measured on the CI runner; the reasons below say what the figures are, not which line of its source gives them.
     "eac3-chanmap-more": {"channel layout": "MediaInfo gives no channel layout for the dependent frame's channel map of four locations (0x0220: Lrs/Rrs and two wide locations) on a frame that codes two channels"},
     "eac3-dependent-cut": {**dict.fromkeys(["bitrate", "bitrate mode"], FIRST_FRAME_RATE + "; it calls the stream constant where the analyzer's bitrate varies, as the cut leaves the last program frame without its dependent frame"),
@@ -591,7 +595,12 @@ def check_mediainfo(path, tally):
     dialnorms = [dialnorm(mi.value(f, "Bit Stream Information", "Dialogue Normalization")) for f in frames if f not in dependent]
     tally.compare("dialnorm", extra.get("dialnorm"), str(dialnorms[0]))
     tally.compare("dialnorm minimum and maximum", (extra.get("dialnorm_Minimum"), extra.get("dialnorm_Maximum")), (str(min(dialnorms)), str(max(dialnorms))))
-    compr = mi.value(bsi, "Compression Gain")
+    # MediaInfo's single compr field is the compr of the last frame of the file's first access unit, the frame before the second frame of independent substream 0, and
+    # absent where that frame has none (measured with MediaInfo 26.01 on the fixtures with dependent or several independent substreams and on the compr fixtures;
+    # it still counts every word: compr_Count).
+    zero = [i for i, f in enumerate(frames) if f not in dependent and (mi.leading_number(mi.value(f, "Bit Stream Information", "Substream ID")) or 0) == 0]
+    reported = frames[zero[1] - 1] if len(zero) > 1 else frames[-1]
+    compr = mi.value(mi.child(reported, "Bit Stream Information"), "Compression Gain")
     # MediaInfo gives compr to one decimal (6.0 for the code 0x10, 6.02 dB), so both sides are compared at that precision.
     tally.compare("compr", None if extra.get("compr") is None else round(float(extra["compr"]), 1),
                   None if mi.leading_number(compr) is None else round(float(mi.leading_number(compr)), 1))
@@ -614,6 +623,15 @@ def check_mediainfo(path, tally):
         tally.compare("E-AC-3 dynrng", extra.get("dynrng"), None)
     else:
         tally.compare("dynrng", None if extra.get("dynrng") is None else round(float(extra["dynrng"]), 2), dynrng)
+        # "DRC Gain" is the lowest dynrng of each frame over all its blocks; MediaInfo reads block 0's word of each frame only (dynrng_Count is the frame count), so its
+        # minimum is held to the minimum of the blocks 0, and the series' minimum to MediaInfo's wherever the lowest word is in block 0.
+        drc = next((x for x in stream.get("series", []) if x["name"] == "DRC Gain"), None)
+        first_blocks = [mi.value(b, "Dynamic Range Gain") for b in (next((c for c in f.get("children", []) if c.get("kind") == "SideInfo"), None) for f in frames if f not in dependent)
+                        if b is not None and mi.value(b, "HasDynamicRange")]
+        tally.compare("dynrng minimum of block 0", None if extra.get("dynrng_Minimum") is None else round(float(extra["dynrng_Minimum"]), 2),
+                      min((mi.leading_number(v) for v in first_blocks), default=None))
+        tally.compare("DRC Gain minimum", None if extra.get("dynrng_Minimum") is None else round(float(extra["dynrng_Minimum"]), 2),
+                      None if drc is None else min(drc["values"]))
     ex = mi.leading_number(mi.value(bsi, "Extended Information 2", "Dolby Surround EX Mode"))
     headphone = mi.leading_number(mi.value(bsi, "Extended Information 2", "Dolby Headphone Mode"))
     expected_mode = {2: "Dolby Surround EX", 3: "Dolby Pro Logic IIz"}.get(ex, expected_mode)

@@ -99,10 +99,10 @@ public partial class ContainerTests
         Assert.Equal((duplicate.Node!.Name, duplicate.Node.Offset), (frame.Name, frame.Offset));
         Assert.True(shown.Offset <= frame.Offset && frame.End <= shown.End);
 
-        // BladeEnc alone is low confidence; the tag's claim agrees with it.
+        // BladeEnc's habits alone are low confidence and name its lookalike too ("BladeEnc or 8hz-MP3"); the tag's claim agrees with them.
         Assert.Equal(Confidence.Low, Analyzer.CreateDefault().Analyze("blade.mp3", new MemoryStream(Blade)).Streams[0].EncoderConfidence);
         StreamInfo stream = Assert.Single(report.Streams);
-        Assert.Equal(("BladeEnc", Confidence.Medium), (stream.Encoder, stream.EncoderConfidence));
+        Assert.Equal(("BladeEnc or 8hz-MP3", Confidence.Medium), (stream.Encoder, stream.EncoderConfidence));
         AssertPathsResolve(report);
     }
 

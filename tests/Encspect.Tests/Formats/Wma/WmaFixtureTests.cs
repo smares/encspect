@@ -89,7 +89,7 @@ public class WmaFixtureTests
         string path = provenance.RootElement.GetProperty("encoder").GetProperty("path").GetString()!;
         StreamInfo stream = Fixtures.AnalyzeMpeg(name).Streams[0];
         Assert.NotNull(stream.Writer);
-        if (path == "media-foundation")
+        if (path.StartsWith("media-foundation", StringComparison.Ordinal))
         {
             Assert.StartsWith("Media Foundation ", stream.Writer, StringComparison.Ordinal);
         }

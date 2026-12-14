@@ -177,14 +177,14 @@
                     },
                     {
                       "name": "Samples",
-                      "value": 5000,
+                      "value": 1010,
                       "unit": "samples",
                       "offset": 52,
                       "length": 520
                     },
                     {
                       "name": "Duration",
-                      "value": 0.45351473922902497,
+                      "value": 0.09160997732426304,
                       "unit": "s",
                       "offset": 52,
                       "length": 520
@@ -225,7 +225,7 @@
                     },
                     {
                       "name": "Average Bitrate",
-                      "value": 9.03168,
+                      "value": 44.711287128712875,
                       "unit": "kbps",
                       "offset": 52,
                       "length": 520
@@ -255,9 +255,9 @@
           "front center"
         ],
         "channelLayoutName": "mono",
-        "samples": 5000,
-        "duration": 0.45351473922902497,
-        "averageBitrate": 9.03168,
+        "samples": 1010,
+        "duration": 0.09160997732426304,
+        "averageBitrate": 44.711287128712875,
         "isVbr": false,
         "series": []
       }
@@ -266,7 +266,7 @@
       {
         "severity": "Warning",
         "code": "wav.fact-samples-mismatch",
-        "message": "The fact chunk states 5000 samples, but the blocks of the data chunk hold 1010 samples; the decoded stage is what the blocks hold.",
+        "message": "The fact chunk states 5000 samples, but the blocks of the data chunk hold 1010 samples; the samples and the decoded stage are what the blocks hold.",
         "offset": 48,
         "length": 4,
         "path": [

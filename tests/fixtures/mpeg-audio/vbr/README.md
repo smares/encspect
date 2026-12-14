@@ -110,7 +110,7 @@ Back to the [index of the folders](../../README.md).
   - An Info header and a LAME tag with ffmpeg's "Lavf" before frames that show no encoder's habits: a remux names no encoder, and nothing else does.
   - Alongside: [manifest](lame-tag-lavf-alone.expected.json), [report](lame-tag-lavf-alone.report.json), [decode golden](lame-tag-lavf-alone.decode.json).
 - [`lame-tag-lavf-remux.mp3`](lame-tag-lavf-remux.mp3): MPEG audio; origin not recorded.
-  - An Info header and a LAME tag with ffmpeg's "Lavf", as ffmpeg -c copy writes them for a stream whose encoder it does not know, before 24 frames that show Xing's habits: a remux names no encoder, so the frames do, with low confidence and the tag as support.
+  - An Info header and a LAME tag with ffmpeg's "Lavf", as ffmpeg -c copy writes them for a stream whose encoder it does not know, before 24 frames that show Shine's habits: a remux names no encoder, so the frames do, with low confidence and the tag as support.
   - Alongside: [manifest](lame-tag-lavf-remux.expected.json), [report](lame-tag-lavf-remux.report.json), [decode golden](lame-tag-lavf-remux.decode.json).
 - [`lame-tag-text.mp3`](lame-tag-text.mp3): MPEG audio; origin not recorded.
   - An Info header followed by other text where a LAME tag would start: only "LAME", "L" with a version and ffmpeg's "Lavc" and "Lavf" start one, as mp3guessenc and ffmpeg read it, so the text is no tag, names no encoder and gives no gapless figures.

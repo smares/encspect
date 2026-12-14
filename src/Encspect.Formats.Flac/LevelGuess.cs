@@ -115,6 +115,9 @@ internal static partial class LevelGuess
     // predictors, not from an encoder claim; the claim then holds at most medium confidence.
     public sealed record Guess(string Name, IReadOnlyList<int> Levels, bool IsReached, bool IsFromWriter, IReadOnlyList<string> Evidence);
 
+    // The muxer's string names FFmpeg's levels only where precision 15 is FFmpeg's own: libFLAC writes it by default above 16 bits, so there the string names no family;
+    // at 16 bits or fewer libFLAC's precision stays lower even with `-q 15` and a block of 4,608 (external-ffmpeg-remux-libflac-16-stereo-b4608-q15 is not named).
+
     // The release the encoder claim names: by the ENCODER comment's libavcodec version, or, where no encoder is named, by the muxer's libavformat version over the
     // stream's linear predictors. The muxer's string alone does not name the encoder (FFmpeg also remuxes other encoders' streams): the stream must show FFmpeg's, by linear
     // predictors of its precision, and a stream that names another encoder is not read through the writer.
@@ -134,6 +137,7 @@ internal static partial class LevelGuess
         }
 
         if (writer is not null && s.SubframeTypes[(int)SubframeType.Lpc] > 0
+            && s.Info is { BitsPerSample: <= 16 }
             && FfmpegWriterName().Match(writer) is { Success: true } muxer && FfmpegReleases.FirstOrDefault(r => r.Format == muxer.Groups[1].Value) is { Codec: not null } byFormat)
         {
             release = byFormat;

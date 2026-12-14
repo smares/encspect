@@ -256,6 +256,7 @@ internal static partial class CodingStatistics
         }
 
         _ = setup;
+        usac = usac with { DrcGain = setup.Usac is { } usacSetup ? AddDrc(statistics, usacSetup, tally, cover) : null };
         return new CodingNodes(windows, sizes, stereo, bandwidth)
         {
             Shapes = shapesNode,

@@ -41,11 +41,10 @@ DEFAULT_PCMDUMP = "dotnet " + str(ROOT / "tests" / "Encspect.PcmDump" / "bin" / 
 # analyzer's, not of the decoder:
 # - After a gap the analyzer starts its decoder over and withholds the next 20 frames (docs/design/lossy-decoders.md, "As built: Speex"); libspeex goes on from the state it has.
 # - A packet the analyzer's parser calls corrupt is lost whole, including the frames before the fault, which libspeex decodes.
-# - libogg, which speexdec reads with, drops a page whose checksum fails or that follows garbage, and a page that ends the file short, which the analyzer's Ogg parser keeps.
+# - libogg, which speexdec reads with, drops a page whose checksum fails and a page that ends the file short, which the analyzer's Ogg parser keeps.
 # - speex_pcm starts one decoder for a serial number, so a chain whose second link repeats it is decoded as the first link's audio.
 EXPECTED = {
     "bad-crc.spx#0": {"only-analyzer": [[1600, 4800]]},
-    "garbage-between-pages.spx#0": {"only-analyzer": [[1600, 4800]]},
     "chained-same-serial.ogg#0": {"only-reference": [[3360, 6720]]},
     "continuation-errors.spx#0": {"only-reference": [[800, 3200]]},
     "sequence-gap.spx#0": {"only-reference": [[1600, 4800]]},
@@ -54,6 +53,21 @@ EXPECTED = {
     "truncated-page-empty-packet.spx#0": {"only-analyzer": [[0, 640]]},
     "truncated-page.spx#0": {"only-analyzer": [[6400, 6720]]},
 }
+
+
+# The files of a Speex that libspeex's reader finds no stream header in, each with the reason; the analyzer decodes none of them either (speex_pcm.c skips libogg's "skipped bytes" result, so a file with a tag or garbage in front is read). A listed file with a header, and an unlisted file of Speex
+# without one, fails the run. A file with no Speex stream at all (the "Speex   " signature is nowhere in it: Vorbis, Opus and the other Ogg fixtures) is counted, not listed.
+NO_HEADER = {
+    "bos-missing.spx": "no page carries the beginning-of-stream flag, so no reader finds the stream's first packet",
+    "header-bad-mode.spx": "the header's mode is none of the three, which libspeex rejects (speex.mode-invalid)",
+    "header-invalid.spx": "a header of a bit-stream version libspeex refuses (speex.bitstream-version)",
+    "header-short.spx": "a header of 53 bytes, fewer than the 80 libspeex needs (speex.header-short)",
+}
+
+
+# The number of files without a Speex stream (Vorbis, Opus and other Ogg fixtures), which the run counts and leaves out. The count is pinned: a file added or removed changes it, and the run fails
+# until the number is checked and changed here.
+FILES_WITHOUT_SPEEX = 58
 
 
 def reference_runs(prefix, index, header):
@@ -132,7 +146,8 @@ def main(argv=None):
     work = args.work or pathlib.Path(tempfile.mkdtemp(prefix="speex-"))
     work.mkdir(parents=True, exist_ok=True)
     binary = speex_tool.build_pcm(work / "libspeex")
-    failed = compared = 0
+    failed = compared = other = 0
+    seen_no_header = set()
     with tempfile.TemporaryDirectory() as temporary:
         base = args.keep or pathlib.Path(temporary)
         base.mkdir(parents=True, exist_ok=True)
@@ -142,6 +157,18 @@ def main(argv=None):
             result = subprocess.run([str(binary), str(path), str(prefix)], capture_output=True, text=True)
             headers = [parse_header(line) for line in result.stdout.splitlines() if line.startswith("stream ")]
             if not headers:
+                if name in NO_HEADER:
+                    seen_no_header.add(name)
+                    print(f"skip {name}: libspeex finds no stream header: {NO_HEADER[name]}")
+                elif b"Speex   " not in path.read_bytes():
+                    other += 1
+                else:
+                    print(f"FAIL {name}: libspeex finds no stream header, and the file is not in NO_HEADER")
+                    failed += 1
+                continue
+            if name in NO_HEADER:
+                print(f"FAIL {name}: libspeex finds a stream header, so its NO_HEADER entry is not needed: remove it")
+                failed += 1
                 continue
             dump = base / f"dump{number}"
             result = subprocess.run(shlex.split(args.pcmdump) + [str(dump), str(path)], capture_output=True)
@@ -157,8 +184,7 @@ def main(argv=None):
                 stream = streams[index] if index < len(streams) else None
                 reference = merge(reference_runs(prefix, index, header))
                 if stream is None:
-                    if reference:
-                        problems.append(f"{label}: libspeex decodes samples, the analyzer decodes none")
+                    problems.append(f"{label}: " + ("libspeex decodes samples, the analyzer decodes none" if reference else "neither libspeex nor the analyzer decodes a sample, so there is nothing to compare"))
                     continue
                 if stream["channels"] != header["channels"]:
                     problems.append(f"{label}: the analyzer decoded {stream['channels']} channels, libspeex {header['channels']}")
@@ -186,7 +212,14 @@ def main(argv=None):
                 print("FAIL " + "; ".join(problems))
             else:
                 print(f"ok   {name}" + (f" ({'; '.join(notes)})" if notes else ""))
-    print(f"{compared} streams compared with libspeex, {failed} files failed")
+    if not args.files:
+        if other != FILES_WITHOUT_SPEEX:
+            print(f"FAIL: {other} files without a Speex stream, FILES_WITHOUT_SPEEX says {FILES_WITHOUT_SPEEX}")
+            failed += 1
+        for name in sorted(set(NO_HEADER) - seen_no_header):
+            print(f"FAIL {name}: listed in NO_HEADER and not seen without a header: remove it")
+            failed += 1
+    print(f"{compared} streams compared with libspeex, {other} files without a Speex stream left out, {failed} files failed")
     return 1 if failed else 0
 
 

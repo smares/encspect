@@ -1,0 +1,4153 @@
+{
+ "description": "The same forty mono frames as bladeenc-habits-small-reservoir, but with main_data_begin rising by 40 bytes a frame to 400 and staying there, as the mono encodes of Fastencc 1.02 fill the bit reservoir: not named BladeEnc.",
+ "length": 10448,
+ "crosscheck": true,
+ "regions": [
+  {
+   "name": "MPEG Audio",
+   "offset": 0,
+   "length": 10448,
+   "statistics": {
+    "Statistics": "40 frames, 1.045 s",
+    "Statistics/Frames": "40",
+    "Statistics/Samples": "46080",
+    "Statistics/Duration": "1.045 s",
+    "Statistics/Bitrate Mode": "constant",
+    "Statistics/Average Bitrate": "80.0 kbps",
+    "Statistics/Minimum Bitrate": "80 kbps",
+    "Statistics/Maximum Bitrate": "80 kbps",
+    "Statistics/Bitrate Distribution": "1 bitrate",
+    "Statistics/Bitrate Distribution/80 kbps": "40 frames (100.0%)",
+    "Statistics/Maximum Reservoir Fill": "400 bytes",
+    "Statistics/Average Reservoir Fill": "345.0 bytes",
+    "Statistics/Channel Modes": "1 mode",
+    "Statistics/Channel Modes/Mono": "40 frames (100.0%)",
+    "Statistics/Stereo Coding": "40 frames",
+    "Statistics/Stereo Coding/Mono": "40 frames (100.0%)",
+    "Statistics/Bitrate Distribution/80 kbps/Unpadded": "32 frames of 261 bytes",
+    "Statistics/Bitrate Distribution/80 kbps/Padded": "8 frames of 262 bytes",
+    "Statistics/Block Usage": "80 granules",
+    "Statistics/Block Usage/Long": "76 granules (95.0%)",
+    "Statistics/Block Usage/Start": "1 granule (1.2%)",
+    "Statistics/Block Usage/Short": "2 granules (2.5%)",
+    "Statistics/Block Usage/Stop": "1 granule (1.2%)",
+    "Statistics/Block Sizes": "80 granules",
+    "Statistics/Block Sizes/Long, start and stop": "78 granules (97.5%)",
+    "Statistics/Block Sizes/Short": "2 granules (2.5%)",
+    "Statistics/Global Gain/Channel 0/Minimum": "150",
+    "Statistics/Global Gain/Channel 0/Maximum": "151",
+    "Statistics/Ancillary Data": "580 bytes",
+    "Statistics/Ancillary Data/Share": "5.6 %",
+    "Statistics/Ancillary Data/Data Rate": "4.4 kbps",
+    "Statistics/Ancillary Data/Smallest Nonzero Amount": "580 bytes",
+    "Statistics/Ancillary Data/Largest Amount": "580 bytes",
+    "Statistics/UsesPadding": "true",
+    "Statistics/UsesScfsi": "false",
+    "Statistics/UsesScalefactorScaling": "false",
+    "Statistics/Scalefactor Scaling": "0.0 %",
+    "Statistics/Average Main Data Begin": "345.0 bytes",
+    "Statistics/Maximum Main Data Begin": "400 bytes"
+   }
+  }
+ ],
+ "frames": [
+  {
+   "offset": 0,
+   "length": 261,
+   "fields": {
+    "Header/Version": "MPEG-1",
+    "Header/Layer": "III",
+    "Header/Bitrate": "80 kbps",
+    "Header/Sample Rate": "44100 Hz",
+    "Header/Channel Mode": "Mono",
+    "Header/HasPadding": "false",
+    "Header/IsProtected": "false",
+    "Header/IsOriginal": "true",
+    "Side Info/Main Data Begin": "0 bytes",
+    "Side Info/Private Bits": "0",
+    "Side Info/SCFSI/Channel 0": "0000",
+    "Side Info/Granule 0/Channel 0/Part 2 and 3 Length": "798 bits",
+    "Side Info/Granule 0/Channel 0/Big Values": "199",
+    "Side Info/Granule 0/Channel 0/Global Gain": "150",
+    "Side Info/Granule 0/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 0/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 0/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 0/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 0/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 0/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 0/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 0/Channel 0/Count1 Table": "A",
+    "Side Info/Granule 1/Channel 0/Part 2 and 3 Length": "799 bits",
+    "Side Info/Granule 1/Channel 0/Big Values": "199",
+    "Side Info/Granule 1/Channel 0/Global Gain": "151",
+    "Side Info/Granule 1/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 1/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 1/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 1/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 1/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 1/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 1/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 1/Channel 0/Count1 Table": "A",
+    "Side Info/Reservoir Fill": "0 bytes"
+   },
+   "reservoir": 0,
+   "side_info": {
+    "main_data_begin": 0,
+    "granules": [
+     {
+      "part2_3_length": 798,
+      "big_values": 199,
+      "global_gain": 150,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0
+     },
+     {
+      "part2_3_length": 799,
+      "big_values": 199,
+      "global_gain": 151,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0,
+      "scfsi": 0
+     }
+    ]
+   },
+   "main_data_length": 200,
+   "data": [
+    {
+     "name": "Main Data",
+     "offset": 21,
+     "length": 200,
+     "value": "200 bytes"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 221,
+     "length": 40,
+     "value": "40 bytes of the main data of the frame at 0x105"
+    }
+   ]
+  },
+  {
+   "offset": 261,
+   "length": 261,
+   "fields": {
+    "Header/Version": "MPEG-1",
+    "Header/Layer": "III",
+    "Header/Bitrate": "80 kbps",
+    "Header/Sample Rate": "44100 Hz",
+    "Header/Channel Mode": "Mono",
+    "Header/HasPadding": "false",
+    "Header/IsProtected": "false",
+    "Header/IsOriginal": "true",
+    "Side Info/Main Data Begin": "40 bytes",
+    "Side Info/Private Bits": "0",
+    "Side Info/SCFSI/Channel 0": "0000",
+    "Side Info/Granule 0/Channel 0/Part 2 and 3 Length": "798 bits",
+    "Side Info/Granule 0/Channel 0/Big Values": "199",
+    "Side Info/Granule 0/Channel 0/Global Gain": "150",
+    "Side Info/Granule 0/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 0/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 0/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 0/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 0/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 0/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 0/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 0/Channel 0/Count1 Table": "A",
+    "Side Info/Granule 1/Channel 0/Part 2 and 3 Length": "799 bits",
+    "Side Info/Granule 1/Channel 0/Big Values": "199",
+    "Side Info/Granule 1/Channel 0/Global Gain": "151",
+    "Side Info/Granule 1/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 1/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 1/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 1/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 1/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 1/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 1/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 1/Channel 0/Count1 Table": "A",
+    "Side Info/Reservoir Fill": "40 bytes"
+   },
+   "reservoir": 40,
+   "side_info": {
+    "main_data_begin": 40,
+    "granules": [
+     {
+      "part2_3_length": 798,
+      "big_values": 199,
+      "global_gain": 150,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0
+     },
+     {
+      "part2_3_length": 799,
+      "big_values": 199,
+      "global_gain": 151,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0,
+      "scfsi": 0
+     }
+    ]
+   },
+   "main_data_length": 200,
+   "data": [
+    {
+     "name": "Main Data",
+     "offset": 282,
+     "length": 160,
+     "value": "200 bytes, 40 of them in earlier frames"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 442,
+     "length": 80,
+     "value": "80 bytes of the main data of the frame at 0x20A"
+    }
+   ]
+  },
+  {
+   "offset": 522,
+   "length": 261,
+   "fields": {
+    "Header/Version": "MPEG-1",
+    "Header/Layer": "III",
+    "Header/Bitrate": "80 kbps",
+    "Header/Sample Rate": "44100 Hz",
+    "Header/Channel Mode": "Mono",
+    "Header/HasPadding": "false",
+    "Header/IsProtected": "false",
+    "Header/IsOriginal": "true",
+    "Side Info/Main Data Begin": "80 bytes",
+    "Side Info/Private Bits": "0",
+    "Side Info/SCFSI/Channel 0": "0000",
+    "Side Info/Granule 0/Channel 0/Part 2 and 3 Length": "798 bits",
+    "Side Info/Granule 0/Channel 0/Big Values": "199",
+    "Side Info/Granule 0/Channel 0/Global Gain": "150",
+    "Side Info/Granule 0/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 0/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 0/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 0/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 0/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 0/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 0/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 0/Channel 0/Count1 Table": "A",
+    "Side Info/Granule 1/Channel 0/Part 2 and 3 Length": "799 bits",
+    "Side Info/Granule 1/Channel 0/Big Values": "199",
+    "Side Info/Granule 1/Channel 0/Global Gain": "151",
+    "Side Info/Granule 1/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 1/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 1/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 1/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 1/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 1/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 1/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 1/Channel 0/Count1 Table": "A",
+    "Side Info/Reservoir Fill": "80 bytes"
+   },
+   "reservoir": 80,
+   "side_info": {
+    "main_data_begin": 80,
+    "granules": [
+     {
+      "part2_3_length": 798,
+      "big_values": 199,
+      "global_gain": 150,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0
+     },
+     {
+      "part2_3_length": 799,
+      "big_values": 199,
+      "global_gain": 151,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0,
+      "scfsi": 0
+     }
+    ]
+   },
+   "main_data_length": 200,
+   "data": [
+    {
+     "name": "Main Data",
+     "offset": 543,
+     "length": 120,
+     "value": "200 bytes, 80 of them in earlier frames"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 663,
+     "length": 120,
+     "value": "120 bytes of the main data of the frame at 0x30F"
+    }
+   ]
+  },
+  {
+   "offset": 783,
+   "length": 261,
+   "fields": {
+    "Header/Version": "MPEG-1",
+    "Header/Layer": "III",
+    "Header/Bitrate": "80 kbps",
+    "Header/Sample Rate": "44100 Hz",
+    "Header/Channel Mode": "Mono",
+    "Header/HasPadding": "false",
+    "Header/IsProtected": "false",
+    "Header/IsOriginal": "true",
+    "Side Info/Main Data Begin": "120 bytes",
+    "Side Info/Private Bits": "0",
+    "Side Info/SCFSI/Channel 0": "0000",
+    "Side Info/Granule 0/Channel 0/Part 2 and 3 Length": "798 bits",
+    "Side Info/Granule 0/Channel 0/Big Values": "199",
+    "Side Info/Granule 0/Channel 0/Global Gain": "150",
+    "Side Info/Granule 0/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 0/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 0/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 0/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 0/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 0/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 0/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 0/Channel 0/Count1 Table": "A",
+    "Side Info/Granule 1/Channel 0/Part 2 and 3 Length": "799 bits",
+    "Side Info/Granule 1/Channel 0/Big Values": "199",
+    "Side Info/Granule 1/Channel 0/Global Gain": "151",
+    "Side Info/Granule 1/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 1/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 1/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 1/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 1/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 1/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 1/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 1/Channel 0/Count1 Table": "A",
+    "Side Info/Reservoir Fill": "120 bytes"
+   },
+   "reservoir": 120,
+   "side_info": {
+    "main_data_begin": 120,
+    "granules": [
+     {
+      "part2_3_length": 798,
+      "big_values": 199,
+      "global_gain": 150,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0
+     },
+     {
+      "part2_3_length": 799,
+      "big_values": 199,
+      "global_gain": 151,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0,
+      "scfsi": 0
+     }
+    ]
+   },
+   "main_data_length": 200,
+   "data": [
+    {
+     "name": "Main Data",
+     "offset": 804,
+     "length": 80,
+     "value": "200 bytes, 120 of them in earlier frames"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 884,
+     "length": 160,
+     "value": "160 bytes of the main data of the frame at 0x414"
+    }
+   ]
+  },
+  {
+   "offset": 1044,
+   "length": 262,
+   "fields": {
+    "Header/Version": "MPEG-1",
+    "Header/Layer": "III",
+    "Header/Bitrate": "80 kbps",
+    "Header/Sample Rate": "44100 Hz",
+    "Header/Channel Mode": "Mono",
+    "Header/HasPadding": "true",
+    "Header/IsProtected": "false",
+    "Header/IsOriginal": "true",
+    "Side Info/Main Data Begin": "160 bytes",
+    "Side Info/Private Bits": "0",
+    "Side Info/SCFSI/Channel 0": "0000",
+    "Side Info/Granule 0/Channel 0/Part 2 and 3 Length": "802 bits",
+    "Side Info/Granule 0/Channel 0/Big Values": "200",
+    "Side Info/Granule 0/Channel 0/Global Gain": "150",
+    "Side Info/Granule 0/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 0/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 0/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 0/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 0/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 0/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 0/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 0/Channel 0/Count1 Table": "A",
+    "Side Info/Granule 1/Channel 0/Part 2 and 3 Length": "803 bits",
+    "Side Info/Granule 1/Channel 0/Big Values": "200",
+    "Side Info/Granule 1/Channel 0/Global Gain": "151",
+    "Side Info/Granule 1/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 1/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 1/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 1/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 1/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 1/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 1/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 1/Channel 0/Count1 Table": "A",
+    "Side Info/Reservoir Fill": "160 bytes"
+   },
+   "reservoir": 160,
+   "side_info": {
+    "main_data_begin": 160,
+    "granules": [
+     {
+      "part2_3_length": 802,
+      "big_values": 200,
+      "global_gain": 150,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0
+     },
+     {
+      "part2_3_length": 803,
+      "big_values": 200,
+      "global_gain": 151,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0,
+      "scfsi": 0
+     }
+    ]
+   },
+   "main_data_length": 201,
+   "data": [
+    {
+     "name": "Main Data",
+     "offset": 1065,
+     "length": 41,
+     "value": "201 bytes, 160 of them in earlier frames"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 1106,
+     "length": 200,
+     "value": "200 bytes of the main data of the frame at 0x51A"
+    }
+   ]
+  },
+  {
+   "offset": 1306,
+   "length": 261,
+   "fields": {
+    "Header/Version": "MPEG-1",
+    "Header/Layer": "III",
+    "Header/Bitrate": "80 kbps",
+    "Header/Sample Rate": "44100 Hz",
+    "Header/Channel Mode": "Mono",
+    "Header/HasPadding": "false",
+    "Header/IsProtected": "false",
+    "Header/IsOriginal": "true",
+    "Side Info/Main Data Begin": "200 bytes",
+    "Side Info/Private Bits": "0",
+    "Side Info/SCFSI/Channel 0": "0000",
+    "Side Info/Granule 0/Channel 0/Part 2 and 3 Length": "798 bits",
+    "Side Info/Granule 0/Channel 0/Big Values": "199",
+    "Side Info/Granule 0/Channel 0/Global Gain": "150",
+    "Side Info/Granule 0/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 0/Channel 0/Block Type": "Start",
+    "Side Info/Granule 0/Channel 0/Table Select": "24, 25",
+    "Side Info/Granule 0/Channel 0/IsMixedBlock": "false",
+    "Side Info/Granule 0/Channel 0/Subblock Gain": "0, 0, 0",
+    "Side Info/Granule 0/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 0/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 0/Channel 0/Count1 Table": "A",
+    "Side Info/Granule 1/Channel 0/Part 2 and 3 Length": "799 bits",
+    "Side Info/Granule 1/Channel 0/Big Values": "199",
+    "Side Info/Granule 1/Channel 0/Global Gain": "151",
+    "Side Info/Granule 1/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 1/Channel 0/Block Type": "Short",
+    "Side Info/Granule 1/Channel 0/Table Select": "24, 25",
+    "Side Info/Granule 1/Channel 0/IsMixedBlock": "false",
+    "Side Info/Granule 1/Channel 0/Subblock Gain": "0, 0, 0",
+    "Side Info/Granule 1/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 1/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 1/Channel 0/Count1 Table": "A",
+    "Side Info/Reservoir Fill": "200 bytes"
+   },
+   "reservoir": 200,
+   "side_info": {
+    "main_data_begin": 200,
+    "granules": [
+     {
+      "part2_3_length": 798,
+      "big_values": 199,
+      "global_gain": 150,
+      "scalefac_compress": 0,
+      "block_type": 1,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25
+      ],
+      "mixed_block_flag": 0,
+      "subblock_gain": [
+       0,
+       0,
+       0
+      ],
+      "preflag": 0
+     },
+     {
+      "part2_3_length": 799,
+      "big_values": 199,
+      "global_gain": 151,
+      "scalefac_compress": 0,
+      "block_type": 2,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25
+      ],
+      "mixed_block_flag": 0,
+      "subblock_gain": [
+       0,
+       0,
+       0
+      ],
+      "preflag": 0
+     }
+    ]
+   },
+   "main_data_length": 200,
+   "data": [
+    {
+     "name": "Main Data",
+     "offset": 1327,
+     "length": 0,
+     "value": "200 bytes, 200 of them in earlier frames"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 1327,
+     "length": 200,
+     "value": "200 bytes of the main data of the frame at 0x61F"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 1527,
+     "length": 40,
+     "value": "40 bytes of the main data of the frame at 0x724"
+    }
+   ]
+  },
+  {
+   "offset": 1567,
+   "length": 261,
+   "fields": {
+    "Header/Version": "MPEG-1",
+    "Header/Layer": "III",
+    "Header/Bitrate": "80 kbps",
+    "Header/Sample Rate": "44100 Hz",
+    "Header/Channel Mode": "Mono",
+    "Header/HasPadding": "false",
+    "Header/IsProtected": "false",
+    "Header/IsOriginal": "true",
+    "Side Info/Main Data Begin": "240 bytes",
+    "Side Info/Private Bits": "0",
+    "Side Info/SCFSI/Channel 0": "0000",
+    "Side Info/Granule 0/Channel 0/Part 2 and 3 Length": "798 bits",
+    "Side Info/Granule 0/Channel 0/Big Values": "199",
+    "Side Info/Granule 0/Channel 0/Global Gain": "150",
+    "Side Info/Granule 0/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 0/Channel 0/Block Type": "Short",
+    "Side Info/Granule 0/Channel 0/Table Select": "24, 25",
+    "Side Info/Granule 0/Channel 0/IsMixedBlock": "false",
+    "Side Info/Granule 0/Channel 0/Subblock Gain": "0, 0, 0",
+    "Side Info/Granule 0/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 0/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 0/Channel 0/Count1 Table": "A",
+    "Side Info/Granule 1/Channel 0/Part 2 and 3 Length": "799 bits",
+    "Side Info/Granule 1/Channel 0/Big Values": "199",
+    "Side Info/Granule 1/Channel 0/Global Gain": "151",
+    "Side Info/Granule 1/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 1/Channel 0/Block Type": "Stop",
+    "Side Info/Granule 1/Channel 0/Table Select": "24, 25",
+    "Side Info/Granule 1/Channel 0/IsMixedBlock": "false",
+    "Side Info/Granule 1/Channel 0/Subblock Gain": "0, 0, 0",
+    "Side Info/Granule 1/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 1/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 1/Channel 0/Count1 Table": "A",
+    "Side Info/Reservoir Fill": "240 bytes"
+   },
+   "reservoir": 240,
+   "side_info": {
+    "main_data_begin": 240,
+    "granules": [
+     {
+      "part2_3_length": 798,
+      "big_values": 199,
+      "global_gain": 150,
+      "scalefac_compress": 0,
+      "block_type": 2,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25
+      ],
+      "mixed_block_flag": 0,
+      "subblock_gain": [
+       0,
+       0,
+       0
+      ],
+      "preflag": 0
+     },
+     {
+      "part2_3_length": 799,
+      "big_values": 199,
+      "global_gain": 151,
+      "scalefac_compress": 0,
+      "block_type": 3,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25
+      ],
+      "mixed_block_flag": 0,
+      "subblock_gain": [
+       0,
+       0,
+       0
+      ],
+      "preflag": 0
+     }
+    ]
+   },
+   "main_data_length": 200,
+   "data": [
+    {
+     "name": "Main Data",
+     "offset": 1588,
+     "length": 0,
+     "value": "200 bytes, 200 of them in earlier frames"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 1588,
+     "length": 160,
+     "value": "160 bytes of the main data of the frame at 0x724"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 1748,
+     "length": 80,
+     "value": "80 bytes of the main data of the frame at 0x829"
+    }
+   ]
+  },
+  {
+   "offset": 1828,
+   "length": 261,
+   "fields": {
+    "Header/Version": "MPEG-1",
+    "Header/Layer": "III",
+    "Header/Bitrate": "80 kbps",
+    "Header/Sample Rate": "44100 Hz",
+    "Header/Channel Mode": "Mono",
+    "Header/HasPadding": "false",
+    "Header/IsProtected": "false",
+    "Header/IsOriginal": "true",
+    "Side Info/Main Data Begin": "280 bytes",
+    "Side Info/Private Bits": "0",
+    "Side Info/SCFSI/Channel 0": "0000",
+    "Side Info/Granule 0/Channel 0/Part 2 and 3 Length": "798 bits",
+    "Side Info/Granule 0/Channel 0/Big Values": "199",
+    "Side Info/Granule 0/Channel 0/Global Gain": "150",
+    "Side Info/Granule 0/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 0/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 0/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 0/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 0/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 0/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 0/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 0/Channel 0/Count1 Table": "A",
+    "Side Info/Granule 1/Channel 0/Part 2 and 3 Length": "799 bits",
+    "Side Info/Granule 1/Channel 0/Big Values": "199",
+    "Side Info/Granule 1/Channel 0/Global Gain": "151",
+    "Side Info/Granule 1/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 1/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 1/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 1/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 1/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 1/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 1/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 1/Channel 0/Count1 Table": "A",
+    "Side Info/Reservoir Fill": "280 bytes"
+   },
+   "reservoir": 280,
+   "side_info": {
+    "main_data_begin": 280,
+    "granules": [
+     {
+      "part2_3_length": 798,
+      "big_values": 199,
+      "global_gain": 150,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0
+     },
+     {
+      "part2_3_length": 799,
+      "big_values": 199,
+      "global_gain": 151,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0,
+      "scfsi": 0
+     }
+    ]
+   },
+   "main_data_length": 200,
+   "data": [
+    {
+     "name": "Main Data",
+     "offset": 1849,
+     "length": 0,
+     "value": "200 bytes, 200 of them in earlier frames"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 1849,
+     "length": 121,
+     "value": "121 bytes of the main data of the frame at 0x829"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 1970,
+     "length": 119,
+     "value": "119 bytes of the main data of the frame at 0x92F"
+    }
+   ]
+  },
+  {
+   "offset": 2089,
+   "length": 262,
+   "fields": {
+    "Header/Version": "MPEG-1",
+    "Header/Layer": "III",
+    "Header/Bitrate": "80 kbps",
+    "Header/Sample Rate": "44100 Hz",
+    "Header/Channel Mode": "Mono",
+    "Header/HasPadding": "true",
+    "Header/IsProtected": "false",
+    "Header/IsOriginal": "true",
+    "Side Info/Main Data Begin": "320 bytes",
+    "Side Info/Private Bits": "0",
+    "Side Info/SCFSI/Channel 0": "0000",
+    "Side Info/Granule 0/Channel 0/Part 2 and 3 Length": "802 bits",
+    "Side Info/Granule 0/Channel 0/Big Values": "200",
+    "Side Info/Granule 0/Channel 0/Global Gain": "150",
+    "Side Info/Granule 0/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 0/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 0/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 0/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 0/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 0/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 0/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 0/Channel 0/Count1 Table": "A",
+    "Side Info/Granule 1/Channel 0/Part 2 and 3 Length": "803 bits",
+    "Side Info/Granule 1/Channel 0/Big Values": "200",
+    "Side Info/Granule 1/Channel 0/Global Gain": "151",
+    "Side Info/Granule 1/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 1/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 1/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 1/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 1/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 1/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 1/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 1/Channel 0/Count1 Table": "A",
+    "Side Info/Reservoir Fill": "320 bytes"
+   },
+   "reservoir": 320,
+   "side_info": {
+    "main_data_begin": 320,
+    "granules": [
+     {
+      "part2_3_length": 802,
+      "big_values": 200,
+      "global_gain": 150,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0
+     },
+     {
+      "part2_3_length": 803,
+      "big_values": 200,
+      "global_gain": 151,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0,
+      "scfsi": 0
+     }
+    ]
+   },
+   "main_data_length": 201,
+   "data": [
+    {
+     "name": "Main Data",
+     "offset": 2110,
+     "length": 0,
+     "value": "201 bytes, 201 of them in earlier frames"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 2110,
+     "length": 81,
+     "value": "81 bytes of the main data of the frame at 0x92F"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 2191,
+     "length": 160,
+     "value": "160 bytes of the main data of the frame at 0xA34"
+    }
+   ]
+  },
+  {
+   "offset": 2351,
+   "length": 261,
+   "fields": {
+    "Header/Version": "MPEG-1",
+    "Header/Layer": "III",
+    "Header/Bitrate": "80 kbps",
+    "Header/Sample Rate": "44100 Hz",
+    "Header/Channel Mode": "Mono",
+    "Header/HasPadding": "false",
+    "Header/IsProtected": "false",
+    "Header/IsOriginal": "true",
+    "Side Info/Main Data Begin": "360 bytes",
+    "Side Info/Private Bits": "0",
+    "Side Info/SCFSI/Channel 0": "0000",
+    "Side Info/Granule 0/Channel 0/Part 2 and 3 Length": "798 bits",
+    "Side Info/Granule 0/Channel 0/Big Values": "199",
+    "Side Info/Granule 0/Channel 0/Global Gain": "150",
+    "Side Info/Granule 0/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 0/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 0/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 0/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 0/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 0/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 0/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 0/Channel 0/Count1 Table": "A",
+    "Side Info/Granule 1/Channel 0/Part 2 and 3 Length": "799 bits",
+    "Side Info/Granule 1/Channel 0/Big Values": "199",
+    "Side Info/Granule 1/Channel 0/Global Gain": "151",
+    "Side Info/Granule 1/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 1/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 1/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 1/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 1/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 1/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 1/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 1/Channel 0/Count1 Table": "A",
+    "Side Info/Reservoir Fill": "360 bytes"
+   },
+   "reservoir": 360,
+   "side_info": {
+    "main_data_begin": 360,
+    "granules": [
+     {
+      "part2_3_length": 798,
+      "big_values": 199,
+      "global_gain": 150,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0
+     },
+     {
+      "part2_3_length": 799,
+      "big_values": 199,
+      "global_gain": 151,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0,
+      "scfsi": 0
+     }
+    ]
+   },
+   "main_data_length": 200,
+   "data": [
+    {
+     "name": "Main Data",
+     "offset": 2372,
+     "length": 0,
+     "value": "200 bytes, 200 of them in earlier frames"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 2372,
+     "length": 80,
+     "value": "80 bytes of the main data of the frame at 0xA34"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 2452,
+     "length": 160,
+     "value": "160 bytes of the main data of the frame at 0xB39"
+    }
+   ]
+  },
+  {
+   "offset": 2612,
+   "length": 261,
+   "fields": {
+    "Header/Version": "MPEG-1",
+    "Header/Layer": "III",
+    "Header/Bitrate": "80 kbps",
+    "Header/Sample Rate": "44100 Hz",
+    "Header/Channel Mode": "Mono",
+    "Header/HasPadding": "false",
+    "Header/IsProtected": "false",
+    "Header/IsOriginal": "true",
+    "Side Info/Main Data Begin": "400 bytes",
+    "Side Info/Private Bits": "0",
+    "Side Info/SCFSI/Channel 0": "0000",
+    "Side Info/Granule 0/Channel 0/Part 2 and 3 Length": "958 bits",
+    "Side Info/Granule 0/Channel 0/Big Values": "239",
+    "Side Info/Granule 0/Channel 0/Global Gain": "150",
+    "Side Info/Granule 0/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 0/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 0/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 0/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 0/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 0/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 0/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 0/Channel 0/Count1 Table": "A",
+    "Side Info/Granule 1/Channel 0/Part 2 and 3 Length": "959 bits",
+    "Side Info/Granule 1/Channel 0/Big Values": "239",
+    "Side Info/Granule 1/Channel 0/Global Gain": "151",
+    "Side Info/Granule 1/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 1/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 1/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 1/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 1/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 1/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 1/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 1/Channel 0/Count1 Table": "A",
+    "Side Info/Reservoir Fill": "400 bytes"
+   },
+   "reservoir": 400,
+   "side_info": {
+    "main_data_begin": 400,
+    "granules": [
+     {
+      "part2_3_length": 958,
+      "big_values": 239,
+      "global_gain": 150,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0
+     },
+     {
+      "part2_3_length": 959,
+      "big_values": 239,
+      "global_gain": 151,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0,
+      "scfsi": 0
+     }
+    ]
+   },
+   "main_data_length": 240,
+   "data": [
+    {
+     "name": "Main Data",
+     "offset": 2633,
+     "length": 0,
+     "value": "240 bytes, 240 of them in earlier frames"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 2633,
+     "length": 80,
+     "value": "80 bytes of the main data of the frame at 0xB39"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 2713,
+     "length": 160,
+     "value": "160 bytes of the main data of the frame at 0xC3E"
+    }
+   ]
+  },
+  {
+   "offset": 2873,
+   "length": 261,
+   "fields": {
+    "Header/Version": "MPEG-1",
+    "Header/Layer": "III",
+    "Header/Bitrate": "80 kbps",
+    "Header/Sample Rate": "44100 Hz",
+    "Header/Channel Mode": "Mono",
+    "Header/HasPadding": "false",
+    "Header/IsProtected": "false",
+    "Header/IsOriginal": "true",
+    "Side Info/Main Data Begin": "400 bytes",
+    "Side Info/Private Bits": "0",
+    "Side Info/SCFSI/Channel 0": "0000",
+    "Side Info/Granule 0/Channel 0/Part 2 and 3 Length": "958 bits",
+    "Side Info/Granule 0/Channel 0/Big Values": "239",
+    "Side Info/Granule 0/Channel 0/Global Gain": "150",
+    "Side Info/Granule 0/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 0/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 0/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 0/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 0/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 0/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 0/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 0/Channel 0/Count1 Table": "A",
+    "Side Info/Granule 1/Channel 0/Part 2 and 3 Length": "959 bits",
+    "Side Info/Granule 1/Channel 0/Big Values": "239",
+    "Side Info/Granule 1/Channel 0/Global Gain": "151",
+    "Side Info/Granule 1/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 1/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 1/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 1/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 1/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 1/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 1/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 1/Channel 0/Count1 Table": "A",
+    "Side Info/Reservoir Fill": "400 bytes"
+   },
+   "reservoir": 400,
+   "side_info": {
+    "main_data_begin": 400,
+    "granules": [
+     {
+      "part2_3_length": 958,
+      "big_values": 239,
+      "global_gain": 150,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0
+     },
+     {
+      "part2_3_length": 959,
+      "big_values": 239,
+      "global_gain": 151,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0,
+      "scfsi": 0
+     }
+    ]
+   },
+   "main_data_length": 240,
+   "data": [
+    {
+     "name": "Main Data",
+     "offset": 2894,
+     "length": 0,
+     "value": "240 bytes, 240 of them in earlier frames"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 2894,
+     "length": 80,
+     "value": "80 bytes of the main data of the frame at 0xC3E"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 2974,
+     "length": 160,
+     "value": "160 bytes of the main data of the frame at 0xD43"
+    }
+   ]
+  },
+  {
+   "offset": 3134,
+   "length": 261,
+   "fields": {
+    "Header/Version": "MPEG-1",
+    "Header/Layer": "III",
+    "Header/Bitrate": "80 kbps",
+    "Header/Sample Rate": "44100 Hz",
+    "Header/Channel Mode": "Mono",
+    "Header/HasPadding": "false",
+    "Header/IsProtected": "false",
+    "Header/IsOriginal": "true",
+    "Side Info/Main Data Begin": "400 bytes",
+    "Side Info/Private Bits": "0",
+    "Side Info/SCFSI/Channel 0": "0000",
+    "Side Info/Granule 0/Channel 0/Part 2 and 3 Length": "958 bits",
+    "Side Info/Granule 0/Channel 0/Big Values": "239",
+    "Side Info/Granule 0/Channel 0/Global Gain": "150",
+    "Side Info/Granule 0/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 0/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 0/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 0/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 0/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 0/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 0/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 0/Channel 0/Count1 Table": "A",
+    "Side Info/Granule 1/Channel 0/Part 2 and 3 Length": "959 bits",
+    "Side Info/Granule 1/Channel 0/Big Values": "239",
+    "Side Info/Granule 1/Channel 0/Global Gain": "151",
+    "Side Info/Granule 1/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 1/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 1/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 1/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 1/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 1/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 1/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 1/Channel 0/Count1 Table": "A",
+    "Side Info/Reservoir Fill": "400 bytes"
+   },
+   "reservoir": 400,
+   "side_info": {
+    "main_data_begin": 400,
+    "granules": [
+     {
+      "part2_3_length": 958,
+      "big_values": 239,
+      "global_gain": 150,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0
+     },
+     {
+      "part2_3_length": 959,
+      "big_values": 239,
+      "global_gain": 151,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0,
+      "scfsi": 0
+     }
+    ]
+   },
+   "main_data_length": 240,
+   "data": [
+    {
+     "name": "Main Data",
+     "offset": 3155,
+     "length": 0,
+     "value": "240 bytes, 240 of them in earlier frames"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 3155,
+     "length": 81,
+     "value": "81 bytes of the main data of the frame at 0xD43"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 3236,
+     "length": 159,
+     "value": "159 bytes of the main data of the frame at 0xE49"
+    }
+   ]
+  },
+  {
+   "offset": 3395,
+   "length": 262,
+   "fields": {
+    "Header/Version": "MPEG-1",
+    "Header/Layer": "III",
+    "Header/Bitrate": "80 kbps",
+    "Header/Sample Rate": "44100 Hz",
+    "Header/Channel Mode": "Mono",
+    "Header/HasPadding": "true",
+    "Header/IsProtected": "false",
+    "Header/IsOriginal": "true",
+    "Side Info/Main Data Begin": "400 bytes",
+    "Side Info/Private Bits": "0",
+    "Side Info/SCFSI/Channel 0": "0000",
+    "Side Info/Granule 0/Channel 0/Part 2 and 3 Length": "962 bits",
+    "Side Info/Granule 0/Channel 0/Big Values": "240",
+    "Side Info/Granule 0/Channel 0/Global Gain": "150",
+    "Side Info/Granule 0/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 0/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 0/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 0/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 0/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 0/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 0/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 0/Channel 0/Count1 Table": "A",
+    "Side Info/Granule 1/Channel 0/Part 2 and 3 Length": "963 bits",
+    "Side Info/Granule 1/Channel 0/Big Values": "240",
+    "Side Info/Granule 1/Channel 0/Global Gain": "151",
+    "Side Info/Granule 1/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 1/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 1/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 1/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 1/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 1/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 1/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 1/Channel 0/Count1 Table": "A",
+    "Side Info/Reservoir Fill": "400 bytes"
+   },
+   "reservoir": 400,
+   "side_info": {
+    "main_data_begin": 400,
+    "granules": [
+     {
+      "part2_3_length": 962,
+      "big_values": 240,
+      "global_gain": 150,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0
+     },
+     {
+      "part2_3_length": 963,
+      "big_values": 240,
+      "global_gain": 151,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0,
+      "scfsi": 0
+     }
+    ]
+   },
+   "main_data_length": 241,
+   "data": [
+    {
+     "name": "Main Data",
+     "offset": 3416,
+     "length": 0,
+     "value": "241 bytes, 241 of them in earlier frames"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 3416,
+     "length": 81,
+     "value": "81 bytes of the main data of the frame at 0xE49"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 3497,
+     "length": 160,
+     "value": "160 bytes of the main data of the frame at 0xF4E"
+    }
+   ]
+  },
+  {
+   "offset": 3657,
+   "length": 261,
+   "fields": {
+    "Header/Version": "MPEG-1",
+    "Header/Layer": "III",
+    "Header/Bitrate": "80 kbps",
+    "Header/Sample Rate": "44100 Hz",
+    "Header/Channel Mode": "Mono",
+    "Header/HasPadding": "false",
+    "Header/IsProtected": "false",
+    "Header/IsOriginal": "true",
+    "Side Info/Main Data Begin": "400 bytes",
+    "Side Info/Private Bits": "0",
+    "Side Info/SCFSI/Channel 0": "0000",
+    "Side Info/Granule 0/Channel 0/Part 2 and 3 Length": "958 bits",
+    "Side Info/Granule 0/Channel 0/Big Values": "239",
+    "Side Info/Granule 0/Channel 0/Global Gain": "150",
+    "Side Info/Granule 0/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 0/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 0/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 0/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 0/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 0/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 0/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 0/Channel 0/Count1 Table": "A",
+    "Side Info/Granule 1/Channel 0/Part 2 and 3 Length": "959 bits",
+    "Side Info/Granule 1/Channel 0/Big Values": "239",
+    "Side Info/Granule 1/Channel 0/Global Gain": "151",
+    "Side Info/Granule 1/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 1/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 1/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 1/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 1/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 1/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 1/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 1/Channel 0/Count1 Table": "A",
+    "Side Info/Reservoir Fill": "400 bytes"
+   },
+   "reservoir": 400,
+   "side_info": {
+    "main_data_begin": 400,
+    "granules": [
+     {
+      "part2_3_length": 958,
+      "big_values": 239,
+      "global_gain": 150,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0
+     },
+     {
+      "part2_3_length": 959,
+      "big_values": 239,
+      "global_gain": 151,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0,
+      "scfsi": 0
+     }
+    ]
+   },
+   "main_data_length": 240,
+   "data": [
+    {
+     "name": "Main Data",
+     "offset": 3678,
+     "length": 0,
+     "value": "240 bytes, 240 of them in earlier frames"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 3678,
+     "length": 80,
+     "value": "80 bytes of the main data of the frame at 0xF4E"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 3758,
+     "length": 160,
+     "value": "160 bytes of the main data of the frame at 0x1053"
+    }
+   ]
+  },
+  {
+   "offset": 3918,
+   "length": 261,
+   "fields": {
+    "Header/Version": "MPEG-1",
+    "Header/Layer": "III",
+    "Header/Bitrate": "80 kbps",
+    "Header/Sample Rate": "44100 Hz",
+    "Header/Channel Mode": "Mono",
+    "Header/HasPadding": "false",
+    "Header/IsProtected": "false",
+    "Header/IsOriginal": "true",
+    "Side Info/Main Data Begin": "400 bytes",
+    "Side Info/Private Bits": "0",
+    "Side Info/SCFSI/Channel 0": "0000",
+    "Side Info/Granule 0/Channel 0/Part 2 and 3 Length": "958 bits",
+    "Side Info/Granule 0/Channel 0/Big Values": "239",
+    "Side Info/Granule 0/Channel 0/Global Gain": "150",
+    "Side Info/Granule 0/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 0/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 0/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 0/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 0/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 0/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 0/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 0/Channel 0/Count1 Table": "A",
+    "Side Info/Granule 1/Channel 0/Part 2 and 3 Length": "959 bits",
+    "Side Info/Granule 1/Channel 0/Big Values": "239",
+    "Side Info/Granule 1/Channel 0/Global Gain": "151",
+    "Side Info/Granule 1/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 1/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 1/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 1/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 1/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 1/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 1/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 1/Channel 0/Count1 Table": "A",
+    "Side Info/Reservoir Fill": "400 bytes"
+   },
+   "reservoir": 400,
+   "side_info": {
+    "main_data_begin": 400,
+    "granules": [
+     {
+      "part2_3_length": 958,
+      "big_values": 239,
+      "global_gain": 150,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0
+     },
+     {
+      "part2_3_length": 959,
+      "big_values": 239,
+      "global_gain": 151,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0,
+      "scfsi": 0
+     }
+    ]
+   },
+   "main_data_length": 240,
+   "data": [
+    {
+     "name": "Main Data",
+     "offset": 3939,
+     "length": 0,
+     "value": "240 bytes, 240 of them in earlier frames"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 3939,
+     "length": 80,
+     "value": "80 bytes of the main data of the frame at 0x1053"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 4019,
+     "length": 160,
+     "value": "160 bytes of the main data of the frame at 0x1158"
+    }
+   ]
+  },
+  {
+   "offset": 4179,
+   "length": 261,
+   "fields": {
+    "Header/Version": "MPEG-1",
+    "Header/Layer": "III",
+    "Header/Bitrate": "80 kbps",
+    "Header/Sample Rate": "44100 Hz",
+    "Header/Channel Mode": "Mono",
+    "Header/HasPadding": "false",
+    "Header/IsProtected": "false",
+    "Header/IsOriginal": "true",
+    "Side Info/Main Data Begin": "400 bytes",
+    "Side Info/Private Bits": "0",
+    "Side Info/SCFSI/Channel 0": "0000",
+    "Side Info/Granule 0/Channel 0/Part 2 and 3 Length": "958 bits",
+    "Side Info/Granule 0/Channel 0/Big Values": "239",
+    "Side Info/Granule 0/Channel 0/Global Gain": "150",
+    "Side Info/Granule 0/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 0/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 0/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 0/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 0/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 0/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 0/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 0/Channel 0/Count1 Table": "A",
+    "Side Info/Granule 1/Channel 0/Part 2 and 3 Length": "959 bits",
+    "Side Info/Granule 1/Channel 0/Big Values": "239",
+    "Side Info/Granule 1/Channel 0/Global Gain": "151",
+    "Side Info/Granule 1/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 1/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 1/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 1/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 1/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 1/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 1/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 1/Channel 0/Count1 Table": "A",
+    "Side Info/Reservoir Fill": "400 bytes"
+   },
+   "reservoir": 400,
+   "side_info": {
+    "main_data_begin": 400,
+    "granules": [
+     {
+      "part2_3_length": 958,
+      "big_values": 239,
+      "global_gain": 150,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0
+     },
+     {
+      "part2_3_length": 959,
+      "big_values": 239,
+      "global_gain": 151,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0,
+      "scfsi": 0
+     }
+    ]
+   },
+   "main_data_length": 240,
+   "data": [
+    {
+     "name": "Main Data",
+     "offset": 4200,
+     "length": 0,
+     "value": "240 bytes, 240 of them in earlier frames"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 4200,
+     "length": 81,
+     "value": "81 bytes of the main data of the frame at 0x1158"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 4281,
+     "length": 159,
+     "value": "159 bytes of the main data of the frame at 0x125E"
+    }
+   ]
+  },
+  {
+   "offset": 4440,
+   "length": 262,
+   "fields": {
+    "Header/Version": "MPEG-1",
+    "Header/Layer": "III",
+    "Header/Bitrate": "80 kbps",
+    "Header/Sample Rate": "44100 Hz",
+    "Header/Channel Mode": "Mono",
+    "Header/HasPadding": "true",
+    "Header/IsProtected": "false",
+    "Header/IsOriginal": "true",
+    "Side Info/Main Data Begin": "400 bytes",
+    "Side Info/Private Bits": "0",
+    "Side Info/SCFSI/Channel 0": "0000",
+    "Side Info/Granule 0/Channel 0/Part 2 and 3 Length": "962 bits",
+    "Side Info/Granule 0/Channel 0/Big Values": "240",
+    "Side Info/Granule 0/Channel 0/Global Gain": "150",
+    "Side Info/Granule 0/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 0/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 0/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 0/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 0/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 0/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 0/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 0/Channel 0/Count1 Table": "A",
+    "Side Info/Granule 1/Channel 0/Part 2 and 3 Length": "963 bits",
+    "Side Info/Granule 1/Channel 0/Big Values": "240",
+    "Side Info/Granule 1/Channel 0/Global Gain": "151",
+    "Side Info/Granule 1/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 1/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 1/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 1/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 1/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 1/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 1/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 1/Channel 0/Count1 Table": "A",
+    "Side Info/Reservoir Fill": "400 bytes"
+   },
+   "reservoir": 400,
+   "side_info": {
+    "main_data_begin": 400,
+    "granules": [
+     {
+      "part2_3_length": 962,
+      "big_values": 240,
+      "global_gain": 150,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0
+     },
+     {
+      "part2_3_length": 963,
+      "big_values": 240,
+      "global_gain": 151,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0,
+      "scfsi": 0
+     }
+    ]
+   },
+   "main_data_length": 241,
+   "data": [
+    {
+     "name": "Main Data",
+     "offset": 4461,
+     "length": 0,
+     "value": "241 bytes, 241 of them in earlier frames"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 4461,
+     "length": 81,
+     "value": "81 bytes of the main data of the frame at 0x125E"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 4542,
+     "length": 160,
+     "value": "160 bytes of the main data of the frame at 0x1363"
+    }
+   ]
+  },
+  {
+   "offset": 4702,
+   "length": 261,
+   "fields": {
+    "Header/Version": "MPEG-1",
+    "Header/Layer": "III",
+    "Header/Bitrate": "80 kbps",
+    "Header/Sample Rate": "44100 Hz",
+    "Header/Channel Mode": "Mono",
+    "Header/HasPadding": "false",
+    "Header/IsProtected": "false",
+    "Header/IsOriginal": "true",
+    "Side Info/Main Data Begin": "400 bytes",
+    "Side Info/Private Bits": "0",
+    "Side Info/SCFSI/Channel 0": "0000",
+    "Side Info/Granule 0/Channel 0/Part 2 and 3 Length": "958 bits",
+    "Side Info/Granule 0/Channel 0/Big Values": "239",
+    "Side Info/Granule 0/Channel 0/Global Gain": "150",
+    "Side Info/Granule 0/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 0/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 0/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 0/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 0/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 0/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 0/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 0/Channel 0/Count1 Table": "A",
+    "Side Info/Granule 1/Channel 0/Part 2 and 3 Length": "959 bits",
+    "Side Info/Granule 1/Channel 0/Big Values": "239",
+    "Side Info/Granule 1/Channel 0/Global Gain": "151",
+    "Side Info/Granule 1/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 1/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 1/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 1/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 1/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 1/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 1/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 1/Channel 0/Count1 Table": "A",
+    "Side Info/Reservoir Fill": "400 bytes"
+   },
+   "reservoir": 400,
+   "side_info": {
+    "main_data_begin": 400,
+    "granules": [
+     {
+      "part2_3_length": 958,
+      "big_values": 239,
+      "global_gain": 150,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0
+     },
+     {
+      "part2_3_length": 959,
+      "big_values": 239,
+      "global_gain": 151,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0,
+      "scfsi": 0
+     }
+    ]
+   },
+   "main_data_length": 240,
+   "data": [
+    {
+     "name": "Main Data",
+     "offset": 4723,
+     "length": 0,
+     "value": "240 bytes, 240 of them in earlier frames"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 4723,
+     "length": 80,
+     "value": "80 bytes of the main data of the frame at 0x1363"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 4803,
+     "length": 160,
+     "value": "160 bytes of the main data of the frame at 0x1468"
+    }
+   ]
+  },
+  {
+   "offset": 4963,
+   "length": 261,
+   "fields": {
+    "Header/Version": "MPEG-1",
+    "Header/Layer": "III",
+    "Header/Bitrate": "80 kbps",
+    "Header/Sample Rate": "44100 Hz",
+    "Header/Channel Mode": "Mono",
+    "Header/HasPadding": "false",
+    "Header/IsProtected": "false",
+    "Header/IsOriginal": "true",
+    "Side Info/Main Data Begin": "400 bytes",
+    "Side Info/Private Bits": "0",
+    "Side Info/SCFSI/Channel 0": "0000",
+    "Side Info/Granule 0/Channel 0/Part 2 and 3 Length": "958 bits",
+    "Side Info/Granule 0/Channel 0/Big Values": "239",
+    "Side Info/Granule 0/Channel 0/Global Gain": "150",
+    "Side Info/Granule 0/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 0/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 0/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 0/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 0/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 0/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 0/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 0/Channel 0/Count1 Table": "A",
+    "Side Info/Granule 1/Channel 0/Part 2 and 3 Length": "959 bits",
+    "Side Info/Granule 1/Channel 0/Big Values": "239",
+    "Side Info/Granule 1/Channel 0/Global Gain": "151",
+    "Side Info/Granule 1/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 1/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 1/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 1/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 1/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 1/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 1/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 1/Channel 0/Count1 Table": "A",
+    "Side Info/Reservoir Fill": "400 bytes"
+   },
+   "reservoir": 400,
+   "side_info": {
+    "main_data_begin": 400,
+    "granules": [
+     {
+      "part2_3_length": 958,
+      "big_values": 239,
+      "global_gain": 150,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0
+     },
+     {
+      "part2_3_length": 959,
+      "big_values": 239,
+      "global_gain": 151,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0,
+      "scfsi": 0
+     }
+    ]
+   },
+   "main_data_length": 240,
+   "data": [
+    {
+     "name": "Main Data",
+     "offset": 4984,
+     "length": 0,
+     "value": "240 bytes, 240 of them in earlier frames"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 4984,
+     "length": 80,
+     "value": "80 bytes of the main data of the frame at 0x1468"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 5064,
+     "length": 160,
+     "value": "160 bytes of the main data of the frame at 0x156D"
+    }
+   ]
+  },
+  {
+   "offset": 5224,
+   "length": 261,
+   "fields": {
+    "Header/Version": "MPEG-1",
+    "Header/Layer": "III",
+    "Header/Bitrate": "80 kbps",
+    "Header/Sample Rate": "44100 Hz",
+    "Header/Channel Mode": "Mono",
+    "Header/HasPadding": "false",
+    "Header/IsProtected": "false",
+    "Header/IsOriginal": "true",
+    "Side Info/Main Data Begin": "400 bytes",
+    "Side Info/Private Bits": "0",
+    "Side Info/SCFSI/Channel 0": "0000",
+    "Side Info/Granule 0/Channel 0/Part 2 and 3 Length": "958 bits",
+    "Side Info/Granule 0/Channel 0/Big Values": "239",
+    "Side Info/Granule 0/Channel 0/Global Gain": "150",
+    "Side Info/Granule 0/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 0/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 0/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 0/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 0/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 0/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 0/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 0/Channel 0/Count1 Table": "A",
+    "Side Info/Granule 1/Channel 0/Part 2 and 3 Length": "959 bits",
+    "Side Info/Granule 1/Channel 0/Big Values": "239",
+    "Side Info/Granule 1/Channel 0/Global Gain": "151",
+    "Side Info/Granule 1/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 1/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 1/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 1/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 1/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 1/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 1/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 1/Channel 0/Count1 Table": "A",
+    "Side Info/Reservoir Fill": "400 bytes"
+   },
+   "reservoir": 400,
+   "side_info": {
+    "main_data_begin": 400,
+    "granules": [
+     {
+      "part2_3_length": 958,
+      "big_values": 239,
+      "global_gain": 150,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0
+     },
+     {
+      "part2_3_length": 959,
+      "big_values": 239,
+      "global_gain": 151,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0,
+      "scfsi": 0
+     }
+    ]
+   },
+   "main_data_length": 240,
+   "data": [
+    {
+     "name": "Main Data",
+     "offset": 5245,
+     "length": 0,
+     "value": "240 bytes, 240 of them in earlier frames"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 5245,
+     "length": 80,
+     "value": "80 bytes of the main data of the frame at 0x156D"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 5325,
+     "length": 160,
+     "value": "160 bytes of the main data of the frame at 0x1672"
+    }
+   ]
+  },
+  {
+   "offset": 5485,
+   "length": 261,
+   "fields": {
+    "Header/Version": "MPEG-1",
+    "Header/Layer": "III",
+    "Header/Bitrate": "80 kbps",
+    "Header/Sample Rate": "44100 Hz",
+    "Header/Channel Mode": "Mono",
+    "Header/HasPadding": "false",
+    "Header/IsProtected": "false",
+    "Header/IsOriginal": "true",
+    "Side Info/Main Data Begin": "400 bytes",
+    "Side Info/Private Bits": "0",
+    "Side Info/SCFSI/Channel 0": "0000",
+    "Side Info/Granule 0/Channel 0/Part 2 and 3 Length": "958 bits",
+    "Side Info/Granule 0/Channel 0/Big Values": "239",
+    "Side Info/Granule 0/Channel 0/Global Gain": "150",
+    "Side Info/Granule 0/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 0/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 0/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 0/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 0/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 0/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 0/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 0/Channel 0/Count1 Table": "A",
+    "Side Info/Granule 1/Channel 0/Part 2 and 3 Length": "959 bits",
+    "Side Info/Granule 1/Channel 0/Big Values": "239",
+    "Side Info/Granule 1/Channel 0/Global Gain": "151",
+    "Side Info/Granule 1/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 1/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 1/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 1/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 1/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 1/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 1/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 1/Channel 0/Count1 Table": "A",
+    "Side Info/Reservoir Fill": "400 bytes"
+   },
+   "reservoir": 400,
+   "side_info": {
+    "main_data_begin": 400,
+    "granules": [
+     {
+      "part2_3_length": 958,
+      "big_values": 239,
+      "global_gain": 150,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0
+     },
+     {
+      "part2_3_length": 959,
+      "big_values": 239,
+      "global_gain": 151,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0,
+      "scfsi": 0
+     }
+    ]
+   },
+   "main_data_length": 240,
+   "data": [
+    {
+     "name": "Main Data",
+     "offset": 5506,
+     "length": 0,
+     "value": "240 bytes, 240 of them in earlier frames"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 5506,
+     "length": 81,
+     "value": "81 bytes of the main data of the frame at 0x1672"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 5587,
+     "length": 159,
+     "value": "159 bytes of the main data of the frame at 0x1778"
+    }
+   ]
+  },
+  {
+   "offset": 5746,
+   "length": 262,
+   "fields": {
+    "Header/Version": "MPEG-1",
+    "Header/Layer": "III",
+    "Header/Bitrate": "80 kbps",
+    "Header/Sample Rate": "44100 Hz",
+    "Header/Channel Mode": "Mono",
+    "Header/HasPadding": "true",
+    "Header/IsProtected": "false",
+    "Header/IsOriginal": "true",
+    "Side Info/Main Data Begin": "400 bytes",
+    "Side Info/Private Bits": "0",
+    "Side Info/SCFSI/Channel 0": "0000",
+    "Side Info/Granule 0/Channel 0/Part 2 and 3 Length": "962 bits",
+    "Side Info/Granule 0/Channel 0/Big Values": "240",
+    "Side Info/Granule 0/Channel 0/Global Gain": "150",
+    "Side Info/Granule 0/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 0/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 0/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 0/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 0/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 0/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 0/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 0/Channel 0/Count1 Table": "A",
+    "Side Info/Granule 1/Channel 0/Part 2 and 3 Length": "963 bits",
+    "Side Info/Granule 1/Channel 0/Big Values": "240",
+    "Side Info/Granule 1/Channel 0/Global Gain": "151",
+    "Side Info/Granule 1/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 1/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 1/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 1/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 1/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 1/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 1/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 1/Channel 0/Count1 Table": "A",
+    "Side Info/Reservoir Fill": "400 bytes"
+   },
+   "reservoir": 400,
+   "side_info": {
+    "main_data_begin": 400,
+    "granules": [
+     {
+      "part2_3_length": 962,
+      "big_values": 240,
+      "global_gain": 150,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0
+     },
+     {
+      "part2_3_length": 963,
+      "big_values": 240,
+      "global_gain": 151,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0,
+      "scfsi": 0
+     }
+    ]
+   },
+   "main_data_length": 241,
+   "data": [
+    {
+     "name": "Main Data",
+     "offset": 5767,
+     "length": 0,
+     "value": "241 bytes, 241 of them in earlier frames"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 5767,
+     "length": 81,
+     "value": "81 bytes of the main data of the frame at 0x1778"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 5848,
+     "length": 160,
+     "value": "160 bytes of the main data of the frame at 0x187D"
+    }
+   ]
+  },
+  {
+   "offset": 6008,
+   "length": 261,
+   "fields": {
+    "Header/Version": "MPEG-1",
+    "Header/Layer": "III",
+    "Header/Bitrate": "80 kbps",
+    "Header/Sample Rate": "44100 Hz",
+    "Header/Channel Mode": "Mono",
+    "Header/HasPadding": "false",
+    "Header/IsProtected": "false",
+    "Header/IsOriginal": "true",
+    "Side Info/Main Data Begin": "400 bytes",
+    "Side Info/Private Bits": "0",
+    "Side Info/SCFSI/Channel 0": "0000",
+    "Side Info/Granule 0/Channel 0/Part 2 and 3 Length": "958 bits",
+    "Side Info/Granule 0/Channel 0/Big Values": "239",
+    "Side Info/Granule 0/Channel 0/Global Gain": "150",
+    "Side Info/Granule 0/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 0/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 0/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 0/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 0/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 0/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 0/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 0/Channel 0/Count1 Table": "A",
+    "Side Info/Granule 1/Channel 0/Part 2 and 3 Length": "959 bits",
+    "Side Info/Granule 1/Channel 0/Big Values": "239",
+    "Side Info/Granule 1/Channel 0/Global Gain": "151",
+    "Side Info/Granule 1/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 1/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 1/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 1/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 1/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 1/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 1/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 1/Channel 0/Count1 Table": "A",
+    "Side Info/Reservoir Fill": "400 bytes"
+   },
+   "reservoir": 400,
+   "side_info": {
+    "main_data_begin": 400,
+    "granules": [
+     {
+      "part2_3_length": 958,
+      "big_values": 239,
+      "global_gain": 150,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0
+     },
+     {
+      "part2_3_length": 959,
+      "big_values": 239,
+      "global_gain": 151,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0,
+      "scfsi": 0
+     }
+    ]
+   },
+   "main_data_length": 240,
+   "data": [
+    {
+     "name": "Main Data",
+     "offset": 6029,
+     "length": 0,
+     "value": "240 bytes, 240 of them in earlier frames"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 6029,
+     "length": 80,
+     "value": "80 bytes of the main data of the frame at 0x187D"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 6109,
+     "length": 160,
+     "value": "160 bytes of the main data of the frame at 0x1982"
+    }
+   ]
+  },
+  {
+   "offset": 6269,
+   "length": 261,
+   "fields": {
+    "Header/Version": "MPEG-1",
+    "Header/Layer": "III",
+    "Header/Bitrate": "80 kbps",
+    "Header/Sample Rate": "44100 Hz",
+    "Header/Channel Mode": "Mono",
+    "Header/HasPadding": "false",
+    "Header/IsProtected": "false",
+    "Header/IsOriginal": "true",
+    "Side Info/Main Data Begin": "400 bytes",
+    "Side Info/Private Bits": "0",
+    "Side Info/SCFSI/Channel 0": "0000",
+    "Side Info/Granule 0/Channel 0/Part 2 and 3 Length": "958 bits",
+    "Side Info/Granule 0/Channel 0/Big Values": "239",
+    "Side Info/Granule 0/Channel 0/Global Gain": "150",
+    "Side Info/Granule 0/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 0/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 0/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 0/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 0/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 0/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 0/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 0/Channel 0/Count1 Table": "A",
+    "Side Info/Granule 1/Channel 0/Part 2 and 3 Length": "959 bits",
+    "Side Info/Granule 1/Channel 0/Big Values": "239",
+    "Side Info/Granule 1/Channel 0/Global Gain": "151",
+    "Side Info/Granule 1/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 1/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 1/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 1/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 1/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 1/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 1/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 1/Channel 0/Count1 Table": "A",
+    "Side Info/Reservoir Fill": "400 bytes"
+   },
+   "reservoir": 400,
+   "side_info": {
+    "main_data_begin": 400,
+    "granules": [
+     {
+      "part2_3_length": 958,
+      "big_values": 239,
+      "global_gain": 150,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0
+     },
+     {
+      "part2_3_length": 959,
+      "big_values": 239,
+      "global_gain": 151,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0,
+      "scfsi": 0
+     }
+    ]
+   },
+   "main_data_length": 240,
+   "data": [
+    {
+     "name": "Main Data",
+     "offset": 6290,
+     "length": 0,
+     "value": "240 bytes, 240 of them in earlier frames"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 6290,
+     "length": 80,
+     "value": "80 bytes of the main data of the frame at 0x1982"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 6370,
+     "length": 160,
+     "value": "160 bytes of the main data of the frame at 0x1A87"
+    }
+   ]
+  },
+  {
+   "offset": 6530,
+   "length": 261,
+   "fields": {
+    "Header/Version": "MPEG-1",
+    "Header/Layer": "III",
+    "Header/Bitrate": "80 kbps",
+    "Header/Sample Rate": "44100 Hz",
+    "Header/Channel Mode": "Mono",
+    "Header/HasPadding": "false",
+    "Header/IsProtected": "false",
+    "Header/IsOriginal": "true",
+    "Side Info/Main Data Begin": "400 bytes",
+    "Side Info/Private Bits": "0",
+    "Side Info/SCFSI/Channel 0": "0000",
+    "Side Info/Granule 0/Channel 0/Part 2 and 3 Length": "958 bits",
+    "Side Info/Granule 0/Channel 0/Big Values": "239",
+    "Side Info/Granule 0/Channel 0/Global Gain": "150",
+    "Side Info/Granule 0/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 0/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 0/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 0/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 0/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 0/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 0/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 0/Channel 0/Count1 Table": "A",
+    "Side Info/Granule 1/Channel 0/Part 2 and 3 Length": "959 bits",
+    "Side Info/Granule 1/Channel 0/Big Values": "239",
+    "Side Info/Granule 1/Channel 0/Global Gain": "151",
+    "Side Info/Granule 1/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 1/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 1/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 1/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 1/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 1/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 1/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 1/Channel 0/Count1 Table": "A",
+    "Side Info/Reservoir Fill": "400 bytes"
+   },
+   "reservoir": 400,
+   "side_info": {
+    "main_data_begin": 400,
+    "granules": [
+     {
+      "part2_3_length": 958,
+      "big_values": 239,
+      "global_gain": 150,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0
+     },
+     {
+      "part2_3_length": 959,
+      "big_values": 239,
+      "global_gain": 151,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0,
+      "scfsi": 0
+     }
+    ]
+   },
+   "main_data_length": 240,
+   "data": [
+    {
+     "name": "Main Data",
+     "offset": 6551,
+     "length": 0,
+     "value": "240 bytes, 240 of them in earlier frames"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 6551,
+     "length": 81,
+     "value": "81 bytes of the main data of the frame at 0x1A87"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 6632,
+     "length": 159,
+     "value": "159 bytes of the main data of the frame at 0x1B8D"
+    }
+   ]
+  },
+  {
+   "offset": 6791,
+   "length": 262,
+   "fields": {
+    "Header/Version": "MPEG-1",
+    "Header/Layer": "III",
+    "Header/Bitrate": "80 kbps",
+    "Header/Sample Rate": "44100 Hz",
+    "Header/Channel Mode": "Mono",
+    "Header/HasPadding": "true",
+    "Header/IsProtected": "false",
+    "Header/IsOriginal": "true",
+    "Side Info/Main Data Begin": "400 bytes",
+    "Side Info/Private Bits": "0",
+    "Side Info/SCFSI/Channel 0": "0000",
+    "Side Info/Granule 0/Channel 0/Part 2 and 3 Length": "962 bits",
+    "Side Info/Granule 0/Channel 0/Big Values": "240",
+    "Side Info/Granule 0/Channel 0/Global Gain": "150",
+    "Side Info/Granule 0/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 0/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 0/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 0/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 0/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 0/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 0/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 0/Channel 0/Count1 Table": "A",
+    "Side Info/Granule 1/Channel 0/Part 2 and 3 Length": "963 bits",
+    "Side Info/Granule 1/Channel 0/Big Values": "240",
+    "Side Info/Granule 1/Channel 0/Global Gain": "151",
+    "Side Info/Granule 1/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 1/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 1/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 1/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 1/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 1/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 1/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 1/Channel 0/Count1 Table": "A",
+    "Side Info/Reservoir Fill": "400 bytes"
+   },
+   "reservoir": 400,
+   "side_info": {
+    "main_data_begin": 400,
+    "granules": [
+     {
+      "part2_3_length": 962,
+      "big_values": 240,
+      "global_gain": 150,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0
+     },
+     {
+      "part2_3_length": 963,
+      "big_values": 240,
+      "global_gain": 151,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0,
+      "scfsi": 0
+     }
+    ]
+   },
+   "main_data_length": 241,
+   "data": [
+    {
+     "name": "Main Data",
+     "offset": 6812,
+     "length": 0,
+     "value": "241 bytes, 241 of them in earlier frames"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 6812,
+     "length": 81,
+     "value": "81 bytes of the main data of the frame at 0x1B8D"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 6893,
+     "length": 160,
+     "value": "160 bytes of the main data of the frame at 0x1C92"
+    }
+   ]
+  },
+  {
+   "offset": 7053,
+   "length": 261,
+   "fields": {
+    "Header/Version": "MPEG-1",
+    "Header/Layer": "III",
+    "Header/Bitrate": "80 kbps",
+    "Header/Sample Rate": "44100 Hz",
+    "Header/Channel Mode": "Mono",
+    "Header/HasPadding": "false",
+    "Header/IsProtected": "false",
+    "Header/IsOriginal": "true",
+    "Side Info/Main Data Begin": "400 bytes",
+    "Side Info/Private Bits": "0",
+    "Side Info/SCFSI/Channel 0": "0000",
+    "Side Info/Granule 0/Channel 0/Part 2 and 3 Length": "958 bits",
+    "Side Info/Granule 0/Channel 0/Big Values": "239",
+    "Side Info/Granule 0/Channel 0/Global Gain": "150",
+    "Side Info/Granule 0/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 0/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 0/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 0/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 0/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 0/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 0/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 0/Channel 0/Count1 Table": "A",
+    "Side Info/Granule 1/Channel 0/Part 2 and 3 Length": "959 bits",
+    "Side Info/Granule 1/Channel 0/Big Values": "239",
+    "Side Info/Granule 1/Channel 0/Global Gain": "151",
+    "Side Info/Granule 1/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 1/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 1/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 1/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 1/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 1/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 1/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 1/Channel 0/Count1 Table": "A",
+    "Side Info/Reservoir Fill": "400 bytes"
+   },
+   "reservoir": 400,
+   "side_info": {
+    "main_data_begin": 400,
+    "granules": [
+     {
+      "part2_3_length": 958,
+      "big_values": 239,
+      "global_gain": 150,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0
+     },
+     {
+      "part2_3_length": 959,
+      "big_values": 239,
+      "global_gain": 151,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0,
+      "scfsi": 0
+     }
+    ]
+   },
+   "main_data_length": 240,
+   "data": [
+    {
+     "name": "Main Data",
+     "offset": 7074,
+     "length": 0,
+     "value": "240 bytes, 240 of them in earlier frames"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 7074,
+     "length": 80,
+     "value": "80 bytes of the main data of the frame at 0x1C92"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 7154,
+     "length": 160,
+     "value": "160 bytes of the main data of the frame at 0x1D97"
+    }
+   ]
+  },
+  {
+   "offset": 7314,
+   "length": 261,
+   "fields": {
+    "Header/Version": "MPEG-1",
+    "Header/Layer": "III",
+    "Header/Bitrate": "80 kbps",
+    "Header/Sample Rate": "44100 Hz",
+    "Header/Channel Mode": "Mono",
+    "Header/HasPadding": "false",
+    "Header/IsProtected": "false",
+    "Header/IsOriginal": "true",
+    "Side Info/Main Data Begin": "400 bytes",
+    "Side Info/Private Bits": "0",
+    "Side Info/SCFSI/Channel 0": "0000",
+    "Side Info/Granule 0/Channel 0/Part 2 and 3 Length": "958 bits",
+    "Side Info/Granule 0/Channel 0/Big Values": "239",
+    "Side Info/Granule 0/Channel 0/Global Gain": "150",
+    "Side Info/Granule 0/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 0/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 0/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 0/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 0/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 0/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 0/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 0/Channel 0/Count1 Table": "A",
+    "Side Info/Granule 1/Channel 0/Part 2 and 3 Length": "959 bits",
+    "Side Info/Granule 1/Channel 0/Big Values": "239",
+    "Side Info/Granule 1/Channel 0/Global Gain": "151",
+    "Side Info/Granule 1/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 1/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 1/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 1/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 1/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 1/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 1/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 1/Channel 0/Count1 Table": "A",
+    "Side Info/Reservoir Fill": "400 bytes"
+   },
+   "reservoir": 400,
+   "side_info": {
+    "main_data_begin": 400,
+    "granules": [
+     {
+      "part2_3_length": 958,
+      "big_values": 239,
+      "global_gain": 150,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0
+     },
+     {
+      "part2_3_length": 959,
+      "big_values": 239,
+      "global_gain": 151,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0,
+      "scfsi": 0
+     }
+    ]
+   },
+   "main_data_length": 240,
+   "data": [
+    {
+     "name": "Main Data",
+     "offset": 7335,
+     "length": 0,
+     "value": "240 bytes, 240 of them in earlier frames"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 7335,
+     "length": 80,
+     "value": "80 bytes of the main data of the frame at 0x1D97"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 7415,
+     "length": 160,
+     "value": "160 bytes of the main data of the frame at 0x1E9C"
+    }
+   ]
+  },
+  {
+   "offset": 7575,
+   "length": 261,
+   "fields": {
+    "Header/Version": "MPEG-1",
+    "Header/Layer": "III",
+    "Header/Bitrate": "80 kbps",
+    "Header/Sample Rate": "44100 Hz",
+    "Header/Channel Mode": "Mono",
+    "Header/HasPadding": "false",
+    "Header/IsProtected": "false",
+    "Header/IsOriginal": "true",
+    "Side Info/Main Data Begin": "400 bytes",
+    "Side Info/Private Bits": "0",
+    "Side Info/SCFSI/Channel 0": "0000",
+    "Side Info/Granule 0/Channel 0/Part 2 and 3 Length": "958 bits",
+    "Side Info/Granule 0/Channel 0/Big Values": "239",
+    "Side Info/Granule 0/Channel 0/Global Gain": "150",
+    "Side Info/Granule 0/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 0/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 0/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 0/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 0/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 0/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 0/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 0/Channel 0/Count1 Table": "A",
+    "Side Info/Granule 1/Channel 0/Part 2 and 3 Length": "959 bits",
+    "Side Info/Granule 1/Channel 0/Big Values": "239",
+    "Side Info/Granule 1/Channel 0/Global Gain": "151",
+    "Side Info/Granule 1/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 1/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 1/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 1/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 1/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 1/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 1/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 1/Channel 0/Count1 Table": "A",
+    "Side Info/Reservoir Fill": "400 bytes"
+   },
+   "reservoir": 400,
+   "side_info": {
+    "main_data_begin": 400,
+    "granules": [
+     {
+      "part2_3_length": 958,
+      "big_values": 239,
+      "global_gain": 150,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0
+     },
+     {
+      "part2_3_length": 959,
+      "big_values": 239,
+      "global_gain": 151,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0,
+      "scfsi": 0
+     }
+    ]
+   },
+   "main_data_length": 240,
+   "data": [
+    {
+     "name": "Main Data",
+     "offset": 7596,
+     "length": 0,
+     "value": "240 bytes, 240 of them in earlier frames"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 7596,
+     "length": 80,
+     "value": "80 bytes of the main data of the frame at 0x1E9C"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 7676,
+     "length": 160,
+     "value": "160 bytes of the main data of the frame at 0x1FA1"
+    }
+   ]
+  },
+  {
+   "offset": 7836,
+   "length": 261,
+   "fields": {
+    "Header/Version": "MPEG-1",
+    "Header/Layer": "III",
+    "Header/Bitrate": "80 kbps",
+    "Header/Sample Rate": "44100 Hz",
+    "Header/Channel Mode": "Mono",
+    "Header/HasPadding": "false",
+    "Header/IsProtected": "false",
+    "Header/IsOriginal": "true",
+    "Side Info/Main Data Begin": "400 bytes",
+    "Side Info/Private Bits": "0",
+    "Side Info/SCFSI/Channel 0": "0000",
+    "Side Info/Granule 0/Channel 0/Part 2 and 3 Length": "958 bits",
+    "Side Info/Granule 0/Channel 0/Big Values": "239",
+    "Side Info/Granule 0/Channel 0/Global Gain": "150",
+    "Side Info/Granule 0/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 0/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 0/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 0/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 0/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 0/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 0/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 0/Channel 0/Count1 Table": "A",
+    "Side Info/Granule 1/Channel 0/Part 2 and 3 Length": "959 bits",
+    "Side Info/Granule 1/Channel 0/Big Values": "239",
+    "Side Info/Granule 1/Channel 0/Global Gain": "151",
+    "Side Info/Granule 1/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 1/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 1/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 1/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 1/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 1/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 1/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 1/Channel 0/Count1 Table": "A",
+    "Side Info/Reservoir Fill": "400 bytes"
+   },
+   "reservoir": 400,
+   "side_info": {
+    "main_data_begin": 400,
+    "granules": [
+     {
+      "part2_3_length": 958,
+      "big_values": 239,
+      "global_gain": 150,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0
+     },
+     {
+      "part2_3_length": 959,
+      "big_values": 239,
+      "global_gain": 151,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0,
+      "scfsi": 0
+     }
+    ]
+   },
+   "main_data_length": 240,
+   "data": [
+    {
+     "name": "Main Data",
+     "offset": 7857,
+     "length": 0,
+     "value": "240 bytes, 240 of them in earlier frames"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 7857,
+     "length": 81,
+     "value": "81 bytes of the main data of the frame at 0x1FA1"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 7938,
+     "length": 159,
+     "value": "159 bytes of the main data of the frame at 0x20A7"
+    }
+   ]
+  },
+  {
+   "offset": 8097,
+   "length": 262,
+   "fields": {
+    "Header/Version": "MPEG-1",
+    "Header/Layer": "III",
+    "Header/Bitrate": "80 kbps",
+    "Header/Sample Rate": "44100 Hz",
+    "Header/Channel Mode": "Mono",
+    "Header/HasPadding": "true",
+    "Header/IsProtected": "false",
+    "Header/IsOriginal": "true",
+    "Side Info/Main Data Begin": "400 bytes",
+    "Side Info/Private Bits": "0",
+    "Side Info/SCFSI/Channel 0": "0000",
+    "Side Info/Granule 0/Channel 0/Part 2 and 3 Length": "962 bits",
+    "Side Info/Granule 0/Channel 0/Big Values": "240",
+    "Side Info/Granule 0/Channel 0/Global Gain": "150",
+    "Side Info/Granule 0/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 0/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 0/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 0/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 0/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 0/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 0/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 0/Channel 0/Count1 Table": "A",
+    "Side Info/Granule 1/Channel 0/Part 2 and 3 Length": "963 bits",
+    "Side Info/Granule 1/Channel 0/Big Values": "240",
+    "Side Info/Granule 1/Channel 0/Global Gain": "151",
+    "Side Info/Granule 1/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 1/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 1/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 1/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 1/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 1/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 1/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 1/Channel 0/Count1 Table": "A",
+    "Side Info/Reservoir Fill": "400 bytes"
+   },
+   "reservoir": 400,
+   "side_info": {
+    "main_data_begin": 400,
+    "granules": [
+     {
+      "part2_3_length": 962,
+      "big_values": 240,
+      "global_gain": 150,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0
+     },
+     {
+      "part2_3_length": 963,
+      "big_values": 240,
+      "global_gain": 151,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0,
+      "scfsi": 0
+     }
+    ]
+   },
+   "main_data_length": 241,
+   "data": [
+    {
+     "name": "Main Data",
+     "offset": 8118,
+     "length": 0,
+     "value": "241 bytes, 241 of them in earlier frames"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 8118,
+     "length": 81,
+     "value": "81 bytes of the main data of the frame at 0x20A7"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 8199,
+     "length": 160,
+     "value": "160 bytes of the main data of the frame at 0x21AC"
+    }
+   ]
+  },
+  {
+   "offset": 8359,
+   "length": 261,
+   "fields": {
+    "Header/Version": "MPEG-1",
+    "Header/Layer": "III",
+    "Header/Bitrate": "80 kbps",
+    "Header/Sample Rate": "44100 Hz",
+    "Header/Channel Mode": "Mono",
+    "Header/HasPadding": "false",
+    "Header/IsProtected": "false",
+    "Header/IsOriginal": "true",
+    "Side Info/Main Data Begin": "400 bytes",
+    "Side Info/Private Bits": "0",
+    "Side Info/SCFSI/Channel 0": "0000",
+    "Side Info/Granule 0/Channel 0/Part 2 and 3 Length": "958 bits",
+    "Side Info/Granule 0/Channel 0/Big Values": "239",
+    "Side Info/Granule 0/Channel 0/Global Gain": "150",
+    "Side Info/Granule 0/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 0/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 0/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 0/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 0/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 0/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 0/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 0/Channel 0/Count1 Table": "A",
+    "Side Info/Granule 1/Channel 0/Part 2 and 3 Length": "959 bits",
+    "Side Info/Granule 1/Channel 0/Big Values": "239",
+    "Side Info/Granule 1/Channel 0/Global Gain": "151",
+    "Side Info/Granule 1/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 1/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 1/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 1/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 1/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 1/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 1/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 1/Channel 0/Count1 Table": "A",
+    "Side Info/Reservoir Fill": "400 bytes"
+   },
+   "reservoir": 400,
+   "side_info": {
+    "main_data_begin": 400,
+    "granules": [
+     {
+      "part2_3_length": 958,
+      "big_values": 239,
+      "global_gain": 150,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0
+     },
+     {
+      "part2_3_length": 959,
+      "big_values": 239,
+      "global_gain": 151,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0,
+      "scfsi": 0
+     }
+    ]
+   },
+   "main_data_length": 240,
+   "data": [
+    {
+     "name": "Main Data",
+     "offset": 8380,
+     "length": 0,
+     "value": "240 bytes, 240 of them in earlier frames"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 8380,
+     "length": 80,
+     "value": "80 bytes of the main data of the frame at 0x21AC"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 8460,
+     "length": 160,
+     "value": "160 bytes of the main data of the frame at 0x22B1"
+    }
+   ]
+  },
+  {
+   "offset": 8620,
+   "length": 261,
+   "fields": {
+    "Header/Version": "MPEG-1",
+    "Header/Layer": "III",
+    "Header/Bitrate": "80 kbps",
+    "Header/Sample Rate": "44100 Hz",
+    "Header/Channel Mode": "Mono",
+    "Header/HasPadding": "false",
+    "Header/IsProtected": "false",
+    "Header/IsOriginal": "true",
+    "Side Info/Main Data Begin": "400 bytes",
+    "Side Info/Private Bits": "0",
+    "Side Info/SCFSI/Channel 0": "0000",
+    "Side Info/Granule 0/Channel 0/Part 2 and 3 Length": "958 bits",
+    "Side Info/Granule 0/Channel 0/Big Values": "239",
+    "Side Info/Granule 0/Channel 0/Global Gain": "150",
+    "Side Info/Granule 0/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 0/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 0/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 0/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 0/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 0/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 0/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 0/Channel 0/Count1 Table": "A",
+    "Side Info/Granule 1/Channel 0/Part 2 and 3 Length": "959 bits",
+    "Side Info/Granule 1/Channel 0/Big Values": "239",
+    "Side Info/Granule 1/Channel 0/Global Gain": "151",
+    "Side Info/Granule 1/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 1/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 1/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 1/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 1/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 1/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 1/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 1/Channel 0/Count1 Table": "A",
+    "Side Info/Reservoir Fill": "400 bytes"
+   },
+   "reservoir": 400,
+   "side_info": {
+    "main_data_begin": 400,
+    "granules": [
+     {
+      "part2_3_length": 958,
+      "big_values": 239,
+      "global_gain": 150,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0
+     },
+     {
+      "part2_3_length": 959,
+      "big_values": 239,
+      "global_gain": 151,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0,
+      "scfsi": 0
+     }
+    ]
+   },
+   "main_data_length": 240,
+   "data": [
+    {
+     "name": "Main Data",
+     "offset": 8641,
+     "length": 0,
+     "value": "240 bytes, 240 of them in earlier frames"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 8641,
+     "length": 80,
+     "value": "80 bytes of the main data of the frame at 0x22B1"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 8721,
+     "length": 160,
+     "value": "160 bytes of the main data of the frame at 0x23B6"
+    }
+   ]
+  },
+  {
+   "offset": 8881,
+   "length": 261,
+   "fields": {
+    "Header/Version": "MPEG-1",
+    "Header/Layer": "III",
+    "Header/Bitrate": "80 kbps",
+    "Header/Sample Rate": "44100 Hz",
+    "Header/Channel Mode": "Mono",
+    "Header/HasPadding": "false",
+    "Header/IsProtected": "false",
+    "Header/IsOriginal": "true",
+    "Side Info/Main Data Begin": "400 bytes",
+    "Side Info/Private Bits": "0",
+    "Side Info/SCFSI/Channel 0": "0000",
+    "Side Info/Granule 0/Channel 0/Part 2 and 3 Length": "958 bits",
+    "Side Info/Granule 0/Channel 0/Big Values": "239",
+    "Side Info/Granule 0/Channel 0/Global Gain": "150",
+    "Side Info/Granule 0/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 0/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 0/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 0/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 0/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 0/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 0/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 0/Channel 0/Count1 Table": "A",
+    "Side Info/Granule 1/Channel 0/Part 2 and 3 Length": "959 bits",
+    "Side Info/Granule 1/Channel 0/Big Values": "239",
+    "Side Info/Granule 1/Channel 0/Global Gain": "151",
+    "Side Info/Granule 1/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 1/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 1/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 1/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 1/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 1/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 1/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 1/Channel 0/Count1 Table": "A",
+    "Side Info/Reservoir Fill": "400 bytes"
+   },
+   "reservoir": 400,
+   "side_info": {
+    "main_data_begin": 400,
+    "granules": [
+     {
+      "part2_3_length": 958,
+      "big_values": 239,
+      "global_gain": 150,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0
+     },
+     {
+      "part2_3_length": 959,
+      "big_values": 239,
+      "global_gain": 151,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0,
+      "scfsi": 0
+     }
+    ]
+   },
+   "main_data_length": 240,
+   "data": [
+    {
+     "name": "Main Data",
+     "offset": 8902,
+     "length": 0,
+     "value": "240 bytes, 240 of them in earlier frames"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 8902,
+     "length": 81,
+     "value": "81 bytes of the main data of the frame at 0x23B6"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 8983,
+     "length": 159,
+     "value": "159 bytes of the main data of the frame at 0x24BC"
+    }
+   ]
+  },
+  {
+   "offset": 9142,
+   "length": 262,
+   "fields": {
+    "Header/Version": "MPEG-1",
+    "Header/Layer": "III",
+    "Header/Bitrate": "80 kbps",
+    "Header/Sample Rate": "44100 Hz",
+    "Header/Channel Mode": "Mono",
+    "Header/HasPadding": "true",
+    "Header/IsProtected": "false",
+    "Header/IsOriginal": "true",
+    "Side Info/Main Data Begin": "400 bytes",
+    "Side Info/Private Bits": "0",
+    "Side Info/SCFSI/Channel 0": "0000",
+    "Side Info/Granule 0/Channel 0/Part 2 and 3 Length": "962 bits",
+    "Side Info/Granule 0/Channel 0/Big Values": "240",
+    "Side Info/Granule 0/Channel 0/Global Gain": "150",
+    "Side Info/Granule 0/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 0/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 0/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 0/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 0/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 0/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 0/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 0/Channel 0/Count1 Table": "A",
+    "Side Info/Granule 1/Channel 0/Part 2 and 3 Length": "963 bits",
+    "Side Info/Granule 1/Channel 0/Big Values": "240",
+    "Side Info/Granule 1/Channel 0/Global Gain": "151",
+    "Side Info/Granule 1/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 1/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 1/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 1/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 1/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 1/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 1/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 1/Channel 0/Count1 Table": "A",
+    "Side Info/Reservoir Fill": "400 bytes"
+   },
+   "reservoir": 400,
+   "side_info": {
+    "main_data_begin": 400,
+    "granules": [
+     {
+      "part2_3_length": 962,
+      "big_values": 240,
+      "global_gain": 150,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0
+     },
+     {
+      "part2_3_length": 963,
+      "big_values": 240,
+      "global_gain": 151,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0,
+      "scfsi": 0
+     }
+    ]
+   },
+   "main_data_length": 241,
+   "data": [
+    {
+     "name": "Main Data",
+     "offset": 9163,
+     "length": 0,
+     "value": "241 bytes, 241 of them in earlier frames"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 9163,
+     "length": 81,
+     "value": "81 bytes of the main data of the frame at 0x24BC"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 9244,
+     "length": 160,
+     "value": "160 bytes of the main data of the frame at 0x25C1"
+    }
+   ]
+  },
+  {
+   "offset": 9404,
+   "length": 261,
+   "fields": {
+    "Header/Version": "MPEG-1",
+    "Header/Layer": "III",
+    "Header/Bitrate": "80 kbps",
+    "Header/Sample Rate": "44100 Hz",
+    "Header/Channel Mode": "Mono",
+    "Header/HasPadding": "false",
+    "Header/IsProtected": "false",
+    "Header/IsOriginal": "true",
+    "Side Info/Main Data Begin": "400 bytes",
+    "Side Info/Private Bits": "0",
+    "Side Info/SCFSI/Channel 0": "0000",
+    "Side Info/Granule 0/Channel 0/Part 2 and 3 Length": "958 bits",
+    "Side Info/Granule 0/Channel 0/Big Values": "239",
+    "Side Info/Granule 0/Channel 0/Global Gain": "150",
+    "Side Info/Granule 0/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 0/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 0/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 0/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 0/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 0/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 0/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 0/Channel 0/Count1 Table": "A",
+    "Side Info/Granule 1/Channel 0/Part 2 and 3 Length": "959 bits",
+    "Side Info/Granule 1/Channel 0/Big Values": "239",
+    "Side Info/Granule 1/Channel 0/Global Gain": "151",
+    "Side Info/Granule 1/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 1/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 1/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 1/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 1/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 1/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 1/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 1/Channel 0/Count1 Table": "A",
+    "Side Info/Reservoir Fill": "400 bytes"
+   },
+   "reservoir": 400,
+   "side_info": {
+    "main_data_begin": 400,
+    "granules": [
+     {
+      "part2_3_length": 958,
+      "big_values": 239,
+      "global_gain": 150,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0
+     },
+     {
+      "part2_3_length": 959,
+      "big_values": 239,
+      "global_gain": 151,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0,
+      "scfsi": 0
+     }
+    ]
+   },
+   "main_data_length": 240,
+   "data": [
+    {
+     "name": "Main Data",
+     "offset": 9425,
+     "length": 0,
+     "value": "240 bytes, 240 of them in earlier frames"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 9425,
+     "length": 80,
+     "value": "80 bytes of the main data of the frame at 0x25C1"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 9505,
+     "length": 160,
+     "value": "160 bytes of the main data of the frame at 0x26C6"
+    }
+   ]
+  },
+  {
+   "offset": 9665,
+   "length": 261,
+   "fields": {
+    "Header/Version": "MPEG-1",
+    "Header/Layer": "III",
+    "Header/Bitrate": "80 kbps",
+    "Header/Sample Rate": "44100 Hz",
+    "Header/Channel Mode": "Mono",
+    "Header/HasPadding": "false",
+    "Header/IsProtected": "false",
+    "Header/IsOriginal": "true",
+    "Side Info/Main Data Begin": "400 bytes",
+    "Side Info/Private Bits": "0",
+    "Side Info/SCFSI/Channel 0": "0000",
+    "Side Info/Granule 0/Channel 0/Part 2 and 3 Length": "958 bits",
+    "Side Info/Granule 0/Channel 0/Big Values": "239",
+    "Side Info/Granule 0/Channel 0/Global Gain": "150",
+    "Side Info/Granule 0/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 0/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 0/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 0/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 0/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 0/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 0/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 0/Channel 0/Count1 Table": "A",
+    "Side Info/Granule 1/Channel 0/Part 2 and 3 Length": "959 bits",
+    "Side Info/Granule 1/Channel 0/Big Values": "239",
+    "Side Info/Granule 1/Channel 0/Global Gain": "151",
+    "Side Info/Granule 1/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 1/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 1/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 1/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 1/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 1/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 1/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 1/Channel 0/Count1 Table": "A",
+    "Side Info/Reservoir Fill": "400 bytes"
+   },
+   "reservoir": 400,
+   "side_info": {
+    "main_data_begin": 400,
+    "granules": [
+     {
+      "part2_3_length": 958,
+      "big_values": 239,
+      "global_gain": 150,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0
+     },
+     {
+      "part2_3_length": 959,
+      "big_values": 239,
+      "global_gain": 151,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0,
+      "scfsi": 0
+     }
+    ]
+   },
+   "main_data_length": 240,
+   "data": [
+    {
+     "name": "Main Data",
+     "offset": 9686,
+     "length": 0,
+     "value": "240 bytes, 240 of them in earlier frames"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 9686,
+     "length": 80,
+     "value": "80 bytes of the main data of the frame at 0x26C6"
+    },
+    {
+     "name": "Bit Reservoir",
+     "offset": 9766,
+     "length": 60,
+     "value": "60 bytes of the main data of the frame at 0x27CB"
+    },
+    {
+     "name": "Ancillary Data",
+     "offset": 9826,
+     "length": 100,
+     "value": "100 bytes"
+    }
+   ]
+  },
+  {
+   "offset": 9926,
+   "length": 261,
+   "fields": {
+    "Header/Version": "MPEG-1",
+    "Header/Layer": "III",
+    "Header/Bitrate": "80 kbps",
+    "Header/Sample Rate": "44100 Hz",
+    "Header/Channel Mode": "Mono",
+    "Header/HasPadding": "false",
+    "Header/IsProtected": "false",
+    "Header/IsOriginal": "true",
+    "Side Info/Main Data Begin": "400 bytes",
+    "Side Info/Private Bits": "0",
+    "Side Info/SCFSI/Channel 0": "0000",
+    "Side Info/Granule 0/Channel 0/Part 2 and 3 Length": "958 bits",
+    "Side Info/Granule 0/Channel 0/Big Values": "239",
+    "Side Info/Granule 0/Channel 0/Global Gain": "150",
+    "Side Info/Granule 0/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 0/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 0/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 0/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 0/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 0/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 0/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 0/Channel 0/Count1 Table": "A",
+    "Side Info/Granule 1/Channel 0/Part 2 and 3 Length": "959 bits",
+    "Side Info/Granule 1/Channel 0/Big Values": "239",
+    "Side Info/Granule 1/Channel 0/Global Gain": "151",
+    "Side Info/Granule 1/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 1/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 1/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 1/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 1/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 1/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 1/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 1/Channel 0/Count1 Table": "A",
+    "Side Info/Reservoir Fill": "400 bytes"
+   },
+   "reservoir": 400,
+   "side_info": {
+    "main_data_begin": 400,
+    "granules": [
+     {
+      "part2_3_length": 958,
+      "big_values": 239,
+      "global_gain": 150,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0
+     },
+     {
+      "part2_3_length": 959,
+      "big_values": 239,
+      "global_gain": 151,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0,
+      "scfsi": 0
+     }
+    ]
+   },
+   "main_data_length": 240,
+   "data": [
+    {
+     "name": "Main Data",
+     "offset": 9947,
+     "length": 0,
+     "value": "240 bytes, 240 of them in earlier frames"
+    },
+    {
+     "name": "Ancillary Data",
+     "offset": 9947,
+     "length": 240,
+     "value": "240 bytes"
+    }
+   ]
+  },
+  {
+   "offset": 10187,
+   "length": 261,
+   "fields": {
+    "Header/Version": "MPEG-1",
+    "Header/Layer": "III",
+    "Header/Bitrate": "80 kbps",
+    "Header/Sample Rate": "44100 Hz",
+    "Header/Channel Mode": "Mono",
+    "Header/HasPadding": "false",
+    "Header/IsProtected": "false",
+    "Header/IsOriginal": "true",
+    "Side Info/Main Data Begin": "400 bytes",
+    "Side Info/Private Bits": "0",
+    "Side Info/SCFSI/Channel 0": "0000",
+    "Side Info/Granule 0/Channel 0/Part 2 and 3 Length": "238 bits",
+    "Side Info/Granule 0/Channel 0/Big Values": "59",
+    "Side Info/Granule 0/Channel 0/Global Gain": "150",
+    "Side Info/Granule 0/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 0/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 0/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 0/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 0/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 0/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 0/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 0/Channel 0/Count1 Table": "A",
+    "Side Info/Granule 1/Channel 0/Part 2 and 3 Length": "239 bits",
+    "Side Info/Granule 1/Channel 0/Big Values": "59",
+    "Side Info/Granule 1/Channel 0/Global Gain": "151",
+    "Side Info/Granule 1/Channel 0/Scalefactor Compress": "0",
+    "Side Info/Granule 1/Channel 0/Block Type": "Normal",
+    "Side Info/Granule 1/Channel 0/Table Select": "24, 25, 31",
+    "Side Info/Granule 1/Channel 0/Region 0 Count": "7",
+    "Side Info/Granule 1/Channel 0/Region 1 Count": "7",
+    "Side Info/Granule 1/Channel 0/HasPreflag": "false",
+    "Side Info/Granule 1/Channel 0/HasCoarseScalefactors": "false",
+    "Side Info/Granule 1/Channel 0/Count1 Table": "A",
+    "Side Info/Reservoir Fill": "400 bytes"
+   },
+   "reservoir": 400,
+   "side_info": {
+    "main_data_begin": 400,
+    "granules": [
+     {
+      "part2_3_length": 238,
+      "big_values": 59,
+      "global_gain": 150,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0
+     },
+     {
+      "part2_3_length": 239,
+      "big_values": 59,
+      "global_gain": 151,
+      "scalefac_compress": 0,
+      "block_type": 0,
+      "scalefac_scale": 0,
+      "count1_table": 0,
+      "table_select": [
+       24,
+       25,
+       31
+      ],
+      "region0_count": 7,
+      "region1_count": 7,
+      "preflag": 0,
+      "scfsi": 0
+     }
+    ]
+   },
+   "main_data_length": 60,
+   "data": [
+    {
+     "name": "Main Data",
+     "offset": 10208,
+     "length": 0,
+     "value": "60 bytes, 60 of them in earlier frames"
+    },
+    {
+     "name": "Ancillary Data",
+     "offset": 10208,
+     "length": 240,
+     "value": "240 bytes"
+    }
+   ]
+  }
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "MPEG-1 Layer III",
+   "sample_rate": 44100,
+   "samples": 46080,
+   "duration": "1.045 s",
+   "channel_layout": [
+    "front center"
+   ],
+   "average_bitrate": "80.0 kbps",
+   "is_vbr": false,
+   "bitrate_over_time": "80,80",
+   "reservoir_fill_over_time": "344,400"
+  }
+ ],
+ "findings": [],
+ "silent": true,
+ "mp3guessenc": {
+  "blocks": {
+   "long": 76,
+   "switch": 2,
+   "short": 2,
+   "mixed": 0
+  },
+  "mode_extensions": {
+   "None": 40
+  },
+  "global_gain": {
+   "0": [
+    150,
+    151
+   ]
+  },
+  "max_main_data_begin": 400,
+  "ancillary": [
+   580,
+   580,
+   580
+  ],
+  "scalefac_scale_used": false,
+  "scfsi_used": false
+ },
+ "detected_encoder": null
+}

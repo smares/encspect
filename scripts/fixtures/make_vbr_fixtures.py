@@ -578,11 +578,11 @@ def lame_tag_text():
 
 @fixture
 def lame_tag_lavf_remux():
-    audio = mpeg.stream(24, bitrate=128, rate=44100, mode="Joint stereo", original=1)
+    audio = layer3.filled_chain(24, bitrate=128, rate=44100, mode="Joint stereo")
     f = VbrFixture("lame-tag-lavf-remux", "An Info header and a LAME tag with ffmpeg's \"Lavf\", as ffmpeg -c copy writes them "
-                   "for a stream whose encoder it does not know, before 24 frames that show Xing's habits: a remux names no "
+                   "for a stream whose encoder it does not know, before 24 frames that show Shine's habits: a remux names no "
                    "encoder, so the frames do, with low confidence and the tag as support.",
-                   encoder=encoder("Xing", "Low"))
+                   encoder=encoder("Shine", "Low"))
     lame = dict(encoder="Lavf", method=0, delay=576, padding=1566)
     return f.add_stream(xing_frame(audio, tag_id="Info", quality=0, lame=lame), audio)
 

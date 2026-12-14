@@ -59,8 +59,25 @@ FFMPEG_SHORT = {
 }
 
 
+# The hand-built TTA files, which no encoder wrote and no reference decodes the way the encoder-written files are compared here; they are held to their manifests and golden reports by
+# crosscheck_tta_fixtures.py and the tests. Every other committed .tta file is compared (it is encoder-written); a file that is in neither group, a name that is no fixture and a listed file
+# that is no longer hand-built fail the run.
+HAND_BUILT = (
+    "built-audio-format-0.tta","built-audio-format-2.tta","built-audio-format-3.tta","built-bits-12.tta","built-channels-zero.tta","built-crc-only-frames.tta","built-cut-after-frame.tta","built-cut-after-table.tta","built-cut-in-header.tta","built-cut-in-table-crc.tta","built-cut-in-table.tta","built-cut-mid-frame.tta","built-frame-crc-changed-every-frame.tta","built-frame-crc-changed.tta","built-frame-crc-fails-every-frame.tta","built-frame-crc-fails.tta","built-header-crc-fails.tta","built-header-samples-too-many.tta","built-huge-sample-count.tta","built-id3v1-lookalike-in-last-frame.tta","built-last-frame-one-sample.tta","built-leading-id3v2-trailing-ape.tta","built-leading-id3v2.tta","built-many-small-frames.tta","built-minimal-mono-8.tta","built-no-samples.tta","built-sample-rate-zero.tta","built-seek-entry-too-large.tta","built-seek-entry-too-small.tta","built-seek-table-crc-fails.tta","built-seek-table-past-end.tta","built-seek-table-short-of-data.tta","built-seek-tag-between-frames.tta","built-seek-tag-inside-stream.tta","built-signature-only.tta","built-six-channels-24.tta","built-three-frames.tta","built-trailing-ape-and-id3v1.tta","built-trailing-ape.tta","built-trailing-id3v1.tta","built-trailing-junk.tta","built-tta2.tta","built-whole-frames.tta"
+)
+
+
 def default_files():
+    committed = {p.name for p in FIXTURES.glob("tta/*.tta")}
+    for name in sorted(set(HAND_BUILT) - committed):
+        UNPINNED.append(f"{name}: listed in HAND_BUILT and no fixture")
+    for name in sorted(committed - set(HAND_BUILT)):
+        if not name.startswith("external-"):
+            UNPINNED.append(f"{name}: neither encoder-written (external-) nor in HAND_BUILT")
     return sorted(FIXTURES.glob("tta/external-*.tta")) + sorted(FIXTURES.glob("matroska/external-*tta*.mka"))
+
+
+UNPINNED = []
 
 
 def data_chunk(wav):
@@ -185,8 +202,12 @@ def main(argv=None):
     if not files:
         print("no TTA file")
         return 2
+    failed = 0
+    for problem in ([] if args.files else UNPINNED):
+        print(f"FAIL {problem}")
+        failed += 1
     program = args.tta or libtta_tool.build()
-    failed = compared = 0
+    compared = 0
     with tempfile.TemporaryDirectory() as temporary:
         base = args.keep or pathlib.Path(temporary)
         base.mkdir(parents=True, exist_ok=True)

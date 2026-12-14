@@ -364,6 +364,22 @@ public class MeasurementWithheldTests
     }
 
     [Fact]
+    public void AStreamWithheldWholeCountsOnlyTheSpansInsideTheCodedAndTrimmedRange()
+    {
+        StreamMeasurer measurer = Measurer();
+        measurer.Trim(100, 900);
+        measurer.Withhold(0, 300, WithholdReason.AfterGap);
+        measurer.Withhold(500, 100, WithholdReason.EmptyFrame);
+        measurer.Withhold(850, 300, WithholdReason.AfterGap);
+        measurer.SetCodedRange(0, 1000);
+        StreamMeasurements m = measurer.Result(MeasurementStatus.Complete, null);
+
+        Assert.Equal(200 + 100 + 50, m.WithheldSamples);
+        Assert.Equal(250L, m.WithheldByReason[WithholdReason.AfterGap]);
+        Assert.Equal(100L, m.WithheldByReason[WithholdReason.EmptyFrame]);
+    }
+
+    [Fact]
     public void ABadTrimIsAParserBugAlsoWhereNothingIsDecoded()
     {
         var parser = new TrimmingParser { First = 400, End = 100 };

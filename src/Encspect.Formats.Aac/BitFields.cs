@@ -5,11 +5,11 @@ namespace Encspect.Formats.Aac;
 // Reads bit fields of mapped bytes, most significant bit first, and adds a node for each at the
 // file bits it came from. A field that runs past the end throws EndOfStreamException, which the
 // structure being read catches and reports as cut short.
-internal sealed class BitFields(MappedBytes bytes)
+internal sealed class BitFields(MappedBytes bytes, int first = 0)
 {
     public MappedBytes Bytes => bytes;
 
-    public int Position { get; private set; }
+    public int Position { get; private set; } = first;
 
     public int Length => bytes.Length * 8;
 

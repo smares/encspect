@@ -566,10 +566,15 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         feed.Previous = header;
         if (vbr is null && !feed.IsLimited)
         {
-            (int codedLines, int overruns, int intensityLine) = feed.Feed(state, index, position, available, length, isComplete, header, placement, runsBefore, frame.FailsCrc || build.FailsContainerCheck(position, available) || build.RunsFailContainerCheck(runsBefore));
+            (int codedLines, int overruns, int intensityLine, bool isUnreadable) = feed.Feed(state, index, position, available, length, isComplete, header, placement, runsBefore, frame.FailsCrc || build.FailsContainerCheck(position, available) || build.RunsFailContainerCheck(runsBefore));
             if (codedLines >= 0)
             {
                 frame = frame with { CodedLines = codedLines, IntensityLine = intensityLine };
+            }
+
+            if (isUnreadable)
+            {
+                frame = frame with { IsUnreadable = true };
             }
 
             if (overruns > 0)
@@ -1717,6 +1722,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         private const byte TruncatedFlag = 4;
         private const byte CandidateFlag = 8;
         private const byte UndefinedScalefactorFlag = 16;
+        private const byte UnreadableFlag = 32;
 
         private readonly ushort _crc;
         private readonly ushort _computedCrc;
@@ -1785,6 +1791,13 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         {
             get => (_flags & UndefinedScalefactorFlag) != 0;
             init => _flags = value ? (byte)(_flags | UndefinedScalefactorFlag) : _flags;
+        }
+
+        // A complete frame whose syntax the parser cannot read (the walk of its coded data fails): its samples are lost.
+        public bool IsUnreadable
+        {
+            get => (_flags & UnreadableFlag) != 0;
+            init => _flags = value ? (byte)(_flags | UnreadableFlag) : _flags;
         }
 
         public int DataLength { get => _dataLength; init => _dataLength = (ushort)value; }

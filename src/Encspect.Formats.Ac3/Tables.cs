@@ -194,6 +194,12 @@ internal static class Tables
     // dynrng's three high bits X are a signed integer and its five low bits Y a fraction 0.1Y in
     // binary, a gain of 2^(X + 1) * 0.1Y; compr has four bits for each. Computed once with
     // 20 * log10 and rounded, so every platform reports the same values.
+    // The lowest and highest gains of the two tables below, in hundredths of a dB.
+    public const int DynamicRangeMinimum = -2408;
+    public const int DynamicRangeMaximum = 2395;
+    public const int CompressionMinimum = -4816;
+    public const int CompressionMaximum = 4789;
+
     public static readonly short[] DynamicRangeHundredthsDb =
     [
         0, 27, 53, 78, 102, 126, 149, 172, 194, 215, 236, 257, 277, 296, 315, 334,

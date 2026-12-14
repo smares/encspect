@@ -60,6 +60,21 @@ public class WmaProDecoderTests
         Assert.DoesNotContain(report.Findings, f => f.Code.StartsWith("decode.", StringComparison.Ordinal));
     }
 
+    // Sixteen missing objects that the container alone shows (the sequence numbers line up again) and that lose no declared frame: the decoder is still told of the gap, so the tail before it is
+    // written (6,144 samples and the 960 of the tail: Microsoft's decoder writes the same 7,104, windows-wma-decode.yml run 48231841678) and the frames after it are not joined to the ones before.
+    [Fact]
+    public void AGapOnlyTheContainerShowsEndsTheRunWithItsTail()
+    {
+        (_, RunSink sink) = Decode("asf/derived-windows-wma10pro-stereo-44k-256-objects-lost-16.asf");
+        Assert.Equal(2, sink.Runs.Count);
+        Assert.Equal(7_104, sink.Runs[0].Length);
+        Assert.True(sink.Runs[1].First > sink.Runs[0].First + sink.Runs[0].Length);
+
+        // The last packet's 1,228 samples: the end of the undamaged decode's output (the positions are those of the coded stage, which do not jump over a loss; the values are held by
+        // crosscheck_wma_pcm.py against the undamaged file's samples, which this test cannot read).
+        Assert.Equal(1_228, sink.Runs[1].Length);
+    }
+
     [Fact]
     public void TheMeasurementsCoverTheStreamsSamples()
     {
@@ -246,5 +261,38 @@ public class WmaProDecoderTests
 
         Assert.All(spans, s => Assert.Equal(WithholdReason.AfterGap, s.Reason));
         Assert.Equal([(4096L, withheld)], spans.Select(s => (s.First, s.Length)));
+    }
+
+    // Two gaps close together: the frame after the first keeps scale factors from before it in every subframe, so the windows of its last subframes (which reach past the frame) are
+    // withheld, and the tail of the overlap that the second gap makes the decoder write lies in that window and stays withheld.
+    [Fact]
+    public void TheTailWrittenBeforeASecondGapKeepsTheMarksOfTheLastFramesSubframes()
+    {
+        var format = new AudioFormat(0x0162, 2, 44100, 16000, 8192, 16) { ChannelMask = 3 };
+        byte[] codec = new byte[18];
+        codec[0] = 16;
+        codec[2] = 3;
+        codec[14] = 0x20;
+        ProParameters parameters = ProParameters.Create(format, codec);
+        Assert.Null(parameters.Unsupported);
+        int[] record = KeepRecord(parameters, 0);
+        var spans = new List<(long First, long Length, WithholdReason Reason)>();
+        var sink = new RunSink();
+        var setup = new DecodeSetup { Stream = new Node("Stream", 0, 1), Channels = 2, BitsPerSample = 32, Shared = parameters };
+        var context = new DecodeContext(setup, CancellationToken.None, (_, _, _, _, _) => { }, _ => sink, _ => { }, () => new SampleBuffers(record, [], 1, record.Length),
+            (first, length, reason) => spans.Add((first, length, reason)));
+        IFrameDecoder decoder = new WmaProDecoder().Open(context);
+        var bytes = new MappedBytes(ReadOnlyMemory<byte>.Empty, 0);
+
+        decoder.Decode(new CodedFrame(bytes, "Frame", 0, 2048) { IsWalked = true });
+        record = KeepRecord(parameters, 0b1111_1110);
+        decoder.Decode(new CodedFrame(bytes, "Frame", 4096, 2048) { IsWalked = true, FollowsGap = true });
+        spans.Clear();
+        record = KeepRecord(parameters, 0);
+        decoder.Decode(new CodedFrame(bytes, "Frame", 8192, 2048) { IsWalked = true, FollowsGap = true });
+
+        // The tail is written at 6,144 (896 samples); the windows of the fifth to the eighth subframe reach past the frame's 2,048 positions and cover all of it.
+        long covered = Enumerable.Range(0, 896).Count(i => spans.Any(s => 6144 + i >= s.First && 6144 + i < s.First + s.Length));
+        Assert.Equal(896, covered);
     }
 }

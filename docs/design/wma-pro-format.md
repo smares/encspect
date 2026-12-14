@@ -635,7 +635,7 @@ The "Statistics" node (value "N frames, D s", N every frame record, D the durati
 | "Channel Groups" | where C > 1: "K groups with a transform (x.x%)" of all groups |
 | "Bands Transformed" | where a group has a transform: "K bands (x.x%)", the bands the transform is on in over the band counts of those groups |
 | "Frames with a Postprocessing Transform" | where C > 1: the frames read without error whose first bit is 1 |
-| "Frames with a Dynamic Range Gain" | with the flag: the frames read without error |
+| "Frames With Dynamic Range Gain" | with the flag: the frames read without error |
 | "Trimmed Frames" | frames read without error with a trim not 0 |
 | "Subframes with an Extended Header", "Subframes with Vector Counts" | counts |
 | "Coded Channel Subframes" | "K channel subframes (x.x%)": channels of subframes that send coefficients, of all channels of subframes |
@@ -649,7 +649,7 @@ The "Statistics" node (value "N frames, D s", N every frame record, D the durati
 
 - Percentages are rounded to one decimal, halves to even, and printed with one decimal; a share of 0 of 0 is 0.0%. "K" takes the singular for 1 ("1 subframe").
 - **Which totals include invalid frames:**
-  - Frame-level totals count only frames read without error: "Smallest Frame", "Largest Frame", "Minimum Bitrate", "Maximum Bitrate", "Trimmed Samples", "Trimmed Frames", "Frames with a Dynamic Range Gain" and "Frames with a Postprocessing Transform". "Samples" and "Duration" follow the frames read without error too. "Frames", "Frames Spanning Packets" and the "Frames" count of the stream's Statistics value count every frame record, invalid ones included.
+  - Frame-level totals count only frames read without error: "Smallest Frame", "Largest Frame", "Minimum Bitrate", "Maximum Bitrate", "Trimmed Samples", "Trimmed Frames", "Frames With Dynamic Range Gain" and "Frames with a Postprocessing Transform". "Samples" and "Duration" follow the frames read without error too. "Frames", "Frames Spanning Packets" and the "Frames" count of the stream's Statistics value count every frame record, invalid ones included.
   - Every subframe-level total includes the subframes that were read of invalid frames, up to the failure: "Subframes", "Subframe Sizes", "Channels per Subframe", "Channel Groups", "Bands Transformed", "Subframes with an Extended Header", "Subframes with Vector Counts", "Coded Channel Subframes", "Scale Factors Sent", "Scale Factors as Differences", "Second Coefficient Codebook", "Smallest Quantization Step", "Largest Quantization Step", "Non-Zero Coefficients", "Escape-Coded Coefficients" and "Damaged Coefficient Codes".
 - **Units and decimals:**
   - "Samples" and "Trimmed Samples" have the unit "samples" ("1 sample"), "Subframe Sizes" the unit "sizes" ("1 size"), the per-size children are named "L samples" ("1 sample" is never reached).

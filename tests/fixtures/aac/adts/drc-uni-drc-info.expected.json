@@ -1,0 +1,52 @@
+{
+ "description": "Two mono blocks with an EXT_UNI_DRC payload each, whose uniDrcConfig() has one bit changed: a drcSetEffect bit that Table A.46 reserves, and a configuration extension that ends elsewhere than its size says. Both are reported as information.",
+ "length": 434,
+ "format": "AAC",
+ "boxes": [],
+ "streams": [
+  {
+   "codec": "AAC LC",
+   "sample_rate": 44100,
+   "channels": 1,
+   "channel_mode": "Mono",
+   "channel_layout": [
+    "front center"
+   ],
+   "samples": 2048,
+   "is_vbr": true
+  }
+ ],
+ "units": [
+  [
+   0,
+   217
+  ],
+  [
+   217,
+   217
+  ]
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "aac.drc-reserved-effect",
+   "holds an EXT_UNI_DRC payload in which"
+  ],
+  [
+   "aac.drc-config-extension-size",
+   "holds an EXT_UNI_DRC payload in which"
+  ],
+  [
+   "aac.drc-gain-without-config",
+   "holds an EXT_UNI_DRC payload with a uniDrcGain()"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "faad": {
+   "seconds": "0.046",
+   "rate": 44100
+  }
+ }
+}

@@ -131,8 +131,35 @@ internal sealed class StdStream
     // The values of the frame being read where a session decodes, which the walk stores.
     private StdRecordWriter? Writer => _feed?.Writer;
 
+    // Frames lost from here on, before they are counted. The decoder drops the first frames (two with the bit reservoir, else one), which are no output positions: a lost frame
+    // among them is no lost sample, and the tail written before a gap counts only where it lies past them.
+    private void Lose(long count)
+    {
+        if (count <= 0)
+        {
+            return;
+        }
+
+        long index = ValidFrames + LostFrames;
+        if (!_isLostSinceValid)
+        {
+            _isLostSinceValid = true;
+            _lostAt = index;
+        }
+
+        LostDropped += Math.Max(0, Math.Min(index + count, DroppedFrames) - index);
+    }
+
+    private long DroppedFrames => Parameters.UsesBitReservoir ? 2 : 1;
+
+    private long _lostAt;
+
+    // The lost frames among the dropped first frames: they count as lost at the coded stage (docs/design/samples-definition.md), and lie outside the samples.
+    public long LostDropped { get; private set; }
+
     private void LoseUnread(long count, bool isUnfinished = false)
     {
+        Lose(count);
         UnreadFrames += count;
         _feed?.Lost(count, isUnfinished);
     }
@@ -159,8 +186,21 @@ internal sealed class StdStream
     }
 
     // Hands a valid frame whose values the walk stored to the decoding.
-    private void Feed(ReadOnlyMemory<byte> bytes, in StdFrameRecord frame, int startBit, int frameIndex, StdNodes nodes)
+    private void Feed(ReadOnlyMemory<byte> bytes, in StdFrameRecord frame, int startBit, int frameIndex, StdNodes nodes, in FrameState state)
     {
+        // A valid frame after lost ones: the decoder writes the part of the last block's overlap that no block changes any more, after the last valid frame, as at the end of the
+        // stream (docs/design/wma-standard-decoding.md, "What crosses a lost frame"). That part lies in the positions of the first lost frame, which are lost less those samples;
+        // they count only past the first two frames, which the decoder drops.
+        if (_isLostSinceValid && _hasLast && _lostAt >= DroppedFrames && Parameters.UsesBitReservoir)
+        {
+            int length = Parameters.FrameLength;
+            RecoveredSamples += (length - Math.Min(length >> _lastSize, length >> _lastNext)) / 2;
+        }
+
+        _isLostSinceValid = false;
+        _hasLast = true;
+        _lastSize = state.Current;
+        _lastNext = state.Next;
         _feed?.Frame(bytes, startBit, frame.Bits, _feed.IsDecoding ? nodes.Frame(frameIndex) : null, FailsChecksum(frame.StartSuperframe, frame.Superframe));
     }
 
@@ -400,11 +440,19 @@ internal sealed class StdStream
     public int AnnouncedLastMargin { get; private set; }
 
     // The valid frames less the first, plus the lost frames, times the frame length: the count where the rule does not apply. Less the lost frames it is what
-    // FFmpeg's decoder outputs.
-    public long FramesCountSamples => (Math.Max(0, ValidFrames - 1) + LostFrames) * Parameters.FrameLength;
+    // FFmpeg's decoder outputs. A stream with no valid frame counts the lost frames past the dropped first ones only.
+    public long FramesCountSamples => (Math.Max(0, ValidFrames - 1) + LostFrames - (ValidFrames == 0 ? LostDropped : 0)) * Parameters.FrameLength;
 
     // The declared samples of the lost frames, at the coded stage: each counts a frame length. Under the rule only the frame the last superframe announces and nothing finishes (UnfinishedLast) is lost; off the rule every lost frame counts.
-    public long LostSamples => LostFrames * Parameters.FrameLength;
+    public long LostSamples => (LostFrames * Parameters.FrameLength) - RecoveredSamples;
+
+    // The samples the decoder writes in the positions of lost frames: the tail of the last valid frame's overlap before each gap, which are no lost samples.
+    public long RecoveredSamples { get; private set; }
+
+    private bool _isLostSinceValid;
+    private bool _hasLast;
+    private int _lastSize;
+    private int _lastNext;
 
     // The valid frames, the lost frames and the frame the last superframe announces where the file holds it whole, times the frame length, before any overlap is taken off.
     public long CodedSamples => (ValidFrames + LostFrames + (HasAnnouncedLast ? 1 : 0)) * Parameters.FrameLength;
@@ -412,37 +460,51 @@ internal sealed class StdStream
     // The frames whose bits are complete: the valid frames and the announced last one.
     public long CompleteFrames => ValidFrames + (HasAnnouncedLast ? 1 : 0);
 
-    public bool IsRuleApplicable
+    public bool IsRuleApplicable => Parameters.UsesBitReservoir && Parameters.UsesVariableBlocks && Parameters.Version == 2 && CompleteFrames >= 2 && !IsDamaged;
+
+    private long _tail;
+
+    // The count of a damaged stream adds the tail the decoder writes after its last frame (docs/design/samples-definition.md, question 9).
+    internal void SetTail(long positions)
+    {
+        if (!IsRuleApplicable && Parameters.UsesBitReservoir && IsDamaged)
+        {
+            _tail = positions;
+        }
+    }
+
+    // A loss, an invalid frame or superframe, or data skipped.
+    private bool IsDamaged
     {
         get
         {
-            if (!Parameters.UsesBitReservoir || !Parameters.UsesVariableBlocks || Parameters.Version != 2 || InvalidFrames > 0 || UnreadFrames > UnfinishedLast || Skipped > 0 || CompleteFrames < 2)
+            if (InvalidFrames > 0 || UnreadFrames > UnfinishedLast || Skipped > 0)
             {
-                return false;
+                return true;
             }
 
             for (int i = 0; i < Superframes.Count; i++)
             {
                 if (Superframes[i].State is not (SuperframeState.Read or SuperframeState.Middle))
                 {
-                    return false;
+                    return true;
                 }
             }
 
-            return true;
+            return false;
         }
     }
 
     // What Microsoft's decoder outputs, per the records: (K - 2) * F + (F - min(B, L)) / 2, for K the frames complete so far,
-    // B the last block of frame K and L its Next Block Size; the valid frames' count where the rule does not apply (records back it for version 2 with
-    // variable block lengths and a bit reservoir only).
+    // B the last block of frame K and L its Next Block Size; the valid frames' count (plus the tail of a damaged stream) where the rule does not apply (records back it for
+    // version 2 with variable block lengths and a bit reservoir only).
     public long Samples
     {
         get
         {
             if (!IsRuleApplicable)
             {
-                return FramesCountSamples;
+                return FramesCountSamples + _tail;
             }
 
             int f = Parameters.FrameLength;
@@ -548,7 +610,7 @@ internal sealed class StdStream
             int frameIndex = AddFrame(frame);
             if (fault == FrameFault.None)
             {
-                Feed(buffer, frame, frame.StartBit, frameIndex, nodes);
+                Feed(buffer, frame, frame.StartBit, frameIndex, nodes, state);
             }
 
             if (fault != FrameFault.None)
@@ -604,7 +666,7 @@ internal sealed class StdStream
         int frameIndex = AddFrame(frame);
         if (fault == FrameFault.None)
         {
-            Feed(buffer.Data, frame, buffer.Start, frameIndex, nodes);
+            Feed(buffer.Data, frame, buffer.Start, frameIndex, nodes, state);
         }
 
         if (frame.Filler != FrameFiller.None)
@@ -651,6 +713,7 @@ internal sealed class StdStream
         }
         else
         {
+            Lose(1);
             InvalidFrames++;
             _feed?.Lost(1);
         }
@@ -715,7 +778,7 @@ internal sealed class StdStream
         }
 
         Superframes.Add(record);
-        Feed(buffer, frame, 0, frameIndex, nodes);
+        Feed(buffer, frame, 0, frameIndex, nodes, state);
     }
 
     // Keeps the file ranges of a media object that is not one run of bytes.

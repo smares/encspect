@@ -24,6 +24,23 @@ internal sealed class Program(Ac3Analysis.ProgramKey key, int firstFrame)
     private long _spanStart = long.MaxValue;
     private long _spanEnd;
 
+    // The gains the program frames state, in hundredths of a dB, with the offset of each frame, for "DRC Gain" and "Compression Gain".
+    private readonly ChunkedList<long> _drcOffsets = new();
+    private readonly ChunkedList<short> _drcGains = new();
+    private readonly ChunkedList<long> _comprOffsets = new();
+    private readonly ChunkedList<short> _comprGains = new();
+    private int _pendingDrc = FrameResult.None;
+    private int _pendingCompr = FrameResult.None;
+    private int _pendingLastDrc = FrameResult.None;
+    private int _pendingLastCompr = FrameResult.None;
+    private readonly List<DependentGainFlags> _pendingGainFlags = [];
+
+    // What a dependent frame says about its gain words, for the check of Annex E 3.8.5.
+    internal readonly record struct DependentGainFlags(long Offset, bool HasCompre, int CompreStart, int CompreEnd, string? FlagName, int FlagStart, int FlagEnd);
+
+    // Called when a program frame with dependent frames is complete, with what each says, in order.
+    public Action<IReadOnlyList<DependentGainFlags>>? DependentsComplete { get; set; }
+
     public Ac3Analysis.ProgramKey Key => key;
 
     public int FirstFrame => firstFrame;
@@ -143,6 +160,9 @@ internal sealed class Program(Ac3Analysis.ProgramKey key, int firstFrame)
             _pendingLost |= isLost;
             _pendingCut |= isCut;
             _pendingDependents.AddRange(DependentTokens(header, result));
+            _pendingLastDrc = DynamicRangeOf(result);
+            _pendingLastCompr = result.CompressionLowest;
+            _pendingGainFlags.Add(new(offset, result.HasCompression, result.CompreStart, result.CompreEnd, result.GainFlagName, result.GainFlagStart, result.GainFlagEnd));
         }
         else
         {
@@ -153,6 +173,11 @@ internal sealed class Program(Ac3Analysis.ProgramKey key, int firstFrame)
             _pendingSamples = header.Samples;
             _pendingLost = isLost;
             _pendingCut = isCut;
+            _pendingDrc = DynamicRangeOf(result);
+            _pendingCompr = result.CompressionLowest;
+            _pendingLastDrc = FrameResult.None;
+            _pendingLastCompr = FrameResult.None;
+            _pendingGainFlags.Clear();
             _nominal.Add(header.NominalBitrate);
             if (result.Dialnorm >= 0 && !_dialnorms.Contains(result.Dialnorm))
             {
@@ -164,7 +189,6 @@ internal sealed class Program(Ac3Analysis.ProgramKey key, int firstFrame)
                 _bsmods.Add(result.Bsmod);
             }
 
-            CompressionFrames += result.HasCompression ? 1 : 0;
         }
 
         // What a cut frame holds is in no tally.
@@ -213,6 +237,40 @@ internal sealed class Program(Ac3Analysis.ProgramKey key, int firstFrame)
         return false;
     }
 
+    private static int DynamicRangeOf(FrameResult result) => result.DynamicRangeBlocks > 0 ? result.DynamicRangeLowest : FrameResult.None;
+
+    // "DRC Gain" and "Compression Gain": a point per program frame that states the gain, at its offset. A program with dependent
+    // substreams takes the words of its last one, and no point where it has none (Annex E 3.8.5).
+    public Node? DrcAnchor { get; private set; }
+
+    public Node? CompressionAnchor { get; private set; }
+
+    public List<Series> GainSeries()
+    {
+        var series = new List<Series>();
+        AddGain(series, "DRC Gain", _drcOffsets, _drcGains, DrcAnchor, Explain.DrcGainSeries, Tables.DynamicRangeMinimum, Tables.DynamicRangeMaximum);
+        AddGain(series, "Compression Gain", _comprOffsets, _comprGains, CompressionAnchor, Explain.CompressionGainSeries, Tables.CompressionMinimum, Tables.CompressionMaximum);
+        return series;
+    }
+
+    private static void AddGain(List<Series> series, string name, ChunkedList<long> offsets, ChunkedList<short> gains, Node? anchor, string description, int minimum, int maximum)
+    {
+        if (gains.Count == 0)
+        {
+            return;
+        }
+
+        var x = new double[gains.Count];
+        var y = new double[gains.Count];
+        for (int i = 0; i < x.Length; i++)
+        {
+            x[i] = offsets[i];
+            y[i] = gains[i] / 100.0;
+        }
+
+        series.Add(new Series(name, "dB", SeriesAxis.FrameOffset, x, y, anchor) { Description = description, Quantity = name, DeclaredRange = ValueRange.Between(minimum / 100.0, maximum / 100.0) });
+    }
+
     public void Close()
     {
         Complete();
@@ -238,6 +296,34 @@ internal sealed class Program(Ac3Analysis.ProgramKey key, int firstFrame)
         {
             Figures.Add(_pendingOffset, _pendingBytes, _pendingSamples);
         }
+
+        if (!_pendingCut)
+        {
+            // A program with dependent substreams takes its words from the last one only (Annex E 3.8.5): the independent substream's are ignored.
+            bool hasDependents = _pendingGainFlags.Count > 0;
+            int drc = hasDependents ? _pendingLastDrc : _pendingDrc;
+            if (drc != FrameResult.None)
+            {
+                _drcOffsets.Add(_pendingOffset);
+                _drcGains.Add((short)drc);
+            }
+
+            int compr = hasDependents ? _pendingLastCompr : _pendingCompr;
+            if (compr != FrameResult.None)
+            {
+                CompressionFrames++;
+                _comprOffsets.Add(_pendingOffset);
+                _comprGains.Add((short)compr);
+            }
+
+            if (hasDependents && !_pendingLost)
+            {
+                DependentsComplete?.Invoke(_pendingGainFlags);
+            }
+        }
+
+        _pendingDrc = _pendingCompr = _pendingLastDrc = _pendingLastCompr = FrameResult.None;
+        _pendingGainFlags.Clear();
 
         if (_pendingLost)
         {
@@ -442,14 +528,14 @@ internal sealed class Program(Ac3Analysis.ProgramKey key, int firstFrame)
             Add("Bit Stream Mode", string.Join("; ", _bsmods.Select(b => $"{b} ({Ac3Names.ServiceType(b, key.Acmod)})")), Explain.StatBsmod);
         }
 
-        Add("Frames With Compression Gain", NodeValue.Integer(CompressionFrames, "frames", "frame"), Explain.StatCompression, Topics.DialogueNormalization);
+        CompressionAnchor = Add("Frames With Compression Gain", NodeValue.Integer(CompressionFrames, "frames", "frame"), Explain.StatCompression, Topics.DialogueNormalization);
         Add("Failed Frame Checksums", NodeValue.Integer(CrcErrors, "frames", "frame"), Explain.StatCrcErrors, Topics.Crc);
         Add("Audio Blocks", Blocked(Blocks), Explain.StatBlocks, Topics.AudioBlocks);
         Add("Audio Blocks Read", Blocked(BlocksRead), Explain.StatBlocksRead, Topics.AudioBlocks);
         if (BlocksRead > 0)
         {
             switching = Add("Blocks With Block Switching", Blocked(BlockSwitching), Explain.StatBlockSwitching, Topics.AudioBlocks);
-            Add("Blocks With Dynamic Range Gain", Blocked(DynamicRange), Explain.StatDynamicRange, Topics.DialogueNormalization);
+            DrcAnchor = Add("Blocks With Dynamic Range Gain", Blocked(DynamicRange), Explain.StatDynamicRange, Topics.DialogueNormalization);
             if (key.Acmod >= 2)
             {
                 coupling = Add("Blocks With Coupling", Blocked(Coupling), Explain.StatCoupling, Topics.Coupling);

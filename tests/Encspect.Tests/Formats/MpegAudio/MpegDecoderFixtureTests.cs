@@ -50,6 +50,7 @@ public class MpegDecoderFixtureTests
         {
             Decoding = new DecodeOptions
             {
+                Measure = DecodeGoldenCounts.Measure,
                 Output = stream =>
                 {
                     var sink = new PcmHashSink();
@@ -210,6 +211,7 @@ public class MpegDecoderFixtureTests
                 writer.WriteStartObject();
                 writer.WriteString("decoding", v.Decoding.ToString());
                 writer.WriteNumber("decodedSamples", v.DecodedSamples);
+                DecodeGoldenCounts.Write(writer, info);
                 if (v.IsVerified is { } verified)
                 {
                     writer.WriteBoolean("isVerified", verified);

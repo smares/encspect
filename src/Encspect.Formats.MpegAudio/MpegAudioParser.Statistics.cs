@@ -77,6 +77,12 @@ public sealed partial class MpegAudioParser
             }
 
             var header = new MpegHeader(frame.Header);
+            if (frame.IsUnreadable)
+            {
+                // Its samples and ticks are the audio's below; they are lost besides.
+                lost += header.Samples;
+            }
+
             ticks += Ticks(frame);
             bits += frame.Length * 8;
             samples += header.Samples;

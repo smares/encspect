@@ -21,26 +21,6 @@
           "length": 20677,
           "children": [
             {
-              "name": "Encoder",
-              "value": "Helix MP3 Encoder",
-              "offset": 0,
-              "length": 20677,
-              "children": [
-                {
-                  "name": "Confidence",
-                  "value": "Low",
-                  "offset": 0,
-                  "length": 20677
-                },
-                {
-                  "name": "Evidence",
-                  "value": "Copyright and original bits set in every frame, with scfsi and scalefactor scaling, as the Helix encoder writes them without its tag",
-                  "offset": 0,
-                  "length": 20677
-                }
-              ]
-            },
-            {
               "name": "Statistics",
               "kind": "Statistics",
               "value": "84 frames, 2.194 s",
@@ -50810,8 +50790,6 @@
             }
           ]
         },
-        "encoder": "Helix MP3 Encoder",
-        "encoderConfidence": "Low",
         "series": [
           {
             "name": "Bitrate",
@@ -52175,7 +52153,7 @@
         "length": 2,
         "path": [
           0,
-          80,
+          79,
           1,
           5,
           0,

@@ -1,17 +1,18 @@
 {
-  "goldens": [
-    "tests/fixtures/mp4/"
-  ],
-  "changed": [
-    {
-      "path": [
-        "MP4",
-        "mdat",
-        "Track 1 Samples"
-      ],
-      "fields": [
-        "kind"
-      ]
-    }
-  ]
+ "goldens": [
+  "tests/fixtures/mp4/sbr-960-crc-failed.decode.json"
+ ],
+ "changed": [
+  {
+   "scope": "decode",
+   "fields": [
+    "lostSamples",
+    "withheldSamples",
+    "withheldReasons",
+    "checksumFailed",
+    "gaps"
+   ],
+   "reason": "HE-AAC output after a gap or a failed SBR checksum is withheld until each channel's envelope and noise floor values are coded across frequency again, plus the first frame after it and two more (docs/design/lossy-decoders.md)"
+  }
+ ]
 }

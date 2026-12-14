@@ -26,14 +26,19 @@ public sealed partial class MpegAudioParser
         ("LAME", ["lame"]),
         ("Xing", ["xing"]),
         ("BladeEnc", ["blade*"]),
+        ("8hz-MP3", ["8hz"]),
         ("Shine", ["shine*"]),
         ("Gogo", ["gogo*"]),
         ("Fraunhofer", ["fraunhofer", "fhg", "mp3senc", "l3enc", "mp3enc", "mp3pro"]),
         ("FFmpeg", ["ffmpeg", "lavf", "lavc"]),
     ];
 
+    // A marker that starts with a digit ("8hz") also needs a non-digit before it, so "48hz" is not one.
     private static readonly Dictionary<string, Regex> MarkerPatterns = Families.SelectMany(f => f.Markers).ToDictionary(m => m, m =>
-        new Regex(m.EndsWith('*') ? $"(?<![a-z]){m[..^1]}" : $"(?<![a-z]){m}(?![a-z])", RegexOptions.CultureInvariant));
+    {
+        string before = char.IsAsciiDigit(m[0]) ? "(?<![a-z0-9])" : "(?<![a-z])";
+        return new Regex(m.EndsWith('*') ? $"{before}{m[..^1]}" : $"{before}{m}(?![a-z])", RegexOptions.CultureInvariant);
+    });
 
     [GeneratedRegex(@"(?<![a-z])LAME(?![a-z])(?:\s*\d+bits)?(?:\s*version)?\s*(\d+\.\d+[\w.]*)", RegexOptions.IgnoreCase)]
     private static partial Regex LameVersion();

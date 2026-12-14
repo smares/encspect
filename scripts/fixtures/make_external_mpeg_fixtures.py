@@ -358,7 +358,7 @@ FIXTURES = [
     ("external-blade-flags", ".mp3", 44100, 2, ["bladeenc", "-320", "-p", "-c", "-copy"],
      dict(version="1", layer=3, sample_rate=44100, channel_mode="Stereo", bitrate=320, info_frame=False, signal="music")),
     # BladeEnc 0.94.2's -copy alone clears the original bit and sets no copyright bit (-c is its other flag option, set in external-blade-flags), so no frame
-    # carries a flag bit: the flag-bit condition of the analyzer's BladeEnc rule leaves it unnamed.
+    # carries a flag bit; the analyzer's BladeEnc rule reads no flag bits and names it "BladeEnc or 8hz-MP3" at low confidence.
     ("external-blade-copy", ".mp3", 44100, 2, ["bladeenc", "-128", "-copy"],
      dict(version="1", layer=3, sample_rate=44100, channel_mode="Stereo", bitrate=128, info_frame=False, signal="music")),
     # One encode per older release that writes other bytes. 0.80 and 0.81 drain the bit reservoir
@@ -1053,8 +1053,7 @@ TRAIT_HEADS = ("uzura3", "plugger", "plugger-pro", "8hz-mp3", "m3ec", "acmenc-1.
 
 def trait_encoder(command, settings, rows, path):
     """What the traits name, as the analyzer's rules for BladeEnc and Fraunhofer apply them (low confidence). A stream of fewer
-    than 20 frames shows too few habits, and the Xing and Helix rules come first. BladeEnc's rule needs a copyright or original
-    bit in every frame, which BladeEnc sets by default and 8hz-MP3 and Plugger do not."""
+    than 20 frames shows too few habits, and the Xing rule comes first (no short blocks or scfsi, scalefactor scaling and the bit reservoir; Helix has no rule). The rule of BladeEnc and 8hz-MP3 needs a nearly empty bit reservoir, which Plugger and Fastencc fill, and no flag bit."""
     found = granules(rows)
     packets = ffprobe_packets(path)
     # Only complete frames count, and a stream of fewer than 20 shows too few habits.
@@ -1063,17 +1062,18 @@ def trait_encoder(command, settings, rows, path):
     data = path.read_bytes()
     flags = [data[offset + 3] >> 2 & 3 for offset, _ in packets]
     scaling, scfsi, switching = any(g["scalefac_scale"] for g in found), any(g.get("scfsi") for g in found), any(g["block_type"] for g in found)
-    if all(f == 3 for f in flags) and scfsi and scaling:
-        return {"name": "Helix MP3 Encoder", "confidence": "Low"}
-    if not switching and not scfsi and all(f & 1 for f in flags):
+    if not switching and not scfsi and scaling and any(row["main_data_begin"] for row in rows if "granules" in row):
         return {"name": "Xing", "confidence": "Low"}
     mpeg1 = settings["version"] == "1"
     # mp3guessenc's total ancillary bytes must all be the last frame's (BladeEnc 0.80 and 0.81 drain the reservoir into one segment mid-stream).
     ancillary = guessenc_summary(path)["ancillary"]
+    # BladeEnc and 8hz-MP3 leave the bit reservoir almost empty: main_data_begin averages 128 bytes at most (BladeEnc's encodes 59 at most).
+    begins = [row["main_data_begin"] for row in rows if "granules" in row]
     # Stereo or mono, at the first frame's bitrate.
     plain = all(data[offset + 3] >> 6 in (0, 3) and data[offset + 2] >> 4 == data[packets[0][0] + 2] >> 4 for offset, _ in packets)
-    if (mpeg1 and switching and not scaling and plain and all(f for f in flags) and ancillary[0] == last_frame_ancillary(path, packets)):
-        return {"name": "BladeEnc", "confidence": "Low"}
+    if (mpeg1 and switching and not scaling and plain and sum(begins) <= 128 * len(begins)
+            and ancillary[0] == last_frame_ancillary(path, packets)):
+        return {"name": "BladeEnc or 8hz-MP3", "confidence": "Low"}
     if mpeg1 and scaling and not scfsi and switching:
         return {"name": "Fraunhofer", "confidence": "Low"}
     return None
@@ -1092,7 +1092,7 @@ def detected_encoder(command, tag, settings, rows, path):
     from its frames alone (low), and from them behind ffmpeg's tag (medium). TwoLAME and Xing's
     encoder both write scalefactor index 63 into Layer II, which names them together (low); ffmpeg's
     MP2 encoder leaves no trace. Xing's Layer III frames never switch to short blocks or use scfsi
-    and all set the original bit (low). BladeEnc switches to short blocks without scalefactor
+    and always use scalefactor scaling and the bit reservoir (low). BladeEnc switches to short blocks without scalefactor
     scaling, codes plain stereo or mono, and leaves ancillary data at most in its last
     frame, as mp3guessenc counts it (low). Old LAME releases are named by their tag as LAME 3.100
     is, with the version spelled out ("LAME 3.98 (beta)", "LAME 3.99.x") and completed from the one

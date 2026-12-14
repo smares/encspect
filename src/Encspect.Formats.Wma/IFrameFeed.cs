@@ -9,4 +9,10 @@ internal interface IFrameFeed
     void Frame(byte[] data, int startBit, int bitCount, long fileStart, in FrameOutcome result, bool failsChecksum);
 
     void Lost(long count, bool isUnfinished = false);
+
+    // The container or the sequence numbers show packets missing before the next frame: what the decoder holds is from before the loss, whether or not a declared frame is lost with it.
+    void Gap() { }
+
+    // Whether the frame about to be handed over starts in a packet whose seekable bit is set (Lossless: where Microsoft's decoder restarts after a loss).
+    void StartsInSeekablePacket(bool isSeekable) { }
 }

@@ -365,7 +365,7 @@ public static class Program
                 else
                 {
                     DmoProbe.PcmPath = mode == "dmo" ? jsonPath + ".s16" : null;
-                    DmoProbe.PcmForAnyFormat = Path.GetFileName(file).StartsWith("external-msaudio-", StringComparison.Ordinal) || Path.GetFileName(file).Contains("-noise-probe-", StringComparison.Ordinal);
+                    DmoProbe.PcmForAnyFormat = Path.GetFileName(file).StartsWith("external-msaudio-", StringComparison.Ordinal) || Path.GetFileName(file).Contains("-noise-probe-", StringComparison.Ordinal) || Path.GetFileName(file).StartsWith("wmal-probe-", StringComparison.Ordinal);
                     DmoProbe.Run(file, record, withTimestamps: mode != "dmo-nots");
                 }
             }

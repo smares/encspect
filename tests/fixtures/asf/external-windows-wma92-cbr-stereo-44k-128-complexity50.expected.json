@@ -1,0 +1,23 @@
+{
+ "description": "Encoded by Media Foundation's Sink Writer with Microsoft's WMA encoder as Windows Media Audio 9.2 Standard with CONSTRAINENCCOMPLEXITY true, ENCCOMPLEXITY 50. Constant bitrate, 128 kbit/s as the header states.",
+ "format": "ASF",
+ "encoder": "Media Foundation's Sink Writer with Microsoft's WMA encoder (wmadmoe.dll), the properties set through the encoder's IPropertyStore",
+ "encoder_path": "media-foundation-sink-writer",
+ "mode": "cbr",
+ "sha256": "e380ee0339d77532e4fa58c81aee6272d7a798f4478ea49e5e457348344342d9",
+ "reproducible": false,
+ "ffprobe": {
+  "codec": "wmav2",
+  "channels": 2,
+  "rate": 44100,
+  "block_align": null,
+  "bit_rate": 128016,
+  "extradata_size": 10,
+  "packets": 6,
+  "packet_sizes": [
+   5945
+  ],
+  "decoded_samples": 90112,
+  "file_bytes": 37535
+ }
+}

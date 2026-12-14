@@ -6,8 +6,8 @@ namespace Encspect.Tests.Formats.Opus;
 
 // The findings of the entropy pass for frames that need more bits than they hold. A hybrid frame that states a redundant frame longer than its data, which libopus ignores while it
 // conceals the CELT part, is opus.redundancy-overrun. A CELT frame whose range decoder runs past its data, which libopus refuses with an internal error (celt_decoder.c, "ec_tell > 8*len"),
-// is opus.frame-overrun: no input is known to raise it (4,800 random packets of every configuration and the vectors never reach the check, and libopus never returns the error for
-// them either), so the code is the same check as libopus's and has no test file.
+// is opus.frame-overrun: no input is known to raise it (random packets of every configuration and the test vectors, tried when the check was written, never reached it, and libopus never returned the error for
+// them either; no test runs them), so the code is the same check as libopus's and has no test file.
 public class OpusFindingTests
 {
     [Fact]

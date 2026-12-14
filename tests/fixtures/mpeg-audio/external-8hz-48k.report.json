@@ -21,6 +21,26 @@
           "length": 40295,
           "children": [
             {
+              "name": "Encoder",
+              "value": "BladeEnc or 8hz-MP3",
+              "offset": 0,
+              "length": 39840,
+              "children": [
+                {
+                  "name": "Confidence",
+                  "value": "Low",
+                  "offset": 0,
+                  "length": 39840
+                },
+                {
+                  "name": "Evidence",
+                  "value": "Short blocks without scalefactor scaling, plain stereo or mono at one bitrate, a nearly empty bit reservoir and ancillary data at most in the last frame, as BladeEnc and 8hz-MP3 write them",
+                  "offset": 0,
+                  "length": 39840
+                }
+              ]
+            },
+            {
               "name": "Statistics",
               "kind": "Statistics",
               "value": "83 frames, 2.016 s",
@@ -50424,6 +50444,8 @@
             }
           ]
         },
+        "encoder": "BladeEnc or 8hz-MP3",
+        "encoderConfidence": "Low",
         "series": [
           {
             "name": "Bitrate",
@@ -51674,7 +51696,7 @@
         "length": 455,
         "path": [
           0,
-          84
+          85
         ],
         "count": 1
       }

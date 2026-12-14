@@ -36,6 +36,8 @@ internal sealed class ProDecodeFeed : IFrameFeed
     private int _lastLength;
     private int _previousLastLength;
     private long _lastTrimEnd;
+    private bool _isGap;
+    private bool _isHeldFollowsGap;
 
     public ProDecodeFeed(AnalysisContext context, Node stream, ProParameters parameters)
     {
@@ -51,6 +53,11 @@ internal sealed class ProDecodeFeed : IFrameFeed
         });
     }
 
+    // The samples the decoder writes in the positions of lost frames, which are no lost samples: the tail before each gap that a valid frame ends, and the one that waits for it.
+    public long RecoveredSamples { get; private set; }
+
+    private long _pendingTail;
+
     public bool IsDecoding => _session.IsDecoding;
 
     // The values of the frame being read, or null where nothing is decoded.
@@ -64,11 +71,15 @@ internal sealed class ProDecodeFeed : IFrameFeed
         {
             _isTrimmed = true;
             int frame = _parameters.FrameLength;
-            _startCut = result.HasStartTrim ? result.TrimStart : (frame / 2) + (result.FirstSize / 2);
+            // Frames lost before the first valid one count whole, so a stream that starts with them cuts nothing at its start.
+            _startCut = _next > 0 ? 0 : result.HasStartTrim ? result.TrimStart : (frame / 2) + (result.FirstSize / 2);
             _session.Trim(_startCut, long.MaxValue);
             HandOverLost();
         }
 
+        // A valid frame after lost ones: the decoder wrote the tail of the last valid frame's overlap in the first lost frame's positions (ProFrameDecoder.FlushBeforeGap).
+        RecoveredSamples += _pendingTail;
+        _pendingTail = 0;
         Release(isLast: false);
         _previousLastLength = _lastLength;
         _lastLength = result.LastSize;
@@ -95,14 +106,23 @@ internal sealed class ProDecodeFeed : IFrameFeed
         _heldOffset = fileStart;
         _heldFirst = first;
         _isHeldFailed = failsChecksum;
+        _isHeldFollowsGap = _isGap;
+        _isGap = false;
         _isHeld = true;
     }
+
+    public void Gap() => _isGap = true;
 
     // Frames the parser counts as lost. isUnfinished: the frame the last packet starts and no packet finishes, and the frames of a cut media object, which follow the last frame without taking away what that
     // frame's overlap completes.
     public void Lost(long count, bool isUnfinished = false)
     {
         int length = _parameters.FrameLength;
+        if (count > 0 && _isLastValid && !isUnfinished && _validFrames > 0)
+        {
+            _pendingTail = Tail();
+        }
+
         for (long i = 0; i < count; i++)
         {
             long first = _next++ * length;
@@ -156,7 +176,7 @@ internal sealed class ProDecodeFeed : IFrameFeed
             _held.AsSpan(0, _heldCount).CopyTo(lent.Narrow[2..]);
         }
 
-        _session.Decode(new CodedFrame(new MappedBytes(_heldBytes, _heldOffset), "Frame", _heldFirst, length) { IsWalked = !lent.IsEmpty, FailsChecksum = _isHeldFailed, Node = _stream });
+        _session.Decode(new CodedFrame(new MappedBytes(_heldBytes, _heldOffset), "Frame", _heldFirst, length) { IsWalked = !lent.IsEmpty, FailsChecksum = _isHeldFailed, FollowsGap = _isHeldFollowsGap, Node = _stream });
         HandOverLost();
     }
 
@@ -174,13 +194,28 @@ internal sealed class ProDecodeFeed : IFrameFeed
     // The positions after the last frame that its blocks no longer change: the part of the last overlap that comes before the last subframe's falling window.
     private long Tail() => (_parameters.FrameLength - _lastLength) / 2;
 
-    public StreamVerification Finish()
+    // The positions the decoder writes: from the start cut to where the output ends (docs/design/samples-definition.md, question 9). Zero before a valid frame. Known after Finish.
+    public long OutputPositions() => _isTrimmed ? Math.Max(0, _end - _startCut) : 0;
+
+    private long _end;
+
+    // isRule: Microsoft's rule counts the stream's samples (WmaPacketReader.IsDecoderRule). Off the rule the output ends at the end position of a valid last frame; after lost frames it
+    // ends after the last of them (each counts a frame length), and so does it after the frames of a cut media object and the unfinished frame, with the tail of the last valid frame's
+    // overlap written into the first of them.
+    public StreamVerification Finish(bool isRule)
     {
         long boundary = _tailFrame * _parameters.FrameLength;
-        long end = _isLastValid && _validFrames > 0 ? EndPosition() : boundary;
-        Release(isLast: _isLastValid);
+        bool isTrailingLost = !isRule && _isLastValid && _validFrames > 0 && _next > _tailFrame;
+        long end = isTrailingLost ? _next * _parameters.FrameLength : _isLastValid && _validFrames > 0 ? EndPosition() : _next * _parameters.FrameLength;
+        long tail = isTrailingLost ? Tail() : _isLastValid ? Math.Max(0, end - boundary) : 0;
+        if (isTrailingLost)
+        {
+            RecoveredSamples += tail;
+        }
+
+        _end = end;
+        Release(isLast: _isLastValid && !isTrailingLost);
         HandOverLost();
-        long tail = Math.Max(0, end - boundary);
         if (tail > 0 && _session.IsDecoding)
         {
             SampleBuffers lent = _session.Lend(1, 1);
@@ -193,7 +228,7 @@ internal sealed class ProDecodeFeed : IFrameFeed
 
         if (_isTrimmed)
         {
-            _session.Trim(_startCut, Math.Max(_startCut, boundary + tail));
+            _session.Trim(_startCut, Math.Max(_startCut, end));
         }
 
         return _session.Finish([]);

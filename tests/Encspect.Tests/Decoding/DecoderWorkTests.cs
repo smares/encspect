@@ -492,8 +492,8 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
             Add("aac-" + label, () => new Case("aac-" + label, AacCases.Repeated(file)));
         }
 
-        // xHE-AAC's frequency domain core: libxaac's encoder in stereo with complex prediction, noise filling and TNS (1,024 and 768 lines), mono, exhale's stereo, a pair of short windows, eSBR at the ratio 2:1 (mono, stereo and the harmonic transposer), 8:3 and 4:1 (stereo with the harmonic transposer),
-        // a stream of silence (the hand-built units code zero bits) and, for the linear prediction domain core, the crafted file usac-lpd-tcx.m4a (three units of one TCX frame of 1,024 lines each, which the walk reads to the last byte: a crafted file because no committed encoder output holds that core, and its units are the TCX path with a spectrum that is nearly all zero lines, so the charge per line is held by the lines it charges and not by a coded spectrum). Each case repeats the access units of the MP4 file.
+        // xHE-AAC's frequency domain core: libxaac's encoder in stereo with complex prediction, noise filling and TNS (1,024 and 768 lines), mono, exhale's stereo, a pair of short windows, eSBR at the ratio 2:1 (mono, stereo and the harmonic transposer), 8:3 and 4:1 (stereo with the harmonic transposer), a file whose configuration enables PVC (the encoder codes bs_pvc_mode 0 in every frame it decodes and mode 3 in the others, which are withheld, so no PVC mode 1 or 2 runs: the case holds the eSBR path of a PVC configuration, and the conformance stream `eSbr_1_c4_Pvc_0x12`, which decodes PVC, is measured in docs/design/usac.md, decision 5),
+        // a stream of silence (the hand-built units code zero bits), a pair with MPEG Surround 2-1-2 of stereoConfigIndex 3 (the same silence, with the SBR after the upmix, which `mps212-sbr-after-upmix` charges) and, for the linear prediction domain core, the crafted file usac-lpd-tcx.m4a (three units of one TCX frame of 1,024 lines each, which the walk reads to the last byte: a crafted file because no committed encoder output holds that core, and its units are the TCX path with a spectrum that is nearly all zero lines, so the charge per line is held by the lines it charges and not by a coded spectrum). Each case repeats the access units of the MP4 file.
         foreach ((string label, string folder, string file) in new[]
         {
             ("fd-stereo", "aac", "xaac-fd-1024.m4a"),
@@ -507,6 +507,8 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
             ("esbr-8-3", "aac", "xaac-esbr-8-3.m4a"),
             ("esbr-4-1", "aac", "xaac-esbr-4-1.m4a"),
             ("mps212-residual", "aac", "xaac-mps212.m4a"),
+            ("mps212-sbr-after-upmix", "mp4", "xhe-aac-mps212-sbr-after-upmix.m4a"),
+            ("esbr-pvc-mode-0", "aac", "xaac-esbr-pvc-mode3.m4a"),
             ("lpd-tcx", "mp4", "usac-lpd-tcx.m4a"),
             ("lpd-acelp", "aac", "xaac-lpd.m4a"),
             ("lpd-switched", "aac", "xaac-switched.m4a"),

@@ -164,7 +164,7 @@ Under the heading "Audio" the list has the panels drawn from the measurements of
 - **Captions before decoding** (sentence case, one line under the heading, and in place of the chart while the stream has no other entry):
   - Decoding not asked for: "Decode the audio to see its waveform and spectrogram." with a "Decode Audio" button, which runs the command of the header.
   - A stream with no decoder, or a decoder its container does not hand the stream to (FLAC, WavPack or TrueHD in Matroska or MP4): "The audio of this FLAC stream is not decoded here." with the codec's name. The text never says no decoder exists, since one may.
-  - A stream that cannot be decoded, or that decodes to something the measurements do not take (WavPack's DSD): "The audio cannot be decoded: …" with the reason.
+  - A stream that cannot be decoded, or whose decoded audio cannot be measured (such as a decoder that wrote no audio, a stream with no samples, or DSD at a rate the conversion does not take): "The audio cannot be decoded: …" with the reason.
   - Measuring that stopped, or whose blocks changed format, or that failed: the panels it has and a line that says so ("Decoding stopped after 1.5 s of audio; the figures cover what was measured."). A stream with frames not decoded says so with both counts ("1 frame was not decoded, and the decoder delivered 114,688 samples against the 73,728 it counted as decoded; the figures cover what the decoder delivered.").
   - A stream in which every unit failed its checksum (or whose every sample was withheld) has no figures to draw, and its caption says why: "No audio was measured: 400 samples withheld (checksum failed)." ([damaged-units.md](design/damaged-units.md)).
   - A stream of a format whose decoder cannot describe it (a malformed PCM format) has no session and gets the "not decoded here" caption.
@@ -303,7 +303,7 @@ The form "Frame Map" draws every unit of a series (a frame, packet or block; the
 
 - **Where:** on macOS in the application menu, as usual there; on Windows and Linux in the Help menu, the menu bar's last menu.
 - **Shows:** the app icon at 64 pixels (drawn from a 128-pixel image, so it stays sharp on high-density displays) beside the name and the version, then one line on what Encspect does, the copyright and the MIT License.
-- **Version:** the same string as `encspect --version` prints after the program name and as `tool.version` in JSON reports (`0.4.0+<commit>`), read from the same place in the host. It can be selected and copied for a bug report.
+- **Version:** the string `encspect --version` prints after the program name and `tool.version` in JSON reports give (`0.5.0+<commit>`), read from the same place in the host, with the commit cut to its first 9 characters so that the line fits the window. It can be selected and copied for a bug report.
 - **Third-Party Notices:** the button opens a window with the text of [`THIRD-PARTY-NOTICES.md`](../THIRD-PARTY-NOTICES.md): the licenses of Avalonia, Skia, HarfBuzz, ANGLE and the .NET runtime. The text is embedded in the executable, so it is there in a single-file build too and is the same file the download carries next to the executables.
 - **Keyboard:** Esc and Enter close the window; the Close button has the focus when it opens. Tab reaches the notices button and the version.
 - **One window:** choosing About again brings the open window forward.
@@ -338,7 +338,7 @@ The form "Frame Map" draws every unit of a series (a frame, packet or block; the
 ## Linux: X11 and Wayland
 
 - **Default:** X11. On a Wayland desktop that runs through XWayland. Setting or unsetting `WAYLAND_DISPLAY` does not change the choice; only `ENCSPECT_GUI_BACKEND` does.
-- **Experimental:** Avalonia 12.1 calls its native Wayland backend (`Avalonia.Wayland`) experimental, so it is opt-in: `ENCSPECT_GUI_BACKEND=wayland encspect-gui`. Some paths could not be run here (see below), and the file dialogs differ.
+- **Experimental:** Avalonia calls its native Wayland backend (`Avalonia.Wayland`) experimental (its 12.1 release post) and early-stage (its Linux guide, unchanged with 12.2), so it is opt-in: `ENCSPECT_GUI_BACKEND=wayland encspect-gui`. Some paths could not be run here (see below), and the file dialogs differ.
 - **`ENCSPECT_GUI_BACKEND`:** `x11` is the default, spelled out. `wayland` uses native Wayland. Any other non-empty value prints a warning naming the accepted values to stderr, and the default is used.
 - **Without its display:** a backend that cannot connect (`wayland` without a compositor, `x11` without an X server) ends with one line on stderr naming `ENCSPECT_GUI_BACKEND`, `WAYLAND_DISPLAY` and `DISPLAY`, and exit code 1.
 - **Which compositor:** with `wayland`, libwayland connects to `$WAYLAND_DISPLAY`, and when that is unset to `wayland-0` in `$XDG_RUNTIME_DIR`.

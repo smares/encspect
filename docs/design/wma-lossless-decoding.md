@@ -206,7 +206,7 @@ This gives WMA Lossless the treatment that "What each decoder withholds after a 
 
 - **Everything in [Decoder state](#decoder-state) crosses a lost frame:** the filter parameters, the running sums, the three filters' state and the update speed. Nothing of it is rebuilt from later frames before a seekable subframe resets it. So after a gap (and after a frame the decoder cannot decode, below), every sample until the next seekable subframe depends on what was lost: the residuals themselves (their codes depend on S) as well as the filters.
 - **The span:** the decoder withholds whole frames ("after a gap"), from the first frame after the gap up to the first frame whose first subframe is seekable and accepted. From that frame on the output equals an undamaged decode: the seekable subframe resets every state above, and the walk of its frame reads the same bits.
-  - A frame all of whose subframes are raw PCM needs no state and is written.
+  - A frame all of whose subframes are raw PCM needs no state and is written from the first frame that starts in a packet whose seekable bit is set after the loss (where Microsoft's decoder restarts and then decodes on, so later raw frames in packets without the bit are written too); one before it is read from bits that may be no frame start, and is withheld.
   - A seekable subframe that is not the first of its frame (no file has one) ends the span at the end of its frame, since the frame's earlier subframes depend on the lost state.
   - In the files seekable subframes are 3 to 19 frames apart (up to 0.9 s), 27 in `master_audio_2.0_24bit.wma` (frames 0, 27 and 31); so the span is at most 18 frames there, 26 in that file, and unbounded in a stream that sends no further seekable subframe.
   - A decoder need not reconstruct the frames it withholds: their output is not written, and the next seekable subframe resets everything they would change. It then charges only the work it does.
@@ -275,7 +275,10 @@ FFmpeg's choices that the files at hand do not confirm as Microsoft's. Items 2 t
 7. **Coefficients sent in a seekable subframe** (cascaded and multichannel): their sign and scale, read as unsigned by FFmpeg ([Seekable subframe parameters](wma-lossless-format.md#seekable-subframe-parameters)).
 8. **Values outside B bits** at the output: wrapped (FFmpeg) or clipped.
 9. **A seekable raw PCM subframe, and a coded subframe after a raw PCM subframe:** what the state is there.
-10. **The tools FFmpeg does not apply:** LPC, arithmetic coding, the transient, the dynamic range gain.
+10. **The tools FFmpeg does not apply:** LPC, arithmetic coding, the transient, the dynamic range gain. Run 48698351174 of `windows-wma-decode.yml` (Windows Server 2025 24H2, 10.0.26100.33828, `WMADMOD.DLL` 10.0.26100.33438) probed the first two with files that are Microsoft's, with one frame changed ([development.md](../development.md#wma-lossless-lpc-and-arithmetic-coding-probe)):
+    - **LPC is applied** by Microsoft's decoder: the output of the changed frame follows the coefficients (equal to the untouched output for a coefficient of 0, the same for the same value at two scalings, so the coefficient has the scaling's fractional bits), and no other frame changes. Its filter is not determined.
+    - **Arithmetic coding flag set, the rest of the subframe left in the original coding:** the frames from the changed one to the next packet with a seekable subframe are not output, as after a lost packet and as for the zero-low-bits control (an invalid frame). The probe cannot tell an unsupported mode from bits that are invalid as arithmetic-coded data, so support for arithmetic coding is not determined.
+    - The transient and the dynamic range gain are not probed.
 11. **Damaged input:** which frames Microsoft's decoder drops or conceals after a gap or a cut, and whether it waits for a seekable subframe (its counts of the two derived fixtures differ from FFmpeg's and the analyzer's, below). The decoder follows the parser's walk and withholds as above; [asf-wma.md](../formats/asf-wma.md#reference-for-sample-counts) plans the damaged-input behavior from Microsoft's records.
 
 ## What Microsoft's output showed
@@ -296,7 +299,7 @@ The decoder of `src/Encspect.Formats.Wma/Decoding/Lossless` follows this text; M
 ## Not determined
 
 - Microsoft's handling of every item under [Points to settle](#points-to-settle-against-microsofts-decoder); its PCM of any Lossless file.
-- What LPC, arithmetic coding, the transient and the dynamic range gain do.
+- What the transient and the dynamic range gain do; what arithmetic coding codes and whether Microsoft's decoder supports it (a frame with the flag set and the original coding after it is dropped, which an unsupported mode and invalid data would both cause); the exact LPC filter (order, recursion, place in the chain, rounding), which the decoder applies.
 
 ## Implementer's sources
 

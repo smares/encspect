@@ -1,0 +1,84 @@
+{
+ "description": "Eight mono blocks, seven with dynamic_range_info in a fill element: three bands with a reference level of 20 dB below full scale, a single band without a reference level, a gain of 0 dB, a program config element's tag with two bytes of excluded channels, two payloads in one block, two bands with the reserved interpolation scheme 9, and the largest gain and reference level; the third block has none.",
+ "length": 770,
+ "format": "AAC",
+ "boxes": [],
+ "streams": [
+  {
+   "codec": "AAC LC",
+   "sample_rate": 44100,
+   "channels": 1,
+   "channel_mode": "Mono",
+   "channel_layout": [
+    "front center"
+   ],
+   "samples": 8192,
+   "is_vbr": true
+  }
+ ],
+ "units": [
+  [
+   0,
+   101
+  ],
+  [
+   101,
+   94
+  ],
+  [
+   195,
+   91
+  ],
+  [
+   286,
+   95
+  ],
+  [
+   381,
+   98
+  ],
+  [
+   479,
+   97
+  ],
+  [
+   576,
+   99
+  ],
+  [
+   675,
+   95
+  ]
+ ],
+ "fields": {
+  "ADTS/Frame[0]/Raw Data Block/FIL/Extension Payload/DRC Interpolation Scheme": "1",
+  "ADTS/Frame[0]/Raw Data Block/FIL/Extension Payload/Program Reference Level": "-20.00 dBFS",
+  "ADTS/Frame[0]/Raw Data Block/FIL/Extension Payload/Dynamic Range": "-3.00 dB",
+  "ADTS/Frame[0]/Raw Data Block/FIL/Extension Payload/Dynamic Range[2]": "-10.00 dB",
+  "ADTS/Frame[3]/Raw Data Block/FIL/Extension Payload/Dynamic Range": "+0.00 dB",
+  "ADTS/Frame[4]/Raw Data Block/FIL/Extension Payload/Program Reference Level": "-23.00 dBFS",
+  "ADTS/Frame[4]/Raw Data Block/FIL/Extension Payload/Excluded Channels": "14 channel flags",
+  "ADTS/Frame[7]/Raw Data Block/FIL/Extension Payload/Dynamic Range": "-31.75 dB",
+  "ADTS/Frame[6]/Raw Data Block/FIL/Extension Payload/DRC Interpolation Scheme": "9",
+  "ADTS/Statistics/Frames With Dynamic Range Gain": "7 blocks",
+  "ADTS/Statistics/Frames With Dynamic Range Gain/DRC Bands": "11 bands",
+  "ADTS/Statistics/Program Reference Level": "3 values",
+  "ADTS/Statistics/Program Reference Level/-20.00 dBFS": "4 payloads",
+  "ADTS/Statistics/Program Reference Level/-23.00 dBFS": "1 payload",
+  "ADTS/Statistics/Program Reference Level/-31.75 dBFS": "1 payload"
+ },
+ "findings": [
+  [
+   "aac.drc-interpolation-reserved",
+   "holds dynamic_range_info with the reserved drc_interpolation_scheme 9"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "faad": {
+   "seconds": "0.186",
+   "rate": 44100
+  }
+ }
+}

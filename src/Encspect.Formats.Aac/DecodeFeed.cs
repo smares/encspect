@@ -7,8 +7,8 @@ namespace Encspect.Formats.Aac;
 internal sealed record DecodeConfig(int ObjectType, int SampleRate, int SampleRateIndex, int FrameLength, bool IsSbrSignaled, bool IsPsSignaled, IReadOnlyList<Speaker>? Layout,
     string? Refusal = null, bool IsPsDenied = false, bool IsDownsampled = false, bool IsSbrDenied = false, UsacSetup? Usac = null)
 {
-    // Samples a block decodes to, per channel: SBR doubles the core's.
-    public int OutputLength => IsSbrSignaled ? 2 * FrameLength : FrameLength;
+    // Samples a block decodes to, per channel: SBR doubles the core's, except downsampled SBR (ER AAC ELD with the core's rate, 4.6.19.4.3), which stays at it.
+    public int OutputLength => IsSbrSignaled && !IsDownsampled ? 2 * FrameLength : FrameLength;
 }
 
 // The parser's side of the decoding of one stream of raw data blocks (docs/design/lossy-decoders.md, "The parser and decoder split"), for ADTS frames, ADIF blocks and the access

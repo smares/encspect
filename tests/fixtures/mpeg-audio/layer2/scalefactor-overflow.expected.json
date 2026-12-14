@@ -14,6 +14,7 @@
     "Statistics/Duration": "0.288 s",
     "Statistics/Bitrate Mode": "constant",
     "Statistics/Average Bitrate": "8.0 kbps",
+    "Statistics/Lost Samples": "6912",
     "Statistics/Minimum Bitrate": "8 kbps",
     "Statistics/Maximum Bitrate": "8 kbps",
     "Statistics/Bitrate Distribution": "1 bitrate",
@@ -45,7 +46,8 @@
     "CRC": "0x5CC1",
     "CRC/Computed": "0x5CC1",
     "Data": "42 bytes"
-   }
+   },
+   "unreadable": true
   },
   {
    "offset": 48,
@@ -61,7 +63,8 @@
     "CRC": "0x697A",
     "CRC/Computed": "0x697A",
     "Data": "42 bytes"
-   }
+   },
+   "unreadable": true
   },
   {
    "offset": 96,
@@ -77,7 +80,8 @@
     "CRC": "0x20C1",
     "CRC/Computed": "0x20C0",
     "Data": "42 bytes"
-   }
+   },
+   "unreadable": true
   },
   {
    "offset": 144,
@@ -93,7 +97,8 @@
     "CRC": "0x157B",
     "CRC/Computed": "0x157B",
     "Data": "42 bytes"
-   }
+   },
+   "unreadable": true
   },
   {
    "offset": 192,
@@ -109,7 +114,8 @@
     "CRC": "0x5CC1",
     "CRC/Computed": "0x5CC1",
     "Data": "42 bytes"
-   }
+   },
+   "unreadable": true
   },
   {
    "offset": 240,
@@ -125,7 +131,8 @@
     "CRC": "0x697A",
     "CRC/Computed": "0x697A",
     "Data": "42 bytes"
-   }
+   },
+   "unreadable": true
   }
  ],
  "gaps": [],
@@ -135,6 +142,7 @@
    "sample_rate": 24000,
    "samples": 6912,
    "duration": "0.288 s",
+   "lost_samples": 6912,
    "channel_layout": [
     "front left",
     "front right"

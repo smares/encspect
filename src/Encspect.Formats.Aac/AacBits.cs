@@ -119,6 +119,18 @@ internal ref struct AacBits
         return value;
     }
 
+    // The bits from startBit, which is a multiple of 8, to endBit in the block's own bits as bytes, zero past the data, without moving on; the position must lie after the last cut taken.
+    public readonly byte[] CopyRaw(int startBit, int endBit)
+    {
+        var copy = new byte[Math.Max(0, (endBit - startBit + 7) / 8)];
+        for (int i = 0; i < copy.Length; i++)
+        {
+            copy[i] = (byte)ByteAt(startBit + (i * 8));
+        }
+
+        return copy;
+    }
+
     // The next count bits (at most 32), zero past the data, without moving on.
     public readonly uint Peek(int count) => (uint)(Peek64() >> (64 - count));
 

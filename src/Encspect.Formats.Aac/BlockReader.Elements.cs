@@ -62,6 +62,7 @@ internal sealed partial class BlockReader
             Field(n, "Gain Element Scale", at + 2, at + 4, NodeValue.Integer(scale), Explain.CceGainScale);
             _lastChannelElement = 2;
             _lastChannelTag = tag;
+            NoteAudioElement(tag);
             Ics ics = _ics[0];
             ics.Slot = -1;
             _hasCoupling = true;
@@ -152,7 +153,7 @@ internal sealed partial class BlockReader
                 bits.Align(_anchor);
             }
 
-            Payload(ref bits, n, count * 8, "Data", Explain.DseData);
+            DataBytes(ref bits, n, count, start, tag);
             _elements.Add(new ElementSpan(4, start, bits.Original, -1));
             if (_tally is not null)
             {
@@ -172,7 +173,7 @@ internal sealed partial class BlockReader
 
     // A payload of bytes: the bytes and any text they hold. A long one without text is cut; every
     // payload notes a cut, empty where it is kept, so a skeleton knows which it was.
-    private void Payload(ref AacBits bits, Node? n, int length, string name, string description, bool inBytes = true)
+    private void Payload(ref AacBits bits, Node? n, int length, string name, string description, bool inBytes = true, bool whole = false)
     {
         int start = bits.Original;
         bool kept = true;
@@ -216,7 +217,7 @@ internal sealed partial class BlockReader
 
             if (!bits.IsSkeleton)
             {
-                bool cut = length > KeptPayload * 8;
+                bool cut = !whole && length > KeptPayload * 8;
                 _cuts.Add(new BlockCut(CutKind.Payload, start, cut ? length : 0, -1));
             }
         }
@@ -469,7 +470,7 @@ internal sealed partial class BlockReader
         Field(n, "Extension Type", start, start + 4, $"{type} ({AacTables.ExtensionTypeName(type)})", Explain.FillExtensionType);
         int end = start + (count * 8);
         int used = count;
-        string? topic = type is 13 or 14 ? Topics.Sbr : type == 11 ? Topics.DynamicRange : null;
+        string? topic = type is 13 or 14 ? Topics.Sbr : type == 11 ? Topics.DynamicRange : type == 4 ? Topics.MpegDrc : null;
         int limit = bits.Narrow(end);
         try
         {
@@ -480,6 +481,9 @@ internal sealed partial class BlockReader
                     break;
                 case 11:
                     used = DynamicRange(ref bits, n);
+                    break;
+                case 4:
+                    UniDrc(ref bits, n, start, end);
                     break;
                 case 1:
                     FillData(ref bits, n, count, start);
@@ -647,7 +651,13 @@ internal sealed partial class BlockReader
         {
             int increment = (int)bits.Read(4);
             Field(n, "DRC Band Increment", at + 1, at + 5, NodeValue.Integer(increment), Explain.DrcBandIncrement);
-            Field(n, "DRC Interpolation Scheme", at + 5, at + 9, NodeValue.Integer(bits.Read(4)), Explain.DrcInterpolation);
+            int scheme = (int)bits.Read(4);
+            Field(n, "DRC Interpolation Scheme", at + 5, at + 9, NodeValue.Integer(scheme), Explain.DrcInterpolation);
+            if (scheme >= 9)
+            {
+                Soft("aac.drc-interpolation-reserved", $"dynamic_range_info with the reserved drc_interpolation_scheme {scheme} (Table 4.108), which has no effect without SBR (4.5.2.7.1)", at + 5, at + 9, "DRC Interpolation Scheme", Severity.Info);
+            }
+
             bytes++;
             bands += increment;
             for (int i = 0; i < bands; i++)
@@ -664,23 +674,38 @@ internal sealed partial class BlockReader
         if (reference)
         {
             int level = (int)bits.Read(7);
-            Field(n, "Program Reference Level", at + 1, at + 8, n is null ? null : $"{level} ({-level * 0.25:0.00} dB)", Explain.DrcReferenceLevel);
+            Field(n, "Program Reference Level", at + 1, at + 8, NodeValue.Decimal(-level * 0.25, 2, "dBFS"), Explain.DrcReferenceLevel);
+            if (_tally is not null)
+            {
+                _tally.CountProgramReferenceLevel(level);
+            }
+
             Field(n, "Program Reference Level Reserved Bit", at + 8, at + 9, NodeValue.Integer(bits.Read(1)), Explain.DrcReserved);
             bytes++;
         }
 
+        int lowest = int.MaxValue;
         for (int i = 0; i < bands; i++)
         {
             int gainStart = bits.Original;
             bool negative = bits.ReadBit();
             int control = (int)bits.Read(7);
-            Field(n, "Dynamic Range", gainStart, gainStart + 8, n is null ? null : $"{(negative ? "-" : "+")}{control * 0.25:0.00} dB", Explain.DrcGain);
+            int quarters = negative ? -control : control;
+            lowest = Math.Min(lowest, quarters);
+            Field(n, "Dynamic Range", gainStart, gainStart + 8, NodeValue.Decimal(quarters * 0.25, 2, "dB", showsSign: true), Explain.DrcGain);
             bytes++;
         }
 
         if (_tally is not null)
         {
             _tally.DynamicRangeBands += bands;
+            if (!_blockDynamicRange)
+            {
+                _tally.DynamicRangeBlocks++;
+            }
+
+            _blockDynamicRange = true;
+            _recorder?.DrcGain(lowest * 2);
         }
 
         return bytes;
@@ -1064,14 +1089,14 @@ internal sealed partial class BlockReader
         return error;
     }
 
-    private void Soft(string code, string what, int start, int end, string? nodeName)
+    private void Soft(string code, string what, int start, int end, string? nodeName, Severity? level = null)
     {
         if (_tally is null)
         {
             return;
         }
 
-        _soft.Add(new SoftFinding(code, what, nodeName is null ? null : _where.Bits(nodeName, start, end, null, string.Empty)));
+        _soft.Add(new SoftFinding(code, what, nodeName is null ? null : _where.Bits(nodeName, start, end, null, string.Empty), level));
     }
 
     // The bands of codebook book (13 noise substitution, 14 and 15 intensity stereo) of a channel, at

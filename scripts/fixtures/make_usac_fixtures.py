@@ -9,6 +9,7 @@ The input is a synthetic stereo signal of two seconds at 48 kHz (noise, tones an
 named for what the encoder was asked to write, and the table below is the manifest: the options of the encoder and what the walk is expected to find."""
 import argparse
 import pathlib
+import re
 import struct
 import subprocess
 import sys
@@ -16,12 +17,15 @@ import tempfile
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import libxaac_tool  # noqa: E402
 
 # name: (options, channels)
 CASES = {
     "xaac-fd-1024": (["-usac:1", "-ccfl_idx:1", "-esbr:0", "-br:64000", "-nf:1", "-tns:1", "-cmpx_pred:1"], 2),
     "xaac-fd-768": (["-usac:1", "-ccfl_idx:0", "-esbr:0", "-br:64000", "-nf:1", "-tns:1"], 2),
     "xaac-fd-mono": (["-usac:1", "-ccfl_idx:1", "-esbr:0", "-br:32000", "-nf:1", "-tns:1"], 1),
+    # The encoder asks for PVC here (HasPvc in the configuration) but writes bs_pvc_mode 0 in every frame; xaac-esbr-pvc-mode3 below is made from it.
+    "xaac-esbr-pvc-mono": (["-usac:1", "-ccfl_idx:3", "-br:32000", "-nf:1", "-pvc_enc:1", "-harmonic_sbr:1", "-inter_tes_enc:1"], 1),
     "xaac-esbr-2-1": (["-usac:1", "-ccfl_idx:3", "-br:48000", "-nf:1", "-pvc_enc:1", "-harmonic_sbr:1", "-inter_tes_enc:1"], 2),
     "xaac-esbr-copy-up": (["-usac:1", "-ccfl_idx:3", "-br:48000", "-nf:1", "-inter_tes_enc:1"], 2),
     "xaac-esbr-copy-up-mono": (["-usac:1", "-ccfl_idx:3", "-br:32000", "-nf:1", "-inter_tes_enc:1"], 1),
@@ -32,7 +36,29 @@ CASES = {
     "xaac-switched": (["-usac:0", "-ccfl_idx:3", "-br:32000"], 2),
     "xaac-mps212": (["-usac:1", "-mps:1", "-ccfl_idx:3", "-br:24000", "-harmonic_sbr:1"], 2),
     "xaac-random-access": (["-usac:1", "-ccfl_idx:3", "-br:48000", "-rap:500"], 2),
+    # MPEG-D DRC (-drc:1): the encoder reads its DRC sets from impd_drc_config_params.txt in its working directory (README_enc_drc.md); drc_config below writes libxaac's own sample
+    # file with the gain set channel counts of the signal.
+    "xaac-drc-stereo": (["-usac:1", "-ccfl_idx:1", "-esbr:0", "-br:64000", "-nf:1", "-tns:1", "-drc:1"], 2),
+    "xaac-drc-mono": (["-usac:1", "-ccfl_idx:1", "-esbr:0", "-br:64000", "-nf:1", "-tns:1", "-drc:1"], 1),
+    # The sample file as it is, with its gain sets and instructions for 8 channels, on a stereo signal: many DRC sets, channel groups and downmix cases that the cut files do not have.
+    "xaac-drc-sets": (["-usac:1", "-ccfl_idx:1", "-esbr:0", "-br:64000", "-nf:1", "-tns:1", "-drc:1"], 2),
 }
+
+# The cases whose DRC configuration is libxaac's sample file as it stands.
+DRC_UNCUT = {"xaac-drc-sets"}
+
+
+def drc_config(channels):
+    """libxaac's sample DRC configuration (test/encoder/impd_drc_config_params.txt at the pinned commit, Apache License 2.0), which lists its gain sets for 8 channels, with
+    gain_set_channels and the gain_set_index lines of each DRC instruction cut to the channels of the signal."""
+    source = libxaac_tool.fetch(HERE.parents[1] / ".cache" / "libxaac") / "test/encoder/impd_drc_config_params.txt"
+    text = source.read_text()
+
+    def cut(match):
+        indexes = re.findall(r"gain_set_index:\d+\n", match.group(0))
+        return f"gain_set_channels:{channels}\n" + "".join(indexes[:channels])
+
+    return re.sub(r"gain_set_channels:8\n(?:gain_set_index:\d+\n)+", cut, text)
 
 
 # The tools the encoder does not write (its inter-TES and bs_sbr_preprocessing flags stay 0), set in the committed encoder-written file xaac-esbr-copy-up.m4a (the ratio 2:1, copy-up
@@ -145,6 +171,14 @@ DERIVED = {
 }
 
 
+# The file with a frame of bs_pvc_mode 3, which libxaac does not decode: name -> (the committed file, the access unit, the bit of its 2-bit bs_pvc_mode, counted from the unit's first
+# bit as the analyzer's walk of the file reads it, and its channels). The 2 bits are 0 in the committed file (a patched bit that is not 0 stops the script); the SBR header is kept
+# until the next one, so the unit and the two after it read as PVC frames.
+PVC_MODE_3 = {
+    "xaac-esbr-pvc-mode3": ("xaac-esbr-pvc-mono", 41, 4506, 1),
+}
+
+
 def patch_tools(units, preprocessing_bits, temp_shape_bits):
     """The units with bs_sbr_preprocessing set and inter-TES inserted at the bits above."""
     patched = []
@@ -217,10 +251,12 @@ def signal(path, channels, seconds=2):
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", source, "-f", "lavfi", "-i", noise, "-filter_complex", "amix=inputs=2:duration=first,volume=2", "-c:a", "pcm_s16le", str(path)], check=True)
 
 
-def encode(encoder, wav, options, directory):
+def encode(encoder, wav, options, directory, channels=2, cut=True):
     out = directory / "out.es"
     meta = directory / "out.txt"
-    done = subprocess.run([str(encoder), f"-ifile:{wav}", f"-ofile:{out}", "-aot:42", *options], capture_output=True, text=True)
+    if "-drc:1" in options:
+        (directory / "impd_drc_config_params.txt").write_text(drc_config(channels) if cut else drc_config(8))
+    done = subprocess.run([str(encoder), f"-ifile:{wav}", f"-ofile:{out}", "-aot:42", *options], capture_output=True, text=True, cwd=directory)
     if done.returncode != 0 or not out.exists():
         raise SystemExit(f"xaacenc failed for {options}: {done.stdout[-300:]} {done.stderr[-300:]}")
     data = out.read_bytes()
@@ -251,6 +287,24 @@ def derive(out):
         config = data[descriptor_at + 1:descriptor_at + 1 + data[descriptor_at]]
         (out / f"{name}.m4a").write_bytes(mp4(config, patch_tools(units, preprocessing_bits, temp_shape_bits), 48000, 2048, channels))
         print(f"{name}: {count} access units")
+    for name, (source, number, at, channels) in PVC_MODE_3.items():
+        data = (out / f"{source}.m4a").read_bytes()
+        stsz = data.index(b"stsz") + 8
+        count = struct.unpack(">I", data[stsz + 4:stsz + 8])[0]
+        sizes = struct.unpack(f">{count}I", data[stsz + 8:stsz + 8 + 4 * count])
+        position = data.index(b"mdat") + 4
+        units = []
+        for size in sizes:
+            units.append(data[position:position + size])
+            position += size
+        descriptor_at = data.index(b"\x05\x80\x80\x80") + 4
+        config = data[descriptor_at + 1:descriptor_at + 1 + data[descriptor_at]]
+        bits = "".join(f"{byte:08b}" for byte in units[number])
+        assert bits[at:at + 2] == "00"
+        bits = bits[:at] + "11" + bits[at + 2:]
+        units[number] = bytes(int(bits[i:i + 8], 2) for i in range(0, len(bits), 8))
+        (out / f"{name}.m4a").write_bytes(mp4(config, units, 48000, 2048, channels))
+        print(f"{name}: {count} access units")
 
 
 def main():
@@ -274,7 +328,7 @@ def main():
             wav = directory / f"{channels}.wav"
             if not wav.exists():
                 signal(wav, channels)
-            config, units = encode(pathlib.Path(args.encoder), wav, options, directory)
+            config, units = encode(pathlib.Path(args.encoder).resolve(), wav, options, directory, channels, name not in DRC_UNCUT)
             index = (config[1] >> 4) if False else None
             rate = 48000
             frame = 1024 if "-ccfl_idx:1" in options else 768 if "-ccfl_idx:0" in options else 2048 if "-ccfl_idx:3" in options or "-ccfl_idx:2" in options else 4096

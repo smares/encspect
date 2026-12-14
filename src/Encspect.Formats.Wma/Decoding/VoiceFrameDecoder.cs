@@ -12,7 +12,7 @@ internal sealed class VoiceFrameDecoder : IFrameDecoder
     private const int SuperframeSamples = 480;
 
     // Work units per sample of a frame that is not silence for the denoise filter: the description's estimate was 141; the measured time of this decoder (DecoderWorkTests) asks for more.
-    private const int DenoiseUnits = 400;
+    private const int DenoiseUnits = 500;
 
     private static readonly float[] PredictionWeights = [0.8169f, -0.06545f, 0.1726f, 0.0185f, -0.0359f, 0.0458f];
 
@@ -195,6 +195,8 @@ internal sealed class VoiceFrameDecoder : IFrameDecoder
             _failedLeft = (int)Math.Ceiling(0.65 * _p.SampleRate / SuperframeSamples);
         }
 
+        // The output is declared before a span is withheld: a stream whose every superframe is withheld has no other call, and its spans would reach no measurer.
+        _sink ??= _context.DeclareOutput(new PcmFormat(_p.SampleRate, 1, 32, SampleFormat.Float32) { ChannelLayout = ChannelLayouts.Mono });
         if (_withholdLeft > 0)
         {
             _withholdLeft--;
@@ -202,7 +204,6 @@ internal sealed class VoiceFrameDecoder : IFrameDecoder
             return 0;
         }
 
-        _sink ??= _context.DeclareOutput(new PcmFormat(_p.SampleRate, 1, 32, SampleFormat.Float32) { ChannelLayout = ChannelLayouts.Mono });
         if (samples > 0)
         {
             if (isDependent)

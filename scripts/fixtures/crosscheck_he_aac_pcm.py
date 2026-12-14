@@ -70,6 +70,9 @@ DIFFERENCES = {
 # start at 0) and of the SBR, and a start-up this large is most of a file this short; from block 3 the phase-free files and ps-phase-high-core.m4a agree to 0.003 to 0.02 %.
 START_UP = ["ps-34-bands.m4a", "ps-mixed-bands.m4a", "ps-phase-10-bands.m4a", "ps-phase-20-bands.m4a", "ps-phase-34-bands.m4a", "ps-phase-high-core.m4a", "ps-phase-then-none.aac", "ps-phase.aac"]
 START_UP_SAMPLES = 6144
+# The files of DIFFERENCES that agree with FFmpeg up to this many output samples (block 6 of 2,048 is where the entry's difference starts): the comparison of the samples before it must
+# hold the bound, so a difference there fails; the file as a whole must still differ.
+AGREES_UNTIL = {"ps-phase-then-none.aac": 12288}
 
 # Files whose phase differences FFmpeg's decoder applies otherwise below 344 Hz, the sub subbands of the lowest QMF channel (the 8-band split of Figure 8.20, Table 8.48): the cores of these
 # fixtures lie in the first sixteen lines (5 to 170 Hz). In `flat_const`-style variants 99 % of the difference energy lies below 344 Hz, 85 % below 86 Hz, and above 344 Hz the two agree to -77 dB;
@@ -178,6 +181,14 @@ def best_shift(a, b, skip=0):
         if ratio is not None and (best is None or max(ratio) < max(best[1])):
             best = (s, ratio)
     return best
+
+
+AGREES_AFTER = 2048
+
+
+def window_ratio(a, b, shift, start, stop):
+    stop = min(stop, len(a), len(b) - shift)
+    return [float(np.sqrt(np.mean((a[start:stop, ch] - b[start + shift:stop + shift, ch]) ** 2) / max(np.mean(b[start + shift:stop + shift, ch] ** 2), 1e-30))) for ch in range(a.shape[1])]
 
 
 def ratios(a, b, shift, skip=0):
@@ -303,6 +314,22 @@ def report_third_opinion(args, path, samples, reference):
             print(f"  {name}: " + ", ".join(f"line {line} ({(line + 0.5) * 22050 / 2048:.0f} Hz) {f[0]:.1f} deg {f[1]:+.2f} dB" if f else f"line {line} none" for line, f in zip(TONE_LINES, figures)))
 
 
+# The files the comparison with FFmpeg leaves out because one side gives no usable PCM, each with the reason. A listed file that is compared, and an unlisted file that is left out for this
+# reason, fails the run. (A file whose stream the analyzer does not read as HE-AAC is no HE-AAC fixture: it is counted at the end, not listed.)
+NOT_COMPARED = {
+    "sbr-after-coupling-channel.aac": "observed: FFmpeg decodes nothing of it (the SBR data follows a coupling channel element)",
+    "sbr-after-coupling-element.aac": "observed: FFmpeg decodes nothing of it (the SBR data follows a coupling channel element)",
+    "sbr-before-channel-element.aac": "observed: FFmpeg decodes nothing of it (its SBR payloads follow no channel element)",
+    "sbr-header-unbuildable.aac": "observed: FFmpeg's output is silent (RMS under 1e-4); the SBR tables of the stream cannot be built and the analyzer reads no payload",
+    "ssr-gain-control.aac": "the analyzer decodes no stream of it: SSR gain control is not decoded",
+}
+
+
+# The number of files of the default set whose stream the analyzer does not read as HE-AAC (AAC LC, Main, LTP, ER AAC, xHE-AAC and others), which are counted and left out. Pinned: a change fails
+# the run until the number is checked and changed here.
+FILES_NOT_HE_AAC = 180
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--pcmdump", default=DEFAULT_PCMDUMP)
@@ -317,13 +344,19 @@ def main():
     failures = 0
     compared = 0
     listed = set()
+    left_out, not_hlc = set(), 0
     for path in files:
         with tempfile.TemporaryDirectory() as folder:
             dumped = analyzer_pcm(args.pcmdump, path, pathlib.Path(folder))
         if dumped is None:
+            left_out.add(path.name)
+            if path.name not in NOT_COMPARED:
+                print(f"{path.name}: the analyzer decodes no stream of it, and the file is not in NOT_COMPARED  FAILS")
+                failures += 1
             continue
         samples, fmt = dumped
         if not fmt.get("streamCodec", "").startswith("HE-AAC"):
+            not_hlc += 1
             continue
         samples = to_ffmpeg_order(samples, fmt.get("channelLayout") or LAYOUTS.get(path.name))
         # A mono core with SBR is output on two channels by both decoders (equal where no parametric stereo data comes, ISO/IEC 14496-3 1.6.6.3); where the analyzer keeps one (PS signaled absent), it is compared with FFmpeg's first.
@@ -331,7 +364,14 @@ def main():
         if reference is not None and samples.shape[1] == 1:
             reference = reference[:, :1]
         if reference is None or float(np.sqrt(np.mean(reference ** 2))) < 1e-4:
+            left_out.add(path.name)
+            if path.name not in NOT_COMPARED:
+                print(f"{path.name}: FFmpeg gives no output or a silent one, and the file is not in NOT_COMPARED  FAILS")
+                failures += 1
             continue
+        if path.name in NOT_COMPARED:
+            print(f"{path.name}: compared, so its NOT_COMPARED entry is not needed: remove it  FAILS")
+            failures += 1
         if path.name in NOISE_BANDS:
             shift = best_shift(samples[:, :1], reference[:, :1])
             difference = band_differences(samples, reference, shift[0] if shift else 0, fmt["sampleRate"])
@@ -352,7 +392,8 @@ def main():
             print(f"{path.name}: differs as listed: {DIFFERENCES[path.name]}")
             continue
         if found is None:
-            print(f"{path.name}: not compared, fewer than 2,048 samples remain after the ends are left out")
+            print(f"{path.name}: fewer than 2,048 samples remain after the ends are left out, and it is not in DIFFERENCES  FAILS")
+            failures += 1
             continue
         bound = LOW_BAND_RATIO if path.name in LOW_BAND else HIGH_CORE_RATIO if path.name in HIGH_CORE else args.max_ratio
         passes = found is not None and max(found[1]) <= bound
@@ -362,6 +403,24 @@ def main():
             compared += 1
             continue
         compared += 1
+        if path.name in AGREES_UNTIL:
+            point = AGREES_UNTIL[path.name]
+            head = best_shift(samples[:point], reference, skip)
+            problem = None
+            if head is None:
+                problem = "no shift fits the first part"
+            else:
+                # Both sides over their full length, without the trim of ratios(): the whole part before the point agrees, and the next block after it does not.
+                before = window_ratio(samples, reference, head[0], max(skip, -head[0]), point)
+                after = window_ratio(samples, reference, head[0], point, point + AGREES_AFTER)
+                if max(before) > bound:
+                    problem = f"differs before sample {point} (ratios {[round(r, 4) for r in before]})"
+                elif max(after) <= bound:
+                    problem = f"still agrees in the {AGREES_AFTER} samples after {point} (ratios {[round(r, 4) for r in after]}): the difference starts later"
+            if problem:
+                print(f"{path.name}: AGREES_UNTIL says it agrees up to sample {point}, but it {problem}  FAILS")
+                failures += 1
+                continue
         if path.name in DIFFERENCES:
             listed.add(path.name)
             print(f"{path.name}: {'listed in DIFFERENCES, but the decoders no longer differ on it  FAILS' if passes else 'differs as listed: ' + DIFFERENCES[path.name]}")
@@ -370,10 +429,19 @@ def main():
         print(f"{path.name}: shift {found[0] if found else None}, RMS of the difference to FFmpeg's {[round(r, 4) for r in found[1]] if found else None}{'' if passes else '  FAILS'}")
         failures += 0 if passes else 1
     if not args.files:
+        if not_hlc != FILES_NOT_HE_AAC:
+            print(f"{not_hlc} files are not HE-AAC, FILES_NOT_HE_AAC says {FILES_NOT_HE_AAC}  FAILS")
+            failures += 1
+        for name in sorted(set(NOT_COMPARED) - left_out):
+            print(f"{name}: listed in NOT_COMPARED, but it is compared or no such file  FAILS")
+            failures += 1
+        for name in sorted(set(AGREES_UNTIL) - set(DIFFERENCES)):
+            print(f"{name}: listed in AGREES_UNTIL, but not in DIFFERENCES  FAILS")
+            failures += 1
         for name in sorted(set(DIFFERENCES) - listed):
             print(f"{name}: listed in DIFFERENCES, but the analyzer decodes no such file as HE-AAC  FAILS")
             failures += 1
-    print(f"{compared} files compared, {failures} failures")
+    print(f"{compared} files compared, {len(left_out)} left out (NOT_COMPARED), {not_hlc} not HE-AAC, {failures} failures")
     return 1 if failures else 0
 
 

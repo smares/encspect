@@ -46,6 +46,12 @@ OUT = ROOT.parents[1] / "tests" / "fixtures" / "ac3"
 FFMPEG_VERSION = "ffmpeg version 6.1.1-3ubuntu5"
 AFTEN_VERSION = "aften 0.0.8+git20100105-0ubuntu4"
 
+# Descriptions that say more than the settings: the profile of Aften's dynamic range compression, which the file carries as dynrng words.
+DESCRIPTIONS = {
+    "external-aften-stereo-192k-dynrng-film-standard": "Encoded by aften from 2 channels at 48000 Hz (tones) with the film standard dynamic range profile (-dynrng 1) and dialogue normalization -24 dB (-dnorm 24).",
+    "external-aften-stereo-192k-dynrng-film-light": "Encoded by aften from 2 channels at 48000 Hz (tones) with the film light dynamic range profile (-dynrng 0) and dialogue normalization -24 dB (-dnorm 24).",
+}
+
 # name, extension, tool, input (rate, channels, signal), arguments, extra manifest findings, fields
 FIXTURES = [
     ("external-ffmpeg-mono-96k", ".ac3", "ffmpeg", (48000, 1, "tones"), ["-c:a", "ac3", "-b:a", "96k"], [], {}),
@@ -64,6 +70,8 @@ FIXTURES = [
     ("external-ffmpeg-eac3-5.1-256k", ".eac3", "ffmpeg", (48000, 6, "tones"), ["-c:a", "eac3", "-b:a", "256k"], [], {}),
     ("external-aften-stereo-192k-blocksw", ".ac3", "aften", (48000, 2, "clicks"), ["-b", "192", "-s", "1"], [], {}),
     ("external-aften-5.1-448k", ".ac3", "aften", (48000, 6, "tones"), ["-b", "448"], [], {}),
+    ("external-aften-stereo-192k-dynrng-film-standard", ".ac3", "aften", (48000, 2, "tones"), ["-b", "192", "-dynrng", "1", "-dnorm", "24"], [], {}),
+    ("external-aften-stereo-192k-dynrng-film-light", ".ac3", "aften", (48000, 2, "tones"), ["-b", "192", "-dynrng", "0", "-dnorm", "24"], [], {}),
     ("external-ffmpeg-mp4-5.1-448k", ".mp4", "ffmpeg", (48000, 6, "tones"), ["-c:a", "ac3", "-b:a", "448k"], [("mp4.moov-after-mdat", "not optimized for streaming")], {}),
     ("external-ffmpeg-mp4-eac3-stereo-96k", ".mp4", "ffmpeg", (48000, 2, "tones"), ["-c:a", "eac3", "-b:a", "96k"], [("mp4.moov-after-mdat", "not optimized for streaming")], {}),
 ]
@@ -285,7 +293,7 @@ def manifest(name, extension, tool, settings, arguments, findings, fields, data,
         rows_with, stream = streams_of(data)
         rows = [[offset, h["length"]] for offset, h in rows_with]
     result = {
-        "description": f"Encoded by {tool} from {settings[1]} channels at {settings[0]} Hz ({settings[2]}).",
+        "description": DESCRIPTIONS.get(name, f"Encoded by {tool} from {settings[1]} channels at {settings[0]} Hz ({settings[2]})."),
         "encoder": AFTEN_VERSION if tool == "aften" else FFMPEG_VERSION,
         "command": [tool] + arguments,
         "length": len(data),
@@ -314,6 +322,9 @@ def main():
             missing = [t for t in ("ffmpeg", "ffprobe", "aften", "cc") if shutil.which(t) is None]
             if missing:
                 raise SystemExit(f"Missing {', '.join(missing)}; install ffmpeg, aften, liba52-0.7.4-dev and a C compiler, or pass --manifests-only.")
+            version = subprocess.run(["ffmpeg", "-version"], capture_output=True, text=True).stdout.split("\n")[0]
+            if not version.startswith(FFMPEG_VERSION):
+                raise SystemExit(f"The manifests name {FFMPEG_VERSION}, but the ffmpeg on PATH is {version!r}; put the ffmpeg 6.1 first on PATH (not /opt/ci-tools/bin).")
             tool_path = work / "a52_blocks"
             subprocess.run(["cc", "-O2", "-o", str(tool_path), str(ROOT / "a52_blocks.c"), "-la52", "-lm"], check=True)
         for name, extension, tool, settings, arguments, findings, fields in FIXTURES:

@@ -153,6 +153,23 @@ public class WmaLosslessDecoderTests
         Assert.Equal(undamaged.Skip(30 * 2048), stretches[1].Samples);
     }
 
+    // Sixteen packets missing leave the 4-bit sequence numbers lined up, so only the container shows the loss (asf.object-missing): the frames before it are decoded, the frame that goes on
+    // across it is lost, and decoding goes on at the next packet with a seekable bit. Microsoft's decoder writes 47,752 samples (windows-wma-decode.yml, run 48231841678): 512 more at
+    // the loss than the analyzer (crosscheck_wma_pcm.py, DAMAGED_EXPLAINED), and the same frames after it.
+    [Fact]
+    public void AfterSixteenMissingObjectsTheNextSeekablePacketIsUsed()
+    {
+        (Report report, Collect sink) = Decode(Read("asf/derived-windows-wma92lossless-stereo-44k-16-objects-lost-16.asf"));
+        (_, Collect whole) = Decode(Read("asf/external-windows-wma92lossless-stereo-44k-16-latency-enc100.wma"));
+        List<(long First, int[] Samples)> stretches = sink.Stretches();
+        int[] undamaged = whole.Stretches()[0].Samples;
+        Assert.Contains(report.Findings, f => f.Code == "asf.object-missing");
+        Assert.Equal(2, stretches.Count);
+        Assert.Equal(47_240, sink.Samples);
+        Assert.Equal(undamaged.Take(2560), stretches[0].Samples);
+        Assert.Equal(undamaged.Skip(43_520).Take(44_680), stretches[1].Samples);
+    }
+
     // Damage anywhere never throws, and what is written is a whole number of frames' samples at frame positions.
     [Theory]
     [InlineData(3_000)]
@@ -239,9 +256,9 @@ public class WmaLosslessDecoderTests
     }
 
     // A frame of one raw PCM subframe: the end trim, one subframe, then its position, length, members, flags, the zero low bits and the samples of both channels.
-    private static int[] RawFrame(int sample)
+    private static int[] RawFrame(int sample, bool isRestarted = false)
     {
-        var record = new List<int> { 0, 1, 0, Direct.F, 3, LosslessRecordWriter.RawFlag, 0 };
+        var record = new List<int> { 0, 1 | (isRestarted ? LosslessRecordWriter.RestartedFlag : 0), 0, Direct.F, 3, LosslessRecordWriter.RawFlag, 0 };
         record.AddRange(Enumerable.Repeat(sample, Direct.F));
         record.AddRange(Enumerable.Repeat(sample, Direct.F));
         return [.. record];
@@ -260,13 +277,14 @@ public class WmaLosslessDecoderTests
         return [.. record];
     }
 
-    // A frame of raw samples needs no state, so after a gap it is written whole while a frame that needs the state is withheld.
+    // A frame of raw samples needs no state, so after a gap it is written whole where it starts in a packet whose seekable bit is set (where Microsoft's decoder restarts),
+    // while a frame that needs the state, and a raw frame read from a packet between (with stale sums, from bits that may be no frame start), are withheld.
     [Fact]
-    public void AfterAGapAFrameOfRawSamplesIsWrittenAndAnyOtherIsWithheld()
+    public void AfterAGapAFrameOfRawSamplesInASeekablePacketIsWrittenAndAnyOtherIsWithheld()
     {
         var direct = new Direct { Record = RawFrame(100) };
         Assert.Equal(Direct.F, direct.Decode(0));
-        direct.Record = RawFrame(-3);
+        direct.Record = RawFrame(-3, isRestarted: true);
 
         Assert.Equal(Direct.F, direct.Decode(Direct.F, followsGap: true));
         Assert.Equal(-3, direct.Written[^1].Sample);
@@ -274,6 +292,56 @@ public class WmaLosslessDecoderTests
         direct.Record = StatefulFrame;
         Assert.Equal(0, direct.Decode(2 * Direct.F));
         Assert.Equal([(2L * Direct.F, (long)Direct.F)], direct.Withheld);
+    }
+
+    // Once the stream has restarted at a frame in a seekable packet, a later raw frame in a packet without the bit is written as well (Microsoft's decoder decodes on from the
+    // restart); a frame that needs state is withheld while the span after the gap waits, and a raw frame after it is written.
+    [Fact]
+    public void AfterTheRestartLaterFramesOfRawSamplesAreWrittenWhateverTheirPacket()
+    {
+        var direct = new Direct { Record = RawFrame(100) };
+        direct.Decode(0);
+        direct.Record = RawFrame(-3, isRestarted: true);
+        Assert.Equal(Direct.F, direct.Decode(Direct.F, followsGap: true));
+        direct.Record = RawFrame(-4, isRestarted: true);
+        Assert.Equal(Direct.F, direct.Decode(2 * Direct.F));
+        Assert.Equal(-4, direct.Written[^1].Sample);
+
+        direct.Record = StatefulFrame;
+        Assert.Equal(0, direct.Decode(3 * Direct.F));
+        direct.Record = RawFrame(-5, isRestarted: true);
+        Assert.Equal(Direct.F, direct.Decode(4 * Direct.F));
+    }
+
+    // The feed's latch: a loss waits for a frame in a packet with the seekable bit and, from it on, whatever the later packets' bits are, the stream has restarted. A frame after a
+    // failed frame with no loss is not held back at all.
+    [Fact]
+    public void TheRestartLatchHoldsFromALossUpToTheFirstSeekablePacketAndThenStaysOpen()
+    {
+        var latch = new SeekablePacketLatch();
+        Assert.True(latch.IsRestarted(false));
+
+        latch.Loss();
+        Assert.False(latch.IsRestarted(false));
+        Assert.True(latch.IsRestarted(true));
+        Assert.True(latch.IsRestarted(false));
+        Assert.True(latch.IsRestarted(false));
+
+        latch.Loss();
+        Assert.False(latch.IsRestarted(false));
+    }
+
+    // The frame the review found after a lost packet of a Lossless file: read as raw samples from a packet that is not seekable, it is no frame and is not written.
+    [Fact]
+    public void AfterAGapAFrameOfRawSamplesInAPacketThatIsNotSeekableIsWithheld()
+    {
+        var direct = new Direct { Record = RawFrame(100) };
+        direct.Decode(0);
+        direct.Record = RawFrame(-3);
+
+        Assert.Equal(0, direct.Decode(Direct.F, followsGap: true));
+        Assert.Equal([(1L * Direct.F, (long)Direct.F)], direct.Withheld);
+        Assert.Single(direct.Written);
     }
 
     // The failed frame's state reaches the positions up to the first seekable subframe of the frames after it, also where that subframe is not the first of its frame.

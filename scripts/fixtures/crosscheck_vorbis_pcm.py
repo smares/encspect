@@ -69,6 +69,31 @@ PENDING = {
     },
 }
 
+# The files of ogg/*.ogg whose first stream is not Vorbis (the Speex check and the Ogg container check cover them), each with the reason. A listed file whose first stream is Vorbis, a name that
+# is no fixture and an unlisted file that is left out fail the run.
+NOT_VORBIS = {
+    "chained-same-serial.ogg": "a chain of Speex streams",
+    "chained.ogg": "a chain of Speex streams",
+    "deep-nesting.ogg": "a Speex stream in a container nested past the limit",
+    "lacing-255.ogg": "a Speex stream with packets of lacing values of 255",
+    "multiplexed.ogg": "a multiplex of Speex streams",
+    "unknown-codec.ogg": "the first stream is Theora, with a Speex stream after it",
+}
+
+# The files libvorbis refuses (the analyzer decodes nothing of them either), each with the reason. A listed file libvorbis decodes, and an unlisted file it refuses, fails the run.
+LIBVORBIS_REFUSES = {
+    "vorbis-header-layout.ogg": "header packets in a layout libvorbis refuses",
+    "vorbis-ident-invalid.ogg": "an invalid identification header",
+    "vorbis-setup-invalid.ogg": "an invalid setup header",
+    "vorbis-setup-truncated.ogg": "a truncated setup header",
+}
+
+# The files FFmpeg's native Vorbis decoder refuses where the analyzer and libvorbis decode them, each with the reason. A listed file FFmpeg decodes, and an unlisted file it does not, fails the run.
+FFMPEG_NOTHING = {
+    "vorbis-codebook-millions.ogg": "FFmpeg limits a codebook's entries (\"Codebook has too many entries (6291456)\") and calls the setup header corrupt",
+    "vorbis-setup-rich.ogg": "FFmpeg does not support the codebook lookup type the setup uses (\"Codebook lookup type not supported\") and calls the setup header corrupt",
+}
+
 # Hand-built streams that broke the walk or the decoder (scripts/fixtures/make_vorbis_stress_fixtures.py), decoded by both and compared with the fixtures' own bounds.
 STRESS = ["vorbis-residue-book-without-dimensions.bin", "vorbis-two-mappings-different-muxes.bin"]
 
@@ -215,13 +240,28 @@ def main(argv=None):
     parser.add_argument("--ffmpeg", default="ffmpeg")
     parser.add_argument("--keep", type=pathlib.Path, help="keep the dumps and the references in this folder")
     args = parser.parse_args(argv)
-    files = [p for p in (args.files or default_files()) if first_stream_is_vorbis(p)]
+    candidates = args.files or default_files()
+    files = [p for p in candidates if first_stream_is_vorbis(p)]
+    problems_left = 0
+    if not args.files:
+        for name in sorted(set(NOT_VORBIS) - {p.name for p in candidates}):
+            print(f"FAIL {name}: listed in NOT_VORBIS and is no fixture")
+            problems_left += 1
+        for p in candidates:
+            if not first_stream_is_vorbis(p) and p.name not in NOT_VORBIS:
+                print(f"FAIL {p.name}: its first stream is not Vorbis, and the file is not in NOT_VORBIS")
+                problems_left += 1
+            elif first_stream_is_vorbis(p) and p.name in NOT_VORBIS:
+                print(f"FAIL {p.name}: its first stream is Vorbis, so its NOT_VORBIS entry is not needed: remove it")
+                problems_left += 1
     if not files:
         print("no Ogg Vorbis file")
         return 2
     binary = vorbis_tool.build_pcm()
-    failed = compared = 0
+    failed = problems_left
+    compared = 0
     opened = []
+    seen_refused, seen_nothing = set(), set()
     with tempfile.TemporaryDirectory() as temporary:
         base = args.keep or pathlib.Path(temporary)
         base.mkdir(parents=True, exist_ok=True)
@@ -242,10 +282,16 @@ def main(argv=None):
                 if streams:
                     problems.append("libvorbis refuses the stream, and the analyzer decodes it")
                 else:
-                    notes.append("libvorbis refuses the stream, and the analyzer decodes nothing")
+                    seen_refused.add(path.name)
+                    if path.name in LIBVORBIS_REFUSES:
+                        notes.append(f"libvorbis refuses the stream, and the analyzer decodes nothing: {LIBVORBIS_REFUSES[path.name]}")
+                    else:
+                        problems.append("libvorbis refuses the stream, and the analyzer decodes nothing; the file is not in LIBVORBIS_REFUSES")
             elif not streams:
                 problems.append("the analyzer decodes no stream, libvorbis decodes one")
             else:
+                if path.name in LIBVORBIS_REFUSES:
+                    problems.append("libvorbis decodes the file, so its LIBVORBIS_REFUSES entry is not needed: remove it")
                 info = reference[1]
                 if streams[0]["channels"] != info["channels"]:
                     problems.append(f"the analyzer decoded {streams[0]['channels']} channels, libvorbis {info['channels']}")
@@ -263,8 +309,14 @@ def main(argv=None):
                     if info["channels"] <= 2 and not problems:
                         second = ffmpeg_reference(args.ffmpeg, path)
                         if second is None:
-                            notes.append("ffmpeg decodes nothing")
+                            seen_nothing.add(path.name)
+                            if path.name in FFMPEG_NOTHING:
+                                notes.append(f"ffmpeg decodes nothing: {FFMPEG_NOTHING[path.name]}")
+                            else:
+                                problems.append("ffmpeg decodes nothing, and the file is not in FFMPEG_NOTHING")
                         else:
+                            if path.name in FFMPEG_NOTHING:
+                                problems.append("ffmpeg decodes the file, so its FFMPEG_NOTHING entry is not needed: remove it")
                             outcome, found = compare(manifest, second, info["channels"], "ffmpeg")
                             problems += found
                             if outcome is not None and outcome["notComparedOnlyInAnalyzer"] + outcome["notComparedOnlyInReference"]:
@@ -318,6 +370,11 @@ def main(argv=None):
             randomized(FIXTURES / "ogg" / FLOOR0, seed, path)
             failed += check_file(args, binary, base, path, "floor0")
             compared += 1
+    if not args.files:
+        for table, seen, what in ((LIBVORBIS_REFUSES, seen_refused, "libvorbis decodes it"), (FFMPEG_NOTHING, seen_nothing, "FFmpeg decodes it")):
+            for name in sorted(set(table) - seen):
+                print(f"FAIL {name}: listed as refused, and {what}: remove it")
+                failed += 1
     print(f"{compared} files compared with libvorbis, {failed} failed, {len(opened)} open")
     return 1 if failed else 0
 

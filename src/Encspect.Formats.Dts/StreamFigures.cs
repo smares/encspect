@@ -18,6 +18,12 @@ internal sealed class StreamFigures(int sampleRate)
     private readonly ChunkedList<(long Second, byte Bands)> _bandwidthSeconds = new();
     private readonly SortedDictionary<byte, int> _bandwidthCounts = [];
 
+    // The lowest RANGE of the units whose subframes were read and carry one: where each starts and the gain in quarter dB.
+    private readonly ChunkedList<(double Offset, short Quarters)> _range = new();
+
+    // The node of the dynamic range coefficient tally, which the "DRC Gain" series follows.
+    public Node? RangeNode { get; set; }
+
     // The units of each stereo coding (StereoCodings), and the units that have none.
     public int[] StereoCounts { get; } = new int[StereoCodings.Length];
 
@@ -79,6 +85,11 @@ internal sealed class StreamFigures(int sampleRate)
         bool isRead = walk is { IsComplete: true, Subframes: > 0 };
         if (isRead)
         {
+            if (walk!.RangeLowest != SubframeWalk.NoRange)
+            {
+                _range.Add((offset, (short)walk.RangeLowest));
+            }
+
             if (walk!.Subbands > 0 && sampleRate > 0)
             {
                 byte bands = (byte)walk.Subbands;
@@ -301,6 +312,19 @@ internal sealed class StreamFigures(int sampleRate)
             double[] starts = Enumerable.Range(0, _seconds.Count).Select(s => (double)s).ToArray();
             double[] values = _seconds.Select(s => s.Samples > 0 ? Math.Round(s.Bits * (double)sampleRate / s.Samples / 1000, MidpointRounding.ToEven) : 0).ToArray();
             series.Add(new("Bitrate Over Time", "kbps", SeriesAxis.Seconds, starts, values, anchor) { Description = Explain.BitrateOverTimeSeries, Concept = GraphConcept.BitDistribution, Quantity = "Bitrate" });
+        }
+
+        if (_range.Count > 0)
+        {
+            var rangeX = new double[_range.Count];
+            var rangeDb = new double[_range.Count];
+            for (int i = 0; i < rangeX.Length; i++)
+            {
+                rangeX[i] = _range[i].Offset;
+                rangeDb[i] = _range[i].Quarters * 0.25;
+            }
+
+            series.Add(new Series("DRC Gain", "dB", SeriesAxis.FrameOffset, rangeX, rangeDb, RangeNode) { Description = Explain.DrcGainSeries, Quantity = "DRC Gain", DeclaredRange = ValueRange.Between(-31.75, 32) });
         }
 
         if (_bandwidth.Count > 0 && BandwidthNode is not null)

@@ -44,18 +44,52 @@ DIFFERENT = {
 }
 
 
+# The files that hold a Vorbis stream beside another stream (of Vorbis or of another codec), which the check does not take (it counts one stream's samples), each with the reason. A listed file
+# of one Vorbis stream, and an unlisted file of several streams, fails the run.
+SEVERAL_STREAMS = {
+    "vorbis-ident-invalid.ogg": "its manifest lists two Vorbis streams",
+    "vorbis-setup-invalid.ogg": "its manifest lists seven Vorbis streams",
+    "vorbis-setup-truncated.ogg": "its manifest lists three Vorbis streams",
+    "vorbis-vendor-variants.ogg": "its manifest lists two Vorbis streams",
+    "external-ffmpeg-two-audio.mka": "its manifest lists an AAC stream and a Vorbis stream",
+    "external-mkvmerge-pcm-vorbis.mka": "its manifest lists a PCM stream and a Vorbis stream",
+    "external-mkvmerge-vorbis-aac.mka": "its manifest lists a Vorbis stream and an AAC stream",
+    "external-mkvmerge-vorbis-pcm.mka": "its manifest lists a Vorbis stream and a PCM stream",
+}
+
+# The files the analyzer measures no stream of (libvorbis refuses the headers, or the track is encrypted), each with the reason. A listed file the analyzer measures, and an unlisted file it does
+# not, fails the run.
+NOT_MEASURED = {
+    "vorbis-header-layout.ogg": "the stream is not decoded: libvorbis refuses its headers",
+    "encrypted-vorbis.mka": "the track is encrypted, so its frames are not read",
+    "vorbis-private-zlib-framing.mka": "the track's frames are in a private zlib framing, which the analyzer does not read",
+}
+
+
 def default_files():
     files = []
     for pattern in ("ogg/*.ogg", "matroska/*.mka", "matroska/*.webm"):
         for path in sorted(FIXTURES.glob(pattern)):
             manifest = path.with_suffix(".expected.json")
             if not manifest.exists():
+                UNPINNED.append(f"{path.name}: has no manifest, so the check cannot tell whether it holds a Vorbis stream")
                 continue
             data = json.loads(manifest.read_text(encoding="utf-8"))
             codecs = [s.get("codec") for s in data.get("stream_infos") or data.get("streams") or []]
             if codecs == ["Vorbis"]:
                 files.append(path)
+                if path.name in SEVERAL_STREAMS:
+                    UNPINNED.append(f"{path.name}: holds one Vorbis stream, so its SEVERAL_STREAMS entry is not needed: remove it")
+            elif "Vorbis" in codecs:
+                if path.name not in SEVERAL_STREAMS:
+                    UNPINNED.append(f"{path.name}: holds a Vorbis stream beside others ({codecs}) and is not in SEVERAL_STREAMS")
+                seen_several.add(path.name)
+    UNPINNED.extend(f"{name}: listed in SEVERAL_STREAMS and holds no several streams with Vorbis" for name in sorted(set(SEVERAL_STREAMS) - seen_several))
     return files
+
+
+UNPINNED = []
+seen_several = set()
 
 
 def analyzer(cli, path):
@@ -95,17 +129,32 @@ def main():
     args = parser.parse_args()
     files = args.files or default_files()
     failed = compared = 0
+    if not args.files:
+        for problem in UNPINNED:
+            print(f"FAIL {problem}")
+            failed += 1
+    not_measured = set()
     for path in files:
         found = analyzer(args.cli, path)
         if found is None:
-            print(f"skip {path.name}: the analyzer does not measure the stream (libvorbis refuses its headers, or it is encrypted)")
+            not_measured.add(path.name)
+            if path.name in NOT_MEASURED:
+                print(f"skip {path.name}: the analyzer does not measure the stream: {NOT_MEASURED[path.name]}")
+            else:
+                print(f"FAIL {path.name}: the analyzer does not measure the stream, and the file is not in NOT_MEASURED")
+                failed += 1
             continue
+        if path.name in NOT_MEASURED:
+            print(f"FAIL {path.name}: the analyzer measures the stream, so its NOT_MEASURED entry is not needed: remove it")
+            failed += 1
         samples, trimmed, channels = found
         notes = []
         problems = []
         for reference, count in (("ffmpeg", ffmpeg_samples(args.ffmpeg, path, channels) if path.suffix != ".ogg" else None),
                                  ("oggdec", oggdec_samples(path, channels) if path.suffix == ".ogg" else None)):
             if count is None:
+                if (path.suffix == ".ogg") == (reference == "oggdec"):
+                    problems.append(f"{reference} writes no samples")
                 continue
             compared += 1
             pinned = DIFFERENT.get((path.name, reference))
@@ -123,7 +172,11 @@ def main():
             print(f"FAIL {path.name}: the analyzer keeps {samples} ({trimmed} trimmed); " + "; ".join(problems))
         else:
             label = "OPEN" if any(n.startswith("OPEN") for n in notes) else "ok  "
-            print(f"{label} {path.name}: {samples} samples ({trimmed} trimmed) = " + ", ".join(notes) if notes else f"skip {path.name}: no reference decodes it")
+            print(f"{label} {path.name}: {samples} samples ({trimmed} trimmed) = " + ", ".join(notes))
+    if not args.files:
+        for name in sorted(set(NOT_MEASURED) - not_measured):
+            print(f"FAIL {name}: listed in NOT_MEASURED, and the analyzer measures it or it is no fixture: remove it")
+            failed += 1
     print(f"{compared} counts compared with FFmpeg and oggdec over {len(files)} files, {failed} failed")
     sys.exit(1 if failed else 0)
 

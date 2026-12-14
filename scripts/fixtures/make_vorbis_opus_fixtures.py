@@ -984,6 +984,13 @@ def opus_ambisonics3():
 
 
 def opus_ambisonics3_counts():
+    DESCRIPTIONS3 = {
+        "opus-ambisonics-family-3-fewer-decoded": "A family 3 Opus file (RFC 8486) with nine output channels from four decoded channels, four of the output rows being zeros and a fifth holding one extra coefficient. "
+                                                  "It tests a demixing matrix with fewer decoded channels than outputs, which libopus's projection decoder refuses.",
+        "opus-ambisonics-family-3-more-decoded": "A family 3 Opus file (RFC 8486) with four output channels from six decoded channels, each output summing two or three of them. "
+                                                 "It tests a demixing matrix with more decoded channels than outputs, of which libopus's projection decoder drops the last two columns.",
+    }
+
     # Family 3 where the decoded channel count N + M differs from the output channel count C (RFC 8486, section 3.2 allows it): nine outputs from four decoded channels, four of
     # them rows of zeros (a fifth row holds one coefficient), and four outputs from six, where each sums two or three decoded channels. libopus's projection decoder refuses the first and drops
     # the last two columns of the second, so the crosscheck skips both (crosscheck_opus_pcm.py, EXPECTED).
@@ -998,6 +1005,7 @@ def opus_ambisonics3_counts():
         head = v.opus_head(channels, family=3, streams=streams, coupled=streams, mapping=matrix)
         packets, granules = opus_stream(head, audio)
         f = single(name, packets, granules, opus_cuts(len(audio)), serial=serial, extension=".opus", codec="Opus")
+        f.description = DESCRIPTIONS3[name]
         f.crosscheck = {"valid": True, "skip": {
             "opusdec": "libopusfile 0.12 refuses channel mapping family 3 (see opus-ambisonics-family-3)",
             "ffprobe": "FFmpeg 8.0.1 returns AVERROR_PATCHWELCOME for family 3 (see opus-ambisonics-family-3)"}}
@@ -1013,6 +1021,8 @@ def opus_ambisonics3_dense():
     audio = [multistream_packet([(31, 0, [3 + (s + i) % 5], {}) for s in range(171)]) for i in range(15)]
     packets, granules = opus_stream(head, audio)
     f = single("opus-ambisonics-family-3-dense", packets, granules, opus_cuts(len(audio)), serial=0x0F0F0009, extension=".opus", codec="Opus")
+    f.description = ("A family 3 Opus file (RFC 8486) of 171 mono streams and a 171 by 171 demixing matrix of seeded coefficients, the largest the header can hold. "
+                     "It tests the demixing weight of the decoder's work charge, which DecoderWorkTests measures on it.")
     f.crosscheck = {"valid": True, "skip": {
         "opusdec": "libopusfile 0.12 refuses channel mapping family 3 (see opus-ambisonics-family-3)",
         "ffprobe": "FFmpeg 8.0.1 returns AVERROR_PATCHWELCOME for family 3 (see opus-ambisonics-family-3)"}}
@@ -1270,6 +1280,31 @@ def vorbis_cut_last_packet():
     cut_last_page("vorbis-cut-last-packet", ".ogg", packets, granules, vorbis_cuts(len(blocks)), 0x0B0B0030, "Vorbis", 2)
 
 
+def opus_empty_frame_tail():
+    # Packets whose first frame holds no data: the frame and the 80 ms after it are withheld, and the frames of the same packet past that span are decoded and written.
+    # Six frames of 20 ms (the span ends at 4,800 of 5,760) and 48 frames of 2.5 ms (the span ends at 3,960 of 5,760), each between ordinary packets.
+    plain = [v.opus_packet(19, 0, [40]) for _ in range(10)]
+    audio = plain + [v.opus_packet(19, 0, [0] + [40] * 5, code=3, vbr=True)] + plain + [v.opus_packet(16, 0, [0] + [8] * 47, code=3, vbr=True)] + plain
+    packets, granules = opus_stream(v.opus_head(1, pre_skip=312, rate=48000), audio)
+    f = single("opus-empty-first-frame", packets, granules, opus_cuts(len(audio)), serial=0x0F0F0031, extension=".opus", codec="Opus")
+    f.description = ("A mono Opus stream of 20 ms packets with two packets whose first frame holds no data: six frames of 20 ms and 48 frames of 2.5 ms. The empty frame and the 80 ms after "
+                     "it are withheld, and the frames of the same packet after that span are written.")
+    f.write()
+
+
+def opus_multistream_empty_frames():
+    # A family 1 file of two streams in packets of two frames of 20 ms: stream 0 is [40, 0] and stream 1 is [0, 40], so the empty frames' spans come stream by stream, the later one first.
+    head = v.opus_head(2, family=1, streams=2, coupled=0, mapping=[0, 1], pre_skip=312, rate=48000)
+    plain = [multistream_packet([(19, 0, [40], {}), (19, 0, [40], {})]) for _ in range(10)]
+    odd = multistream_packet([(19, 0, [40, 0], {}), (19, 0, [0, 40], {})])
+    audio = plain + [odd] + plain
+    packets, granules = opus_stream(head, audio)
+    f = single("opus-multistream-empty-frames", packets, granules, opus_cuts(len(audio)), serial=0x0F0F0032, extension=".opus", codec="Opus")
+    f.description = ("A family 1 Opus file of two mono streams, with one packet in which stream 0 holds a frame and then an empty one and stream 1 an empty one and then a frame, "
+                     "so the withheld spans of the streams are not in position order.")
+    f.write()
+
+
 def opus_cut_last_packet():
     # The file ends inside the last page: the last packet, a code 0 packet, reads as a valid shorter one, so only the container shows the cut.
     audio = [v.opus_packet(31, 1, [140]) for _ in range(30)]
@@ -1282,7 +1317,7 @@ FIXTURES = [
     vorbis_ident_invalid, vorbis_header_layout, vorbis_setup_truncated, vorbis_setup_invalid, vorbis_setup_rich, vorbis_codebook_millions, vorbis_vendors,
     opus_toc_configs, opus_cbr, opus_multistream, opus_family255, opus_ambisonics2, opus_ambisonics3, opus_ambisonics3_counts, opus_ambisonics3_dense, opus_head_invalid, opus_granules,
     opus_packets_corrupt, opus_writer_claims_differ, opus_encoder_other_format, opus_encoder_vendor_wins, opus_encoder_fields, opus_tags_variants,
-    vorbis_cut_last_packet, opus_cut_last_packet,
+    vorbis_cut_last_packet, opus_cut_last_packet, opus_empty_frame_tail, opus_multistream_empty_frames,
 ]
 
 

@@ -242,6 +242,9 @@ def manifest(data, base=0):
             if frames == 0 and ssnd is not None and held > 0:
                 frames = held
             frames = min(frames, held) * samples
+        elif comm["type"] == "GSM " and comm["channels"] == 1 and ssnd is not None and data_bytes // 33 > 0:
+            # What the Common Chunk's count means for "GSM " is not known: the length is the samples of the whole frames the sound data holds.
+            frames = data_bytes // 33 * 160
         else:
             frames = 0
             length_known = False

@@ -147,7 +147,7 @@ internal sealed class Layer12Scale
 
     // Reads the sample codes of the frame into planes (one per channel, PerChannel entries each) as the signed integers minimp3 turns into floats: the code minus
     // half its range, or for a grouped quantizer the digit minus the middle level. The layout of a plane is (part * 32 + subband) * 12 + time slot, with one part in Layer I
-    // and three in Layer II. Subbands above the intensity stereo bound repeat in the second channel. Returns false where the samples run past the frame.
+    // and three in Layer II. Subbands above the intensity stereo bound repeat in the second channel. With no planes it only reads the bits, to tell whether the samples run past the frame. Returns false where they do.
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     public bool ReadSamples(MpegHeader header, ReadOnlySpan<byte> frame, Span<int> planes, int stride)
     {
@@ -156,6 +156,7 @@ internal sealed class Layer12Scale
         int groupSize = layer == 1 ? 1 : 3;
         int parts = layer == 1 ? 1 : 3;
         int channels = header.IsMono ? 1 : 2;
+        bool isCounting = planes.IsEmpty;
         for (int call = 0; call < 3; call++)
         {
             for (int j = 0; j < 4; j++)
@@ -172,20 +173,24 @@ internal sealed class Layer12Scale
                     int band = i >> 1;
                     int part = layer == 1 ? 0 : call;
                     int slot = layer == 1 ? (call * 4) + j : j * groupSize;
-                    Span<int> destination = planes.Slice((channel * stride) + (((part * Subbands) + band) * 12) + slot, groupSize);
+                    Span<int> destination = isCounting ? default : planes.Slice((channel * stride) + (((part * Subbands) + band) * 12) + slot, groupSize);
                     if (ba < 17)
                     {
                         int half = (1 << (ba - 1)) - 1;
                         for (int k = 0; k < groupSize; k++)
                         {
-                            destination[k] = (int)bits.Read(ba) - half;
+                            int value = (int)bits.Read(ba) - half;
+                            if (!isCounting)
+                            {
+                                destination[k] = value;
+                            }
                         }
                     }
                     else
                     {
                         uint mod = (uint)((2 << (ba - 17)) + 1);
                         uint code = bits.Read((int)(mod + 2 - (mod >> 3)));
-                        for (int k = 0; k < groupSize; k++, code /= mod)
+                        for (int k = 0; k < groupSize && !isCounting; k++, code /= mod)
                         {
                             destination[k] = (int)(code % mod) - (int)(mod / 2);
                         }
@@ -194,7 +199,7 @@ internal sealed class Layer12Scale
             }
         }
 
-        if (channels == 2)
+        if (channels == 2 && !isCounting)
         {
             for (int part = 0; part < parts; part++)
             {
