@@ -78,7 +78,7 @@ public sealed class FileListView : IList, IEnumerable<FileRow>, INotifyCollectio
             int result = direction == ListSortDirection.Ascending ? by(a, b) : by(b, a);
             return result != 0 ? result : string.CompareOrdinal(a.Path, b.Path);
         };
-        Resort();
+        Rebuild();
         SortChanged?.Invoke();
     }
 
@@ -91,12 +91,15 @@ public sealed class FileListView : IList, IEnumerable<FileRow>, INotifyCollectio
 
         Sort = null;
         _order = null;
-        Resort();
+        Rebuild();
         SortChanged?.Invoke();
     }
 
     // Looks at the filter again and puts the rows in order again, as the figures a column sorts by arrive after the rows do.
-    public void Refresh()
+    public void Refresh() => Rebuild();
+
+    // A refresh, a sort and the clearing of one all rebuild the list the same way, so the grid's selection and focus come back the same way.
+    private void Rebuild()
     {
         Refreshing?.Invoke();
         IsRefreshing = true;

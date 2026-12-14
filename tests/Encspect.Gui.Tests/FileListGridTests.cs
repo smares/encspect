@@ -360,4 +360,27 @@ public class FileListGridTests
         Assert.Null(main.Model.RowsView.Sort);
         main.Close();
     }
+
+    [AvaloniaFact]
+    public void The_arrow_keys_move_the_selection_after_a_header_click_sorted_the_rows()
+    {
+        MainWindow main = Show(60, out List<FileRow> rows);
+        Finish(rows);
+        Click(main, RowPoint(main, rows[5]));
+        Assert.Same(rows[5], main.Model.SelectedRow);
+
+        Click(main, HeaderPoint(main, "Duration"));
+        Assert.True(main.Files.IsKeyboardFocusWithin);
+        int index = main.Model.RowsView.IndexOf(rows[5]);
+        main.KeyPress(Key.Down, RawInputModifiers.None, PhysicalKey.ArrowDown, null);
+        UiPump.Until(() => true);
+        Assert.Same(main.Model.RowsView.GetItemAt(index + 1), main.Model.SelectedRow);
+
+        main.MouseDown(HeaderPoint(main, "Duration"), MouseButton.Left, RawInputModifiers.Control);
+        main.MouseUp(HeaderPoint(main, "Duration"), MouseButton.Left, RawInputModifiers.Control);
+        UiPump.Until(() => true);
+        Assert.Null(main.Model.RowsView.Sort);
+        Assert.True(main.Files.IsKeyboardFocusWithin);
+        main.Close();
+    }
 }
