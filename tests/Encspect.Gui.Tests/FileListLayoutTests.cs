@@ -149,7 +149,7 @@ public sealed class FileListLayoutTests : IDisposable
 
         Drag(grid, codec, 60);
         Assert.Equal(name, Cols(grid)[0].ActualWidth, 1);
-        
+
         Assert.Equal(before + 60, codec.ActualWidth, 1);
         Assert.Equal(other, Cols(grid)[3].ActualWidth, 1);
     }
