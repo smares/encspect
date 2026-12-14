@@ -316,9 +316,14 @@ The form "Frame Map" draws every unit of a series (a frame, packet or block; the
 
 The GUI is a NativeAOT program ([development.md](development.md#the-gui)), so its archive holds more than one file for it.
 
+<<<<<<< HEAD
 - **Files:** `encspect-gui` (`encspect-gui.exe` on Windows) and the native libraries it loads: `libSkiaSharp` and `libHarfBuzzSharp` on every platform (`.so`, `.dylib` or `.dll`), ANGLE's `av_libglesv2.dll` on Windows and `libAvaloniaNative.dylib` on macOS. No native library is linked into the program statically.
 - **Next to the program:** the GUI finds the libraries in its own folder, so they stay where the archive put them; a program moved alone does not start.
 - **Processor:** on x64 the GUI needs SSSE3, SSE4.1, SSE4.2 and POPCNT (x86-64-v2, NativeAOT's baseline: Intel Core since Nehalem, AMD since Bulldozer and Jaguar), in both x64 archives, and does not start without them; the Arm builds have no such requirement.
+=======
+- **Files:** `encspect-gui` (`encspect-gui.exe` on Windows) and the native libraries it loads: `libSkiaSharp` and `libHarfBuzzSharp` on every platform (`.so`, `.dylib` or `.dll`), ANGLE's `av_libglesv2.dll` on Windows and `libAvaloniaNative.dylib` on macOS. Nothing is linked into the program.
+- **Next to the program:** the GUI finds the libraries in its own folder, so they stay where the archive put them; a program moved alone does not start.
+>>>>>>> origin/main
 - **No .NET needed:** the program carries what it needs of the runtime. On Linux it needs glibc 2.27 or later, libfontconfig and the system's X11 libraries (Wayland ones for `ENCSPECT_GUI_BACKEND=wayland`), the same list as the package README.
 
 ## The icon
