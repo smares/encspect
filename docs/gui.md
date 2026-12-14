@@ -308,9 +308,17 @@ The form "Frame Map" draws every unit of a series (a frame, packet or block; the
 - **Where:** on macOS in the application menu, as usual there; on Windows and Linux in the Help menu, the menu bar's last menu.
 - **Shows:** the app icon at 64 pixels (drawn from a 128-pixel image, so it stays sharp on high-density displays) beside the name and the version, then one line on what Encspect does, the copyright and the MIT License.
 - **Version:** the string `encspect --version` prints after the program name and `tool.version` in JSON reports give (`0.5.0+<commit>`), read from the same place in the host, with the commit cut to its first 9 characters so that the line fits the window. It can be selected and copied for a bug report.
-- **Third-Party Notices:** the button opens a window with the text of [`THIRD-PARTY-NOTICES.md`](../THIRD-PARTY-NOTICES.md): the licenses of Avalonia, Skia, HarfBuzz, ANGLE and the .NET runtime. The text is embedded in the executable, so it is there in a single-file build too and is the same file the download carries next to the executables.
+- **Third-Party Notices:** the button opens a window with the text of [`THIRD-PARTY-NOTICES.md`](../THIRD-PARTY-NOTICES.md): the licenses of Avalonia, Skia, HarfBuzz, ANGLE and the .NET runtime. The text is embedded in the executable, so it is the same file the download carries next to the executables.
 - **Keyboard:** Esc and Enter close the window; the Close button has the focus when it opens. Tab reaches the notices button and the version.
 - **One window:** choosing About again brings the open window forward.
+
+## The download
+
+The GUI is a NativeAOT program ([development.md](development.md#the-gui)), so its archive holds more than one file for it.
+
+- **Files:** `encspect-gui` (`encspect-gui.exe` on Windows) and the native libraries it loads: `libSkiaSharp` and `libHarfBuzzSharp` on every platform (`.so`, `.dylib` or `.dll`), ANGLE's `av_libglesv2.dll` on Windows and `libAvaloniaNative.dylib` on macOS. Nothing is linked into the program.
+- **Next to the program:** the GUI finds the libraries in its own folder, so they stay where the archive put them; a program moved alone does not start.
+- **No .NET needed:** the program carries what it needs of the runtime. On Linux it needs glibc 2.27 or later, libfontconfig and the system's X11 libraries (Wayland ones for `ENCSPECT_GUI_BACKEND=wayland`), the same list as the package README.
 
 ## The icon
 

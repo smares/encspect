@@ -323,33 +323,46 @@ public sealed class CiWorkflowTests
         Assert.True(found > 0, "no workflow filters on a test class; the check has nothing to read");
     }
 
-    // The GUI's NativeAOT publish is the guard that nothing trim- or AOT-unsafe enters the GUI: every warning is an error and none
-    // is suppressed, so a step that loses -p:PublishAot=true, is limited to another platform, or sets a flag that hides a warning
-    // would pass while guarding nothing.
+    // The GUI's NativeAOT publish is the guard that nothing trim- or AOT-unsafe enters the GUI, and the build that is released: every
+    // warning is an error and none is suppressed, so a step that loses -p:PublishAot=true, is limited to a platform, or sets a flag that
+    // hides a warning would pass while guarding nothing.
     [Fact]
-    public void TheGuiIsPublishedWithNativeAotOnLinuxWithEveryWarningAnErrorAndSelfChecked()
+    public void TheGuiIsPublishedWithNativeAotOnEveryPlatformWithEveryWarningAnErrorAndSelfChecked()
     {
         string[] job = ReadJobs()["build-test"];
-        string[] publish = ReadStep(job, "Publish the GUI with NativeAOT");
-        string[] check = ReadStep(job, "Run the NativeAOT GUI's self-check");
+        string[] publish = ReadStep(job, "Publish the NativeAOT GUI");
+        string[] check = ReadStep(job, "Run the published GUI's self-check");
 
-        Assert.Contains(publish, l => l.Trim() == "if: matrix.rid == 'linux-x64'");
+        Assert.DoesNotContain(publish, l => l.TrimStart().StartsWith("if:", StringComparison.Ordinal));
         Assert.Contains(publish, l => l.Contains("dotnet publish src/Encspect.Gui") && l.Contains("-p:PublishAot=true"));
+        Assert.DoesNotContain(job, l => l.Contains("PublishSingleFile", StringComparison.Ordinal) || l.Contains("--self-contained", StringComparison.Ordinal));
         string text = string.Join('\n', publish.Where(l => !l.TrimStart().StartsWith('#')));
         foreach (string banned in new[] { "TreatWarningsAsErrors", "IlcTreatWarningsAsErrors", "NoWarn", "WarningsNotAsErrors", "--nowarn", "--substitution" })
         {
             Assert.DoesNotContain(banned, text);
         }
 
-        Assert.Contains(check, l => l.Trim() == "if: matrix.rid == 'linux-x64'");
-        foreach (string expected in new[] { "Skia and HarfBuzz loaded", "Platform backend", "LAME 3.100" })
+        Assert.DoesNotContain(check, l => l.TrimStart().StartsWith("if:", StringComparison.Ordinal));
+        foreach (string expected in new[] { "Skia and HarfBuzz loaded", "LAME 3.100" })
         {
             Assert.Contains(check, l => l.Contains("grep -q '" + expected + "'"));
         }
 
-        Assert.Contains(check, l => l.Contains("publish/gui-aot-") && l.Contains("--self-check"));
-        Assert.True(Array.FindIndex(job, l => l.Contains("- name: Publish the GUI with NativeAOT")) <
-            Array.FindIndex(job, l => l.Contains("- name: Run the NativeAOT GUI's self-check")));
+        // A library that does not load prints "not loaded: ..." under the same heading, which must not pass.
+        Assert.Contains(check, l => l.Contains("grep -Eq 'Platform backend: ([^ ]+ loaded\\.|no native library"));
+
+        Assert.Contains(check, l => l.Contains("publish/gui-${{ matrix.rid }}/encspect-gui") && l.Contains("--self-check"));
+        Assert.True(Array.FindIndex(job, l => l.Contains("- name: Publish the NativeAOT GUI")) <
+            Array.FindIndex(job, l => l.Contains("- name: Run the published GUI's self-check")));
+
+        // The program is linked against the sysroot of the CLI: the glibc floor holds for it too.
+        string[] glibc = ReadStep(job, "Check the glibc the GUI needs");
+        Assert.Contains(glibc, l => l.Trim() == "if: runner.os == 'Linux'");
+        Assert.Contains(glibc, l => l.Contains("check_glibc_floor.sh publish/gui-${{ matrix.rid }}/encspect-gui"));
+        string[] libraries = ReadStep(job, "Check the glibc the GUI's libraries need");
+        Assert.Contains(libraries, l => l.Trim() == "if: runner.os == 'Linux'");
+        Assert.Contains(libraries, l => l.Contains("check_glibc_floor.sh publish/gui-${{ matrix.rid }}/libSkiaSharp.so"));
+        Assert.Contains(libraries, l => l.Contains("check_glibc_floor.sh publish/gui-${{ matrix.rid }}/libHarfBuzzSharp.so"));
     }
 
     // The publish above shows each warning on its own (TrimmerSingleWarn=false) and fails on it; a suppression in the project would

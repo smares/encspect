@@ -1,6 +1,6 @@
 # Third-party notices
 
-Encspect is released under the [MIT License](LICENSE). The published builds, the command line tool `encspect` (a native executable, compiled ahead of time) and the GUI `encspect-gui` (a self-contained single file), carry the components below. This file is shipped with each build and shown by the GUI's About window.
+Encspect is released under the [MIT License](LICENSE). The published builds, the command line tool `encspect` (a native executable, compiled ahead of time) and the GUI `encspect-gui` (also a native executable, with its native libraries beside it), carry the components below. This file is shipped with each build and shown by the GUI's About window.
 
 Each license text below is copied from a file, never written by hand (the attribution of the Matroska element registry, which is licensed by reference, is the one short text written here; the header of TAK's takStream.pas is a file's text too); `scripts/release/make_notices.py` regenerates this file and the release workflow fails when it differs:
 

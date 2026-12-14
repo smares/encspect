@@ -114,7 +114,7 @@ Each milestone is something a user can do that they could not do before.
    - the default window keeps its sideways scrolling; fitting the columns to the window waits for the Columns window (after 0.6);
    - no column reordering by drag (it comes back through the Columns window) and no grouping (companion files as child rows are under [Not planned](#not-planned));
    - a NativeAOT publish of the GUI in CI that fails on any trim or AOT warning, with its self-check.
-3. **The GUI released as NativeAOT:** Planned, after item 2. `release.yml` publishes the GUI with NativeAOT on all six runners, in place of the self-contained single file. NativeAOT cannot bundle native libraries in the program, so Skia and HarfBuzz, and ANGLE on Windows and Avalonia.Native on macOS, are files next to the program in the archive; Skia is not linked statically (the lead, 2026-12-13). The native GUI's self-check runs on every platform, with the Wayland and X11 runs on Linux. [development.md](development.md) ("NativeAOT" and "The GUI"), [gui.md](gui.md) and the release notes say so.
+3. **The GUI released as NativeAOT:** Done (#526). `release.yml` publishes the GUI with NativeAOT on all six runners, in place of the self-contained single file. NativeAOT cannot bundle native libraries in the program, so Skia and HarfBuzz, and ANGLE on Windows and Avalonia.Native on macOS, are files next to the program in the archive; Skia is not linked statically (the lead, 2026-12-13). The native GUI's self-check runs on every platform, with the Wayland and X11 runs on Linux. [development.md](development.md) ("NativeAOT" and "The GUI"), [gui.md](gui.md) and the release notes say so.
 
 ### 0.6: Stated loudness and the MP3 extensions
 

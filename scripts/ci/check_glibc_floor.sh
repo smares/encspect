@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Fails unless the Linux executable needs nothing from the system but glibc 2.27 or older and the libraries glibc ships:
 #   scripts/ci/check_glibc_floor.sh <executable>
+# ALLOW_NEEDED, an extended regular expression, names further libraries that may be needed (the GUI's Skia needs libfontconfig).
 # It reads the dynamic section and the version references (objdump -p), so a requirement that no symbol shows, such as GLIBC_ABI_DT_RELR
 # (glibc 2.36), counts too. An empty answer, a file that is not an ELF executable and a missing file fail as well.
 set -euo pipefail
@@ -19,7 +20,7 @@ fi
 
 status=0
 while IFS= read -r library; do
-    if ! [[ "$library" =~ ^(libc\.so\.6|libm\.so\.6|libdl\.so\.2|librt\.so\.1|libpthread\.so\.0|ld-linux-[a-z0-9_-]+\.so\.[0-9]+)$ ]]; then
+    if ! [[ "$library" =~ ${ALLOW_NEEDED:-^$} ]] && ! [[ "$library" =~ ^(libc\.so\.6|libm\.so\.6|libdl\.so\.2|librt\.so\.1|libpthread\.so\.0|ld-linux-[a-z0-9_-]+\.so\.[0-9]+)$ ]]; then
         echo "$file needs $library, which glibc does not ship" >&2
         status=1
     fi
