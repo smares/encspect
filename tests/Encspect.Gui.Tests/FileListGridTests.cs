@@ -262,4 +262,102 @@ public class FileListGridTests
         Assert.Equal(rows[3].Path, text);
         main.Close();
     }
+
+    private static void Finish(IEnumerable<FileRow> rows)
+    {
+        int i = 0;
+        foreach (FileRow row in rows)
+        {
+            row.Apply(new FileSummary(new ReportSummary(row.Path, "MPEG Audio", 1, "MPEG-1 Layer III", 100 - i++, 1, 128, 44100, null, null, null, null, null, null, [], 0, 0, 0), false, null));
+        }
+    }
+
+    [AvaloniaFact]
+    public void The_arrow_keys_move_the_selection_after_a_refresh_reordered_the_rows()
+    {
+        MainWindow main = Show(60, out List<FileRow> rows);
+        main.Model.RowsView.SortBy(nameof(FileRow.Duration), ListSortDirection.Ascending);
+        UiPump.Until(() => true);
+        Click(main, RowPoint(main, rows[5]));
+        Assert.Same(rows[5], main.Model.SelectedRow);
+
+        Finish(rows);
+        main.Model.SortAgain();
+        UiPump.Until(() => true);
+
+        Assert.True(main.Files.IsKeyboardFocusWithin);
+        int index = main.Model.RowsView.IndexOf(rows[5]);
+        main.KeyPress(Key.Down, RawInputModifiers.None, PhysicalKey.ArrowDown, null);
+        UiPump.Until(() => true);
+        Assert.Same(main.Model.RowsView.GetItemAt(index + 1), main.Model.SelectedRow);
+        main.Close();
+    }
+
+    [AvaloniaFact]
+    public void A_refresh_does_not_take_the_focus_from_another_control()
+    {
+        MainWindow main = Show(60, out List<FileRow> rows);
+        main.Model.RowsView.SortBy(nameof(FileRow.Duration), ListSortDirection.Ascending);
+        UiPump.Until(() => true);
+        Click(main, RowPoint(main, rows[5]));
+        var other = new TextBox();
+        ((Panel)main.Files.Parent!).Children.Add(other);
+        other.Focus();
+        UiPump.Until(() => true);
+        Assert.False(main.Files.IsKeyboardFocusWithin);
+
+        Finish(rows);
+        main.Model.SortAgain();
+        UiPump.Until(() => true);
+
+        Assert.Same(other, main.FocusManager!.GetFocusedElement());
+        main.Close();
+    }
+
+    [AvaloniaFact]
+    public void The_sort_arrow_stays_on_its_header_when_the_headers_are_made_again_by_sideways_scrolling()
+    {
+        var model = new MainViewModel(Analyzer.CreateDefault(), roots: []);
+        var main = new MainWindow(Analyzer.CreateDefault(), new Settings(), model) { Width = 900, Height = 600 };
+        main.Show();
+        for (int i = 0; i < 20; i++)
+        {
+            model.Rows.Add(new FileRow($"/{i:D3}", $"{i:D3}.mp3"));
+        }
+
+        UiPump.Until(() => true);
+        model.RowsView.SortBy(nameof(FileRow.Name), ListSortDirection.Ascending);
+        UiPump.Until(() => true);
+        var scroll = (ScrollViewer)main.Files.Scroll!;
+        for (int step = 1; step <= 10; step++)
+        {
+            scroll.Offset = new Vector(step * 200, 0);
+            UiPump.Until(() => true);
+            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+        }
+
+        scroll.Offset = new Vector(0, 0);
+        UiPump.Until(() => true);
+        List<TableViewColumnHeader> headers = [.. main.Files.GetVisualDescendants().OfType<TableViewColumnHeader>()];
+        Assert.DoesNotContain(headers, h => h.IsVisible && h.Classes.Contains("ascending") && (string?)h.Column?.Header != "Name");
+        Assert.Contains("ascending", headers.First(h => (string?)h.Column?.Header == "Name").Classes);
+        main.Close();
+    }
+
+    [AvaloniaFact]
+    public void The_command_modifier_of_the_platform_clears_the_sort()
+    {
+        MainWindow main = Show(12, out _);
+        Point at = HeaderPoint(main, "Duration");
+        Click(main, at);
+        Assert.NotNull(main.Model.RowsView.Sort);
+
+        KeyModifiers command = Shortcuts.Command;
+        RawInputModifiers raw = command.HasFlag(KeyModifiers.Meta) ? RawInputModifiers.Meta : RawInputModifiers.Control;
+        main.MouseDown(at, MouseButton.Left, raw);
+        main.MouseUp(at, MouseButton.Left, raw);
+        UiPump.Until(() => true);
+        Assert.Null(main.Model.RowsView.Sort);
+        main.Close();
+    }
 }

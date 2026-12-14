@@ -137,6 +137,7 @@ public partial class MainWindow : Window
     private void SelectRowsLikeTheModel()
     {
         bool copying = false;
+        bool listHadFocus = false;
         Files.SelectionChanged += (_, _) =>
         {
             if (!copying && !Model.RowsView.IsRefreshing)
@@ -177,7 +178,19 @@ public partial class MainWindow : Window
                 Show();
             }
         };
-        Model.RowsView.Refreshed += Show;
+        Model.RowsView.Refreshing += () => listHadFocus = Files.IsKeyboardFocusWithin;
+        Model.RowsView.Refreshed += () =>
+        {
+            Show();
+            // The grid makes new rows for a refreshed list, and the one that had the focus goes: the keyboard stays in the list, and never moves in from another control.
+            if (listHadFocus && !Files.IsKeyboardFocusWithin && Files.SelectedItem is { } selected)
+            {
+                Files.UpdateLayout();
+                (Files.ContainerFromItem(selected) as Control)?.Focus();
+            }
+
+            listHadFocus = false;
+        };
     }
 
     // The headers' presenter arranges them by the rows' horizontal offset but listens for it before Fluent 2's template has given the grid its scroll
@@ -197,7 +210,7 @@ public partial class MainWindow : Window
         };
     }
 
-    // A click on a header sorts by its column, ascending and then descending, and a Ctrl+click clears the sort; the clicked header shows the direction.
+    // A click on a header sorts by its column, ascending and then descending, and a click with the command key (Ctrl, Cmd on macOS) clears the sort; the clicked header shows the direction.
     private void SortByClickedHeaders()
     {
         // The second click of a quick pair is a double tap, not a tap: it sorts again like the first.
@@ -209,7 +222,7 @@ public partial class MainWindow : Window
                 return;
             }
 
-            if (e.KeyModifiers.HasFlag(KeyModifiers.Control))
+            if (e.KeyModifiers.HasFlag(Shortcuts.Command))
             {
                 Model.RowsView.ClearSort();
             }
