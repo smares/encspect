@@ -176,6 +176,20 @@ def make(positions_path, fixtures, public, out, mode=None):
                         lambda d, first=first, bits=bits: put(d, v3c_name, 4, s, first, bits), cut=6)
         print(len(written), "variants")
         return
+    if mode == "list":
+        # round 6: v3c frame 4, all 64 values of the 6-bit step (bits 53 to 58) and every pair of flipped bits in the gain list (bits 4 to 52)
+        v3c_name = "classical_22_16_2_16000_v3c_0_exclusive_0_29.wma"
+        s = one_sub(v3c_name, 4, 0)
+        variant(v3c_name, "cut6-ctl", lambda d: None, cut=6)
+        for v in range(64):
+            bits = [(v >> (5 - i)) & 1 for i in range(6)]
+            variant(v3c_name, f"cut6-f4-s{v}", lambda d, bits=bits: put(d, v3c_name, 4, s, 53, bits), cut=6)
+        for a in range(4, 53):
+            for b in range(a + 1, 53):
+                variant(v3c_name, f"cut6-f4-p{a}-{b}",
+                        lambda d, a=a, b=b: (put(d, v3c_name, 4, s, a, [None]), put(d, v3c_name, 4, s, b, [None])), cut=6)
+        print(len(written), "variants")
+        return
     if mode == "gain":
         # round 5: every value of 10 bits that hold per-band gain deltas (v3c frame 4, bits 728 to 737) and of the 10-bit band field at bit 75 of a 64 kbit/s subframe (frame 2)
         v3c_name = "classical_22_16_2_16000_v3c_0_exclusive_0_29.wma"

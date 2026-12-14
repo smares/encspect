@@ -17,7 +17,7 @@ on:
         required: false
         default: false
       exthdr_mode:
-        description: "With exthdr: the variant set of make_wma_pro_extheader_variants.py (extra, zero, enum or gain)"
+        description: "With exthdr: the variant set of make_wma_pro_extheader_variants.py (extra, zero, enum, gain or list)"
         type: string
         required: false
         default: extra
