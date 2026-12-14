@@ -176,6 +176,18 @@ def make(positions_path, fixtures, public, out, mode=None):
                         lambda d, first=first, bits=bits: put(d, v3c_name, 4, s, first, bits), cut=6)
         print(len(written), "variants")
         return
+    if mode == "gain":
+        # round 5: every value of 10 bits that hold per-band gain deltas (v3c frame 4, bits 728 to 737) and of the 10-bit band field at bit 75 of a 64 kbit/s subframe (frame 2)
+        v3c_name = "classical_22_16_2_16000_v3c_0_exclusive_0_29.wma"
+        for name, frame, cut, first, tag in ((v3c_name, 4, 6, 728, "g"), (c64, 2, 4, 75, "h")):
+            s = one_sub(name, frame, 0)
+            variant(name, f"cut{cut}-ctl", lambda d: None, cut=cut)
+            for v in range(1024):
+                bits = [(v >> (9 - i)) & 1 for i in range(10)]
+                variant(name, f"cut{cut}-f{frame}-{tag}{first}-{v}",
+                        lambda d, name=name, frame=frame, s=s, first=first, bits=bits: put(d, name, frame, s, first, bits), cut=cut)
+        print(len(written), "variants")
+        return
     if mode == "zero":
         # round 4: from an all-zero fill (an empty layer), one bit set at a time
         v3c_name = "classical_22_16_2_16000_v3c_0_exclusive_0_29.wma"
