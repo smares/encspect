@@ -359,6 +359,10 @@ public sealed class CiWorkflowTests
         string[] glibc = ReadStep(job, "Check the glibc the GUI needs");
         Assert.Contains(glibc, l => l.Trim() == "if: runner.os == 'Linux'");
         Assert.Contains(glibc, l => l.Contains("check_glibc_floor.sh publish/gui-${{ matrix.rid }}/encspect-gui"));
+        string[] libraries = ReadStep(job, "Check the glibc the GUI's libraries need");
+        Assert.Contains(libraries, l => l.Trim() == "if: runner.os == 'Linux'");
+        Assert.Contains(libraries, l => l.Contains("check_glibc_floor.sh publish/gui-${{ matrix.rid }}/libSkiaSharp.so"));
+        Assert.Contains(libraries, l => l.Contains("check_glibc_floor.sh publish/gui-${{ matrix.rid }}/libHarfBuzzSharp.so"));
     }
 
     // The publish above shows each warning on its own (TrimmerSingleWarn=false) and fails on it; a suppression in the project would

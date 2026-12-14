@@ -65,8 +65,8 @@ internal static class SelfCheck
     // takes the same path without starting the backend or opening a window. Windows draws
     // through ANGLE (av_libGLESv2) and falls back to software drawing without it, which the
     // self-check does not accept: a library that does not load must fail the release's checks.
-    // macOS has no window at all without Avalonia.Native. Linux's backends (Wayland and X11) are managed code over the system's own
-    // libraries. Where the display the chosen backend needs is reachable, the backend is started
+    // macOS has no window at all without Avalonia.Native. Linux's backends (Wayland and X11) are
+    // managed code over the system's own libraries. Where the display the chosen backend needs is reachable, the backend is started
     // without showing a window and named, so CI can assert which one was chosen.
     private static bool LoadPlatformBackend()
     {

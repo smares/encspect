@@ -270,6 +270,7 @@ public sealed class ReleaseWorkflowTests
             "Compare the x86-64-v3 CLI with the JIT build",
             "Publish the NativeAOT GUI",
             "Check the glibc the GUI needs",
+            "Check the glibc the GUI's libraries need",
             "Run the published GUI's self-check",
             "Run the published GUI's self-check on Wayland and X11",
         })

@@ -319,6 +319,16 @@ jobs:
         if: runner.os == 'Linux'
         run: bash scripts/ci/check_glibc_floor.sh publish/gui-${{ matrix.rid }}/encspect-gui
 
+      # The libraries beside the program are the packages' own files, not linked here; the floor the README promises holds for them
+      # too (libSkiaSharp.so needs glibc 2.27 itself), with libfontconfig, which the GUI needs from the system, allowed.
+      - name: Check the glibc the GUI's libraries need
+        if: runner.os == 'Linux'
+        env:
+          ALLOW_NEEDED: ^libfontconfig\.so\.1$
+        run: |
+          bash scripts/ci/check_glibc_floor.sh publish/gui-${{ matrix.rid }}/libSkiaSharp.so
+          bash scripts/ci/check_glibc_floor.sh publish/gui-${{ matrix.rid }}/libHarfBuzzSharp.so
+
       - name: Run the published GUI's self-check
         shell: bash
         run: |
@@ -386,11 +396,12 @@ jobs:
           test "$status" = 1
           grep -q 'ENCSPECT_GUI_BACKEND' "$RUNNER_TEMP/no-x11.err"
 
-      # One folder per archive, so extracting does not scatter files: both programs, the license, the notices of the
-      # libraries inside them and a short README. From the publish output only the executables and the GUI's native libraries
-      # are taken (every .so, .dylib or .dll in it: libSkiaSharp and libHarfBuzzSharp, ANGLE's av_libglesv2.dll on Windows,
-      # libAvaloniaNative.dylib on macOS), not the symbol files; the GUI finds them next to itself, so they must stay there. The x64 platforms have a second archive, named with the suffix -v3 (encspect-<version>-<rid>-v3), which holds
-      # the CLI built for x86-64-v3 and the same GUI; NAMES lists the archives of this platform.
+      # One folder per archive, so extracting does not scatter files: both programs, the GUI's native libraries, the license,
+      # the notices of the libraries and a short README. From the publish output only the executables and the GUI's native
+      # libraries are taken (every .so, .dylib or .dll in it: libSkiaSharp and libHarfBuzzSharp, ANGLE's av_libglesv2.dll on
+      # Windows, libAvaloniaNative.dylib on macOS), not the symbol files; the GUI finds the libraries next to itself, so they
+      # must stay there. The x64 platforms have a second archive, named with the suffix -v3 (encspect-<version>-<rid>-v3),
+      # which holds the CLI built for x86-64-v3 and the same GUI; NAMES lists the archives of this platform.
       - name: Collect the files of the archive
         shell: bash
         run: |
