@@ -51,6 +51,9 @@ public sealed class FileListView : IList, IEnumerable<FileRow>, INotifyCollectio
     // Raised after a refresh, when the model's selected row is the one to select in the grid again.
     public event Action? Refreshed;
 
+    // Raised before a refresh moves the rows, while the grid still has its focus.
+    public event Action? Refreshing;
+
     public int Count => _shown.Count;
 
     // The column the list is sorted by, as the name of its property, with the direction; null while the files stand in the order they were listed.
@@ -75,7 +78,7 @@ public sealed class FileListView : IList, IEnumerable<FileRow>, INotifyCollectio
             int result = direction == ListSortDirection.Ascending ? by(a, b) : by(b, a);
             return result != 0 ? result : string.CompareOrdinal(a.Path, b.Path);
         };
-        Resort();
+        Rebuild();
         SortChanged?.Invoke();
     }
 
@@ -88,13 +91,17 @@ public sealed class FileListView : IList, IEnumerable<FileRow>, INotifyCollectio
 
         Sort = null;
         _order = null;
-        Resort();
+        Rebuild();
         SortChanged?.Invoke();
     }
 
     // Looks at the filter again and puts the rows in order again, as the figures a column sorts by arrive after the rows do.
-    public void Refresh()
+    public void Refresh() => Rebuild();
+
+    // A refresh, a sort and the clearing of one all rebuild the list the same way, so the grid's selection and focus come back the same way.
+    private void Rebuild()
     {
+        Refreshing?.Invoke();
         IsRefreshing = true;
         try
         {

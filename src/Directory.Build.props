@@ -1,9 +1,9 @@
 <Project>
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
   <PropertyGroup>
-    <!-- The trim, AOT and single-file analyzers run in every ordinary build of the CLI's projects, so a construct NativeAOT cannot
+    <!-- The trim, AOT and single-file analyzers run in every ordinary build of the projects the CLI and the GUI publish with NativeAOT, so a construct NativeAOT cannot
          compile (reflection over unknown types, dynamic code) fails the build, with TreatWarningsAsErrors, before a publish does.
-         The CLI is published with NativeAOT; docs/development.md, "NativeAOT". -->
+         Both are published with NativeAOT; docs/development.md, "NativeAOT". -->
     <IsAotCompatible>true</IsAotCompatible>
   </PropertyGroup>
   <!-- A Linux NativeAOT executable (the CLI's and the GUI's) needs the glibc of the machine it is linked on. The release links against an old sysroot (Ubuntu 18.04's,

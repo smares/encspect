@@ -68,11 +68,14 @@ internal static class SelfCheck
     // macOS has no window at all without Avalonia.Native. Linux's backends (Wayland and X11) are
     // managed code over the system's own libraries. Where the display the chosen backend needs is reachable, the backend is started
     // without showing a window and named, so CI can assert which one was chosen.
+    internal static (string? Library, Assembly? Assembly, bool IsRequired) PlatformLibrary(bool isWindows, bool isMacOS) =>
+        isWindows ? ("av_libGLESv2.dll", typeof(Win32PlatformOptions).Assembly, true)
+        : isMacOS ? ("libAvaloniaNative", typeof(AvaloniaNativePlatformOptions).Assembly, true)
+        : (null, null, false);
+
     private static bool LoadPlatformBackend()
     {
-        (string? library, Assembly? assembly, bool isRequired) = OperatingSystem.IsWindows() ? ("av_libGLESv2.dll", typeof(Win32PlatformOptions).Assembly, true)
-            : OperatingSystem.IsMacOS() ? ("libAvaloniaNative", typeof(AvaloniaNativePlatformOptions).Assembly, true)
-            : (null, null, false);
+        (string? library, Assembly? assembly, bool isRequired) = PlatformLibrary(OperatingSystem.IsWindows(), OperatingSystem.IsMacOS());
         if (library is null || assembly is null)
         {
             Console.Out.WriteLine("Platform backend: no native library beyond Skia and HarfBuzz.");
