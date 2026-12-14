@@ -164,6 +164,21 @@ def main():
         if not ms_gaps:
             line += " no gap in Microsoft's output"
         print(line)
+    # The rule the first run (2026-12-14) found: Microsoft resumes at the analyzer's position plus the samples it wrote before the gap beyond a frame boundary (the tail), so
+    # W = (Microsoft's pre) mod the frame length. Files whose source decodes to repeated or silent stretches (the 32 kbps file) align ambiguously and are left out.
+    agree = total = 0
+    for key, kind, index, n_source, n_ms, n_an, ms_gaps, an_gaps in rows:
+        frame = 1024 if "22k" in key else 2048
+        if "bufferless" in key or "44k-32-sdk" in key:
+            continue
+        for i, g in enumerate(ms_gaps):
+            if i < len(an_gaps):
+                total += 1
+                if g[1] - an_gaps[i][1] == g[0] % frame:
+                    agree += 1
+                else:
+                    print(f"rule differs: {key} {kind} {index}: pre {g[0]} W {g[1] - an_gaps[i][1]}")
+    print(f"W equals the tail before the gap in {agree} of {total} gaps")
     return 0
 
 
