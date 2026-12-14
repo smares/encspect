@@ -229,7 +229,7 @@ The formats of [planned.md](formats/planned.md#after-06-more-formats), as later 
 17. **LC3 and LC3plus:** Planned. The codec of Bluetooth LE Audio, following liblc3 ([planned.md](formats/planned.md#17-lc3-and-lc3plus)).
 18. **HXLC:** Planned. Starts once the author states the format frozen, written from its bitstream description, never from the LGPL or GPL code (the lead, 2026-12-01; [planned.md](formats/planned.md#18-hxlc)).
 
-Work beside the formats, its place among them set when 0.5 is done unless it names a milestone:
+Work beside the formats, its place among them set when 0.6 is done unless it names a milestone (the lead, 2026-12-14):
 
 - **The DTS extension decoders:** Planned. XCh, XXCH, X96, XBR, LBR and DTS-HD's lossless extension XLL ([lossy-decoders.md](design/lossy-decoders.md#what-each-decoder-covers)). XLL comes first, after a scoping of 6 agent-hours that checks whether ETSI TS 102 114 V1.6.1 describes it completely enough to build from, since no permissively licensed implementation of it is known (the lead, 2026-12-06).
 - **The AC-4 and MPEG-H decoders:** Planned. After their parsers (items 9 and 11), each with a design of its own ([planned.md](formats/planned.md#9-ac-4)).
