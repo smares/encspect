@@ -60,10 +60,9 @@ internal static class SelfCheck
         return 0;
     }
 
-    // The backends load their libraries by DllImport from their own assemblies, which a
-    // single-file build resolves to the folder it extracts its native libraries to; loading
-    // through the same assembly takes the same path without starting the backend or opening a
-    // window. Windows draws through ANGLE (av_libGLESv2) and falls back to software drawing
+    // The backends load their libraries by DllImport from their own assemblies, which the
+    // NativeAOT build resolves to the folder of the program; loading through the same assembly
+    // takes the same path without starting the backend or opening a window. Windows draws through ANGLE (av_libGLESv2) and falls back to software drawing
     // without it, so its absence is reported but is no failure; macOS has no window at all without
     // Avalonia.Native. Linux's backends (Wayland and X11) are managed code over the system's own
     // libraries. Where the display the chosen backend needs is reachable, the backend is started

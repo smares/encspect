@@ -6,4 +6,11 @@
          The CLI is published with NativeAOT; docs/development.md, "NativeAOT". -->
     <IsAotCompatible>true</IsAotCompatible>
   </PropertyGroup>
+  <!-- A Linux NativeAOT executable (the CLI's and the GUI's) needs the glibc of the machine it is linked on. The release links against an old sysroot (Ubuntu 18.04's,
+       glibc 2.27, taken from .NET's cross-build image by the workflows) named by ENCSPECT_SYSROOT, so the file runs wherever the runtime pack
+       does; without it the host's own libc is used. lld is the linker the .NET build images use with a sysroot. -->
+  <PropertyGroup Condition="'$(PublishAot)' == 'true' and '$(ENCSPECT_SYSROOT)' != ''">
+    <SysRoot>$(ENCSPECT_SYSROOT)</SysRoot>
+    <LinkerFlavor>lld</LinkerFlavor>
+  </PropertyGroup>
 </Project>

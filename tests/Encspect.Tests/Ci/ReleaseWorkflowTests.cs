@@ -268,7 +268,8 @@ public sealed class ReleaseWorkflowTests
             "Run the published x86-64-v3 CLI",
             "Check the glibc the x86-64-v3 CLI needs",
             "Compare the x86-64-v3 CLI with the JIT build",
-            "Publish the self-contained GUI",
+            "Publish the NativeAOT GUI",
+            "Check the glibc the GUI needs",
             "Run the published GUI's self-check",
             "Run the published GUI's self-check on Wayland and X11",
         })
@@ -279,6 +280,29 @@ public sealed class ReleaseWorkflowTests
         // The CLI step is CI's plus the check of --version.
         Assert.StartsWith(Step(ci, "Run the published CLI"), Step(workflow, "Run the published CLI"), StringComparison.Ordinal);
         Assert.Contains("--version", Step(workflow, "Run the published CLI"), StringComparison.Ordinal);
+    }
+
+    // NativeAOT cannot bundle native libraries: the archive carries the GUI's beside it, and the check unpacks it and runs the GUI there.
+    [Fact]
+    public void TheArchiveCarriesTheGuiNativeLibrariesNextToTheProgram()
+    {
+        string[] build = Job("build");
+        string collect = string.Join('\n', build[Array.IndexOf(build, "      - name: Collect the files of the archive")..Array.IndexOf(build, "      - name: Pack the archive (tar.gz)")]);
+        Assert.Contains("*.\"$lib\"", collect, StringComparison.Ordinal);
+        foreach (string extension in new[] { "lib=\"so\"", "lib=\"dylib\"", "lib=\"dll\"" })
+        {
+            Assert.Contains(extension, collect, StringComparison.Ordinal);
+        }
+
+        string run = string.Join('\n', build[Array.IndexOf(build, "      - name: Run the CLI and the GUI from the archive")..Array.IndexOf(build, "      - name: Check that THIRD-PARTY-NOTICES.md matches this build")]);
+        foreach (string file in new[] { "libSkiaSharp.so", "libHarfBuzzSharp.so", "libSkiaSharp.dylib", "libHarfBuzzSharp.dylib", "libAvaloniaNative.dylib", "libSkiaSharp.dll", "libHarfBuzzSharp.dll", "av_libglesv2.dll" })
+        {
+            Assert.Contains(file, run, StringComparison.Ordinal);
+        }
+
+        Assert.Contains("encspect-gui$ext\" --self-check", run, StringComparison.Ordinal);
+        Assert.Contains("grep -q 'Platform backend'", run, StringComparison.Ordinal);
+        Assert.DoesNotContain("PublishSingleFile", Workflow(), StringComparison.Ordinal);
     }
 
     // The Linux sysroot is fetched by content digest; the digests are where the workflows, the cache keys and the documentation agree.
