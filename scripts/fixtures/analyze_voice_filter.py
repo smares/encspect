@@ -6,6 +6,7 @@ and r5/<stream> for round 5's streams; SHA-256 in the document) stays private. E
     analyze_voice_filter.py <archive.npz> fixtures --decoded DIR     split by frame type, and the pitch-direction variants
     analyze_voice_filter.py <archive.npz> measure --decoded DIR --cli "dotnet encspect.dll" --work DIR
     analyze_voice_filter.py <archive.npz> round5 --asf DIR --work DIR    (DIR of make_voice_probes.py round 5; --work holds analyze_voice_impulse.py's round4-fits.pkl)
+    analyze_voice_filter.py <archive-r6.npz> round6 --asf DIR --work DIR    (DIR of make_voice_probes.py round 6; the pitch postfilter)
 
 DIR of --decoded holds the decoder's PCM per variant, v0 to v5, as tests/Encspect.PcmDump writes it (docs/design/wma-voice-decoding-microsoft.md says how the variants
 are made: the branch exp/wma-voice-pitch-direction, ENCSPECT_PITCH_VARIANT). The frame types come from the fixtures' report files.
@@ -160,10 +161,72 @@ def round5(archive, asf, work):
         print(f"  {n}: unfiltered {sdr(off[1600:2240], x[1600:2240]):.1f}, model {sdr(off[1600:2240], pred[1600:2240]):.1f}")
 
 
+def shifted(v, k):
+    return np.concatenate([np.zeros(k), v[:-k]]) if k else v
+
+
+def pitch_filter(f, lag, law, block=80):
+    """y = (f + beta f(n - lag)) / (1 + beta) per block of 80 samples, beta = law(g), g the block's pitch gain <f, f_lag> / <f_lag, f_lag> clipped to 0 to 1."""
+    out = f.copy()
+    past = shifted(f, lag)
+    for k in range(len(f) // block):
+        i = slice(k * block, (k + 1) * block)
+        den = float(np.sum(past[i] ** 2))
+        g = 0.0 if den < 1e-9 else min(max(float(np.sum(f[i] * past[i])) / den, 0.0), 1.0)
+        beta = law(g)
+        out[i] = (f[i] + beta * past[i]) / (1 + beta)
+    return out
+
+
+def round6(archive, asf, work):
+    import make_voice_probes as mvp
+    fits = pickle.load(open(work / "round4-fits.pkl", "rb"))
+    sets = avi.stage_sets()
+    first = {}
+    for n, (stages, _, _) in sets.items():
+        first.setdefault(stages, n)
+    distinct = {}
+    for lsps in mvp.IMPULSE_BASES.values():
+        distinct.setdefault(tuple(lsps), 1)
+    for lsps in mvp.SWEEP_BASES.values():
+        for k in range(10):
+            for n, offset in enumerate(mvp.SWEEP_OFFSETS):
+                distinct.setdefault(tuple(mvp.sweep_stages(lsps, k, offset)), 1)
+    order = sorted(distinct)
+    b1 = fits["r4-base-b1-off"][0]
+    streams = [(f"r6-set-{i:02d}", fits[first[st]][0], 30) for i, st in enumerate(order)]
+    streams += [(f"r6-lag-{lag:03d}", b1, 20 + lag) for lag in (0, 5, 20, 30, 50, 80, 110)] + [(f"r6-gain-{key}", b1, 30) for key in ("a04", "a06", "a08")]
+    laws = {"no pitch filter": lambda g: 0.0, "beta 0.6": lambda g: 0.6, "beta 0.6 (g - 0.1) / 0.9": lambda g: 0.6 * max(0.0, (g - 0.1) / 0.9), "beta 0.6 g": lambda g: 0.6 * g}
+    results = {name: [] for name in laws}
+    for name, c, lag in streams:
+        y = archive.z["r6/" + name].astype(np.float64)
+        x = ffmpeg_decode(asf / f"{name}.asf")
+        f = np.convolve(x, c)[:len(x)]
+        fit = []
+        for h in range(21, 34):
+            i = np.arange(h * 80, h * 80 + 80)
+            past = shifted(f, lag)[i]
+            if np.sum(past ** 2) < 1e3:
+                continue
+            m = np.stack([f[i], past], axis=1)
+            coef, *_ = np.linalg.lstsq(m, y[i], rcond=None)
+            fit.append((coef[1] / coef[0], sdr(y[i], m @ coef), sdr(y[i], f[i])))
+        fit = np.array(fit)
+        if name.startswith(("r6-lag", "r6-gain")) or name in ("r6-set-00", "r6-set-40"):
+            print(f"{name}: lag {lag}, per-block beta (median) {np.median(fit[:, 0]):.3f}, two-term fit {np.median(fit[:, 1]):.1f} dB, one term {np.median(fit[:, 2]):.1f} dB")
+        for law_name, law in laws.items():
+            q = pitch_filter(f, lag, law)
+            out = avi.gain_series(x, q) * q
+            results[law_name].append(sdr(y[1900:3000], out[1900:3000]))
+    for law_name, r in results.items():
+        r = np.array(r)
+        print(f"{law_name}: the {len(order)} LSP sets median {np.median(r[:len(order)]):.1f} dB (lowest {r[:len(order)].min():.1f}); the gains 0.4, 0.6, 0.8 on b1 {np.round(r[-3:], 1).tolist()}")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("archive")
-    ap.add_argument("command", choices=["fixtures", "measure", "round5"])
+    ap.add_argument("command", choices=["fixtures", "measure", "round5", "round6"])
     ap.add_argument("--decoded", type=pathlib.Path)
     ap.add_argument("--asf", type=pathlib.Path)
     ap.add_argument("--cli")
@@ -174,8 +237,10 @@ def main():
         fixtures(archive, args.decoded)
     elif args.command == "measure":
         measure(archive, args.decoded, args.cli, args.work)
-    else:
+    elif args.command == "round5":
         round5(archive, args.asf, args.work)
+    else:
+        round6(archive, args.asf, args.work)
     return 0
 
 
