@@ -79,7 +79,7 @@ Each milestone is something a user can do that they could not do before.
 
 - **Status:** each item of 0.5.5 and later reads Done (with its pull requests), In progress, Next or Planned; an item with separately tracked parts has a status per part.
 - **Released milestones** are compacted once work on the next one starts: a few lines of summary and "Released as" with the link to the notes. Only the milestones not yet released stay in full.
-- **Item numbers** that other documents cite for a released milestone ("0.5 item 9") are those of the plan at that milestone's release tag: for 0.2 to 0.4 [the plan at v0.4.0](https://github.com/smares/encspect/blob/v0.4.0/docs/plan.md#milestones), for 0.5 [the plan at v0.5.0](https://github.com/smares/encspect/blob/v0.5.0/docs/plan.md#milestones).
+- **Item numbers** that other documents cite for a released milestone ("0.5 item 9") are those of the plan at the last tag where that milestone is in full: for 0.2 to 0.4 [the plan at v0.4.0](https://github.com/smares/encspect/blob/v0.4.0/docs/plan.md#milestones), for 0.5 [the plan at v0.5.0](https://github.com/smares/encspect/blob/v0.5.0/docs/plan.md#milestones), and for a later milestone its own release tag.
 - **0.1.0** was released from the phases that came before the milestones ([history.md](history.md)).
 
 ### 0.2: Lossless complete
