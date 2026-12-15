@@ -286,7 +286,7 @@ Charged through `DecodeContext.AddWork` before the work, per frame, in the units
 | Core | 41 per core sample and channel | the MPEG decoder's Layer III stage, unchanged |
 | Output | 22 per output sample and channel | the charge every decoder makes per sample written |
 | Band replication | 400 per output sample and channel, off frames included | AAC's SBR weight for the same stages (analysis and synthesis banks, generation, adjustment), as a first weight; step 3 measures it in double precision and sets it so that `DecoderWorkTests` holds |
-| Pseudo-stereo | 16 per output sample | two first-order and one second-order filter, the delay line and the mix |
+| Pseudo-stereo | 16 per output sample | a first-order and a second-order filter, the delay line and the mix |
 
 A stereo frame costs 2 × (41 × 576 + (22 + 400) × 1,152) = 1,019,520 units; a mono frame with pseudo-stereo 41 × 576 + 22 × 2 × 1,152 + 400 × 1,152 + 16 × 1,152 = 553,536.
 
@@ -301,8 +301,58 @@ A stereo frame costs 2 × (41 × 576 + (22 + 400) × 1,152) = 1,019,520 units; a
 | 20 kbit/s stereo, 22.05 kHz core | 65.3 | 15,612 |
 | 24 kbit/s stereo, 24 kHz core | 72 | 14,160 |
 
-A stereo stream below about 22 kbit/s at a 24 kHz core exceeds it; the budget is still the larger of 2^35 units and the sum, so such a file stops with `decode.limit` only after about 34,000 frames (23 minutes). Step 3 checks every fixture against the allowance, as the MPEG pull request checked its free-format files.
+A stereo stream below about 22 kbit/s at a 24 kHz core exceeds it; the budget is the larger of 2^35 units and the sum, so such a file stops with `decode.limit` only when it is longer than about 34,000 frames (13 minutes), and then near its end. Step 3 checks every fixture against the allowance, as the MPEG pull request checked its free-format files.
 
 ### Memory
 
-Per stream beside the core decoder: per channel a slot buffer of 26 slots of 64 complex doubles (26.6 KB), the analysis and synthesis states (2.6 and 10.2 KB), the previous gains and noise levels of the smoothing and the patch and band tables; the pseudo-stereo's delay line of at most 336 samples. About 85 KB for a stereo stream, bounded whatever the stream's length. The parser's state per stream is the stored header, the tables and the references (under 4 KB), and per frame the record it keeps for the nodes (12 bytes).
+Per stream beside the core decoder: per channel a slot buffer of 26 slots of 64 complex doubles (26.6 KB), the analysis and synthesis states (2.6 and 10.2 KB), the previous gains and noise levels of the smoothing and the patch and band tables; the pseudo-stereo's delay line of at most 336 samples. About 85 KB for a stereo stream, bounded whatever the stream's length. The parser's state per stream is the stored header, the tables and the references (under 4 KB), and per frame the record it keeps for the nodes and the series (about 12 bytes).
+
+## Verification
+
+### Fixtures
+
+- **Nero's four encodes** (`mpeg-audio/sample-kit/external-nero-rom-mp3pro-*`): stereo at 64 kbit/s and VBR (22.05 kHz cores), mono at 32 kbit/s (22.05 kHz) and 18 kbit/s (16 kHz). Their reports gain the nodes, statistics and series in step 1; their decode goldens change in step 3 (twice the samples, the new hash, the "SBR CRC-7" tally).
+- **New encodes, in `mpeg-audio/mp3pro/`:** the project's own generated audio (the sample kit's `sources/make_sources.py`, which writes its signals from nothing), encoded on the lead's machine by Musicmatch Jukebox 10 (build 10.0.4033), Adobe Audition 3.0 and iMPload where it adds coverage, committed with provenance files that give each tool's name, version and settings and each file's SHA-256, and no installer or binary. Short sources (about 10 s), so each file stays under about 100 KB. They are chosen to cover:
+  - constant bitrates from 18 to 96 kbit/s and Musicmatch's quality-based VBR (with its VBRI header frame);
+  - mono cores with pseudo-stereo off and on, at more than one width (Audition's "LC Stereo" encodes set it);
+  - each core rate: 16 kHz (32 kHz output), 22.05 kHz and 24 kHz (48 kHz output, from a 48 kHz source);
+  - coupling on and off, the slot-coded block, header extras and Musicmatch's dual channel setting.
+  The private fuzz harness used Musicmatch 10 encodes of the same generated signals as its seeds; picking the public files among them carries the cross-check's figures over.
+- **Derived files, in `mpeg-audio/mp3pro/`:** written by a public script, `scripts/fixtures/make_mp3pro_fixtures.py`, from the committed encodes (reproducible, checked by the `fixtures are reproducible` job): one file per finding, each changing one thing in one or a few frames, with the CRC recomputed where the case needs it to hold (a broken CRC, a zeroed element, a length byte changed, the continuity bit flipped, header field 1 set, a header whose tables cannot be built, a border mismatch coded across frequency and one across time, a level out of range, a frame 0 that gates, the crossover above band 32 after a continuity bit of 0, an element that runs into the next frame's main data, reserved bits set, two encodes of different channel modes joined). Each derived file carries the reference decoder's behavior in its description where the private cross-check measured it.
+- **The hand-built signature fixtures** (`layer3/mp3pro-*.mp3`, `vbr/vbri-mp3pro.mp3`) carry the signature without valid elements. They keep testing detection; their reports gain the findings their bytes give and they decode as MPEG (the evidence test fails), which step 1 states in their descriptions.
+- Every fixture gets its golden report, expected values and decode golden, and its folder's README is regenerated.
+
+### Tests in the repository
+
+- **The CRC:** the two test vectors of [The element](#the-element), and the covered bit counts of all four element kinds.
+- **Band tables and patches:** the tables of each header in the fixtures against the reference decoder's crossover and stop band as its output shows them (the band where its high band starts at each output rate), and the 14496-3 cases the clean-room description does not change.
+- **The core is unchanged:** the core stage of `Mp3ProDecoder` on `external-nero-rom-mp3pro-cbr64.mp3` gives the PCM the MPEG decoder gives today (`cfe1b5e3…`, the decode golden before step 3).
+- **Goldens, descriptions, findings:** `DescriptionTests` and `FindingCoverageTests` over the fixtures; the decode goldens of every fixture.
+- **Damaged input:** `CorruptFiles` covers the new fixtures (truncation, flips, garbage). A new `Mp3ProMutationTests` applies the mutation families of the private fuzz harness to the elements of two encodes (bit flips, field values set to 0, 1 and their maximum, the header flag raised and cleared, length changes, zeroed and copied elements, each with the CRC fixed and broken) and requires: no exception and no hang, the findings of the rule each breaks, the work within the allowance, and every concealed or off frame inside a withheld span.
+- **`DecoderWorkTests`:** cases for a stereo and a pseudo-stereo stream, at most twice the FLAC reference's time per unit.
+- **`DecoderDeterminismTests`:** the PCM hashes above; AAC's hashes unchanged after step 0.
+- **`DecodingBoundaryTests`:** no parser code references `Mp3ProDecoder` or the decoder's namespace.
+
+### The cross-check against Musicmatch 10 (private)
+
+- **What runs:** Musicmatch Jukebox 10's mp3PRO decoder (build 10.0.4033) under Wine, as a black box, on every committed mp3PRO fixture and on the private corpus of encodes the fuzz harness used. Its decodes are cached by the input's SHA-256 outside the repository; the cache was emptied on 2026-12-14 and is rebuilt by the private harness (about 4,300 decodes an hour). It cannot run in CI: the decoder is not redistributable.
+- **How it compares:** Encspect's output times 32,768, rounded to the nearest and saturated to 16 bits as the reference saturates; 1,152 zero samples in front for a VBR header frame, which the reference writes and Encspect does not; after a frame whose continuity bit flipped, the reference's 576 missing samples taken out of Encspect's output at the place the reference drops them. Per frame and channel, the largest difference in LSB.
+- **When:** at the end of step 3 and step 4, and again whenever a decoder change moves a decode golden; the decode goldens and the PCM hashes in CI catch every change in between.
+- **Results in the repository:** [development.md](../development.md) gains a section with the files, the tool versions, the figures per file (frames within 2 LSB, the largest difference, the residual frames and their cause), and how to rerun it; no PCM of the reference decoder is committed.
+
+### Acceptance bar (the lead, 2026-12-09)
+
+- **Real encodes:** within 1 to 2 LSB of Musicmatch 10, frame by frame, after clipping and alignment, except frames where the band replication gain reaches its cap. Those frames are measured and listed as residuals with their cause; the comparison reports them apart from the rest.
+- **The core** is not changed to match the reference decoder's core.
+- **Damaged input:** group 2 within the same bar; groups 1 and 3 by design, listed.
+
+### Residuals known from the prototype
+
+The prototype that the clean-room description was checked with gives these against Musicmatch 10; the implementation is expected to show the same and lists what it shows in development.md:
+
+- **Gain at its cap:** a Musicmatch 10 encode at 32 kbit/s with a 16 kHz core, frames 132 to 134 and similar, up to 55 LSB. The reference takes the same decisions in every frame, and its dequantized envelopes and gains agree to float precision; where the generated high band's energy is far below the gain formula's constant, the gain reaches its cap and amplifies the source band up to 10^5 times, so a difference between the two MP3 cores far below 1 LSB shows through.
+- **Core precision under large gains:** up to 14 LSB in a few frames whose bands are patched from source bands 60 to 90 dB below the target; scaling the core by 1 ± 2^-21 reproduces the pattern.
+- **Nearly singular covariance:** 3 to 8 LSB on crafted streams whose source bands are pure tones, where float rounding in the core and the analysis moves the prediction coefficients.
+- **Output length of one VBR encode** whose next-to-last frame is single-channel in a two-channel stream with a main-data pointer past the reservoir: Encspect's core outputs neither of the last two frames, the reference outputs 288 and 576 samples for them; within 3 LSB over the common length.
+- **Two encodes of different channel modes joined:** the reference changes its channel count at the join; Encspect keeps it ([Channels](#channels)).
+- **Damaged input** (the fuzz harness's 6,000 mutants of 16 seeds, 231 minimized inputs at its last recount): 85 in group 1 and 22 in group 3 by design; 12 core precision; 15 rows of the capped-gain residual; 95 in group 2 at 3 to 10 LSB, not traced; 2 where the reference's output did not change.
