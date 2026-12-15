@@ -7,8 +7,6 @@ import shutil
 import subprocess
 import sys
 
-import numpy
-
 HERE = pathlib.Path(__file__).resolve().parent
 
 CRATES = {
@@ -83,6 +81,7 @@ def access_units(path, work):
 def fit_gain(analyzer, other, third_decoders):
     """other with its channels put in the analyzer's order (each analyzer channel takes the channel of other that correlates best with it) and scaled by the one gain that fits the two (least
     squares over the samples both have, at the lag of the best agreement); the gain is relative to other's own scale. Returns (the channels, the gain, the order)."""
+    import numpy  # here, not at the top: check_sources.py imports this module for pins() on runners without numpy
     channels = min(analyzer.shape[0], other.shape[0])
     norm = float(numpy.sqrt((analyzer[:channels] ** 2).sum() / max((other[:channels] ** 2).sum(), 1e-300)))
     scaled = other * norm
@@ -173,6 +172,7 @@ def dts_variants(work):
 
 
 def run_dts(files, work, pcmdump, base, cache):
+    import numpy  # here, not at the top: check_sources.py imports this module for pins() on runners without numpy
     import crosscheck_dts_pcm as dts
     tool = build("dts", cache)
     libdca = work / "dca_pcm"
