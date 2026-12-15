@@ -26,7 +26,7 @@ public class MpegItunesGaplessTests
         byte[] needle = Encoding.Latin1.GetBytes(" 00000000 00000240");
         int at = file.AsSpan().IndexOf(needle);
         Assert.True(at > 0);
-        Encoding.Latin1.GetBytes("xxxxxxxxx").CopyTo(file, at + 1);
+        Encoding.Latin1.GetBytes("zzzzzzzz").CopyTo(file, at + 10);
 
         Report report = Analyzer.CreateDefault().Analyze("x.mp3", new MemoryStream(file));
 
