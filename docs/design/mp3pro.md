@@ -53,7 +53,7 @@ mp3PRO keeps spectral band replication (SBR) data in the ancillary bytes of an M
 
 Parsers do not reference each other, so the AAC project's SBR code cannot be called from the MPEG project.
 
-- **Shared through `Core.Abstractions`:** the format data both use, which 14496-3 defines and which are not code: the QMF prototype window (Table 4.A.89, kept at its 31-bit precision), the noise table V (Table 4.A.91) and the ten SBR Huffman tables (Annex 4.A). They move from `Encspect.Formats.Aac` (`HuffmanData`, `Decoding/SbrTableData`) to one class, `SbrFormatData`, written by `scripts/fixtures/make_sbr_tables.py` as now, and CLAUDE.md's list of what parsers may use gains it. AAC's tables in single precision are derived from it at load; `AacSbrTablesTests`' pinned hash and `DecoderDeterminismTests`' AAC hashes stay unchanged, which shows the move changed nothing.
+- **Shared through `Core.Abstractions`:** the format data both use, which 14496-3 defines and which are not code: the QMF prototype window (Table 4.A.89, kept at its 31-bit precision), the noise table V (Table 4.A.91) and the ten SBR Huffman tables (Annex 4.A). They move from `Encspect.Formats.Aac` (`HuffmanData`, `Decoding/SbrTableData`) to one class, `SbrFormatData`, written by `scripts/fixtures/make_sbr_tables.py` as now, and [CLAUDE.md](../../CLAUDE.md)'s list of what parsers may use gains it. AAC's tables in single precision are derived from it at load; `AacSbrTablesTests`' pinned hash and `DecoderDeterminismTests`' AAC hashes stay unchanged, which shows the move changed nothing.
 - **Not shared, by design:** the band table builder and the reconstruction. AAC's follow 14496-3 and libxaac in single precision, with the low delay, enhanced low delay and USAC variants woven in. mp3PRO differs in the start offsets, the range limits, the table check, the limiter and noise band division, the patch rule, the time grid, the handling of bands the analysis does not finish, the crossfade between frames, the chirp factors and the gain cap, and it needs double precision ([Determinism and precision](#determinism-and-precision)). A shared builder would carry a switch at each of these points through both decoders, and a change for one format would move the other's hashes. mp3PRO's code is written apart, in the MPEG project, from 14496-3 and the clean-room description; it does not follow AAC's.
 - **Shared names:** nodes, statistics and series that mean the same as AAC's carry AAC's names ([What the parser reports](#what-the-parser-reports)).
 
@@ -175,7 +175,7 @@ Articles (`src/Encspect.Host/Topics`):
 
 ## Findings
 
-All are per frame unless marked, collected as the MPEG parser's other per-frame findings are (one finding with a count and the first frames, pointing to the first frame's node). The last four frames of a stream are exempt from the first three when they look like flush frames (no element, a one-byte element, a continuity bit of 0 or no CRC).
+All are per frame unless marked, collected as the MPEG parser's other per-frame findings are (one finding with a count and the first frames, pointing to the first frame's node). The last four frames of a stream are exempt from the first four when they look like flush frames (no element, a one-byte element, a continuity bit of 0 or no CRC).
 
 | Finding | Severity | Rule it breaks |
 | --- | --- | --- |
@@ -348,7 +348,7 @@ Per stream beside the core decoder: per channel a slot buffer of 26 slots of 64 
 
 ### Residuals known from the prototype
 
-The prototype that the clean-room description was checked with gives these against Musicmatch 10; the implementation is expected to show the same and lists what it shows in development.md:
+The prototype that the clean-room description was checked with gives these against Musicmatch 10; the implementation is expected to show the same and lists what it shows in [development.md](../development.md):
 
 - **Gain at its cap:** a Musicmatch 10 encode at 32 kbit/s with a 16 kHz core, frames 132 to 134 and similar, up to 55 LSB. The reference takes the same decisions in every frame, and its dequantized envelopes and gains agree to float precision; where the generated high band's energy is far below the gain formula's constant, the gain reaches its cap and amplifies the source band up to 10^5 times, so a difference between the two MP3 cores far below 1 LSB shows through.
 - **Core precision under large gains:** up to 14 LSB in a few frames whose bands are patched from source bands 60 to 90 dB below the target; scaling the core by 1 ± 2^-21 reproduces the pattern.
@@ -356,3 +356,34 @@ The prototype that the clean-room description was checked with gives these again
 - **Output length of one VBR encode** whose next-to-last frame is single-channel in a two-channel stream with a main-data pointer past the reservoir: Encspect's core outputs neither of the last two frames, the reference outputs 288 and 576 samples for them; within 3 LSB over the common length.
 - **Two encodes of different channel modes joined:** the reference changes its channel count at the join; Encspect keeps it ([Channels](#channels)).
 - **Damaged input** (the fuzz harness's 6,000 mutants of 16 seeds, 231 minimized inputs at its last recount): 85 in group 1 and 22 in group 3 by design; 12 core precision; 15 rows of the capped-gain residual; 95 in group 2 at 3 to 10 LSB, not traced; 2 where the reference's output did not change.
+
+## Implementation order
+
+Each step is one pull request, reviewed by an agent that has not seen the author's conclusions, with the fast checks of [CLAUDE.md](../../CLAUDE.md) green. The implementer reads this document, the clean-room description and the prototype, and never anything the description was written from.
+
+0. **SBR format data to `Core.Abstractions`.** `SbrFormatData` (QMF window at 31-bit precision, noise table V, the ten Huffman tables) written by `make_sbr_tables.py`, AAC reading it; [CLAUDE.md](../../CLAUDE.md)'s list of shared types and [development.md](../development.md)'s table sources updated. Done when AAC's goldens, `AacSbrTablesTests` and `DecoderDeterminismTests` are unchanged and the generator's `--check` passes in the fixtures job.
+1. **The parser reads the elements.** The segment's range and mapping, the CRC and its tally, the header with its band tables and patches, the channel data with the Huffman tables, the nodes of [Per frame](#per-frame) without "SBR Decision", the statistics, the series of [Coding graphs and figures](#coding-graphs-and-figures) but "SBR Decisions", the findings that need no decision (`-element-missing`, `-crc-mismatch`, `-data-invalid`, `-continuity-mismatch`, `-header-rejected`, `-header-invalid`, `-element-type-changed`, `-element-overlaps-main-data`, `-before-header`, `-reserved-bits`), the articles, the new encodes and the first derived files, the survey rows and the mp3PRO section of [mpeg-audio.md](../formats/mpeg-audio.md). Done when every fixture's golden is regenerated and explained, `DescriptionTests` and `FindingCoverageTests` pass, the mp3guessenc cross-check is unchanged and the parser's speed on the Nero files is within the entropy pass's bound of 1.5 ([development.md](../development.md#analysis-speed-of-the-lossy-formats)).
+2. **The parser takes the decisions.** Status, error state, continuity, the border check and re-bordering, the range check, concealment, the second channel's failure, element type changes, the crossover limit; "SBR Decision", "SBR Decisions" and the remaining findings; the per-frame record for the lent buffer. Done when the decisions of every frame of every fixture and of the private corpus equal the prototype's (compared privately, a list per file).
+3. **The decoder.** `Mp3ProDecoder` and its registration, the stream decision and the first-frame gate, the channel count, the reconstruction and the pseudo-stereo, the work units and the allowance, the determinism tests, the decode goldens, the private cross-check meeting the bar with its residuals in [development.md](../development.md), the "As built" section of [lossy-decoders.md](lossy-decoders.md), the measurement goldens that move. Done when the cross-check's figures are in and `DecoderWorkTests` and `DecoderDeterminismTests` pass on every platform.
+4. **Damaged units.** The withheld spans of [What is withheld](#what-is-withheld), `WithholdReason.DamagedData` (after Decision 2), the row of [damaged-units.md](damaged-units.md), `Mp3ProMutationTests`, the remaining derived files and their decode goldens, the cross-check rerun on them. Done when every concealed or off frame of the mutation tests and the derived files lies in a withheld span and group 2 meets the bar.
+
+Steps 1 and 2 need no decoder and can land in 0.6 before it; step 3 depends on both, step 4 on step 3.
+
+## Decisions for the lead
+
+1. **The first-frame gate.**
+   - (a) Follow the reference decoder: a stream whose first frame has no element, or a header with field 1 not 0, decodes as the core alone at the core rate, with the info finding `mpeg-audio.mp3pro-decoded-as-core`; decoding as mp3PRO also needs the evidence of [Deciding to decode](#deciding-to-decode-as-mp3pro).
+   - (b) Decode as mp3PRO whenever the evidence holds, ignoring the gate. A file whose first frame was replaced by an `Info` or `Xing` frame (by a tagger or a cutting tool) would then decode with its band replication, unlike in the reference decoder, and the cross-check would need a second rule for such files.
+   - **Recommendation: (a).** The reference decoder is the bar the lead set, the finding tells the user what a player does, and the fields are reported either way.
+2. **The reason for withheld output after damage without a failed CRC.**
+   - (a) A new reason, "damaged data" (`WithholdReason.DamagedData`), appended to the list; the GUI and the reports show it as they show the others.
+   - (b) "Checksum failed" for every case, which is wrong where no checksum failed (an unprotected bit past the CRC's cover).
+   - (c) No withholding where no checksum failed, which leaves concealed output in the measurements against the lead's decision on group 1.
+   - **Recommendation: (a).**
+
+## Not determined
+
+- **The purpose of the fields without a counterpart in 14496-3** (header field 1, the 2-bit frame field, the bit after the second extra group): what a decoder does with them is known from the reference decoder's output; why an encoder sets them is not. The descriptions say only what is known.
+- **Inverse filtering modes:** mp3PRO sends one mode per channel and frame and maps it to chirp factors by a table of its own; whether its four modes mean what 14496-3's "off" to "strong" mean is not shown, so the series names them 0 to 3.
+- **Decoders other than Musicmatch 10:** the plan names no second reference; where other decoders differ (the first-frame gate after a CRC failure, the first frames before a header), Encspect follows Musicmatch 10, and its format doc says so.
+- **Streams the encoders do not write** (a channel mode change with band replication data on both sides of it, headers whose extras change mid-stream): the reference decoder's behavior there is partly measured only; the derived files cover what was measured, and the rest is group 1 or 3.
