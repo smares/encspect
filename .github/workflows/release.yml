@@ -158,7 +158,9 @@ jobs:
     needs: check-tag
     if: needs.check-tag.outputs.builds == 'true'
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
+    # A release build of osx-x64 publishes and compares the x86-64-v3 CLI too, which a pull request's run skips: it took
+    # 57.5 minutes for 0.5.0 and passed every step of 0.5.5's first run but was cut off at 60.
+    timeout-minutes: 120
     env:
       VERSION: ${{ needs.check-tag.outputs.version }}
     strategy:

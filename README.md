@@ -55,7 +55,7 @@ The Coding Summary: the count and share of channel modes, joint stereo modes, st
 
 ## Status
 
-Version 0.5.0, a pre-release in development. Download builds for Windows, macOS and Linux from the [releases page](https://github.com/smares/encspect/releases); they are not signed (see the release notes). The plan is in [docs/plan.md](docs/plan.md).
+Version 0.5.5, a pre-release in development. Download builds for Windows, macOS and Linux from the [releases page](https://github.com/smares/encspect/releases); they are not signed (see the release notes). The plan is in [docs/plan.md](docs/plan.md).
 
 Formats read so far ([details](docs/formats/README.md)):
 
@@ -85,7 +85,7 @@ Protection: streams that a container encrypts or locks are reported with their s
 
 Measurements: with `--measure`, the formats that have a decoder (FLAC, WavPack, Monkey's Audio, ALAC, TTA, TAK, Dolby TrueHD and MLP, MPEG audio Layers I to III, Vorbis, Opus, Musepack, Speex, AC-3, E-AC-3, the DTS core, AAC (LC, HE-AAC, HE-AAC v2, Main, LTP and ER AAC) and xHE-AAC (USAC), Windows Media Audio (versions 1 and 2, Professional, Lossless and Voice), WavPack's DSD converted to PCM, and the samples of WAV, Wave64 and AIFF, with Microsoft ADPCM, IMA ADPCM and GSM 6.10) get the average spectrum, the spectral cutoff and its companions (spectral bandwidth, spectral slope, partial cutoff, mid and side spectra, the inter-channel coherence, the replicated bands, spectral holes, the Nyquist edge and the ultrasonic band power, for streams whose spectrum reaches 40 kHz) of their decoded audio, the spectrogram and waveform behind them, the levels (sample peak, RMS level, DC offset, clipping runs, digital silence and bit-depth usage), the loudness (integrated, range, maxima; ITU-R BS.1770-5 and EBU R 128) and the true peak ([details](docs/cli.md)). The GUI's detail window decodes and measures a file with Decode Audio and draws the waveform, the spectrogram, the spectrum and the loudness under the heading Audio of its Graphs tab ([details](docs/gui.md)).
 
-Version 0.5 adds the AAC decoders (AAC LC, HE-AAC and HE-AAC v2, Main, LTP, ER AAC and xHE-AAC), the Windows Media Audio decoders (versions 1 and 2, Professional, Lossless and Voice) and the Microsoft ADPCM, IMA ADPCM and GSM 6.10 decoders, routes PCM, A-law, mu-law and MPEG Layer I and II in ASF, and converts WavPack's DSD to PCM for the measurements. Next: 0.6, what files state about their gain and loudness, and the MP3 extensions ([plan](docs/plan.md#milestones); what each format reads by depth is in [formats](docs/formats/README.md#depth-by-format)).
+Version 0.5 adds the AAC decoders (AAC LC, HE-AAC and HE-AAC v2, Main, LTP, ER AAC and xHE-AAC), the Windows Media Audio decoders (versions 1 and 2, Professional, Lossless and Voice) and the Microsoft ADPCM, IMA ADPCM and GSM 6.10 decoders, routes PCM, A-law, mu-law and MPEG Layer I and II in ASF, and converts WavPack's DSD to PCM for the measurements. Version 0.5.5 is the GUI's release: Avalonia 12.2.1 with the Fluent 2 theme, a new file list, and a NativeAOT program that starts faster, with its native libraries beside it in the archive; the analysis and the reports are those of 0.5.0, apart from the work allowance of the Windows Media Audio Voice decoder. Next: 0.6, what files state about their gain and loudness, and the MP3 extensions ([plan](docs/plan.md#milestones); what each format reads by depth is in [formats](docs/formats/README.md#depth-by-format)).
 
 The decoders exist for analysis only: Encspect does not play or convert audio, and users are responsible for the laws where they live ([details](docs/cli.md#what-the-decoders-are-for)).
 
@@ -100,7 +100,7 @@ The decoders exist for analysis only: Encspect does not play or convert audio, a
 - [Using Encspect from other programs](docs/library.md): the JSON output today, NuGet packages and a native library later
 - [Plan](docs/plan.md): goals, decisions, the milestones and what is not planned
 - [History](docs/history.md): the phases and gates passed, and what each built
-- [Release notes](docs/releases/0.5.0.md)
+- [Release notes](docs/releases/0.5.5.md)
 
 ## Quick start
 
