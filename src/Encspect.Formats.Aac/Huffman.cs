@@ -135,16 +135,16 @@ internal static class Codebooks
     // Codebooks 1 to 4 code four lines per codeword, 5 to 11 two.
     public static int Dimension(int codebook) => codebook < 5 ? 4 : 2;
 
-    public static readonly Huffman SbrEnvelope15Time = new(SbrFormatData.THuffmanEnv15Codes, SbrFormatData.THuffmanEnv15Bits);
-    public static readonly Huffman SbrEnvelope15Frequency = new(SbrFormatData.FHuffmanEnv15Codes, SbrFormatData.FHuffmanEnv15Bits);
-    public static readonly Huffman SbrBalance15Time = new(SbrFormatData.THuffmanEnvBal15Codes, SbrFormatData.THuffmanEnvBal15Bits);
-    public static readonly Huffman SbrBalance15Frequency = new(SbrFormatData.FHuffmanEnvBal15Codes, SbrFormatData.FHuffmanEnvBal15Bits);
-    public static readonly Huffman SbrEnvelope30Time = new(SbrFormatData.THuffmanEnv30Codes, SbrFormatData.THuffmanEnv30Bits);
-    public static readonly Huffman SbrEnvelope30Frequency = new(SbrFormatData.FHuffmanEnv30Codes, SbrFormatData.FHuffmanEnv30Bits);
-    public static readonly Huffman SbrBalance30Time = new(SbrFormatData.THuffmanEnvBal30Codes, SbrFormatData.THuffmanEnvBal30Bits);
-    public static readonly Huffman SbrBalance30Frequency = new(SbrFormatData.FHuffmanEnvBal30Codes, SbrFormatData.FHuffmanEnvBal30Bits);
-    public static readonly Huffman SbrNoiseTime = new(SbrFormatData.THuffmanNoise30Codes, SbrFormatData.THuffmanNoise30Bits);
-    public static readonly Huffman SbrNoiseBalanceTime = new(SbrFormatData.THuffmanNoiseBal30Codes, SbrFormatData.THuffmanNoiseBal30Bits);
+    public static readonly Huffman SbrEnvelope15Time = new(SbrFormatData.THuffmanEnv15Codes.ToArray(), SbrFormatData.THuffmanEnv15Bits.ToArray());
+    public static readonly Huffman SbrEnvelope15Frequency = new(SbrFormatData.FHuffmanEnv15Codes.ToArray(), SbrFormatData.FHuffmanEnv15Bits.ToArray());
+    public static readonly Huffman SbrBalance15Time = new(SbrFormatData.THuffmanEnvBal15Codes.ToArray(), SbrFormatData.THuffmanEnvBal15Bits.ToArray());
+    public static readonly Huffman SbrBalance15Frequency = new(SbrFormatData.FHuffmanEnvBal15Codes.ToArray(), SbrFormatData.FHuffmanEnvBal15Bits.ToArray());
+    public static readonly Huffman SbrEnvelope30Time = new(SbrFormatData.THuffmanEnv30Codes.ToArray(), SbrFormatData.THuffmanEnv30Bits.ToArray());
+    public static readonly Huffman SbrEnvelope30Frequency = new(SbrFormatData.FHuffmanEnv30Codes.ToArray(), SbrFormatData.FHuffmanEnv30Bits.ToArray());
+    public static readonly Huffman SbrBalance30Time = new(SbrFormatData.THuffmanEnvBal30Codes.ToArray(), SbrFormatData.THuffmanEnvBal30Bits.ToArray());
+    public static readonly Huffman SbrBalance30Frequency = new(SbrFormatData.FHuffmanEnvBal30Codes.ToArray(), SbrFormatData.FHuffmanEnvBal30Bits.ToArray());
+    public static readonly Huffman SbrNoiseTime = new(SbrFormatData.THuffmanNoise30Codes.ToArray(), SbrFormatData.THuffmanNoise30Bits.ToArray());
+    public static readonly Huffman SbrNoiseBalanceTime = new(SbrFormatData.THuffmanNoiseBal30Codes.ToArray(), SbrFormatData.THuffmanNoiseBal30Bits.ToArray());
 
     private static Huffman[] BuildSpectral()
     {

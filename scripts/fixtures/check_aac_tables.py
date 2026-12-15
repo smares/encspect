@@ -39,12 +39,12 @@ SBR_NAMES = list(T.SBR_HUFFMAN)
 
 def cs_arrays(text):
     arrays = {}
-    for match in re.finditer(r"public static readonly \w+\[\]\[?\]? (\w+) =\s*\[(.*?)\];", text, re.S):
-        body = match.group(2)
+    for match in re.finditer(r"public static (?:readonly \w+\[\]\[?\]? (\w+) =|ReadOnlySpan<\w+> (\w+) =>)\s*\[(.*?)\];", text, re.S):
+        name, body = match.group(1) or match.group(2), match.group(3)
         if "[" in body:
-            arrays[match.group(1)] = [[int(v, 0) for v in re.findall(r"-?0x[0-9A-F]+|-?\d+", row)] for row in re.findall(r"\[([^\]]*)\]", body)]
+            arrays[name] = [[int(v, 0) for v in re.findall(r"-?0x[0-9A-F]+|-?\d+", row)] for row in re.findall(r"\[([^\]]*)\]", body)]
         else:
-            arrays[match.group(1)] = [int(v, 0) for v in re.findall(r"-?0x[0-9A-F]+|-?\d+", body)]
+            arrays[name] = [int(v, 0) for v in re.findall(r"-?0x[0-9A-F]+|-?\d+", body)]
     return arrays
 
 
