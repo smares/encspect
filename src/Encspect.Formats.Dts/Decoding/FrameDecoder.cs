@@ -224,7 +224,9 @@ internal sealed class FrameDecoder : IFrameDecoder
 
                 // The history of the subband: its last samples before this subframe, newest first.
                 Span<float> past = history.AsSpan(n * History, History);
-                if (plane[meta + 1] != 0)
+                // Table 5-29 (5.6) places InverseADPCM() in the loop over the subbands below nVQSUB, so a prediction mode on a vector quantized subband is read and not applied. The text is not explicit
+                // (the loop's brace closes before it, C.3.3 gives no exception, X96's Table 6-10 does predict there); libdca decodes it this way and FFmpeg does not.
+                if (plane[meta + 1] != 0 && abits != LentLayout.Vq)
                 {
                     VectorTables.Coefficients(plane[meta + 2], coefficients);
                     for (int m = 0; m < count; m++)
