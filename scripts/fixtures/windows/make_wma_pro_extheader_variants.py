@@ -3,12 +3,12 @@
 (investigation, docs/design/wma-pro-decoding.md "The extended header").
 
     python3 make_wma_pro_extheader_variants.py positions <encspect.dll> <file>... > positions.json
-    python3 make_wma_pro_extheader_variants.py make <positions.json> <fixtures folder> <public folder> <output folder>
+    python3 make_wma_pro_extheader_variants.py make <positions.json> <fixtures folder> <public folder> <output folder> [extra|zero|enum|gain|list]
 
 positions writes, per file, the extended headers' places as the analyzer reports them (frame number, the header's first bit in
 the file, the fill bit count, the header's width). make writes copies in which only fill bits change: the structure stays valid,
 since the decoder skips them by count. Names: <base>-<kind>.wma; a "cut" variant ends after frame k (as make_wma_pro_variants.py).
-The variants are not committed.
+The variants are not committed. Without a mode, the first round's set is written; an unknown mode is refused.
 """
 
 import json
@@ -105,7 +105,9 @@ def positions(dll, files):
     return out
 
 
-def make(positions_path, fixtures, public, out, extra=False):
+def make(positions_path, fixtures, public, out, mode=None):
+    if mode not in (None, "extra", "zero", "enum", "gain", "list"):
+        raise SystemExit(f"unknown mode {mode!r}: extra, zero, enum, gain or list")
     pos = json.loads(pathlib.Path(positions_path).read_text())
     out = pathlib.Path(out)
     out.mkdir(parents=True, exist_ok=True)
@@ -164,7 +166,57 @@ def make(positions_path, fixtures, public, out, extra=False):
         return f["subframes"][j]
 
     c64 = "external-windows-wma10pro-cbr-stereo-44k-64.wma"
-    if extra:
+    if mode == "enum":
+        # round 4: every value of the 9-bit field of three bands of v3c frame 4 (the second channel, index 1: bits 771, 798 and 807 on), other bits as written
+        v3c_name = "classical_22_16_2_16000_v3c_0_exclusive_0_29.wma"
+        s = one_sub(v3c_name, 4, 0)
+        variant(v3c_name, "cut6-ctl", lambda d: None, cut=6)
+        for first in (798, 771, 807):
+            for v in range(512):
+                bits = [(v >> (8 - i)) & 1 for i in range(9)]
+                variant(v3c_name, f"cut6-f4-e{first}-{v}",
+                        lambda d, first=first, bits=bits: put(d, v3c_name, 4, s, first, bits), cut=6)
+        print(len(written), "variants")
+        return
+    if mode == "list":
+        # round 6: v3c frame 4, all 64 values of the 6-bit step (bits 53 to 58) and every pair of flipped bits in the gain list (bits 4 to 52)
+        v3c_name = "classical_22_16_2_16000_v3c_0_exclusive_0_29.wma"
+        s = one_sub(v3c_name, 4, 0)
+        variant(v3c_name, "cut6-ctl", lambda d: None, cut=6)
+        for v in range(64):
+            bits = [(v >> (5 - i)) & 1 for i in range(6)]
+            variant(v3c_name, f"cut6-f4-s{v}", lambda d, bits=bits: put(d, v3c_name, 4, s, 53, bits), cut=6)
+        for a in range(4, 53):
+            for b in range(a + 1, 53):
+                variant(v3c_name, f"cut6-f4-p{a}-{b}",
+                        lambda d, a=a, b=b: (put(d, v3c_name, 4, s, a, [None]), put(d, v3c_name, 4, s, b, [None])), cut=6)
+        print(len(written), "variants")
+        return
+    if mode == "gain":
+        # round 5: every value of 10 bits that hold per-band gain deltas (v3c frame 4, bits 728 to 737) and of the 10-bit band field at bit 75 of a 64 kbit/s subframe (frame 2)
+        v3c_name = "classical_22_16_2_16000_v3c_0_exclusive_0_29.wma"
+        for name, frame, cut, first, tag in ((v3c_name, 4, 6, 728, "g"), (c64, 2, 4, 75, "h")):
+            s = one_sub(name, frame, 0)
+            variant(name, f"cut{cut}-ctl", lambda d: None, cut=cut)
+            for v in range(1024):
+                bits = [(v >> (9 - i)) & 1 for i in range(10)]
+                variant(name, f"cut{cut}-f{frame}-{tag}{first}-{v}",
+                        lambda d, name=name, frame=frame, s=s, first=first, bits=bits: put(d, name, frame, s, first, bits), cut=cut)
+        print(len(written), "variants")
+        return
+    if mode == "zero":
+        # round 4: from an all-zero fill (an empty layer), one bit set at a time
+        v3c_name = "classical_22_16_2_16000_v3c_0_exclusive_0_29.wma"
+        for name, frame, cut in ((v3c_name, 4, 6), (c64, 2, 4), (c64, 0, 1)):
+            s = one_sub(name, frame, 0)
+            variant(name, f"cut{cut}-f{frame}-zero", lambda d, name=name, frame=frame, s=s: put(d, name, frame, s, 0, [0] * s["n"]), cut=cut)
+            for b in range(s["n"]):
+                variant(name, f"cut{cut}-f{frame}-z{b}",
+                        lambda d, name=name, frame=frame, s=s, b=b: (put(d, name, frame, s, 0, [0] * s["n"]), put(d, name, frame, s, b, [1])),
+                        cut=cut)
+        print(len(written), "variants")
+        return
+    if mode == "extra":
         # round 2: the bits round 1 skipped, so that every bit of one 2,048-sample and one 128-sample subframe and of a v3c frame is flipped
         v3c_name = "classical_22_16_2_16000_v3c_0_exclusive_0_29.wma"
         s = one_sub(c64, 2, 0)
@@ -218,7 +270,7 @@ def main():
         json.dump(positions(sys.argv[2], sys.argv[3:]), sys.stdout)
         return 0
     if len(sys.argv) in (6, 7) and sys.argv[1] == "make":
-        make(*sys.argv[2:6], extra=len(sys.argv) == 7)
+        make(*sys.argv[2:6], mode=sys.argv[6] if len(sys.argv) == 7 else None)
         return 0
     print(__doc__)
     return 2

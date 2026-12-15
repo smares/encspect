@@ -132,7 +132,7 @@ LIBXAAC_TNS = ("libxaac's 16-bit path for TNS filters in one or two channels (ix
                "ixheaacd_pns_js_thumb.c): the filter's coefficients are 16 bits, and near 0.996 the all-pole filter amplifies their rounding, where the analyzer filters with the "
                "standard's real values (a libxaac build with 32-bit TNS agrees within 22 LSB on all four files)")
 LIBXAAC_ORDER = ("the order of the tools: libxaac generates noise after intensity stereo (ixheaacd_channel.c), so an intensity band over a noise band of the first channel copies zeros, where "
-                 "Figure 4.2 and 4.6.8.2.3 scale the noise (FFmpeg's decoder gives the second channel the noise too); block 0 differs by the first block's window shape (4.6.11.3.2)")
+                 "Figure 4.2 and 4.6.8.2.3 scale the noise (FFmpeg's decoder gives the second channel the noise too; OxideAV's follows libxaac); block 0 differs by the first block's window shape (4.6.11.3.2)")
 LIBXAAC_SBR_SPARSE = ("SBR data in blocks after the first of an AAC LC stream, as for FFmpeg's decoder (DIFFERENCES): the analyzer stays at the core rate (the first block decides, aac.sbr-data-sparse) and writes "
                       "10,240 samples a channel, where libxaac writes {} and its samples differ from the analyzer's after the first blocks; the cause is not established")
 LIBXAAC_DIFFERENCES = {
