@@ -6,8 +6,8 @@ MPEG audio.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_layer3_derived_fixtures.py`, `make_layer3_fixtures.py`.
 
-- Fixtures: 48.
-- With a manifest: 48, of which without a description: 0.
+- Fixtures: 49.
+- With a manifest: 49, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`mpeg-audio`](../README.md).
@@ -26,7 +26,7 @@ Back to the [index of the folders](../../README.md).
   - Xing's tompg 3.0 at 112 kbit/s, 48,000 Hz stereo, with the original bit cleared in every frame: the analyzer names it Xing from its coding (no short blocks or scfsi, scalefactor scaling, the bit reservoir), not from the flag.
   - Alongside: [manifest](derived-xing-stereo-original-cleared.expected.json), [report](derived-xing-stereo-original-cleared.report.json), [decode golden](derived-xing-stereo-original-cleared.decode.json).
 
-## Origin not recorded (45)
+## Origin not recorded (46)
 
 - [`ancillary-streams-apart.mp3`](ancillary-streams-apart.mp3): MPEG audio; origin not recorded.
   - Five MPEG-2 Layer III frames at 22050 Hz and then five MPEG-1 frames at 44100 Hz, every ancillary segment starting 0xFF 0xFF. Each stream has fewer than the eight segments that detection needs, so neither is mp3PRO, though together they have ten.
@@ -58,6 +58,9 @@ Back to the [index of the folders](../../README.md).
 - [`main-data-overflow.mp3`](main-data-overflow.mp3): MPEG audio; origin not recorded.
   - MPEG-1 Layer III stereo where the third frame declares more main data (part2_3_length) than the reservoir and its own data hold.
   - Alongside: [manifest](main-data-overflow.expected.json), [report](main-data-overflow.report.json), [decode golden](main-data-overflow.decode.json).
+- [`mixed-block-transitions.mp3`](mixed-block-transitions.mp3): MPEG audio; origin not recorded.
+  - MPEG-1 Layer III mono at 44100 Hz: start, mixed and stop blocks in a row, with and without the mixed block flag on the start and stop blocks. The two lowest subbands of a mixed block use the long window, so the overlap a start block leaves there and the overlap a mixed block leaves for a stop block are windowed by the window of the block they come from (ISO/IEC 11172-3 2.4.3.4.10, 13818-3 2.4.3.4.10).
+  - Alongside: [manifest](mixed-block-transitions.expected.json).
 - [`mixed-region-boundary-mpeg2.mp3`](mixed-region-boundary-mpeg2.mp3): MPEG audio; origin not recorded.
   - MPEG-2 Layer III mono at 22050 Hz, mixed blocks of 100 pairs of 0 and 1 with Huffman table 1 below line 48 and table 2 above it: a decoder reads them as written only if its region 1 starts at line 48 (the start is in neither ISO/IEC 13818-3 nor the bitstream; minimp3 and libmad use 48, FFmpeg and mpg123 36).
   - Alongside: [manifest](mixed-region-boundary-mpeg2.expected.json), [report](mixed-region-boundary-mpeg2.report.json), [decode golden](mixed-region-boundary-mpeg2.decode.json).

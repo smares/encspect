@@ -1461,7 +1461,7 @@ def transition_granule(rnd, block_type, mixed):
         pair = (values[2 * i], values[2 * i + 1])
         data.put_code(TABLE1_PAIR[pair])
         data.bits += [0] * sum(pair)
-    g = Granule(big_values=60, global_gain=190, scalefac_compress=0, block_type=block_type, mixed=mixed, tables=(1, 1, 1), subblock_gain=(0, 0, 0), regions=(7, 7),
+    g = Granule(big_values=60, global_gain=184, scalefac_compress=0, block_type=block_type, mixed=mixed, tables=(1, 1, 1), subblock_gain=(0, 0, 0), regions=(7, 7),
                 part2_3_length=len(data.bits))
     g.part2, g.data = [], data.bits
     return g
