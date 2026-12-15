@@ -54,6 +54,7 @@ import gogo_tool
 import hz8_mp3_tool
 import msaudio_tool
 import oxideav_mp3_tool
+import third_decoders_oxideav
 import uzura_tool
 import gpac_tool
 import helix_tool
@@ -214,6 +215,8 @@ def entries():
     yield "commit", helix_tool.A1_NAME, f"commit:{helix_tool.A1_COMMIT}", f"{helix_tool.A1_REPOSITORY} {helix_tool.A1_COMMIT}"
     yield "commit", lossywav_tool.NAME, f"commit:{lossywav_tool.COMMIT}", f"{lossywav_tool.REPOSITORY} {lossywav_tool.COMMIT}"
     yield "commit", oxideav_mp3_tool.NAME, f"commit:{oxideav_mp3_tool.COMMIT}", f"{oxideav_mp3_tool.REPOSITORY} {oxideav_mp3_tool.COMMIT}"
+    for name, repository, commit in third_decoders_oxideav.pins():
+        yield "commit", name, f"commit:{commit}", f"{repository} {commit}"
     yield "commit", r8brain_tool.NAME, f"commit:{r8brain_tool.COMMIT}", f"{r8brain_tool.REPOSITORY} {r8brain_tool.COMMIT}"
 
 
@@ -407,6 +410,13 @@ def main():
         for problem in oxideav_mp3_tool.commit_problems({oxideav_address}):
             problems += 1
             print(problem)
+    # The sources third_decoders.py clones (oxideav-aac, oxideav-dts, FDK AAC) are pinned by their commits the same way.
+    for name, repository, commit in third_decoders_oxideav.pins():
+        if wanted_entry(name, f"commit:{commit}", f"{repository} {commit}"):
+            checked += 1
+            for problem in third_decoders_oxideav.commit_problems({f"{repository} {commit}"}):
+                problems += 1
+                print(problem)
     # The Helix A1 fork is pinned by its commit the same way.
     helix_address = f"{helix_tool.A1_REPOSITORY} {helix_tool.A1_COMMIT}"
     if wanted_entry(helix_tool.A1_NAME, f"commit:{helix_tool.A1_COMMIT}", helix_address):
