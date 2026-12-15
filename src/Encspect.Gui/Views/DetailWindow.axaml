@@ -9,7 +9,7 @@
         Width="1120" Height="780" MinWidth="640" MinHeight="460"
         WindowStartupLocation="Manual">
   <Grid RowDefinitions="Auto,Auto,*">
-    <Border Classes="pane divider" BorderThickness="0,0,0,1" Padding="16,10,12,10">
+    <Border Classes="divider" BorderThickness="0,0,0,1" Padding="16,10,12,10">
       <Grid ColumnDefinitions="*,Auto">
         <StackPanel Spacing="3" VerticalAlignment="Center">
           <TextBlock Name="TitleText" Text="{Binding Title}" Classes="title" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Path}" />
@@ -267,7 +267,7 @@
       <GridSplitter Grid.Column="1" Name="TopicSplitter" ResizeDirection="Columns" IsVisible="{Binding IsTopicOpen}" />
 
       <DockPanel Grid.Column="2" Name="TopicPane" IsVisible="{Binding IsTopicOpen}">
-        <Border DockPanel.Dock="Top" Classes="pane divider" BorderThickness="0,0,0,1" Padding="14,6,6,6">
+        <Border DockPanel.Dock="Top" Classes="divider" BorderThickness="0,0,0,1" Padding="14,6,6,6">
           <Grid ColumnDefinitions="*,Auto">
             <TextBlock Text="Background" FontWeight="SemiBold" VerticalAlignment="Center" />
             <Button Grid.Column="1" Name="CloseTopicButton" Click="OnCloseTopic" Padding="8,4" Background="Transparent" ToolTip.Tip="Close the pane (F1)">

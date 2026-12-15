@@ -1,6 +1,6 @@
 name: Release
 
-# A pushed version tag (vX.Y.Z) builds the NativeAOT CLI (on x64 also built for x86-64-v3, as a second archive) and the self-contained GUI for the six targets of CI's full matrix, each on
+# A pushed version tag (vX.Y.Z) builds the NativeAOT CLI (on x64 also built for x86-64-v3, as a second archive) and the NativeAOT GUI for the six targets of CI's full matrix, each on
 # a runner of its own platform, runs the same self-checks CI runs on them, packages them and publishes a GitHub release
 # with the notes of docs/releases/<version>.md. The tag must equal v plus the Version in Directory.Build.props and be
 # on main. A manual run (from main only) takes the tag as input, or derives v plus the Version when the input is empty:
@@ -183,7 +183,7 @@ jobs:
         with:
           ref: ${{ github.event_name == 'pull_request' && env.SOURCE_REF || needs.check-tag.outputs.sha }}
 
-      # Pinned to one SDK, unlike CI's 10.0.x: a self-contained publish bundles the runtime of the SDK it runs on, and
+      # Pinned to one SDK, unlike CI's 10.0.x: a NativeAOT publish compiles in the library code of the runtime pack of the SDK it runs on, and
       # THIRD-PARTY-NOTICES.md names that runtime. Change the pin, scripts/release/dotnet-pin.txt and the notices together.
       # Written out here, not through .github/actions/setup-dotnet: this job checks out the commit of an existing tag, which
       # may predate that action. The same two steps as the action (reason there).
@@ -305,18 +305,36 @@ jobs:
         shell: bash
         run: bash scripts/check_aot.sh -p publish/${{ matrix.rid }}-v3/encspect "$RUNNER_TEMP/aot-check"
 
-      # A runner has no display to open a window on, so the published GUI runs its self-check: it loads Skia's and
-      # HarfBuzz's native libraries and the platform backend's (ANGLE on Windows, Avalonia.Native on macOS) from the
-      # single file and analyzes a fixture through the host, without showing a window.
-      - name: Publish the self-contained GUI
-        run: dotnet publish src/Encspect.Gui --configuration Release --runtime ${{ matrix.rid }} --self-contained -p:PublishSingleFile=true --output publish/gui-${{ matrix.rid }}
+      # The GUI is NativeAOT too; every trim and AOT warning of its publish is an error (TreatWarningsAsErrors, each shown on its own through
+      # TrimmerSingleWarn=false) and nothing is suppressed (docs/development.md, "The GUI"). NativeAOT cannot bundle native libraries, so
+      # the output holds the program beside Skia's and HarfBuzz's libraries (and ANGLE's on Windows, Avalonia.Native's on macOS), which the
+      # archive carries. A runner has no display to open a window on, so the published GUI runs its self-check: it loads those libraries
+      # and analyzes a fixture through the host, without showing a window.
+      - name: Publish the NativeAOT GUI
+        run: dotnet publish src/Encspect.Gui --configuration Release --runtime ${{ matrix.rid }} -p:PublishAot=true --output publish/gui-${{ matrix.rid }}
+
+      # The GUI program is linked against the same sysroot as the CLI. The libraries beside it are the NuGet packages' own and are not
+      # checked here.
+      - name: Check the glibc the GUI needs
+        if: runner.os == 'Linux'
+        run: bash scripts/ci/check_glibc_floor.sh publish/gui-${{ matrix.rid }}/encspect-gui
+
+      # The libraries beside the program are the packages' own files, not linked here; the floor the README promises holds for them
+      # too (libSkiaSharp.so needs glibc 2.27 itself), with libfontconfig, which the GUI needs from the system, allowed.
+      - name: Check the glibc the GUI's libraries need
+        if: runner.os == 'Linux'
+        env:
+          ALLOW_NEEDED: ^libfontconfig\.so\.1$
+        run: |
+          bash scripts/ci/check_glibc_floor.sh publish/gui-${{ matrix.rid }}/libSkiaSharp.so
+          bash scripts/ci/check_glibc_floor.sh publish/gui-${{ matrix.rid }}/libHarfBuzzSharp.so
 
       - name: Run the published GUI's self-check
         shell: bash
         run: |
           publish/gui-${{ matrix.rid }}/encspect-gui --self-check tests/fixtures/mpeg-audio/external-lame-tagged.mp3 | tee "$RUNNER_TEMP/gui.txt"
           grep -q 'Skia and HarfBuzz loaded' "$RUNNER_TEMP/gui.txt"
-          grep -q 'Platform backend' "$RUNNER_TEMP/gui.txt"
+          grep -Eq 'Platform backend: ([^ ]+ loaded\.|no native library beyond Skia and HarfBuzz\.)' "$RUNNER_TEMP/gui.txt"
           grep -q 'LAME 3.100' "$RUNNER_TEMP/gui.txt"
 
       # Linux has two windowing backends, both managed code over the system's libraries: X11, the
@@ -378,10 +396,12 @@ jobs:
           test "$status" = 1
           grep -q 'ENCSPECT_GUI_BACKEND' "$RUNNER_TEMP/no-x11.err"
 
-      # One folder per archive, so extracting does not scatter files: both programs, the license, the notices of the
-      # libraries inside them and a short README. Only the executables are taken from the publish output, not the symbol
-      # files. The x64 platforms have a second archive, named with the suffix -v3 (encspect-<version>-<rid>-v3), which holds
-      # the CLI built for x86-64-v3 and the same GUI; NAMES lists the archives of this platform.
+      # One folder per archive, so extracting does not scatter files: both programs, the GUI's native libraries, the license,
+      # the notices of the libraries and a short README. From the publish output only the executables and the GUI's native
+      # libraries are taken (every .so, .dylib or .dll in it: libSkiaSharp and libHarfBuzzSharp, ANGLE's av_libglesv2.dll on
+      # Windows, libAvaloniaNative.dylib on macOS), not the symbol files; the GUI finds the libraries next to itself, so they
+      # must stay there. The x64 platforms have a second archive, named with the suffix -v3 (encspect-<version>-<rid>-v3),
+      # which holds the CLI built for x86-64-v3 and the same GUI; NAMES lists the archives of this platform.
       - name: Collect the files of the archive
         shell: bash
         run: |
@@ -394,6 +414,8 @@ jobs:
             name="encspect-$VERSION-${{ matrix.rid }}$variant"
             mkdir -p "dist/$name"
             cp "$cli" "publish/gui-${{ matrix.rid }}/encspect-gui$ext" LICENSE THIRD-PARTY-NOTICES.md "dist/$name/"
+            case "$RUNNER_OS" in Linux) lib="so" ;; macOS) lib="dylib" ;; *) lib="dll" ;; esac
+            cp publish/gui-${{ matrix.rid }}/*."$lib" "dist/$name/"
             cp docs/releases/package-readme.md "dist/$name/README.md"
             if [ "$RUNNER_OS" != Windows ]; then chmod +x "dist/$name/encspect" "dist/$name/encspect-gui"; fi
             ls -l "dist/$name"
@@ -441,6 +463,16 @@ jobs:
             # The GUI as well: a lost executable bit or signature would show here.
             "$unpacked/encspect-gui$ext" --self-check tests/fixtures/mpeg-audio/external-lame-tagged.mp3 | tee "$RUNNER_TEMP/packed-gui.txt"
             grep -q 'Skia and HarfBuzz loaded' "$RUNNER_TEMP/packed-gui.txt"
+            grep -Eq 'Platform backend: ([^ ]+ loaded\.|no native library beyond Skia and HarfBuzz\.)' "$RUNNER_TEMP/packed-gui.txt"
+            case "$RUNNER_OS" in
+              Linux) libs="libSkiaSharp.so libHarfBuzzSharp.so" ;;
+              macOS) libs="libSkiaSharp.dylib libHarfBuzzSharp.dylib libAvaloniaNative.dylib" ;;
+              *) libs="libSkiaSharp.dll libHarfBuzzSharp.dll av_libglesv2.dll" ;;
+            esac
+            for lib in $libs; do test -f "$unpacked/$lib"; done
+            # Exactly the programs, the libraries, the license, the notices and the README: nothing else is carried along.
+            expected=$(printf '%s\n' "encspect$ext" "encspect-gui$ext" $libs LICENSE THIRD-PARTY-NOTICES.md README.md | sort)
+            test "$(ls -1 "$unpacked" | sort)" = "$expected"
             test -f "$unpacked/THIRD-PARTY-NOTICES.md"
             test -f "$unpacked/LICENSE"
           done

@@ -1,7 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Threading.Channels;
-using Avalonia.Collections;
 using Encspect.Gui.Cache;
 using Encspect.Host;
 
@@ -56,7 +55,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         _post = post ?? UiThread.Post;
         _cache = cache;
         Parallelism = parallelism ?? Math.Clamp(Environment.ProcessorCount / 2, 1, 4);
-        RowsView = new DataGridCollectionView(Rows) { Filter = row => !_showOnlyAudio || !((FileRow)row).HasNoAudio };
+        RowsView = new FileListView(Rows, row => !_showOnlyAudio || !row.HasNoAudio);
         Folders = roots ?? FolderRoots.Create(_post);
     }
 
@@ -69,7 +68,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public ObservableCollection<FileRow> Rows { get; } = [];
 
     // The rows in the order the list shows them, sorted by the column the user picked.
-    public DataGridCollectionView RowsView { get; }
+    public FileListView RowsView { get; }
 
     public FileSource? Source => _source;
 
@@ -229,7 +228,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public void SortAgain()
     {
         // Files whose analysis found no audio leave the view as the filter looks at them again, which takes the same refresh.
-        if (!_showOnlyAudio && RowsView.SortDescriptions.All(d => d.PropertyPath == nameof(FileRow.Name)))
+        if (!_showOnlyAudio && RowsView.SortKey is null or nameof(FileRow.Name))
         {
             return;
         }
@@ -292,7 +291,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         if (index >= 0)
         {
             int target = index + delta;
-            return target >= 0 && target < RowsView.Count ? (FileRow)RowsView.GetItemAt(target)! : null;
+            return target >= 0 && target < RowsView.Count ? RowsView.GetItemAt(target) : null;
         }
 
         // A row the switch hides, which a detail window may still show: it takes the place the list's sort would give it among the rows the list shows, and the
@@ -302,16 +301,10 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             return null;
         }
 
-        IEnumerable<object> merged = Rows.Where(r => r == row || !_showOnlyAudio || !r.HasNoAudio);
-        IOrderedEnumerable<object>? ordered = null;
-        foreach (DataGridSortDescription sort in RowsView.SortDescriptions)
-        {
-            ordered = ordered is null ? sort.OrderBy(merged) : sort.ThenBy(ordered);
-        }
-
-        List<object> places = [.. ordered ?? merged];
+        IEnumerable<FileRow> merged = Rows.Where(r => r == row || !_showOnlyAudio || !r.HasNoAudio);
+        List<FileRow> places = [.. RowsView.Order(merged)];
         int place = places.IndexOf(row) + delta;
-        return place >= 0 && place < places.Count ? (FileRow)places[place] : null;
+        return place >= 0 && place < places.Count ? places[place] : null;
     }
 
     public void Dispose()

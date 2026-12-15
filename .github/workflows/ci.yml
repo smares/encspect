@@ -172,7 +172,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.build-test == 'true'
     runs-on: ${{ matrix.os }}
-    # macOS Intel needs about 50 minutes on main and in the nightly run (two NativeAOT builds, each compared over the corpus).
+    # macOS Intel needs about 50 minutes on main and in the nightly run (three NativeAOT builds: the CLI compared over the corpus, then, on x64, the x86-64-v3 CLI compared too, and the GUI).
     timeout-minutes: 75
     strategy:
       fail-fast: false
@@ -343,19 +343,37 @@ jobs:
         shell: bash
         run: bash scripts/check_aot.sh -p publish/${{ matrix.rid }}-v3/encspect "$RUNNER_TEMP/aot-check"
 
-      # Not uploaded either; release.yml repeats these steps. A runner has no display to open a window on, so the published GUI runs
-      # its self-check: it loads Skia's and HarfBuzz's native libraries and the platform backend's
-      # (ANGLE on Windows, Avalonia.Native on macOS) from the single file and analyzes a fixture
-      # through the host, without showing a window.
-      - name: Publish the self-contained GUI
-        run: dotnet publish src/Encspect.Gui --configuration Release --runtime ${{ matrix.rid }} --self-contained -p:PublishSingleFile=true --output publish/gui-${{ matrix.rid }}
+      # Not uploaded either; release.yml repeats these steps.
+      # The GUI is NativeAOT too; every trim and AOT warning of its publish is an error (TreatWarningsAsErrors, each shown on its own through
+      # TrimmerSingleWarn=false) and nothing is suppressed (docs/development.md, "The GUI"). NativeAOT cannot bundle native libraries, so
+      # the output holds the program beside Skia's and HarfBuzz's libraries (and ANGLE's on Windows, Avalonia.Native's on macOS), which the
+      # archive carries. A runner has no display to open a window on, so the published GUI runs its self-check: it loads those libraries
+      # and analyzes a fixture through the host, without showing a window.
+      - name: Publish the NativeAOT GUI
+        run: dotnet publish src/Encspect.Gui --configuration Release --runtime ${{ matrix.rid }} -p:PublishAot=true --output publish/gui-${{ matrix.rid }}
+
+      # The GUI program is linked against the same sysroot as the CLI. The libraries beside it are the NuGet packages' own and are not
+      # checked here.
+      - name: Check the glibc the GUI needs
+        if: runner.os == 'Linux'
+        run: bash scripts/ci/check_glibc_floor.sh publish/gui-${{ matrix.rid }}/encspect-gui
+
+      # The libraries beside the program are the packages' own files, not linked here; the floor the README promises holds for them
+      # too (libSkiaSharp.so needs glibc 2.27 itself), with libfontconfig, which the GUI needs from the system, allowed.
+      - name: Check the glibc the GUI's libraries need
+        if: runner.os == 'Linux'
+        env:
+          ALLOW_NEEDED: ^libfontconfig\.so\.1$
+        run: |
+          bash scripts/ci/check_glibc_floor.sh publish/gui-${{ matrix.rid }}/libSkiaSharp.so
+          bash scripts/ci/check_glibc_floor.sh publish/gui-${{ matrix.rid }}/libHarfBuzzSharp.so
 
       - name: Run the published GUI's self-check
         shell: bash
         run: |
           publish/gui-${{ matrix.rid }}/encspect-gui --self-check tests/fixtures/mpeg-audio/external-lame-tagged.mp3 | tee "$RUNNER_TEMP/gui.txt"
           grep -q 'Skia and HarfBuzz loaded' "$RUNNER_TEMP/gui.txt"
-          grep -q 'Platform backend' "$RUNNER_TEMP/gui.txt"
+          grep -Eq 'Platform backend: ([^ ]+ loaded\.|no native library beyond Skia and HarfBuzz\.)' "$RUNNER_TEMP/gui.txt"
           grep -q 'LAME 3.100' "$RUNNER_TEMP/gui.txt"
 
       # Linux has two windowing backends, both managed code over the system's libraries: X11, the

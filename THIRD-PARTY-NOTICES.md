@@ -1,10 +1,10 @@
 # Third-party notices
 
-Encspect is released under the [MIT License](LICENSE). The published builds, the command line tool `encspect` (a native executable, compiled ahead of time) and the GUI `encspect-gui` (a self-contained single file), carry the components below. This file is shipped with each build and shown by the GUI's About window.
+Encspect is released under the [MIT License](LICENSE). The published builds, the command line tool `encspect` (a native executable, compiled ahead of time) and the GUI `encspect-gui` (also a native executable, with its native libraries beside it), carry the components below. This file is shipped with each build and shown by the GUI's About window.
 
 Each license text below is copied from a file, never written by hand (the attribution of the Matroska element registry, which is licensed by reference, is the one short text written here; the header of TAK's takStream.pas is a file's text too); `scripts/release/make_notices.py` regenerates this file and the release workflow fails when it differs:
 
-- **Licensors' own license files:** for the packages that carry only a license expression (`MIT`), the license file of the licensor's repository at the commit the package's nuspec names: Avalonia and Avalonia.Controls.DataGrid (`licence.md`), NWayland (`licence.md`), Tmds.DBus (`COPYING`) and MicroCom (`LICENSE`). The copyright line of the package's nuspec is given as well where the package has one.
+- **Licensors' own license files:** for the packages that carry only a license expression (`MIT`), the license file of the licensor's repository at the commit the package's nuspec names: Avalonia (`licence.md`), NWayland (`licence.md`), Tmds.DBus (`COPYING`) and MicroCom (`LICENSE`). The copyright line of the package's nuspec is given as well where the package has one.
 - **libwavpack:** the `COPYING` of libwavpack 5.6.0, extracted from `wavpack-5.6.0.tar.bz2`, the archive `scripts/fixtures/wavpack_tool.py` pins by SHA-256 (`8cbfa15927d29bcf953db35c0cfca7424344ff43ebe4083daf161577fb839cc1`); `scripts/release/make_notices.py --fetch` checks the hash and refreshes the committed copy `scripts/release/licenses/libwavpack.txt`.
 - **libspeex:** the `COPYING` of libspeex 1.2.1, extracted from `speex-1.2.1.tar.gz`, the archive `scripts/fixtures/speex_tool.py` pins by SHA-256 (`4b44d4f2b38a370a2d98a78329fefc56a0cf93d1c1be70029217baae6628feea`); `make_notices.py --fetch` checks the hash and refreshes the committed copy `scripts/release/licenses/libspeex.txt`.
 - **libvorbis:** the `COPYING` of libvorbis 1.3.7, extracted from `libvorbis-1.3.7.tar.xz`, the archive `scripts/fixtures/vorbis_tool.py` pins by SHA-256 (`b33cc4934322bcbf6efcbacf49e3ca01aadbea4114ec9589d1b1e9d20f72954b`); `make_notices.py --fetch` checks the hash and refreshes the committed copy `scripts/release/licenses/libvorbis.txt`.
@@ -26,11 +26,10 @@ Each license text below is copied from a file, never written by hand (the attrib
 | Component | Version | License | In |
 |---|---|---|---|
 | .NET runtime and base class libraries | 10.0.13 | MIT, with the notices of its own third-party code | both builds, all platforms |
-| Avalonia (Avalonia, Avalonia.Desktop, Avalonia.Themes.Fluent, Avalonia.Skia, Avalonia.HarfBuzz, Avalonia.Win32, Avalonia.X11, Avalonia.FreeDesktop, Avalonia.FreeDesktop.AtSpi, Avalonia.Remote.Protocol) | 12.2.1 | MIT | GUI |
+| Avalonia (Avalonia, Avalonia.Desktop, Avalonia.Themes.Fluent2, Avalonia.Skia, Avalonia.HarfBuzz, Avalonia.Win32, Avalonia.X11, Avalonia.FreeDesktop, Avalonia.FreeDesktop.AtSpi, Avalonia.Remote.Protocol) | 12.2.1 | MIT | GUI |
 | Avalonia.Wayland | 12.2.1 | MIT | GUI |
 | Avalonia.Native: the managed `Avalonia.Native.dll` | 12.2.1 | MIT | GUI, all platforms |
 | Avalonia.Native: the native library `libAvaloniaNative.dylib` | 12.2.1 | MIT | GUI on macOS only |
-| Avalonia.Controls.DataGrid | 12.1.2 | MIT | GUI |
 | NWayland | 0.11.0 | MIT | GUI |
 | MicroCom.Runtime | 0.11.7 | MIT | GUI |
 | Tmds.DBus.Protocol | 0.94.1 | MIT | GUI |
@@ -61,37 +60,6 @@ The sources in `third_party/` (minimp3, getID3, EncSpot, mp3guessenc) are test t
 Package copyright line: Copyright 2013-2026 © The AvaloniaUI Project
 
 The license file of AvaloniaUI/Avalonia:
-
-```
-The MIT License (MIT)
-
-Copyright (c) AvaloniaUI OÜ
-All Rights Reserved
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-```
-
-## MIT License: Avalonia.Controls.DataGrid
-
-Package copyright line: Copyright 2013-2026 © The AvaloniaUI Project
-
-The license file of AvaloniaUI/Avalonia.Controls.DataGrid:
 
 ```
 The MIT License (MIT)

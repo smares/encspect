@@ -227,12 +227,12 @@ public class ShowOnlyAudioTests
         FileRow hidden = model.Rows.Single(r => r.Name == "b.txt");
 
         // Sorted by name, descending, the order is c, b, a.
-        model.RowsView.SortDescriptions.Add(DataGridSortDescription.FromPath(nameof(FileRow.Name), ListSortDirection.Descending));
+        model.RowsView.SortBy(nameof(FileRow.Name), ListSortDirection.Descending);
         Assert.Equal("a.mp3", model.Neighbor(hidden, 1)!.Name);
         Assert.Equal("c.mp3", model.Neighbor(hidden, -1)!.Name);
 
-        model.RowsView.SortDescriptions.Clear();
-        model.RowsView.SortDescriptions.Add(DataGridSortDescription.FromPath(nameof(FileRow.Name), ListSortDirection.Ascending));
+        model.RowsView.ClearSort();
+        model.RowsView.SortBy(nameof(FileRow.Name), ListSortDirection.Ascending);
         Assert.Equal("c.mp3", model.Neighbor(hidden, 1)!.Name);
         Assert.Equal("a.mp3", model.Neighbor(hidden, -1)!.Name);
     }

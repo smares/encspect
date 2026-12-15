@@ -24,8 +24,6 @@ The main window lists a folder's files on the right, with these columns:
 - protection: "Protected" for a file with a protected stream, whose tooltip names the scheme and the DRM systems;
 - findings by severity.
 
-Columns sort by the figures behind them, so durations and bitrates sort as numbers.
-
 - **Column widths:**
   - Every column has a fixed width in pixels; the list never squeezes a column on its own.
   - A column starts at a set width, or at the width its header needs where that is more: the header text, padding and sort glyph, measured at run time with the font in use, so no header is cut off whatever the system font.
@@ -33,6 +31,12 @@ Columns sort by the figures behind them, so durations and bitrates sort as numbe
   - Columns can be dragged wider, or narrower down to the width their header needs, not further.
   - Where the columns together are wider than the window, the list scrolls horizontally.
   - Name takes the width left over when the window is resized, never less than its set width, until you drag it; after that it keeps your width.
+
+- **Sorting and selection:**
+  - Shift+click for a second sort column is not offered: one column sorts at a time.
+  - Columns keep their order; a Columns window that sets the order and the visible columns is planned (see the [plan](plan.md)).
+  - A click on a header sorts by its column, ascending and then descending; an arrow on the header shows the direction. Ctrl+click (Cmd+click on macOS) clears the sort. Each column sorts by the figure behind its text, so durations and bitrates sort as numbers; text sorts by ordinal comparison, and equal figures stay in the order of the files' paths.
+  - One row is selected at a time. Page Up and Page Down move the selection by a page; Up, Down, Home and End move it by a row or to an end; Enter opens the file.
 
 - **Opening files:**
   - Choose a folder in the tree on the left: home, music, desktop and the volumes, with subfolders listed when expanded.
@@ -304,9 +308,18 @@ The form "Frame Map" draws every unit of a series (a frame, packet or block; the
 - **Where:** on macOS in the application menu, as usual there; on Windows and Linux in the Help menu, the menu bar's last menu.
 - **Shows:** the app icon at 64 pixels (drawn from a 128-pixel image, so it stays sharp on high-density displays) beside the name and the version, then one line on what Encspect does, the copyright and the MIT License.
 - **Version:** the string `encspect --version` prints after the program name and `tool.version` in JSON reports give (`0.5.0+<commit>`), read from the same place in the host, with the commit cut to its first 9 characters so that the line fits the window. It can be selected and copied for a bug report.
-- **Third-Party Notices:** the button opens a window with the text of [`THIRD-PARTY-NOTICES.md`](../THIRD-PARTY-NOTICES.md): the licenses of Avalonia, Skia, HarfBuzz, ANGLE and the .NET runtime. The text is embedded in the executable, so it is there in a single-file build too and is the same file the download carries next to the executables.
+- **Third-Party Notices:** the button opens a window with the text of [`THIRD-PARTY-NOTICES.md`](../THIRD-PARTY-NOTICES.md): the licenses of Avalonia, Skia, HarfBuzz, ANGLE and the .NET runtime. The text is embedded in the executable, so it is the same file the download carries next to the executables.
 - **Keyboard:** Esc and Enter close the window; the Close button has the focus when it opens. Tab reaches the notices button and the version.
 - **One window:** choosing About again brings the open window forward.
+
+## The download
+
+The GUI is a NativeAOT program ([development.md](development.md#the-gui)), so its archive holds more than one file for it.
+
+- **Files:** `encspect-gui` (`encspect-gui.exe` on Windows) and the native libraries it loads: `libSkiaSharp` and `libHarfBuzzSharp` on every platform (`.so`, `.dylib` or `.dll`), ANGLE's `av_libglesv2.dll` on Windows and `libAvaloniaNative.dylib` on macOS. No native library is linked into the program statically.
+- **Next to the program:** the GUI finds the libraries in its own folder, so they stay where the archive put them; a program moved alone does not start.
+- **Processor:** on x64 the GUI needs SSSE3, SSE4.1, SSE4.2 and POPCNT (x86-64-v2, NativeAOT's baseline: Intel Core since Nehalem, AMD since Bulldozer and Jaguar), in both x64 archives, and does not start without them; the Arm builds have no such requirement.
+- **No .NET needed:** the program carries what it needs of the runtime. On Linux it needs glibc 2.27 or later, libfontconfig and the system's X11 libraries (Wayland ones for `ENCSPECT_GUI_BACKEND=wayland`), the same list as the package README.
 
 ## The icon
 
@@ -325,10 +338,10 @@ The form "Frame Map" draws every unit of a series (a frame, packet or block; the
   - A trailing ellipsis (…) marks a command that asks for more input.
   - `CapitalizationTests` walks the menus, buttons, checkboxes and tabs of the main and detail windows.
 - Light and dark mode, the accent color and the UI font follow the system.
+- **Theme:** Avalonia's Fluent 2 theme (`Avalonia.Themes.Fluent2`, MIT), in light and dark mode; the graphs draw on white in light mode and black in dark mode (`GraphSurfaceBrush` in `Styles.axaml`), the contrast their colors are checked against.
 - **Selected rows:** a selected row or item is drawn the same in the file list, the folder tree, the detail tree and the findings list, in light and dark mode, with the focus in or out of the list:
-  - the accent color at 40% over the surface in light mode and 60% in dark mode (the ListBox's), and at 60% and 80% under the pointer;
-  - set once in `Styles.axaml` for the folder tree's items and the file list's rows, which Fluent draws stronger by default, so black text read poorly on them;
-  - `RowSelectionTests` renders a ListBox, a TreeView and a DataGrid in each state, holds that they draw the same pixels, and holds the text on them to at least 4.5:1 (11.96 and 8.77:1 in light mode, 9.36 and 6.42:1 in dark mode, for the selected row and the one under the pointer, with the default accent).
+  - the theme's own selection (a subtle fill and an accent bar), with no override of ours;
+  - `RowSelectionTests` renders a ListBox, a TreeView and a TableView in each state, holds that they draw the same pixels (the row under the pointer within 4 of 255 per channel, where Fluent 2 draws a TreeView's a little apart from a ListBox's), and holds the text on them to at least 4.5:1.
 - The file dialogs are the system's (on Linux, the desktop portal's; see "Linux: X11 and Wayland").
 - On macOS the menus are in the menu bar; the About item is in the application menu.
 - Linux runs on X11 by default, which on a Wayland desktop means XWayland. Native Wayland is experimental and opt-in. See "Linux: X11 and Wayland".

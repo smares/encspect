@@ -131,7 +131,7 @@ public sealed partial class GraphView : Control
 
     public override void Render(DrawingContext context)
     {
-        context.FillRectangle(Brushes.Transparent, new Rect(Bounds.Size));
+        context.FillRectangle(Palette.Surface(this), new Rect(Bounds.Size));
         if (Graph is not { Count: > 0 } graph || Bounds.Width < 80 || Bounds.Height < 60)
         {
             return;

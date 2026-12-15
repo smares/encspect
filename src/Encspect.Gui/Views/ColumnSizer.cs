@@ -15,19 +15,21 @@ namespace Encspect.Gui.Views;
 // system font. The fill column (Name) takes the room left in the list, until a user sizes it.
 internal sealed class ColumnSizer
 {
-    private readonly DataGrid _grid;
-    private readonly Dictionary<DataGridColumn, (double Preferred, Func<FontSpec, double> CellMinimum)> _columns = [];
-    private readonly HashSet<DataGridColumn> _sized = [];
+    private readonly TableView _grid;
+    private readonly Dictionary<TableViewColumn, (double Preferred, Func<FontSpec, double> CellMinimum)> _columns = [];
+    private readonly HashSet<TableViewColumn> _sized = [];
     private (FontSpec Header, FontSpec Cell)? _applied;
-    private DataGridColumn? _fill;
+    private TableViewColumn? _fill;
     private double _fillPreferred;
     private double _fillWidth = double.NaN;
     private bool _fillSizedByUser;
     private double _fillViewport = double.NaN;
 
-    public ColumnSizer(DataGrid grid)
+    public ColumnSizer(TableView grid)
     {
         _grid = grid;
+        // Name takes the room again where columns come or go.
+        grid.Columns.CollectionChanged += (_, _) => _fillViewport = double.NaN;
         grid.LayoutUpdated += (_, _) =>
         {
             Apply();
@@ -46,11 +48,11 @@ internal sealed class ColumnSizer
         }
     }
 
-    public void Add(DataGridColumn column, double preferred, Func<FontSpec, double>? cellMinimum = null) =>
+    public void Add(TableViewColumn column, double preferred, Func<FontSpec, double>? cellMinimum = null) =>
         _columns[column] = (preferred, cellMinimum ?? (_ => 0));
 
     // The column that takes the room left in the list, never below its preferred width.
-    public void AddFill(DataGridColumn column, double preferred)
+    public void AddFill(TableViewColumn column, double preferred)
     {
         Add(column, preferred);
         _fill = column;
@@ -59,7 +61,7 @@ internal sealed class ColumnSizer
 
     private void Apply()
     {
-        if (_grid.GetVisualDescendants().OfType<DataGridColumnHeader>().FirstOrDefault(h => h.Content is string && h.GetVisualDescendants().OfType<Avalonia.Controls.TextBlock>().Any()) is not { } sample
+        if (_grid.GetVisualDescendants().OfType<TableViewColumnHeader>().FirstOrDefault(h => h.Content is string && h.GetVisualDescendants().OfType<Avalonia.Controls.TextBlock>().Any()) is not { } sample
             || sample.GetVisualDescendants().OfType<Avalonia.Controls.TextBlock>().First() is not { } label)
         {
             return;
@@ -68,7 +70,7 @@ internal sealed class ColumnSizer
         FontSpec header = Spec(label);
         // Until a row exists there is no cell to take the font from: the cells use the grid's family
         // at the theme's 13 px, and the sizer applies again when the first row arrives.
-        FontSpec cell = _grid.GetVisualDescendants().OfType<DataGridCell>().FirstOrDefault() is { } c ? Spec(c) : new FontSpec(_grid.FontFamily, 13, FontWeight.Normal, FontStyle.Normal, FontStretch.Normal);
+        FontSpec cell = _grid.GetVisualDescendants().OfType<TableViewCell>().FirstOrDefault() is { } c ? Spec(c) : new FontSpec(_grid.FontFamily, 13, FontWeight.Normal, FontStyle.Normal, FontStretch.Normal);
         if (_applied == (header, cell))
         {
             return;
@@ -83,7 +85,7 @@ internal sealed class ColumnSizer
         sample.InvalidateMeasure();
         _applied = (header, cell);
         _fillViewport = double.NaN;
-        foreach ((DataGridColumn column, (double preferred, Func<FontSpec, double> cellMinimum)) in _columns)
+        foreach ((TableViewColumn column, (double preferred, Func<FontSpec, double> cellMinimum)) in _columns)
         {
             double text = column.Header is string name ? header.TextWidth(name) : 0;
             double need = Math.Ceiling(Math.Max(text + overhead, cellMinimum(cell)));
@@ -93,7 +95,7 @@ internal sealed class ColumnSizer
             double width = _sized.Add(column) ? Math.Max(preferred, need) : Math.Max(column.Width.IsAbsolute ? column.Width.Value : 0, need);
             if (!column.Width.IsAbsolute || Math.Abs(column.Width.Value - width) > 0.01)
             {
-                column.Width = new DataGridLength(width);
+                SetWidth(column, width);
             }
 
             if (column == _fill)
@@ -117,27 +119,30 @@ internal sealed class ColumnSizer
             return;
         }
 
-        if (_grid.GetVisualDescendants().OfType<DataGridColumnHeadersPresenter>().FirstOrDefault() is not { } presenter)
+        // The room is the list's scroll viewer's.
+        if (_grid.Scroll as ScrollViewer is not { } viewer)
         {
             return;
         }
 
         // Only a change of the list's own width (or a re-apply) refills Name: a drag of another
         // column keeps Name as it is, so the dragged edge follows the pointer.
-        if (Math.Abs(presenter.Bounds.Width - _fillViewport) < 0.5)
+        if (Math.Abs(viewer.Viewport.Width - _fillViewport) < 0.5)
         {
             return;
         }
 
-        _fillViewport = presenter.Bounds.Width;
-        double others = _grid.Columns.Where(x => x != fill).Sum(x => x.Width.IsAbsolute ? x.Width.Value : x.ActualWidth);
-        double target = Math.Max(Math.Max(_fillPreferred, fill.MinWidth), Math.Floor(presenter.Bounds.Width - others));
+        _fillViewport = viewer.Viewport.Width;
+        double others = _columns.Keys.Where(x => x != fill && _grid.Columns.Contains(x)).Sum(x => x.Width.IsAbsolute ? x.Width.Value : x.ActualWidth);
+        double target = Math.Max(Math.Max(_fillPreferred, fill.MinWidth), Math.Floor(viewer.Viewport.Width - others));
         if (Math.Abs(target - fill.Width.Value) > 0.5)
         {
             _fillWidth = target;
-            fill.Width = new DataGridLength(target);
+            SetWidth(fill, target);
         }
     }
+
+    private static void SetWidth(TableViewColumn column, double width) => column.Width = new GridLength(width);
 
     private static FontSpec Spec(TemplatedControl control) =>
         new(control.FontFamily, control.FontSize, control.FontWeight, control.FontStyle, control.FontStretch);

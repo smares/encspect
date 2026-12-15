@@ -83,9 +83,9 @@ public class ReadmeScreenshotTests
         musicItem.IsExpanded = true;
         main.Model.Open(FileSource.ForItems(files));
         UiPump.Until(() => !main.Model.IsRunning && main.Model.Rows.Count == files.Count);
-        foreach (DataGridColumn column in main.Files.Columns.Where(c => c.Header is "Channel Layout" or "Written by" or "Tags" or "Protection"))
+        foreach (TableViewColumn column in main.Files.Columns.Where(c => c.Header is "Channel Layout" or "Written by" or "Tags" or "Protection").ToList())
         {
-            column.IsVisible = false;
+            main.Files.Columns.Remove(column);
         }
 
         main.Model.SelectedRow = main.Model.Rows.First(r => r.Name == "Joint Stereo.mp3");

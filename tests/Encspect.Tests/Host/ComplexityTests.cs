@@ -719,6 +719,8 @@ public class ComplexityTests
     // 4,000 tracks and 3 million blocks took 95 s. The time is compared with what its two parts cost apart, the same tracks with one block and the
     // same blocks with one track, so that a slow machine slows both sides alike: the parts add up to about the whole, while the 4,000 passes over
     // the blocks cost 16 s or more on x64, where the parts take under a second together. Each file is timed twice, in turn, and the shorter time counts.
+    // The bound is four times the parts and a second: twice and half a second failed once on the macOS Intel runner (2.44 s against 2.14 s),
+    // and the regression it guards against stays far above it.
     [Fact]
     public void ManyRoutedTracksAndManyBlocks()
     {
@@ -733,7 +735,7 @@ public class ComplexityTests
         oneTime = Min(oneTime, TimedMatroska(few, 4000));
         plainTime = Min(plainTime, TimedMatroska(plain, 1));
         manyTime = Min(manyTime, TimedMatroska(many, 4000));
-        Assert.True(manyTime < (2 * (oneTime + plainTime)) + TimeSpan.FromSeconds(0.5), $"4,000 tracks and 500,000 blocks took {manyTime.TotalSeconds:F2} s, the tracks with one block {oneTime.TotalSeconds:F2} s, the blocks with one track {plainTime.TotalSeconds:F2} s");
+        Assert.True(manyTime < (4 * (oneTime + plainTime)) + TimeSpan.FromSeconds(1), $"4,000 tracks and 500,000 blocks took {manyTime.TotalSeconds:F2} s, the tracks with one block {oneTime.TotalSeconds:F2} s, the blocks with one track {plainTime.TotalSeconds:F2} s");
     }
 
     private static TimeSpan Min(TimeSpan a, TimeSpan b) => a < b ? a : b;

@@ -11,7 +11,7 @@
   <DockPanel>
     <NativeMenuBar DockPanel.Dock="Top" />
 
-    <Border DockPanel.Dock="Bottom" Classes="pane divider" BorderThickness="0,1,0,0" Padding="12,4" MinHeight="32">
+    <Border DockPanel.Dock="Bottom" Classes="divider" BorderThickness="0,1,0,0" Padding="12,4" MinHeight="32">
       <Grid ColumnDefinitions="Auto,*,Auto,Auto">
         <StackPanel Orientation="Horizontal" Spacing="12">
           <TextBlock Name="StatusText" Text="{Binding Status}" VerticalAlignment="Center" Classes="secondary" TextTrimming="CharacterEllipsis" />
@@ -26,7 +26,7 @@
     </Border>
 
     <Grid ColumnDefinitions="220,1,*">
-      <Border Classes="pane">
+      <Border>
         <TreeView Name="FolderTree" ItemsSource="{Binding Folders}" SelectedItem="{Binding SelectedFolder}" Padding="4,6" Background="Transparent">
           <TreeView.Styles>
             <Style Selector="TreeViewItem" x:DataType="vm:FolderItem">
@@ -58,19 +58,17 @@
           </StackPanel>
         </Grid>
         <Panel>
-          <DataGrid Name="Files" ItemsSource="{Binding RowsView}" SelectedItem="{Binding SelectedRow}"
-                    IsReadOnly="True" SelectionMode="Single" CanUserSortColumns="True" CanUserResizeColumns="True"
-                    CanUserReorderColumns="True" GridLinesVisibility="None" HeadersVisibility="Column"
-                    Background="Transparent" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource DividerBrush}">
-            <DataGrid.ContextMenu>
+          <TableView Name="Files" ItemsSource="{Binding RowsView}" SelectionMode="Single" CanUserResizeColumns="True"
+                   Background="Transparent" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource DividerBrush}">
+            <TableView.ContextMenu>
               <ContextMenu>
                 <MenuItem Header="Open" Click="OnOpenSelected" />
                 <MenuItem Header="Open in New Window" Click="OnOpenSelectedInNewWindow" />
                 <Separator />
                 <MenuItem Header="Copy Path" Click="OnCopyPath" />
               </ContextMenu>
-            </DataGrid.ContextMenu>
-          </DataGrid>
+            </TableView.ContextMenu>
+          </TableView>
           <StackPanel Name="Hint" IsVisible="{Binding !HasSource}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="6">
             <TextBlock Text="Choose a folder, or drop files and folders here." HorizontalAlignment="Center" FontSize="15" />
             <TextBlock Text="Each file is analyzed in the background; open one to see its structure." HorizontalAlignment="Center" Classes="secondary" />

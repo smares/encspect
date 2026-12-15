@@ -323,6 +323,69 @@ public sealed class CiWorkflowTests
         Assert.True(found > 0, "no workflow filters on a test class; the check has nothing to read");
     }
 
+    // The GUI's NativeAOT publish is the guard that nothing trim- or AOT-unsafe enters the GUI, and the build that is released: every
+    // warning is an error and none is suppressed, so a step that loses -p:PublishAot=true, is limited to a platform, or sets a flag that
+    // hides a warning would pass while guarding nothing.
+    [Fact]
+    public void TheGuiIsPublishedWithNativeAotOnEveryPlatformWithEveryWarningAnErrorAndSelfChecked()
+    {
+        string[] job = ReadJobs()["build-test"];
+        string[] publish = ReadStep(job, "Publish the NativeAOT GUI");
+        string[] check = ReadStep(job, "Run the published GUI's self-check");
+
+        Assert.DoesNotContain(publish, l => l.TrimStart().StartsWith("if:", StringComparison.Ordinal));
+        Assert.Contains(publish, l => l.Contains("dotnet publish src/Encspect.Gui") && l.Contains("-p:PublishAot=true"));
+        Assert.DoesNotContain(job, l => l.Contains("PublishSingleFile", StringComparison.Ordinal) || l.Contains("--self-contained", StringComparison.Ordinal));
+        string text = string.Join('\n', publish.Where(l => !l.TrimStart().StartsWith('#')));
+        foreach (string banned in new[] { "TreatWarningsAsErrors", "IlcTreatWarningsAsErrors", "NoWarn", "WarningsNotAsErrors", "--nowarn", "--substitution" })
+        {
+            Assert.DoesNotContain(banned, text);
+        }
+
+        Assert.DoesNotContain(check, l => l.TrimStart().StartsWith("if:", StringComparison.Ordinal));
+        foreach (string expected in new[] { "Skia and HarfBuzz loaded", "LAME 3.100" })
+        {
+            Assert.Contains(check, l => l.Contains("grep -q '" + expected + "'"));
+        }
+
+        // A library that does not load prints "not loaded: ..." under the same heading, which must not pass.
+        Assert.Contains(check, l => l.Contains("grep -Eq 'Platform backend: ([^ ]+ loaded\\.|no native library"));
+
+        Assert.Contains(check, l => l.Contains("publish/gui-${{ matrix.rid }}/encspect-gui") && l.Contains("--self-check"));
+        Assert.True(Array.FindIndex(job, l => l.Contains("- name: Publish the NativeAOT GUI")) <
+            Array.FindIndex(job, l => l.Contains("- name: Run the published GUI's self-check")));
+
+        // The program is linked against the sysroot of the CLI: the glibc floor holds for it too.
+        string[] glibc = ReadStep(job, "Check the glibc the GUI needs");
+        Assert.Contains(glibc, l => l.Trim() == "if: runner.os == 'Linux'");
+        Assert.Contains(glibc, l => l.Contains("check_glibc_floor.sh publish/gui-${{ matrix.rid }}/encspect-gui"));
+        string[] libraries = ReadStep(job, "Check the glibc the GUI's libraries need");
+        Assert.Contains(libraries, l => l.Trim() == "if: runner.os == 'Linux'");
+        Assert.Contains(libraries, l => l.Contains("check_glibc_floor.sh publish/gui-${{ matrix.rid }}/libSkiaSharp.so"));
+        Assert.Contains(libraries, l => l.Contains("check_glibc_floor.sh publish/gui-${{ matrix.rid }}/libHarfBuzzSharp.so"));
+    }
+
+    // The publish above shows each warning on its own (TrimmerSingleWarn=false) and fails on it; a suppression in the project would
+    // hide a warning from it.
+    [Fact]
+    public void TheGuiProjectSuppressesNoTrimOrAotWarning()
+    {
+        string project = File.ReadAllText(Path.Combine(FindRepositoryRoot(), "src", "Encspect.Gui", "Encspect.Gui.csproj"));
+        Assert.Contains("<TrimmerSingleWarn>false</TrimmerSingleWarn>", project);
+        foreach (string banned in new[] { "NoWarn", "WarningsNotAsErrors", "IlcArg", "--nowarn", "--substitution", "ILLink.Substitutions", "SuppressTrimAnalysisWarnings", "TrimmerRootDescriptor" })
+        {
+            Assert.DoesNotContain(banned, project);
+        }
+    }
+
+    private static string[] ReadStep(string[] jobLines, string name)
+    {
+        int start = Array.FindIndex(jobLines, l => l.Trim() == "- name: " + name);
+        Assert.True(start >= 0, "build-test has no step " + name);
+        int end = Array.FindIndex(jobLines, start + 1, l => Regex.IsMatch(l, @"^      - "));
+        return jobLines[start..(end < 0 ? jobLines.Length : end)];
+    }
+
     private static Dictionary<string, string[]> ReadJobs()
     {
         string[] lines = File.ReadAllLines(Path.Combine(FindRepositoryRoot(), ".github", "workflows", "ci.yml"));

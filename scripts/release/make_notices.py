@@ -77,7 +77,6 @@ COLORMAPS_SHA256 = "b7478d10e2ccfdb22128867e137f16f55b687e9c225065e91bcbd6bb9e6c
 # Package whose nuspec names the repository commit, the license file in that repository, and the committed copy.
 FETCHED = [
     ("avalonia", "Avalonia", "licence.md"),
-    ("avalonia-datagrid", "Avalonia.Controls.DataGrid", "licence.md"),
     ("nwayland", "NWayland", "licence.md"),
     ("tmds-dbus", "Tmds.DBus.Protocol", "COPYING"),
     ("microcom", "MicroCom.Runtime", "LICENSE"),
@@ -119,9 +118,9 @@ def versions(assets_path):
 # The packages the notices cover, and the build-time ones that ship in no build. A restored package in neither list
 # fails the run, so a new dependency cannot ship without its notice.
 COVERED = {
-    "Avalonia", "Avalonia.Desktop", "Avalonia.Themes.Fluent", "Avalonia.Skia", "Avalonia.HarfBuzz", "Avalonia.Win32",
+    "Avalonia", "Avalonia.Desktop", "Avalonia.Themes.Fluent2", "Avalonia.Skia", "Avalonia.HarfBuzz", "Avalonia.Win32",
     "Avalonia.X11", "Avalonia.FreeDesktop", "Avalonia.FreeDesktop.AtSpi", "Avalonia.Remote.Protocol", "Avalonia.Wayland",
-    "Avalonia.Native", "Avalonia.Controls.DataGrid", "Avalonia.Angle.Windows.Natives", "NWayland", "MicroCom.Runtime",
+    "Avalonia.Native", "Avalonia.Angle.Windows.Natives", "NWayland", "MicroCom.Runtime",
     "Tmds.DBus.Protocol", "SkiaSharp", "HarfBuzzSharp",
 }
 COVERED_PREFIXES = ("SkiaSharp.NativeAssets.", "HarfBuzzSharp.NativeAssets.")
@@ -366,17 +365,17 @@ def build(packages, version_of, runtime_deps):
         line = nuspec_field(nuspec(packages, package, v[package]), "copyright")
         return f"Package copyright line: {line}\n\n" if line else ""
 
-    avalonia_ids = ["Avalonia", "Avalonia.Desktop", "Avalonia.Themes.Fluent", "Avalonia.Skia", "Avalonia.HarfBuzz", "Avalonia.Win32",
+    avalonia_ids = ["Avalonia", "Avalonia.Desktop", "Avalonia.Themes.Fluent2", "Avalonia.Skia", "Avalonia.HarfBuzz", "Avalonia.Win32",
                     "Avalonia.X11", "Avalonia.FreeDesktop", "Avalonia.FreeDesktop.AtSpi", "Avalonia.Remote.Protocol"]
     out = []
     a = out.append
     a(f"""# Third-party notices
 
-Encspect is released under the [MIT License](LICENSE). The published builds, the command line tool `encspect` (a native executable, compiled ahead of time) and the GUI `encspect-gui` (a self-contained single file), carry the components below. This file is shipped with each build and shown by the GUI's About window.
+Encspect is released under the [MIT License](LICENSE). The published builds, the command line tool `encspect` (a native executable, compiled ahead of time) and the GUI `encspect-gui` (also a native executable, with its native libraries beside it), carry the components below. This file is shipped with each build and shown by the GUI's About window.
 
 Each license text below is copied from a file, never written by hand (the attribution of the Matroska element registry, which is licensed by reference, is the one short text written here; the header of TAK's takStream.pas is a file's text too); `scripts/release/make_notices.py` regenerates this file and the release workflow fails when it differs:
 
-- **Licensors' own license files:** for the packages that carry only a license expression (`MIT`), the license file of the licensor's repository at the commit the package's nuspec names: Avalonia and Avalonia.Controls.DataGrid (`licence.md`), NWayland (`licence.md`), Tmds.DBus (`COPYING`) and MicroCom (`LICENSE`). The copyright line of the package's nuspec is given as well where the package has one.
+- **Licensors' own license files:** for the packages that carry only a license expression (`MIT`), the license file of the licensor's repository at the commit the package's nuspec names: Avalonia (`licence.md`), NWayland (`licence.md`), Tmds.DBus (`COPYING`) and MicroCom (`LICENSE`). The copyright line of the package's nuspec is given as well where the package has one.
 - **libwavpack:** the `COPYING` of libwavpack 5.6.0, extracted from `wavpack-5.6.0.tar.bz2`, the archive `scripts/fixtures/wavpack_tool.py` pins by SHA-256 (`8cbfa15927d29bcf953db35c0cfca7424344ff43ebe4083daf161577fb839cc1`); `scripts/release/make_notices.py --fetch` checks the hash and refreshes the committed copy `scripts/release/licenses/libwavpack.txt`.
 - **libspeex:** the `COPYING` of libspeex 1.2.1, extracted from `speex-1.2.1.tar.gz`, the archive `scripts/fixtures/speex_tool.py` pins by SHA-256 (`4b44d4f2b38a370a2d98a78329fefc56a0cf93d1c1be70029217baae6628feea`); `make_notices.py --fetch` checks the hash and refreshes the committed copy `scripts/release/licenses/libspeex.txt`.
 - **libvorbis:** the `COPYING` of libvorbis 1.3.7, extracted from `libvorbis-1.3.7.tar.xz`, the archive `scripts/fixtures/vorbis_tool.py` pins by SHA-256 (`b33cc4934322bcbf6efcbacf49e3ca01aadbea4114ec9589d1b1e9d20f72954b`); `make_notices.py --fetch` checks the hash and refreshes the committed copy `scripts/release/licenses/libvorbis.txt`.
@@ -402,7 +401,6 @@ Each license text below is copied from a file, never written by hand (the attrib
 | Avalonia.Wayland | {v["Avalonia.Wayland"]} | MIT | GUI |
 | Avalonia.Native: the managed `Avalonia.Native.dll` | {v["Avalonia.Native"]} | MIT | GUI, all platforms |
 | Avalonia.Native: the native library `libAvaloniaNative.dylib` | {v["Avalonia.Native"]} | MIT | GUI on macOS only |
-| Avalonia.Controls.DataGrid | {v["Avalonia.Controls.DataGrid"]} | MIT | GUI |
 | NWayland | {v["NWayland"]} | MIT | GUI |
 | MicroCom.Runtime | {v["MicroCom.Runtime"]} | MIT | GUI |
 | Tmds.DBus.Protocol | {v["Tmds.DBus.Protocol"]} | MIT | GUI |
@@ -434,13 +432,6 @@ The sources in `third_party/` (minimp3, getID3, EncSpot, mp3guessenc) are test t
 
 ```
 {licenses["avalonia"]}```
-
-## MIT License: Avalonia.Controls.DataGrid
-
-{copyright_line("Avalonia.Controls.DataGrid")}The license file of AvaloniaUI/Avalonia.Controls.DataGrid:
-
-```
-{licenses["avalonia-datagrid"]}```
 
 ## MIT License: NWayland
 

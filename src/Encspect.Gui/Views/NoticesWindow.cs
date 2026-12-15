@@ -7,8 +7,8 @@ using Avalonia.Media;
 
 namespace Encspect.Gui.Views;
 
-// THIRD-PARTY-NOTICES.md, which ships next to the executables, is also embedded in the GUI: a single-file
-// publish has no folder of its own to look in, and the window cannot then show a different text than the file.
+// THIRD-PARTY-NOTICES.md, which ships next to the executables, is also embedded in the GUI: the window needs
+// no folder to look in, and cannot show a different text than the file.
 public sealed class NoticesWindow : Window
 {
     public const string ResourceName = "THIRD-PARTY-NOTICES.md";
