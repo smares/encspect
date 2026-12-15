@@ -70,6 +70,7 @@ Later milestones, in this order.
 - **Specifications:** Sony's DSF specification and Philips' DSDIFF specification.
 - **Scope:** headers and chunks; the DST-compressed form of DSDIFF named and measured.
 - **Fixtures:** DSD made from the project's own signals by FFmpeg 9.1's `dsd_msbf` encoder (the lead, 2026-12-10), so the files are of known origin; the same signals give WavPack further DSD inputs.
+- **Cross-check:** Hydrogenaudio's DSD decoder test pack (src.hydrogenaudio.org/testsamples/dsd_test_files.zip, SHA-256 efe3a70f1a2127ff3f9266144d3628506976bb9f1ee893f706d9d09a83ce0d85, 34 files of DSD64 to DSD512, 30 of them in the 44.1 kHz family; the pack states no license, so its files are not committed): their conversion to PCM is compared with sox's and FFmpeg's at the conversion's own rate, 176.4 or 192 kHz (the lead, 2026-12-15). Hydrogenaudio's own comparison asks for 96 kHz WAVs, which needs a converter from the 44.1 kHz family that the analyzer does not have and does not need, so Encspect does not take part in it.
 
 ### 7. AMR and AMR-WB
 
