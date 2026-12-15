@@ -747,7 +747,7 @@ Run on 2026-12-14 with `scripts/fixtures/third_decoders.py` (`usac`, `usac-confo
 
 - **What a figure is:** the RMS of the difference of two outputs in LSB of 16 bits, at the lag where they agree best (found within 4,096 samples), over the samples both have; "dB under" is the signal's RMS over that difference. No bound is applied.
 - **"Disputed blocks"** are blocks of 1,024 samples in which the analyzer and the reference differ by more than the threshold of the entry (4 LSB for USAC, 32 for AAC and DTS). There the third decoder is called near one of them where its distance from it is at most a quarter of their distance (12 dB less), else near neither.
-- **Agreement is weak evidence:** FDK is a licensed implementation of the specification, OxideAV's decoders are written from the specifications with Claude, as the analyzer is; two decoders that agree can share a misreading, and one that disagrees with both marks a passage to read again, not a verdict.
+- **Agreement is weak evidence:** FDK is a licensed implementation of the specification, OxideAV's decoders are written from the specifications (see [lossy-decoders.md](lossy-decoders.md#oxideav)), as the analyzer is; two decoders that agree can share a misreading, and one that disagrees with both marks a passage to read again, not a verdict.
 - **Builds:** FDK 2.0.2 at the commit `fdk_tool.py` pins, driven by `fdk_third_pcm.c` (one decode call per access unit, the peak limiter off, loudness normalization off with `AAC_DRC_REFERENCE_LEVEL` -1; with the library's default of -24 dBFS its output is 0.27 times the analyzer's). oxideav-aac 0.2.0 at 18f9487 (its `aac_tool` example, 16-bit output) and oxideav-dts 0.0.4 at 1a994ea (`oxideav_dts_pcm.rs`), each with its lock file next to the script.
 
 ### FDK on the xHE-AAC files listed against libxaac
@@ -760,7 +760,7 @@ Run on 2026-12-14 with `scripts/fixtures/third_decoders.py` (`usac`, `usac-confo
   - in bursts of up to 250 LSB (about 4 percent of the signal) that decay over 1,000 to 2,000 samples. Aligned frame by frame, they sit in ACELP subframes, mostly the first ones after a TCX frame of any length, on a loud steady tone, and grow until the next TCX frame; in TCX frames FDK is about 0.1 percent off, as it is from ISO's waveforms;
   - the frequency domain files equal the analyzer within 0.3 to 0.5 LSB (`xaac-fd-1024`, `-fd-768`, `-fd-mono`, `exhale`, `exhale-sbr`, `xaac-mps212`, `xaac-esbr-4-1`);
   - the two other linear prediction domain files differ too, and again libxaac and the analyzer equal each other: `xaac-lpd` by 18 LSB (50 dB under), `xaac-lpd-768` by 35 LSB (35 dB under).
-- **The conformance streams do not show it:** on 17 `Lpd_*` and `Cct_*` streams of ISO/IEC 23003-3's conformance set (`usac-conformance`) FDK is 1.0 to 2.2 LSB from ISO's waveforms (the analyzer 0.04 to 0.25 where it decodes the stream whole, libxaac 0.55 to 0.9; the exceptions are `Lpd_1_c0_Lpc_0x1b` with FDK 10.5, analyzer 4.5, libxaac 4.5, and `Cct_2_c0_Cnf_0x08` with FDK 6.3 and 4.8, analyzer 3.2 and 2.3).
+- **The conformance streams do not show it:** on 17 `Lpd_*` and `Cct_*` streams of ISO/IEC 23003-3's conformance set (`usac-conformance`, the names given on its command line; the script's default list holds 12 of them) FDK is 1.0 to 2.2 LSB from ISO's waveforms (the analyzer 0.04 to 0.25 where it decodes the stream whole, libxaac 0.55 to 0.9; the exceptions are `Lpd_1_c0_Lpc_0x1b` with FDK 10.5, analyzer 4.5, libxaac 4.5, and `Cct_2_c0_Cnf_0x08` with FDK 6.3 and 4.8, analyzer 3.2 and 2.3).
   - So FDK is not generally wrong on the linear prediction domain core. The conformance streams have few loud ACELP stretches after a TCX frame, which is where its difference grows.
 - **Read again (7.14 to 7.17 of ISO/IEC 23003-3):** the analyzer follows the text in each step of the TCX and ACELP synthesis, the FAC and the bass postfilter. The gain of 7.15.2 is taken from the RMS after the de-shaping, which the text leaves open and ISO's waveforms decide (the analyzer 0.16 LSB from `Lpd_1_c0_Tcx`). Every other reading tried moves `xaac-lpd` by 17 to 1,330 LSB, away from FDK as well.
   - So the difference is FDK's own, most likely its arithmetic (a black box, so not proven): such a stream is numerically sensitive, and rounding the analyzer's ACELP excitation to whole units moves `xaac-lpd-768` by 7.7 LSB, in ACELP quarters only, the same pattern as FDK's. The `xaac-*` entries stand; no further action.
@@ -800,10 +800,9 @@ Run on 2026-12-14 with `scripts/fixtures/third_decoders.py` (`usac`, `usac-confo
 
 ### Proposals for the lead
 
-- Read the TCX and noise filling clauses of ISO/IEC 23003-3 against the three encoder-written linear prediction domain files, with FDK as the witness that differs; the analyzer's agreement with libxaac there is not independent (the analyzer follows libxaac in those functions).
-- Read the DTS prediction and vector quantization clauses for PMODE at or above VQSUB; then either keep the hand-built stream or change the generator to write PMODE 0 there.
-- Read the AAC noise substitution and intensity stereo order against OxideAV and libxaac, which agree in the second channel of the two pink noise files.
-- None of this changes the cross-check scripts' lists. A decision on whether to add a third-decoder column to the exception lists can wait for these readings.
+- Already read above, and the entries stand: the linear prediction domain synthesis of ISO/IEC 23003-3 (7.14 to 7.17; the analyzer follows the text in each step) against FDK, and the order of noise substitution and intensity stereo (Figure 4.2 of ISO/IEC 14496-3) against OxideAV and libxaac.
+- Still open: read the DTS prediction and vector quantization clauses for PMODE at or above VQSUB; then either keep the hand-built stream or change the generator to write PMODE 0 there.
+- None of this changes the cross-check scripts' lists. A decision on whether to add a third-decoder column to the exception lists can wait for the DTS reading.
 
 ## Unverified claims and estimates
 

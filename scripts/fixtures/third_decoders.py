@@ -2,16 +2,18 @@
 """Third decoders on the reference decoders' differences (docs/design/official-decoder-crosschecks.md, "Third decoders").
 
     third_decoders.py usac [--work DIR] [--pcmdump CMD] [FILE ...]
+    third_decoders.py usac-conformance [--work DIR] [--pcmdump CMD] [NAME ...]
     third_decoders.py aac  [--work DIR] [--pcmdump CMD] [FILE ...]
-    third_decoders.py dts  [--work DIR] [--pcmdump CMD] [FILE ...]
+    third_decoders.py dts  [--work DIR] [--pcmdump CMD] [--variants] [FILE ...]
 
 For the files the cross-checks list against a reference decoder, runs a third decoder as a black box and prints, per file and channel, the distance of its output from the analyzer's and from
 each reference's: the RMS of the difference in LSB of 16 bits, the RMS of the signal, and the distance over the signal in dB. The distance is taken at the lag (in samples) at which the
 two outputs agree best, found within LAG_LIMIT, over the samples both have. Nothing here is a bound: agreement with a third decoder is weak evidence, and the script exits 0 whatever it finds.
 
 - usac: FDK AAC 2.0.2 (fdk_third_pcm.c, built from the commit fdk_tool.py pins, a black box) and libxaac's test decoder on the xHE-AAC fixtures of crosscheck_usac_pcm.py's FIXTURE_DIFFERENCES.
-- aac: oxideav-aac (OxideAV, MIT; a commit pinned below, built with oxideav_aac_pcm.rs) and libxaac's test decoder on the files of crosscheck_aac_pcm.py's LIBXAAC_DIFFERENCES.
-- dts: oxideav-dts (OxideAV, MIT; a commit pinned below, built with oxideav_dts_pcm.rs) and libdca (dca_pcm.c) on the files of crosscheck_dts_pcm.py's HAND_BUILT_SKIP.
+- aac: oxideav-aac (OxideAV, MIT; a commit pinned below, driven by its aac_tool example) and libxaac's test decoder on the files of crosscheck_aac_pcm.py's LIBXAAC_DIFFERENCES, LIBXAAC_ER_DIFFERENCES and LIBXAAC_CUT_SHORT.
+- dts: oxideav-dts (OxideAV, MIT; a commit pinned below, built with oxideav_dts_pcm.rs) and libdca (dca_pcm.c) on the files of crosscheck_dts_pcm.py's HAND_BUILT_SKIP and LIBDCA_STEP_MARGIN (--variants: the variants of subframes-huffman instead).
+- usac-conformance: FDK and libxaac on the conformance streams of CONFORMANCE (or the names given), against ISO's waveforms.
 
 Sources and builds go to the download cache (.cache, or ENCSPECT_DOWNLOAD_CACHE); the analyzer's PCM comes from tests/Encspect.PcmDump (built Release).
 """
@@ -77,7 +79,7 @@ def wav_pcm(path):
 
 
 def best_lag(a, b):
-    """The lag L (b[t + L] against a[t]) of the best agreement of the first channel's first LAG_WINDOW samples, by cross-correlation, refined by the RMS of the difference."""
+    """The lag L (b[t + L] against a[t]) of the best agreement of the first channel's first 2^17 samples, by cross-correlation, refined by the RMS of the difference."""
     n = min(a.shape[1], b.shape[1], 1 << 17)
     x, y = a[0, :n], b[0, :n]
     size = 1 << (2 * n - 1).bit_length()
@@ -227,7 +229,7 @@ def run_usac(files, work, pcmdump):
         disputed(outputs, "libxaac", "FDK", 4)
 
 
-CONFORMANCE = ("Lpd_1_c0_Ace_0x1b", "Lpd_1_c0_Lpd_0x1b", "Lpd_1_c0_Tcx_0x1b", "Lpd_1_c1_Lpd_0x1a", "Lpd_1_c1_Tcx_0x1a", "Lpd_2_c0_Lpd_0x1b", "Lpd_2_c0_Tcx_0x1b", "Lpd_2_c1_Lpd_0x1a",
+CONFORMANCE = ("Lpd_1_c0_Ace_0x1b", "Lpd_1_c0_Lpc_0x1b", "Lpd_1_c0_Lpd_0x1b", "Lpd_1_c0_Tcx_0x1b", "Lpd_1_c1_Lpd_0x1a", "Lpd_1_c1_Tcx_0x1a", "Lpd_2_c0_Lpd_0x1b", "Lpd_2_c0_Tcx_0x1b", "Lpd_2_c1_Lpd_0x1a",
                "Lpd_2_c1_Tcx_0x1a", "Cct_1_c0_Cnf_0x08", "Cct_2_c0_Cnf_0x08")
 
 

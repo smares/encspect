@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Writes the exponent-rule probe set for Microsoft's decoder of Windows Media Audio version 2 (docs/design/wma-standard-decoding.md, "Points to settle against Microsoft's decoder"; docs/plan.md,
-"WMA standard, two exponent rules against Microsoft's decoder").
+"WMA standard: held exponents of a channel not coded are flat").
 
     python3 make_wma_exponent_probes.py <fixtures folder> <out folder> [--list]
 

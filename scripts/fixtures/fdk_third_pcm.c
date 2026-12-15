@@ -59,6 +59,10 @@ int main(int argc, char **argv) {
     aacDecoder_SetParam(decoder, AAC_PCM_LIMITER_ENABLE, 0);
     aacDecoder_SetParam(decoder, AAC_DRC_REFERENCE_LEVEL, -1); /* no loudness normalization: the library normalizes to -24 dBFS by default */
     FILE *out = fopen(argv[3], "wb");
+    if (!out) {
+        perror(argv[3]);
+        return 2;
+    }
     static INT_PCM pcm[8 * 8192];
     int written = 0, failed = 0, first_error = 0;
     for (int i = 0; i < count; i++) {
