@@ -1,3 +1,4 @@
+using Encspect.Core;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 
