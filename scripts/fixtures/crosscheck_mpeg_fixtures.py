@@ -241,8 +241,17 @@ def decodes_to_silence(path, manifest):
         # at every rate (as its output on the free-format fixtures shows), where the captions of Tables 3-B.2a and
         # 3-B.2b give B.2b below 48000 Hz, as libmad reads it.
         del commands["ffmpeg"]
-        if first["Header/Layer"] == "II" and first["Header/Sample Rate"] != "48000 Hz":
-            del commands["mpg123"]
+        if first["Header/Layer"] == "II":
+            # A free-format frame takes the table of its real bitrate (the lead, 2026-12-15); mpg123 reads B.2a at every rate and libmad B.2a at 48000 Hz and B.2b
+            # below, so each is left out where that is not the frame's table.
+            import make_layer2_fixtures as layer2
+            rate = int(first["Header/Sample Rate"].split()[0])
+            channels = 1 if first["Header/Channel Mode"] == "Mono" else 2
+            real = layer2.table_for("1", rate, None, channels, manifest["frames"][0]["length"])
+            if real != 0:
+                del commands["mpg123"]
+            if real != (0 if rate == 48000 else 1):
+                del commands["madplay"]
     for name, command in commands.items():
         result = subprocess.run(command, capture_output=True)
         errors = MADPLAY_LOADER_WARNING.sub(b"", result.stderr, count=1) if name == "madplay" else result.stderr

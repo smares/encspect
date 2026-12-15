@@ -3,8 +3,9 @@ namespace Encspect.Core;
 public sealed class ParseContext : AnalysisContext
 {
     public ParseContext(ByteReader reader, Node root, IReadOnlyList<Node>? embeddedTags = null, IReadOnlyList<EncoderClaim>? encoderClaims = null,
-        IParserRouter? router = null, AnalysisContext? decodingOwner = null)
-        : base((reader ?? throw new ArgumentNullException(nameof(reader))).CancellationToken, encoderClaims, router, decodingOwner)
+        IParserRouter? router = null, AnalysisContext? decodingOwner = null,
+        IReadOnlyList<GaplessClaim>? gaplessClaims = null)
+        : base((reader ?? throw new ArgumentNullException(nameof(reader))).CancellationToken, encoderClaims, router, decodingOwner, gaplessClaims)
     {
         ArgumentNullException.ThrowIfNull(root);
 

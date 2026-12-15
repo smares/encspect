@@ -64,8 +64,8 @@ public sealed partial class MpegAudioParser
             {
                 // A frame cut by the end of the data or the next frame declares its samples (Samples and Lost Samples), but its bytes are no
                 // audio frame's, so the frame count and the bitrates leave it out.
-                samples += new MpegHeader(frame.Header).Samples;
-                lost += new MpegHeader(frame.Header).Samples;
+                samples += frame.Parsed.Samples;
+                lost += frame.Parsed.Samples;
                 lostTicks += Ticks(frame);
                 cutStart = Math.Min(cutStart, frame.Offset);
                 cutEnd = Math.Max(cutEnd, frame.End);
@@ -76,7 +76,7 @@ public sealed partial class MpegAudioParser
                 continue;
             }
 
-            var header = new MpegHeader(frame.Header);
+            var header = frame.Parsed;
             if (frame.IsUnreadable)
             {
                 // Its samples and ticks are the audio's below; they are lost besides.
@@ -183,6 +183,16 @@ public sealed partial class MpegAudioParser
             }
         }
 
+        // The gapless figures an ID3v2 tag's iTunSMPB comment states, for the first region of audio, named and counted as the LAME tag's are.
+        if (state.Context?.GaplessClaims.FirstOrDefault() is { } claim && state.Regions.FirstOrDefault(r => r.AudioFrames > 0) == region)
+        {
+            Node gapless = node.Add(new Node("Gapless (iTunSMPB)", start, length, $"from the {claim.Description} at {state.Findings.At(claim.Source.Offset)}") { Description = Explain.GaplessSmpb, Topic = Topics.GaplessPlayback });
+            gapless.Add("Encoder Delay", start, length, NodeValue.Integer(claim.Delay, "samples"), Explain.SmpbDelay);
+            gapless.Add("Encoder Padding", start, length, NodeValue.Integer(claim.Padding, "samples"), Explain.SmpbPadding);
+            gapless.Add("Sample Count", start, length, NodeValue.Integer(claim.Samples), Explain.SmpbSamples);
+            gapless.Add("Duration", start, length, Duration(claim.Samples * (Clock / new MpegHeader(frames[FirstFrame(frames, region)].Header).SampleRate)), Explain.GaplessDuration);
+        }
+
         return node;
 
         Node Add(string name, NodeValue value, string description, string? topic = null) => node.Add(name, start, length, value, description, topic);
@@ -223,7 +233,7 @@ public sealed partial class MpegAudioParser
                 if (count >= 0)
                 {
                     gapless.Add("Sample Count", from, span, NodeValue.Integer(count), Explain.GaplessSamples);
-                    gapless.Add("Duration", from, span, Duration(count * (Clock / new MpegHeader(frame.Header).SampleRate)), Explain.GaplessDuration);
+                    gapless.Add("Duration", from, span, Duration(count * (Clock / frame.Parsed.SampleRate)), Explain.GaplessDuration);
                 }
             }
         }
@@ -286,7 +296,7 @@ public sealed partial class MpegAudioParser
         }
 
         ChunkedList<Entry> frames = state.Build.Frames;
-        var header = new MpegHeader(frames[index].Header);
+        var header = frames[index].Parsed;
         int count = 0;
         long bytes = 0;
         long samples = 0;
@@ -302,7 +312,7 @@ public sealed partial class MpegAudioParser
                 continue;
             }
 
-            var next = new MpegHeader(frame.Header);
+            var next = frame.Parsed;
             if (frame.IsVbrHeader || next.VersionBits != header.VersionBits || next.Layer != header.Layer
                 || next.SampleRateIndex != header.SampleRateIndex)
             {
@@ -355,7 +365,7 @@ public sealed partial class MpegAudioParser
     }
 
     private static VbrHeader ReadVbrHeader(BuildContext build, in Entry frame) =>
-        VbrHeader.TryRead(build.Store.Span(frame.Data, frame.DataLength).ToArray(), new MpegHeader(frame.Header))!;
+        VbrHeader.TryRead(build.Store.Span(frame.Data, frame.DataLength).ToArray(), frame.Parsed)!;
 
     // The frames a VBR header describes: the records FirstFrame to End, gaps among them not
     // counted; FirstFrame is -1 where there are none.
@@ -367,7 +377,7 @@ public sealed partial class MpegAudioParser
 
     private static int? BitrateOf(in Entry frame)
     {
-        var header = new MpegHeader(frame.Header);
+        var header = frame.Parsed;
         return header.IsFreeFormat ? null : header.Bitrate;
     }
 
@@ -376,7 +386,7 @@ public sealed partial class MpegAudioParser
 
     private static long Ticks(in Entry frame)
     {
-        var header = new MpegHeader(frame.Header);
+        var header = frame.Parsed;
         return header.Samples * (Clock / header.SampleRate);
     }
 

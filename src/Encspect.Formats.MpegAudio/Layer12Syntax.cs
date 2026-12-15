@@ -65,7 +65,7 @@ internal sealed class Layer12Scale
         }
         else
         {
-            int kbps = header.Bitrate >> (mode != 3 ? 1 : 0);
+            int kbps = (header.IsFreeFormat ? header.FreeKbps : header.Bitrate) >> (mode != 3 ? 1 : 0);
             if (kbps == 0)
             {
                 kbps = 192;

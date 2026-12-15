@@ -284,10 +284,10 @@ public sealed class Id3v2TagParser : ITagParser
                 $"The {what} of the ID3v2 tag stop at 0x{stop:X}, where its declared size cannot end; the tag is taken to end there.",
                 cut));
             return TagProbe.Accept(cut, signatureOffset, confidence, state.Evidence, state.Findings.Select(f => f.Node == tag ? f with { Node = cut } : f).ToList(), next,
-                EncoderClaims(state));
+                EncoderClaims(state), GaplessClaims(state));
         }
 
-        return TagProbe.Accept(tag, signatureOffset, confidence, state.Evidence, state.Findings, next, EncoderClaims(state));
+        return TagProbe.Accept(tag, signatureOffset, confidence, state.Evidence, state.Findings, next, EncoderClaims(state), GaplessClaims(state));
     }
 
     // TSSE (TSS in ID3v2.2): "the used audio encoder and its settings when the file was encoded"
@@ -298,6 +298,34 @@ public sealed class Id3v2TagParser : ITagParser
         state.Frames.Where(f => f.Name is "TSSE" or "TSS" && !string.IsNullOrWhiteSpace(f.Value?.AsText()))
             .Select(f => new EncoderClaim(f.Value!.ToString(), f, $"ID3v2 {f.Name} frame", ClaimRoles.Of(ClaimRole.Encoder, f.Value!.ToString())))
             .ToList();
+
+    // iTunSMPB, the gapless comment of Apple's iTunes (a COMM frame, ID3v2.2's COM, with that description): space-separated hexadecimal words, the
+    // second the encoder delay, the third the padding and the fourth the samples between them, as Apple's MP4 files hold it. A comment whose
+    // words are not those is no claim.
+    private static List<GaplessClaim> GaplessClaims(ParseState state)
+    {
+        var claims = new List<GaplessClaim>();
+        foreach (Node frame in state.Frames.Where(f => f.Name is "COMM" or "COM"))
+        {
+            string? description = frame.Children.FirstOrDefault(c => c.Name == "Description")?.Value?.AsText();
+            string? text = frame.Children.FirstOrDefault(c => c.Name == "Text")?.Value?.AsText();
+            if (description != "iTunSMPB" || text is null)
+            {
+                continue;
+            }
+
+            string[] words = text.Split([' ', '\0'], StringSplitOptions.RemoveEmptyEntries);
+            if (words.Length >= 4 && words.Skip(1).Take(3).All(w => w.Length <= 16)
+                && long.TryParse(words[1], System.Globalization.NumberStyles.AllowHexSpecifier, System.Globalization.CultureInfo.InvariantCulture, out long delay)
+                && long.TryParse(words[2], System.Globalization.NumberStyles.AllowHexSpecifier, System.Globalization.CultureInfo.InvariantCulture, out long padding)
+                && long.TryParse(words[3], System.Globalization.NumberStyles.AllowHexSpecifier, System.Globalization.CultureInfo.InvariantCulture, out long samples))
+            {
+                claims.Add(new GaplessClaim(delay, padding, samples, frame, $"ID3v2 {frame.Name} frame, iTunSMPB"));
+            }
+        }
+
+        return claims;
+    }
 
     private static void VerifyCrc(ByteReader reader, ParseState state, bool unsync, long bodyEnd, long? declaredPadding, bool truncated)
     {

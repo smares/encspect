@@ -1,12 +1,12 @@
 {
- "description": "Twelve frames in three groups of four that follow each other directly, with one zero byte between the first two groups and two between the last two. Each run is a gap of lost sync, as any other bytes are, found again at the next chain.",
- "length": 5018,
+ "description": "Twelve frames in three groups of four that follow each other directly, with three zero bytes between the first two groups and four between the last two. More than two zero bytes are junk like any other bytes: each run is a gap of lost sync, found again at the next chain.",
+ "length": 5022,
  "crosscheck": false,
  "regions": [
   {
    "name": "MPEG Audio",
    "offset": 0,
-   "length": 5018,
+   "length": 5022,
    "statistics": {
     "Statistics": "12 frames, 0.313 s",
     "Statistics/Frames": "12",
@@ -108,7 +108,7 @@
    }
   },
   {
-   "offset": 1672,
+   "offset": 1674,
    "length": 418,
    "fields": {
     "Header/Version": "MPEG-1",
@@ -122,7 +122,7 @@
    }
   },
   {
-   "offset": 2090,
+   "offset": 2092,
    "length": 418,
    "fields": {
     "Header/Version": "MPEG-1",
@@ -136,7 +136,7 @@
    }
   },
   {
-   "offset": 2508,
+   "offset": 2510,
    "length": 418,
    "fields": {
     "Header/Version": "MPEG-1",
@@ -150,7 +150,7 @@
    }
   },
   {
-   "offset": 2926,
+   "offset": 2928,
    "length": 418,
    "fields": {
     "Header/Version": "MPEG-1",
@@ -164,7 +164,7 @@
    }
   },
   {
-   "offset": 3346,
+   "offset": 3350,
    "length": 418,
    "fields": {
     "Header/Version": "MPEG-1",
@@ -178,7 +178,7 @@
    }
   },
   {
-   "offset": 3764,
+   "offset": 3768,
    "length": 418,
    "fields": {
     "Header/Version": "MPEG-1",
@@ -192,7 +192,7 @@
    }
   },
   {
-   "offset": 4182,
+   "offset": 4186,
    "length": 418,
    "fields": {
     "Header/Version": "MPEG-1",
@@ -206,7 +206,7 @@
    }
   },
   {
-   "offset": 4600,
+   "offset": 4604,
    "length": 418,
    "fields": {
     "Header/Version": "MPEG-1",
@@ -223,11 +223,11 @@
  "gaps": [
   {
    "offset": 1671,
-   "length": 1
+   "length": 3
   },
   {
-   "offset": 3344,
-   "length": 2
+   "offset": 3346,
+   "length": 4
   }
  ],
  "streams": [
@@ -249,11 +249,11 @@
  "findings": [
   {
    "code": "mpeg-audio.sync-lost",
-   "contains": "Sync is lost for 1 byte"
+   "contains": "Sync is lost for 3 bytes"
   },
   {
    "code": "mpeg-audio.sync-lost",
-   "contains": "Sync is lost for 2 bytes"
+   "contains": "Sync is lost for 4 bytes"
   }
  ]
 }

@@ -108,9 +108,11 @@ public sealed partial class Analyzer
             ByteReader window;
             List<Node> inWindow = [];
             List<EncoderClaim> claims = [];
+            List<GaplessClaim> gaplessClaims = [];
             if (scan.DataEnd - scan.DataStart > embeddedBytes)
             {
                 claims = scan.Leading.Concat(scan.Embedded).Concat(scan.Trailing).OrderBy(c => c.Tag.Offset).SelectMany(c => c.Probe.EncoderClaims).ToList();
+                gaplessClaims = scan.Leading.Concat(scan.Embedded).Concat(scan.Trailing).OrderBy(c => c.Tag.Offset).SelectMany(c => c.Probe.GaplessClaims).ToList();
                 long formatEnd = scan.Container is not null && scan.Embedded.Count > 0 ? scan.Embedded[0].Tag.Offset : scan.DataEnd;
                 window = reader.Slice(scan.DataStart, formatEnd - scan.DataStart);
                 inWindow = scan.Embedded.Where(c => c.Tag.Offset < formatEnd).Select(c => scan.Shown[c.Tag]).ToList();
@@ -122,7 +124,7 @@ public sealed partial class Analyzer
                 window = reader.Slice(scan.DataStart, 0);
             }
 
-            var context = new ParseContext(window, root, inWindow, claims, router);
+            var context = new ParseContext(window, root, inWindow, claims, router, gaplessClaims: gaplessClaims);
             _runs.Add(new Run(lookup, root, context, scan, findings, pending, failures));
             return Companion.Found(lookup.Name, context);
         }
