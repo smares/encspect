@@ -129,3 +129,109 @@ Off frames pass the core through the two banks without generation; frames before
 - **A flipped continuity bit:** the frame is concealed. The reference decoder's plug-in also writes 576 instead of 1,152 samples for it; Encspect writes 1,152, and the cross-check aligns after such frames.
 - **Scale:** full scale 1.0, unclipped. The reference decoder saturates to 16 bits; the cross-check compares after clipping Encspect's output the same way.
 - **Gated streams:** the MPEG decoder's output at the core rate ([Deciding to decode](#deciding-to-decode-as-mp3pro)).
+
+## What the parser reports
+
+Every analysis reads the elements, decoding or not. Names follow AAC's SBR nodes where the field is the same ([CLAUDE.md](../../CLAUDE.md): one concept, one name); fields 14496-3 does not have get names of their own, which the descriptions explain without claiming a meaning nobody has documented.
+
+### Per frame
+
+The frame node gains an "SBR Element" child after its "Ancillary Data" nodes, built on demand like the frame's other children: the parser keeps per frame the element's position and length, the index of the header in force and the frame's decision, and rebuilds the nodes by reading the element again under that header.
+
+- **"SBR Element"** (bytes; `Ranges` where it spans frames), with:
+  - "HasSbrHeader" and "IsMonoElement" (the prefix's flags), "Element Length" (bytes), "HasSbrCrc", "SBR CRC" (hex, with its check in the description: verified or failed);
+  - **"SBR Header"** where flagged: "Header Field 1" (the 2-bit field without a counterpart, which only 0 passes), `bs_amp_res`, `bs_start_freq`, `bs_stop_freq`, `bs_xover_band`, `bs_reserved`, "HasPatchField" (the switch of the 3-bit field), "HasHeaderExtra1", "HasHeaderExtra2", "Pseudo-Stereo Width" (mono elements), the extra fields with AAC's names, and "Header Field 12" (the bit after the second extra group);
+  - **"Replicated Range"** (Hz, from the tables in force: "kx" and "k2" as bands, with the edges at the output rate), on header frames and on the first frame after the tables change;
+  - **"SBR Data"** (bits): "Continuity Bit", "IsCoupled" or "HasPseudoStereo", and per channel "SBR Grid" (frame class with AAC's four names, envelope count, borders as QMF time slots, pointer), "Inverse Filtering", "Frame Field" (the 2-bit field), "Patch Field" (where read), "Envelope Data" and "Noise Floor Data" (bits, not opened value by value), "Slot-Coded Block" (components with first band, band count, range, scale indices; bits) and "Extended Data" where present;
+  - "Padding" (bits to the element's end);
+  - **"SBR Decision"**: decoded, re-bordered, concealed or off, with the reason (a value from a fixed list: CRC failed, read failed, continuity bit, header rejected, border, range, second channel failed, no element, tables not built, before the first header, after the crossover limit).
+- **A frame without an element** gets no "SBR Element" node; its decision is in the statistics and the series.
+
+### Per stream
+
+The stream's statistics gain an **"SBR"** node (as AAC's, with the children that apply):
+
+- "SBR Frames" (frames with an element), "SBR Headers", "Unread SBR Data" (elements that could not be read), "Verified SBR Checksums" and "Failed SBR Checksums" (AAC's names), "Flush Frames" (the last frames without a readable element);
+- "SBR Data Rate" (bit/s) and its share of the stream's bitrate, "SBR Element Size" (smallest, most common, largest, bytes);
+- the header in force at the start and each distinct one after it: "Start Frequency", "Stop Frequency", "Crossover Band", "Amplitude Resolution" (AAC's names), "Replicated Range" (Hz);
+- "SBR Frame Classes" and "SBR Envelopes" (AAC's), "Coupled Frames" (share), "Slot-Coded Blocks" (share of channels), "Pseudo-Stereo" (on or off, with the widths used);
+- "SBR Decisions": frames decoded, re-bordered, concealed and off, each with a count;
+- "SBR Delay" (962 samples at the output rate), stated for decoded streams only.
+
+`StreamInfo` states the output rate as the stream's "Output Sample Rate" beside the core's, and the codec as "MPEG-2 Layer III with mp3PRO".
+
+### Descriptions and articles
+
+Each node carries a description naming 14496-3's clause where the field is SBR's (4.4.2.8 and 4.5.2.8) and saying, for the fields without a counterpart, what the field does in a decoder, as the reference decoder's output shows it, without a name for its purpose.
+
+Articles (`src/Encspect.Host/Topics`):
+
+- **`mp3pro`, rewritten:** what the element carries, how it is framed and protected, where it sits in the reservoir, the first-frame gate, what Encspect decodes and checks it against.
+- **`sbr`, extended:** a paragraph on mp3PRO as SBR on an MP3 core, linking `mp3pro`.
+- **`sbr-concealment`, new:** what a decoder does with SBR data it cannot use (stepping the levels down, the error state, off frames until the next header), and how Encspect withholds that output. Shared with AAC, whose SBR concealment it describes in one paragraph.
+- **`mp3pro-slot-coded-block`, new:** the block 14496-3 does not have, what it adds to the high band, and how often it occurs in Encspect's test files (with the encoders and settings).
+- **`pseudo-stereo`, new:** mp3PRO's time-domain widening of a mono stream (a low-pass part kept in the middle, a delayed and filtered high part added to one side and taken from the other, the width from the header), and how it differs from parametric stereo (`parametric-stereo`).
+- **`replicated-bands`, extended:** the replicated range of mp3PRO streams beside HE-AAC's.
+
+## Findings
+
+All are per frame unless marked, collected as the MPEG parser's other per-frame findings are (one finding with a count and the first frames, pointing to the first frame's node). The last four frames of a stream are exempt from the first three when they look like flush frames (no element, a one-byte element, a continuity bit of 0 or no CRC).
+
+| Finding | Severity | Rule it breaks |
+| --- | --- | --- |
+| `mpeg-audio.mp3pro-element-missing` | warning | a frame of an mp3PRO stream without an element while band replication is on; band replication stays off until the next header |
+| `mpeg-audio.mp3pro-crc-mismatch` | warning | the element's 7-bit CRC does not match its covered bits |
+| `mpeg-audio.mp3pro-data-invalid` | warning | the element cannot be read: a grid outside its limits (more than 4 envelopes, 8 in FIXFIX, a pointer past the envelopes, a leading border above 3, a trailing border outside 9 to 12, borders not increasing), more than 192 envelope values, a slot-coded block's range code 0, extended data that runs past the element, or bits that do not end at the element's length; the message names the field and its rule |
+| `mpeg-audio.mp3pro-continuity-mismatch` | warning | the continuity bit differs from the stored one (1 for every mp3PRO core) |
+| `mpeg-audio.mp3pro-header-rejected` | warning | header field 1 differs from the stored header's (only 0 is accepted) |
+| `mpeg-audio.mp3pro-header-invalid` | warning | the header's band tables cannot be built: the range k2 − k0 outside 1 to 48 (36 at 44.1 kHz, 33 at 48 kHz), the crossover at or past the table's top, more bands than the table holds, or no valid patch layout; band replication is off until the next header |
+| `mpeg-audio.mp3pro-crossover-above-limit` | warning | tables with kx above 32 after a continuity bit of 0; the reference decoder's output is not a number from there on, Encspect's is the core alone ([Scope](#scope)) |
+| `mpeg-audio.mp3pro-border-mismatch` | warning | the first envelope starts at another time slot than where the previous frame's last envelope ended; the frame is re-bordered (first envelope coded across frequency) or concealed (across time), which the message says |
+| `mpeg-audio.mp3pro-envelope-out-of-range` | warning | a summed envelope level outside 0 to 35 steps (0 to 70 at 1.5 dB) |
+| `mpeg-audio.mp3pro-element-type-changed` | warning | a mono element after stereo headers, or the reverse, without a header of its own type |
+| `mpeg-audio.mp3pro-element-overlaps-main-data` | warning | the element runs into the next frame's main data ([The segment](#the-segment)) |
+| `mpeg-audio.mp3pro-before-header` | info, per stream | frames with elements before the first header, which decoders cannot apply (as `aac.sbr-before-header`) |
+| `mpeg-audio.mp3pro-reserved-bits` | info | `bs_reserved` of a header not 0 |
+| `mpeg-audio.mp3pro-decoded-as-core` | info, per stream | the first-frame gate holds although the stream carries verified elements; decoders that follow the reference decoder play the core alone |
+| `mpeg-audio.mp3pro-channels-changed` | info, per stream | the output channel count changes in mid-stream ([Channels](#channels)) |
+
+- The messages follow the MPEG parser's style: what was found, in which field, and what the decoder does with the frame.
+- Each finding has a fixture (`FindingCoverageTests`): derived files of [Fixtures](#fixtures), one per finding.
+- The existing `mpeg-audio.mp3pro` stays as it is.
+
+## Checksums
+
+- **"SBR CRC-7":** `ChecksumTally` with `Covers = ChecksumCoverage.CodedData`, counted in every analysis (stored, checked, failed); the decode record lists it beside "frame CRC-16".
+- A frame whose element fails it is `FailsChecksum` for the band replication: the MPEG decoder's core is still decoded, the frame concealed as the reference decoder conceals it, and its output withheld as "checksum failed" ([Damaged and missing data](#damaged-and-missing-data)).
+- [damaged-units.md](damaged-units.md)'s survey gains the row: mp3PRO, SBR CRC-7 over the element's first 60 to 140 bits, the frame concealed and its output and the dependent frames withheld.
+- No checksum covers decoded audio.
+
+## Damaged and missing data
+
+### What the decoder outputs
+
+The decoder follows the reference decoder's decisions, which the parser takes ([Parser and decoder](#parser-and-decoder)):
+
+- **No element while on:** the frame is off: the core passes through the two banks at the output rate, the high band is empty, and band replication stays off until the next header that builds tables.
+- **A frame that fails while on** (CRC, a read, the continuity bit, a rejected header, the border or range check): the frame is concealed: its levels are the previous frame's stepped down, the noise floors kept, and the error state set; the following frames stay concealed until one reads without error with its first envelopes coded across frequency in every channel.
+- **A second channel that fails after the first was decoded:** the frame is concealed in both channels.
+- **Tables that cannot be built:** off until the next header.
+- **The core's frame lost or failing its CRC:** the core decoder's output as the MPEG decoder gives it, then band replication on it as on any core output.
+
+### What is withheld
+
+Following [damaged-units.md](damaged-units.md) and the lead's decision on damaged input (2026-12-09):
+
+- **A failed element CRC:** the frame's output, the output of the concealed frames that follow until the error state clears, and the next frame (its first QMF slots and the crossfade carry the concealed frame's state) are withheld as "checksum failed", with a gap after them.
+- **Other damage that makes the decoder conceal or go off** (a read that fails, a continuity mismatch, a rejected header, a border or range failure, a missing element while on, tables that cannot be built, the crossover limit): the same span, withheld with a new reason, "damaged data" (`WithholdReason.DamagedData`, appended after `FilterEdge`). [Decision 2](#decisions-for-the-lead) settles the reason.
+- **A withheld or lost core span:** the MPEG decoder's span at the core rate, mapped to the output rate (twice the position, plus the 962-sample delay), widened to whole frames and to the end of the next frame, whose HF generation reads two slots of history.
+- **After a gap:** the QMF banks, the slot buffer and the pseudo-stereo filters and delay line are cleared, recursive states flushed, and the first frame after the gap withheld (`AfterGap`), so the filter pair has refilled. The parser's state (header, references, error state) continues, as the reference decoder's would.
+- **Frames before the first header and gated streams** are not withheld: every decoder outputs the core there.
+
+### The three groups of damaged input
+
+The lead's decision of 2026-12-09 sorts damaged input by what the reference decoder does with it:
+
+- **Group 1, the reference decoder rejects, mutes or conceals:** Encspect reports the finding that names the field and withholds the span above. Where its concealment differs from the reference decoder's (the content of concealed frames after some mutations, the first off frame after a zeroed element), the difference is listed and does not count against the acceptance bar.
+- **Group 2, values the format allows:** the output must match the reference decoder within the acceptance bar, wherever the values come from.
+- **Group 3, values the reference decoder reads unchecked into noise or clipping** (a coupling bit raised in a frame coded without coupling, and similar): Encspect decodes them by its own arithmetic, reports a finding where the format gives the field a range, and does not imitate the output.
