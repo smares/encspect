@@ -5,8 +5,10 @@ namespace Encspect.Formats.Aac.Decoding;
 
 internal static class SbrTableData
 {
-    // The QMF prototype filter (c[n] for n = 0 to 639) and the noise phases, as the decoder reads them.
-    public static readonly float[] Qmf = [.. Encspect.Core.SbrFormatData.Qmf.Select(n => (float)(n / 2147483648.0))];
+    // The QMF prototype filter (c[n] for n = 0 to 639) and the noise phases, as the decoder reads them. Each coefficient is the single-precision value of the shortest
+    // decimal text of its double (n / 2^31), as the generator's float literals were before the data moved: 20 of them differ in the last bit from a direct (float) cast,
+    // and the hashes of the AAC decoder's output pin the former.
+    public static readonly float[] Qmf = [.. Encspect.Core.SbrFormatData.Qmf.Select(n => float.Parse((n / 2147483648.0).ToString(System.Globalization.CultureInfo.InvariantCulture), System.Globalization.CultureInfo.InvariantCulture))];
 
     public static readonly float[] Noise = [.. Encspect.Core.SbrFormatData.Noise.Select(v => (float)v)];
 
