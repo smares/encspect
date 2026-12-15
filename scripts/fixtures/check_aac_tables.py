@@ -3,7 +3,8 @@
 
 Always, with the standard library only:
 
-- src/Encspect.Formats.Aac/HuffmanData.cs holds exactly the codewords, lengths and band offsets of aac_tables.py, so the C# parser and the
+- src/Encspect.Formats.Aac/HuffmanData.cs holds exactly the codewords, lengths and band offsets of aac_tables.py, and
+  src/Encspect.Core.Abstractions/SbrFormatData.Huffman.cs the ten SBR codebooks (shared with mp3PRO), so the C# parser and the
   Python model that writes the hand-built fixtures read the same tables;
 - every codebook is a complete prefix code: no codeword is a prefix of another, and the Kraft sum of the lengths is exactly 1, as for
   every Huffman code of the specification;
@@ -31,6 +32,7 @@ import aac_tables as T
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 CS = ROOT / "src" / "Encspect.Formats.Aac" / "HuffmanData.cs"
+SBR_CS = ROOT / "src" / "Encspect.Core.Abstractions" / "SbrFormatData.Huffman.cs"
 
 SBR_NAMES = list(T.SBR_HUFFMAN)
 
@@ -111,13 +113,15 @@ def check_spec_entries(problems):
 
 def check_cs(problems):
     arrays = cs_arrays(CS.read_text(encoding="utf-8"))
+    sbr_arrays = cs_arrays(SBR_CS.read_text(encoding="utf-8"))
     expected = {}
+    sbr_expected = {}
     for n, (codes, bits) in enumerate(T.SPECTRAL, 1):
         expected[f"Codes{n}"] = codes
         expected[f"Bits{n}"] = bits
     expected["ScalefactorCodes"], expected["ScalefactorBits"] = T.SCALEFACTOR
     for name in SBR_NAMES:
-        expected[pascal(name) + "Codes"], expected[pascal(name) + "Bits"] = T.SBR_HUFFMAN[name]
+        sbr_expected[pascal(name) + "Codes"], sbr_expected[pascal(name) + "Bits"] = T.SBR_HUFFMAN[name]
     expected["SbrOffset"] = T.SBR_OFFSET
     expected["Long"], expected["Short"], expected["Long960"], expected["Short120"] = T.SWB_LONG, T.SWB_SHORT, T.SWB_LONG_960, T.SWB_SHORT_120
     expected["NumLong"], expected["NumShort"], expected["NumLong960"], expected["NumShort120"] = T.NUM_SWB_LONG, T.NUM_SWB_SHORT, T.NUM_SWB_LONG_960, T.NUM_SWB_SHORT_120
@@ -125,6 +129,9 @@ def check_cs(problems):
     for name, values in expected.items():
         if arrays.get(name) != values:
             problems.append(f"HuffmanData.cs: {name} differs from aac_tables.py")
+    for name, values in sbr_expected.items():
+        if sbr_arrays.get(name) != values:
+            problems.append(f"SbrFormatData.Huffman.cs: {name} differs from aac_tables.py")
 
 
 SPEC = ROOT / ".cache" / "spec" / "14496-3.txt"
