@@ -227,7 +227,7 @@ PITCH_GAINS = {"a005": 6, "a02": 7, "a04": 30, "a06": 34, "a08": 55, "a10": 107}
 
 
 def round_five():
-    """The fifth round (docs/design/wma-voice-decoding-microsoft.md, "Round 6: pulse frames and the postfilter flag"): do pulse frames pass a long-term postfilter.
+    """The fifth round (docs/design/wma-voice-decoding-microsoft.md, "Round 6: where the difference lies and the pulse frames", its part on pulse frames and the postfilter flag): do pulse frames pass a long-term postfilter.
 
     r5-<type>-l<lag field>-<gain>-<off|on>: 9 hardcoded frames (the fade-in settled), 5 frames of one pulse pattern with a fixed pitch field (the lag is the
     field plus 20) and the gain index of PITCH_GAINS (the adaptive codebook gain; the fixed gain follows the index and the stream), then silence frames of the

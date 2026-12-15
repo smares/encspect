@@ -18,7 +18,7 @@ static int hex(const char *text, unsigned char *out, int max) {
 
 int main(int argc, char **argv) {
     if (argc != 4) {
-        fprintf(stderr, "usage: fdk_pcm file.m4a units.tsv out.pcm\n");
+        fprintf(stderr, "usage: fdk_third_pcm file.m4a units.tsv out.pcm\n");
         return 2;
     }
     FILE *file = fopen(argv[1], "rb");
@@ -30,6 +30,9 @@ int main(int argc, char **argv) {
     long length = ftell(file);
     fseek(file, 0, SEEK_SET);
     unsigned char *data = malloc(length);
+    if (!data) {
+        return 2;
+    }
     if (fread(data, 1, length, file) != (size_t)length) {
         return 2;
     }

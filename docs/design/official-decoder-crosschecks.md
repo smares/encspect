@@ -795,14 +795,14 @@ Run on 2026-12-14 with `scripts/fixtures/third_decoders.py` (`usac`, `usac-confo
 - **Where `subframes-huffman` differs:** `scripts/fixtures/third_decoders.py dts --variants` takes the tools away one at a time.
   - OxideAV equals the analyzer exactly with subband prediction alone, with vector quantization alone and with neither, and differs only with both together.
   - The generator (`dts_coded.py`) writes a prediction mode (PMODE) for every active subband, the subbands from VQSUB on included; with PMODE 0 from VQSUB on, OxideAV equals the analyzer exactly again.
-  - So the two disagree on a subband that has PMODE 1 and is vector quantized. Which one applies prediction there, or whether such a stream is allowed, is not determined here: the passage to read is the prediction side information and the high-frequency vector quantization of ETSI TS 102 114 (5.4.3 and 5.5, as [coding-graphs.md](coding-graphs.md) cites them).
-  - The fixture and its golden stay as they are until that is read; a stream with PMODE 1 above VQSUB may be one no encoder writes.
+  - So the two disagree on a subband that has PMODE 1 and is vector quantized.
+  - Read again: in ETSI TS 102 114 (5.6 and Table 5-29, as the analyzer reads them), a vector-quantized subband is not predicted, so OxideAV is right there. The lead decided on 2026-12-14 to fix the decoder and keep the fixture; the fix, with the fixture's golden made again, is a pull request of its own.
 
 ### Proposals for the lead
 
 - Already read above, and the entries stand: the linear prediction domain synthesis of ISO/IEC 23003-3 (7.14 to 7.17; the analyzer follows the text in each step) against FDK, and the order of noise substitution and intensity stereo (Figure 4.2 of ISO/IEC 14496-3) against OxideAV and libxaac.
-- Still open: read the DTS prediction and vector quantization clauses for PMODE at or above VQSUB; then either keep the hand-built stream or change the generator to write PMODE 0 there.
-- None of this changes the cross-check scripts' lists. A decision on whether to add a third-decoder column to the exception lists can wait for the DTS reading.
+- Read, and decided by the lead (2026-12-14): the DTS prediction and vector quantization clauses for PMODE at or above VQSUB; the decoder skips prediction on vector-quantized subbands, and the hand-built stream stays.
+- None of this changes the cross-check scripts' lists. Whether to add a third-decoder column to the exception lists is not proposed.
 
 ## Unverified claims and estimates
 

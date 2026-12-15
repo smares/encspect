@@ -230,7 +230,7 @@ def main():
     ap.add_argument("--decoded", type=pathlib.Path)
     ap.add_argument("--asf", type=pathlib.Path)
     ap.add_argument("--cli")
-    ap.add_argument("--work", type=pathlib.Path, default=pathlib.Path("voice-filter-work"))
+    ap.add_argument("--work", type=pathlib.Path, default=pathlib.Path(".cache/voice-filter-work"))
     args = ap.parse_args()
     archive = avi.Archive(args.archive)
     if args.command == "fixtures":
