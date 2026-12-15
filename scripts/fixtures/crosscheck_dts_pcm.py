@@ -25,8 +25,11 @@ A second reference, libdca 0.0.7 (Ubuntu's libdca-dev; dca_pcm.c, a black box us
   peak (and of its RMS): that margin is the table's rounding and is no bound for anything else.
 - Every one of the 4,096 ADPCM coefficient vectors (D.10.1) and every one of the 1,024 high-frequency vectors (D.10.2) is checked alone: one frame for each, with one coded subband (prediction) or one vector quantized subband, compared frame by frame, with a bound of 1e-5 of the
   frame's peak (the figures reached are 1e-6 or less).
-- The hand-built subframe files in HAND_BUILT_SKIP (the subframes-* files but the two quantizer ones, and 14le-subframes) are not compared with libdca, each for the reason the script prints; the run fails when libdca agrees with one of them: its default is FILTS 1, the perfect reconstruction bank, which libdca decodes differently from the specification and FFmpeg (a gain of about 0.03 on the same frames with FILTS 0
+- The hand-built subframe files in HAND_BUILT_SKIP (the subframes-* files but the two quantizer ones and subframes-prediction-vector-quantized, and 14le-subframes) are not compared with libdca, each for the reason the script prints; the run fails when libdca agrees with one of them: its default is FILTS 1, the perfect reconstruction bank, which libdca decodes differently from the specification and FFmpeg (a gain of about 0.03 on the same frames with FILTS 0
   agreeing to 1e-5); sum/difference coding (libdca's output differs by a factor of about 2) and ADJ (about 1% in gain) are applied differently too; joint intensity coding is not decoded (the manifests say so).
+
+- FFMPEG_DIFFERENCES lists the hand-built files where FFmpeg's decoder differs from the analyzer on purpose (subframes-prediction-vector-quantized.dts: FFmpeg predicts on vector quantized subbands, where the
+  reading of 5.6, Table 5-29 does not). A listed file is held to caps of its own on the RMS and the largest magnitude, fails when FFmpeg agrees within the plain bounds, and is still compared with libdca.
 
 Exit status 0 where every bound holds, 1 where one fails, 2 for a usage error.
 """
@@ -102,6 +105,19 @@ SKIP_REASON = "FILTS 1 (libdca's perfect reconstruction bank differs from the sp
 HAND_BUILT_SKIP = {name: SKIP_REASON for name in (
     "14le-subframes.dts", "subframes-five-one.dts", "subframes-huffman.dts", "subframes-linear.dts",
     "subframes-reconstruct-five-one.dts", "subframes-reconstruct-stereo.dts")}
+
+
+# The hand-built files where FFmpeg's decoder differs from the analyzer's, each as (the reason, the largest RMS per channel, the largest magnitude per channel, both in full scale): the file is held
+# to these caps, so a difference that grows beyond what the rule explains fails. The run fails when FFmpeg agrees with a listed file within the plain bounds (remove the entry) and when a listed name
+# is no fixture with a decode golden. A file may be in HAND_BUILT_SKIP as well; libdca compares the others.
+FFMPEG_DIFFERENCES = {
+    "subframes-prediction-vector-quantized.dts": (
+        "FFmpeg 8.0.1 applies subband prediction to the vector quantized subbands (28 to 30 counted from 1) where the file sets a prediction mode, and the analyzer does not. The analyzer reads ETSI TS 102 114 "
+        "5.6, Table 5-29 so (its loop over the subbands below nVQSUB holds InverseADPCM; the text is not explicit, C.3.3 gives no exception, and X96's Table 6-10 predicts there), "
+        "and libdca 0.0.7 (compared on this file, within 1.4e-8) and oxideav-dts (MIT, commit 1a994ea, a black-box run) agree with it. Measured against FFmpeg: RMS 1.3e-4 and largest 5.8e-4 in channel 1, "
+        "9e-6 and 3.5e-5 in channel 0",
+        3e-4, 1e-3),
+}
 
 
 def build_libdca(work):
@@ -252,6 +268,7 @@ def main():
         files = args.files or default_files() + real_files(work)
         tool = build_libdca(work)
         seen_skipped = set()
+        seen_differences = set()
         for path in files:
             dump = work / path.stem
             result = subprocess.run(shlex.split(args.pcmdump) + [str(dump), str(path)], capture_output=True)
@@ -268,12 +285,26 @@ def main():
                 continue
             raw = work / f"{path.stem}.ref"
             raw.write_bytes(reorder(reference.stdout, info["channelLayout"]))
-            output = subprocess.run([sys.executable, str(HERE / "compare_pcm.py"), str(manifest), "--reference", str(raw), "--reference-format", "float32",
-                                     "--reference-channels", str(info["channels"])], capture_output=True, text=True)
-            print(f"{path.name}: {'agrees' if output.returncode == 0 else 'DIFFERS'}")
-            if output.returncode != 0:
-                print(output.stdout)
-                status = 1
+            command = [sys.executable, str(HERE / "compare_pcm.py"), str(manifest), "--reference", str(raw), "--reference-format", "float32", "--reference-channels", str(info["channels"])]
+            output = subprocess.run(command, capture_output=True, text=True)
+            if path.name in FFMPEG_DIFFERENCES:
+                reason, rms_cap, max_cap = FFMPEG_DIFFERENCES[path.name]
+                seen_differences.add(path.name)
+                if output.returncode == 0:
+                    print(f"{path.name}: FFmpeg now agrees, so its FFMPEG_DIFFERENCES entry is not needed: remove it")
+                    status = 1
+                else:
+                    capped = subprocess.run(command + ["--rms", str(rms_cap), "--max-abs", str(max_cap)], capture_output=True, text=True)
+                    print(f"{path.name}: DIFFERS as listed, within its caps (RMS {rms_cap:.1e}, largest {max_cap:.1e}): {reason}" if capped.returncode == 0
+                          else f"{path.name}: DIFFERS beyond its caps (RMS {rms_cap:.1e}, largest {max_cap:.1e}), more than the listed reason explains")
+                    print(capped.stdout)
+                    if capped.returncode != 0:
+                        status = 1
+            else:
+                print(f"{path.name}: {'agrees' if output.returncode == 0 else 'DIFFERS'}")
+                if output.returncode != 0:
+                    print(output.stdout)
+                    status = 1
             if tool is not None:
                 if path.name in HAND_BUILT_SKIP:
                     seen_skipped.add(path.name)
@@ -292,6 +323,10 @@ def main():
             if args.keep:
                 args.keep.mkdir(parents=True, exist_ok=True)
                 (args.keep / f"{path.stem}.ref.f32").write_bytes(raw.read_bytes())
+        if not args.files:
+            for name in sorted(set(FFMPEG_DIFFERENCES) - seen_differences):
+                print(f"{name}: listed in FFMPEG_DIFFERENCES and not compared (it is no fixture with a decode golden, or PcmDump or FFmpeg failed on it above): remove it or fix the failure")
+                status = 1
         if tool is not None and not args.files:
             for name in sorted(set(HAND_BUILT_SKIP) - seen_skipped):
                 print(f"{name}: listed in HAND_BUILT_SKIP and not skipped (it is no fixture with a decode golden): remove it")

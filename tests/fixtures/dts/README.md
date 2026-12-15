@@ -6,8 +6,8 @@ DTS and DTS-HD files.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_dts_fixtures.py`, `dts_lossless_fixtures.py`, `make_external_dts_fixtures.py`.
 
-- Fixtures: 219.
-- With a manifest: 219, of which without a description: 0.
+- Fixtures: 220.
+- With a manifest: 220, of which without a description: 0.
 - Without a manifest: 0.
 
 Back to the [index of the folders](../README.md).
@@ -36,7 +36,7 @@ Back to the [index of the folders](../README.md).
   - Encoded by ffmpeg's dca encoder from 2 channels at 44100 Hz and 256kbit/s.
   - Alongside: [manifest](external-ffmpeg-stereo-44k-256k.expected.json), [report](external-ffmpeg-stereo-44k-256k.report.json), [decode golden](external-ffmpeg-stereo-44k-256k.decode.json).
 
-## Origin not recorded (212)
+## Origin not recorded (213)
 
 - [`14be-extension-missing.dts`](14be-extension-missing.dts): DTS; origin not recorded.
   - Four stereo core frames whose header says an XCh extension follows, with no sync word where its size would put it, written in 14-bit words, big endian.
@@ -393,11 +393,14 @@ Back to the [index of the folders](../README.md).
   - Three 3/2 core frames with an LFE channel of the 64 times interpolation, joint intensity coding (channels 4 and 5 copy channels 1 and 2 above their own bandwidth), a sync word after every subsubframe, dynamic range coefficients and four subframes of 2, 1, 3 and 2 subsubframes.
   - Alongside: [manifest](subframes-five-one.expected.json), [report](subframes-five-one.report.json), [decode golden](subframes-five-one.decode.json).
 - [`subframes-huffman.dts`](subframes-huffman.dts): DTS; origin not recorded.
-  - Three stereo core frames with Huffman codes everywhere: bit allocation (BHUFF 0 and 3), transient modes, scale factors (SHUFF 1 and 4), quantization indexes (SEL 0 to 6, block codes and no further encoding), ADJ, subband prediction, vector quantization from subband 28, two subframes of different lengths.
+  - Three stereo core frames with Huffman codes everywhere: bit allocation (BHUFF 0 and 3), transient modes, scale factors (SHUFF 1 and 4), quantization indexes (SEL 0 to 6, block codes and no further encoding), ADJ, subband prediction, vector quantization from subband 28 (prediction modes only below it), two subframes of different lengths.
   - Alongside: [manifest](subframes-huffman.expected.json), [report](subframes-huffman.report.json), [decode golden](subframes-huffman.decode.json).
 - [`subframes-linear.dts`](subframes-linear.dts): DTS; origin not recorded.
   - Three stereo core frames with linear codes: 4-bit and 5-bit bit allocation, 6-bit and 7-bit scale factors, quantizers of up to 26 bits, a transient mode in one book.
   - Alongside: [manifest](subframes-linear.expected.json), [report](subframes-linear.report.json), [decode golden](subframes-linear.decode.json).
+- [`subframes-prediction-vector-quantized.dts`](subframes-prediction-vector-quantized.dts): DTS; origin not recorded.
+  - Two stereo core frames with prediction modes set on the vector quantized subbands (28 to 30) as well as below them. The analyzer reads 5.6, Table 5-29 as applying no prediction there: the modes and their vector indexes are read and the subbands are the vectors times their scale factors. FFmpeg's decoder predicts on those subbands and differs.
+  - Alongside: [manifest](subframes-prediction-vector-quantized.expected.json), [report](subframes-prediction-vector-quantized.report.json), [decode golden](subframes-prediction-vector-quantized.decode.json).
 - [`subframes-quantizer-d129.dts`](subframes-quantizer-d129.dts): DTS; origin not recorded.
   - Three mono core frames whose first subband codes quantization indexes 37, -37, 36 and -36 with the book D129 (ABITS 10, SEL 3), where the PDF lists 37 twice.
   - Alongside: [manifest](subframes-quantizer-d129.expected.json), [report](subframes-quantizer-d129.report.json), [decode golden](subframes-quantizer-d129.decode.json).
