@@ -6,8 +6,8 @@ MPEG audio.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_layer2_fixtures.py`.
 
-- Fixtures: 71.
-- With a manifest: 71, of which without a description: 0.
+- Fixtures: 72.
+- With a manifest: 72, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`mpeg-audio`](../README.md).
@@ -116,7 +116,7 @@ Back to the [index of the folders](../../README.md).
   - pub_enc -L -p 3 on 0.5 s of a 5.1 tone of 440/660/550/60/330/880 Hz, 48000 Hz, 6 channels.
   - Alongside: [manifest](external-philips-5-1-psychoacoustic-3.expected.json), [report](external-philips-5-1-psychoacoustic-3.report.json), [decode golden](external-philips-5-1-psychoacoustic-3.decode.json).
 
-## Origin not recorded (38)
+## Origin not recorded (39)
 
 - [`ancillary-not-multichannel.mp2`](ancillary-not-multichannel.mp2): MPEG audio Layer II; origin not recorded.
   - MPEG-1 Layer II at 48000 Hz and 384 kbps whose ancillary data is text: no multichannel CRC holds, so no multichannel extension is reported.
@@ -134,8 +134,11 @@ Back to the [index of the folders](../../README.md).
   - Free-format MPEG-1 Layer II stereo at 44100 Hz with 555-byte frames and CRC; the first frame's CRC is wrong, as after damage, and the stream is still MPEG audio.
   - Alongside: [manifest](free-format-44100-crc-mismatch.expected.json), [report](free-format-44100-crc-mismatch.report.json), [decode golden](free-format-44100-crc-mismatch.decode.json).
 - [`free-format-48000.mp2`](free-format-48000.mp2): MPEG audio Layer II; origin not recorded.
-  - Free-format MPEG-1 Layer II stereo at 48000 Hz with 240-byte frames (40 kbps per channel) and CRC. Free format takes table B.2a at 48000 Hz whatever the frame length, where the fixed bitrate rules would give B.2c. ffmpeg does not read free format, so the cross-check counts libmad's frames.
+  - Free-format MPEG-1 Layer II stereo at 48000 Hz with 240-byte frames (80 kbps, 40 kbps per channel) and CRC. A free-format frame takes the allocation table of its real bitrate, B.2c here (decided by the lead, 2026-12-15; libmad reads B.2a at 48000 Hz, so the cross-check counts its frames and compares nothing else).
   - Alongside: [manifest](free-format-48000.expected.json), [report](free-format-48000.report.json), [decode golden](free-format-48000.decode.json).
+- [`free-format-mode-switching.mp2`](free-format-mode-switching.mp2): MPEG audio Layer II; origin not recorded.
+  - Free-format MPEG-1 Layer II at 48000 Hz without CRC, 288-byte frames (96 kbps) that switch between stereo and joint stereo in runs of 1 to 7 frames, the first stereo, as in Hydrogenaudio's free-format test file. The frame length is the same across a change of channel mode, and each frame takes the table of its real bitrate (48 kbps per channel: B.2c), where the table of bitrate index 0 (B.2a) would read the allocation wrongly. No decoder the cross-check has reads it (ffmpeg not at all, mpg123 and libmad with other tables).
+  - Alongside: [manifest](free-format-mode-switching.expected.json), [report](free-format-mode-switching.report.json), [decode golden](free-format-mode-switching.decode.json).
 - [`joint-stereo-bounds.mp2`](joint-stereo-bounds.mp2): MPEG audio Layer II; origin not recorded.
   - MPEG-1 Layer II joint stereo at 44100 Hz and 256 kbps: above the bound (subband 4, 8, 12 or 16, changing per frame) one allocation serves both channels.
   - Alongside: [manifest](joint-stereo-bounds.expected.json), [report](joint-stereo-bounds.report.json), [decode golden](joint-stereo-bounds.decode.json).
