@@ -3,12 +3,12 @@
 (investigation, docs/design/wma-pro-decoding.md "The extended header").
 
     python3 make_wma_pro_extheader_variants.py positions <encspect.dll> <file>... > positions.json
-    python3 make_wma_pro_extheader_variants.py make <positions.json> <fixtures folder> <public folder> <output folder>
+    python3 make_wma_pro_extheader_variants.py make <positions.json> <fixtures folder> <public folder> <output folder> [extra|zero|enum|gain|list]
 
 positions writes, per file, the extended headers' places as the analyzer reports them (frame number, the header's first bit in
 the file, the fill bit count, the header's width). make writes copies in which only fill bits change: the structure stays valid,
 since the decoder skips them by count. Names: <base>-<kind>.wma; a "cut" variant ends after frame k (as make_wma_pro_variants.py).
-The variants are not committed.
+The variants are not committed. Without a mode, the first round's set is written; an unknown mode is refused.
 """
 
 import json
@@ -106,6 +106,8 @@ def positions(dll, files):
 
 
 def make(positions_path, fixtures, public, out, mode=None):
+    if mode not in (None, "extra", "zero", "enum", "gain", "list"):
+        raise SystemExit(f"unknown mode {mode!r}: extra, zero, enum, gain or list")
     pos = json.loads(pathlib.Path(positions_path).read_text())
     out = pathlib.Path(out)
     out.mkdir(parents=True, exist_ok=True)
@@ -165,7 +167,7 @@ def make(positions_path, fixtures, public, out, mode=None):
 
     c64 = "external-windows-wma10pro-cbr-stereo-44k-64.wma"
     if mode == "enum":
-        # round 4: every value of the 9-bit field of three bands of v3c frame 4 (channel 1: bits 771, 798 and 807 on), other bits as written
+        # round 4: every value of the 9-bit field of three bands of v3c frame 4 (the second channel, index 1: bits 771, 798 and 807 on), other bits as written
         v3c_name = "classical_22_16_2_16000_v3c_0_exclusive_0_29.wma"
         s = one_sub(v3c_name, 4, 0)
         variant(v3c_name, "cut6-ctl", lambda d: None, cut=6)

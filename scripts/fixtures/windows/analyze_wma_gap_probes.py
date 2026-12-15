@@ -165,7 +165,7 @@ def main():
             line += " no gap in Microsoft's output"
         print(line)
     # The rule the first run (2026-12-14) found: Microsoft resumes at the analyzer's position plus the samples it wrote before the gap beyond a frame boundary (the tail), so
-    # W = (Microsoft's pre) mod the frame length. Files whose source decodes to repeated or silent stretches (the 32 kbps file) align ambiguously and are left out.
+    # W = (Microsoft's pre) mod the frame length. Files whose source decodes to repeated or silent stretches (the 32 kbit/s file) align ambiguously and are left out, and so is the file without the bit reservoir (`bufferless`, whose tail by the rule is 0), which this count does not check.
     agree = total = 0
     for key, kind, index, n_source, n_ms, n_an, ms_gaps, an_gaps in rows:
         frame = 1024 if "22k" in key else 2048

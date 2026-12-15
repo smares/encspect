@@ -17,6 +17,7 @@ name: WMA decoding by Microsoft's decoder
 # make_voice_probes.py (round 1 to 6) through the Source Reader's samples, the Source Reader's samples of the six Windows Voice fixtures, and figures of wmav_8.wma (none of its samples leave the runner).
 # With lossless_probe the run does only the WMA Lossless probe instead (docs/development.md, "WMA Lossless LPC and arithmetic coding probe"): make_wma_lossless_probes.py writes the files on the runner (a Lossless fixture with LPC parameters or the
 # arithmetic coding flag in one frame), decoded by the Source Reader (floats, decode-out/pcm) and the decoder DMO (records and 16-bit samples).
+# With gap_probe the run does only the WMA gap-withholding probe instead (scripts/fixtures/windows/make_wma_gap_probes.py writes the files with media objects lost; Source Reader and decoder DMO; docs/design/samples-definition.md, question 9 (d)).
 # With exponent_probe the run does only the WMA exponent-rule probe instead (scripts/fixtures/windows/make_wma_exponent_probes.py writes the crafted streams on the runner).
 # Not part of ci.yml and not a check: a difference between decoders is a finding, not a failure.
 on:
@@ -38,6 +39,9 @@ on:
         default: false
       gap_probe:
         description: "Run only the WMA gap-withholding probe (scripts/fixtures/windows/make_wma_gap_probes.py), in place of the fixtures"
+        type: boolean
+        required: false
+        default: false
       exponent_probe:
         description: "Run only the WMA exponent-rule probe (scripts/fixtures/windows/make_wma_exponent_probes.py), in place of the fixtures"
         type: boolean
@@ -116,7 +120,7 @@ jobs:
           ./probe-bin/wma-decode-probe.exe --out decode-out --timeout 60 decode-out/gap-asf 2>&1 | tee decode-out/log.txt
           ./probe-bin/wma-decode-probe.exe wma-pcm decode-out/pcm decode-out/gap-asf/*.asf 2>&1 | tee decode-out/pcm/log.txt
 
-      # The WMA exponent-rule probe (docs/design/wma-standard-decoding.md, "Points to settle against Microsoft's decoder"): crafted streams of versions 1 and 2 whose output depends on what the decoder does to the
+      # The WMA exponent-rule probe (docs/design/wma-standard-decoding.md, "Points to settle against Microsoft's decoder"): crafted streams of version 2 whose output depends on what the decoder does to the
       # held exponents of a channel not coded, decoded by the decoder DMO (records) and the Source Reader (floats, decode-out/pcm). Run with exponent_probe set to true.
       - name: WMA exponent probe
         if: ${{ github.event.inputs.exponent_probe == 'true' }}

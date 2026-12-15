@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes the exponent-rule probe set for Microsoft's decoder of Windows Media Audio versions 1 and 2 (docs/design/wma-standard-decoding.md, "Points to settle against Microsoft's decoder"; docs/plan.md,
+"""Writes the exponent-rule probe set for Microsoft's decoder of Windows Media Audio version 2 (docs/design/wma-standard-decoding.md, "Points to settle against Microsoft's decoder"; docs/plan.md,
 "WMA standard, two exponent rules against Microsoft's decoder").
 
     python3 make_wma_exponent_probes.py <fixtures folder> <out folder> [--list]
@@ -181,7 +181,7 @@ def lcg(seed):
 
 
 def band_values(p, size, seed, low=14, high=56):
-    """One exponent value per band: pseudo-random between low and high, so that neighbouring bands differ by many steps."""
+    """One exponent value per band: pseudo-random between low and high, so that neighboring bands differ by many steps."""
     draw = lcg(seed)
     return [low + next(draw) % (high - low + 1) for _ in range(p.band_count(size))]
 
