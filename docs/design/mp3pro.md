@@ -1,0 +1,131 @@
+# mp3PRO decoding
+
+**Status:** design, written on 2026-12-15 by a Claude agent (Opus) for the 0.6 item "mp3PRO decoding" of [plan.md](../plan.md). Nothing of it is built yet. It fixes where the decoder lives, what the parser reads and reports in every analysis, what the decoder adds, how damaged data are handled, what it costs and how it is checked; the steps under [Implementation order](#implementation-order) each end in one pull request.
+
+mp3PRO keeps spectral band replication (SBR) data in the ancillary bytes of an MPEG-2 Layer III stream, which an mp3PRO decoder uses to rebuild the upper half of the spectrum on top of the MP3 core at twice its sample rate. Encspect detects mp3PRO today from a signature and does not read the data ([mpeg-audio.md](../formats/mpeg-audio.md#ancillary-data)). No specification of the format is public.
+
+## Sources
+
+- **ISO/IEC 14496-3, 4.6.18 (SBR):** mp3PRO's band replication follows it in most places: the band tables (4.6.18.3), the QMF banks (4.6.18.4), the HF generation and envelope adjustment (4.6.18.6 and 4.6.18.7), the syntax of `sbr_header`, `sbr_grid`, `sbr_dtdf`, `sbr_envelope` and `sbr_noise` (4.4.2.8), the Huffman tables (Annex 4.A, Tables 4.A.78 to 4.A.87), the QMF prototype window (Table 4.A.89) and the noise table V (Table 4.A.91). This document cites the clause, table or figure where mp3PRO follows SBR, and says where it departs.
+- **The clean-room description:** where mp3PRO departs from 14496-3 (the element's framing and CRC, the fields 14496-3 does not have, the band tables' offsets and limits, the decisions a decoder takes on each frame, concealment, pseudo-stereo), the implementer works from a words-only description written under the project's clean-room split ([CLAUDE.md](../../CLAUDE.md), "Architecture rules") and from the prototype decoder built with it. Both are kept privately with the reference decodes they were checked against. Nothing of them is copied into the repository but the facts this document states.
+- **The reference decoder, as a black box:** Musicmatch Jukebox 10's mp3PRO decoder, driven privately under Wine on files the project made and on files derived from them by a fuzz harness. Its output is the reference for the band replication layer ([Verification](#verification)). The MP3 core under it is Encspect's own, unchanged.
+- **The committed fixtures:** the four mp3PRO encodes of Nero's plug-in in `tests/fixtures/mpeg-audio/sample-kit/external-nero-rom-mp3pro-*.mp3` (Nero Burning ROM 28.0.1.7, mp3PRO Audio Plugin 28.0.1.3, from the sample kit's synthetic `music-44k-stereo.wav`), and the encodes this design adds ([Fixtures](#fixtures)). Every statement about the element's layout below can be checked on them.
+- **Not sources:** the patents on mp3PRO (EP1315148A1, US7334176) and AES paper 5553 describe the method, not the bit stream; this design takes nothing from them.
+
+## Scope
+
+**Built:**
+
+- The band replication data of every frame read in every analysis, as nodes, statistics, series and findings, with its CRC verified.
+- A decoder that outputs the band-replicated stream at twice the core rate, on top of the MP3 decoder's core, with mp3PRO's pseudo-stereo for mono streams.
+- Concealment of frames that fail, as the reference decoder does, and the damaged-unit rules of [damaged-units.md](damaged-units.md).
+
+**Not built, by decision (the lead, 2026-12-08 and 2026-12-09):**
+
+- **What the reference decoder's plug-in does to its output:** it writes 1,152 zero samples for a VBR header frame, drops 576 samples where the continuity bit flips, and saturates to 16 bits. Encspect writes its usual untrimmed float output ([Output](#output)) and the cross-check aligns the two.
+- **Effects of the reference decoder's memory state:** where it reads past an element's end into bytes of an earlier element still in its buffer, Encspect reads no further and treats the read as failed.
+- **Defects of the reference decoder's arithmetic:** after tables with the crossover above band 32 it outputs values that are not numbers to the end of the stream; Encspect outputs the core alone from that frame on, with a finding ([Findings](#findings)).
+- **A change of the output channel count in mid-stream:** the session keeps the channel count it opened with, as the MPEG decoder does ([Channels](#channels)).
+- **Damaged input the reference decoder rejects, mutes, conceals or reads unchecked** (groups 1 and 3 of [Damaged and missing data](#damaged-and-missing-data)): Encspect reports a finding and does not imitate the output.
+
+**Out of scope:** MPEG-1 cores (no mp3PRO encoder writes them, and the reference decoder does not apply band replication at a core rate of 32 kHz or more), MPEG-2.5 cores (rates of 8 to 12 kHz, which the reference decoder refuses), and MP3 Surround, which is the next 0.6 item.
+
+## Terms
+
+- **Core:** the MPEG-2 Layer III stream at 16, 22.05 or 24 kHz; 576 samples per frame and channel.
+- **Output rate:** twice the core rate (32, 44.1 or 48 kHz); 1,152 output samples per frame and channel.
+- **Segment:** the bytes of one MP3 frame's ancillary data that carry mp3PRO's data; it starts at the first byte after the frame's main data.
+- **Element:** the band replication data in the segment: a 4-bit prefix, then the data after the length field. Its bits are counted from its first bit with the length field taken out.
+- **Header frame:** a frame whose element carries a header (about one a second in Encspect's test files).
+- **QMF slot:** 32 core samples in, 64 output samples out; a frame has 18 slots and a grid of 9 time slots of two QMF slots each.
+- **kx, k2:** the first replicated QMF band and the end of the replicated range (14496-3 4.6.18.3); band k starts at k × output rate / 128 Hz.
+- **Status of a channel:** off (the core alone, at the output rate), or on (band replication applied); a frame that fails while on is concealed.
+- **Concealed frame:** a frame whose band replication data are replaced by values stepped from the frame before.
+
+## Where it lives
+
+- **Project:** `Encspect.Formats.MpegAudio`. The syntax, the CRC, the band tables and the per-frame decisions are parser code (namespace `Encspect.Formats.MpegAudio`); the reconstruction is decoder code under `Encspect.Formats.MpegAudio.Decoding`. Parser code references no decoder ([CLAUDE.md](../../CLAUDE.md)); `DecodingBoundaryTests` holds it.
+- **Decoder:** `Mp3ProDecoder`, codec ID `mp3pro`, beside `MpegDecoder`; the host registers it next to the parsers. It owns a core `FrameDecoder` and runs it on each frame before the band replication, so the core stays the one the MPEG decoder uses; nothing in the core changes for mp3PRO.
+- **Determinism:** the decoder is a lossy decoder under the rules of [CLAUDE.md](../../CLAUDE.md), and so is the parser code that computes in floating point (the re-bordering's logarithm and the band tables). See [Determinism and precision](#determinism-and-precision).
+- **Checksum:** `DeclaresChecksums` is true; the parser declares "SBR CRC-7" ([Checksums](#checksums)).
+
+### Sharing with AAC's SBR
+
+Parsers do not reference each other, so the AAC project's SBR code cannot be called from the MPEG project.
+
+- **Shared through `Core.Abstractions`:** the format data both use, which 14496-3 defines and which are not code: the QMF prototype window (Table 4.A.89, kept at its 31-bit precision), the noise table V (Table 4.A.91) and the ten SBR Huffman tables (Annex 4.A). They move from `Encspect.Formats.Aac` (`HuffmanData`, `Decoding/SbrTableData`) to one class, `SbrFormatData`, written by `scripts/fixtures/make_sbr_tables.py` as now, and CLAUDE.md's list of what parsers may use gains it. AAC's tables in single precision are derived from it at load; `AacSbrTablesTests`' pinned hash and `DecoderDeterminismTests`' AAC hashes stay unchanged, which shows the move changed nothing.
+- **Not shared, by design:** the band table builder and the reconstruction. AAC's follow 14496-3 and libxaac in single precision, with the low delay, enhanced low delay and USAC variants woven in. mp3PRO differs in the start offsets, the range limits, the table check, the limiter and noise band division, the patch rule, the time grid, the handling of bands the analysis does not finish, the crossfade between frames, the chirp factors and the gain cap, and it needs double precision ([Determinism and precision](#determinism-and-precision)). A shared builder would carry a switch at each of these points through both decoders, and a change for one format would move the other's hashes. mp3PRO's code is written apart, in the MPEG project, from 14496-3 and the clean-room description; it does not follow AAC's.
+- **Shared names:** nodes, statistics and series that mean the same as AAC's carry AAC's names ([What the parser reports](#what-the-parser-reports)).
+
+## The stream
+
+### Deciding to decode as mp3PRO
+
+The parser decides, per stream, whether the decoding session is an mp3PRO session (`mp3pro`) or an MPEG one (`mpeg-audio`). Frames wait for the decision, as AAC's frames wait for the SBR decision (`DecodeFeed.Decide`).
+
+- **Candidates:** MPEG-2 Layer III at 16, 22.05 or 24 kHz. Every other stream decodes as now.
+- **The first-frame gate:** the reference decoder fixes its output format at the first MP3 frame of the file, a VBR header frame included. When that frame has no segment ([The segment](#the-segment)) or its element carries a header whose first field is not 0, it decodes the whole file as the core alone at the core rate, also after later valid headers; a CRC failure in the first frame does not gate. Encspect applies the same rule: such a stream decodes as MPEG, with the info finding `mpeg-audio.mp3pro-decoded-as-core` where the stream carries verified elements. An `Info` or `Xing` frame holds its tag where the segment would start, so it always gates; a VBRI frame's segment counts. This is [Decision 1](#decisions-for-the-lead).
+- **Evidence:** besides the gate, at least eight frames among the first 32 frames with side information (all of them in a shorter stream) carry an element whose CRC holds and that ends where its length says. The decision is taken at the 32nd frame or at the stream's end. The reference decoder has no such test; it keeps an MPEG-2 file whose first bytes after the main data happen to pass the gate from being decoded at twice its rate with band replication off throughout.
+- **Detection stays as it is:** the info finding `mpeg-audio.mp3pro` and the Enhancement node follow the signature rules of [mpeg-audio.md](../formats/mpeg-audio.md#ancillary-data), which mp3guessenc's cross-check holds. Verified elements become further evidence in the 0.6 item "mp3PRO detection in damaged files", which this design does not change.
+
+### Channels
+
+- **Stereo core:** two output channels.
+- **Mono core:** the element's pseudo-stereo bit, latched in the first frame whose element carries verified channel data (before the first header too), decides between one and two output channels. The decision above is taken after at least one verified element, so the latch is known when the session opens with `DecodeSetup.Channels`.
+- **A latch the reference decoder sets later** (a mono header after stereo headers sets it whatever the bit says) or a core whose channel mode changes in mid-stream: the session keeps its channel count, as the MPEG decoder does (decision 13 of [lossy-decoders.md](lossy-decoders.md#decisions)); a mono frame in a two-channel session is written to both channels, and a two-channel frame in a one-channel session as its first channel. The info finding `mpeg-audio.mp3pro-channels-changed` names the frame. The reference decoder changes its channel count there; this is a listed residual.
+
+### The segment
+
+- **Where it starts:** at the first byte after the frame's main data, rounded up to a byte, in the reservoir's coordinates (the main data of all frames joined, without headers and side information).
+- **Where it may end:** at the end of the frame's own bytes, at most 510 bytes on. This range is longer than the frame's ancillary data of [mpeg-audio.md](../formats/mpeg-audio.md#ancillary-data) (rule R1, which ends where the next frame's main data start): the next frame's main data usually reach back into this frame, in Nero's files by 255 bytes, and the reference decoder extracts an element that runs over them.
+- **Mapping to the file:** the parser maps the element's bytes to file positions through the reservoir's runs, as the Original File Length block is mapped today; a node whose bytes are not contiguous carries its `Ranges`.
+- **An element that runs into the next frame's main data** is read as the reference decoder reads it; the bytes belong to two frames, so the parser reports `mpeg-audio.mp3pro-element-overlaps-main-data` (warning). Encoders do not write such elements.
+- **A frame has no segment** when its first two bits are not 1 and 1, its mono flag disagrees with the core frame's channel mode, its CRC-present bit is 0, its length is 0 or 1 (an element too short for channel data), or its length runs past the range. Nothing of it is read then.
+- **The last one to four frames** of an encode can be the encoder's flush frames: no element, a one-byte element, a continuity bit of 0 or no CRC. They are reported as such and raise no finding ([Findings](#findings)).
+
+### The element
+
+Checked on the four Nero fixtures; the layout below is what the parser reads.
+
+- **Prefix, 4 bits:** 1, 1, the header flag, the mono flag (1 for a single-channel core frame). Stereo prefixes are therefore 0xE with a header and 0xC without.
+- **Length, 8 bits:** N; 255 is followed by 8 more bits, added. The element is N + 1 bytes: the prefix nibble and the first body nibble form its first byte.
+- **CRC, element bits 4 to 11:** a CRC-present bit, then a 7-bit CRC: a CRC-8 register with the generator x^8 + x^6 + x^2 + 1, set to all ones, fed most significant bit first, not inverted, of which the low 7 bits are stored. It covers the element's bits from bit 12 on, at most 60 bits for a mono element, 92 for a mono element with a header, 108 for stereo and 140 for stereo with a header, and up to the element's end where it holds fewer bits. Test vectors, from `external-nero-rom-mp3pro-cbr64.mp3`: frame 100 (stereo, no header, 52 bits covered), element `c8 98 21 ff a0 00 00 00`, CRC 0x09; frame 38 (stereo with a header, 84 bits covered), `ea 13 52 01 84 28 a0 01 c6 00 18 00`, CRC 0x21.
+- **Header, when flagged:** a 2-bit field without a counterpart in 14496-3, which only 0 passes; `bs_amp_res`, `bs_start_freq`, `bs_stop_freq`, `bs_xover_band` and 2 reserved bits as in 14496-3's `sbr_header`; a 1-bit field that switches on a 3-bit patch field in each frame; `bs_header_extra_1` and `bs_header_extra_2`; for a mono element, a 2-bit pseudo-stereo width; then the extra fields of 14496-3 when flagged, and one more bit after the second group. Omitted extras take the values 2, 1, 2 and 2, 2, 1, 1.
+- **Channel data:** a continuity bit; for a mono element the pseudo-stereo bit, for a stereo one `bs_coupling`; the grid, the direction bits, one inverse filtering mode per channel, a 2-bit frame field the reference decoder does not use, the 3-bit patch field where the header switches it on, the envelopes and noise floors, a slot-coded block per channel and `bs_extended_data` as in 14496-3. The grid has 9 time slots, 3-bit absolute borders and a leading border of at most 3 and a trailing one of at most 12; with coupling, the envelopes come in the order level envelope, level noise, balance envelope, balance noise.
+- **End:** the bits read, rounded up to a byte, must equal the element's length. Because `bs_extended_data`'s flag is always read, a frame whose fields end on a byte boundary still has a padding byte.
+- **Not in mp3PRO:** `bs_data_extra`, per-band inverse filtering, `bs_add_harmonic_flag` and the sinusoids of 14496-3.
+- **The slot-coded block** (no counterpart in 14496-3): per channel, behind its own presence bit, up to 4 components of up to 4 consecutive QMF bands, each over the frame's first, second or both halves of 18 slots, with a scale index and one signed magnitude per slot. The decoder adds it to the high band after the envelope adjustment.
+
+The bit-level rules of the grid, the Huffman tables chosen for each field, the band tables and the per-frame decisions come from the clean-room description; the implementer reads them there, and this document does not restate them.
+
+## Parser and decoder
+
+The work is split so that every analysis reports the same nodes, findings, statistics and series whether or not it decodes ([CLAUDE.md](../../CLAUDE.md): decoding never changes the parser's nodes).
+
+**The parser, in every analysis:**
+
+1. Locates each frame's element ([The segment](#the-segment)) and checks its CRC.
+2. Reads the header and the channel data with the Huffman tables, as the MPEG entropy pass reads the core's.
+3. Keeps the stream's state: the stored header and its band tables, noise and limiter bands and patches, the stored continuity bit, the envelope and noise references, each channel's status and error state, the last border, the coupling role, the 3-bit field.
+4. Takes each frame's decision as the reference decoder does: off, decoded, re-bordered or concealed (a CRC failure, a read that fails, a continuity mismatch, a rejected header, a border check or range check that fails, a second channel that fails after the first was decoded), and steps the concealed levels.
+5. Writes the nodes, findings and tallies of the frame.
+
+**Where decoding runs,** the parser writes each frame's decision into the lent buffer's slots after the core's values, as AAC writes its `SbrRecord`: per channel, the status, the grid's borders and frequency resolutions, the transient envelope, the inverse filtering mode and the previous one, the envelope and noise levels after summing, re-bordering and concealment (doubles, stored as their bits), the coupling role, the slot-coded block's values, and the events the decoder acts on (tables rebuilt, patches rebuilt, history cleared, noise index and smoothing restarted). The band tables are passed when they change, in the same slots, so the decoder holds no copy of the parser's state beyond its own filter memories.
+
+**The decoder:**
+
+1. Decodes the core frame with `FrameDecoder` to 576 samples per channel, in floats at full scale 1.0, as the MPEG decoder outputs them.
+2. Scales them by 32,768: the band replication works at 16-bit scale (its energies and the constant in its gain formula are in units of 16-bit sample energy), on the core's output before any rounding.
+3. Dequantizes the levels and unmaps coupled pairs; runs the QMF analysis (32 bands), the HF generation, the envelope adjustment, the slot-coded block and the QMF synthesis (64 bands), keeping a buffer of 26 QMF slots per channel; for a mono stream with the latch set, the pseudo-stereo.
+4. Writes 1,152 samples per channel, divided by 32,768.
+
+Off frames pass the core through the two banks without generation; frames before the first header are off.
+
+## Output
+
+- **Rate and length:** the output rate, 1,152 samples per channel for every frame the core decodes. The stream's sample count and duration in the report stay those of the core, which the parser states; the decode record states the decoded count at the output rate.
+- **Delay:** below the crossover the output equals the core's output at twice its rate, 962 output samples later (481 core samples), counted from the core's own untrimmed output: 384 samples from the slot buffer's offsets and 578 from the filter pair. Nothing is trimmed; the delay is reported as a figure of the stream ("SBR Delay", samples), not applied.
+- **VBR header frame:** decoded as by the MPEG decoder (it has no position in the output); its segment counts for the first-frame gate only and is not applied to any core frame, so the next frame's segment belongs to the next core frame.
+- **A flipped continuity bit:** the frame is concealed. The reference decoder's plug-in also writes 576 instead of 1,152 samples for it; Encspect writes 1,152, and the cross-check aligns after such frames.
+- **Scale:** full scale 1.0, unclipped. The reference decoder saturates to 16 bits; the cross-check compares after clipping Encspect's output the same way.
+- **Gated streams:** the MPEG decoder's output at the core rate ([Deciding to decode](#deciding-to-decode-as-mp3pro)).
