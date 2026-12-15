@@ -198,6 +198,7 @@ internal struct WalkFacts
 // The code follows minimp3 (CC0 1.0, third_party/minimp3).
 internal static class Layer3Syntax
 {
+    public const int StartBlockType = 1;
     public const int ShortBlockType = 2;
     public const int StopBlockType = 3;
 
