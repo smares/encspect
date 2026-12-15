@@ -1,3 +1,5 @@
+using Encspect.Core;
+
 namespace Encspect.Formats.Aac;
 
 // A Huffman codebook as a lookup table: the first RootBits bits index the root, whose entry is
