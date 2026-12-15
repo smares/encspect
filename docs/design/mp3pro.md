@@ -140,7 +140,7 @@ The frame node gains an "SBR Element" child after its "Ancillary Data" nodes, bu
 
 - **"SBR Element"** (bytes; `Ranges` where it spans frames), with:
   - "HasSbrHeader" and "IsMonoElement" (the prefix's flags), "Element Length" (bytes), "HasSbrCrc", "SBR CRC" (hex, with its check in the description: verified or failed);
-  - **"SBR Header"** where flagged: "Header Field 1" (the 2-bit field without a counterpart, which only 0 passes), `bs_amp_res`, `bs_start_freq`, `bs_stop_freq`, `bs_xover_band`, `bs_reserved`, "HasPatchField" (the switch of the 3-bit field), "HasHeaderExtra1", "HasHeaderExtra2", "Pseudo-Stereo Width" (mono elements), the extra fields with AAC's names, and "Header Field 12" (the bit after the second extra group);
+  - **"SBR Header"** where flagged: "Header Field 1" (the 2-bit field without a counterpart, which only 0 passes), `bs_amp_res`, `bs_start_freq`, `bs_stop_freq`, `bs_xover_band`, `bs_reserved`, "HasPatchField" (the switch of the 3-bit field), "HasHeaderExtra1", "HasHeaderExtra2", "Pseudo-Stereo Width" (mono elements), the extra fields with AAC's names, and "Header Extra Bit" (the bit after the second extra group);
   - **"Replicated Range"** (Hz, from the tables in force: "kx" and "k2" as bands, with the edges at the output rate), on header frames and on the first frame after the tables change;
   - **"SBR Data"** (bits): "Continuity Bit", "IsCoupled" or "HasPseudoStereo", and per channel "SBR Grid" (frame class with AAC's four names, envelope count, borders as QMF time slots, pointer), "Inverse Filtering", "Frame Field" (the 2-bit field), "Patch Field" (where read), "Envelope Data" and "Noise Floor Data" (bits, not opened value by value), "Slot-Coded Block" (components with first band, band count, range, scale indices; bits) and "Extended Data" where present;
   - "Padding" (bits to the element's end);
@@ -184,7 +184,7 @@ All are per frame unless marked, collected as the MPEG parser's other per-frame 
 | `mpeg-audio.mp3pro-data-invalid` | warning | the element cannot be read: a grid outside its limits (more than 4 envelopes, 8 in FIXFIX, a pointer past the envelopes, a leading border above 3, a trailing border outside 9 to 12, borders not increasing), more than 192 envelope values, a slot-coded block's range code 0, extended data that runs past the element, or bits that do not end at the element's length; the message names the field and its rule |
 | `mpeg-audio.mp3pro-continuity-mismatch` | warning | the continuity bit differs from the stored one (1 for every mp3PRO core) |
 | `mpeg-audio.mp3pro-header-rejected` | warning | header field 1 differs from the stored header's (only 0 is accepted) |
-| `mpeg-audio.mp3pro-header-invalid` | warning | the header's band tables cannot be built: the range k2 − k0 outside 1 to 48 (36 at 44.1 kHz, 33 at 48 kHz), the crossover at or past the table's top, more bands than the table holds, or no valid patch layout; band replication is off until the next header |
+| `mpeg-audio.mp3pro-header-invalid` | warning | the header's band tables cannot be built: the range k2 − k0 outside 1 to 48 (36 at 44.1 kHz, 33 at 48 kHz), the crossover at or past the master table's top or above band 32, a low-resolution table of more than 24 bands, or no valid patch layout (none, or more than 6 patches); band replication is off until the next header |
 | `mpeg-audio.mp3pro-crossover-above-limit` | warning | tables with kx above 32 after a continuity bit of 0; the reference decoder's output is not a number from there on, Encspect's is the core alone ([Scope](#scope)) |
 | `mpeg-audio.mp3pro-border-mismatch` | warning | the first envelope starts at another time slot than where the previous frame's last envelope ended; the frame is re-bordered (first envelope coded across frequency) or concealed (across time), which the message says |
 | `mpeg-audio.mp3pro-envelope-out-of-range` | warning | a summed envelope level outside 0 to 35 steps (0 to 70 at 1.5 dB) |
@@ -235,3 +235,74 @@ The lead's decision of 2026-12-09 sorts damaged input by what the reference deco
 - **Group 1, the reference decoder rejects, mutes or conceals:** Encspect reports the finding that names the field and withholds the span above. Where its concealment differs from the reference decoder's (the content of concealed frames after some mutations, the first off frame after a zeroed element), the difference is listed and does not count against the acceptance bar.
 - **Group 2, values the format allows:** the output must match the reference decoder within the acceptance bar, wherever the values come from.
 - **Group 3, values the reference decoder reads unchecked into noise or clipping** (a coupling bit raised in a frame coded without coupling, and similar): Encspect decodes them by its own arithmetic, reports a finding where the format gives the field a range, and does not imitate the output.
+
+## Coding graphs and figures
+
+The parser reads every element in every analysis, so the figures below need no decoding. The survey of [coding-graphs.md](coding-graphs.md#the-survey) gains an mp3PRO block under "MPEG audio, all layers" with these rows, in the first parser pull request ([Implementation order](#implementation-order), step 1):
+
+| Row | Field and source | Series | Status |
+| --- | --- | --- | --- |
+| SBR per frame | a verified element in the frame | "SBR", a flag series per frame (AAC's name) | built in step 1 |
+| SBR data size | the element's length | "SBR Data Size", bytes per frame (numeric) | built in step 1; AAC's counterpart (the SBR payload's bytes per access unit) queued for 0.6 under "Coding figures carried over from 0.5" |
+| SBR frame classes and envelopes | the grid of each channel | "SBR Frame Classes" and "SBR Envelopes", per channel (AAC's) | built in step 1 |
+| SBR crossover and replicated range | kx and k2 of the tables in force, in Hz at the output rate | "SBR Crossover" and "SBR Upper Edge", Hz per frame (numeric) | built in step 1; AAC's queued row (decision S32 of [spectral-analysis.md](spectral-analysis.md#beside-the-coded-data)) takes the same names |
+| SBR patches | each patch's first band, width and source of the tables in force | the patch layout of each header in force, under "SBR" (no series: it changes only with the header) | built in step 1; AAC's queued row takes the same form |
+| SBR coupling | `bs_coupling` of stereo elements | "SBR Coupling", a flag series per frame | built in step 1; AAC's counterpart queued for 0.6 |
+| SBR delta coding | the direction bits: envelopes coded across time | "SBR Delta Coding", the share of a frame's envelopes coded across time (numeric) | built in step 1; AAC's counterpart queued for 0.6 |
+| SBR inverse filtering | the mode of each channel (mp3PRO codes one per channel and frame, AAC one per noise band) | "SBR Inverse Filtering", a category series per channel (modes 0 to 3) | built in step 1; AAC's per-band modes queued for 0.6 as the share of each mode |
+| SBR decisions | the parser's decision per frame | "SBR Decisions" (Decoded, Re-bordered, Concealed, Off), a category series per frame | built in step 2; AAC cannot have it from the parser, since its concealment is the decoder's, which [aac.md](../formats/aac.md) states under what is not covered |
+| Slot-coded blocks | the block's presence bit per channel | "Slot-Coded Blocks", a flag series per channel | built in step 1; mp3PRO only |
+| Pseudo-stereo width | header field 10 of mono elements in force | "Pseudo-Stereo Width", 0 to 3 per frame (numeric) | built in step 1; mp3PRO only |
+| SBR CRC-7 | the element's CRC | statistics only, as AAC's SBR CRC-10: a pass or fail per unit is not a graph | built in step 1 |
+
+- Units and axes follow AAC's rows; series descriptions name 14496-3's fields where they are SBR's.
+- The figures of the replicated bands that measurements take ([spectral-analysis.md](spectral-analysis.md)) need decoded PCM at the output rate: they follow from step 3 with no change to the measurers, and the measurement goldens of the Nero fixtures change then.
+
+### Gap items this unlocks
+
+- **[mpeg-audio.md](../formats/mpeg-audio.md#not-yet-covered):** the mp3PRO lines of "Not yet covered" (detected but not decoded; the sizes, the bitrate and its share, the header fields and the replicated range without decoding) are replaced by a section on mp3PRO in step 1 (the fields) and step 3 (the decoding).
+- **[plan.md](../plan.md):** "mp3PRO detection in damaged files" gains the verified elements as evidence where a damaged frame hides the signature; its rule and fixture stay that item's.
+- **[lossy-decoders.md](lossy-decoders.md):** the table of decoders, work units, per-byte allowances and memory gains mp3PRO's rows in step 3, with an "As built: mp3PRO" section.
+
+## Determinism and precision
+
+- **Double precision for the band replication.** The reference decoder computes in double precision. The prototype in double precision agrees with it within 1 LSB on the encodes; in single precision the prediction coefficients of the HF generation move by up to a quarter in bands whose covariance is nearly singular (tonal source bands), which reaches the output by several LSB. The QMF banks, the HF generation, the adjustment and the synthesis work in doubles; the pseudo-stereo too (the reference's own precision there is single, and doubles agree with it within the bar).
+- **The core** is the MPEG decoder's, in its own precision, unchanged. Its output enters the band replication as doubles before any rounding.
+- **DetMath** for every transcendental function: `Log2` (band tables, the noise band count, the re-bordering raise), `Exp` and `Pow` (dequantization of real-valued levels, the pseudo-stereo's smoothing constant), `Tan` (the pseudo-stereo's filter constant, once per session), `SinCos(k, n)` for the QMF modulation and the crossfade windows, built once per process into tables. `PowerOfTwo` where the exponent is an integer.
+- **Transforms** in an order that depends only on their length: the QMF modulation as a direct matrix product or a fixed-order fast transform, not a port of any library's butterflies.
+- **No fused multiply-add, no `*Native` or `*Estimate` API, no BCL span sums, no `TensorPrimitives`, element-wise `Vector128` only**, each float kernel `[MethodImpl(MethodImplOptions.AggressiveOptimization)]`, no `ArrayPool<T>.Shared` ([CLAUDE.md](../../CLAUDE.md)).
+- **Clamps:** gains are capped as the format caps them (the limiter's cap of 10^10 in energy, 10^5 in amplitude); dequantization exponents are held to the ranges the parser's checks allow (levels 0 to 35 steps, 0 to 70 at 1.5 dB; noise 0 to 35; balance in doubled steps), so no exponent leaves them even if a check is wrong.
+- **Flushing:** the recursive states (the gain and noise smoothing of the adjustment, the pseudo-stereo's two filters) are flushed below 1e-30 at the start of each frame and after a gap.
+- **Hashes:** `DecoderDeterminismTests` pins the PCM of a stereo and a pseudo-stereo fixture; `MeasurementDeterminismTests` scans the assembly, which it already does for the MPEG decoder.
+
+## Cost
+
+### Work units
+
+Charged through `DecodeContext.AddWork` before the work, per frame, in the units of [decoders.md](decoders.md):
+
+| Stage | Units | Basis |
+| --- | --- | --- |
+| Core | 41 per core sample and channel | the MPEG decoder's Layer III stage, unchanged |
+| Output | 22 per output sample and channel | the charge every decoder makes per sample written |
+| Band replication | 400 per output sample and channel, off frames included | AAC's SBR weight for the same stages (analysis and synthesis banks, generation, adjustment), as a first weight; step 3 measures it in double precision and sets it so that `DecoderWorkTests` holds |
+| Pseudo-stereo | 16 per output sample | two first-order and one second-order filter, the delay line and the mix |
+
+A stereo frame costs 2 × (41 × 576 + (22 + 400) × 1,152) = 1,019,520 units; a mono frame with pseudo-stereo 41 × 576 + 22 × 2 × 1,152 + 400 × 1,152 + 16 × 1,152 = 553,536.
+
+### Per-byte allowance
+
+`WorkPerInputByte` of `Mp3ProDecoder` is **16,384** (the MPEG decoder's is 4,096): the densest encodes in the fixtures must fit.
+
+| Stream | Bytes per frame | Units per byte |
+| --- | --- | --- |
+| Nero's 18 kbit/s mono, 16 kHz core, with pseudo-stereo | 81 | 6,834 |
+| 32 kbit/s stereo, 22.05 kHz core | 104.5 | 9,756 |
+| 20 kbit/s stereo, 22.05 kHz core | 65.3 | 15,612 |
+| 24 kbit/s stereo, 24 kHz core | 72 | 14,160 |
+
+A stereo stream below about 22 kbit/s at a 24 kHz core exceeds it; the budget is still the larger of 2^35 units and the sum, so such a file stops with `decode.limit` only after about 34,000 frames (23 minutes). Step 3 checks every fixture against the allowance, as the MPEG pull request checked its free-format files.
+
+### Memory
+
+Per stream beside the core decoder: per channel a slot buffer of 26 slots of 64 complex doubles (26.6 KB), the analysis and synthesis states (2.6 and 10.2 KB), the previous gains and noise levels of the smoothing and the patch and band tables; the pseudo-stereo's delay line of at most 336 samples. About 85 KB for a stereo stream, bounded whatever the stream's length. The parser's state per stream is the stored header, the tables and the references (under 4 KB), and per frame the record it keeps for the nodes (12 bytes).
