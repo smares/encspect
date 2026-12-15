@@ -304,7 +304,8 @@ TEST_FOLDERS = {"Encspect.Tests", "Encspect.Gui.Tests", "Encspect.Fuzz", "Encspe
 PARSER_PREFIXES = ("src/Encspect.Formats.", "src/Encspect.Tags.")
 
 # What the fixtures job's scripts read outside scripts/ and tests/: check_aac_tables.py compares the Huffman
-# and band tables in the AAC parser, and the SBR codebooks in Core.Abstractions, with aac_tables.py.
+# and band tables in the AAC parser, and the SBR codebooks in Core.Abstractions, with aac_tables.py (Core.Abstractions is SHARED, so the
+# second entry only documents the dependency).
 FIXTURES_READ = ["src/Encspect.Formats.Aac/**", "src/Encspect.Core.Abstractions/SbrFormatData*.cs"]
 
 
