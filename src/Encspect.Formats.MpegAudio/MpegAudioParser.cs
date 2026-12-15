@@ -1703,9 +1703,9 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
             int length = header.FrameLength(freeLength);
             var audio = Layer2AudioData.Read(blocks.Read(position, length), header.WithFrameLength(length));
             bool allocates = false;
-            for (int ch = 0; ch < 2 && !allocates; ch++)
+            for (int ch = 0; ch < audio.Allocation.GetLength(0) && !allocates; ch++)
             {
-                for (int sb = 0; sb < 32 && !allocates; sb++)
+                for (int sb = 0; sb < audio.Allocation.GetLength(1) && !allocates; sb++)
                 {
                     allocates = audio.Allocation[ch, sb] != 0;
                 }
