@@ -790,6 +790,14 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         new("Frame", frame.Offset, frame.Length, new MpegHeader(frame.Header).Summary) { Kind = NodeKind.Frame };
 
     // ISO/IEC 11172-3 2.4.1.3, with the syncword cut to 11 bits for MPEG 2.5's two version bits.
+    private static string EmphasisText(MpegHeader header) => header.EmphasisBits switch
+    {
+        0 => Explain.EmphasisNone,
+        1 => Explain.Emphasis5015,
+        2 => Explain.EmphasisReserved,
+        _ => Explain.EmphasisJ17,
+    };
+
     private static Node HeaderField(long position, string name, NodeValue? value = null, string? description = null, string? topic = null)
     {
         (int start, int end) = name switch
@@ -837,7 +845,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         fields.Add(HeaderField(position, "Mode Extension", header.ModeExtensionName, ModeExtensionText(header), ModeExtensionTopic(header)));
         fields.Add(HeaderField(position, "IsCopyrighted", NodeValue.Boolean(header.IsCopyrighted), Explain.IsCopyrighted));
         fields.Add(HeaderField(position, "IsOriginal", NodeValue.Boolean(header.IsOriginal), Explain.IsOriginal));
-        fields.Add(HeaderField(position, "Emphasis", header.Emphasis, Explain.Emphasis, Topics.Emphasis));
+        fields.Add(HeaderField(position, "Emphasis", header.Emphasis, EmphasisText(header), Topics.Emphasis));
 
         if (header.IsFreeFormat && IsAudio(frame))
         {

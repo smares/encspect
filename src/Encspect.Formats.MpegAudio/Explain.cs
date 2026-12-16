@@ -17,7 +17,10 @@ internal static class Topics
     public const string JointStereo = "joint-stereo";
     public const string MidSideStereo = "mid-side-stereo";
     public const string IntensityStereo = "intensity-stereo";
-    public const string Emphasis = "emphasis";
+    public const string EmphasisNone = "No emphasis: the audio was not pre-emphasized before encoding, and the decoder applies no de-emphasis. Almost every file has this value (ISO/IEC 11172-3 2.4.2.3).";
+    public const string Emphasis5015 = "The audio was pre-emphasized with the 50/15 µs curve before encoding, and the decoder applies the matching de-emphasis (ISO/IEC 11172-3 2.4.2.3), which lowers the high frequencies; Encspect's decoder does, in all three layers.";
+    public const string EmphasisReserved = "The reserved value: the standard names no curve for it (ISO/IEC 11172-3 2.4.2.3), so the decoder applies no de-emphasis.";
+    public const string EmphasisJ17 = "The audio was pre-emphasized with the CCITT J.17 curve before encoding, and the decoder applies the matching de-emphasis (ISO/IEC 11172-3 2.4.2.3; ITU-T J.17), which raises the low frequencies; Encspect's decoder does, in all three layers.";
     public const string FilterBank = "filter-bank";
     public const string Scalefactors = "scalefactors";
     public const string Scfsi = "scfsi";
