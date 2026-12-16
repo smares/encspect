@@ -20,6 +20,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 FIXTURES = ROOT / "tests" / "fixtures" / "mpeg-audio"
 KIT = FIXTURES / "sample-kit"
 SOURCE = KIT / "external-nero-rom-mp3pro-cbr64.mp3"
+# The fixtures keep the first FRAMES frames of the files: the golden report of a frame is 20 kB.
+FRAMES = 44
 MONO = KIT / "external-nero-rom-mp3pro-mono-cbr32.mp3"
 OUT = FIXTURES / "layer3"
 PREFIX = "derived-nero-rom-mp3pro-cbr64-"
@@ -38,27 +40,27 @@ NO_SIGNATURE = ("decoded-as-core", "element-missing")
 # name, finding, frame, description of the change, edit(data, element). Bits count from the first bit of the element's segment (4-bit prefix, 8-bit length, the CRC-present bit
 # and the 7-bit CRC at bits 12 to 19, then the first bit of the header or the data at bit 20).
 CASES = [
-    dict(name="crc-mismatch", code="mpeg-audio.mp3pro-crc-mismatch", frame=100, text="one bit it covers flipped, the CRC left as it was",
-         edit=lambda d, e: flip(d, e, 40, False)),
-    dict(name="continuity-mismatch", code="mpeg-audio.mp3pro-continuity-mismatch", frame=100, text="the continuity bit flipped, the CRC recomputed",
+    dict(name="crc-mismatch", code="mpeg-audio.mp3pro-crc-mismatch", frame=20, text="one bit it covers flipped, the CRC left as it was",
+         edit=lambda d, e: flip(d, e, 33, False)),
+    dict(name="continuity-mismatch", code="mpeg-audio.mp3pro-continuity-mismatch", frame=20, text="the continuity bit flipped, the CRC recomputed",
          edit=lambda d, e: flip(d, e, 20, True)),
-    dict(name="data-invalid", code="mpeg-audio.mp3pro-data-invalid", frame=100, text="a bit of its grid flipped, the CRC recomputed",
+    dict(name="data-invalid", code="mpeg-audio.mp3pro-data-invalid", frame=20, text="a bit of its grid flipped, the CRC recomputed",
          edit=lambda d, e: flip(d, e, 21, True)),
     dict(name="header-rejected", code="mpeg-audio.mp3pro-header-rejected", frame=38, text="the first bit of its header's field 1 flipped, the CRC recomputed",
          edit=lambda d, e: flip(d, e, 20, True)),
     dict(name="header-invalid", code="mpeg-audio.mp3pro-header-invalid", frame=38, text="a bit of its header's start or stop band flipped, the CRC recomputed",
          edit=lambda d, e: flip(d, e, 24, True)),
-    dict(name="envelope-out-of-range", code="mpeg-audio.mp3pro-envelope-out-of-range", frame=38, also=["mpeg-audio.mp3pro", "mpeg-audio.mp3pro-data-invalid"], text="a bit of its header or data flipped, the CRC recomputed",
-         edit=lambda d, e: flip(d, e, 25, True)),
+    dict(name="envelope-out-of-range", code="mpeg-audio.mp3pro-envelope-out-of-range", frame=20, text="a bit of its header or data flipped, the CRC recomputed",
+         edit=lambda d, e: flip(d, e, 35, True)),
     dict(name="reserved-bits", code="mpeg-audio.mp3pro-reserved-bits", frame=38, text="a reserved bit of its header set, the CRC recomputed",
          edit=lambda d, e: flip(d, e, 34, True)),
-    dict(name="element-missing", code="mpeg-audio.mp3pro-element-missing", frame=100, text="the first byte of its element set to 0",
+    dict(name="element-missing", code="mpeg-audio.mp3pro-element-missing", frame=20, text="the first byte of its element set to 0",
          edit=lambda d, e: d.__setitem__(e["positions"][0], 0)),
     dict(name="decoded-as-core", code="mpeg-audio.mp3pro-decoded-as-core", frame=0, text="the first byte of its element set to 0, which leaves the stream without the evidence of the first frames",
          edit=lambda d, e: d.__setitem__(e["positions"][0], 0)),
     dict(name="before-header", code="mpeg-audio.mp3pro-before-header", frame=0, text="the header flag of its element cleared",
          edit=lambda d, e: d.__setitem__(e["positions"][0], d[e["positions"][0]] & ~0x20)),
-    dict(name="element-overlaps-main-data", code="mpeg-audio.mp3pro-element-overlaps-main-data", frame=100, also=["mpeg-audio.mp3pro", "mpeg-audio.mp3pro-crc-mismatch", "mpeg-audio.mp3pro-data-invalid"], text="the length of its element raised by 1 byte",
+    dict(name="element-overlaps-main-data", code="mpeg-audio.mp3pro-element-overlaps-main-data", frame=20, text="the length of its element raised by 1 byte",
          edit=lambda d, e: raise_length(d, e)),
 ]
 
@@ -70,8 +72,13 @@ def raise_length(data, element):
     data[second] = (data[second] & 15) | ((length & 15) << 4)
 
 
+def truncated(path, count=FRAMES):
+    data = path.read_bytes()
+    return data[: pro.frames_of(data)[count][0]]
+
+
 def derive(case):
-    source = SOURCE.read_bytes()
+    source = truncated(SOURCE)
     data = bytearray(source)
     frames = pro.frames_of(source)
     segments = pro.segments_of(source, frames)
@@ -80,11 +87,11 @@ def derive(case):
     return bytes(data), frames
 
 
-def joined(start):
-    """The source's first 150 frames, then the mono file from its frame `start` on."""
-    first, second = SOURCE.read_bytes(), MONO.read_bytes()
+def joined(start, count):
+    """The source's first 20 frames, then `count` frames of the mono file from its frame `start` on."""
+    first, second = truncated(SOURCE), MONO.read_bytes()
     frames_a, frames_b = pro.frames_of(first), pro.frames_of(second)
-    data = first[: frames_a[150][0]] + second[frames_b[start][0] :]
+    data = first[: frames_a[20][0]] + second[frames_b[start][0] : frames_b[start + count][0]]
     return data, pro.frames_of(data)
 
 
@@ -116,17 +123,17 @@ def manifest(data, frames, description, change, code, also=(), is_detected=True,
         "derived": {
             "from": "sample-kit/external-nero-rom-mp3pro-cbr64.mp3",
             "sha256": hashlib.sha256(SOURCE.read_bytes()).hexdigest(),
-            "note": "Not an encoder's output: the source file with the bits of one mp3PRO element changed.",
+            "note": f"Not an encoder's output: the first {FRAMES} frames of the source file with the bits of one mp3PRO element changed.",
             "changes": [change],
         },
         "encoder": encoder,
-        "detected_encoder": {"name": "mp3PRO encoder", "confidence": "Medium"} if is_detected else None,
         "ffprobe_packets": [[o, n] for o, n in frames],
         "findings": sorted({"id3v2.frame-empty", code, *also}),
         "statistics": statistics,
     }
     if is_detected:
         result["enhancement"] = "mp3PRO"
+        result["detected_encoder"] = {"name": "mp3PRO encoder", "confidence": "Medium"}
     return result
 
 
@@ -140,16 +147,16 @@ def main():
     for case in CASES:
         data, frames = derive(case)
         change = f"frame {case['frame']} (counting from 0): {case['text']}"
-        description = f"Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) with the mp3PRO element of frame {case['frame']} changed: {case['text']}."
+        description = f"The first {FRAMES} frames of Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) with the mp3PRO element of frame {case['frame']} changed: {case['text']}."
         write(PREFIX + case["name"], data, manifest(data, frames, description, change, case["code"], case.get("also", [] if case["name"] in NO_SIGNATURE else ["mpeg-audio.mp3pro"]), case["name"] not in NO_SIGNATURE))
-    data, frames = joined(0)
-    change = "frames 150 on (counting from 0): the audio of Nero's mp3PRO mono 32 kbps file (external-nero-rom-mp3pro-mono-cbr32.mp3) instead of the source's"
-    description = "Nero's mp3PRO 64 kbps file (joint stereo) up to frame 149, then Nero's mp3PRO mono 32 kbps file from its first frame, so that the core's channel mode changes mid-stream."
+    data, frames = joined(0, 24)
+    change = "frames 20 on (counting from 0): the audio of Nero's mp3PRO mono 32 kbps file (external-nero-rom-mp3pro-mono-cbr32.mp3) instead of the source's"
+    description = "The first 20 frames of Nero's mp3PRO 64 kbps file (joint stereo), then 24 frames of Nero's mp3PRO mono 32 kbps file from its first frame, so that the core's channel mode changes mid-stream."
     write(PREFIX + "channels-changed", data, manifest(data, frames, description, change, "mpeg-audio.mp3pro-channels-changed", ["mpeg-audio.mp3pro", "mpeg-audio.channel-mode-changed"], True, True))
-    data, frames = joined(10)
-    change = "frames 150 on (counting from 0): the audio of Nero's mp3PRO mono 32 kbps file (external-nero-rom-mp3pro-mono-cbr32.mp3) from its frame 10 on, which is not a header frame"
+    data, frames = joined(10, 14)
+    change = "frames 20 on (counting from 0): the audio of Nero's mp3PRO mono 32 kbps file (external-nero-rom-mp3pro-mono-cbr32.mp3) from its frame 10 on, which is not a header frame"
     description = (
-        "Nero's mp3PRO 64 kbps file (joint stereo) up to frame 149, then Nero's mp3PRO mono 32 kbps file from its frame 10 on: the mono elements that follow have no header "
+        "The first 20 frames of Nero's mp3PRO 64 kbps file (joint stereo), then 14 frames of Nero's mp3PRO mono 32 kbps file from its frame 10 on: the mono elements that follow have no header "
         "of their own, and the stored header is a stereo one."
     )
     write(PREFIX + "element-type-changed", data, manifest(data, frames, description, change, "mpeg-audio.mp3pro-element-type-changed",
