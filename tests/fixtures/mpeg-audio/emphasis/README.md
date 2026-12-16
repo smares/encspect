@@ -18,7 +18,7 @@ Back to the [index of the folders](../../README.md).
 
 - [`derived-lame-cbr128-no-info-5015.mp3`](derived-lame-cbr128-no-info-5015.mp3): MPEG audio; derived from `external-lame-cbr128-no-info.mp3`. Not an encoder's output: the source file with the emphasis field of every frame's header changed.
   - LAME 3.100 Layer III joint stereo at 44,100 Hz (the music signal of external-lame-cbr128-no-info) with the emphasis field of every frame set to 50/15 us.
-  - Alongside: [manifest](derived-lame-cbr128-no-info-5015.expected.json).
+  - Alongside: [manifest](derived-lame-cbr128-no-info-5015.expected.json), [report](derived-lame-cbr128-no-info-5015.report.json), [decode golden](derived-lame-cbr128-no-info-5015.decode.json).
 - [`derived-lame-mpeg25-mono-j17.mp3`](derived-lame-mpeg25-mono-j17.mp3): MPEG audio; derived from `external-lame-mpeg25-mono.mp3`. Not an encoder's output: the source file with the emphasis field of every frame's header changed.
   - LAME Layer III mono at 8,000 Hz (MPEG-2.5, external-lame-mpeg25-mono) with the emphasis field of every frame set to CCITT J.17.
   - Alongside: [manifest](derived-lame-mpeg25-mono-j17.expected.json), [report](derived-lame-mpeg25-mono-j17.report.json), [decode golden](derived-lame-mpeg25-mono-j17.decode.json).
@@ -58,10 +58,3 @@ Back to the [index of the folders](../../README.md).
 - [`layer1-steps-44k-reserved.mp1`](layer1-steps-44k-reserved.mp1): MPEG audio Layer I; origin not recorded.
   - MPEG-1 Layer I mono at 44,100 Hz and 96 kbps: 8 steady tones in turn, 6 frames each, at (subband + 1) * rate / 64 for every fourth subband from 1 (Layer I samples of one subband all equal), with the emphasis field of every header set to the reserved value. The streams of the set differ in that field only, so the decoder's output for the others is the de-emphasized output of the one with none.
   - Alongside: [manifest](layer1-steps-44k-reserved.expected.json), [report](layer1-steps-44k-reserved.report.json), [decode golden](layer1-steps-44k-reserved.decode.json).
-
-## Other files
-
-JSON files that belong to no fixture of this folder:
-
-- [`derived-lame-cbr128-joint-5015.decode.json`](derived-lame-cbr128-joint-5015.decode.json)
-- [`derived-lame-cbr128-joint-5015.report.json`](derived-lame-cbr128-joint-5015.report.json)
