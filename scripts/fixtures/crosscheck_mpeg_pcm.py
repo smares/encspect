@@ -87,7 +87,12 @@ def emphasis_entry():
     return {"minimp3": R9.format(reference="minimp3"), "ffmpeg": R9.format(reference="FFmpeg")}
 
 
+R11 = (
+    "the analyzer resets the synthesis state at a gap (the junk after the 21st frame) and withholds the first 480 samples after it, where {reference} goes on with the state of the frames before the junk; "
+    "the samples after the gap differ at the start of the next frame, until the 512-sample synthesis history of the analyzer has filled; the file is a steady tone, so every other position agrees")
+
 EXPLAINED = {
+    "layer1-steps-44k-gap-none.mp1": {"minimp3": R11.format(reference="minimp3"), "ffmpeg": R11.format(reference="FFmpeg")},
     "external-lame-flags.mp3": emphasis_entry(),
     "external-philips-5-1-flags.mp2": {"mctoolamed": R10},
     "external-mctoolame-5-1-flags.mp2": {"mctoolamed": R10},
@@ -236,6 +241,8 @@ NO_STREAM = (
 # The files minimp3 gives no comparable output for (it lists no decoded frame or changes its channel count), each with the reason. A listed file that minimp3 decodes, and an unlisted
 # file it does not, fails the run.
 MINIMP3_NOTHING = {
+    "layer1-steps-32k-switch-none.mp1": "observed (minimp3 as pinned): its decode of this stereo stream with mono frames in the middle does not keep the analyzer's two channels (the script reads no single channel count from it)",
+    "layer1-steps-32k-switch-j17.mp1": "observed (minimp3 as pinned): its decode of this stereo stream with mono frames in the middle does not keep the analyzer's two channels (the script reads no single channel count from it)",
     "zero-bytes-after-every-frame.mp3": "observed (minimp3 as pinned): it lists no decoded frame of frames with a zero byte after each",
     "zero-bytes-between-frames.mp3": "observed (minimp3 as pinned): it lists no decoded frame of frames with zero bytes between them",
     "free-format-48000.mp2": "observed (minimp3 as pinned): it lists no decoded frame of this free-format Layer II stream",
@@ -382,6 +389,8 @@ MINIMP3_RANGES = {
 ONLY_IN_MINIMP3 = {
     # With the frames placed by byte offset (the plan's item 17), the frames minimp3 decodes where the analyzer withholds the output after a gap show: the one frame after the junk
     # (1,056 samples withheld) in each chain.
+    "layer1-steps-44k-gap-none.mp1": [[8064, 8544]],
+    "layer1-steps-44k-gap-j17.mp1": [[8064, 8544]],
     "sync-lost.mp3": [[5760, 6816]],
     "lame-after-gap.mp3": [[5760, 6816], [11520, 12672]],
     "lame-mid-stream-junk-after.mp3": [[5760, 6816], [11520, 12672]],
