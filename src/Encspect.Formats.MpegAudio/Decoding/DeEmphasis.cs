@@ -18,7 +18,8 @@ namespace Encspect.Formats.MpegAudio.Decoding;
 //
 // The fit: H(z) = G (1 - q z^-1) / (1 - p z^-1) with G set so that the gain at 800 Hz, the frequency at which J.17 aligns the levels of its tolerance, is the analog one, and the
 // zero q and the pole p chosen to minimize the largest departure of the digital magnitude from the analog one over 128 frequencies spaced geometrically from 20 Hz to 0.45 of the sampling frequency. The search is two nested golden-section
-// searches, run when the decoder opens, over double-precision arithmetic and DetMath only, so it gives the same coefficients on every platform.
+// searches, run once per process for each curve and sampling frequency the first time a frame names it (the sections are kept in a static table), over double-precision arithmetic
+// and DetMath only, so it gives the same coefficients on every platform.
 //
 // The arithmetic of the filter is in double precision and the state is the transposed direct form II's one value for each channel.
 internal static class DeEmphasis
@@ -43,7 +44,23 @@ internal static class DeEmphasis
     // Whether the field names a curve: 01 and 11; the reserved 10 and the none 00 do not.
     public static bool Names(int emphasisBits) => emphasisBits is Microseconds5015 or CcittJ17;
 
+    // The sections of the 9 sampling frequencies of MPEG audio and the 2 curves, each fitted once per process the first time it is used (the fit is a few thousand grid
+    // evaluations, which a stream would otherwise pay again); the values are immutable, so one table serves every decoder and thread.
+    private static readonly int[] Rates = [48000, 44100, 32000, 24000, 22050, 16000, 12000, 11025, 8000];
+    private static readonly Lazy<Section>[] Fitted = [.. Enumerable.Range(0, 2 * Rates.Length).Select(i => new Lazy<Section>(() => Fit(i < Rates.Length ? Microseconds5015 : CcittJ17, Rates[i % Rates.Length])))];
+
     public static Section Create(int emphasisBits, int sampleRate)
+    {
+        int rate = Array.IndexOf(Rates, sampleRate);
+        if (rate < 0)
+        {
+            return Fit(emphasisBits, sampleRate);
+        }
+
+        return Fitted[((emphasisBits == CcittJ17 ? 1 : 0) * Rates.Length) + rate].Value;
+    }
+
+    private static Section Fit(int emphasisBits, int sampleRate)
     {
         double gain;
         double zero;
@@ -97,6 +114,7 @@ internal static class DeEmphasis
     }
 
     // The largest ratio, in either direction, of the digital squared magnitude to the analog one over the grid: 1 for a perfect fit, and it grows with the largest dB departure.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private static double Worst(double zero, double pole, double[] target, double[] cosines)
     {
         double g2 = Level(zero, pole, target, cosines);

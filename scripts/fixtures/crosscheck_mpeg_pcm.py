@@ -88,19 +88,23 @@ def emphasis_entry():
 
 
 R11 = (
-    "the analyzer resets its synthesis state at a gap (the 300 bytes of junk after the 21st frame) and withholds the first 480 samples after it (docs/design/damaged-units.md, the after-gap rule); "
-    "{reference} decodes the stream after the junk differently (largest difference 0.07 of full scale, more than the tones' amplitude of 0.056; the cause is not established here); "
-    "before the junk the two agree to 5e-8, and the stream has no other damage, so the entry covers the whole file")
+    "the analyzer decodes all 48 frames of the stream and withholds the first 480 samples after the 300 bytes of junk after the 21st frame (its synthesis state is reset there, docs/design/damaged-units.md); "
+    "{reference} resynchronizes by dropping one frame next to the junk ({dropped}), and the script lays the frames it lists end to end, so its output from there sits one frame (384 samples) early against the analyzer's "
+    "positions: shifted back by 384 samples, it equals its own decode of layer1-steps-44k-none{exact}. The entry covers the whole file")
 
 R12 = (
-    "the stream is stereo with 12 mono frames in the middle, which the analyzer decodes at the level the frame's own samples give and copies to both channels (decision 13 of the design); FFmpeg 8.0.1 gives the "
-    "mono frames in both channels at 0.707 of that level (rms 0.0173 against 0.0245 in this file's tones), differs by up to 0.065 of full scale in them and in the first stereo frame after them, and agrees to "
-    "1e-5 in the stereo frames before; the entry covers the whole file")
+    "the stream is stereo with 12 mono frames in the middle. The analyzer gives the mono frames at the level the frame's own samples give, in both channels (decision 13 of the design). "
+    "FFmpeg 8.0.1's output is stereo, and its command-line conversion of the mono frames to two channels gives each 0.7071 of the mono signal (observed: -ac 2 on the mono layer1-steps-44k-none.mp1 gives exactly 0.7071 in each "
+    "channel; the mono frames of this file equal the analyzer's times 0.7071). The right channel also differs by up to 0.065 of full scale in the first stereo frame after the mono ones, 3e-4 in the next and 1e-7 after: "
+    "the analyzer keeps the synthesis of the right channel going from the mono signal it put out, and FFmpeg's right channel there is consistent with the history of the last stereo frame before the mono ones "
+    "(an inference from its output, not from its source). The two agree to 1e-5 in the stereo frames before the mono ones; the entry covers the whole file")
 
 EXPLAINED = {
     "layer1-steps-32k-switch-none.mp1": {"ffmpeg": R12},
     "layer1-steps-32k-switch-j17.mp1": {"ffmpeg": R12 + "; " + R9.format(reference="FFmpeg")},
-    "layer1-steps-44k-gap-none.mp1": {"minimp3": R11.format(reference="minimp3"), "ffmpeg": R11.format(reference="FFmpeg")},
+    "layer1-steps-44k-gap-none.mp1": {
+        "minimp3": R11.format(reference="minimp3", dropped="it drops the last frame before the junk, so its output differs from the analyzer's from position 7680 on", exact=", from 512 samples after the shift on (its synthesis history fills first)"),
+        "ffmpeg": R11.format(reference="FFmpeg", dropped="it drops the first frame after the junk (\"Header missing\")", exact=" exactly")},
     "external-lame-flags.mp3": emphasis_entry(),
     "external-philips-5-1-flags.mp2": {"mctoolamed": R10},
     "external-mctoolame-5-1-flags.mp2": {"mctoolamed": R10},

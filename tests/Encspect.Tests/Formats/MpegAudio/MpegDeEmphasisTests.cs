@@ -75,7 +75,7 @@ public class MpegDeEmphasisTests
 
     private static float[][] Decode(string fixture) => Decode(fixture, out _);
 
-    // The bilinear transform of H(s) = gain (1 + s zero) / (1 + s pole), warped to match at 1 kHz: y[n] = b0 x[n] + b1 x[n - 1] - a1 y[n - 1].
+    // The coefficients of DeEmphasis.Create, for y[n] = b0 x[n] + b1 x[n - 1] - a1 y[n - 1].
     private static (double B0, double B1, double A1) Section(int emphasis, int rate)
     {
         DeEmphasis.Section section = DeEmphasis.Create(emphasis, rate);
@@ -204,21 +204,25 @@ public class MpegDeEmphasisTests
         Assert.True(LargestDifference(Filtered(none, 44100, int.MaxValue, _ => CcittJ17), result) < 1e-6);
     }
 
-    // After a gap the decoder resets and withholds the first 480 samples; the filter has run over them from rest, so the first samples written come out in the steady state of
-    // the tone (the tone's gain, with no start-up transient: a filter started at the first written sample would show it).
+    // After a gap the decoder resets its synthesis and withholds the first 480 samples; from there its output is that of the stream without the gap, and the de-emphasis filter has run over the
+    // withheld samples, so the written samples are those of the whole stream's filter (the state the withheld span leaves differs from the whole stream's by at most 0.934^144, 5e-5 of its size,
+    // after 144 samples). A filter that started at the first written sample would differ by more than 1e-3 there.
     [Fact]
     public void TheFilterHasRunOverTheSamplesAfterAGapThatAreWithheld()
     {
+        float[] whole = Decode("emphasis/layer1-steps-44k-none.mp1")[0];
         float[] none = Decode("emphasis/layer1-steps-44k-gap-none.mp1", out _, out long first, requireContiguous: false)[0];
         float[] result = Decode("emphasis/layer1-steps-44k-gap-j17.mp1", out _, out long firstFlagged, requireContiguous: false)[0];
 
         Assert.Equal(21 * FrameSamples + 480, first);
         Assert.Equal(first, firstFlagged);
-        double hertz = ((4 * 3) + 2) * 44100 / 64.0;
         int from = (int)first;
-        double gain = Rms(result, from, 3 * 64) / Rms(none, from, 3 * 64);
-        Assert.True(Math.Abs(Decibels(gain / Digital(CcittJ17, 44100, hertz))) < 0.3, $"{Decibels(gain):F3} dB, digital {Decibels(Digital(CcittJ17, 44100, hertz)):F3} dB");
-        Assert.All(result[..(21 * FrameSamples)].Zip(Filtered(none, 44100, int.MaxValue, _ => CcittJ17)), pair => Assert.True(Math.Abs(pair.First - pair.Second) < 1e-6));
+        float[] expected = Filtered(whole, 44100, int.MaxValue, _ => CcittJ17);
+        Assert.True(LargestDifference(expected[..(21 * FrameSamples)], result[..(21 * FrameSamples)]) < 1e-6);
+        Assert.True(LargestDifference(whole[(from + 144)..], none[(from + 144)..]) < 1e-5, "the stream without the gap and the one with it agree from the 144th written sample");
+        Assert.True(LargestDifference(expected[(from + 144)..], result[(from + 144)..]) < 1e-4, "the filter's state is the whole stream's");
+        float[] fromRest = Filtered(whole[from..], 44100, int.MaxValue, _ => CcittJ17);
+        Assert.True(LargestDifference(fromRest[..144], result[from..(from + 144)]) > 1e-3, "a filter started at the first written sample would differ");
     }
 
     [Fact]
@@ -287,6 +291,11 @@ public class MpegDeEmphasisTests
             {
                 double departure = Decibels(Digital(emphasis, rate, hertz) / Analog(emphasis, hertz)) - alignment;
                 Assert.True(Math.Abs(departure) < 0.25, $"{rate} Hz rate, {hertz:F0} Hz: {departure:F3} dB");
+                if (emphasis == Microseconds5015)
+                {
+                    // Encspect's own bound, no source gives one: the fit reaches 0.105 dB, so a search that settled on a worse optimum shows.
+                    Assert.True(Math.Abs(departure) < 0.12, $"{rate} Hz rate, {hertz:F0} Hz: {departure:F3} dB");
+                }
             }
         }
     }
