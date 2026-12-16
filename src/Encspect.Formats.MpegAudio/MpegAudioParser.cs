@@ -1712,7 +1712,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
                 }
             }
 
-                        if (!allocates || audio.End > length * 8 || !HasValidGroupedCodes(blocks.Read(position, length), audio))
+            if (!allocates || audio.End > length * 8 || !HasValidGroupedCodes(blocks.Read(position, length), audio))
             {
                 return false;
             }
