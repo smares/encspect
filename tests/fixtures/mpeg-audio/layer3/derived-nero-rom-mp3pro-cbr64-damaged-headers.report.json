@@ -46446,8 +46446,12 @@
         "severity": "Warning",
         "code": "mpeg-audio.mp3pro-header-invalid",
         "message": "1 frame has an mp3PRO header whose band tables cannot be built (the crossover is at band 40, above band 32), the first at 0x41E7; the frame is lost and the frames up to the next accepted header are decoded without band replication.",
-        "offset": 16871,
-        "length": 13,
+        "offset": 16906,
+        "length": 209,
+        "path": [
+          1,
+          79
+        ],
         "count": 1
       }
     ]

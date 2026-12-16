@@ -53115,8 +53115,12 @@
         "severity": "Warning",
         "code": "mpeg-audio.mp3pro-element-type-changed",
         "message": "12 frames have an element of the other channel type than the stored header's without a header of its own, the first at 0x4567; the frames are lost.",
-        "offset": 17767,
-        "length": 7,
+        "offset": 17951,
+        "length": 104,
+        "path": [
+          1,
+          83
+        ],
         "count": 12
       }
     ]

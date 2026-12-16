@@ -886,6 +886,8 @@ def guessenc_frames_differ(path, manifest, counted, ours):
         if counted is not None and counted >= ours:
             return f"mp3guessenc now counts {counted} of {ours} frames, drop guessenc_skips_frames for no known reason"
         return "mp3guessenc leaves out every frame whose CRC fails and finds no stream"
+    if "derived-nero-rom-mp3pro-cbr64-" in path.stem and manifest.get("encoder", {}).get("channel_mode_changes"):
+        return "mp3guessenc stops counting where the channel mode changes (the joined mp3PRO fixtures), after the first 80 frames"
     if manifest.get("gaps"):
         return "mp3guessenc reads the bit reservoir anew after data it resyncs over"
     for code in sorted(codes & set(GUESSENC_READS_OTHERWISE)):
@@ -1176,6 +1178,10 @@ ACM_NAMED = ("FhG (ACM or producer pro)", "EncSpot names the Fraunhofer ACM code
              "scfsi, the habit its rule excludes, does not exist")
 UZURA_GUESS = ("EncSpot guesses from the habits of the frames of Uzura3 0.4b; none of the analyzer's habit rules matches this file (it uses no scalefactor scaling), so it names none")
 ENCSPOT_ENCODER_DIFFERENCES = {
+    "derived-nero-rom-mp3pro-cbr64-before-header": ("FhG (l3enc)", "EncSpot guesses from the habits of the frames; the analyzer names an encoder here only from the mp3PRO signature, which this fixture's damage leaves out or the stream is decoded without"),
+    "derived-nero-rom-mp3pro-cbr64-damaged-elements": ("FhG (l3enc)", "EncSpot guesses from the habits of the frames; the analyzer names an encoder here only from the mp3PRO signature, which this fixture's damage leaves out or the stream is decoded without"),
+    "derived-nero-rom-mp3pro-cbr64-damaged-headers": ("FhG (l3enc)", "EncSpot guesses from the habits of the frames; the analyzer names an encoder here only from the mp3PRO signature, which this fixture's damage leaves out or the stream is decoded without"),
+    "derived-nero-rom-mp3pro-cbr64-decoded-as-core": ("FhG (l3enc)", "EncSpot guesses from the habits of the frames; the analyzer names an encoder here only from the mp3PRO signature, which this fixture's damage leaves out or the stream is decoded without"),
     "derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length": ("FhG (fastenc, low quality mode)", "EncSpot guesses from the habits of the frames; the analyzer names an encoder here only from "
                                                                      "the mp3PRO signature, which is no longer in the ancillary data of every frame (frame 300's is cut to one byte), so it names none"),
     "external-uzura-mixed-clicks": ("FhG (fastenc or mp3enc)", UZURA_GUESS),
@@ -1548,6 +1554,8 @@ MEDIAINFO_LONE = ("MediaInfo takes a single frame for a stream where it ends exa
                   "where the analyzer needs a chain of frames")
 # Fixtures on which MediaInfo reads a field differently, with the evidence.
 MEDIAINFO_READS_OTHERWISE = {
+    "layer3/derived-nero-rom-mp3pro-cbr64-channels-changed": {"stream's mode": "the channel mode changes within the stream (mpeg-audio.channel-mode-changed): MediaInfo gives the last frame's, mono, and the analyzer the stream's first audio frame's"},
+    "layer3/derived-nero-rom-mp3pro-cbr64-element-type-changed": {"stream's mode": "the channel mode changes within the stream (mpeg-audio.channel-mode-changed): MediaInfo gives the last frame's, mono, and the analyzer the stream's first audio frame's"},
     "mpeg-audio/lone-frame-overflow": {"format": MEDIAINFO_LONE},
     "mpeg-audio/lone-frames-forbidden-allocation": {"format": MEDIAINFO_LONE},
     "layer3/lone-frame-invalid-side-info": {"format": MEDIAINFO_LONE},

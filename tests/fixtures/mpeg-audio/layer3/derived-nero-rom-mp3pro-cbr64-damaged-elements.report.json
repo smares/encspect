@@ -46952,32 +46952,48 @@
         "severity": "Warning",
         "code": "mpeg-audio.mp3pro-continuity-mismatch",
         "message": "2 frames have a continuity bit that differs from the stored one, the first at 0xD81; they are decoded as read.",
-        "offset": 3457,
-        "length": 8,
+        "offset": 3532,
+        "length": 209,
+        "path": [
+          1,
+          13
+        ],
         "count": 2
       },
       {
         "severity": "Warning",
         "code": "mpeg-audio.mp3pro-crc-mismatch",
         "message": "2 frames have an mp3PRO element whose 7-bit CRC differs from the one computed over its first bits, the first at 0xF23; they are decoded as read and left out of the measurements.",
-        "offset": 3875,
-        "length": 8,
+        "offset": 3950,
+        "length": 209,
+        "path": [
+          1,
+          15
+        ],
         "count": 2
       },
       {
         "severity": "Warning",
         "code": "mpeg-audio.mp3pro-envelope-out-of-range",
         "message": "1 frame has a summed envelope level outside the range of 0 to 35 steps, the first at 0x1267; the frame is lost.",
-        "offset": 4711,
-        "length": 8,
+        "offset": 4786,
+        "length": 209,
+        "path": [
+          1,
+          19
+        ],
         "count": 1
       },
       {
         "severity": "Warning",
         "code": "mpeg-audio.mp3pro-data-invalid",
         "message": "2 frames have an mp3PRO element with a time grid outside its limits (borders, envelope count or pointer), the first at 0x1409; the frames are lost.",
-        "offset": 5129,
-        "length": 8,
+        "offset": 5204,
+        "length": 209,
+        "path": [
+          1,
+          21
+        ],
         "count": 2
       },
       {
