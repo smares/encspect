@@ -584,9 +584,9 @@ public sealed partial class MpegAudioParser
             SbrHeader h = scan.Headers[0];
             Mp3ProBands b = scan.Tables[0];
             int rate = scan.OutputRate;
-            sbr.Add("bs_start_freq", start, length, $"{h.StartFrequency} (QMF band {b.Kx}, {Number(b.Kx * rate / 128)} Hz)", ExplainSbr.StatStart);
-            sbr.Add("bs_stop_freq", start, length, $"{h.StopFrequency} (QMF band {b.K2}, {Number(b.K2 * rate / 128)} Hz)", ExplainSbr.StatStop);
-            sbr.Add("bs_xover_band", start, length, NodeValue.Integer(h.CrossoverBand), ExplainSbr.StatCrossover);
+            sbr.Add("Start Frequency", start, length, $"{h.StartFrequency} (QMF band {b.Kx}, {Number(b.Kx * rate / 128)} Hz)", ExplainSbr.StatStart);
+            sbr.Add("Stop Frequency", start, length, $"{h.StopFrequency} (QMF band {b.K2}, {Number(b.K2 * rate / 128)} Hz)", ExplainSbr.StatStop);
+            sbr.Add("Crossover Band", start, length, NodeValue.Integer(h.CrossoverBand), ExplainSbr.StatCrossover);
             sbr.Add("Amplitude Resolution", start, length, h.AmplitudeResolution == 0 ? "1.5 dB" : "3 dB", ExplainSbr.StatAmplitude);
             Node range = sbr.Add("Replicated Range", start, length, $"{Number(b.Kx * rate / 128)} to {Number(b.K2 * rate / 128)} Hz", ExplainSbr.StatRange, Topics.ReplicatedBands);
             region.Nodes.SbrRange = range;
