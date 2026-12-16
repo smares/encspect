@@ -51,16 +51,16 @@ ENCODES = {
 PREFIX = "external-musicmatch10-mp3pro-"
 IMPLOAD_PREFIX = "external-impload-mp3pro-"
 IMPLOAD = {
-    "44k-cbr64": ("constant bit rate 64 kbit/s, Fraunhofer encoder, quality Fast, mp3PRO on", "the Fraunhofer encoder at the usual rate, for comparison with the Musicmatch encode of the same passage"),
-    "48k-cbr40": ("constant bit rate 40 kbit/s, Fraunhofer encoder, quality Fast, mp3PRO on", "a 48 kHz source, which the application resamples to a 22.05 kHz core (Musicmatch keeps a 24 kHz core), at the lowest joint stereo rate"),
-    "44kmono-cbr40": ("constant bit rate 40 kbit/s, Fraunhofer encoder, quality Fast, mp3PRO on", "a mono source, which the application makes joint stereo (Musicmatch encodes mono sources as mono)"),
+    "44k-cbr64": ("constant bit rate 64 kbit/s, quality Fast, mp3PRO on", "the Fraunhofer encoder at the usual rate, for comparison with the Musicmatch encode of the same passage"),
+    "48k-cbr40": ("constant bit rate 40 kbit/s, quality Fast, mp3PRO on", "a 48 kHz source, which the application resamples to a 22.05 kHz core (Musicmatch keeps a 24 kHz core)"),
+    "44kmono-cbr40": ("constant bit rate 40 kbit/s, quality Fast, mp3PRO on", "a mono source, which the application makes joint stereo (Musicmatch encodes mono sources as mono)"),
 }
 AUDITION_INSTALLER_SHA256 = "df3c0010dda588f1e5e81d35f8b1939f31c3b3acf7392e006c79177591b6d6ef"
 AUDITION_PREFIX = "external-audition3-mp3pro-"
 AUDITION = {
     "44k-cbr64": ("constant bit rate 64 kbit/s, current codec (Current - Best Quality), joint stereo allowed", "Adobe Audition 3.0's mp3PRO encoder at the usual rate, for comparison with the Musicmatch and iMPload encodes of the same passage"),
     "44k-cbr64-legacy": ("constant bit rate 64 kbit/s, codec Legacy - High Quality (Slow), joint stereo allowed", "the legacy codec at the rate of the current codec's encode"),
-    "44k-cbr48-lcs": ("constant bit rate 48 kbit/s, current codec, Low Complexity Stereo on", "the Low Complexity Stereo setting, which no other encode here uses"),
+    "44k-cbr48-lcs": ("constant bit rate 48 kbit/s, current codec, Low Complexity Stereo on", "the Low Complexity Stereo setting, which writes a mono core with pseudo-stereo"),
 }
 START, DURATION = 2.0, 5.0
 

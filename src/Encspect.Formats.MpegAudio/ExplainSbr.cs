@@ -38,7 +38,7 @@ internal static class ExplainSbr
     public const string RangeStop = "The band above the last replicated one (k2) and its frequency at the output rate.";
 
     public const string Data = "The element's channel data: how each channel's time grid, the envelope and noise floor levels and the other tools of the frame are coded. Read with the tables of the header in force (ISO/IEC 14496-3 4.4.2.8 describes the counterpart).";
-    public const string ContinuityBit = "A bit at the start of the channel data. The encoders of Encspect's test files write it as 1 in their elements, and 0 in the last frames' that carry none that matter. The decoder compares it with the stored value, and a differing value is reported.";
+    public const string ContinuityBit = "A bit at the start of the channel data. The encoders of Encspect's test files write it as 1 in their elements, and 0 in the elements of the last frames, whose data no decoder applies. The decoder compares it with the stored value, and a differing value is reported.";
     public const string IsCoupled = "Whether the two channels share their time grid and code the right channel's levels as the balance between them (bs_coupling, ISO/IEC 14496-3 4.5.2.8).";
     public const string HasPseudoStereo = "Whether a mono stream's decoder widens the sound to two channels, a bit the first frames latch for the whole stream. It has no counterpart in ISO/IEC 14496-3.";
     public const string Grid = "The time grid of the channel: its frame class, the number of envelopes, their borders in QMF time slots and, for the variable classes, the pointer (ISO/IEC 14496-3 4.5.2.8, sbr_grid).";
