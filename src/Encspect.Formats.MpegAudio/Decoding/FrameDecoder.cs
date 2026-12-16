@@ -40,6 +40,8 @@ internal sealed class FrameDecoder : IFrameDecoder
     private readonly int _sampleRate;
     private readonly GranuleSyntax[] _granules = new GranuleSyntax[4];
     private readonly float[] _overlap = new float[2 * 9 * 32];
+    private readonly int[] _previousType = new int[2];
+    private readonly int[] _previousLongBands = new int[2];
     private readonly float[] _history = new float[Polyphase.HistoryLength];
     private readonly float[] _lins = new float[Polyphase.ScratchLength];
     private readonly float[] _lines = new float[2 * 576];
@@ -155,6 +157,8 @@ internal sealed class FrameDecoder : IFrameDecoder
     private void Reset()
     {
         Array.Clear(_overlap);
+        Array.Clear(_previousType);
+        Array.Clear(_previousLongBands);
         Array.Clear(_history);
         _multichannel?.Reset();
         _withheldLeft = 0;
@@ -223,8 +227,10 @@ internal sealed class FrameDecoder : IFrameDecoder
                 }
 
                 Layer3Kernels.Antialias(channelLines, antialiasBands);
-                // After a mono stretch the right channel's overlap is the one the last stereo frame left, as in minimp3, which the PCM cross-check follows.
-                Layer3Kernels.ImdctGranule(channelLines, _overlap.AsSpan(ch * 9 * 32, 9 * 32), gr.BlockType, longBands);
+                // After a mono stretch the right channel's overlap, and the block type and long bands it was made with, are the ones the last stereo frame left, as in minimp3, which the PCM cross-check follows.
+                Layer3Kernels.ImdctGranule(channelLines, _overlap.AsSpan(ch * 9 * 32, 9 * 32), gr.BlockType, longBands, _previousType[ch], _previousLongBands[ch]);
+                _previousType[ch] = gr.BlockType;
+                _previousLongBands[ch] = longBands;
                 Layer3Kernels.ChangeSign(channelLines);
             }
 

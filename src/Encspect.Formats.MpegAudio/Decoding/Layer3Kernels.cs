@@ -326,9 +326,11 @@ internal static class Layer3Kernels
         y[8] = s4 + s7;
     }
 
-    // The 36-point inverse transform with windowing and overlap-add for nbands subbands (minimp3's L3_imdct36). window is 18 entries of the long or stop window.
+    // The 36-point inverse transform with windowing and overlap-add for nbands subbands (minimp3's L3_imdct36). window is the 18 entries of the long or stop window
+    // that shape the new block's first half; tail the 18 entries that shape the previous block's second half, mirrored (the stop window where that block ended in the
+    // start window's slope, the long window otherwise). The two are the same window wherever the block types follow each other as ISO/IEC 11172-3 2.4.3.4.10 lays out, and where no mixed block is in play.
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
-    private static void Imdct36(Span<float> lines, Span<float> overlap, ReadOnlySpan<float> window, int nbands)
+    private static void Imdct36(Span<float> lines, Span<float> overlap, ReadOnlySpan<float> window, ReadOnlySpan<float> tail, int nbands)
     {
         ReadOnlySpan<float> twiddle = SynthesisTables.Twiddle9;
         Span<float> co = stackalloc float[9];
@@ -360,8 +362,8 @@ internal static class Layer3Kernels
                 float ovl = overlap[ov + i];
                 float sum = (co[i] * twiddle[9 + i]) + (si[i] * twiddle[i]);
                 overlap[ov + i] = (co[i] * twiddle[i]) - (si[i] * twiddle[9 + i]);
-                lines[gr + i] = (ovl * window[i]) - (sum * window[9 + i]);
-                lines[gr + 17 - i] = (ovl * window[9 + i]) + (sum * window[i]);
+                lines[gr + i] = (ovl * tail[i]) - (sum * window[9 + i]);
+                lines[gr + 17 - i] = (ovl * tail[9 + i]) + (sum * window[i]);
             }
         }
     }
@@ -427,24 +429,60 @@ internal static class Layer3Kernels
     }
 
     // The inverse transforms of a granule's 32 subbands: the first longBands with the long window, the rest with the window of the block type (minimp3's L3_imdct_gr).
+    // The previous block's type and long bands say how its second half was shaped, which is not the long window in the subbands where a mixed block (or a block with
+    // the mixed block flag) meets a start, short or stop block: the previous block's own window applies there, as in ISO/IEC 11172-3 2.4.3.4.10.
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
-    public static void ImdctGranule(Span<float> lines, Span<float> overlap, int blockType, int longBands)
+    public static void ImdctGranule(Span<float> lines, Span<float> overlap, int blockType, int longBands, int previousType, int previousLongBands)
     {
         ReadOnlySpan<float> windows = SynthesisTables.MdctWindow;
-        if (longBands != 0)
+        ReadOnlySpan<float> normal = windows[..18];
+        ReadOnlySpan<float> stop = windows.Slice(18, 18);
+        ReadOnlySpan<float> current = blockType == Layer3Syntax.StopBlockType ? stop : normal;
+        bool isSlopeTail = previousType is Layer3Syntax.StartBlockType or Layer3Syntax.ShortBlockType;
+        int band = 0;
+        while (band < 32)
         {
-            Imdct36(lines, overlap, windows[..18], longBands);
-            lines = lines[(18 * longBands)..];
-            overlap = overlap[(9 * longBands)..];
-        }
+            bool isLong = band < longBands;
+            if (!isLong && blockType == Layer3Syntax.ShortBlockType)
+            {
+                // ImdctShort expects the second half of a start or short block in the overlap; where the previous block used the long window (a mixed block, or a start block
+                // with the mixed block flag), its tail is windowed here and the short block starts from an empty overlap.
+                Span<float> longTail = stackalloc float[18];
+                for (; band < previousLongBands && band < 32; band++)
+                {
+                    Span<float> subband = lines.Slice(18 * band, 18);
+                    Span<float> saved = overlap.Slice(9 * band, 9);
+                    for (int i = 0; i < 9; i++)
+                    {
+                        longTail[i] = saved[i] * normal[i];
+                        longTail[17 - i] = saved[i] * normal[9 + i];
+                    }
 
-        if (blockType == Layer3Syntax.ShortBlockType)
-        {
-            ImdctShort(lines, overlap, 32 - longBands);
-        }
-        else
-        {
-            Imdct36(lines, overlap, windows.Slice(blockType == Layer3Syntax.StopBlockType ? 18 : 0, 18), 32 - longBands);
+                    saved.Clear();
+                    ImdctShort(subband, saved, 1);
+                    for (int i = 0; i < 18; i++)
+                    {
+                        subband[i] += longTail[i];
+                    }
+                }
+
+                if (band < 32)
+                {
+                    ImdctShort(lines[(18 * band)..], overlap[(9 * band)..], 32 - band);
+                }
+
+                return;
+            }
+
+            int end = isLong ? longBands : 32;
+            if (band < previousLongBands)
+            {
+                end = Math.Min(end, previousLongBands);
+            }
+
+            ReadOnlySpan<float> tail = isSlopeTail && band >= previousLongBands ? stop : normal;
+            Imdct36(lines[(18 * band)..], overlap[(9 * band)..], isLong ? normal : current, tail, end - band);
+            band = end;
         }
     }
 }
