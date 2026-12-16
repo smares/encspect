@@ -227,7 +227,7 @@ internal sealed class FrameDecoder : IFrameDecoder
                 }
 
                 Layer3Kernels.Antialias(channelLines, antialiasBands);
-                // After a mono stretch the right channel's overlap is the one the last stereo frame left, as in minimp3, which the PCM cross-check follows.
+                // After a mono stretch the right channel's overlap, and the block type and long bands it was made with, are the ones the last stereo frame left, as in minimp3, which the PCM cross-check follows.
                 Layer3Kernels.ImdctGranule(channelLines, _overlap.AsSpan(ch * 9 * 32, 9 * 32), gr.BlockType, longBands, _previousType[ch], _previousLongBands[ch]);
                 _previousType[ch] = gr.BlockType;
                 _previousLongBands[ch] = longBands;

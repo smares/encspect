@@ -430,7 +430,7 @@ internal static class Layer3Kernels
 
     // The inverse transforms of a granule's 32 subbands: the first longBands with the long window, the rest with the window of the block type (minimp3's L3_imdct_gr).
     // The previous block's type and long bands say how its second half was shaped, which is not the long window in the subbands where a mixed block (or a block with
-    // the mixed block flag) meets a start or stop block: the previous block's own window applies there, as in ISO/IEC 11172-3 2.4.3.4.10.
+    // the mixed block flag) meets a start, short or stop block: the previous block's own window applies there, as in ISO/IEC 11172-3 2.4.3.4.10.
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     public static void ImdctGranule(Span<float> lines, Span<float> overlap, int blockType, int longBands, int previousType, int previousLongBands)
     {
@@ -445,7 +445,32 @@ internal static class Layer3Kernels
             bool isLong = band < longBands;
             if (!isLong && blockType == Layer3Syntax.ShortBlockType)
             {
-                ImdctShort(lines[(18 * band)..], overlap[(9 * band)..], 32 - band);
+                // ImdctShort expects the second half of a start or short block in the overlap; where the previous block used the long window (a mixed block, or a start block
+                // with the mixed block flag), its tail is windowed here and the short block starts from an empty overlap.
+                Span<float> longTail = stackalloc float[18];
+                for (; band < previousLongBands && band < 32; band++)
+                {
+                    Span<float> subband = lines.Slice(18 * band, 18);
+                    Span<float> saved = overlap.Slice(9 * band, 9);
+                    for (int i = 0; i < 9; i++)
+                    {
+                        longTail[i] = saved[i] * normal[i];
+                        longTail[17 - i] = saved[i] * normal[9 + i];
+                    }
+
+                    saved.Clear();
+                    ImdctShort(subband, saved, 1);
+                    for (int i = 0; i < 18; i++)
+                    {
+                        subband[i] += longTail[i];
+                    }
+                }
+
+                if (band < 32)
+                {
+                    ImdctShort(lines[(18 * band)..], overlap[(9 * band)..], 32 - band);
+                }
+
                 return;
             }
 
