@@ -38,7 +38,7 @@ NONE, MICROSECONDS_5015, RESERVED, J17 = 0, 1, 2, 3
 FIELD_NAMES = {NONE: "none", MICROSECONDS_5015: "50/15 µs", RESERVED: "the reserved value", J17: "CCITT J.17"}
 SEGMENT = 6
 STEP = 4
-# Eight bits a sample, scalefactor index 18 (a sixth of full scale for a value of 100): tones that stay well inside the range of a 16-bit output after the J.17 boost of up to 18.75 dB.
+# Eight bits a sample, scalefactor index 18 (a sixth of full scale for a value of 100): tones that stay well inside the range of a 16-bit output (no de-emphasis raises a frequency).
 ALLOCATION = 7
 VALUE = 100
 SCALEFACTOR = 18

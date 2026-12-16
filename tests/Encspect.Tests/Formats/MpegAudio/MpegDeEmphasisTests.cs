@@ -84,7 +84,7 @@ public class MpegDeEmphasisTests
 
     private static double Analog(int emphasis, double hertz)
     {
-        (double gain, double zero, double pole) = emphasis == CcittJ17 ? (Math.Sqrt(75), 1 / (Math.Sqrt(75) * 3000), 1.0 / 3000) : (1.0, 15e-6, 50e-6);
+        (double gain, double zero, double pole) = emphasis == CcittJ17 ? (1.0, 1 / (Math.Sqrt(75) * 3000), 1.0 / 3000) : (1.0, 15e-6, 50e-6);
         Complex s = new(0, 2 * Math.PI * hertz);
         return Complex.Abs(gain * (1 + (s * zero)) / (1 + (s * pole)));
     }
@@ -303,11 +303,11 @@ public class MpegDeEmphasisTests
     [Fact]
     public void TheCurvesGiveTheFiguresTheirSourcesState()
     {
-        // ITU-T J.17, Table 1/J.17: the pre-emphasis insertion loss in dB; the de-emphasis is complementary, so its gain is the loss in the other direction.
+        // ITU-T J.17, Table 1/J.17: the pre-emphasis insertion loss in dB; the de-emphasis has the complementary shape with unity gain at 0 Hz (J.17's Note leaves the level open), so its gain is the loss less 18.75 dB.
         (double Hertz, double Loss)[] table = [(0, 18.75), (50, 18.70), (200, 18.06), (400, 16.48), (800, 13.10), (2000, 6.98), (4000, 3.10), (6400, 1.49), (8000, 1.01), (10000, 0.68)];
         foreach ((double hertz, double loss) in table)
         {
-            Assert.InRange(Math.Abs(Decibels(Analog(CcittJ17, hertz)) - loss), 0, 0.006);
+            Assert.InRange(Math.Abs(Decibels(Analog(CcittJ17, hertz)) - (loss - 18.75)), 0, 0.006);
         }
 
         // The Compact Disc's emphasis: a boost of 9.49 dB at 20 kHz, which its de-emphasis undoes.

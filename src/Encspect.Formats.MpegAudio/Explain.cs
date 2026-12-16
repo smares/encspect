@@ -75,7 +75,7 @@ internal static class Explain
     public const string EmphasisNone = "No emphasis: the audio was not pre-emphasized before encoding, so the decoder applies no de-emphasis. Almost every file has this value (ISO/IEC 11172-3 2.4.2.3).";
     public const string Emphasis5015 = "The audio was pre-emphasized with the 50/15 µs curve before encoding (ISO/IEC 11172-3 2.4.2.3). Encspect's decoder applies the matching de-emphasis, which lowers the high frequencies, in all three layers.";
     public const string EmphasisReserved = "The reserved value: the standard names no curve for it (ISO/IEC 11172-3 2.4.2.3), so Encspect's decoder applies no de-emphasis.";
-    public const string EmphasisJ17 = "The audio was pre-emphasized with the CCITT J.17 curve before encoding (ISO/IEC 11172-3 2.4.2.3; ITU-T J.17). Encspect's decoder applies the matching de-emphasis, which raises the low frequencies, in all three layers.";
+    public const string EmphasisJ17 = "The audio was pre-emphasized with the CCITT J.17 curve before encoding (ISO/IEC 11172-3 2.4.2.3; ITU-T J.17). Encspect's decoder applies the matching de-emphasis, which lowers the high frequencies (by up to 18.75 dB relative to the lows), in all three layers.";
 
     public const string Crc = "The CRC-16 the encoder stored over the last 16 bits of the header and the side information or bit allocation after it, so decoders can detect damage (ISO/IEC 11172-3 2.4.3.1, Table B.5).";
     public const string ComputedCrc = "The CRC the analyzer computed over the same bits. Where it differs from the stored one, those bits changed after encoding.";

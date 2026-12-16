@@ -74,7 +74,7 @@ R8 = (
 R9 = (
     "the analyzer applies the de-emphasis the header's emphasis field names (docs/formats/mpeg-audio.md, \"Decoding\"), which {reference} does not: in Encspect's test files FFmpeg 8.0.1, mpg123 1.33.3, madplay and minimp3 "
     "each decode the none, 50/15 µs, CCITT J.17 and reserved streams of every set of emphasis/layer1-steps-* to bit-identical samples (a black-box observation), so the difference is the filter's response, "
-    "up to the 10.5 dB of 50/15 µs at high frequencies and the 18.75 dB of CCITT J.17 at low ones; every frame that names a curve differs, so the entry covers the whole file; "
+    "up to the 10.5 dB of 50/15 µs and the 18.75 dB of CCITT J.17 at high frequencies; every frame that names a curve differs, so the entry covers the whole file; "
     "MpegDeEmphasisTests holds the analyzer's output to the filter applied to the output of the same stream's none version")
 
 

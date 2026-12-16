@@ -12,8 +12,9 @@ namespace Encspect.Formats.MpegAudio.Decoding;
 //   2.4.2.3 gives the curve by its two time constants. Check: the pre-emphasis of the same time constants boosts 20 kHz by 9.49 dB, the figure the Compact Disc's article
 //   in Wikipedia gives.
 //   CCITT J.17: the pre-emphasis insertion loss is 10 log10((75 + (w / 3000)^2) / (1 + (w / 3000)^2)) dB, 18.75 dB at 0 Hz and 0 dB at high frequencies (ITU-T Recommendation
-//   J.17, Table 1 gives the values), and "the de-emphasis network should have a complementary curve": the gain is the inverse, sqrt((75 + (w / 3000)^2) / (1 + (w / 3000)^2)),
-//   realized by the minimum-phase H(s) = sqrt(75) * (1 + s / (sqrt(75) * 3000)) / (1 + s / 3000), so that the two networks in series have unit gain at every frequency.
+//   J.17, Table 1 gives the values), and the de-emphasis network is to have the complementary curve: its shape is the inverse, realized by the minimum-phase
+//   H(s) = (1 + s / (sqrt(75) * 3000)) / (1 + s / 3000). J.17's Note leaves the level of the network to other Recommendations, so the level is a convention here: unity at 0 Hz,
+//   as 50/15 microseconds has it, so that the de-emphasis lowers the high frequencies by up to 18.75 dB and raises none (the shape of the response is the inverse's, 18.75 dB lower).
 //   J.17 allows the measured curves a departure of at most 0.25 dB from the theoretical ones with the levels at 800 Hz made to coincide.
 //
 // The fit: H(z) = G (1 - q z^-1) / (1 - p z^-1) with G set so that the gain at 800 Hz, the frequency at which J.17 aligns the levels of its tolerance, is the analog one, and the
@@ -67,8 +68,8 @@ internal static class DeEmphasis
         double pole;
         if (emphasisBits == CcittJ17)
         {
-            gain = Math.Sqrt(75.0);
-            zero = 1.0 / (gain * 3000.0);
+            gain = 1.0;
+            zero = 1.0 / (Math.Sqrt(75.0) * 3000.0);
             pole = 1.0 / 3000.0;
         }
         else
