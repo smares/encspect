@@ -110,7 +110,7 @@ public sealed partial class MpegAudioParser
             }
 
             Entry frame = state.Build.Frames[index];
-            var tagHeader = new MpegHeader(frame.Header);
+            var tagHeader = frame.Parsed;
             MpegHeader? audio = null;
             for (int i = index + 1; i < state.Build.Frames.Count; i++)
             {

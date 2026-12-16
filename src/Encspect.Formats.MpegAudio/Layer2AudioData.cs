@@ -94,12 +94,13 @@ internal sealed class Layer2AudioData
         }
 
         int rate = header.SampleRate;
-        if (header.IsFreeFormat)
+        if (header.IsFreeFormat && header.FreeKbps == 0)
         {
+            // The frame's length is not known here, so neither is its bitrate.
             return rate == 48000 ? 0 : 1;
         }
 
-        int perChannel = header.Bitrate / (header.IsMono ? 1 : 2);
+        int perChannel = (header.IsFreeFormat ? header.FreeKbps : header.Bitrate) / (header.IsMono ? 1 : 2);
         if (perChannel <= 48)
         {
             return rate == 32000 ? 3 : 2;

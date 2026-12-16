@@ -588,6 +588,18 @@ def lame_tag_lavf_remux():
 
 
 @fixture
+def lame_itunsmpb_disagree():
+    audio = mpeg.stream(6, bitrate=128, rate=44100, mode="Joint stereo")
+    f = VbrFixture("lame-itunsmpb-disagree", "An ID3v2.3 tag with an iTunSMPB comment (delay 528, padding 1992, 4,392 samples) before an Info header whose LAME "
+                   "tag gives a delay of 576 and a padding of 1566: the two statements are both shown, and the warning says they differ.")
+    smpb = mpeg.SMPB_WORDS.format("00000210", "000007C8", "0000000000001128")
+    f.tag("ID3v2", mpeg.id3v2("Gapless", extra_frames=mpeg.comm_frame("iTunSMPB", smpb)))
+    lame = dict(encoder="Lavf", method=0, delay=576, padding=1566)
+    f.add_stream(xing_frame(audio, tag_id="Info", quality=0, lame=lame), audio)
+    return f.finding("mpeg-audio.gapless-disagree", "576")
+
+
+@fixture
 def lame_tag_lavf_alone():
     audio = mpeg.stream(6, bitrate=128, rate=44100, mode="Joint stereo")
     f = VbrFixture("lame-tag-lavf-alone", "An Info header and a LAME tag with ffmpeg's \"Lavf\" before frames that show no "

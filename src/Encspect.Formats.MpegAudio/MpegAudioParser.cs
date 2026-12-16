@@ -93,8 +93,11 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
             }
 
             next += length;
+            long afterFrame = next;
+            next += ZeroBytesBefore(blocks, next, end);
             if (!blocks.TryReadUInt32(next, out uint raw) || new MpegHeader(raw) is not { IsValid: true } following || !following.IsSameStream(first))
             {
+                next = afterFrame;
                 break;
             }
 
@@ -284,10 +287,24 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         // once its length is known.
         (MpegHeader From, MpegHeader To, int FreeLength)? resynced = null;
 
+        // Whether the entry before position is a frame, which zero bytes may follow without breaking the chain.
+        bool followsFrame = false;
+
         while (position < end)
         {
             state.CheckCancellation(frames);
             long at = position;
+            if (followsFrame && stream is { } running && junkEnd <= at && ZeroBytesBefore(blocks, at, end) is var zeros and > 0
+                && (blocks.TryReadUInt32(at + zeros, out uint afterZeros) && new MpegHeader(afterZeros) is { IsValid: true } afterHeader)
+                && afterHeader.IsSameStream(running))
+            {
+                AddZeroBytes(at, at + zeros);
+                position = at + zeros;
+                followsFrame = false;
+                continue;
+            }
+
+            followsFrame = false;
             if (stream is { } current && (junkEnd <= at || at == headerStart) && at + 4 <= end && blocks.TryReadUInt32(at, out uint raw) && new MpegHeader(raw) is { IsValid: true } header)
             {
                 if (header.IsSameStream(current))
@@ -353,6 +370,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
                     position = blocks.Hop(frame.End);
                     stream = header;
                     frames++;
+                    followsFrame = true;
                     continue;
                 }
 
@@ -367,6 +385,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
                     FreeFormat(header, freeLength);
                     position = blocks.Hop(frame.End);
                     frames++;
+                    followsFrame = true;
                     continue;
                 }
             }
@@ -425,6 +444,16 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
             }
         }
 
+        // Zero bytes between two frames of a chain are no loss of sync: the stream goes on, the bit reservoir with it.
+        void AddZeroBytes(long from, long to)
+        {
+            var run = Entry.ZeroBytes(from, to - from);
+            build.Frames.Add(run);
+            state.Reservoir.NoteZeroBytes(run.Length);
+            findings.Add(Severity.Warning, "mpeg-audio.zero-bytes-between-frames", GapNode(run, state.Build.Stretches), count =>
+                $"Zero bytes lie between frames in {Counts.Of(count, "place", "places")}, the first at {findings.At(from)}; they are not audio, and the frames on both sides read as one stream.");
+        }
+
         void AddGap(long gapStart, long gapEnd, bool leading, bool trailing, string? afterHeaderFrame)
         {
             var gap = Entry.Gap(gapStart, gapEnd - gapStart);
@@ -464,6 +493,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         (BlockReader blocks, FindingCollector findings, BuildContext build) = (state.Blocks, state.Findings, state.Build);
         int index = build.Frames.Count;
         int length = header.FrameLength(freeLength);
+        header = header.WithFrameLength(length);
         long available = Math.Min(length, end - position);
         bool isComplete = available == length;
         int stored = -1;
@@ -490,7 +520,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         byte[]? vbrFrame = HasVbrMagic(blocks, position, available, header) ? blocks.Read(position, (int)available) : null;
         VbrHeader? vbr = vbrFrame is null ? null : VbrHeader.TryRead(vbrFrame, header);
 
-        var frame = new Entry(position, available, header.Raw) { Crc = stored, ComputedCrc = computed, IsTruncated = available < length };
+        var frame = new Entry(position, available, header.Raw) { Crc = stored, ComputedCrc = computed, IsTruncated = available < length, FreeKbps = (ushort)header.FreeKbps };
         MainDataPlacement? placement = null;
         Layer3SideInfo? audioSideInfo = null;
         long sideInfoOffset = position + 4 + (header.IsProtected ? 2 : 0);
@@ -771,7 +801,9 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
             }
         }
 
-        return new("Gap", start, end - start, Bytes(gap.Length)) { Ranges = ranges, Description = Explain.Gap, Topic = Topics.FrameSync };
+        return gap.IsZeroBytes
+            ? new("Zero Bytes", start, end - start, Bytes(gap.Length)) { Ranges = ranges, Description = Explain.ZeroBytes, Topic = Topics.FrameSync }
+            : new("Gap", start, end - start, Bytes(gap.Length)) { Ranges = ranges, Description = Explain.Gap, Topic = Topics.FrameSync };
     }
 
     private static Node FrameNode(int index, BuildContext build, NodeValue summary)
@@ -787,7 +819,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
 
     // The frame's node for a finding: equal to the one in the tree, without its children.
     private static Node FindingNode(in Entry frame) =>
-        new("Frame", frame.Offset, frame.Length, new MpegHeader(frame.Header).Summary) { Kind = NodeKind.Frame };
+        new("Frame", frame.Offset, frame.Length, frame.Parsed.Summary) { Kind = NodeKind.Frame };
 
     // ISO/IEC 11172-3 2.4.1.3, with the syncword cut to 11 bits for MPEG 2.5's two version bits.
     private static string EmphasisText(MpegHeader header) => header.EmphasisBits switch
@@ -826,7 +858,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
     private static List<Node> BuildFrame(int index, BuildContext build)
     {
         Entry frame = build.Frames[index];
-        var header = new MpegHeader(frame.Header);
+        var header = frame.Parsed;
         long position = frame.Offset;
         var children = new List<Node>();
 
@@ -1147,7 +1179,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
                 continue;
             }
 
-            Layer2Multichannel mc = ReadMultichannel(state.Build, frames[i], new MpegHeader(frames[i].Header)).Mc;
+            Layer2Multichannel mc = ReadMultichannel(state.Build, frames[i], frames[i].Parsed).Mc;
             candidates++;
             verified += mc.IsCrcValid ? 1 : 0;
             fitting += mc.Fits ? 1 : 0;
@@ -1181,7 +1213,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
             }
 
             Entry frame = frames[i];
-            Layer2Multichannel mc = ReadMultichannel(state.Build, frame, new MpegHeader(frame.Header)).Mc;
+            Layer2Multichannel mc = ReadMultichannel(state.Build, frame, frame.Parsed).Mc;
             Node node = FindingNode(frame);
             if (mc.IsCrcValid)
             {
@@ -1521,9 +1553,37 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
     }
 
     // Whether a frame starts at position: a header of the same stream, or a new stream.
-    private static bool StartsFrame(BlockReader blocks, long position, MpegHeader stream, long end) =>
-        position + 4 <= end && blocks.TryReadUInt32(position, out uint raw) && new MpegHeader(raw) is { IsValid: true } next
-        && (next.IsSameStream(stream) || FindStreamStart(blocks, position, position + 1, end, out _) == position);
+    // Up to MaxZeroBytesBetweenFrames zero bytes may come first.
+    private static bool StartsFrame(BlockReader blocks, long position, MpegHeader stream, long end)
+    {
+        position += ZeroBytesBefore(blocks, position, end);
+        return position + 4 <= end && blocks.TryReadUInt32(position, out uint raw) && new MpegHeader(raw) is { IsValid: true } next
+            && (next.IsSameStream(stream) || FindStreamStart(blocks, position, position + 1, end, out _) == position);
+    }
+
+    // The most zero bytes that can lie between two frames of a chain without breaking it: a file with zero bytes written between frames
+    // is still one stream (the lead, 2026-12-15). More are junk like any other bytes.
+    internal const int MaxZeroBytesBetweenFrames = 2;
+
+    // How many zero bytes (at most MaxZeroBytesBetweenFrames) lie at position where a valid header follows them, else 0. A header starts with
+    // 0xFF, so a position that holds a header has none.
+    private static int ZeroBytesBefore(BlockReader blocks, long position, long end)
+    {
+        for (int zeros = 1; zeros <= MaxZeroBytesBetweenFrames; zeros++)
+        {
+            if (position + zeros + 4 > end || !blocks.IsInStretch(position, zeros + 4) || blocks.ByteAt(position + zeros - 1) != 0)
+            {
+                return 0;
+            }
+
+            if (blocks.TryReadUInt32(position + zeros, out uint raw) && new MpegHeader(raw).IsValid)
+            {
+                return zeros;
+            }
+        }
+
+        return 0;
+    }
 
     // Where the run of zero bytes from start ends, at most at end.
     private static long ZeroRunEnd(BlockReader blocks, long start, long end)
@@ -1585,6 +1645,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
                 return IsWellFormedRun(blocks, position, frame + 1, freeLength);
             }
 
+            next += ZeroBytesBefore(blocks, next, end);
             if (next > end || !blocks.TryReadUInt32(next, out uint raw) || new MpegHeader(raw) is not { IsValid: true } following
                 || !following.IsSameStream(first))
             {
@@ -1616,6 +1677,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
 
             next += header.FrameLength(freeLength);
             count++;
+            next += ZeroBytesBefore(blocks, next, end);
             if (count < 3 && blocks.TryReadUInt32(next, out uint raw) && new MpegHeader(raw) is { IsValid: true } following)
             {
                 header = following;
@@ -1629,12 +1691,92 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         // Layers I and II are silent when their allocation is all zero, which any run of zero bytes under a repeating header is; only a CRC
         // that holds says such a frame was written as one.
         bool crcHolds = protectedFrames.Contains(true);
-        return count > 0 && IsWellFormedRun(blocks, position, count, freeLength) && (crcHolds || (protectedFrames.Count == 0 && first.Layer == 3));
+        return count > 0 && IsWellFormedRun(blocks, position, count, freeLength)
+            && (crcHolds || (protectedFrames.Count == 0 && (first.Layer == 3 || (first.Layer == 2 && HoldsLayer2Audio(blocks, position, count, freeLength)))));
+    }
+
+    // Whether every one of count well-formed Layer II frames from position allocates bits to some subband, and there are at least three of them: a
+    // frame without a CRC whose allocation codes audio and whose coded samples fit the frame and name possible sample combinations is more
+    // than a header repeating at a distance, where the zero bytes of padding would make a silent frame and random bytes one with grouped sample codewords no combination of samples gives (TwoLAME and Xing write scalefactor index 63, so it says nothing).
+    private static bool HoldsLayer2Audio(BlockReader blocks, long position, int count, int freeLength)
+    {
+        if (count < 3)
+        {
+            return false;
+        }
+
+        for (int i = 0; i < count; i++)
+        {
+            blocks.TryReadUInt32(position, out uint raw);
+            var header = new MpegHeader(raw);
+            int length = header.FrameLength(freeLength);
+            var audio = Layer2AudioData.Read(blocks.Read(position, length), header.WithFrameLength(length));
+            bool allocates = false;
+            for (int ch = 0; ch < audio.Allocation.GetLength(0) && !allocates; ch++)
+            {
+                for (int sb = 0; sb < audio.Allocation.GetLength(1) && !allocates; sb++)
+                {
+                    allocates = audio.Allocation[ch, sb] != 0;
+                }
+            }
+
+            if (!allocates || audio.End > length * 8 || !HasValidGroupedCodes(blocks.Read(position, length), audio))
+            {
+                return false;
+            }
+
+            position += length;
+            position += ZeroBytesBefore(blocks, position, blocks.End);
+        }
+
+        return true;
+    }
+
+    // Whether every codeword of the grouped samples (three samples in 5, 7 or 10 bits where the quantizer has 3, 5 or 9 levels) is below the
+    // cube of the levels, as the combinations of three samples are: the other values no encoder writes, and random bytes hold some in every frame.
+    private static bool HasValidGroupedCodes(byte[] frame, Layer2AudioData audio)
+    {
+        int position = audio.SampleStart;
+        for (int group = 0; group < 12; group++)
+        {
+            for (int sb = 0; sb < audio.Subbands; sb++)
+            {
+                for (int ch = 0; ch < (sb < audio.Bound ? audio.Channels : 1); ch++)
+                {
+                    int levels = Layer2AudioData.Levels(audio.TableIndex, sb)[audio.Allocation[ch, sb]];
+                    if (levels == 0)
+                    {
+                        continue;
+                    }
+
+                    int bits = Layer2AudioData.SampleBits(levels);
+                    if (levels is 3 or 5 or 9)
+                    {
+                        int code = 0;
+                        for (int i = 0; i < bits; i++)
+                        {
+                            int at = position + i;
+                            code = (code << 1) | ((frame[at >> 3] >> (7 - (at & 7))) & 1);
+                        }
+
+                        if (code >= levels * levels * levels)
+                        {
+                            return false;
+                        }
+                    }
+
+                    position += bits;
+                }
+            }
+        }
+
+        return true;
     }
 
     // Whether the CRC of the protected frame at position is the one its header and bit allocation give (Layer II needs its allocation tables).
     private static bool FrameCrcHolds(BlockReader blocks, long position, MpegHeader header, int length)
     {
+        header = header.WithFrameLength(length);
         byte[] bytes = blocks.Read(position, length);
         if (bytes.Length < 6)
         {
@@ -1665,6 +1807,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
             blocks.TryReadUInt32(position, out uint raw);
             var header = new MpegHeader(raw);
             int length = header.FrameLength(freeLength);
+            header = header.WithFrameLength(length);
             byte[] bytes = blocks.Read(position, length);
             bool isWellFormed;
             if (header.Layer == 1)
@@ -1692,6 +1835,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
             }
 
             position += length;
+            position += ZeroBytesBefore(blocks, position, blocks.End);
         }
 
         return true;
@@ -1713,6 +1857,9 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
 
         // Layer II audio data up to the samples, then the bytes of a multichannel candidate.
         Layer2,
+
+        // A gap of zero bytes between two frames of a chain, which is no loss of sync.
+        ZeroBytes,
     }
 
     // A frame or, with a zero header (never a valid one), a gap, in 48 bytes: all a region keeps per
@@ -1830,7 +1977,17 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
 
         public bool IsVbrHeader => DataKind == FrameData.VbrHeader;
 
+        // The kbps of a Layer II free-format frame, from its length (MpegHeader.FreeKbps), which its allocation table follows.
+        public ushort FreeKbps { get; init; }
+
+        // The frame's header, with what its record knows beyond the header's bits.
+        public MpegHeader Parsed => new MpegHeader(Header) { FreeKbps = FreeKbps };
+
+        public bool IsZeroBytes => IsGap && DataKind == FrameData.ZeroBytes;
+
         public static Entry Gap(long offset, long length) => new(offset, length, 0);
+
+        public static Entry ZeroBytes(long offset, long length) => new(offset, length, 0) { DataKind = FrameData.ZeroBytes };
     }
 
     // "0x" and the file offset of the image position; map is where the image lies in the file where that is not its own offsets (null where it is).
@@ -2028,7 +2185,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
 
             if (!summaries.TryGetValue(entry.Header, out NodeValue? summary))
             {
-                summaries[entry.Header] = summary = new MpegHeader(entry.Header).Summary;
+                summaries[entry.Header] = summary = entry.Parsed.Summary;
             }
 
             nodes[i] = build.Map is { } map ? map.Place(FrameNode(index, build, summary)) : FrameNode(index, build, summary);

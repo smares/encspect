@@ -25,7 +25,7 @@ public sealed partial class MpegAudioParser
                 continue;
             }
 
-            var header = new MpegHeader(frames[i].Header);
+            var header = frames[i].Parsed;
             if (!isLimited && previous is { } last && !header.IsSameStream(last))
             {
                 context.AddStream(Stream(state, start, end));
@@ -112,7 +112,7 @@ public sealed partial class MpegAudioParser
 
             if (IsCut(frame))
             {
-                int declared = new MpegHeader(frame.Header).Samples;
+                int declared = frame.Parsed.Samples;
                 samples += declared;
                 lost += declared;
                 lostTicks += Ticks(frame);
@@ -122,10 +122,10 @@ public sealed partial class MpegAudioParser
             {
                 ticks += Ticks(frame);
                 bits += frame.Length * 8;
-                samples += new MpegHeader(frame.Header).Samples;
-                lost += frame.IsUnreadable ? new MpegHeader(frame.Header).Samples : 0;
-                hasTwoChannels |= !new MpegHeader(frame.Header).IsMono;
-                hasJointStereo |= new MpegHeader(frame.Header).ChannelModeBits == 1;
+                samples += frame.Parsed.Samples;
+                lost += frame.IsUnreadable ? frame.Parsed.Samples : 0;
+                hasTwoChannels |= !frame.Parsed.IsMono;
+                hasJointStereo |= frame.Parsed.ChannelModeBits == 1;
                 int? bitrate = BitrateOf(frame);
                 isVbr |= audio > 0 && bitrate != firstBitrate;
                 firstBitrate = audio == 0 ? bitrate : firstBitrate;
@@ -214,7 +214,7 @@ public sealed partial class MpegAudioParser
                 continue;
             }
 
-            Layer2Multichannel mc = ReadMultichannel(state.Build, frame, new MpegHeader(frame.Header)).Mc;
+            Layer2Multichannel mc = ReadMultichannel(state.Build, frame, frame.Parsed).Mc;
             if (!mc.IsCrcValid && (mc.Fits || !mc.HasExtension || mc.HasAncillaryOverflow))
             {
                 continue;
@@ -299,7 +299,7 @@ public sealed partial class MpegAudioParser
                 continue;
             }
 
-            var header = new MpegHeader(frame.Header);
+            var header = frame.Parsed;
             offsets[n] = frame.Offset;
             bitrates[n] = header.IsFreeFormat ? ComputedBitrate(frame, header) : header.Bitrate;
             fills[n] = frame.ReservoirFill;

@@ -280,6 +280,12 @@ def id3v2(title, major=3, footer=False, extra_frames=b""):
     return tag
 
 
+def comm_frame(description, text):
+    """An ID3v2.3 COMM frame in ISO-8859-1, language "eng"."""
+    data = b"\x00eng" + description.encode("latin-1") + b"\x00" + text.encode("latin-1")
+    return b"COMM" + struct.pack(">I", len(data)) + b"\x00\x00" + data
+
+
 def tsse_frame(text, major=3):
     """A TSSE text frame in ISO-8859-1, "the used audio encoder and its settings" (ID3v2.3 4.2.1)."""
     data = b"\x00" + text.encode("latin-1")
@@ -343,6 +349,8 @@ class Fixture:
         self.name, self.extension, self.description, self.crosscheck = name, extension, description, crosscheck
         self.data = bytearray()
         self.regions, self.frames, self.gaps, self.findings = [], [], [], []
+        # Zero bytes between two frames of a chain: no gap, the stream goes on past them.
+        self.zero_bytes = []
         self.audio_start = None
         # Per frame, what the statistics need beyond the manifest entry; "header" is set for a
         # frame that holds a VBR header.
@@ -390,6 +398,12 @@ class Fixture:
         self.data += data
         return self
 
+    def zero(self, count):
+        self.begin_audio()
+        self.zero_bytes.append({"offset": len(self.data), "length": count})
+        self.data += bytes(count)
+        return self
+
     def finding(self, code, contains):
         self.findings.append({"code": code, "contains": contains})
         return self
@@ -434,6 +448,7 @@ class Fixture:
             "regions": self.regions,
             "frames": self.frames,
             "gaps": self.gaps,
+            **({"zero_bytes": self.zero_bytes} if self.zero_bytes else {}),
             "streams": self.streams,
             "findings": self.findings,
             **({"detected_encoder": self.encoder} if self.encoder else {}),
@@ -665,6 +680,24 @@ def free_format_weak_chain():
 
 
 @fixture
+def free_format_weak_chain_layer2():
+    f = Fixture(
+        "free-format-weak-chain-layer2",
+        ".mp3",
+        "4,000 bytes of pseudo-random data without 0xFF, then six times the free-format MPEG-1 Layer II header FF FD 04 00 (48000 Hz, stereo, no CRC) "
+        "at 2,000 bytes' distance: the frames hold what random data holds (grouped sample codewords no combination of samples gives), so the chain is not credible "
+        "and does not identify the file; the finding names it.",
+        crosscheck=False,
+    )
+    f.data += junk(4000, 19)
+    for i in range(6):
+        f.data += bytes.fromhex("FFFD0400") + junk(1996, 200 + i)
+    f.regions.append({"name": "Data", "offset": 0, "length": len(f.data)})
+    f.finding("format.unrecognized", "No format parser")
+    return f.finding("format.weak-candidate", "6 frames")
+
+
+@fixture
 def protected_weak_chain():
     f = Fixture(
         "protected-weak-chain",
@@ -869,16 +902,48 @@ def zero_bytes_after_every_frame():
     f = Fixture(
         "zero-bytes-after-every-frame",
         ".mp3",
-        "Eight frames, each followed by one zero byte. Zero bytes are junk like any other byte and break the chain, so no three frames follow each "
-        "other directly and no format is recognized (decided by the lead, 2026-12-01).",
+        "Eight frames, each but the last followed by one zero byte. Up to two zero bytes between frames do not break the chain: the frames are one stream and the "
+        "zero bytes are reported, not lost sync (decided by the lead, 2026-12-15). ffprobe finds no stream in it, so the cross-check skips it.",
         crosscheck=False,
     )
-    data = bytearray()
-    for frame in stream(8):
-        data += frame.bytes() + b"\x00"
-    f.data += data
-    f.regions.append({"name": "Data", "offset": 0, "length": len(data)})
-    return f.finding("format.unrecognized", "No format parser")
+    for i, frame in enumerate(stream(8)):
+        f.add_frames([frame])
+        if i < 7:
+            f.zero(1)
+    return f.finding("mpeg-audio.zero-bytes-between-frames", "7 places")
+
+
+@fixture
+def zero_bytes_between_frames():
+    f = Fixture(
+        "zero-bytes-between-frames",
+        ".mp3",
+        "Twelve frames, with none, one or two zero bytes after each in turn, as in Hydrogenaudio's zero-byte test file: one stream, with the zero bytes "
+        "reported. The bit reservoir goes on past them. "
+        "ffprobe counts the zero bytes into its packets, so the cross-check skips it.",
+        crosscheck=False,
+    )
+    for i, frame in enumerate(stream(12)):
+        f.add_frames([frame])
+        if i < 11:
+            f.zero(i % 3)
+    return f.finding("mpeg-audio.zero-bytes-between-frames", "7 places")
+
+
+@fixture
+def zero_bytes_before_stream_change():
+    f = Fixture(
+        "zero-bytes-before-stream-change",
+        ".mp3",
+        "Five frames at 44100 Hz, one zero byte, then five frames at 48000 Hz. Zero bytes between frames of one stream do not break it, but these lie "
+        "between two streams: they are a gap, not a place inside a stream.",
+        crosscheck=False,
+    )
+    f.add_frames(stream(5))
+    f.gap(bytes(1))
+    f.add_frames(stream(5, rate=48000))
+    f.finding("mpeg-audio.sync-lost", "1 byte")
+    return f.finding("mpeg-audio.stream-changed", "48000 Hz")
 
 
 @fixture
@@ -886,17 +951,17 @@ def zero_bytes_between_chains():
     f = Fixture(
         "zero-bytes-between-chains",
         ".mp3",
-        "Twelve frames in three groups of four that follow each other directly, with one zero byte between the first two groups and two between the "
-        "last two. Each run is a gap of lost sync, as any other bytes are, found again at the next chain.",
+        "Twelve frames in three groups of four that follow each other directly, with three zero bytes between the first two groups and four between the "
+        "last two. More than two zero bytes are junk like any other bytes: each run is a gap of lost sync, found again at the next chain.",
         crosscheck=False,
     )
     frames = stream(12)
-    for i, size in enumerate((1, 2)):
+    for i, size in enumerate((3, 4)):
         f.add_frames(frames[i * 4 : i * 4 + 4])
         f.gap(bytes(size))
     f.add_frames(frames[8:])
-    f.finding("mpeg-audio.sync-lost", "Sync is lost for 1 byte")
-    return f.finding("mpeg-audio.sync-lost", "Sync is lost for 2 bytes")
+    f.finding("mpeg-audio.sync-lost", "Sync is lost for 3 bytes")
+    return f.finding("mpeg-audio.sync-lost", "Sync is lost for 4 bytes")
 
 
 @fixture
@@ -1176,6 +1241,48 @@ def tagged_stream():
     f.tag("APE", ape("Tagged"))
     f.tag("ID3v1", id3v1("Tagged"))
     return f
+
+
+@fixture
+def itunsmpb_no_lame_tag():
+    f = Fixture(
+        "itunsmpb-no-lame-tag",
+        ".mp3",
+        "An ID3v2.3 tag with iTunes' gapless comment (a COMM frame described iTunSMPB: delay 576, padding 448, 12,800 samples) before twelve frames "
+        "that have no LAME tag: the report shows the figures as it does a LAME tag's.",
+    )
+    smpb = " 00000000 00000240 000001C0 0000000000003200 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000"
+    f.tag("ID3v2", id3v2("Gapless", extra_frames=comm_frame("iTunSMPB", smpb)))
+    return f.add_frames(stream(12))
+
+
+SMPB_WORDS = " 00000000 {} {} {} 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000"
+
+
+@fixture
+def itunsmpb_total_mismatch():
+    f = Fixture(
+        "itunsmpb-total-mismatch",
+        ".mp3",
+        "An ID3v2.3 tag with an iTunSMPB comment (delay 576, padding 448, 13,056 samples: 14,080 in all) before twelve frames of 13,824 samples: the "
+        "figures are shown, and the warning says they do not add up to the frames' samples.",
+    )
+    f.tag("ID3v2", id3v2("Gapless", extra_frames=comm_frame("iTunSMPB", SMPB_WORDS.format("00000240", "000001C0", "0000000000003300"))))
+    f.add_frames(stream(12))
+    return f.finding("mpeg-audio.itunsmpb-total", "add up to 14080")
+
+
+@fixture
+def itunsmpb_malformed():
+    f = Fixture(
+        "itunsmpb-malformed",
+        ".mp3",
+        "An ID3v2.3 tag with an iTunSMPB comment whose second word, the padding, is not hexadecimal, before twelve frames: it gives no gapless "
+        "figures and the tag parser warns, as the MP4 parser does for a malformed iTunSMPB.",
+    )
+    f.tag("ID3v2", id3v2("Gapless", extra_frames=comm_frame("iTunSMPB", SMPB_WORDS.format("00000240", "0000zzzz", "0000000000003200"))))
+    f.add_frames(stream(12))
+    return f.finding("id3v2.itunsmpb-invalid", "iTunSMPB")
 
 
 @fixture

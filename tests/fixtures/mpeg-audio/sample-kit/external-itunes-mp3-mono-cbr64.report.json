@@ -659,6 +659,34 @@
                   "unit": "bytes",
                   "offset": 2127,
                   "length": 40333
+                },
+                {
+                  "name": "Gapless",
+                  "offset": 2127,
+                  "length": 40333,
+                  "children": [
+                    {
+                      "name": "Encoder Delay (iTunSMPB)",
+                      "value": 528,
+                      "unit": "samples",
+                      "offset": 2127,
+                      "length": 40333
+                    },
+                    {
+                      "name": "Samples (iTunSMPB)",
+                      "value": 220500,
+                      "unit": "samples",
+                      "offset": 2127,
+                      "length": 40333
+                    },
+                    {
+                      "name": "Encoder Padding (iTunSMPB)",
+                      "value": 1308,
+                      "unit": "samples",
+                      "offset": 2127,
+                      "length": 40333
+                    }
+                  ]
                 }
               ]
             },

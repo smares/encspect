@@ -9,13 +9,16 @@ public abstract class AnalysisContext
     private readonly List<Finding> _findings = [];
     private readonly List<StreamInfo> _streams = [];
     private readonly List<EncoderClaim> _encoderClaims;
+    private readonly List<GaplessClaim> _gaplessClaims;
     private readonly IParserRouter? _router;
     private readonly AnalysisContext? _decodingOwner;
 
     // decodingOwner: the context whose decoding sessions the sessions of this one are, where a parser runs another over a payload of its own (MPEG audio in a container):
     // the sessions then belong to the owner, which the host ends them through, and they route as the owner's do.
-    private protected AnalysisContext(CancellationToken cancellationToken, IReadOnlyList<EncoderClaim>? encoderClaims, IParserRouter? router, AnalysisContext? decodingOwner = null)
+    private protected AnalysisContext(CancellationToken cancellationToken, IReadOnlyList<EncoderClaim>? encoderClaims, IParserRouter? router, AnalysisContext? decodingOwner = null,
+        IReadOnlyList<GaplessClaim>? gaplessClaims = null)
     {
+        _gaplessClaims = [.. gaplessClaims ?? []];
         CancellationToken = cancellationToken;
         _encoderClaims = [.. encoderClaims ?? []];
         _router = router ?? decodingOwner?._router;
@@ -32,6 +35,9 @@ public abstract class AnalysisContext
     // ParseTag so far. In a CodecContext it also holds, after the file's, the claims the container made
     // about that one stream (CodecConfiguration.Claims), which are not tags.
     public IReadOnlyList<EncoderClaim> EncoderClaims => _encoderClaims;
+
+    // What the file's tags say about the samples to trim for gapless playback, in file order.
+    public IReadOnlyList<GaplessClaim> GaplessClaims => _gaplessClaims;
 
     public IReadOnlyList<Finding> Findings => _findings;
 
@@ -70,6 +76,14 @@ public abstract class AnalysisContext
         }
 
         _streams[index] = updated;
+    }
+
+    public void AddGaplessClaim(GaplessClaim claim)
+    {
+        ArgumentNullException.ThrowIfNull(claim);
+
+        int index = _gaplessClaims.FindLastIndex(c => c.Source.Offset <= claim.Source.Offset);
+        _gaplessClaims.Insert(index + 1, claim);
     }
 
     // Kept in file order, after claims from the same offset.

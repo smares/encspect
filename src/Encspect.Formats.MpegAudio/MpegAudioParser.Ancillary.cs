@@ -147,7 +147,7 @@ public sealed partial class MpegAudioParser
             AudioEnd = entry.End;
             AudioFrames++;
             Ticks += MpegAudioParser.Ticks(entry);
-            Samples += new MpegHeader(entry.Header).Samples;
+            Samples += entry.Parsed.Samples;
         }
     }
 
@@ -191,7 +191,7 @@ public sealed partial class MpegAudioParser
 
         public void Add(in Entry entry)
         {
-            var header = new MpegHeader(entry.Header);
+            var header = entry.Parsed;
             // A truncated last frame keeps its place as long as its side information is there: its
             // main data starts in the reservoir, which ends the previous frame's segment (BladeEnc
             // 0.80 to 0.83 cut the last frame short), and it has a segment of its own where its main

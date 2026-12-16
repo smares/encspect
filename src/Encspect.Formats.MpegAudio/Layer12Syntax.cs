@@ -65,7 +65,7 @@ internal sealed class Layer12Scale
         }
         else
         {
-            int kbps = header.Bitrate >> (mode != 3 ? 1 : 0);
+            int kbps = (header.IsFreeFormat ? header.FreeKbps : header.Bitrate) >> (mode != 3 ? 1 : 0);
             if (kbps == 0)
             {
                 kbps = 192;
@@ -73,12 +73,12 @@ internal sealed class Layer12Scale
 
             allocation = LayerTwoMpeg1;
             bands = 27;
-            if (kbps < 56)
+            if (kbps <= 48)
             {
                 allocation = LayerTwoMpeg1LowRate;
                 bands = header.SampleRateIndex == 2 ? 12 : 8;
             }
-            else if (kbps >= 96 && header.SampleRateIndex != 1)
+            else if (kbps > 80 && header.SampleRateIndex != 1)
             {
                 bands = 30;
             }

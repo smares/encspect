@@ -1,0 +1,3861 @@
+[
+  {
+    "schemaVersion": 1,
+    "tool": {
+      "name": "encspect",
+      "version": "(build)"
+    },
+    "source": "free-format-undefined-scalefactor.mp2",
+    "root": {
+      "name": "File",
+      "value": "MPEG Audio",
+      "offset": 0,
+      "length": 1728,
+      "children": [
+        {
+          "name": "MPEG Audio",
+          "kind": "Stream",
+          "value": 6,
+          "unit": "frames",
+          "offset": 0,
+          "length": 1728,
+          "children": [
+            {
+              "name": "Statistics",
+              "kind": "Statistics",
+              "value": "6 frames, 0.144 s",
+              "offset": 0,
+              "length": 1728,
+              "children": [
+                {
+                  "name": "Frames",
+                  "value": 6,
+                  "offset": 0,
+                  "length": 1728
+                },
+                {
+                  "name": "Samples",
+                  "value": 6912,
+                  "offset": 0,
+                  "length": 1728
+                },
+                {
+                  "name": "Duration",
+                  "value": 0.144,
+                  "unit": "s",
+                  "offset": 0,
+                  "length": 1728
+                },
+                {
+                  "name": "Bitrate Mode",
+                  "value": "constant",
+                  "offset": 0,
+                  "length": 1728
+                },
+                {
+                  "name": "Average Bitrate",
+                  "value": 96,
+                  "unit": "kbps",
+                  "offset": 0,
+                  "length": 1728
+                },
+                {
+                  "name": "Bitrate Distribution",
+                  "value": 1,
+                  "unit": "bitrates",
+                  "offset": 0,
+                  "length": 1728,
+                  "children": [
+                    {
+                      "name": "free (96 kbps)",
+                      "value": "6 frames (100.0%)",
+                      "offset": 0,
+                      "length": 1728,
+                      "children": [
+                        {
+                          "name": "Unpadded",
+                          "value": "6 frames of 288 bytes",
+                          "offset": 0,
+                          "length": 1728
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Channel Modes",
+                  "value": 1,
+                  "unit": "modes",
+                  "offset": 0,
+                  "length": 1728,
+                  "children": [
+                    {
+                      "name": "Stereo",
+                      "value": "6 frames (100.0%)",
+                      "offset": 0,
+                      "length": 1728
+                    }
+                  ]
+                },
+                {
+                  "name": "Stereo Coding",
+                  "value": 6,
+                  "unit": "frames",
+                  "offset": 0,
+                  "length": 1728,
+                  "children": [
+                    {
+                      "name": "Left/right stereo",
+                      "value": "6 frames (100.0%)",
+                      "offset": 0,
+                      "length": 1728
+                    }
+                  ]
+                },
+                {
+                  "name": "Coded Bandwidth",
+                  "offset": 0,
+                  "length": 1728,
+                  "children": [
+                    {
+                      "name": "Lowest",
+                      "value": 5250,
+                      "unit": "Hz",
+                      "offset": 0,
+                      "length": 1728
+                    },
+                    {
+                      "name": "Most Common",
+                      "value": 6000,
+                      "unit": "Hz",
+                      "offset": 0,
+                      "length": 1728
+                    },
+                    {
+                      "name": "Highest",
+                      "value": 6000,
+                      "unit": "Hz",
+                      "offset": 0,
+                      "length": 1728
+                    }
+                  ]
+                },
+                {
+                  "name": "Channel Bit Share",
+                  "offset": 0,
+                  "length": 1728,
+                  "children": [
+                    {
+                      "name": "Lowest",
+                      "value": 62,
+                      "unit": "%",
+                      "offset": 0,
+                      "length": 1728
+                    },
+                    {
+                      "name": "Overall",
+                      "value": 68.6,
+                      "unit": "%",
+                      "offset": 0,
+                      "length": 1728
+                    },
+                    {
+                      "name": "Highest",
+                      "value": 80.2,
+                      "unit": "%",
+                      "offset": 0,
+                      "length": 1728
+                    }
+                  ]
+                },
+                {
+                  "name": "Ancillary Data",
+                  "value": 1168,
+                  "unit": "bytes",
+                  "offset": 0,
+                  "length": 1728,
+                  "children": [
+                    {
+                      "name": "Share",
+                      "value": 67.6,
+                      "unit": "%",
+                      "offset": 0,
+                      "length": 1728
+                    },
+                    {
+                      "name": "Data Rate",
+                      "value": 64.9,
+                      "unit": "kbps",
+                      "offset": 0,
+                      "length": 1728
+                    },
+                    {
+                      "name": "Smallest Nonzero Amount",
+                      "value": 170,
+                      "unit": "bytes",
+                      "offset": 0,
+                      "length": 1728
+                    },
+                    {
+                      "name": "Largest Amount",
+                      "value": 203,
+                      "unit": "bytes",
+                      "offset": 0,
+                      "length": 1728
+                    }
+                  ]
+                },
+                {
+                  "name": "UsesPadding",
+                  "value": false,
+                  "offset": 0,
+                  "length": 1728
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": "MPEG-1 Layer II, free, 48000 Hz, Stereo",
+              "offset": 0,
+              "length": 288,
+              "children": [
+                {
+                  "name": "Header",
+                  "offset": 0,
+                  "length": 4,
+                  "children": [
+                    {
+                      "name": "Version",
+                      "value": "MPEG-1",
+                      "offset": 1,
+                      "length": 1,
+                      "bitOffset": 3,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Layer",
+                      "value": "II",
+                      "offset": 1,
+                      "length": 1,
+                      "bitOffset": 5,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "IsProtected",
+                      "value": false,
+                      "offset": 1,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Bitrate",
+                      "value": "free",
+                      "offset": 2,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 4
+                    },
+                    {
+                      "name": "Sample Rate",
+                      "value": 48000,
+                      "unit": "Hz",
+                      "offset": 2,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "HasPadding",
+                      "value": false,
+                      "offset": 2,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "IsPrivate",
+                      "value": false,
+                      "offset": 2,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Channel Mode",
+                      "value": "Stereo",
+                      "offset": 3,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Mode Extension",
+                      "value": "Not used",
+                      "offset": 3,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "IsCopyrighted",
+                      "value": false,
+                      "offset": 3,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "IsOriginal",
+                      "value": false,
+                      "offset": 3,
+                      "length": 1,
+                      "bitOffset": 5,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Emphasis",
+                      "value": "None",
+                      "offset": 3,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 2
+                    }
+                  ]
+                },
+                {
+                  "name": "Computed Bitrate",
+                  "value": 96,
+                  "unit": "kbps",
+                  "offset": 0,
+                  "length": 288
+                },
+                {
+                  "name": "Bit Allocation",
+                  "kind": "SideInfo",
+                  "value": "Table B.2c",
+                  "offset": 4,
+                  "length": 7,
+                  "bitOffset": 0,
+                  "bitLength": 52,
+                  "children": [
+                    {
+                      "name": "Subband 0",
+                      "offset": 4,
+                      "length": 1,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": 32767,
+                          "unit": "levels",
+                          "offset": 4,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Channel 1",
+                          "value": "None",
+                          "offset": 4,
+                          "length": 1,
+                          "bitOffset": 4,
+                          "bitLength": 4
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 1",
+                      "offset": 5,
+                      "length": 1,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": "None",
+                          "offset": 5,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Channel 1",
+                          "value": "None",
+                          "offset": 5,
+                          "length": 1,
+                          "bitOffset": 4,
+                          "bitLength": 4
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 2",
+                      "offset": 6,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 6,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": "None",
+                          "offset": 6,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Channel 1",
+                          "value": 3,
+                          "unit": "levels",
+                          "offset": 6,
+                          "length": 1,
+                          "bitOffset": 3,
+                          "bitLength": 3
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 3",
+                      "offset": 6,
+                      "length": 2,
+                      "bitOffset": 6,
+                      "bitLength": 6,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": 3,
+                          "unit": "levels",
+                          "offset": 6,
+                          "length": 2,
+                          "bitOffset": 6,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Channel 1",
+                          "value": "None",
+                          "offset": 7,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 3
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 4",
+                      "offset": 7,
+                      "length": 2,
+                      "bitOffset": 4,
+                      "bitLength": 6,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": "None",
+                          "offset": 7,
+                          "length": 1,
+                          "bitOffset": 4,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Channel 1",
+                          "value": "None",
+                          "offset": 7,
+                          "length": 2,
+                          "bitOffset": 7,
+                          "bitLength": 3
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 5",
+                      "offset": 8,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 6,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": "None",
+                          "offset": 8,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Channel 1",
+                          "value": 3,
+                          "unit": "levels",
+                          "offset": 8,
+                          "length": 1,
+                          "bitOffset": 5,
+                          "bitLength": 3
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 6",
+                      "offset": 9,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 6,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": 3,
+                          "unit": "levels",
+                          "offset": 9,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Channel 1",
+                          "value": "None",
+                          "offset": 9,
+                          "length": 1,
+                          "bitOffset": 3,
+                          "bitLength": 3
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 7",
+                      "offset": 9,
+                      "length": 2,
+                      "bitOffset": 6,
+                      "bitLength": 6,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": "None",
+                          "offset": 9,
+                          "length": 2,
+                          "bitOffset": 6,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Channel 1",
+                          "value": "None",
+                          "offset": 10,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 3
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "SCFSI",
+                  "kind": "SideInfo",
+                  "offset": 10,
+                  "length": 2,
+                  "bitOffset": 4,
+                  "bitLength": 10,
+                  "children": [
+                    {
+                      "name": "Subband 0",
+                      "offset": 10,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 2,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": 0,
+                          "offset": 10,
+                          "length": 1,
+                          "bitOffset": 4,
+                          "bitLength": 2
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 2",
+                      "offset": 10,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 2,
+                      "children": [
+                        {
+                          "name": "Channel 1",
+                          "value": 3,
+                          "offset": 10,
+                          "length": 1,
+                          "bitOffset": 6,
+                          "bitLength": 2
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 3",
+                      "offset": 11,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 2,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": 1,
+                          "offset": 11,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 2
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 5",
+                      "offset": 11,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 2,
+                      "children": [
+                        {
+                          "name": "Channel 1",
+                          "value": 0,
+                          "offset": 11,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 2
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 6",
+                      "offset": 11,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 2,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": 2,
+                          "offset": 11,
+                          "length": 1,
+                          "bitOffset": 4,
+                          "bitLength": 2
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Scalefactors",
+                  "kind": "SideInfo",
+                  "offset": 11,
+                  "length": 9,
+                  "bitOffset": 6,
+                  "bitLength": 66,
+                  "children": [
+                    {
+                      "name": "Subband 0",
+                      "offset": 11,
+                      "length": 3,
+                      "bitOffset": 6,
+                      "bitLength": 18,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": "63, 17, 34",
+                          "offset": 11,
+                          "length": 3,
+                          "bitOffset": 6,
+                          "bitLength": 18
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 2",
+                      "offset": 14,
+                      "length": 2,
+                      "bitOffset": 0,
+                      "bitLength": 12,
+                      "children": [
+                        {
+                          "name": "Channel 1",
+                          "value": "13, 30",
+                          "offset": 14,
+                          "length": 2,
+                          "bitOffset": 0,
+                          "bitLength": 12
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 3",
+                      "offset": 15,
+                      "length": 2,
+                      "bitOffset": 4,
+                      "bitLength": 12,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": "15, 32",
+                          "offset": 15,
+                          "length": 2,
+                          "bitOffset": 4,
+                          "bitLength": 12
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 5",
+                      "offset": 17,
+                      "length": 3,
+                      "bitOffset": 0,
+                      "bitLength": 18,
+                      "children": [
+                        {
+                          "name": "Channel 1",
+                          "value": "28, 45, 62",
+                          "offset": 17,
+                          "length": 3,
+                          "bitOffset": 0,
+                          "bitLength": 18
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 6",
+                      "offset": 19,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 6,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": 30,
+                          "offset": 19,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 6
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Samples",
+                  "value": 780,
+                  "unit": "bits",
+                  "offset": 20,
+                  "length": 98,
+                  "bitOffset": 0,
+                  "bitLength": 780
+                },
+                {
+                  "name": "Ancillary Data",
+                  "value": 170,
+                  "unit": "bytes",
+                  "offset": 118,
+                  "length": 170
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": "MPEG-1 Layer II, free, 48000 Hz, Stereo",
+              "offset": 288,
+              "length": 288,
+              "children": [
+                {
+                  "name": "Header",
+                  "offset": 288,
+                  "length": 4,
+                  "children": [
+                    {
+                      "name": "Version",
+                      "value": "MPEG-1",
+                      "offset": 289,
+                      "length": 1,
+                      "bitOffset": 3,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Layer",
+                      "value": "II",
+                      "offset": 289,
+                      "length": 1,
+                      "bitOffset": 5,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "IsProtected",
+                      "value": false,
+                      "offset": 289,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Bitrate",
+                      "value": "free",
+                      "offset": 290,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 4
+                    },
+                    {
+                      "name": "Sample Rate",
+                      "value": 48000,
+                      "unit": "Hz",
+                      "offset": 290,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "HasPadding",
+                      "value": false,
+                      "offset": 290,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "IsPrivate",
+                      "value": false,
+                      "offset": 290,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Channel Mode",
+                      "value": "Stereo",
+                      "offset": 291,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Mode Extension",
+                      "value": "Not used",
+                      "offset": 291,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "IsCopyrighted",
+                      "value": false,
+                      "offset": 291,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "IsOriginal",
+                      "value": false,
+                      "offset": 291,
+                      "length": 1,
+                      "bitOffset": 5,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Emphasis",
+                      "value": "None",
+                      "offset": 291,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 2
+                    }
+                  ]
+                },
+                {
+                  "name": "Computed Bitrate",
+                  "value": 96,
+                  "unit": "kbps",
+                  "offset": 288,
+                  "length": 288
+                },
+                {
+                  "name": "Bit Allocation",
+                  "kind": "SideInfo",
+                  "value": "Table B.2c",
+                  "offset": 292,
+                  "length": 7,
+                  "bitOffset": 0,
+                  "bitLength": 52,
+                  "children": [
+                    {
+                      "name": "Subband 0",
+                      "offset": 292,
+                      "length": 1,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": "None",
+                          "offset": 292,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Channel 1",
+                          "value": "None",
+                          "offset": 292,
+                          "length": 1,
+                          "bitOffset": 4,
+                          "bitLength": 4
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 1",
+                      "offset": 293,
+                      "length": 1,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": "None",
+                          "offset": 293,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Channel 1",
+                          "value": 3,
+                          "unit": "levels",
+                          "offset": 293,
+                          "length": 1,
+                          "bitOffset": 4,
+                          "bitLength": 4
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 2",
+                      "offset": 294,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 6,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": 3,
+                          "unit": "levels",
+                          "offset": 294,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Channel 1",
+                          "value": "None",
+                          "offset": 294,
+                          "length": 1,
+                          "bitOffset": 3,
+                          "bitLength": 3
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 3",
+                      "offset": 294,
+                      "length": 2,
+                      "bitOffset": 6,
+                      "bitLength": 6,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": "None",
+                          "offset": 294,
+                          "length": 2,
+                          "bitOffset": 6,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Channel 1",
+                          "value": "None",
+                          "offset": 295,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 3
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 4",
+                      "offset": 295,
+                      "length": 2,
+                      "bitOffset": 4,
+                      "bitLength": 6,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": "None",
+                          "offset": 295,
+                          "length": 1,
+                          "bitOffset": 4,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Channel 1",
+                          "value": 3,
+                          "unit": "levels",
+                          "offset": 295,
+                          "length": 2,
+                          "bitOffset": 7,
+                          "bitLength": 3
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 5",
+                      "offset": 296,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 6,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": 3,
+                          "unit": "levels",
+                          "offset": 296,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Channel 1",
+                          "value": "None",
+                          "offset": 296,
+                          "length": 1,
+                          "bitOffset": 5,
+                          "bitLength": 3
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 6",
+                      "offset": 297,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 6,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": "None",
+                          "offset": 297,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Channel 1",
+                          "value": "None",
+                          "offset": 297,
+                          "length": 1,
+                          "bitOffset": 3,
+                          "bitLength": 3
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 7",
+                      "offset": 297,
+                      "length": 2,
+                      "bitOffset": 6,
+                      "bitLength": 6,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": 63,
+                          "unit": "levels",
+                          "offset": 297,
+                          "length": 2,
+                          "bitOffset": 6,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Channel 1",
+                          "value": 3,
+                          "unit": "levels",
+                          "offset": 298,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 3
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "SCFSI",
+                  "kind": "SideInfo",
+                  "offset": 298,
+                  "length": 2,
+                  "bitOffset": 4,
+                  "bitLength": 12,
+                  "children": [
+                    {
+                      "name": "Subband 1",
+                      "offset": 298,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 2,
+                      "children": [
+                        {
+                          "name": "Channel 1",
+                          "value": 1,
+                          "offset": 298,
+                          "length": 1,
+                          "bitOffset": 4,
+                          "bitLength": 2
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 2",
+                      "offset": 298,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 2,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": 3,
+                          "offset": 298,
+                          "length": 1,
+                          "bitOffset": 6,
+                          "bitLength": 2
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 4",
+                      "offset": 299,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 2,
+                      "children": [
+                        {
+                          "name": "Channel 1",
+                          "value": 2,
+                          "offset": 299,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 2
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 5",
+                      "offset": 299,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 2,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": 0,
+                          "offset": 299,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 2
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 7",
+                      "offset": 299,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 4,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": 2,
+                          "offset": 299,
+                          "length": 1,
+                          "bitOffset": 4,
+                          "bitLength": 2
+                        },
+                        {
+                          "name": "Channel 1",
+                          "value": 3,
+                          "offset": 299,
+                          "length": 1,
+                          "bitOffset": 6,
+                          "bitLength": 2
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Scalefactors",
+                  "kind": "SideInfo",
+                  "offset": 300,
+                  "length": 9,
+                  "bitOffset": 0,
+                  "bitLength": 66,
+                  "children": [
+                    {
+                      "name": "Subband 1",
+                      "offset": 300,
+                      "length": 2,
+                      "bitOffset": 0,
+                      "bitLength": 12,
+                      "children": [
+                        {
+                          "name": "Channel 1",
+                          "value": "63, 36",
+                          "offset": 300,
+                          "length": 2,
+                          "bitOffset": 0,
+                          "bitLength": 12
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 2",
+                      "offset": 301,
+                      "length": 2,
+                      "bitOffset": 4,
+                      "bitLength": 12,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": "21, 38",
+                          "offset": 301,
+                          "length": 2,
+                          "bitOffset": 4,
+                          "bitLength": 12
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 4",
+                      "offset": 303,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 6,
+                      "children": [
+                        {
+                          "name": "Channel 1",
+                          "value": 34,
+                          "offset": 303,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 6
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 5",
+                      "offset": 303,
+                      "length": 3,
+                      "bitOffset": 6,
+                      "bitLength": 18,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": "36, 53, 7",
+                          "offset": 303,
+                          "length": 3,
+                          "bitOffset": 6,
+                          "bitLength": 18
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 7",
+                      "offset": 306,
+                      "length": 3,
+                      "bitOffset": 0,
+                      "bitLength": 18,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": 46,
+                          "offset": 306,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 6
+                        },
+                        {
+                          "name": "Channel 1",
+                          "value": "49, 3",
+                          "offset": 306,
+                          "length": 3,
+                          "bitOffset": 6,
+                          "bitLength": 12
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Samples",
+                  "value": 516,
+                  "unit": "bits",
+                  "offset": 308,
+                  "length": 65,
+                  "bitOffset": 2,
+                  "bitLength": 516
+                },
+                {
+                  "name": "Ancillary Data",
+                  "value": 203,
+                  "unit": "bytes",
+                  "offset": 373,
+                  "length": 203
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": "MPEG-1 Layer II, free, 48000 Hz, Stereo",
+              "offset": 576,
+              "length": 288,
+              "children": [
+                {
+                  "name": "Header",
+                  "offset": 576,
+                  "length": 4,
+                  "children": [
+                    {
+                      "name": "Version",
+                      "value": "MPEG-1",
+                      "offset": 577,
+                      "length": 1,
+                      "bitOffset": 3,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Layer",
+                      "value": "II",
+                      "offset": 577,
+                      "length": 1,
+                      "bitOffset": 5,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "IsProtected",
+                      "value": false,
+                      "offset": 577,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Bitrate",
+                      "value": "free",
+                      "offset": 578,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 4
+                    },
+                    {
+                      "name": "Sample Rate",
+                      "value": 48000,
+                      "unit": "Hz",
+                      "offset": 578,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "HasPadding",
+                      "value": false,
+                      "offset": 578,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "IsPrivate",
+                      "value": false,
+                      "offset": 578,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Channel Mode",
+                      "value": "Stereo",
+                      "offset": 579,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Mode Extension",
+                      "value": "Not used",
+                      "offset": 579,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "IsCopyrighted",
+                      "value": false,
+                      "offset": 579,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "IsOriginal",
+                      "value": false,
+                      "offset": 579,
+                      "length": 1,
+                      "bitOffset": 5,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Emphasis",
+                      "value": "None",
+                      "offset": 579,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 2
+                    }
+                  ]
+                },
+                {
+                  "name": "Computed Bitrate",
+                  "value": 96,
+                  "unit": "kbps",
+                  "offset": 576,
+                  "length": 288
+                },
+                {
+                  "name": "Bit Allocation",
+                  "kind": "SideInfo",
+                  "value": "Table B.2c",
+                  "offset": 580,
+                  "length": 7,
+                  "bitOffset": 0,
+                  "bitLength": 52,
+                  "children": [
+                    {
+                      "name": "Subband 0",
+                      "offset": 580,
+                      "length": 1,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": "None",
+                          "offset": 580,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Channel 1",
+                          "value": 3,
+                          "unit": "levels",
+                          "offset": 580,
+                          "length": 1,
+                          "bitOffset": 4,
+                          "bitLength": 4
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 1",
+                      "offset": 581,
+                      "length": 1,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": 3,
+                          "unit": "levels",
+                          "offset": 581,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Channel 1",
+                          "value": "None",
+                          "offset": 581,
+                          "length": 1,
+                          "bitOffset": 4,
+                          "bitLength": 4
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 2",
+                      "offset": 582,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 6,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": "None",
+                          "offset": 582,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Channel 1",
+                          "value": "None",
+                          "offset": 582,
+                          "length": 1,
+                          "bitOffset": 3,
+                          "bitLength": 3
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 3",
+                      "offset": 582,
+                      "length": 2,
+                      "bitOffset": 6,
+                      "bitLength": 6,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": "None",
+                          "offset": 582,
+                          "length": 2,
+                          "bitOffset": 6,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Channel 1",
+                          "value": 3,
+                          "unit": "levels",
+                          "offset": 583,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 3
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 4",
+                      "offset": 583,
+                      "length": 2,
+                      "bitOffset": 4,
+                      "bitLength": 6,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": 3,
+                          "unit": "levels",
+                          "offset": 583,
+                          "length": 1,
+                          "bitOffset": 4,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Channel 1",
+                          "value": "None",
+                          "offset": 583,
+                          "length": 2,
+                          "bitOffset": 7,
+                          "bitLength": 3
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 5",
+                      "offset": 584,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 6,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": "None",
+                          "offset": 584,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Channel 1",
+                          "value": "None",
+                          "offset": 584,
+                          "length": 1,
+                          "bitOffset": 5,
+                          "bitLength": 3
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 6",
+                      "offset": 585,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 6,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": 31,
+                          "unit": "levels",
+                          "offset": 585,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Channel 1",
+                          "value": 3,
+                          "unit": "levels",
+                          "offset": 585,
+                          "length": 1,
+                          "bitOffset": 3,
+                          "bitLength": 3
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 7",
+                      "offset": 585,
+                      "length": 2,
+                      "bitOffset": 6,
+                      "bitLength": 6,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": 3,
+                          "unit": "levels",
+                          "offset": 585,
+                          "length": 2,
+                          "bitOffset": 6,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Channel 1",
+                          "value": "None",
+                          "offset": 586,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 3
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "SCFSI",
+                  "kind": "SideInfo",
+                  "offset": 586,
+                  "length": 3,
+                  "bitOffset": 4,
+                  "bitLength": 14,
+                  "children": [
+                    {
+                      "name": "Subband 0",
+                      "offset": 586,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 2,
+                      "children": [
+                        {
+                          "name": "Channel 1",
+                          "value": 3,
+                          "offset": 586,
+                          "length": 1,
+                          "bitOffset": 4,
+                          "bitLength": 2
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 1",
+                      "offset": 586,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 2,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": 1,
+                          "offset": 586,
+                          "length": 1,
+                          "bitOffset": 6,
+                          "bitLength": 2
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 3",
+                      "offset": 587,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 2,
+                      "children": [
+                        {
+                          "name": "Channel 1",
+                          "value": 0,
+                          "offset": 587,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 2
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 4",
+                      "offset": 587,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 2,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": 2,
+                          "offset": 587,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 2
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 6",
+                      "offset": 587,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 4,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": 0,
+                          "offset": 587,
+                          "length": 1,
+                          "bitOffset": 4,
+                          "bitLength": 2
+                        },
+                        {
+                          "name": "Channel 1",
+                          "value": 1,
+                          "offset": 587,
+                          "length": 1,
+                          "bitOffset": 6,
+                          "bitLength": 2
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 7",
+                      "offset": 588,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 2,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": 3,
+                          "offset": 588,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 2
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Scalefactors",
+                  "kind": "SideInfo",
+                  "offset": 588,
+                  "length": 12,
+                  "bitOffset": 2,
+                  "bitLength": 90,
+                  "children": [
+                    {
+                      "name": "Subband 0",
+                      "offset": 588,
+                      "length": 2,
+                      "bitOffset": 2,
+                      "bitLength": 12,
+                      "children": [
+                        {
+                          "name": "Channel 1",
+                          "value": "63, 42",
+                          "offset": 588,
+                          "length": 2,
+                          "bitOffset": 2,
+                          "bitLength": 12
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 1",
+                      "offset": 589,
+                      "length": 3,
+                      "bitOffset": 6,
+                      "bitLength": 12,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": "27, 44",
+                          "offset": 589,
+                          "length": 3,
+                          "bitOffset": 6,
+                          "bitLength": 12
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 3",
+                      "offset": 591,
+                      "length": 3,
+                      "bitOffset": 2,
+                      "bitLength": 18,
+                      "children": [
+                        {
+                          "name": "Channel 1",
+                          "value": "40, 57, 11",
+                          "offset": 591,
+                          "length": 3,
+                          "bitOffset": 2,
+                          "bitLength": 18
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 4",
+                      "offset": 593,
+                      "length": 2,
+                      "bitOffset": 4,
+                      "bitLength": 6,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": 42,
+                          "offset": 593,
+                          "length": 2,
+                          "bitOffset": 4,
+                          "bitLength": 6
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 6",
+                      "offset": 594,
+                      "length": 4,
+                      "bitOffset": 2,
+                      "bitLength": 30,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": "52, 6, 23",
+                          "offset": 594,
+                          "length": 3,
+                          "bitOffset": 2,
+                          "bitLength": 18
+                        },
+                        {
+                          "name": "Channel 1",
+                          "value": "55, 9",
+                          "offset": 596,
+                          "length": 2,
+                          "bitOffset": 4,
+                          "bitLength": 12
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 7",
+                      "offset": 598,
+                      "length": 2,
+                      "bitOffset": 0,
+                      "bitLength": 12,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": "57, 11",
+                          "offset": 598,
+                          "length": 2,
+                          "bitOffset": 0,
+                          "bitLength": 12
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Samples",
+                  "value": 540,
+                  "unit": "bits",
+                  "offset": 599,
+                  "length": 68,
+                  "bitOffset": 4,
+                  "bitLength": 540
+                },
+                {
+                  "name": "Ancillary Data",
+                  "value": 197,
+                  "unit": "bytes",
+                  "offset": 667,
+                  "length": 197
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": "MPEG-1 Layer II, free, 48000 Hz, Stereo",
+              "offset": 864,
+              "length": 288,
+              "children": [
+                {
+                  "name": "Header",
+                  "offset": 864,
+                  "length": 4,
+                  "children": [
+                    {
+                      "name": "Version",
+                      "value": "MPEG-1",
+                      "offset": 865,
+                      "length": 1,
+                      "bitOffset": 3,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Layer",
+                      "value": "II",
+                      "offset": 865,
+                      "length": 1,
+                      "bitOffset": 5,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "IsProtected",
+                      "value": false,
+                      "offset": 865,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Bitrate",
+                      "value": "free",
+                      "offset": 866,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 4
+                    },
+                    {
+                      "name": "Sample Rate",
+                      "value": 48000,
+                      "unit": "Hz",
+                      "offset": 866,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "HasPadding",
+                      "value": false,
+                      "offset": 866,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "IsPrivate",
+                      "value": false,
+                      "offset": 866,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Channel Mode",
+                      "value": "Stereo",
+                      "offset": 867,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Mode Extension",
+                      "value": "Not used",
+                      "offset": 867,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "IsCopyrighted",
+                      "value": false,
+                      "offset": 867,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "IsOriginal",
+                      "value": false,
+                      "offset": 867,
+                      "length": 1,
+                      "bitOffset": 5,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Emphasis",
+                      "value": "None",
+                      "offset": 867,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 2
+                    }
+                  ]
+                },
+                {
+                  "name": "Computed Bitrate",
+                  "value": 96,
+                  "unit": "kbps",
+                  "offset": 864,
+                  "length": 288
+                },
+                {
+                  "name": "Bit Allocation",
+                  "kind": "SideInfo",
+                  "value": "Table B.2c",
+                  "offset": 868,
+                  "length": 7,
+                  "bitOffset": 0,
+                  "bitLength": 52,
+                  "children": [
+                    {
+                      "name": "Subband 0",
+                      "offset": 868,
+                      "length": 1,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": 3,
+                          "unit": "levels",
+                          "offset": 868,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Channel 1",
+                          "value": "None",
+                          "offset": 868,
+                          "length": 1,
+                          "bitOffset": 4,
+                          "bitLength": 4
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 1",
+                      "offset": 869,
+                      "length": 1,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": "None",
+                          "offset": 869,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Channel 1",
+                          "value": "None",
+                          "offset": 869,
+                          "length": 1,
+                          "bitOffset": 4,
+                          "bitLength": 4
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 2",
+                      "offset": 870,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 6,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": "None",
+                          "offset": 870,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Channel 1",
+                          "value": 3,
+                          "unit": "levels",
+                          "offset": 870,
+                          "length": 1,
+                          "bitOffset": 3,
+                          "bitLength": 3
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 3",
+                      "offset": 870,
+                      "length": 2,
+                      "bitOffset": 6,
+                      "bitLength": 6,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": 3,
+                          "unit": "levels",
+                          "offset": 870,
+                          "length": 2,
+                          "bitOffset": 6,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Channel 1",
+                          "value": "None",
+                          "offset": 871,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 3
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 4",
+                      "offset": 871,
+                      "length": 2,
+                      "bitOffset": 4,
+                      "bitLength": 6,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": "None",
+                          "offset": 871,
+                          "length": 1,
+                          "bitOffset": 4,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Channel 1",
+                          "value": "None",
+                          "offset": 871,
+                          "length": 2,
+                          "bitOffset": 7,
+                          "bitLength": 3
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 5",
+                      "offset": 872,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 6,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": 127,
+                          "unit": "levels",
+                          "offset": 872,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Channel 1",
+                          "value": 3,
+                          "unit": "levels",
+                          "offset": 872,
+                          "length": 1,
+                          "bitOffset": 5,
+                          "bitLength": 3
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 6",
+                      "offset": 873,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 6,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": 3,
+                          "unit": "levels",
+                          "offset": 873,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Channel 1",
+                          "value": "None",
+                          "offset": 873,
+                          "length": 1,
+                          "bitOffset": 3,
+                          "bitLength": 3
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 7",
+                      "offset": 873,
+                      "length": 2,
+                      "bitOffset": 6,
+                      "bitLength": 6,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": "None",
+                          "offset": 873,
+                          "length": 2,
+                          "bitOffset": 6,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Channel 1",
+                          "value": "None",
+                          "offset": 874,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 3
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "SCFSI",
+                  "kind": "SideInfo",
+                  "offset": 874,
+                  "length": 2,
+                  "bitOffset": 4,
+                  "bitLength": 12,
+                  "children": [
+                    {
+                      "name": "Subband 0",
+                      "offset": 874,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 2,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": 3,
+                          "offset": 874,
+                          "length": 1,
+                          "bitOffset": 4,
+                          "bitLength": 2
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 2",
+                      "offset": 874,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 2,
+                      "children": [
+                        {
+                          "name": "Channel 1",
+                          "value": 2,
+                          "offset": 874,
+                          "length": 1,
+                          "bitOffset": 6,
+                          "bitLength": 2
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 3",
+                      "offset": 875,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 2,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": 0,
+                          "offset": 875,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 2
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 5",
+                      "offset": 875,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 4,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": 2,
+                          "offset": 875,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 2
+                        },
+                        {
+                          "name": "Channel 1",
+                          "value": 3,
+                          "offset": 875,
+                          "length": 1,
+                          "bitOffset": 4,
+                          "bitLength": 2
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 6",
+                      "offset": 875,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 2,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": 1,
+                          "offset": 875,
+                          "length": 1,
+                          "bitOffset": 6,
+                          "bitLength": 2
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Scalefactors",
+                  "kind": "SideInfo",
+                  "offset": 876,
+                  "length": 9,
+                  "bitOffset": 0,
+                  "bitLength": 66,
+                  "children": [
+                    {
+                      "name": "Subband 0",
+                      "offset": 876,
+                      "length": 2,
+                      "bitOffset": 0,
+                      "bitLength": 12,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": "63, 50",
+                          "offset": 876,
+                          "length": 2,
+                          "bitOffset": 0,
+                          "bitLength": 12
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 2",
+                      "offset": 877,
+                      "length": 2,
+                      "bitOffset": 4,
+                      "bitLength": 6,
+                      "children": [
+                        {
+                          "name": "Channel 1",
+                          "value": 46,
+                          "offset": 877,
+                          "length": 2,
+                          "bitOffset": 4,
+                          "bitLength": 6
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 3",
+                      "offset": 878,
+                      "length": 3,
+                      "bitOffset": 2,
+                      "bitLength": 18,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": "48, 2, 19",
+                          "offset": 878,
+                          "length": 3,
+                          "bitOffset": 2,
+                          "bitLength": 18
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 5",
+                      "offset": 880,
+                      "length": 3,
+                      "bitOffset": 4,
+                      "bitLength": 18,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": 58,
+                          "offset": 880,
+                          "length": 2,
+                          "bitOffset": 4,
+                          "bitLength": 6
+                        },
+                        {
+                          "name": "Channel 1",
+                          "value": "61, 15",
+                          "offset": 881,
+                          "length": 2,
+                          "bitOffset": 2,
+                          "bitLength": 12
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 6",
+                      "offset": 882,
+                      "length": 3,
+                      "bitOffset": 6,
+                      "bitLength": 12,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": "0, 17",
+                          "offset": 882,
+                          "length": 3,
+                          "bitOffset": 6,
+                          "bitLength": 12
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Samples",
+                  "value": 552,
+                  "unit": "bits",
+                  "offset": 884,
+                  "length": 70,
+                  "bitOffset": 2,
+                  "bitLength": 552
+                },
+                {
+                  "name": "Ancillary Data",
+                  "value": 198,
+                  "unit": "bytes",
+                  "offset": 954,
+                  "length": 198
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": "MPEG-1 Layer II, free, 48000 Hz, Stereo",
+              "offset": 1152,
+              "length": 288,
+              "children": [
+                {
+                  "name": "Header",
+                  "offset": 1152,
+                  "length": 4,
+                  "children": [
+                    {
+                      "name": "Version",
+                      "value": "MPEG-1",
+                      "offset": 1153,
+                      "length": 1,
+                      "bitOffset": 3,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Layer",
+                      "value": "II",
+                      "offset": 1153,
+                      "length": 1,
+                      "bitOffset": 5,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "IsProtected",
+                      "value": false,
+                      "offset": 1153,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Bitrate",
+                      "value": "free",
+                      "offset": 1154,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 4
+                    },
+                    {
+                      "name": "Sample Rate",
+                      "value": 48000,
+                      "unit": "Hz",
+                      "offset": 1154,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "HasPadding",
+                      "value": false,
+                      "offset": 1154,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "IsPrivate",
+                      "value": false,
+                      "offset": 1154,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Channel Mode",
+                      "value": "Stereo",
+                      "offset": 1155,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Mode Extension",
+                      "value": "Not used",
+                      "offset": 1155,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "IsCopyrighted",
+                      "value": false,
+                      "offset": 1155,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "IsOriginal",
+                      "value": false,
+                      "offset": 1155,
+                      "length": 1,
+                      "bitOffset": 5,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Emphasis",
+                      "value": "None",
+                      "offset": 1155,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 2
+                    }
+                  ]
+                },
+                {
+                  "name": "Computed Bitrate",
+                  "value": 96,
+                  "unit": "kbps",
+                  "offset": 1152,
+                  "length": 288
+                },
+                {
+                  "name": "Bit Allocation",
+                  "kind": "SideInfo",
+                  "value": "Table B.2c",
+                  "offset": 1156,
+                  "length": 7,
+                  "bitOffset": 0,
+                  "bitLength": 52,
+                  "children": [
+                    {
+                      "name": "Subband 0",
+                      "offset": 1156,
+                      "length": 1,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": "None",
+                          "offset": 1156,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Channel 1",
+                          "value": "None",
+                          "offset": 1156,
+                          "length": 1,
+                          "bitOffset": 4,
+                          "bitLength": 4
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 1",
+                      "offset": 1157,
+                      "length": 1,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": "None",
+                          "offset": 1157,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Channel 1",
+                          "value": 3,
+                          "unit": "levels",
+                          "offset": 1157,
+                          "length": 1,
+                          "bitOffset": 4,
+                          "bitLength": 4
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 2",
+                      "offset": 1158,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 6,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": 3,
+                          "unit": "levels",
+                          "offset": 1158,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Channel 1",
+                          "value": "None",
+                          "offset": 1158,
+                          "length": 1,
+                          "bitOffset": 3,
+                          "bitLength": 3
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 3",
+                      "offset": 1158,
+                      "length": 2,
+                      "bitOffset": 6,
+                      "bitLength": 6,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": "None",
+                          "offset": 1158,
+                          "length": 2,
+                          "bitOffset": 6,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Channel 1",
+                          "value": "None",
+                          "offset": 1159,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 3
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 4",
+                      "offset": 1159,
+                      "length": 2,
+                      "bitOffset": 4,
+                      "bitLength": 6,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": 63,
+                          "unit": "levels",
+                          "offset": 1159,
+                          "length": 1,
+                          "bitOffset": 4,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Channel 1",
+                          "value": 3,
+                          "unit": "levels",
+                          "offset": 1159,
+                          "length": 2,
+                          "bitOffset": 7,
+                          "bitLength": 3
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 5",
+                      "offset": 1160,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 6,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": 3,
+                          "unit": "levels",
+                          "offset": 1160,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Channel 1",
+                          "value": "None",
+                          "offset": 1160,
+                          "length": 1,
+                          "bitOffset": 5,
+                          "bitLength": 3
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 6",
+                      "offset": 1161,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 6,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": "None",
+                          "offset": 1161,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Channel 1",
+                          "value": "None",
+                          "offset": 1161,
+                          "length": 1,
+                          "bitOffset": 3,
+                          "bitLength": 3
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 7",
+                      "offset": 1161,
+                      "length": 2,
+                      "bitOffset": 6,
+                      "bitLength": 6,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": "None",
+                          "offset": 1161,
+                          "length": 2,
+                          "bitOffset": 6,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Channel 1",
+                          "value": 3,
+                          "unit": "levels",
+                          "offset": 1162,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 3
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "SCFSI",
+                  "kind": "SideInfo",
+                  "offset": 1162,
+                  "length": 2,
+                  "bitOffset": 4,
+                  "bitLength": 12,
+                  "children": [
+                    {
+                      "name": "Subband 1",
+                      "offset": 1162,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 2,
+                      "children": [
+                        {
+                          "name": "Channel 1",
+                          "value": 0,
+                          "offset": 1162,
+                          "length": 1,
+                          "bitOffset": 4,
+                          "bitLength": 2
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 2",
+                      "offset": 1162,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 2,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": 2,
+                          "offset": 1162,
+                          "length": 1,
+                          "bitOffset": 6,
+                          "bitLength": 2
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 4",
+                      "offset": 1163,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 4,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": 0,
+                          "offset": 1163,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 2
+                        },
+                        {
+                          "name": "Channel 1",
+                          "value": 1,
+                          "offset": 1163,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 2
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 5",
+                      "offset": 1163,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 2,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": 3,
+                          "offset": 1163,
+                          "length": 1,
+                          "bitOffset": 4,
+                          "bitLength": 2
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 7",
+                      "offset": 1163,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 2,
+                      "children": [
+                        {
+                          "name": "Channel 1",
+                          "value": 2,
+                          "offset": 1163,
+                          "length": 1,
+                          "bitOffset": 6,
+                          "bitLength": 2
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Scalefactors",
+                  "kind": "SideInfo",
+                  "offset": 1164,
+                  "length": 9,
+                  "children": [
+                    {
+                      "name": "Subband 1",
+                      "offset": 1164,
+                      "length": 3,
+                      "bitOffset": 0,
+                      "bitLength": 18,
+                      "children": [
+                        {
+                          "name": "Channel 1",
+                          "value": "63, 6, 23",
+                          "offset": 1164,
+                          "length": 3,
+                          "bitOffset": 0,
+                          "bitLength": 18
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 2",
+                      "offset": 1166,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 6,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": 54,
+                          "offset": 1166,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 6
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 4",
+                      "offset": 1167,
+                      "length": 4,
+                      "bitOffset": 0,
+                      "bitLength": 30,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": "1, 18, 35",
+                          "offset": 1167,
+                          "length": 3,
+                          "bitOffset": 0,
+                          "bitLength": 18
+                        },
+                        {
+                          "name": "Channel 1",
+                          "value": "4, 21",
+                          "offset": 1169,
+                          "length": 2,
+                          "bitOffset": 2,
+                          "bitLength": 12
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 5",
+                      "offset": 1170,
+                      "length": 3,
+                      "bitOffset": 6,
+                      "bitLength": 12,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": "6, 23",
+                          "offset": 1170,
+                          "length": 3,
+                          "bitOffset": 6,
+                          "bitLength": 12
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 7",
+                      "offset": 1172,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 6,
+                      "children": [
+                        {
+                          "name": "Channel 1",
+                          "value": 19,
+                          "offset": 1172,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 6
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Samples",
+                  "value": 516,
+                  "unit": "bits",
+                  "offset": 1173,
+                  "length": 65,
+                  "bitOffset": 0,
+                  "bitLength": 516
+                },
+                {
+                  "name": "Ancillary Data",
+                  "value": 202,
+                  "unit": "bytes",
+                  "offset": 1238,
+                  "length": 202
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": "MPEG-1 Layer II, free, 48000 Hz, Stereo",
+              "offset": 1440,
+              "length": 288,
+              "children": [
+                {
+                  "name": "Header",
+                  "offset": 1440,
+                  "length": 4,
+                  "children": [
+                    {
+                      "name": "Version",
+                      "value": "MPEG-1",
+                      "offset": 1441,
+                      "length": 1,
+                      "bitOffset": 3,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Layer",
+                      "value": "II",
+                      "offset": 1441,
+                      "length": 1,
+                      "bitOffset": 5,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "IsProtected",
+                      "value": false,
+                      "offset": 1441,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Bitrate",
+                      "value": "free",
+                      "offset": 1442,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 4
+                    },
+                    {
+                      "name": "Sample Rate",
+                      "value": 48000,
+                      "unit": "Hz",
+                      "offset": 1442,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "HasPadding",
+                      "value": false,
+                      "offset": 1442,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "IsPrivate",
+                      "value": false,
+                      "offset": 1442,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Channel Mode",
+                      "value": "Stereo",
+                      "offset": 1443,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Mode Extension",
+                      "value": "Not used",
+                      "offset": 1443,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "IsCopyrighted",
+                      "value": false,
+                      "offset": 1443,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "IsOriginal",
+                      "value": false,
+                      "offset": 1443,
+                      "length": 1,
+                      "bitOffset": 5,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Emphasis",
+                      "value": "None",
+                      "offset": 1443,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 2
+                    }
+                  ]
+                },
+                {
+                  "name": "Computed Bitrate",
+                  "value": 96,
+                  "unit": "kbps",
+                  "offset": 1440,
+                  "length": 288
+                },
+                {
+                  "name": "Bit Allocation",
+                  "kind": "SideInfo",
+                  "value": "Table B.2c",
+                  "offset": 1444,
+                  "length": 7,
+                  "bitOffset": 0,
+                  "bitLength": 52,
+                  "children": [
+                    {
+                      "name": "Subband 0",
+                      "offset": 1444,
+                      "length": 1,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": "None",
+                          "offset": 1444,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Channel 1",
+                          "value": 3,
+                          "unit": "levels",
+                          "offset": 1444,
+                          "length": 1,
+                          "bitOffset": 4,
+                          "bitLength": 4
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 1",
+                      "offset": 1445,
+                      "length": 1,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": 3,
+                          "unit": "levels",
+                          "offset": 1445,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Channel 1",
+                          "value": "None",
+                          "offset": 1445,
+                          "length": 1,
+                          "bitOffset": 4,
+                          "bitLength": 4
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 2",
+                      "offset": 1446,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 6,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": "None",
+                          "offset": 1446,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Channel 1",
+                          "value": "None",
+                          "offset": 1446,
+                          "length": 1,
+                          "bitOffset": 3,
+                          "bitLength": 3
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 3",
+                      "offset": 1446,
+                      "length": 2,
+                      "bitOffset": 6,
+                      "bitLength": 6,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": 31,
+                          "unit": "levels",
+                          "offset": 1446,
+                          "length": 2,
+                          "bitOffset": 6,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Channel 1",
+                          "value": 3,
+                          "unit": "levels",
+                          "offset": 1447,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 3
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 4",
+                      "offset": 1447,
+                      "length": 2,
+                      "bitOffset": 4,
+                      "bitLength": 6,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": 3,
+                          "unit": "levels",
+                          "offset": 1447,
+                          "length": 1,
+                          "bitOffset": 4,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Channel 1",
+                          "value": "None",
+                          "offset": 1447,
+                          "length": 2,
+                          "bitOffset": 7,
+                          "bitLength": 3
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 5",
+                      "offset": 1448,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 6,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": "None",
+                          "offset": 1448,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Channel 1",
+                          "value": "None",
+                          "offset": 1448,
+                          "length": 1,
+                          "bitOffset": 5,
+                          "bitLength": 3
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 6",
+                      "offset": 1449,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 6,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": "None",
+                          "offset": 1449,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Channel 1",
+                          "value": 3,
+                          "unit": "levels",
+                          "offset": 1449,
+                          "length": 1,
+                          "bitOffset": 3,
+                          "bitLength": 3
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 7",
+                      "offset": 1449,
+                      "length": 2,
+                      "bitOffset": 6,
+                      "bitLength": 6,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": 3,
+                          "unit": "levels",
+                          "offset": 1449,
+                          "length": 2,
+                          "bitOffset": 6,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Channel 1",
+                          "value": "None",
+                          "offset": 1450,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 3
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "SCFSI",
+                  "kind": "SideInfo",
+                  "offset": 1450,
+                  "length": 3,
+                  "bitOffset": 4,
+                  "bitLength": 14,
+                  "children": [
+                    {
+                      "name": "Subband 0",
+                      "offset": 1450,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 2,
+                      "children": [
+                        {
+                          "name": "Channel 1",
+                          "value": 2,
+                          "offset": 1450,
+                          "length": 1,
+                          "bitOffset": 4,
+                          "bitLength": 2
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 1",
+                      "offset": 1450,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 2,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": 0,
+                          "offset": 1450,
+                          "length": 1,
+                          "bitOffset": 6,
+                          "bitLength": 2
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 3",
+                      "offset": 1451,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 4,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": 2,
+                          "offset": 1451,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 2
+                        },
+                        {
+                          "name": "Channel 1",
+                          "value": 3,
+                          "offset": 1451,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 2
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 4",
+                      "offset": 1451,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 2,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": 1,
+                          "offset": 1451,
+                          "length": 1,
+                          "bitOffset": 4,
+                          "bitLength": 2
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 6",
+                      "offset": 1451,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 2,
+                      "children": [
+                        {
+                          "name": "Channel 1",
+                          "value": 0,
+                          "offset": 1451,
+                          "length": 1,
+                          "bitOffset": 6,
+                          "bitLength": 2
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 7",
+                      "offset": 1452,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 2,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": 2,
+                          "offset": 1452,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 2
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Scalefactors",
+                  "kind": "SideInfo",
+                  "offset": 1452,
+                  "length": 10,
+                  "bitOffset": 2,
+                  "bitLength": 78,
+                  "children": [
+                    {
+                      "name": "Subband 0",
+                      "offset": 1452,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 6,
+                      "children": [
+                        {
+                          "name": "Channel 1",
+                          "value": 63,
+                          "offset": 1452,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 6
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 1",
+                      "offset": 1453,
+                      "length": 3,
+                      "bitOffset": 0,
+                      "bitLength": 18,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": "60, 14, 31",
+                          "offset": 1453,
+                          "length": 3,
+                          "bitOffset": 0,
+                          "bitLength": 18
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 3",
+                      "offset": 1455,
+                      "length": 3,
+                      "bitOffset": 2,
+                      "bitLength": 18,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": 7,
+                          "offset": 1455,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 6
+                        },
+                        {
+                          "name": "Channel 1",
+                          "value": "10, 27",
+                          "offset": 1456,
+                          "length": 2,
+                          "bitOffset": 0,
+                          "bitLength": 12
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 4",
+                      "offset": 1457,
+                      "length": 2,
+                      "bitOffset": 4,
+                      "bitLength": 12,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": "12, 29",
+                          "offset": 1457,
+                          "length": 2,
+                          "bitOffset": 4,
+                          "bitLength": 12
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 6",
+                      "offset": 1459,
+                      "length": 3,
+                      "bitOffset": 0,
+                      "bitLength": 18,
+                      "children": [
+                        {
+                          "name": "Channel 1",
+                          "value": "25, 42, 59",
+                          "offset": 1459,
+                          "length": 3,
+                          "bitOffset": 0,
+                          "bitLength": 18
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Subband 7",
+                      "offset": 1461,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 6,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": 27,
+                          "offset": 1461,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 6
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Samples",
+                  "value": 540,
+                  "unit": "bits",
+                  "offset": 1462,
+                  "length": 68,
+                  "bitOffset": 0,
+                  "bitLength": 540
+                },
+                {
+                  "name": "Ancillary Data",
+                  "value": 198,
+                  "unit": "bytes",
+                  "offset": 1530,
+                  "length": 198
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "streams": [
+      {
+        "nodes": [
+          [
+            0
+          ]
+        ],
+        "codec": "MPEG-1 Layer II",
+        "codingClass": "lossy",
+        "sampleRate": 48000,
+        "channels": 2,
+        "channelMode": "Stereo",
+        "channelLayout": [
+          "front left",
+          "front right"
+        ],
+        "channelLayoutName": "stereo",
+        "samples": 6912,
+        "duration": 0.144,
+        "averageBitrate": 96,
+        "isVbr": false,
+        "verification": {
+          "isLossy": true,
+          "decoding": "notRequested",
+          "decodedSamples": 0,
+          "checksums": [
+            {
+              "name": "frame CRC-16",
+              "covers": "header",
+              "coversAllAudio": false,
+              "stored": 0,
+              "checked": 0,
+              "failed": 0
+            }
+          ]
+        },
+        "series": [
+          {
+            "name": "Bitrate",
+            "unit": "kbps",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "Bitrate",
+            "x": [
+              0,
+              288,
+              576,
+              864,
+              1152,
+              1440
+            ],
+            "values": [
+              96,
+              96,
+              96,
+              96,
+              96,
+              96
+            ]
+          },
+          {
+            "name": "Bitrate Over Time",
+            "unit": "kbps",
+            "axis": "seconds",
+            "concept": "bitDistribution",
+            "quantity": "Bitrate",
+            "x": [
+              0
+            ],
+            "values": [
+              96
+            ]
+          },
+          {
+            "name": "Coded Bandwidth",
+            "unit": "Hz",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Coded Bandwidth",
+            "x": [
+              0,
+              288,
+              576,
+              864,
+              1152,
+              1440
+            ],
+            "values": [
+              5250,
+              6000,
+              6000,
+              5250,
+              6000,
+              6000
+            ]
+          },
+          {
+            "name": "Coded Bandwidth Over Time",
+            "unit": "Hz",
+            "axis": "seconds",
+            "concept": "codedBandwidth",
+            "quantity": "Coded Bandwidth",
+            "x": [
+              0
+            ],
+            "values": [
+              6000
+            ]
+          },
+          {
+            "name": "Channel Bit Share",
+            "unit": "%",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "Channel Bit Share",
+            "declaredRange": {
+              "minimum": 0,
+              "maximum": 100
+            },
+            "x": [
+              0,
+              288,
+              576,
+              864,
+              1152,
+              1440
+            ],
+            "values": [
+              80.2,
+              62.5,
+              63.5,
+              75.4,
+              62,
+              63.7
+            ]
+          },
+          {
+            "name": "Channel Bit Share Over Time",
+            "unit": "%",
+            "axis": "seconds",
+            "concept": "bitDistribution",
+            "quantity": "Channel Bit Share",
+            "declaredRange": {
+              "minimum": 0,
+              "maximum": 100
+            },
+            "x": [
+              0
+            ],
+            "values": [
+              68.6
+            ]
+          }
+        ],
+        "categorySeries": [
+          {
+            "name": "Channel Modes",
+            "valueLabel": "frame",
+            "categories": [
+              {
+                "name": "Stereo",
+                "count": 6
+              },
+              {
+                "name": "Joint stereo",
+                "count": 0
+              },
+              {
+                "name": "Dual channel",
+                "count": 0
+              },
+              {
+                "name": "Mono",
+                "count": 0
+              }
+            ],
+            "total": 6,
+            "xSeries": "Bitrate",
+            "runs": [
+              [
+                0,
+                6
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          },
+          {
+            "name": "Stereo Coding",
+            "concept": "stereoCoding",
+            "valueLabel": "frame",
+            "categories": [
+              {
+                "name": "Left/right stereo",
+                "count": 6
+              },
+              {
+                "name": "Mid/side stereo",
+                "count": 0
+              },
+              {
+                "name": "Intensity stereo",
+                "count": 0
+              },
+              {
+                "name": "Mid/side and intensity stereo",
+                "count": 0
+              },
+              {
+                "name": "Dual channel",
+                "count": 0
+              },
+              {
+                "name": "Mono",
+                "count": 0
+              }
+            ],
+            "total": 6,
+            "xSeries": "Bitrate",
+            "runs": [
+              [
+                0,
+                6
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          }
+        ]
+      }
+    ],
+    "findings": [
+      {
+        "severity": "Info",
+        "code": "mpeg-audio.free-format",
+        "message": "The stream is free format: frames of 288 bytes plus padding.",
+        "offset": 0,
+        "length": 1728,
+        "path": [],
+        "count": 1
+      },
+      {
+        "severity": "Warning",
+        "code": "mpeg-audio.scalefactor-undefined",
+        "message": "6 frames use scalefactor index 63, which Table B.1 of ISO/IEC 11172-3 does not define but decoders accept, the first at 0x0.",
+        "offset": 11,
+        "length": 3,
+        "path": [
+          0,
+          1,
+          4,
+          0,
+          0
+        ],
+        "count": 6
+      }
+    ]
+  }
+]

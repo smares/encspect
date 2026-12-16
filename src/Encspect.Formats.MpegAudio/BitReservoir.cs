@@ -64,6 +64,9 @@ internal sealed class BitReservoir(ChunkedList<MainDataRun> runs, Func<long, lon
     // Junk between frames (a stretch where sync was lost): it adds no byte to the stream, but a decoder cannot tell whether a frame was in it.
     public void NoteJunk(long length) => _junk += length;
 
+    // Zero bytes between two frames of a chain: neither a frame nor a gap, since they cannot hold one and the stream goes on past them.
+    public void NoteZeroBytes(long length) => _frameEnd += length;
+
     public MainDataPlacement Add(MpegHeader header, int owner, long frameOffset, long frameEnd, long dataOffset, int dataLength,
         int mainDataBegin, int mainDataLength, bool truncated, bool isHeaderFrame = false, int lostBytes = 0, int minimumFrameBytes = int.MaxValue)
     {

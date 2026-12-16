@@ -100,14 +100,17 @@ class Dynamic:
         self.differ = differ
 
 
-def table_for(version, rate, bitrate, channels):
+def table_for(version, rate, bitrate, channels, length=None):
     """The allocation table index: 0 to 3 for B.2a to B.2d, 4 for the MPEG-2 table.
 
     The sampling frequency and the bitrate per channel select it (ISO/IEC 11172-3 2.4.3.3.1 and the captions of Tables B.2a to B.2d);
-    bitrate is None for free format.
+    bitrate is None for free format, whose bitrate the frame's length gives (length: its bytes without the padding slot, where
+    known; otherwise B.2a at 48 kHz and B.2b at the other rates).
     """
     if version != "1":
         return 4
+    if bitrate is None and length is not None:
+        bitrate = length * rate // 144000
     if bitrate is None:
         return 0 if rate == 48000 else 1
     per_channel = bitrate // channels
@@ -408,7 +411,7 @@ class Layer2Frame(Frame):
         # The audio data runs past the frame, which keeps only what fits.
         self.overflows = overflows
         self.channels = 1 if self.mode == "Mono" else 2
-        self.table_index = table_for(self.version, self.rate, self.bitrate, self.channels)
+        self.table_index = table_for(self.version, self.rate, self.bitrate, self.channels, self.length() - int(self.padding) if self.bitrate is None else None)
         self.table = TABLES[self.table_index]
         self.sblimit = len(self.table)
         self.bound = min((self.mode_ext + 1) * 4, self.sblimit) if self.mode == "Joint stereo" else self.sblimit
@@ -1129,13 +1132,62 @@ def mc_center_reserved_second_stereo():
 def free_format_48000():
     f = Layer2Fixture(
         "free-format-48000",
-        "Free-format MPEG-1 Layer II stereo at 48000 Hz with 240-byte frames (40 kbps per channel) and CRC. Free format "
-        "takes table B.2a at 48000 Hz whatever the frame length, where the fixed bitrate rules would give B.2c. ffmpeg "
-        "does not read free format, so the cross-check counts libmad's frames.",
+        "Free-format MPEG-1 Layer II stereo at 48000 Hz with 240-byte frames (80 kbps, 40 kbps per channel) and CRC. A free-format frame "
+        "takes the allocation table of its real bitrate, B.2c here (decided by the lead, 2026-12-15; libmad reads B.2a at 48000 Hz, so "
+        "the cross-check counts its frames and compares nothing else).",
         crosscheck="madplay",
     )
     f.add_frames([Layer2Frame(bitrate=None, free_length=240, rate=48000, mode="Stereo", protected=True, seed=i) for i in range(6)])
     return f.finding("mpeg-audio.free-format", "240")
+
+
+@fixture
+def free_format_mode_switching():
+    f = Layer2Fixture(
+        "free-format-mode-switching",
+        "Free-format MPEG-1 Layer II at 48000 Hz without CRC, 288-byte frames (96 kbps) that switch between stereo and joint stereo in runs of 1 to "
+        "7 frames, the first stereo, as in Hydrogenaudio's free-format test file. The frame length is the same across a change of channel mode, and "
+        "each frame takes the table of its real bitrate (48 kbps per channel: B.2c), where the table of bitrate index 0 (B.2a) would read the "
+        "allocation wrongly. No decoder the cross-check has reads it (ffmpeg not at all, mpg123 and libmad with other tables).",
+        crosscheck=False,
+    )
+    frames = []
+    for i, run in enumerate((1, 3, 2, 7, 4, 1, 5, 2, 6, 3)):
+        mode = "Stereo" if i % 2 == 0 else "Joint stereo"
+        frames += [Layer2Frame(bitrate=None, free_length=288, rate=48000, mode=mode, protected=False, seed=len(frames) + k) for k in range(run)]
+    f.add_frames(frames)
+    return f.finding("mpeg-audio.free-format", "288").finding("mpeg-audio.channel-mode-changed", "from Stereo to Joint stereo")
+
+
+@fixture
+def free_format_undefined_scalefactor():
+    f = Layer2Fixture(
+        "free-format-undefined-scalefactor",
+        "Free-format MPEG-1 Layer II at 48000 Hz without CRC, 288-byte frames of which every one uses scalefactor index 63, as TwoLAME and Xing write "
+        "it: the index does not make the stream unrecognizable. No decoder the cross-check has reads it.",
+        crosscheck=False,
+    )
+    frames = [Layer2Frame(bitrate=None, free_length=288, rate=48000, mode="Stereo", protected=False, seed=i) for i in range(6)]
+    for frame in frames:
+        first = next((ch, sb) for sb in range(frame.sblimit) for ch in range(2) if frame.alloc(ch, sb))
+        frame.scalefactor_override = (first, 63)
+    f.add_frames(frames)
+    return f.finding("mpeg-audio.free-format", "288").finding("mpeg-audio.scalefactor-undefined", "63")
+
+
+@fixture
+def free_format_zero_bytes():
+    f = Layer2Fixture(
+        "free-format-zero-bytes",
+        "Free-format MPEG-1 Layer II at 48000 Hz without CRC, twelve 288-byte frames with none, one or two zero bytes after each in turn: the zero "
+        "bytes do not break the chain, so the stream is recognized and the zero bytes are reported. No decoder the cross-check has reads it.",
+        crosscheck=False,
+    )
+    for i in range(12):
+        f.add_frames([Layer2Frame(bitrate=None, free_length=288, rate=48000, mode="Stereo", protected=False, seed=i)])
+        if i < 11:
+            f.zero(i % 3)
+    return f.finding("mpeg-audio.free-format", "288").finding("mpeg-audio.zero-bytes-between-frames", "7 places")
 
 
 @fixture
