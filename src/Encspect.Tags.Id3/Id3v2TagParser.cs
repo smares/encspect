@@ -262,6 +262,7 @@ public sealed class Id3v2TagParser : ITagParser
 
         Confidence confidence = truncated ? Confidence.Low : state.HasProblems ? Confidence.Medium : Confidence.High;
         long? next = state.SeekOffset is { } seek ? declaredEnd + seek : null;
+        List<GaplessClaim> gapless = GaplessClaims(state);
 
         // A size that runs past the end of the file does not say where the tag ends, so it ends
         // where its frames and zero padding stop: what follows them is left to the other parsers
@@ -284,10 +285,10 @@ public sealed class Id3v2TagParser : ITagParser
                 $"The {what} of the ID3v2 tag stop at 0x{stop:X}, where its declared size cannot end; the tag is taken to end there.",
                 cut));
             return TagProbe.Accept(cut, signatureOffset, confidence, state.Evidence, state.Findings.Select(f => f.Node == tag ? f with { Node = cut } : f).ToList(), next,
-                EncoderClaims(state), GaplessClaims(state));
+                EncoderClaims(state), gapless);
         }
 
-        return TagProbe.Accept(tag, signatureOffset, confidence, state.Evidence, state.Findings, next, EncoderClaims(state), GaplessClaims(state));
+        return TagProbe.Accept(tag, signatureOffset, confidence, state.Evidence, state.Findings, next, EncoderClaims(state), gapless);
     }
 
     // TSSE (TSS in ID3v2.2): "the used audio encoder and its settings when the file was encoded"
@@ -315,16 +316,32 @@ public sealed class Id3v2TagParser : ITagParser
             }
 
             string[] words = text.Split([' ', '\0'], StringSplitOptions.RemoveEmptyEntries);
-            if (words.Length >= 4 && words.Skip(1).Take(3).All(w => w.Length <= 16)
-                && long.TryParse(words[1], System.Globalization.NumberStyles.AllowHexSpecifier, System.Globalization.CultureInfo.InvariantCulture, out long delay)
-                && long.TryParse(words[2], System.Globalization.NumberStyles.AllowHexSpecifier, System.Globalization.CultureInfo.InvariantCulture, out long padding)
-                && long.TryParse(words[3], System.Globalization.NumberStyles.AllowHexSpecifier, System.Globalization.CultureInfo.InvariantCulture, out long samples))
+            if (words.Length >= 4 && TryWord(words[1], out long delay) && TryWord(words[2], out long padding) && TryWord(words[3], out long samples))
             {
                 claims.Add(new GaplessClaim(delay, padding, samples, frame, $"ID3v2 {frame.Name} frame, iTunSMPB"));
+            }
+            else
+            {
+                state.Findings.Add(new Finding(Severity.Warning, "id3v2.itunsmpb-invalid",
+                    "The iTunSMPB comment does not hold the hexadecimal words of an encoder delay, padding and sample count.", frame));
             }
         }
 
         return claims;
+
+        // At most 16 hexadecimal digits and below 2^40, which no audio file's samples reach.
+        static bool TryWord(string word, out long value)
+        {
+            value = 0;
+            if (word.Length > 16 || !ulong.TryParse(word, System.Globalization.NumberStyles.AllowHexSpecifier, System.Globalization.CultureInfo.InvariantCulture, out ulong parsed)
+                || parsed >= 1UL << 40)
+            {
+                return false;
+            }
+
+            value = (long)parsed;
+            return true;
+        }
     }
 
     private static void VerifyCrc(ByteReader reader, ParseState state, bool unsync, long bodyEnd, long? declaredPadding, bool truncated)

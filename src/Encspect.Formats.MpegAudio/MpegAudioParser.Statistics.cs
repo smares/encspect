@@ -172,6 +172,9 @@ public sealed partial class MpegAudioParser
 
         AddTally(node, region, start, length, bits / 8, ticks);
 
+        Node? lameGapless = null;
+        (long Delay, long Padding)? lame = null;
+
         // Each header's figures cover the frames it describes; where those are not all of the
         // region's (files were joined), the node says which.
         int firstFrame = FirstFrame(frames, region);
@@ -183,14 +186,26 @@ public sealed partial class MpegAudioParser
             }
         }
 
-        // The gapless figures an ID3v2 tag's iTunSMPB comment states, for the first region of audio, named and counted as the LAME tag's are.
+        // The gapless figures an ID3v2 tag's iTunSMPB comment states, for the first region of audio, named as the MP4 parser names them and in the
+        // node the LAME tag's figures are in.
         if (state.Context?.GaplessClaims.FirstOrDefault() is { } claim && state.Regions.FirstOrDefault(r => r.AudioFrames > 0) == region)
         {
-            Node gapless = node.Add(new Node("Gapless (iTunSMPB)", start, length, $"from the {claim.Description} at {state.Findings.At(claim.Source.Offset)}") { Description = Explain.GaplessSmpb, Topic = Topics.GaplessPlayback });
-            gapless.Add("Encoder Delay", start, length, NodeValue.Integer(claim.Delay, "samples"), Explain.SmpbDelay);
-            gapless.Add("Encoder Padding", start, length, NodeValue.Integer(claim.Padding, "samples"), Explain.SmpbPadding);
-            gapless.Add("Sample Count", start, length, NodeValue.Integer(claim.Samples), Explain.SmpbSamples);
-            gapless.Add("Duration", start, length, Duration(claim.Samples * (Clock / new MpegHeader(frames[FirstFrame(frames, region)].Header).SampleRate)), Explain.GaplessDuration);
+            lameGapless ??= node.Add(new Node("Gapless", start, length) { Description = Explain.Gapless, Topic = Topics.GaplessPlayback });
+            lameGapless.Add("Encoder Delay (iTunSMPB)", start, length, NodeValue.Integer(claim.Delay, "samples"), Explain.SmpbDelay);
+            lameGapless.Add("Samples (iTunSMPB)", start, length, NodeValue.Integer(claim.Samples, "samples"), Explain.SmpbSamples);
+            lameGapless.Add("Encoder Padding (iTunSMPB)", start, length, NodeValue.Integer(claim.Padding, "samples"), Explain.SmpbPadding);
+            long sum = claim.Delay + claim.Samples + claim.Padding;
+            if (sum != samples)
+            {
+                state.Findings.Add(Severity.Warning, "mpeg-audio.itunsmpb-total", lameGapless, _ =>
+                    $"The iTunSMPB comment at {state.Findings.At(claim.Source.Offset)} gives an encoder delay, samples and padding that add up to {Number(sum)}, but the frames of the stream hold {Number(samples)} samples.");
+            }
+
+            if (lame is { } tag && (tag.Delay != claim.Delay || tag.Padding != claim.Padding))
+            {
+                state.Findings.Add(Severity.Warning, "mpeg-audio.gapless-disagree", lameGapless, _ =>
+                    $"The LAME tag gives an encoder delay of {Number(tag.Delay)} and a padding of {Number(tag.Padding)}, but the iTunSMPB comment at {state.Findings.At(claim.Source.Offset)} gives an encoder delay of {Number(claim.Delay)} and a padding of {Number(claim.Padding)}; players that read one or the other play different samples.");
+            }
         }
 
         return node;
@@ -227,6 +242,12 @@ public sealed partial class MpegAudioParser
             if (header.HasLameTag)
             {
                 Node gapless = node.Add(new Node("Gapless", from, span, scope) { Description = Explain.Gapless, Topic = Topics.GaplessPlayback });
+                if (lameGapless is null)
+                {
+                    lameGapless = gapless;
+                    lame = (header.EncoderDelay, header.EncoderPadding);
+                }
+
                 gapless.Add("Encoder Delay", from, span, NodeValue.Integer(header.EncoderDelay, "samples"), Explain.EncoderDelay);
                 gapless.Add("Encoder Padding", from, span, NodeValue.Integer(header.EncoderPadding, "samples"), Explain.EncoderPadding);
                 long count = covered.Samples - header.EncoderDelay - header.EncoderPadding;

@@ -661,35 +661,28 @@
                   "length": 40333
                 },
                 {
-                  "name": "Gapless (iTunSMPB)",
-                  "value": "from the ID3v2 COM frame, iTunSMPB at 0xBD",
+                  "name": "Gapless",
                   "offset": 2127,
                   "length": 40333,
                   "children": [
                     {
-                      "name": "Encoder Delay",
+                      "name": "Encoder Delay (iTunSMPB)",
                       "value": 528,
                       "unit": "samples",
                       "offset": 2127,
                       "length": 40333
                     },
                     {
-                      "name": "Encoder Padding",
-                      "value": 1308,
+                      "name": "Samples (iTunSMPB)",
+                      "value": 220500,
                       "unit": "samples",
                       "offset": 2127,
                       "length": 40333
                     },
                     {
-                      "name": "Sample Count",
-                      "value": 220500,
-                      "offset": 2127,
-                      "length": 40333
-                    },
-                    {
-                      "name": "Duration",
-                      "value": 10,
-                      "unit": "s",
+                      "name": "Encoder Padding (iTunSMPB)",
+                      "value": 1308,
+                      "unit": "samples",
                       "offset": 2127,
                       "length": 40333
                     }

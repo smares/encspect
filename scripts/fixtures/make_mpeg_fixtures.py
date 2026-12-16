@@ -677,6 +677,24 @@ def free_format_weak_chain():
 
 
 @fixture
+def free_format_weak_chain_layer2():
+    f = Fixture(
+        "free-format-weak-chain-layer2",
+        ".mp3",
+        "4,000 bytes of pseudo-random data without 0xFF, then six times the free-format MPEG-1 Layer II header FF FD 04 00 (48000 Hz, stereo, no CRC) "
+        "at 2,000 bytes' distance: the frames hold what random data holds (scalefactors with the undefined index 63), so the chain is not credible "
+        "and does not identify the file; the finding names it.",
+        crosscheck=False,
+    )
+    f.data += junk(4000, 19)
+    for i in range(6):
+        f.data += bytes.fromhex("FFFD0400") + junk(1996, 200 + i)
+    f.regions.append({"name": "Data", "offset": 0, "length": len(f.data)})
+    f.finding("format.unrecognized", "No format parser")
+    return f.finding("format.weak-candidate", "6 frames")
+
+
+@fixture
 def protected_weak_chain():
     f = Fixture(
         "protected-weak-chain",
@@ -907,6 +925,22 @@ def zero_bytes_between_frames():
         if i < 11:
             f.zero(i % 3)
     return f.finding("mpeg-audio.zero-bytes-between-frames", "7 places")
+
+
+@fixture
+def zero_bytes_before_stream_change():
+    f = Fixture(
+        "zero-bytes-before-stream-change",
+        ".mp3",
+        "Five frames at 44100 Hz, one zero byte, then five frames at 48000 Hz. Zero bytes between frames of one stream do not break it, but these lie "
+        "between two streams: they are a gap, not a place inside a stream.",
+        crosscheck=False,
+    )
+    f.add_frames(stream(5))
+    f.gap(bytes(1))
+    f.add_frames(stream(5, rate=48000))
+    f.finding("mpeg-audio.sync-lost", "1 byte")
+    return f.finding("mpeg-audio.stream-changed", "48000 Hz")
 
 
 @fixture
@@ -1217,6 +1251,35 @@ def itunsmpb_no_lame_tag():
     smpb = " 00000000 00000240 000001C0 0000000000003200 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000"
     f.tag("ID3v2", id3v2("Gapless", extra_frames=comm_frame("iTunSMPB", smpb)))
     return f.add_frames(stream(12))
+
+
+SMPB_WORDS = " 00000000 {} {} {} 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000"
+
+
+@fixture
+def itunsmpb_total_mismatch():
+    f = Fixture(
+        "itunsmpb-total-mismatch",
+        ".mp3",
+        "An ID3v2.3 tag with an iTunSMPB comment (delay 576, padding 448, 13,056 samples: 14,080 in all) before twelve frames of 13,824 samples: the "
+        "figures are shown, and the warning says they do not add up to the frames' samples.",
+    )
+    f.tag("ID3v2", id3v2("Gapless", extra_frames=comm_frame("iTunSMPB", SMPB_WORDS.format("00000240", "000001C0", "0000000000003300"))))
+    f.add_frames(stream(12))
+    return f.finding("mpeg-audio.itunsmpb-total", "add up to 14080")
+
+
+@fixture
+def itunsmpb_malformed():
+    f = Fixture(
+        "itunsmpb-malformed",
+        ".mp3",
+        "An ID3v2.3 tag with an iTunSMPB comment whose second word, the padding, is not hexadecimal, before twelve frames: it gives no gapless "
+        "figures and the tag parser warns, as the MP4 parser does for a malformed iTunSMPB.",
+    )
+    f.tag("ID3v2", id3v2("Gapless", extra_frames=comm_frame("iTunSMPB", SMPB_WORDS.format("00000240", "0000zzzz", "0000000000003200"))))
+    f.add_frames(stream(12))
+    return f.finding("id3v2.itunsmpb-invalid", "iTunSMPB")
 
 
 @fixture
