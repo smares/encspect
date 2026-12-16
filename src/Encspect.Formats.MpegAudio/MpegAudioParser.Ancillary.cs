@@ -43,6 +43,10 @@ public sealed partial class MpegAudioParser
             {
                 state.Build.ProScans.Add(pro);
                 ReportSbr(state, pro);
+                if (SbrElementsNode(state, pro) is { } elements)
+                {
+                    region.MoreAncillary.Add(elements);
+                }
             }
 
             if (stream.First is not null && stream.AudioFrames > 0)

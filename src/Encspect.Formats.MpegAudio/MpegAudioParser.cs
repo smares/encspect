@@ -906,10 +906,6 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         {
             children.Add(Layer3SideInfo.Read(build.Store.Span(frame.Data, frame.DataLength).ToArray(), header).ToNode(dataStart, frame.ReservoirFill));
             AddMainData(children, index, frame, dataStart + frame.DataLength, build);
-            if (build.ProScans.Count > 0 && SbrElement(build, index) is { } sbr)
-            {
-                children.Add(sbr);
-            }
         }
         else if (frame.DataKind == FrameData.Layer2)
         {

@@ -86,19 +86,56 @@ public sealed partial class MpegAudioParser
             return FindingNode(frame);
         }
 
-        // The report's paths search only the children whose bytes contain the node's, so an element that starts before its frame or runs past it is pointed at by its frame.
         if (scan.Ranges.TryGetValue(at, out ByteRange[]? ranges))
         {
             long start = ranges[0].Offset;
-            long length = ranges[^1].End - start;
-            return start >= frame.Offset && start + length <= frame.Offset + frame.Length
-                ? new Node("SBR Element", start, length, Bytes(r.DataLength)) { Ranges = ranges, Kind = NodeKind.Detail }
-                : FindingNode(frame);
+            return new Node("SBR Element", start, ranges[^1].End - start, Bytes(r.DataLength)) { Ranges = ranges, Kind = NodeKind.Detail };
         }
 
-        return r.Offset >= frame.Offset && r.Offset + r.DataLength <= frame.Offset + frame.Length
-            ? new Node("SBR Element", r.Offset, r.DataLength, Bytes(r.DataLength))
-            : FindingNode(frame);
+        return new Node("SBR Element", r.Offset, r.DataLength, Bytes(r.DataLength));
+    }
+
+    // The stream's "SBR Elements": one "SBR Element" for each frame that has one. An element starts after its frame's main data, in the bytes of earlier frames where the reservoir
+    // reaches back, so it cannot be a child of its frame (a child lies within its parent); the list lies in the region, which holds them all, and builds its nodes on demand.
+    private static Node? SbrElementsNode(StreamState state, Mp3ProScan scan)
+    {
+        var withElement = new List<int>();
+        long start = long.MaxValue;
+        long end = 0;
+        for (int at = 0; at < scan.Records.Count; at++)
+        {
+            SbrRecord r = scan.Records[at];
+            if (!r.HasElement)
+            {
+                continue;
+            }
+
+            withElement.Add(at);
+            if (scan.Ranges.TryGetValue(at, out ByteRange[]? ranges))
+            {
+                start = Math.Min(start, ranges[0].Offset);
+                end = Math.Max(end, ranges[^1].End);
+            }
+            else
+            {
+                start = Math.Min(start, r.Offset);
+                end = Math.Max(end, r.Offset + r.DataLength);
+            }
+        }
+
+        if (withElement.Count == 0)
+        {
+            return null;
+        }
+
+        BuildContext build = state.Build;
+        int[] records = [.. withElement];
+        return new Node("SBR Elements", start, end - start, NodeValue.Integer(records.Length, "elements"),
+            () => new BlockedChildren([], records.Length, i => SbrElement(build, scan.Records[records[i]].Frame)!))
+        {
+            Description = ExplainSbr.Elements,
+            Topic = Topics.Mp3Pro,
+        };
     }
 
     // The "SBR Element" node of a frame, or null where it has none.

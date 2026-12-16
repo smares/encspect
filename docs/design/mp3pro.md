@@ -191,7 +191,7 @@ Every analysis reads the elements, decoding or not, of every stream that passes 
 
 ### Per frame
 
-The frame node gains an "SBR Element" child after its "Ancillary Data" nodes, built on demand like the frame's other children: the parser keeps per frame the element's position and length, the index of the header in force and the frame's decision, and rebuilds the nodes by reading the element again under that header.
+The region gains an "SBR Elements" list with an "SBR Element" for each frame that has one, built on demand in blocks like the frames. It is not a child of the frame: the element starts after the frame's main data, in the bytes of earlier frames where the reservoir reaches back, and a child lies within its parent (`CorruptFiles` checks it). The parser keeps per frame the element's position and length, the index of the header in force and the frame's decision, and rebuilds the nodes by reading the element again under that header.
 
 - **"SBR Element"** (bytes; `Ranges` where it spans frames), with:
   - "HasSbrHeader" and "IsMonoElement" (the prefix's flags), "Element Length" (bytes), "SBR CRC" (hex, with its check in the description: verified or failed); there is no "HasSbrCrc", since an element always has its CRC (a CRC-present bit of 0 means no element);
@@ -229,7 +229,7 @@ Articles (`src/Encspect.Host/Topics`):
 
 ## Findings
 
-Per-frame findings are collected as the MPEG parser's other per-frame findings are: one finding with a count and the first frames, pointing to the first frame's "SBR Element" node, or its frame node where it has no element. Per-stream findings point to the node named in the table. Flush frames raise none of them.
+Per-frame findings are collected as the MPEG parser's other per-frame findings are: one finding with a count and the first frames, pointing to the first frame's "SBR Element" node, or its frame node where it has no element (the "SBR Element" lies in the region's "SBR Elements" list). Per-stream findings point to the node named in the table. Flush frames raise none of them.
 
 | Finding | Severity | Rule it breaks |
 | --- | --- | --- |

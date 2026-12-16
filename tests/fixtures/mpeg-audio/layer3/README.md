@@ -4,42 +4,24 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. A new fix
 
 MPEG audio.
 
-Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_layer3_derived_fixtures.py`, `make_layer3_fixtures.py`, `make_mp3pro_fixtures.py`.
+Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_layer3_derived_fixtures.py`, `make_layer3_fixtures.py`.
 
-- Fixtures: 55.
-- With a manifest: 55, of which without a description: 0.
+- Fixtures: 49.
+- With a manifest: 49, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`mpeg-audio`](../README.md).
 
 Back to the [index of the folders](../../README.md).
 
-## Derived from other files (9)
+## Derived from other files (3)
 
 - [`derived-lame370-cbr-copyright.mp3`](derived-lame370-cbr-copyright.mp3): MPEG audio; derived from `external-lame370w-cbr.mp3`. Not an encoder's output: the source file with header flag bits changed.
   - LAME 3.70 (no tag) at 128 kbit/s CBR with the copyright bit set in every frame, as `lame -c` writes it: the stream must not be named Helix, whose encodes without a tag set both flag bits and use scfsi and scalefactor scaling too.
   - Alongside: [manifest](derived-lame370-cbr-copyright.expected.json), [report](derived-lame370-cbr-copyright.report.json), [decode golden](derived-lame370-cbr-copyright.decode.json).
-- [`derived-nero-rom-mp3pro-cbr64-before-header.mp3`](derived-nero-rom-mp3pro-cbr64-before-header.mp3): MPEG audio; derived from `sample-kit/external-nero-rom-mp3pro-cbr64.mp3`. Not an encoder's output: the first 80 frames of the source file with the bits of one mp3PRO element changed.
-  - The first 80 frames of Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) with the mp3PRO element of frame 0 changed: the header flag of the element cleared.
-  - Alongside: [manifest](derived-nero-rom-mp3pro-cbr64-before-header.expected.json), [report](derived-nero-rom-mp3pro-cbr64-before-header.report.json), [decode golden](derived-nero-rom-mp3pro-cbr64-before-header.decode.json).
-- [`derived-nero-rom-mp3pro-cbr64-channels-changed.mp3`](derived-nero-rom-mp3pro-cbr64-channels-changed.mp3): MPEG audio; derived from `sample-kit/external-nero-rom-mp3pro-cbr64.mp3`. Not an encoder's output: the first 80 frames of the source file with the bits of one mp3PRO element changed.
-  - The first 80 frames of Nero's mp3PRO 64 kbps file (joint stereo), then 24 frames of Nero's mp3PRO mono 32 kbps file from its first frame, so that the core's channel mode changes mid-stream.
-  - Alongside: [manifest](derived-nero-rom-mp3pro-cbr64-channels-changed.expected.json), [report](derived-nero-rom-mp3pro-cbr64-channels-changed.report.json), [decode golden](derived-nero-rom-mp3pro-cbr64-channels-changed.decode.json).
 - [`derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length.mp3`](derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length.mp3): MPEG audio; derived from `sample-kit/external-nero-rom-mp3pro-cbr64.mp3`. Not an encoder's output: the source file with one field of its side information changed.
   - Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) with the part2_3_length of the second channel of frame 300 raised by 96 bits: its ancillary data become count1 quadruples, and the last one that fits has its code word inside part2_3_length and 2 of its 3 sign bits beyond it.
   - Alongside: [manifest](derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length.expected.json), [report](derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length.report.json), [decode golden](derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length.decode.json).
-- [`derived-nero-rom-mp3pro-cbr64-damaged-elements.mp3`](derived-nero-rom-mp3pro-cbr64-damaged-elements.mp3): MPEG audio; derived from `sample-kit/external-nero-rom-mp3pro-cbr64.mp3`. Not an encoder's output: the first 80 frames of the source file with the bits of one mp3PRO element changed.
-  - The first 80 frames of Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) with the mp3PRO element of these frames changed, each in its own way: frame 12, the continuity bit flipped, the CRC recomputed; frame 14, one bit the CRC covers flipped, the CRC left as it was; frame 18, a bit of the envelope data flipped, the CRC recomputed; frame 20, a bit of the grid flipped, the CRC recomputed; frame 24, the first byte of the element set to 0; frame 28, the length of the element raised by 1 byte.
-  - Alongside: [manifest](derived-nero-rom-mp3pro-cbr64-damaged-elements.expected.json), [report](derived-nero-rom-mp3pro-cbr64-damaged-elements.report.json), [decode golden](derived-nero-rom-mp3pro-cbr64-damaged-elements.decode.json).
-- [`derived-nero-rom-mp3pro-cbr64-damaged-headers.mp3`](derived-nero-rom-mp3pro-cbr64-damaged-headers.mp3): MPEG audio; derived from `sample-kit/external-nero-rom-mp3pro-cbr64.mp3`. Not an encoder's output: the first 80 frames of the source file with the bits of one mp3PRO element changed.
-  - The first 80 frames of Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) with the mp3PRO element of these frames changed, each in its own way: frame 0, a reserved bit of the header set, the CRC recomputed; frame 38, the first bit of the header's field 1 flipped, the CRC recomputed; frame 76, a bit of the header's start or stop band flipped, the CRC recomputed.
-  - Alongside: [manifest](derived-nero-rom-mp3pro-cbr64-damaged-headers.expected.json), [report](derived-nero-rom-mp3pro-cbr64-damaged-headers.report.json), [decode golden](derived-nero-rom-mp3pro-cbr64-damaged-headers.decode.json).
-- [`derived-nero-rom-mp3pro-cbr64-decoded-as-core.mp3`](derived-nero-rom-mp3pro-cbr64-decoded-as-core.mp3): MPEG audio; derived from `sample-kit/external-nero-rom-mp3pro-cbr64.mp3`. Not an encoder's output: the first 80 frames of the source file with the bits of one mp3PRO element changed.
-  - The first 80 frames of Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) with the mp3PRO element of frame 0 changed: the first byte of the element set to 0, which leaves the stream without the evidence of its first frames.
-  - Alongside: [manifest](derived-nero-rom-mp3pro-cbr64-decoded-as-core.expected.json), [report](derived-nero-rom-mp3pro-cbr64-decoded-as-core.report.json), [decode golden](derived-nero-rom-mp3pro-cbr64-decoded-as-core.decode.json).
-- [`derived-nero-rom-mp3pro-cbr64-element-type-changed.mp3`](derived-nero-rom-mp3pro-cbr64-element-type-changed.mp3): MPEG audio; derived from `sample-kit/external-nero-rom-mp3pro-cbr64.mp3`. Not an encoder's output: the first 80 frames of the source file with the bits of one mp3PRO element changed.
-  - The first 80 frames of Nero's mp3PRO 64 kbps file (joint stereo), then 14 frames of Nero's mp3PRO mono 32 kbps file from its frame 10 on: the mono elements that follow have no header of their own, and the stored header is a stereo one.
-  - Alongside: [manifest](derived-nero-rom-mp3pro-cbr64-element-type-changed.expected.json), [report](derived-nero-rom-mp3pro-cbr64-element-type-changed.report.json), [decode golden](derived-nero-rom-mp3pro-cbr64-element-type-changed.decode.json).
 - [`derived-xing-stereo-original-cleared.mp3`](derived-xing-stereo-original-cleared.mp3): MPEG audio; derived from `external-xing-stereo.mp3`. Not an encoder's output: the source file with header flag bits changed.
   - Xing's tompg 3.0 at 112 kbit/s, 48,000 Hz stereo, with the original bit cleared in every frame: the analyzer names it Xing from its coding (no short blocks or scfsi, scalefactor scaling, the bit reservoir), not from the flag.
   - Alongside: [manifest](derived-xing-stereo-original-cleared.expected.json), [report](derived-xing-stereo-original-cleared.report.json), [decode golden](derived-xing-stereo-original-cleared.decode.json).

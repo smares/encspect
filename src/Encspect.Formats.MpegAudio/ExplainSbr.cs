@@ -4,7 +4,9 @@ namespace Encspect.Formats.MpegAudio;
 // 4.4.2.8 and 4.5.2.8 define the band replication data of the same family, and the descriptions cite them where a field has a counterpart.
 internal static class ExplainSbr
 {
-    public const string Element = "The band replication element of this frame: the data an mp3PRO decoder uses to rebuild the frequencies above the core's own, stored in the frame's ancillary bytes. It starts with a prefix, a length and a 7-bit CRC.";
+    public const string Elements = "The band replication elements of the stream, one for each frame that has one. An element ends with its frame's own bytes but starts after the frame's main data, so it lies in the ancillary bytes of earlier frames where the bit reservoir reaches back; the list is here, in the region, because a frame's nodes cover only the frame's own bytes.";
+
+    public const string Element = "The band replication element of a frame: the data an mp3PRO decoder uses to rebuild the frequencies above the core's own, stored in ancillary bytes that end with the frame's own and may start in earlier frames. It starts with a prefix, a length and a 7-bit CRC.";
     public const string HasSbrHeader = "Whether the element starts with a band replication header (the prefix's third bit). A header sets the frequency range and the tables the element and the following ones are read with.";
     public const string IsMonoElement = "Whether the element carries one channel (the prefix's last bit). It has to match the core's channel count.";
     public const string ElementLength = "The length of the element in bytes, as its length field states it (an 8-bit field, with 8 more bits where it reads 255).";
