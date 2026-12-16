@@ -210,11 +210,17 @@ public sealed partial class MpegAudioParser
         Mp3ProBands used = scan.Tables[r.Header];
         var trace = new SbrTrace();
         SbrData? data = Mp3ProElement.ReadChannelData(segment, position, framing.IsMono, used, inForce, out _, trace);
-        int end = data is null ? (trace.Marks.Count > 0 ? trace.Marks[^1].End : position) : position + data.BitsRead;
+        int limit = segment.Length * 8;
+        int end = Math.Min(limit, data is null ? (trace.Marks.Count > 0 ? trace.Marks[^1].End : position) : position + data.BitsRead);
         Node dataNode = Node.FromBits("SBR Data", mapped, position, end, NodeValue.Integer(end - position, "bits"), NodeKind.Detail, ExplainSbr.Data, Topics.Sbr);
         element.Add(dataNode);
         foreach (SbrMark mark in trace.Marks)
         {
+            if (mark.Start >= limit)
+            {
+                break;
+            }
+
             NodeValue? value = null;
             string description;
             string? topic = Topics.Sbr;
@@ -276,10 +282,10 @@ public sealed partial class MpegAudioParser
 
             bool isShared = data?.Coupled == true && mark.Name is "Inverse Filtering" or "Frame Field" or "Patch Field";
             string label = !framing.IsMono && PerChannel(mark.Name) && !isShared ? $"{mark.Name} {mark.Channel + 1}" : mark.Name;
-            dataNode.Add(Node.FromBits(label, mapped, mark.Start, mark.End, value, NodeKind.Detail, description, topic));
+            dataNode.Add(Node.FromBits(label, mapped, mark.Start, Math.Min(mark.End, limit), value, NodeKind.Detail, description, topic));
         }
 
-        if (data is not null && end < segment.Length * 8)
+        if (data is not null && end < limit)
         {
             element.Add(Node.FromBits("Padding", mapped, end, segment.Length * 8, NodeValue.Integer((segment.Length * 8) - end, "bits"), NodeKind.Detail, ExplainSbr.Padding));
         }
