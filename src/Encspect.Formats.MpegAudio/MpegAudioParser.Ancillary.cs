@@ -36,7 +36,6 @@ public sealed partial class MpegAudioParser
         }
 
         scan.Close();
-        DebugDump(scan);
         region.Ancillary = scan;
         foreach (StreamAncillary stream in scan.Streams)
         {
@@ -51,33 +50,6 @@ public sealed partial class MpegAudioParser
                 Report(state, region, stream);
             }
         }
-    }
-
-    private static void DebugDump(AncillaryScan scan)
-    {
-        string? path = Environment.GetEnvironmentVariable("MP3PRO_DUMP");
-        if (path is null)
-        {
-            return;
-        }
-
-        var lines = new List<string>();
-        foreach (StreamAncillary stream in scan.Streams)
-        {
-            if (stream.Pro is not { } pro)
-            {
-                continue;
-            }
-
-            lines.Add($"stream gated={pro.IsGated} evidence={pro.EvidenceCount} headers={pro.Headers.Count}");
-            for (int i = 0; i < pro.Records.Count; i++)
-            {
-                SbrRecord r = pro.Records[i];
-                lines.Add($"{r.Frame} {r.Decision} {r.Reason} {r.Flags} {r.Fault} len={r.DataLength} h={r.Header}");
-            }
-        }
-
-        File.AppendAllLines(path, lines);
     }
 
     private static void Report(StreamState state, RegionState region, StreamAncillary stream)

@@ -114,20 +114,21 @@ public class Mp3ProElementTests
     }
 
     [Theory]
-    [InlineData("crc-mismatch", "mpeg-audio.mp3pro-crc-mismatch")]
-    [InlineData("continuity-mismatch", "mpeg-audio.mp3pro-continuity-mismatch")]
-    [InlineData("data-invalid", "mpeg-audio.mp3pro-data-invalid")]
-    [InlineData("header-rejected", "mpeg-audio.mp3pro-header-rejected")]
-    [InlineData("header-invalid", "mpeg-audio.mp3pro-header-invalid")]
-    [InlineData("reserved-bits", "mpeg-audio.mp3pro-reserved-bits")]
+    [InlineData("damaged-elements", "mpeg-audio.mp3pro-crc-mismatch")]
+    [InlineData("damaged-elements", "mpeg-audio.mp3pro-continuity-mismatch")]
+    [InlineData("damaged-elements", "mpeg-audio.mp3pro-data-invalid")]
+    [InlineData("damaged-elements", "mpeg-audio.mp3pro-envelope-out-of-range")]
+    [InlineData("damaged-elements", "mpeg-audio.mp3pro-element-missing")]
+    [InlineData("damaged-elements", "mpeg-audio.mp3pro-element-overlaps-main-data")]
+    [InlineData("damaged-headers", "mpeg-audio.mp3pro-header-rejected")]
+    [InlineData("damaged-headers", "mpeg-audio.mp3pro-header-invalid")]
+    [InlineData("damaged-headers", "mpeg-audio.mp3pro-reserved-bits")]
     [InlineData("before-header", "mpeg-audio.mp3pro-before-header")]
-    [InlineData("element-missing", "mpeg-audio.mp3pro-element-missing")]
-    [InlineData("element-overlaps-main-data", "mpeg-audio.mp3pro-element-overlaps-main-data")]
     [InlineData("channels-changed", "mpeg-audio.mp3pro-channels-changed")]
     [InlineData("element-type-changed", "mpeg-audio.mp3pro-element-type-changed")]
-    public void Each_edit_of_an_element_raises_its_finding_on_a_node_of_the_report(string edit, string code)
+    public void Each_edit_of_an_element_raises_its_finding_on_a_node_of_the_report(string fixture, string code)
     {
-        Report report = Fixtures.AnalyzeMpeg($"mpeg-audio/layer3/derived-nero-rom-mp3pro-cbr64-{edit}.mp3");
+        Report report = Fixtures.AnalyzeMpeg($"mpeg-audio/layer3/derived-nero-rom-mp3pro-cbr64-{fixture}.mp3");
 
         Finding finding = Assert.Single(report.Findings, f => f.Code == code);
         Assert.NotNull(finding.Node);
