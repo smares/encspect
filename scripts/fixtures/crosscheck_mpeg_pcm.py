@@ -400,6 +400,7 @@ ONLY_IN_MINIMP3 = {
     "zero-bytes-between-chains.mp3": [[4608, 5664], [9216, 10272]],
     "damaged-bitrate.mp3": [[3456, 5664]],
     "external-nero-rom-mp3pro-vbr-low.mp3": [[221184, 222336]],
+    "derived-nero-rom-mp3pro-cbr64-cut-mid-stream.mp3": [[0, 1632]],
     "external-musicmatch10-mp3pro-48k-vbr-q50.mp3": [[120960, 122112]],
     "external-blade080-stereo.mp3": [[69120, 73632], [87552, 88704]],
     "external-blade082-stereo.mp3": [[87552, 88704]],
