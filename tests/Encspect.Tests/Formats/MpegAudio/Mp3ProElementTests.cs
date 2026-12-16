@@ -206,6 +206,39 @@ public class Mp3ProElementTests
         Assert.Contains(report.Findings, f => f.Code == "mpeg-audio.mp3pro-continuity-mismatch");
     }
 
+    [Fact]
+    public void A_stream_cut_mid_way_is_judged_at_the_first_frame_whose_element_lies_inside_it_and_decodes_its_band_replication_from_there()
+    {
+        Report report = Fixtures.AnalyzeMpeg("mpeg-audio/mp3pro/derived-nero-rom-mp3pro-cbr64-cut-mid-stream.mp3");
+
+        Assert.DoesNotContain(report.Findings, f => f.Code == "mpeg-audio.mp3pro-decoded-as-core");
+        Assert.Contains(report.Findings, f => f.Code == "mpeg-audio.main-data-before-stream");
+        Node statistics = Assert.Single(Descendants(report.Root), n => n.Name == "SBR" && n.Children.Count > 0);
+        Node decisions = Child(statistics, "SBR Decisions");
+        Assert.StartsWith("36 frames ", Child(decisions, "Off").Value?.ToString());
+        Assert.StartsWith("44 frames ", Child(decisions, "Decoded").Value?.ToString());
+    }
+
+    [Fact]
+    public void A_variable_bit_rate_header_frame_whose_element_is_short_does_not_gate_the_stream()
+    {
+        Report report = Fixtures.AnalyzeMpeg("mpeg-audio/sample-kit/external-nero-rom-mp3pro-vbr-low.mp3");
+
+        Assert.DoesNotContain(report.Findings, f => f.Code == "mpeg-audio.mp3pro-decoded-as-core");
+        Assert.Contains(Descendants(report.Root), n => n.Name == "SBR Elements");
+    }
+
+    [Fact]
+    public void A_stream_whose_first_element_has_no_header_gates_and_every_frame_reads_as_off_because_of_it()
+    {
+        Report report = Fixtures.AnalyzeMpeg("mpeg-audio/mp3pro/derived-nero-rom-mp3pro-cbr64-decoded-as-core.mp3");
+
+        Assert.Contains(report.Findings, f => f.Code == "mpeg-audio.mp3pro-decoded-as-core");
+        Node statistics = Assert.Single(Descendants(report.Root), n => n.Name == "SBR" && n.Children.Count > 0);
+        Node decisions = Child(statistics, "SBR Decisions");
+        Assert.Equal(["Off"], decisions.Children.Select(c => c.Name));
+    }
+
     private static IEnumerable<Node> Descendants(Node node)
     {
         foreach (Node child in node.Children)

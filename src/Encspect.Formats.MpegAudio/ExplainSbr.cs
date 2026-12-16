@@ -9,7 +9,7 @@ internal static class ExplainSbr
     public const string Element = "The band replication element of a frame: the data an mp3PRO decoder uses to rebuild the frequencies above the core's own, stored in ancillary bytes that end with the frame's own and may start in earlier frames. It starts with a prefix, a length and a 7-bit CRC.";
     public const string HasSbrHeader = "Whether the element starts with a band replication header (the prefix's third bit). A header sets the frequency range and the tables the element and the following ones are read with.";
     public const string IsMonoElement = "Whether the element carries one channel (the prefix's last bit). It has to match the core's channel count.";
-    public const string ElementLength = "The length of the element in bytes, as its length field states it (an 8-bit field, with 8 more bits where it reads 255).";
+    public const string ElementLength = "The size of the element's segment in bytes, which is 2 more than the value of its length field where that is below 255 (an 8-bit field, with 8 more bits where it reads 255).";
     public const string CrcVerified = "The 7-bit CRC the encoder stored, from the CRC-8 with the polynomial x^8 + x^6 + x^2 + 1 over the first 60 to 140 bits after it. The analyzer computed the same value: the covered bits are as stored.";
     public const string CrcFailed = "The 7-bit CRC the encoder stored, from the CRC-8 with the polynomial x^8 + x^6 + x^2 + 1 over the first 60 to 140 bits after it. The value the analyzer computed differs: the covered bits changed after encoding, or the element is not mp3PRO's.";
 
