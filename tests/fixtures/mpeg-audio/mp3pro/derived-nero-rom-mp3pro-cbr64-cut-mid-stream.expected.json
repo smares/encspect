@@ -1,12 +1,12 @@
 {
- "description": "Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) cut from its frame 40 (counting from 0) for 80 frames, as a stream cut mid-way: the first frames' main data begin before the cut, so their elements cannot be located and they get no band replication; the first element inside the stream is judged by the first-frame gate, which it passes (Musicmatch 10 decodes the same where it opens such a file).",
+ "description": "Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) cut from its frame 43 (counting from 0) for 80 frames, as a stream cut mid-way: the first frames' main data begin before the cut, so their elements cannot be located and they get no band replication; the first element inside the stream is judged by the first-frame gate, which it passes (Musicmatch 10 decodes the same where it opens such a file).",
  "crosscheck": false,
  "derived": {
   "from": "sample-kit/external-nero-rom-mp3pro-cbr64.mp3",
   "sha256": "10fe1f0e4fac48d002403a539f74aaca614503d2326ab377efac42ac81d945b7",
-  "note": "Not an encoder's output: 80 frames of the source file from its frame 40 on, with no tag and no change to a frame.",
+  "note": "Not an encoder's output: 80 frames of the source file from its frame 43 on, with no tag and no change to a frame.",
   "changes": [
-   "frames 0 to 39 and from 120 on removed"
+   "frames 0 to 42 and from 123 on removed"
   ]
  },
  "encoder": {
@@ -144,19 +144,19 @@
   ],
   [
    6270,
-   209
-  ],
-  [
-   6479,
-   209
-  ],
-  [
-   6688,
-   209
-  ],
-  [
-   6897,
    208
+  ],
+  [
+   6478,
+   209
+  ],
+  [
+   6687,
+   209
+  ],
+  [
+   6896,
+   209
   ],
   [
    7105,
@@ -340,7 +340,7 @@
   ],
   [
    16510,
-   209
+   208
   ]
  ],
  "findings": [
@@ -356,25 +356,25 @@
   "Statistics/Joint Stereo Modes": "80 frames",
   "Statistics/Joint Stereo Modes/Left/right stereo": "1 frame (1.2%)",
   "Statistics/Joint Stereo Modes/Intensity stereo": "79 frames (98.8%)",
-  "Statistics/Bitrate Distribution/64 kbps/Unpadded": "1 frame of 208 bytes",
-  "Statistics/Bitrate Distribution/64 kbps/Padded": "79 frames of 209 bytes",
+  "Statistics/Bitrate Distribution/64 kbps/Unpadded": "2 frames of 208 bytes",
+  "Statistics/Bitrate Distribution/64 kbps/Padded": "78 frames of 209 bytes",
   "Statistics/Block Usage": "160 granules",
-  "Statistics/Block Usage/Long": "118 granules (73.8%)",
-  "Statistics/Block Usage/Start": "10 granules (6.2%)",
-  "Statistics/Block Usage/Short": "22 granules (13.8%)",
-  "Statistics/Block Usage/Stop": "10 granules (6.2%)",
+  "Statistics/Block Usage/Long": "112 granules (70.0%)",
+  "Statistics/Block Usage/Start": "12 granules (7.5%)",
+  "Statistics/Block Usage/Short": "24 granules (15.0%)",
+  "Statistics/Block Usage/Stop": "12 granules (7.5%)",
   "Statistics/Block Sizes": "160 granules",
-  "Statistics/Block Sizes/Long, start and stop": "138 granules (86.2%)",
-  "Statistics/Block Sizes/Short": "22 granules (13.8%)",
+  "Statistics/Block Sizes/Long, start and stop": "136 granules (85.0%)",
+  "Statistics/Block Sizes/Short": "24 granules (15.0%)",
   "Statistics/Global Gain/Channel 0/Minimum": "157",
   "Statistics/Global Gain/Channel 0/Maximum": "170",
   "Statistics/Global Gain/Channel 1/Minimum": "159",
   "Statistics/Global Gain/Channel 1/Maximum": "174",
   "Statistics/Channel Bit Share/Lowest": "44.7 %",
-  "Statistics/Channel Bit Share/Overall": "59.1 %",
+  "Statistics/Channel Bit Share/Overall": "59.4 %",
   "Statistics/Channel Bit Share/Highest": "84.3 %",
-  "Statistics/Ancillary Data": "951 bytes",
-  "Statistics/Ancillary Data/Share": "5.7 %",
+  "Statistics/Ancillary Data": "943 bytes",
+  "Statistics/Ancillary Data/Share": "5.6 %",
   "Statistics/Ancillary Data/Data Rate": "3.6 kbps",
   "Statistics/Ancillary Data/Smallest Nonzero Amount": "8 bytes",
   "Statistics/Ancillary Data/Largest Amount": "263 bytes",
@@ -382,7 +382,7 @@
   "Statistics/UsesScfsi": "false",
   "Statistics/UsesScalefactorScaling": "true",
   "Statistics/Scalefactor Scaling": "8.1 %",
-  "Statistics/Average Main Data Begin": "232.6 bytes",
+  "Statistics/Average Main Data Begin": "235.8 bytes",
   "Statistics/Maximum Main Data Begin": "255 bytes"
  },
  "detected_encoder": {

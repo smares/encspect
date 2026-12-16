@@ -22,8 +22,8 @@ KIT = FIXTURES / "sample-kit"
 SOURCE = KIT / "external-nero-rom-mp3pro-cbr64.mp3"
 # The fixtures keep the first FRAMES frames of the files: the golden report of a frame is 20 kB.
 FRAMES = 80
-# The frame of the source the cut stream starts at: the first one whose element lies inside the stream is the one after the cut's frames that reach back.
-CUT_AT = 40
+# The frame of the source the cut stream starts at: its main_data_begin (187 bytes) reaches back past the cut and its element lies before the cut too, so the first frame has no locatable element.
+CUT_AT = 43
 MUSICMATCH = FIXTURES / "mp3pro" / "external-musicmatch10-mp3pro-44k-cbr64.mp3"
 MUSICMATCH_PREFIX = "derived-musicmatch10-mp3pro-44k-cbr64-"
 # The frames the Musicmatch-based fixtures keep: the border edits are in frames 3 and 165.
@@ -242,8 +242,8 @@ def main():
     source = SOURCE.read_bytes()
     all_frames = pro.frames_of(source)
     data = source[all_frames[cut][0] : all_frames[cut + FRAMES][0]]
-    description = (f"Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) cut from its frame {cut} (counting from 0) for {FRAMES} frames, as a stream cut mid-way: the first frames' main data begin before the cut, so "
-                   "their elements cannot be located and they get no band replication; the first element inside the stream is judged by the first-frame gate, which it passes (Musicmatch 10 decodes the same where it opens such a file).")
+    description = (f"Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) cut from its frame {cut} (counting from 0) for {FRAMES} frames, as a stream cut mid-way: the first frame's main data begin before the cut and its element lies before the cut too, "
+                   "so it cannot be located and gets no band replication; the first-frame gate judges the first element inside the stream, which it passes (Musicmatch 10 decodes the same where it opens such a file).")
     note = f"Not an encoder's output: {FRAMES} frames of the source file from its frame {cut} on, with no tag and no change to a frame."
     write(PREFIX + "cut-mid-stream", data, manifest(data, pro.frames_of(data), description, f"frames 0 to {cut - 1} and from {cut + FRAMES} on removed", "mpeg-audio.mp3pro", ["mpeg-audio.main-data-before-stream"], True, False, False, note))
 

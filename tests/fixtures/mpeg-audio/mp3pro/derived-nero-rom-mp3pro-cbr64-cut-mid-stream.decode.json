@@ -2,11 +2,11 @@
   "streams": [
     {
       "decoding": "Decoded",
-      "decodedSamples": 44448,
-      "withheldSamples": 1632,
+      "decodedSamples": 43872,
+      "withheldSamples": 2208,
       "withheldReasons": {
         "afterGap": 1056,
-        "mainDataUnavailable": 576
+        "mainDataUnavailable": 1152
       },
       "gaps": 1,
       "isVerified": null,
@@ -19,12 +19,12 @@
         },
         {
           "name": "SBR CRC-7",
-          "stored": 80,
-          "checked": 80,
+          "stored": 79,
+          "checked": 79,
           "failed": 0
         }
       ],
-      "pcmSha256": "fa358671b1537151bbe17ddf6f488089ea1b23f07b672c7b88f46e8a93449589"
+      "pcmSha256": "dcca4212f4e583f2482bf9d302638eb2bbde09b605e494611fba149f53772d03"
     }
   ],
   "findings": []

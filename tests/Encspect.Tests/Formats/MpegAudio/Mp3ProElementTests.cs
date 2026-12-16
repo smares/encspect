@@ -215,8 +215,9 @@ public class Mp3ProElementTests
         Assert.Contains(report.Findings, f => f.Code == "mpeg-audio.main-data-before-stream");
         Node statistics = Assert.Single(Descendants(report.Root), n => n.Name == "SBR" && n.Children.Count > 0);
         Node decisions = Child(statistics, "SBR Decisions");
-        Assert.StartsWith("36 frames ", Child(decisions, "Off").Value?.ToString());
-        Assert.StartsWith("44 frames ", Child(decisions, "Decoded").Value?.ToString());
+        Assert.Equal("79 frames", Child(statistics, "SBR Frames").Value?.ToString());
+        Assert.StartsWith("33 frames ", Child(decisions, "Off").Value?.ToString());
+        Assert.StartsWith("47 frames ", Child(decisions, "Decoded").Value?.ToString());
     }
 
     [Fact]
