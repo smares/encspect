@@ -16,15 +16,12 @@
   "layer": 3,
   "sample_rate": 22050,
   "channel_mode": "Joint stereo",
-  "bitrate": 64,
   "protected": false,
   "copyright": false,
-  "emphasis": "None"
+  "emphasis": "None",
+  "channel_mode_changes": true
  },
- "detected_encoder": {
-  "name": "mp3PRO encoder",
-  "confidence": "Medium"
- },
+ "detected_encoder": null,
  "ffprobe_packets": [
   [
    1024,
@@ -2134,7 +2131,6 @@
  "findings": [
   "id3v2.frame-empty",
   "mpeg-audio.channel-mode-changed",
-  "mpeg-audio.mp3pro",
   "mpeg-audio.mp3pro-channels-changed",
   "mpeg-audio.mp3pro-element-missing",
   "mpeg-audio.mp3pro-element-type-changed"

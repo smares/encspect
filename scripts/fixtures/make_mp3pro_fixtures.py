@@ -31,6 +31,10 @@ def flip(data, element, bit, fix):
         pro.fix_crc(data, element)
 
 
+# The fixtures whose edit takes the mp3PRO signature (which every frame's ancillary data must carry) or the stream's evidence away: they have no Enhancement, Encoder or mpeg-audio.mp3pro.
+NO_SIGNATURE = ("decoded-as-core", "element-missing")
+
+
 # name, finding, frame, description of the change, edit(data, element). Bits count from the first bit of the element's segment (4-bit prefix, 8-bit length, the CRC-present bit
 # and the 7-bit CRC at bits 12 to 19, then the first bit of the header or the data at bit 20).
 CASES = [
@@ -84,14 +88,29 @@ def joined(start):
     return data, pro.frames_of(data)
 
 
-def manifest(data, frames, description, change, code, also=(), is_detected=True):
+def manifest(data, frames, description, change, code, also=(), is_detected=True, joined_mono=False):
     infos = []
     for offset, length in frames:
         coding = stream_stats.read_frame(data, offset, length)
         bitrate = stream_stats.BITRATES[("1" if coding["version"] == "MPEG-1" else "2", coding["layer"])][coding["bitrate_index"]]
         infos.append(stream_stats.FrameInfo(offset, length, coding["version"], "III", coding["rate"], bitrate, coding=coding))
     statistics = stream_stats.coding_fields(infos, infos, sum(f.ticks for f in infos))
-    return {
+    encoder = {
+        "tool": "Nero Burning ROM 2026 (28.0.1.7), mp3PRO output (the source file's encoder)",
+        "info_frame": False,
+        "version": "2",
+        "layer": 3,
+        "sample_rate": 22050,
+        "channel_mode": "Joint stereo",
+        "bitrate": 64,
+        "protected": False,
+        "copyright": False,
+        "emphasis": "None",
+    }
+    if joined_mono:
+        del encoder["bitrate"]
+        encoder["channel_mode_changes"] = True
+    result = {
         "description": description,
         "crosscheck": False,
         "derived": {
@@ -100,23 +119,15 @@ def manifest(data, frames, description, change, code, also=(), is_detected=True)
             "note": "Not an encoder's output: the source file with the bits of one mp3PRO element changed.",
             "changes": [change],
         },
-        "encoder": {
-            "tool": "Nero Burning ROM 2026 (28.0.1.7), mp3PRO output (the source file's encoder)",
-            "info_frame": False,
-            "version": "2",
-            "layer": 3,
-            "sample_rate": 22050,
-            "channel_mode": "Joint stereo",
-            "bitrate": 64,
-            "protected": False,
-            "copyright": False,
-            "emphasis": "None",
-        },
+        "encoder": encoder,
         "detected_encoder": {"name": "mp3PRO encoder", "confidence": "Medium"} if is_detected else None,
         "ffprobe_packets": [[o, n] for o, n in frames],
         "findings": sorted({"id3v2.frame-empty", code, *also}),
         "statistics": statistics,
     }
+    if is_detected:
+        result["enhancement"] = "mp3PRO"
+    return result
 
 
 def write(name, data, result):
@@ -130,11 +141,11 @@ def main():
         data, frames = derive(case)
         change = f"frame {case['frame']} (counting from 0): {case['text']}"
         description = f"Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) with the mp3PRO element of frame {case['frame']} changed: {case['text']}."
-        write(PREFIX + case["name"], data, manifest(data, frames, description, change, case["code"], case.get("also", [] if case["name"] == "decoded-as-core" else ["mpeg-audio.mp3pro"]), case["name"] != "decoded-as-core"))
+        write(PREFIX + case["name"], data, manifest(data, frames, description, change, case["code"], case.get("also", [] if case["name"] in NO_SIGNATURE else ["mpeg-audio.mp3pro"]), case["name"] not in NO_SIGNATURE))
     data, frames = joined(0)
     change = "frames 150 on (counting from 0): the audio of Nero's mp3PRO mono 32 kbps file (external-nero-rom-mp3pro-mono-cbr32.mp3) instead of the source's"
     description = "Nero's mp3PRO 64 kbps file (joint stereo) up to frame 149, then Nero's mp3PRO mono 32 kbps file from its first frame, so that the core's channel mode changes mid-stream."
-    write(PREFIX + "channels-changed", data, manifest(data, frames, description, change, "mpeg-audio.mp3pro-channels-changed", ["mpeg-audio.mp3pro", "mpeg-audio.channel-mode-changed"]))
+    write(PREFIX + "channels-changed", data, manifest(data, frames, description, change, "mpeg-audio.mp3pro-channels-changed", ["mpeg-audio.mp3pro", "mpeg-audio.channel-mode-changed"], True, True))
     data, frames = joined(10)
     change = "frames 150 on (counting from 0): the audio of Nero's mp3PRO mono 32 kbps file (external-nero-rom-mp3pro-mono-cbr32.mp3) from its frame 10 on, which is not a header frame"
     description = (
@@ -142,7 +153,7 @@ def main():
         "of their own, and the stored header is a stereo one."
     )
     write(PREFIX + "element-type-changed", data, manifest(data, frames, description, change, "mpeg-audio.mp3pro-element-type-changed",
-                                                         ["mpeg-audio.mp3pro", "mpeg-audio.channel-mode-changed", "mpeg-audio.mp3pro-channels-changed", "mpeg-audio.mp3pro-element-missing"]))
+                                                         ["mpeg-audio.channel-mode-changed", "mpeg-audio.mp3pro-channels-changed", "mpeg-audio.mp3pro-element-missing"], False, True))
 
 
 if __name__ == "__main__":

@@ -16,10 +16,10 @@
   "layer": 3,
   "sample_rate": 22050,
   "channel_mode": "Joint stereo",
-  "bitrate": 64,
   "protected": false,
   "copyright": false,
-  "emphasis": "None"
+  "emphasis": "None",
+  "channel_mode_changes": true
  },
  "detected_encoder": {
   "name": "mp3PRO encoder",
@@ -2218,5 +2218,6 @@
   "Statistics/Scalefactor Scaling": "9.5 %",
   "Statistics/Average Main Data Begin": "235.4 bytes",
   "Statistics/Maximum Main Data Begin": "255 bytes"
- }
+ },
+ "enhancement": "mp3PRO"
 }
