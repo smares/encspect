@@ -84,7 +84,7 @@ def channels_changed():
     return data, pro.frames_of(data), cut
 
 
-def manifest(data, frames, description, change, code, also=()):
+def manifest(data, frames, description, change, code, also=(), is_detected=True):
     infos = []
     for offset, length in frames:
         coding = stream_stats.read_frame(data, offset, length)
@@ -112,7 +112,7 @@ def manifest(data, frames, description, change, code, also=()):
             "copyright": False,
             "emphasis": "None",
         },
-        "detected_encoder": None,
+        "detected_encoder": {"name": "mp3PRO encoder", "confidence": "Medium"} if is_detected else None,
         "ffprobe_packets": [[o, n] for o, n in frames],
         "findings": sorted({"id3v2.frame-empty", code, *also}),
         "statistics": statistics,
@@ -130,7 +130,7 @@ def main():
         data, frames = derive(case)
         change = f"frame {case['frame']} (counting from 0): {case['text']}"
         description = f"Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) with the mp3PRO element of frame {case['frame']} changed: {case['text']}."
-        write(PREFIX + case["name"], data, manifest(data, frames, description, change, case["code"], case.get("also", [] if case["name"] in ("decoded-as-core", "element-missing") else ["mpeg-audio.mp3pro"])))
+        write(PREFIX + case["name"], data, manifest(data, frames, description, change, case["code"], case.get("also", [] if case["name"] == "decoded-as-core" else ["mpeg-audio.mp3pro"]), case["name"] != "decoded-as-core"))
     data, frames, cut = channels_changed()
     change = f"frames 150 on (counting from 0): the audio of Nero's mp3PRO mono 32 kbps file (external-nero-rom-mp3pro-mono-cbr32.mp3) instead of the source's"
     description = "Nero's mp3PRO 64 kbps file (joint stereo) up to frame 149, then Nero's mp3PRO mono 32 kbps file from its first frame, so that the core's channel mode changes mid-stream."

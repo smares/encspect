@@ -162,11 +162,13 @@ public class MpegDecoderFixtureTests
             StreamVerification verification = stream.Verification!;
             Assert.Equal(DecodeStatus.Decoded, verification.Decoding);
             Assert.True(verification.IsLossy);
-            Assert.Equal(FrameCrc, Assert.Single(verification.Checksums).Name);
+            // An mp3PRO stream also declares the 7-bit CRC of its elements, which covers coded data.
+            Assert.Equal(FrameCrc, verification.Checksums[0].Name);
+            Assert.All(verification.Checksums.Skip(1), c => Assert.Equal("SBR CRC-7", c.Name));
             Assert.Equal(ChecksumCoverage.Header, verification.Checksums[0].Covers);
 
-            // The CRC covers no sample, so the stream is never verified; a CRC that fails says the stream is not.
-            Assert.Equal(verification.Checksums[0].Failed > 0 ? false : (bool?)null, verification.IsVerified);
+            // The CRCs cover no sample, so the stream is never verified; a CRC that fails says the stream is not.
+            Assert.Equal(verification.Checksums.Any(c => c.Failed > 0) ? false : (bool?)null, verification.IsVerified);
         }
 
         Assert.Equal(report.Streams.Sum(s => s.Verification!.DecodedSamples), sinks.Sum(s => s.Samples));
