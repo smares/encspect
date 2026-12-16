@@ -16,8 +16,8 @@ namespace Encspect.Formats.MpegAudio.Decoding;
 //   realized by the minimum-phase H(s) = sqrt(75) * (1 + s / (sqrt(75) * 3000)) / (1 + s / 3000), so that the two networks in series have unit gain at every frequency.
 //   J.17 allows the measured curves a departure of at most 0.25 dB from the theoretical ones with the levels at 800 Hz made to coincide.
 //
-// The fit: H(z) = G (1 - q z^-1) / (1 - p z^-1) with G set so that the gain at 0 Hz is the analog one, and the zero q and the pole p chosen to minimize the largest departure
-// of the digital magnitude from the analog one over 128 frequencies spaced geometrically from 20 Hz to 0.45 of the sampling frequency. The search is two nested golden-section
+// The fit: H(z) = G (1 - q z^-1) / (1 - p z^-1) with G set so that the gain at 800 Hz, the frequency at which J.17 aligns the levels of its tolerance, is the analog one, and the
+// zero q and the pole p chosen to minimize the largest departure of the digital magnitude from the analog one over 128 frequencies spaced geometrically from 20 Hz to 0.45 of the sampling frequency. The search is two nested golden-section
 // searches, run when the decoder opens, over double-precision arithmetic and DetMath only, so it gives the same coefficients on every platform.
 //
 // The arithmetic of the filter is in double precision and the state is the transposed direct form II's one value for each channel.
@@ -32,6 +32,7 @@ internal static class DeEmphasis
 
     private const int GridPoints = 128;
     private const double LowestHertz = 20.0;
+    private const double AlignmentHertz = 800.0;
     private const double HighestFraction = 0.45;
     private const int SearchSteps = 40;
     private const double GoldenRatio = 0.61803398874989485;
@@ -60,14 +61,14 @@ internal static class DeEmphasis
             pole = 50e-6;
         }
 
-        // The grid: the analog squared magnitude and the cosine of the angle at each frequency.
-        var target = new double[GridPoints];
-        var cosines = new double[GridPoints];
+        // The grid: the analog squared magnitude and the cosine of the angle at each frequency, and at the end the same at AlignmentHertz.
+        var target = new double[GridPoints + 1];
+        var cosines = new double[GridPoints + 1];
         double lowest = DetMath.Ln(LowestHertz);
         double step = (DetMath.Ln(HighestFraction * sampleRate) - lowest) / (GridPoints - 1);
-        for (int i = 0; i < GridPoints; i++)
+        for (int i = 0; i <= GridPoints; i++)
         {
-            double hertz = DetMath.Exp(lowest + (i * step));
+            double hertz = i == GridPoints ? AlignmentHertz : DetMath.Exp(lowest + (i * step));
             double w = 2.0 * Math.PI * hertz;
             target[i] = gain * gain * (1.0 + (w * zero * (w * zero))) / (1.0 + (w * pole * (w * pole)));
             cosines[i] = DetMath.Cos(2.0 * Math.PI * hertz / sampleRate);
@@ -76,24 +77,31 @@ internal static class DeEmphasis
         double bestPole = Golden(
             p =>
             {
-                Golden(q => Worst(q, p, gain, target, cosines), -0.995, 0.995, out double fit);
+                Golden(q => Worst(q, p, target, cosines), -0.995, 0.995, out double fit);
                 return fit;
             },
             -0.995,
             0.95,
             out _);
-        double bestZero = Golden(q => Worst(q, bestPole, gain, target, cosines), -0.995, 0.995, out _);
-        double g = gain * (1.0 - bestPole) / (1.0 - bestZero);
+        double bestZero = Golden(q => Worst(q, bestPole, target, cosines), -0.995, 0.995, out _);
+        double g = Math.Sqrt(Level(bestZero, bestPole, target, cosines));
         return new Section(g, -g * bestZero, -bestPole);
     }
 
-    // The largest ratio, in either direction, of the digital squared magnitude to the analog one over the grid: 1 for a perfect fit, and it grows with the largest dB departure.
-    private static double Worst(double zero, double pole, double gain, double[] target, double[] cosines)
+    // The squared gain G^2 that makes the digital response at AlignmentHertz (the last grid point) the analog one.
+    private static double Level(double zero, double pole, double[] target, double[] cosines)
     {
-        double g = gain * (1.0 - pole) / (1.0 - zero);
-        double g2 = g * g;
+        int last = target.Length - 1;
+        double c = cosines[last];
+        return target[last] * (1.0 - (2.0 * pole * c) + (pole * pole)) / (1.0 - (2.0 * zero * c) + (zero * zero));
+    }
+
+    // The largest ratio, in either direction, of the digital squared magnitude to the analog one over the grid: 1 for a perfect fit, and it grows with the largest dB departure.
+    private static double Worst(double zero, double pole, double[] target, double[] cosines)
+    {
+        double g2 = Level(zero, pole, target, cosines);
         double worst = 1.0;
-        for (int i = 0; i < target.Length; i++)
+        for (int i = 0; i < target.Length - 1; i++)
         {
             double c = cosines[i];
             double r = g2 * (1.0 - (2.0 * zero * c) + (zero * zero)) / ((1.0 - (2.0 * pole * c) + (pole * pole)) * target[i]);
