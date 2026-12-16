@@ -128,7 +128,7 @@ def main():
         bitrates = {coding.bitrate for coding in infos}
         tool = {"imp": "iMPload complete MP3pro 1.0 (readme 2002-07-16)", "aud": "Adobe Audition 3.0 (mp3PRO export)"}.get(kind) or "Musicmatch Jukebox 10 encoder plug-in (MP3Pro.out 10.0.4033)"
         encoder = {"tool": tool, "info_frame": has_info, "version": "2", "layer": 3, "sample_rate": rate,
-                   "channel_mode": mode, "protected": False, "emphasis": "None"}
+                   "channel_mode": mode, "protected": not (raw >> 16) & 1, "emphasis": "None"}
         if len(bitrates) == 1 and not has_info:
             encoder["bitrate"] = bitrates.pop()
         report = analyzer_report(analyzer, path)
@@ -150,6 +150,9 @@ def main():
             encoder["channel_mode_changes"] = True
         if {int.from_bytes(data[o : o + 4], "big") & 3 for o, _ in audio} != {0}:
             del encoder["emphasis"]
+        ofl = external.guessenc_ofl(path)
+        if ofl is not None:
+            manifest["mp3guessenc_ofl"] = ofl
         if has_info:
             frame = next(n for n in report["root"]["children"][0]["children"] if n["name"] == "Frame")
             vbri = next(c for c in frame["children"] if c["name"] == "VBRI")
@@ -162,7 +165,7 @@ def main():
             manifest["enhancement"] = "mp3PRO"
         (OUT / f"{stem}.expected.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
         provenance = {
-            "description": f"{ {"imp": "iMPload complete MP3pro 1.0 (Fraunhofer encoder)", "aud": "Adobe Audition 3.0 mp3PRO encoder", "mm": "Musicmatch Jukebox 10 mp3PRO encoder plug-in"}[kind] }, {settings}, on a 5 s passage ({START} s to {START + DURATION} s) of the generated source {source_name}.",
+            "description": f"{ {"imp": "iMPload complete MP3pro 1.0 (Fraunhofer encoder)", "aud": "Adobe Audition 3.0 mp3PRO encoder", "mm": "Musicmatch Jukebox 10's mp3PRO encoder plug-in"}[kind] }, {settings}, on a 5 s passage ({START} s to {START + DURATION} s) of the generated source {source_name}.",
             "encoder": {"imp": IMPLOAD_ENCODER_PROVENANCE, "aud": AUDITION_ENCODER_PROVENANCE}[kind](settings) if from_impload else {
                 "tool": "Musicmatch Jukebox 10 encoder plug-in (MP3Pro.out), run under Wine 9.0 by the project's own host program, as a black box",
                 "version": "10.0.4033",
