@@ -77,11 +77,19 @@ R9 = (
     "MpegDeEmphasisTests holds the analyzer's output to the filter applied to the output of the same stream's none version")
 
 
+R10 = (
+    "the analyzer applies the 50/15 us de-emphasis the header of every frame names (docs/formats/mpeg-audio.md, \"Decoding\"), to each output channel, the LFE included; mctoolamed (a black box derived from the ISO reference software) applies none: "
+    "it decodes the file to the same samples with the emphasis field of every frame's header cleared (the CRC-16 of each frame computed again), in every channel. Every frame differs, so the entry covers the whole file")
+
+
 def emphasis_entry():
     return {"minimp3": R9.format(reference="minimp3"), "ffmpeg": R9.format(reference="FFmpeg")}
 
 
 EXPLAINED = {
+    "external-lame-flags.mp3": emphasis_entry(),
+    "external-philips-5-1-flags.mp2": {"mctoolamed": R10},
+    "external-mctoolame-5-1-flags.mp2": {"mctoolamed": R10},
     **{name: emphasis_entry() for name in (
         "layer1-steps-44k-5015.mp1", "layer1-steps-44k-j17.mp1", "layer1-steps-44k-changes.mp1", "layer1-steps-16k-5015.mp1", "layer1-steps-16k-j17.mp1",
         "layer1-steps-32k-stereo-5015.mp1", "derived-lame-cbr128-no-info-5015.mp3", "derived-lame-mpeg25-mono-j17.mp3", "derived-twolame-192-stereo-5015.mp2")},
