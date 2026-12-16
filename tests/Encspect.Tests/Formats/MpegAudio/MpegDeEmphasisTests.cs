@@ -186,7 +186,7 @@ public class MpegDeEmphasisTests
         Assert.Equal(none[(15 * FrameSamples)..(20 * FrameSamples)], changes[(15 * FrameSamples)..(20 * FrameSamples)]);
     }
 
-    // Each tone sits at the center of a subband, (subband + 0.5) * rate / 64, subbands 1, 5, 9 and on, 6 frames each; the middle three frames of each hold it steady. The gain of the decoded tone
+    // Each tone sits at (subband + 1) * rate / 64 for the subbands 1, 5, 9 and on (a constant subband sample, which the polyphase filterbank passes at a multiple of rate / 64), 6 frames each; the middle three frames of each hold it steady. The gain of the decoded tone
     // is the digital filter's response there, and that response is within 1.2 dB of the analog curve below a quarter of the sample rate (and 0.01 dB of it at 1 kHz).
     [Theory]
     [InlineData("none", "5015", Microseconds5015, 44100)]
@@ -201,7 +201,7 @@ public class MpegDeEmphasisTests
 
         for (int tone = 0; tone < 8; tone++)
         {
-            double hertz = ((4 * tone) + 1.5) * rate / 64;
+            double hertz = ((4 * tone) + 2) * rate / 64;
             int from = ((tone * SegmentFrames) + 3) * FrameSamples;
             double gain = Rms(result, from, 3 * FrameSamples) / Rms(control, from, 3 * FrameSamples);
 

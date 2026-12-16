@@ -3,8 +3,9 @@
 
     python3 scripts/fixtures/make_emphasis_fixtures.py
 
-The hand-built ones are Layer I streams whose twelve samples of one subband are all the same value in a run of frames, which the synthesis filterbank turns into a steady tone at the
-center of the subband, (subband + 0.5) * sample rate / 64, with eight subbands (1, 5, 9 to 29) one after the other (a stepped sweep from 1 kHz at 44.1 kHz to 20 kHz). The
+The hand-built ones are Layer I streams whose twelve samples of one subband are all the same value in a run of frames, which the synthesis filterbank turns into a steady tone: a constant
+subband sample makes the output repeat every 64 samples, and an odd subband k passes the line at (k + 1) * sample rate / 64 (found by decoding, not from a specification),
+with eight subbands (1, 5, 9 to 29) one after the other (a stepped sweep from 1.4 kHz at 44.1 kHz to 20.7 kHz). The
 streams of each set differ in the header's emphasis field only, so the decoded PCM of the "none" stream is what the others are de-emphasized from:
 
     layer1-steps-44k-{none,5015,j17,reserved}.mp1   MPEG-1, mono, 44,100 Hz, 96 kbps, the emphasis field the name gives in every frame;
@@ -78,7 +79,7 @@ def hand_built():
         for field in fields:
             fixtures.append(steps(
                 f"{stem}-{labels[field]}",
-                f"{what}: {tones} steady tones in turn, {SEGMENT} frames each, at the centers of every fourth subband (Layer I samples of one subband all equal), with the emphasis field "
+                f"{what}: {tones} steady tones in turn, {SEGMENT} frames each, at (subband + 1) * rate / 64 for every fourth subband from 1 (Layer I samples of one subband all equal), with the emphasis field "
                 f"of every header set to {FIELD_NAMES[field]}. The streams of the set differ in that field only, so the decoder's output for the others is the "
                 f"de-emphasized output of the one with none.",
                 tones, version, rate, bitrate, mode, lambda i, field=field: field))
