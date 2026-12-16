@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes the mp3PRO fixtures of tests/fixtures/mpeg-audio/layer3 that are derived from Nero's mp3PRO files by changing a few bits of one element.
+"""Writes the mp3PRO fixtures of tests/fixtures/mpeg-audio/mp3pro that are derived from Nero's and Musicmatch's mp3PRO files by changing a few bits of one element.
 
     python3 scripts/fixtures/make_mp3pro_fixtures.py
 
@@ -22,8 +22,12 @@ KIT = FIXTURES / "sample-kit"
 SOURCE = KIT / "external-nero-rom-mp3pro-cbr64.mp3"
 # The fixtures keep the first FRAMES frames of the files: the golden report of a frame is 20 kB.
 FRAMES = 80
+MUSICMATCH = FIXTURES / "mp3pro" / "external-musicmatch10-mp3pro-44k-cbr64.mp3"
+MUSICMATCH_PREFIX = "derived-musicmatch10-mp3pro-44k-cbr64-"
+# The frames the Musicmatch-based fixtures keep: the border edits are in frames 3 and 165.
+MUSICMATCH_FRAMES = 168
 MONO = KIT / "external-nero-rom-mp3pro-mono-cbr32.mp3"
-OUT = FIXTURES / "layer3"
+OUT = FIXTURES / "mp3pro"
 PREFIX = "derived-nero-rom-mp3pro-cbr64-"
 
 
@@ -137,7 +141,79 @@ def write(name, data, result):
     (OUT / f"{name}.expected.json").write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
 
+def musicmatch_edits():
+    """The Musicmatch-based fixtures: name, description, edits, findings. Bit numbers count from the first bit of the element's segment."""
+    data = MUSICMATCH.read_bytes()
+    frames = pro.frames_of(data)
+    segments = pro.segments_of(data, frames)
+    headers = [s["frame"] for s in segments if (e := pro.element_of(data, s)) and e["has_header"]]
+    second = headers[1]
+    # An element without a header codes its continuity bit, the coupling bit and then the grid, whose class takes two bits: the 3-bit border field starts at bit 24.
+    return [
+        dict(name="border-mismatches", edits=[
+            (3, "the leading border of the first envelope, coded across time (class VARFIX), raised by 1 slot, the CRC recomputed", lambda d, e: put_field(d, e, 24, 3, 1)),
+            (165, "the leading border of the first envelope, coded across frequency (class VARVAR), set to 0 where the frame before ended at 1, the CRC recomputed", lambda d, e: put_field(d, e, 24, 3, 0)),
+        ], codes=["border-mismatch"]),
+        dict(name="crossover-above-band-32", edits=[
+            (second - 1, "the continuity bit cleared, the CRC recomputed", lambda d, e: put_field(d, e, 20, 1, 0)),
+            (second, "the header's crossover band set to 6, which puts the crossover at band 36, the CRC recomputed", lambda d, e: put_field(d, e, 31, 3, 6)),
+        ], codes=["header-invalid", "continuity-mismatch"]),
+    ]
+
+
+def put_field(data, element, bit, count, value):
+    pro.put(data, element, bit, count, value)
+    pro.fix_crc(data, element)
+
+
+def musicmatch_manifest(data, frames, description, change, codes):
+    source = json.loads(MUSICMATCH.with_suffix(".expected.json").read_text(encoding="utf-8"))
+    audio = frames
+    infos = []
+    for offset, length in audio:
+        coding = stream_stats.read_frame(data, offset, length)
+        bitrate = stream_stats.BITRATES[("1" if coding["version"] == "MPEG-1" else "2", coding["layer"])][coding["bitrate_index"]]
+        infos.append(stream_stats.FrameInfo(offset, length, coding["version"], "III", coding["rate"], bitrate, coding=coding))
+    encoder = dict(source["encoder"])
+    encoder["tool"] = "Musicmatch Jukebox 10 encoder plug-in (the source file's encoder)"
+    return {
+        "description": description,
+        "crosscheck": False,
+        "derived": {
+            "from": "mp3pro/external-musicmatch10-mp3pro-44k-cbr64.mp3",
+            "sha256": hashlib.sha256(MUSICMATCH.read_bytes()).hexdigest(),
+            "note": f"Not an encoder's output: the first {MUSICMATCH_FRAMES} frames of the source file with the bits of one mp3PRO element changed.",
+            "changes": change,
+        },
+        "encoder": encoder,
+        "ffprobe_packets": [[o, n] for o, n in frames],
+        "findings": sorted({"mpeg-audio.mp3pro", *codes}),
+        "statistics": stream_stats.coding_fields(infos, infos, sum(f.ticks for f in infos)),
+        "detected_encoder": source["detected_encoder"],
+        "enhancement": "mp3PRO",
+    }
+
+
+def make_musicmatch():
+    source = MUSICMATCH.read_bytes()
+    frames = pro.frames_of(source)[:MUSICMATCH_FRAMES]
+    cut = source[: pro.frames_of(source)[MUSICMATCH_FRAMES][0]]
+    segments = pro.segments_of(cut, frames)
+    for fixture in musicmatch_edits():
+        data = bytearray(cut)
+        for frame, _, edit in fixture["edits"]:
+            element = pro.element_of(cut, segments[frame])
+            assert element is not None and not element["has_header"] or fixture["name"] == "crossover-above-band-32", (fixture["name"], frame)
+            edit(data, element)
+        changes = [f"frame {frame} (counting from 0): {text}" for frame, text, _ in fixture["edits"]]
+        description = (f"The first {MUSICMATCH_FRAMES} frames of Musicmatch's mp3PRO 64 kbps encode (MPEG-2 Layer III, 22,050 Hz, joint stereo) with the mp3PRO element of these frames changed: "
+                       + "; ".join(f"frame {frame}, {text}" for frame, text, _ in fixture["edits"]) + ".")
+        codes = [f"mpeg-audio.mp3pro-{c}" for c in fixture["codes"]]
+        write(MUSICMATCH_PREFIX + fixture["name"], bytes(data), musicmatch_manifest(bytes(data), frames, description, changes, codes))
+
+
 def main():
+    make_musicmatch()
     for fixture in FIXTURES:
         data, frames = derive(fixture)
         changes = [f"frame {frame} (counting from 0): {text}" for frame, text, _ in fixture["edits"]]

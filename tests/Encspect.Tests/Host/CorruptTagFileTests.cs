@@ -46,6 +46,16 @@ public class CorruptLayerFileTests
     public Task MutatedFixturesProduceReports(string name) => CorruptFiles.MutatedFixturesProduceReports(name);
 }
 
+// The mp3PRO encodes and the files derived from them in tests/fixtures/mpeg-audio/mp3pro.
+public class CorruptMp3ProFileTests
+{
+    public static TheoryData<string> Names => CorruptFiles.Names(n => n.StartsWith("mpeg-audio/mp3pro/", StringComparison.Ordinal));
+
+    [Theory]
+    [MemberData(nameof(Names))]
+    public Task MutatedFixturesProduceReports(string name) => CorruptFiles.MutatedFixturesProduceReports(name);
+}
+
 // The fixtures in tests/fixtures/mpeg-audio/vbr and mpeg-audio/stats.
 public class CorruptVbrFileTests
 {

@@ -9,7 +9,7 @@
     {"name": "corrupt-d", "classes": ["CorruptFlacLevelFileTests", "CorruptWavPackBuiltFileTests"]},
     {"name": "corrupt-e", "classes": ["CorruptMp4FileTests", "CorruptAsfFileTests", "CorruptOggFileTests"]},
     {"name": "corrupt-f", "classes": ["CorruptAacKitFileTests", "CorruptWavPackFileTests", "CorruptKitFileTests", "CorruptTakFileTests"]},
-    {"name": "corrupt-g", "classes": ["CorruptAdtsFileTests", "CorruptLayerFileTests", "CorruptDtsFileTests", "CorruptAc3FileTests"]},
+    {"name": "corrupt-g", "classes": ["CorruptAdtsFileTests", "CorruptLayerFileTests", "CorruptMp3ProFileTests", "CorruptDtsFileTests", "CorruptAc3FileTests"]},
     {"name": "memory-c", "classes": ["MusepackAndContainerMemoryTests", "CategorySeriesMemoryTests"], "cases": {"MusepackAndContainerMemoryTests": null}},
     {"name": "memory-d", "classes": ["MusepackAndContainerMemoryTests"], "cases": {"MusepackAndContainerMemoryTests": ["RepeatedSv8StreamPacketsStayCompact"]}},
     {"name": "hammers", "classes": ["LongReportWriteTests", "ParallelAnalysisTests", "LongListReadTests", "BlockedChildrenTests", "CorruptAlacFileTests", "CorruptAlacBuiltFileTests"]},

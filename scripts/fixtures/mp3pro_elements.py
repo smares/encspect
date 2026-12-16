@@ -1,7 +1,6 @@
 """Reads and rewrites the band replication elements of an mp3PRO stream's frames, for the scripts that derive fixtures from encoder-written files.
 
-The helpers know only what the committed Nero fixtures need: MPEG-2 Layer III at 22,050 Hz with the frame length of 64 kbit/s (stereo) or 32 kbit/s (mono), no CRC
-protection, an ID3v2 tag in front. An element's place follows docs/design/mp3pro.md, "The segment": it starts at the first byte after the frame's main data and ends at
+The helpers know only what the committed encodes need: MPEG-2 Layer III at 16, 22.05 or 24 kHz, no CRC protection, an ID3v2 tag in front or none, constant bit rate. An element's place follows docs/design/mp3pro.md, "The segment": it starts at the first byte after the frame's main data and ends at
 the end of the frame's own bytes.
 """
 
@@ -37,14 +36,15 @@ def set_bits(data, position, count, value):
         data[p >> 3] = (data[p >> 3] & ~mask & 0xFF) | (mask if bit else 0)
 
 
-def frames_of(data, rate=22050):
-    """(offset, length) of each frame of the stream that follows the ID3v2 tag."""
-    assert data[:3] == b"ID3"
-    frames, at = [], 10 + ((data[6] << 21) | (data[7] << 14) | (data[8] << 7) | data[9])
+def frames_of(data, rate=None):
+    """(offset, length) of each frame of the stream that follows the ID3v2 tag, if there is one. The rate is the stream's core rate where it is given, else each frame header's."""
+    rates = {0: 22050, 1: 24000, 2: 16000}
+    at = 10 + ((data[6] << 21) | (data[7] << 14) | (data[8] << 7) | data[9]) if data[:3] == b"ID3" else 0
+    frames = []
     bitrates = [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160]
     while at + 4 <= len(data) and data[at] == 0xFF and data[at + 1] & 0xFE == 0xF2:
         bitrate = bitrates[data[at + 2] >> 4] * 1000
-        length = 72 * bitrate // rate + ((data[at + 2] >> 1) & 1)
+        length = 72 * bitrate // (rate or rates[(data[at + 2] >> 2) & 3]) + ((data[at + 2] >> 1) & 1)
         frames.append((at, length))
         at += length
     assert at == len(data), (at, len(data))

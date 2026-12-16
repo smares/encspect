@@ -1,0 +1,25 @@
+{
+ "description": "Musicmatch Jukebox 10's mp3PRO encoder plug-in, constant bit rate 64 kbit/s, stereo mode setting 1 (SetParam 85=1: frames marked dual channel), on a 5 s passage (2.0 s to 7.0 s) of the generated source music-44k-stereo.wav.",
+ "encoder": {
+  "tool": "Musicmatch Jukebox 10 encoder plug-in (MP3Pro.out), run under Wine 9.0 by the project's own host program, as a black box",
+  "version": "10.0.4033",
+  "component": "MP3Pro.out",
+  "component_sha256": "82a2de8b491a9b17848751a5993851826753eef52ef9ef9916ca45686f705d82",
+  "settings": "constant bit rate 64 kbit/s, stereo mode setting 1 (SetParam 85=1: frames marked dual channel)",
+  "resampler": "none: the source is 16-bit stereo at the plug-in's own input rate (44.1 or 48 kHz)"
+ },
+ "input": {
+  "name": "music-44k-stereo.wav",
+  "sha256": "5272121c7f1c5b652f3f94287cd87cdbe5e2351a299a276d973557974166aa27",
+  "generator": "sources/make_sources.py of the sample kit (written from nothing, reproducible byte for byte)",
+  "passage": "2.0 s to 7.0 s, cut with Python's wave module (the passage's own SHA-256 below)",
+  "passage_sha256": "fdbcba1e3651b63cc9c6a55dd4c892868f1f84ceee799105c5dc1d44e7322dc7"
+ },
+ "selected_for": "dual channel frames",
+ "file": {
+  "bytes": 40751,
+  "sha256": "d25fa6718b5ad79d4a2bfe3308b12b31473df165d80856185a876108b1d68ba2"
+ },
+ "reproducible": false,
+ "note": "The plug-in is Musicmatch's and is not redistributed; the file is committed as written and checked by its content."
+}

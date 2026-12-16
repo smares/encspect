@@ -99,7 +99,7 @@ public class Mp3ProElementTests
     [Fact]
     public void The_stream_without_elements_in_its_first_frames_is_decoded_as_its_core()
     {
-        Report report = Fixtures.AnalyzeMpeg("mpeg-audio/layer3/derived-nero-rom-mp3pro-cbr64-decoded-as-core.mp3");
+        Report report = Fixtures.AnalyzeMpeg("mpeg-audio/mp3pro/derived-nero-rom-mp3pro-cbr64-decoded-as-core.mp3");
 
         Assert.Equal(22050, Assert.Single(report.Streams).SampleRate);
         Assert.Contains(report.Findings, f => f.Code == "mpeg-audio.mp3pro-decoded-as-core" && f.Severity == Severity.Info);
@@ -128,7 +128,7 @@ public class Mp3ProElementTests
     [InlineData("element-type-changed", "mpeg-audio.mp3pro-element-type-changed")]
     public void Each_edit_of_an_element_raises_its_finding_on_a_node_of_the_report(string fixture, string code)
     {
-        Report report = Fixtures.AnalyzeMpeg($"mpeg-audio/layer3/derived-nero-rom-mp3pro-cbr64-{fixture}.mp3");
+        Report report = Fixtures.AnalyzeMpeg($"mpeg-audio/mp3pro/derived-nero-rom-mp3pro-cbr64-{fixture}.mp3");
 
         Finding finding = Assert.Single(report.Findings, f => f.Code == code);
         Assert.NotNull(finding.Node);
