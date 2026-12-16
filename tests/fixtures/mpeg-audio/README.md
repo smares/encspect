@@ -770,13 +770,13 @@ Back to the [index of the folders](../README.md).
   - A file of exactly two frames: the chain is short but ends exactly at the end of the data.
   - Alongside: [manifest](two-frames.expected.json), [report](two-frames.report.json), [decode golden](two-frames.decode.json).
 - [`zero-bytes-after-every-frame.mp3`](zero-bytes-after-every-frame.mp3): MPEG audio; origin not recorded.
-  - Eight frames, each but the last followed by one zero byte. Up to two zero bytes between frames do not break the chain: the frames are one stream and the zero bytes are reported, not lost sync (decided by the lead, 2026-12-15).
+  - Eight frames, each but the last followed by one zero byte. Up to two zero bytes between frames do not break the chain: the frames are one stream and the zero bytes are reported, not lost sync (decided by the lead, 2026-12-15). ffprobe finds no stream in it, so the cross-check skips it.
   - Alongside: [manifest](zero-bytes-after-every-frame.expected.json), [report](zero-bytes-after-every-frame.report.json), [decode golden](zero-bytes-after-every-frame.decode.json).
 - [`zero-bytes-between-chains.mp3`](zero-bytes-between-chains.mp3): MPEG audio; origin not recorded.
   - Twelve frames in three groups of four that follow each other directly, with three zero bytes between the first two groups and four between the last two. More than two zero bytes are junk like any other bytes: each run is a gap of lost sync, found again at the next chain.
   - Alongside: [manifest](zero-bytes-between-chains.expected.json), [report](zero-bytes-between-chains.report.json), [decode golden](zero-bytes-between-chains.decode.json).
 - [`zero-bytes-between-frames.mp3`](zero-bytes-between-frames.mp3): MPEG audio; origin not recorded.
-  - Twelve frames, with none, one or two zero bytes after each in turn, as in Hydrogenaudio's zero-byte test file: one stream, with the zero bytes reported. The bit reservoir goes on past them.
+  - Twelve frames, with none, one or two zero bytes after each in turn, as in Hydrogenaudio's zero-byte test file: one stream, with the zero bytes reported. The bit reservoir goes on past them. ffprobe counts the zero bytes into its packets, so the cross-check skips it.
   - Alongside: [manifest](zero-bytes-between-frames.expected.json), [report](zero-bytes-between-frames.report.json), [decode golden](zero-bytes-between-frames.decode.json).
 
 ## Other files

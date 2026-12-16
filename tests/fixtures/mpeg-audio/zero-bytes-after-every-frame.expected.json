@@ -1,7 +1,7 @@
 {
- "description": "Eight frames, each but the last followed by one zero byte. Up to two zero bytes between frames do not break the chain: the frames are one stream and the zero bytes are reported, not lost sync (decided by the lead, 2026-12-15).",
+ "description": "Eight frames, each but the last followed by one zero byte. Up to two zero bytes between frames do not break the chain: the frames are one stream and the zero bytes are reported, not lost sync (decided by the lead, 2026-12-15). ffprobe finds no stream in it, so the cross-check skips it.",
  "length": 3350,
- "crosscheck": true,
+ "crosscheck": false,
  "regions": [
   {
    "name": "MPEG Audio",

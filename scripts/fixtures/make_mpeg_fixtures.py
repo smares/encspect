@@ -882,7 +882,8 @@ def zero_bytes_after_every_frame():
         "zero-bytes-after-every-frame",
         ".mp3",
         "Eight frames, each but the last followed by one zero byte. Up to two zero bytes between frames do not break the chain: the frames are one stream and the "
-        "zero bytes are reported, not lost sync (decided by the lead, 2026-12-15).",
+        "zero bytes are reported, not lost sync (decided by the lead, 2026-12-15). ffprobe finds no stream in it, so the cross-check skips it.",
+        crosscheck=False,
     )
     for i, frame in enumerate(stream(8)):
         f.add_frames([frame])
@@ -897,7 +898,9 @@ def zero_bytes_between_frames():
         "zero-bytes-between-frames",
         ".mp3",
         "Twelve frames, with none, one or two zero bytes after each in turn, as in Hydrogenaudio's zero-byte test file: one stream, with the zero bytes "
-        "reported. The bit reservoir goes on past them.",
+        "reported. The bit reservoir goes on past them. "
+        "ffprobe counts the zero bytes into its packets, so the cross-check skips it.",
+        crosscheck=False,
     )
     for i, frame in enumerate(stream(12)):
         f.add_frames([frame])

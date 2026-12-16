@@ -730,6 +730,7 @@ def guessenc_counts_like_us(path, manifest):
     # mpeg1-layer1-free-format.mp1 and a data rate of 640 kbps.
     layer1_free = any(c.get("Header/Layer") == "I" and c.get("Header/Bitrate") == "free" for c in [f["fields"] for f in frames])
     return (sum(1 for r in manifest["regions"] if "statistics" in r) == 1 and not manifest["gaps"] and not layer1_free
+            and not free_format_table_differs(manifest)
             and all(c == constant[0] for c in constant) and headers <= 1
             and all(f["code"].startswith(GUESSENC_NEUTRAL) or f["code"] in GUESSENC_NEUTRAL_CODES for f in manifest["findings"])
             and ("detected" in guessenc_tag_lines(path)) == (manifest.get("vbr_header") is not None))
@@ -864,6 +865,7 @@ def is_layer3(manifest):
 GUESSENC_READS_OTHERWISE = {
     "mpeg-audio.frame-cut": "mp3guessenc reads a frame whose header is damaged at the length that header gives",
     "mpeg-audio.free-format-length-changed": "mp3guessenc takes every free-format frame to be as long as the first",
+    "mpeg-audio.zero-bytes-between-frames": "mp3guessenc reads the bit reservoir anew after the zero bytes it resyncs over",
     "mpeg-audio.main-data-in-vbr-header-frame": "mp3guessenc skips the VBR header frame, so it does not find main data that begins there "
                                           "and leaves out the ancillary segments next to it",
 }
@@ -1347,12 +1349,23 @@ def encspot_problems(path, manifest):
     return problems, how
 
 
+def free_format_table_differs(manifest):
+    """Whether a free-format Layer II frame takes another allocation table than the one minimp3 reads for it (B.2a at 48000 Hz, else B.2b)."""
+    first = manifest["frames"][0]
+    if first["fields"]["Header/Bitrate"] != "free" or first["fields"]["Header/Layer"] != "II":
+        return False
+    import make_layer2_fixtures as layer2
+    rate = int(first["fields"]["Header/Sample Rate"].split()[0])
+    channels = 1 if first["fields"]["Header/Channel Mode"] == "Mono" else 2
+    return layer2.table_for("1", rate, None, channels, first["length"]) != (0 if rate == 48000 else 1)
+
+
 def check(path, manifest, tools):
     dumper, decoder = tools
     problems = []
     if manifest.get("silent"):
         problems += decodes_to_silence(path, manifest)
-    if manifest.get("frames") and "scale_info" in manifest["frames"][0]:
+    if manifest.get("frames") and "scale_info" in manifest["frames"][0] and not free_format_table_differs(manifest):
         problems += check_scale_info(path, manifest, dumper)
     if "mctoolamed" in manifest:
         errors, silent, channels = mctoolamed_tool.decode(decoder, path)
