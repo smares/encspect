@@ -22,6 +22,8 @@ KIT = FIXTURES / "sample-kit"
 SOURCE = KIT / "external-nero-rom-mp3pro-cbr64.mp3"
 # The fixtures keep the first FRAMES frames of the files: the golden report of a frame is 20 kB.
 FRAMES = 80
+# The frame of the source the cut stream starts at: the first one whose element lies inside the stream is the one after the cut's frames that reach back.
+CUT_AT = 40
 MUSICMATCH = FIXTURES / "mp3pro" / "external-musicmatch10-mp3pro-44k-cbr64.mp3"
 MUSICMATCH_PREFIX = "derived-musicmatch10-mp3pro-44k-cbr64-"
 # The frames the Musicmatch-based fixtures keep: the border edits are in frames 3 and 165.
@@ -93,7 +95,7 @@ def joined(start, count):
     return data, pro.frames_of(data)
 
 
-def manifest(data, frames, description, change, code, also=(), is_detected=True, joined_mono=False):
+def manifest(data, frames, description, change, code, also=(), is_detected=True, joined_mono=False, has_tag=True, note=None):
     infos = []
     for offset, length in frames:
         coding = stream_stats.read_frame(data, offset, length)
@@ -121,12 +123,12 @@ def manifest(data, frames, description, change, code, also=(), is_detected=True,
         "derived": {
             "from": "sample-kit/external-nero-rom-mp3pro-cbr64.mp3",
             "sha256": hashlib.sha256(SOURCE.read_bytes()).hexdigest(),
-            "note": f"Not an encoder's output: the first {FRAMES} frames of the source file with the bits of one mp3PRO element changed.",
+            "note": note or f"Not an encoder's output: the first {FRAMES} frames of the source file with the bits of one mp3PRO element changed.",
             "changes": change if isinstance(change, list) else [change],
         },
         "encoder": encoder,
         "ffprobe_packets": [[o, n] for o, n in frames],
-        "findings": sorted({"id3v2.frame-empty", code, *also}),
+        "findings": sorted({*(["id3v2.frame-empty"] if has_tag else []), code, *also}),
         "statistics": statistics,
     }
     result["detected_encoder"] = {"name": "mp3PRO encoder", "confidence": "Medium"} if is_detected else None
@@ -235,6 +237,15 @@ def main():
     )
     write(PREFIX + "element-type-changed", data, manifest(data, frames, description, change, "mpeg-audio.mp3pro-element-type-changed",
                                                          ["mpeg-audio.channel-mode-changed", "mpeg-audio.mp3pro-channels-changed", "mpeg-audio.mp3pro-element-missing"], False, True))
+
+    cut = CUT_AT
+    source = SOURCE.read_bytes()
+    all_frames = pro.frames_of(source)
+    data = source[all_frames[cut][0] : all_frames[cut + FRAMES][0]]
+    description = (f"Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) cut from its frame {cut} (counting from 0) for {FRAMES} frames, as a stream cut mid-way: the first frames' main data begin before the cut, so "
+                   "their elements cannot be located and they get no band replication; the first element inside the stream is judged by the first-frame gate, which it passes (Musicmatch 10 decodes the same where it opens such a file).")
+    note = f"Not an encoder's output: {FRAMES} frames of the source file from its frame {cut} on, with no tag and no change to a frame."
+    write(PREFIX + "cut-mid-stream", data, manifest(data, pro.frames_of(data), description, f"frames 0 to {cut - 1} and from {cut + FRAMES} on removed", "mpeg-audio.mp3pro", ["mpeg-audio.main-data-before-stream"], True, False, False, note))
 
 
 if __name__ == "__main__":
