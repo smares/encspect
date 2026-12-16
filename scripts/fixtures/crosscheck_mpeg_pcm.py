@@ -70,6 +70,12 @@ R8 = (
     "(its long bands end at 48 lines, then short bands that start at 12 lines of each window), so it reorders and requantizes the lines past the first 72 differently. The analyzer's row was minimp3's until 0.5, "
     "when it was changed to the one above (docs/formats/mpeg-audio.md, \"Mixed blocks at 8 kHz\"); the encoder's input, reconstructed from the three decodes that agree, is the evidence (relative error 0.03 to 0.07, as for its long-only and short-only files); every granule of the two files differs, so the entries cover the whole file")
 
+R4 = (
+    "FFmpeg 6.1.1 alone differs from the analyzer (largest 0.09 of full scale, mostly in the right channel) in the granules of the ranges (FFMPEG_RANGES) of this joint stereo (intensity and mid/side stereo) mp3PRO encode of Musicmatch Jukebox 10's plug-in. "
+    "Checked on external-musicmatch10-mp3pro-44k-cbr64.mp3: mpg123 1.32.5 (`-e f32`) equals FFmpeg's output (1.7e-5) and madplay 0.15.2b agrees with the analyzer (1.1e-4 in 16 bits), as in R2 and R3; minimp3 agrees with the analyzer on every file; the cause in the frames was not traced")
+R5 = (
+    "FFmpeg 6.1.1 differs from the analyzer (largest 0.125 of full scale) in the granules of the ranges (FFMPEG_RANGES) of a stream whose channel mode changes (mpeg-audio.channel-mode-changed); the cause in FFmpeg's handling was not traced")
+
 EXPLAINED = {
     "mc-3-1-crosstalk-decided.mp2": {"mctoolamed": "dyn_cross_mode 5 to 7, which 13818-3 2.5.2.15 forbids in 3/1, are in the fixture and read differently by the two decoders; the allowed modes of 3/1, 3/2, 3/0, 2/1 and the second stereo program agree within 1 LSB (see development.md, \"Multichannel extension\")"},
     "mc-3-1-crosstalk-side.mp2": {"mctoolamed": "forbidden dyn_cross_mode values (5 to 7) and the copy sources the text and the reference software read differently (13818-3 2.5.2.15, the base channel of a copy)"},
@@ -113,6 +119,16 @@ EXPLAINED = {
     "mixed-region-boundary-mpeg2.mp3": {"ffmpeg": "the file's region 1 starts at line 48 (Huffman table 1 below it, table 2 above); FFmpeg 6.1.1 starts it at line 36 (as mpg123 1.32.5 does), so it reads the pairs between the two lines with the wrong table and loses its place (largest difference 0.0127 of full scale); minimp3 and the analyzer start it at 48 (docs/formats/mpeg-audio.md, \"Mixed blocks and region 1\"); every granule of the file differs, so the entry covers the whole file"},
     "mixed-region-boundary-mpeg25.mp3": {"minimp3": "the file's region 1 starts at line 96 (Huffman table 1 below it, table 2 above); minimp3 starts it at line 64 (as libmad does), so it reads the pairs between the two lines with the wrong table and loses its place; the analyzer's start is 96, which follows its band row (docs/formats/mpeg-audio.md, \"Mixed blocks and region 1\"), not a start that any decoder probed uses",
                                          "ffmpeg": "FFmpeg 6.1.1 starts region 1 at line 72 and so differs from the analyzer (largest 0.0151 of full scale); mpg123 starts it at line 108; every granule of the file differs from both references, so the entries cover the whole file"},
+    "derived-musicmatch10-mp3pro-44k-cbr64-border-mismatches.mp3": {"ffmpeg": R4},
+    "derived-musicmatch10-mp3pro-44k-cbr64-crossover-above-band-32.mp3": {"ffmpeg": R4},
+    "external-musicmatch10-mp3pro-44k-cbr40.mp3": {"ffmpeg": R4},
+    "external-musicmatch10-mp3pro-44k-cbr64.mp3": {"ffmpeg": R4},
+    "external-musicmatch10-mp3pro-44k-cbr96.mp3": {"ffmpeg": R4},
+    "external-musicmatch10-mp3pro-44k-vbr-q25.mp3": {"ffmpeg": R4},
+    "external-musicmatch10-mp3pro-48k-cbr64.mp3": {"ffmpeg": R4},
+    "external-musicmatch10-mp3pro-48k-vbr-q50.mp3": {"ffmpeg": R4},
+    "derived-nero-rom-mp3pro-cbr64-channels-changed.mp3": {"ffmpeg": R5},
+    "derived-nero-rom-mp3pro-cbr64-element-type-changed.mp3": {"ffmpeg": R5},
     "external-plugger-pro-cbr.mp3": {"ffmpeg": R1},
     "external-plugger-cbr.mp3": {"ffmpeg": R1},
     "external-plugger-original.mp3": {"ffmpeg": R1},
@@ -224,6 +240,8 @@ MINIMP3_NOTHING = {
     "lone-frame-after-junk.mp3": "observed: minimp3 lists no frame of a single frame without a chain after junk",
     "tagged-stream.mp3": "observed: minimp3 lists one skipped region as long as the file and no decoded frame, with an ID3v2 tag, an APEv2 tag and an ID3v1 tag around the frames",
     "trailing-garbage.mp3": "observed: minimp3 lists one skipped region as long as the file and no decoded frame, with 50 bytes that are neither a frame nor a tag after the frames",
+    "derived-nero-rom-mp3pro-cbr64-channels-changed.mp3": "the stream changes between stereo and mono, and minimp3's output changes its channel count",
+    "derived-nero-rom-mp3pro-cbr64-element-type-changed.mp3": "the stream changes between stereo and mono, and minimp3's output changes its channel count",
     "mpeg25-layer2-mono.mp2": "MPEG 2.5 is defined for Layer III only, and minimp3 takes no Layer II frame of it",
 }
 
@@ -333,6 +351,16 @@ FFMPEG_RANGES = {
     # FFmpeg 6.1.1 differs from all four. The first granules are the ones listed in the ranges; the granules where it begins hold long blocks of plain stereo (no intensity or
     # mid/side stereo, no mixed blocks), e.g. external-plugger-pro-cbr granule 92: channel 0 has no big values and a part2_3_length of 2 bits (count1 region only), channel 1 288 big values.
     # The two MPEG-2 files (l3codeca 1.9 and l3codecp 3.4, joint stereo with mid/side and intensity stereo together) differ for the two causes in R2; their ranges are the granules where they show.
+    "derived-musicmatch10-mp3pro-44k-cbr64-border-mismatches.mp3": [[90432, 93888], [95040, 96768]],
+    "derived-musicmatch10-mp3pro-44k-cbr64-crossover-above-band-32.mp3": [[90432, 93888], [95040, 96768]],
+    "external-musicmatch10-mp3pro-44k-cbr40.mp3": [[1728, 3456], [89856, 93888], [95616, 99648], [101376, 104832], [105984, 110592], [111744, 112320]],
+    "external-musicmatch10-mp3pro-44k-cbr64.mp3": [[90432, 93888], [95040, 99648], [101376, 104832], [105984, 110592], [111744, 112320]],
+    "external-musicmatch10-mp3pro-44k-cbr96.mp3": [[90432, 93888], [95040, 99648], [101376, 104832], [105984, 110592], [111744, 112320]],
+    "external-musicmatch10-mp3pro-44k-vbr-q25.mp3": [[90432, 93888], [95040, 99648], [101376, 104832], [105984, 110592], [111744, 112320]],
+    "external-musicmatch10-mp3pro-48k-cbr64.mp3": [[98496, 101952], [103104, 108288], [110592, 114048], [115200, 120384], [121536, 122112]],
+    "external-musicmatch10-mp3pro-48k-vbr-q50.mp3": [[98496, 101952], [103104, 108288], [110592, 114048], [115200, 120384]],
+    "derived-nero-rom-mp3pro-cbr64-channels-changed.mp3": [[46080, 47232], [58176, 59904]],
+    "derived-nero-rom-mp3pro-cbr64-element-type-changed.mp3": [[46080, 48960], [52416, 54144]],
     "external-plugger-pro-cbr.mp3": [[52992, 54720]],
     "external-plugger-cbr.mp3": [[43776, 45504], [70848, 71424]],
     "external-plugger-original.mp3": [[43776, 45504], [70848, 71424]],
@@ -365,6 +393,7 @@ ONLY_IN_MINIMP3 = {
     "zero-bytes-between-chains.mp3": [[4608, 5664], [9216, 10272]],
     "damaged-bitrate.mp3": [[3456, 5664]],
     "external-nero-rom-mp3pro-vbr-low.mp3": [[221184, 222336]],
+    "external-musicmatch10-mp3pro-48k-vbr-q50.mp3": [[120960, 122112]],
     "external-blade080-stereo.mp3": [[69120, 73632], [87552, 88704]],
     "external-blade082-stereo.mp3": [[87552, 88704]],
     "external-shine-joint.mp3": [[87552, 88704]],
