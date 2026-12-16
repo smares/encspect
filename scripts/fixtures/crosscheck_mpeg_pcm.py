@@ -89,7 +89,7 @@ def emphasis_entry():
 
 R11 = (
     "the analyzer resets its synthesis state at a gap (the 300 bytes of junk after the 21st frame) and withholds the first 480 samples after it (docs/design/damaged-units.md, the after-gap rule); "
-    "{reference} decodes the stream after the junk differently (largest difference 0.07 of full scale, the tone's amplitude being 0.056, so its alignment of the frames after the junk is not the analyzer's); "
+    "{reference} decodes the stream after the junk differently (largest difference 0.07 of full scale, more than the tones' amplitude of 0.056; the cause is not established here); "
     "before the junk the two agree to 5e-8, and the stream has no other damage, so the entry covers the whole file")
 
 R12 = (
