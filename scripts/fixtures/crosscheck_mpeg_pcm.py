@@ -222,7 +222,7 @@ FFMPEG_NOTHING = {
         "mpeg1-layer3-free-format.mp3", "mpeg2-layer3-free-format.mp3", "mpeg25-layer3-free-format.mp3", "free-format-statistics.mp3", "free-format-44100-crc-mismatch.mp2",
         "free-format-44100.mp2", "free-format-48000.mp2", "free-format-mode-switching.mp2", "mpeg1-layer1-free-format-padded.mp1", "mpeg1-layer1-free-format.mp1")},
     "lone-frame-after-junk.mp3": "FFmpeg takes no frame of a single frame without a chain after junk",
-    "zero-bytes-after-every-frame.mp3": "FFmpeg finds no two consecutive frames with a zero byte after each (observed with ffprobe 8.0.1)",
+    "zero-bytes-after-every-frame.mp3": "ffprobe 8.0.1 lists no stream of it",
 }
 
 # The fixtures the default run leaves out, each with the reason; a name that is no fixture, or a fixture that is left out unlisted, fails the run.

@@ -247,7 +247,7 @@ def decodes_to_silence(path, manifest):
             import make_layer2_fixtures as layer2
             rate = int(first["Header/Sample Rate"].split()[0])
             channels = 1 if first["Header/Channel Mode"] == "Mono" else 2
-            real = layer2.table_for("1", rate, None, channels, manifest["frames"][0]["length"])
+            real = layer2.table_for("1", rate, None, channels, manifest["frames"][0]["length"] - int(first.get("Header/HasPadding") == "true"))
             if real != 0:
                 del commands["mpg123"]
             if real != (0 if rate == 48000 else 1):
@@ -1357,7 +1357,7 @@ def free_format_table_differs(manifest):
     import make_layer2_fixtures as layer2
     rate = int(first["fields"]["Header/Sample Rate"].split()[0])
     channels = 1 if first["fields"]["Header/Channel Mode"] == "Mono" else 2
-    return layer2.table_for("1", rate, None, channels, first["length"]) != (0 if rate == 48000 else 1)
+    return layer2.table_for("1", rate, None, channels, first["length"] - int(first["fields"].get("Header/HasPadding") == "true")) != (0 if rate == 48000 else 1)
 
 
 def check(path, manifest, tools):
