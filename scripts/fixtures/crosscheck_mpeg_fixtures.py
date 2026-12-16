@@ -1350,7 +1350,7 @@ def encspot_problems(path, manifest):
 
 
 def free_format_table_differs(manifest):
-    """Whether a free-format Layer II frame takes another allocation table than the one minimp3 reads for it (B.2a at 48000 Hz, else B.2b)."""
+    """Whether a free-format Layer II frame takes another allocation table than B.2a at 48000 Hz and B.2b below, the one the fixtures had before 2026-12-15. minimp3 and mp3guessenc were observed to read these files differently from the manifest; the cause is not checked."""
     first = manifest["frames"][0]
     if first["fields"]["Header/Bitrate"] != "free" or first["fields"]["Header/Layer"] != "II":
         return False

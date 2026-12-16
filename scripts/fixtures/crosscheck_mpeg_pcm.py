@@ -205,8 +205,8 @@ NO_STREAM = (
 MINIMP3_NOTHING = {
     "zero-bytes-after-every-frame.mp3": "observed (minimp3 as pinned): it lists no decoded frame of frames with a zero byte after each",
     "zero-bytes-between-frames.mp3": "observed (minimp3 as pinned): it lists no decoded frame of frames with zero bytes between them",
-    "free-format-48000.mp2": "observed (minimp3 as pinned): it lists no decoded frame of a free-format Layer II stream whose real bitrate takes another table than B.2a",
-    "free-format-mode-switching.mp2": "observed (minimp3 as pinned): it lists no decoded frame of a free-format Layer II stream whose real bitrate takes another table than B.2a",
+    "free-format-48000.mp2": "observed (minimp3 as pinned): it lists no decoded frame of this free-format Layer II stream",
+    "free-format-mode-switching.mp2": "observed (minimp3 as pinned): it lists no decoded frame of this free-format Layer II stream",
     "channel-mode-change.mp3": "the stream changes from stereo to mono, and minimp3's output changes its channel count",
     "concatenated-files.mp3": "observed (minimp3 as pinned): it lists one skipped region as long as the file and no decoded frame; the tags between the two streams are away from the frames",
     "lone-frame-after-junk.mp3": "observed: minimp3 lists no frame of a single frame without a chain after junk",
