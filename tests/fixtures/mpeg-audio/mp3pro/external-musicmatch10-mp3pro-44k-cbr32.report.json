@@ -126,15 +126,15 @@
                           "bitLength": 2
                         },
                         {
-                          "name": "Amplitude Resolution",
-                          "value": "3 dB",
+                          "name": "bs_amp_res",
+                          "value": "1 (3 dB)",
                           "offset": 68,
                           "length": 1,
                           "bitOffset": 6,
                           "bitLength": 1
                         },
                         {
-                          "name": "Start Frequency",
+                          "name": "bs_start_freq",
                           "value": 6,
                           "offset": 68,
                           "length": 2,
@@ -142,7 +142,7 @@
                           "bitLength": 4
                         },
                         {
-                          "name": "Stop Frequency",
+                          "name": "bs_stop_freq",
                           "value": 9,
                           "offset": 69,
                           "length": 1,
@@ -150,7 +150,7 @@
                           "bitLength": 4
                         },
                         {
-                          "name": "Crossover Band",
+                          "name": "bs_xover_band",
                           "value": 0,
                           "offset": 69,
                           "length": 2,
@@ -158,7 +158,7 @@
                           "bitLength": 3
                         },
                         {
-                          "name": "Reserved Bits",
+                          "name": "bs_reserved",
                           "value": 0,
                           "offset": 70,
                           "length": 1,
@@ -265,7 +265,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 72,
                           "length": 1,
                           "bitOffset": 2,
@@ -407,7 +407,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 144,
                           "length": 1,
                           "bitOffset": 5,
@@ -578,7 +578,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 205,
                           "length": 2,
                           "bitOffset": 7,
@@ -722,15 +722,15 @@
                           "bitLength": 2
                         },
                         {
-                          "name": "Amplitude Resolution",
-                          "value": "3 dB",
+                          "name": "bs_amp_res",
+                          "value": "1 (3 dB)",
                           "offset": 274,
                           "length": 1,
                           "bitOffset": 6,
                           "bitLength": 1
                         },
                         {
-                          "name": "Start Frequency",
+                          "name": "bs_start_freq",
                           "value": 6,
                           "offset": 274,
                           "length": 2,
@@ -738,7 +738,7 @@
                           "bitLength": 4
                         },
                         {
-                          "name": "Stop Frequency",
+                          "name": "bs_stop_freq",
                           "value": 9,
                           "offset": 275,
                           "length": 1,
@@ -746,7 +746,7 @@
                           "bitLength": 4
                         },
                         {
-                          "name": "Crossover Band",
+                          "name": "bs_xover_band",
                           "value": 0,
                           "offset": 275,
                           "length": 2,
@@ -754,7 +754,7 @@
                           "bitLength": 3
                         },
                         {
-                          "name": "Reserved Bits",
+                          "name": "bs_reserved",
                           "value": 0,
                           "offset": 276,
                           "length": 1,
@@ -861,7 +861,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 279,
                           "length": 1,
                           "bitOffset": 4,
@@ -1012,7 +1012,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 351,
                           "length": 1,
                           "bitOffset": 5,
@@ -1163,7 +1163,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 410,
                           "length": 1,
                           "bitOffset": 5,
@@ -1314,7 +1314,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 476,
                           "length": 1,
                           "bitOffset": 5,
@@ -1465,7 +1465,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 551,
                           "length": 1,
                           "bitOffset": 5,
@@ -1616,7 +1616,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 655,
                           "length": 1,
                           "bitOffset": 5,
@@ -1767,7 +1767,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 760,
                           "length": 1,
                           "bitOffset": 5,
@@ -1918,7 +1918,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 864,
                           "length": 1,
                           "bitOffset": 5,
@@ -2069,7 +2069,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 969,
                           "length": 1,
                           "bitOffset": 5,
@@ -2220,7 +2220,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 1073,
                           "length": 1,
                           "bitOffset": 5,
@@ -2371,7 +2371,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 1178,
                           "length": 1,
                           "bitOffset": 5,
@@ -2522,7 +2522,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 1282,
                           "length": 1,
                           "bitOffset": 5,
@@ -2673,7 +2673,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 1387,
                           "length": 1,
                           "bitOffset": 5,
@@ -2824,7 +2824,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 1491,
                           "length": 1,
                           "bitOffset": 5,
@@ -2975,7 +2975,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 1596,
                           "length": 1,
                           "bitOffset": 5,
@@ -3126,7 +3126,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 1700,
                           "length": 1,
                           "bitOffset": 5,
@@ -3277,7 +3277,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 1805,
                           "length": 1,
                           "bitOffset": 5,
@@ -3428,7 +3428,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 1909,
                           "length": 1,
                           "bitOffset": 5,
@@ -3579,7 +3579,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 2014,
                           "length": 1,
                           "bitOffset": 5,
@@ -3730,7 +3730,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 2118,
                           "length": 1,
                           "bitOffset": 5,
@@ -3881,7 +3881,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 2223,
                           "length": 1,
                           "bitOffset": 5,
@@ -4032,7 +4032,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 2327,
                           "length": 1,
                           "bitOffset": 5,
@@ -4183,7 +4183,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 2432,
                           "length": 1,
                           "bitOffset": 5,
@@ -4334,7 +4334,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 2536,
                           "length": 1,
                           "bitOffset": 5,
@@ -4485,7 +4485,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 2641,
                           "length": 1,
                           "bitOffset": 5,
@@ -4636,7 +4636,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 2745,
                           "length": 1,
                           "bitOffset": 5,
@@ -4787,7 +4787,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 2850,
                           "length": 1,
                           "bitOffset": 5,
@@ -4938,7 +4938,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 2954,
                           "length": 1,
                           "bitOffset": 5,
@@ -5089,7 +5089,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 3059,
                           "length": 1,
                           "bitOffset": 5,
@@ -5240,7 +5240,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 3163,
                           "length": 1,
                           "bitOffset": 5,
@@ -5391,7 +5391,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 3268,
                           "length": 1,
                           "bitOffset": 5,
@@ -5542,7 +5542,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 3372,
                           "length": 1,
                           "bitOffset": 5,
@@ -5693,7 +5693,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 3477,
                           "length": 1,
                           "bitOffset": 5,
@@ -5817,15 +5817,15 @@
                           "bitLength": 2
                         },
                         {
-                          "name": "Amplitude Resolution",
-                          "value": "3 dB",
+                          "name": "bs_amp_res",
+                          "value": "1 (3 dB)",
                           "offset": 3576,
                           "length": 1,
                           "bitOffset": 6,
                           "bitLength": 1
                         },
                         {
-                          "name": "Start Frequency",
+                          "name": "bs_start_freq",
                           "value": 6,
                           "offset": 3576,
                           "length": 2,
@@ -5833,7 +5833,7 @@
                           "bitLength": 4
                         },
                         {
-                          "name": "Stop Frequency",
+                          "name": "bs_stop_freq",
                           "value": 9,
                           "offset": 3577,
                           "length": 1,
@@ -5841,7 +5841,7 @@
                           "bitLength": 4
                         },
                         {
-                          "name": "Crossover Band",
+                          "name": "bs_xover_band",
                           "value": 0,
                           "offset": 3577,
                           "length": 2,
@@ -5849,7 +5849,7 @@
                           "bitLength": 3
                         },
                         {
-                          "name": "Reserved Bits",
+                          "name": "bs_reserved",
                           "value": 0,
                           "offset": 3578,
                           "length": 1,
@@ -5956,7 +5956,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 3580,
                           "length": 1,
                           "bitOffset": 2,
@@ -6107,7 +6107,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 3686,
                           "length": 1,
                           "bitOffset": 5,
@@ -6231,15 +6231,15 @@
                           "bitLength": 2
                         },
                         {
-                          "name": "Amplitude Resolution",
-                          "value": "3 dB",
+                          "name": "bs_amp_res",
+                          "value": "1 (3 dB)",
                           "offset": 3785,
                           "length": 1,
                           "bitOffset": 6,
                           "bitLength": 1
                         },
                         {
-                          "name": "Start Frequency",
+                          "name": "bs_start_freq",
                           "value": 6,
                           "offset": 3785,
                           "length": 2,
@@ -6247,7 +6247,7 @@
                           "bitLength": 4
                         },
                         {
-                          "name": "Stop Frequency",
+                          "name": "bs_stop_freq",
                           "value": 9,
                           "offset": 3786,
                           "length": 1,
@@ -6255,7 +6255,7 @@
                           "bitLength": 4
                         },
                         {
-                          "name": "Crossover Band",
+                          "name": "bs_xover_band",
                           "value": 0,
                           "offset": 3786,
                           "length": 2,
@@ -6263,7 +6263,7 @@
                           "bitLength": 3
                         },
                         {
-                          "name": "Reserved Bits",
+                          "name": "bs_reserved",
                           "value": 0,
                           "offset": 3787,
                           "length": 1,
@@ -6370,7 +6370,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 3789,
                           "length": 1,
                           "bitOffset": 2,
@@ -6521,7 +6521,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 3895,
                           "length": 1,
                           "bitOffset": 5,
@@ -6672,7 +6672,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 3999,
                           "length": 1,
                           "bitOffset": 5,
@@ -6823,7 +6823,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 4104,
                           "length": 1,
                           "bitOffset": 5,
@@ -6974,7 +6974,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 4208,
                           "length": 1,
                           "bitOffset": 5,
@@ -7125,7 +7125,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 4313,
                           "length": 1,
                           "bitOffset": 5,
@@ -7276,7 +7276,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 4417,
                           "length": 1,
                           "bitOffset": 5,
@@ -7427,7 +7427,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 4522,
                           "length": 1,
                           "bitOffset": 5,
@@ -7578,7 +7578,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 4626,
                           "length": 1,
                           "bitOffset": 5,
@@ -7729,7 +7729,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 4731,
                           "length": 1,
                           "bitOffset": 5,
@@ -7880,7 +7880,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 4835,
                           "length": 1,
                           "bitOffset": 5,
@@ -8031,7 +8031,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 4939,
                           "length": 1,
                           "bitOffset": 5,
@@ -8182,7 +8182,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 5044,
                           "length": 1,
                           "bitOffset": 5,
@@ -8333,7 +8333,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 5148,
                           "length": 1,
                           "bitOffset": 5,
@@ -8484,7 +8484,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 5253,
                           "length": 1,
                           "bitOffset": 5,
@@ -8635,7 +8635,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 5357,
                           "length": 1,
                           "bitOffset": 5,
@@ -8786,7 +8786,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 5462,
                           "length": 1,
                           "bitOffset": 5,
@@ -8910,15 +8910,15 @@
                           "bitLength": 2
                         },
                         {
-                          "name": "Amplitude Resolution",
-                          "value": "3 dB",
+                          "name": "bs_amp_res",
+                          "value": "1 (3 dB)",
                           "offset": 5561,
                           "length": 1,
                           "bitOffset": 6,
                           "bitLength": 1
                         },
                         {
-                          "name": "Start Frequency",
+                          "name": "bs_start_freq",
                           "value": 6,
                           "offset": 5561,
                           "length": 2,
@@ -8926,7 +8926,7 @@
                           "bitLength": 4
                         },
                         {
-                          "name": "Stop Frequency",
+                          "name": "bs_stop_freq",
                           "value": 9,
                           "offset": 5562,
                           "length": 1,
@@ -8934,7 +8934,7 @@
                           "bitLength": 4
                         },
                         {
-                          "name": "Crossover Band",
+                          "name": "bs_xover_band",
                           "value": 0,
                           "offset": 5562,
                           "length": 2,
@@ -8942,7 +8942,7 @@
                           "bitLength": 3
                         },
                         {
-                          "name": "Reserved Bits",
+                          "name": "bs_reserved",
                           "value": 0,
                           "offset": 5563,
                           "length": 1,
@@ -9049,7 +9049,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 5565,
                           "length": 1,
                           "bitOffset": 2,
@@ -9200,7 +9200,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 5671,
                           "length": 1,
                           "bitOffset": 5,
@@ -9351,7 +9351,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 5775,
                           "length": 1,
                           "bitOffset": 5,
@@ -9502,7 +9502,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 5880,
                           "length": 1,
                           "bitOffset": 5,
@@ -9653,7 +9653,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 5984,
                           "length": 1,
                           "bitOffset": 5,
@@ -9804,7 +9804,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 6089,
                           "length": 1,
                           "bitOffset": 5,
@@ -9955,7 +9955,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 6193,
                           "length": 1,
                           "bitOffset": 5,
@@ -10106,7 +10106,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 6298,
                           "length": 1,
                           "bitOffset": 5,
@@ -10257,7 +10257,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 6402,
                           "length": 1,
                           "bitOffset": 5,
@@ -10408,7 +10408,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 6507,
                           "length": 1,
                           "bitOffset": 5,
@@ -10559,7 +10559,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 6611,
                           "length": 1,
                           "bitOffset": 5,
@@ -10710,7 +10710,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 6716,
                           "length": 1,
                           "bitOffset": 5,
@@ -10861,7 +10861,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 6820,
                           "length": 1,
                           "bitOffset": 5,
@@ -11012,7 +11012,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 6925,
                           "length": 1,
                           "bitOffset": 5,
@@ -11163,7 +11163,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 7029,
                           "length": 1,
                           "bitOffset": 5,
@@ -11314,7 +11314,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 7134,
                           "length": 1,
                           "bitOffset": 5,
@@ -11465,7 +11465,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 7238,
                           "length": 1,
                           "bitOffset": 5,
@@ -11616,7 +11616,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 7343,
                           "length": 1,
                           "bitOffset": 5,
@@ -11767,7 +11767,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 7447,
                           "length": 1,
                           "bitOffset": 5,
@@ -11918,7 +11918,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 7552,
                           "length": 1,
                           "bitOffset": 5,
@@ -12069,7 +12069,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 7656,
                           "length": 1,
                           "bitOffset": 5,
@@ -12193,15 +12193,15 @@
                           "bitLength": 2
                         },
                         {
-                          "name": "Amplitude Resolution",
-                          "value": "3 dB",
+                          "name": "bs_amp_res",
+                          "value": "1 (3 dB)",
                           "offset": 7756,
                           "length": 1,
                           "bitOffset": 6,
                           "bitLength": 1
                         },
                         {
-                          "name": "Start Frequency",
+                          "name": "bs_start_freq",
                           "value": 6,
                           "offset": 7756,
                           "length": 2,
@@ -12209,7 +12209,7 @@
                           "bitLength": 4
                         },
                         {
-                          "name": "Stop Frequency",
+                          "name": "bs_stop_freq",
                           "value": 9,
                           "offset": 7757,
                           "length": 1,
@@ -12217,7 +12217,7 @@
                           "bitLength": 4
                         },
                         {
-                          "name": "Crossover Band",
+                          "name": "bs_xover_band",
                           "value": 0,
                           "offset": 7757,
                           "length": 2,
@@ -12225,7 +12225,7 @@
                           "bitLength": 3
                         },
                         {
-                          "name": "Reserved Bits",
+                          "name": "bs_reserved",
                           "value": 0,
                           "offset": 7758,
                           "length": 1,
@@ -12332,7 +12332,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 7760,
                           "length": 1,
                           "bitOffset": 2,
@@ -12483,7 +12483,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 7865,
                           "length": 1,
                           "bitOffset": 5,
@@ -12634,7 +12634,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 7974,
                           "length": 1,
                           "bitOffset": 5,
@@ -12785,7 +12785,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 8074,
                           "length": 1,
                           "bitOffset": 5,
@@ -12936,7 +12936,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 8179,
                           "length": 1,
                           "bitOffset": 5,
@@ -13087,7 +13087,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 8283,
                           "length": 1,
                           "bitOffset": 5,
@@ -13238,7 +13238,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 8388,
                           "length": 1,
                           "bitOffset": 5,
@@ -13389,7 +13389,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 8492,
                           "length": 1,
                           "bitOffset": 5,
@@ -13540,7 +13540,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 8597,
                           "length": 1,
                           "bitOffset": 5,
@@ -13691,7 +13691,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 8701,
                           "length": 1,
                           "bitOffset": 5,
@@ -13842,7 +13842,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 8806,
                           "length": 1,
                           "bitOffset": 5,
@@ -13993,7 +13993,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 8910,
                           "length": 1,
                           "bitOffset": 5,
@@ -14144,7 +14144,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 9015,
                           "length": 1,
                           "bitOffset": 5,
@@ -14295,7 +14295,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 9119,
                           "length": 1,
                           "bitOffset": 5,
@@ -14446,7 +14446,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 9224,
                           "length": 1,
                           "bitOffset": 5,
@@ -14597,7 +14597,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 9328,
                           "length": 1,
                           "bitOffset": 5,
@@ -14748,7 +14748,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 9433,
                           "length": 1,
                           "bitOffset": 5,
@@ -14899,7 +14899,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 9537,
                           "length": 1,
                           "bitOffset": 5,
@@ -15050,7 +15050,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 9642,
                           "length": 1,
                           "bitOffset": 5,
@@ -15201,7 +15201,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 9746,
                           "length": 1,
                           "bitOffset": 5,
@@ -15352,7 +15352,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 9851,
                           "length": 1,
                           "bitOffset": 5,
@@ -15503,7 +15503,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 9955,
                           "length": 1,
                           "bitOffset": 5,
@@ -15627,15 +15627,15 @@
                           "bitLength": 2
                         },
                         {
-                          "name": "Amplitude Resolution",
-                          "value": "3 dB",
+                          "name": "bs_amp_res",
+                          "value": "1 (3 dB)",
                           "offset": 10054,
                           "length": 1,
                           "bitOffset": 6,
                           "bitLength": 1
                         },
                         {
-                          "name": "Start Frequency",
+                          "name": "bs_start_freq",
                           "value": 6,
                           "offset": 10054,
                           "length": 2,
@@ -15643,7 +15643,7 @@
                           "bitLength": 4
                         },
                         {
-                          "name": "Stop Frequency",
+                          "name": "bs_stop_freq",
                           "value": 9,
                           "offset": 10055,
                           "length": 1,
@@ -15651,7 +15651,7 @@
                           "bitLength": 4
                         },
                         {
-                          "name": "Crossover Band",
+                          "name": "bs_xover_band",
                           "value": 0,
                           "offset": 10055,
                           "length": 2,
@@ -15659,7 +15659,7 @@
                           "bitLength": 3
                         },
                         {
-                          "name": "Reserved Bits",
+                          "name": "bs_reserved",
                           "value": 0,
                           "offset": 10056,
                           "length": 1,
@@ -15766,7 +15766,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 10058,
                           "length": 1,
                           "bitOffset": 2,
@@ -15917,7 +15917,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 10164,
                           "length": 1,
                           "bitOffset": 5,
@@ -16068,7 +16068,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 10268,
                           "length": 1,
                           "bitOffset": 5,
@@ -16219,7 +16219,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 10373,
                           "length": 1,
                           "bitOffset": 5,
@@ -16370,7 +16370,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 10477,
                           "length": 1,
                           "bitOffset": 5,
@@ -16521,7 +16521,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 10582,
                           "length": 1,
                           "bitOffset": 5,
@@ -16672,7 +16672,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 10684,
                           "length": 1,
                           "bitOffset": 5,
@@ -16843,7 +16843,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 10751,
                           "length": 1,
                           "bitOffset": 5,
@@ -17025,7 +17025,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 10847,
                           "length": 2,
                           "bitOffset": 7,
@@ -17216,7 +17216,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 10954,
                           "length": 2,
                           "bitOffset": 7,
@@ -17407,7 +17407,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 11057,
                           "length": 2,
                           "bitOffset": 7,
@@ -17598,7 +17598,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 11160,
                           "length": 2,
                           "bitOffset": 7,
@@ -17789,7 +17789,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 11266,
                           "length": 2,
                           "bitOffset": 7,
@@ -17980,7 +17980,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 11370,
                           "length": 2,
                           "bitOffset": 7,
@@ -18171,7 +18171,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 11472,
                           "length": 2,
                           "bitOffset": 7,
@@ -18362,7 +18362,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 11571,
                           "length": 1,
                           "bitOffset": 3,
@@ -18516,15 +18516,15 @@
                           "bitLength": 2
                         },
                         {
-                          "name": "Amplitude Resolution",
-                          "value": "3 dB",
+                          "name": "bs_amp_res",
+                          "value": "1 (3 dB)",
                           "offset": 11682,
                           "length": 1,
                           "bitOffset": 6,
                           "bitLength": 1
                         },
                         {
-                          "name": "Start Frequency",
+                          "name": "bs_start_freq",
                           "value": 6,
                           "offset": 11682,
                           "length": 2,
@@ -18532,7 +18532,7 @@
                           "bitLength": 4
                         },
                         {
-                          "name": "Stop Frequency",
+                          "name": "bs_stop_freq",
                           "value": 9,
                           "offset": 11683,
                           "length": 1,
@@ -18540,7 +18540,7 @@
                           "bitLength": 4
                         },
                         {
-                          "name": "Crossover Band",
+                          "name": "bs_xover_band",
                           "value": 0,
                           "offset": 11683,
                           "length": 2,
@@ -18548,7 +18548,7 @@
                           "bitLength": 3
                         },
                         {
-                          "name": "Reserved Bits",
+                          "name": "bs_reserved",
                           "value": 0,
                           "offset": 11684,
                           "length": 1,
@@ -18665,7 +18665,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 11687,
                           "length": 1,
                           "bitOffset": 3,
@@ -18856,7 +18856,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 11790,
                           "length": 2,
                           "bitOffset": 7,
@@ -19047,7 +19047,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 11886,
                           "length": 1,
                           "bitOffset": 3,
@@ -19238,7 +19238,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 12003,
                           "length": 1,
                           "bitOffset": 6,
@@ -19429,7 +19429,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 12101,
                           "length": 2,
                           "bitOffset": 7,
@@ -19620,7 +19620,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 12198,
                           "length": 1,
                           "bitOffset": 3,
@@ -19811,7 +19811,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 12316,
                           "length": 1,
                           "bitOffset": 6,
@@ -19993,7 +19993,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 12418,
                           "length": 2,
                           "bitOffset": 7,
@@ -20184,7 +20184,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 12513,
                           "length": 1,
                           "bitOffset": 3,
@@ -20375,7 +20375,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 12628,
                           "length": 1,
                           "bitOffset": 6,
@@ -20566,7 +20566,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 12728,
                           "length": 2,
                           "bitOffset": 7,
@@ -20757,7 +20757,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 12825,
                           "length": 1,
                           "bitOffset": 3,
@@ -20939,7 +20939,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 12943,
                           "length": 1,
                           "bitOffset": 1,
@@ -21121,7 +21121,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 13042,
                           "length": 2,
                           "bitOffset": 7,
@@ -21312,7 +21312,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 13145,
                           "length": 2,
                           "bitOffset": 7,
@@ -21501,7 +21501,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 13254,
                           "length": 2,
                           "bitOffset": 7,
@@ -21692,7 +21692,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 13358,
                           "length": 2,
                           "bitOffset": 7,
@@ -21883,7 +21883,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 13460,
                           "length": 2,
                           "bitOffset": 7,
@@ -22074,7 +22074,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 13567,
                           "length": 2,
                           "bitOffset": 7,
@@ -22265,7 +22265,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 13670,
                           "length": 2,
                           "bitOffset": 7,
@@ -22456,7 +22456,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 13774,
                           "length": 2,
                           "bitOffset": 7,
@@ -22647,7 +22647,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 13884,
                           "length": 2,
                           "bitOffset": 7,
@@ -22838,7 +22838,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 13987,
                           "length": 2,
                           "bitOffset": 7,
@@ -23029,7 +23029,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 14090,
                           "length": 2,
                           "bitOffset": 7,
@@ -23220,7 +23220,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 14187,
                           "length": 1,
                           "bitOffset": 3,
@@ -23411,7 +23411,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 14303,
                           "length": 1,
                           "bitOffset": 6,
@@ -23602,7 +23602,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 14404,
                           "length": 2,
                           "bitOffset": 7,
@@ -23793,7 +23793,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 14501,
                           "length": 1,
                           "bitOffset": 3,
@@ -23984,7 +23984,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 14617,
                           "length": 1,
                           "bitOffset": 6,
@@ -24173,7 +24173,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 14718,
                           "length": 2,
                           "bitOffset": 7,
@@ -24364,7 +24364,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 14817,
                           "length": 1,
                           "bitOffset": 3,
@@ -24555,7 +24555,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 14932,
                           "length": 1,
                           "bitOffset": 6,
@@ -24746,7 +24746,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 15031,
                           "length": 2,
                           "bitOffset": 7,
@@ -24937,7 +24937,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 15130,
                           "length": 1,
                           "bitOffset": 3,
@@ -25128,7 +25128,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 15244,
                           "length": 1,
                           "bitOffset": 6,
@@ -25310,7 +25310,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 15344,
                           "length": 2,
                           "bitOffset": 7,
@@ -25501,7 +25501,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 15451,
                           "length": 1,
                           "bitOffset": 5,
@@ -25692,7 +25692,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 15559,
                           "length": 1,
                           "bitOffset": 5,
@@ -25846,15 +25846,15 @@
                           "bitLength": 2
                         },
                         {
-                          "name": "Amplitude Resolution",
-                          "value": "3 dB",
+                          "name": "bs_amp_res",
+                          "value": "1 (3 dB)",
                           "offset": 15659,
                           "length": 1,
                           "bitOffset": 6,
                           "bitLength": 1
                         },
                         {
-                          "name": "Start Frequency",
+                          "name": "bs_start_freq",
                           "value": 6,
                           "offset": 15659,
                           "length": 2,
@@ -25862,7 +25862,7 @@
                           "bitLength": 4
                         },
                         {
-                          "name": "Stop Frequency",
+                          "name": "bs_stop_freq",
                           "value": 9,
                           "offset": 15660,
                           "length": 1,
@@ -25870,7 +25870,7 @@
                           "bitLength": 4
                         },
                         {
-                          "name": "Crossover Band",
+                          "name": "bs_xover_band",
                           "value": 0,
                           "offset": 15660,
                           "length": 2,
@@ -25878,7 +25878,7 @@
                           "bitLength": 3
                         },
                         {
-                          "name": "Reserved Bits",
+                          "name": "bs_reserved",
                           "value": 0,
                           "offset": 15661,
                           "length": 1,
@@ -25995,7 +25995,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 15663,
                           "length": 1,
                           "bitOffset": 2,
@@ -26186,7 +26186,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 15765,
                           "length": 1,
                           "bitOffset": 5,
@@ -26357,7 +26357,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 15956,
                           "length": 1,
                           "bitOffset": 5,
@@ -26481,15 +26481,15 @@
                           "bitLength": 2
                         },
                         {
-                          "name": "Amplitude Resolution",
-                          "value": "3 dB",
+                          "name": "bs_amp_res",
+                          "value": "1 (3 dB)",
                           "offset": 16112,
                           "length": 1,
                           "bitOffset": 6,
                           "bitLength": 1
                         },
                         {
-                          "name": "Start Frequency",
+                          "name": "bs_start_freq",
                           "value": 6,
                           "offset": 16112,
                           "length": 2,
@@ -26497,7 +26497,7 @@
                           "bitLength": 4
                         },
                         {
-                          "name": "Stop Frequency",
+                          "name": "bs_stop_freq",
                           "value": 9,
                           "offset": 16113,
                           "length": 1,
@@ -26505,7 +26505,7 @@
                           "bitLength": 4
                         },
                         {
-                          "name": "Crossover Band",
+                          "name": "bs_xover_band",
                           "value": 0,
                           "offset": 16113,
                           "length": 2,
@@ -26513,7 +26513,7 @@
                           "bitLength": 3
                         },
                         {
-                          "name": "Reserved Bits",
+                          "name": "bs_reserved",
                           "value": 0,
                           "offset": 16114,
                           "length": 1,
@@ -26620,7 +26620,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 16117,
                           "length": 1,
                           "bitOffset": 4,
@@ -26771,7 +26771,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 16255,
                           "length": 1,
                           "bitOffset": 1,
@@ -26905,15 +26905,15 @@
                           "bitLength": 2
                         },
                         {
-                          "name": "Amplitude Resolution",
-                          "value": "3 dB",
+                          "name": "bs_amp_res",
+                          "value": "1 (3 dB)",
                           "offset": 16288,
                           "length": 1,
                           "bitOffset": 6,
                           "bitLength": 1
                         },
                         {
-                          "name": "Start Frequency",
+                          "name": "bs_start_freq",
                           "value": 6,
                           "offset": 16288,
                           "length": 2,
@@ -26921,7 +26921,7 @@
                           "bitLength": 4
                         },
                         {
-                          "name": "Stop Frequency",
+                          "name": "bs_stop_freq",
                           "value": 9,
                           "offset": 16289,
                           "length": 1,
@@ -26929,7 +26929,7 @@
                           "bitLength": 4
                         },
                         {
-                          "name": "Crossover Band",
+                          "name": "bs_xover_band",
                           "value": 0,
                           "offset": 16289,
                           "length": 2,
@@ -26937,7 +26937,7 @@
                           "bitLength": 3
                         },
                         {
-                          "name": "Reserved Bits",
+                          "name": "bs_reserved",
                           "value": 0,
                           "offset": 16290,
                           "length": 1,
@@ -27054,7 +27054,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 16292,
                           "length": 1,
                           "bitOffset": 4,
@@ -27225,7 +27225,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering low",
+                          "value": "Inverse filtering mode 1",
                           "offset": 16339,
                           "length": 1,
                           "bitOffset": 5,
@@ -27349,15 +27349,15 @@
                           "bitLength": 2
                         },
                         {
-                          "name": "Amplitude Resolution",
-                          "value": "3 dB",
+                          "name": "bs_amp_res",
+                          "value": "1 (3 dB)",
                           "offset": 16429,
                           "length": 1,
                           "bitOffset": 6,
                           "bitLength": 1
                         },
                         {
-                          "name": "Start Frequency",
+                          "name": "bs_start_freq",
                           "value": 6,
                           "offset": 16429,
                           "length": 2,
@@ -27365,7 +27365,7 @@
                           "bitLength": 4
                         },
                         {
-                          "name": "Stop Frequency",
+                          "name": "bs_stop_freq",
                           "value": 9,
                           "offset": 16430,
                           "length": 1,
@@ -27373,7 +27373,7 @@
                           "bitLength": 4
                         },
                         {
-                          "name": "Crossover Band",
+                          "name": "bs_xover_band",
                           "value": 0,
                           "offset": 16430,
                           "length": 2,
@@ -27381,7 +27381,7 @@
                           "bitLength": 3
                         },
                         {
-                          "name": "Reserved Bits",
+                          "name": "bs_reserved",
                           "value": 0,
                           "offset": 16431,
                           "length": 1,
@@ -27488,7 +27488,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering intermediate",
+                          "value": "Inverse filtering mode 2",
                           "offset": 16433,
                           "length": 1,
                           "bitOffset": 2,
@@ -27630,7 +27630,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering intermediate",
+                          "value": "Inverse filtering mode 2",
                           "offset": 16538,
                           "length": 1,
                           "bitOffset": 5,
@@ -27781,7 +27781,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering intermediate",
+                          "value": "Inverse filtering mode 2",
                           "offset": 16642,
                           "length": 1,
                           "bitOffset": 5,
@@ -27932,7 +27932,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering intermediate",
+                          "value": "Inverse filtering mode 2",
                           "offset": 16747,
                           "length": 1,
                           "bitOffset": 5,
@@ -28056,15 +28056,15 @@
                           "bitLength": 2
                         },
                         {
-                          "name": "Amplitude Resolution",
-                          "value": "3 dB",
+                          "name": "bs_amp_res",
+                          "value": "1 (3 dB)",
                           "offset": 16878,
                           "length": 1,
                           "bitOffset": 6,
                           "bitLength": 1
                         },
                         {
-                          "name": "Start Frequency",
+                          "name": "bs_start_freq",
                           "value": 6,
                           "offset": 16878,
                           "length": 2,
@@ -28072,7 +28072,7 @@
                           "bitLength": 4
                         },
                         {
-                          "name": "Stop Frequency",
+                          "name": "bs_stop_freq",
                           "value": 9,
                           "offset": 16879,
                           "length": 1,
@@ -28080,7 +28080,7 @@
                           "bitLength": 4
                         },
                         {
-                          "name": "Crossover Band",
+                          "name": "bs_xover_band",
                           "value": 0,
                           "offset": 16879,
                           "length": 2,
@@ -28088,7 +28088,7 @@
                           "bitLength": 3
                         },
                         {
-                          "name": "Reserved Bits",
+                          "name": "bs_reserved",
                           "value": 0,
                           "offset": 16880,
                           "length": 1,
@@ -28195,7 +28195,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 16882,
                           "length": 1,
                           "bitOffset": 2,
@@ -28337,7 +28337,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 16989,
                           "length": 1,
                           "bitOffset": 5,
@@ -28461,15 +28461,15 @@
                           "bitLength": 2
                         },
                         {
-                          "name": "Amplitude Resolution",
-                          "value": "3 dB",
+                          "name": "bs_amp_res",
+                          "value": "1 (3 dB)",
                           "offset": 17082,
                           "length": 1,
                           "bitOffset": 6,
                           "bitLength": 1
                         },
                         {
-                          "name": "Start Frequency",
+                          "name": "bs_start_freq",
                           "value": 6,
                           "offset": 17082,
                           "length": 2,
@@ -28477,7 +28477,7 @@
                           "bitLength": 4
                         },
                         {
-                          "name": "Stop Frequency",
+                          "name": "bs_stop_freq",
                           "value": 9,
                           "offset": 17083,
                           "length": 1,
@@ -28485,7 +28485,7 @@
                           "bitLength": 4
                         },
                         {
-                          "name": "Crossover Band",
+                          "name": "bs_xover_band",
                           "value": 0,
                           "offset": 17083,
                           "length": 2,
@@ -28493,7 +28493,7 @@
                           "bitLength": 3
                         },
                         {
-                          "name": "Reserved Bits",
+                          "name": "bs_reserved",
                           "value": 0,
                           "offset": 17084,
                           "length": 1,
@@ -28600,7 +28600,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering low",
+                          "value": "Inverse filtering mode 1",
                           "offset": 17088,
                           "length": 1,
                           "bitOffset": 0,
@@ -28742,7 +28742,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 17183,
                           "length": 1,
                           "bitOffset": 1,
@@ -28893,7 +28893,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 17269,
                           "length": 1,
                           "bitOffset": 5,
@@ -29017,15 +29017,15 @@
                           "bitLength": 2
                         },
                         {
-                          "name": "Amplitude Resolution",
-                          "value": "3 dB",
+                          "name": "bs_amp_res",
+                          "value": "1 (3 dB)",
                           "offset": 17369,
                           "length": 1,
                           "bitOffset": 6,
                           "bitLength": 1
                         },
                         {
-                          "name": "Start Frequency",
+                          "name": "bs_start_freq",
                           "value": 6,
                           "offset": 17369,
                           "length": 2,
@@ -29033,7 +29033,7 @@
                           "bitLength": 4
                         },
                         {
-                          "name": "Stop Frequency",
+                          "name": "bs_stop_freq",
                           "value": 9,
                           "offset": 17370,
                           "length": 1,
@@ -29041,7 +29041,7 @@
                           "bitLength": 4
                         },
                         {
-                          "name": "Crossover Band",
+                          "name": "bs_xover_band",
                           "value": 0,
                           "offset": 17370,
                           "length": 2,
@@ -29049,7 +29049,7 @@
                           "bitLength": 3
                         },
                         {
-                          "name": "Reserved Bits",
+                          "name": "bs_reserved",
                           "value": 0,
                           "offset": 17371,
                           "length": 1,
@@ -29156,7 +29156,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 17373,
                           "length": 1,
                           "bitOffset": 2,
@@ -29280,15 +29280,15 @@
                           "bitLength": 2
                         },
                         {
-                          "name": "Amplitude Resolution",
-                          "value": "3 dB",
+                          "name": "bs_amp_res",
+                          "value": "1 (3 dB)",
                           "offset": 17473,
                           "length": 1,
                           "bitOffset": 6,
                           "bitLength": 1
                         },
                         {
-                          "name": "Start Frequency",
+                          "name": "bs_start_freq",
                           "value": 6,
                           "offset": 17473,
                           "length": 2,
@@ -29296,7 +29296,7 @@
                           "bitLength": 4
                         },
                         {
-                          "name": "Stop Frequency",
+                          "name": "bs_stop_freq",
                           "value": 9,
                           "offset": 17474,
                           "length": 1,
@@ -29304,7 +29304,7 @@
                           "bitLength": 4
                         },
                         {
-                          "name": "Crossover Band",
+                          "name": "bs_xover_band",
                           "value": 0,
                           "offset": 17474,
                           "length": 2,
@@ -29312,7 +29312,7 @@
                           "bitLength": 3
                         },
                         {
-                          "name": "Reserved Bits",
+                          "name": "bs_reserved",
                           "value": 0,
                           "offset": 17475,
                           "length": 1,
@@ -29419,7 +29419,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 17477,
                           "length": 1,
                           "bitOffset": 2,
@@ -29570,7 +29570,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 17583,
                           "length": 1,
                           "bitOffset": 5,
@@ -29721,7 +29721,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering intermediate",
+                          "value": "Inverse filtering mode 2",
                           "offset": 17687,
                           "length": 1,
                           "bitOffset": 5,
@@ -29872,7 +29872,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering intermediate",
+                          "value": "Inverse filtering mode 2",
                           "offset": 17792,
                           "length": 1,
                           "bitOffset": 5,
@@ -29996,15 +29996,15 @@
                           "bitLength": 2
                         },
                         {
-                          "name": "Amplitude Resolution",
-                          "value": "3 dB",
+                          "name": "bs_amp_res",
+                          "value": "1 (3 dB)",
                           "offset": 17957,
                           "length": 1,
                           "bitOffset": 6,
                           "bitLength": 1
                         },
                         {
-                          "name": "Start Frequency",
+                          "name": "bs_start_freq",
                           "value": 6,
                           "offset": 17957,
                           "length": 2,
@@ -30012,7 +30012,7 @@
                           "bitLength": 4
                         },
                         {
-                          "name": "Stop Frequency",
+                          "name": "bs_stop_freq",
                           "value": 9,
                           "offset": 17958,
                           "length": 1,
@@ -30020,7 +30020,7 @@
                           "bitLength": 4
                         },
                         {
-                          "name": "Crossover Band",
+                          "name": "bs_xover_band",
                           "value": 0,
                           "offset": 17958,
                           "length": 2,
@@ -30028,7 +30028,7 @@
                           "bitLength": 3
                         },
                         {
-                          "name": "Reserved Bits",
+                          "name": "bs_reserved",
                           "value": 0,
                           "offset": 17959,
                           "length": 1,
@@ -30135,7 +30135,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 17961,
                           "length": 1,
                           "bitOffset": 2,
@@ -30277,7 +30277,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 18107,
                           "length": 2,
                           "bitOffset": 7,
@@ -30401,15 +30401,15 @@
                           "bitLength": 2
                         },
                         {
-                          "name": "Amplitude Resolution",
-                          "value": "3 dB",
+                          "name": "bs_amp_res",
+                          "value": "1 (3 dB)",
                           "offset": 18218,
                           "length": 1,
                           "bitOffset": 6,
                           "bitLength": 1
                         },
                         {
-                          "name": "Start Frequency",
+                          "name": "bs_start_freq",
                           "value": 6,
                           "offset": 18218,
                           "length": 2,
@@ -30417,7 +30417,7 @@
                           "bitLength": 4
                         },
                         {
-                          "name": "Stop Frequency",
+                          "name": "bs_stop_freq",
                           "value": 9,
                           "offset": 18219,
                           "length": 1,
@@ -30425,7 +30425,7 @@
                           "bitLength": 4
                         },
                         {
-                          "name": "Crossover Band",
+                          "name": "bs_xover_band",
                           "value": 0,
                           "offset": 18219,
                           "length": 2,
@@ -30433,7 +30433,7 @@
                           "bitLength": 3
                         },
                         {
-                          "name": "Reserved Bits",
+                          "name": "bs_reserved",
                           "value": 0,
                           "offset": 18220,
                           "length": 1,
@@ -30540,7 +30540,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 18223,
                           "length": 1,
                           "bitOffset": 4,
@@ -30664,15 +30664,15 @@
                           "bitLength": 2
                         },
                         {
-                          "name": "Amplitude Resolution",
-                          "value": "3 dB",
+                          "name": "bs_amp_res",
+                          "value": "1 (3 dB)",
                           "offset": 18258,
                           "length": 1,
                           "bitOffset": 6,
                           "bitLength": 1
                         },
                         {
-                          "name": "Start Frequency",
+                          "name": "bs_start_freq",
                           "value": 6,
                           "offset": 18258,
                           "length": 2,
@@ -30680,7 +30680,7 @@
                           "bitLength": 4
                         },
                         {
-                          "name": "Stop Frequency",
+                          "name": "bs_stop_freq",
                           "value": 9,
                           "offset": 18259,
                           "length": 1,
@@ -30688,7 +30688,7 @@
                           "bitLength": 4
                         },
                         {
-                          "name": "Crossover Band",
+                          "name": "bs_xover_band",
                           "value": 0,
                           "offset": 18259,
                           "length": 2,
@@ -30696,7 +30696,7 @@
                           "bitLength": 3
                         },
                         {
-                          "name": "Reserved Bits",
+                          "name": "bs_reserved",
                           "value": 0,
                           "offset": 18260,
                           "length": 1,
@@ -30803,7 +30803,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 18262,
                           "length": 1,
                           "bitOffset": 4,
@@ -30954,7 +30954,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 18311,
                           "length": 1,
                           "bitOffset": 5,
@@ -31078,15 +31078,15 @@
                           "bitLength": 2
                         },
                         {
-                          "name": "Amplitude Resolution",
-                          "value": "3 dB",
+                          "name": "bs_amp_res",
+                          "value": "1 (3 dB)",
                           "offset": 18415,
                           "length": 1,
                           "bitOffset": 6,
                           "bitLength": 1
                         },
                         {
-                          "name": "Start Frequency",
+                          "name": "bs_start_freq",
                           "value": 6,
                           "offset": 18415,
                           "length": 2,
@@ -31094,7 +31094,7 @@
                           "bitLength": 4
                         },
                         {
-                          "name": "Stop Frequency",
+                          "name": "bs_stop_freq",
                           "value": 9,
                           "offset": 18416,
                           "length": 1,
@@ -31102,7 +31102,7 @@
                           "bitLength": 4
                         },
                         {
-                          "name": "Crossover Band",
+                          "name": "bs_xover_band",
                           "value": 0,
                           "offset": 18416,
                           "length": 2,
@@ -31110,7 +31110,7 @@
                           "bitLength": 3
                         },
                         {
-                          "name": "Reserved Bits",
+                          "name": "bs_reserved",
                           "value": 0,
                           "offset": 18417,
                           "length": 1,
@@ -31217,7 +31217,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 18419,
                           "length": 1,
                           "bitOffset": 2,
@@ -31359,7 +31359,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering low",
+                          "value": "Inverse filtering mode 1",
                           "offset": 18523,
                           "length": 1,
                           "bitOffset": 5,
@@ -31510,7 +31510,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering intermediate",
+                          "value": "Inverse filtering mode 2",
                           "offset": 18628,
                           "length": 1,
                           "bitOffset": 5,
@@ -31661,7 +31661,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering intermediate",
+                          "value": "Inverse filtering mode 2",
                           "offset": 18732,
                           "length": 1,
                           "bitOffset": 5,
@@ -31785,15 +31785,15 @@
                           "bitLength": 2
                         },
                         {
-                          "name": "Amplitude Resolution",
-                          "value": "3 dB",
+                          "name": "bs_amp_res",
+                          "value": "1 (3 dB)",
                           "offset": 18839,
                           "length": 1,
                           "bitOffset": 6,
                           "bitLength": 1
                         },
                         {
-                          "name": "Start Frequency",
+                          "name": "bs_start_freq",
                           "value": 6,
                           "offset": 18839,
                           "length": 2,
@@ -31801,7 +31801,7 @@
                           "bitLength": 4
                         },
                         {
-                          "name": "Stop Frequency",
+                          "name": "bs_stop_freq",
                           "value": 9,
                           "offset": 18840,
                           "length": 1,
@@ -31809,7 +31809,7 @@
                           "bitLength": 4
                         },
                         {
-                          "name": "Crossover Band",
+                          "name": "bs_xover_band",
                           "value": 0,
                           "offset": 18840,
                           "length": 2,
@@ -31817,7 +31817,7 @@
                           "bitLength": 3
                         },
                         {
-                          "name": "Reserved Bits",
+                          "name": "bs_reserved",
                           "value": 0,
                           "offset": 18841,
                           "length": 1,
@@ -31924,7 +31924,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering low",
+                          "value": "Inverse filtering mode 1",
                           "offset": 18843,
                           "length": 1,
                           "bitOffset": 2,
@@ -32066,7 +32066,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 18964,
                           "length": 1,
                           "bitOffset": 5,
@@ -32190,15 +32190,15 @@
                           "bitLength": 2
                         },
                         {
-                          "name": "Amplitude Resolution",
-                          "value": "3 dB",
+                          "name": "bs_amp_res",
+                          "value": "1 (3 dB)",
                           "offset": 19067,
                           "length": 1,
                           "bitOffset": 6,
                           "bitLength": 1
                         },
                         {
-                          "name": "Start Frequency",
+                          "name": "bs_start_freq",
                           "value": 6,
                           "offset": 19067,
                           "length": 2,
@@ -32206,7 +32206,7 @@
                           "bitLength": 4
                         },
                         {
-                          "name": "Stop Frequency",
+                          "name": "bs_stop_freq",
                           "value": 9,
                           "offset": 19068,
                           "length": 1,
@@ -32214,7 +32214,7 @@
                           "bitLength": 4
                         },
                         {
-                          "name": "Crossover Band",
+                          "name": "bs_xover_band",
                           "value": 0,
                           "offset": 19068,
                           "length": 2,
@@ -32222,7 +32222,7 @@
                           "bitLength": 3
                         },
                         {
-                          "name": "Reserved Bits",
+                          "name": "bs_reserved",
                           "value": 0,
                           "offset": 19069,
                           "length": 1,
@@ -32329,7 +32329,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering low",
+                          "value": "Inverse filtering mode 1",
                           "offset": 19073,
                           "length": 1,
                           "bitOffset": 0,
@@ -32480,7 +32480,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 19164,
                           "length": 1,
                           "bitOffset": 1,
@@ -32631,7 +32631,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 19255,
                           "length": 1,
                           "bitOffset": 5,
@@ -32755,15 +32755,15 @@
                           "bitLength": 2
                         },
                         {
-                          "name": "Amplitude Resolution",
-                          "value": "3 dB",
+                          "name": "bs_amp_res",
+                          "value": "1 (3 dB)",
                           "offset": 19354,
                           "length": 1,
                           "bitOffset": 6,
                           "bitLength": 1
                         },
                         {
-                          "name": "Start Frequency",
+                          "name": "bs_start_freq",
                           "value": 6,
                           "offset": 19354,
                           "length": 2,
@@ -32771,7 +32771,7 @@
                           "bitLength": 4
                         },
                         {
-                          "name": "Stop Frequency",
+                          "name": "bs_stop_freq",
                           "value": 9,
                           "offset": 19355,
                           "length": 1,
@@ -32779,7 +32779,7 @@
                           "bitLength": 4
                         },
                         {
-                          "name": "Crossover Band",
+                          "name": "bs_xover_band",
                           "value": 0,
                           "offset": 19355,
                           "length": 2,
@@ -32787,7 +32787,7 @@
                           "bitLength": 3
                         },
                         {
-                          "name": "Reserved Bits",
+                          "name": "bs_reserved",
                           "value": 0,
                           "offset": 19356,
                           "length": 1,
@@ -32894,7 +32894,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 19358,
                           "length": 1,
                           "bitOffset": 2,
@@ -33018,15 +33018,15 @@
                           "bitLength": 2
                         },
                         {
-                          "name": "Amplitude Resolution",
-                          "value": "3 dB",
+                          "name": "bs_amp_res",
+                          "value": "1 (3 dB)",
                           "offset": 19459,
                           "length": 1,
                           "bitOffset": 6,
                           "bitLength": 1
                         },
                         {
-                          "name": "Start Frequency",
+                          "name": "bs_start_freq",
                           "value": 6,
                           "offset": 19459,
                           "length": 2,
@@ -33034,7 +33034,7 @@
                           "bitLength": 4
                         },
                         {
-                          "name": "Stop Frequency",
+                          "name": "bs_stop_freq",
                           "value": 9,
                           "offset": 19460,
                           "length": 1,
@@ -33042,7 +33042,7 @@
                           "bitLength": 4
                         },
                         {
-                          "name": "Crossover Band",
+                          "name": "bs_xover_band",
                           "value": 0,
                           "offset": 19460,
                           "length": 2,
@@ -33050,7 +33050,7 @@
                           "bitLength": 3
                         },
                         {
-                          "name": "Reserved Bits",
+                          "name": "bs_reserved",
                           "value": 0,
                           "offset": 19461,
                           "length": 1,
@@ -33157,7 +33157,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 19463,
                           "length": 1,
                           "bitOffset": 2,
@@ -33308,7 +33308,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering strong",
+                          "value": "Inverse filtering mode 3",
                           "offset": 19568,
                           "length": 1,
                           "bitOffset": 5,
@@ -33432,15 +33432,15 @@
                           "bitLength": 2
                         },
                         {
-                          "name": "Amplitude Resolution",
-                          "value": "3 dB",
+                          "name": "bs_amp_res",
+                          "value": "1 (3 dB)",
                           "offset": 19668,
                           "length": 1,
                           "bitOffset": 6,
                           "bitLength": 1
                         },
                         {
-                          "name": "Start Frequency",
+                          "name": "bs_start_freq",
                           "value": 6,
                           "offset": 19668,
                           "length": 2,
@@ -33448,7 +33448,7 @@
                           "bitLength": 4
                         },
                         {
-                          "name": "Stop Frequency",
+                          "name": "bs_stop_freq",
                           "value": 9,
                           "offset": 19669,
                           "length": 1,
@@ -33456,7 +33456,7 @@
                           "bitLength": 4
                         },
                         {
-                          "name": "Crossover Band",
+                          "name": "bs_xover_band",
                           "value": 0,
                           "offset": 19669,
                           "length": 2,
@@ -33464,7 +33464,7 @@
                           "bitLength": 3
                         },
                         {
-                          "name": "Reserved Bits",
+                          "name": "bs_reserved",
                           "value": 0,
                           "offset": 19670,
                           "length": 1,
@@ -33571,7 +33571,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering intermediate",
+                          "value": "Inverse filtering mode 2",
                           "offset": 19672,
                           "length": 1,
                           "bitOffset": 2,
@@ -33722,7 +33722,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering intermediate",
+                          "value": "Inverse filtering mode 2",
                           "offset": 19777,
                           "length": 1,
                           "bitOffset": 5,
@@ -33846,15 +33846,15 @@
                           "bitLength": 2
                         },
                         {
-                          "name": "Amplitude Resolution",
-                          "value": "3 dB",
+                          "name": "bs_amp_res",
+                          "value": "1 (3 dB)",
                           "offset": 19879,
                           "length": 1,
                           "bitOffset": 6,
                           "bitLength": 1
                         },
                         {
-                          "name": "Start Frequency",
+                          "name": "bs_start_freq",
                           "value": 6,
                           "offset": 19879,
                           "length": 2,
@@ -33862,7 +33862,7 @@
                           "bitLength": 4
                         },
                         {
-                          "name": "Stop Frequency",
+                          "name": "bs_stop_freq",
                           "value": 9,
                           "offset": 19880,
                           "length": 1,
@@ -33870,7 +33870,7 @@
                           "bitLength": 4
                         },
                         {
-                          "name": "Crossover Band",
+                          "name": "bs_xover_band",
                           "value": 0,
                           "offset": 19880,
                           "length": 2,
@@ -33878,7 +33878,7 @@
                           "bitLength": 3
                         },
                         {
-                          "name": "Reserved Bits",
+                          "name": "bs_reserved",
                           "value": 0,
                           "offset": 19881,
                           "length": 1,
@@ -33985,7 +33985,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 19883,
                           "length": 1,
                           "bitOffset": 2,
@@ -34127,7 +34127,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 19986,
                           "length": 1,
                           "bitOffset": 5,
@@ -34278,7 +34278,7 @@
                         },
                         {
                           "name": "Inverse Filtering",
-                          "value": "Inverse filtering off",
+                          "value": "Inverse filtering mode 0",
                           "offset": 20091,
                           "length": 1,
                           "bitOffset": 5,
@@ -34726,19 +34726,19 @@
                       "length": 20376
                     },
                     {
-                      "name": "Start Frequency",
+                      "name": "bs_start_freq",
                       "value": "6 (QMF band 18, 6201 Hz)",
                       "offset": 0,
                       "length": 20376
                     },
                     {
-                      "name": "Stop Frequency",
+                      "name": "bs_stop_freq",
                       "value": "9 (QMF band 47, 16192 Hz)",
                       "offset": 0,
                       "length": 20376
                     },
                     {
-                      "name": "Crossover Band",
+                      "name": "bs_xover_band",
                       "value": 0,
                       "offset": 0,
                       "length": 20376
@@ -34829,25 +34829,25 @@
                       "length": 20376,
                       "children": [
                         {
-                          "name": "Inverse filtering off",
+                          "name": "Inverse filtering mode 0",
                           "value": "68 (34.9%)",
                           "offset": 0,
                           "length": 20376
                         },
                         {
-                          "name": "Inverse filtering low",
+                          "name": "Inverse filtering mode 1",
                           "value": "5 (2.6%)",
                           "offset": 0,
                           "length": 20376
                         },
                         {
-                          "name": "Inverse filtering intermediate",
+                          "name": "Inverse filtering mode 2",
                           "value": "10 (5.1%)",
                           "offset": 0,
                           "length": 20376
                         },
                         {
-                          "name": "Inverse filtering strong",
+                          "name": "Inverse filtering mode 3",
                           "value": "112 (57.4%)",
                           "offset": 0,
                           "length": 20376
@@ -91902,19 +91902,19 @@
             "valueLabel": "SBR channel",
             "categories": [
               {
-                "name": "Inverse filtering off",
+                "name": "Inverse filtering mode 0",
                 "count": 68
               },
               {
-                "name": "Inverse filtering low",
+                "name": "Inverse filtering mode 1",
                 "count": 5
               },
               {
-                "name": "Inverse filtering intermediate",
+                "name": "Inverse filtering mode 2",
                 "count": 10
               },
               {
-                "name": "Inverse filtering strong",
+                "name": "Inverse filtering mode 3",
                 "count": 112
               }
             ],

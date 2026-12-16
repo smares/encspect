@@ -41,10 +41,10 @@ public sealed partial class MpegAudioParser
 
         public static readonly Category[] InverseFiltering =
         [
-            new("Inverse filtering off", ExplainSbr.InverseFiltering) { Topic = Topics.Sbr },
-            new("Inverse filtering low", ExplainSbr.InverseFiltering) { Topic = Topics.Sbr },
-            new("Inverse filtering intermediate", ExplainSbr.InverseFiltering) { Topic = Topics.Sbr },
-            new("Inverse filtering strong", ExplainSbr.InverseFiltering) { Topic = Topics.Sbr },
+            new("Inverse filtering mode 0", ExplainSbr.InverseFiltering) { Topic = Topics.Sbr },
+            new("Inverse filtering mode 1", ExplainSbr.InverseFiltering) { Topic = Topics.Sbr },
+            new("Inverse filtering mode 2", ExplainSbr.InverseFiltering) { Topic = Topics.Sbr },
+            new("Inverse filtering mode 3", ExplainSbr.InverseFiltering) { Topic = Topics.Sbr },
         ];
 
         public static readonly Category[] Blocks =
@@ -104,6 +104,7 @@ public sealed partial class MpegAudioParser
         long end = 0;
         for (int at = 0; at < scan.Records.Count; at++)
         {
+            state.CheckCancellation(at);
             SbrRecord r = scan.Records[at];
             if (!r.HasElement)
             {
@@ -246,7 +247,7 @@ public sealed partial class MpegAudioParser
             element.Add(range);
         }
 
-        if (inForce is null || (r.Flags & SbrFlags.Readable) == 0 && r.Fault == SbrFault.None && r.Reason is SbrReason.BeforeHeader or SbrReason.UnderFailedTables)
+        if (inForce is null || (r.Flags & SbrFlags.Readable) == 0 && r.Fault == SbrFault.None && r.FindingReason is SbrReason.BeforeHeader or SbrReason.UnderFailedTables)
         {
             return;
         }
@@ -360,11 +361,11 @@ public sealed partial class MpegAudioParser
         }
 
         Add("Header Field 1", 2, NodeValue.Integer(h.Field1), ExplainSbr.HeaderField1);
-        Add("Amplitude Resolution", 1, h.AmplitudeResolution == 0 ? "1.5 dB" : "3 dB", ExplainSbr.AmplitudeResolution, Topics.Sbr);
-        Add("Start Frequency", 4, NodeValue.Integer(h.StartFrequency), ExplainSbr.StartFrequency, Topics.ReplicatedBands);
-        Add("Stop Frequency", 4, NodeValue.Integer(h.StopFrequency), ExplainSbr.StopFrequency, Topics.ReplicatedBands);
-        Add("Crossover Band", 3, NodeValue.Integer(h.CrossoverBand), ExplainSbr.CrossoverBand, Topics.ReplicatedBands);
-        Add("Reserved Bits", 2, NodeValue.Integer(h.Reserved), ExplainSbr.ReservedBits);
+        Add("bs_amp_res", 1, h.AmplitudeResolution == 0 ? "0 (1.5 dB)" : "1 (3 dB)", ExplainSbr.AmplitudeResolution, Topics.Sbr);
+        Add("bs_start_freq", 4, NodeValue.Integer(h.StartFrequency), ExplainSbr.StartFrequency, Topics.ReplicatedBands);
+        Add("bs_stop_freq", 4, NodeValue.Integer(h.StopFrequency), ExplainSbr.StopFrequency, Topics.ReplicatedBands);
+        Add("bs_xover_band", 3, NodeValue.Integer(h.CrossoverBand), ExplainSbr.CrossoverBand, Topics.ReplicatedBands);
+        Add("bs_reserved", 2, NodeValue.Integer(h.Reserved), ExplainSbr.ReservedBits);
         Add("HasPatchField", 1, NodeValue.Boolean(h.HasPatchField), ExplainSbr.HasPatchField);
         Add("HasHeaderExtra1", 1, NodeValue.Boolean(h.HasExtra1), ExplainSbr.HasHeaderExtra1);
         Add("HasHeaderExtra2", 1, NodeValue.Boolean(h.HasExtra2), ExplainSbr.HasHeaderExtra2);
@@ -375,17 +376,17 @@ public sealed partial class MpegAudioParser
 
         if (h.HasExtra1)
         {
-            Add("Frequency Scale", 2, NodeValue.Integer(h.FrequencyScale), ExplainSbr.FrequencyScale, Topics.ReplicatedBands);
-            Add("Alter Scale", 1, NodeValue.Integer(h.AlterScale), ExplainSbr.AlterScale, Topics.ReplicatedBands);
-            Add("Noise Bands", 2, NodeValue.Integer(h.NoiseBandsPerOctave), ExplainSbr.NoiseBands);
+            Add("bs_freq_scale", 2, NodeValue.Integer(h.FrequencyScale), ExplainSbr.FrequencyScale, Topics.ReplicatedBands);
+            Add("bs_alter_scale", 1, NodeValue.Integer(h.AlterScale), ExplainSbr.AlterScale, Topics.ReplicatedBands);
+            Add("bs_noise_bands", 2, NodeValue.Integer(h.NoiseBandsPerOctave), ExplainSbr.NoiseBands);
         }
 
         if (h.HasExtra2)
         {
-            Add("Limiter Bands", 2, NodeValue.Integer(h.LimiterBands), ExplainSbr.LimiterBands);
-            Add("Limiter Gains", 2, NodeValue.Integer(h.LimiterGains), ExplainSbr.LimiterGains);
-            Add("Interpolation Frequency", 1, NodeValue.Integer(h.InterpolationFrequency), ExplainSbr.InterpolationFrequency);
-            Add("Smoothing Mode", 1, NodeValue.Integer(h.SmoothingMode), ExplainSbr.SmoothingMode);
+            Add("bs_limiter_bands", 2, NodeValue.Integer(h.LimiterBands), ExplainSbr.LimiterBands);
+            Add("bs_limiter_gains", 2, NodeValue.Integer(h.LimiterGains), ExplainSbr.LimiterGains);
+            Add("bs_interpol_freq", 1, NodeValue.Integer(h.InterpolationFrequency), ExplainSbr.InterpolationFrequency);
+            Add("bs_smoothing_mode", 1, NodeValue.Integer(h.SmoothingMode), ExplainSbr.SmoothingMode);
             Add("Header Extra Bit", 1, NodeValue.Integer(h.ExtraBit), ExplainSbr.HeaderExtraBit);
         }
 
@@ -415,11 +416,11 @@ public sealed partial class MpegAudioParser
     private static void ReportSbr(StreamState state, Mp3ProScan scan)
     {
         ChunkedList<Entry> frames = state.Build.Frames;
-        if (scan.IsGated && scan.FirstFrame >= 0)
+        if (scan.IsGated && scan.JudgedFrame >= 0)
         {
             state.Findings.AddNow(Severity.Info, "mpeg-audio.mp3pro-decoded-as-core",
-                "The stream carries verified mp3PRO elements, but its first frame has none that a decoder applies, so mp3PRO decoders such as Musicmatch 10 play the MP3 core alone, at the core's sample rate; the analysis decodes it the same way.",
-                FindingNode(frames[scan.FirstFrame]));
+                "The stream carries verified mp3PRO elements, but the first frame whose element lies inside the stream has none that a decoder applies, so Musicmatch 10 and the players that behave like it play the MP3 core alone, at the core's sample rate, where other players differ; the analysis decodes it the same way.",
+                FindingNode(frames[scan.JudgedFrame]));
         }
 
         if (scan.ChannelsChangedAt >= 0)
@@ -431,15 +432,16 @@ public sealed partial class MpegAudioParser
 
         for (int at = 0; at < scan.Records.Count; at++)
         {
+            state.CheckCancellation(at);
             SbrRecord r = scan.Records[at];
-            if (r.Reason == SbrReason.FlushFrame)
+            if (r.FindingReason == SbrReason.FlushFrame)
             {
                 continue;
             }
 
             Entry frame = frames[r.Frame];
             long where = r.HasElement ? r.Offset : frame.Offset;
-            if (r.Reason == SbrReason.NoElement && !scan.IsGated)
+            if (r.FindingReason == SbrReason.NoElement && !scan.IsGated)
             {
                 state.Findings.Add(Severity.Warning, "mpeg-audio.mp3pro-element-missing", FindingNode(frame), count =>
                     $"{Frames(count, "has", "have")} no mp3PRO element after band replication started, the first at {state.Findings.At(frame.Offset)}; {(count == 1 ? "it is" : "they are")} lost.");
@@ -459,7 +461,7 @@ public sealed partial class MpegAudioParser
                     $"{Frames(count, "has", "have")} an mp3PRO element whose 7-bit CRC differs from the one computed over its first bits, the first at {state.Findings.At(where)}; {(count == 1 ? "it is" : "they are")} decoded as read and left out of the measurements.");
             }
 
-            if (r.Reason == SbrReason.ReadFailed)
+            if (r.FindingReason == SbrReason.ReadFailed)
             {
                 state.Findings.Add(Severity.Warning, "mpeg-audio.mp3pro-data-invalid", Node(), count =>
                     $"{Frames(count, "has", "have")} an mp3PRO element with {FaultText(record.Fault)}, the first at {state.Findings.At(where)}; {(count == 1 ? "the frame is" : "the frames are")} lost.");
@@ -471,7 +473,7 @@ public sealed partial class MpegAudioParser
                     $"{Frames(count, "has", "have")} a continuity bit that differs from the stored one, the first at {state.Findings.At(where)}; {(count == 1 ? "it is" : "they are")} decoded as read.");
             }
 
-            switch (r.Reason)
+            switch (r.FindingReason)
             {
                 case SbrReason.HeaderField1:
                     state.Findings.Add(Severity.Warning, "mpeg-audio.mp3pro-header-rejected", Node(), count =>
@@ -498,7 +500,7 @@ public sealed partial class MpegAudioParser
             if ((r.Flags & SbrFlags.BorderMismatch) != 0)
             {
                 state.Findings.Add(Severity.Warning, "mpeg-audio.mp3pro-border-mismatch", Node(), count =>
-                    $"{Frames(count, "has", "have")} a first envelope that starts at another time slot than where the previous frame ended, the first at {state.Findings.At(where)}; {(record.Decision == SbrDecision.Lost ? "a first envelope coded across time cannot be stretched, so the frame is lost" : "the first envelope is stretched to the previous border and its levels raised")}.");
+                    $"{Frames(count, "has", "have")} a first envelope that starts at another time slot than where the previous frame ended, the first at {state.Findings.At(where)}; {(record.FindingDecision == SbrDecision.Lost ? "a first envelope coded across time cannot be stretched, so the frame is lost" : "the first envelope is stretched to the previous border and its levels raised")}.");
             }
 
             if ((r.Flags & SbrFlags.Overlaps) != 0)
@@ -582,9 +584,9 @@ public sealed partial class MpegAudioParser
             SbrHeader h = scan.Headers[0];
             Mp3ProBands b = scan.Tables[0];
             int rate = scan.OutputRate;
-            sbr.Add("Start Frequency", start, length, $"{h.StartFrequency} (QMF band {b.Kx}, {Number(b.Kx * rate / 128)} Hz)", ExplainSbr.StatStart);
-            sbr.Add("Stop Frequency", start, length, $"{h.StopFrequency} (QMF band {b.K2}, {Number(b.K2 * rate / 128)} Hz)", ExplainSbr.StatStop);
-            sbr.Add("Crossover Band", start, length, NodeValue.Integer(h.CrossoverBand), ExplainSbr.StatCrossover);
+            sbr.Add("bs_start_freq", start, length, $"{h.StartFrequency} (QMF band {b.Kx}, {Number(b.Kx * rate / 128)} Hz)", ExplainSbr.StatStart);
+            sbr.Add("bs_stop_freq", start, length, $"{h.StopFrequency} (QMF band {b.K2}, {Number(b.K2 * rate / 128)} Hz)", ExplainSbr.StatStop);
+            sbr.Add("bs_xover_band", start, length, NodeValue.Integer(h.CrossoverBand), ExplainSbr.StatCrossover);
             sbr.Add("Amplitude Resolution", start, length, h.AmplitudeResolution == 0 ? "1.5 dB" : "3 dB", ExplainSbr.StatAmplitude);
             Node range = sbr.Add("Replicated Range", start, length, $"{Number(b.Kx * rate / 128)} to {Number(b.K2 * rate / 128)} Hz", ExplainSbr.StatRange, Topics.ReplicatedBands);
             region.Nodes.SbrRange = range;

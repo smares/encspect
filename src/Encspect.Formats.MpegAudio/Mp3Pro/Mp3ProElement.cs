@@ -775,7 +775,7 @@ internal static class Mp3ProElement
             trace?.Add("Extended Data", c, extendedStart, bits.Position);
             if (!extendedRead)
             {
-                fault = bits.Overrun ? SbrFault.Overrun : SbrFault.ExtendedData;
+                fault = SbrFault.ExtendedData;
                 return null;
             }
         }

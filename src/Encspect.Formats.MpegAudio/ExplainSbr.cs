@@ -17,7 +17,7 @@ internal static class ExplainSbr
     public const string HeaderField1 = "A 2-bit field in front of the header's others, without a counterpart in ISO/IEC 14496-3. Only the value 0 is accepted; a header with another value is rejected.";
     public const string AmplitudeResolution = "The resolution of the envelope levels: 1.5 dB per step where 0, 3 dB where 1 (bs_amp_res, ISO/IEC 14496-3 4.5.2.8).";
     public const string StartFrequency = "Selects the lowest band that is replicated: the index of the first QMF band of the master table, from a table of offsets (bs_start_freq, ISO/IEC 14496-3 4.6.18.3.2).";
-    public const string StopFrequency = "Selects the highest band that is replicated, counted from the master table's top (bs_stop_freq, ISO/IEC 14496-3 4.6.18.3.2).";
+    public const string StopFrequency = "Selects the top of the replicated range (bs_stop_freq, ISO/IEC 14496-3 4.6.18.3.2): values 0 to 13 count up from the lowest allowed stop band, 14 and 15 give two and three times the start band.";
     public const string CrossoverBand = "How many bands of the master table above the start frequency are left out of the high frequency range: the first replicated band is the one at this index (bs_xover_band, ISO/IEC 14496-3 4.6.18.3.2).";
     public const string ReservedBits = "Two bits that ISO/IEC 14496-3's header calls bs_reserved. Encoders write 0.";
     public const string HasPatchField = "Whether each channel's data carries a 3-bit field after its inverse filtering modes. The field has no counterpart in ISO/IEC 14496-3; with the value 1 the lower edge of the patches is the crossover band.";
@@ -38,12 +38,12 @@ internal static class ExplainSbr
     public const string RangeStop = "The band above the last replicated one (k2) and its frequency at the output rate.";
 
     public const string Data = "The element's channel data: how each channel's time grid, the envelope and noise floor levels and the other tools of the frame are coded. Read with the tables of the header in force (ISO/IEC 14496-3 4.4.2.8 describes the counterpart).";
-    public const string ContinuityBit = "A bit at the start of the data that an mp3PRO encoder sets to 1 in every element. The decoder compares it with the stored value, and a different value marks the frame as damaged or as an element from another source.";
+    public const string ContinuityBit = "A bit at the start of the channel data. The encoders of Encspect's test files write it as 1 in their elements, and 0 in the last frames' that carry none that matter. The decoder compares it with the stored value, and a differing value is reported.";
     public const string IsCoupled = "Whether the two channels share their time grid and code the right channel's levels as the balance between them (bs_coupling, ISO/IEC 14496-3 4.5.2.8).";
     public const string HasPseudoStereo = "Whether a mono stream's decoder widens the sound to two channels, a bit the first frames latch for the whole stream. It has no counterpart in ISO/IEC 14496-3.";
     public const string Grid = "The time grid of the channel: its frame class, the number of envelopes, their borders in QMF time slots and, for the variable classes, the pointer (ISO/IEC 14496-3 4.5.2.8, sbr_grid).";
     public const string DeltaDirections = "One bit per envelope and per noise floor of each channel: 0 codes the levels as differences across frequency, 1 as differences over time (bs_df_env and bs_df_noise, ISO/IEC 14496-3 4.5.2.8).";
-    public const string InverseFiltering = "How strongly the decoder flattens each noise floor band's tonal character before it rebuilds the high frequencies: off, low, intermediate or strong (bs_invf_mode, ISO/IEC 14496-3 4.5.2.8).";
+    public const string InverseFiltering = "The 2-bit inverse filtering mode of the channel, 0 to 3, which steers how the decoder treats the tonal character of the source band before it rebuilds the high frequencies. mp3PRO codes one mode per channel; ISO/IEC 14496-3 4.5.2.8 codes bs_invf_mode per noise floor band, and the modes are not shown to mean the same.";
     public const string FrameField = "A 2-bit field of each channel after its inverse filtering modes, without a counterpart in ISO/IEC 14496-3. Its value is shown without a meaning.";
     public const string PatchField = "A 3-bit field of each channel that the header's patch field switch adds. With the value 1 the lower edge of the patches is the crossover band; it has no counterpart in ISO/IEC 14496-3.";
     public const string EnvelopeData = "The spectral envelope levels of the channel, as Huffman-coded differences across frequency or over time, after a first value of 6 or 7 bits where a frequency-coded envelope starts (bs_data_env, ISO/IEC 14496-3 4.5.2.8).";

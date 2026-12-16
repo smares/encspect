@@ -65,7 +65,12 @@ internal struct SbrRecord
     public SbrFault Fault;
 
     // The header in force after the frame, or -1.
-    public short Header;
+    public int Header;
+
+    // What the frame's own element decided before the gate: a gated stream's records read as off, and its findings keep these.
+    public SbrReason FindingReason;
+
+    public SbrDecision FindingDecision;
 
     public SbrNoElement NoElement;
 
@@ -199,6 +204,13 @@ internal sealed class Mp3ProScan(int coreRate)
 
     public int FirstFrame { get; set; } = -1;
 
+    // The frame the first-frame gate judged: the first whose element lies inside the stream; -1 where there is none.
+    public int JudgedFrame { get; private set; } = -1;
+
+    private bool _isJudged;
+
+    private int _beforeFrames;
+
     public int LastFrame { get; set; }
 
     public int EvidenceCount { get; private set; }
@@ -212,9 +224,6 @@ internal sealed class Mp3ProScan(int coreRate)
     public int ChannelsChangedAt { get; private set; } = -1;
 
     public Dictionary<int, ByteRange[]> Ranges { get; } = [];
-
-    // Per-finding first examples, as record indexes.
-    public List<string> Errors { get; } = [];
 
     public string? FirstTableError { get; private set; }
 
@@ -231,12 +240,20 @@ internal sealed class Mp3ProScan(int coreRate)
     public SbrStatus Status => _status;
 
     // Processes one frame's segment: framing is from Mp3ProElement.Frame, segment holds its SegmentBytes where it has an element.
-    public void Process(int frame, bool isVbrHeader, bool coreIsMono, in SbrFraming framing, byte[]? segment, long offset, ByteRange[]? ranges, uint data)
+    public void Process(int frame, bool isVbrHeader, bool coreIsMono, in SbrFraming framing, byte[]? segment, long offset, ByteRange[]? ranges, uint data, bool beforeStream = false)
     {
         var record = new SbrRecord { Frame = frame, Offset = -1, Header = -1, IsMono = coreIsMono, NoElement = framing.Reason };
         if (FirstFrame < 0)
         {
             FirstFrame = frame;
+        }
+
+        // The gate judges the first frame whose element lies inside the stream; the frames before it, whose main data begin before the stream, have no band replication.
+        bool isBefore = beforeStream && !_isJudged;
+        if (!_isJudged && !isBefore)
+        {
+            _isJudged = true;
+            JudgedFrame = frame;
             IsGated = Gate(isVbrHeader, framing, segment);
         }
 
@@ -247,6 +264,11 @@ internal sealed class Mp3ProScan(int coreRate)
         }
 
         AudioFrames++;
+        if (isBefore)
+        {
+            _beforeFrames++;
+        }
+
         int index = Records.Count;
         if (index > 0 && ChannelsChangedAt < 0 && coreIsMono != Records[0].IsMono)
         {
@@ -279,7 +301,7 @@ internal sealed class Mp3ProScan(int coreRate)
         }
 
         Records.Add(record);
-        if (AudioFrames <= EvidenceFrames && record.HasElement && (record.Flags & SbrFlags.CrcFailed) == 0 && framing.Reason == SbrNoElement.None
+        if (AudioFrames - _beforeFrames <= EvidenceFrames && record.HasElement && (record.Flags & SbrFlags.CrcFailed) == 0 && framing.Reason == SbrNoElement.None
             && record.Fault == SbrFault.None && record.Reason != SbrReason.ReadFailed)
         {
             EvidenceCount++;
@@ -359,6 +381,9 @@ internal sealed class Mp3ProScan(int coreRate)
         (int storedCrc, int computed) = Mp3ProElement.Crc(segment, framing);
         bool crcHolds = storedCrc == computed;
         Tally.CrcStored++;
+        Tally.Elements++;
+        Tally.ElementBytes += segment.Length;
+        Tally.Sizes[segment.Length] = Tally.Sizes.GetValueOrDefault(segment.Length) + 1;
         if (!crcHolds)
         {
             Tally.CrcFailed++;
@@ -390,13 +415,13 @@ internal sealed class Mp3ProScan(int coreRate)
 
             bool changed = !_hasAccepted || !_stored!.SameTables(header);
             Mp3ProBands? tables = _tables;
+            bool isNew = Headers.Count == 0 || Headers[^1] != header;
             if (changed)
             {
                 tables = Mp3ProBands.Build(header, OutputRate, 0, out string? error);
                 if (tables is null)
                 {
                     FirstTableError ??= error;
-                    Errors.Add(error!);
                     _status = SbrStatus.OffAfterFailure;
                     Lost(ref record, SbrReason.TablesNotBuilt);
                     return;
@@ -405,10 +430,13 @@ internal sealed class Mp3ProScan(int coreRate)
                 Tables.Add(tables);
             }
 
-            Headers.Add(header);
-            if (!changed)
+            if (isNew)
             {
-                Tables.Add(tables!);
+                Headers.Add(header);
+                if (!changed)
+                {
+                    Tables.Add(tables!);
+                }
             }
 
             _stored = header;
@@ -420,7 +448,7 @@ internal sealed class Mp3ProScan(int coreRate)
             Tally.Headers++;
         }
 
-        record.Header = (short)(Headers.Count - 1);
+        record.Header = Headers.Count - 1;
         if (_status == SbrStatus.BeforeHeader)
         {
             LatchBeforeHeader(ref record, ref bits, framing, crcHolds);
@@ -484,9 +512,6 @@ internal sealed class Mp3ProScan(int coreRate)
         }
 
         record.Figures = SbrFigures.Pack(data, inForce);
-        Tally.Elements++;
-        Tally.ElementBytes += segment.Length;
-        Tally.Sizes[segment.Length] = Tally.Sizes.GetValueOrDefault(segment.Length) + 1;
         if (data.Channels.Length == 2)
         {
             Tally.StereoElements++;
@@ -722,8 +747,23 @@ internal sealed class Mp3ProScan(int coreRate)
 
         for (int i = 0; i < Records.Count; i++)
         {
-            Tally.Decisions[(int)Records[i].Decision]++;
-            Tally.Reasons[(int)Records[i].Reason]++;
+            SbrRecord record = Records[i];
+            record.FindingReason = record.Reason;
+            record.FindingDecision = record.Decision;
+            if (record.Reason == SbrReason.ReadFailed)
+            {
+                Tally.Unread++;
+            }
+
+            if (IsGated)
+            {
+                record.Decision = SbrDecision.Off;
+                record.Reason = SbrReason.FirstFrameGate;
+            }
+
+            Records.Set(i, record);
+            Tally.Decisions[(int)record.Decision]++;
+            Tally.Reasons[(int)record.Reason]++;
         }
     }
 }

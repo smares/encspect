@@ -258,7 +258,9 @@ public sealed partial class MpegAudioParser
             if (stream.Pro is { } pro)
             {
                 MarkOverlap(pro, begin);
-                ProcessElement(pro, entry, index, false, begin >= 0 && end <= _position ? end : -1);
+                // An element is located where it starts inside the stream, also where the frame's main data begin before it.
+                long located = end >= 0 && end <= _position ? end : -1;
+                ProcessElement(pro, entry, index, false, located, begin < 0 && located < 0);
             }
 
             // R1: the segment between the previous frame and this one is skipped where this
@@ -411,7 +413,7 @@ public sealed partial class MpegAudioParser
         }
 
         // Frames the segment from its first bytes, reads it where there is an element and hands it to the stream's scan.
-        private void ProcessElement(Mp3ProScan pro, in Entry entry, int index, bool isVbrHeader, long segmentStart)
+        private void ProcessElement(Mp3ProScan pro, in Entry entry, int index, bool isVbrHeader, long segmentStart, bool beforeStream = false)
         {
             bool isMono = entry.Parsed.IsMono;
             long range = segmentStart < 0 ? 0 : Math.Min(_position - segmentStart, 510);
@@ -442,7 +444,7 @@ public sealed partial class MpegAudioParser
                 }
             }
 
-            pro.Process(index, isVbrHeader, isMono, framing, segment, offset, ranges, data);
+            pro.Process(index, isVbrHeader, isMono, framing, segment, offset, ranges, data, beforeStream);
         }
 
         private IReadOnlyList<ByteRange> RangesOf(long position, int count)
