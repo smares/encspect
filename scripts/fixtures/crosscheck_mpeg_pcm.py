@@ -25,6 +25,7 @@ Exit status 0 where every bound holds, 1 where one fails, 2 for a usage error.
 """
 
 import argparse
+import hashlib
 import json
 import pathlib
 import shlex
@@ -70,7 +71,46 @@ R8 = (
     "(its long bands end at 48 lines, then short bands that start at 12 lines of each window), so it reorders and requantizes the lines past the first 72 differently. The analyzer's row was minimp3's until 0.5, "
     "when it was changed to the one above (docs/formats/mpeg-audio.md, \"Mixed blocks at 8 kHz\"); the encoder's input, reconstructed from the three decodes that agree, is the evidence (relative error 0.03 to 0.07, as for its long-only and short-only files); every granule of the two files differs, so the entries cover the whole file")
 
+R9 = (
+    "the analyzer applies the de-emphasis the header's emphasis field names (docs/formats/mpeg-audio.md, \"Decoding\"), which {reference} does not: in Encspect's test files FFmpeg 8.0.1, mpg123 1.33.3, madplay and minimp3 "
+    "each decode the none, 50/15 µs, CCITT J.17 and reserved streams of every set of emphasis/layer1-steps-* to bit-identical samples (a black-box observation), so the difference is the filter's response, "
+    "up to the 10.5 dB of 50/15 µs and the 18.75 dB of CCITT J.17 at high frequencies; every frame that names a curve differs, so the entry covers the whole file; "
+    "MpegDeEmphasisTests holds the analyzer's output to the filter applied to the output of the same stream's none version")
+
+
+R10 = (
+    "the analyzer applies the 50/15 µs de-emphasis the header of every frame names (docs/formats/mpeg-audio.md, \"Decoding\"), to each output channel, the LFE included; mctoolamed (a black box derived from the ISO reference software) applies none: "
+    "it decodes the file to the same samples with the emphasis field of every frame's header cleared (the CRC-16 of each frame computed again), in every channel. Every frame differs, so the entry covers the whole file")
+
+
+def emphasis_entry():
+    return {"minimp3": R9.format(reference="minimp3"), "ffmpeg": R9.format(reference="FFmpeg")}
+
+
+R11 = (
+    "the analyzer decodes all 48 frames of the stream and withholds the first 480 samples after the 300 bytes of junk after the 21st frame (its synthesis state is reset there, docs/design/damaged-units.md); "
+    "{reference} resynchronizes by dropping one frame next to the junk ({dropped}), and the script lays the frames it lists end to end, so its output from there sits one frame (384 samples) early against the analyzer's "
+    "positions: shifted back by 384 samples, it equals its own decode of layer1-steps-44k-none{exact}. The entry covers the whole file")
+
+R12 = (
+    "the stream is stereo with 12 mono frames in the middle. The analyzer gives the mono frames at the level the frame's own samples give, in both channels (decision 13 of the design). "
+    "FFmpeg 8.0.1's output is stereo, and its command-line conversion of the mono frames to two channels gives each 0.7071 of the mono signal (observed: -ac 2 on the mono layer1-steps-44k-none.mp1 gives exactly 0.7071 in each "
+    "channel; the mono frames of this file equal the analyzer's times 0.7071). The right channel also differs by up to 0.065 of full scale in the first stereo frame after the mono ones, 3e-4 in the next and 1e-7 after: "
+    "the analyzer keeps the synthesis of the right channel going from the mono signal it put out, and FFmpeg's right channel there is consistent with the history of the last stereo frame before the mono ones "
+    "(an inference from its output, not from its source). The two agree to 1e-5 in the stereo frames before the mono ones; the entry covers the whole file")
+
 EXPLAINED = {
+    "layer1-steps-32k-switch-none.mp1": {"ffmpeg": R12},
+    "layer1-steps-32k-switch-j17.mp1": {"ffmpeg": R12 + "; " + R9.format(reference="FFmpeg")},
+    "layer1-steps-44k-gap-none.mp1": {
+        "minimp3": R11.format(reference="minimp3", dropped="it drops the last frame before the junk, so its output differs from the analyzer's from position 7680 on", exact=", from 512 samples after the shift on (its synthesis history fills first)"),
+        "ffmpeg": R11.format(reference="FFmpeg", dropped="it drops the first frame after the junk (\"Header missing\")", exact=" exactly")},
+    "external-lame-flags.mp3": emphasis_entry(),
+    "external-philips-5-1-flags.mp2": {"mctoolamed": R10},
+    "external-mctoolame-5-1-flags.mp2": {"mctoolamed": R10},
+    **{name: emphasis_entry() for name in (
+        "layer1-steps-44k-5015.mp1", "layer1-steps-44k-j17.mp1", "layer1-steps-44k-changes.mp1", "layer1-steps-16k-5015.mp1", "layer1-steps-16k-j17.mp1",
+        "layer1-steps-32k-stereo-5015.mp1", "layer1-steps-44k-gap-j17.mp1", "layer1-steps-44k-crc-j17.mp1", "derived-lame-cbr128-no-info-5015.mp3", "derived-lame-mpeg25-mono-j17.mp3", "derived-twolame-192-stereo-5015.mp2")},
     "mc-3-1-crosstalk-decided.mp2": {"mctoolamed": "dyn_cross_mode 5 to 7, which 13818-3 2.5.2.15 forbids in 3/1, are in the fixture and read differently by the two decoders; the allowed modes of 3/1, 3/2, 3/0, 2/1 and the second stereo program agree within 1 LSB (see development.md, \"Multichannel extension\")"},
     "mc-3-1-crosstalk-side.mp2": {"mctoolamed": "forbidden dyn_cross_mode values (5 to 7) and the copy sources the text and the reference software read differently (13818-3 2.5.2.15, the base channel of a copy)"},
     "mc-3-1-crosstalk-flag.mp2": {"mctoolamed": "forbidden dyn_cross_mode values (5 to 7)"},
@@ -213,6 +253,8 @@ NO_STREAM = (
 # The files minimp3 gives no comparable output for (it lists no decoded frame or changes its channel count), each with the reason. A listed file that minimp3 decodes, and an unlisted
 # file it does not, fails the run.
 MINIMP3_NOTHING = {
+    "layer1-steps-32k-switch-none.mp1": "observed (minimp3 as pinned): its decode of this stereo stream with mono frames in the middle does not keep the analyzer's two channels (the script reads no single channel count from it)",
+    "layer1-steps-32k-switch-j17.mp1": "observed (minimp3 as pinned): its decode of this stereo stream with mono frames in the middle does not keep the analyzer's two channels (the script reads no single channel count from it)",
     "zero-bytes-after-every-frame.mp3": "observed (minimp3 as pinned): it lists no decoded frame of frames with a zero byte after each",
     "zero-bytes-between-frames.mp3": "observed (minimp3 as pinned): it lists no decoded frame of frames with zero bytes between them",
     "free-format-48000.mp2": "observed (minimp3 as pinned): it lists no decoded frame of this free-format Layer II stream",
@@ -359,6 +401,8 @@ MINIMP3_RANGES = {
 ONLY_IN_MINIMP3 = {
     # With the frames placed by byte offset (the plan's item 17), the frames minimp3 decodes where the analyzer withholds the output after a gap show: the one frame after the junk
     # (1,056 samples withheld) in each chain.
+    "layer1-steps-44k-gap-none.mp1": [[8064, 8544]],
+    "layer1-steps-44k-gap-j17.mp1": [[8064, 8544]],
     "sync-lost.mp3": [[5760, 6816]],
     "lame-after-gap.mp3": [[5760, 6816], [11520, 12672]],
     "lame-mid-stream-junk-after.mp3": [[5760, 6816], [11520, 12672]],
@@ -451,6 +495,13 @@ def ffmpeg_reference(ffmpeg, path, layer):
     return result.stdout
 
 
+def note_emphasis_decode(decodes, reference, path, raw):
+    "Records the decode of a stream of an emphasis set, keyed by the reference and the set's name without the field's label."
+    stem, _, label = path.stem.rpartition("-")
+    if path.parent.name == "emphasis" and stem.startswith("layer1-steps-") and label in ("none", "5015", "j17", "reserved"):
+        decodes.setdefault((reference, stem), {})[path.name] = hashlib.sha256(raw).hexdigest()
+
+
 def compare(manifest, reference, channels, label, extra=()):
     raw = manifest.parent / f"{label}.f32"
     raw.write_bytes(reference)
@@ -540,6 +591,8 @@ def main(argv=None):
     seen_none = set()
     seen_minimp3 = set()
     seen_ffmpeg = set()
+    # The raw decodes of the streams of an emphasis set (layer1-steps-<rate>-<none|5015|j17|reserved>): a reference that applies no de-emphasis decodes them identically.
+    emphasis_decodes = {}
     decoder = None
     mixed_directory = pathlib.Path(tempfile.mkdtemp(prefix="mixed-"))
     if not args.files:
@@ -617,6 +670,7 @@ def main(argv=None):
                 if path.name in MINIMP3_NOTHING:
                     problems.append("minimp3 decodes the file, so its MINIMP3_NOTHING entry is not needed: remove it")
                 raw, channels, skipped, _, _ = reference
+                note_emphasis_decode(emphasis_decodes, "minimp3", path, raw)
                 if streams[0]["channels"] != channels:
                     problems.append(f"the analyzer decoded {streams[0]['channels']} channels, minimp3 {channels}")
                 else:
@@ -652,6 +706,7 @@ def main(argv=None):
                 else:
                     problems.append("ffmpeg decodes nothing, and the file is not in FFMPEG_NOTHING")
             else:
+                note_emphasis_decode(emphasis_decodes, "ffmpeg", path, second)
                 if path.name in FFMPEG_NOTHING:
                     problems.append("ffmpeg decodes the file, so its FFMPEG_NOTHING entry is not needed: remove it")
                 outcome, found = compare(manifest, second, streams[0]["channels"], "ffmpeg")
@@ -689,6 +744,10 @@ def main(argv=None):
                 print(f"FAIL {path.name}: " + "; ".join(problems))
             else:
                 print(f"ok   {path.name}" + (f" ({note})" if note else ""))
+    for (reference, stem), decodes in sorted(emphasis_decodes.items()):
+        if len(set(decodes.values())) != 1:
+            print(f"FAIL {stem}-*: {reference} decodes the streams of the set that differ in the emphasis field to different samples ({', '.join(sorted(decodes))}); the docs say it applies no de-emphasis")
+            failed += 1
     if not args.files:
         for table, reference, label in ((MCTOOLAMED_RANGES, "mctoolamed", "MCTOOLAMED_RANGES"), (FFMPEG_RANGES, "ffmpeg", "FFMPEG_RANGES"), (MINIMP3_RANGES, "minimp3", "MINIMP3_RANGES")):
             for name in sorted(table):

@@ -507,6 +507,7 @@ The unit of [decoders.md](decoders.md) applies unchanged: one predictor or filte
 | SBR and parametric stereo, per output sample | 400 (analysis and synthesis banks, generation, adjustment and, for HE-AAC v2, the hybrid bank, decorrelation and mixing; measured, one weight for both: at the first weight, 220, the HE-AAC cases of `DecoderWorkTests` ran at 1.4 to 1.8 times the FLAC reference's time per unit on Linux x64 and the envelopes case at 2.18 on macOS Intel in the nightly run of 2026-11-27; at 400 they run at 0.84 to 1.00 on Linux x64) | HE-AAC, USAC |
 | Vorbis floor, per coefficient | 2 | Vorbis |
 | CELT postfilter and de-emphasis, per sample | 6 | Opus |
+| De-emphasis (50/15 µs, CCITT J.17), per sample of each channel of a frame whose header names a curve | 3 (the coefficients of a first-order section, one unit per tap; [mpeg-audio.md](../formats/mpeg-audio.md#decoding)) | MPEG |
 | SILK synthesis, per internal sample | the LPC order (10 or 16) plus 5 for LTP | Opus |
 | Opus resampler, per output sample | 16 | Opus |
 | Speex synthesis and enhancer, per sample | 40 | Speex |

@@ -56,6 +56,14 @@ internal sealed class FrameDecoder : IFrameDecoder
     private State _state = State.Fresh;
     private int _withheldLeft;
 
+    // The de-emphasis (DeEmphasis): the coefficients of the two curves at the stream's rate (fitted when a frame first names the curve), the curve the last frame named
+    // (0 for none), and the filter's state for each output channel, which a gap, a frame that is not decoded and a change of curve start again from zero. A change between
+    // mono and two channels frames does not: each output channel's signal continues through it, as the synthesis state does.
+    private DeEmphasis.Section? _microseconds5015;
+    private DeEmphasis.Section? _ccittJ17;
+    private readonly double[] _deemphasisState = new double[6];
+    private int _deemphasis;
+
     // The samples after a unit whose CRC failed that the measurements leave out: the state the unit left (overlap, synthesis history, prediction) is kept and gives
     // what a gap's reset gives, so the span is the after-gap one (docs/design/damaged-units.md).
     private int _dependentLeft;
@@ -108,7 +116,8 @@ internal sealed class FrameDecoder : IFrameDecoder
 
         bool isLayer3 = header.Layer == 3;
         int unavailable = isLayer3 ? lent.Narrow[LentLayout.FlagsIndex] & LentLayout.MainDataUnavailable : 0;
-        _context.AddWork(checked((DecodeWork.ForSample(4) + (isLayer3 ? Layer3StageUnits : Layer12StageUnits) + (_plan is null ? 0 : MultichannelStageUnits)) * samples * _channels));
+        int deemphasis = DeEmphasis.Names(header.EmphasisBits) ? header.EmphasisBits : 0;
+        _context.AddWork(checked((DecodeWork.ForSample(4) + (isLayer3 ? Layer3StageUnits : Layer12StageUnits) + (_plan is null ? 0 : MultichannelStageUnits) + (deemphasis == 0 ? 0 : DeEmphasis.UnitsPerSample)) * samples * _channels));
         if (unavailable != 0)
         {
             // The frame's main data are not available: nothing is decoded, and the output after it depends on state it would have left, also at the start of a stream
@@ -118,6 +127,13 @@ internal sealed class FrameDecoder : IFrameDecoder
             _state = State.Lost;
 
             return 0;
+        }
+
+        if (deemphasis != _deemphasis)
+        {
+            // The curve changes with the header's field, so the filter starts from rest.
+            Array.Clear(_deemphasisState);
+            _deemphasis = deemphasis;
         }
 
         if (_state == State.Lost)
@@ -160,6 +176,7 @@ internal sealed class FrameDecoder : IFrameDecoder
         Array.Clear(_previousType);
         Array.Clear(_previousLongBands);
         Array.Clear(_history);
+        Array.Clear(_deemphasisState);
         _multichannel?.Reset();
         _withheldLeft = 0;
         _dependentLeft = 0;
@@ -289,16 +306,6 @@ internal sealed class FrameDecoder : IFrameDecoder
         int dependent = Math.Min(_dependentLeft, samples);
         _dependentLeft -= dependent;
         int count = samples - withheld;
-        if (count == 0)
-        {
-            return 0;
-        }
-
-        if (dependent > withheld)
-        {
-            _context.WithholdFromMeasurements(frame.FirstSample + withheld, dependent - withheld);
-        }
-
         int stride = MaxFrameSamples;
         for (int n = 0; n < samples && _multichannel is null; n++)
         {
@@ -319,6 +326,35 @@ internal sealed class FrameDecoder : IFrameDecoder
             {
                 _planar[n] = (_interleaved[2 * n] + _interleaved[(2 * n) + 1]) * 0.5f;
             }
+        }
+
+        if (_deemphasis != 0)
+        {
+            // Also over the samples that are withheld or not written, so the state is the one the stream's samples before the next frame leave.
+            DeEmphasis.Section section;
+            if (_deemphasis == DeEmphasis.CcittJ17)
+            {
+                section = _ccittJ17 ??= DeEmphasis.Create(DeEmphasis.CcittJ17, _sampleRate);
+            }
+            else
+            {
+                section = _microseconds5015 ??= DeEmphasis.Create(DeEmphasis.Microseconds5015, _sampleRate);
+            }
+
+            for (int c = 0; c < _channels; c++)
+            {
+                DeEmphasis.Apply(_planar.AsSpan(c * stride, samples), section, ref _deemphasisState[c]);
+            }
+        }
+
+        if (count == 0)
+        {
+            return 0;
+        }
+
+        if (dependent > withheld)
+        {
+            _context.WithholdFromMeasurements(frame.FirstSample + withheld, dependent - withheld);
         }
 
         if (withheld > 0)

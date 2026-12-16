@@ -107,10 +107,13 @@ class Layer1Audio:
     """Layer I audio data (ISO/IEC 11172-3 2.4.1.5): allocation[ch][sb] (one row above the joint
     stereo bound), a scalefactor per allocated subband and channel, and twelve samples of
     allocation + 1 bits coded as zero, then ancillary bytes. Allocation 15 is forbidden; mpg123
-    reads it as 16-bit samples, which the analyzer follows."""
+    reads it as 16-bit samples, which the analyzer follows. "values" maps (channel, subband) to a
+    sample value that every one of the twelve samples of that subband takes (the code minus half
+    its range, as the decoder reads it); the others are zero."""
 
-    def __init__(self, allocation, scalefactors=None, ancillary=b""):
+    def __init__(self, allocation, scalefactors=None, ancillary=b"", values=None):
         self.allocation, self.scalefactors, self.ancillary = allocation, scalefactors or {}, ancillary
+        self.values = values or {}
 
     def payload(self, mode, mode_ext):
         channels = 1 if mode == "Mono" else 2
@@ -142,7 +145,7 @@ class Layer1Audio:
                 for ch in range(channels if sb < bound else 1):
                     n = alloc(ch, sb)
                     if n:
-                        put((1 << n) - 1, n + 1)
+                        put((1 << n) - 1 + self.values.get((ch, sb), 0), n + 1)
         fields["Samples"] = f"{len(bits) - sample_start} bits"
         bits.extend([0] * (-len(bits) % 8))
         data = bytes(int("".join(map(str, bits[i:i + 8])), 2) for i in range(0, len(bits), 8))

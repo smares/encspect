@@ -400,6 +400,8 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
             ("layer2-stereo", "external-twolame-music.mp2"),
             ("layer2-multichannel", "layer2/external-mctoolame-5-1-music.mp2"),
             ("layer1-stereo", "external-xing-layer1.mp1"),
+            ("layer3-de-emphasis", "emphasis/derived-lame-cbr128-no-info-5015.mp3"),
+            ("layer1-de-emphasis", "emphasis/layer1-steps-32k-stereo-5015.mp1"),
         })
         {
             Add("mpeg-" + label, () => new Case("mpeg-" + label, MpegCases.Repeated(file)));
