@@ -1191,6 +1191,7 @@ ENCSPOT_ENCODER_DIFFERENCES = {
     "external-musicmatch10-mp3pro-44k-cbr64-dual": ("FhG (fastenc or mp3enc)", MP3PRO_GUESS),
     "external-musicmatch10-mp3pro-48k-cbr32": ("FhG (ACM or producer pro)", MP3PRO_GUESS),
     "external-musicmatch10-mp3pro-48k-cbr64": ("FhG (ACM or producer pro)", MP3PRO_GUESS),
+    "derived-nero-rom-mp3pro-cbr64-cut-mid-stream": ("FhG (l3enc or fastenc)", MP3PRO_GUESS),
     "derived-nero-rom-mp3pro-cbr64-before-header": ("FhG (l3enc)", "EncSpot guesses from the habits of the frames; the analyzer names an encoder here only from the mp3PRO signature, which this fixture's damage leaves out or the stream is decoded without"),
     "derived-nero-rom-mp3pro-cbr64-damaged-elements": ("FhG (l3enc)", "EncSpot guesses from the habits of the frames; the analyzer names an encoder here only from the mp3PRO signature, which this fixture's damage leaves out or the stream is decoded without"),
     "derived-nero-rom-mp3pro-cbr64-damaged-headers": ("FhG (l3enc)", "EncSpot guesses from the habits of the frames; the analyzer names an encoder here only from the mp3PRO signature, which this fixture's damage leaves out or the stream is decoded without"),
