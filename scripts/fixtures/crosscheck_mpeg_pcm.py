@@ -70,7 +70,21 @@ R8 = (
     "(its long bands end at 48 lines, then short bands that start at 12 lines of each window), so it reorders and requantizes the lines past the first 72 differently. The analyzer's row was minimp3's until 0.5, "
     "when it was changed to the one above (docs/formats/mpeg-audio.md, \"Mixed blocks at 8 kHz\"); the encoder's input, reconstructed from the three decodes that agree, is the evidence (relative error 0.03 to 0.07, as for its long-only and short-only files); every granule of the two files differs, so the entries cover the whole file")
 
+R9 = (
+    "the analyzer applies the de-emphasis the header's emphasis field names (docs/formats/mpeg-audio.md, \"Decoding\"), which {reference} does not: in Encspect's test files FFmpeg 8.0.1, mpg123 1.33.3, madplay and minimp3 "
+    "each decode the none, 50/15 us, CCITT J.17 and reserved streams of every set of emphasis/layer1-steps-* to bit-identical samples (a black-box observation), so the difference is the filter's response, "
+    "up to the 10.5 dB of 50/15 us at high frequencies and the 18.75 dB of CCITT J.17 at low ones; every frame that names a curve differs, so the entry covers the whole file; "
+    "MpegDeEmphasisTests holds the analyzer's output to the filter applied to the output of the same stream's none version")
+
+
+def emphasis_entry():
+    return {"minimp3": R9.format(reference="minimp3"), "ffmpeg": R9.format(reference="FFmpeg")}
+
+
 EXPLAINED = {
+    **{name: emphasis_entry() for name in (
+        "layer1-steps-44k-5015.mp1", "layer1-steps-44k-j17.mp1", "layer1-steps-44k-changes.mp1", "layer1-steps-16k-5015.mp1", "layer1-steps-16k-j17.mp1",
+        "layer1-steps-32k-stereo-5015.mp1", "derived-lame-cbr128-joint-5015.mp3", "derived-lame-mpeg25-mono-j17.mp3", "derived-twolame-192-stereo-5015.mp2")},
     "mc-3-1-crosstalk-decided.mp2": {"mctoolamed": "dyn_cross_mode 5 to 7, which 13818-3 2.5.2.15 forbids in 3/1, are in the fixture and read differently by the two decoders; the allowed modes of 3/1, 3/2, 3/0, 2/1 and the second stereo program agree within 1 LSB (see development.md, \"Multichannel extension\")"},
     "mc-3-1-crosstalk-side.mp2": {"mctoolamed": "forbidden dyn_cross_mode values (5 to 7) and the copy sources the text and the reference software read differently (13818-3 2.5.2.15, the base channel of a copy)"},
     "mc-3-1-crosstalk-flag.mp2": {"mctoolamed": "forbidden dyn_cross_mode values (5 to 7)"},
