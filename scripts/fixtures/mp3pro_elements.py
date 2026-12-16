@@ -37,7 +37,7 @@ def set_bits(data, position, count, value):
 
 
 def frames_of(data, rate=None):
-    """(offset, length) of each frame of the stream that follows the ID3v2 tag, if there is one. The rate is the stream's core rate where it is given, else each frame header's."""
+    """(offset, length) of each frame of the stream that follows the ID3v2 tag, if there is one, up to the end or an ID3v1 tag. The rate is the stream's core rate where it is given, else each frame header's."""
     rates = {0: 22050, 1: 24000, 2: 16000}
     at = 10 + ((data[6] << 21) | (data[7] << 14) | (data[8] << 7) | data[9]) if data[:3] == b"ID3" else 0
     frames = []
@@ -47,7 +47,7 @@ def frames_of(data, rate=None):
         length = 72 * bitrate // (rate or rates[(data[at + 2] >> 2) & 3]) + ((data[at + 2] >> 1) & 1)
         frames.append((at, length))
         at += length
-    assert at == len(data), (at, len(data))
+    assert at == len(data) or data[at : at + 3] == b"TAG" and at + 128 == len(data), (at, len(data))
     return frames
 
 

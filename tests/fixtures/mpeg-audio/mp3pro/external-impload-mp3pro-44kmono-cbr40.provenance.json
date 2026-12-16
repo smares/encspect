@@ -1,0 +1,26 @@
+{
+ "description": "iMPload complete MP3pro 1.0 (Fraunhofer encoder), constant bit rate 40 kbit/s, Fraunhofer encoder, quality Fast, mp3PRO on, on a 5 s passage (2.0 s to 7.0 s) of the generated source music-44k-mono.wav.",
+ "encoder": {
+  "tool": "iMPload complete MP3pro (MAYAH), run under Wine 9.0 in its own 32-bit prefix under Xvfb, driven through its Export Files dialog, as a black box",
+  "version": "1.0 (readme dated 2002-07-16)",
+  "installer_sha256": "29ad4f1d2031da591e2a0ca596498016460fd5c4d16782ad2d1259c315870f68",
+  "installer_zip_sha256": "e15ffa1f0a0cbf08331f89a1eb8b2945881e4e10b738d7723837a7e848e2e41e",
+  "settings": "constant bit rate 40 kbit/s, Fraunhofer encoder, quality Fast, mp3PRO on; Apply Eq & Fx, metanormalize, crossfade and make Playlist off",
+  "resampler": "the application's own: whatever the source rate, the stream has a 22.05 kHz core (or 16 kHz at 32 kbit/s) and a mono source comes out as joint stereo; its output rate is not stated by the file",
+  "license": "runs unregistered: no serial number or activation prompt appeared"
+ },
+ "input": {
+  "name": "music-44k-mono.wav",
+  "sha256": "5e1561907808ac2eca1c9073e3cc45a5ae03e143e7bd551ea1c2082035741c9a",
+  "generator": "sources/make_sources.py of the sample kit (written from nothing, reproducible byte for byte)",
+  "passage": "2.0 s to 7.0 s, cut with Python's wave module (the passage's own SHA-256 below)",
+  "passage_sha256": "9e5bcd66e8a6de85e7789a6a12083bb86e2984e5e10cc5ac48d9dbaaf484d99e"
+ },
+ "selected_for": "a mono source, which the application makes joint stereo (Musicmatch encodes mono sources as mono)",
+ "file": {
+  "bytes": 24781,
+  "sha256": "a37989c37df0c73019033a3039a51e715c8065d42819acc695624f415f4a5317"
+ },
+ "reproducible": false,
+ "note": "The plug-in is Musicmatch's and is not redistributed; the file is committed as written and checked by its content."
+}

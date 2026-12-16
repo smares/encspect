@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Takes the mp3PRO encodes of Musicmatch Jukebox 10's encoder plug-in into tests/fixtures/mpeg-audio/mp3pro.
+"""Takes the mp3PRO encodes of Musicmatch Jukebox 10's encoder plug-in and of iMPload complete MP3pro 1.0 (files named external-impload-mp3pro-<name>.mp3 and .wav in the directory) into tests/fixtures/mpeg-audio/mp3pro.
 
     python3 scripts/fixtures/import_mp3pro_encodes.py path/to/encodes path/to/encspect [--only NAME ...]
 
@@ -30,6 +30,10 @@ SOURCES = {
     "44k": ("music-44k-stereo.wav", "5272121c7f1c5b652f3f94287cd87cdbe5e2351a299a276d973557974166aa27"),
     "48k": ("music-48k-stereo.wav", "63967407fa940f76f7a94a2f5fa3de2a4539888c30b3e70bd3fc29e03d138e48"),
 }
+MONO_SHA256 = "5e1561907808ac2eca1c9073e3cc45a5ae03e143e7bd551ea1c2082035741c9a"
+SOURCES["44kmono"] = ("music-44k-mono.wav", MONO_SHA256)
+IMPLOAD_INSTALLER_SHA256 = "29ad4f1d2031da591e2a0ca596498016460fd5c4d16782ad2d1259c315870f68"
+IMPLOAD_ZIP_SHA256 = "e15ffa1f0a0cbf08331f89a1eb8b2945881e4e10b738d7723837a7e848e2e41e"
 # name -> (settings text, why the encode is here)
 ENCODES = {
     "44k-cbr18": ("constant bit rate 18 kbit/s", "the lowest constant bit rate: mono at a 16 kHz core, frames that mix 16 and 24 kbit/s, header extras"),
@@ -45,7 +49,25 @@ ENCODES = {
     "48k-vbr-q50": ("quality 50 (variable bit rate, with a VBRI header frame)", "variable bit rate whose last frames are the plug-in's end of stream quirk: a stereo frame, a mono frame and an element that runs into main data"),
 }
 PREFIX = "external-musicmatch10-mp3pro-"
+IMPLOAD_PREFIX = "external-impload-mp3pro-"
+IMPLOAD = {
+    "44k-cbr64": ("constant bit rate 64 kbit/s, Fraunhofer encoder, quality Fast, mp3PRO on", "the Fraunhofer encoder at the usual rate, for comparison with the Musicmatch encode of the same passage"),
+    "48k-cbr40": ("constant bit rate 40 kbit/s, Fraunhofer encoder, quality Fast, mp3PRO on", "a 48 kHz source, which the application resamples to a 22.05 kHz core (Musicmatch keeps a 24 kHz core), at the lowest joint stereo rate"),
+    "44kmono-cbr40": ("constant bit rate 40 kbit/s, Fraunhofer encoder, quality Fast, mp3PRO on", "a mono source, which the application makes joint stereo (Musicmatch encodes mono sources as mono)"),
+}
 START, DURATION = 2.0, 5.0
+
+
+def IMPLOAD_ENCODER_PROVENANCE(settings):
+    return {
+        "tool": "iMPload complete MP3pro (MAYAH), run under Wine 9.0 in its own 32-bit prefix under Xvfb, driven through its Export Files dialog, as a black box",
+        "version": "1.0 (readme dated 2002-07-16)",
+        "installer_sha256": IMPLOAD_INSTALLER_SHA256,
+        "installer_zip_sha256": IMPLOAD_ZIP_SHA256,
+        "settings": settings + "; Apply Eq & Fx, metanormalize, crossfade and make Playlist off",
+        "resampler": "the application's own: whatever the source rate, the stream has a 22.05 kHz core (or 16 kHz at 32 kbit/s) and a mono source comes out as joint stereo; its output rate is not stated by the file",
+        "license": "runs unregistered: no serial number or activation prompt appeared",
+    }
 
 
 def read_only(argv):
@@ -60,13 +82,14 @@ def main():
     source_dir, analyzer = pathlib.Path(sys.argv[1]), sys.argv[2]
     only = read_only(sys.argv)
     OUT.mkdir(parents=True, exist_ok=True)
-    for name, (settings, why) in ENCODES.items():
-        if only and name not in only:
+    jobs = [(name, v, PREFIX, False) for name, v in ENCODES.items()] + [(name, v, IMPLOAD_PREFIX, True) for name, v in IMPLOAD.items()]
+    for name, (settings, why), prefix, from_impload in jobs:
+        if only and name not in only and prefix + name not in only:
             continue
-        data = (source_dir / f"{name}.mp3").read_bytes()
-        passage = (source_dir / f"{name}.wav").read_bytes()
-        source_name, source_sha = SOURCES[name[:3]]
-        stem = PREFIX + name
+        data = (source_dir / f"{prefix}{name}.mp3").read_bytes() if from_impload else (source_dir / f"{name}.mp3").read_bytes()
+        passage = (source_dir / (f"{prefix}{name}.wav" if from_impload else f"{name}.wav")).read_bytes()
+        source_name, source_sha = SOURCES[name.split("-")[0]]
+        stem = prefix + name
         path = OUT / f"{stem}.mp3"
         path.write_bytes(data)
         packets = external.ffprobe_packets(path)
@@ -84,14 +107,15 @@ def main():
         rate = [22050, 24000, 16000][(raw >> 10) & 3]
         mode = ["Stereo", "Joint stereo", "Dual channel", "Mono"][(raw >> 6) & 3]
         bitrates = {coding.bitrate for coding in infos}
-        encoder = {"tool": "Musicmatch Jukebox 10 encoder plug-in (MP3Pro.out 10.0.4033)", "info_frame": has_info, "version": "2", "layer": 3, "sample_rate": rate,
+        tool = "iMPload complete MP3pro 1.0 (readme 2002-07-16)" if from_impload else "Musicmatch Jukebox 10 encoder plug-in (MP3Pro.out 10.0.4033)"
+        encoder = {"tool": tool, "info_frame": has_info, "version": "2", "layer": 3, "sample_rate": rate,
                    "channel_mode": mode, "protected": False, "emphasis": "None"}
         if len(bitrates) == 1 and not has_info:
             encoder["bitrate"] = bitrates.pop()
         report = analyzer_report(analyzer, path)
         codes = sorted({f["code"] for f in report["findings"]})
         stream = report["streams"][0]
-        description = (f"A 5 s encode of Musicmatch Jukebox 10's mp3PRO plug-in ({settings}) of a passage of the sample kit's {source_name}: {why}. "
+        description = (f"A 5 s encode of {"iMPload complete MP3pro 1.0's Fraunhofer encoder" if from_impload else "Musicmatch Jukebox 10's mp3PRO plug-in"} ({settings}) of a passage of the sample kit's {source_name}: {why}. "
                        f"MPEG-2 Layer III at {rate} Hz, {mode.lower()}, {len(audio)} frames.")
         manifest = {
             "description": description,
@@ -119,8 +143,8 @@ def main():
             manifest["enhancement"] = "mp3PRO"
         (OUT / f"{stem}.expected.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
         provenance = {
-            "description": f"Musicmatch Jukebox 10's mp3PRO encoder plug-in, {settings}, on a 5 s passage ({START} s to {START + DURATION} s) of the generated source {source_name}.",
-            "encoder": {
+            "description": f"{'iMPload complete MP3pro 1.0 (Fraunhofer encoder)' if from_impload else 'Musicmatch Jukebox 10 mp3PRO encoder plug-in'}, {settings}, on a 5 s passage ({START} s to {START + DURATION} s) of the generated source {source_name}.",
+            "encoder": IMPLOAD_ENCODER_PROVENANCE(settings) if from_impload else {
                 "tool": "Musicmatch Jukebox 10 encoder plug-in (MP3Pro.out), run under Wine 9.0 by the project's own host program, as a black box",
                 "version": "10.0.4033",
                 "component": "MP3Pro.out",
