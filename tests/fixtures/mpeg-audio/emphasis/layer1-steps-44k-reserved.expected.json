@@ -2405,5 +2405,10 @@
    "bitrate_over_time": "96"
   }
  ],
- "findings": []
+ "findings": [
+  {
+   "code": "mpeg-audio.emphasis-reserved",
+   "contains": "48 frames use the reserved emphasis value"
+  }
+ ]
 }

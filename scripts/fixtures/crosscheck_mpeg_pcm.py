@@ -84,7 +84,7 @@ def emphasis_entry():
 EXPLAINED = {
     **{name: emphasis_entry() for name in (
         "layer1-steps-44k-5015.mp1", "layer1-steps-44k-j17.mp1", "layer1-steps-44k-changes.mp1", "layer1-steps-16k-5015.mp1", "layer1-steps-16k-j17.mp1",
-        "layer1-steps-32k-stereo-5015.mp1", "derived-lame-cbr128-joint-5015.mp3", "derived-lame-mpeg25-mono-j17.mp3", "derived-twolame-192-stereo-5015.mp2")},
+        "layer1-steps-32k-stereo-5015.mp1", "derived-lame-cbr128-no-info-5015.mp3", "derived-lame-mpeg25-mono-j17.mp3", "derived-twolame-192-stereo-5015.mp2")},
     "mc-3-1-crosstalk-decided.mp2": {"mctoolamed": "dyn_cross_mode 5 to 7, which 13818-3 2.5.2.15 forbids in 3/1, are in the fixture and read differently by the two decoders; the allowed modes of 3/1, 3/2, 3/0, 2/1 and the second stereo program agree within 1 LSB (see development.md, \"Multichannel extension\")"},
     "mc-3-1-crosstalk-side.mp2": {"mctoolamed": "forbidden dyn_cross_mode values (5 to 7) and the copy sources the text and the reference software read differently (13818-3 2.5.2.15, the base channel of a copy)"},
     "mc-3-1-crosstalk-flag.mp2": {"mctoolamed": "forbidden dyn_cross_mode values (5 to 7)"},

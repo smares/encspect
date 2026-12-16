@@ -84,18 +84,21 @@ def hand_built():
                 f"de-emphasized output of the one with none.",
                 tones, version, rate, bitrate, mode, lambda i, field=field: field))
     cycle = [NONE, MICROSECONDS_5015, J17, RESERVED]
+    for f in fixtures:
+        if f.name.endswith("-reserved"):
+            f.finding("mpeg-audio.emphasis-reserved", "48 frames use the reserved emphasis value")
     fixtures.append(steps(
         "layer1-steps-44k-changes",
         "MPEG-1 Layer I mono at 44,100 Hz and 96 kbps: 8 steady tones in turn, 6 frames each, with the emphasis field changing every 5 frames through none, 50/15 us, CCITT J.17 and "
         "the reserved value, so the changes fall inside tones. The decoder's filter starts from rest at each change.",
-        8, "1", 44100, 96, "Mono", lambda i: cycle[(i // 5) % 4]))
+        8, "1", 44100, 96, "Mono", lambda i: cycle[(i // 5) % 4]).finding("mpeg-audio.emphasis-reserved", "10 frames use the reserved emphasis value"))
     return fixtures
 
 
 # Fixtures made from an encoder-written file by setting the emphasis field of every frame.
 DERIVED = [
-    dict(name="derived-lame-cbr128-joint-5015", source="external-lame-cbr128-joint", emphasis=MICROSECONDS_5015,
-         description="LAME 3.100 Layer III joint stereo at 44,100 Hz (the music signal of external-lame-cbr128-joint) with the emphasis field of every frame set to 50/15 us."),
+    dict(name="derived-lame-cbr128-no-info-5015", source="external-lame-cbr128-no-info", emphasis=MICROSECONDS_5015,
+         description="LAME 3.100 Layer III joint stereo at 44,100 Hz (the music signal of external-lame-cbr128-no-info) with the emphasis field of every frame set to 50/15 us."),
     dict(name="derived-lame-mpeg25-mono-j17", source="external-lame-mpeg25-mono", emphasis=J17,
          description="LAME Layer III mono at 8,000 Hz (MPEG-2.5, external-lame-mpeg25-mono) with the emphasis field of every frame set to CCITT J.17."),
     dict(name="derived-twolame-192-stereo-5015", source="external-twolame-192-stereo", emphasis=MICROSECONDS_5015, extension=".mp2",

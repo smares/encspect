@@ -142,7 +142,7 @@ public class MpegDeEmphasisTests
         { "emphasis/layer1-steps-16k-none.mp1", "emphasis/layer1-steps-16k-5015.mp1", Microseconds5015, 16000 },
         { "emphasis/layer1-steps-16k-none.mp1", "emphasis/layer1-steps-16k-j17.mp1", CcittJ17, 16000 },
         { "emphasis/layer1-steps-32k-stereo-none.mp1", "emphasis/layer1-steps-32k-stereo-5015.mp1", Microseconds5015, 32000 },
-        { "external-lame-cbr128-joint.mp3", "emphasis/derived-lame-cbr128-joint-5015.mp3", Microseconds5015, 44100 },
+        { "external-lame-cbr128-no-info.mp3", "emphasis/derived-lame-cbr128-no-info-5015.mp3", Microseconds5015, 44100 },
         { "external-lame-mpeg25-mono.mp3", "emphasis/derived-lame-mpeg25-mono-j17.mp3", CcittJ17, 8000 },
         { "external-twolame-192-stereo.mp2", "emphasis/derived-twolame-192-stereo-5015.mp2", Microseconds5015, 48000 },
     };
