@@ -25,6 +25,7 @@ Exit status 0 where every bound holds, 1 where one fails, 2 for a usage error.
 """
 
 import argparse
+import hashlib
 import json
 import pathlib
 import shlex
@@ -92,7 +93,7 @@ EXPLAINED = {
     "external-mctoolame-5-1-flags.mp2": {"mctoolamed": R10},
     **{name: emphasis_entry() for name in (
         "layer1-steps-44k-5015.mp1", "layer1-steps-44k-j17.mp1", "layer1-steps-44k-changes.mp1", "layer1-steps-16k-5015.mp1", "layer1-steps-16k-j17.mp1",
-        "layer1-steps-32k-stereo-5015.mp1", "derived-lame-cbr128-no-info-5015.mp3", "derived-lame-mpeg25-mono-j17.mp3", "derived-twolame-192-stereo-5015.mp2")},
+        "layer1-steps-32k-stereo-5015.mp1", "layer1-steps-32k-switch-j17.mp1", "layer1-steps-44k-gap-j17.mp1", "layer1-steps-44k-crc-j17.mp1", "derived-lame-cbr128-no-info-5015.mp3", "derived-lame-mpeg25-mono-j17.mp3", "derived-twolame-192-stereo-5015.mp2")},
     "mc-3-1-crosstalk-decided.mp2": {"mctoolamed": "dyn_cross_mode 5 to 7, which 13818-3 2.5.2.15 forbids in 3/1, are in the fixture and read differently by the two decoders; the allowed modes of 3/1, 3/2, 3/0, 2/1 and the second stereo program agree within 1 LSB (see development.md, \"Multichannel extension\")"},
     "mc-3-1-crosstalk-side.mp2": {"mctoolamed": "forbidden dyn_cross_mode values (5 to 7) and the copy sources the text and the reference software read differently (13818-3 2.5.2.15, the base channel of a copy)"},
     "mc-3-1-crosstalk-flag.mp2": {"mctoolamed": "forbidden dyn_cross_mode values (5 to 7)"},
@@ -473,6 +474,13 @@ def ffmpeg_reference(ffmpeg, path, layer):
     return result.stdout
 
 
+def note_emphasis_decode(decodes, reference, path, raw):
+    "Records the decode of a stream of an emphasis set, keyed by the reference and the set's name without the field's label."
+    stem, _, label = path.stem.rpartition("-")
+    if path.parent.name == "emphasis" and stem.startswith("layer1-steps-") and label in ("none", "5015", "j17", "reserved"):
+        decodes.setdefault((reference, stem), {})[path.name] = hashlib.sha256(raw).hexdigest()
+
+
 def compare(manifest, reference, channels, label, extra=()):
     raw = manifest.parent / f"{label}.f32"
     raw.write_bytes(reference)
@@ -562,6 +570,8 @@ def main(argv=None):
     seen_none = set()
     seen_minimp3 = set()
     seen_ffmpeg = set()
+    # The raw decodes of the streams of an emphasis set (layer1-steps-<rate>-<none|5015|j17|reserved>): a reference that applies no de-emphasis decodes them identically.
+    emphasis_decodes = {}
     decoder = None
     mixed_directory = pathlib.Path(tempfile.mkdtemp(prefix="mixed-"))
     if not args.files:
@@ -639,6 +649,7 @@ def main(argv=None):
                 if path.name in MINIMP3_NOTHING:
                     problems.append("minimp3 decodes the file, so its MINIMP3_NOTHING entry is not needed: remove it")
                 raw, channels, skipped, _, _ = reference
+                note_emphasis_decode(emphasis_decodes, "minimp3", path, raw)
                 if streams[0]["channels"] != channels:
                     problems.append(f"the analyzer decoded {streams[0]['channels']} channels, minimp3 {channels}")
                 else:
@@ -674,6 +685,7 @@ def main(argv=None):
                 else:
                     problems.append("ffmpeg decodes nothing, and the file is not in FFMPEG_NOTHING")
             else:
+                note_emphasis_decode(emphasis_decodes, "ffmpeg", path, second)
                 if path.name in FFMPEG_NOTHING:
                     problems.append("ffmpeg decodes the file, so its FFMPEG_NOTHING entry is not needed: remove it")
                 outcome, found = compare(manifest, second, streams[0]["channels"], "ffmpeg")
@@ -711,6 +723,10 @@ def main(argv=None):
                 print(f"FAIL {path.name}: " + "; ".join(problems))
             else:
                 print(f"ok   {path.name}" + (f" ({note})" if note else ""))
+    for (reference, stem), decodes in sorted(emphasis_decodes.items()):
+        if len(set(decodes.values())) != 1:
+            print(f"FAIL {stem}-*: {reference} decodes the streams of the set that differ in the emphasis field to different samples ({', '.join(sorted(decodes))}); the docs say it applies no de-emphasis")
+            failed += 1
     if not args.files:
         for table, reference, label in ((MCTOOLAMED_RANGES, "mctoolamed", "MCTOOLAMED_RANGES"), (FFMPEG_RANGES, "ffmpeg", "FFMPEG_RANGES"), (MINIMP3_RANGES, "minimp3", "MINIMP3_RANGES")):
             for name in sorted(table):

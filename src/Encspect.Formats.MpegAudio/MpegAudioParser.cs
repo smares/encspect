@@ -821,7 +821,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
     private static Node FindingNode(in Entry frame) =>
         new("Frame", frame.Offset, frame.Length, frame.Parsed.Summary) { Kind = NodeKind.Frame };
 
-    // ISO/IEC 11172-3 2.4.1.3, with the syncword cut to 11 bits for MPEG 2.5's two version bits.
+    // ISO/IEC 11172-3 2.4.2.3: the description of the header's emphasis field.
     private static string EmphasisText(MpegHeader header) => header.EmphasisBits switch
     {
         0 => Explain.EmphasisNone,
@@ -830,6 +830,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         _ => Explain.EmphasisJ17,
     };
 
+    // ISO/IEC 11172-3 2.4.1.3, with the syncword cut to 11 bits for MPEG 2.5's two version bits.
     private static Node HeaderField(long position, string name, NodeValue? value = null, string? description = null, string? topic = null)
     {
         (int start, int end) = name switch
