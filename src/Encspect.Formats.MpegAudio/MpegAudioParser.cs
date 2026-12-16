@@ -296,7 +296,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
             long at = position;
             if (followsFrame && stream is { } running && junkEnd <= at && ZeroBytesBefore(blocks, at, end) is var zeros and > 0
                 && (blocks.TryReadUInt32(at + zeros, out uint afterZeros) && new MpegHeader(afterZeros) is { IsValid: true } afterHeader)
-                && (afterHeader.IsSameStream(running) || FindStreamStart(blocks, at + zeros, at + zeros + 1, end, out _) == at + zeros))
+                && afterHeader.IsSameStream(running))
             {
                 AddZeroBytes(at, at + zeros);
                 position = at + zeros;
@@ -1563,7 +1563,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
     {
         for (int zeros = 1; zeros <= MaxZeroBytesBetweenFrames; zeros++)
         {
-            if (position + zeros >= end || blocks.ByteAt(position + zeros - 1) != 0)
+            if (position + zeros + 4 > end || !blocks.IsInStretch(position, zeros + 4) || blocks.ByteAt(position + zeros - 1) != 0)
             {
                 return 0;
             }
@@ -1669,6 +1669,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
 
             next += header.FrameLength(freeLength);
             count++;
+            next += ZeroBytesBefore(blocks, next, end);
             if (count < 3 && blocks.TryReadUInt32(next, out uint raw) && new MpegHeader(raw) is { IsValid: true } following)
             {
                 header = following;
@@ -1687,8 +1688,8 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
     }
 
     // Whether every one of count well-formed Layer II frames from position allocates bits to some subband, and there are at least three of them: a
-    // frame without a CRC whose allocation codes audio and fits the frame is more than a header repeating at a distance, where the zero
-    // bytes of padding under a repeating header would make a silent frame too.
+    // frame without a CRC whose allocation codes audio, whose scalefactors are all defined and whose coded samples fit the frame and name possible sample combinations is more
+    // than a header repeating at a distance, where the zero bytes of padding would make a silent frame and random bytes one with undefined scalefactors.
     private static bool HoldsLayer2Audio(BlockReader blocks, long position, int count, int freeLength)
     {
         if (count < 3)
@@ -1711,12 +1712,55 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
                 }
             }
 
-            if (!allocates)
+            // The scalefactor index 63 is undefined (ISO/IEC 11172-3 2.4.3.1), and the scalefactors of random bytes hold it in most frames.
+            if (!allocates || audio.UndefinedScalefactors().Any() || audio.End > length * 8 || !HasValidGroupedCodes(blocks.Read(position, length), audio))
             {
                 return false;
             }
 
             position += length;
+            position += ZeroBytesBefore(blocks, position, blocks.End);
+        }
+
+        return true;
+    }
+
+    // Whether every codeword of the grouped samples (three samples in 5, 7 or 10 bits where the quantizer has 3, 5 or 9 levels) is below the
+    // cube of the levels, as the combinations of three samples are: the other values no encoder writes, and random bytes hold some in every frame.
+    private static bool HasValidGroupedCodes(byte[] frame, Layer2AudioData audio)
+    {
+        int position = audio.SampleStart;
+        for (int group = 0; group < 12; group++)
+        {
+            for (int sb = 0; sb < audio.Subbands; sb++)
+            {
+                for (int ch = 0; ch < (sb < audio.Bound ? audio.Channels : 1); ch++)
+                {
+                    int levels = Layer2AudioData.Levels(audio.TableIndex, sb)[audio.Allocation[ch, sb]];
+                    if (levels == 0)
+                    {
+                        continue;
+                    }
+
+                    int bits = Layer2AudioData.SampleBits(levels);
+                    if (levels is 3 or 5 or 9)
+                    {
+                        int code = 0;
+                        for (int i = 0; i < bits; i++)
+                        {
+                            int at = position + i;
+                            code = (code << 1) | ((frame[at >> 3] >> (7 - (at & 7))) & 1);
+                        }
+
+                        if (code >= levels * levels * levels)
+                        {
+                            return false;
+                        }
+                    }
+
+                    position += bits;
+                }
+            }
         }
 
         return true;

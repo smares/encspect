@@ -17,6 +17,8 @@ public class MpegFreeFormatDetectionTests
         { "mpeg-audio", "mpeg1-layer1-free-format.mp1", 6, "Layer I", 90 },
         { "mpeg-audio/layer2", "free-format-44100-crc-mismatch.mp2", 6, "Layer II", 90 },
         { "mpeg-audio/layer2", "free-format-44100.mp2", 6, "Layer II", 90 },
+        { "mpeg-audio/layer2", "free-format-mode-switching.mp2", 34, "Layer II", 90 },
+        { "mpeg-audio/layer2", "free-format-zero-bytes.mp2", 12, "Layer II", 90 },
     };
 
     [Theory]
@@ -32,6 +34,27 @@ public class MpegFreeFormatDetectionTests
             StreamInfo stream = Assert.Single(report.Streams);
             Assert.Contains(layer, stream.Codec);
             Assert.Equal(frames, stream.Samples / (layer == "Layer I" ? 384 : 1152));
+        }
+    }
+
+    // Random bytes under a repeating unprotected Layer II free-format header hold the undefined scalefactor index 63 in most frames.
+    [Fact]
+    public void RandomDataUnderALayer2FreeFormatHeaderIsNoStream()
+    {
+        for (int period = 1000; period <= 4000; period += 500)
+        {
+            foreach (byte mode in new byte[] { 0x00, 0xC0 })
+            {
+                var random = new Random(period + mode);
+                var data = new List<byte>(random.GetItems(Enumerable.Range(0, 255).Select(i => (byte)i).ToArray(), 3000));
+                for (int i = 0; i < 6; i++)
+                {
+                    data.AddRange([0xFF, 0xFD, 0x04, mode]);
+                    data.AddRange(random.GetItems(Enumerable.Range(0, 255).Select(b => (byte)b).ToArray(), period - 4));
+                }
+
+                Assert.True(Sniff([.. data]) < 90, $"period {period}, mode {mode:X2}");
+            }
         }
     }
 

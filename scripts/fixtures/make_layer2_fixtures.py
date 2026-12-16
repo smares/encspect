@@ -1160,6 +1160,21 @@ def free_format_mode_switching():
 
 
 @fixture
+def free_format_zero_bytes():
+    f = Layer2Fixture(
+        "free-format-zero-bytes",
+        "Free-format MPEG-1 Layer II at 48000 Hz without CRC, twelve 288-byte frames with none, one or two zero bytes after each in turn: the zero "
+        "bytes do not break the chain, so the stream is recognized and the zero bytes are reported. No decoder the cross-check has reads it.",
+        crosscheck=False,
+    )
+    for i in range(12):
+        f.add_frames([Layer2Frame(bitrate=None, free_length=288, rate=48000, mode="Stereo", protected=False, seed=i)])
+        if i < 11:
+            f.zero(i % 3)
+    return f.finding("mpeg-audio.free-format", "288").finding("mpeg-audio.zero-bytes-between-frames", "7 places")
+
+
+@fixture
 def free_format_44100():
     f = Layer2Fixture(
         "free-format-44100",
