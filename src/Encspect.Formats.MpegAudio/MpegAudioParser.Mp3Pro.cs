@@ -86,12 +86,19 @@ public sealed partial class MpegAudioParser
             return FindingNode(frame);
         }
 
+        // The report's paths search only the children whose bytes contain the node's, so an element that starts before its frame or runs past it is pointed at by its frame.
         if (scan.Ranges.TryGetValue(at, out ByteRange[]? ranges))
         {
-            return new Node("SBR Element", ranges[0].Offset, ranges[^1].End - ranges[0].Offset, Bytes(r.DataLength)) { Ranges = ranges, Kind = NodeKind.Detail };
+            long start = ranges[0].Offset;
+            long length = ranges[^1].End - start;
+            return start >= frame.Offset && start + length <= frame.Offset + frame.Length
+                ? new Node("SBR Element", start, length, Bytes(r.DataLength)) { Ranges = ranges, Kind = NodeKind.Detail }
+                : FindingNode(frame);
         }
 
-        return new Node("SBR Element", r.Offset, r.DataLength, Bytes(r.DataLength));
+        return r.Offset >= frame.Offset && r.Offset + r.DataLength <= frame.Offset + frame.Length
+            ? new Node("SBR Element", r.Offset, r.DataLength, Bytes(r.DataLength))
+            : FindingNode(frame);
     }
 
     // The "SBR Element" node of a frame, or null where it has none.
