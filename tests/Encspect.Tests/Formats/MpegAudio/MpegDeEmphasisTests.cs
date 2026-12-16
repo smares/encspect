@@ -1,13 +1,15 @@
 using System.Numerics;
 using Encspect.Core;
+using Encspect.Formats.MpegAudio.Decoding;
 using Encspect.Host;
 
 namespace Encspect.Tests.Formats.MpegAudio;
 
 // The de-emphasis of the header's emphasis field (docs/formats/mpeg-audio.md, "Decoding"). The streams of a set in tests/fixtures/mpeg-audio/emphasis differ in that field only, so
 // the decoded PCM of a flagged stream must be that of its none stream put through the filter, which this test computes from the analog definitions (50/15 microseconds: unity at 0 Hz and
-// 15/50 above; CCITT J.17: the inverse of the pre-emphasis whose insertion loss ITU-T J.17 gives as 10 log10((75 + (w / 3000)^2) / (1 + (w / 3000)^2)) dB) with the bilinear transform
-// prewarped at 1 kHz, in the other direct form and with the platform's tangent.
+// 15/50 above; CCITT J.17: the inverse of the pre-emphasis whose insertion loss ITU-T J.17 gives as 10 log10((75 + (w / 3000)^2) / (1 + (w / 3000)^2)) dB) with the coefficients
+// of DeEmphasis.Create, in the other direct form. The bounds on how close those coefficients come to the analog curves are the standard's: J.17 allows 0.25 dB with the levels
+// at 800 Hz made to coincide.
 public class MpegDeEmphasisTests
 {
     private const int None = 0;
@@ -59,10 +61,8 @@ public class MpegDeEmphasisTests
     // The bilinear transform of H(s) = gain (1 + s zero) / (1 + s pole), warped to match at 1 kHz: y[n] = b0 x[n] + b1 x[n - 1] - a1 y[n - 1].
     private static (double B0, double B1, double A1) Section(int emphasis, int rate)
     {
-        (double gain, double zero, double pole) = emphasis == CcittJ17 ? (Math.Sqrt(75), 1 / (Math.Sqrt(75) * 3000), 1.0 / 3000) : (1.0, 15e-6, 50e-6);
-        double w0 = 2 * Math.PI * 1000;
-        double k = w0 / Math.Tan(w0 / 2 / rate);
-        return (gain * (1 + (k * zero)) / (1 + (k * pole)), gain * (1 - (k * zero)) / (1 + (k * pole)), (1 - (k * pole)) / (1 + (k * pole)));
+        DeEmphasis.Section section = DeEmphasis.Create(emphasis, rate);
+        return (section.B0, section.B1, section.A1);
     }
 
     private static double Analog(int emphasis, double hertz)
@@ -187,7 +187,7 @@ public class MpegDeEmphasisTests
     }
 
     // Each tone sits at (subband + 1) * rate / 64 for the subbands 1, 5, 9 and on (a constant subband sample, which the polyphase filterbank passes at a multiple of rate / 64), 6 frames each; the middle three frames of each hold it steady. The gain of the decoded tone
-    // is the digital filter's response there, and that response is within 1.2 dB of the analog curve below a quarter of the sample rate (and 0.01 dB of it at 1 kHz).
+    // is the digital filter's response there, and that response is within 0.25 dB of the analog curve (J.17's tolerance, the levels made to coincide at 800 Hz) up to 0.45 of the sample rate.
     [Theory]
     [InlineData("none", "5015", Microseconds5015, 44100)]
     [InlineData("none", "j17", CcittJ17, 44100)]
@@ -201,14 +201,34 @@ public class MpegDeEmphasisTests
 
         for (int tone = 0; tone < 8; tone++)
         {
-            double hertz = ((4 * tone) + 2) * rate / 64;
+            double hertz = ((4 * tone) + 2) * rate / 64.0;
             int from = ((tone * SegmentFrames) + 3) * FrameSamples;
             double gain = Rms(result, from, 3 * FrameSamples) / Rms(control, from, 3 * FrameSamples);
 
             Assert.True(Math.Abs(Decibels(gain / Digital(emphasis, rate, hertz))) < 0.02, $"tone {tone} at {hertz:F0} Hz: {Decibels(gain):F3} dB, digital {Decibels(Digital(emphasis, rate, hertz)):F3} dB");
-            if (hertz < rate / 4.0)
+            if (hertz < 0.45 * rate)
             {
-                Assert.True(Math.Abs(Decibels(gain / Analog(emphasis, hertz))) < 1.2, $"tone {tone} at {hertz:F0} Hz: {Decibels(gain):F3} dB, analog {Decibels(Analog(emphasis, hertz)):F3} dB");
+                double departure = Decibels(gain / Analog(emphasis, hertz)) - Decibels(Digital(emphasis, rate, 800) / Analog(emphasis, 800));
+                Assert.True(Math.Abs(departure) < 0.25, $"tone {tone} at {hertz:F0} Hz: {Decibels(gain):F3} dB, analog {Decibels(Analog(emphasis, hertz)):F3} dB");
+            }
+        }
+    }
+
+    // J.17: "should not depart by more than +-0.25 dB from the theoretical curves when the measured levels at 800 Hz are made to coincide with the theoretical levels"; the
+    // 50/15 microseconds curve is held to the same bound, at every sampling frequency MPEG audio has.
+    [Theory]
+    [InlineData(Microseconds5015)]
+    [InlineData(CcittJ17)]
+    public void TheDigitalCurveIsWithinTheToleranceOfTheAnalogCurveAtEveryRate(int emphasis)
+    {
+        foreach (int rate in new[] { 48000, 44100, 32000, 24000, 22050, 16000, 12000, 11025, 8000 })
+        {
+            double alignment = Decibels(Digital(emphasis, rate, 800) / Analog(emphasis, 800));
+            Assert.InRange(Decibels(Digital(emphasis, rate, 0.001) / Analog(emphasis, 0.001)), -0.25, 0.25);
+            for (double hertz = 20; hertz <= 0.45 * rate; hertz *= 1.02)
+            {
+                double departure = Decibels(Digital(emphasis, rate, hertz) / Analog(emphasis, hertz)) - alignment;
+                Assert.True(Math.Abs(departure) < 0.25, $"{rate} Hz rate, {hertz:F0} Hz: {departure:F3} dB");
             }
         }
     }

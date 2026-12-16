@@ -4,17 +4,23 @@ using Encspect.Core;
 namespace Encspect.Formats.MpegAudio.Decoding;
 
 // The de-emphasis the header's emphasis field names (ISO/IEC 11172-3 2.4.2.3, ISO/IEC 13818-3 for the lower sampling frequencies): 01 is 50/15 microseconds, 11 is CCITT J.17,
-// 00 is none and 10 is reserved, which names no curve and applies none. Each curve is a first-order analog filter that the bilinear transform discretizes at the stream's
-// sample rate, with the frequency warping set so that the digital response equals the analog one at 1 kHz.
+// 00 is none and 10 is reserved, which names no curve and applies none. Each curve is a first-order analog filter, and the decoder realizes it as a first-order digital section
+// whose zero and pole are fitted to the analog magnitude at the stream's sample rate (below), not taken from a bilinear transform: a first-order section designed through
+// one prewarp frequency departs from J.17's curve by more than J.17's own tolerance below 44.1 kHz.
 //
-//   50/15 microseconds: H(s) = (1 + s * 15 us) / (1 + s * 50 us), unity at 0 Hz and 15 / 50 (about -10.5 dB) at high frequencies. The time constants are those of the Compact
-//   Disc's emphasis (IEC 60908); the ISO text names the curve only by its number.
+//   50/15 microseconds: H(s) = (1 + s * 15 us) / (1 + s * 50 us), unity at 0 Hz and 15 / 50 (about -10.5 dB) at high frequencies. The field's definition in ISO/IEC 11172-3
+//   2.4.2.3 gives the curve by its two time constants. Check: the pre-emphasis of the same time constants boosts 20 kHz by 9.49 dB, the figure the Compact Disc's article
+//   in Wikipedia gives.
 //   CCITT J.17: the pre-emphasis insertion loss is 10 log10((75 + (w / 3000)^2) / (1 + (w / 3000)^2)) dB, 18.75 dB at 0 Hz and 0 dB at high frequencies (ITU-T Recommendation
 //   J.17, Table 1 gives the values), and "the de-emphasis network should have a complementary curve": the gain is the inverse, sqrt((75 + (w / 3000)^2) / (1 + (w / 3000)^2)),
 //   realized by the minimum-phase H(s) = sqrt(75) * (1 + s / (sqrt(75) * 3000)) / (1 + s / 3000), so that the two networks in series have unit gain at every frequency.
+//   J.17 allows the measured curves a departure of at most 0.25 dB from the theoretical ones with the levels at 800 Hz made to coincide.
 //
-// The arithmetic is in double precision, the state is the transposed direct form II's one value for each channel, and the coefficients come from DetMath, so the output is the
-// same on every platform.
+// The fit: H(z) = G (1 - q z^-1) / (1 - p z^-1) with G set so that the gain at 0 Hz is the analog one, and the zero q and the pole p chosen to minimize the largest departure
+// of the digital magnitude from the analog one over 128 frequencies spaced geometrically from 20 Hz to 0.45 of the sampling frequency. The search is two nested golden-section
+// searches, run when the decoder opens, over double-precision arithmetic and DetMath only, so it gives the same coefficients on every platform.
+//
+// The arithmetic of the filter is in double precision and the state is the transposed direct form II's one value for each channel.
 internal static class DeEmphasis
 {
     // The header's emphasis field values that name a curve.
@@ -24,8 +30,11 @@ internal static class DeEmphasis
     // The work units per sample of each channel: the three coefficients of the first-order section, one unit per tap (DecodeWork.PerTap).
     public const long UnitsPerSample = 3 * DecodeWork.PerTap;
 
-    private const double PrewarpHz = 1000.0;
-    private const double TwoPi = 2.0 * Math.PI;
+    private const int GridPoints = 128;
+    private const double LowestHertz = 20.0;
+    private const double HighestFraction = 0.45;
+    private const int SearchSteps = 40;
+    private const double GoldenRatio = 0.61803398874989485;
 
     // The coefficients of y[n] = b0 x[n] + b1 x[n - 1] - a1 y[n - 1].
     internal readonly record struct Section(double B0, double B1, double A1);
@@ -51,12 +60,89 @@ internal static class DeEmphasis
             pole = 50e-6;
         }
 
-        double w0 = TwoPi * PrewarpHz;
-        double k = w0 / DetMath.Tan(w0 / (2.0 * sampleRate));
-        double kz = k * zero;
-        double kp = k * pole;
-        double d = 1.0 + kp;
-        return new Section(gain * (1.0 + kz) / d, gain * (1.0 - kz) / d, (1.0 - kp) / d);
+        // The grid: the analog squared magnitude and the cosine of the angle at each frequency.
+        var target = new double[GridPoints];
+        var cosines = new double[GridPoints];
+        double lowest = DetMath.Ln(LowestHertz);
+        double step = (DetMath.Ln(HighestFraction * sampleRate) - lowest) / (GridPoints - 1);
+        for (int i = 0; i < GridPoints; i++)
+        {
+            double hertz = DetMath.Exp(lowest + (i * step));
+            double w = 2.0 * Math.PI * hertz;
+            target[i] = gain * gain * (1.0 + (w * zero * (w * zero))) / (1.0 + (w * pole * (w * pole)));
+            cosines[i] = DetMath.Cos(2.0 * Math.PI * hertz / sampleRate);
+        }
+
+        double bestPole = Golden(
+            p =>
+            {
+                Golden(q => Worst(q, p, gain, target, cosines), -0.995, 0.995, out double fit);
+                return fit;
+            },
+            -0.995,
+            0.95,
+            out _);
+        double bestZero = Golden(q => Worst(q, bestPole, gain, target, cosines), -0.995, 0.995, out _);
+        double g = gain * (1.0 - bestPole) / (1.0 - bestZero);
+        return new Section(g, -g * bestZero, -bestPole);
+    }
+
+    // The largest ratio, in either direction, of the digital squared magnitude to the analog one over the grid: 1 for a perfect fit, and it grows with the largest dB departure.
+    private static double Worst(double zero, double pole, double gain, double[] target, double[] cosines)
+    {
+        double g = gain * (1.0 - pole) / (1.0 - zero);
+        double g2 = g * g;
+        double worst = 1.0;
+        for (int i = 0; i < target.Length; i++)
+        {
+            double c = cosines[i];
+            double r = g2 * (1.0 - (2.0 * zero * c) + (zero * zero)) / ((1.0 - (2.0 * pole * c) + (pole * pole)) * target[i]);
+            if (r < 1.0)
+            {
+                r = 1.0 / r;
+            }
+
+            if (r > worst)
+            {
+                worst = r;
+            }
+        }
+
+        return worst;
+    }
+
+    // The minimizer of f over [low, high] by golden-section search, SearchSteps steps; the value of f there goes to value.
+    private static double Golden(Func<double, double> f, double low, double high, out double value)
+    {
+        double a = low;
+        double b = high;
+        double c = b - (GoldenRatio * (b - a));
+        double d = a + (GoldenRatio * (b - a));
+        double fc = f(c);
+        double fd = f(d);
+        for (int i = 0; i < SearchSteps; i++)
+        {
+            if (fc <= fd)
+            {
+                b = d;
+                d = c;
+                fd = fc;
+                c = b - (GoldenRatio * (b - a));
+                fc = f(c);
+            }
+            else
+            {
+                a = c;
+                c = d;
+                fc = fd;
+                d = a + (GoldenRatio * (b - a));
+                fd = f(d);
+            }
+        }
+
+        double x = (a + b) / 2.0;
+        value = f(x);
+        return x;
     }
 
     // Filters the samples in place; state is the section's delay value, which a unit's start flushes below 1e-30.
