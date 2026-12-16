@@ -211,6 +211,16 @@ Each milestone is something a user can do that they could not do before.
   - mp3PRO (two files at 50%, core only): settled by mp3PRO decoding above; the pack's Thomson decodes are a second reference for it once the decoder is built.
 
   The item: the fixes, each with a fixture made by the project's own generators and its golden (the pack's files are committed only if a license allows it), [mpeg-audio.md](formats/mpeg-audio.md) updated, and the pack decoded and scored again at the end.
+- **The WAVE decoder test pack:** Planned. Decided by the lead on 2026-12-16. Hydrogenaudio's WAVE decoder test pack (src.hydrogenaudio.org/testsamples/wave_test_files.zip, SHA-256 b8b2363ea25c9bbba409faad96e5f51eee7fa44136cf1593a60b8eef64e172f3, 137 files; the pack states no license) holds integer PCM of 8 to 64 bits, 1 to 32 channels, 8 to 768 kHz, float, WAVE_FORMAT_EXTENSIBLE with channel masks, RF64 and BW64, G.711, IMA ADPCM and Microsoft ADPCM, unusual chunk layouts, damaged files and invalid files. Hydrogenaudio's comparison of Encspect's decodes (2026-12-16, not published) gave 137 of 137 tests at 100%, but it scores a file the decoder refuses as passed, valid files included. The decoder refuses nine files that a reader can decode, which are read in 0.6 (the lead, 2026-12-16), each damaged one with a finding that names the damage:
+  - valid: 64-bit integer PCM (`01_valid-pcm64_2ch`), parsed but with no decoder;
+  - valid: audio in a `LIST`/`wavl` with `data` and `slnt` chunks (`05_layout-wavl_list`), parsed but not decoded;
+  - valid: 5000 empty chunks before the format chunk (`05_layout-many_chunks`): the parser stops at its limit of 2,048 chunks per level, so it finds neither the format nor the data chunk;
+  - damaged: chunk IDs in upper case (`06_damaged-uppercase_chunk_ids`);
+  - damaged: an odd-sized chunk written without its pad byte (`06_damaged-odd_chunk_missing_pad`);
+  - damaged: an nBlockAlign that does not fit the channels and bits (`06_damaged-block_align_wrong`);
+  - damaged: an extensible format chunk too short for its extension (`06_damaged-ext_cbsize_too_small`, `06_damaged-ext_fmt_18_bytes`);
+  - damaged: IMA ADPCM without wSamplesPerBlock (`06_damaged-ima_adpcm_no_samples_per_block`);
+  - each one gets a fixture of the project's own, since the pack's files are not committed.
 - **An ADIF file with a cut or invalid header:** Planned. The ADIF detector rejects a header that ends inside a field or holds an invalid value before the parser runs, so such a file is reported only as `format.unrecognized`, and no input reaches `aac.adif-header-truncated` or `aac.adif-header-invalid` (`FindingCoverageEveryProjectTests` keeps both on its list with that reason). The item: a file whose `ADIF` signature is followed by a header that is cut or invalid goes to the parser, which reports it with those findings; a fixture of each with its golden.
 - **FLAC's escaped partitions as a series:** Planned. The share of escaped partitions per frame, the counterpart of WMA Lossless's "Escape-Coded Residuals" ([coding-graphs.md](design/coding-graphs.md#flac)).
 - **Coding figures carried over from 0.5:** Planned. Queued follow-ups of 0.5 that it did not build, each a row of the survey in [coding-graphs.md](design/coding-graphs.md#the-survey):
