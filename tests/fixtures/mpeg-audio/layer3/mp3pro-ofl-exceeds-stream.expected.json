@@ -1,5 +1,5 @@
 {
- "description": "mp3PRO with an Original File Length block that claims 13000 samples after a delay of 1500, more than the 13824 samples at twice the core rate that the twelve frames hold.",
+ "description": "mp3PRO with an Original File Length block that claims 13000 samples after a delay of 1500, more than the 13824 samples at twice the core rate that the twelve frames hold. Its ancillary data hold no mp3PRO elements (docs/formats/mpeg-audio.md, \"mp3PRO elements\"), so the stream does not pass the analyzer's test for band replication, and its sample rate stays the core's.",
  "length": 2507,
  "crosscheck": true,
  "regions": [

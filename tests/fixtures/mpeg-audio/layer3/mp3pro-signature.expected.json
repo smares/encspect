@@ -1,5 +1,5 @@
 {
- "description": "Twelve MPEG-2 Layer III frames at 22050 Hz whose ancillary data starts with the mp3PRO signature: every first byte keeps the bits 0xC0, every second byte the bit 0x08.",
+ "description": "Twelve MPEG-2 Layer III frames at 22050 Hz whose ancillary data starts with the mp3PRO signature: every first byte keeps the bits 0xC0, every second byte the bit 0x08. Its ancillary data hold no mp3PRO elements (docs/formats/mpeg-audio.md, \"mp3PRO elements\"), so the stream does not pass the analyzer's test for band replication, and its sample rate stays the core's.",
  "length": 2507,
  "crosscheck": true,
  "regions": [

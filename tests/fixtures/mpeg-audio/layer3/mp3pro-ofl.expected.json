@@ -1,5 +1,5 @@
 {
- "description": "mp3PRO with an Original File Length block in the first frame's ancillary data: a delay of 1500 and 12000 samples at 44100 Hz, twice the 22050 Hz core, as Thomson's mp3PRO encoder counts them. The twelve frames hold 13824 samples at that rate, so the block fits, though it would not at the core's rate.",
+ "description": "mp3PRO with an Original File Length block in the first frame's ancillary data: a delay of 1500 and 12000 samples at 44100 Hz, twice the 22050 Hz core, as Thomson's mp3PRO encoder counts them. The twelve frames hold 13824 samples at that rate, so the block fits, though it would not at the core's rate. Its ancillary data hold no mp3PRO elements (docs/formats/mpeg-audio.md, \"mp3PRO elements\"), so the stream does not pass the analyzer's test for band replication, and its sample rate stays the core's.",
  "length": 2507,
  "crosscheck": true,
  "regions": [
