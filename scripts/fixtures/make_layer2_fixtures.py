@@ -1160,6 +1160,22 @@ def free_format_mode_switching():
 
 
 @fixture
+def free_format_undefined_scalefactor():
+    f = Layer2Fixture(
+        "free-format-undefined-scalefactor",
+        "Free-format MPEG-1 Layer II at 48000 Hz without CRC, 288-byte frames of which every one uses scalefactor index 63, as TwoLAME and Xing write "
+        "it: the index does not make the stream unrecognizable. No decoder the cross-check has reads it.",
+        crosscheck=False,
+    )
+    frames = [Layer2Frame(bitrate=None, free_length=288, rate=48000, mode="Stereo", protected=False, seed=i) for i in range(6)]
+    for frame in frames:
+        first = next((ch, sb) for sb in range(frame.sblimit) for ch in range(2) if frame.alloc(ch, sb))
+        frame.scalefactor_override = (first, 63)
+    f.add_frames(frames)
+    return f.finding("mpeg-audio.free-format", "288").finding("mpeg-audio.scalefactor-undefined", "63")
+
+
+@fixture
 def free_format_zero_bytes():
     f = Layer2Fixture(
         "free-format-zero-bytes",

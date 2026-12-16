@@ -682,7 +682,7 @@ def free_format_weak_chain_layer2():
         "free-format-weak-chain-layer2",
         ".mp3",
         "4,000 bytes of pseudo-random data without 0xFF, then six times the free-format MPEG-1 Layer II header FF FD 04 00 (48000 Hz, stereo, no CRC) "
-        "at 2,000 bytes' distance: the frames hold what random data holds (scalefactors with the undefined index 63), so the chain is not credible "
+        "at 2,000 bytes' distance: the frames hold what random data holds (grouped sample codewords no combination of samples gives), so the chain is not credible "
         "and does not identify the file; the finding names it.",
         crosscheck=False,
     )

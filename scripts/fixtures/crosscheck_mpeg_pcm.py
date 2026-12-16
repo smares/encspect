@@ -206,6 +206,7 @@ MINIMP3_NOTHING = {
     "zero-bytes-after-every-frame.mp3": "observed (minimp3 as pinned): it lists no decoded frame of frames with a zero byte after each",
     "zero-bytes-between-frames.mp3": "observed (minimp3 as pinned): it lists no decoded frame of frames with zero bytes between them",
     "free-format-48000.mp2": "observed (minimp3 as pinned): it lists no decoded frame of this free-format Layer II stream",
+    "free-format-undefined-scalefactor.mp2": "observed (minimp3 as pinned): it lists no decoded frame of this free-format Layer II stream",
     "free-format-zero-bytes.mp2": "observed (minimp3 as pinned): it lists no decoded frame of this free-format Layer II stream",
     "free-format-mode-switching.mp2": "observed (minimp3 as pinned): it lists no decoded frame of this free-format Layer II stream",
     "channel-mode-change.mp3": "the stream changes from stereo to mono, and minimp3's output changes its channel count",
@@ -221,7 +222,7 @@ FFMPEG_NOTHING = {
     **{name: "FFmpeg does not read free format (docs/development.md, the mpg123 frame counts of free-format streams)" for name in (
         "external-lame-free-format-640.mp3", "external-lame-free-format-tag.mp3", "external-lame-free-format.mp3", "free-format-length-change.mp3", "free-format-no-main-data.mp3",
         "mpeg1-layer3-free-format.mp3", "mpeg2-layer3-free-format.mp3", "mpeg25-layer3-free-format.mp3", "free-format-statistics.mp3", "free-format-44100-crc-mismatch.mp2",
-        "free-format-44100.mp2", "free-format-48000.mp2", "free-format-mode-switching.mp2", "free-format-zero-bytes.mp2", "mpeg1-layer1-free-format-padded.mp1", "mpeg1-layer1-free-format.mp1")},
+        "free-format-44100.mp2", "free-format-48000.mp2", "free-format-mode-switching.mp2", "free-format-zero-bytes.mp2", "free-format-undefined-scalefactor.mp2", "mpeg1-layer1-free-format-padded.mp1", "mpeg1-layer1-free-format.mp1")},
     "lone-frame-after-junk.mp3": "FFmpeg takes no frame of a single frame without a chain after junk",
     "zero-bytes-after-every-frame.mp3": "ffprobe 8.0.1 lists no stream of it",
 }

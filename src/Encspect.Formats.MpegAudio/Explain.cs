@@ -235,7 +235,7 @@ internal static class Explain
     public const string CountedFrames = "The frames the analyzer counted after the header.";
     public const string ClaimedBytes = "The byte count the header gives.";
     public const string CountedBytes = "The bytes the analyzer counted, the header's frame included.";
-    public const string Gapless = "What the LAME tag's delay and padding give for gapless playback of the frames it describes.";
+    public const string Gapless = "What the LAME tag's delay and padding, or the iTunSMPB comment of an ID3v2 tag, give for gapless playback of the frames they describe.";
     public const string SmpbDelay = "The encoder delay iTunSMPB states: the samples per channel at the start of the decoded audio that are not part of the source.";
     public const string SmpbPadding = "The padding iTunSMPB states: the samples per channel after the source that fill the last frame.";
     public const string SmpbSamples = "The samples per channel of the source between the delay and the padding, as iTunSMPB states them, which a gapless player outputs.";

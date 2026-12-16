@@ -6,8 +6,8 @@ MPEG audio.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_layer2_fixtures.py`.
 
-- Fixtures: 73.
-- With a manifest: 73, of which without a description: 0.
+- Fixtures: 74.
+- With a manifest: 74, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`mpeg-audio`](../README.md).
@@ -116,7 +116,7 @@ Back to the [index of the folders](../../README.md).
   - pub_enc -L -p 3 on 0.5 s of a 5.1 tone of 440/660/550/60/330/880 Hz, 48000 Hz, 6 channels.
   - Alongside: [manifest](external-philips-5-1-psychoacoustic-3.expected.json), [report](external-philips-5-1-psychoacoustic-3.report.json), [decode golden](external-philips-5-1-psychoacoustic-3.decode.json).
 
-## Origin not recorded (40)
+## Origin not recorded (41)
 
 - [`ancillary-not-multichannel.mp2`](ancillary-not-multichannel.mp2): MPEG audio Layer II; origin not recorded.
   - MPEG-1 Layer II at 48000 Hz and 384 kbps whose ancillary data is text: no multichannel CRC holds, so no multichannel extension is reported.
@@ -139,6 +139,9 @@ Back to the [index of the folders](../../README.md).
 - [`free-format-mode-switching.mp2`](free-format-mode-switching.mp2): MPEG audio Layer II; origin not recorded.
   - Free-format MPEG-1 Layer II at 48000 Hz without CRC, 288-byte frames (96 kbps) that switch between stereo and joint stereo in runs of 1 to 7 frames, the first stereo, as in Hydrogenaudio's free-format test file. The frame length is the same across a change of channel mode, and each frame takes the table of its real bitrate (48 kbps per channel: B.2c), where the table of bitrate index 0 (B.2a) would read the allocation wrongly. No decoder the cross-check has reads it (ffmpeg not at all, mpg123 and libmad with other tables).
   - Alongside: [manifest](free-format-mode-switching.expected.json), [report](free-format-mode-switching.report.json), [decode golden](free-format-mode-switching.decode.json).
+- [`free-format-undefined-scalefactor.mp2`](free-format-undefined-scalefactor.mp2): MPEG audio Layer II; origin not recorded.
+  - Free-format MPEG-1 Layer II at 48000 Hz without CRC, 288-byte frames of which every one uses scalefactor index 63, as TwoLAME and Xing write it: the index does not make the stream unrecognizable. No decoder the cross-check has reads it.
+  - Alongside: [manifest](free-format-undefined-scalefactor.expected.json).
 - [`free-format-zero-bytes.mp2`](free-format-zero-bytes.mp2): MPEG audio Layer II; origin not recorded.
   - Free-format MPEG-1 Layer II at 48000 Hz without CRC, twelve 288-byte frames with none, one or two zero bytes after each in turn: the zero bytes do not break the chain, so the stream is recognized and the zero bytes are reported. No decoder the cross-check has reads it.
   - Alongside: [manifest](free-format-zero-bytes.expected.json), [report](free-format-zero-bytes.report.json), [decode golden](free-format-zero-bytes.decode.json).

@@ -19,6 +19,7 @@ public class MpegFreeFormatDetectionTests
         { "mpeg-audio/layer2", "free-format-44100.mp2", 6, "Layer II", 90 },
         { "mpeg-audio/layer2", "free-format-mode-switching.mp2", 34, "Layer II", 90 },
         { "mpeg-audio/layer2", "free-format-zero-bytes.mp2", 12, "Layer II", 90 },
+        { "mpeg-audio/layer2", "free-format-undefined-scalefactor.mp2", 6, "Layer II", 90 },
     };
 
     [Theory]

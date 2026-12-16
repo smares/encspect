@@ -1688,8 +1688,8 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
     }
 
     // Whether every one of count well-formed Layer II frames from position allocates bits to some subband, and there are at least three of them: a
-    // frame without a CRC whose allocation codes audio, whose scalefactors are all defined and whose coded samples fit the frame and name possible sample combinations is more
-    // than a header repeating at a distance, where the zero bytes of padding would make a silent frame and random bytes one with undefined scalefactors.
+    // frame without a CRC whose allocation codes audio and whose coded samples fit the frame and name possible sample combinations is more
+    // than a header repeating at a distance, where the zero bytes of padding would make a silent frame and random bytes one with grouped sample codewords no combination of samples gives (TwoLAME and Xing write scalefactor index 63, so it says nothing).
     private static bool HoldsLayer2Audio(BlockReader blocks, long position, int count, int freeLength)
     {
         if (count < 3)
@@ -1712,8 +1712,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
                 }
             }
 
-            // The scalefactor index 63 is undefined (ISO/IEC 11172-3 2.4.3.1), and the scalefactors of random bytes hold it in most frames.
-            if (!allocates || audio.UndefinedScalefactors().Any() || audio.End > length * 8 || !HasValidGroupedCodes(blocks.Read(position, length), audio))
+                        if (!allocates || audio.End > length * 8 || !HasValidGroupedCodes(blocks.Read(position, length), audio))
             {
                 return false;
             }

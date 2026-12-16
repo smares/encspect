@@ -191,14 +191,14 @@ public sealed partial class MpegAudioParser
         if (state.Context?.GaplessClaims.FirstOrDefault() is { } claim && state.Regions.FirstOrDefault(r => r.AudioFrames > 0) == region)
         {
             lameGapless ??= node.Add(new Node("Gapless", start, length) { Description = Explain.Gapless, Topic = Topics.GaplessPlayback });
-            lameGapless.Add("Encoder Delay (iTunSMPB)", start, length, NodeValue.Integer(claim.Delay, "samples"), Explain.SmpbDelay);
-            lameGapless.Add("Samples (iTunSMPB)", start, length, NodeValue.Integer(claim.Samples, "samples"), Explain.SmpbSamples);
-            lameGapless.Add("Encoder Padding (iTunSMPB)", start, length, NodeValue.Integer(claim.Padding, "samples"), Explain.SmpbPadding);
+            lameGapless.Add("Encoder Delay (iTunSMPB)", lameGapless.Offset, lameGapless.Length, NodeValue.Integer(claim.Delay, "samples"), Explain.SmpbDelay);
+            lameGapless.Add("Samples (iTunSMPB)", lameGapless.Offset, lameGapless.Length, NodeValue.Integer(claim.Samples, "samples"), Explain.SmpbSamples);
+            lameGapless.Add("Encoder Padding (iTunSMPB)", lameGapless.Offset, lameGapless.Length, NodeValue.Integer(claim.Padding, "samples"), Explain.SmpbPadding);
             long sum = claim.Delay + claim.Samples + claim.Padding;
             if (sum != samples)
             {
                 state.Findings.Add(Severity.Warning, "mpeg-audio.itunsmpb-total", lameGapless, _ =>
-                    $"The iTunSMPB comment at {state.Findings.At(claim.Source.Offset)} gives an encoder delay, samples and padding that add up to {Number(sum)}, but the frames of the stream hold {Number(samples)} samples.");
+                    $"The iTunSMPB comment at {state.Findings.At(claim.Source.Offset)} gives an encoder delay, samples and padding that add up to {Number(sum)}, but the frames of the region hold {Number(samples)} samples.");
             }
 
             if (lame is { } tag && (tag.Delay != claim.Delay || tag.Padding != claim.Padding))

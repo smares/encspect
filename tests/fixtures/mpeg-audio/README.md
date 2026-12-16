@@ -620,7 +620,7 @@ Back to the [index of the folders](../README.md).
   - 4,000 bytes of pseudo-random data without 0xFF, then six times the free-format MPEG-1 Layer I header FF FF 00 00 at 1,000 bytes' distance, as an installer's binary data can make: the frames hold what random data holds, so the chain is not credible and does not identify the file; the finding names it.
   - Alongside: [manifest](free-format-weak-chain.expected.json), [report](free-format-weak-chain.report.json).
 - [`free-format-weak-chain-layer2.mp3`](free-format-weak-chain-layer2.mp3): MPEG audio; origin not recorded.
-  - 4,000 bytes of pseudo-random data without 0xFF, then six times the free-format MPEG-1 Layer II header FF FD 04 00 (48000 Hz, stereo, no CRC) at 2,000 bytes' distance: the frames hold what random data holds (scalefactors with the undefined index 63), so the chain is not credible and does not identify the file; the finding names it.
+  - 4,000 bytes of pseudo-random data without 0xFF, then six times the free-format MPEG-1 Layer II header FF FD 04 00 (48000 Hz, stereo, no CRC) at 2,000 bytes' distance: the frames hold what random data holds (grouped sample codewords no combination of samples gives), so the chain is not credible and does not identify the file; the finding names it.
   - Alongside: [manifest](free-format-weak-chain-layer2.expected.json), [report](free-format-weak-chain-layer2.report.json).
 - [`id3v22-tss-names-encoder.mp3`](id3v22-tss-names-encoder.mp3): MPEG audio; origin not recorded.
   - ID3v2.2 tag whose TSS frame says "Xing MP3 Encoder 1.5" before frames that show no encoder's habits: the tag alone names the encoder, with low confidence.
