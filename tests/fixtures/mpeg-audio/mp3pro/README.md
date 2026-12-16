@@ -6,16 +6,34 @@ MPEG audio.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `import_mp3pro_encodes.py`, `make_mp3pro_fixtures.py`.
 
-- Fixtures: 19.
-- With a manifest: 19, of which without a description: 0.
+- Fixtures: 25.
+- With a manifest: 25, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`mpeg-audio`](../README.md).
 
 Back to the [index of the folders](../../README.md).
 
-## Written by an encoder (11)
+## Written by an encoder (17)
 
+- [`external-audition3-mp3pro-44k-cbr48-lcs.mp3`](external-audition3-mp3pro-44k-cbr48-lcs.mp3): MPEG audio; encoder: Adobe Audition 3.0 (mp3PRO export).
+  - A 5 s encode of Adobe Audition 3.0's mp3PRO encoder (constant bit rate 48 kbit/s, current codec, Low Complexity Stereo on) of a passage of the sample kit's music-44k-stereo.wav: the Low Complexity Stereo setting, which no other encode here uses. MPEG-2 Layer III at 22050 Hz, mono, 195 frames.
+  - Alongside: [manifest](external-audition3-mp3pro-44k-cbr48-lcs.expected.json), [report](external-audition3-mp3pro-44k-cbr48-lcs.report.json), [decode golden](external-audition3-mp3pro-44k-cbr48-lcs.decode.json), [provenance](external-audition3-mp3pro-44k-cbr48-lcs.provenance.json).
+- [`external-audition3-mp3pro-44k-cbr64.mp3`](external-audition3-mp3pro-44k-cbr64.mp3): MPEG audio; encoder: Adobe Audition 3.0 (mp3PRO export).
+  - A 5 s encode of Adobe Audition 3.0's mp3PRO encoder (constant bit rate 64 kbit/s, current codec (Current - Best Quality), joint stereo allowed) of a passage of the sample kit's music-44k-stereo.wav: Adobe Audition 3.0's mp3PRO encoder at the usual rate, for comparison with the Musicmatch and iMPload encodes of the same passage. MPEG-2 Layer III at 22050 Hz, joint stereo, 195 frames.
+  - Alongside: [manifest](external-audition3-mp3pro-44k-cbr64.expected.json), [report](external-audition3-mp3pro-44k-cbr64.report.json), [decode golden](external-audition3-mp3pro-44k-cbr64.decode.json), [provenance](external-audition3-mp3pro-44k-cbr64.provenance.json).
+- [`external-audition3-mp3pro-44k-cbr64-legacy.mp3`](external-audition3-mp3pro-44k-cbr64-legacy.mp3): MPEG audio; encoder: Adobe Audition 3.0 (mp3PRO export).
+  - A 5 s encode of Adobe Audition 3.0's mp3PRO encoder (constant bit rate 64 kbit/s, codec Legacy - High Quality (Slow), joint stereo allowed) of a passage of the sample kit's music-44k-stereo.wav: the legacy codec at the rate of the current codec's encode. MPEG-2 Layer III at 22050 Hz, joint stereo, 195 frames.
+  - Alongside: [manifest](external-audition3-mp3pro-44k-cbr64-legacy.expected.json), [report](external-audition3-mp3pro-44k-cbr64-legacy.report.json), [decode golden](external-audition3-mp3pro-44k-cbr64-legacy.decode.json), [provenance](external-audition3-mp3pro-44k-cbr64-legacy.provenance.json).
+- [`external-impload-mp3pro-44k-cbr64.mp3`](external-impload-mp3pro-44k-cbr64.mp3): MPEG audio; encoder: iMPload complete MP3pro 1.0 (readme 2002-07-16).
+  - A 5 s encode of iMPload complete MP3pro 1.0's Fraunhofer encoder (constant bit rate 64 kbit/s, Fraunhofer encoder, quality Fast, mp3PRO on) of a passage of the sample kit's music-44k-stereo.wav: the Fraunhofer encoder at the usual rate, for comparison with the Musicmatch encode of the same passage. MPEG-2 Layer III at 22050 Hz, joint stereo, 189 frames.
+  - Alongside: [manifest](external-impload-mp3pro-44k-cbr64.expected.json), [report](external-impload-mp3pro-44k-cbr64.report.json), [decode golden](external-impload-mp3pro-44k-cbr64.decode.json), [provenance](external-impload-mp3pro-44k-cbr64.provenance.json).
+- [`external-impload-mp3pro-44kmono-cbr40.mp3`](external-impload-mp3pro-44kmono-cbr40.mp3): MPEG audio; encoder: iMPload complete MP3pro 1.0 (readme 2002-07-16).
+  - A 5 s encode of iMPload complete MP3pro 1.0's Fraunhofer encoder (constant bit rate 40 kbit/s, Fraunhofer encoder, quality Fast, mp3PRO on) of a passage of the sample kit's music-44k-mono.wav: a mono source, which the application makes joint stereo (Musicmatch encodes mono sources as mono). MPEG-2 Layer III at 22050 Hz, joint stereo, 188 frames.
+  - Alongside: [manifest](external-impload-mp3pro-44kmono-cbr40.expected.json), [report](external-impload-mp3pro-44kmono-cbr40.report.json), [decode golden](external-impload-mp3pro-44kmono-cbr40.decode.json), [provenance](external-impload-mp3pro-44kmono-cbr40.provenance.json).
+- [`external-impload-mp3pro-48k-cbr40.mp3`](external-impload-mp3pro-48k-cbr40.mp3): MPEG audio; encoder: iMPload complete MP3pro 1.0 (readme 2002-07-16).
+  - A 5 s encode of iMPload complete MP3pro 1.0's Fraunhofer encoder (constant bit rate 40 kbit/s, Fraunhofer encoder, quality Fast, mp3PRO on) of a passage of the sample kit's music-48k-stereo.wav: a 48 kHz source, which the application resamples to a 22.05 kHz core (Musicmatch keeps a 24 kHz core), at the lowest joint stereo rate. MPEG-2 Layer III at 22050 Hz, joint stereo, 188 frames.
+  - Alongside: [manifest](external-impload-mp3pro-48k-cbr40.expected.json), [report](external-impload-mp3pro-48k-cbr40.report.json), [decode golden](external-impload-mp3pro-48k-cbr40.decode.json), [provenance](external-impload-mp3pro-48k-cbr40.provenance.json).
 - [`external-musicmatch10-mp3pro-44k-cbr18.mp3`](external-musicmatch10-mp3pro-44k-cbr18.mp3): MPEG audio; encoder: Musicmatch Jukebox 10 encoder plug-in (MP3Pro.out 10.0.4033).
   - A 5 s encode of Musicmatch Jukebox 10's mp3PRO plug-in (constant bit rate 18 kbit/s) of a passage of the sample kit's music-44k-stereo.wav: the lowest constant bit rate: mono at a 16 kHz core, frames that mix 16 and 24 kbit/s, header extras. MPEG-2 Layer III at 16000 Hz, mono, 143 frames.
   - Alongside: [manifest](external-musicmatch10-mp3pro-44k-cbr18.expected.json), [report](external-musicmatch10-mp3pro-44k-cbr18.report.json), [decode golden](external-musicmatch10-mp3pro-44k-cbr18.decode.json), [provenance](external-musicmatch10-mp3pro-44k-cbr18.provenance.json).

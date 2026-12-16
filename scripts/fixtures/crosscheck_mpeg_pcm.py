@@ -71,8 +71,11 @@ R8 = (
     "when it was changed to the one above (docs/formats/mpeg-audio.md, \"Mixed blocks at 8 kHz\"); the encoder's input, reconstructed from the three decodes that agree, is the evidence (relative error 0.03 to 0.07, as for its long-only and short-only files); every granule of the two files differs, so the entries cover the whole file")
 
 R4 = (
-    "FFmpeg 6.1.1 alone differs from the analyzer (largest 0.09 of full scale, mostly in the right channel) in the granules of the ranges (FFMPEG_RANGES) of this joint stereo (intensity and mid/side stereo) mp3PRO encode of Musicmatch Jukebox 10's plug-in. "
-    "Checked on external-musicmatch10-mp3pro-44k-cbr64.mp3: mpg123 1.32.5 (`-e f32`) equals FFmpeg's output (1.7e-5) and madplay 0.15.2b agrees with the analyzer (1.1e-4 in 16 bits), as in R2 and R3; minimp3 agrees with the analyzer on every file; the cause in the frames was not traced")
+    "FFmpeg 6.1.1 differs from the analyzer (largest 0.09 of full scale, mostly in the right channel) in the granules of the ranges (FFMPEG_RANGES) of these joint stereo (intensity and mid/side stereo, MPEG-2) mp3PRO encodes of "
+    "Musicmatch Jukebox 10's plug-in and Adobe Audition 3.0, the same split as R2: mpg123 equals FFmpeg's output (7.7e-6 on external-audition3-mp3pro-44k-cbr64.mp3, 1.7e-5 on external-musicmatch10-mp3pro-44k-cbr64.mp3, with `-e f32`), "
+    "and madplay 0.15.2b (1.6e-5 in 16 bits) and minimp3 (1.1e-6) agree with the analyzer, on both files. Whether R2's two causes (the largest position of a field, the top band's position) are the ones in these frames was not traced, "
+    "so the entry does not say that they are; the core stage is the analyzer's MPEG decoder, whose output the two references that agree with it confirm"
+)
 R5 = (
     "FFmpeg 6.1.1 differs from the analyzer (largest 0.125 of full scale) in the granules of the ranges (FFMPEG_RANGES) of a stream whose channel mode changes (mpeg-audio.channel-mode-changed); the cause in FFmpeg's handling was not traced")
 
@@ -122,6 +125,8 @@ EXPLAINED = {
     "derived-musicmatch10-mp3pro-44k-cbr64-border-mismatches.mp3": {"ffmpeg": R4},
     "derived-musicmatch10-mp3pro-44k-cbr64-crossover-above-band-32.mp3": {"ffmpeg": R4},
     "external-musicmatch10-mp3pro-44k-cbr40.mp3": {"ffmpeg": R4},
+    "external-audition3-mp3pro-44k-cbr64.mp3": {"ffmpeg": R4},
+    "external-audition3-mp3pro-44k-cbr64-legacy.mp3": {"ffmpeg": R4},
     "external-musicmatch10-mp3pro-44k-cbr64.mp3": {"ffmpeg": R4},
     "external-musicmatch10-mp3pro-44k-cbr96.mp3": {"ffmpeg": R4},
     "external-musicmatch10-mp3pro-44k-vbr-q25.mp3": {"ffmpeg": R4},
@@ -354,6 +359,8 @@ FFMPEG_RANGES = {
     "derived-musicmatch10-mp3pro-44k-cbr64-border-mismatches.mp3": [[90432, 93888], [95040, 96768]],
     "derived-musicmatch10-mp3pro-44k-cbr64-crossover-above-band-32.mp3": [[90432, 93888], [95040, 96768]],
     "external-musicmatch10-mp3pro-44k-cbr40.mp3": [[1728, 3456], [89856, 93888], [95616, 99648], [101376, 104832], [105984, 110592], [111744, 112320]],
+    "external-audition3-mp3pro-44k-cbr64.mp3": [[90432, 93888], [95040, 99648], [101376, 104832], [105984, 110592]],
+    "external-audition3-mp3pro-44k-cbr64-legacy.mp3": [[90432, 93888], [95040, 99648], [101376, 104832], [105984, 110592]],
     "external-musicmatch10-mp3pro-44k-cbr64.mp3": [[90432, 93888], [95040, 99648], [101376, 104832], [105984, 110592], [111744, 112320]],
     "external-musicmatch10-mp3pro-44k-cbr96.mp3": [[90432, 93888], [95040, 99648], [101376, 104832], [105984, 110592], [111744, 112320]],
     "external-musicmatch10-mp3pro-44k-vbr-q25.mp3": [[90432, 93888], [95040, 99648], [101376, 104832], [105984, 110592], [111744, 112320]],

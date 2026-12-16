@@ -1181,6 +1181,10 @@ ACM_NAMED = ("FhG (ACM or producer pro)", "EncSpot names the Fraunhofer ACM code
 UZURA_GUESS = ("EncSpot guesses from the habits of the frames of Uzura3 0.4b; none of the analyzer's habit rules matches this file (it uses no scalefactor scaling), so it names none")
 MP3PRO_GUESS = "EncSpot guesses from the habits of the frames; the analyzer names an encoder here from the mp3PRO signature, which EncSpot does not read"
 ENCSPOT_ENCODER_DIFFERENCES = {
+    "external-audition3-mp3pro-44k-cbr48-lcs": ("FhG (fastenc or mp3enc)", MP3PRO_GUESS),
+    "external-impload-mp3pro-44k-cbr64": ("FhG (fastenc or mp3enc)", MP3PRO_GUESS),
+    "external-impload-mp3pro-44kmono-cbr40": ("FhG (fastenc or mp3enc)", MP3PRO_GUESS),
+    "external-impload-mp3pro-48k-cbr40": ("FhG (fastenc or mp3enc)", MP3PRO_GUESS),
     "external-musicmatch10-mp3pro-44k-cbr18": ("FhG (fastenc or mp3enc)", MP3PRO_GUESS),
     "external-musicmatch10-mp3pro-44k-cbr24": ("FhG (ACM or producer pro)", MP3PRO_GUESS),
     "external-musicmatch10-mp3pro-44k-cbr32": ("FhG (fastenc or mp3enc)", MP3PRO_GUESS),
