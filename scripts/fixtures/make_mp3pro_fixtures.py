@@ -125,9 +125,9 @@ def manifest(data, frames, description, change, code, also=(), is_detected=True,
         "findings": sorted({"id3v2.frame-empty", code, *also}),
         "statistics": statistics,
     }
+    result["detected_encoder"] = {"name": "mp3PRO encoder", "confidence": "Medium"} if is_detected else None
     if is_detected:
         result["enhancement"] = "mp3PRO"
-        result["detected_encoder"] = {"name": "mp3PRO encoder", "confidence": "Medium"}
     return result
 
 

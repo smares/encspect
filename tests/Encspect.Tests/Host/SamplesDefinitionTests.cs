@@ -441,6 +441,10 @@ public class SamplesDefinitionTests
         ["mpeg-audio/layer3/derived-nero-rom-mp3pro-cbr64-damaged-elements.decode.json"] = Reasons.mp3proCoreRate,
         ["mpeg-audio/layer3/derived-nero-rom-mp3pro-cbr64-damaged-headers.decode.json"] = Reasons.mp3proCoreRate,
         ["mpeg-audio/layer3/derived-nero-rom-mp3pro-cbr64-element-type-changed.decode.json"] = Reasons.mp3proCoreRate,
+        ["mpeg-audio/sample-kit/external-nero-rom-mp3pro-cbr18-mono.decode.json"] = Reasons.mp3proCoreRate,
+        ["mpeg-audio/sample-kit/external-nero-rom-mp3pro-cbr64.decode.json"] = Reasons.mp3proCoreRate,
+        ["mpeg-audio/sample-kit/external-nero-rom-mp3pro-mono-cbr32.decode.json"] = Reasons.mp3proCoreRate,
+        ["mpeg-audio/sample-kit/external-nero-rom-mp3pro-vbr-low.decode.json"] = Reasons.mp3proCoreRate,
     };
 
     // The decode findings that say a unit was not written (the others, such as decode.coupling-not-applied, say it was written with a tool left out).
@@ -461,6 +465,10 @@ public class SamplesDefinitionTests
         ["mpeg-audio/layer3/derived-nero-rom-mp3pro-cbr64-damaged-elements.decode.json"] = "0:-46080/0",
         ["mpeg-audio/layer3/derived-nero-rom-mp3pro-cbr64-damaged-headers.decode.json"] = "0:-46080/0",
         ["mpeg-audio/layer3/derived-nero-rom-mp3pro-cbr64-element-type-changed.decode.json"] = "0:-54144/0",
+        ["mpeg-audio/sample-kit/external-nero-rom-mp3pro-cbr18-mono.decode.json"] = "0:-161856/0",
+        ["mpeg-audio/sample-kit/external-nero-rom-mp3pro-cbr64.decode.json"] = "0:-222336/0",
+        ["mpeg-audio/sample-kit/external-nero-rom-mp3pro-mono-cbr32.decode.json"] = "0:-222336/0",
+        ["mpeg-audio/sample-kit/external-nero-rom-mp3pro-vbr-low.decode.json"] = "0:-222336/0",
     };
 
     // The goldens without a report, named so that a new one is noticed.
