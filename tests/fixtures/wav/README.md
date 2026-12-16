@@ -418,7 +418,7 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](built-minimal-pcm.expected.json), [report](built-minimal-pcm.report.json), [decode golden](built-minimal-pcm.decode.json).
 - [`built-mp3pro-in-mpeglayer3.wav`](built-mp3pro-in-mpeglayer3.wav): WAV; hand-built.
   - An mp3PRO encode (the first 80 frames of Musicmatch Jukebox 10's 64 kbit/s file) in a WAV file with an MPEGLAYER3WAVEFORMAT format chunk (format tag 0x0055) that states the decoded stream's 44,100 Hz and 92,160 samples. It tests that the MPEG audio parser reads the band replication elements of the frames a WAV file hands it, so that the stream's rate is the decoded rate, which the format chunk matches.
-  - Alongside: [manifest](built-mp3pro-in-mpeglayer3.expected.json).
+  - Alongside: [manifest](built-mp3pro-in-mpeglayer3.expected.json), [report](built-mp3pro-in-mpeglayer3.report.json).
 - [`built-ms-adpcm.wav`](built-ms-adpcm.wav): WAV; hand-built.
   - No description yet.
   - Alongside: [manifest](built-ms-adpcm.expected.json), [report](built-ms-adpcm.report.json), [decode golden](built-ms-adpcm.decode.json).
