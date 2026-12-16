@@ -865,7 +865,7 @@ def is_layer3(manifest):
 GUESSENC_READS_OTHERWISE = {
     "mpeg-audio.frame-cut": "mp3guessenc reads a frame whose header is damaged at the length that header gives",
     "mpeg-audio.free-format-length-changed": "mp3guessenc takes every free-format frame to be as long as the first",
-    "mpeg-audio.zero-bytes-between-frames": "mp3guessenc reads the bit reservoir anew after the zero bytes it resyncs over",
+    "mpeg-audio.zero-bytes-between-frames": "observed (mp3guessenc as pinned): it reads other main data than the analyzer in files with zero bytes between frames; the cause is not checked",
     "mpeg-audio.main-data-in-vbr-header-frame": "mp3guessenc skips the VBR header frame, so it does not find main data that begins there "
                                           "and leaves out the ancillary segments next to it",
 }
