@@ -1,12 +1,12 @@
 {
- "description": "The first 20 frames of Nero's mp3PRO 64 kbps file (joint stereo), then 24 frames of Nero's mp3PRO mono 32 kbps file from its first frame, so that the core's channel mode changes mid-stream.",
+ "description": "The first 80 frames of Nero's mp3PRO 64 kbps file (joint stereo), then 24 frames of Nero's mp3PRO mono 32 kbps file from its first frame, so that the core's channel mode changes mid-stream.",
  "crosscheck": false,
  "derived": {
   "from": "sample-kit/external-nero-rom-mp3pro-cbr64.mp3",
   "sha256": "10fe1f0e4fac48d002403a539f74aaca614503d2326ab377efac42ac81d945b7",
-  "note": "Not an encoder's output: the first 44 frames of the source file with the bits of one mp3PRO element changed.",
+  "note": "Not an encoder's output: the first 80 frames of the source file with the bits of one mp3PRO element changed.",
   "changes": [
-   "frames 20 on (counting from 0): the audio of Nero's mp3PRO mono 32 kbps file (external-nero-rom-mp3pro-mono-cbr32.mp3) instead of the source's"
+   "frames 80 on (counting from 0): the audio of Nero's mp3PRO mono 32 kbps file (external-nero-rom-mp3pro-mono-cbr32.mp3) instead of the source's"
   ]
  },
  "encoder": {
@@ -104,98 +104,338 @@
   ],
   [
    5204,
-   104
-  ],
-  [
-   5308,
-   105
+   209
   ],
   [
    5413,
-   104
-  ],
-  [
-   5517,
-   105
+   209
   ],
   [
    5622,
-   104
-  ],
-  [
-   5726,
-   105
+   209
   ],
   [
    5831,
-   104
-  ],
-  [
-   5935,
-   105
+   209
   ],
   [
    6040,
+   208
+  ],
+  [
+   6248,
+   209
+  ],
+  [
+   6457,
+   209
+  ],
+  [
+   6666,
+   209
+  ],
+  [
+   6875,
+   209
+  ],
+  [
+   7084,
+   209
+  ],
+  [
+   7293,
+   209
+  ],
+  [
+   7502,
+   209
+  ],
+  [
+   7711,
+   209
+  ],
+  [
+   7920,
+   209
+  ],
+  [
+   8129,
+   209
+  ],
+  [
+   8338,
+   209
+  ],
+  [
+   8547,
+   209
+  ],
+  [
+   8756,
+   209
+  ],
+  [
+   8965,
+   209
+  ],
+  [
+   9174,
+   209
+  ],
+  [
+   9383,
+   209
+  ],
+  [
+   9592,
+   209
+  ],
+  [
+   9801,
+   209
+  ],
+  [
+   10010,
+   209
+  ],
+  [
+   10219,
+   209
+  ],
+  [
+   10428,
+   209
+  ],
+  [
+   10637,
+   209
+  ],
+  [
+   10846,
+   209
+  ],
+  [
+   11055,
+   209
+  ],
+  [
+   11264,
+   209
+  ],
+  [
+   11473,
+   209
+  ],
+  [
+   11682,
+   209
+  ],
+  [
+   11891,
+   209
+  ],
+  [
+   12100,
+   209
+  ],
+  [
+   12309,
+   209
+  ],
+  [
+   12518,
+   209
+  ],
+  [
+   12727,
+   209
+  ],
+  [
+   12936,
+   209
+  ],
+  [
+   13145,
+   209
+  ],
+  [
+   13354,
+   209
+  ],
+  [
+   13563,
+   209
+  ],
+  [
+   13772,
+   209
+  ],
+  [
+   13981,
+   209
+  ],
+  [
+   14190,
+   209
+  ],
+  [
+   14399,
+   209
+  ],
+  [
+   14608,
+   209
+  ],
+  [
+   14817,
+   209
+  ],
+  [
+   15026,
+   209
+  ],
+  [
+   15235,
+   209
+  ],
+  [
+   15444,
+   209
+  ],
+  [
+   15653,
+   209
+  ],
+  [
+   15862,
+   209
+  ],
+  [
+   16071,
+   209
+  ],
+  [
+   16280,
+   208
+  ],
+  [
+   16488,
+   209
+  ],
+  [
+   16697,
+   209
+  ],
+  [
+   16906,
+   209
+  ],
+  [
+   17115,
+   209
+  ],
+  [
+   17324,
+   209
+  ],
+  [
+   17533,
+   209
+  ],
+  [
+   17742,
    104
   ],
   [
-   6144,
+   17846,
    105
   ],
   [
-   6249,
+   17951,
    104
   ],
   [
-   6353,
+   18055,
    105
   ],
   [
-   6458,
+   18160,
    104
   ],
   [
-   6562,
+   18264,
    105
   ],
   [
-   6667,
+   18369,
    104
   ],
   [
-   6771,
+   18473,
    105
   ],
   [
-   6876,
+   18578,
    104
   ],
   [
-   6980,
+   18682,
    105
   ],
   [
-   7085,
+   18787,
    104
   ],
   [
-   7189,
+   18891,
    105
   ],
   [
-   7294,
+   18996,
    104
   ],
   [
-   7398,
+   19100,
    105
   ],
   [
-   7503,
+   19205,
    104
   ],
   [
-   7607,
+   19309,
+   105
+  ],
+  [
+   19414,
+   104
+  ],
+  [
+   19518,
+   105
+  ],
+  [
+   19623,
+   104
+  ],
+  [
+   19727,
+   105
+  ],
+  [
+   19832,
+   104
+  ],
+  [
+   19936,
+   105
+  ],
+  [
+   20041,
+   104
+  ],
+  [
+   20145,
    105
   ]
  ],
@@ -207,37 +447,44 @@
  ],
  "statistics": {
   "Statistics/Channel Modes": "2 modes",
-  "Statistics/Channel Modes/Joint stereo": "20 frames (45.5%)",
-  "Statistics/Channel Modes/Mono": "24 frames (54.5%)",
-  "Statistics/Stereo Coding": "44 frames",
-  "Statistics/Stereo Coding/Intensity stereo": "20 frames (45.5%)",
-  "Statistics/Stereo Coding/Mono": "24 frames (54.5%)",
-  "Statistics/Joint Stereo Modes": "20 frames",
-  "Statistics/Joint Stereo Modes/Intensity stereo": "20 frames (100.0%)",
-  "Statistics/Bitrate Distribution/64 kbps/Padded": "20 frames of 209 bytes",
+  "Statistics/Channel Modes/Joint stereo": "80 frames (76.9%)",
+  "Statistics/Channel Modes/Mono": "24 frames (23.1%)",
+  "Statistics/Stereo Coding": "104 frames",
+  "Statistics/Stereo Coding/Left/right stereo": "3 frames (2.9%)",
+  "Statistics/Stereo Coding/Intensity stereo": "77 frames (74.0%)",
+  "Statistics/Stereo Coding/Mono": "24 frames (23.1%)",
+  "Statistics/Joint Stereo Modes": "80 frames",
+  "Statistics/Joint Stereo Modes/Left/right stereo": "3 frames (3.8%)",
+  "Statistics/Joint Stereo Modes/Intensity stereo": "77 frames (96.2%)",
+  "Statistics/Bitrate Distribution/64 kbps/Unpadded": "2 frames of 208 bytes",
+  "Statistics/Bitrate Distribution/64 kbps/Padded": "78 frames of 209 bytes",
   "Statistics/Bitrate Distribution/32 kbps/Unpadded": "12 frames of 104 bytes",
   "Statistics/Bitrate Distribution/32 kbps/Padded": "12 frames of 105 bytes",
-  "Statistics/Block Usage": "64 granules",
-  "Statistics/Block Usage/Long": "64 granules (100.0%)",
-  "Statistics/Block Sizes": "64 granules",
-  "Statistics/Block Sizes/Long, start and stop": "64 granules (100.0%)",
+  "Statistics/Block Usage": "184 granules",
+  "Statistics/Block Usage/Long": "178 granules (96.7%)",
+  "Statistics/Block Usage/Start": "2 granules (1.1%)",
+  "Statistics/Block Usage/Short": "2 granules (1.1%)",
+  "Statistics/Block Usage/Stop": "2 granules (1.1%)",
+  "Statistics/Block Sizes": "184 granules",
+  "Statistics/Block Sizes/Long, start and stop": "182 granules (98.9%)",
+  "Statistics/Block Sizes/Short": "2 granules (1.1%)",
   "Statistics/Global Gain/Channel 0/Minimum": "144",
-  "Statistics/Global Gain/Channel 0/Maximum": "161",
-  "Statistics/Global Gain/Channel 1/Minimum": "151",
-  "Statistics/Global Gain/Channel 1/Maximum": "151",
+  "Statistics/Global Gain/Channel 0/Maximum": "170",
+  "Statistics/Global Gain/Channel 1/Minimum": "144",
+  "Statistics/Global Gain/Channel 1/Maximum": "170",
   "Statistics/Channel Bit Share/Lowest": "0.0 %",
-  "Statistics/Channel Bit Share/Overall": "98.3 %",
+  "Statistics/Channel Bit Share/Overall": "65.2 %",
   "Statistics/Channel Bit Share/Highest": "98.5 %",
-  "Statistics/Ancillary Data": "768 bytes",
-  "Statistics/Ancillary Data/Share": "11.5 %",
-  "Statistics/Ancillary Data/Data Rate": "5.3 kbps",
+  "Statistics/Ancillary Data": "1284 bytes",
+  "Statistics/Ancillary Data/Share": "6.7 %",
+  "Statistics/Ancillary Data/Data Rate": "3.8 kbps",
   "Statistics/Ancillary Data/Smallest Nonzero Amount": "7 bytes",
-  "Statistics/Ancillary Data/Largest Amount": "263 bytes",
+  "Statistics/Ancillary Data/Largest Amount": "267 bytes",
   "Statistics/UsesPadding": "true",
   "Statistics/UsesScfsi": "false",
   "Statistics/UsesScalefactorScaling": "true",
-  "Statistics/Scalefactor Scaling": "1.6 %",
-  "Statistics/Average Main Data Begin": "233.7 bytes",
+  "Statistics/Scalefactor Scaling": "9.8 %",
+  "Statistics/Average Main Data Begin": "204.5 bytes",
   "Statistics/Maximum Main Data Begin": "255 bytes"
  },
  "enhancement": "mp3PRO",
