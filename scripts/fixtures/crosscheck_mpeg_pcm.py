@@ -88,17 +88,25 @@ def emphasis_entry():
 
 
 R11 = (
-    "the analyzer resets the synthesis state at a gap (the junk after the 21st frame) and withholds the first 480 samples after it, where {reference} goes on with the state of the frames before the junk; "
-    "the samples after the gap differ at the start of the next frame, until the 512-sample synthesis history of the analyzer has filled; the file is a steady tone, so every other position agrees")
+    "the analyzer resets its synthesis state at a gap (the 300 bytes of junk after the 21st frame) and withholds the first 480 samples after it (docs/design/damaged-units.md, the after-gap rule); "
+    "{reference} decodes the stream after the junk differently (largest difference 0.07 of full scale, the tone's amplitude being 0.056, so its alignment of the frames after the junk is not the analyzer's); "
+    "before the junk the two agree to 5e-8, and the stream has no other damage, so the entry covers the whole file")
+
+R12 = (
+    "the stream is stereo with 12 mono frames in the middle, which the analyzer decodes at the level the frame's own samples give and copies to both channels (decision 13 of the design); FFmpeg 8.0.1 gives the "
+    "mono frames in both channels at 0.707 of that level (rms 0.0173 against 0.0245 in this file's tones), differs by up to 0.065 of full scale in them and in the first stereo frame after them, and agrees to "
+    "1e-5 in the stereo frames before; the entry covers the whole file")
 
 EXPLAINED = {
+    "layer1-steps-32k-switch-none.mp1": {"ffmpeg": R12},
+    "layer1-steps-32k-switch-j17.mp1": {"ffmpeg": R12 + "; " + R9.format(reference="FFmpeg")},
     "layer1-steps-44k-gap-none.mp1": {"minimp3": R11.format(reference="minimp3"), "ffmpeg": R11.format(reference="FFmpeg")},
     "external-lame-flags.mp3": emphasis_entry(),
     "external-philips-5-1-flags.mp2": {"mctoolamed": R10},
     "external-mctoolame-5-1-flags.mp2": {"mctoolamed": R10},
     **{name: emphasis_entry() for name in (
         "layer1-steps-44k-5015.mp1", "layer1-steps-44k-j17.mp1", "layer1-steps-44k-changes.mp1", "layer1-steps-16k-5015.mp1", "layer1-steps-16k-j17.mp1",
-        "layer1-steps-32k-stereo-5015.mp1", "layer1-steps-32k-switch-j17.mp1", "layer1-steps-44k-gap-j17.mp1", "layer1-steps-44k-crc-j17.mp1", "derived-lame-cbr128-no-info-5015.mp3", "derived-lame-mpeg25-mono-j17.mp3", "derived-twolame-192-stereo-5015.mp2")},
+        "layer1-steps-32k-stereo-5015.mp1", "layer1-steps-44k-gap-j17.mp1", "layer1-steps-44k-crc-j17.mp1", "derived-lame-cbr128-no-info-5015.mp3", "derived-lame-mpeg25-mono-j17.mp3", "derived-twolame-192-stereo-5015.mp2")},
     "mc-3-1-crosstalk-decided.mp2": {"mctoolamed": "dyn_cross_mode 5 to 7, which 13818-3 2.5.2.15 forbids in 3/1, are in the fixture and read differently by the two decoders; the allowed modes of 3/1, 3/2, 3/0, 2/1 and the second stereo program agree within 1 LSB (see development.md, \"Multichannel extension\")"},
     "mc-3-1-crosstalk-side.mp2": {"mctoolamed": "forbidden dyn_cross_mode values (5 to 7) and the copy sources the text and the reference software read differently (13818-3 2.5.2.15, the base channel of a copy)"},
     "mc-3-1-crosstalk-flag.mp2": {"mctoolamed": "forbidden dyn_cross_mode values (5 to 7)"},
