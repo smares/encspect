@@ -45,10 +45,10 @@ Back to the [index of the folders](../../README.md).
   - Alongside: [manifest](layer1-steps-32k-stereo-none.expected.json), [report](layer1-steps-32k-stereo-none.report.json), [decode golden](layer1-steps-32k-stereo-none.decode.json).
 - [`layer1-steps-32k-switch-j17.mp1`](layer1-steps-32k-switch-j17.mp1): MPEG audio Layer I; origin not recorded.
   - MPEG-1 Layer I at 32,000 Hz and 128 kbps: 4 steady tones in turn, 6 frames each, stereo in the first 6 frames and the last 6 and mono in the 12 between (the mono frames come out in both channels), with the emphasis field of every header set to CCITT J.17. The two streams differ in that field only; the decoder's filter of each channel goes on across the switches.
-  - Alongside: [manifest](layer1-steps-32k-switch-j17.expected.json).
+  - Alongside: [manifest](layer1-steps-32k-switch-j17.expected.json), [report](layer1-steps-32k-switch-j17.report.json), [decode golden](layer1-steps-32k-switch-j17.decode.json).
 - [`layer1-steps-32k-switch-none.mp1`](layer1-steps-32k-switch-none.mp1): MPEG audio Layer I; origin not recorded.
   - MPEG-1 Layer I at 32,000 Hz and 128 kbps: 4 steady tones in turn, 6 frames each, stereo in the first 6 frames and the last 6 and mono in the 12 between (the mono frames come out in both channels), with the emphasis field of every header set to none. The two streams differ in that field only; the decoder's filter of each channel goes on across the switches.
-  - Alongside: [manifest](layer1-steps-32k-switch-none.expected.json).
+  - Alongside: [manifest](layer1-steps-32k-switch-none.expected.json), [report](layer1-steps-32k-switch-none.report.json), [decode golden](layer1-steps-32k-switch-none.decode.json).
 - [`layer1-steps-44k-5015.mp1`](layer1-steps-44k-5015.mp1): MPEG audio Layer I; origin not recorded.
   - MPEG-1 Layer I mono at 44,100 Hz and 96 kbps: 8 steady tones in turn, 6 frames each, at (subband + 1) * rate / 64 for every fourth subband from 1 (Layer I samples of one subband all equal), with the emphasis field of every header set to 50/15 µs. The streams of the set differ in that field only, so the decoder's output for the others is the de-emphasized output of the one with none.
   - Alongside: [manifest](layer1-steps-44k-5015.expected.json), [report](layer1-steps-44k-5015.report.json), [decode golden](layer1-steps-44k-5015.decode.json).
@@ -57,16 +57,16 @@ Back to the [index of the folders](../../README.md).
   - Alongside: [manifest](layer1-steps-44k-changes.expected.json), [report](layer1-steps-44k-changes.report.json), [decode golden](layer1-steps-44k-changes.decode.json).
 - [`layer1-steps-44k-crc-j17.mp1`](layer1-steps-44k-crc-j17.mp1): MPEG audio Layer I; origin not recorded.
   - MPEG-1 Layer I mono at 44,100 Hz and 96 kbps, CRC-16 protected: 8 steady tones in turn, 6 frames each, the CRC of the 21st frame wrong, with the emphasis field of every header set to CCITT J.17. The two streams differ in that field only; the unit is decoded and written and the filter goes on through it.
-  - Alongside: [manifest](layer1-steps-44k-crc-j17.expected.json).
+  - Alongside: [manifest](layer1-steps-44k-crc-j17.expected.json), [report](layer1-steps-44k-crc-j17.report.json), [decode golden](layer1-steps-44k-crc-j17.decode.json).
 - [`layer1-steps-44k-crc-none.mp1`](layer1-steps-44k-crc-none.mp1): MPEG audio Layer I; origin not recorded.
   - MPEG-1 Layer I mono at 44,100 Hz and 96 kbps, CRC-16 protected: 8 steady tones in turn, 6 frames each, the CRC of the 21st frame wrong, with the emphasis field of every header set to none. The two streams differ in that field only; the unit is decoded and written and the filter goes on through it.
-  - Alongside: [manifest](layer1-steps-44k-crc-none.expected.json).
+  - Alongside: [manifest](layer1-steps-44k-crc-none.expected.json), [report](layer1-steps-44k-crc-none.report.json), [decode golden](layer1-steps-44k-crc-none.decode.json).
 - [`layer1-steps-44k-gap-j17.mp1`](layer1-steps-44k-gap-j17.mp1): MPEG audio Layer I; origin not recorded.
   - MPEG-1 Layer I mono at 44,100 Hz and 96 kbps: 8 steady tones in turn, 6 frames each, with 300 bytes of junk after the 21st frame (inside a tone), so the decoder resets and withholds the samples after the gap, with the emphasis field of every header set to CCITT J.17. The two streams differ in that field only; the decoder's filter has run over the withheld samples.
-  - Alongside: [manifest](layer1-steps-44k-gap-j17.expected.json).
+  - Alongside: [manifest](layer1-steps-44k-gap-j17.expected.json), [report](layer1-steps-44k-gap-j17.report.json), [decode golden](layer1-steps-44k-gap-j17.decode.json).
 - [`layer1-steps-44k-gap-none.mp1`](layer1-steps-44k-gap-none.mp1): MPEG audio Layer I; origin not recorded.
   - MPEG-1 Layer I mono at 44,100 Hz and 96 kbps: 8 steady tones in turn, 6 frames each, with 300 bytes of junk after the 21st frame (inside a tone), so the decoder resets and withholds the samples after the gap, with the emphasis field of every header set to none. The two streams differ in that field only; the decoder's filter has run over the withheld samples.
-  - Alongside: [manifest](layer1-steps-44k-gap-none.expected.json).
+  - Alongside: [manifest](layer1-steps-44k-gap-none.expected.json), [report](layer1-steps-44k-gap-none.report.json), [decode golden](layer1-steps-44k-gap-none.decode.json).
 - [`layer1-steps-44k-j17.mp1`](layer1-steps-44k-j17.mp1): MPEG audio Layer I; origin not recorded.
   - MPEG-1 Layer I mono at 44,100 Hz and 96 kbps: 8 steady tones in turn, 6 frames each, at (subband + 1) * rate / 64 for every fourth subband from 1 (Layer I samples of one subband all equal), with the emphasis field of every header set to CCITT J.17. The streams of the set differ in that field only, so the decoder's output for the others is the de-emphasized output of the one with none.
   - Alongside: [manifest](layer1-steps-44k-j17.expected.json), [report](layer1-steps-44k-j17.report.json), [decode golden](layer1-steps-44k-j17.decode.json).
