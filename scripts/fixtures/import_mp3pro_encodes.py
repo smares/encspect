@@ -55,7 +55,25 @@ IMPLOAD = {
     "48k-cbr40": ("constant bit rate 40 kbit/s, Fraunhofer encoder, quality Fast, mp3PRO on", "a 48 kHz source, which the application resamples to a 22.05 kHz core (Musicmatch keeps a 24 kHz core), at the lowest joint stereo rate"),
     "44kmono-cbr40": ("constant bit rate 40 kbit/s, Fraunhofer encoder, quality Fast, mp3PRO on", "a mono source, which the application makes joint stereo (Musicmatch encodes mono sources as mono)"),
 }
+AUDITION_INSTALLER_SHA256 = "df3c0010dda588f1e5e81d35f8b1939f31c3b3acf7392e006c79177591b6d6ef"
+AUDITION_PREFIX = "external-audition3-mp3pro-"
+AUDITION = {
+    "44k-cbr64": ("constant bit rate 64 kbit/s, current codec (Current - Best Quality), joint stereo allowed", "Adobe Audition 3.0's mp3PRO encoder at the usual rate, for comparison with the Musicmatch and iMPload encodes of the same passage"),
+    "44k-cbr64-legacy": ("constant bit rate 64 kbit/s, codec Legacy - High Quality (Slow), joint stereo allowed", "the legacy codec at the rate of the current codec's encode"),
+    "44k-cbr48-lcs": ("constant bit rate 48 kbit/s, current codec, Low Complexity Stereo on", "the Low Complexity Stereo setting, which no other encode here uses"),
+}
 START, DURATION = 2.0, 5.0
+
+
+def AUDITION_ENCODER_PROVENANCE(settings):
+    return {
+        "tool": "Adobe Audition 3.0 (mp3PRO (FhG) export), run under Wine 9.0 in its own 32-bit prefix under Xvfb, driven through its Save As dialog, as a black box",
+        "version": "3.0",
+        "installer_sha256": AUDITION_INSTALLER_SHA256,
+        "settings": settings + "; Mid/Side and Intensity joint stereo allowed, narrowing of the stereo image off, CRC checksums on, ISO padding, no private, copyright or original bits",
+        "resampler": "none: the source is 16-bit stereo at 44.1 kHz and the application's own sample rate conversion was not used",
+        "license": "installed from a licensed copy of Audition 3.0 with the serial number Adobe published for its CS2-era products (the serial is not recorded); the optional registration was declined and no activation or trial prompt appeared",
+    }
 
 
 def IMPLOAD_ENCODER_PROVENANCE(settings):
@@ -82,8 +100,9 @@ def main():
     source_dir, analyzer = pathlib.Path(sys.argv[1]), sys.argv[2]
     only = read_only(sys.argv)
     OUT.mkdir(parents=True, exist_ok=True)
-    jobs = [(name, v, PREFIX, False) for name, v in ENCODES.items()] + [(name, v, IMPLOAD_PREFIX, True) for name, v in IMPLOAD.items()]
-    for name, (settings, why), prefix, from_impload in jobs:
+    jobs = [(name, v, PREFIX, "mm") for name, v in ENCODES.items()] + [(name, v, IMPLOAD_PREFIX, "imp") for name, v in IMPLOAD.items()] + [(name, v, AUDITION_PREFIX, "aud") for name, v in AUDITION.items()]
+    for name, (settings, why), prefix, kind in jobs:
+        from_impload = kind != "mm"
         if only and name not in only and prefix + name not in only:
             continue
         data = (source_dir / f"{prefix}{name}.mp3").read_bytes() if from_impload else (source_dir / f"{name}.mp3").read_bytes()
@@ -107,7 +126,7 @@ def main():
         rate = [22050, 24000, 16000][(raw >> 10) & 3]
         mode = ["Stereo", "Joint stereo", "Dual channel", "Mono"][(raw >> 6) & 3]
         bitrates = {coding.bitrate for coding in infos}
-        tool = "iMPload complete MP3pro 1.0 (readme 2002-07-16)" if from_impload else "Musicmatch Jukebox 10 encoder plug-in (MP3Pro.out 10.0.4033)"
+        tool = {"imp": "iMPload complete MP3pro 1.0 (readme 2002-07-16)", "aud": "Adobe Audition 3.0 (mp3PRO export)"}.get(kind) or "Musicmatch Jukebox 10 encoder plug-in (MP3Pro.out 10.0.4033)"
         encoder = {"tool": tool, "info_frame": has_info, "version": "2", "layer": 3, "sample_rate": rate,
                    "channel_mode": mode, "protected": False, "emphasis": "None"}
         if len(bitrates) == 1 and not has_info:
@@ -115,7 +134,7 @@ def main():
         report = analyzer_report(analyzer, path)
         codes = sorted({f["code"] for f in report["findings"]})
         stream = report["streams"][0]
-        description = (f"A 5 s encode of {"iMPload complete MP3pro 1.0's Fraunhofer encoder" if from_impload else "Musicmatch Jukebox 10's mp3PRO plug-in"} ({settings}) of a passage of the sample kit's {source_name}: {why}. "
+        description = (f"A 5 s encode of { {"imp": "iMPload complete MP3pro 1.0's Fraunhofer encoder", "aud": "Adobe Audition 3.0's mp3PRO encoder", "mm": "Musicmatch Jukebox 10's mp3PRO plug-in"}[kind] } ({settings}) of a passage of the sample kit's {source_name}: {why}. "
                        f"MPEG-2 Layer III at {rate} Hz, {mode.lower()}, {len(audio)} frames.")
         manifest = {
             "description": description,
@@ -143,8 +162,8 @@ def main():
             manifest["enhancement"] = "mp3PRO"
         (OUT / f"{stem}.expected.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
         provenance = {
-            "description": f"{'iMPload complete MP3pro 1.0 (Fraunhofer encoder)' if from_impload else 'Musicmatch Jukebox 10 mp3PRO encoder plug-in'}, {settings}, on a 5 s passage ({START} s to {START + DURATION} s) of the generated source {source_name}.",
-            "encoder": IMPLOAD_ENCODER_PROVENANCE(settings) if from_impload else {
+            "description": f"{ {"imp": "iMPload complete MP3pro 1.0 (Fraunhofer encoder)", "aud": "Adobe Audition 3.0 mp3PRO encoder", "mm": "Musicmatch Jukebox 10 mp3PRO encoder plug-in"}[kind] }, {settings}, on a 5 s passage ({START} s to {START + DURATION} s) of the generated source {source_name}.",
+            "encoder": {"imp": IMPLOAD_ENCODER_PROVENANCE, "aud": AUDITION_ENCODER_PROVENANCE}[kind](settings) if from_impload else {
                 "tool": "Musicmatch Jukebox 10 encoder plug-in (MP3Pro.out), run under Wine 9.0 by the project's own host program, as a black box",
                 "version": "10.0.4033",
                 "component": "MP3Pro.out",
