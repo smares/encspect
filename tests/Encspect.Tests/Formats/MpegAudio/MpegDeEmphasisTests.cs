@@ -25,11 +25,24 @@ public class MpegDeEmphasisTests
 
         public bool IsContiguous { get; private set; } = true;
 
+        // The position of the first sample written after a gap in the positions (the withheld samples), -1 where there is none.
+        public long FirstAfterGap { get; private set; } = -1;
+
         public void Write(PcmBlock block)
         {
             if (Channels.Length == 0)
             {
                 Channels = [.. Enumerable.Range(0, block.Channels).Select(_ => new List<float>())];
+            }
+
+            if (block.Position > Channels[0].Count)
+            {
+                IsContiguous = false;
+                FirstAfterGap = block.Position;
+                foreach (List<float> channel in Channels)
+                {
+                    channel.AddRange(new float[block.Position - channel.Count]);
+                }
             }
 
             IsContiguous &= block.Position == Channels[0].Count;
@@ -44,14 +57,18 @@ public class MpegDeEmphasisTests
         }
     }
 
-    private static float[][] Decode(string fixture, out Report report)
+    private static float[][] Decode(string fixture, out Report report) => Decode(fixture, out report, out long firstAfterGap, requireContiguous: true);
+
+    // The positions skipped by withheld samples are zero in the result; firstAfterGap is where the samples after the skip begin.
+    private static float[][] Decode(string fixture, out Report report, out long firstAfterGap, bool requireContiguous)
     {
         string path = Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", fixture);
         var sink = new Collector();
         var options = new AnalysisOptions { Decoding = new DecodeOptions { Output = _ => sink } };
         using FileStream stream = File.OpenRead(path);
         report = Analyzer.CreateDefault().Analyze(Path.GetFileName(path), stream, options);
-        Assert.True(sink.IsContiguous, fixture);
+        Assert.True(sink.IsContiguous || !requireContiguous, fixture);
+        firstAfterGap = sink.FirstAfterGap;
         Assert.DoesNotContain(report.Findings, f => f.Code.StartsWith("decode.", StringComparison.Ordinal));
         return [.. sink.Channels.Select(c => c.ToArray())];
     }
@@ -161,6 +178,47 @@ public class MpegDeEmphasisTests
             Assert.True(LargestDifference(control[c], result[c]) > 1e-3, "the filter changes the output");
             Assert.True(LargestDifference(Filtered(control[c], rate, int.MaxValue, _ => emphasis), result[c]) < 1e-6, $"{flagged} channel {c}");
         }
+    }
+
+    // The 12 mono frames between stereo ones come out in both channels; the signal of each output channel goes on through the switches, so the filter of each does too.
+    [Fact]
+    public void AChangeBetweenMonoAndStereoFramesDoesNotRestartTheFilter()
+    {
+        float[][] none = Decode("emphasis/layer1-steps-32k-switch-none.mp1");
+        float[][] result = Decode("emphasis/layer1-steps-32k-switch-j17.mp1");
+
+        Assert.Equal(2, result.Length);
+        for (int c = 0; c < 2; c++)
+        {
+            Assert.True(LargestDifference(Filtered(none[c], 32000, int.MaxValue, _ => CcittJ17), result[c]) < 1e-6, $"channel {c}");
+        }
+    }
+
+    // A wrong CRC-16 leaves the unit decoded and written (the measurements leave its output out), so the filter goes on through it.
+    [Fact]
+    public void AFailedCrcDoesNotStopTheFilter()
+    {
+        float[] none = Decode("emphasis/layer1-steps-44k-crc-none.mp1")[0];
+        float[] result = Decode("emphasis/layer1-steps-44k-crc-j17.mp1")[0];
+
+        Assert.True(LargestDifference(Filtered(none, 44100, int.MaxValue, _ => CcittJ17), result) < 1e-6);
+    }
+
+    // After a gap the decoder resets and withholds the first 480 samples; the filter has run over them from rest, so the first samples written come out in the steady state of
+    // the tone (the tone's gain, with no start-up transient: a filter started at the first written sample would show it).
+    [Fact]
+    public void TheFilterHasRunOverTheSamplesAfterAGapThatAreWithheld()
+    {
+        float[] none = Decode("emphasis/layer1-steps-44k-gap-none.mp1", out _, out long first, requireContiguous: false)[0];
+        float[] result = Decode("emphasis/layer1-steps-44k-gap-j17.mp1", out _, out long firstFlagged, requireContiguous: false)[0];
+
+        Assert.Equal(21 * FrameSamples + 480, first);
+        Assert.Equal(first, firstFlagged);
+        double hertz = ((4 * 3) + 2) * 44100 / 64.0;
+        int from = (int)first;
+        double gain = Rms(result, from, 3 * 64) / Rms(none, from, 3 * 64);
+        Assert.True(Math.Abs(Decibels(gain / Digital(CcittJ17, 44100, hertz))) < 0.3, $"{Decibels(gain):F3} dB, digital {Decibels(Digital(CcittJ17, 44100, hertz)):F3} dB");
+        Assert.All(result[..(21 * FrameSamples)].Zip(Filtered(none, 44100, int.MaxValue, _ => CcittJ17)), pair => Assert.True(Math.Abs(pair.First - pair.Second) < 1e-6));
     }
 
     [Fact]

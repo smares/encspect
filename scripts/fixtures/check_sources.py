@@ -70,6 +70,7 @@ import mctoolamed_tool
 import monkeys_audio_tool
 import musopen_tool
 import optimfrog_tool
+import mpeg_specs
 import qtff_specs
 import r8brain_tool
 import philips_mc_tool
@@ -180,6 +181,7 @@ def sources():
     for name, digest, addresses in matroska_specs.SPECS:
         yield name, digest, addresses
     yield qtff_specs.NAME, qtff_specs.SHA256, qtff_specs.ADDRESSES
+    yield mpeg_specs.NAME, mpeg_specs.SHA256, mpeg_specs.ADDRESSES
     yield from id3_specs.SPECS
     yield dts_specs.NAME, dts_specs.SHA256, dts_specs.ADDRESSES
     yield from aac_specs.SPECS

@@ -1,5 +1,5 @@
 {
- "description": "MPEG-1 Layer I mono at 44,100 Hz and 96 kbps: 8 steady tones in turn, 6 frames each, at (subband + 1) * rate / 64 for every fourth subband from 1 (Layer I samples of one subband all equal), with the emphasis field of every header set to 50/15 us. The streams of the set differ in that field only, so the decoder's output for the others is the de-emphasized output of the one with none.",
+ "description": "MPEG-1 Layer I mono at 44,100 Hz and 96 kbps: 8 steady tones in turn, 6 frames each, at (subband + 1) * rate / 64 for every fourth subband from 1 (Layer I samples of one subband all equal), with the emphasis field of every header set to 50/15 µs. The streams of the set differ in that field only, so the decoder's output for the others is the de-emphasized output of the one with none.",
  "length": 5012,
  "crosscheck": true,
  "regions": [

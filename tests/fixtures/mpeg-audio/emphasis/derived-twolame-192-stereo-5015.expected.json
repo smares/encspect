@@ -1,5 +1,5 @@
 {
- "description": "TwoLAME Layer II stereo at 48,000 Hz (the music signal of external-twolame-192-stereo) with the emphasis field of every frame set to 50/15 us.",
+ "description": "TwoLAME Layer II stereo at 48,000 Hz (the 0.5 s tone of external-twolame-192-stereo) with the emphasis field of every frame set to 50/15 µs.",
  "crosscheck": false,
  "encoder": {
   "version": "1",
@@ -8655,7 +8655,7 @@
   "sha256": "4d4a17181871b551e62e2ceab6a3952a7c0ac881f5188c12a9da2026ddbdc86a",
   "note": "Not an encoder's output: the source file with the emphasis field of every frame's header changed.",
   "changes": [
-   "every frame listed in ffprobe_packets: emphasis field set to 50/15 us"
+   "every frame listed in ffprobe_packets: emphasis field set to 50/15 µs"
   ]
  }
 }

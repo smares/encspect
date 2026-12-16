@@ -72,13 +72,13 @@ R8 = (
 
 R9 = (
     "the analyzer applies the de-emphasis the header's emphasis field names (docs/formats/mpeg-audio.md, \"Decoding\"), which {reference} does not: in Encspect's test files FFmpeg 8.0.1, mpg123 1.33.3, madplay and minimp3 "
-    "each decode the none, 50/15 us, CCITT J.17 and reserved streams of every set of emphasis/layer1-steps-* to bit-identical samples (a black-box observation), so the difference is the filter's response, "
-    "up to the 10.5 dB of 50/15 us at high frequencies and the 18.75 dB of CCITT J.17 at low ones; every frame that names a curve differs, so the entry covers the whole file; "
+    "each decode the none, 50/15 µs, CCITT J.17 and reserved streams of every set of emphasis/layer1-steps-* to bit-identical samples (a black-box observation), so the difference is the filter's response, "
+    "up to the 10.5 dB of 50/15 µs at high frequencies and the 18.75 dB of CCITT J.17 at low ones; every frame that names a curve differs, so the entry covers the whole file; "
     "MpegDeEmphasisTests holds the analyzer's output to the filter applied to the output of the same stream's none version")
 
 
 R10 = (
-    "the analyzer applies the 50/15 us de-emphasis the header of every frame names (docs/formats/mpeg-audio.md, \"Decoding\"), to each output channel, the LFE included; mctoolamed (a black box derived from the ISO reference software) applies none: "
+    "the analyzer applies the 50/15 µs de-emphasis the header of every frame names (docs/formats/mpeg-audio.md, \"Decoding\"), to each output channel, the LFE included; mctoolamed (a black box derived from the ISO reference software) applies none: "
     "it decodes the file to the same samples with the emphasis field of every frame's header cleared (the CRC-16 of each frame computed again), in every channel. Every frame differs, so the entry covers the whole file")
 
 

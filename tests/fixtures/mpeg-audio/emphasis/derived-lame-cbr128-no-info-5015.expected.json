@@ -1,5 +1,5 @@
 {
- "description": "LAME 3.100 Layer III joint stereo at 44,100 Hz (the music signal of external-lame-cbr128-no-info) with the emphasis field of every frame set to 50/15 us.",
+ "description": "LAME 3.100 Layer III stereo at 44,100 Hz (the 440 and 660 Hz tone of external-lame-cbr128-no-info) with the emphasis field of every frame set to 50/15 µs.",
  "crosscheck": false,
  "encoder": {
   "version": "1",
@@ -1832,7 +1832,7 @@
   "sha256": "2bc6e01cd4349bb09a590cbebf2ebd77fe6e9ab289e5c55a2d64858e6826367f",
   "note": "Not an encoder's output: the source file with the emphasis field of every frame's header changed.",
   "changes": [
-   "every frame listed in ffprobe_packets: emphasis field set to 50/15 us"
+   "every frame listed in ffprobe_packets: emphasis field set to 50/15 µs"
   ]
  }
 }
