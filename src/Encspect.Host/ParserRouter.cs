@@ -116,6 +116,11 @@ internal sealed class ParserRouter(IReadOnlyList<ICodecParser> codecs, IReadOnly
             caller.AddEncoderClaim(claim);
         }
 
+        foreach (GaplessClaim claim in probe.GaplessClaims)
+        {
+            caller.AddGaplessClaim(claim);
+        }
+
         return shown;
     }
 

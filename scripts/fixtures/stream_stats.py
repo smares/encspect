@@ -496,7 +496,7 @@ def audio_end(frame, coding):
         return end + samples
     version = "1" if coding["version"] == "MPEG-1" else "2"
     bitrate = BITRATES[(version, 2)][coding["bitrate_index"]]
-    table = layer2.TABLES[layer2.table_for(version, coding["rate"], bitrate, channels)]
+    table = layer2.TABLES[layer2.table_for(version, coding["rate"], bitrate, channels, len(frame) - coding["padding"])]
     bound = min((coding["mode_ext"] + 1) * 4, len(table)) if joint else len(table)
     allocation = [[0] * len(table) for _ in range(channels)]
     for sb in range(len(table)):

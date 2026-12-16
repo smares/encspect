@@ -60,7 +60,7 @@ def top(granule):
 NOT_COMPARED = {
     "external-lame-crc-crc-changed.mp3": "a damaged-units fixture (the CRC of one frame changed) with a decode golden and a measure golden, and no committed report",
     **{name: "no chain of frames follows any header, so no frame is decoded and the report has no coded bandwidth (the NO_STREAM list of crosscheck_mpeg_pcm.py)" for name in (
-        "free-format-period-4.mp3", "free-format-weak-chain.mp3", "lone-frame-invalid-side-info.mp3", "no-frames.mp3", "protected-weak-chain.mp3", "zero-bytes-after-every-frame.mp3")},
+        "free-format-period-4.mp3", "free-format-weak-chain.mp3", "free-format-weak-chain-layer2.mp3", "lone-frame-invalid-side-info.mp3", "no-frames.mp3", "protected-weak-chain.mp3")},
 }
 
 

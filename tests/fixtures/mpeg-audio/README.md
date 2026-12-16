@@ -6,8 +6,8 @@ MPEG audio.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mpeg_fixtures.py`, `make_layer2_fixtures.py`, `make_layer3_fixtures.py`, `make_layer3_derived_fixtures.py`, `make_vbr_fixtures.py`, `make_stats_fixtures.py`, `make_external_mpeg_fixtures.py`.
 
-- Fixtures: 251.
-- With a manifest: 251, of which without a description: 0.
+- Fixtures: 257.
+- With a manifest: 257, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`damaged-units`](damaged-units/README.md), [`layer2`](layer2/README.md), [`layer3`](layer3/README.md), [`music`](music/README.md), [`sample-kit`](sample-kit/README.md), [`stats`](stats/README.md), [`vbr`](vbr/README.md).
@@ -584,7 +584,7 @@ Back to the [index of the folders](../README.md).
   - tompg -L3 -B56 -M0 on 2 s of tones, noise with clicks and a chord, 48000 Hz, 2 channels.
   - Alongside: [manifest](external-xing-stereo.expected.json), [report](external-xing-stereo.report.json), [decode golden](external-xing-stereo.decode.json).
 
-## Origin not recorded (62)
+## Origin not recorded (68)
 
 - [`ape-encoder-lavc.mp3`](ape-encoder-lavc.mp3): MPEG audio; origin not recorded.
   - APEv2 tag whose Encoder item holds ffmpeg's libavcodec encoder ID, which names the encoder in whichever field it stands, after frames that show no encoder's habits: the item alone names the encoder, with low confidence.
@@ -619,12 +619,24 @@ Back to the [index of the folders](../README.md).
 - [`free-format-weak-chain.mp3`](free-format-weak-chain.mp3): MPEG audio; origin not recorded.
   - 4,000 bytes of pseudo-random data without 0xFF, then six times the free-format MPEG-1 Layer I header FF FF 00 00 at 1,000 bytes' distance, as an installer's binary data can make: the frames hold what random data holds, so the chain is not credible and does not identify the file; the finding names it.
   - Alongside: [manifest](free-format-weak-chain.expected.json), [report](free-format-weak-chain.report.json).
+- [`free-format-weak-chain-layer2.mp3`](free-format-weak-chain-layer2.mp3): MPEG audio; origin not recorded.
+  - 4,000 bytes of pseudo-random data without 0xFF, then six times the free-format MPEG-1 Layer II header FF FD 04 00 (48000 Hz, stereo, no CRC) at 2,000 bytes' distance: the frames hold what random data holds (grouped sample codewords no combination of samples gives), so the chain is not credible and does not identify the file; the finding names it.
+  - Alongside: [manifest](free-format-weak-chain-layer2.expected.json), [report](free-format-weak-chain-layer2.report.json).
 - [`id3v22-tss-names-encoder.mp3`](id3v22-tss-names-encoder.mp3): MPEG audio; origin not recorded.
   - ID3v2.2 tag whose TSS frame says "Xing MP3 Encoder 1.5" before frames that show no encoder's habits: the tag alone names the encoder, with low confidence.
   - Alongside: [manifest](id3v22-tss-names-encoder.expected.json), [report](id3v22-tss-names-encoder.report.json), [decode golden](id3v22-tss-names-encoder.decode.json).
 - [`id3v24-tsse-ffmpeg.mp3`](id3v24-tsse-ffmpeg.mp3): MPEG audio; origin not recorded.
   - ID3v2.4 tag whose TSSE frame holds ffmpeg's version, as ffmpeg's muxer writes it whatever encoded the stream, before frames that show no encoder's habits: no encoder is named.
   - Alongside: [manifest](id3v24-tsse-ffmpeg.expected.json), [report](id3v24-tsse-ffmpeg.report.json), [decode golden](id3v24-tsse-ffmpeg.decode.json).
+- [`itunsmpb-malformed.mp3`](itunsmpb-malformed.mp3): MPEG audio; origin not recorded.
+  - An ID3v2.3 tag with an iTunSMPB comment whose second word, the padding, is not hexadecimal, before twelve frames: it gives no gapless figures and the tag parser warns, as the MP4 parser does for a malformed iTunSMPB.
+  - Alongside: [manifest](itunsmpb-malformed.expected.json), [report](itunsmpb-malformed.report.json), [decode golden](itunsmpb-malformed.decode.json).
+- [`itunsmpb-no-lame-tag.mp3`](itunsmpb-no-lame-tag.mp3): MPEG audio; origin not recorded.
+  - An ID3v2.3 tag with iTunes' gapless comment (a COMM frame described iTunSMPB: delay 576, padding 448, 12,800 samples) before twelve frames that have no LAME tag: the report shows the figures as it does a LAME tag's.
+  - Alongside: [manifest](itunsmpb-no-lame-tag.expected.json), [report](itunsmpb-no-lame-tag.report.json), [decode golden](itunsmpb-no-lame-tag.decode.json).
+- [`itunsmpb-total-mismatch.mp3`](itunsmpb-total-mismatch.mp3): MPEG audio; origin not recorded.
+  - An ID3v2.3 tag with an iTunSMPB comment (delay 576, padding 448, 13,056 samples: 14,080 in all) before twelve frames of 13,824 samples: the figures are shown, and the warning says they do not add up to the frames' samples.
+  - Alongside: [manifest](itunsmpb-total-mismatch.expected.json), [report](itunsmpb-total-mismatch.report.json), [decode golden](itunsmpb-total-mismatch.decode.json).
 - [`layer-change.mp3`](layer-change.mp3): MPEG audio; origin not recorded.
   - Five MPEG-1 Layer III frames directly followed by five Layer II frames.
   - Alongside: [manifest](layer-change.expected.json), [report](layer-change.report.json), [decode golden](layer-change.decode.json).
@@ -767,11 +779,17 @@ Back to the [index of the folders](../README.md).
   - A file of exactly two frames: the chain is short but ends exactly at the end of the data.
   - Alongside: [manifest](two-frames.expected.json), [report](two-frames.report.json), [decode golden](two-frames.decode.json).
 - [`zero-bytes-after-every-frame.mp3`](zero-bytes-after-every-frame.mp3): MPEG audio; origin not recorded.
-  - Eight frames, each followed by one zero byte. Zero bytes are junk like any other byte and break the chain, so no three frames follow each other directly and no format is recognized (decided by the lead, 2026-12-01).
-  - Alongside: [manifest](zero-bytes-after-every-frame.expected.json), [report](zero-bytes-after-every-frame.report.json).
+  - Eight frames, each but the last followed by one zero byte. Up to two zero bytes between frames do not break the chain: the frames are one stream and the zero bytes are reported, not lost sync (decided by the lead, 2026-12-15). ffprobe finds no stream in it, so the cross-check skips it.
+  - Alongside: [manifest](zero-bytes-after-every-frame.expected.json), [report](zero-bytes-after-every-frame.report.json), [decode golden](zero-bytes-after-every-frame.decode.json).
+- [`zero-bytes-before-stream-change.mp3`](zero-bytes-before-stream-change.mp3): MPEG audio; origin not recorded.
+  - Five frames at 44100 Hz, one zero byte, then five frames at 48000 Hz. Zero bytes between frames of one stream do not break it, but these lie between two streams: they are a gap, not a place inside a stream.
+  - Alongside: [manifest](zero-bytes-before-stream-change.expected.json), [report](zero-bytes-before-stream-change.report.json), [decode golden](zero-bytes-before-stream-change.decode.json).
 - [`zero-bytes-between-chains.mp3`](zero-bytes-between-chains.mp3): MPEG audio; origin not recorded.
-  - Twelve frames in three groups of four that follow each other directly, with one zero byte between the first two groups and two between the last two. Each run is a gap of lost sync, as any other bytes are, found again at the next chain.
+  - Twelve frames in three groups of four that follow each other directly, with three zero bytes between the first two groups and four between the last two. More than two zero bytes are junk like any other bytes: each run is a gap of lost sync, found again at the next chain.
   - Alongside: [manifest](zero-bytes-between-chains.expected.json), [report](zero-bytes-between-chains.report.json), [decode golden](zero-bytes-between-chains.decode.json).
+- [`zero-bytes-between-frames.mp3`](zero-bytes-between-frames.mp3): MPEG audio; origin not recorded.
+  - Twelve frames, with none, one or two zero bytes after each in turn, as in Hydrogenaudio's zero-byte test file: one stream, with the zero bytes reported. The bit reservoir goes on past them. ffprobe counts the zero bytes into its packets, so the cross-check skips it.
+  - Alongside: [manifest](zero-bytes-between-frames.expected.json), [report](zero-bytes-between-frames.report.json), [decode golden](zero-bytes-between-frames.decode.json).
 
 ## Other files
 

@@ -240,6 +240,7 @@ public sealed partial class Analyzer
         if (dataEnd - dataStart > embeddedBytes)
         {
             List<EncoderClaim> claims = leading.Concat(embedded).Concat(trailing).OrderBy(c => c.Tag.Offset).SelectMany(c => c.Probe.EncoderClaims).ToList();
+            List<GaplessClaim> gaplessClaims = leading.Concat(embedded).Concat(trailing).OrderBy(c => c.Tag.Offset).SelectMany(c => c.Probe.GaplessClaims).ToList();
 
             // A container owns the bytes up to the end it declares, so the tags a pointer found lie
             // after it (FollowNextTagOffsets); its parser reads up to the first of them, as it would
@@ -252,7 +253,7 @@ public sealed partial class Analyzer
             List<Node> inWindow = embedded.Where(c => c.Tag.Offset < formatEnd).Select(c => shown[c.Tag]).ToList();
             var sniff = new SniffContext(window, Path.GetExtension(source)) { FirstEmbeddedTag = inWindow.Count > 0 ? inWindow.Min(t => t.Offset) : null };
             using var companionSession = new CompanionSession(this, source, options.Companions ?? defaultCompanions, options.CancellationToken);
-            (streams, detection) = ParseData(sniff, root, inWindow, claims, findings, failures, forced, decodeRun, companionSession);
+            (streams, detection) = ParseData(sniff, root, inWindow, claims, gaplessClaims, findings, failures, forced, decodeRun, companionSession);
             companions = companionSession.Finish(decodeRun);
             AddDataBetweenTags(root, embedded.Where(c => c.Tag.Offset >= formatEnd), dataEnd, findings);
         }
@@ -881,7 +882,7 @@ public sealed partial class Analyzer
     }
 
     private (IReadOnlyList<StreamInfo> Streams, FormatDetection? Detection) ParseData(SniffContext sniff, Node root, List<Node> embedded, List<EncoderClaim> claims,
-        List<Finding> findings, List<Failure> failures, IFormatParser? forced, DecodeRun? decoding, CompanionSession companions)
+        List<GaplessClaim> gaplessClaims, List<Finding> findings, List<Failure> failures, IFormatParser? forced, DecodeRun? decoding, CompanionSession companions)
     {
         ByteReader window = sniff.Reader;
         List<Ranked> ranked = Rank(sniff, failures, out List<Ranked> weak);
@@ -920,7 +921,7 @@ public sealed partial class Analyzer
         root.Value = parser.Name;
         var router = new ParserRouter(_codecParsers, _tagParsers, _decoders, decoding, companions);
         companions.Begin(parser, router);
-        var context = new ParseContext(window, root, embedded, claims, router);
+        var context = new ParseContext(window, root, embedded, claims, router, gaplessClaims: gaplessClaims);
 
         try
         {

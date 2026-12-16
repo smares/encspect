@@ -241,6 +241,7 @@ internal sealed class FrameDecoder : IFrameDecoder
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void DecodeLayer12(MpegHeader header, ReadOnlySpan<byte> bytes, SampleBuffers lent, int channels)
     {
+        header = header.WithFrameLength(bytes.Length);
         if (!_layer12.Read(header, bytes))
         {
             throw new InvalidDataException("The allocation and scalefactors run past the frame");

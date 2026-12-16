@@ -49,6 +49,8 @@ internal static class Explain
 {
     public const string Region = "A stretch of MPEG audio between tags: its frames, the gaps between them, and what the analyzer concludes about them.";
     public const string Frame = "One MPEG audio frame: a 4-byte header, an optional CRC, then the coded audio of 384 samples per channel in Layer I, 1152 in Layers II and III, or 576 in Layer III of MPEG-2 and 2.5.";
+    public const string ZeroBytes = "One or two zero bytes between two frames that follow each other. They are not audio and not a frame, and the stream goes on past them.";
+
     public const string Gap = "Bytes between frames that are not a frame: data before the first frame, where sync was lost, or after the last frame.";
 
     public const string Header = "The 32-bit frame header: a sync word of set bits, then the fields that say how the frame is coded and how long it is (ISO/IEC 11172-3 2.4.1.3, 2.4.2.3).";
@@ -233,7 +235,10 @@ internal static class Explain
     public const string CountedFrames = "The frames the analyzer counted after the header.";
     public const string ClaimedBytes = "The byte count the header gives.";
     public const string CountedBytes = "The bytes the analyzer counted, the header's frame included.";
-    public const string Gapless = "What the LAME tag's delay and padding give for gapless playback of the frames it describes.";
+    public const string Gapless = "What the LAME tag's delay and padding, or the iTunSMPB comment of an ID3v2 tag, give for gapless playback of the frames they describe.";
+    public const string SmpbDelay = "The encoder delay iTunSMPB states: the samples per channel at the start of the decoded audio that are not part of the source.";
+    public const string SmpbPadding = "The padding iTunSMPB states: the samples per channel after the source that fill the last frame.";
+    public const string SmpbSamples = "The samples per channel of the source between the delay and the padding, as iTunSMPB states them, which a gapless player outputs.";
     public const string GaplessSamples = "Samples per channel left once the delay and padding are dropped, which a gapless player outputs.";
     public const string GaplessDuration = "The playing time of those samples.";
     public const string ChannelModes = "How many frames use each channel mode.";

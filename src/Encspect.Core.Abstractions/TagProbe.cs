@@ -55,6 +55,11 @@ public sealed record EncoderClaim(string Text, Node Source, string Description, 
     public bool IsBehavior { get; init; }
 }
 
+// What a tag says about the samples to trim for gapless playback: the encoder delay and padding and the samples between them, as Apple's
+// iTunSMPB comment states them (ID3v2 COMM frame). Format parsers report it beside what the audio's own header says; it is not evidence of
+// the encoder.
+public sealed record GaplessClaim(long Delay, long Padding, long Samples, Node Source, string Description);
+
 // The outcome of probing one anchor: either a validated tag with its node tree, or a signature
 // that was found but failed structural validation.
 public sealed class TagProbe
@@ -97,6 +102,8 @@ public sealed class TagProbe
 
     public IReadOnlyList<EncoderClaim> EncoderClaims { get; private init; } = [];
 
+    public IReadOnlyList<GaplessClaim> GaplessClaims { get; private init; } = [];
+
     public static TagProbe Accept(
         Node tag,
         long signatureOffset,
@@ -104,7 +111,8 @@ public sealed class TagProbe
         IReadOnlyList<Evidence> evidence,
         IReadOnlyList<Finding> findings,
         long? nextTagOffset = null,
-        IReadOnlyList<EncoderClaim>? encoderClaims = null)
+        IReadOnlyList<EncoderClaim>? encoderClaims = null,
+        IReadOnlyList<GaplessClaim>? gaplessClaims = null)
     {
         ArgumentNullException.ThrowIfNull(tag);
         ArgumentNullException.ThrowIfNull(evidence);
@@ -118,6 +126,7 @@ public sealed class TagProbe
         {
             NextTagOffset = nextTagOffset,
             EncoderClaims = encoderClaims ?? [],
+            GaplessClaims = gaplessClaims ?? [],
         };
     }
 

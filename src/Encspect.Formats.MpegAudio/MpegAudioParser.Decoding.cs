@@ -204,7 +204,7 @@ public sealed partial class MpegAudioParser
                         continue;
                     }
 
-                    var header = new MpegHeader(frames[i].Header);
+                    var header = frames[i].Parsed;
                     if (previous is { } last && !header.IsSameStream(last))
                     {
                         break;
@@ -222,6 +222,11 @@ public sealed partial class MpegAudioParser
                 {
                     state.CheckCancellation(i - start);
                     ref readonly Entry entry = ref frames[i];
+                    if (entry.IsZeroBytes)
+                    {
+                        continue;
+                    }
+
                     if (entry.IsGap)
                     {
                         isPending = true;
@@ -233,7 +238,7 @@ public sealed partial class MpegAudioParser
                         continue;
                     }
 
-                    var header = new MpegHeader(entry.Header);
+                    var header = entry.Parsed;
                     if (session is null)
                     {
                         var first = new byte[4];
