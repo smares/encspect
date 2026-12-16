@@ -1472,9 +1472,9 @@ def transition_granule(rnd, block_type, mixed):
 def mixed_block_transitions():
     f = Layer3Fixture(
         "mixed-block-transitions",
-        "MPEG-1 Layer III mono at 44100 Hz: start, mixed and stop blocks in a row, with and without the mixed block flag on the start and stop blocks. The two lowest subbands of a mixed block "
-        "use the long window, so the overlap a start block leaves there and the overlap a mixed block leaves for a stop block are windowed by the window of the block they come from "
-        "(ISO/IEC 11172-3 2.4.3.4.10).",
+        "MPEG-1 Layer III mono at 44100 Hz: start, mixed, short and stop blocks in a row, with and without the mixed block flag on the start and stop blocks. The two lowest subbands of a "
+        "mixed block use the long window, so the overlap a start block leaves there, the overlap a mixed block leaves for a stop block and the overlap a mixed block or a start block "
+        "with the flag leaves for a short block without it are windowed by the window of the block they come from (ISO/IEC 11172-3 2.4.3.4.10).",
         silent=False,
         guessenc=False,
     )
