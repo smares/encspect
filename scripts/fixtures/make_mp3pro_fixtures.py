@@ -76,12 +76,12 @@ def derive(case):
     return bytes(data), frames
 
 
-def channels_changed():
+def joined(start):
+    """The source's first 150 frames, then the mono file from its frame `start` on."""
     first, second = SOURCE.read_bytes(), MONO.read_bytes()
     frames_a, frames_b = pro.frames_of(first), pro.frames_of(second)
-    cut = 150
-    data = first[: frames_a[cut][0]] + second[frames_b[0][0] :]
-    return data, pro.frames_of(data), cut
+    data = first[: frames_a[150][0]] + second[frames_b[start][0] :]
+    return data, pro.frames_of(data)
 
 
 def manifest(data, frames, description, change, code, also=(), is_detected=True):
@@ -131,10 +131,18 @@ def main():
         change = f"frame {case['frame']} (counting from 0): {case['text']}"
         description = f"Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) with the mp3PRO element of frame {case['frame']} changed: {case['text']}."
         write(PREFIX + case["name"], data, manifest(data, frames, description, change, case["code"], case.get("also", [] if case["name"] == "decoded-as-core" else ["mpeg-audio.mp3pro"]), case["name"] != "decoded-as-core"))
-    data, frames, cut = channels_changed()
-    change = f"frames 150 on (counting from 0): the audio of Nero's mp3PRO mono 32 kbps file (external-nero-rom-mp3pro-mono-cbr32.mp3) instead of the source's"
+    data, frames = joined(0)
+    change = "frames 150 on (counting from 0): the audio of Nero's mp3PRO mono 32 kbps file (external-nero-rom-mp3pro-mono-cbr32.mp3) instead of the source's"
     description = "Nero's mp3PRO 64 kbps file (joint stereo) up to frame 149, then Nero's mp3PRO mono 32 kbps file from its first frame, so that the core's channel mode changes mid-stream."
     write(PREFIX + "channels-changed", data, manifest(data, frames, description, change, "mpeg-audio.mp3pro-channels-changed", ["mpeg-audio.mp3pro", "mpeg-audio.channel-mode-changed"]))
+    data, frames = joined(10)
+    change = "frames 150 on (counting from 0): the audio of Nero's mp3PRO mono 32 kbps file (external-nero-rom-mp3pro-mono-cbr32.mp3) from its frame 10 on, which is not a header frame"
+    description = (
+        "Nero's mp3PRO 64 kbps file (joint stereo) up to frame 149, then Nero's mp3PRO mono 32 kbps file from its frame 10 on: the mono elements that follow have no header "
+        "of their own, and the stored header is a stereo one."
+    )
+    write(PREFIX + "element-type-changed", data, manifest(data, frames, description, change, "mpeg-audio.mp3pro-element-type-changed",
+                                                         ["mpeg-audio.mp3pro", "mpeg-audio.channel-mode-changed", "mpeg-audio.mp3pro-channels-changed", "mpeg-audio.mp3pro-element-missing"]))
 
 
 if __name__ == "__main__":
