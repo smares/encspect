@@ -1,0 +1,356 @@
+{
+ "description": "LAME Layer III mono at 8,000 Hz (MPEG-2.5, external-lame-mpeg25-mono) with the emphasis field of every frame set to CCITT J.17.",
+ "crosscheck": false,
+ "encoder": {
+  "version": "2.5",
+  "layer": 3,
+  "sample_rate": 8000,
+  "channel_mode": "Mono",
+  "bitrate": 16,
+  "info_frame": false,
+  "tool": "lame --quiet -t -b 16 -m m (the source file's encoder)",
+  "emphasis": "CCITT J.17"
+ },
+ "ffprobe_packets": [
+  [
+   0,
+   144
+  ],
+  [
+   144,
+   144
+  ],
+  [
+   288,
+   144
+  ],
+  [
+   432,
+   144
+  ],
+  [
+   576,
+   144
+  ],
+  [
+   720,
+   144
+  ],
+  [
+   864,
+   144
+  ],
+  [
+   1008,
+   144
+  ],
+  [
+   1152,
+   144
+  ]
+ ],
+ "findings": [],
+ "minimp3_side_info": [
+  {
+   "offset": 0,
+   "reservoir": 0,
+   "main_data_begin": 0,
+   "granules": [
+    {
+     "part2_3_length": 930,
+     "big_values": 43,
+     "global_gain": 166,
+     "scalefac_compress": 27,
+     "block_type": 1,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      24,
+      0
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "offset": 144,
+   "reservoir": 14,
+   "main_data_begin": 14,
+   "granules": [
+    {
+     "part2_3_length": 1037,
+     "big_values": 202,
+     "global_gain": 165,
+     "scalefac_compress": 28,
+     "block_type": 2,
+     "scalefac_scale": 0,
+     "count1_table": 1,
+     "table_select": [
+      27,
+      13
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "offset": 288,
+   "reservoir": 15,
+   "main_data_begin": 15,
+   "granules": [
+    {
+     "part2_3_length": 909,
+     "big_values": 96,
+     "global_gain": 136,
+     "scalefac_compress": 0,
+     "block_type": 3,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      23,
+      2
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "offset": 432,
+   "reservoir": 32,
+   "main_data_begin": 32,
+   "granules": [
+    {
+     "part2_3_length": 922,
+     "big_values": 222,
+     "global_gain": 134,
+     "scalefac_compress": 0,
+     "block_type": 0,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      19,
+      31,
+      20
+     ],
+     "region0_count": 3,
+     "region1_count": 1
+    }
+   ]
+  },
+  {
+   "offset": 576,
+   "reservoir": 47,
+   "main_data_begin": 47,
+   "granules": [
+    {
+     "part2_3_length": 1020,
+     "big_values": 280,
+     "global_gain": 132,
+     "scalefac_compress": 0,
+     "block_type": 0,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      22,
+      31,
+      5
+     ],
+     "region0_count": 4,
+     "region1_count": 1
+    }
+   ]
+  },
+  {
+   "offset": 720,
+   "reservoir": 50,
+   "main_data_begin": 50,
+   "granules": [
+    {
+     "part2_3_length": 803,
+     "big_values": 222,
+     "global_gain": 136,
+     "scalefac_compress": 0,
+     "block_type": 0,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      22,
+      31,
+      20
+     ],
+     "region0_count": 4,
+     "region1_count": 0
+    }
+   ]
+  },
+  {
+   "offset": 864,
+   "reservoir": 80,
+   "main_data_begin": 80,
+   "granules": [
+    {
+     "part2_3_length": 958,
+     "big_values": 119,
+     "global_gain": 135,
+     "scalefac_compress": 0,
+     "block_type": 1,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      23,
+      2
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "offset": 1008,
+   "reservoir": 91,
+   "main_data_begin": 91,
+   "granules": [
+    {
+     "part2_3_length": 1628,
+     "big_values": 240,
+     "global_gain": 154,
+     "scalefac_compress": 0,
+     "block_type": 2,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      30,
+      20
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "offset": 1152,
+   "reservoir": 18,
+   "main_data_begin": 18,
+   "granules": [
+    {
+     "part2_3_length": 931,
+     "big_values": 45,
+     "global_gain": 171,
+     "scalefac_compress": 63,
+     "block_type": 3,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      9,
+      1
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  }
+ ],
+ "mp3guessenc": {
+  "blocks": {
+   "long": 3,
+   "switch": 4,
+   "short": 2,
+   "mixed": 0
+  },
+  "mode_extensions": {},
+  "global_gain": {
+   "0": [
+    132,
+    171
+   ]
+  },
+  "ancillary": [
+   32,
+   32,
+   32
+  ],
+  "max_main_data_begin": 91,
+  "scalefac_scale_used": false,
+  "scfsi_used": false
+ },
+ "vbr_header": null,
+ "detected_encoder": {
+  "name": "LAME 3.100",
+  "confidence": "Low"
+ },
+ "mp3guessenc_stream": {
+  "histogram": {
+   "16": [
+    9,
+    "100.0"
+   ]
+  },
+  "Length": "0:00:00.648",
+  "Data rate": "16.0 kbps",
+  "Number of frames": "9"
+ },
+ "enhancement": null,
+ "statistics": {
+  "Statistics/Channel Modes": "1 mode",
+  "Statistics/Channel Modes/Mono": "9 frames (100.0%)",
+  "Statistics/Stereo Coding": "9 frames",
+  "Statistics/Stereo Coding/Mono": "9 frames (100.0%)",
+  "Statistics/Bitrate Distribution/16 kbps/Unpadded": "9 frames of 144 bytes",
+  "Statistics/Block Usage": "9 granules",
+  "Statistics/Block Usage/Long": "3 granules (33.3%)",
+  "Statistics/Block Usage/Start": "2 granules (22.2%)",
+  "Statistics/Block Usage/Short": "2 granules (22.2%)",
+  "Statistics/Block Usage/Stop": "2 granules (22.2%)",
+  "Statistics/Block Sizes": "9 granules",
+  "Statistics/Block Sizes/Long, start and stop": "7 granules (77.8%)",
+  "Statistics/Block Sizes/Short": "2 granules (22.2%)",
+  "Statistics/Global Gain/Channel 0/Minimum": "132",
+  "Statistics/Global Gain/Channel 0/Maximum": "171",
+  "Statistics/Ancillary Data": "32 bytes",
+  "Statistics/Ancillary Data/Share": "2.5 %",
+  "Statistics/Ancillary Data/Data Rate": "0.4 kbps",
+  "Statistics/Ancillary Data/Smallest Nonzero Amount": "32 bytes",
+  "Statistics/Ancillary Data/Largest Amount": "32 bytes",
+  "Statistics/UsesPadding": "false",
+  "Statistics/UsesScfsi": "false",
+  "Statistics/UsesScalefactorScaling": "false",
+  "Statistics/Scalefactor Scaling": "0.0 %",
+  "Statistics/Average Main Data Begin": "38.6 bytes",
+  "Statistics/Maximum Main Data Begin": "91 bytes"
+ },
+ "derived": {
+  "from": "external-lame-mpeg25-mono.mp3",
+  "sha256": "52ea92e4baac0156b48189724ecb579a802e96b9e6ea8eaf1707daad41877dd8",
+  "note": "Not an encoder's output: the source file with the emphasis field of every frame's header changed.",
+  "changes": [
+   "every frame listed in ffprobe_packets: emphasis field set to CCITT J.17"
+  ]
+ }
+}
