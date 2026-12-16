@@ -141,7 +141,7 @@ Back to the [index of the folders](../../README.md).
   - Alongside: [manifest](free-format-mode-switching.expected.json), [report](free-format-mode-switching.report.json), [decode golden](free-format-mode-switching.decode.json).
 - [`free-format-undefined-scalefactor.mp2`](free-format-undefined-scalefactor.mp2): MPEG audio Layer II; origin not recorded.
   - Free-format MPEG-1 Layer II at 48000 Hz without CRC, 288-byte frames of which every one uses scalefactor index 63, as TwoLAME and Xing write it: the index does not make the stream unrecognizable. No decoder the cross-check has reads it.
-  - Alongside: [manifest](free-format-undefined-scalefactor.expected.json).
+  - Alongside: [manifest](free-format-undefined-scalefactor.expected.json), [report](free-format-undefined-scalefactor.report.json), [decode golden](free-format-undefined-scalefactor.decode.json).
 - [`free-format-zero-bytes.mp2`](free-format-zero-bytes.mp2): MPEG audio Layer II; origin not recorded.
   - Free-format MPEG-1 Layer II at 48000 Hz without CRC, twelve 288-byte frames with none, one or two zero bytes after each in turn: the zero bytes do not break the chain, so the stream is recognized and the zero bytes are reported. No decoder the cross-check has reads it.
   - Alongside: [manifest](free-format-zero-bytes.expected.json), [report](free-format-zero-bytes.report.json), [decode golden](free-format-zero-bytes.decode.json).

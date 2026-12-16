@@ -86,10 +86,20 @@ EXPLAINED = {
                   "the illegal position, whose band is decoded with the mid/side equations; the right channel of the fixture is all zero, so every band is intensity coded. mpg123 1.32.5 (not a reference of this script) "
                   "does the same for slen 1 and 2 and follows the analyzer for slen 3. The analyzer and minimp3 follow the standard; every granule of the file differs, so the entry covers the whole file",
     },
-    # The mixed variants (mixed_variant) make granules of the source mixed blocks, so their data are read in other regions than they were coded for and a count1 quadruple's
-    # sign bits cross part2_3_length in some granule: minimp3 reads them from beyond it, the analyzer drops the quadruple (see derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length.mp3).
-    "mixed-external-helix-r11-mono.mp3": {"minimp3": "a count1 quadruple crosses part2_3_length in the granules of MINIMP3_RANGES (positions 52,416 to 53,568; largest difference 1.2e-4 of full scale, the rest of the file within 1e-6); a scratch build of minimp3 that drops it matches the analyzer to 3.1e-7"},
-    "mixed-external-fhg-music-cbr.mp3": {"minimp3": "a count1 quadruple crosses part2_3_length in the granules of MINIMP3_RANGES (positions 81,216 to 81,792 and 88,704 to 89,280; largest difference 5.3e-4 of full scale, the rest of the file within 3.1e-5); a scratch build of minimp3 that drops it matches the analyzer to 3.3e-6"},
+    "mixed-block-transitions.mp3": {
+        "minimp3": "minimp3 windows the overlap of the previous block with the window of the new block, where ISO/IEC 11172-3 2.4.3.4.10 windows it with the previous block's own. The two differ in the two lowest subbands where a mixed block (or a start or stop block with the mixed block flag) meets a block of another kind: a mixed block after a start block without the flag, a stop block after a mixed block, and a short block without the flag after a mixed block or after a start block with the flag. Every granule from the first transition on differs, so the entry covers the whole file",
+        "ffmpeg": "FFmpeg 8.0.1 matches the analyzer to 4e-7 of full scale except in granules 26, 27, 31 and 32 (positions 14,976 to 16,127 and 17,856 to 19,007; largest difference 0.027), which hold a short block without the mixed block flag after a mixed block (granule 26) and after a start block with the flag (granule 31), and the granule after each. There the analyzer windows the previous block's long-window overlap with the long window (ISO/IEC 11172-3 2.4.3.4.10), and mpg123 1.33.3 (3.3e-7 of full scale over the whole file) and madplay 0.15.2b (within the quantization of its 16-bit output) agree with it, so FFmpeg is the one that differs (by 1 to 5 percent of the signal, 93 to 99.8 percent of it below 1,378 Hz); the comparison with FFmpeg leaves out those granules (FFMPEG_RANGES)",
+    },
+    # The mixed variants (mixed_variant) make granules of the source mixed blocks, so their data are read in other regions than they were coded for; they follow the block types of the source, so start and stop blocks
+    # meet the mixed blocks. FFmpeg is their reference (it matches the analyzer to 1.2e-5 of full scale); minimp3 differs by the window of the overlap at those transitions (the entry of mixed-block-transitions.mp3) and,
+    # where a count1 quadruple's sign bits cross part2_3_length, reads them from beyond it where the analyzer drops the quadruple (see derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length.mp3).
+    "mixed-external-helix-r11-mono.mp3": {
+        "minimp3": "minimp3 windows the overlap of the previous block with the window of the new block, where ISO/IEC 11172-3 2.4.3.4.10 windows it with the previous block's own. The two differ in the two lowest subbands where a mixed block (or a start or stop block with the mixed block flag) meets a block of another kind: a mixed block after a start block without the flag, a stop block after a mixed block, and a short block without the flag after a mixed block or after a start block with the flag. It also differs in the granules of a count1 quadruple that crosses part2_3_length; the whole file is covered",
+        "ffmpeg": "FFmpeg differs from the analyzer by 0.25 of full scale in granules 4 and 5 (positions 2,304 to 3,455), 99.9 percent of it at 2.5 to 3.5 kHz, and by at most 1.2e-5 elsewhere. The variant makes the granule at the frame at 0xD8 (granule 3) a mixed block whose data were coded for a plain short block, so its Huffman values run past part2_3_length (the analyzer reports mpeg-audio.huffman-overrun at 0xD8) and decoders read what lies past it differently (minimp3 differs from both there too); granule 5 holds the synthesis tail of granule 4; the comparison with FFmpeg leaves out these positions (FFMPEG_RANGES)",
+    },
+    "mixed-external-blade-stereo.mp3": {"minimp3": "minimp3 windows the overlap of the previous block with the window of the new block, where ISO/IEC 11172-3 2.4.3.4.10 windows it with the previous block's own. The two differ in the two lowest subbands where a mixed block (or a start or stop block with the mixed block flag) meets a block of another kind: a mixed block after a start block without the flag, a stop block after a mixed block, and a short block without the flag after a mixed block or after a start block with the flag. FFmpeg matches the analyzer to 2.9e-6"},
+    "mixed-external-fhg-music-cbr.mp3": {"minimp3": "minimp3 windows the overlap of the previous block with the window of the new block, where ISO/IEC 11172-3 2.4.3.4.10 windows it with the previous block's own. The two differ in the two lowest subbands where a mixed block (or a start or stop block with the mixed block flag) meets a block of another kind: a mixed block after a start block without the flag, a stop block after a mixed block, and a short block without the flag after a mixed block or after a start block with the flag. It also differs in the granules of a count1 quadruple that crosses part2_3_length; the whole file is covered. FFmpeg matches the analyzer to 1.2e-5"},
+    "mixed-external-fhg-mono-cbr.mp3": {"minimp3": "minimp3 windows the overlap of the previous block with the window of the new block, where ISO/IEC 11172-3 2.4.3.4.10 windows it with the previous block's own. The two differ in the two lowest subbands where a mixed block (or a start or stop block with the mixed block flag) meets a block of another kind: a mixed block after a start block without the flag, a stop block after a mixed block, and a short block without the flag after a mixed block or after a start block with the flag. FFmpeg matches the analyzer to 2.5e-6"},
     "intensity-mixed-windows.mp3": {
         "minimp3": "minimp3 (as of commit ea99364f) takes one intensity stereo bound for the three windows of a mixed block, where ISO/IEC 13818-3 2.4.3.2 (bullet 3) finds each window's bound individually; "
                    "its output differs from the analyzer's by 0.031 of full scale, and FFmpeg 6.1.1 (8.9e-8), mpg123 1.32.5 (3.7e-8) and madplay 0.15.2b (4.1e-7) match the analyzer; "
@@ -313,6 +323,8 @@ def minimp3_reference(binary, path, work, frame_offsets=None):
 # The positions of a file that the comparison with FFmpeg leaves out because FFmpeg differs there for a reason listed in EXPLAINED: [first, end), end exclusive. A difference
 # outside them fails, so a change elsewhere in these files is not hidden by the listing, and a range that is not needed fails as stale.
 FFMPEG_RANGES = {
+    "mixed-block-transitions.mp3": [[14976, 16128], [17856, 19008]],
+    "mixed-external-helix-r11-mono.mp3": [[2304, 3456]],
     "external-nero-rom-mp3pro-cbr64.mp3": [[188352, 204480]],
     "derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length.mp3": [[188352, 204480]],
     "external-nero-rom-mp3pro-vbr-low.mp3": [[134208, 135360], [188352, 205056]],
@@ -337,8 +349,6 @@ MINIMP3_RANGES = {
     "external-lame357w-vbr.mp3": [[48384, 50112]],
     "side-info-long-blocks.mp3": [[4032, 4608]],
     "side-info-mono.mp3": [[0, 1728]],
-    "mixed-external-helix-r11-mono.mp3": [[52416, 53568]],
-    "mixed-external-fhg-music-cbr.mp3": [[81216, 81792], [88704, 89280]],
     "derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length.mp3": [[172800, 174528]],
 }
 
@@ -634,11 +644,8 @@ def main(argv=None):
                         if only:
                             notes.append(f"minimp3: positions only one side has: analyzer {outcome['notComparedOnlyInAnalyzer']}, reference {outcome['notComparedOnlyInReference']}")
                         problems += position_problems(path, outcome, layer, reference[4])
-            # FFmpeg and minimp3 do not treat mixed blocks alike (they differ by up to 1.5 of full scale on these files), so only minimp3 is the reference for them.
-            second = None if is_generated_mixed(path) else ffmpeg_reference(args.ffmpeg, path, layer)
-            if is_generated_mixed(path):
-                notes.append("mixed blocks: minimp3 alone is the reference")
-            elif second is None:
+            second = ffmpeg_reference(args.ffmpeg, path, layer)
+            if second is None:
                 seen_ffmpeg.add(path.name)
                 if path.name in FFMPEG_NOTHING:
                     notes.append(f"ffmpeg decodes nothing: {FFMPEG_NOTHING[path.name]}")

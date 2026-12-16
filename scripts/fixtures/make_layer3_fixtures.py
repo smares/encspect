@@ -1440,6 +1440,50 @@ def mixed_region_boundary_mpeg25():
     return f.add_frames(pack(mixed_region_frames("2.5", 8000, 16, 96)))
 
 
+# --- Block type transitions around mixed blocks (MPEG-1) -------------------------------------------
+
+# Each granule's block type and mixed_block_flag: a start block, a mixed block and a stop block in a row, with the flag set on the start and stop blocks in the second run (a start or stop
+# block with the flag keeps the long window in the two lowest subbands, ISO/IEC 11172-3 2.4.3.4.10), a longer run of mixed blocks, a mixed block that follows a start block with no flag, and short blocks without the flag that follow a mixed block or a start block with the flag.
+MIXED_TRANSITIONS = [
+    (0, 0), (1, 0), (2, 1), (3, 0), (0, 0),
+    (1, 1), (2, 1), (3, 1), (0, 0),
+    (1, 0), (2, 1), (2, 1), (2, 1), (3, 0), (0, 0),
+    (1, 1), (2, 1), (3, 0), (0, 0), (1, 0), (2, 1), (3, 1), (0, 0), (0, 0),
+    (1, 1), (2, 1), (2, 0), (2, 0), (3, 0), (0, 0), (1, 1), (2, 0), (3, 0), (0, 0), (1, 0), (2, 0), (2, 1), (3, 0), (0, 0), (0, 0),
+]
+
+
+def transition_granule(rnd, block_type, mixed):
+    """One granule of mono Huffman table 1 pairs (values 0 and 1, about 60 percent ones) over the lowest 120 lines, so that the two lowest subbands, where a mixed block and its neighbors differ in
+    window, carry a signal in every granule."""
+    values = [1 if rnd.random() < 0.6 else 0 for _ in range(120)]
+    data = Bits()
+    for i in range(60):
+        pair = (values[2 * i], values[2 * i + 1])
+        data.put_code(TABLE1_PAIR[pair])
+        data.bits += [0] * sum(pair)
+    g = Granule(big_values=60, global_gain=184, scalefac_compress=0, block_type=block_type, mixed=mixed, tables=(1, 1, 1), subblock_gain=(0, 0, 0), regions=(7, 7),
+                part2_3_length=len(data.bits))
+    g.part2, g.data = [], data.bits
+    return g
+
+
+@fixture
+def mixed_block_transitions():
+    f = Layer3Fixture(
+        "mixed-block-transitions",
+        "MPEG-1 Layer III mono at 44100 Hz: start, mixed, short and stop blocks in a row, with and without the mixed block flag on the start and stop blocks. The two lowest subbands of a "
+        "mixed block use the long window, so the overlap a start block leaves there, the overlap a mixed block leaves for a stop block and the overlap a mixed block or a start block "
+        "with the flag leaves for a short block without it are windowed by the window of the block they come from (ISO/IEC 11172-3 2.4.3.4.10).",
+        silent=False,
+        guessenc=False,
+    )
+    rnd = random.Random(11)
+    granules = [transition_granule(rnd, block_type, mixed) for block_type, mixed in MIXED_TRANSITIONS]
+    specs = [dict(granules=[[granules[i]], [granules[i + 1]]]) for i in range(0, len(granules), 2)]
+    return f.add_frames(pack(frames_with_padding(specs, 128, 44100, mode="Mono")))
+
+
 # --- Intensity positions at the largest value their length codes (MPEG-2) --------------------
 
 
