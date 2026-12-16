@@ -46,6 +46,9 @@ internal sealed class DtsAnalysis
     // Where the units that are not one run of the file lie in it.
     public UnitPieces Pieces { get; } = new();
 
+    // The first position of the records that no packet read so far covers, which a packet in pieces does not start before.
+    public long NextPosition { get; set; }
+
     // "0x" and the file offset of the first byte of what is at a position of the records, as a message quotes it.
     public string At(long position) => $"0x{Pieces.FirstFile(position):X}";
 

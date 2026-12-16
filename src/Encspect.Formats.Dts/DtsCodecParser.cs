@@ -68,6 +68,13 @@ public sealed class DtsCodecParser : ICodecParser
     private static void ReadPacket(DtsAnalysis analysis, DtsAnalysis.Region region, MappedBytes packet, Observed observed)
     {
         long start = UnitPieces.PositionOf(packet, 0, packet.Length, out IReadOnlyList<ByteRange>? inPieces);
+        if (inPieces is not null)
+        {
+            // Packets that follow one another in the file with less between them than the stripped bytes put back would share positions, and a node could not tell which packet it is in.
+            start = Math.Max(start, analysis.NextPosition);
+        }
+
+        analysis.NextPosition = Math.Max(analysis.NextPosition, start + packet.Length);
         var source = new BufferSource(packet.Data.ToArray(), start);
         long position = source.Start;
         while (position < source.End)

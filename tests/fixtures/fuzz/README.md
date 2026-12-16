@@ -4,19 +4,20 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. A new fix
 
 Inputs the fuzzer (`tests/Encspect.Fuzz`) once failed on, kept as regression inputs of `FuzzRegressionTests`; the name starts with the format. Covers several formats and has no manifests.
 
-- Fixtures: 94.
+- Fixtures: 96.
 - With a manifest: 0, of which without a description: 0.
-- Without a manifest: 94.
+- Without a manifest: 96.
 
 Back to the [index of the folders](../README.md).
 
-## Files without a manifest (94)
+## Files without a manifest (96)
 
 - [`aac-eld-sbr-border-beyond-slots.bin`](aac-eld-sbr-border-beyond-slots.bin): Raw bytes; no manifest.
 - [`aac-ps-border-past-the-last-slot.bin`](aac-ps-border-past-the-last-slot.bin): Raw bytes; no manifest.
 - [`aac-ps-fine-to-coarse-iid-without-envelopes.bin`](aac-ps-fine-to-coarse-iid-without-envelopes.bin): Raw bytes; no manifest.
 - [`aac-sbr-element-width-changes.bin`](aac-sbr-element-width-changes.bin): Raw bytes; no manifest.
 - [`aac-sbr-varvar-borders-outside-the-frame.bin`](aac-sbr-varvar-borders-outside-the-frame.bin): Raw bytes; no manifest.
+- [`aac-usac-preroll-config-in-a-replayed-skeleton.bin`](aac-usac-preroll-config-in-a-replayed-skeleton.bin): Raw bytes; no manifest.
 - [`aac-usac-preroll-unit-breaks-after-an-element.bin`](aac-usac-preroll-unit-breaks-after-an-element.bin): Raw bytes; no manifest.
 - [`ac3-blocks-past-frame-end.bin`](ac3-blocks-past-frame-end.bin): Raw bytes; no manifest.
 - [`ac3-crc1-in-a-frame-in-pieces.bin`](ac3-crc1-in-a-frame-in-pieces.bin): Raw bytes; no manifest.
@@ -32,6 +33,7 @@ Back to the [index of the folders](../README.md).
 - [`dts-core-component-shorter-than-its-header.bin`](dts-core-component-shorter-than-its-header.bin): Raw bytes; no manifest.
 - [`dts-core-component-without-sync-in-cut-substream.bin`](dts-core-component-without-sync-in-cut-substream.bin): Raw bytes; no manifest.
 - [`dts-lbr-component-cut-to-a-byte.bin`](dts-lbr-component-cut-to-a-byte.bin): Raw bytes; no manifest.
+- [`dts-matroska-stripped-frames-back-to-back.bin`](dts-matroska-stripped-frames-back-to-back.bin): Raw bytes; no manifest.
 - [`dts-x96-component-past-a-one-byte-asset.bin`](dts-x96-component-past-a-one-byte-asset.bin): Raw bytes; no manifest.
 - [`dts-xxch-channel-set-header-size-of-one.bin`](dts-xxch-channel-set-header-size-of-one.bin): Raw bytes; no manifest.
 - [`dts-xxch-component-header-size-too-small.bin`](dts-xxch-component-header-size-too-small.bin): Raw bytes; no manifest.

@@ -105,7 +105,8 @@ internal sealed partial class BlockReader
     private BlockResult RunUsac(ref AacBits bits, Node? root)
     {
         _prerollSwitch = false;
-        if (_setup.Usac!.Elements[0] is { Kind: "EXT", ExtensionType: 3 })
+        // A skeleton has cut the pre-roll payload out, so a scan of it would read the bits after the cut as a UsacConfig; the setup the stored unit was read with already holds what the scan found.
+        if (!bits.IsSkeleton && _setup.Usac!.Elements[0] is { Kind: "EXT", ExtensionType: 3 })
         {
             AacBits scan = bits;
             UsacPreRollScan(ref scan);
