@@ -113,7 +113,8 @@ def analyzer_problems(analyzer, path, sample):
     stream = report["streams"][0] if report["streams"] else {}
     if stream.get("sampleRate") != sample["output_rate"]:
         problems.append(f"the stream's rate is {stream.get('sampleRate')} Hz, the manifest lists the output rate {sample['output_rate']}")
-    sbr = next((n for n in walk(report["root"], "SBR") if n.get("children")), None)
+    statistics = next(walk(report["root"], "Statistics"), None)
+    sbr = child(statistics, "SBR") if statistics else None
     fields = {c["name"]: c for c in sbr["children"]} if sbr else {}
     decisions = {c["name"]: c["value"] for c in fields["SBR Decisions"]["children"]} if "SBR Decisions" in fields else {}
     wanted = sample["sbr"]
