@@ -41,10 +41,10 @@ public sealed partial class MpegAudioParser
 
         public static readonly Category[] InverseFiltering =
         [
-            new("Off", ExplainSbr.InverseFiltering) { Topic = Topics.Sbr },
-            new("Low", ExplainSbr.InverseFiltering) { Topic = Topics.Sbr },
-            new("Intermediate", ExplainSbr.InverseFiltering) { Topic = Topics.Sbr },
-            new("Strong", ExplainSbr.InverseFiltering) { Topic = Topics.Sbr },
+            new("Inverse filtering off", ExplainSbr.InverseFiltering) { Topic = Topics.Sbr },
+            new("Inverse filtering low", ExplainSbr.InverseFiltering) { Topic = Topics.Sbr },
+            new("Inverse filtering intermediate", ExplainSbr.InverseFiltering) { Topic = Topics.Sbr },
+            new("Inverse filtering strong", ExplainSbr.InverseFiltering) { Topic = Topics.Sbr },
         ];
 
         public static readonly Category[] Blocks =

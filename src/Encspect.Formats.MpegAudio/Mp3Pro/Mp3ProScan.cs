@@ -100,17 +100,17 @@ internal static class SbrFigures
             }
         }
 
-        value |= (uint)Math.Min(timeCoded, 7) << 15;
-        value |= (uint)Math.Min(envelopes, 8) << 18;
-        value |= (data.Coupled ? 1u : 0u) << 22;
-        value |= (data.PseudoStereo ? 1u : 0u) << 23;
-        value |= (uint)channels << 24;
+        value |= (uint)timeCoded << 15;
+        value |= (uint)envelopes << 19;
+        value |= (data.Coupled ? 1u : 0u) << 23;
+        value |= (data.PseudoStereo ? 1u : 0u) << 24;
+        value |= (uint)channels << 25;
         return value;
     }
 
     public static bool Has(uint figures) => (figures & 1) != 0;
 
-    public static int Channels(uint figures) => (int)(figures >> 24) & 3;
+    public static int Channels(uint figures) => (int)(figures >> 25) & 3;
 
     public static int FrameClass(uint figures, int channel) => (int)(figures >> (1 + (channel * 2))) & 3;
 
@@ -120,13 +120,13 @@ internal static class SbrFigures
 
     public static bool HasBlock(uint figures, int channel) => ((figures >> (13 + channel)) & 1) != 0;
 
-    public static int TimeCoded(uint figures) => (int)(figures >> 15) & 7;
+    public static int TimeCoded(uint figures) => (int)(figures >> 15) & 15;
 
-    public static int TotalEnvelopes(uint figures) => (int)(figures >> 18) & 15;
+    public static int TotalEnvelopes(uint figures) => (int)(figures >> 19) & 15;
 
-    public static bool IsCoupled(uint figures) => ((figures >> 22) & 1) != 0;
+    public static bool IsCoupled(uint figures) => ((figures >> 23) & 1) != 0;
 
-    public static bool HasPseudoStereo(uint figures) => ((figures >> 23) & 1) != 0;
+    public static bool HasPseudoStereo(uint figures) => ((figures >> 24) & 1) != 0;
 }
 
 // What a stream's elements add up to.
@@ -485,6 +485,32 @@ internal sealed class Mp3ProScan(int coreRate)
 
         record.Figures = SbrFigures.Pack(data, inForce);
         Tally.Elements++;
+        Tally.ElementBytes += segment.Length;
+        Tally.Sizes[segment.Length] = Tally.Sizes.GetValueOrDefault(segment.Length) + 1;
+        if (data.Channels.Length == 2)
+        {
+            Tally.StereoElements++;
+            Tally.CoupledElements += data.Coupled ? 1 : 0;
+        }
+
+        foreach (SbrChannel channel in data.Channels)
+        {
+            Tally.Channels++;
+            Tally.FrameClasses[(int)channel.Grid.Class]++;
+            Tally.EnvelopeCounts[channel.Grid.Envelopes]++;
+            Tally.InverseFiltering[channel.InverseFiltering]++;
+            Tally.Blocks += channel.Block.Count > 0 ? 1 : 0;
+            Tally.EnvelopesTotal += channel.EnvelopeDirections.Length;
+            Tally.EnvelopesTimeCoded += channel.EnvelopeDirections.Sum();
+        }
+
+        if (framing.IsMono)
+        {
+            Tally.PseudoOn += data.PseudoStereo ? 1 : 0;
+            Tally.PseudoOff += data.PseudoStereo ? 0 : 1;
+            Tally.Widths[inForce.PseudoStereoWidth] = Tally.Widths.GetValueOrDefault(inForce.PseudoStereoWidth) + 1;
+        }
+
         if (record.Decision == SbrDecision.None)
         {
             record.Decision = SbrDecision.Decoded;
