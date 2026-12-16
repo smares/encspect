@@ -4,7 +4,7 @@ using Encspect.Formats.Aac.Decoding;
 namespace Encspect.Tests.Formats.Aac;
 
 // The format tables of the HE-AAC decoder (SbrFormatData.cs in Core.Abstractions, SbrTableData.cs, PsTableData.cs) come from libxaac through scripts/fixtures/make_sbr_tables.py and make_ps_tables.py, whose --check the
-// CI job of the AAC cross-checks runs against the pinned libxaac checkout. These tests hold the single-precision tables AAC derives to hashes without a checkout; SbrFormatDataTests holds the shared full-precision data.
+// CI job of the AAC cross-checks runs against the pinned libxaac checkout. These tests hold AAC's single-precision tables (those derived from SbrFormatData and the others the generators write) to hashes without a checkout; SbrFormatDataTests holds the shared full-precision data.
 public class AacSbrTablesTests
 {
     private static string Hash(float[] values)

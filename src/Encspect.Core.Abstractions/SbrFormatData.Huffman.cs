@@ -1,9 +1,10 @@
 // The ten SBR Huffman codebooks of ISO/IEC 14496-3 Annex 4.A (Tables 4.A.79 to 4.A.88), as codewords and their lengths in the specification's
 // index order: specification data, shared by the SBR of AAC and of mp3PRO. Index i of a table codes the value i - LAV, where LAV is
 // (the table's length - 1) / 2. A name reads T or F (the time or frequency direction of the difference), Env, EnvBal, Noise or NoiseBal
-// (envelope, envelope balance, noise floor, noise floor balance) and 15 or 30 (the 1.5 dB or 3 dB step of the table). The tables are
-// read-only spans, so no user can change them. scripts/fixtures/check_aac_tables.py checks this file against aac_tables.py and against
-// the specification's tables (docs/development.md, "Tables").
+// (envelope, envelope balance, noise floor, noise floor balance) and 15 or 30 (the 1.5 dB or 3 dB step of the table). The noise floor
+// has no frequency-direction tables of its own: it uses FHuffmanEnv30 and FHuffmanEnvBal30, which is why there are ten.
+// scripts/fixtures/check_aac_tables.py checks this file against aac_tables.py and against the specification's tables
+// (docs/development.md, "Tables").
 namespace Encspect.Core;
 
 public static partial class SbrFormatData
