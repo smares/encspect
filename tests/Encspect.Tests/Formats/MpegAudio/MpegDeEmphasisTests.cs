@@ -1,0 +1,261 @@
+using System.Numerics;
+using Encspect.Core;
+using Encspect.Host;
+
+namespace Encspect.Tests.Formats.MpegAudio;
+
+// The de-emphasis of the header's emphasis field (docs/formats/mpeg-audio.md, "Decoding"). The streams of a set in tests/fixtures/mpeg-audio/emphasis differ in that field only, so
+// the decoded PCM of a flagged stream must be that of its none stream put through the filter, which this test computes from the analog definitions (50/15 microseconds: unity at 0 Hz and
+// 15/50 above; CCITT J.17: the inverse of the pre-emphasis whose insertion loss ITU-T J.17 gives as 10 log10((75 + (w / 3000)^2) / (1 + (w / 3000)^2)) dB) with the bilinear transform
+// prewarped at 1 kHz, in the other direct form and with the platform's tangent.
+public class MpegDeEmphasisTests
+{
+    private const int None = 0;
+    private const int Microseconds5015 = 1;
+    private const int Reserved = 2;
+    private const int CcittJ17 = 3;
+    private const int FrameSamples = 384;
+    private const int SegmentFrames = 6;
+
+    private sealed class Collector : IPcmSink
+    {
+        public List<float>[] Channels { get; private set; } = [];
+
+        public bool IsContiguous { get; private set; } = true;
+
+        public void Write(PcmBlock block)
+        {
+            if (Channels.Length == 0)
+            {
+                Channels = [.. Enumerable.Range(0, block.Channels).Select(_ => new List<float>())];
+            }
+
+            IsContiguous &= block.Position == Channels[0].Count;
+            for (int c = 0; c < block.Channels; c++)
+            {
+                Channels[c].AddRange(block.Floats.Slice(c * block.Stride, block.Length).ToArray());
+            }
+        }
+
+        public void End(long samples)
+        {
+        }
+    }
+
+    private static float[][] Decode(string fixture, out Report report)
+    {
+        string path = Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", fixture);
+        var sink = new Collector();
+        var options = new AnalysisOptions { Decoding = new DecodeOptions { Output = _ => sink } };
+        using FileStream stream = File.OpenRead(path);
+        report = Analyzer.CreateDefault().Analyze(Path.GetFileName(path), stream, options);
+        Assert.True(sink.IsContiguous, fixture);
+        Assert.DoesNotContain(report.Findings, f => f.Code.StartsWith("decode.", StringComparison.Ordinal));
+        return [.. sink.Channels.Select(c => c.ToArray())];
+    }
+
+    private static float[][] Decode(string fixture) => Decode(fixture, out _);
+
+    // The bilinear transform of H(s) = gain (1 + s zero) / (1 + s pole), warped to match at 1 kHz: y[n] = b0 x[n] + b1 x[n - 1] - a1 y[n - 1].
+    private static (double B0, double B1, double A1) Section(int emphasis, int rate)
+    {
+        (double gain, double zero, double pole) = emphasis == CcittJ17 ? (Math.Sqrt(75), 1 / (Math.Sqrt(75) * 3000), 1.0 / 3000) : (1.0, 15e-6, 50e-6);
+        double w0 = 2 * Math.PI * 1000;
+        double k = w0 / Math.Tan(w0 / 2 / rate);
+        return (gain * (1 + (k * zero)) / (1 + (k * pole)), gain * (1 - (k * zero)) / (1 + (k * pole)), (1 - (k * pole)) / (1 + (k * pole)));
+    }
+
+    private static double Analog(int emphasis, double hertz)
+    {
+        (double gain, double zero, double pole) = emphasis == CcittJ17 ? (Math.Sqrt(75), 1 / (Math.Sqrt(75) * 3000), 1.0 / 3000) : (1.0, 15e-6, 50e-6);
+        Complex s = new(0, 2 * Math.PI * hertz);
+        return Complex.Abs(gain * (1 + (s * zero)) / (1 + (s * pole)));
+    }
+
+    private static double Digital(int emphasis, int rate, double hertz)
+    {
+        (double b0, double b1, double a1) = Section(emphasis, rate);
+        Complex z1 = Complex.Exp(new Complex(0, -2 * Math.PI * hertz / rate));
+        return Complex.Abs((b0 + (b1 * z1)) / (1 + (a1 * z1)));
+    }
+
+    private static double Decibels(double ratio) => 20 * Math.Log10(ratio);
+
+    // The none stream's samples through the filter that field(frame) names for each frame of frameSamples, the state starting from rest at every change of the field.
+    private static float[] Filtered(float[] samples, int rate, int frameSamples, Func<int, int> field)
+    {
+        var result = new float[samples.Length];
+        double x1 = 0;
+        double y1 = 0;
+        int current = -1;
+        for (int n = 0; n < samples.Length; n++)
+        {
+            int emphasis = field(n / frameSamples);
+            int curve = emphasis is Microseconds5015 or CcittJ17 ? emphasis : None;
+            if (curve != current)
+            {
+                (x1, y1, current) = (0, 0, curve);
+            }
+
+            if (curve == None)
+            {
+                result[n] = samples[n];
+                continue;
+            }
+
+            (double b0, double b1, double a1) = Section(curve, rate);
+            double y = (b0 * samples[n]) + (b1 * x1) - (a1 * y1);
+            (x1, y1) = (samples[n], y);
+            result[n] = (float)y;
+        }
+
+        return result;
+    }
+
+    private static double Rms(float[] samples, int from, int count)
+    {
+        double sum = 0;
+        for (int n = from; n < from + count; n++)
+        {
+            sum += (double)samples[n] * samples[n];
+        }
+
+        return Math.Sqrt(sum / count);
+    }
+
+    private static double LargestDifference(float[] expected, float[] actual)
+    {
+        Assert.Equal(expected.Length, actual.Length);
+        double largest = 0;
+        for (int n = 0; n < expected.Length; n++)
+        {
+            largest = Math.Max(largest, Math.Abs((double)expected[n] - actual[n]));
+        }
+
+        return largest;
+    }
+
+    public static TheoryData<string, string, int, int> Sets => new()
+    {
+        { "emphasis/layer1-steps-44k-none.mp1", "emphasis/layer1-steps-44k-5015.mp1", Microseconds5015, 44100 },
+        { "emphasis/layer1-steps-44k-none.mp1", "emphasis/layer1-steps-44k-j17.mp1", CcittJ17, 44100 },
+        { "emphasis/layer1-steps-16k-none.mp1", "emphasis/layer1-steps-16k-5015.mp1", Microseconds5015, 16000 },
+        { "emphasis/layer1-steps-16k-none.mp1", "emphasis/layer1-steps-16k-j17.mp1", CcittJ17, 16000 },
+        { "emphasis/layer1-steps-32k-stereo-none.mp1", "emphasis/layer1-steps-32k-stereo-5015.mp1", Microseconds5015, 32000 },
+        { "external-lame-cbr128-joint.mp3", "emphasis/derived-lame-cbr128-joint-5015.mp3", Microseconds5015, 44100 },
+        { "external-lame-mpeg25-mono.mp3", "emphasis/derived-lame-mpeg25-mono-j17.mp3", CcittJ17, 8000 },
+        { "external-twolame-192-stereo.mp2", "emphasis/derived-twolame-192-stereo-5015.mp2", Microseconds5015, 48000 },
+    };
+
+    [Theory]
+    [MemberData(nameof(Sets))]
+    public void AFlaggedStreamIsItsNoneStreamThroughTheFilter(string none, string flagged, int emphasis, int rate)
+    {
+        float[][] control = Decode(none);
+        float[][] result = Decode(flagged);
+
+        Assert.Equal(control.Length, result.Length);
+        for (int c = 0; c < control.Length; c++)
+        {
+            Assert.True(control[c].Any(s => s != 0), "the source holds a signal");
+            Assert.True(LargestDifference(control[c], result[c]) > 1e-3, "the filter changes the output");
+            Assert.True(LargestDifference(Filtered(control[c], rate, int.MaxValue, _ => emphasis), result[c]) < 1e-6, $"{flagged} channel {c}");
+        }
+    }
+
+    [Fact]
+    public void TheReservedValueAppliesNoDeEmphasis()
+    {
+        float[][] none = Decode("emphasis/layer1-steps-44k-none.mp1");
+        float[][] reserved = Decode("emphasis/layer1-steps-44k-reserved.mp1");
+
+        Assert.Equal(none[0], reserved[0]);
+    }
+
+    // The field changes every 5 frames through none, 50/15 microseconds, CCITT J.17 and the reserved value; the filter of a frame is the one its header names and starts from rest at a change.
+    [Fact]
+    public void AChangeOfTheFieldChangesTheFilterAtItsFrameAndStartsItFromRest()
+    {
+        float[] none = Decode("emphasis/layer1-steps-44k-none.mp1")[0];
+        float[] changes = Decode("emphasis/layer1-steps-44k-changes.mp1")[0];
+        int[] cycle = [None, Microseconds5015, CcittJ17, Reserved];
+
+        Assert.True(LargestDifference(Filtered(none, 44100, FrameSamples, frame => cycle[(frame / 5) % 4]), changes) < 1e-6);
+        // The first five frames and the reserved ones are not touched.
+        Assert.Equal(none[..(5 * FrameSamples)], changes[..(5 * FrameSamples)]);
+        Assert.Equal(none[(15 * FrameSamples)..(20 * FrameSamples)], changes[(15 * FrameSamples)..(20 * FrameSamples)]);
+    }
+
+    // Each tone sits at the center of a subband, (subband + 0.5) * rate / 64, subbands 1, 5, 9 and on, 6 frames each; the middle three frames of each hold it steady. The gain of the decoded tone
+    // is the digital filter's response there, and that response is within 1.2 dB of the analog curve below a quarter of the sample rate (and 0.01 dB of it at 1 kHz).
+    [Theory]
+    [InlineData("none", "5015", Microseconds5015, 44100)]
+    [InlineData("none", "j17", CcittJ17, 44100)]
+    [InlineData("none", "5015", Microseconds5015, 16000)]
+    [InlineData("none", "j17", CcittJ17, 16000)]
+    public void TheGainOfEachToneIsTheResponseOfTheCurve(string none, string flagged, int emphasis, int rate)
+    {
+        string stem = rate == 44100 ? "emphasis/layer1-steps-44k-" : "emphasis/layer1-steps-16k-";
+        float[] control = Decode(stem + none + ".mp1")[0];
+        float[] result = Decode(stem + flagged + ".mp1")[0];
+
+        for (int tone = 0; tone < 8; tone++)
+        {
+            double hertz = ((4 * tone) + 1.5) * rate / 64;
+            int from = ((tone * SegmentFrames) + 3) * FrameSamples;
+            double gain = Rms(result, from, 3 * FrameSamples) / Rms(control, from, 3 * FrameSamples);
+
+            Assert.True(Math.Abs(Decibels(gain / Digital(emphasis, rate, hertz))) < 0.02, $"tone {tone} at {hertz:F0} Hz: {Decibels(gain):F3} dB, digital {Decibels(Digital(emphasis, rate, hertz)):F3} dB");
+            if (hertz < rate / 4.0)
+            {
+                Assert.True(Math.Abs(Decibels(gain / Analog(emphasis, hertz))) < 1.2, $"tone {tone} at {hertz:F0} Hz: {Decibels(gain):F3} dB, analog {Decibels(Analog(emphasis, hertz)):F3} dB");
+            }
+        }
+    }
+
+    [Fact]
+    public void TheCurvesGiveTheFiguresTheirSourcesState()
+    {
+        // ITU-T J.17, Table 1/J.17: the pre-emphasis insertion loss in dB; the de-emphasis is complementary, so its gain is the loss in the other direction.
+        (double Hertz, double Loss)[] table = [(0, 18.75), (50, 18.70), (200, 18.06), (400, 16.48), (800, 13.10), (2000, 6.98), (4000, 3.10), (6400, 1.49), (8000, 1.01), (10000, 0.68)];
+        foreach ((double hertz, double loss) in table)
+        {
+            Assert.InRange(Math.Abs(Decibels(Analog(CcittJ17, hertz)) - loss), 0, 0.006);
+        }
+
+        // The Compact Disc's emphasis: a boost of 9.49 dB at 20 kHz, which its de-emphasis undoes.
+        Assert.InRange(Math.Abs(Decibels(Analog(Microseconds5015, 20000)) + 9.49), 0, 0.005);
+        Assert.InRange(Decibels(Analog(Microseconds5015, 0.001)), -0.001, 0.001);
+        Assert.InRange(Decibels(Analog(Microseconds5015, 1e6)), -10.6, -10.4);
+    }
+
+    [Fact]
+    public void TheHeaderNodeSaysWhatTheDecoderDoes()
+    {
+        Decode("emphasis/layer1-steps-44k-j17.mp1", out Report report);
+
+        Node emphasis = Find(report.Root, "Emphasis")!;
+        Assert.Contains("CCITT J.17", emphasis.Description, StringComparison.Ordinal);
+        Assert.Contains("decoder applies", emphasis.Description, StringComparison.Ordinal);
+        Decode("emphasis/layer1-steps-44k-reserved.mp1", out report);
+        Assert.Contains("applies no de-emphasis", Find(report.Root, "Emphasis")!.Description, StringComparison.Ordinal);
+    }
+
+    private static Node? Find(Node node, string name)
+    {
+        if (node.Name == name)
+        {
+            return node;
+        }
+
+        foreach (Node child in node.Children)
+        {
+            if (Find(child, name) is { } found)
+            {
+                return found;
+            }
+        }
+
+        return null;
+    }
+}
