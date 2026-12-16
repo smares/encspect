@@ -155,7 +155,7 @@ public class Mp3ProElementTests
         Assert.DoesNotContain(report.Findings, f => f.Severity != Severity.Info);
         Assert.Contains(stream.Verification!.Checksums, c => c.Name == "SBR CRC-7" && c.Failed == 0 && c.Stored >= frames - 4);
         Node statistics = Assert.Single(Descendants(report.Root), n => n.Name == "SBR" && n.Children.Count > 0);
-        Assert.Equal(coreRate.ToString(System.Globalization.CultureInfo.InvariantCulture), Child(statistics, "Core Sample Rate").Value?.ToString());
+        Assert.Equal($"{coreRate} Hz", Child(statistics, "Core Sample Rate").Value?.ToString());
         Assert.StartsWith(frames.ToString(System.Globalization.CultureInfo.InvariantCulture) + " frames", Child(Child(statistics, "SBR Decisions"), "Decoded").Value?.ToString());
     }
 

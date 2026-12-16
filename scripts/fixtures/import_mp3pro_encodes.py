@@ -105,6 +105,8 @@ def main():
         modes = {(int.from_bytes(data[o : o + 4], "big") >> 6) & 3 for o, _ in audio}
         if len(modes) > 1:
             encoder["channel_mode_changes"] = True
+        if {int.from_bytes(data[o : o + 4], "big") & 3 for o, _ in audio} != {0}:
+            del encoder["emphasis"]
         if has_info:
             frame = next(n for n in report["root"]["children"][0]["children"] if n["name"] == "Frame")
             vbri = next(c for c in frame["children"] if c["name"] == "VBRI")
