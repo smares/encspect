@@ -221,7 +221,7 @@ public class MpegDeEmphasisTests
         Assert.True(LargestDifference(expected[..(21 * FrameSamples)], result[..(21 * FrameSamples)]) < 1e-6);
         Assert.True(LargestDifference(whole[(from + 144)..], none[(from + 144)..]) < 1e-5, "the stream without the gap and the one with it agree from the 144th written sample");
         Assert.True(LargestDifference(expected[(from + 144)..], result[(from + 144)..]) < 1e-4, "the filter's state is the whole stream's");
-        float[] fromRest = Filtered(whole[from..], 44100, int.MaxValue, _ => CcittJ17);
+        float[] fromRest = Filtered(none[from..], 44100, int.MaxValue, _ => CcittJ17);
         Assert.True(LargestDifference(fromRest[..144], result[from..(from + 144)]) > 1e-3, "a filter started at the first written sample would differ");
     }
 
