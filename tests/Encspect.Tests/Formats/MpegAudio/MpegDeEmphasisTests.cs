@@ -235,10 +235,10 @@ public class MpegDeEmphasisTests
         Decode("emphasis/layer1-steps-44k-j17.mp1", out Report report);
 
         Node emphasis = Find(report.Root, "Emphasis")!;
-        Assert.Contains("CCITT J.17", emphasis.Description, StringComparison.Ordinal);
-        Assert.Contains("decoder applies", emphasis.Description, StringComparison.Ordinal);
+        Assert.Contains("CCITT J.17", emphasis.Description!, StringComparison.Ordinal);
+        Assert.Contains("decoder applies", emphasis.Description!, StringComparison.Ordinal);
         Decode("emphasis/layer1-steps-44k-reserved.mp1", out report);
-        Assert.Contains("applies no de-emphasis", Find(report.Root, "Emphasis")!.Description, StringComparison.Ordinal);
+        Assert.Contains("applies no de-emphasis", Find(report.Root, "Emphasis")!.Description!, StringComparison.Ordinal);
     }
 
     private static Node? Find(Node node, string name)
