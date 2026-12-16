@@ -190,13 +190,13 @@ def mixed_variant(source, directory, binary):
 # and is not listed, or a listed one that has one, fails the run.
 MULTIPLE_STREAMS = (
     "cut-frame-stream-change.mp3", "free-format-to-fixed.mp3", "layer-change.mp3", "ancillary-streams-apart.mp3", "mp3pro-then-mpeg1.mp3", "ofl-in-each-stream.mp3", "reservoir-free-to-fixed.mp3",
-    "reservoir-stream-change.mp3", "sample-rate-change.mp3", "sample-rate-change-statistics.mp3", "stream-change-after-gap.mp3", "streams-limited.mp3", "lame-after-joined-frames.mp3",
+    "reservoir-stream-change.mp3", "sample-rate-change.mp3", "sample-rate-change-statistics.mp3", "zero-bytes-before-stream-change.mp3", "stream-change-after-gap.mp3", "streams-limited.mp3", "lame-after-joined-frames.mp3",
     "lame-before-joined-frames.mp3",
 )
 
 # The files that decode no stream (no chain of frames, so nothing is decoded and there is nothing to compare). A listed file that decodes one, and an unlisted file that decodes none, fails the run.
 NO_STREAM = (
-    "no-frames.mp3", "free-format-period-4.mp3", "free-format-weak-chain.mp3", "protected-weak-chain.mp3", "lone-frame-overflow.mp1", "lone-frames-forbidden-allocation.mp1",
+    "no-frames.mp3", "free-format-period-4.mp3", "free-format-weak-chain.mp3", "free-format-weak-chain-layer2.mp3", "protected-weak-chain.mp3", "lone-frame-overflow.mp1", "lone-frames-forbidden-allocation.mp1",
     "lone-frame-invalid-side-info.mp3", "scalefactor-overflow.mp2", "mpeg1-layer1-allocation-overflow.mp1", "mpeg1-layer1-overflow.mp1",
 )
 
@@ -206,6 +206,7 @@ MINIMP3_NOTHING = {
     "zero-bytes-after-every-frame.mp3": "observed (minimp3 as pinned): it lists no decoded frame of frames with a zero byte after each",
     "zero-bytes-between-frames.mp3": "observed (minimp3 as pinned): it lists no decoded frame of frames with zero bytes between them",
     "free-format-48000.mp2": "observed (minimp3 as pinned): it lists no decoded frame of this free-format Layer II stream",
+    "free-format-zero-bytes.mp2": "observed (minimp3 as pinned): it lists no decoded frame of this free-format Layer II stream",
     "free-format-mode-switching.mp2": "observed (minimp3 as pinned): it lists no decoded frame of this free-format Layer II stream",
     "channel-mode-change.mp3": "the stream changes from stereo to mono, and minimp3's output changes its channel count",
     "concatenated-files.mp3": "observed (minimp3 as pinned): it lists one skipped region as long as the file and no decoded frame; the tags between the two streams are away from the frames",
@@ -220,7 +221,7 @@ FFMPEG_NOTHING = {
     **{name: "FFmpeg does not read free format (docs/development.md, the mpg123 frame counts of free-format streams)" for name in (
         "external-lame-free-format-640.mp3", "external-lame-free-format-tag.mp3", "external-lame-free-format.mp3", "free-format-length-change.mp3", "free-format-no-main-data.mp3",
         "mpeg1-layer3-free-format.mp3", "mpeg2-layer3-free-format.mp3", "mpeg25-layer3-free-format.mp3", "free-format-statistics.mp3", "free-format-44100-crc-mismatch.mp2",
-        "free-format-44100.mp2", "free-format-48000.mp2", "free-format-mode-switching.mp2", "mpeg1-layer1-free-format-padded.mp1", "mpeg1-layer1-free-format.mp1")},
+        "free-format-44100.mp2", "free-format-48000.mp2", "free-format-mode-switching.mp2", "free-format-zero-bytes.mp2", "mpeg1-layer1-free-format-padded.mp1", "mpeg1-layer1-free-format.mp1")},
     "lone-frame-after-junk.mp3": "FFmpeg takes no frame of a single frame without a chain after junk",
     "zero-bytes-after-every-frame.mp3": "ffprobe 8.0.1 lists no stream of it",
 }
