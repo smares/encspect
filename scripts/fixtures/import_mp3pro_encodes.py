@@ -70,8 +70,6 @@ def main():
         path = OUT / f"{stem}.mp3"
         path.write_bytes(data)
         packets = external.ffprobe_packets(path)
-        has_info = data[:4] != b"\xff\xf3" and False
-        first = int.from_bytes(data[:4], "big")
         # The VBRI header frame, which ffprobe does not list as a packet.
         frames = pro.frames_of(data)
         has_info = len(frames) == len(packets) + 1
@@ -104,6 +102,17 @@ def main():
             "statistics": statistics,
             "detected_encoder": {"name": stream["encoder"], "confidence": stream["encoderConfidence"]} if stream.get("encoder") else None,
         }
+        modes = {(int.from_bytes(data[o : o + 4], "big") >> 6) & 3 for o, _ in audio}
+        if len(modes) > 1:
+            encoder["channel_mode_changes"] = True
+        if has_info:
+            frame = next(n for n in report["root"]["children"][0]["children"] if n["name"] == "Frame")
+            vbri = next(c for c in frame["children"] if c["name"] == "VBRI")
+            fields = {}
+            for c in vbri["children"]:
+                if "value" in c and not c.get("children"):
+                    fields[f"VBRI/{c['name']}"] = str(c["value"]) + (" bytes" if c["name"] == "TOC Entry Size" else "")
+            manifest["vbr_header_fields"] = fields
         if any(n["name"] == "Enhancement" for n in report["root"]["children"][0]["children"]) or "mpeg-audio.mp3pro" in codes:
             manifest["enhancement"] = "mp3PRO"
         (OUT / f"{stem}.expected.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")

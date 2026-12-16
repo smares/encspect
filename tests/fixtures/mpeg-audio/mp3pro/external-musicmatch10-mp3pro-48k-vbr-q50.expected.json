@@ -9,7 +9,8 @@
   "sample_rate": 24000,
   "channel_mode": "Joint stereo",
   "protected": false,
-  "emphasis": "None"
+  "emphasis": "None",
+  "channel_mode_changes": true
  },
  "ffprobe_packets": [
   [
@@ -929,6 +930,17 @@
  "detected_encoder": {
   "name": "Fraunhofer mp3PRO encoder",
   "confidence": "High"
+ },
+ "vbr_header_fields": {
+  "VBRI/Version": "1",
+  "VBRI/Delay": "4072",
+  "VBRI/Quality": "50",
+  "VBRI/Byte Count": "26400",
+  "VBRI/Frame Count": "213",
+  "VBRI/TOC Entries": "106",
+  "VBRI/TOC Scale": "1",
+  "VBRI/TOC Entry Size": "2 bytes",
+  "VBRI/Frames Per TOC Entry": "2"
  },
  "enhancement": "mp3PRO"
 }

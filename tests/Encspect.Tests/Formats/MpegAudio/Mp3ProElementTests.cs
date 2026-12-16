@@ -133,4 +133,90 @@ public class Mp3ProElementTests
         Finding finding = Assert.Single(report.Findings, f => f.Code == code);
         Assert.NotNull(finding.Node);
     }
+
+    [Theory]
+    [InlineData("44k-cbr18", 16000, 143)]
+    [InlineData("44k-cbr24", 16000, 143)]
+    [InlineData("44k-cbr32", 22050, 195)]
+    [InlineData("44k-cbr40", 22050, 195)]
+    [InlineData("44k-cbr64", 22050, 195)]
+    [InlineData("44k-cbr96", 22050, 195)]
+    [InlineData("44k-cbr64-dual", 22050, 195)]
+    [InlineData("44k-vbr-q25", 22050, 195)]
+    [InlineData("48k-cbr32", 24000, 212)]
+    [InlineData("48k-cbr64", 24000, 212)]
+    public void Musicmatchs_encodes_state_twice_their_core_rate_and_every_frame_decodes(string name, int coreRate, int frames)
+    {
+        Report report = Fixtures.AnalyzeMpeg($"mpeg-audio/mp3pro/external-musicmatch10-mp3pro-{name}.mp3");
+
+        StreamInfo stream = Assert.Single(report.Streams);
+        Assert.Equal(coreRate * 2, stream.SampleRate);
+        Assert.Contains(report.Findings, f => f.Code == "mpeg-audio.mp3pro");
+        Assert.DoesNotContain(report.Findings, f => f.Severity != Severity.Info);
+        Assert.Contains(stream.Verification!.Checksums, c => c.Name == "SBR CRC-7" && c.Failed == 0 && c.Stored >= frames - 4);
+        Node statistics = Assert.Single(Descendants(report.Root), n => n.Name == "SBR" && n.Children.Count > 0);
+        Assert.Equal(coreRate.ToString(System.Globalization.CultureInfo.InvariantCulture), Child(statistics, "Core Sample Rate").Value?.ToString());
+        Assert.StartsWith(frames.ToString(System.Globalization.CultureInfo.InvariantCulture) + " frames", Child(Child(statistics, "SBR Decisions"), "Decoded").Value?.ToString());
+    }
+
+    [Theory]
+    [InlineData("44k-cbr18", true)]
+    [InlineData("44k-cbr32", true)]
+    [InlineData("48k-cbr32", true)]
+    [InlineData("44k-cbr64", false)]
+    public void Mono_encodes_state_their_pseudo_stereo_and_stereo_encodes_do_not(string name, bool isMono)
+    {
+        Report report = Fixtures.AnalyzeMpeg($"mpeg-audio/mp3pro/external-musicmatch10-mp3pro-{name}.mp3");
+
+        Node statistics = Assert.Single(Descendants(report.Root), n => n.Name == "SBR" && n.Children.Count > 0);
+        Assert.Equal(isMono, statistics.Children.Any(c => c.Name == "Pseudo-Stereo"));
+        Assert.Equal(!isMono, statistics.Children.Any(c => c.Name == "SBR Coupling"));
+    }
+
+    [Fact]
+    public void The_dual_channel_encode_codes_every_frame_uncoupled_and_the_stereo_one_codes_both_ways()
+    {
+        Node dual = Assert.Single(Descendants(Fixtures.AnalyzeMpeg("mpeg-audio/mp3pro/external-musicmatch10-mp3pro-44k-cbr64-dual.mp3").Root), n => n.Name == "SBR" && n.Children.Count > 0);
+        Node joint = Assert.Single(Descendants(Fixtures.AnalyzeMpeg("mpeg-audio/mp3pro/external-musicmatch10-mp3pro-44k-cbr64.mp3").Root), n => n.Name == "SBR" && n.Children.Count > 0);
+
+        Assert.Equal(["Uncoupled"], Child(dual, "SBR Coupling").Children.Select(c => c.Name));
+        Assert.Equal(["Coupled", "Uncoupled"], Child(joint, "SBR Coupling").Children.Select(c => c.Name));
+    }
+
+    [Fact]
+    public void A_border_that_differs_is_re_bordered_across_frequency_and_lost_across_time_and_each_lies_in_the_element_list()
+    {
+        Report report = Fixtures.AnalyzeMpeg("mpeg-audio/mp3pro/derived-musicmatch10-mp3pro-44k-cbr64-border-mismatches.mp3");
+
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "mpeg-audio.mp3pro-border-mismatch");
+        Assert.Equal("SBR Element", finding.Node!.Name);
+        Node statistics = Assert.Single(Descendants(report.Root), n => n.Name == "SBR" && n.Children.Count > 0);
+        Node decisions = Child(statistics, "SBR Decisions");
+        Assert.StartsWith("1 frame ", Child(decisions, "Re-bordered").Value?.ToString());
+        Assert.StartsWith("1 frame ", Child(decisions, "Lost").Value?.ToString());
+    }
+
+    [Fact]
+    public void A_header_whose_crossover_is_above_band_32_cannot_build_its_tables()
+    {
+        Report report = Fixtures.AnalyzeMpeg("mpeg-audio/mp3pro/derived-musicmatch10-mp3pro-44k-cbr64-crossover-above-band-32.mp3");
+
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "mpeg-audio.mp3pro-header-invalid");
+        Assert.Contains("above band 32", finding.Message, StringComparison.Ordinal);
+        Assert.Contains(report.Findings, f => f.Code == "mpeg-audio.mp3pro-continuity-mismatch");
+    }
+
+    private static IEnumerable<Node> Descendants(Node node)
+    {
+        foreach (Node child in node.Children)
+        {
+            yield return child;
+            foreach (Node below in Descendants(child))
+            {
+                yield return below;
+            }
+        }
+    }
+
+    private static Node Child(Node node, string name) => node.Children.Single(c => c.Name == name);
 }
