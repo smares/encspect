@@ -250,7 +250,7 @@ internal static class FormatChunk
     private static string MpegEmphasis(int value) => value switch
     {
         1 => "1 (no emphasis)",
-        2 => "2 (50/15 ms emphasis)",
+        2 => "2 (50/15 µs emphasis)",
         3 => "3 (reserved)",
         4 => "4 (CCITT J.17)",
         _ => value.ToString(System.Globalization.CultureInfo.InvariantCulture),
