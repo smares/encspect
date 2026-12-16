@@ -659,6 +659,41 @@
                   "unit": "bytes",
                   "offset": 2127,
                   "length": 40333
+                },
+                {
+                  "name": "Gapless (iTunSMPB)",
+                  "value": "from the ID3v2 COM frame, iTunSMPB at 0xBD",
+                  "offset": 2127,
+                  "length": 40333,
+                  "children": [
+                    {
+                      "name": "Encoder Delay",
+                      "value": 528,
+                      "unit": "samples",
+                      "offset": 2127,
+                      "length": 40333
+                    },
+                    {
+                      "name": "Encoder Padding",
+                      "value": 1308,
+                      "unit": "samples",
+                      "offset": 2127,
+                      "length": 40333
+                    },
+                    {
+                      "name": "Sample Count",
+                      "value": 220500,
+                      "offset": 2127,
+                      "length": 40333
+                    },
+                    {
+                      "name": "Duration",
+                      "value": 10,
+                      "unit": "s",
+                      "offset": 2127,
+                      "length": 40333
+                    }
+                  ]
                 }
               ]
             },
