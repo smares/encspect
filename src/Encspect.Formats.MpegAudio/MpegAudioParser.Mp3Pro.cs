@@ -347,4 +347,406 @@ public sealed partial class MpegAudioParser
 
         return node;
     }
+
+    private static string FaultText(SbrFault fault) => fault switch
+    {
+        SbrFault.Overrun => "data that ends past the element",
+        SbrFault.Grid => "a time grid outside its limits (borders, envelope count or pointer)",
+        SbrFault.TooManyValues => "more than 192 envelope values",
+        SbrFault.BlockRange => "a slot-coded block with a range code of 0",
+        SbrFault.ExtendedData => "extended data that runs past the element",
+        SbrFault.Length => "bits that do not end at the element's length",
+        SbrFault.Header => "a header that runs past the element",
+        SbrFault.Huffman => "a codeword that no table holds",
+        _ => "data it cannot read",
+    };
+
+    // The findings of an mp3PRO stream, one per code with a count and the first frame (the MPEG parser's per-frame findings); flush frames raise none.
+    private static void ReportSbr(StreamState state, Mp3ProScan scan)
+    {
+        ChunkedList<Entry> frames = state.Build.Frames;
+        if (scan.IsGated && scan.FirstFrame >= 0)
+        {
+            state.Findings.AddNow(Severity.Info, "mpeg-audio.mp3pro-decoded-as-core",
+                "The stream carries verified mp3PRO elements, but its first frame has none that a decoder applies, so mp3PRO decoders such as Musicmatch 10 play the MP3 core alone, at the core's sample rate; the analysis decodes it the same way.",
+                FindingNode(frames[scan.FirstFrame]));
+        }
+
+        if (scan.ChannelsChangedAt >= 0)
+        {
+            state.Findings.AddNow(Severity.Info, "mpeg-audio.mp3pro-channels-changed",
+                $"The core's channel mode changes at {state.Findings.At(frames[scan.ChannelsChangedAt].Offset)}, where an mp3PRO decoder would change its channel count in mid-stream. The decoding keeps the channels of the first frame.",
+                FindingNode(frames[scan.ChannelsChangedAt]));
+        }
+
+        for (int at = 0; at < scan.Records.Count; at++)
+        {
+            SbrRecord r = scan.Records[at];
+            if (r.Reason == SbrReason.FlushFrame)
+            {
+                continue;
+            }
+
+            Entry frame = frames[r.Frame];
+            long where = r.HasElement ? r.Offset : frame.Offset;
+            if (r.Reason == SbrReason.NoElement && !scan.IsGated)
+            {
+                state.Findings.Add(Severity.Warning, "mpeg-audio.mp3pro-element-missing", FindingNode(frame), count =>
+                    $"{Frames(count, "has", "have")} no mp3PRO element after band replication started, the first at {state.Findings.At(frame.Offset)}; {(count == 1 ? "it is" : "they are")} lost.");
+            }
+
+            if (!r.HasElement)
+            {
+                continue;
+            }
+
+            SbrRecord record = r;
+            int index = at;
+            Node Node() => SbrFindingNode(scan, index, frame);
+            if ((r.Flags & SbrFlags.CrcFailed) != 0)
+            {
+                state.Findings.Add(Severity.Warning, "mpeg-audio.mp3pro-crc-mismatch", Node(), count =>
+                    $"{Frames(count, "has", "have")} an mp3PRO element whose 7-bit CRC differs from the one computed over its first bits, the first at {state.Findings.At(where)}; {(count == 1 ? "it is" : "they are")} decoded as read and left out of the measurements.");
+            }
+
+            if (r.Reason == SbrReason.ReadFailed)
+            {
+                state.Findings.Add(Severity.Warning, "mpeg-audio.mp3pro-data-invalid", Node(), count =>
+                    $"{Frames(count, "has", "have")} an mp3PRO element with {FaultText(record.Fault)}, the first at {state.Findings.At(where)}; {(count == 1 ? "the frame is" : "the frames are")} lost.");
+            }
+
+            if ((r.Flags & SbrFlags.ContinuityMismatch) != 0)
+            {
+                state.Findings.Add(Severity.Warning, "mpeg-audio.mp3pro-continuity-mismatch", Node(), count =>
+                    $"{Frames(count, "has", "have")} a continuity bit that differs from the stored one, the first at {state.Findings.At(where)}; {(count == 1 ? "it is" : "they are")} decoded as read.");
+            }
+
+            switch (r.Reason)
+            {
+                case SbrReason.HeaderField1:
+                    state.Findings.Add(Severity.Warning, "mpeg-audio.mp3pro-header-rejected", Node(), count =>
+                        $"{Frames(count, "has", "have")} an mp3PRO header whose field 1 differs from the stored header's (only 0 is accepted), the first at {state.Findings.At(where)}; the frame is lost and the stored header stays.");
+                    break;
+                case SbrReason.TablesNotBuilt:
+                    state.Findings.Add(Severity.Warning, "mpeg-audio.mp3pro-header-invalid", Node(), count =>
+                        $"{Frames(count, "has", "have")} an mp3PRO header whose band tables cannot be built ({scan.FirstTableError}), the first at {state.Findings.At(where)}; the frame is lost and the frames up to the next accepted header are decoded without band replication.");
+                    break;
+                case SbrReason.Range or SbrReason.SecondChannelFailed:
+                    state.Findings.Add(Severity.Warning, "mpeg-audio.mp3pro-envelope-out-of-range", Node(), count =>
+                        $"{Frames(count, "has", "have")} a summed envelope level outside the range of 0 to {(scan.Headers.Count > 0 && scan.Headers[Math.Max(0, (int)record.Header)].AmplitudeResolution == 0 ? 70 : 35)} steps, the first at {state.Findings.At(where)}; {(count == 1 ? "the frame is" : "the frames are")} lost.");
+                    break;
+                case SbrReason.ElementType:
+                    state.Findings.Add(Severity.Warning, "mpeg-audio.mp3pro-element-type-changed", Node(), count =>
+                        $"{Frames(count, "has", "have")} an element of the other channel type than the stored header's without a header of its own, the first at {state.Findings.At(where)}; {(count == 1 ? "the frame is" : "the frames are")} lost.");
+                    break;
+                case SbrReason.BeforeHeader when !scan.IsGated:
+                    state.Findings.Add(Severity.Info, "mpeg-audio.mp3pro-before-header", Node(), count =>
+                        $"{Frames(count, "has", "have")} an mp3PRO element before the first accepted header, which decoders cannot apply, the first at {state.Findings.At(where)}; their output is withheld.");
+                    break;
+            }
+
+            if ((r.Flags & SbrFlags.BorderMismatch) != 0)
+            {
+                state.Findings.Add(Severity.Warning, "mpeg-audio.mp3pro-border-mismatch", Node(), count =>
+                    $"{Frames(count, "has", "have")} a first envelope that starts at another time slot than where the previous frame ended, the first at {state.Findings.At(where)}; {(record.Decision == SbrDecision.Lost ? "a first envelope coded across time cannot be stretched, so the frame is lost" : "the first envelope is stretched to the previous border and its levels raised")}.");
+            }
+
+            if ((r.Flags & SbrFlags.Overlaps) != 0)
+            {
+                state.Findings.Add(Severity.Warning, "mpeg-audio.mp3pro-element-overlaps-main-data", Node(), count =>
+                    $"{Frames(count, "has", "have")} an mp3PRO element that runs into the next frame's main data, the first at {state.Findings.At(where)}.");
+            }
+
+            if ((r.Flags & SbrFlags.ReservedBits) != 0)
+            {
+                state.Findings.Add(Severity.Info, "mpeg-audio.mp3pro-reserved-bits", Node(), count =>
+                    $"{Frames(count, "has", "have")} an mp3PRO header whose reserved bits are not 0, the first at {state.Findings.At(where)}.");
+            }
+        }
+    }
+
+    // The scan of a region's evidence-passing mp3PRO stream, or null.
+    private static Mp3ProScan? SbrOf(RegionState region) =>
+        region.Ancillary?.Streams.Select(s => s.Pro).FirstOrDefault(p => p is { HasEvidence: true });
+
+    private static Node AddSbrCategories(Node parent, string name, int[] counts, Category[] categories, string description, string topic, string unit, long start, long length, int skip = 0)
+    {
+        long total = counts.Sum();
+        Node node = parent.Add(name, start, length, NodeValue.Integer(total, unit, unit), description, topic);
+        for (int i = 0; i < categories.Length; i++)
+        {
+            if (counts[i + skip] > 0)
+            {
+                node.Add(categories[i].Name, start, length, Share($"{Number(counts[i + skip])}", counts[i + skip], total), categories[i].Description);
+            }
+        }
+
+        return node;
+    }
+
+    // The "SBR" statistics of a region (docs/design/mp3pro.md, "Per stream").
+    private static void AddSbrStatistics(Node statistics, RegionState region, Mp3ProScan scan, long start, long length, long ticks, long bits)
+    {
+        SbrTally t = scan.Tally;
+        Node sbr = statistics.Add("SBR", start, length, $"{FramesText(t.Elements)}", ExplainSbr.StatSbr, Topics.Mp3Pro);
+        region.Nodes.Sbr = sbr;
+        sbr.Add("SBR Frames", start, length, NodeValue.Integer(t.Elements, "frames", "frame"), ExplainSbr.StatFrames);
+        sbr.Add("SBR Headers", start, length, NodeValue.Integer(t.Headers, "headers", "header"), ExplainSbr.StatHeaders);
+        if (t.Unread > 0)
+        {
+            sbr.Add("Unread SBR Data", start, length, NodeValue.Integer(t.Unread, "elements", "element"), ExplainSbr.StatUnread);
+        }
+
+        if (t.CrcStored > 0)
+        {
+            sbr.Add("Verified SBR Checksums", start, length, NodeValue.Integer(t.CrcStored - t.CrcFailed, "elements", "element"), ExplainSbr.StatChecksums, Topics.Crc);
+            if (t.CrcFailed > 0)
+            {
+                sbr.Add("Failed SBR Checksums", start, length, NodeValue.Integer(t.CrcFailed, "elements", "element"), ExplainSbr.StatChecksumsFailed, Topics.Crc);
+            }
+        }
+
+        if (t.FlushFrames > 0)
+        {
+            sbr.Add("Flush Frames", start, length, NodeValue.Integer(t.FlushFrames, "frames", "frame"), ExplainSbr.StatFlush);
+        }
+
+        if (ticks > 0 && t.ElementBytes > 0)
+        {
+            long rate = RoundHalfEven((Int128)t.ElementBytes * 8 * Clock, ticks);
+            sbr.Add("SBR Data Rate", start, length, $"{Number(rate)} bit/s ({TenthsText(RoundHalfEven((Int128)t.ElementBytes * 8 * 1000, Math.Max(1, bits)))}% of the stream's bits)", ExplainSbr.StatDataRate);
+        }
+
+        if (t.Sizes.Count > 0)
+        {
+            Node size = sbr.Add("SBR Data Size", start, length, null, ExplainSbr.StatDataSize);
+            size.Add("Smallest", start, length, NodeValue.Integer(t.Sizes.Keys.Min(), "bytes"), ExplainSbr.StatDataSize);
+            size.Add("Most Common", start, length, NodeValue.Integer(t.Sizes.OrderByDescending(p => p.Value).ThenBy(p => p.Key).First().Key, "bytes"), ExplainSbr.StatDataSize);
+            size.Add("Largest", start, length, NodeValue.Integer(t.Sizes.Keys.Max(), "bytes"), ExplainSbr.StatDataSize);
+            region.Nodes.SbrDataSize = size;
+        }
+
+        sbr.Add("Core Sample Rate", start, length, NodeValue.Integer(scan.OutputRate / 2, "Hz"), ExplainSbr.StatCoreRate);
+        if (scan.Headers.Count > 0 && scan.Tables.Count > 0)
+        {
+            SbrHeader h = scan.Headers[0];
+            Mp3ProBands b = scan.Tables[0];
+            int rate = scan.OutputRate;
+            sbr.Add("Start Frequency", start, length, $"{h.StartFrequency} (QMF band {b.Kx}, {Number(b.Kx * rate / 128)} Hz)", ExplainSbr.StatStart);
+            sbr.Add("Stop Frequency", start, length, $"{h.StopFrequency} (QMF band {b.K2}, {Number(b.K2 * rate / 128)} Hz)", ExplainSbr.StatStop);
+            sbr.Add("Crossover Band", start, length, NodeValue.Integer(h.CrossoverBand), ExplainSbr.StatCrossover);
+            sbr.Add("Amplitude Resolution", start, length, h.AmplitudeResolution == 0 ? "1.5 dB" : "3 dB", ExplainSbr.StatAmplitude);
+            Node range = sbr.Add("Replicated Range", start, length, $"{Number(b.Kx * rate / 128)} to {Number(b.K2 * rate / 128)} Hz", ExplainSbr.StatRange, Topics.ReplicatedBands);
+            region.Nodes.SbrRange = range;
+            sbr.Add("HasHeaderChanges", start, length, NodeValue.Boolean(scan.Headers.Any(x => !x.SameTables(h))), ExplainSbr.StatHeaderChanges);
+        }
+
+        int channelsCount = t.FrameClasses.Sum();
+        if (channelsCount > 0)
+        {
+            region.Nodes.SbrFrameClasses = AddSbrCategories(sbr, "SBR Frame Classes", t.FrameClasses, SbrCategories.FrameClasses, ExplainSbr.StatFrameClasses, Topics.Sbr, "SBR channel", start, length);
+            region.Nodes.SbrEnvelopes = AddSbrCategories(sbr, "SBR Envelopes", t.EnvelopeCounts, SbrCategories.Envelopes, ExplainSbr.StatEnvelopes, Topics.Sbr, "SBR channel", start, length, 1);
+            region.Nodes.SbrInverseFiltering = AddSbrCategories(sbr, "SBR Inverse Filtering", t.InverseFiltering, SbrCategories.InverseFiltering, ExplainSbr.StatInverseFiltering, Topics.Sbr, "SBR channel", start, length);
+            region.Nodes.SbrBlocks = AddSbrCategories(sbr, "Slot-Coded Blocks", [t.Blocks, channelsCount - t.Blocks], SbrCategories.Blocks, ExplainSbr.StatBlocks, Topics.SlotCodedBlock, "SBR channel", start, length);
+            if (t.StereoElements > 0)
+            {
+                region.Nodes.SbrCoupling = AddSbrCategories(sbr, "SBR Coupling", [t.CoupledElements, t.StereoElements - t.CoupledElements], SbrCategories.Coupling, ExplainSbr.StatCoupling, Topics.Sbr, "SBR frame", start, length);
+            }
+
+            if (t.EnvelopesTotal > 0)
+            {
+                region.Nodes.SbrDelta = sbr.Add("SBR Delta Coding", start, length,
+                    Share($"{Number(t.EnvelopesTimeCoded)} of {Number(t.EnvelopesTotal)} envelopes", t.EnvelopesTimeCoded, t.EnvelopesTotal), ExplainSbr.StatDelta, Topics.Sbr);
+            }
+
+            if (t.PseudoOn + t.PseudoOff > 0)
+            {
+                Node pseudo = sbr.Add("Pseudo-Stereo", start, length, t.PseudoOn > 0 ? "on" : "off", ExplainSbr.StatPseudoStereo, Topics.PseudoStereo);
+                region.Nodes.SbrPseudoStereo = pseudo;
+                foreach ((int width, int count) in t.Widths)
+                {
+                    pseudo.Add($"Width {width}", start, length, FramesText(count), ExplainSbr.StatPseudoStereo);
+                }
+            }
+        }
+
+        Node decisions = sbr.Add("SBR Decisions", start, length, FramesText(scan.Records.Count), ExplainSbr.StatDecisions, Topics.Mp3Pro);
+        region.Nodes.SbrDecisions = decisions;
+        for (int i = 0; i < SbrCategories.Decisions.Length; i++)
+        {
+            int count = t.Decisions[i + 1];
+            if (count > 0)
+            {
+                decisions.Add(SbrCategories.Decisions[i].Name, start, length, Share(FramesText(count), count, scan.Records.Count), SbrCategories.Decisions[i].Description);
+            }
+        }
+
+        if (scan.IsMp3Pro)
+        {
+            sbr.Add("SBR Delay", start, length, NodeValue.Integer(962, "samples"), ExplainSbr.StatDelay);
+        }
+    }
+
+    // The SBR series of a stream: one unit per audio frame, filled in the Series pass from the scan's records.
+    private sealed class SbrSeriesSet
+    {
+        private readonly Mp3ProScan _scan;
+        private readonly CategorySeriesBuilder _decisions = new("SBR Decisions", SbrCategories.Decisions, "frame", 1);
+        private readonly CategorySeriesBuilder _classes = new("SBR Frame Classes", SbrCategories.FrameClasses, "SBR channel");
+        private readonly CategorySeriesBuilder _envelopes = new("SBR Envelopes", SbrCategories.Envelopes, "SBR channel");
+        private readonly CategorySeriesBuilder _inverse = new("SBR Inverse Filtering", SbrCategories.InverseFiltering, "SBR channel");
+        private readonly CategorySeriesBuilder _blocks = new("Slot-Coded Blocks", SbrCategories.Blocks, "SBR channel");
+        private readonly CategorySeriesBuilder _coupling = new("SBR Coupling", SbrCategories.Coupling, "frame", 1);
+        private readonly Numeric _size;
+        private readonly Numeric _crossover;
+        private readonly Numeric _upper;
+        private readonly Numeric _delta;
+        private readonly Numeric _width;
+        private int _next;
+        private int _unit;
+        private bool _hasData;
+
+        public SbrSeriesSet(Mp3ProScan scan, double[] offsets, int count)
+        {
+            _scan = scan;
+            _size = new Numeric(count, offsets);
+            _crossover = new Numeric(count, offsets, keepSeconds: false);
+            _upper = new Numeric(count, offsets, keepSeconds: false);
+            _delta = new Numeric(count, offsets);
+            _width = new Numeric(count, offsets, keepSeconds: false);
+        }
+
+        public void Add(int frame, int second)
+        {
+            while (_next < _scan.Records.Count && _scan.Records[_next].Frame < frame)
+            {
+                _next++;
+            }
+
+            if (_next >= _scan.Records.Count || _scan.Records[_next].Frame != frame)
+            {
+                AddNone(second);
+                return;
+            }
+
+            SbrRecord r = _scan.Records[_next];
+            _decisions.Add(SbrCategories.DecisionCode(r.Decision));
+            _hasData = true;
+            if (!SbrFigures.Has(r.Figures))
+            {
+                _classes.Add([]);
+                _envelopes.Add([]);
+                _inverse.Add([]);
+                _blocks.Add([]);
+                _coupling.Add(CategorySeries.None);
+                _delta.Add(_unit, second, null, 0);
+            }
+            else
+            {
+                int channels = SbrFigures.Channels(r.Figures);
+                Span<byte> codes = stackalloc byte[2];
+                for (int c = 0; c < channels; c++)
+                {
+                    codes[c] = (byte)SbrFigures.FrameClass(r.Figures, c);
+                }
+
+                _classes.Add(codes[..channels]);
+                for (int c = 0; c < channels; c++)
+                {
+                    codes[c] = (byte)(SbrFigures.Envelopes(r.Figures, c) - 1);
+                }
+
+                _envelopes.Add(codes[..channels]);
+                for (int c = 0; c < channels; c++)
+                {
+                    codes[c] = (byte)SbrFigures.InverseFiltering(r.Figures, c);
+                }
+
+                _inverse.Add(codes[..channels]);
+                for (int c = 0; c < channels; c++)
+                {
+                    codes[c] = SbrFigures.HasBlock(r.Figures, c) ? (byte)0 : (byte)1;
+                }
+
+                _blocks.Add(codes[..channels]);
+                _coupling.Add(channels == 2 ? (SbrFigures.IsCoupled(r.Figures) ? (byte)0 : (byte)1) : CategorySeries.None);
+                int total = SbrFigures.TotalEnvelopes(r.Figures);
+                _delta.Add(_unit, second, total > 0 ? ShareTenths(SbrFigures.TimeCoded(r.Figures), total) / 10.0 : null, 0);
+            }
+
+            _size.Add(_unit, second, r.HasElement ? r.DataLength : null, 0);
+            if (r.Header >= 0)
+            {
+                Mp3ProBands tables = _scan.Tables[r.Header];
+                _crossover.Add(_unit, second, tables.Kx * _scan.OutputRate / 128, 0);
+                _upper.Add(_unit, second, tables.K2 * _scan.OutputRate / 128, 0);
+                _width.Add(_unit, second, r.IsMono ? _scan.Headers[r.Header].PseudoStereoWidth : null, 0);
+            }
+            else
+            {
+                _crossover.Add(_unit, second, null, 0);
+                _upper.Add(_unit, second, null, 0);
+                _width.Add(_unit, second, null, 0);
+            }
+
+            _unit++;
+        }
+
+        private void AddNone(int second)
+        {
+            _decisions.Add(CategorySeries.None);
+            _classes.Add([]);
+            _envelopes.Add([]);
+            _inverse.Add([]);
+            _blocks.Add([]);
+            _coupling.Add(CategorySeries.None);
+            foreach (Numeric n in (Numeric[])[_size, _crossover, _upper, _delta, _width])
+            {
+                n.Add(_unit, second, null, 0);
+            }
+
+            _unit++;
+        }
+
+        public void Build(ReadOnlyMemory<double> x, Series bitrate, TimeIndex time, double[] secondStarts, List<Series> series, List<CategorySeries> categories, Func<Func<RegionState, Node?>, Node?> anchor)
+        {
+            if (!_hasData)
+            {
+                return;
+            }
+
+            categories.Add(_decisions.Build(x, bitrate, anchor(r => r.Nodes.SbrDecisions), ExplainSbr.DecisionsSeries, Topics.Mp3Pro, time));
+            categories.Add(_classes.Build(x, bitrate, anchor(r => r.Nodes.SbrFrameClasses), ExplainSbr.FrameClassesSeries, Topics.Sbr, time));
+            categories.Add(_envelopes.Build(x, bitrate, anchor(r => r.Nodes.SbrEnvelopes), ExplainSbr.EnvelopesSeries, Topics.Sbr, time));
+            categories.Add(_inverse.Build(x, bitrate, anchor(r => r.Nodes.SbrInverseFiltering), ExplainSbr.InverseFilteringSeries, Topics.Sbr, time));
+            categories.Add(_blocks.Build(x, bitrate, anchor(r => r.Nodes.SbrBlocks), ExplainSbr.BlocksSeries, Topics.SlotCodedBlock, time));
+            if (_scan.Tally.StereoElements > 0)
+            {
+                categories.Add(_coupling.Build(x, bitrate, anchor(r => r.Nodes.SbrCoupling), ExplainSbr.CouplingSeries, Topics.Sbr, time));
+            }
+
+            Node? sbr = anchor(r => r.Nodes.Sbr);
+            if (_size.Count > 0)
+            {
+                series.Add(_size.PerFrame("SBR Data Size", "bytes", ExplainSbr.DataSizeSeries, GraphConcept.BitDistribution, "SBR Data Size", anchor(r => r.Nodes.SbrDataSize) ?? sbr, _size.X));
+                series.Add(_size.PerSecond("SBR Data Size Over Time", "bytes", ExplainSbr.DataSizeSeries, GraphConcept.BitDistribution, "SBR Data Size", secondStarts, anchor(r => r.Nodes.SbrDataSize) ?? sbr, share: false));
+            }
+
+            if (_crossover.Count > 0)
+            {
+                series.Add(_crossover.PerFrame("SBR Crossover", "Hz", ExplainSbr.CrossoverSeries, GraphConcept.CodedBandwidth, "SBR Crossover", anchor(r => r.Nodes.SbrRange) ?? sbr, _crossover.X));
+                series.Add(_upper.PerFrame("SBR Upper Edge", "Hz", ExplainSbr.UpperEdgeSeries, GraphConcept.CodedBandwidth, "SBR Upper Edge", anchor(r => r.Nodes.SbrRange) ?? sbr, _upper.X));
+            }
+
+            if (_delta.Count > 0)
+            {
+                series.Add(_delta.PerFrame("SBR Delta Coding", "%", ExplainSbr.DeltaSeries, GraphConcept.None, "SBR Delta Coding", anchor(r => r.Nodes.SbrDelta) ?? sbr, _delta.X, ValueRange.Between(0, 100)));
+            }
+
+            if (_width.Count > 0)
+            {
+                series.Add(_width.PerFrame("Pseudo-Stereo Width", "steps", ExplainSbr.PseudoStereoSeries, GraphConcept.StereoCoding, "Pseudo-Stereo Width", anchor(r => r.Nodes.SbrPseudoStereo) ?? sbr, _width.X, ValueRange.Between(0, 3)));
+            }
+        }
+    }
 }

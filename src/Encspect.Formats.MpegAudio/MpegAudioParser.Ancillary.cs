@@ -43,6 +43,7 @@ public sealed partial class MpegAudioParser
             if (stream.Pro is { HasEvidence: true } pro)
             {
                 state.Build.ProScans.Add(pro);
+                ReportSbr(state, pro);
             }
 
             if (stream.First is not null && stream.AudioFrames > 0)

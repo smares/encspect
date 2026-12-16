@@ -10,6 +10,7 @@ public sealed partial class MpegAudioParser
 {
     // The checksum the frames store (ISO/IEC 11172-3 2.4.1.4, 2.4.3.1 and Table B.5): it covers the header and the side information, or the allocation and scfsi, and no sample.
     internal const string FrameCrc = "frame CRC-16";
+    internal const string SbrCrc = "SBR CRC-7";
 
     // What the feeding of one stream keeps.
     private sealed class DecodeFeed

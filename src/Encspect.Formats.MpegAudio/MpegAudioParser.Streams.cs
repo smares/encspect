@@ -1,4 +1,5 @@
 using Encspect.Core;
+using Encspect.Formats.MpegAudio.Mp3Pro;
 
 namespace Encspect.Formats.MpegAudio;
 
@@ -138,12 +139,19 @@ public sealed partial class MpegAudioParser
         (string? writerName, Confidence? writerConfidence) = ClaimRoles.Resolved(regions.Select(r => r.Writer).FirstOrDefault(w => w is not null));
         (IReadOnlyList<Speaker> layout, int multilingual) = Layout(state, start, end, header);
         (List<Series> series, List<CategorySeries> categories) = Series(state, start, end, audio, regions, hasTwoChannels, hasJointStereo);
+        Mp3ProScan? pro = state.Build.ProScans.FirstOrDefault(p => p.FirstFrame >= start && p.FirstFrame < end);
+        bool isMp3Pro = pro is { IsMp3Pro: true };
+        if (isMp3Pro)
+        {
+            samples *= 2;
+            lost *= 2;
+        }
 
         return new StreamInfo
         {
             Nodes = regions.Select(r => r.Node!).ToList(),
             Codec = $"{header.VersionName} Layer {header.LayerName}",
-            SampleRate = header.SampleRate,
+            SampleRate = isMp3Pro ? header.SampleRate * 2 : header.SampleRate,
             Channels = layout.Count,
             ChannelMode = header.ChannelMode,
             ChannelLayout = layout,
@@ -160,7 +168,7 @@ public sealed partial class MpegAudioParser
             Series = series,
             CategorySeries = categories,
             Verification = state.Feed.Sessions.TryGetValue(start, out IDecodeSession? session)
-                ? session.Finish([new ChecksumTally { Name = FrameCrc, Covers = ChecksumCoverage.Header, Stored = crcsStored, Checked = crcsChecked, Failed = crcsFailed }])
+                ? session.Finish(Checksums(pro, crcsStored, crcsChecked, crcsFailed))
                 : null,
         };
     }
@@ -288,7 +296,8 @@ public sealed partial class MpegAudioParser
             }
         }
 
-        StreamCoding coding = new(state.Build, offsets, count, regions, new MpegHeader(frames[firstAudio].Header), hasTwoChannels, hasJointStereo);
+        StreamCoding coding = new(state.Build, offsets, count, regions, new MpegHeader(frames[firstAudio].Header), hasTwoChannels, hasJointStereo,
+            state.Build.ProScans.FirstOrDefault(p => p.FirstFrame >= start && p.FirstFrame < end));
         int n = 0;
         for (int i = start; i < end; i++)
         {
@@ -313,7 +322,7 @@ public sealed partial class MpegAudioParser
                 firstUnits.Add(n);
             }
 
-            coding.Add(frame, header, second);
+            coding.Add(frame, header, second, i);
             n++;
             (long b, long t, long f, int c) = seconds[second];
             seconds[second] = (b + (frame.Length * 8), t + Ticks(frame), f + frame.ReservoirFill, c + 1);
@@ -363,5 +372,12 @@ public sealed partial class MpegAudioParser
         var categories = new List<CategorySeries>();
         coding.Build(bitrate, new TimeIndex(starts, firstUnits.ToArray()), starts, series, categories);
         return (series, categories);
+    }
+
+    // The checksums the stream states: the frames' CRC-16 and, for an mp3PRO stream, the elements' 7-bit CRC.
+    private static ChecksumTally[] Checksums(Mp3ProScan? pro, long stored, long checkedCount, long failed)
+    {
+        var frameCrc = new ChecksumTally { Name = FrameCrc, Covers = ChecksumCoverage.Header, Stored = stored, Checked = checkedCount, Failed = failed };
+        return pro is null ? [frameCrc] : [frameCrc, new ChecksumTally { Name = SbrCrc, Covers = ChecksumCoverage.CodedData, Stored = pro.Tally.CrcStored, Checked = pro.Tally.CrcStored, Failed = pro.Tally.CrcFailed }];
     }
 }
