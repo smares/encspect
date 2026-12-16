@@ -203,6 +203,10 @@ NO_STREAM = (
 # The files minimp3 gives no comparable output for (it lists no decoded frame or changes its channel count), each with the reason. A listed file that minimp3 decodes, and an unlisted
 # file it does not, fails the run.
 MINIMP3_NOTHING = {
+    "zero-bytes-after-every-frame.mp3": "observed (minimp3 as pinned): it lists no decoded frame of frames with a zero byte after each",
+    "zero-bytes-between-frames.mp3": "observed (minimp3 as pinned): it lists no decoded frame of frames with zero bytes between them",
+    "free-format-48000.mp2": "observed (minimp3 as pinned): it lists no decoded frame of a free-format Layer II stream whose real bitrate takes another table than B.2a",
+    "free-format-mode-switching.mp2": "observed (minimp3 as pinned): it lists no decoded frame of a free-format Layer II stream whose real bitrate takes another table than B.2a",
     "channel-mode-change.mp3": "the stream changes from stereo to mono, and minimp3's output changes its channel count",
     "concatenated-files.mp3": "observed (minimp3 as pinned): it lists one skipped region as long as the file and no decoded frame; the tags between the two streams are away from the frames",
     "lone-frame-after-junk.mp3": "observed: minimp3 lists no frame of a single frame without a chain after junk",
@@ -216,8 +220,9 @@ FFMPEG_NOTHING = {
     **{name: "FFmpeg does not read free format (docs/development.md, the mpg123 frame counts of free-format streams)" for name in (
         "external-lame-free-format-640.mp3", "external-lame-free-format-tag.mp3", "external-lame-free-format.mp3", "free-format-length-change.mp3", "free-format-no-main-data.mp3",
         "mpeg1-layer3-free-format.mp3", "mpeg2-layer3-free-format.mp3", "mpeg25-layer3-free-format.mp3", "free-format-statistics.mp3", "free-format-44100-crc-mismatch.mp2",
-        "free-format-44100.mp2", "free-format-48000.mp2", "mpeg1-layer1-free-format-padded.mp1", "mpeg1-layer1-free-format.mp1")},
+        "free-format-44100.mp2", "free-format-48000.mp2", "free-format-mode-switching.mp2", "mpeg1-layer1-free-format-padded.mp1", "mpeg1-layer1-free-format.mp1")},
     "lone-frame-after-junk.mp3": "FFmpeg takes no frame of a single frame without a chain after junk",
+    "zero-bytes-after-every-frame.mp3": "FFmpeg finds no two consecutive frames with a zero byte after each (observed with ffprobe 8.0.1)",
 }
 
 # The fixtures the default run leaves out, each with the reason; a name that is no fixture, or a fixture that is left out unlisted, fails the run.
