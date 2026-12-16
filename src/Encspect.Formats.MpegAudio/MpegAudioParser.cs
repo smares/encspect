@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Runtime.InteropServices;
 using Encspect.Core;
+using Encspect.Formats.MpegAudio.Mp3Pro;
 
 namespace Encspect.Formats.MpegAudio;
 
@@ -905,6 +906,10 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         {
             children.Add(Layer3SideInfo.Read(build.Store.Span(frame.Data, frame.DataLength).ToArray(), header).ToNode(dataStart, frame.ReservoirFill));
             AddMainData(children, index, frame, dataStart + frame.DataLength, build);
+            if (build.ProScans.Count > 0 && SbrElement(build, index) is { } sbr)
+            {
+                children.Add(sbr);
+            }
         }
         else if (frame.DataKind == FrameData.Layer2)
         {
@@ -2096,6 +2101,9 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         public ChunkedList<Entry> Frames { get; } = new();
 
         public ByteStore Store { get; } = new();
+
+        // The mp3PRO scans of the regions whose streams pass the evidence test.
+        public List<Mp3ProScan> ProScans { get; } = [];
 
         public ChunkedList<MainDataRun> Runs { get; } = new();
 

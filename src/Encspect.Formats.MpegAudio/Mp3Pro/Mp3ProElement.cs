@@ -84,6 +84,16 @@ internal sealed class SbrData
     public int BitsRead { get; set; }
 }
 
+// Where each field of the channel data lies, in segment bits, for the nodes that rebuild an element.
+internal sealed class SbrTrace
+{
+    public List<SbrMark> Marks { get; } = [];
+
+    public void Add(string name, int channel, int start, int end) => Marks.Add(new SbrMark(name, channel, start, end));
+}
+
+internal readonly record struct SbrMark(string Name, int Channel, int Start, int End);
+
 internal enum SbrFault
 {
     None,
@@ -467,6 +477,22 @@ internal static class Mp3ProElement
         return !bits.Overrun;
     }
 
+    private static bool TracedEnvelopes(ref SbrBits bits, SbrChannel channel, int index, Mp3ProBands tables, int amplitude, bool isBalance, ref int values, SbrTrace? trace)
+    {
+        int at = bits.Position;
+        bool read = ReadEnvelopes(ref bits, channel, tables, amplitude, isBalance, ref values);
+        trace?.Add("Envelope Data", index, at, bits.Position);
+        return read;
+    }
+
+    private static bool TracedNoise(ref SbrBits bits, SbrChannel channel, int index, Mp3ProBands tables, bool isBalance, SbrTrace? trace)
+    {
+        int at = bits.Position;
+        bool read = ReadNoise(ref bits, channel, tables, isBalance);
+        trace?.Add("Noise Floor Data", index, at, bits.Position);
+        return read;
+    }
+
     private static bool ReadNoise(ref SbrBits bits, SbrChannel channel, Mp3ProBands tables, bool isBalance)
     {
         SbrGrid grid = channel.Grid;
@@ -577,11 +603,12 @@ internal static class Mp3ProElement
     }
 
     // The channel data of a mono or stereo element under the tables, from segment bit position on; the element ends at the segment's end. Null with the fault set where the data cannot be read.
-    public static SbrData? ReadChannelData(ReadOnlySpan<byte> segment, int position, bool isMono, Mp3ProBands tables, SbrHeader header, out SbrFault fault)
+    public static SbrData? ReadChannelData(ReadOnlySpan<byte> segment, int position, bool isMono, Mp3ProBands tables, SbrHeader header, out SbrFault fault, SbrTrace? trace = null)
     {
         fault = SbrFault.None;
         var bits = new SbrBits(segment, position);
         var data = new SbrData { Continuity = bits.Read(1) == 1 };
+        trace?.Add("Continuity Bit", 0, position, bits.Position);
         int channels = isMono ? 1 : 2;
         int amplitude = header.AmplitudeResolution;
         var directionsE = new int[channels][];
@@ -590,7 +617,10 @@ internal static class Mp3ProElement
         if (isMono)
         {
             data.PseudoStereo = bits.Read(1) == 1;
+            trace?.Add("HasPseudoStereo", 0, bits.Position - 1, bits.Position);
+            int gridStart = bits.Position;
             grids[0] = ReadGrid(ref bits)!;
+            trace?.Add("SBR Grid", 0, gridStart, bits.Position);
             if (grids[0] is null)
             {
                 fault = bits.Overrun ? SbrFault.Overrun : SbrFault.Grid;
@@ -600,7 +630,10 @@ internal static class Mp3ProElement
         else
         {
             data.Coupled = bits.Read(1) == 1;
+            trace?.Add("IsCoupled", 0, bits.Position - 1, bits.Position);
+            int gridStart = bits.Position;
             grids[0] = ReadGrid(ref bits)!;
+            trace?.Add("SBR Grid", 0, gridStart, bits.Position);
             if (grids[0] is null)
             {
                 fault = bits.Overrun ? SbrFault.Overrun : SbrFault.Grid;
@@ -613,7 +646,9 @@ internal static class Mp3ProElement
             }
             else
             {
+                gridStart = bits.Position;
                 grids[1] = ReadGrid(ref bits)!;
+                trace?.Add("SBR Grid", 1, gridStart, bits.Position);
                 if (grids[1] is null)
                 {
                     fault = bits.Overrun ? SbrFault.Overrun : SbrFault.Grid;
@@ -622,6 +657,7 @@ internal static class Mp3ProElement
             }
         }
 
+        int directionsStart = bits.Position;
         for (int c = 0; c < channels; c++)
         {
             directionsE[c] = new int[grids[c].Envelopes];
@@ -637,6 +673,7 @@ internal static class Mp3ProElement
             }
         }
 
+        trace?.Add("Delta Coding Directions", 0, directionsStart, bits.Position);
         var channelData = new SbrChannel[channels];
         for (int c = 0; c < channels; c++)
         {
@@ -647,7 +684,9 @@ internal static class Mp3ProElement
         if (data.Coupled)
         {
             int mode = bits.Read(2);
+            trace?.Add("Inverse Filtering", 0, bits.Position - 2, bits.Position);
             int field = bits.Read(2);
+            trace?.Add("Frame Field", 0, bits.Position - 2, bits.Position);
             channelData[0].InverseFiltering = channelData[1].InverseFiltering = mode;
             channelData[0].FrameField = channelData[1].FrameField = field;
         }
@@ -656,29 +695,36 @@ internal static class Mp3ProElement
             for (int c = 0; c < channels; c++)
             {
                 channelData[c].InverseFiltering = bits.Read(2);
+                trace?.Add("Inverse Filtering", c, bits.Position - 2, bits.Position);
             }
 
             for (int c = 0; c < channels; c++)
             {
                 channelData[c].FrameField = bits.Read(2);
+                trace?.Add("Frame Field", c, bits.Position - 2, bits.Position);
             }
         }
 
         if (header.HasPatchField)
         {
             int first = bits.Read(3);
+            trace?.Add("Patch Field", 0, bits.Position - 3, bits.Position);
             data.PatchFields[0] = first;
             if (channels > 1)
             {
                 data.PatchFields[1] = data.Coupled ? first : bits.Read(3);
+                if (!data.Coupled)
+                {
+                    trace?.Add("Patch Field", 1, bits.Position - 3, bits.Position);
+                }
             }
         }
 
         int values = 0;
         if (data.Coupled)
         {
-            if (!ReadEnvelopes(ref bits, channelData[0], tables, amplitude, false, ref values) || !ReadNoise(ref bits, channelData[0], tables, false)
-                || !ReadEnvelopes(ref bits, channelData[1], tables, amplitude, true, ref values) || !ReadNoise(ref bits, channelData[1], tables, true))
+            if (!TracedEnvelopes(ref bits, channelData[0], 0, tables, amplitude, false, ref values, trace) || !TracedNoise(ref bits, channelData[0], 0, tables, false, trace)
+                || !TracedEnvelopes(ref bits, channelData[1], 1, tables, amplitude, true, ref values, trace) || !TracedNoise(ref bits, channelData[1], 1, tables, true, trace))
             {
                 fault = bits.Overrun ? SbrFault.Overrun : SbrFault.Huffman;
                 return null;
@@ -689,12 +735,12 @@ internal static class Mp3ProElement
             bool ok = true;
             for (int c = 0; c < channels && ok; c++)
             {
-                ok = ReadEnvelopes(ref bits, channelData[c], tables, amplitude, false, ref values);
+                ok = TracedEnvelopes(ref bits, channelData[c], c, tables, amplitude, false, ref values, trace);
             }
 
             for (int c = 0; c < channels && ok; c++)
             {
-                ok = ReadNoise(ref bits, channelData[c], tables, false);
+                ok = TracedNoise(ref bits, channelData[c], c, tables, false, trace);
             }
 
             if (!ok)
@@ -712,7 +758,10 @@ internal static class Mp3ProElement
 
         for (int c = 0; c < channels; c++)
         {
-            if (!ReadBlock(ref bits, channelData[c]))
+            int blockStart = bits.Position;
+            bool blockRead = ReadBlock(ref bits, channelData[c]);
+            trace?.Add("Slot-Coded Block", c, blockStart, bits.Position);
+            if (!blockRead)
             {
                 fault = bits.Overrun ? SbrFault.Overrun : SbrFault.BlockRange;
                 return null;
@@ -721,7 +770,10 @@ internal static class Mp3ProElement
 
         for (int c = 0; c < (data.Coupled ? 1 : channels); c++)
         {
-            if (!ReadExtended(ref bits, channelData[c]))
+            int extendedStart = bits.Position;
+            bool extendedRead = ReadExtended(ref bits, channelData[c]);
+            trace?.Add("Extended Data", c, extendedStart, bits.Position);
+            if (!extendedRead)
             {
                 fault = bits.Overrun ? SbrFault.Overrun : SbrFault.ExtendedData;
                 return null;

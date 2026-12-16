@@ -248,6 +248,11 @@ internal sealed class Mp3ProScan(int coreRate)
 
         AudioFrames++;
         int index = Records.Count;
+        if (index > 0 && ChannelsChangedAt < 0 && coreIsMono != Records[0].IsMono)
+        {
+            ChannelsChangedAt = frame;
+        }
+
         if (framing.HasElement && segment is not null)
         {
             record.Offset = offset;
@@ -646,6 +651,23 @@ internal sealed class Mp3ProScan(int coreRate)
     }
 
     // The verdicts that need the stream's end: the evidence, the flush frames and the tallies of decisions.
+    // The index of the record of the frame, or -1.
+    public int FindRecord(int frame)
+    {
+        int low = 0;
+        int high = Records.Count;
+        while (low < high)
+        {
+            int middle = (low + high) / 2;
+            (low, high) = Records[middle].Frame < frame ? (middle + 1, high) : (low, middle);
+        }
+
+        return low < Records.Count && Records[low].Frame == frame ? low : -1;
+    }
+
+    // Whether the stream decodes as mp3PRO: the evidence holds and the first frame's gate does not.
+    public bool IsMp3Pro => HasEvidence && !IsGated;
+
     public void Finish()
     {
         IsDecided = true;

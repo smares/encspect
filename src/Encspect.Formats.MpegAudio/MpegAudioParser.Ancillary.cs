@@ -40,6 +40,11 @@ public sealed partial class MpegAudioParser
         region.Ancillary = scan;
         foreach (StreamAncillary stream in scan.Streams)
         {
+            if (stream.Pro is { HasEvidence: true } pro)
+            {
+                state.Build.ProScans.Add(pro);
+            }
+
             if (stream.First is not null && stream.AudioFrames > 0)
             {
                 Report(state, region, stream);
