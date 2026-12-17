@@ -51,6 +51,7 @@ internal sealed class Mp3ProChannel
     private int _previousMode;
     private int _kx;
     private bool _afterActive;
+    private bool _isWide;
     private int _field;
 
     public Mp3ProChannel(int outputRate)
@@ -104,7 +105,7 @@ internal sealed class Mp3ProChannel
         Array.Clear(_previousGain);
         Array.Clear(_previousNoise);
         _synthesis.Clear();
-        (_hasHistory, _hasPreviousGain, _noiseIndex, _previousOverlap, _previousTransientLast, _previousBlock, _smoothedChirp, _previousMode, _kx, _afterActive, _field) = (false, false, 0, 0, false, false, 0, 0, 0, false, 0);
+        (_hasHistory, _hasPreviousGain, _noiseIndex, _previousOverlap, _previousTransientLast, _previousBlock, _smoothedChirp, _previousMode, _kx, _afterActive, _field, _isWide) = (false, false, 0, 0, false, false, 0, 0, 0, false, 0, false);
     }
 
     // The frame's core samples (full scale 1.0, 576 of them) through the analysis bank: rows 8 to 25 of the core's buffer, after the rows 18 to 25 of the last frame moved to 0 to 7.
@@ -201,6 +202,8 @@ internal sealed class Mp3ProChannel
 
         _afterActive = false;
         _hasHistory = false;
+        _isWide = true;
+        _kx = 32;
     }
 
     // A frame with band replication.
@@ -219,6 +222,7 @@ internal sealed class Mp3ProChannel
         Shift();
         if (rebuilt)
         {
+            _isWide = false;
             _noiseIndex = 0;
             _hasPreviousGain = false;
             Array.Clear(_previousA0Re);
@@ -263,7 +267,7 @@ internal sealed class Mp3ProChannel
         Chirp(tables, data.InverseFiltering);
         Generate(tables, borders, s0, last, layoutChanged);
         Adjust(capture, tables, grid, borders, originalEnergies, originalNoise, header);
-        Block(data.Block, kx, k2);
+        Block(data.Block, k2);
         if (data.Block.Count > 0 && borders[envelopes] <= 9)
         {
             KeepHistory(kx);
@@ -640,7 +644,9 @@ internal sealed class Mp3ProChannel
     };
 
     // The slot-coded block of the frame: per band, a crossfade from the value there to the block's values (docs/design/mp3pro.md, "The element").
-    private void Block(List<SbrBlockComponent> components, int kx, int k2)
+    // The slot-coded block of the frame: per band, a crossfade from the value there to the block's values (docs/design/mp3pro.md, "The element"). Its bands from k2 up reach the
+    // output only while the widened ranges of an off run are in force (until the next table rebuild); otherwise the synthesis takes bands up to k2.
+    private void Block(List<SbrBlockComponent> components, int k2)
     {
         foreach (SbrBlockComponent component in components)
         {
@@ -670,8 +676,14 @@ internal sealed class Mp3ProChannel
             }
         }
 
-        _ = kx;
-        _ = k2;
+        if (!_isWide)
+        {
+            for (int l = 0; l < 18; l++)
+            {
+                Array.Clear(_re, (l * 64) + k2, 64 - k2);
+                Array.Clear(_im, (l * 64) + k2, 64 - k2);
+            }
+        }
     }
 
     // Synthesizes the frame's 18 slots into 1,152 samples.

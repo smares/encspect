@@ -1,4 +1,5 @@
 using Encspect.Core;
+using Encspect.Formats.MpegAudio.Mp3Pro;
 
 namespace Encspect.Formats.MpegAudio;
 
@@ -11,6 +12,8 @@ public sealed partial class MpegAudioParser
     // The checksum the frames store (ISO/IEC 11172-3 2.4.1.4, 2.4.3.1 and Table B.5): it covers the header and the side information, or the allocation and scfsi, and no sample.
     internal const string FrameCrc = "frame CRC-16";
     internal const string SbrCrc = "SBR CRC-7";
+
+    internal const string Mp3ProCodecId = "mp3pro";
 
     // What the feeding of one stream keeps.
     private sealed class DecodeFeed
@@ -44,15 +47,26 @@ public sealed partial class MpegAudioParser
 
         public bool IsDeferred { get; private set; }
 
+        // The streams of MPEG-2 Layer III at a core rate mp3PRO takes: fed after the ancillary scan has decided their frames (DecodeCandidates), as mp3PRO or as plain MPEG audio.
+        public List<(int Index, Node? Node)> Candidates { get; } = [];
+
+        public bool IsCandidate { get; private set; }
+
         public void StartStream(int index, Node? node, MpegHeader header)
         {
             Streams++;
             IsLimited = Streams > MaxStreams;
             IsDeferred = header.Layer == 2 && header.IsMpeg1;
+            IsCandidate = header.Layer == 3 && !header.IsMpeg1 && header.SampleRate is 16000 or 22050 or 24000;
             (Session, StreamStart, StreamNode, Position, PendingGap) = (null, index, node, 0, false);
             if (IsDeferred && !IsLimited)
             {
                 Deferred.Add((index, node));
+            }
+
+            if (IsCandidate && !IsLimited)
+            {
+                Candidates.Add((index, node));
             }
         }
 
@@ -65,7 +79,7 @@ public sealed partial class MpegAudioParser
                 return (-1, 0, -1, false);
             }
 
-            if (Session is null)
+            if (Session is null && !IsCandidate)
             {
                 var first = new byte[4];
                 state.Blocks.ReadInto(position, first);
@@ -80,8 +94,8 @@ public sealed partial class MpegAudioParser
                 Sessions[StreamStart] = Session;
             }
 
-            IDecodeSession session = Session;
-            bool isDecoding = session.IsDecoding;
+            IDecodeSession? session = Session;
+            bool isDecoding = session?.IsDecoding ?? false;
             int samples = header.Samples;
             long first0 = Position;
             Position += samples;
@@ -93,7 +107,7 @@ public sealed partial class MpegAudioParser
             {
                 if (isDecoding)
                 {
-                    session.Decode(new CodedFrame(new MappedBytes(ReadOnlyMemory<byte>.Empty, position), "Frame", first0, samples) { IsUnreadable = true });
+                    session!.Decode(new CodedFrame(new MappedBytes(ReadOnlyMemory<byte>.Empty, position), "Frame", first0, samples) { IsUnreadable = true });
                 }
 
                 PendingGap = false;
@@ -111,7 +125,7 @@ public sealed partial class MpegAudioParser
                 SampleBuffers lent = default;
                 if (isDecoding)
                 {
-                    lent = session.Lend(LentLayout.PerChannel, channels);
+                    lent = session!.Lend(LentLayout.PerChannel, channels);
                 }
 
                 if (!lent.IsEmpty)
@@ -150,7 +164,7 @@ public sealed partial class MpegAudioParser
 
                 if (isDecoding)
                 {
-                    session.Decode(new CodedFrame(new MappedBytes(_frame.AsMemory(0, length), position), "Frame", first0, samples)
+                    session!.Decode(new CodedFrame(new MappedBytes(_frame.AsMemory(0, length), position), "Frame", first0, samples)
                     {
                         IsWalked = !lent.IsEmpty && !isUnreadable,
                         IsUnreadable = isUnreadable || lent.IsEmpty,
@@ -164,7 +178,7 @@ public sealed partial class MpegAudioParser
             {
                 // Without a decoder the sample codes are read to count the bits only, so the report says the same whether or not anything is decoded.
                 state.Blocks.ReadInto(position, frame);
-                SampleBuffers lent = isDecoding ? session.Lend(LentLayout.PerChannel, header.IsMono ? 1 : 2) : default;
+                SampleBuffers lent = isDecoding ? session!.Lend(LentLayout.PerChannel, header.IsMono ? 1 : 2) : default;
                 bool isReadable = _scale.Read(header, frame);
                 if (isReadable)
                 {
@@ -175,7 +189,7 @@ public sealed partial class MpegAudioParser
                 isLost = !isReadable;
                 if (isDecoding)
                 {
-                    session.Decode(new CodedFrame(new MappedBytes(_frame.AsMemory(0, length), position), "Frame", first0, samples)
+                    session!.Decode(new CodedFrame(new MappedBytes(_frame.AsMemory(0, length), position), "Frame", first0, samples)
                     {
                         IsWalked = isReadable && !lent.IsEmpty,
                         IsUnreadable = !isReadable || lent.IsEmpty,
@@ -268,6 +282,141 @@ public sealed partial class MpegAudioParser
             }
         }
 
+        // Feeds the candidate streams of mp3PRO once the ancillary scan has decided their frames: as mp3PRO where the scan says the stream is, otherwise as plain MPEG audio, from
+        // the frame records, in the order and with the gap marks the frame loop would have given them. The frames are walked again, into the buffers the session lends.
+        public void DecodeCandidates(StreamState state)
+        {
+            ChunkedList<Entry> frames = state.Build.Frames;
+            foreach ((int start, Node? node) in Candidates)
+            {
+                int end = start;
+                MpegHeader? previous = null;
+                for (int i = start; i < frames.Count; i++)
+                {
+                    if (frames[i].IsGap)
+                    {
+                        continue;
+                    }
+
+                    var header = frames[i].Parsed;
+                    if (previous is { } last && !header.IsSameStream(last))
+                    {
+                        break;
+                    }
+
+                    previous = header;
+                    end = i + 1;
+                }
+
+                Mp3ProScan? pro = state.Build.ProScans.FirstOrDefault(p => p.FirstFrame >= start && p.FirstFrame < end);
+                Mp3ProPlan? plan = pro is { IsMp3Pro: true } ? new Mp3ProPlan(pro, state.Build.Store) : null;
+                IDecodeSession? session = null;
+                bool isPending = false;
+                long position = 0;
+                for (int i = start; i < end; i++)
+                {
+                    state.CheckCancellation(i - start);
+                    ref readonly Entry entry = ref frames[i];
+                    if (entry.IsZeroBytes)
+                    {
+                        continue;
+                    }
+
+                    if (entry.IsGap)
+                    {
+                        isPending = true;
+                        continue;
+                    }
+
+                    if (entry.IsVbrHeader)
+                    {
+                        continue;
+                    }
+
+                    var header = entry.Parsed;
+                    int scale = plan is null ? 1 : 2;
+                    if (session is null)
+                    {
+                        var first = new byte[4];
+                        state.Blocks.ReadInto(entry.Offset, first);
+                        int channels = header.IsMono ? (pro is { HasPseudoStereoLatch: true } && plan is not null ? 2 : 1) : 2;
+                        session = state.Context!.StartDecoding(plan is null ? CodecId : Mp3ProCodecId, new DecodeSetup
+                        {
+                            Stream = node ?? state.Context.Root,
+                            Channels = channels,
+                            BitsPerSample = 32,
+                            Configuration = new MappedBytes(first, state.Build.Map?.FileOf(entry.Offset) ?? entry.Offset),
+                            IsLossy = true,
+                            Shared = plan,
+                        });
+                        Sessions[start] = session;
+                        if (!session.IsDecoding)
+                        {
+                            break;
+                        }
+                    }
+
+                    long firstSample = position * scale;
+                    position += header.Samples;
+                    if (plan is not null)
+                    {
+                        plan.Current = pro!.FindRecord(i);
+                    }
+
+                    FeedLayer3(session, state, entry, header, firstSample, header.Samples * scale, isPending);
+                    isPending = false;
+                }
+            }
+        }
+
+        private void FeedLayer3(IDecodeSession session, StreamState state, in Entry entry, MpegHeader header, long firstSample, int samples, bool isPending)
+        {
+            int length = (int)entry.Length;
+            long file = state.Build.Map?.FileOf(entry.Offset) ?? entry.Offset;
+            if (entry.IsTruncated || length > _frame.Length)
+            {
+                session.Decode(new CodedFrame(new MappedBytes(ReadOnlyMemory<byte>.Empty, file), "Frame", firstSample, samples) { IsUnreadable = true });
+                return;
+            }
+
+            int channels = header.IsMono ? 1 : 2;
+            SampleBuffers lent = session.Lend(LentLayout.PerChannel, channels);
+            Span<int> planes = default;
+            int stride = LentLayout.PerChannel;
+            if (!lent.IsEmpty)
+            {
+                planes = lent.Narrow;
+                stride = lent.Stride;
+            }
+
+            Span<byte> frame = _frame.AsSpan(0, length);
+            state.Blocks.ReadInto(entry.Offset, frame);
+            WalkFacts facts = default;
+            if (entry.HasMainData)
+            {
+                ReadOnlySpan<byte> mainData = GatherMainData(state, entry.RunsBefore, entry.Offset, length, out int claimed);
+                facts = _walker.Walk(header, frame, mainData, planes, stride, claimed);
+            }
+            else if (!planes.IsEmpty)
+            {
+                planes.Clear();
+                for (int ch = 0; ch < channels; ch++)
+                {
+                    planes[(ch * stride) + LentLayout.FlagsIndex] = LentLayout.MainDataUnavailable;
+                }
+            }
+
+            bool isUnreadable = (facts.Problems & (WalkProblems.Unreadable | WalkProblems.PartsExceedData)) != 0;
+            session.Decode(new CodedFrame(new MappedBytes(_frame.AsMemory(0, length), file), "Frame", firstSample, samples)
+            {
+                IsWalked = !lent.IsEmpty && !isUnreadable,
+                IsUnreadable = isUnreadable || lent.IsEmpty,
+                IsDamaged = (facts.Problems & WalkProblems.HuffmanOverrun) != 0,
+                FailsChecksum = entry.FailsCrc || state.Build.FailsContainerCheck(entry.Offset, entry.Length) || state.Build.RunsFailContainerCheck(entry.RunsBefore),
+                FollowsGap = isPending,
+            });
+        }
+
         private bool FeedLayer2(IDecodeSession session, StreamState state, in Entry entry, MpegHeader header, MultichannelPlan? plan, long firstSample, bool isPending)
         {
             int length = (int)entry.Length;
@@ -277,7 +426,7 @@ public sealed partial class MpegAudioParser
             {
                 if (isDecoding)
                 {
-                    session.Decode(new CodedFrame(new MappedBytes(ReadOnlyMemory<byte>.Empty, state.Build.Map?.FileOf(entry.Offset) ?? entry.Offset), "Frame", firstSample, header.Samples) { IsUnreadable = true });
+                    session!.Decode(new CodedFrame(new MappedBytes(ReadOnlyMemory<byte>.Empty, state.Build.Map?.FileOf(entry.Offset) ?? entry.Offset), "Frame", firstSample, header.Samples) { IsUnreadable = true });
                 }
 
                 return false;
@@ -285,7 +434,7 @@ public sealed partial class MpegAudioParser
 
             state.Blocks.ReadInto(entry.Offset, _frame.AsSpan(0, length));
             int channels = plan is null ? (header.IsMono ? 1 : 2) : 6;
-            SampleBuffers lent = isDecoding ? session.Lend(LentLayout.PerChannel, channels) : default;
+            SampleBuffers lent = isDecoding ? session!.Lend(LentLayout.PerChannel, channels) : default;
             bool isReadable = _scale.Read(header, _frame.AsSpan(0, length));
             if (isReadable)
             {
@@ -300,7 +449,7 @@ public sealed partial class MpegAudioParser
 
             if (isDecoding)
             {
-                session.Decode(new CodedFrame(new MappedBytes(_frame.AsMemory(0, length), state.Build.Map?.FileOf(entry.Offset) ?? entry.Offset), "Frame", firstSample, header.Samples)
+                session!.Decode(new CodedFrame(new MappedBytes(_frame.AsMemory(0, length), state.Build.Map?.FileOf(entry.Offset) ?? entry.Offset), "Frame", firstSample, header.Samples)
                 {
                     IsWalked = isReadable && !lent.IsEmpty,
                     IsUnreadable = !isReadable || lent.IsEmpty,
