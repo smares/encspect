@@ -172,7 +172,6 @@ EXPLAINED = {
     "external-musicmatch10-mp3pro-48k-cbr64.mp3": {"ffmpeg": R4},
     "external-musicmatch10-mp3pro-48k-vbr-q50.mp3": {"ffmpeg": R4},
     "derived-nero-rom-mp3pro-cbr64-channels-changed.mp3": {"ffmpeg": R5},
-    "derived-nero-rom-mp3pro-cbr64-element-type-changed.mp3": {"ffmpeg": R5},
     "derived-nero-rom-mp3pro-cbr64-mono-after-stereo.mp3": {"ffmpeg": R5},
     "external-plugger-pro-cbr.mp3": {"ffmpeg": R1},
     "external-plugger-cbr.mp3": {"ffmpeg": R1},
@@ -187,12 +186,6 @@ EXPLAINED = {
     "derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length.mp3": {
         "ffmpeg": "the granules 327 to 354 of the Nero file it is derived from, as listed for external-nero-rom-mp3pro-cbr64.mp3: " + R3 + ". The comparison with FFmpeg leaves those positions out "
                   "(FFMPEG_RANGES) and agrees in granules 300 to 302, where the quadruple is",
-        "minimp3": "in the granules 300 to 302 (positions 172,800 to 174,528; MINIMP3_RANGES) minimp3 differs from the analyzer by 0.034 of full scale (channel 1; FFmpeg 6.1.1 and libmad (madplay "
-                   "0.15.2b, within 0.52 of a 16-bit step) agree with the analyzer): the last count1 quadruple of the second channel of frame 300 has its code word inside part2_3_length and "
-                   "2 of its 3 sign bits beyond it; ISO/IEC 11172-3 2.4.2.7 ends the granule's Huffman data at part2_3_length and 2.4.3.4.6 (count1 region) says nothing of a quadruple that crosses "
-                   "it. minimp3 checks the end of the code word only and reads the sign bits from beyond the granule; the analyzer drops the quadruple, and so do the outputs of FFmpeg 6.1.1 and "
-                   "libmad on this file (a scratch build of minimp3 that drops it is bit-identical to FFmpeg's output there). The output of mpg123 1.32.5 (not a reference of this script) "
-                   "matches a scratch build of minimp3 that keeps the values whose sign bit lies inside",
     },
     "external-nero-rom-mp3pro-vbr-low.mp3": {
         "ffmpeg": "the same difference in the granules 327 to 355 (positions 188,352 to 205,055), where the right channel again has scalefac_compress 90 and the largest values of its fields as positions (see "
@@ -410,8 +403,7 @@ FFMPEG_RANGES = {
     "external-musicmatch10-mp3pro-48k-cbr64.mp3": [[98496, 101952], [103104, 108288], [110592, 114048], [115200, 120384], [121536, 122112]],
     "external-musicmatch10-mp3pro-48k-vbr-q50.mp3": [[98496, 101952], [103104, 108288], [110592, 114048], [115200, 120384]],
     "derived-nero-rom-mp3pro-cbr64-channels-changed.mp3": [[13824, 14976], [25920, 59904]],
-    "derived-nero-rom-mp3pro-cbr64-element-type-changed.mp3": [[46080, 48960], [52416, 54144]],
-    "derived-nero-rom-mp3pro-cbr64-mono-after-stereo.mp3": [[46080, 47232], [58176, 59904]],
+        "derived-nero-rom-mp3pro-cbr64-mono-after-stereo.mp3": [[46080, 47232], [58176, 59904]],
     "external-plugger-pro-cbr.mp3": [[52992, 54720]],
     "external-plugger-cbr.mp3": [[43776, 45504], [70848, 71424]],
     "external-plugger-original.mp3": [[43776, 45504], [70848, 71424]],
@@ -428,7 +420,6 @@ MINIMP3_RANGES = {
     "external-lame357w-vbr.mp3": [[48384, 50112]],
     "side-info-long-blocks.mp3": [[4032, 4608]],
     "side-info-mono.mp3": [[0, 1728]],
-    "derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length.mp3": [[172800, 174528]],
 }
 
 
@@ -447,6 +438,15 @@ ONLY_IN_MINIMP3 = {
     "damaged-bitrate.mp3": [[3456, 5664]],
     "external-nero-rom-mp3pro-vbr-low.mp3": [[221184, 222336]],
     "derived-nero-rom-mp3pro-cbr64-cut-mid-stream.mp3": [[0, 2208]],
+    # The frames the scan decides are lost (docs/design/mp3pro.md, "What is withheld") reach the decoder as unreadable, so the core stage writes nothing for them, as for the withheld frames above.
+    "derived-musicmatch10-mp3pro-44k-cbr64-border-mismatches.mp3": [[1728, 3360]],
+    "derived-musicmatch10-mp3pro-44k-cbr64-crossover-above-band-32.mp3": [[21888, 23520]],
+    "derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length.mp3": [[172800, 174432]],
+    "derived-nero-rom-mp3pro-cbr64-crc-in-gap-span.mp3": [[23040, 24672]],
+    "derived-nero-rom-mp3pro-cbr64-damaged-elements.mp3": [[10368, 13152], [13824, 15456], [16128, 17760]],
+    "derived-nero-rom-mp3pro-cbr64-damaged-headers.mp3": [[21888, 23520], [43776, 45408]],
+    "derived-nero-rom-mp3pro-cbr64-gap-span.mp3": [[23040, 24672]],
+    "derived-nero-rom-mp3pro-cbr64-second-channel-failed.mp3": [[12672, 14304]],
     "external-musicmatch10-mp3pro-48k-vbr-q50.mp3": [[120960, 122112]],
     "external-blade080-stereo.mp3": [[69120, 73632], [87552, 88704]],
     "external-blade082-stereo.mp3": [[87552, 88704]],

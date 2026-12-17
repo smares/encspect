@@ -320,7 +320,7 @@ public sealed partial class MpegAudioParser
                     topic = Topics.SlotCodedBlock;
                     break;
                 default:
-                    value = data is null ? NodeValue.Integer(mark.End - mark.Start, "bits") : data.Channels[Math.Min(mark.Channel, data.Channels.Length - 1)].ExtendedBytes is var bytes && bytes <= 0 ? "absent" : $"{bytes} bytes";
+                    value = data is null ? NodeValue.Integer(mark.End - mark.Start, "bits") : data.Channels[Math.Min(mark.Channel, data.Channels.Length - 1)].ExtendedBytes is var bytes && bytes <= 0 ? "absent" : NodeValue.Integer(bytes, "bytes", "byte");
                     description = ExplainSbr.ExtendedData;
                     break;
             }
