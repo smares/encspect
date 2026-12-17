@@ -456,6 +456,8 @@ def empty_pages_between():
     for p in pages:
         f.w.write(p)
     f.stream(0x0DD0BEF0, pages)
+    f.crosscheck = {"valid": False, "oggz_validate": "ok", "packets": True, "not_compared": {
+        "speexdec's samples": "speexdec takes the -1 of a page that completes no packet as the last granule position (speexdec.c, last_granule = page_granule) and so trims the page after it by the whole granule position (observed: 7,679 samples where the pages give 9,377)"}}
     f.description = ("A Speex stream whose comment and audio packets span pages, with pages of no segments between the pages of a packet. An empty page changes nothing: "
                      "the packets continue across it, none is lost and no continuation finding is raised.")
     f.write()

@@ -354,7 +354,7 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](opus-cut-last-packet.expected.json), [report](opus-cut-last-packet.report.json), [decode golden](opus-cut-last-packet.decode.json).
 - [`opus-cut-mid-page.opus`](opus-cut-mid-page.opus): Ogg Opus; origin not recorded.
   - An Opus stream whose file ends inside its last page, halfway through the page's body. The packets whole before the cut are decoded and written, the packet the cut falls in is lost, and the packets after it are not in the file.
-  - Alongside: [manifest](opus-cut-mid-page.expected.json).
+  - Alongside: [manifest](opus-cut-mid-page.expected.json), [report](opus-cut-mid-page.report.json), [decode golden](opus-cut-mid-page.decode.json).
 - [`opus-empty-first-frame.opus`](opus-empty-first-frame.opus): Ogg Opus; origin not recorded.
   - A mono Opus stream of 20 ms packets with two packets whose first frame holds no data: six frames of 20 ms and 48 frames of 2.5 ms. The empty frame and the 80 ms after it are withheld, and the frames of the same packet after that span are written.
   - Alongside: [manifest](opus-empty-first-frame.expected.json), [report](opus-empty-first-frame.report.json), [decode golden](opus-empty-first-frame.decode.json).

@@ -644,6 +644,11 @@
   }
  ],
  "crosscheck": {
-  "valid": true
+  "valid": false,
+  "oggz_validate": "ok",
+  "packets": true,
+  "not_compared": {
+   "opusinfo and ffprobe": "they take the packet's duration from its TOC byte and frame count, and libopus refuses the packet, as the findings say"
+  }
  }
 }

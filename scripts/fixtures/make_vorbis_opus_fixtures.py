@@ -1328,6 +1328,8 @@ def opus_zero_frames_packet():
                      "count its 20 ms; the end trimming of the last page is measured against the page before it and applies.")
     f.finding("opus.packet-r5", "1 packet breaks rule R5")
     f.finding("opus.granule-inconsistent", "does not match the samples")
+    f.crosscheck = {"valid": False, "oggz_validate": "ok", "packets": True, "not_compared": {
+        "opusinfo and ffprobe": "they take the packet's duration from its TOC byte and frame count, and libopus refuses the packet, as the findings say"}}
     f.write()
 
 

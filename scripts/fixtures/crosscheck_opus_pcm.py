@@ -74,6 +74,8 @@ EXPECTED = {
     "opus-empty-first-frame.opus": {"analyzer": [], "reference": [[9600, 14400], [24960, 28920]], "exclude": ["14400:19200", "28920:32760"]},
     "opus-multistream-empty-frames.opus": {"analyzer": [], "reference": [[9600, 15360]], "exclude": ["15360:20160"]},
     "opus-toc-configs.opus": {"analyzer": [], "reference": [[61440, 67200], [69120, 71040]], "exclude": ["67200:69120"]},
+    "opus-cut-mid-page.opus": {"analyzer": [[19200, 23040]], "reference": []},
+    "opus-zero-frames-packet.opus": {"analyzer": [], "reference": [[19200, 23040]], "exclude": ["23040:27840"]},
 }
 
 
