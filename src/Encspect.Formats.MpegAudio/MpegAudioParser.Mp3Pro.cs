@@ -542,7 +542,8 @@ public sealed partial class MpegAudioParser
         for (int i = 0; i < bands.Patches.Length; i++)
         {
             (int source, int count) = bands.Patches[i];
-            patches.Add($"Patch {i + 1}", start, length, $"from QMF band {source}, {count} {(count == 1 ? "band" : "bands")}", ExplainSbr.StatPatch);
+            Node patch = patches.Add($"Patch {i + 1}", start, length, NodeValue.Integer(count, "bands", "band"), ExplainSbr.StatPatch);
+            patch.Add("Source QMF Band", start, length, NodeValue.Integer(source, "QMF band", "QMF band"), ExplainSbr.StatPatchSource);
         }
     }
 
