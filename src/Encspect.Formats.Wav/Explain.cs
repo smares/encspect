@@ -74,7 +74,7 @@ internal static class Explain
     public const string MpegBitrate = "The bitrate of the stream in bits per second, dwHeadBitrate; 0 if it varies or is not a standard rate.";
     public const string MpegMode = "The channel modes the stream holds, fwHeadMode: bit 0 stereo, bit 1 joint stereo, bit 2 dual channel, bit 3 single channel.";
     public const string MpegModeExtension = "The joint-stereo mode extensions the stream holds, fwHeadModeExt: one bit for each value of the frame header's mode extension.";
-    public const string MpegEmphasis = "The emphasis the stream needs undone, wHeadEmphasis: 1 none, 2 50/15 ms, 3 reserved, 4 CCITT J.17.";
+    public const string MpegEmphasis = "The emphasis the stream needs undone, wHeadEmphasis: 1 none, 2 50/15 µs, 3 reserved, 4 CCITT J.17.";
     public const string MpegFlags = "The frame header bits set in any frame, fwHeadFlags: private, copyright, original, protection and the MPEG-1 ID bit.";
     public const string PtsLow = "The low 32 bits of the presentation time stamp of the first frame, dwPTSLow; 0 when the stream has no system layer.";
     public const string PtsHigh = "The high bit of the 33-bit presentation time stamp of the first frame, dwPTSHigh.";

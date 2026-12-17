@@ -104,8 +104,11 @@ internal sealed partial class BlockReader
 
     private BlockResult RunUsac(ref AacBits bits, Node? root)
     {
-        _prerollSwitch = false;
-        if (_setup.Usac!.Elements[0] is { Kind: "EXT", ExtensionType: 3 })
+        _prerollSwitch = _isReplay && _replayRebuilt;
+        _usacUnreadable = _isReplay ? _replayUnreadable : _usacUnreadable;
+        // A block read again has the setup the first reading ended with, which already holds what its scan found; a scan under that setup could take another configuration (the first one ran
+        // under the setup before it), so the first reading's outcome is the one restored.
+        if (!_isReplay && _setup.Usac!.Elements[0] is { Kind: "EXT", ExtensionType: 3 })
         {
             AacBits scan = bits;
             UsacPreRollScan(ref scan);

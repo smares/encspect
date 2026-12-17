@@ -123,7 +123,7 @@ import vbr_tags
 from conformance_mpeg_audio import guessenc as guessenc_multichannel
 
 ROOT = pathlib.Path(__file__).resolve().parents[2] / "tests" / "fixtures"
-DIRECTORIES = [ROOT / "mpeg-audio", ROOT / "mpeg-audio" / "layer3", ROOT / "mpeg-audio" / "mp3pro", ROOT / "mpeg-audio" / "layer2", ROOT / "mpeg-audio" / "vbr", ROOT / "mpeg-audio" / "stats", ROOT / "mpeg-audio" / "music"]
+DIRECTORIES = [ROOT / "mpeg-audio", ROOT / "mpeg-audio" / "layer3", ROOT / "mpeg-audio" / "mp3pro", ROOT / "mpeg-audio" / "layer2", ROOT / "mpeg-audio" / "vbr", ROOT / "mpeg-audio" / "stats", ROOT / "mpeg-audio" / "music", ROOT / "mpeg-audio" / "emphasis"]
 TAGS = ROOT / "tags"
 CHANNELS = {"Mono": 1}
 GUESSENC_MODES = {"Simple stereo": "0", "Intensity stereo": "1", "Mid-side stereo": "2", "Intensity and mid-side stereo": "3"}
@@ -163,6 +163,9 @@ def ffprobe_stream(path):
 
 # Free-format fixtures whose first frame libmad rejects; see the free-format check in check().
 LIBMAD_SKIPS_FIRST_FREE_FRAME = {"external-lame-free-format"}
+# Streams with bytes that are not audio between two frames (the emphasis gap fixtures): observed with ffprobe 8.0.1 in CI, which reports "Header missing" and drops
+# the first frame after those bytes, where the analyzer, after its resync, decodes it.
+FFPROBE_DROPS_FIRST_AFTER_JUNK = {"layer1-steps-44k-gap-none", "layer1-steps-44k-gap-j17"}
 
 
 def madplay_output(path):
@@ -1465,6 +1468,11 @@ def check(path, manifest, tools):
             actual = ffprobe_frames(path)
         except subprocess.CalledProcessError as error:
             return [f"ffprobe failed: {error.stderr.strip()[:200]}"]
+        if path.stem in FFPROBE_DROPS_FIRST_AFTER_JUNK:
+            after = next(i for i in range(1, len(expected)) if expected[i][0] != expected[i - 1][0] + expected[i - 1][1])
+            if actual == expected:
+                problems.append("ffprobe now decodes the first frame after the junk; drop the fixture from FFPROBE_DROPS_FIRST_AFTER_JUNK")
+            expected = expected[:after] + expected[after + 1 :]
         # ffprobe drops a truncated final frame, which the manifest marks.
         if actual != expected:
             problems.append(f"ffprobe frames {actual[:4]}... ({len(actual)}) differ from the manifest {expected[:4]}... ({len(expected)})")

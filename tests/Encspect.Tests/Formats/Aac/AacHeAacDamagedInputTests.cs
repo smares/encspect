@@ -61,6 +61,18 @@ public class AacHeAacDamagedInputTests
         Assert.Contains(unit.Children.Single(c => c.Name == "SCE").Children, c => c.Name == "FD Channel Stream");
     }
 
+    // The fuzzer's input of seed 8, iteration 17344: a UsacConfig whose elements are all extensions has no output channel. The decoder declared a stream of 0 channels (an
+    // ArgumentOutOfRangeException, decode.failed); the configuration is refused with a finding instead.
+    [Fact]
+    public void AUsacConfigWithoutAChannelElementIsRefusedNotFailed()
+    {
+        Report report = Decode("aac-usac-config-without-a-channel-element.bin");
+
+        Assert.DoesNotContain(report.Findings, f => f.Code is "parse.failed" or "decode.failed");
+        Assert.Contains(report.Findings, f => f.Code == "decode.not-possible" && f.Message.Contains("no audio channel", StringComparison.Ordinal));
+        Assert.All(report.Findings, f => Assert.NotNull(f.Path));
+    }
+
     // Bits flipped in the parametric stereo extension's IPD and OPD, its size and its coded values: whatever they come to, the stream is analyzed and decoded without an unhandled exception.
     [Fact]
     public void DamagedPhaseDifferencesNeverFailTheAnalysisOrTheDecoder()

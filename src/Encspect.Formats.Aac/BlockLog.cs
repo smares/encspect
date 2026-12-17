@@ -74,6 +74,11 @@ internal sealed class BlockLog
             return "The configuration of the xHE-AAC stream gives no core frame length, sample rate or element list that its access units can be decoded with";
         }
 
+        if (!config.UsacLayout!.Elements.Any(x => x.Kind is "SCE" or "CPE" or "LFE"))
+        {
+            return "The configuration of the xHE-AAC stream lists no single channel, channel pair or LFE element, so it has no audio channel to decode";
+        }
+
         foreach (UsacElementLayout element in config.UsacLayout!.Elements)
         {
             if (element is { Kind: "CPE", StereoConfigIndex: > 0 })
@@ -165,16 +170,16 @@ internal sealed class BlockLog
         long position;
         if (result.Ok)
         {
-            position = Store.AddSkeleton(data, start, result.End, reader.Cuts);
+            position = Store.AddSkeleton(data, start, result.End, reader.Cuts, reader.IsRebuilt, reader.IsUnreadable);
         }
         else if (!report)
         {
-            position = Store.AddWhole(data, start, limit);
+            position = Store.AddWhole(data, start, limit, reader.IsRebuilt, reader.IsUnreadable);
         }
         else
         {
-            position = Store.AddWhole(data, start, limit);
-            new BlockReader(reader.Setup, null).Nodes(data, start, limit, where, out BlockError? located);
+            position = Store.AddWhole(data, start, limit, reader.IsRebuilt, reader.IsUnreadable);
+            new BlockReader(reader.Setup, null).Nodes(data, start, limit, where, out BlockError? located, reader.IsRebuilt, reader.IsUnreadable);
             // The pass that locates the error starts without the state the unit follows (a dependent unit has none): where it finds another error than the reading did, the reading's stands.
             BlockError error = located is not null && result.Error is { } read && located.Code != read.Code ? read : located ?? result.Error!;
             Node node = error.Node ?? unitNode();

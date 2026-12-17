@@ -1,0 +1,24 @@
+{
+  "streams": [
+    {
+      "decoding": "Decoded",
+      "decodedSamples": 18432,
+      "withheldSamples": 864,
+      "withheldReasons": {
+        "checksumFailed": 864
+      },
+      "gaps": 1,
+      "isVerified": false,
+      "checksums": [
+        {
+          "name": "frame CRC-16",
+          "stored": 48,
+          "checked": 48,
+          "failed": 1
+        }
+      ],
+      "pcmSha256": "12a3817eacba5bc222e1ff02e7a5d6e687658eeec228497fc2cf7f72f6ff7ee3"
+    }
+  ],
+  "findings": []
+}
