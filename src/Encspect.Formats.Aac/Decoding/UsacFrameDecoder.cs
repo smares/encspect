@@ -241,6 +241,11 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         }
 
         _outChannels = outChannel;
+
+        if (_outChannels < 1)
+        {
+            throw new InvalidDataException("The xHE-AAC configuration has no audio channel to decode");
+        }
         _hasMps = _mps.Any(m => m is not null);
 
         _sbrPlanar = _isSbr ? new float[_outChannels * _outputLines] : _planar;

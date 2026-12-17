@@ -74,6 +74,11 @@ internal sealed class BlockLog
             return "The configuration of the xHE-AAC stream gives no core frame length, sample rate or element list that its access units can be decoded with";
         }
 
+        if (!config.UsacLayout!.Elements.Any(x => x.Kind is "SCE" or "CPE" or "LFE"))
+        {
+            return "The configuration of the xHE-AAC stream lists no single channel, channel pair or low frequency element, so it has no audio channel to decode";
+        }
+
         foreach (UsacElementLayout element in config.UsacLayout!.Elements)
         {
             if (element is { Kind: "CPE", StereoConfigIndex: > 0 })
