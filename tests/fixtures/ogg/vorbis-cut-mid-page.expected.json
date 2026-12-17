@@ -1,0 +1,409 @@
+{
+ "description": "A Vorbis stream whose file ends inside its last page, halfway through the page's body. The packets whole before the cut are decoded and written, the packet the cut falls in is lost, and the packets after it are not in the file.",
+ "length": 18723,
+ "regions": [
+  {
+   "name": "Ogg",
+   "offset": 0,
+   "length": 18723
+  }
+ ],
+ "pages": [
+  {
+   "name": "Page",
+   "offset": 0,
+   "length": 58,
+   "serial": 185270337,
+   "sequence": 0,
+   "granule": 0,
+   "flags": 2,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 58,
+   "length": 147,
+   "serial": 185270337,
+   "sequence": 1,
+   "granule": 0,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 205,
+   "length": 8494,
+   "serial": 185270337,
+   "sequence": 2,
+   "granule": 15872,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 8699,
+   "length": 8303,
+   "serial": 185270337,
+   "sequence": 3,
+   "granule": 32768,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 17002,
+   "length": 1721,
+   "serial": 185270337,
+   "sequence": 4,
+   "granule": 40660,
+   "flags": 4,
+   "crc_ok": true,
+   "truncated": true
+  }
+ ],
+ "streams": [
+  {
+   "serial": "0x0B0B0041",
+   "codec": "Vorbis",
+   "link": 1,
+   "pages": 5,
+   "packets": 43,
+   "has_eos": false,
+   "vorbis": {
+    "header": {
+     "Packet Type": "1",
+     "Vorbis String": "vorbis",
+     "Vorbis Version": "0",
+     "Channels": "1",
+     "Channel Layout": "Mono: front center",
+     "Sample Rate": "44100 Hz",
+     "Bitrate Maximum": "0 (not set)",
+     "Bitrate Nominal": "0 (not set)",
+     "Bitrate Minimum": "0 (not set)",
+     "Bitrate Hint": "None set: the encoder gives no hint",
+     "Blocksize 0": "256 samples",
+     "Blocksize 1": "2048 samples",
+     "Framing Bit": "true"
+    },
+    "comment": {
+     "vendor": "Encspect fixture",
+     "comments": [
+      "TITLE=Cut Vorbis"
+     ]
+    },
+    "setup": {
+     "value": "1 codebook, 1 floor, 1 residue, 1 mapping, 2 modes",
+     "groups": {
+      "Codebooks": "1 codebook",
+      "Time Domain Transforms": "1 placeholder",
+      "Floors": "1 floor, type 1",
+      "Residues": "1 residue, type 0",
+      "Mappings": "1 mapping, no coupling",
+      "Modes": "2 modes: 1 long, 1 short"
+     }
+    },
+    "packets": [
+     [
+      279,
+      400
+     ],
+     [
+      679,
+      520
+     ],
+     [
+      1199,
+      330
+     ],
+     [
+      1529,
+      400
+     ],
+     [
+      1929,
+      520
+     ],
+     [
+      2449,
+      330
+     ],
+     [
+      2779,
+      400
+     ],
+     [
+      3179,
+      520
+     ],
+     [
+      3699,
+      330
+     ],
+     [
+      4029,
+      400
+     ],
+     [
+      4429,
+      520
+     ],
+     [
+      4949,
+      330
+     ],
+     [
+      5279,
+      400
+     ],
+     [
+      5679,
+      520
+     ],
+     [
+      6199,
+      330
+     ],
+     [
+      6529,
+      400
+     ],
+     [
+      6929,
+      520
+     ],
+     [
+      7449,
+      330
+     ],
+     [
+      7779,
+      400
+     ],
+     [
+      8179,
+      520
+     ],
+     [
+      8772,
+      330
+     ],
+     [
+      9102,
+      400
+     ],
+     [
+      9502,
+      520
+     ],
+     [
+      10022,
+      330
+     ],
+     [
+      10352,
+      400
+     ],
+     [
+      10752,
+      520
+     ],
+     [
+      11272,
+      330
+     ],
+     [
+      11602,
+      400
+     ],
+     [
+      12002,
+      520
+     ],
+     [
+      12522,
+      330
+     ],
+     [
+      12852,
+      400
+     ],
+     [
+      13252,
+      520
+     ],
+     [
+      13772,
+      330
+     ],
+     [
+      14102,
+      400
+     ],
+     [
+      14502,
+      520
+     ],
+     [
+      15022,
+      330
+     ],
+     [
+      15352,
+      400
+     ],
+     [
+      15752,
+      520
+     ],
+     [
+      16272,
+      330
+     ],
+     [
+      16602,
+      400
+     ],
+     [
+      17048,
+      520
+     ],
+     [
+      17568,
+      330
+     ],
+     [
+      17898,
+      400
+     ],
+     [
+      18298,
+      425
+     ]
+    ],
+    "blocks": [
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "S0",
+     "S0",
+     "S0",
+     "S0",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "S0",
+     "S0",
+     "S0",
+     "S0",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1"
+    ],
+    "statistics": {
+     "Packets": "43",
+     "Block Sizes": "43 packets",
+     "Block Sizes/Long": "35 packets (81.4%)",
+     "Block Sizes/Short": "8 packets (18.6%)",
+     "Coded Samples": "36864 samples",
+     "Start Offset": "0 samples",
+     "Start Trimming": "0 samples",
+     "End Trimming": "0 samples",
+     "Samples": "36864 samples",
+     "Lost Samples": "1024 samples",
+     "Duration": "0.836 s",
+     "Average Bitrate": "176.2 kbps",
+     "Minimum Bitrate": "113.7 kbps",
+     "Maximum Bitrate": "1433.2 kbps",
+     "Bitrate Mode": "variable",
+     "Bitrate Distribution": null,
+     "Bitrate Distribution/96 to 127 kbps": "12 packets (27.9%)",
+     "Bitrate Distribution/128 to 159 kbps": "12 packets (27.9%)",
+     "Bitrate Distribution/160 to 191 kbps": "11 packets (25.6%)",
+     "Bitrate Distribution/896 to 927 kbps": "2 packets (4.7%)",
+     "Bitrate Distribution/1088 to 1119 kbps": "3 packets (7.0%)",
+     "Bitrate Distribution/1408 to 1439 kbps": "3 packets (7.0%)",
+     "Packet Sizes": "3 sizes",
+     "Packet Sizes/Long Blocks": "330 to 520 bytes, 413.7 on average",
+     "Packet Sizes/Short Blocks": "330 to 520 bytes, 427.5 on average",
+     "Modes": "2 modes used",
+     "Modes/Mode 0 (short block)": "8 packets (18.6%)",
+     "Modes/Mode 1 (long block)": "35 packets (81.4%)",
+     "Coded Bandwidth": null,
+     "Coded Bandwidth/Lowest": "0 Hz",
+     "Coded Bandwidth/Most Common": "0 Hz",
+     "Coded Bandwidth/Highest": "0 Hz"
+    },
+    "oggz_missing": [
+     40,
+     41,
+     42,
+     43
+    ]
+   }
+  }
+ ],
+ "stream_infos": [
+  {
+   "codec": "Vorbis",
+   "sample_rate": 44100,
+   "channels": 1,
+   "channel_layout": [
+    "front center"
+   ],
+   "samples": 36864,
+   "lost_samples": 1024,
+   "duration": 0.8359183673469388,
+   "average_bitrate": 176.203125,
+   "is_vbr": true,
+   "channel_mode": "Mono",
+   "playback_group": 1
+  }
+ ],
+ "findings": [
+  {
+   "code": "ogg.page-truncated",
+   "contains": "is cut short"
+  },
+  {
+   "code": "ogg.eos-missing",
+   "contains": ""
+  }
+ ],
+ "crosscheck": {
+  "valid": false,
+  "oggz_validate": [
+   "missing *** eos"
+  ],
+  "packets": true,
+  "not_compared": {
+   "ogginfo, opusinfo, ffprobe and the decoders": "they do not report a page cut short; libogg never returns it, so oggz dump lacks its packets, as the analyzer's packets do"
+  }
+ }
+}

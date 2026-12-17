@@ -93,6 +93,21 @@ def pages_for(serial, packets, granules, cuts, first_sequence=0, bos=True, eos=T
     return pages
 
 
+def with_empty_pages(pages):
+    """The pages with pages of no segments between a page that ends inside a packet and the page that continues it (two after the first such page, one after each other),
+    and the sequence numbers counted again. An empty page holds no packet, so RFC 3533 leaves it out of the packets' bytes: the granule position is -1 and no flag is set."""
+    out, first = [], True
+    for spec in pages:
+        out.append(spec)
+        if spec.lacing and spec.lacing[-1] == 255:
+            for _ in range(2 if first else 1):
+                out.append(PageSpec(spec.serial, 0, -1, 0, [], b"", []))
+            first = False
+    for number, spec in enumerate(out):
+        spec.sequence = pages[0].sequence + number
+    return out
+
+
 class Writer:
     """Appends pages and other bytes, and records each as the analyzer's page list must show it."""
 

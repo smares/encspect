@@ -600,6 +600,13 @@ public sealed partial class OpusParser
                 }
             }
 
+            if (_firstOffset is not null && !_afterGap && offset != _offset && !packet.IsEndOfStream)
+            {
+                // The offset follows the page, as libopusfile's end trimming does (it measures the last page against the page before it): a packet that lasts no time
+                // in the decoders' count but is in the granule positions moves every later page by its samples once, not once per page.
+                _offset = offset;
+            }
+
             _afterGap = false;
             _lastPosition = position;
             _lastPositionDecoded = _decoded;

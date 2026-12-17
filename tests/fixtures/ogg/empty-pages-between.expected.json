@@ -1,0 +1,467 @@
+{
+ "description": "A Speex stream whose comment and audio packets span pages, with pages of no segments between the pages of a packet. An empty page changes nothing: the packets continue across it, none is lost and no continuation finding is raised.",
+ "length": 3821,
+ "regions": [
+  {
+   "name": "Ogg",
+   "offset": 0,
+   "length": 3821
+  }
+ ],
+ "pages": [
+  {
+   "name": "Page",
+   "offset": 0,
+   "length": 108,
+   "serial": 231784176,
+   "sequence": 0,
+   "granule": 0,
+   "flags": 2,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 108,
+   "length": 539,
+   "serial": 231784176,
+   "sequence": 1,
+   "granule": -1,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 647,
+   "length": 27,
+   "serial": 231784176,
+   "sequence": 2,
+   "granule": -1,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 674,
+   "length": 27,
+   "serial": 231784176,
+   "sequence": 3,
+   "granule": -1,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 701,
+   "length": 539,
+   "serial": 231784176,
+   "sequence": 4,
+   "granule": -1,
+   "flags": 1,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 1240,
+   "length": 27,
+   "serial": 231784176,
+   "sequence": 5,
+   "granule": -1,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 1267,
+   "length": 319,
+   "serial": 231784176,
+   "sequence": 6,
+   "granule": 0,
+   "flags": 1,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 1586,
+   "length": 633,
+   "serial": 231784176,
+   "sequence": 7,
+   "granule": 1457,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 2219,
+   "length": 27,
+   "serial": 231784176,
+   "sequence": 8,
+   "granule": -1,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 2246,
+   "length": 727,
+   "serial": 231784176,
+   "sequence": 9,
+   "granule": 4657,
+   "flags": 1,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 2973,
+   "length": 27,
+   "serial": 231784176,
+   "sequence": 10,
+   "granule": -1,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 3000,
+   "length": 821,
+   "serial": 231784176,
+   "sequence": 11,
+   "granule": 9457,
+   "flags": 5,
+   "crc_ok": true
+  }
+ ],
+ "streams": [
+  {
+   "serial": "0x0DD0BEF0",
+   "codec": "Speex",
+   "link": 1,
+   "pages": 12,
+   "packets": 8,
+   "has_eos": true,
+   "speex": {
+    "header": {
+     "Speex String": "Speex   ",
+     "Speex Version": "1.2.1",
+     "Version ID": "1",
+     "Header Size": "80 bytes",
+     "Sample Rate": "16000 Hz",
+     "Mode": "Wideband",
+     "Mode Bitstream Version": "4",
+     "Channels": "1",
+     "Bitrate": "-1 (not given)",
+     "Frame Size": "320 samples",
+     "IsVbr": "false",
+     "Frames Per Packet": "5",
+     "Extra Headers": "0",
+     "Reserved 1": "0",
+     "Reserved 2": "0"
+    },
+    "packets": [
+     [
+      1616,
+      348
+     ],
+     [
+      1964,
+      348,
+      [
+       1964,
+       255
+      ],
+      [
+       2277,
+       93
+      ]
+     ],
+     [
+      2370,
+      348
+     ],
+     [
+      2718,
+      348,
+      [
+       2718,
+       255
+      ],
+      [
+       3032,
+       93
+      ]
+     ],
+     [
+      3125,
+      348
+     ],
+     [
+      3473,
+      348
+     ]
+    ],
+    "frames": [
+     [
+      [
+       6,
+       3,
+       null,
+       0
+      ],
+      [
+       6,
+       3,
+       null,
+       0
+      ],
+      [
+       6,
+       3,
+       null,
+       0
+      ],
+      [
+       6,
+       3,
+       null,
+       0
+      ],
+      [
+       6,
+       3,
+       null,
+       0
+      ]
+     ],
+     [
+      [
+       6,
+       3,
+       null,
+       0
+      ],
+      [
+       6,
+       3,
+       null,
+       0
+      ],
+      [
+       6,
+       3,
+       null,
+       0
+      ],
+      [
+       6,
+       3,
+       null,
+       0
+      ],
+      [
+       6,
+       3,
+       null,
+       0
+      ]
+     ],
+     [
+      [
+       6,
+       3,
+       null,
+       0
+      ],
+      [
+       6,
+       3,
+       null,
+       0
+      ],
+      [
+       6,
+       3,
+       null,
+       0
+      ],
+      [
+       6,
+       3,
+       null,
+       0
+      ],
+      [
+       6,
+       3,
+       null,
+       0
+      ]
+     ],
+     [
+      [
+       6,
+       3,
+       null,
+       0
+      ],
+      [
+       6,
+       3,
+       null,
+       0
+      ],
+      [
+       6,
+       3,
+       null,
+       0
+      ],
+      [
+       6,
+       3,
+       null,
+       0
+      ],
+      [
+       6,
+       3,
+       null,
+       0
+      ]
+     ],
+     [
+      [
+       6,
+       3,
+       null,
+       0
+      ],
+      [
+       6,
+       3,
+       null,
+       0
+      ],
+      [
+       6,
+       3,
+       null,
+       0
+      ],
+      [
+       6,
+       3,
+       null,
+       0
+      ],
+      [
+       6,
+       3,
+       null,
+       0
+      ]
+     ],
+     [
+      [
+       6,
+       3,
+       null,
+       0
+      ],
+      [
+       6,
+       3,
+       null,
+       0
+      ],
+      [
+       6,
+       3,
+       null,
+       0
+      ],
+      [
+       6,
+       3,
+       null,
+       0
+      ],
+      [
+       6,
+       3,
+       null,
+       0
+      ]
+     ]
+    ],
+    "statistics": {
+     "Packets": "6",
+     "Frames": "30",
+     "Coded Samples": "9600 samples",
+     "Encoder Delay": "143 samples",
+     "End Trimming": "0 samples",
+     "Samples": "9457 samples",
+     "Duration": "0.591 s",
+     "Average Bitrate": "27.8 kbps",
+     "Minimum Bitrate": "27.8 kbps",
+     "Maximum Bitrate": "27.8 kbps",
+     "Bitrate Mode": "constant",
+     "Bitrate Distribution": null,
+     "Bitrate Distribution/0 to 31 kbps": "6 packets (100.0%)",
+     "Packet Sizes": "1 size",
+     "Packet Sizes/348 bytes": "6 packets (100.0%), 27.8 kbps",
+     "Narrowband Submodes": "1 submode",
+     "Narrowband Submodes/Submode 6 (364 bits)": "30 frames (100.0%)",
+     "Wideband Submodes": "1 submode",
+     "Wideband Submodes/Submode 3 (192 bits)": "30 frames (100.0%)",
+     "Narrowband Line Spectral Pairs, First Stage": "1 entry",
+     "Narrowband Line Spectral Pairs, First Stage/Index 0": "30 frames (100.0%)",
+     "Narrowband Line Spectral Pairs, Lower Half 1": "1 entry",
+     "Narrowband Line Spectral Pairs, Lower Half 1/Index 0": "30 frames (100.0%)",
+     "Narrowband Line Spectral Pairs, Lower Half 2": "1 entry",
+     "Narrowband Line Spectral Pairs, Lower Half 2/Index 0": "30 frames (100.0%)",
+     "Narrowband Line Spectral Pairs, Upper Half 1": "1 entry",
+     "Narrowband Line Spectral Pairs, Upper Half 1/Index 0": "30 frames (100.0%)",
+     "Narrowband Line Spectral Pairs, Upper Half 2": "1 entry",
+     "Narrowband Line Spectral Pairs, Upper Half 2/Index 0": "30 frames (100.0%)",
+     "Wideband Line Spectral Pairs, Stage 1": "1 entry",
+     "Wideband Line Spectral Pairs, Stage 1/Index 0": "30 frames (100.0%)",
+     "Wideband Line Spectral Pairs, Stage 2": "1 entry",
+     "Wideband Line Spectral Pairs, Stage 2/Index 0": "30 frames (100.0%)",
+     "Pitch Gain Index": "1 entry",
+     "Pitch Gain Index/Index 0": "120 subframes (100.0%)",
+     "Gain Correction Index": "1 entry",
+     "Gain Correction Index/Index 0": "120 subframes (100.0%)",
+     "Pitch Coding": "1 coding",
+     "Pitch Coding/Coded Pitch": "30 frames (100.0%)"
+    },
+    "comment": {
+     "vendor": "Encoded with Speex 1.2.1",
+     "comments": [
+      "COMMENT=ABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZ",
+      "TITLE=Spanning"
+     ]
+    },
+    "speexdec_samples": 9377
+   }
+  }
+ ],
+ "stream_infos": [
+  {
+   "codec": "Speex wideband",
+   "sample_rate": 16000,
+   "channels": 1,
+   "channel_layout": [
+    "front center"
+   ],
+   "samples": 9457,
+   "lost_samples": 0,
+   "duration": 0.5910625,
+   "average_bitrate": 27.84,
+   "is_vbr": false,
+   "playback_group": 1
+  }
+ ],
+ "findings": [],
+ "crosscheck": {
+  "valid": true
+ }
+}

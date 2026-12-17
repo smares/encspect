@@ -96,6 +96,10 @@ internal sealed class PacketAssembler
             _skipping = !ends;
             runs.Add(new Run(start, position - start, ends, true, -1, RunKind.Orphan));
         }
+        else if (lacing.Length == 0)
+        {
+            // A page without segments changes nothing (libogg adds nothing for it): the packet left unfinished goes on at the stream's next page that has segments.
+        }
         else if (!continued && _pending)
         {
             // The page says it starts a fresh packet, so the one left unfinished never ends.
@@ -153,7 +157,7 @@ internal sealed class PacketAssembler
             }
         }
 
-        _afterLoss = false;
+        _afterLoss &= lacing.Length == 0;
         return new PageOutcome(pendingBefore, completedBefore, continuationMissing, orphaned, orphanExpected, tooLarge, _pending);
     }
 

@@ -1,0 +1,885 @@
+{
+ "description": "An Opus stream whose packets of 700 bytes span pages, with 13 pages of no segments between the pages of a packet. An empty page changes nothing: the packets continue across it, none is lost and no continuation finding is raised.",
+ "length": 22086,
+ "regions": [
+  {
+   "name": "Ogg",
+   "offset": 0,
+   "length": 22086
+  }
+ ],
+ "pages": [
+  {
+   "name": "Page",
+   "offset": 0,
+   "length": 47,
+   "serial": 252641344,
+   "sequence": 0,
+   "granule": 0,
+   "flags": 2,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 47,
+   "length": 82,
+   "serial": 252641344,
+   "sequence": 1,
+   "granule": 0,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 129,
+   "length": 1243,
+   "serial": 252641344,
+   "sequence": 2,
+   "granule": 960,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 1372,
+   "length": 27,
+   "serial": 252641344,
+   "sequence": 3,
+   "granule": -1,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 1399,
+   "length": 27,
+   "serial": 252641344,
+   "sequence": 4,
+   "granule": -1,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 1426,
+   "length": 1179,
+   "serial": 252641344,
+   "sequence": 5,
+   "granule": 2880,
+   "flags": 1,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 2605,
+   "length": 27,
+   "serial": 252641344,
+   "sequence": 6,
+   "granule": -1,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 2632,
+   "length": 1179,
+   "serial": 252641344,
+   "sequence": 7,
+   "granule": 4800,
+   "flags": 1,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 3811,
+   "length": 1243,
+   "serial": 252641344,
+   "sequence": 8,
+   "granule": 5760,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 5054,
+   "length": 27,
+   "serial": 252641344,
+   "sequence": 9,
+   "granule": -1,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 5081,
+   "length": 1179,
+   "serial": 252641344,
+   "sequence": 10,
+   "granule": 7680,
+   "flags": 1,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 6260,
+   "length": 27,
+   "serial": 252641344,
+   "sequence": 11,
+   "granule": -1,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 6287,
+   "length": 1179,
+   "serial": 252641344,
+   "sequence": 12,
+   "granule": 9600,
+   "flags": 1,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 7466,
+   "length": 1243,
+   "serial": 252641344,
+   "sequence": 13,
+   "granule": 10560,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 8709,
+   "length": 27,
+   "serial": 252641344,
+   "sequence": 14,
+   "granule": -1,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 8736,
+   "length": 1179,
+   "serial": 252641344,
+   "sequence": 15,
+   "granule": 12480,
+   "flags": 1,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 9915,
+   "length": 27,
+   "serial": 252641344,
+   "sequence": 16,
+   "granule": -1,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 9942,
+   "length": 1179,
+   "serial": 252641344,
+   "sequence": 17,
+   "granule": 14400,
+   "flags": 1,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 11121,
+   "length": 1243,
+   "serial": 252641344,
+   "sequence": 18,
+   "granule": 15360,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 12364,
+   "length": 27,
+   "serial": 252641344,
+   "sequence": 19,
+   "granule": -1,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 12391,
+   "length": 1179,
+   "serial": 252641344,
+   "sequence": 20,
+   "granule": 17280,
+   "flags": 1,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 13570,
+   "length": 27,
+   "serial": 252641344,
+   "sequence": 21,
+   "granule": -1,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 13597,
+   "length": 1179,
+   "serial": 252641344,
+   "sequence": 22,
+   "granule": 19200,
+   "flags": 1,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 14776,
+   "length": 1243,
+   "serial": 252641344,
+   "sequence": 23,
+   "granule": 20160,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 16019,
+   "length": 27,
+   "serial": 252641344,
+   "sequence": 24,
+   "granule": -1,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 16046,
+   "length": 1179,
+   "serial": 252641344,
+   "sequence": 25,
+   "granule": 22080,
+   "flags": 1,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 17225,
+   "length": 27,
+   "serial": 252641344,
+   "sequence": 26,
+   "granule": -1,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 17252,
+   "length": 1179,
+   "serial": 252641344,
+   "sequence": 27,
+   "granule": 24000,
+   "flags": 1,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 18431,
+   "length": 1243,
+   "serial": 252641344,
+   "sequence": 28,
+   "granule": 24960,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 19674,
+   "length": 27,
+   "serial": 252641344,
+   "sequence": 29,
+   "granule": -1,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 19701,
+   "length": 1179,
+   "serial": 252641344,
+   "sequence": 30,
+   "granule": 26880,
+   "flags": 1,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 20880,
+   "length": 27,
+   "serial": 252641344,
+   "sequence": 31,
+   "granule": -1,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 20907,
+   "length": 1179,
+   "serial": 252641344,
+   "sequence": 32,
+   "granule": 28600,
+   "flags": 5,
+   "crc_ok": true
+  }
+ ],
+ "streams": [
+  {
+   "serial": "0x0F0F0040",
+   "codec": "Opus",
+   "link": 1,
+   "pages": 33,
+   "packets": 32,
+   "has_eos": true,
+   "opus": {
+    "header": {
+     "Magic Signature": "OpusHead",
+     "Version": "1",
+     "Channels": "2",
+     "Channel Layout": "Stereo: front left, front right",
+     "Pre-skip": "312 samples",
+     "Input Sample Rate": "48000 Hz",
+     "Output Gain": "+0.00 dB",
+     "Mapping Family": "0 (mono or stereo)"
+    },
+    "comment": {
+     "vendor": "Encspect fixture",
+     "comments": [
+      "TITLE=Opus fixture"
+     ]
+    },
+    "packets": [
+     [
+      161,
+      701
+     ],
+     [
+      862,
+      701,
+      [
+       862,
+       510
+      ],
+      [
+       1458,
+       191
+      ]
+     ],
+     [
+      1649,
+      701
+     ],
+     [
+      2350,
+      701,
+      [
+       2350,
+       255
+      ],
+      [
+       2664,
+       446
+      ]
+     ],
+     [
+      3110,
+      701
+     ],
+     [
+      3843,
+      701
+     ],
+     [
+      4544,
+      701,
+      [
+       4544,
+       510
+      ],
+      [
+       5113,
+       191
+      ]
+     ],
+     [
+      5304,
+      701
+     ],
+     [
+      6005,
+      701,
+      [
+       6005,
+       255
+      ],
+      [
+       6319,
+       446
+      ]
+     ],
+     [
+      6765,
+      701
+     ],
+     [
+      7498,
+      701
+     ],
+     [
+      8199,
+      701,
+      [
+       8199,
+       510
+      ],
+      [
+       8768,
+       191
+      ]
+     ],
+     [
+      8959,
+      701
+     ],
+     [
+      9660,
+      701,
+      [
+       9660,
+       255
+      ],
+      [
+       9974,
+       446
+      ]
+     ],
+     [
+      10420,
+      701
+     ],
+     [
+      11153,
+      701
+     ],
+     [
+      11854,
+      701,
+      [
+       11854,
+       510
+      ],
+      [
+       12423,
+       191
+      ]
+     ],
+     [
+      12614,
+      701
+     ],
+     [
+      13315,
+      701,
+      [
+       13315,
+       255
+      ],
+      [
+       13629,
+       446
+      ]
+     ],
+     [
+      14075,
+      701
+     ],
+     [
+      14808,
+      701
+     ],
+     [
+      15509,
+      701,
+      [
+       15509,
+       510
+      ],
+      [
+       16078,
+       191
+      ]
+     ],
+     [
+      16269,
+      701
+     ],
+     [
+      16970,
+      701,
+      [
+       16970,
+       255
+      ],
+      [
+       17284,
+       446
+      ]
+     ],
+     [
+      17730,
+      701
+     ],
+     [
+      18463,
+      701
+     ],
+     [
+      19164,
+      701,
+      [
+       19164,
+       510
+      ],
+      [
+       19733,
+       191
+      ]
+     ],
+     [
+      19924,
+      701
+     ],
+     [
+      20625,
+      701,
+      [
+       20625,
+       255
+      ],
+      [
+       20939,
+       446
+      ]
+     ],
+     [
+      21385,
+      701
+     ]
+    ],
+    "tocs": [
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ]
+    ],
+    "statistics": {
+     "Packets": "30",
+     "Frames": "30",
+     "Coded Samples": "28800 samples",
+     "Start Trimming": "312 samples",
+     "Start Offset": "0 samples",
+     "End Trimming": "200 samples",
+     "Samples": "28288 samples",
+     "Duration": "0.589 s",
+     "Average Bitrate": "280.4 kbps",
+     "Minimum Bitrate": "280.4 kbps",
+     "Maximum Bitrate": "280.4 kbps",
+     "Bitrate Mode": "constant",
+     "Bitrate Distribution": null,
+     "Bitrate Distribution/256 to 287 kbps": "30 packets (100.0%)",
+     "Packet Sizes": "all 701 bytes, as CBR encoding writes them",
+     "Modes": "1 mode",
+     "Modes/CELT-only": "30 frames (100.0%)",
+     "Bandwidths": "1 bandwidth",
+     "Bandwidths/Fullband (20 kHz)": "30 frames (100.0%)",
+     "Coded Bandwidth": null,
+     "Coded Bandwidth/Lowest": "20000 Hz",
+     "Coded Bandwidth/Most Common": "20000 Hz",
+     "Coded Bandwidth/Highest": "20000 Hz",
+     "Frame Sizes": "1 size",
+     "Frame Sizes/20 ms": "30 frames (100.0%)",
+     "Channel Coding": "30 stereo packets",
+     "Channel Coding/Stereo": "30 packets (100.0%)",
+     "Channel Coding/Mono": "0 packets (0.0%)",
+     "Frame Packing": "1 code",
+     "Frame Packing/Code 0 (one frame)": "30 packets (100.0%)"
+    }
+   }
+  }
+ ],
+ "stream_infos": [
+  {
+   "codec": "Opus",
+   "sample_rate": 48000,
+   "channels": 2,
+   "samples": 28288,
+   "lost_samples": 0,
+   "duration": 0.5893333333333334,
+   "average_bitrate": 280.4,
+   "is_vbr": false,
+   "channel_mode": "Stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "playback_group": 1
+  }
+ ],
+ "findings": [],
+ "crosscheck": {
+  "valid": true
+ }
+}

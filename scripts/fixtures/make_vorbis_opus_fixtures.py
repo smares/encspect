@@ -1257,9 +1257,10 @@ def opus_tags_variants():
     f.write()
 
 
-def cut_last_page(name, extension, packets, granules, cuts, serial, codec, cut_bytes):
+def cut_last_page(name, extension, packets, granules, cuts, serial, codec, cut_bytes, description=None):
     """A stream whose last page the file ends inside, so the last packet is cut (docs/design/samples-definition.md, "New fixtures")."""
     f = Fixture(name, extension)
+    f.description = description
     pages = pages_for(serial, packets, granules, cuts)
     for p in pages[:-1]:
         f.w.write(p)
@@ -1312,12 +1313,65 @@ def opus_cut_last_packet():
     cut_last_page("opus-cut-last-packet", ".opus", packets, granules, opus_cuts(len(audio)), 0x0F0F0030, "Opus", 20)
 
 
+def vorbis_cut_mid_page():
+    # The file ends inside the last page, about halfway through its body, with several whole packets before the cut: they are handed over and decoded, the packet the cut falls in is lost
+    # (the rule of docs/formats/ogg.md, the same for every codec), where libogg drops the whole page.
+    blocks = switching(48)
+    packets, granules = vorbis_stream(1, 44100, blocks, comments=[b"TITLE=Cut Vorbis"], sizes=[400, 520, 330], end_trim=300)
+    pages = pages_for(0x0B0B0041, packets, granules, vorbis_cuts(len(blocks), per_page=20))
+    cut_last_page("vorbis-cut-mid-page", ".ogg", packets, granules, vorbis_cuts(len(blocks), per_page=20), 0x0B0B0041, "Vorbis", len(pages[-1].body) // 2,
+                  "A Vorbis stream whose file ends inside its last page, halfway through the page's body. The packets whole before the cut are decoded and written, the packet the cut falls in is lost, and the packets after it are not in the file.")
+
+
+def opus_cut_mid_page():
+    audio = [v.opus_packet(31, 1, [140]) for _ in range(30)]
+    packets, granules = opus_stream(v.opus_head(2, pre_skip=312, rate=48000), audio, end_trim=200)
+    pages = pages_for(0x0F0F0041, packets, granules, opus_cuts(len(audio), per_page=20))
+    cut_last_page("opus-cut-mid-page", ".opus", packets, granules, opus_cuts(len(audio), per_page=20), 0x0F0F0041, "Opus", len(pages[-1].body) // 2,
+                  "An Opus stream whose file ends inside its last page, halfway through the page's body. The packets whole before the cut are decoded and written, the packet the cut falls in is lost, and the packets after it are not in the file.")
+
+
+def empty_pages(name, extension, packets, granules, serial, codec, header_groups):
+    """A stream whose packets span pages, with pages of no segments between the pages of a packet. The headers come first, header_groups packets to a page."""
+    headers = sum(header_groups)
+    cuts = Cuts(*header_groups).segments(packets)
+    cuts += [5] * (sum(len(m.lacing_of(len(p))) for p in packets[headers:]) // 5 + 1)
+    pages = m.with_empty_pages(m.pages_for(serial, packets, granules, cuts))
+    empty = sum(1 for p in pages if not p.lacing)
+    assert empty >= 4, empty
+    f = Fixture(name, extension)
+    for p in pages:
+        f.w.write(p)
+    f.stream(serial, pages, codec=codec)
+    f.crosscheck = {"valid": True, "skip": {}} if codec == "Vorbis" else {"valid": True}
+    return f, empty
+
+
+def vorbis_empty_pages_between():
+    blocks = switching(48)
+    packets, granules = vorbis_stream(1, 44100, blocks, comments=[b"TITLE=Empty pages"], sizes=[700, 300, 900], end_trim=300)
+    f, empty = empty_pages("vorbis-empty-pages-between", ".ogg", packets, granules, 0x0B0B0040, "Vorbis", (1, 2))
+    f.description = (f"A Vorbis stream whose packets of 300 to 900 bytes span pages, with {empty} pages of no segments between the pages of a packet. An empty page changes nothing: "
+                     "the packets continue across it, none is lost and no continuation finding is raised.")
+    f.write()
+
+
+def opus_empty_pages_between():
+    audio = [v.opus_packet(31, 1, [700]) for _ in range(30)]
+    packets, granules = opus_stream(v.opus_head(2, pre_skip=312, rate=48000), audio, end_trim=200)
+    f, empty = empty_pages("opus-empty-pages-between", ".opus", packets, granules, 0x0F0F0040, "Opus", (1, 1))
+    f.description = (f"An Opus stream whose packets of 700 bytes span pages, with {empty} pages of no segments between the pages of a packet. An empty page changes nothing: "
+                     "the packets continue across it, none is lost and no continuation finding is raised.")
+    f.write()
+
+
 FIXTURES = [
     vorbis_mono, vorbis_writer_claims_differ, vorbis_encoder_other_format, vorbis_encoder_vendor_wins, vorbis_encoder_fields, vorbis_stereo, vorbis_surround, vorbis_start_offset, vorbis_start_trim, vorbis_end_trim_large, vorbis_granule_errors, vorbis_packet_repeated, vorbis_granule_midstream, vorbis_granule_extreme, vorbis_empty_carrier, vorbis_end_page_repeated, vorbis_eos_then_eos, vorbis_eos_mid_then_more, vorbis_first_extreme, vorbis_skip_before_first, vorbis_skip_then_small, vorbis_short_start_trim, vorbis_packet_errors,
     vorbis_ident_invalid, vorbis_header_layout, vorbis_setup_truncated, vorbis_setup_invalid, vorbis_setup_rich, vorbis_codebook_millions, vorbis_vendors,
     opus_toc_configs, opus_cbr, opus_multistream, opus_family255, opus_ambisonics2, opus_ambisonics3, opus_ambisonics3_counts, opus_ambisonics3_dense, opus_head_invalid, opus_granules,
     opus_packets_corrupt, opus_writer_claims_differ, opus_encoder_other_format, opus_encoder_vendor_wins, opus_encoder_fields, opus_tags_variants,
     vorbis_cut_last_packet, opus_cut_last_packet, opus_empty_frame_tail, opus_multistream_empty_frames,
+    vorbis_empty_pages_between, opus_empty_pages_between, vorbis_cut_mid_page, opus_cut_mid_page,
 ]
 
 
