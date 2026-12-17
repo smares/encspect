@@ -122,6 +122,8 @@ ROUTED_FORMATS = {"mp3", "mp2", "ac3", "eac3", "dts", "wmav1", "wmav2", "wmapro"
 # {fixture: {field: reason}}: a tool's own reading of a field on a fixture, with the evidence. The field must still differ from the manifest, so
 # the list stays current.
 EXPLAINED = {
+    "wav/built-mp3pro-in-mpeglayer3": {"ffprobe sample_rate": "the stream is mp3PRO, whose rate the analyzer gives as the decoded rate (the band replication doubles the Layer III core's 22,050 Hz, docs/formats/mpeg-audio.md); ffprobe 8.0.1 gives the core's rate (observed), and the format chunk states the decoded rate",
+                                       "MediaInfo SamplingRate": "the stream is mp3PRO, whose rate the analyzer gives as the decoded rate (the band replication doubles the Layer III core's 22,050 Hz, docs/formats/mpeg-audio.md); MediaInfo gives the core's rate (observed), and the format chunk states the decoded rate"},
     "wav/built-wavl-list-without-fact": {"ffprobe audio stream": "FFmpeg 6.1.1 and 8.0.1 stop with \"no 'data' tag found\": ffmpeg looks for a data chunk at the top level and does not enter a wavl list"},
     "aiff/built-aifc-ace2": {"ffprobe audio stream": "FFmpeg 6.1.1 and 8.0.1 list no ACE2 coding (it has MACE 3:1 and 6:1 only) and ffprobe reports no audio stream"},
     "aiff/built-aifc-ace8": {"ffprobe audio stream": "FFmpeg 6.1.1 and 8.0.1 list no ACE8 coding (it has MACE 3:1 and 6:1 only) and ffprobe reports no audio stream",
