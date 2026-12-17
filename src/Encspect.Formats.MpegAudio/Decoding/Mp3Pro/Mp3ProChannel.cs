@@ -123,7 +123,7 @@ internal sealed class Mp3ProChannel
 
         for (int t = 0; t < 18; t++)
         {
-            Mp3ProQmf.Analyze(_samples, History + (32 * t) - 288 + 288, _coreRe.AsSpan((8 + t) * 32, 32), _coreIm.AsSpan((8 + t) * 32, 32));
+            Mp3ProQmf.Analyze(_samples, History + (32 * t), _coreRe.AsSpan((8 + t) * 32, 32), _coreIm.AsSpan((8 + t) * 32, 32));
         }
 
         if (_hasHistory)
@@ -137,6 +137,7 @@ internal sealed class Mp3ProChannel
     }
 
     // Marks the history that the next analysis puts in core rows 0 and 1 below band kx (a block changed it).
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void KeepHistory(int bands)
     {
         for (int r = 0; r < 2; r++)
@@ -163,19 +164,15 @@ internal sealed class Mp3ProChannel
 
     // A frame without band replication: the core's bands pass, and the slots beyond band 31 are empty. Where the frame follows one with it, the first six slots keep the bands
     // from kx up that the frame's generator left.
-    public void Off(bool nothingBefore)
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    public void Off()
     {
         Shift();
-        if (!_hasHistory)
-        {
-            _hasHistory = false;
-        }
-
         bool first = _afterActive;
         int kx = _kx;
         for (int l = 0; l < 18; l++)
         {
-            int bands = first && l < 6 && !nothingBefore ? Math.Min(32, kx) : 32;
+            int bands = first && l < 6 ? Math.Min(32, kx) : 32;
             int source = (l + 2) * 32;
             for (int k = 0; k < bands; k++)
             {
@@ -261,11 +258,10 @@ internal sealed class Mp3ProChannel
             }
         }
 
-        bool layoutChanged = data.PatchField != _field && !rebuilt;
         _field = data.PatchField;
         Prediction(tables, _previousOverlap > 0 ? 4 : 2, _previousOverlap > 0 ? 22 : 24);
         Chirp(tables, data.InverseFiltering);
-        Generate(tables, borders, s0, last, layoutChanged);
+        Generate(tables, borders, s0, last);
         Adjust(capture, tables, grid, borders, originalEnergies, originalNoise, header);
         Block(data.Block, k2);
         if (data.Block.Count > 0 && borders[envelopes] <= 9)
@@ -348,6 +344,7 @@ internal sealed class Mp3ProChannel
     }
 
     // The chirp factors of the patches (docs/design/mp3pro.md): one smoothed value for the first patch, then that value plus the row's increment.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void Chirp(Mp3ProBands tables, int mode)
     {
         int frequency = (int)Math.Floor((tables.Kx * (double)_outputRate / 128.0) + 0.5);
@@ -385,7 +382,7 @@ internal sealed class Mp3ProChannel
     // The raw high band of all 24 slots (the core's source bands plus the prediction), the crossfade between this frame's prediction and the last one's at the leading border,
     // and the falling half beyond the trailing border (docs/design/mp3pro.md, "HF generation").
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
-    private void Generate(Mp3ProBands tables, int[] borders, int s0, int last, bool layoutChanged)
+    private void Generate(Mp3ProBands tables, int[] borders, int s0, int last)
     {
         int kx = tables.Kx;
         int target = kx;
@@ -448,7 +445,6 @@ internal sealed class Mp3ProChannel
             }
         }
 
-        _ = layoutChanged;
     }
 
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
@@ -466,7 +462,7 @@ internal sealed class Mp3ProChannel
         Span<double> gain = stackalloc double[64];
         Span<double> level = stackalloc double[64];
         Span<double> levelFull = stackalloc double[64];
-        double limit = header.LimiterGains switch { 0 => 0.5012, 1 => 1.0, 2 => 1.9953, _ => 1e10 };
+        double limit = header.LimiterGains switch { 0 => 0.70795 * 0.70795, 1 => 1.0, 2 => 1.41254 * 1.41254, _ => 1e10 };
         bool smoothing = header.SmoothingMode == 0;
         for (int e = 0; e < envelopes; e++)
         {
@@ -573,7 +569,6 @@ internal sealed class Mp3ProChannel
                 int j = l - l0;
                 bool smooth = smoothing && j < 4 && !isTransient;
                 double h = smooth ? SmoothingFactors[j] : 0;
-                int index = (_noiseIndex + 1) & 511;
                 for (int k = kx; k < k2; k++)
                 {
                     double g = gain[k];
@@ -593,7 +588,6 @@ internal sealed class Mp3ProChannel
                 }
 
                 _noiseIndex = (_noiseIndex + (k2 - kx)) & 511;
-                _ = index;
                 for (int k = k2; k < 64; k++)
                 {
                     _re[(l * 64) + k] = 0;
@@ -620,7 +614,6 @@ internal sealed class Mp3ProChannel
             }
         }
 
-        _ = capture;
     }
 
     private static int MiddleNoiseBorder(SbrGrid grid, int[] borders)
@@ -643,9 +636,9 @@ internal sealed class Mp3ProChannel
         _ => grid.Pointer == 0 ? -1 : grid.Envelopes + 1 - grid.Pointer,
     };
 
-    // The slot-coded block of the frame: per band, a crossfade from the value there to the block's values (docs/design/mp3pro.md, "The element").
     // The slot-coded block of the frame: per band, a crossfade from the value there to the block's values (docs/design/mp3pro.md, "The element"). Its bands from k2 up reach the
     // output only while the widened ranges of an off run are in force (until the next table rebuild); otherwise the synthesis takes bands up to k2.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void Block(List<SbrBlockComponent> components, int k2)
     {
         foreach (SbrBlockComponent component in components)
@@ -687,6 +680,7 @@ internal sealed class Mp3ProChannel
     }
 
     // Synthesizes the frame's 18 slots into 1,152 samples.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     public void Synthesize(Span<double> output)
     {
         for (int l = 0; l < 18; l++)

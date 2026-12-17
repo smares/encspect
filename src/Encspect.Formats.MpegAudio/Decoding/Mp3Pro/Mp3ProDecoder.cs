@@ -12,7 +12,7 @@ public sealed class Mp3ProDecoder : IDecoder
 
     public bool DeclaresChecksums => false;
 
-    // The cheapest frames are 8 kbps at 24 kHz in stereo; the band replication adds about 400 units per output sample, so the per-byte allowance is that of the core's times four.
+    // The allowance is derived in docs/design/mp3pro.md, "Per-byte allowance": the densest encodes of Encspect's test files must fit.
     public long WorkPerInputByte => 16384;
 
     public IFrameDecoder Open(DecodeContext context)

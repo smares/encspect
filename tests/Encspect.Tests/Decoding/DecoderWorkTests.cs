@@ -412,7 +412,7 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
         foreach ((string label, string file) in new[]
         {
             ("stereo", "sample-kit/external-nero-rom-mp3pro-cbr64.mp3"),
-            ("pseudo-stereo", "mp3pro/external-impload-mp3pro-44kmono-cbr40.mp3"),
+            ("pseudo-stereo", "mp3pro/external-musicmatch10-mp3pro-48k-cbr32.mp3"),
         })
         {
             Add("mp3pro-" + label, () => new Case("mp3pro-" + label, MpegCases.Repeated(file, decoder: () => new Mp3ProDecoder()), Decoder: () => new Mp3ProDecoder()));

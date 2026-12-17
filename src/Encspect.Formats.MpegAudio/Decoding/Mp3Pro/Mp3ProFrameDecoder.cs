@@ -8,13 +8,13 @@ namespace Encspect.Formats.MpegAudio.Decoding;
 
 internal sealed class Mp3ProFrameDecoder : IFrameDecoder
 {
-    // Per core sample of each channel: the core's 41 units; per output sample: the output's 22 and the band replication's 400; per output sample of a pseudo-stereo stream, 16 more.
+    // Per core sample of each channel the frame holds: the core's 41 units; per output sample of each core channel the band replication's 400, of each output channel the write's 22; per output sample of a pseudo-stereo stream, 16 more (docs/design/mp3pro.md, "Work units").
     internal const long CoreUnits = FrameDecoder.Layer3StageUnits;
     internal const long ReplicationUnits = 400;
     internal const long PseudoStereoUnits = 16;
 
-    // The frames after a gap that are withheld at least (the core's first granule and history, the analysis and synthesis delays and the band replication's references).
-    private const int MinimumSpan = 4;
+    // The frames after a gap that are not written at least: the core's 1,056 samples that depend on it, at twice the rate and with the 962-sample delay, are 3,074 output samples, within three frames. A span of a failed checksum has no minimum.
+    private const int MinimumSpan = 3;
 
     private readonly DecodeContext _context;
     private readonly FrameDecoder _core;
@@ -78,10 +78,11 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
     public int Decode(in CodedFrame frame)
     {
         _context.CancellationToken.ThrowIfCancellationRequested();
-        int coreSamples = 576 * (new MpegHeader(BinaryPrimitives.ReadUInt32BigEndian(frame.Bytes.Span)).IsMpeg1 ? 2 : 1);
+        var header = new MpegHeader(BinaryPrimitives.ReadUInt32BigEndian(frame.Bytes.Span));
+        int coreSamples = 576 * (header.IsMpeg1 ? 2 : 1);
         int samples = 2 * coreSamples;
         int coreChannels = _bands.Length;
-        long units = (CoreUnits * coreSamples * coreChannels) + ((DecodeWork.ForSample(4) + ReplicationUnits) * samples * Math.Max(coreChannels, _channels)) + (_pseudo is null ? 0 : PseudoStereoUnits * samples * 2);
+        long units = (CoreUnits * coreSamples * (header.IsMono ? 1 : 2)) + (ReplicationUnits * samples * coreChannels) + (DecodeWork.ForSample(4) * samples * _channels) + (_pseudo is null ? 0 : PseudoStereoUnits * samples);
         _context.AddWork(units);
 
         bool decoded = _core.DecodeCore(frame, out _);
@@ -109,7 +110,8 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
         SbrCapture? capture = Replay(index);
         bool failsCrc = frame.FailsChecksum || (record.Flags & SbrFlags.CrcFailed) != 0;
         bool isActive = record.Decision is SbrDecision.Decoded or SbrDecision.ReBordered && capture is { IsValid: true };
-        if (record.Decision == SbrDecision.Lost)
+        // A frame the first pass decided to decode whose values the replay cannot give is treated as lost, never written as an off frame.
+        if (record.Decision == SbrDecision.Lost || (record.Decision is SbrDecision.Decoded or SbrDecision.ReBordered && !isActive))
         {
             Restart();
             BeginSpan(measurementOnly: false);
@@ -131,23 +133,26 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
         {
             if (isActive)
             {
-                SbrChannelCapture data = capture!.Channel[c];
+                // A mono element in a stream that opened with two core channels applies to both, as the core writes the mono frame to both.
+                int source = c < capture!.Channels ? c : 0;
+                SbrChannelCapture data = capture.Channel[source];
                 Mp3ProBands tables = data.PatchField == 1 ? FieldOne(capture) : capture.Tables;
-                Dequantize(capture, c);
+                Dequantize(capture, source, c);
                 _bands[c].Active(capture, data, tables, (record.Flags & SbrFlags.Rebuilt) != 0, _energy[c], _noise[c]);
             }
             else
             {
-                _bands[c].Off(false);
+                _bands[c].Off();
             }
 
             _bands[c].Synthesize(_synth[c]);
         }
 
-
         bool withheld = Span(record, isActive);
-        if (failsCrc)
+        bool spanIsMeasurementOnly = _measurementOnly;
+        if (failsCrc && (!_active || _measurementOnly))
         {
+            // A failed checksum inside an after-gap span leaves that span as it is: its frames are not written, which covers the frames that depend on the checksum's state.
             BeginSpan(measurementOnly: true);
             _active = true;
         }
@@ -161,18 +166,11 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
             _pseudo.Process(_synth[0], 0, _synth[0], _synth[1]);
         }
 
-        for (int c = 0; c < _channels; c++)
-        {
-            double[] source = _synth[Math.Min(c, _synth.Length - 1)];
-            for (int n = 0; n < samples; n++)
-            {
-                _planar[(c * 1152) + n] = (float)(source[n] / 32768.0);
-            }
-        }
+        ToPlanar(samples);
 
         if (withheld)
         {
-            if (_measurementOnly)
+            if (spanIsMeasurementOnly)
             {
                 _context.WithholdFromMeasurements(frame.FirstSample, samples);
             }
@@ -195,6 +193,19 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
         return samples;
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    private void ToPlanar(int samples)
+    {
+        for (int c = 0; c < _channels; c++)
+        {
+            double[] source = _synth[Math.Min(c, _synth.Length - 1)];
+            for (int n = 0; n < samples; n++)
+            {
+                _planar[(c * 1152) + n] = (float)(source[n] / 32768.0);
+            }
+        }
+    }
+
     private void Restart()
     {
         _core.Restart();
@@ -208,7 +219,7 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
 
     private void BeginSpan(bool measurementOnly)
     {
-        (_active, _foundFrequencyCoded, _spanCount, _frequencyCodedAt, _minimum, _measurementOnly) = (true, false, 0, 0, MinimumSpan, measurementOnly);
+        (_active, _foundFrequencyCoded, _spanCount, _frequencyCodedAt, _minimum, _measurementOnly) = (true, false, 0, 0, measurementOnly ? 0 : MinimumSpan, measurementOnly);
     }
 
     // Whether the frame's output depends on state a gap took: the first frames of a span, and the frames until the first one whose envelopes all code across frequency, and the one
@@ -292,12 +303,12 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
 
     // The dequantized envelope energies and noise levels of one channel (14496-3 4.6.18.7.1 and 4.6.18.7.2, for the coupled pair the balance's rules).
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
-    private void Dequantize(SbrCapture capture, int channel)
+    private void Dequantize(SbrCapture capture, int source, int channel)
     {
         double a = capture.Header.AmplitudeResolution == 1 ? 1.0 : 2.0;
-        SbrChannelCapture own = capture.Channel[channel];
+        SbrChannelCapture own = capture.Channel[source];
         SbrChannelCapture first = capture.Channel[0];
-        bool coupled = capture.IsCoupled && capture.Channel.Length > 1 && channel < 2;
+        bool coupled = capture.IsCoupled && capture.Channels > 1 && channel < 2;
         SbrChannelCapture second = capture.Channel[1];
         for (int e = 0; e < own.Levels.Length && e < _energy[channel].Length; e++)
         {

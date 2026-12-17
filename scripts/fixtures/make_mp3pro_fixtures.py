@@ -56,6 +56,13 @@ FIXTURES = [
         (38, "the first bit of the header's field 1 flipped, the CRC recomputed", lambda d, e: flip(d, e, 20, True)),
         (76, "a bit of the header's start or stop band flipped, the CRC recomputed", lambda d, e: flip(d, e, 24, True)),
     ], codes=["reserved-bits", "header-rejected", "header-invalid"]),
+    dict(name="gap-span", edits=[
+        (40, "the first byte of the element set to 0", lambda d, e: d.__setitem__(e["positions"][0], 0)),
+    ], codes=["element-missing"], keeps_signature=False),
+    dict(name="crc-in-gap-span", edits=[
+        (40, "the first byte of the element set to 0", lambda d, e: d.__setitem__(e["positions"][0], 0)),
+        (41, "one bit the CRC covers flipped, the CRC left as it was", lambda d, e: flip(d, e, 31, False)),
+    ], codes=["element-missing", "crc-mismatch"], keeps_signature=False),
     dict(name="before-header", edits=[
         (0, "the header flag of the element cleared", lambda d, e: d.__setitem__(e["positions"][0], d[e["positions"][0]] & ~0x20)),
     ], codes=["before-header"]),
@@ -239,6 +246,10 @@ def main():
     change = "frames 24 on (counting from 0): the audio of Nero's mp3PRO 64 kbps file (external-nero-rom-mp3pro-cbr64.mp3) after the mono file's 24 frames"
     description = "The first 24 frames of Nero's mp3PRO mono 32 kbps file, then the first 80 frames of Nero's mp3PRO 64 kbps file (joint stereo), so that the core's channel mode changes mid-stream from mono to stereo, where an mp3PRO decoder would change its channel count."
     write(PREFIX + "channels-changed", data, manifest(data, frames, description, change, "mpeg-audio.mp3pro-channels-changed", ["mpeg-audio.mp3pro", "mpeg-audio.channel-mode-changed"], True, True, note="Not an encoder's output: 24 frames of Nero's mono file, then 80 frames of the source file, with no change to a frame.", first_mono=True))
+    data, frames = joined(0, 24)
+    change = "frames 80 on (counting from 0): the audio of Nero's mp3PRO mono 32 kbps file (external-nero-rom-mp3pro-mono-cbr32.mp3) instead of the source's"
+    description = "The first 80 frames of Nero's mp3PRO 64 kbps file (joint stereo), then 24 frames of Nero's mp3PRO mono 32 kbps file from its first frame, so that the core turns from stereo to mono mid-stream: the decoder keeps its two channels and applies each mono element to both."
+    write(PREFIX + "mono-after-stereo", data, manifest(data, frames, description, change, "mpeg-audio.channel-mode-changed", ["mpeg-audio.mp3pro"], True, True))
     data, frames = joined(10, 14)
     change = "frames 80 on (counting from 0): the audio of Nero's mp3PRO mono 32 kbps file (external-nero-rom-mp3pro-mono-cbr32.mp3) from its frame 10 on, which is not a header frame"
     description = (
