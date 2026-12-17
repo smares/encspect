@@ -517,6 +517,10 @@ public sealed partial class MpegAudioParser
         }
     }
 
+    // Whether the scan of an mp3PRO stream decided the frame is lost (docs/design/mp3pro.md, "What is withheld"): its samples are lost ones in the report.
+    private static bool IsSbrLost(Mp3ProScan? pro, int frame) =>
+        pro is { IsMp3Pro: true } && pro.FindRecord(frame) is >= 0 and int record && pro.Records[record].Decision == SbrDecision.Lost;
+
     // The scan of a region's evidence-passing mp3PRO stream, or null.
     private static Mp3ProScan? SbrOf(RegionState region) =>
         region.Ancillary?.Streams.Select(s => s.Pro).FirstOrDefault(p => p is { HasEvidence: true });

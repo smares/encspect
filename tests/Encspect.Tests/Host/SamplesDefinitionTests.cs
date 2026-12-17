@@ -332,9 +332,6 @@ public class SamplesDefinitionTests
         public const string opusEndTrim =
             "stage mix: the end trim of 500 samples lies under the 80 ms withheld after the last empty frame; `decodedSamples` is at the coded stage while the measurer's withheld count leaves trimmed positions out, so the sum is 500 short (`OpusTrimTests` pins the exact figures)";
 
-        public const string mp3proLostFrames =
-            "mp3PRO decodes at twice the core's rate and writes nothing for a frame whose band replication element is lost or whose main data are not available (docs/design/mp3pro.md, \"What is withheld\"), which the report's count of lost samples does not include; the damaged-units step of mp3PRO counts them";
-
         public const string musepackSv6Overrun =
             "correct behavior, Musepack SV6: libmpcdec synthesizes one more frame after the last (the extra frame of `Reasons.musepacksv6`), and after a band overrun its output meets the end trim, so the sum is 481 over the coded stage; not modeled";
 
@@ -435,12 +432,6 @@ public class SamplesDefinitionTests
         ["asf/writer-stamp-not-last.decode.json"] = Reasons.wmaStdStartTrim,
         ["asf/fragments-in-two-streams.decode.json"] = Reasons.wmaStdStartTrim,
         ["ogg/opus-toc-configs.decode.json"] = Reasons.opusEndTrim,
-        ["mpeg-audio/layer3/derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length.decode.json"] = Reasons.mp3proLostFrames,
-        ["mpeg-audio/mp3pro/derived-nero-rom-mp3pro-cbr64-damaged-elements.decode.json"] = Reasons.mp3proLostFrames,
-        ["mpeg-audio/mp3pro/derived-nero-rom-mp3pro-cbr64-damaged-headers.decode.json"] = Reasons.mp3proLostFrames,
-        ["mpeg-audio/mp3pro/derived-nero-rom-mp3pro-cbr64-element-type-changed.decode.json"] = Reasons.mp3proLostFrames,
-        ["mpeg-audio/mp3pro/derived-musicmatch10-mp3pro-44k-cbr64-border-mismatches.decode.json"] = Reasons.mp3proLostFrames,
-        ["mpeg-audio/mp3pro/derived-musicmatch10-mp3pro-44k-cbr64-crossover-above-band-32.decode.json"] = Reasons.mp3proLostFrames,
     };
 
     // The decode findings that say a unit was not written (the others, such as decode.coupling-not-applied, say it was written with a tool left out).
@@ -455,12 +446,6 @@ public class SamplesDefinitionTests
         ["asf/fragments-in-two-streams.decode.json"] = "0:4096/0 1:4096/0",
         ["musepack/sv6-band-overrun.decode.json"] = "0:481/0",
         ["ogg/opus-toc-configs.decode.json"] = "0:-500/0",
-        ["mpeg-audio/layer3/derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length.decode.json"] = "0:-1152/1152",
-        ["mpeg-audio/mp3pro/derived-nero-rom-mp3pro-cbr64-damaged-elements.decode.json"] = "0:-4608/4608",
-        ["mpeg-audio/mp3pro/derived-nero-rom-mp3pro-cbr64-damaged-headers.decode.json"] = "0:-2304/2304",
-        ["mpeg-audio/mp3pro/derived-nero-rom-mp3pro-cbr64-element-type-changed.decode.json"] = "0:-16128/16128",
-        ["mpeg-audio/mp3pro/derived-musicmatch10-mp3pro-44k-cbr64-border-mismatches.decode.json"] = "0:-1152/1152",
-        ["mpeg-audio/mp3pro/derived-musicmatch10-mp3pro-44k-cbr64-crossover-above-band-32.decode.json"] = "0:-1152/1152",
     };
 
     // The goldens without a report, named so that a new one is noticed.
