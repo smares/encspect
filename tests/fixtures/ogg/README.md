@@ -6,8 +6,8 @@ Ogg, Speex, Vorbis, Opus.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_ogg_fixtures.py`, `make_vorbis_opus_fixtures.py`, `make_external_ogg_fixtures.py`, `make_external_vorbis_opus_fixtures.py`.
 
-- Fixtures: 170.
-- With a manifest: 170, of which without a description: 151.
+- Fixtures: 176.
+- With a manifest: 176, of which without a description: 151.
 - Without a manifest: 0.
 
 Subfolders: [`damaged-units`](damaged-units/README.md), [`fuzz`](fuzz/README.md), [`sample-kit`](sample-kit/README.md).
@@ -257,7 +257,7 @@ Back to the [index of the folders](../README.md).
   - No description yet.
   - Alongside: [manifest](external-speexenc-wb-vbr.expected.json), [report](external-speexenc-wb-vbr.report.json), [decode golden](external-speexenc-wb-vbr.decode.json).
 
-## Origin not recorded (90)
+## Origin not recorded (96)
 
 - [`bad-crc.spx`](bad-crc.spx): Ogg Speex; origin not recorded.
   - No description yet.
@@ -289,6 +289,9 @@ Back to the [index of the folders](../README.md).
 - [`deep-nesting.ogg`](deep-nesting.ogg): Ogg; origin not recorded.
   - No description yet.
   - Alongside: [manifest](deep-nesting.expected.json), [report](deep-nesting.report.json), [decode golden](deep-nesting.decode.json).
+- [`empty-pages-between.spx`](empty-pages-between.spx): Ogg Speex; origin not recorded.
+  - A Speex stream whose comment and audio packets span pages, with pages of no segments between the pages of a packet. An empty page changes nothing: the packets continue across it, none is lost and no continuation finding is raised.
+  - Alongside: [manifest](empty-pages-between.expected.json), [report](empty-pages-between.report.json).
 - [`encoder-other-format.spx`](encoder-other-format.spx): Ogg Speex; origin not recorded.
   - No description yet.
   - Alongside: [manifest](encoder-other-format.expected.json), [report](encoder-other-format.report.json), [decode golden](encoder-other-format.decode.json).
@@ -349,9 +352,15 @@ Back to the [index of the folders](../README.md).
 - [`opus-cut-last-packet.opus`](opus-cut-last-packet.opus): Ogg Opus; origin not recorded.
   - No description yet.
   - Alongside: [manifest](opus-cut-last-packet.expected.json), [report](opus-cut-last-packet.report.json), [decode golden](opus-cut-last-packet.decode.json).
+- [`opus-cut-mid-page.opus`](opus-cut-mid-page.opus): Ogg Opus; origin not recorded.
+  - An Opus stream whose file ends inside its last page, halfway through the page's body. The packets whole before the cut are decoded and written, the packet the cut falls in is lost, and the packets after it are not in the file.
+  - Alongside: [manifest](opus-cut-mid-page.expected.json).
 - [`opus-empty-first-frame.opus`](opus-empty-first-frame.opus): Ogg Opus; origin not recorded.
   - A mono Opus stream of 20 ms packets with two packets whose first frame holds no data: six frames of 20 ms and 48 frames of 2.5 ms. The empty frame and the 80 ms after it are withheld, and the frames of the same packet after that span are written.
   - Alongside: [manifest](opus-empty-first-frame.expected.json), [report](opus-empty-first-frame.report.json), [decode golden](opus-empty-first-frame.decode.json).
+- [`opus-empty-pages-between.opus`](opus-empty-pages-between.opus): Ogg Opus; origin not recorded.
+  - An Opus stream whose packets of 700 bytes span pages, with 13 pages of no segments between the pages of a packet. An empty page changes nothing: the packets continue across it, none is lost and no continuation finding is raised.
+  - Alongside: [manifest](opus-empty-pages-between.expected.json), [report](opus-empty-pages-between.report.json), [decode golden](opus-empty-pages-between.decode.json).
 - [`opus-encoder-fields.opus`](opus-encoder-fields.opus): Ogg Opus; origin not recorded.
   - No description yet.
   - Alongside: [manifest](opus-encoder-fields.expected.json), [report](opus-encoder-fields.report.json), [decode golden](opus-encoder-fields.decode.json).
@@ -391,6 +400,9 @@ Back to the [index of the folders](../README.md).
 - [`opus-writer-claims-differ.opus`](opus-writer-claims-differ.opus): Ogg Opus; origin not recorded.
   - No description yet.
   - Alongside: [manifest](opus-writer-claims-differ.expected.json), [report](opus-writer-claims-differ.report.json), [decode golden](opus-writer-claims-differ.decode.json).
+- [`opus-zero-frames-packet.opus`](opus-zero-frames-packet.opus): Ogg Opus; origin not recorded.
+  - An Opus stream of 20 ms packets with one code 3 packet that declares no frames. It lasts no time in the decoders' count, but the pages' granule positions after it count its 20 ms; the end trimming of the last page is measured against the page before it and applies.
+  - Alongside: [manifest](opus-zero-frames-packet.expected.json), [report](opus-zero-frames-packet.report.json), [decode golden](opus-zero-frames-packet.decode.json).
 - [`packet-spanning-pages.spx`](packet-spanning-pages.spx): Ogg Speex; origin not recorded.
   - No description yet.
   - Alongside: [manifest](packet-spanning-pages.expected.json), [report](packet-spanning-pages.report.json), [decode golden](packet-spanning-pages.decode.json).
@@ -439,9 +451,15 @@ Back to the [index of the folders](../README.md).
 - [`vorbis-cut-last-packet.ogg`](vorbis-cut-last-packet.ogg): Ogg; origin not recorded.
   - No description yet.
   - Alongside: [manifest](vorbis-cut-last-packet.expected.json), [report](vorbis-cut-last-packet.report.json), [decode golden](vorbis-cut-last-packet.decode.json).
+- [`vorbis-cut-mid-page.ogg`](vorbis-cut-mid-page.ogg): Ogg; origin not recorded.
+  - A Vorbis stream whose file ends inside its last page, halfway through the page's body. The packets whole before the cut are decoded and written, the packet the cut falls in is lost, and the packets after it are not in the file.
+  - Alongside: [manifest](vorbis-cut-mid-page.expected.json), [report](vorbis-cut-mid-page.report.json), [decode golden](vorbis-cut-mid-page.decode.json).
 - [`vorbis-empty-carrier.ogg`](vorbis-empty-carrier.ogg): Ogg; origin not recorded.
   - No description yet.
   - Alongside: [manifest](vorbis-empty-carrier.expected.json), [report](vorbis-empty-carrier.report.json), [decode golden](vorbis-empty-carrier.decode.json).
+- [`vorbis-empty-pages-between.ogg`](vorbis-empty-pages-between.ogg): Ogg; origin not recorded.
+  - A Vorbis stream whose packets of 300 to 900 bytes span pages, with 19 pages of no segments between the pages of a packet. An empty page changes nothing: the packets continue across it, none is lost and no continuation finding is raised.
+  - Alongside: [manifest](vorbis-empty-pages-between.expected.json), [report](vorbis-empty-pages-between.report.json), [decode golden](vorbis-empty-pages-between.decode.json).
 - [`vorbis-encoder-fields.ogg`](vorbis-encoder-fields.ogg): Ogg; origin not recorded.
   - No description yet.
   - Alongside: [manifest](vorbis-encoder-fields.expected.json), [report](vorbis-encoder-fields.report.json), [decode golden](vorbis-encoder-fields.decode.json).
