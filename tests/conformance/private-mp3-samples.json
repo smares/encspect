@@ -322,7 +322,7 @@
    "file": "transmission0-dustlikesand (MPEG 2 Layer III).mp3",
    "sha256": "fd1a8e6971dec56c5efe1ac0e105a7f3d2c959a45745f807a2014bde20c52dc8",
    "size": 1610420,
-   "tests": "MPEG-2 Layer III at 22,050 Hz with mp3PRO ancillary data (84,774 bytes) and an ID3v1.0 tag.",
+   "tests": "MPEG-2 Layer III at 22,050 Hz with mp3PRO ancillary data (84,774 bytes), decoded at 44,100 Hz, and an ID3v1.0 tag.",
    "frames": 5137,
    "regions": [
     {
@@ -345,10 +345,10 @@
    "lame_tag": false,
    "stream": {
     "codec": "MPEG-2 Layer III",
-    "sample_rate": 22050,
+    "sample_rate": 44100,
     "channels": 2,
     "channel_mode": "Joint stereo",
-    "samples": 2958912,
+    "samples": 5917824,
     "is_vbr": false
    },
    "encoder": {
@@ -364,7 +364,7 @@
    "file": "transmission0-sanmiguel (MPEG 2 Layer III).mp3",
    "sha256": "682a9bc9c8e794eee45f17a56535c1b20e9f6316567a26c4cbb9d779bda34d9f",
    "size": 863736,
-   "tests": "MPEG-2 Layer III at 22,050 Hz with mp3PRO ancillary data (46,246 bytes) and an ID3v1.0 tag.",
+   "tests": "MPEG-2 Layer III at 22,050 Hz with mp3PRO ancillary data (46,246 bytes), decoded at 44,100 Hz, and an ID3v1.0 tag.",
    "frames": 2755,
    "regions": [
     {
@@ -387,10 +387,10 @@
    "lame_tag": false,
    "stream": {
     "codec": "MPEG-2 Layer III",
-    "sample_rate": 22050,
+    "sample_rate": 44100,
     "channels": 2,
     "channel_mode": "Joint stereo",
-    "samples": 1586880,
+    "samples": 3173760,
     "is_vbr": false
    },
    "encoder": {

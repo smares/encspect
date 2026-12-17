@@ -52,7 +52,9 @@ def tool_problems(path, sample):
     result = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries", "stream=codec_name,sample_rate,channels",
                              "-of", "json", str(path)], capture_output=True, text=True, check=True)
     stream = json.loads(result.stdout)["streams"][0]
-    expected = {"codec_name": "mp3", "sample_rate": str(sample["stream"]["sample_rate"]), "channels": sample["stream"]["channels"]}
+    # The manifest gives an mp3PRO stream's decoded rate, as the analyzer does; ffprobe gives the Layer III core's, half of it.
+    core_rate = sample["stream"]["sample_rate"] // 2 if sample.get("enhancement") == "mp3PRO" else sample["stream"]["sample_rate"]
+    expected = {"codec_name": "mp3", "sample_rate": str(core_rate), "channels": sample["stream"]["channels"]}
     if stream != expected:
         problems.append(f"ffprobe finds {stream}, the manifest lists {expected}")
     return problems
