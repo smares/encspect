@@ -139,19 +139,18 @@ internal sealed class UnitPieces
 
     // The node as the file has it, where it lies in a unit in pieces: at the first piece's bytes it touches, to the end of the last, with Ranges where they are several; its children
     // the same, built when they are read where the node's are.
-    public Node Place(Node node)
-    {
-        if (IsEmpty || Find(node.Offset) is not (>= 0 and var index))
-        {
-            return node;
-        }
+    public Node Place(Node node) => IsEmpty || Find(node.Offset) is not (>= 0 and var index) ? node : PlaceIn(node, index);
 
+    // A unit's positions can overlap the one before it (its position is where its last piece lies less the bytes before it, which reach back into the unit before when the blocks
+    // follow one another closely), so the children of a node are placed in the unit of the node, not in the one a position names.
+    private Node PlaceIn(Node node, int index)
+    {
         List<ByteRange> pieces = Pieces(index);
         long position = _positions[index];
         List<ByteRange> ranges = node.Length == 0 ? [] : Within(pieces, node.Offset - position, node.End - position);
         long offset = ranges.Count > 0 ? ranges[0].Offset : Within(pieces, node.Offset - position, node.Offset - position + 1) is { Count: > 0 } one ? one[0].Offset : pieces[0].Offset;
         long length = ranges.Count > 0 ? ranges[^1].End - ranges[0].Offset : 0;
-        Func<IReadOnlyList<Node>>? build = node.AreChildrenBuiltOnDemand ? () => [.. node.Children.Select(Place)] : null;
+        Func<IReadOnlyList<Node>>? build = node.AreChildrenBuiltOnDemand ? () => [.. node.Children.Select(c => PlaceIn(c, index))] : null;
         Node placed;
         if (node.BitOffset is { } bit && node.BitLength is { } bits)
         {
@@ -172,7 +171,7 @@ internal sealed class UnitPieces
         {
             foreach (Node child in node.Children)
             {
-                placed.Add(Place(child));
+                placed.Add(PlaceIn(child, index));
             }
         }
 
