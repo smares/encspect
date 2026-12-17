@@ -21,6 +21,9 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
     // The streams of a file; the frames from the one that would start the next stream on are in no stream.
     public const int MaxStreams = 64;
 
+    // The frames the mp3PRO scan decides are lost reach the decoder as unreadable; set, they are fed as the core's frames, for the cross-check dump that plays the core alone (tests/Encspect.PcmDump).
+    public bool FeedsLostFramesAsCore { get; init; }
+
     public string Name => "MPEG Audio";
 
     public string Id => CodecId;
@@ -144,7 +147,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
             ClaimRoles.CompleteVersion(region.Encoder, context.EncoderClaims);
         }
 
-        stream.Feed.DecodeCandidates(stream);
+        stream.Feed.DecodeCandidates(stream, FeedsLostFramesAsCore);
         AddStatistics(stream);
         if (map is not null)
         {

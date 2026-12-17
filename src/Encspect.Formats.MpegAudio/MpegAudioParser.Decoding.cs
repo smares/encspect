@@ -284,7 +284,7 @@ public sealed partial class MpegAudioParser
 
         // Feeds the candidate streams of mp3PRO once the ancillary scan has decided their frames: as mp3PRO where the scan says the stream is, otherwise as plain MPEG audio, from
         // the frame records, in the order and with the gap marks the frame loop would have given them. The frames are walked again, into the buffers the session lends.
-        public void DecodeCandidates(StreamState state)
+        public void DecodeCandidates(StreamState state, bool feedsLostAsCore)
         {
             ChunkedList<Entry> frames = state.Build.Frames;
             foreach ((int start, Node? node) in Candidates)
@@ -361,7 +361,7 @@ public sealed partial class MpegAudioParser
                     if (plan is not null)
                     {
                         plan.Current = pro!.FindRecord(i);
-                        if (plan.Current >= 0 && pro.Records[plan.Current].Decision == SbrDecision.Lost)
+                        if (plan.Current >= 0 && pro.Records[plan.Current].Decision == SbrDecision.Lost && !feedsLostAsCore)
                         {
                             // The scan decided the frame is lost (docs/design/mp3pro.md, "What is withheld"): its samples are lost ones in the report, and the decoder is not called for it.
                             session.Decode(new CodedFrame(new MappedBytes(ReadOnlyMemory<byte>.Empty, state.Build.Map?.FileOf(entry.Offset) ?? entry.Offset), "Frame", firstSample, header.Samples * scale) { IsUnreadable = true });

@@ -13,6 +13,7 @@ namespace Encspect.PcmDump;
 internal static class Program
 {
     private static bool s_coreOnly;
+    private static readonly Encspect.Formats.MpegAudio.MpegAudioParser s_corePlain = new() { FeedsLostFramesAsCore = true };
 
     private static int Main(string[] args)
     {
@@ -140,8 +141,11 @@ internal static class Program
     }
 
     private static Analyzer CreateAnalyzer() => s_coreOnly
-        ? new Analyzer(DefaultParsers.Tags, DefaultParsers.Formats, DefaultParsers.Codecs, DefaultParsers.Decoders.Select(d => d.Id == "mp3pro" ? new CoreOnlyDecoder() : d))
+        ? new Analyzer(DefaultParsers.Tags, DefaultParsers.Formats.Select(CoreOnlyParser), DefaultParsers.Codecs.Select(CoreOnlyParser), DefaultParsers.Decoders.Select(d => d.Id == "mp3pro" ? new CoreOnlyDecoder() : d))
         : Analyzer.CreateDefault();
+
+    // A lost frame's element is no reason to drop its core frame: the reference decoders play the core as the plain decoder does.
+    private static T CoreOnlyParser<T>(T parser) => parser is Encspect.Formats.MpegAudio.MpegAudioParser ? (T)(object)s_corePlain : parser;
 
     // Stands in for the mp3PRO decoder: the plain MPEG audio decoder over the core's frames, with the positions the feed scaled to the output rate brought back to the core's.
     private sealed class CoreOnlyDecoder : IDecoder
