@@ -168,7 +168,6 @@ internal sealed class FrameDecoder : IFrameDecoder
         return written;
     }
 
-
     // The core stage for a decoder that builds on the core (mp3PRO): decodes a Layer III frame from the lent buffers into planar floats at full scale 1.0, at the stream's
     // channel count, in Planar (stride MaxFrameSamples). It writes, charges and withholds nothing. A gap before the frame starts the state again; a frame whose main data
     // are not available leaves the state as a lost one and returns false.
